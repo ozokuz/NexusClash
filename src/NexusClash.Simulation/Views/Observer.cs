@@ -61,11 +61,12 @@ public static partial class Observer
         foreach (SideId each in MatchFormats.Sides(format))
         {
             bool mine = Mine(each);
+            bool readsBooks = mine || match.ReadsBooksOf(seat!.Value, each);
             sides.Add(new SideView(
                 each, match.TeamOf(each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
-                mine || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                readsBooks || match.HasOpenBooks(each) || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
                 mine ? HeroOf(match, each) : null,
@@ -73,12 +74,13 @@ public static partial class Observer
             {
                 Owner = match.IsBranch(each) ? match.OwnerOf(each) : null,
                 RuleStates = RuleStatesOf(match, each, side, mine),
-                Books = mine ? BooksViewOf(match, each) : null,
+                Books = readsBooks ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
-                Shares = SharesViewOf(match, each, trader),
+                Shares = SharesViewOf(match, each, trader, Mine),
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
-                MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
+                Pocket = readsBooks ? PocketViewOf(match, each) : null,
+                MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
             });
         }
@@ -112,7 +114,7 @@ public static partial class Observer
                 unit.Conditions.SightLimit)
             {
                 Goal = unit.Neutral?.Goal.Kind,
-                Load = match.Stores != null && unit.Gathering is { HasCargo: true, CargoType: DefinitionId carried } hands ? new GoodAmount(carried, hands.CargoAmount) : null,
+                Load = match.Stores == null ? null : LoadOf(unit),
             });
         }
 
@@ -145,7 +147,8 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    UpgradeOf(building))
+                    UpgradeOf(match, building),
+                    FoldingOf(match, building, team))
                 {
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
@@ -218,83 +221,12 @@ public static partial class Observer
             Fences = FencesOf(match, seat),
             Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
             Buyouts = BuyoutsOf(match),
+            BackMarket = BackMarketOf(match),
+            Cards = CardsOf(match, side, seat),
+            Tells = TellsOf(match, seat),
+            AuctionHouse = AuctionHouseOf(match, seat),
+            Shocks = ShocksOf(match, seat),
         };
-    }
-
-    /// <summary>
-    /// The events of a tick <paramref name="after"/>'s viewer may know, judged by what it saw during
-    /// the tick: an entity counts as seen when it was in <paramref name="before"/> (the view taken
-    /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
-    /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
-    /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
-    /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
-    /// so an ability's blast shows only to its own Team here.
-    /// </summary>
-    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
-    {
-        System.ArgumentNullException.ThrowIfNull(after);
-        SideId? viewer = after.Viewer.Side;
-        TeamId? team = viewer is SideId side ? TeamSeenWith(after, side) : null;
-        return Filter(
-            events,
-            after.Viewer,
-            before,
-            after.Epoch,
-            after.Sees,
-            _ => after.Fog == null,
-            owner => after.SideOf(owner)?.Team == team,
-            id => SideIn(after, id) ?? (before != null && before.Epoch == after.Epoch ? SideIn(before, id) : null));
-    }
-
-    /// <summary>
-    /// As <see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>, judging what
-    /// <paramref name="viewer"/> sees now straight from <paramref name="match"/>'s fog: for events
-    /// played inside a tick, before its view is taken.
-    /// </summary>
-    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, Match match, Viewer viewer)
-    {
-        System.ArgumentNullException.ThrowIfNull(match);
-        System.ArgumentNullException.ThrowIfNull(viewer);
-        if (SightOf(match, viewer) is not SideId side)
-        {
-            return Filter(events, Viewer.Spectator, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
-        }
-
-        using FogOfWar.StillScope still = match.Fog.WhileNothingMoves();
-        return Filter(
-            events,
-            viewer,
-            before,
-            match.ViewEpoch,
-            id => match.TryGetUnit(id, out UnitState unit) ? match.KnowsWhere(side, unit) : match.Fog.IsVisibleTo(side, id),
-            at => match.Fog.IsVisible(side, at),
-            owner => match.AreAllies(owner, side),
-            id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
-    }
-
-    /// <summary>The Team <paramref name="seat"/> sees with in <paramref name="view"/>: the one it still controls a Side of, else its own.</summary>
-    private static TeamId? TeamSeenWith(MatchView view, SideId seat) =>
-        view.SideOf(view.Controlled.Count > 0 ? view.Controlled[0] : seat)?.Team;
-
-    private static SideId? SideIn(MatchView view, EntityId id)
-    {
-        if (view.TryGetUnit(id, out UnitView unit))
-        {
-            return unit.Side;
-        }
-
-        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : view.TryGetCart(id, out CartView cart) ? cart.Side : null;
-    }
-
-    private static SideId? SideIn(Match match, EntityId id)
-    {
-        if (match.TryGetUnit(id, out UnitState unit))
-        {
-            return unit.Side;
-        }
-
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side;
     }
 
     private static List<TickEvent> Filter(
@@ -346,7 +278,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -455,6 +387,8 @@ public static partial class Observer
             HeroPartOf(match, unit, isOwn: withRoute))
         {
             HaulsFor = match.Stores?.DepotOfHauler(unit.Id) ?? EntityId.None,
+            Supply = match.SecondsOfSupplyOf(unit) is int left ? new SupplyView(left, (unit.Pack?.Meals ?? 0) + (unit.Pack?.OtherMeals ?? 0), match.IsHungry(unit)) : null,
+            CanRearm = match.CanRearm(unit),
         };
     }
 
@@ -565,7 +499,7 @@ public static partial class Observer
                 CombatOrder.Attacking => new UnitActivity(
                     UnitActivityKind.Attacking,
                     combat.Target.IsLive ? Subject(combat.Target.Id) : null),
-                CombatOrder.Rearming => new UnitActivity(UnitActivityKind.Rearming),
+                CombatOrder.Rearming => new UnitActivity(combat.IsMagazineFull ? UnitActivityKind.FetchingSupply : UnitActivityKind.Rearming),
                 CombatOrder.WaitingForAmmo => new UnitActivity(UnitActivityKind.WaitingForAmmo),
                 CombatOrder.AttackMoving => new UnitActivity(UnitActivityKind.AttackMoving),
                 CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge => new UnitActivity(UnitActivityKind.Attacking, Subject(charge.Target)),

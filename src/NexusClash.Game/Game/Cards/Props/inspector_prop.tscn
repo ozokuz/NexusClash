@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Props/CardProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/inspector_hat.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/price_tag.tscn" id="3"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(0.9, 1.9, 0.9)
+
+[node name="InspectorProp" type="Node3D" node_paths=PackedStringArray("_walker", "_tellBody", "_senderLabel")]
+script = ExtResource("1")
+_walker = NodePath("Walker")
+_walkSpeed = 0.6
+_tellBody = NodePath("Walker/TellBody")
+_senderLabel = NodePath("Walker/Sender")
+
+[node name="Walker" type="Node3D" parent="."]
+
+[node name="Model" parent="Walker" instance=ExtResource("2")]
+position = Vector3(0, 0, 0.4)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="TellBody" type="StaticBody3D" parent="Walker"]
+position = Vector3(0, 0.95, 0.4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walker/TellBody"]
+shape = SubResource("hit")
+
+[node name="Sender" parent="Walker" instance=ExtResource("3")]
+visible = false
+position = Vector3(0, 2.3, 0.4)
+pixel_size = 0.007

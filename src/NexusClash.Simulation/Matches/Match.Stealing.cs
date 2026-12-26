@@ -12,6 +12,7 @@ namespace NexusClash.Simulation.Matches;
 /// Stealing (<see cref="StealingRecord"/>): a Unit walks to an enemy Resource Station, factory or HQ, takes Goods from its owner's
 /// Stockpile, carries them to an HQ or another building of its own Side that takes them, and goes back for more until it gets another
 /// Order. The Goods exist once: in a Stockpile or on the Unit, and back with their owner when the Unit dies.
+/// Where Goods lie in stores it goes by other rules, in Match.Raids.cs.
 /// </summary>
 public sealed partial class Match
 {
@@ -40,6 +41,11 @@ public sealed partial class Match
     /// <summary>Why nobody can steal from <paramref name="target"/>. One <paramref name="issuer"/> can't see is refused as an id nothing has.</summary>
     private OrderRejection ValidateStealTarget(SideId issuer, EntityId target)
     {
+        if (_stores != null)
+        {
+            return ValidateRaidTarget(issuer, target);
+        }
+
         OrderRejection rejection = ValidateAttackTarget(issuer, target);
         if (rejection != OrderRejection.None)
         {
@@ -61,6 +67,11 @@ public sealed partial class Match
 
     private OrderRejection StartStealing(UnitState unit, EntityId target)
     {
+        if (_stores != null)
+        {
+            return StartRaid(unit, target);
+        }
+
         if (unit.Stealing is not StealingState theft)
         {
             return OrderRejection.CannotSteal;
@@ -97,7 +108,7 @@ public sealed partial class Match
             return WorkerOrderRejection.NoCargo;
         }
 
-        if (!_buildingsById.TryGetValue(home, out BuildingState? building) || !building.IsAlive || !TakesStolenGoods(home))
+        if (!_buildingsById.TryGetValue(home, out BuildingState? building) || !building.IsAlive || !(_stores == null ? TakesStolenGoods(home) : _stores.At(home) != null))
         {
             return WorkerOrderRejection.NotAStation;
         }
@@ -107,9 +118,14 @@ public sealed partial class Match
             return WorkerOrderRejection.EnemyStation;
         }
 
-        if (!building.IsOperational)
+        if (!(_stores == null ? building.IsOperational : IsOpenForGoods(home)))
         {
             return WorkerOrderRejection.StationUnderConstruction;
+        }
+
+        if (_stores?.RoomAt(home, unit.Stolen.Value.Good) <= 0)
+        {
+            return WorkerOrderRejection.NoRoomForCargo;
         }
 
         if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
@@ -128,7 +144,21 @@ public sealed partial class Match
     {
         if (theft.Phase == StealingPhase.CarryingHome)
         {
-            TickCarryingHome(unit, theft);
+            if (_stores == null)
+            {
+                TickCarryingHome(unit, theft);
+            }
+            else
+            {
+                TickBringingStolen(unit, theft);
+            }
+
+            return;
+        }
+
+        if (_stores != null)
+        {
+            TickRaid(unit, theft);
             return;
         }
 
@@ -141,7 +171,7 @@ public sealed partial class Match
         if (!IsAtBuilding(unit, building))
         {
             // One that waits walks back when its turn comes: it may have made room for a teammate.
-            if (theft.Phase == StealingPhase.WaitingForTurn && !HasRoomForThief(unit, building))
+            if (theft.Phase == StealingPhase.WaitingForTurn && !HasRoomForThief(unit, building.Id))
             {
                 return;
             }
@@ -157,7 +187,7 @@ public sealed partial class Match
 
         if (theft.Phase != StealingPhase.Robbing)
         {
-            if (!HasRoomForThief(unit, building))
+            if (!HasRoomForThief(unit, building.Id))
             {
                 if (theft.Phase == StealingPhase.MovingToBuilding)
                 {
@@ -296,6 +326,14 @@ public sealed partial class Match
             return;
         }
 
+        if (_stores != null)
+        {
+            // It was in the match all the time. Everybody has a use for every Good here, so it stays what it is.
+            _stores.PutAway(unit.Side, at, stolen.Good, stolen.Amount);
+            unit.Stolen = null;
+            return;
+        }
+
         DefinitionId good = GoodOnceStolen(unit.Side, stolen.Good);
         Goods.Deposit(unit.Side, at, good, stolen.Amount);
         LeaveScent(at.Building, good, stolen.Amount);
@@ -309,7 +347,7 @@ public sealed partial class Match
         return faction.UnusedGoodsBecome is DefinitionId instead && !Definitions.GoodsUsedBy(faction).Contains(good) ? instead : good;
     }
 
-    /// <summary>What dead <paramref name="unit"/> carried goes back to the Side it stole it from, whoever killed it.</summary>
+    /// <summary>What dead <paramref name="unit"/> stole goes back to the Side it stole it from, whoever killed it. Where Goods lie in stores it dropped it already (<see cref="DropCargoOf"/>).</summary>
     private void ReturnStolen(UnitState unit)
     {
         if (unit.Stolen is StolenGoods stolen)
@@ -350,19 +388,22 @@ public sealed partial class Match
         return most.Amount > 0 ? most.Good : null;
     }
 
-    /// <summary>True while fewer Units than allowed rob <paramref name="building"/>, whichever Sides they are of.</summary>
-    private bool HasRoomForThief(UnitState unit, BuildingState building)
+    /// <summary>True while fewer Units than allowed rob <paramref name="target"/>, whichever Sides they are of.</summary>
+    private bool HasRoomForThief(UnitState unit, EntityId target) =>
+        CountThievesAt(target) < Definitions.GetUnit(unit.Definition).Stealing!.ThievesPerBuilding;
+
+    private int CountThievesAt(EntityId target)
     {
         int robbing = 0;
         foreach (UnitState other in _units)
         {
-            if (other.IsAlive && other.Stealing is { Phase: StealingPhase.Robbing } theft && theft.Building == building.Id)
+            if (other.IsAlive && other.Stealing is { Phase: StealingPhase.Robbing } theft && theft.Building == target)
             {
                 robbing++;
             }
         }
 
-        return robbing < Definitions.GetUnit(unit.Definition).Stealing!.ThievesPerBuilding;
+        return robbing;
     }
 
     private bool TakesStolenGoods(EntityId building) =>

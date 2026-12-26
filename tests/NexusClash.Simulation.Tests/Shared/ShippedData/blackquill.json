@@ -19,7 +19,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "shinies": 6 },
     "UnitCap": 32,
     "UnusedGoodsBecome": "shinies",
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 3, "OtherGood": "paste" },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 3, "OtherGood": "paste", "IsFood": true },
     "BotPlan": {
       "Opening": ["crow_wood_station", "crow_ore_station", "smithy", "fences_stall", "crow_crystal_station", "boarding_school"],
       "Expansions": [{ "Building": "crows_nest", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],
@@ -74,7 +74,7 @@
       "MaxHp": 60,
       "Speed": 4.2,
       "SightRange": 12,
-      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3 },
+      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3, "GoesBack": true, "LoadedSpeed": 1 },
       "Weapon": { "Damage": 6, "Interval": 1, "Range": 1.25, "PicksTargets": true },
       "InteractionReach": 1.25
     },

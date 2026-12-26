@@ -18,6 +18,7 @@ public static class ProductionStatusText
         ProductionBlock.Resting => "Resting",
         ProductionBlock.Switching => "Switching recipe",
         ProductionBlock.Closed => "Closed",
+        ProductionBlock.Stopped => "Work has stopped",
         ProductionBlock.OutTrayFull => "Out-tray is full",
         ProductionBlock.NoPower => "No power",
         ProductionBlock.CrewResting => "The crew rests after a long shift",

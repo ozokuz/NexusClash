@@ -16,6 +16,9 @@ namespace NexusClash.Simulation.Orders;
 public readonly record struct OrderOutcome(
     OrderTag Tag, MatchOrderKind Kind, OrderRejection Rejection, EntityId Created = default, int Accepted = 0, int Refused = 0)
 {
+    /// <summary>What a trade by hand really cost or brought in all; 0 for any other Order.</summary>
+    public Economy.Credits Sum { get; init; }
+
     /// <summary>True when the order changed the match, so a Replay logs it.</summary>
     public bool Applied => Accepted > 0;
 

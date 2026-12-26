@@ -150,7 +150,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Puts the Ammo left in <paramref name="unit"/>'s Magazine into its Side's Goods.</summary>
+    /// <summary>Puts the Ammo left in <paramref name="unit"/>'s Magazine and the meals in its Pack into its Side's Goods.</summary>
     private void HandInMagazine(UnitState unit, GoodsContext at)
     {
         if (unit.Weapon is { HasMagazine: true } weapon && Definitions.GetUnit(unit.Definition).Weapon?.Magazine is MagazineRecord magazine)
@@ -158,6 +158,8 @@ public sealed partial class Match
             Goods.Deposit(unit.Side, at, magazine.Good, weapon.Ammo);
             weapon.Ammo = 0;
         }
+
+        HandInMeals(unit);
     }
 
     /// <summary>One tick of the training inside <paramref name="building"/>, in entity-id order; whoever is done comes out.</summary>
@@ -185,12 +187,12 @@ public sealed partial class Match
         GoodsContext at = new(building.Id, building.Position);
         if (record.RetrainOf(order.To, unit.Definition) is RetrainRecord undone)
         {
-            RefundShare(unit.Side, at, undone.Cost, Definitions.Rules.DeconstructRefundFraction);
+            RefundShare(unit.Side, EntityId.None, at, undone.Cost, Definitions.Rules.DeconstructRefundFraction);
         }
 
         if (record.RetrainOf(unit.Definition, order.To) is RetrainRecord done)
         {
-            RefundShare(unit.Side, at, done.Refund, 1f);
+            RefundShare(unit.Side, EntityId.None, at, done.Refund, 1f);
         }
 
         unit.Retraining = null;

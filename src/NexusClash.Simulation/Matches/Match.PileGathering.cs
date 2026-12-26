@@ -22,6 +22,11 @@ public sealed partial class Match
 
     private WorkerOrderRejection GatherPile(EntityId unit, EntityId target)
     {
+        if (_stores != null && _unitsById.TryGetValue(unit, out UnitState? raider) && raider is { IsAlive: true, Stealing: not null })
+        {
+            return StartRaid(raider, target) == OrderRejection.None ? WorkerOrderRejection.None : WorkerOrderRejection.PileUnreachable;
+        }
+
         if (!_unitsById.TryGetValue(unit, out UnitState? worker) || !worker.IsAlive || worker.Gathering is not GatheringState job)
         {
             return WorkerOrderRejection.CannotGather;
@@ -33,7 +38,7 @@ public sealed partial class Match
         }
 
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
-        if (!record.Gathers(pile.Good))
+        if (!CanTakePile(record, pile.Good))
         {
             return WorkerOrderRejection.CannotGatherGood;
         }
@@ -44,7 +49,7 @@ public sealed partial class Match
         }
 
         // Cargo it can't add to goes to its own Station first.
-        bool unloadsFirst = job.HasCargo && (job.CargoType != pile.Good || job.CargoAmount >= record.CarryCapacity);
+        bool unloadsFirst = job.HasCargo && (job.CargoType != pile.Good || job.CargoAmount >= PileLoadOf(record));
         Vector3[]? path;
         if (unloadsFirst)
         {
@@ -87,6 +92,7 @@ public sealed partial class Match
             worker.Mover.Stop(this);
             job.Phase = GatheringPhase.Gathering;
             job.GatherUnitTimer = 0f;
+            job.UnloadTimer = 0f;
         }
         else if (!worker.Mover.IsMoving && worker.RepathCooldown <= 0f && !TryWalkToPile(worker, pile))
         {
@@ -115,7 +121,25 @@ public sealed partial class Match
         }
 
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
-        int capacity = SimMath.Max(1, record.CarryCapacity);
+        int capacity = PileLoadOf(record);
+        if (_stores != null)
+        {
+            if (job.CargoAmount >= capacity)
+            {
+                BringPileCargoHome(worker);
+            }
+            else if (pile.Amount <= 0)
+            {
+                LeaveEmptyPile(worker);
+            }
+            else if (FinishHandling(worker, job))
+            {
+                _takers.Add(worker);
+            }
+
+            return;
+        }
+
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
         job.GatherUnitTimer += seconds * WorkerSpeedOf(worker);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && pile.Amount > 0)
@@ -124,7 +148,6 @@ public sealed partial class Match
             pile.TakeOne();
             job.CargoType = pile.Good;
             job.CargoAmount++;
-            NoteGathered(pile.Good, 1);
         }
 
         if (job.CargoAmount >= capacity)
@@ -192,7 +215,7 @@ public sealed partial class Match
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
         float range = Definitions.Rules.ResourceStationDepositRange;
         IEnumerable<GroundPile> near = _piles
-            .Where(pile => !pile.IsGone && record.Gathers(pile.Good) && (!job.HasCargo || job.CargoType == pile.Good)
+            .Where(pile => !pile.IsGone && CanTakePile(record, pile.Good) && (!job.HasCargo || job.CargoType == pile.Good)
                 && FlatDistanceSquared(pile.Position, job.PileGround) <= range * range && Fog.IsVisible(worker.Side, pile.Position))
             .OrderBy(pile => FlatDistanceSquared(pile.Position, worker.Position)).ThenBy(pile => pile.Id);
         foreach (GroundPile pile in near)

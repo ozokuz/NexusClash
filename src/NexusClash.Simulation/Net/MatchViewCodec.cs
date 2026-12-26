@@ -65,6 +65,11 @@ public static partial class MatchViewCodec
         WriteControlled(writer, view);
         WriteBuyouts(writer, view.Buyouts);
         WriteFences(writer, view.Fences);
+        WriteBackMarket(writer, view.BackMarket);
+        WriteCards(writer, view.Cards);
+        WriteTells(writer, view.Tells);
+        WriteAuctionHouse(writer, view.AuctionHouse);
+        WriteShocks(writer, view.Shocks);
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
@@ -120,6 +125,11 @@ public static partial class MatchViewCodec
             Controlled = [.. ReadControlled(reader)],
             Buyouts = ReadBuyouts(reader),
             Fences = ReadFences(reader),
+            BackMarket = ReadBackMarket(reader),
+            Cards = ReadCards(reader),
+            Tells = ReadTells(reader),
+            AuctionHouse = ReadAuctionHouse(reader),
+            Shocks = ReadShocks(reader),
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
@@ -194,6 +204,7 @@ public static partial class MatchViewCodec
         WriteSideLand(writer, side.Land);
         WriteBroker(writer, side.Broker);
         WriteLines(writer, side.MarketLines);
+        WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
     }
 
@@ -215,6 +226,7 @@ public static partial class MatchViewCodec
             Land = ReadSideLand(reader),
             Broker = ReadBroker(reader),
             MarketLines = ReadLines(reader),
+            Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
         };
     }
@@ -269,6 +281,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
         writer.Write(detail.HaulsFor);
+        WriteSupply(writer, detail);
         WriteOptionalDefinition(writer, detail.JobAfterOrders);
         WriteHeroPart(writer, detail.Hero);
         writer.Write(detail.Route != null);
@@ -337,6 +350,7 @@ public static partial class MatchViewCodec
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
             EntityId haulsFor = reader.ReadEntityId();
+            (bool canRearm, SupplyView? supply) = ReadSupply(reader);
             DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             HeroUnitView? hero = ReadHeroPart(reader);
             RouteView? route = null;
@@ -363,6 +377,8 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero)
             {
                 HaulsFor = haulsFor,
+                CanRearm = canRearm,
+                Supply = supply,
             };
         }
 
@@ -387,6 +403,7 @@ public static partial class MatchViewCodec
         writer.Write((uint)building.Conditions);
         WriteSwitch(writer, building.Switching);
         WriteUpgrade(writer, building.Upgrade);
+        WriteFolding(writer, building.Folding);
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
         writer.Write(building.Detail != null);
@@ -437,6 +454,7 @@ public static partial class MatchViewCodec
         var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         RecipeSwitchView? switching = ReadSwitch(reader);
         UpgradeView? upgrade = ReadUpgrade(reader);
+        FoldingView? folding = ReadFolding(reader);
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
         BuildingDetail? detail = null;
@@ -457,7 +475,7 @@ public static partial class MatchViewCodec
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, upgrade)
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, upgrade, folding)
         {
             Stores = stores,
             Power = power,
@@ -541,29 +559,4 @@ public static partial class MatchViewCodec
 
         return [.. goods];
     }
-
-    private static void WriteOptionalDefinition(PacketWriter writer, DefinitionId? definition)
-    {
-        writer.Write(definition != null);
-        if (definition is DefinitionId value)
-        {
-            writer.Write(value);
-        }
-    }
-
-    private static DefinitionId? ReadOptionalDefinition(PacketReader reader) =>
-        reader.ReadBool() ? reader.ReadDefinitionId() : null;
-
-    private static void WriteOptionalPoint(PacketWriter writer, RoutePoint? point)
-    {
-        writer.Write(point.HasValue);
-        if (point is RoutePoint value)
-        {
-            writer.Write((byte)value.Kind);
-            writer.Write(value.Point);
-        }
-    }
-
-    private static RoutePoint? ReadOptionalPoint(PacketReader reader) =>
-        reader.ReadBool() ? new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
 }

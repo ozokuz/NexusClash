@@ -221,7 +221,7 @@ public sealed partial class HumanPlayerInput
         for (int i = 0; i < selected.Count; i++)
         {
             Unit r = selected[i];
-            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.HasMagazine)
+            if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.CanRearm)
             {
                 hasCombatUnit = true;
                 break;

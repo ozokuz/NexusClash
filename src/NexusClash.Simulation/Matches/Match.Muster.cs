@@ -50,6 +50,8 @@ public sealed partial class Match
             gathering.CargoAmount = muster.CargoAmount;
         }
 
+        KeepStolen(unit);
+
         // Its Order queue starts them in turn, skipping what no longer applies. A repair isn't a queued Order: a Hero called it.
         List<QueuedOrder> orders = [.. muster.Orders];
         if (muster.RepairHpPerSecond > 0f && orders.Count > 0)
@@ -66,6 +68,7 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
+        HandInMeals(unit);
         unit.Become(Definitions.GetUnit(to));
     }
 
@@ -93,7 +96,7 @@ public sealed partial class Match
         {
             return theft.Building.IsNone
                 ? new QueuedOrder(UnitOrderKind.DeliverCargo, unit.Position, theft.Home, stopping)
-                : new QueuedOrder(UnitOrderKind.Steal, unit.Position, theft.Building, stopping);
+                : new QueuedOrder(TryGetPile(theft.Building, out _) ? UnitOrderKind.GatherPile : UnitOrderKind.Steal, unit.Position, theft.Building, stopping);
         }
 
         if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)

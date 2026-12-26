@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Heroes;
 using NexusClash.Heroes.Effects;
@@ -159,8 +160,8 @@ public sealed partial class UnitDefinition : Resource
         return AuthoredGoods.ToAmounts(BuildCost);
     }
 
-    /// <summary>The <see cref="Description"/> with its numbers.</summary>
-    public string Describe() => DataText.Fill(Description, this);
+    /// <summary>The <see cref="Description"/> with its numbers, as they are at the <paramref name="pace"/> of the match.</summary>
+    public string Describe(PaceDefinition? pace = null) => DataText.Fill(Description, this, pace == null ? null : pace.AsPlayed);
 
     public UnitRecord ToRecord() => new()
     {

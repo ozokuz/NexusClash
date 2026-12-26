@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/planted_rumour.svg" id="3"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MoveSharePriceDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SpreadFalseNewsDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("4")
+PerMille = 750
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("5")
+Kind = 1
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "planted_rumour"
+DisplayName = "Planted Rumour"
+Description = "The Shares of one rival cost {Effects.0.PerMille:change} less for {Seconds} seconds, for everybody. Its Worth stays the same."
+StatusText = "In the papers"
+Icon = ExtResource("3")
+Target = 3
+Effects = [SubResource("effect_1"), SubResource("effect_2")]
+Seconds = 45
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 200
+OpenBooksSeconds = 60
+Tell = 3
+Answer = "They can buy their own Shares, or let everybody read their Stockpile for {OpenBooksSeconds} seconds, which ends it. The paper has the date of tomorrow: a click by the victim on that news exposes you."

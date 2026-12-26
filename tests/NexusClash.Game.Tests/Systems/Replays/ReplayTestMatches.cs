@@ -25,13 +25,14 @@ public static class ReplayTestMatches
             MapSeed = mapSeed,
         };
 
-    /// <summary>Plays <paramref name="settings"/> for <paramref name="seconds"/> of match time, after what <paramref name="play"/> does in it, and returns its recording.</summary>
-    public static async Task<Replay> RecordAsync(MatchSettings settings, int seconds, Action<MatchController>? play = null)
+    /// <summary>Plays <paramref name="settings"/> for <paramref name="seconds"/> of match time, after what <paramref name="play"/> does in it, and returns its recording. What chance brings differs from run to run without an <paramref name="eventSeed"/>.</summary>
+    public static async Task<Replay> RecordAsync(MatchSettings settings, int seconds, Action<MatchController>? play = null, int? eventSeed = null)
     {
         SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(settings);
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ReplayRecordScene" });
         var nav = NavSceneRoot.Instantiate();
+        nav.MatchController.RecordedEventSeed = eventSeed;
         runner.Scene().AddChild(nav);
         try
         {

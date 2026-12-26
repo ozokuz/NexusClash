@@ -18,4 +18,13 @@ public sealed partial class ModeSettingsDefinition : Resource
 
     /// <summary>On when the Host can play without Traders.</summary>
     [Export] public bool TradersCanBeOff { get; set; }
+
+    /// <summary>On when the Host can play without the Back Market and its Schemes.</summary>
+    [Export] public bool SchemesCanBeOff { get; set; }
+
+    /// <summary>On when the Host can play without the Auction House, its Patents and spare Claims.</summary>
+    [Export] public bool PatentsCanBeOff { get; set; }
+
+    /// <summary>On when the Host can play without shocks to the Market.</summary>
+    [Export] public bool ShocksCanBeOff { get; set; }
 }

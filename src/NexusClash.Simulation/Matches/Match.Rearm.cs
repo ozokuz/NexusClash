@@ -12,13 +12,14 @@ namespace NexusClash.Simulation.Matches;
 /// Rearming: a Unit with a Magazine walks to a finished building of its Side that offers the Good its
 /// weapon fires, such as a Munitions Factory for Ammo (one it was sent to, or the nearest it can
 /// reach), fills its Magazine from the Side's Goods, waits there while the Stockpile is short, then goes back to the target it was attacking.
+/// In a Match mode with supply it fills its Pack as well, at any Depot too (Match.Supply.cs).
 /// </summary>
 public sealed partial class Match
 {
     /// <summary>Gives Unit <paramref name="id"/> a Rearm Order at <paramref name="station"/>, or the nearest reachable Munitions Factory when none.</summary>
     private CombatOrderRejection Rearm(EntityId id, EntityId station, bool matchEnded = false)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Weapon is not { HasMagazine: true } combat)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Weapon is not WeaponState combat || !CanRearm(unit))
         {
             return CombatOrderRejection.CannotRearm;
         }
@@ -28,9 +29,9 @@ public sealed partial class Match
             return CombatOrderRejection.MatchEnded;
         }
 
-        if (combat.IsMagazineFull)
+        if (IsSupplied(unit))
         {
-            return CombatOrderRejection.MagazineFull;
+            return unit.Pack != null ? CombatOrderRejection.PackFull : CombatOrderRejection.MagazineFull;
         }
 
         EntityId chosen;
@@ -54,6 +55,12 @@ public sealed partial class Match
                 return CombatOrderRejection.MunitionsFactoryUnderConstruction;
             }
 
+            if (unit.Pack != null && combat.IsMagazineFull && !HasSupplyFor(unit, factory, onlyUrgent: false))
+            {
+                // For shots it would wait there; for a meal it isn't worth it.
+                return CombatOrderRejection.NoSupplyThere;
+            }
+
             inReach = DistanceToEdge(factory, unit.Position) <= combat.RearmReach + Definitions.Rules.RearmReachTolerance;
             if (!inReach && !TryFindInteractionPoint(unit, factory.Position, factory.Footprint, combat.RearmReach, out point, out path))
             {
@@ -64,10 +71,15 @@ public sealed partial class Match
         }
         else if (!TryFindNearestMunitionsFactory(unit, combat, out chosen, out inReach, out point, out path))
         {
-            return CombatOrderRejection.NoReachableMunitionsFactory;
+            return unit.Pack != null ? CombatOrderRejection.NoSupplyInReach : CombatOrderRejection.NoReachableMunitionsFactory;
         }
 
         ClearOrders(unit);
+        if (unit.Pack is PackState pack)
+        {
+            pack.IsOwnTrip = false;
+        }
+
         combat.RearmStation = chosen;
         combat.Order = CombatOrder.Rearming;
         if (inReach)
@@ -87,10 +99,10 @@ public sealed partial class Match
     private DefinitionId? WeaponGoodOf(UnitState unit) => Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
 
     /// <summary>True when <paramref name="building"/> is of a kind that offers the Good <paramref name="unit"/>'s weapon fires.</summary>
-    private bool CanRearmAt(UnitState unit, BuildingState building) => CanRearmAt(Definitions.GetUnit(unit.Definition), building);
+    private bool CanRearmAt(UnitState unit, BuildingState building) => CanRearmAt(Definitions.GetUnit(unit.Definition), unit.Side, building);
 
-    /// <summary>True when <paramref name="building"/> is of a kind that offers the Good the weapon of a <paramref name="job"/> fires.</summary>
-    private bool CanRearmAt(UnitRecord job, BuildingState building) =>
+    /// <summary>True when <paramref name="building"/> is of a kind that offers the Good the weapon of a <paramref name="job"/> of <paramref name="side"/> fires, or something for its Pack.</summary>
+    private bool CanRearmAt(UnitRecord job, SideId side, BuildingState building) => job.Pack != null ? OffersSupplyTo(job, side, building) :
         job.Weapon?.Magazine?.Good is DefinitionId good && Definitions.GetBuilding(building.Definition).RearmGood == good;
 
     private bool TryGetOperationalStation(WeaponState combat, out BuildingState station)
@@ -149,7 +161,8 @@ public sealed partial class Match
             return;
         }
 
-        if (WeaponGoodOf(unit) is DefinitionId good && Goods.Available(unit.Side, RearmPlaceOf(unit, combat), good) > 0)
+        if (WeaponGoodOf(unit) is DefinitionId good
+            && (unit.Pack != null ? _stores!.SupplyAt(combat.RearmStation, good) : Goods.Available(unit.Side, RearmPlaceOf(unit, combat), good)) > 0)
         {
             TryReload(unit, combat);
         }
@@ -211,6 +224,11 @@ public sealed partial class Match
         inReach = false;
         point = unit.Position;
         path = null;
+        if (unit.Pack != null)
+        {
+            return TryFindSupply(unit, combat, float.PositiveInfinity, out station, out inReach, out point, out path);
+        }
+
         List<BuildingState> candidates = new();
         foreach (BuildingState building in _buildings)
         {
@@ -250,6 +268,12 @@ public sealed partial class Match
 
     private void TryReload(UnitState unit, WeaponState combat)
     {
+        if (unit.Pack is PackState pack)
+        {
+            FillPackOnTrip(unit, combat, pack);
+            return;
+        }
+
         int needed = SimMath.Max(0, combat.MagazineCapacity - combat.Ammo);
         GoodsContext at = RearmPlaceOf(unit, combat);
         if (WeaponGoodOf(unit) is DefinitionId good)
@@ -267,13 +291,18 @@ public sealed partial class Match
         }
         else
         {
-            combat.Order = CombatOrder.WaitingForAmmo;
-            combat.Stop = CombatStop.WaitingForAmmo;
-            if (!unit.Mover.IsSteppingAside)
-            {
-                // A Unit waiting for Ammo that is stepping aside for a teammate carries on: Ammo reaches it anywhere.
-                unit.Mover.Stop(this);
-            }
+            WaitForAmmo(unit, combat);
+        }
+    }
+
+    private void WaitForAmmo(UnitState unit, WeaponState combat)
+    {
+        combat.Order = CombatOrder.WaitingForAmmo;
+        combat.Stop = CombatStop.WaitingForAmmo;
+        if (!unit.Mover.IsSteppingAside)
+        {
+            // A Unit waiting for Ammo that is stepping aside for a teammate carries on: Ammo reaches it anywhere.
+            unit.Mover.Stop(this);
         }
     }
 

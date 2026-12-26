@@ -15,12 +15,12 @@ public sealed partial class MatchDefinitions
     /// name in an ability, directly or through each other.
     /// <list type="bullet">
     /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
-    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/>, and so do the
+    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks come, and so do the
     /// Goods its Charters cost. With a Market every Good that can be traded stays, and can be gathered, though nobody here makes or uses it.</item>
     /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
     /// can't be placed, and a Good that only they name goes.</item>
     /// <item>What a Bot plan, a Worker's gathering or a crew names besides is dropped from it. Upkeep counts only in a mode with an
-    /// economy, and is dropped in any other when nothing else needs its Goods.</item>
+    /// economy, or as food in one with supply, and is dropped in any other when nothing else needs its Goods.</item>
     /// <item>Every Match mode and Environment stays, the other modes without their content.</item>
     /// </list>
     /// Narrow a whole catalogue, never one already narrowed: without a Market, what can be bought depends on the Factions that aren't in the match.
@@ -30,7 +30,8 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
-        return PlayedIn(chosen).NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], chosen);
+        MatchDefinitions played = PlayedIn(chosen);
+        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id));
     }
 
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen)
@@ -65,7 +66,8 @@ public sealed partial class MatchDefinitions
         }
 
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
-        HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
+        HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
+            || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
         {
@@ -77,8 +79,9 @@ public sealed partial class MatchDefinitions
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
             AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
-            AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
-            AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
+            UpkeepRecord? eaten = hasEconomy ? GetFaction(id).Upkeep : chosen.Supply != null ? GetFaction(id).Food : null;
+            AddGood(reach.Goods, eaten?.Good);
+            AddGood(reach.Goods, eaten?.OtherGood);
         }
 
         foreach (DefinitionId building in chosen.Buildings)
@@ -94,6 +97,11 @@ public sealed partial class MatchDefinitions
         if (chosen.Workshops is WorkshopsRecord workshops)
         {
             chosen = chosen with { Workshops = workshops with { Tools = OnlyIfThere(workshops.Tools), BurningWaste = OnlyIfThere(workshops.BurningWaste) } };
+        }
+
+        if (chosen.Supply is SupplyRecord supply)
+        {
+            chosen = chosen with { Supply = supply with { MendGoods = [.. supply.MendGoods.Where(reach.Goods.Contains)] } };
         }
 
         DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
@@ -124,6 +132,7 @@ public sealed partial class MatchDefinitions
         Carts = null,
         Power = null,
         Workshops = null,
+        Supply = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

@@ -25,7 +25,7 @@ public sealed partial class Match
     /// <summary>An Idle Unit with no enemy in weapon range looks for one to charge.</summary>
     private void TryStartCharge(UnitState unit, WeaponState combat, ChargeState charge)
     {
-        if (!combat.IsLoaded || !IsChargeScanTick(unit, combat))
+        if (!combat.CanStrike || !IsChargeScanTick(unit, combat))
         {
             return;
         }
@@ -42,7 +42,7 @@ public sealed partial class Match
     /// <summary>An Idle Unit's charge: it closes in, strikes, looks for the next enemy, and walks back once there is none.</summary>
     private void TickCharging(UnitState unit, WeaponState combat, ChargeState charge)
     {
-        if (!combat.IsLoaded)
+        if (RanDry(unit, combat))
         {
             HandleEmptyMagazine(unit, combat, EntityId.None, resumeAttackMove: false);
             return;
@@ -90,7 +90,7 @@ public sealed partial class Match
     /// <summary>The charge of an Attack-moving Unit; false when it has no enemy to charge and walks on.</summary>
     private bool TickAttackMoveCharge(UnitState unit, WeaponState combat, ChargeState charge)
     {
-        if (!combat.IsLoaded)
+        if (!combat.CanStrike)
         {
             return false;
         }

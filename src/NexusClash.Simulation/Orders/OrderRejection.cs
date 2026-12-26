@@ -329,6 +329,104 @@ public enum OrderRejection : ushort
     /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
     IsBranch = 250,
 
+    // Schemes.
+
+    /// <summary>What lay there on the stall was sold, or never was there.</summary>
+    SchemeGone = 300,
+
+    /// <summary>The Side holds as many Schemes as it can.</summary>
+    PocketFull = 301,
+
+    /// <summary>The Side doesn't hold that Scheme.</summary>
+    SchemeNotHeld = 302,
+
+    /// <summary>A Scheme hit the building too short a time ago.</summary>
+    BuildingHitLately = 303,
+
+    /// <summary>The Side the building belongs to got the same Scheme too short a time ago.</summary>
+    SideHitLately = 304,
+
+    /// <summary>There is no such Tell for the Side to look into, or no longer.</summary>
+    TellGone = 305,
+
+    /// <summary>The crew can't leave while a Scheme stops its building.</summary>
+    CrewHeld = 306,
+
+    /// <summary>A Scheme moved the price of the Good too short a time ago.</summary>
+    GoodHitLately = 310,
+
+    /// <summary>There is nothing behind that news for the Side to find, or no longer.</summary>
+    NewsHolds = 311,
+
+    /// <summary>A Scheme keeps anybody from working on that stake or Construction site.</summary>
+    PlaceHeld = 320,
+
+    /// <summary>A Scheme is at that place on the Map already, or was too short a time ago.</summary>
+    GroundTaken = 321,
+
+    /// <summary>Units can't walk there.</summary>
+    NotOnAWay = 322,
+
+    /// <summary>A Scheme keeps everybody from trading in the Shares of that Side.</summary>
+    SharesClosed = 323,
+
+    // Auctions and Patents.
+
+    /// <summary>That auction is over.</summary>
+    AuctionOver = 330,
+
+    /// <summary>Somebody else bid that much first.</summary>
+    Outbid = 331,
+
+    /// <summary>The Side or its partner leads the auction already.</summary>
+    AlreadyLeading = 332,
+
+    /// <summary>The Side doesn't own the Patent.</summary>
+    NotYourPatent = 333,
+
+    /// <summary>The Patent has a licence that has to end first.</summary>
+    PatentLicensed = 334,
+
+    /// <summary>A licence can only be offered to a rival that is in the match and no Branch.</summary>
+    LicenceForRivalsOnly = 335,
+
+    /// <summary>A licence may not cost that much.</summary>
+    LicenceTooDear = 336,
+
+    /// <summary>There is no such licence or offer, or no longer.</summary>
+    LicenceGone = 337,
+
+    // What single Patents let a Side do.
+
+    /// <summary>The Side has no card that lets it do that.</summary>
+    NoSuchPatent = 340,
+
+    /// <summary>The Good named for the card stays for good.</summary>
+    AlreadyNamed = 341,
+
+    /// <summary>The Side named a Good for the card too short a time ago.</summary>
+    NamingWait = 342,
+
+    /// <summary>Only a Raw resource can be named.</summary>
+    NotARawResource = 343,
+
+    /// <summary>The card runs as many buildings as it can.</summary>
+    NoMoreBuildings = 344,
+
+    /// <summary>The building needs nobody to run it, so nothing stops its people.</summary>
+    RunsByItself = 345,
+
+    /// <summary>The building can't be folded: it uses no Claim.</summary>
+    CannotFold = 346,
+
+    // Shocks.
+
+    /// <summary>The Side has no forecast of a shock. It isn't told whether somebody else has.</summary>
+    NoForecast = 350,
+
+    /// <summary>The Side has read this forecast.</summary>
+    AlreadyRead = 351,
+
     // Trays and Depots.
 
     /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>
@@ -413,6 +511,17 @@ public enum OrderRejection : ushort
 
     /// <summary>The building is no Generator, or its fire didn't go out.</summary>
     NeedsNoColdStart = 461,
+
+    // Supply.
+
+    /// <summary>Nothing more fits into the Magazines and Packs of the Units.</summary>
+    PackFull = 480,
+
+    /// <summary>No building the Unit can reach has what it lacks.</summary>
+    NoSupplyInReach = 481,
+
+    /// <summary>The building has nothing the Unit lacks.</summary>
+    NoSupplyThere = 482,
 
     // Long shifts, Tools, waste and upgrades.
 

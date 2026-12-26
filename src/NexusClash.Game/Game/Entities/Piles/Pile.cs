@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Entities.Parcels;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -18,6 +19,10 @@ public sealed partial class Pile : Node3D
     [Export] private float _fullAmount = 24f;
     [Export] private float _smallestScale = 0.6f;
     [Export] private float _largestScale = 1.4f;
+
+    /// <summary>What a stack of crates is drawn from, and where each parcel of it stands: a mesh in the Good's colour (Goods) and one that keeps its own (Body). Empty for a heap.</summary>
+    [Export] private PackedScene? _parcels;
+    [Export] private Node3D[] _stack = [];
 
     public EntityId Id { get; private set; }
     public DefinitionId Good { get; private set; }
@@ -50,6 +55,17 @@ public sealed partial class Pile : Node3D
             }
         }
 
+        if (_parcels != null)
+        {
+            foreach ((string _, Mesh mesh, bool isTinted) in ParcelMeshes.Of(_parcels, good?.Parcel ?? ParcelKind.Crate))
+            {
+                foreach (Node3D parcel in _stack)
+                {
+                    parcel.GetNode<MeshInstance3D>(isTinted ? "Goods" : "Body").Mesh = mesh;
+                }
+            }
+        }
+
         ShowView(view);
     }
 
@@ -59,5 +75,9 @@ public sealed partial class Pile : Node3D
         SecondsLeft = view.SecondsLeft;
         _place = view.Position.ToGodot();
         _heap.Scale = Vector3.One * Mathf.Clamp(Mathf.Sqrt(view.Amount / _fullAmount), _smallestScale, _largestScale);
+        for (int i = 0; i < _stack.Length; i++)
+        {
+            _stack[i].Visible = i < view.Amount;
+        }
     }
 }

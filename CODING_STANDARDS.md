@@ -85,15 +85,18 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres, each Match mode in Modes/
   Factions/     the Faction Definition Resource and each Faction's .tres
   Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
+  Cards/        the card, Scheme and shock Resources, Effects/ (one class per kind of effect), Props/ on the Map,
+                Icons/, and the cards themselves in Schemes/, Patents/ and Shocks/
   World/        match world building, lighting and Deposit spawning
-    Environments/   each Environment and its look (docs/environments.md)
+    Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
+    Exchange/       the Exchange in the middle of the Map
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
                 HumanWorker/, Guard/, Mage/
     Buildings/  Building base, ProductionBuilding, Hq/, ResourceStation/, MetalFactory/,
                 MunitionsFactory/, RobotFactory/, Turret/, ConstructionSite/,
-                ElaranHq/, House/, Barracks/, Smelter/, ManaWell/, ArcaneTower/
+                ElaranHq/, House/, Barracks/, Smelter/, ManaWell/, ArcaneTower/, WeatherVane/
     Deposits/
   Systems/
     Goods/ Orders/ Construction/ Production/ Combat/ FogOfWar/ Bot/ Lan/ Replays/
@@ -102,7 +105,8 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Kit/        theme.tres and its StyleBoxes in Theme/Common, Hud and Screens,
                 Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
-    Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/
+    Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
+                Schemes/ Auctions/ Shocks/ Effects/
     World/      health bars, placement hint chip and cursor message box
     Dialogs/    Settings/ Controls/ FieldGuide/
   Data/         catalog .tres files

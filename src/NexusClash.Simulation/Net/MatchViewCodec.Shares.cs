@@ -16,13 +16,16 @@ public static partial class MatchViewCodec
 
         foreach (SideId? holder in shares.Holders)
         {
-            writer.Write(holder);
+            // A gentleman is no Side, which is all that this can write.
+            writer.Write(holder == SideId.Neutral);
+            writer.Write(holder == SideId.Neutral ? null : holder);
         }
 
         writer.Write(shares.Prices.Open.Hundredths);
         writer.Write(shares.Prices.Held.Hundredths);
         writer.Write(shares.Prices.Sale.Hundredths);
         writer.Write(shares.WaitTicks);
+        writer.Write(shares.PricePerMille);
     }
 
     private static SideSharesView? ReadShares(PacketReader reader)
@@ -35,9 +38,10 @@ public static partial class MatchViewCodec
         var holders = new SideId?[SideShares.Total];
         for (int i = 0; i < holders.Length; i++)
         {
-            holders[i] = reader.ReadOptionalSide();
+            bool isDisguised = reader.ReadBool();
+            holders[i] = reader.ReadOptionalSide() ?? (isDisguised ? SideId.Neutral : null);
         }
 
-        return new SideSharesView([.. holders], new SharePrices(ReadCredits(reader), ReadCredits(reader), ReadCredits(reader)), reader.ReadInt32());
+        return new SideSharesView([.. holders], new SharePrices(ReadCredits(reader), ReadCredits(reader), ReadCredits(reader)), reader.ReadInt32()) { PricePerMille = reader.ReadInt32() };
     }
 }

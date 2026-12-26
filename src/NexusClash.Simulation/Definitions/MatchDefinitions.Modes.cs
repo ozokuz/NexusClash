@@ -60,11 +60,16 @@ public sealed partial class MatchDefinitions
             ValidateCarts(mode);
             ValidatePower(mode);
             ValidateWorkshops(mode);
+            ValidateSupply(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);
             ValidateNeighbourhood(mode);
             ValidateDeals(mode);
+            ValidateSchemes(mode);
+            ValidatePatents(mode);
+            ValidateShockRules(mode);
+            RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
         }
     }
@@ -90,6 +95,11 @@ public sealed partial class MatchDefinitions
             && hauled.HqHaulers <= hauled.MaxHaulers && hauled.DepotHaulers <= hauled.MaxHaulers))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" starts Depots with more haulers than they may have, or its haulers never look for a job.");
+        }
+
+        if (mode.Stores is { } robbed && !(robbed is { RaidSeconds: > 0f, RaidersPerTarget: > 0, LoadedSpeed: > 0f and <= 1f, CrateShare: >= 0f and <= 1f, CrateSeconds: > 0f }))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" has raiders who take no time, get no turn or can't walk off with anything, or crates that are gone at once.");
         }
     }
 

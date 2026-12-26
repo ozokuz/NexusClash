@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
 
@@ -8,6 +9,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
 {
     private EntityId _building = building;
     private SideId _side = side;
+    private readonly List<(EntityId Crate, long Until)> _unreachableCrates = [];
     private Vector3 _position = position;
     private TraySize _size;
     private bool _isStation;
@@ -18,10 +20,25 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public EntityId Building => _building;
     public SideId Side => _side;
     public Vector3 Position => _position;
+
+    /// <summary>It has another owner, who finds it as it is.</summary>
+    public void PassTo(SideId side) => _side = side;
+
+    /// <summary>It stands at <paramref name="position"/> now, where nobody has looked for a way to it yet.</summary>
+    public void MoveTo(Vector3 position)
+    {
+        _position = position;
+        _unreachableUntil = 0;
+        _unreachableCrates.Clear();
+    }
+
     public TraySize Size { get => _size; set => _size = value; }
 
     /// <summary>True for a Station: Workers put what they gathered into its Out-tray.</summary>
     public bool IsStation { get => _isStation; set => _isStation = value; }
+
+    /// <summary>True for a Depot at the front: its haulers bring what fighters need before anything else.</summary>
+    public bool IsFront { get; set; }
 
     /// <summary>How many Workers its Side wants to haul for it; means nothing without a <see cref="Depot"/>.</summary>
     public int Haulers { get => _haulers; set => _haulers = value; }
@@ -52,7 +69,10 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         _ => Site,
     };
 
-    public void Walk(IStateWalker walker, int goodCount)
+    /// <param name="walker">Reads or writes it.</param>
+    /// <param name="goodCount">How many Goods the match has.</param>
+    /// <param name="hasFronts">Whether a Depot can be at the front in this Match mode; in any other that is no part of the state.</param>
+    public void Walk(IStateWalker walker, int goodCount, bool hasFronts)
     {
         int id = _building.Value;
         walker.Walk(ref id);
@@ -68,11 +88,45 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         walker.Walk(ref _haulers);
         walker.Walk(ref _unreachableUntil);
         WalkKeeps(walker, goodCount);
+        if (hasFronts)
+        {
+            bool isFront = IsFront;
+            walker.Walk(ref isFront);
+            IsFront = isFront;
+        }
+
+        WalkUnreachableCrates(walker);
         InTray = Walk(walker, InTray, StoreRole.InTray, goodCount);
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
         Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
         Site = Walk(walker, Site, StoreRole.Site, goodCount);
         Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
+    }
+
+    /// <summary>True while haulers of this Depot leave <paramref name="crate"/> alone, as one of them found no way to it a while ago.</summary>
+    public bool IsOutOfReach(EntityId crate, long tick) => _unreachableCrates.Exists(each => each.Crate == crate && tick < each.Until);
+
+    /// <summary>Has haulers of this Depot leave <paramref name="crate"/> alone until tick <paramref name="until"/>.</summary>
+    public void NoteOutOfReach(EntityId crate, long until, long tick)
+    {
+        _unreachableCrates.RemoveAll(each => each.Crate == crate || tick >= each.Until);
+        _unreachableCrates.Add((crate, until));
+    }
+
+    private void WalkUnreachableCrates(IStateWalker walker)
+    {
+        int count = _unreachableCrates.Count;
+        walker.Walk(ref count);
+        for (int i = 0; i < count; i++)
+        {
+            (int crate, long until) = walker.IsReading ? default : (_unreachableCrates[i].Crate.Value, _unreachableCrates[i].Until);
+            walker.Walk(ref crate);
+            walker.Walk(ref until);
+            if (walker.IsReading)
+            {
+                _unreachableCrates.Add((new EntityId(crate), until));
+            }
+        }
     }
 
     private void WalkKeeps(IStateWalker walker, int goodCount)

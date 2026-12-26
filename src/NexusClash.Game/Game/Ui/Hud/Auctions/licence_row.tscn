@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Auctions/LicenceRow.cs" id="row"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="LicenceRow" type="HBoxContainer" node_paths=PackedStringArray("_text", "_offer", "_rivalButton", "_priceText", "_actButton", "_endButton")]
+visible = false
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("row")
+_text = NodePath("Text")
+_offer = NodePath("Offer")
+_rivalButton = NodePath("Offer/Rival")
+_priceText = NodePath("Offer/Price")
+_actButton = NodePath("Act")
+_endButton = NodePath("End")
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Offer" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Rival" parent="Offer" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(58, 22)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Offer/Rival/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Orange"
+
+[node name="Less" parent="Offer" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(20, 22)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Offer/Less/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "-"
+
+[node name="Price" type="Label" parent="Offer"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+horizontal_alignment = 1
+
+[node name="More" parent="Offer" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(20, 22)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Offer/More/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "+"
+
+[node name="Act" parent="." instance=ExtResource("btn")]
+custom_minimum_size = Vector2(54, 22)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Act/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Offer"
+
+[node name="End" parent="." instance=ExtResource("btn")]
+custom_minimum_size = Vector2(58, 22)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="End/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "End"
+
+[connection signal="pressed" from="Offer/Rival" to="." method="OnRivalPressed"]
+[connection signal="pressed" from="Offer/Less" to="." method="OnLessPressed"]
+[connection signal="pressed" from="Offer/More" to="." method="OnMorePressed"]
+[connection signal="pressed" from="Act" to="." method="OnActPressed"]
+[connection signal="pressed" from="End" to="." method="OnEndPressed"]
+
+[editable path="Offer/Rival"]
+[editable path="Offer/Less"]
+[editable path="Offer/More"]
+[editable path="Act"]
+[editable path="End"]
