@@ -464,45 +464,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Ground height of the Map under <paramref name="point"/>; 0 without a Map.</summary>
-    public float GroundHeightAt(Vector3 point) => Map?.Terrain.HeightAt(point) ?? 0f;
-
-    /// <summary>
-    /// The navmesh point nearest <paramref name="point"/>, when it lies within
-    /// <paramref name="maxSampleDistance"/> across the ground.
-    /// </summary>
-    /// <param name="closed">What <see cref="ClosedTo"/> says for whoever wants to stand there.</param>
-    public bool TrySampleNavMesh(Vector3 point, float maxSampleDistance, out Vector3 sampled, ushort closed = 0)
-    {
-        sampled = point;
-        float vertical = SimMath.Max(maxSampleDistance, 2.5f);
-        if (!Pathfinder.TryFindNearestPoint(point, out Vector3 nearest, new Vector3(maxSampleDistance, vertical, maxSampleDistance), closed))
-        {
-            return false;
-        }
-
-        if (UnitMover.FlatDistance(nearest, point) > maxSampleDistance)
-        {
-            return false;
-        }
-
-        sampled = nearest;
-        return true;
-    }
-
-    /// <summary>The corners of the path from <paramref name="from"/> to <paramref name="to"/>; empty when there is none.</summary>
-    public Vector3[] FindPath(Vector3 from, Vector3 to, ushort closed = 0)
-    {
-        IReadOnlyList<Vector3> corners = Pathfinder.FindPath(from, to, closed).Corners;
-        var path = new Vector3[corners.Count];
-        for (int i = 0; i < corners.Count; i++)
-        {
-            path[i] = corners[i];
-        }
-
-        return path;
-    }
-
     /// <summary>
     /// True when Unit <paramref name="id"/> is Idle: alive, no current Order, an empty Order queue,
     /// not charging or firing at anything, and not recovering health at an HQ.
