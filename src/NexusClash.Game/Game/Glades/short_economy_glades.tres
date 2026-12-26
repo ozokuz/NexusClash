@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="GladesDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladesDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeSetDefinition.cs" id="set"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="places"]
+[ext_resource type="Script" path="res://Game/Glades/GladeSurveyDefinition.cs" id="answer"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/thicket.tres" id="thicket"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/rockfall.tres" id="rockfall"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/warm_stove_short.tres" id="warm_stove_short"]
+
+[sub_resource type="Resource" id="places_0"]
+script = ExtResource("places")
+Use = "quiet_glade"
+Sharing = 0
+Sets = 5
+LeastSets = 2
+Cells = 12
+ClearCells = 1
+UnfairPerMille = 200
+LeastWayPerMille = 250
+MostWayPerMille = 1000
+LeastSpacing = 16
+
+[sub_resource type="Resource" id="set_0"]
+script = ExtResource("set")
+Danger = 1
+Places = SubResource("places_0")
+Ring = 3
+Few = 3
+Many = 7
+
+[sub_resource type="Resource" id="answer"]
+script = ExtResource("answer")
+FirstSeconds = 120
+EverySeconds = 120
+NoticeSeconds = 60
+StaySeconds = 90
+OpenSeconds = 20
+TurnSeconds = 20
+MostAnswers = 2
+CartLoad = 20
+QuietSeconds = 10
+ClearBeforeBellSeconds = 60
+
+[resource]
+script = ExtResource("1")
+Sets = [SubResource("set_0")]
+Covers = [ExtResource("thicket"), ExtResource("rockfall")]
+Catalogue = [ExtResource("warm_stove_short")]
+Survey = SubResource("answer")
