@@ -119,21 +119,21 @@ public sealed partial class SelectionPanelView
         RefreshNow();
     }
 
-    /// <summary>Who is inside a building and what they do there: "Inside 2/4", then a line for each Unit; null for a building nobody enters, and for one with a crew, which has its own section.</summary>
+    /// <summary>Who is inside a building and what they do there: "Inside 2/4", then a line for each Unit; null for a building nobody enters, and for one with a crew or only places for a Storm, which have their own section.</summary>
     private string? InteriorText(InteriorView? interior)
     {
-        if (interior is null or { CrewSpeed: not null })
+        if (interior is null or { CrewSpeed: not null } or { Places: 0 })
         {
             return null;
         }
 
-        StringBuilder text = new($"Inside {interior.Units.Count}/{interior.Places}");
+        StringBuilder text = new($"Inside {interior.Units.Count(unit => !unit.IsSheltering)}/{interior.Places}");
         if (interior.IsClosed)
         {
             text.Append($"\n{ClosedText()}");
         }
 
-        foreach (InsideUnitView unit in interior.Units)
+        foreach (InsideUnitView unit in interior.Units.Where(unit => !unit.IsSheltering))
         {
             text.Append($"\n{NameOf(unit.Definition)}");
             if (unit.Job is DefinitionId job)

@@ -109,6 +109,13 @@ public sealed partial class Building
         if (upgrade != null || isFolded)
         {
             _upgradeVisuals ??= UpgradeVisuals.Create(this, _footprintSize);
+            if (Definition?.Shelter != null)
+            {
+                // It has a model of its own for when it is Bigger.
+                _upgradeVisuals.ShowScaffold(isFolded || upgrade is { IsClosed: true });
+                return;
+            }
+
             _upgradeVisuals.Show(upgrade, isFolded, _operationalVisuals, stretches: Config is { Mode: DefinitionId mode } && MatchConfig.FindMode(mode)?.Economy != null);
         }
         else if (_upgradeVisuals != null)

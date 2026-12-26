@@ -466,6 +466,11 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
+            if (!altHeld && !shiftHeld && TryRightClickShelter(hitBuilding))
+            {
+                return;
+            }
+
             if (TryRightClickCarry(hitBuilding, altHeld, shiftHeld))
             {
                 return;
