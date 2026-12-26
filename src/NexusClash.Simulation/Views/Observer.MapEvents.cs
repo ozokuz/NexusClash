@@ -1,6 +1,7 @@
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Stories;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
 
@@ -35,8 +36,7 @@ public static partial class Observer
             EventSeed = match.Outcome.IsOver ? match.Settings.EventSeed : null,
             SpareClaims = match.SpareClaims.Count,
             SpareClaimPrice = match.SpareClaims.Price,
-            Story = match.Story is Story story && match.StoryOfMatch is StoryRules chain
-                ? new StoryView(chain.Id, story.Step, [chain.First, .. chain.Later.Distinct()], [.. story.Notes], story.Owner, story.Seen.Unit, story.Seen.Hungry) : null,
+            Story = StoryOf(match, seat),
             Open = match.LongEvents is not LongEventState open ? null : new OpenCountryView(
                 [.. open.Rings.Select(ring => new RingView(ring.Center, ring.Radius, ring.IsArena, ring.Until == 0 ? 0f : SecondsUntil(match, ring.Until)))],
                 [.. open.Renown],
@@ -44,6 +44,23 @@ public static partial class Observer
             {
                 WinsIn = match.RenownRule == null ? [] : [.. MatchFormats.Sides(match.Settings.Format).Select(match.RenownWinsIn)],
             },
+        };
+    }
+
+    /// <summary>The chain that has begun. What only it knows, such as whether an heir is one, isn't in here.</summary>
+    private static StoryView? StoryOf(Match match, SideId? seat)
+    {
+        if (match.Story is not Story story || match.StoryOfMatch is not StoryRules chain)
+        {
+            return null;
+        }
+
+        StoryView view = new(chain.Id, story.Step, [chain.First, .. chain.Later.Distinct()], [.. story.Notes], story.Owner, story.Seen.Unit, story.Seen.Hungry);
+        return story is not HeirStory heir ? view : view with
+        {
+            Sides = [.. MatchFormats.Sides(match.Settings.Format).Select(side => new StorySideView(heir.TitlesOf(side), heir.TaxPaidBy(side), heir.TaxGotBy(side)))],
+            HasCrowns = heir.HasCrowns,
+            Foreseen = heir.Owner is SideId host && seat is SideId player && match.Control.MayOrder(player, host) ? heir.Foreseen : null,
         };
     }
 

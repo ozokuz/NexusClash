@@ -170,6 +170,11 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.Thanks, thanks));
         }
 
+        if (_story?.IsProud(side) == true)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Title, 1));
+        }
+
         int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
         bool isBest = (hasMore || hasAll) && missing == 0 && mood.LeftOutside == 0;
         if (isBest && !hasMore)

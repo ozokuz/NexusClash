@@ -261,10 +261,4 @@ internal sealed class EggStory(EggStoryRules rules) : Story
         WalkSides(walker, Owners);
         WalkSides(walker, Bold);
     }
-
-    private static void WalkSides(IStateWalker walker, List<SideId> sides) => Match.WalkList<SideId>(walker, sides, side =>
-    {
-        walker.Walk(ref side);
-        return side;
-    });
 }

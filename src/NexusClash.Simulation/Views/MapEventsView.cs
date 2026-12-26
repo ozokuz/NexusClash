@@ -42,7 +42,23 @@ public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<Event
 /// <param name="Owner">In whose hands it is now; null for nobody's.</param>
 /// <param name="Unit">What of it lives on the Map between its steps; none for nothing.</param>
 /// <param name="Hungry">How many cycles that went without enough to eat.</param>
-public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId> Steps, ValueList<StoryNote> Notes, SideId? Owner, EntityId Unit, int Hungry);
+public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId> Steps, ValueList<StoryNote> Notes, SideId? Owner, EntityId Unit, int Hungry)
+{
+    /// <summary>How each Side stands in it, in the order of the Sides; empty in a story that counts nothing.</summary>
+    public ValueList<StorySideView> Sides { get; init; } = [];
+
+    /// <summary>True once each Side has a crown of paper.</summary>
+    public bool HasCrowns { get; init; }
+
+    /// <summary>The event that comes after the next one, as a guest told their host: a secret of that Side. Null for everybody else.</summary>
+    public DefinitionId? Foreseen { get; init; }
+}
+
+/// <summary>What a Side has of a chain of events, for everybody.</summary>
+/// <param name="Titles">How many titles it was given or bought.</param>
+/// <param name="TaxPaid">How many crates its Carts gave to the ruler of the roads.</param>
+/// <param name="TaxGot">How many of those it got.</param>
+public readonly record struct StorySideView(int Titles, int TaxPaid, int TaxGot);
 
 /// <summary>Rings, Renown and Carts of Map events in open country.</summary>
 /// <param name="Rings">For everybody.</param>

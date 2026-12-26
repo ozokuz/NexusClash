@@ -108,7 +108,7 @@ public sealed partial class Match
             _planEventAt = _tick;
         }
 
-        if (_event == null && _tick >= _planEventAt)
+        if (_event == null && _tick >= _planEventAt && !NobodyComes)
         {
             _event = PlanEvent(rules);
             _planEventAt = _tick + TicksOf(rules.Times.EverySeconds);
@@ -127,6 +127,7 @@ public sealed partial class Match
         TickDeliveries();
         TickEventCountry();
         TickPeoples();
+        Foresee();
         TickStory();
         if (_event is not MapEventRun run || _tick < run.CallAt)
         {

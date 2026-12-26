@@ -66,7 +66,7 @@ public sealed partial class Match : IEventHost
 
     void IEventHost.GiveGoods(SideId side, DefinitionId good, int amount)
     {
-        if (_market!.Trades(good))
+        if (_market?.Trades(good) == true)
         {
             NoteBought(side, good, amount, PlainCostOf(good, amount));
         }

@@ -43,6 +43,11 @@ public sealed partial class Match : IPeopleHost
     internal T? GiftOf<T>(SideId side)
         where T : PeopleGift
     {
+        if (NobodyComes)
+        {
+            return null;
+        }
+
         foreach (PeopleState people in _peoples)
         {
             if (people.Flag == side && people.Gift<T>() is T gift)

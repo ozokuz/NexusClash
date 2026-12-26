@@ -47,18 +47,18 @@ internal static class TestCarts
         return depot;
     }
 
-    public static EntityId Draw(Match match, EntityId from, EntityId to, DefinitionId good, DefinitionId? back = null, int carts = 1)
+    public static EntityId Draw(Match match, EntityId from, EntityId to, DefinitionId good, DefinitionId? back = null, int carts = 1, SideId side = SideId.Cyan)
     {
-        OrderOutcome drawn = TestMatches.Order(match, SideId.Cyan, MatchOrder.DrawLine(SideId.Cyan, from, to, good));
+        OrderOutcome drawn = TestMatches.Order(match, side, MatchOrder.DrawLine(side, from, to, good));
         Assert.True(drawn.Succeeded, $"No line: {drawn.Rejection}.");
         if (back != null)
         {
-            TestMatches.Order(match, SideId.Cyan, MatchOrder.SetLineReturn(SideId.Cyan, drawn.Created, back));
+            TestMatches.Order(match, side, MatchOrder.SetLineReturn(side, drawn.Created, back));
         }
 
         if (carts != 1)
         {
-            TestMatches.Order(match, SideId.Cyan, MatchOrder.ForBuilding(MatchOrderKind.SetLineCarts, SideId.Cyan, drawn.Created, carts));
+            TestMatches.Order(match, side, MatchOrder.ForBuilding(MatchOrderKind.SetLineCarts, side, drawn.Created, carts));
         }
 
         return drawn.Created;

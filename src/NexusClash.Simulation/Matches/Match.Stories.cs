@@ -4,7 +4,10 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Stories;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -17,6 +20,9 @@ public sealed partial class Match
 {
     /// <summary>How far from a building of a sheltered town no Storm reaches yet, in metres.</summary>
     private const float ShelterReach = 20f;
+
+    /// <summary>The number of the stream that decides about the story, where no event has one.</summary>
+    private const int StoryStream = -1;
 
     private Story? _story;
     private StoryRules? _storyRules;
@@ -59,6 +65,50 @@ public sealed partial class Match
         }
 
         return felled.Length;
+    }
+
+    MatchRandom IEventHost.StoryRandom => MatchRandom.ForMapEvent(Settings.EventSeed, StoryStream);
+
+    Vector3? IEventHost.FairestSettlement
+    {
+        get
+        {
+            Vector3? fairest = null;
+            float least = float.MaxValue;
+            foreach (PeopleState people in _peoples)
+            {
+                Vector3 place = _eventGrounds[people.Ground].Position;
+                float[] ways = [.. _sides.Where(side => !IsOutOfPlay(side)).Select(((IEventHost)this).HomeOf).OfType<Vector3>().Select(home => UnitMover.FlatDistance(home, place))];
+                if (ways.Length > 0 && ways.Max() - ways.Min() is float unfair && unfair < least)
+                {
+                    // Beside its wall, not in it.
+                    (fairest, least) = (place + new Vector3(0f, 0f, (_eventGrounds[people.Ground].Size.Y * 0.5f) + 1.5f), unfair);
+                }
+            }
+
+            return fairest;
+        }
+    }
+
+    void IEventHost.KeepAway(int weatherCycles) => _long!.NobodyComesUntil = _tick + (weatherCycles * CycleTicks);
+
+    /// <summary>True while nobody from outside comes to trade, to ask or to give.</summary>
+    private bool NobodyComes => _long != null && _tick < _long.NobodyComesUntil;
+
+    /// <summary>
+    /// What <paramref name="cart"/> puts down after the ruler of the roads took a part of it, which lies with a supporter at once. What it brings for a deal or to an event is left alone: those were promised whole.
+    /// </summary>
+    private Haul PayRoadTax(LocalStores stores, CartState cart, Haul haul)
+    {
+        if (_story is not HeirStory heir || _offers?.DealOf(cart.Line) != null || heir.Tax(this, cart.Side, haul.Good, haul.Amount) is not (int crates, SideId to))
+        {
+            return haul;
+        }
+
+        stores.Shorten(cart.Id, crates);
+        cart.SetLoad(haul.Good, cart.Amount - crates);
+        stores.PutAway(to, GoodsContext.SideWide, haul.Good, crates);
+        return stores.HaulOf(cart.Id)!.Value;
     }
 
     /// <summary>Has the match be where <paramref name="next"/> comes, a step of one of its stories: for tests, tools and stagings.</summary>
