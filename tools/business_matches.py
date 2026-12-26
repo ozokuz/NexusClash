@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterable
 from statistics import mean
 from typing import Any
 
+from deal_matches import format_dealings
 from profile_sim import render_table
 
 CHARACTERS = ["miller", "shark", "gambler", "gossip"]
@@ -154,6 +155,8 @@ def format_business_report(matches: list[Match]) -> str:
             parts.append(
                 render_table(["Free-for-alls", "Won", "Of matches", ""], rows, right_align={1, 2})
             )
+        if all("dealings" in side for match in own for side in match["sides"]):
+            parts.append(format_dealings(groups))
         idle = untraded(own)
         never = [good for good, count in idle.items() if count == len(own)]
         seldom = [f"{g} {c}/{len(own)}" for g, c in idle.most_common() if len(own) > c > 0]

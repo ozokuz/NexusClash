@@ -209,6 +209,81 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>What a Bot has to have to put into a Share it doesn't need, in thousandths of its price.</summary>
     [Export] public int InvestmentReservePerMille { get; set; }
 
+    /// <summary>How often a Bot looks round for cards, Tells, auctions and forecasts, in seconds.</summary>
+    [Export] public float LookSeconds { get; set; }
+
+    /// <summary>How long a Bot takes at least to find a Tell it finds, in seconds.</summary>
+    [Export] public int TellLeastSeconds { get; set; }
+
+    /// <summary>How long it takes at most, in seconds. Some Tells are gone by then.</summary>
+    [Export] public int TellMostSeconds { get; set; }
+
+    /// <summary>For how long at least a Bot believes a price somebody moved, or news that isn't true, in seconds.</summary>
+    [Export] public int DoubtLeastSeconds { get; set; }
+
+    /// <summary>For how long it believes that at most, in seconds.</summary>
+    [Export] public int DoubtMostSeconds { get; set; }
+
+    /// <summary>How long a Bot takes at least to answer something done to it, to top a bid or to cover a building, in seconds.</summary>
+    [Export] public int AnswerLeastSeconds { get; set; }
+
+    /// <summary>How long it takes at most, in seconds. More than an auction leaves for the next bid would lose every lot.</summary>
+    [Export] public int AnswerMostSeconds { get; set; }
+
+    /// <summary>What a loss of the rival that is worth most counts for to a Bot, in thousandths, while there is more than one rival. That of its only rival, or of the one it is buying out, counts in full.</summary>
+    [Export] public int LeaderHarmPerMille { get; set; }
+
+    /// <summary>The same for a loss of any other rival.</summary>
+    [Export] public int OthersHarmPerMille { get; set; }
+
+    /// <summary>How much of what a rival's factory could make a Bot reckons that it makes, in thousandths: nobody sees who works inside.</summary>
+    [Export] public int RivalPacePerMille { get; set; }
+
+    /// <summary>What a Bot reckons it is worth to read a rival's books, in Credits.</summary>
+    [Export] public int ReadGain { get; set; }
+
+    /// <summary>What a Bot reckons a gate takes from each building of a rival whose Freight passes it, in Credits.</summary>
+    [Export] public int TollGain { get; set; }
+
+    /// <summary>What it is worth to a Bot that nobody sees who bought a Share, in thousandths of its price.</summary>
+    [Export] public int StrawPerMille { get; set; }
+
+    /// <summary>How likely a Bot thinks a Scheme on its best factory is while others hold some, in thousandths.</summary>
+    [Export] public int GuardPerMille { get; set; }
+
+    /// <summary>For how long a Bot thinks that a Scheme somebody bought is still in a pocket, in seconds.</summary>
+    [Export] public int SchemeMemorySeconds { get; set; }
+
+    /// <summary>How long a Bot holds a Scheme before it plays it for whatever it is worth, in seconds.</summary>
+    [Export] public int SchemeHurrySeconds { get; set; }
+
+    /// <summary>What covering a building has to save, in thousandths of what it costs.</summary>
+    [Export] public int CoverGainPerMille { get; set; }
+
+    /// <summary>A Bot pays to read a forecast when this many times the fee is at stake for it.</summary>
+    [Export] public int ReadForecastTimes { get; set; }
+
+    /// <summary>How long before a shock a Bot trades on it, in seconds.</summary>
+    [Export] public int ShockTradeSeconds { get; set; }
+
+    /// <summary>For how many minutes at most a Bot reckons with what a Patent brings.</summary>
+    [Export] public int PatentMinutes { get; set; }
+
+    /// <summary>How long before an auction a Bot starts to keep Credits for it, in seconds.</summary>
+    [Export] public int SaveForLotSeconds { get; set; }
+
+    /// <summary>What a Bot asks for a licence each time.</summary>
+    [Export] public int LicenceCredits { get; set; }
+
+    /// <summary>What a Bot thinks it is worth a minute to hear the news before others.</summary>
+    [Export] public int EarlyNewsCredits { get; set; }
+
+    /// <summary>How many of its Shares a Bot reckons rivals take from it, when it thinks about a Patent that makes them dearer.</summary>
+    [Export] public int SharesTaken { get; set; }
+
+    /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
+    [Export] public int VisitSeconds { get; set; }
+
     /// <summary>The characters a Bot can have, in the order Match setup shows them.</summary>
     [Export] public BotCharacterDefinition[] Characters { get; set; } = [];
 
@@ -281,6 +356,31 @@ public sealed partial class BusinessBotDefinition : Resource
         SmallSharePerMille = SmallSharePerMille,
         RescueLastSeconds = RescueLastSeconds,
         InvestmentReservePerMille = InvestmentReservePerMille,
+        LookSeconds = LookSeconds,
+        TellLeastSeconds = TellLeastSeconds,
+        TellMostSeconds = TellMostSeconds,
+        DoubtLeastSeconds = DoubtLeastSeconds,
+        DoubtMostSeconds = DoubtMostSeconds,
+        AnswerLeastSeconds = AnswerLeastSeconds,
+        AnswerMostSeconds = AnswerMostSeconds,
+        LeaderHarmPerMille = LeaderHarmPerMille,
+        OthersHarmPerMille = OthersHarmPerMille,
+        RivalPacePerMille = RivalPacePerMille,
+        ReadGain = ReadGain,
+        TollGain = TollGain,
+        StrawPerMille = StrawPerMille,
+        GuardPerMille = GuardPerMille,
+        SchemeMemorySeconds = SchemeMemorySeconds,
+        SchemeHurrySeconds = SchemeHurrySeconds,
+        CoverGainPerMille = CoverGainPerMille,
+        ReadForecastTimes = ReadForecastTimes,
+        ShockTradeSeconds = ShockTradeSeconds,
+        PatentMinutes = PatentMinutes,
+        SaveForLotSeconds = SaveForLotSeconds,
+        LicenceCredits = LicenceCredits,
+        EarlyNewsCredits = EarlyNewsCredits,
+        SharesTaken = SharesTaken,
+        VisitSeconds = VisitSeconds,
         Characters = [.. Characters.Select(character => character.ToRecord())],
     };
 }

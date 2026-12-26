@@ -85,7 +85,7 @@ public static class GameReplays
     private const int EconomySince = 94;
 
     /// <summary>The first one whose Replays say whether there are Schemes, Patents and shocks.</summary>
-    private const int CardSwitchesSince = 105;
+    private const int CardSwitchesSince = 106;
 
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 

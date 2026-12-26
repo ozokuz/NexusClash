@@ -21,6 +21,7 @@ internal sealed class WorkDirector
     private readonly Dictionary<EntityId, int> _jobOf = [];
     private readonly HashSet<Vector3> _looked = [];
     private readonly Dictionary<EntityId, double> _toggled = [];
+    private readonly Dictionary<EntityId, double> _readsUntil = [];
     private WorkPlan? _plan;
     private WorkPlan? _now;
     private EntityId _scout;
@@ -29,6 +30,9 @@ internal sealed class WorkDirector
 
     /// <summary>What the bases make and use a minute as the Workers stand now.</summary>
     public WorkPlan Now => _now ?? throw new InvalidOperationException("Nobody was given work yet.");
+
+    /// <summary>What one more or one less Worker makes a minute, as far as they are all well placed.</summary>
+    public double LastHand => _plan?.LastHand ?? 0d;
 
     /// <summary>The jobs in what stands.</summary>
     public IReadOnlyList<Job> Jobs => _jobs;
@@ -98,13 +102,14 @@ internal sealed class WorkDirector
     }
 
     /// <summary>The Worker of <paramref name="home"/> best sent to <paramref name="point"/>: a free one, or else one that gathers; null when nobody can go.</summary>
-    public UnitState? Nearest(BusinessWorld world, OwnBase home, Vector3 point)
+    /// <param name="onlyUnladen">Leaves out those that carry something: were its Station gone when they come back, they could do nothing with it, and no other work either.</param>
+    public UnitState? Nearest(BusinessWorld world, OwnBase home, Vector3 point, bool onlyUnladen = false)
     {
         UnitState? nearest = null;
         float best = float.PositiveInfinity;
         foreach (UnitState worker in home.Workers)
         {
-            if (!worker.Inside.IsNone || IsOnErrand(world, worker))
+            if (!worker.Inside.IsNone || IsOnErrand(world, worker) || (onlyUnladen && worker.Gathering!.HasCargo))
             {
                 continue;
             }
@@ -120,9 +125,22 @@ internal sealed class WorkDirector
         return nearest;
     }
 
-    /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race or a look around.</summary>
+    /// <summary>Sends a Worker to stand at <paramref name="place"/> for <paramref name="seconds"/> besides the way there; false when nobody can go.</summary>
+    public bool SendReader(BusinessWorld world, Vector3 place, double seconds)
+    {
+        if (Nearest(world, world.Home, place, onlyUnladen: true) is not UnitState reader || !world.Does(MatchOrder.GroupMove(MatchOrderKind.Move, reader.Side, [reader.Id], place, -1f, 0.5f)))
+        {
+            return false;
+        }
+
+        _readsUntil[reader.Id] = world.Seconds + seconds + (BotWorld.HorizontalDistance(reader.Position, place) * 1.5d / world.Home.WorkerSpeed);
+        return true;
+    }
+
+    /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race, something to read or a look around.</summary>
     public bool IsOnErrand(BusinessWorld world, UnitState worker) =>
-        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null;
+        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null
+        || (_readsUntil.TryGetValue(worker.Id, out double until) && world.Seconds < until);
 
     private bool IsFree(BusinessWorld world, UnitState worker) => PlaceOf(worker).IsNone && !IsOnErrand(world, worker);
 
@@ -167,8 +185,19 @@ internal sealed class WorkDirector
         for (int i = 0; i < _jobs.Count; i++)
         {
             Job job = _jobs[i];
-            if (!job.RunsItself || world.Match.GetBuilding(job.Building).AutomaticFactory is not { } factory)
+            if (world.Match.GetBuilding(job.Building).AutomaticFactory is not { } factory)
             {
+                continue;
+            }
+
+            if (!job.RunsItself)
+            {
+                // It ran without a crew until lately.
+                if (factory.IsPaused && _toggled.Remove(job.Building))
+                {
+                    world.Submit(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, job.Side, job.Building, 0));
+                }
+
                 continue;
             }
 

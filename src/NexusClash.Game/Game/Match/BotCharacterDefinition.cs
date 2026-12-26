@@ -72,6 +72,30 @@ public sealed partial class BotCharacterDefinition : Resource
     /// <summary>For how long it holds on to such Goods, in seconds.</summary>
     [Export] public int RumourSeconds { get; set; }
 
+    /// <summary>How many of a thousand Tells it finds.</summary>
+    [Export] public int TellPerMille { get; set; }
+
+    /// <summary>How many Schemes it wants to hold; 0 when it buys none.</summary>
+    [Export] public int MostSchemes { get; set; }
+
+    /// <summary>From when on it buys them, in seconds of match time.</summary>
+    [Export] public int SchemesFromSeconds { get; set; }
+
+    /// <summary>How long it waits from one Scheme it plays to the next, in seconds, give or take a third.</summary>
+    [Export] public int SchemePauseSeconds { get; set; }
+
+    /// <summary>How highly it thinks of what a Scheme does, in thousandths of what that is worth.</summary>
+    [Export] public int SchemeNervePerMille { get; set; }
+
+    /// <summary>The most of what it lets itself spend that it pays for one Scheme, in thousandths.</summary>
+    [Export] public int SchemePursePerMille { get; set; }
+
+    /// <summary>How far it bids for a lot, in thousandths of what that is worth to it.</summary>
+    [Export] public int BidPerMille { get; set; }
+
+    /// <summary>The most Credits it puts into Goods that a shock will make dearer, or that a rumour makes cheap; 0 when it leaves that alone.</summary>
+    [Export] public int ShockCredits { get; set; }
+
     public BotCharacterRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
@@ -94,5 +118,13 @@ public sealed partial class BotCharacterDefinition : Resource
         MostRunners = MostRunners,
         RumourCredits = RumourCredits,
         RumourSeconds = RumourSeconds,
+        TellPerMille = TellPerMille,
+        MostSchemes = MostSchemes,
+        SchemesFromSeconds = SchemesFromSeconds,
+        SchemePauseSeconds = SchemePauseSeconds,
+        SchemeNervePerMille = SchemeNervePerMille,
+        SchemePursePerMille = SchemePursePerMille,
+        BidPerMille = BidPerMille,
+        ShockCredits = ShockCredits,
     };
 }

@@ -769,13 +769,21 @@ Numbers are tunable. The table shows the first try.
 
 A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn. The Host picks one for each Bot's Seat or leaves it to chance, and everyone sees its name.
 
-All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking.
+All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking. It also never folds up a building, so it doesn't bid on Folding Walls, and it builds no Weather Vane.
+
+What it does with secrets, news and lots:
+
+- **It knows what you would know in its Seat.** It sees that something was sold at the Back Market, not to whom. It takes a false price or a rumour for true until it has had time to doubt it, 8 to 25 seconds, unless it finds the Tell first.
+- **It misses things.** Whether it finds a Tell is a throw of the dice for each one: the Gossip finds most, the Gambler few. What it finds and answers takes it a few seconds, as it would you.
+- **It goes and looks.** Now and then one of its Workers walks past a rival's HQ. That is how it learns what is worth a Strike.
+- **It trades before a shock.** It sells what will get cheaper, buys what will get dearer, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
+- **It bids what a lot is worth to it now.** So a Patent for Debt goes to whoever owes the most. A licence goes to the poorest rival, and never to an only one.
 
 ### The Miller
 
 A patient Bot that believes in Bread, and is sad that this mode has only Rations.
 
-- **Plays:** full chains, few Schemes, and after minute 6 no new Debt for its base. It still borrows to buy somebody out or to stay its own. Buys its own Shares when it has nothing better to do.
+- **Plays:** full chains, few Schemes and none before minute 7, and after minute 6 no new Debt for its base. It still borrows to buy somebody out or to stay its own. Buys its own Shares when it has nothing better to do.
 - **You notice it by:** automatic lines that sell in lots of five, every ten seconds, like a clock.
 - **Beat it by:** its habits. It always buys the same inputs. Empty that shelf, and the clock stops.
 
@@ -791,8 +799,8 @@ It doesn't want to make anything. It wants to own things that others made.
 
 This one lives behind the Back Market and knows everybody.
 
-- **Until there are secrets:** it buys what a contract, a Trader or an empty Shelf will soon make dear, sends the most Workers to landings, and stops other people's buyouts.
-- **Plays:** always has two Schemes. Uses them when a building of yours is busiest, and likes to blame it on the third Side.
+- **Plays:** has two Schemes in its pocket whenever it can, from minute 2:30. Uses them on the building of yours that earns the most, or on the Goods it is about to trade. In a match of three or more it is easy to blame somebody else.
+- **Besides that:** it buys what a contract, a Trader or an empty Shelf will soon make dear, sends the most Workers to landings, and stops other people's buyouts.
 - **You notice it by:** "sold at the Back Market" on the ticker every ninety seconds.
 - **Beat it by:** finding Tells. Each one you click takes money from it. An Inspector is nearly always right about this Bot, and a Watchman ruins its evening.
 

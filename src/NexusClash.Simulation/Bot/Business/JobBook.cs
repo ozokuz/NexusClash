@@ -23,9 +23,10 @@ internal static class JobBook
             }
 
             int times = building.Works.IsBigger || (planned && building.Works.IsEnlarged) ? world.Economy.Bigger?.Times ?? 1 : 1;
-            if (JobIn(world, home, building, times, null) is Job job)
+            double speed = planned ? 1d : world.Sight.SpeedOf(building.Id);
+            if (speed > 0d && JobIn(world, home, building, times, null) is Job job)
             {
-                jobs.Add(job);
+                jobs.Add(speed == 1d ? job : job.At(speed));
             }
         }
     }
@@ -57,7 +58,8 @@ internal static class JobBook
         CrewRecord? crew = world.Match.Definitions.CrewOf(home.Faction, record.Id) ?? (building.IsNone ? null : world.Match.CrewOf(world.Match.GetBuilding(building)));
         double each = 1d;
         int most = 1;
-        if (crew != null)
+        bool runsItself = crew == null || (!building.IsNone && world.Match.RunsByItself(world.Match.GetBuilding(building)));
+        if (!runsItself)
         {
             if (home.Workers.Count == 0 || world.Match.Definitions.CrewMemberOf(home.Faction, record, home.Workers[0].Definition) is not CrewMemberRecord member)
             {
@@ -71,7 +73,7 @@ internal static class JobBook
         double cycles = 60d / recipe.CycleSeconds * times * pace * each;
         List<Pace> paces = new(recipe.Inputs.Count + recipe.Outputs.Count);
         double moved = 0d;
-        foreach (GoodAmount input in recipe.Inputs)
+        foreach (GoodAmount input in world.Match.InputsOf(home.Side, recipe))
         {
             double share = 1d;
             foreach (GoodNeighbour neighbour in neighbours)
@@ -85,7 +87,7 @@ internal static class JobBook
                 return null;
             }
 
-            paces.Add(new Pace(index, -input.Amount * cycles * share));
+            Add(StandInFor(world, input.Good, index), -input.Amount * cycles * share);
         }
 
         foreach (GoodAmount output in recipe.Outputs)
@@ -98,8 +100,26 @@ internal static class JobBook
             }
         }
 
-        return new Job(home.Side, building, paces, freight * moved, most, crew == null);
+        return new Job(home.Side, building, paces, freight * moved, most, runsItself) { HasCrew = crew != null };
+
+        void Add(int good, double perMinute)
+        {
+            int known = paces.FindIndex(pace => pace.Good == good);
+            if (known >= 0)
+            {
+                paces[known] = paces[known] with { PerMinute = paces[known].PerMinute + perMinute };
+            }
+            else
+            {
+                paces.Add(new Pace(good, perMinute));
+            }
+        }
     }
+
+    /// <summary>What a batch takes for <paramref name="good"/> at <paramref name="index"/>: the Raw resource that stands in for others while that is cheaper. Then the Bot buys none of the dearer one, and the factory lacks it.</summary>
+    private static int StandInFor(BusinessWorld world, DefinitionId good, int index) =>
+        world.Sight.StandIn is DefinitionId named && named != good && world.Outlook.IndexOf(named) is >= 0 and int other
+            && ReplaceRawGoods.IsRaw(good, world.Match.Definitions) && world.Outlook.PriceAt(other, 0d) < world.Outlook.PriceAt(index, 0d) ? other : index;
 
     /// <summary>The job at a Station of <paramref name="record"/> at <paramref name="position"/>; null when its Side knows of nothing to gather there.</summary>
     public static Job? StationJob(BusinessWorld world, OwnBase home, EntityId building, BuildingRecord record, Vector3 position, double freight, int times)
@@ -119,16 +139,18 @@ internal static class JobBook
         int deposits = 0;
         double way = 0d;
         double steady = 0d;
+        double digging = 0d;
         foreach (DepositState deposit in world.Match.Deposits)
         {
             // The distance first: a search asks this of many places, and hardly any Deposit is near one.
             if (BotWorld.HorizontalSqrDistance(deposit.Position, position) > range * range
-                || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherable(deposit))
+                || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit))
             {
                 continue;
             }
 
             deposits++;
+            digging += deposit.IsDepleted ? home.EmptyDepositSpeed : 1d;
             way += SimMath.Max(0f, BotWorld.HorizontalDistance(deposit.Position, position) - 2.5f);
             steady += deposit.Kind == DepositKind.Steady && deposit.Good == good && world.Match.Mode.DepositGrowth is DepositGrowthRecord growth ? deposit.MaxYield * 60d / growth.SteadySeconds : 0d;
         }
@@ -140,6 +162,7 @@ internal static class JobBook
 
         int load = (record.StationLoad > 0 ? record.StationLoad : gathering.CarryCapacity) * times;
         double speed = record.GathersAroundDeposits ? 1d : SimMath.Max(0.1f, world.Match.Environment.GatherSpeedOf(good));
+        speed *= record.GathersAroundDeposits ? 1d : digging / deposits;
         double round = (gathering.FillSeconds * times / speed) + gathering.UnloadSeconds + (2d * way / deposits / home.WorkerSpeed) + 1d;
         double pace = load * 60d / round;
         int most = deposits * world.Rules.WorkersPerDeposit;

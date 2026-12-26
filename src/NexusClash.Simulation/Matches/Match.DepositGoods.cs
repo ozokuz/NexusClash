@@ -12,7 +12,7 @@ public sealed partial class Match
     internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && GatherSpeedAt(deposit) > 0f;
 
     /// <summary><see cref="IsGatherable(DepositState)"/> for the Workers of <paramref name="side"/>, for whom a card may let an empty Deposit count as one, if nobody has built on it.</summary>
-    private bool IsGatherableBy(SideId side, DepositState deposit) =>
+    internal bool IsGatherableBy(SideId side, DepositState deposit) =>
         IsGatherable(deposit) || (deposit.IsDepleted && EmptyDepositSpeedOf(side) > 0f && GatherSpeedAt(deposit) > 0f);
 
     /// <summary>
