@@ -135,6 +135,11 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        if (roads.Track is not (null or { DigSeconds: 0f, FootSpeed: > 0f, CartSpeed: > 0f, LastsSeconds: > 0f, Prices.Count: 0 }))
+        {
+            throw new ArgumentException($"{owner} have a Track that isn't there at once for nothing, has no speed or never goes.");
+        }
+
         ValidateRoadPrice(roads.Crossing, owner);
         if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, StandReach: > 0f, RailBatchSeconds: > 0f })
         {

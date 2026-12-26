@@ -2782,6 +2782,7 @@
           "CartSpeed": 1.5
         },
         "RailBed": { "Prices": [{ "Goods": { "steel": 1, "planks": 1 }, "Cells": 4 }], "DigSeconds": 3, "CartSpeed": 3 },
+        "Track": { "LastsSeconds": 120, "CartSpeed": 0.5 },
         "Crossing": { "Goods": { "planks": 1 } },
         "TearUpSeconds": 1,
         "DoorReach": 1.5,
@@ -2934,6 +2935,12 @@
             "Branch": "Logistics",
             "Knowledge": 20,
             "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
+          },
+          {
+            "Id": "rough_tracks",
+            "Branch": "Logistics",
+            "Knowledge": 20,
+            "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
           }
         ],
         "AnnouncedFromTier": 3

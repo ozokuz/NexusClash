@@ -57,6 +57,7 @@ public sealed class BuildRights
     public static readonly DefinitionId DirtRoad = new("road_dirt");
     public static readonly DefinitionId PavedRoad = new("road_paved");
     public static readonly DefinitionId RailBed = new("road_rail_bed");
+    public static readonly DefinitionId Track = new("road_track");
 
     private readonly FactionRecord _faction;
     private readonly Dictionary<DefinitionId, int> _opensAt = [];
@@ -132,6 +133,7 @@ public sealed class BuildRights
         RoadKind.Dirt => DirtRoad,
         RoadKind.Paved => PavedRoad,
         RoadKind.RailBed => RailBed,
+        RoadKind.Track => Track,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No Tier opens that."),
     };
 
@@ -146,7 +148,7 @@ public sealed class BuildRights
     };
 
     /// <summary>True for an id that names something other than a building, a Unit or a recipe.</summary>
-    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed;
+    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed || id == Track;
 
     private void Open(MatchDefinitions definitions, TierRecord tier, int number)
     {

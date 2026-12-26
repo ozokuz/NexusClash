@@ -154,7 +154,8 @@ public sealed class RoadGround
             return new DraftCell(cell, here, RoadAnswer.Blocked);
         }
 
-        if (here.Kind == RoadKind.None)
+        // Rails go over a Track as over open ground, but nobody builds a crossing for one.
+        if (here.Kind == RoadKind.None || (here.Kind == RoadKind.Track && kind == RoadKind.RailBed))
         {
             return new DraftCell(cell, RoadCell.Of(kind), RoadAnswer.Free);
         }
@@ -169,7 +170,7 @@ public sealed class RoadGround
 
         if (!isRail && here.Kind != RoadKind.RailBed)
         {
-            return kind > here.Kind
+            return here.IsWorseThan(kind)
                 ? new DraftCell(cell, RoadCell.Of(kind), RoadAnswer.Free)
                 : new DraftCell(cell, here, RoadAnswer.AlreadyThere);
         }
@@ -177,6 +178,11 @@ public sealed class RoadGround
         if (isRail && here.Kind == RoadKind.RailBed)
         {
             return new DraftCell(cell, here, RoadAnswer.AlreadyThere);
+        }
+
+        if (kind == RoadKind.Track)
+        {
+            return new DraftCell(cell, here, RoadAnswer.NotStraight);
         }
 
         return Cross(cell, here, isRail, from, to);

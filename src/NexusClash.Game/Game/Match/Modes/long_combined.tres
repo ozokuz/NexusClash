@@ -269,6 +269,15 @@ DigSeconds = 3.0
 FootSpeed = 1.0
 CartSpeed = 3.0
 
+[sub_resource type="Resource" id="track"]
+script = ExtResource("road_kind")
+DisplayName = "Track"
+Description = "There at once and for nothing, but Carts only walk on it, and a Storm holds them there until the ground is dry. It grows over when nobody uses it for {LastsSeconds:0} seconds."
+Picture = ExtResource("picture_dirt")
+LastsSeconds = 120.0
+FootSpeed = 1.0
+CartSpeed = 0.5
+
 [sub_resource type="Resource" id="tear_up"]
 script = ExtResource("road_tool")
 DisplayName = "Tear up"
@@ -280,6 +289,7 @@ script = ExtResource("roads")
 Dirt = SubResource("dirt")
 Paved = SubResource("paved")
 RailBed = SubResource("rail_bed")
+Track = SubResource("track")
 TearUp = SubResource("tear_up")
 Crossing = SubResource("pay_crossing")
 TearUpSeconds = 1.0

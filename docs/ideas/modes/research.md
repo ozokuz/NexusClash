@@ -333,9 +333,9 @@ It isn't a road. It is a promise between a Cart and a field.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** Carts may leave the road and drive over open ground, at walking speed. Workers who need roads may leave them too, for a short way.
+- **Does:** lets you draw Tracks over open ground you can see. A Track is there at once, for nothing and without a Worker, and anyone may use it: Carts at walking speed, and Workers who only carry on roads. It grows over when nobody has used it for two minutes. A real road may be laid over it, but a Track never crosses Rail-bed.
 - **Breakthrough:** have a loaded Cart destroyed, or a road cut while a Cart is on it.
-- **The choice:** a Cart in the open when a Storm starts gets stuck until it ends, with its load for everyone to see. If your colony is compact and well paved, you will never need this.
+- **The choice:** a Cart on a Track when a Storm starts is stuck until the ground is dry again, cover or not, with its load for everyone to see. If your colony is compact and well paved, you will never need this.
 
 ### Convoys
 

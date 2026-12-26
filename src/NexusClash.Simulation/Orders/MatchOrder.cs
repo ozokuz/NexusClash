@@ -69,7 +69,7 @@ public sealed record MatchOrder(
     public bool RoadGoesAlongXFirst => ((Value >> (2 * RoadCellBits)) & 1) != 0;
 
     /// <summary>The kind of road a PlaceRoad order lays.</summary>
-    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 3);
+    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 7);
 
     /// <summary>The way that goes first over the crossing of a SetRightOfWay order; none takes the sign down.</summary>
     public RoadSides RightOfWay => Value switch

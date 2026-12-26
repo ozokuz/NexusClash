@@ -94,7 +94,7 @@ public sealed partial class Match
             LookAtNewRoads(fleet);
         }
 
-        fleet.Traffic.StandsStill = IsStormOn ? WaitsOutStorm : null;
+        fleet.Traffic.StandsStill = IsStormOn || MudNow != null ? WaitsOutStorm : null;
         fleet.Traffic.Mud = MudNow;
         fleet.Traffic.Gates = GateSpeeds();
         HoldUpCarts(fleet);
