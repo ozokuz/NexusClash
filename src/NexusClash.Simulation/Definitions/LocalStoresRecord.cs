@@ -21,6 +21,9 @@ public sealed record LocalStoresRecord
     /// <summary>How many Goods an HQ holds, whatever they are. A Depot names its own (<see cref="BuildingRecord.DepotRoom"/>).</summary>
     public int HqRoom { get; init; }
 
+    /// <summary>The share of an HQ or a Depot that waste of all kinds may fill together. The rest stays free for what somebody wants.</summary>
+    public float WasteShare { get; init; } = 1f;
+
     /// <summary>How far, in metres from its middle, the buildings stand that belong to an HQ or a Depot.</summary>
     public float DepotReach { get; init; }
 

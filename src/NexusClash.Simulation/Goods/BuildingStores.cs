@@ -42,12 +42,17 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? OutTray { get; set; }
     public GoodsStore? Depot { get; set; }
     public GoodsStore? Site { get; set; }
+    public GoodsStore? Heap { get; set; }
+
+    /// <summary>Every place it could have, those it lacks as null. Whoever counts what lies in the match goes through these.</summary>
+    public GoodsStore?[] All => [InTray, OutTray, Depot, Site, Heap];
 
     public GoodsStore? this[StoreRole role] => role switch
     {
         StoreRole.InTray => InTray,
         StoreRole.OutTray => OutTray,
         StoreRole.Depot => Depot,
+        StoreRole.Heap => Heap,
         _ => Site,
     };
 
@@ -71,6 +76,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
         Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
         Site = Walk(walker, Site, StoreRole.Site, goodCount);
+        Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
     }
 
     private void WalkKeeps(IStateWalker walker, int goodCount)

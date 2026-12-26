@@ -35,4 +35,7 @@ public enum ProductionBlock
 
     /// <summary>The fire of a Generator went out: Workers have to turn its wheel first.</summary>
     FireOut = 45,
+
+    /// <summary>Everybody inside rests after a long shift; a running cycle keeps its progress.</summary>
+    CrewResting = 48,
 }

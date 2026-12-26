@@ -1,0 +1,110 @@
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The one upgrade a building can get in a Match mode that says how: Bigger (<see cref="BiggerRecord"/>), which takes in and puts out more for
+/// each batch or load, or Cleaner (<see cref="CleanerRecord"/>), which leaves no waste and saves fuel. It is closed for a while for that. Its
+/// owner, its crew and its recipe may change meanwhile.
+/// </summary>
+public sealed partial class Match
+{
+    private OrderOutcome SubmitUpgrade(SideId issuer, MatchOrder order, OrderTag tag, UpgradeKind upgrade)
+    {
+        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        if (rejection == OrderRejection.None)
+        {
+            rejection = MakeUpgrade(building!, upgrade);
+        }
+
+        return OrderOutcome.Of(tag, order.Kind, rejection);
+    }
+
+    private OrderRejection MakeUpgrade(BuildingState building, UpgradeKind upgrade)
+    {
+        if (!(upgrade == UpgradeKind.Bigger ? Definitions.CanBeBigger(building.Definition, Mode) : Definitions.CanBeCleaner(building.Definition, Mode)))
+        {
+            return upgrade == UpgradeKind.Bigger ? OrderRejection.CannotBeBigger : OrderRejection.CannotBeCleaner;
+        }
+
+        if (building.Works.Upgrade != UpgradeKind.None)
+        {
+            return building.Works.IsEnlarged ? OrderRejection.AlreadyBigger : OrderRejection.AlreadyCleaner;
+        }
+
+        if (!building.IsOperational)
+        {
+            return OrderRejection.NotOperational;
+        }
+
+        GoodAmounts cost = GoodsToMake(upgrade, building);
+        GoodsContext at = new(building.Id, building.Position);
+        if (!Goods.Available(building.Side, at).Covers(cost))
+        {
+            return OrderRejection.NotAffordable;
+        }
+
+        OrderRejection payment = Pay(building.Side, Economy.Credits.Of(upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Credits : 0), cost);
+        if (payment != OrderRejection.None)
+        {
+            return payment;
+        }
+
+        Goods.TryCharge(building.Side, at, cost);
+        building.StopCrank();
+        building.AutomaticFactory?.Close();
+        building.Works.Begin(upgrade, upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds);
+        return OrderRejection.None;
+    }
+
+    /// <summary>One tick of upgrading <paramref name="building"/>, which waits while it is being taken down.</summary>
+    private void TickUpgrade(BuildingState building)
+    {
+        if (building.Works.IsClosed && building.IsOperational)
+        {
+            building.Works.Tick();
+            if (!building.Works.IsClosed)
+            {
+                building.AutomaticFactory?.SetBlock(Production.ProductionBlock.None, default);
+                ForgetPowerUse(building);
+                SizeTrays(building);
+            }
+        }
+    }
+
+    /// <summary>What the input and output of <paramref name="building"/> are multiplied by: 1 unless it is a Bigger one that has opened again.</summary>
+    internal int TimesOf(BuildingState building) => building.Works.IsBigger ? Mode.Bigger?.Times ?? 1 : 1;
+
+    /// <summary>How many <paramref name="building"/> has room for inside.</summary>
+    internal int PlacesOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Places * CrewTimesOf(building);
+
+    private int CrewTimesOf(BuildingState building) => building.Works.IsBigger ? Mode.Bigger?.CrewTimes ?? 1 : 1;
+
+    private int PowerTimesOf(BuildingState building) => HasPoweredUpgrade(building) ? Mode.Bigger!.PowerTimes : 1;
+
+    /// <summary>True when what <paramref name="building"/> runs on can't be done by hand: its recipe says so, or its second machine does.</summary>
+    private bool HasMachinesOnPower(BuildingState building) => HasPoweredUpgrade(building) || ActiveRecipeOf(building) is { NeedsPower: true };
+
+    private bool HasPoweredUpgrade(BuildingState building) => building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 };
+
+    /// <summary>What <paramref name="recipe"/> makes in <paramref name="building"/> a batch: a Bigger one more of it, a Cleaner one no waste.</summary>
+    internal GoodAmounts OutputsOf(BuildingState building, FactoryRecipeRecord? recipe) =>
+        recipe == null ? [] : building.Works is { Upgrade: not UpgradeKind.None, IsClosed: false } works ? Definitions.OutputsOf(recipe, works.Upgrade, Mode) : recipe.Outputs;
+
+    /// <summary>What it costs to make <paramref name="building"/> what <paramref name="upgrade"/> says.</summary>
+    internal GoodAmounts GoodsToMake(UpgradeKind upgrade, BuildingState building)
+    {
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        return upgrade switch
+        {
+            UpgradeKind.Bigger => Mode.Bigger?.GoodsFor(record) ?? default,
+            UpgradeKind.Cleaner => Mode.Workshops?.Cleaner?.GoodsFor(record) ?? default,
+            _ => default,
+        };
+    }
+
+    private GoodAmounts PaidToUpgrade(BuildingState building) => GoodsToMake(building.Works.Upgrade, building);
+}

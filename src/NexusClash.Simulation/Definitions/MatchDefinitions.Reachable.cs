@@ -91,6 +91,13 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, charter.Goods);
         }
 
+        if (chosen.Workshops is WorkshopsRecord workshops)
+        {
+            chosen = chosen with { Workshops = workshops with { Tools = OnlyIfThere(workshops.Tools), BurningWaste = OnlyIfThere(workshops.BurningWaste) } };
+        }
+
+        DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
+
         return new MatchDefinitions(
             Rules,
             BotTuning,
@@ -116,6 +123,7 @@ public sealed partial class MatchDefinitions
         Roads = null,
         Carts = null,
         Power = null,
+        Workshops = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

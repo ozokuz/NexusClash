@@ -14,6 +14,7 @@ internal static class ReasonRules
         // Is it at work at all, and has it what it needs?
         .. WorkReasons.Rules,
         .. PowerReasons.LastRules,
+        .. WorkshopReasons.LastRules,
 
         // Where is what it lacks?
         .. LineReasons.UnderWay,
@@ -24,6 +25,7 @@ internal static class ReasonRules
         .. CircleReasons.Rules,
 
         .. RoadReasons.Rules,
+        .. WorkshopReasons.WasteRules,
         .. HaulerReasons.Rules,
     ];
 }

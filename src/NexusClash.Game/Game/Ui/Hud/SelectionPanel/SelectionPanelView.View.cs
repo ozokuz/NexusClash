@@ -46,6 +46,7 @@ public sealed partial class SelectionPanelView
                 _haulingBar.Clear();
                 _linesBar.Clear();
                 _powerBar.Clear();
+                _workshopBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -63,7 +64,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
-                AddDetailsLine(NeighbourhoodText.Bigger(building.Bigger, ModeRules?.Economy?.Bigger));
+                AddDetailsLine(NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
                 AddDetailsLine(NeighbourhoodText.Status(building.Detail?.Neighbourhood, ModeRules?.Economy?.Neighbourhood, Goods));
                 AddDetailsLine(StockpileText(view, building.Side));
             }
@@ -80,6 +81,7 @@ public sealed partial class SelectionPanelView
             _haulingBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
             _linesBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _powerBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
+            _workshopBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -99,6 +101,7 @@ public sealed partial class SelectionPanelView
         _haulingBar.Clear();
         _linesBar.Clear();
         _powerBar.Clear();
+        _workshopBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
@@ -189,19 +192,19 @@ public sealed partial class SelectionPanelView
 
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
-            ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
-            int times = building.Bigger is { IsClosed: false } ? ModeRules?.Economy?.Bigger?.Times ?? 1 : 1;
+            ValueList<FactoryRecipeRecord> recipes = _match?.Definitions is MatchDefinitions definitions && ModeRules is MatchModeRecord mode
+                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode))]
+                : [];
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
             {
                 active = active with { Outputs = field.TiredHarvestOf(active.Outputs) };
             }
 
-            active = active?.Times(times);
             ResetSections(true, false, false, false, true, false, recipes.Count == 1, true);
             if (recipes.Count == 1)
             {
-                _recipeRow.SetRecipe(recipes[0].Inputs.Times(times), recipes[0].Outputs.Times(times), StockpileAmounts(), _match?.Config?.Goods);
+                _recipeRow.SetRecipe(recipes[0].Inputs, recipes[0].Outputs, StockpileAmounts(), _match?.Config?.Goods);
                 UiKit.SetText(_recipeTime, StatusText.CycleTime(recipes[0].CycleSeconds));
             }
 

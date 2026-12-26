@@ -1,13 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Entities/Buildings/BiggerVisuals.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/UpgradeVisuals.cs" id="1"]
 [ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/construction_scaffold.tres" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Upgrades/bigger.tscn" id="bigger"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Upgrades/cleaner.tscn" id="cleaner"]
 
-[node name="BiggerVisuals" type="Node3D" node_paths=PackedStringArray("_scaffold", "_band")]
+[node name="UpgradeVisuals" type="Node3D" node_paths=PackedStringArray("_scaffold", "_band", "_bigger", "_cleaner")]
 script = ExtResource("1")
 _scaffold = NodePath("Scaffold")
 _band = NodePath("Band")
+_bigger = NodePath("BiggerUpgrade")
+_cleaner = NodePath("CleanerUpgrade")
 
 [node name="Scaffold" type="Node3D" parent="."]
 
@@ -93,3 +97,9 @@ mesh = ExtResource("2")
 transform = Transform3D(0.03, 0, 0, 0, 0.28, 0, 0, 0, 0.99, 0.475, 0.14, 0)
 material_override = ExtResource("3")
 mesh = ExtResource("2")
+
+[node name="BiggerUpgrade" parent="." instance=ExtResource("bigger")]
+visible = false
+
+[node name="CleanerUpgrade" parent="." instance=ExtResource("cleaner")]
+visible = false

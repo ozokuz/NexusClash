@@ -25,6 +25,9 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>How many Goods an HQ holds, whatever they are.</summary>
     [Export] public int HqRoom { get; set; }
 
+    /// <summary>The share of an HQ or a Depot that waste may fill.</summary>
+    [Export(PropertyHint.Range, "0.01,1")] public float WasteShare { get; set; } = 1f;
+
     /// <summary>How far, in metres from its middle, the buildings stand that take from an HQ or a Depot.</summary>
     [Export] public float DepotReach { get; set; }
 
@@ -72,6 +75,7 @@ public sealed partial class LocalStoresDefinition : Resource
         StationBatch = StationBatch,
         TurretBatch = TurretBatch,
         HqRoom = HqRoom,
+        WasteShare = WasteShare,
         DepotReach = DepotReach,
         HandLoad = HandLoad,
         MaxHaulers = MaxHaulers,

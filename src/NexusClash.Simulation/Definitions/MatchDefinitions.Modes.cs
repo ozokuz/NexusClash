@@ -59,6 +59,7 @@ public sealed partial class MatchDefinitions
             ValidateRoads(mode);
             ValidateCarts(mode);
             ValidatePower(mode);
+            ValidateWorkshops(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);
@@ -80,7 +81,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"Match mode \"{mode.Id}\" needs the sizes of trays exactly when Goods lie in them, and has no Market then.");
         }
 
-        if (mode.Stores is { } stores && !(stores is { LeanBatches: > 0, NormalBatches: > 0, HoardBatches: > 0, StationBatch: > 0, TurretBatch: > 0, HqRoom: > 0, DepotReach: > 0f, HandLoad: > 0 }))
+        if (mode.Stores is { } stores && !(stores is { LeanBatches: > 0, NormalBatches: > 0, HoardBatches: > 0, StationBatch: > 0, TurretBatch: > 0, HqRoom: > 0, WasteShare: >= 0f and <= 1f, DepotReach: > 0f, HandLoad: > 0 }))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" has trays or Depots without room.");
         }

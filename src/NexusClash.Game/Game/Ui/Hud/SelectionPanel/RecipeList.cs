@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
@@ -45,11 +46,12 @@ public sealed partial class RecipeList : VBoxContainer
         }
 
         DefinitionId? active = building.Detail?.AutomaticFactory?.Recipe;
-        int times = building.Bigger is { IsClosed: false } ? match.Definitions.ModeOrDefault(match.Config.Mode).Economy?.Bigger?.Times ?? 1 : 1;
+        MatchModeRecord mode = match.Definitions.ModeOrDefault(match.Config.Mode);
+        UpgradeKind upgrade = building.WorkingUpgrade;
         for (int i = 0; i < _cards.Count; i++)
         {
             bool isActive = recipes[i].Id == active;
-            _cards[i].Show(recipes[i].Times(times), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
+            _cards[i].Show(match.Definitions.AsUpgraded(recipes[i], upgrade, mode), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
         }
 
         UiKit.SetActive(this, true);

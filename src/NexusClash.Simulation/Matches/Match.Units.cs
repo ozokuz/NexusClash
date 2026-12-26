@@ -201,6 +201,7 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            TickShifts();
             TickEconomy();
         }
 

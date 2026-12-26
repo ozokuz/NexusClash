@@ -58,7 +58,8 @@ public static class OrderRejectionText
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
-                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator => BuildingGone,
+                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
+                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -77,6 +78,11 @@ public static class OrderRejectionText
             OrderRejection.NothingOverTheFence => "Nothing to trade over that fence any more",
             OrderRejection.CannotBeBigger => "That building can't be made Bigger",
             OrderRejection.AlreadyBigger => "Already made Bigger",
+            OrderRejection.CannotBeCleaner => "That building can't be made Cleaner",
+            OrderRejection.AlreadyCleaner => "Already made Cleaner",
+            OrderRejection.NoCrewToOverwork => "Nobody works in that building",
+            OrderRejection.UsesNoTools => "Tools don't make that building faster",
+            OrderRejection.HeapNotEmpty => "Waste still lies on that heap",
             OrderRejection.ShareNotHeld => "That Share has just changed hands",
             OrderRejection.ShareWait => "Wait before you buy another Share of that Side",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,

@@ -129,6 +129,26 @@ public sealed class RaidTests
         Assert.Null(match.GetUnit(second).Stolen);
     }
 
+    /// <summary>A raider leaves the waste of a Depot alone, however much of it there is, and takes it only off a heap, where nothing else lies.</summary>
+    [Fact]
+    public void WasteIsTakenOnlyWhereThereIsNothingBetter()
+    {
+        Match match = TestColonies.Begin();
+        DefinitionId slag = new("slag");
+        EntityId depot = TestCarts.AddDepot(match, Vector3.Zero, TestColonies.Planks, 4);
+        match.StageGoods(depot, StoreRole.Depot, [new GoodAmount(slag, 30)]);
+        EntityId heap = match.AddBuilding(SideId.Cyan, new DefinitionId("waste_heap"), new Vector3(0f, 0f, 12f));
+        match.StageGoods(heap, StoreRole.Heap, [new GoodAmount(slag, 20)]);
+        EntityId first = Raider(match, new Vector3(5f, 0f, 0f));
+        EntityId second = Raider(match, new Vector3(3f, 0f, 12f));
+
+        Assert.Equal(OrderRejection.None, Raid(match, first, depot));
+        Assert.Equal(OrderRejection.None, Raid(match, second, heap));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(first).Stolen != null && match.GetUnit(second).Stolen != null, 20f));
+
+        Assert.Equal((TestColonies.Planks, slag), (match.GetUnit(first).Stolen!.Value.Good, match.GetUnit(second).Stolen!.Value.Good));
+    }
+
     /// <summary>What lies in a tray for a hauler can be gone when it gets there.</summary>
     [Fact]
     public void ARaiderTakesWhatAHaulerWasPromised()

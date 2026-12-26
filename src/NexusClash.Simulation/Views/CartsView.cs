@@ -18,7 +18,7 @@ public sealed record CartsView(ValueList<CartView> Carts, ValueList<LineView> Li
 /// <param name="IsWaiting">True while it stands in line although it wants to go on, for the lantern on it.</param>
 public sealed record CartView(EntityId Id, SideId Side, Vector3 Position, float Yaw, int Hp, int MaxHp, GoodAmount? Load, bool IsBroken, bool IsWaiting)
 {
-    /// <summary>The Worker who pulls it, or walks to it; none without one.</summary>
+    /// <summary>The Worker who pulls it; for its own Team also one who only walks to it. None without one.</summary>
     public EntityId Puller { get; init; }
 
     /// <summary>What it is about; null for another Team's.</summary>

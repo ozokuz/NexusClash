@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -12,7 +13,7 @@ using NexusClash.Ui.Hud.Market;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
-/// <summary>The words for good neighbours, smoke, trades over the fence and Bigger buildings, on the Info card and in the placement preview.</summary>
+/// <summary>The words for good neighbours, smoke, trades over the fence and upgraded buildings, on the Info card and in the placement preview.</summary>
 public static class NeighbourhoodText
 {
     /// <summary>What goes across the edge between the building being placed and one it would touch, a line for each: "Good neighbour: saves you Ore, 1 batch in 5", "Your smoke: 25% slower".</summary>
@@ -50,10 +51,11 @@ public static class NeighbourhoodText
         return string.Join("\n", lines);
     }
 
-    /// <summary>"Closed: being made Bigger (42s left)" or "Bigger: ×2 in and out"; empty for a building that wasn't made Bigger.</summary>
-    public static string Bigger(BiggerView? bigger, BiggerRecord? rule) => bigger == null || rule == null ? string.Empty
-        : bigger.IsClosed ? $"Closed: being made Bigger ({Mathf.CeilToInt(bigger.SecondsLeft)}s left)"
-        : $"Bigger: ×{rule.Times} in and out";
+    /// <summary>"Closed: being made Bigger (42s left)" or "Bigger: ×2 in and out"; empty for a building that wasn't upgraded.</summary>
+    public static string Upgrade(UpgradeView? upgrade, MatchModeRecord? mode) => upgrade == null ? string.Empty
+        : upgrade.IsClosed ? $"Closed: being made {upgrade.Kind} ({Mathf.CeilToInt(upgrade.SecondsLeft)}s left)"
+        : upgrade.Kind == UpgradeKind.Cleaner ? $"Cleaner: no waste, one fuel less in every {mode?.Workshops?.Cleaner?.FuelSavedEvery} batches"
+        : $"Bigger: ×{mode?.Bigger?.Times} in and out";
 
     /// <summary>What a trade over the fence is, as the player's Side sees it: "buy Wood from Orange, now 10.2 each".</summary>
     public static string Trade(FenceView fence, bool isSale, SideId other, MarketView? market, MatchGoods goods)
