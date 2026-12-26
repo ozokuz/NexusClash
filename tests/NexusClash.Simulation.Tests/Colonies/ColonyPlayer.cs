@@ -113,6 +113,9 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         }
     }
 
+    /// <summary>What it waited for since the last Tier, in minutes, the longest first.</summary>
+    public string Waited => string.Join(", ", _waited.OrderByDescending(each => each.Value).Where(each => each.Value >= 15).Select(each => $"{each.Value / 60f:0.0} {each.Key}"));
+
     private int? _noted;
 
     private void NoteTier()
@@ -123,8 +126,7 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         }
         else if (noted < Tier)
         {
-            string waited = string.Join(", ", _waited.OrderByDescending(each => each.Value).Where(each => each.Value >= 15).Select(each => $"{each.Value / 60f:0.0} {each.Key}"));
-            Reached.Add((Tier, _match.Tick, waited));
+            Reached.Add((Tier, _match.Tick, Waited));
             _waited.Clear();
             _noted = Tier;
         }
@@ -177,12 +179,16 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         foreach (BuildingState machine in Standing().Where(building => building.AutomaticFactory != null && _match.CrewOf(building) == null))
         {
             GoodAmount[] makes = [.. _match.ActiveRecipeOf(machine)?.Outputs.Where(output => !_match.Definitions.GetGood(output.Good).IsWaste) ?? []];
-            if (makes.Length > 0 && makes.Min(output => Stock(output.Good)) is int stock && (machine.AutomaticFactory!.IsPaused ? stock < 25 : stock >= 40))
+            if (makes.Length > 0 && (WantsWasteOf(machine) ? 0 : makes.Min(output => Stock(output.Good))) is int stock && (machine.AutomaticFactory!.IsPaused ? stock < 25 : stock >= 40))
             {
                 Submit(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, side, machine.Id, machine.AutomaticFactory.IsPaused ? 0 : 1));
             }
         }
     }
+
+    /// <summary>True while the brickworks waits for the slag of a furnace: then the furnace goes on though there is Metal enough.</summary>
+    private bool WantsWasteOf(BuildingState furnace) => Stock("bricks") < 25 && Standing("brickworks").Select(_match.ActiveRecipeOf).OfType<FactoryRecipeRecord>()
+        .Any(bricks => _match.ActiveRecipeOf(furnace)?.Outputs.Any(output => _match.Definitions.GetGood(output.Good).IsWaste && bricks.Inputs[output.Good] > 0 && Stock(output.Good) < 8) == true);
 
     /// <summary>Puts the Bill on the HQ once all that is planned for the Tier stands, each line with what there is most of.</summary>
     private void MindTier()

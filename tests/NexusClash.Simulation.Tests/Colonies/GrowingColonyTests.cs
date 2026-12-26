@@ -35,9 +35,10 @@ public sealed class GrowingColonyTests(ITestOutputHelper output)
     [InlineData("mineral_planet", "clankers", LongTiers.Town)]
     public void AColonyGrowsToTheNextTier(string world, string faction, int from) => Assert.Equal(from + 1, Grow(world, faction, from, from + 1));
 
-    /// <summary>The other world doesn't have every recipe: there a change says nothing.</summary>
+    /// <summary>The other world doesn't have every recipe and Good: there a change says nothing.</summary>
     private static MatchDefinitions Changed(MatchDefinitions shipped, string change) =>
-        change.StartsWith("recipes.", System.StringComparison.Ordinal) && !shipped.TryGetRecipe(new DefinitionId(change.Split('.')[1]), out _) ? shipped : DefinitionOverrides.With(shipped, [change]);
+        (change.StartsWith("recipes.", System.StringComparison.Ordinal) && !shipped.TryGetRecipe(new DefinitionId(change.Split('.')[1]), out _))
+        || (change.StartsWith("goods.", System.StringComparison.Ordinal) && !shipped.Goods.Any(good => good.Id == new DefinitionId(change.Split('.')[1]))) ? shipped : DefinitionOverrides.With(shipped, [change]);
 
     private int Grow(string world, string faction, int from, int to)
     {
@@ -70,6 +71,7 @@ public sealed class GrowingColonyTests(ITestOutputHelper output)
             output.WriteLine($"REACHED {world} {faction} seed {Seed} from {from}: Tier {tier} after {tick / TickRate.TicksPerSecond / 60f:0.0} min, having waited (minutes) for {waited}");
         }
 
+        output.WriteLine($"SINCE {world} {faction} seed {Seed} from {from}: at {match.Tick / TickRate.TicksPerSecond / 60f:0.0} min, waiting (minutes) for {player.Waited}");
         return TestTiers.TierOf(match);
     }
 }

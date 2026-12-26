@@ -73,7 +73,7 @@ internal sealed partial class ColonyPlayer
         int left = people.Count;
         foreach (ColonyPlan.Job job in plan.Jobs[PlanTier])
         {
-            if (job.Until < int.MaxValue)
+            if (job.Until < int.MaxValue && !PlacesOf(job).Any(at => WantsWasteOf(_match.GetBuilding(at))))
             {
                 int stock = StockFor(job);
                 if (stock < _enough.GetValueOrDefault(job, -1))
@@ -93,7 +93,7 @@ internal sealed partial class ColonyPlayer
             }
 
             // Workshops leave what the next Station costs.
-            if (_enough.ContainsKey(job) || (Tier > 0 && ((job.Of == "metal" && Stock("ore") < 12) || (job.Of == "planks" && Stock("wood") + Stock("petrified_wood") < 20))))
+            if ((_enough.ContainsKey(job) && !PlacesOf(job).Any(at => WantsWasteOf(_match.GetBuilding(at)))) || (Tier > 0 && ((job.Of == "metal" && Stock("ore") < 12) || (job.Of == "planks" && Stock("wood") + Stock("petrified_wood") < 20))))
             {
                 continue;
             }
@@ -244,12 +244,14 @@ internal sealed partial class ColonyPlayer
             }
         }
 
-        foreach (BuildingState broken in Standing().Where(building => building.Conditions.IsBroken && Stock("planks") > 0 && !free.Any(unit => _match.Stores!.AskOf(unit.Id)?.To == building.Id)))
+        // It mends with whatever there is most of that mends.
+        DefinitionId mends = _match.Mode.Supply!.MendGoods.MaxBy(Stock);
+        foreach (BuildingState broken in Standing().Where(building => building.Conditions.IsBroken && Stock(mends) > 0 && !free.Any(unit => _match.Stores!.AskOf(unit.Id)?.To == building.Id)))
         {
             if (spare > 0 && Take(broken.Position) is UnitState mender)
             {
                 spare--;
-                Order(MatchOrder.Carry(side, [mender.Id], broken.Id, Hq.Id, new DefinitionId("planks")), mender);
+                Order(MatchOrder.Carry(side, [mender.Id], broken.Id, Hq.Id, mends), mender);
             }
         }
 
