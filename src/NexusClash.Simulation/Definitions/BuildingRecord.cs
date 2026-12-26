@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
@@ -130,6 +131,9 @@ public sealed record BuildingRecord
 
     /// <summary>True for a building everybody sees on the Map wherever they are, through every Fog.</summary>
     public bool ShinesForAll { get; init; }
+
+    /// <summary>What it changes where it stands, as a Ruin out of a Glade; null for any other building.</summary>
+    public RuinRecord? Ruin { get; init; }
 
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;

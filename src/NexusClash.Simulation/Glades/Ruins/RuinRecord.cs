@@ -1,0 +1,27 @@
+using System;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Simulation.Glades;
+
+/// <summary>What makes a building a Ruin: it was in a Glade, so nobody builds one, and where it stands it changes a rule. Each kind is a record of its own; what it does is in Match.Ruins.cs and the files beside it.</summary>
+public abstract record RuinRecord
+{
+    internal abstract bool IsSane { get; }
+
+    internal void RequireSane(string owner)
+    {
+        if (!IsSane)
+        {
+            throw new ArgumentException($"The Ruin {owner} has a number that makes no sense.");
+        }
+    }
+}
+
+/// <summary>
+/// No Storm harms, stops or strikes anything within <paramref name="Cells"/> cells of it, whoever's it is. Every Storm that begins while it stands lasts <paramref name="LongerSeconds"/> seconds longer, for everybody.
+/// Once it is gone all of those come down there at once: <paramref name="BurstPercent"/> % of the HP of everybody in that circle.
+/// </summary>
+public sealed record TurnStorms(int Cells, int LongerSeconds, int BurstPercent) : RuinRecord
+{
+    internal override bool IsSane => Cells >= 1 && LongerSeconds >= 0 && BurstPercent is >= 0 and <= 100;
+}

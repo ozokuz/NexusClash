@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/nail.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/Glades/Ruins/TurnStormsDefinition.cs" id="ruin"]
+
+[sub_resource type="Resource" id="ruin"]
+script = ExtResource("ruin")
+Cells = 15
+LongerSeconds = 60
+BurstPercent = 40
+
+[resource]
+script = ExtResource("1")
+Id = "nail"
+DisplayName = "The Nail"
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 0
+Scene = ExtResource("scene")
+Description = "The weather goes round it: no Storm within {Ruin.Cells} cells, for anybody. Every Storm lasts {Ruin.LongerSeconds} seconds longer for it. When it falls, all of them come down there at once."
+Ruin = SubResource("ruin")
+MaxHp = 700
+SightRange = 8.0
+IsMetal = true

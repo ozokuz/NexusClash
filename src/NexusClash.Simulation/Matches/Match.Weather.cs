@@ -109,7 +109,7 @@ public sealed partial class Match
         WeatherPhase.Calm => Mode.Weather!.CalmSeconds,
         WeatherPhase.Omen => Mode.Weather!.OmenSeconds,
         _ => Mode.Weather!.StormSeconds,
-    };
+    } + (phase == WeatherPhase.Storm ? _longerStormTicks : 0);
 
     /// <summary>One tick of the Weather, once everybody's turn is over: the clock, what the Storm does, and who the bell still has to find a place for.</summary>
     private void TickWeather()
@@ -134,6 +134,7 @@ public sealed partial class Match
                 weather.Turn(WeatherPhase.Omen, TicksOf(WeatherPhase.Omen));
                 break;
             case WeatherPhase.Omen:
+                MeasureStorm();
                 weather.Turn(WeatherPhase.Storm, TicksOf(WeatherPhase.Storm));
                 weather.MudTicks = MudTicksOf(weather);
                 break;
@@ -166,6 +167,7 @@ public sealed partial class Match
         }
 
         weather.Number++;
+        _longerStormTicks = 0;
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
     }
 

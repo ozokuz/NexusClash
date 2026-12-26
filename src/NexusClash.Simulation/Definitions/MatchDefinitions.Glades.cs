@@ -27,6 +27,11 @@ public sealed partial class MatchDefinitions
             RequireSane(camp is { MostAtWork: >= 1, StandsSeconds: >= 0 } && GetBuilding(camp.Building) is { Crew: not null, IsCamp: true } && mode.Stores != null, owner);
         }
 
+        foreach (BuildingRecord building in Buildings)
+        {
+            building.Ruin?.RequireSane(building.Id.Value);
+        }
+
         if (glades.Survey is GladeSurveyRecord survey)
         {
             RequireSane(

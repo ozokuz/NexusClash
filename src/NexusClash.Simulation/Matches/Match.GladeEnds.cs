@@ -156,6 +156,7 @@ public sealed partial class Match
     {
         if (_weather is { Phase: not WeatherPhase.Storm } weather)
         {
+            MeasureStorm();
             weather.Turn(WeatherPhase.Storm, SimMath.Max(1, (int)((long)TicksOf(WeatherPhase.Storm) * perMille / 1000)));
             weather.MudTicks = MudTicksOf(weather);
             weather.Strikes = StrikesDue(weather);

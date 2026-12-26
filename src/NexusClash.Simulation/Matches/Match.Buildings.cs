@@ -151,6 +151,7 @@ public sealed partial class Match
         NoteHarm(by, building);
         KillUnitsInside(building, by, source);
         ReleaseFootprint(building);
+        NoteRuinLost(building);
         return true;
     }
 
@@ -363,6 +364,7 @@ public sealed partial class Match
     private void CompleteDeconstruct(BuildingState building)
     {
         Remove(building); // Before the refund, which would else go into stores that are about to close.
+        NoteRuinLost(building);
         Refund(building, Definitions.Rules.DeconstructRefundFraction);
     }
 

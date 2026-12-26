@@ -47,6 +47,9 @@ public enum ForbiddenNewsKind
 
     /// <summary>A giant is up because of the Side, and sets off in so many seconds.</summary>
     GiantAwake = 13,
+
+    /// <summary>What turned Storms away stands no more, and all of them come down there.</summary>
+    StormsCameBack = 14,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

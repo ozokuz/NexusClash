@@ -1209,7 +1209,15 @@
       "ShinesForAll": true,
       "Power": { "Makes": 400, "WireReach": 10, "FeedReach": 6 }
     },
-    { "Id": "giant_shelter", "MaxHp": 900, "SightRange": 8, "WidthCells": 6, "DepthCells": 4, "Shelter": { "Places": 40 } }
+    { "Id": "giant_shelter", "MaxHp": 900, "SightRange": 8, "WidthCells": 6, "DepthCells": 4, "Shelter": { "Places": 40 } },
+    {
+      "Id": "nail",
+      "MaxHp": 700,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Ruin": { "$type": "TurnStorms", "Cells": 15, "LongerSeconds": 60, "BurstPercent": 40 }
+    }
   ],
   "Recipes": [
     {
@@ -4350,7 +4358,8 @@
         "steam_pipe",
         "spring_bathhouse",
         "bound_star",
-        "giant_shelter"
+        "giant_shelter",
+        "nail"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6228,6 +6237,32 @@
                 "Seconds": 240,
                 "Price": [{ "Good": "steel", "Amount": 20 }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "giant_shelter" }]
+              }
+            ]
+          },
+          {
+            "Id": "nail",
+            "Danger": "Forbidden",
+            "Sign": "clouds_turn",
+            "WidthCells": 2,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "keep",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "nail" }]
+              },
+              {
+                "Id": "pull",
+                "Crew": 6,
+                "Seconds": 120,
+                "Effects": [
+                  { "$type": "ClearMiddle" },
+                  { "$type": "BringWeather", "PerMille": 1000 },
+                  { "$type": "GiveGoods", "Amounts": { "steel": 40 } }
+                ]
               }
             ]
           }
