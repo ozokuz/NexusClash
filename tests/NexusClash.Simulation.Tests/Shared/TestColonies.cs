@@ -30,13 +30,14 @@ internal static class TestColonies
     /// unless <paramref name="haulers"/> says how many do; null leaves the number a new HQ has. Both Sides are at the last Tier,
     /// where everything is open, unless <paramref name="tier"/> says otherwise.
     /// </summary>
+    /// <param name="world">Where it is played; the Forest World by default.</param>
     /// <param name="changes">Numbers to change, as <see cref="DefinitionOverrides"/> reads them.</param>
-    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, params string[] changes)
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, DefinitionId? world = null, params string[] changes)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
-        EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
-        MatchStartSettings settings = SettingsOf(world, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
-        Match match = new(settings, DefinitionOverrides.With(DefinitionsOf(world, seat), changes), TestMaps.FlatPathfinder(64, 64));
+        EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? ForestWorld).PlayedIn(Mode);
+        MatchStartSettings settings = SettingsOf(played, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
+        Match match = new(settings, DefinitionOverrides.With(DefinitionsOf(played, seat), changes), TestMaps.FlatPathfinder(64, 64));
         StageTier(match, tier);
         EntityId hq = match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
         match.Stores!.At(hq)!.Haulers = haulers ?? match.Stores.At(hq)!.Haulers;
