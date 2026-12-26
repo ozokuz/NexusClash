@@ -30,11 +30,11 @@ public sealed class WalkoutTests
     }
 
     [Fact]
-    public void OneInFiveStandsAtTheHqAndGoesBackToWorkOnceTheirWishIsBroughtThere()
+    public void TheirShareStandsAtTheHqAndGoesBackToWorkOnceTheirWishIsBroughtThere()
     {
         Match match = BeginWalkout(haulers: 2);
         UnitState[] people = TestMoods.WhoWalkedOut(match);
-        Assert.Equal(match.UnitCountOf(SideId.Cyan) / 5, people.Length);
+        Assert.Equal(match.UnitCountOf(SideId.Cyan) * match.FactionOf(SideId.Cyan).Mood![MoodStep.Worst].WalkoutPercent / 100, people.Length);
         Assert.Equal(TestMoods.Bread, match.WishOf(SideId.Cyan)!.Value.Good);
         Assert.Equal(OrderRejection.WalkedOut, TestOrders.Move(match, [people[0].Id], Vector3.Zero).Rejection);
         Assert.True(TestMatches.RunUntil(match, () => people.All(unit => unit.Protest!.TicksThere > 0), 30f));
