@@ -434,6 +434,7 @@ public static partial class MatchViewCodec
         WriteGuests(writer, building.Guests);
         writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
         WritePost(writer, building.Post);
+        WriteKnowHow(writer, building.KnowHow);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -492,6 +493,7 @@ public static partial class MatchViewCodec
         ValueList<SideId> guests = ReadGuests(reader);
         int tier = reader.ReadByte() - 1;
         PostView? post = ReadPost(reader);
+        KnowHowView? knowHow = ReadKnowHow(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -518,6 +520,7 @@ public static partial class MatchViewCodec
             Guests = guests,
             Tier = tier < 0 ? null : tier,
             Post = post,
+            KnowHow = knowHow,
         };
     }
 

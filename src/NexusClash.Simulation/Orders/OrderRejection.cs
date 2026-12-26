@@ -733,4 +733,7 @@ public enum OrderRejection : ushort
 
     /// <summary>A technology the Side doesn't know opens it.</summary>
     NeedsTechnology = 705,
+
+    /// <summary>One crew can't serve both buildings: they are too far apart, one makes nothing, or only one takes people.</summary>
+    CannotShareCrew = 710,
 }

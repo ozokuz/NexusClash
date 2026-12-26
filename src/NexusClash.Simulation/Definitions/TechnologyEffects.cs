@@ -2,6 +2,14 @@ using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
+/// <summary>The Side may tie two buildings that make things together with one crew, which works wherever there are Goods to work on (Match.SharedCrews.cs).</summary>
+/// <param name="ReachCells">How far apart the two may stand, edge to edge, in cells.</param>
+/// <param name="WaitSeconds">How long the crew has nothing to do before it walks over.</param>
+public sealed record ShareCrews(int ReachCells, int WaitSeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && ReachCells > 0 && WaitSeconds > 0, owner);
+}
+
 /// <summary>
 /// The Side may build or make each of <paramref name="Content"/>: buildings, Units, recipes, kinds of road and ways to improve a building, as a Tier names them (<see cref="TierRecord.Opens"/>).
 /// Where the mode has research nobody may without it, whatever the Tiers say (<see cref="BuildRights"/>).

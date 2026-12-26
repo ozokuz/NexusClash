@@ -338,6 +338,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>A building stops with what it studies, which keeps its Knowledge.</summary>
     StopStudy = 404,
+
+    /// <summary>Building Target shares one crew with the building in Value, or with 0 has its own again.</summary>
+    ShareCrew = 408,
 }
 
 /// <summary>

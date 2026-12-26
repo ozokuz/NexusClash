@@ -212,7 +212,7 @@ Nobody is paid to look at an empty furnace.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you tie two nearby production buildings together with one crew. The crew walks to whichever has Goods to work on. Buildings that run without a crew share one supply of power in the same way.
+- **Does:** lets you tie two buildings that make things together with one crew, if they stand within 8 cells of each other. One of them works and the other rests. When the crew has had nothing to work on for three seconds and the other building could start, it walks over. Buildings that run without a crew share one supply of power in the same way: the one that rests takes none. A Generator can't be tied.
 - **Breakthrough:** have three production buildings stand still at the same moment because they have no Goods.
 - **The choice:** only one of the two ever runs. If your hauling is good, both are always full, and you have just halved your own industry.
 

@@ -26,7 +26,7 @@ public sealed class MealTrip
     public EntityId At => _at;
 
     /// <summary>The building it came out of and goes in again; none for one that worked outside.</summary>
-    public EntityId Crew { get => _crew; internal init => _crew = value; }
+    public EntityId Crew { get => _crew; internal set => _crew = value; }
 
     /// <summary>Where it stood without a job, to stand there again; null for any other.</summary>
     internal Vector3? Back

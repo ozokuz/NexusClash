@@ -2741,6 +2741,7 @@
       },
       "Research": {
         "Technologies": [
+          { "Id": "swing_crews", "Knowledge": 20, "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }] },
           {
             "Id": "second_seam",
             "Knowledge": 20,

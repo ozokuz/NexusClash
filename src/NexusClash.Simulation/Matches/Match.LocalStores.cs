@@ -138,6 +138,7 @@ public sealed partial class Match
         }
 
         LeaveStudies(building, isTaken: false);
+        LeaveKnowHow(building);
         DropFirstCall(building);
         TakeCartsFrom(building.Id);
         ForgetGuestGoodsAt(building.Id);

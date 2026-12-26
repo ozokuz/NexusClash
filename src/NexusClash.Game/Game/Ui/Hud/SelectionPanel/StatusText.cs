@@ -339,6 +339,11 @@ public static class StatusText
             return factory.IsProducing ? $"The crew rests ({pct}%)" : "The crew rests";
         }
 
+        if (factory.Block == ProductionBlock.CrewNextDoor)
+        {
+            return factory.IsProducing ? $"The crew is next door ({pct}%)" : "The crew is next door";
+        }
+
         if (factory.Block is ProductionBlock.NoPower or ProductionBlock.FireOut)
         {
             string why = factory.Block == ProductionBlock.NoPower ? "No power" : "The fire is out";

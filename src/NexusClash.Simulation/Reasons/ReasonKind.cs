@@ -194,4 +194,7 @@ public enum ReasonKind : ushort
 
     /// <summary>People could study there, but its player hasn't chosen a technology.</summary>
     NothingToStudy = 100,
+
+    /// <summary>The crew it shares with <see cref="ReasonStep.Other"/> works there.</summary>
+    CrewNextDoor = 102,
 }

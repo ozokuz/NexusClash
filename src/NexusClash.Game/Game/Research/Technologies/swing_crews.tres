@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/swing_crews.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ShareCrewsDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+ReachCells = 8
+WaitSeconds = 3
+
+[resource]
+script = ExtResource("1")
+Id = "swing_crews"
+DisplayName = "Swing Crews"
+Description = "You can tie two workshops within {Effects.0.ReachCells} cells of each other: one crew, or one supply of power, serves both and goes wherever there are Goods to work on."
+Icon = ExtResource("2")
+Knowledge = 20
+Effects = [SubResource("effect_1")]
