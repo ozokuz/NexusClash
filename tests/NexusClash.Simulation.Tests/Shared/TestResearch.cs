@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Views;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Shared;
+
+/// <summary>A <see cref="TestColonies"/> match with a tree of its own, which takes seconds to study, and what a player does with it.</summary>
+internal static class TestResearch
+{
+    public static readonly DefinitionId Hall = new("study_hall");
+    public static readonly DefinitionId Granary = new("granary");
+    public static readonly DefinitionId Shelter = new("shelter");
+    public static readonly DefinitionId First = new("first");
+    public static readonly DefinitionId Second = new("second");
+    public static readonly DefinitionId Third = new("third");
+
+    /// <summary>The Knowledge of each technology here: with the test's pace, that of this many seconds with a whole crew.</summary>
+    public const int Knowledge = 10;
+
+    /// <summary>A technology of the first Tier that opens a <paramref name="building"/>, without Goods.</summary>
+    public static TechnologyRecord Technology(DefinitionId id, DefinitionId building, params DefinitionId[] needs) =>
+        new() { Id = id, Knowledge = Knowledge, Needs = [.. needs], Effects = [new OpenContent([building])] };
+
+    /// <summary>Two that open something, and a third that needs the first.</summary>
+    public static TechnologyRecord[] Three() =>
+        [Technology(First, Granary), Technology(Second, Shelter), Technology(Third, TestColonies.Depot, First)];
+
+    /// <summary>A colony where everybody can learn <paramref name="technologies"/>, the last Tier is announced, and its Faction has <paramref name="own"/> too.</summary>
+    public static Match Begin(IReadOnlyList<TechnologyRecord> technologies, IReadOnlyList<TechnologyRecord>? own = null, int tier = LongTiers.Outpost, bool fogOfWar = false) =>
+        TestColonies.BeginWith(whole => With(whole, technologies, own), tier: tier, fogOfWar: fogOfWar);
+
+    public static MatchDefinitions With(MatchDefinitions whole, IReadOnlyList<TechnologyRecord> technologies, IReadOnlyList<TechnologyRecord>? own = null) => whole.With(
+        buildings: [.. whole.Buildings.Select(building => building.Id == Hall ? building with { Study = new StudyRecord(60f) } : building)],
+        modes: [.. whole.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Research = new ResearchRecord { Technologies = [.. technologies], AnnouncedFromTier = LongTiers.Capital } } : mode)],
+        factions: [.. whole.Factions.Select(faction => faction.Id == ShippedElarans.Id ? faction with { Technologies = [.. own ?? []] } : faction)]);
+
+    /// <summary>A finished hall of Cyan's with a whole crew in it.</summary>
+    public static EntityId CrewedHall(Match match, float z = 0f)
+    {
+        EntityId hall = match.AddBuilding(SideId.Cyan, Hall, new Vector3(-4f, 0f, z));
+        TestColonies.Crew(match, hall);
+        return hall;
+    }
+
+    public static OrderRejection Study(Match match, EntityId hall, DefinitionId technology) => Give(match, MatchOrder.Study(SideId.Cyan, hall, technology));
+
+    public static OrderRejection Queue(Match match, DefinitionId technology) => Give(match, MatchOrder.QueueStudy(SideId.Cyan, technology));
+
+    public static OrderRejection Give(Match match, MatchOrder order) => TestMatches.Order(match, SideId.Cyan, order).Rejection;
+
+    public static ResearchNotesView NotesOf(Match match) => TestTiers.SideAsSeenBy(match, SideId.Cyan).Research!.Notes!;
+
+    public static bool Knows(Match match, DefinitionId technology) => NotesOf(match).Known.Contains(NumberOf(match, technology));
+
+    /// <summary>What Cyan has begun of <paramref name="technology"/>; null for nothing.</summary>
+    public static StudyView? StudyOf(Match match, DefinitionId technology) => NotesOf(match).Studies.FirstOrDefault(study => study.Technology == NumberOf(match, technology));
+
+    /// <summary>What the queue holds, by name.</summary>
+    public static DefinitionId[] QueueOf(Match match) => [.. NotesOf(match).Queue.Select(number => match.RightsOf(SideId.Cyan).Research![number].Id)];
+
+    public static int NumberOf(Match match, DefinitionId technology) => match.RightsOf(SideId.Cyan).Research!.NumberOf(technology)!.Value;
+
+    /// <summary>What placing a <paramref name="building"/> is refused with.</summary>
+    public static OrderRejection Place(Match match, DefinitionId building) => TestMatches.Place(match, SideId.Cyan, building, new Vector3(-20f, 0f, 20f)).Rejection;
+
+    public static void Run(Match match, int seconds) => TestMatches.RunTicks(match, seconds * TickRate.TicksPerSecond);
+}
