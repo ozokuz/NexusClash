@@ -21,16 +21,7 @@ public sealed partial class FogOfWar
             return true;
         }
 
-        List<SightSource> sources = TeamSources(viewer);
-        foreach (SightSource source in sources)
-        {
-            if (WithinRange(source, position, source.Range) && HasLineOfSight(source.Position, position, source.LevelsUp))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return AnySourceSees(viewer, position, default);
     }
 
     /// <summary>
@@ -163,9 +154,23 @@ public sealed partial class FogOfWar
     private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null)
     {
         List<SightSource> sources = TeamSources(viewer);
-        foreach (SightSource source in sources)
+        if (_gatheredTeam == null)
         {
-            if (WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp))
+            foreach (SightSource source in sources)
+            {
+                if (Sees(source, center, half, body))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        _index.Find(center, body == null ? half : new Vector2(body.CollisionRadius), _nearSources);
+        foreach (int near in _nearSources)
+        {
+            if (Sees(sources[near], center, half, body))
             {
                 return true;
             }
@@ -173,6 +178,9 @@ public sealed partial class FogOfWar
 
         return false;
     }
+
+    private bool Sees(SightSource source, Vector3 center, Vector2 half, UnitState? body) =>
+        WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp);
 
     /// <summary>
     /// Until the result is disposed, what a Team sees with is gathered once for all sight questions about it in a row. Nothing may
@@ -212,6 +220,11 @@ public sealed partial class FogOfWar
             {
                 _sources.Add(SourceOf(building));
             }
+        }
+
+        if (_gatheredTeam != null)
+        {
+            _index.Fill(_sources, SightSlack);
         }
 
         return _sources;
