@@ -3,7 +3,7 @@ using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Tests.Shared;
 
-namespace NexusClash.Simulation.Tests.Research;
+namespace NexusClash.Simulation.Tests.Research.Paths;
 
 /// <summary>What whoever tunes research can set without editing a file: <c>RESEARCH_CHANGES</c>, separated by semicolons, plays with other numbers (<see cref="DefinitionOverrides"/>).</summary>
 internal static class ResearchPlay

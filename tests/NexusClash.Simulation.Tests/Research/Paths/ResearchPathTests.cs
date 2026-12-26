@@ -10,7 +10,7 @@ using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using Xunit;
 
-namespace NexusClash.Simulation.Tests.Research;
+namespace NexusClash.Simulation.Tests.Research.Paths;
 
 /// <summary>Colonies in code follow the three example paths of the page with nothing but Orders. The output says when each technology came. <c>RESEARCH_CHANGES</c> plays with other numbers, <c>RESEARCH_SEED</c> on another Map.</summary>
 [Trait("Category", "Soak")]

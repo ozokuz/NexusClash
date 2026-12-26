@@ -10,7 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Research;
-using NexusClash.Simulation.Tests.Research;
+using NexusClash.Simulation.Tests.Research.Paths;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 

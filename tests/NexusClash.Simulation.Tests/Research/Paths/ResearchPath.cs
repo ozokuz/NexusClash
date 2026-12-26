@@ -3,7 +3,7 @@ using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Tests.Colonies;
 
-namespace NexusClash.Simulation.Tests.Research;
+namespace NexusClash.Simulation.Tests.Research.Paths;
 
 /// <summary>
 /// One of the three example paths of <c>docs/ideas/modes/research.md</c> and who plays it. Technologies that nobody can study before there are Glades are left out; their Needs count as met.
