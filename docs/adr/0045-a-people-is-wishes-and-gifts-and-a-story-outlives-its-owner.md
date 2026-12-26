@@ -1,0 +1,30 @@
+---
+status: accepted
+---
+
+# A neutral people is a list of wishes and gifts, and a story of Map events belongs to the match
+
+The neutral peoples of Long Combined ([map events](../ideas/modes/map-events.md#neutral-peoples)) want very different things: Goods, darkness, quiet, a lawsuit, an audience. And #135 brings more of them. The chains of events need something that lives longer than one **Map event** and survives whoever began it.
+
+**A people is data.** `NeutralPeopleRecord` holds a settlement, a few **wishes** and a few **gifts**. A wish (`PeopleWish`) knows how far a Side is with it (`ProgressOf`) and what the people makes of it when the Weather cycle is over (`Judge`: met, unmet or insulted). A gift (`PeopleGift`) is only numbers; the one rule it changes asks for its kind with `Match.GiftOf<T>`. Nothing asks which people it is, and all peoples share one way to like, to forget and to bear a grudge (`Match.Peoples.cs`). So a new people is a Resource, and at most one new wish or gift.
+
+**They judge once, when the cycle ends.** The world counts as it is then, except for what can't be put right: an attack, and a false complaint. So a player always knows until when, and one check a cycle costs nothing.
+
+**A settlement is an ordinary neutral building on an Event ground.** It has HP, and an attack is an ordinary attack. It can't be destroyed: at 1 HP it is robbed, once. An attack costs Renown and the liking of *all* peoples, by one method that every kind of damage goes through.
+
+**What a Side did is written down in one place.** `NoteDeed` hears of every robbery, broken promise and jammed machine, wherever it happens, and only a people that hears complaints keeps it. A verdict therefore never guesses.
+
+**What a player says to a people is an Order that existed.** Goods come by `DeliverToEvent` and `CartsToEvent`, everything else by `ChooseAtEvent`, with the people's id where an event's would be.
+
+**A story is state of the match, not of an event.** `StoryRules` makes a `Story`, which is called into being by the Call of its first event and turned by the Close of each. It says which event is next and hands its own knowledge to that event's contest (`IEventHost.StoryAs<T>`). The later steps are no cards of the **Deck**: they take the place of the next card when it is their turn, and come last when the deck runs out. `Story.Leave` tells it that a Side is out, and each story has an ending without an owner.
+
+**What a story knows and players don't, it keeps.** A view has its notes (which event, what was done, by whom) and what lies on the ground. #213's second part needs this for the Heir, who is real or not from the start.
+
+We rejected a small script for each people, with free access to the match: six of them would have been six ways to forget the Keyframe. We also rejected making the wishes Map events of their own, as a match has one event at a time and a wish is there in every cycle.
+
+## Consequences
+
+- With neutral peoples switched off in Match setup, Map and match are the same as before there were any, byte for byte.
+- A people that wants a Good nobody has, or lives in another world, isn't drawn.
+- A wish that has to look at the world while a cycle runs needs state of its own on `PeopleState`, as the court, the truce and the circus have.
+- A story takes one card's place in the Deck, and a match has one at most.

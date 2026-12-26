@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/World/Peoples/DryFerry/ferry_lighter.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/World/Peoples/DryFerry/ferry_goods.glb" id="3"]
+[ext_resource type="Script" path="res://Game/World/Peoples/LighterLoad.cs" id="load"]
 
 [sub_resource type="CapsuleShape3D" id="hit"]
 radius = 0.7
@@ -11,7 +12,7 @@ height = 1.2
 [node name="FerryLighter" instance=ExtResource("1")]
 
 [node name="MoveToTarget" parent="." index="0"]
-_radius = 0.6
+_radius = 0.25
 _height = 1.2
 
 [node name="HitBody" parent="." index="1"]
@@ -35,3 +36,7 @@ position = Vector3(0, 2.1, 0)
 position = Vector3(0, 0.78, -0.15)
 scale = Vector3(0.9, 0.9, 0.9)
 visible = false
+
+[node name="LighterLoad" type="Node" parent="." node_paths=PackedStringArray("_load")]
+script = ExtResource("load")
+_load = NodePath("../Visuals/Load")

@@ -24,6 +24,9 @@ public enum MatchSettingsFormat
     /// <summary>They say how Map events come, but not how many Glades there are.</summary>
     WithMapEvents,
 
+    /// <summary>They say that too, but not whether neutral peoples live on the Map.</summary>
+    WithGlades,
+
     /// <summary>They have everything.</summary>
     Current,
 }

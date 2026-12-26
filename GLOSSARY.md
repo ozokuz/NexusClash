@@ -1214,6 +1214,22 @@ _Avoid_: Reputation, fame, score, honour
 A ring of stones around some **Event grounds** in Long Combined. Among them no **Unit** can attack or be attacked, except one that attacked elsewhere a moment ago, which isn't protected. They stay for a while after the **Close**. The white stones at the edge of a **Glade** are something else.
 _Avoid_: Safe zone, sanctuary, truce circle
 
+**People**:
+Neutrals with a settlement of their own on the **Map** in Long Combined, such as The Dry Ferry. Up to three live there, and everyone sees where from the start. Each wants something of a **Side** in every **Weather cycle** and gives something to the Side with its **Flag**. Anybody can attack it, but every People hears of that. In a **Colony** "people" with a small p are its **Workers**.
+_Avoid_: Tribe, natives, faction, minor civilization
+
+**Liking**:
+What a **People** thinks of one **Side**, from 0 to 5. It goes up by one after a **Weather cycle** in which the Side did all they wanted, and falls to 0 with a grudge. Everyone reads it, and why it changed.
+_Avoid_: Reputation, relations, friendship points
+
+**Flag**:
+The sign of a **Side** at the settlement of the **People** that likes it best, from a **Liking** of 3 on. It is worth **Renown** and that People's gift for as long as it flies.
+_Avoid_: Alliance, capture, ownership
+
+**Story**:
+Three **Map events** of one match that tell one tale, such as The Egg. What was done at one decides which comes next, two or three others later, and its card repeats who did what. A Story goes on when the **Side** that began it is **Defeated** or leaves. The ideas pages call it a chain.
+_Avoid_: Quest line, campaign
+
 **Promise of help**:
 A yes to a **Map event** that asks for help, or to a **Side** that pays for it. Everybody hears it. Whoever gives no help until the **Close** loses **Renown**.
 _Avoid_: Pledge, pact, alliance

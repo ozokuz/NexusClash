@@ -174,6 +174,10 @@ public static class MatchSettingsDescriptions
         ? Tooltip("Call only", "Nobody hears of a Map event before it starts.")
         : Tooltip("Rumour and Call", "A Rumour names the place of each Map event before it starts. Whoever won the last one doesn't hear it.");
 
+    public static TooltipContent Peoples(bool isEmpty) => isEmpty
+        ? Tooltip("None", "Nobody else lives on the Map.")
+        : Tooltip("Live here", "Up to three neutral peoples live on the Map, and nobody knows before which. They want something in every Weather cycle, and fly the flag of whom they like best. Without Map events there are none.");
+
     public static TooltipContent EventSeed => Tooltip(
         "Event seed",
         "Decides which Map events come, where and when. Everybody sees it when the match is over. Type one in to play the same events again on the same Map.");

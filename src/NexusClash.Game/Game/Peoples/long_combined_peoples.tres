@@ -15,13 +15,13 @@ Use = "people"
 Sharing = 0
 Sets = 3
 LeastSets = 0
-Cells = 10
-ClearCells = 2
-UnfairPerMille = 250
-LeastWayPerMille = 250
-MostWayPerMille = 950
-LeastSpacing = 24
-IsClosed = true
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 550
+LeastWayPerMille = 200
+MostWayPerMille = 1200
+LeastSpacing = 14
+IsLast = true
 
 [resource]
 script = ExtResource("1")

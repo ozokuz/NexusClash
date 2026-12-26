@@ -10,6 +10,6 @@ Id = "dry_ferry_settlement"
 DisplayName = "The Dry Ferry"
 Description = "Forty people who live in boats on dry land. Nobody can destroy it, but everybody will hear who tried."
 MaxHp = 900
-FootprintCells = Vector2i(10, 8)
+FootprintCells = Vector2i(8, 7)
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

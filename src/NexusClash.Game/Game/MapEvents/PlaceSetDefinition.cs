@@ -41,6 +41,9 @@ public sealed partial class PlaceSetDefinition : Resource
     /// <summary>True when something solid will stand on them, so that a way round is kept free.</summary>
     [Export] public bool IsClosed { get; set; }
 
+    /// <summary>True for places that only get the ground left over once all else stands, so that the rest of the Map is as it would be without them.</summary>
+    [Export] public bool IsLast { get; set; }
+
     public PlaceSetRules ToRecord() => new()
     {
         Use = new DefinitionId(Use),
@@ -54,5 +57,6 @@ public sealed partial class PlaceSetDefinition : Resource
         MostWayPerMille = MostWayPerMille,
         LeastSpacing = LeastSpacing,
         IsClosed = IsClosed,
+        IsLast = IsLast,
     };
 }

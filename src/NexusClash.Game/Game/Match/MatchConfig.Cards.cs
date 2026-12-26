@@ -2,6 +2,7 @@ using System.Linq;
 using NexusClash.Cards;
 using NexusClash.Glades;
 using NexusClash.MapEvents;
+using NexusClash.MapEvents.Stories;
 using NexusClash.Peoples;
 using NexusClash.Simulation.Definitions;
 
@@ -24,6 +25,9 @@ public sealed partial class MatchConfig
 
     /// <summary>The Map event <paramref name="id"/> of any Match mode; null when this build has none.</summary>
     public static MapEventDefinition? FindMapEvent(DefinitionId id) => AvailableModes.SelectMany(mode => mode.Events?.Catalogue ?? []).FirstOrDefault(each => each.Id == id.Value);
+
+    /// <summary>The chain of events <paramref name="id"/>; null when no mode has it.</summary>
+    public static StoryDefinition? FindStory(DefinitionId id) => AvailableModes.SelectMany(mode => mode.Events?.Stories ?? []).FirstOrDefault(each => each.Id == id.Value);
 
     /// <summary>The event's name for the player, or its id when this build doesn't have it.</summary>
     public static string GetMapEventDisplayName(DefinitionId id) => FindMapEvent(id)?.DisplayName ?? id.Value;

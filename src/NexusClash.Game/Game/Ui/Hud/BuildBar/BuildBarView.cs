@@ -53,6 +53,7 @@ public sealed partial class BuildBarView : Node
     private readonly List<UiButton> _tabs = [];
     private BuildMenu _menu = BuildMenu.OnOnePage([]);
     private int _page;
+    private readonly HashSet<DefinitionId> _unwanted = [];
     private float _authoredCardWidth;
     private int _authoredSeparation;
     private float _shownCardWidth;
@@ -106,7 +107,7 @@ public sealed partial class BuildBarView : Node
         _page = Mathf.Clamp(page, 0, _menu.Pages.Count - 1);
         foreach (BuildCard card in _cards)
         {
-            UiKit.SetActive(card.Button, _menu.PageOf(card.Type) == _page);
+            UiKit.SetActive(card.Button, _menu.PageOf(card.Type) == _page && !_unwanted.Contains(card.Type));
         }
 
         for (int i = 0; i < _tabs.Count; i++)
@@ -279,6 +280,7 @@ public sealed partial class BuildBarView : Node
         }
 
         MatchController? match = config != null ? MatchController.FindFor(_panel) : null;
+        HideUnwanted(match, side);
         for (int i = 0; i < _cards.Count; i++)
         {
             BuildCard card = _cards[i];
@@ -294,6 +296,27 @@ public sealed partial class BuildBarView : Node
                 || (string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value)) && CreditsWarning(match, credits) == null);
             bool withinLimit = LimitWarning(match, card.Type) == null;
             card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits, LockedTier(match, side, card.Type));
+        }
+    }
+
+    /// <summary>What only a neutral people wants has no card where no such people lives.</summary>
+    private void HideUnwanted(MatchController? match, SideId side)
+    {
+        if (match?.LastView == null)
+        {
+            return;
+        }
+
+        bool isChanged = false;
+        foreach (BuildCard card in _cards)
+        {
+            bool isUnwanted = match.MayMake(side, card.Type, isBuilding: true) is { Lock: LockReason.NeedsPeople };
+            isChanged |= isUnwanted ? _unwanted.Add(card.Type) : _unwanted.Remove(card.Type);
+        }
+
+        if (isChanged)
+        {
+            ShowPage(_page);
         }
     }
 

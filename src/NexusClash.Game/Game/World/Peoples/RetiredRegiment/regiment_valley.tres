@@ -10,6 +10,6 @@ Id = "regiment_valley"
 DisplayName = "The Retired Regiment"
 Description = "Soldiers of two armies who agreed one morning to stop. They grow beans now. Nobody can destroy it, but everybody will hear who tried."
 MaxHp = 900
-FootprintCells = Vector2i(10, 7)
+FootprintCells = Vector2i(8, 6)
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
