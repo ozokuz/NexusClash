@@ -52,9 +52,8 @@ public sealed partial class Match
     /// One tick of a cold <paramref name="generator"/>: the wheel turns while enough Workers are at it and there is fuel for when it runs. When
     /// nobody is left it stops, and the next ones begin again. False while it still doesn't run.
     /// </summary>
-    private bool TryColdStart(BuildingState generator, AutomaticFactoryState cycle, FactoryRecipeRecord recipe)
+    private bool TryColdStart(PowerRecord power, BuildingState generator, AutomaticFactoryState cycle, FactoryRecipeRecord recipe)
     {
-        PowerRecord power = Mode.Power!;
         PowerState state = generator.Power;
         GoodsContext at = new(generator.Id, generator.Position) { Reach = GoodsReach.InTray };
         bool hasFuel = cycle.IsProducing || Goods.CanAfford(generator.Side, at, recipe.Inputs);

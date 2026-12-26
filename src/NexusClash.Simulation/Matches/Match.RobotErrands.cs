@@ -39,10 +39,10 @@ public sealed partial class Match
 
     /// <summary>True for the second of two who carry a flat Unit.</summary>
     private bool IsCarryingBehind(UnitState unit) => _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Kind: RobotErrandKind.Carry, Home.IsNone: false } errand
-        && _unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery!.Carrier != unit.Id;
+        && _unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery is BatteryState battery && battery.Carrier != unit.Id;
 
     /// <summary>How much slower <paramref name="unit"/> goes because of what it carries off.</summary>
-    private float CarryPaceOf(UnitState unit) => _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? Mode.Batteries!.CarrySpeed : 1f;
+    private float CarryPaceOf(UnitState unit) => Mode.Batteries is BatteriesRecord rules && _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? rules.CarrySpeed : 1f;
 
     private void SendOnErrand(UnitState unit, RobotErrandKind kind, UnitState robot)
     {
@@ -69,16 +69,16 @@ public sealed partial class Match
         }
 
         PutOnGround(unit);
-        if (_unitsById.TryGetValue(errand.Robot, out UnitState? robot))
+        if (_unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery is BatteryState battery)
         {
-            PutDown(robot);
+            PutDown(robot, battery);
         }
     }
 
     /// <summary>Nobody carries <paramref name="robot"/> any more; whoever is still at it picks it up again when there are two, or else is done with it.</summary>
-    private void PutDown(UnitState robot)
+    private void PutDown(UnitState robot, BatteryState battery)
     {
-        robot.Battery!.Carrier = EntityId.None;
+        battery.Carrier = EntityId.None;
         PutOnGround(robot);
         for (int i = 0; i < _robotErrands.Count; i++)
         {
@@ -119,7 +119,7 @@ public sealed partial class Match
         }
         else if (!errand.Home.IsNone)
         {
-            TickCarryingHome(unit, robot, battery, errand);
+            TickCarryingHome(unit, robot, battery, errand, rules);
         }
         else if (!IsAtRobot(unit, robot, rules))
         {
@@ -222,7 +222,7 @@ public sealed partial class Match
         return _stores is LocalStores stores && TryFindNearestStore(stores, unit, id => stores.At(id)?.Depot != null, out home);
     }
 
-    private void TickCarryingHome(UnitState unit, UnitState robot, BatteryState battery, RobotErrand errand)
+    private void TickCarryingHome(UnitState unit, UnitState robot, BatteryState battery, RobotErrand errand, BatteriesRecord rules)
     {
         if (battery.Carrier != unit.Id)
         {
@@ -233,11 +233,11 @@ public sealed partial class Match
             && _unitsById.TryGetValue(other.Unit, out UnitState? mate) && mate is { IsAlive: true, CanWork: true });
         if (!isHelped || !_buildingsById.TryGetValue(errand.Home, out BuildingState? home) || !home.IsOperational)
         {
-            PutDown(robot);
+            PutDown(robot, battery);
         }
         else if (IsAtBuilding(unit, home))
         {
-            BringIn(robot, home);
+            BringIn(robot, battery, home, rules);
         }
         else if (!TryKeepWalkingTo(unit, home))
         {
@@ -246,12 +246,12 @@ public sealed partial class Match
     }
 
     /// <summary><paramref name="robot"/> is taken apart at <paramref name="home"/>: what it held falls there, and it leaves no wreck.</summary>
-    private void BringIn(UnitState robot, BuildingState home)
+    private void BringIn(UnitState robot, BatteryState battery, BuildingState home, BatteriesRecord rules)
     {
-        PutDown(robot);
-        robot.Battery!.Carrier = home.Id;
+        PutDown(robot, battery);
+        battery.Carrier = home.Id;
         DamageUnit(robot.Id, robot.Hp);
-        Goods.Deposit(home.Side, new GoodsContext(home.Id, home.Position), Mode.Batteries!.Prize);
+        Goods.Deposit(home.Side, new GoodsContext(home.Id, home.Position), rules.Prize);
     }
 
     /// <summary>True for one that an enemy took apart: nothing of it is left where it died.</summary>
@@ -262,7 +262,8 @@ public sealed partial class Match
     {
         foreach (RobotErrand errand in _robotErrands)
         {
-            if (errand.Home.IsNone || !_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || !_unitsById.TryGetValue(robot.Battery!.Carrier, out UnitState? first))
+            if (errand.Home.IsNone || !_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || robot.Battery is not BatteryState battery
+                || !_unitsById.TryGetValue(battery.Carrier, out UnitState? first))
             {
                 continue;
             }

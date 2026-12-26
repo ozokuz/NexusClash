@@ -55,7 +55,7 @@ public sealed partial class Match
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _scentWindowTicks = LongestScentWindow();
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
-        (_stockpiles, _stores) = CreateLogistics();
+        (Goods, _stockpiles, _stores) = CreateLogistics();
         _roads = CreateRoads();
         _fleet = CreateFleet();
         _offRoadSpeeds = [.. Factions.Select(faction => faction.Roads?.OffRoadSpeed ?? 1f)];
@@ -156,7 +156,7 @@ public sealed partial class Match
     public int ViewEpoch { get; private set; }
 
     /// <summary>The only door to every Side's Goods: charges, deposits and what is available.</summary>
-    public ILogistics Goods => _stores ?? (ILogistics)_stockpiles!;
+    public ILogistics Goods { get; }
 
     /// <summary>Every Deposit, depleted ones included, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Deposits => _deposits;
@@ -341,13 +341,21 @@ public sealed partial class Match
     }
 
     /// <summary>The logistics the Match mode names. A Stockpile holds each Side's opening Goods; without one the HQ gets them when it is there.</summary>
-    private (SideStockpiles? Stockpiles, LocalStores? Stores) CreateLogistics() => Mode.Logistics switch
+    private (ILogistics Goods, SideStockpiles? Stockpiles, LocalStores? Stores) CreateLogistics()
     {
-        // Freight changes what a delivery costs, not where Goods lie.
-        LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile => (new SideStockpiles(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]), null),
-        LogisticsKind.LocalStores => (null, new LocalStores(_sides, Definitions.Goods, Mode.Stores!, hasFronts: Mode.Supply != null)),
-        _ => throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}."),
-    };
+        switch (Mode.Logistics)
+        {
+            // Freight changes what a delivery costs, not where Goods lie.
+            case LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile:
+                SideStockpiles stockpiles = new(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]);
+                return (stockpiles, stockpiles, null);
+            case LogisticsKind.LocalStores when Mode.Stores is LocalStoresRecord rules:
+                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null);
+                return (stores, null, stores);
+            default:
+                throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}.");
+        }
+    }
 
     private static ValueList<FactionRecord> FactionsOf(MatchStartSettings settings, MatchDefinitions definitions, int sideCount)
     {

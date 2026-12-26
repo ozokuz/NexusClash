@@ -24,13 +24,13 @@ public sealed partial class Match
     private readonly List<(float Distance, BuildingState Building)> _supplyPlaces = [];
 
     /// <summary>True for a Unit that can fill something at a building: a Magazine, or a Pack with food.</summary>
-    internal bool CanRearm(UnitState unit) => unit.Weapon != null && (unit.HasMagazine || IsFed(unit));
+    internal bool CanRearm(UnitState unit) => unit.Weapon != null && (unit.HasMagazine || FedBy(unit) != null);
 
     /// <summary>True when nothing more fits into its Magazine and its Pack.</summary>
-    internal bool IsSupplied(UnitState unit) => unit.Weapon is null or { IsMagazineFull: true } && !(IsFed(unit) && unit.Pack!.RoomForMeals > 0);
+    internal bool IsSupplied(UnitState unit) => unit.Weapon is null or { IsMagazineFull: true } && FedBy(unit) is not { Pack.RoomForMeals: > 0 };
 
     /// <summary>True for a fighter that has nothing left to eat. Its HP don't come back then.</summary>
-    internal bool IsHungry(UnitState unit) => IsFed(unit) && unit.Pack!.IsHungry;
+    internal bool IsHungry(UnitState unit) => FedBy(unit) is { Pack.IsHungry: true };
 
     /// <summary>
     /// For how many seconds <paramref name="unit"/> goes on as it is without coming home; null for one that needs nothing. Shots don't count: they last until
@@ -38,42 +38,43 @@ public sealed partial class Match
     /// </summary>
     internal int? SecondsOfSupplyOf(UnitState unit)
     {
-        int? food = IsFed(unit) ? unit.Pack!.TicksOfFood / TickRate.TicksPerSecond : null;
+        int? food = FedBy(unit) is { Pack: PackState pack } ? pack.TicksOfFood / TickRate.TicksPerSecond : null;
         return Mode.Batteries == null || unit.Battery is not BatteryState battery ? food : SimMath.Min(food ?? int.MaxValue, (int)battery.SecondsLeft);
     }
 
     /// <summary>Leaves <paramref name="unit"/> with <paramref name="seconds"/> of its meal and no more in its Pack; the rest is used up. Staging and tests.</summary>
     public void SetFed(EntityId unit, float seconds)
     {
-        if (_unitsById.TryGetValue(unit, out UnitState? fighter) && fighter.Pack is PackState pack)
+        if (_unitsById.TryGetValue(unit, out UnitState? fighter) && fighter.Pack is PackState pack && _stores is LocalStores stores)
         {
-            _stores!.Note(GoodsFlow.Used, MealsOf(fighter));
+            stores.Note(GoodsFlow.Used, MealsOf(fighter));
             (pack.Meals, pack.OtherMeals) = (0, 0);
             pack.SetFed((int)(seconds * TickRate.TicksPerSecond));
         }
     }
 
-    private bool IsFed(UnitState unit) => unit.Pack != null && FactionOf(unit.Side).Food != null;
+    /// <summary>The Pack of a Unit that eats and what it eats; null for one that never does.</summary>
+    private (PackState Pack, UpkeepRecord Food)? FedBy(UnitState unit) => unit.Pack is PackState pack && FactionOf(unit.Side).Food is UpkeepRecord food ? (pack, food) : null;
 
     /// <summary>How fast it attacks for having eaten or not.</summary>
-    private float FedAttackSpeedOf(UnitState unit) => IsHungry(unit) ? Mode.Supply!.HungryAttackSpeed : 1f;
+    private float FedAttackSpeedOf(UnitState unit) => Mode.Supply is SupplyRecord rules && IsHungry(unit) ? rules.HungryAttackSpeed : 1f;
 
-    private GoodAmounts MealsOf(UnitState unit) => unit.Pack is PackState pack && FactionOf(unit.Side).Food is UpkeepRecord food
+    private GoodAmounts MealsOf(UnitState unit) => FedBy(unit) is (PackState pack, UpkeepRecord food)
         ? [new GoodAmount(food.Good, pack.Meals), .. food.OtherGood is DefinitionId other ? new[] { new GoodAmount(other, pack.OtherMeals) } : []]
         : [];
 
     /// <summary>One tick of a fighter outside: it digests, eats, and every few seconds looks after its Pack.</summary>
     private void TickPack(UnitState unit)
     {
-        if (unit.Pack is not PackState pack || Mode.Supply is not SupplyRecord rules || unit.Weapon is not WeaponState combat)
+        if (unit.Pack is not PackState pack || Mode.Supply is not SupplyRecord rules || unit.Weapon is not WeaponState combat || _stores is not LocalStores stores)
         {
             return;
         }
 
-        if (IsFed(unit))
+        if (FactionOf(unit.Side).Food is UpkeepRecord food)
         {
             pack.Digest();
-            EatWhenHungry(unit, pack);
+            EatWhenHungry(stores, pack, food);
         }
 
         int ticks = SimMath.Max(1, (int)(rules.LookSeconds * TickRate.TicksPerSecond));
@@ -86,7 +87,7 @@ public sealed partial class Match
         {
             if (building.Side == unit.Side && DistanceToEdge(building, unit.Position) <= rules.FillReach && HasSupplyFor(unit, building, onlyUrgent: false))
             {
-                FillPack(unit, combat, building.Id);
+                FillPack(stores, unit, combat, building.Id);
             }
         }
 
@@ -98,22 +99,30 @@ public sealed partial class Match
         bool isUrgent = NeedsSupply(unit);
         if (isUrgent || unit.SecondsSinceLastDamage >= Definitions.Rules.RecoveryDelaySeconds)
         {
-            SendForSupply(unit, combat, isUrgent);
+            SendForSupply(unit, combat, isUrgent ? float.PositiveInfinity : rules.NearReach);
         }
     }
 
-    private void EatWhenHungry(UnitState unit, PackState pack)
+    private static void EatWhenHungry(LocalStores stores, PackState pack, UpkeepRecord food)
     {
         if (!pack.IsHungry || pack.Meals + pack.OtherMeals <= 0)
         {
             return;
         }
 
-        UpkeepRecord food = FactionOf(unit.Side).Food!;
-        bool hasOwn = pack.Meals > 0;
-        (pack.Meals, pack.OtherMeals) = hasOwn ? (pack.Meals - 1, pack.OtherMeals) : (pack.Meals, pack.OtherMeals - 1);
+        DefinitionId eaten = food.Good;
+        if (pack.Meals <= 0 && food.OtherGood is DefinitionId other)
+        {
+            eaten = other;
+            pack.OtherMeals--;
+        }
+        else
+        {
+            pack.Meals--;
+        }
+
         pack.Eat();
-        _stores!.Note(GoodsFlow.Used, [new GoodAmount(hasOwn ? food.Good : food.OtherGood!.Value, 1)]);
+        stores.Note(GoodsFlow.Used, [new GoodAmount(eaten, 1)]);
     }
 
     /// <summary>True when it is hungry or has an empty Magazine: what it goes home for from anywhere.</summary>
@@ -124,10 +133,10 @@ public sealed partial class Match
         && IsStandingIdle(unit) && !HasCurrentOrder(unit);
 
     /// <summary>An Idle fighter goes to fill its Pack, and back to where it stood.</summary>
-    private void SendForSupply(UnitState unit, WeaponState combat, bool isUrgent)
+    private void SendForSupply(UnitState unit, WeaponState combat, float within)
     {
         Vector3 post = unit.Position;
-        if (TryBeginSupplyTrip(unit, combat, EntityId.None, isUrgent ? float.PositiveInfinity : Mode.Supply!.NearReach) && combat.Order != CombatOrder.Idle)
+        if (TryBeginSupplyTrip(unit, combat, EntityId.None, within) && combat.Order != CombatOrder.Idle)
         {
             unit.Queue.Append(new QueuedOrder(UnitOrderKind.AttackMove, post, EntityId.None, Definitions.Rules.CombatStoppingDistance));
         }
@@ -139,10 +148,14 @@ public sealed partial class Match
     /// </summary>
     private bool TryBeginSupplyTrip(UnitState unit, WeaponState combat, EntityId resume, float within = float.PositiveInfinity)
     {
-        PackState pack = unit.Pack!;
+        if (unit.Pack is not PackState pack || Mode.Supply is not SupplyRecord rules)
+        {
+            return false;
+        }
+
         if (!TryFindSupply(unit, combat, within, out EntityId place, out bool inReach, out Vector3 point, out Vector3[]? path))
         {
-            LookAgainLater(pack);
+            LookAgainLater(pack, rules);
             return false;
         }
 
@@ -164,7 +177,7 @@ public sealed partial class Match
         return true;
     }
 
-    private void LookAgainLater(PackState pack) => pack.LookAgain = _tick + (long)(Mode.Supply!.WaitSeconds * TickRate.TicksPerSecond);
+    private void LookAgainLater(PackState pack, SupplyRecord rules) => pack.LookAgain = _tick + (long)(rules.WaitSeconds * TickRate.TicksPerSecond);
 
     /// <summary>The nearest building within <paramref name="within"/> metres that <paramref name="unit"/> can reach and that has what it is out of, or what it lacks when it is out of nothing.</summary>
     private bool TryFindSupply(UnitState unit, WeaponState combat, float within, out EntityId place, out bool inReach, out Vector3 point, out Vector3[]? path)
@@ -199,8 +212,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="building"/> has something <paramref name="unit"/> lacks, or with <paramref name="onlyUrgent"/> something it is out of.</summary>
     private bool HasSupplyFor(UnitState unit, BuildingState building, bool onlyUrgent)
     {
-        LocalStores stores = _stores!;
-        if (!building.IsOperational)
+        if (!building.IsOperational || _stores is not LocalStores stores)
         {
             return false;
         }
@@ -210,7 +222,7 @@ public sealed partial class Match
             return true;
         }
 
-        return FactionOf(unit.Side).Food is UpkeepRecord food && unit.Pack is { RoomForMeals: > 0 } pack && !(onlyUrgent && !pack.IsHungry)
+        return FedBy(unit) is (PackState { RoomForMeals: > 0 } pack, UpkeepRecord food) && !(onlyUrgent && !pack.IsHungry)
             && (stores.SupplyAt(building.Id, food.Good) > 0 || (food.OtherGood is DefinitionId other && stores.SupplyAt(building.Id, other) > 0));
     }
 
@@ -230,9 +242,8 @@ public sealed partial class Match
     }
 
     /// <summary>Takes what fits into its Magazine and its Pack out of <paramref name="place"/>. Shots count as used once they are loaded, as in every Match mode; meals when they are eaten.</summary>
-    private void FillPack(UnitState unit, WeaponState combat, EntityId place)
+    private void FillPack(LocalStores stores, UnitState unit, WeaponState combat, EntityId place)
     {
-        LocalStores stores = _stores!;
         if (WeaponGoodOf(unit) is DefinitionId shot)
         {
             int loaded = stores.TakeSupply(place, shot, combat.MagazineCapacity - combat.Ammo);
@@ -241,11 +252,11 @@ public sealed partial class Match
             combat.Stop = combat.IsLoaded ? CombatStop.None : combat.Stop;
         }
 
-        if (unit.Pack is PackState pack && FactionOf(unit.Side).Food is UpkeepRecord food)
+        if (FedBy(unit) is (PackState pack, UpkeepRecord food))
         {
             pack.Meals += stores.TakeSupply(place, food.Good, pack.RoomForMeals);
             pack.OtherMeals += food.OtherGood is DefinitionId other ? stores.TakeSupply(place, other, pack.RoomForMeals) : 0;
-            EatWhenHungry(unit, pack);
+            EatWhenHungry(stores, pack, food);
         }
     }
 
@@ -256,12 +267,17 @@ public sealed partial class Match
     /// </summary>
     private void FillPackOnTrip(UnitState unit, WeaponState combat, PackState pack)
     {
-        if (pack.IsOwnTrip && !(_buildingsById.TryGetValue(combat.RearmStation, out BuildingState? place) && HasSupplyFor(unit, place, onlyUrgent: false)))
+        if (_stores is not LocalStores stores || Mode.Supply is not SupplyRecord rules)
         {
-            LookAgainLater(pack);
+            return;
         }
 
-        FillPack(unit, combat, combat.RearmStation);
+        if (pack.IsOwnTrip && !(_buildingsById.TryGetValue(combat.RearmStation, out BuildingState? place) && HasSupplyFor(unit, place, onlyUrgent: false)))
+        {
+            LookAgainLater(pack, rules);
+        }
+
+        FillPack(stores, unit, combat, combat.RearmStation);
         bool goesOn = pack.IsOwnTrip ? !NeedsSupply(unit) || (combat.IsLoaded && !combat.ResumeTarget.IsNone) : IsRearmSatisfied(combat);
         if (goesOn)
         {
@@ -358,21 +374,21 @@ public sealed partial class Match
     private OrderOutcome SubmitSetFront(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        BuildingStores? depot = _stores?.At(order.Target);
         if (rejection == OrderRejection.None)
         {
-            BuildingStores? depot = _stores?.At(order.Target);
-            rejection = depot?.Depot == null || IsHq(building!) ? OrderRejection.NotADepot
+            rejection = depot?.Depot == null || building == null || IsHq(building) ? OrderRejection.NotADepot
                 : Mode.Supply == null || order.Value is not (0 or 1) ? OrderRejection.InvalidOrder
                 : depot.IsFront == (order.Value == 1) ? OrderRejection.AlreadySet
                 : OrderRejection.None;
         }
 
-        if (rejection != OrderRejection.None)
+        if (rejection != OrderRejection.None || depot == null)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection);
         }
 
-        _stores!.At(order.Target)!.IsFront = order.Value == 1;
+        depot.IsFront = order.Value == 1;
         return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1);
     }
 

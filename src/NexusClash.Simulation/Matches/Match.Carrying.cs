@@ -365,7 +365,7 @@ public sealed partial class Match
 
         if (job is not { HasCargo: true, CargoType: DefinitionId cargo })
         {
-            GoOnAfterUnloading(worker);
+            GoOnAfterUnloading(worker, job);
             return;
         }
 
@@ -395,7 +395,7 @@ public sealed partial class Match
             PutDownCargo(stores, job, haul);
             if (!job.HasCargo)
             {
-                GoOnAfterUnloading(worker);
+                GoOnAfterUnloading(worker, job);
             }
         }
     }

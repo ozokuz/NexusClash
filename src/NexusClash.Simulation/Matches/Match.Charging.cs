@@ -28,9 +28,10 @@ public sealed partial class Match
     private int _chargeLooksLeft;
 
     /// <summary>True for a finished building where the Units of its Side can charge.</summary>
-    internal bool IsCharger(BuildingState building) => Mode.Batteries != null && ChargingOf(building) != null;
+    internal bool IsCharger(BuildingState building) => ChargingOf(building) != null;
 
-    private ChargingRecord? ChargingOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Charging;
+    /// <summary>The pads of <paramref name="building"/> and how long a battery takes there; null when nobody charges at it.</summary>
+    internal ChargingRecord? ChargingOf(BuildingState building) => Mode.Batteries == null ? null : Definitions.GetBuilding(building.Definition).Charging;
 
     /// <summary>The share of its full speed at which <paramref name="station"/> charges, in thousandths. One that uses no power, as it has its own dynamo, always goes at full speed.</summary>
     internal int ChargeShareOf(BuildingState station) => PowerUseOf(station).Amount == 0 ? PowerState.Full : station.Power.Share;
@@ -52,8 +53,8 @@ public sealed partial class Match
     }
 
     /// <summary>True for a Unit that goes to charge as soon as its hands are free, so nobody gives it a new load.</summary>
-    private bool IsAboutToCharge(UnitState unit) => unit.Battery is { AutoCharge: true, GoesOn: false, Trouble: ChargeTrouble.None or ChargeTrouble.TooFar } battery
-        && battery.Charge <= ShareOf(battery, Mode.Batteries!.LowPerMille);
+    private bool IsAboutToCharge(UnitState unit) => Mode.Batteries is BatteriesRecord rules && unit.Battery is { AutoCharge: true, GoesOn: false, Trouble: ChargeTrouble.None or ChargeTrouble.TooFar } battery
+        && battery.Charge <= ShareOf(battery, rules.LowPerMille);
 
     private static int ShareOf(BatteryState battery, int perMille) => (int)((long)battery.Full * perMille / 1000);
 
@@ -157,10 +158,9 @@ public sealed partial class Match
         _chargers.Clear();
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == unit.Side && building.IsOperational && (only.IsNone || building.Id == only) && IsCharger(building))
+            if (building.Side == unit.Side && building.IsOperational && (only.IsNone || building.Id == only) && ChargingOf(building) is ChargingRecord pads)
             {
                 (int charging, int coming) = CountChargingAt(building);
-                ChargingRecord pads = ChargingOf(building)!;
                 float wait = (charging + coming) / pads.Pads * pads.Seconds;
                 float walk = DistanceToEdge(building, unit.Position) / speed;
                 _chargers.Add((walk + wait + (walk > left ? farSeconds : 0f) + (ChargeShareOf(building) == 0 ? darkSeconds : 0f), building));
@@ -198,13 +198,18 @@ public sealed partial class Match
         return found == null ? ChargeTrouble.NoWay : ChargeTrouble.TooFar;
     }
 
+    /// <summary>A building where Units charge, and what it says about that.</summary>
+    private readonly record struct Charger(BuildingState Building, ChargingRecord Pads);
+
     /// <summary>The station <paramref name="unit"/> goes to or stands at, while one can charge there. When it is gone, or has no power and another has, the Unit looks for another, once it is its turn; null until then too.</summary>
-    private BuildingState? StationOf(UnitState unit, BatteryState battery, BatteriesRecord rules)
+    private Charger? StationOf(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        bool isThere = _buildingsById.TryGetValue(battery.Station, out BuildingState? station) && station.IsOperational;
-        if (isThere && (ChargeShareOf(station!) > 0 || _tick < battery.LookAgainAt || _chargeLooksLeft <= 0))
+        Charger? station = _buildingsById.TryGetValue(battery.Station, out BuildingState? building) && building.IsOperational && ChargingOf(building) is ChargingRecord pads
+            ? new Charger(building, pads)
+            : null;
+        if (station is Charger there && (ChargeShareOf(there.Building) > 0 || _tick < battery.LookAgainAt || _chargeLooksLeft <= 0))
         {
-            return station;
+            return there;
         }
 
         if (_chargeLooksLeft <= 0)
@@ -218,7 +223,7 @@ public sealed partial class Match
         ChargeTrouble trouble = FindStation(unit, battery, rules, EntityId.None, out BuildingState? other, out _, out _);
         battery.LookAgainAt = _tick + (long)(rules.LookSeconds * TickRate.TicksPerSecond);
         battery.Trouble = trouble;
-        if (isThere && (other == null || other.Id == before || trouble == ChargeTrouble.NoPower))
+        if (station != null && (other == null || other.Id == before || trouble == ChargeTrouble.NoPower))
         {
             Report(unit, battery, ChargeTrouble.NoPower);
             return station;
@@ -237,23 +242,23 @@ public sealed partial class Match
 
     private void TickGoing(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        if (StationOf(unit, battery, rules) is not BuildingState station)
+        if (StationOf(unit, battery, rules) is not Charger station)
         {
             return;
         }
 
-        if (DistanceToEdge(station, unit.Position) <= rules.StationReach)
+        if (DistanceToEdge(station.Building, unit.Position) <= rules.StationReach)
         {
-            if (FreePadAt(station) is int pad && FirstInLineAt(station) == null)
+            if (FreePadAt(station) is int pad && FirstInLineAt(station.Building) == null)
             {
                 TakePad(unit, battery, station, pad);
             }
             else
             {
-                TakePlaceToWait(unit, battery, station, rules);
+                TakePlaceToWait(unit, battery, station.Building, rules);
             }
         }
-        else if (!TryKeepWalkingTo(unit, station))
+        else if (!TryKeepWalkingTo(unit, station.Building))
         {
             StopCharging(unit);
             Report(unit, battery, ChargeTrouble.NoWay);
@@ -262,11 +267,11 @@ public sealed partial class Match
     }
 
     /// <summary>The first pad of <paramref name="station"/> that nobody has; null when all are taken.</summary>
-    private int? FreePadAt(BuildingState station)
+    private int? FreePadAt(Charger station)
     {
-        for (int pad = 0; pad < ChargingOf(station)!.Pads; pad++)
+        for (int pad = 0; pad < station.Pads.Pads; pad++)
         {
-            if (!_units.Exists(unit => unit.Battery is BatteryState other && other.Pad == pad && other.Station == station.Id && unit.IsAlive))
+            if (!_units.Exists(unit => unit.Battery is BatteryState other && other.Pad == pad && other.Station == station.Building.Id && unit.IsAlive))
             {
                 return pad;
             }
@@ -278,12 +283,12 @@ public sealed partial class Match
     /// <summary>Whoever has waited longest at <paramref name="station"/>; null when nobody waits.</summary>
     private UnitState? FirstInLineAt(BuildingState station)
     {
-        UnitState? first = null;
+        (UnitState? first, long since) = (null, long.MaxValue);
         foreach (UnitState unit in _units)
         {
-            if (unit is { IsAlive: true, Battery: { Phase: ChargePhase.Waiting } battery } && battery.Station == station.Id && (first == null || battery.Since < first.Battery!.Since))
+            if (unit is { IsAlive: true, Battery: { Phase: ChargePhase.Waiting } battery } && battery.Station == station.Id && battery.Since < since)
             {
-                first = unit;
+                (first, since) = (unit, battery.Since);
             }
         }
 
@@ -304,12 +309,12 @@ public sealed partial class Match
     {
         if ((_tick + unit.Id.Value) % WaitingLookTicks == 0)
         {
-            if (StationOf(unit, battery, rules) is not BuildingState station)
+            if (StationOf(unit, battery, rules) is not Charger station)
             {
                 return;
             }
 
-            if (FreePadAt(station) is int pad && FirstInLineAt(station) == unit)
+            if (FreePadAt(station) is int pad && FirstInLineAt(station.Building) == unit)
             {
                 TakePad(unit, battery, station, pad);
                 return;
@@ -326,11 +331,11 @@ public sealed partial class Match
         }
     }
 
-    private void TakePad(UnitState unit, BatteryState battery, BuildingState station, int pad)
+    private void TakePad(UnitState unit, BatteryState battery, Charger station, int pad)
     {
-        ChargingRecord charging = ChargingOf(station)!;
+        (BuildingState building, ChargingRecord charging) = station;
         float along = (pad - ((charging.Pads - 1) * 0.5f)) * charging.PadSpacing;
-        Vector3 place = station.Position + new Vector3((float)SimMath.Cos(station.Yaw) * along, 0f, -(float)SimMath.Sin(station.Yaw) * along);
+        Vector3 place = building.Position + new Vector3((float)SimMath.Cos(building.Yaw) * along, 0f, -(float)SimMath.Sin(building.Yaw) * along);
         battery.Phase = ChargePhase.PullingIn;
         battery.Pad = pad;
         battery.Place = charging.PadSpacing > 0f ? place with { Y = GroundHeightAt(place) } : null;
@@ -346,18 +351,18 @@ public sealed partial class Match
             return;
         }
 
-        if (StationOf(unit, battery, rules) is not BuildingState station)
+        if (StationOf(unit, battery, rules) is not Charger station)
         {
             return;
         }
 
-        if (IsAtBuilding(unit, station))
+        if (IsAtBuilding(unit, station.Building))
         {
             unit.Mover.Stop(this);
             battery.IsOnPad = battery.Place != null;
             battery.Phase = battery.IsOnPad ? ChargePhase.PullingIn : ChargePhase.Charging;
         }
-        else if (!TryKeepWalkingTo(unit, station))
+        else if (!TryKeepWalkingTo(unit, station.Building))
         {
             StopCharging(unit);
         }
@@ -365,20 +370,20 @@ public sealed partial class Match
 
     private void TickOnPad(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        if (StationOf(unit, battery, rules) is not BuildingState station)
+        if (StationOf(unit, battery, rules) is not Charger station)
         {
             return;
         }
 
-        if (!battery.IsOnPad && !IsAtBuilding(unit, station))
+        if (!battery.IsOnPad && !IsAtBuilding(unit, station.Building))
         {
             battery.Phase = ChargePhase.PullingIn;
             return;
         }
 
-        int share = ChargeShareOf(station);
+        int share = ChargeShareOf(station.Building);
         battery.Trouble = share == 0 ? ChargeTrouble.NoPower : ChargeTrouble.None;
-        float ticks = ChargingOf(station)!.Seconds * TickRate.TicksPerSecond;
+        float ticks = station.Pads.Seconds * TickRate.TicksPerSecond;
         battery.Charge += (int)((long)battery.Full * share / (PowerState.Full * (long)SimMath.Max(1f, ticks)));
         if (battery.Charge < battery.Full)
         {
@@ -387,7 +392,7 @@ public sealed partial class Match
 
         battery.StandUp();
         battery.GoesOn = false;
-        if (battery.IsOnPad && TrySampleNavMesh(unit.Position, SimMath.Max(station.Footprint.X, station.Footprint.Y), out Vector3 beside))
+        if (battery.IsOnPad && TrySampleNavMesh(unit.Position, SimMath.Max(station.Building.Footprint.X, station.Building.Footprint.Y), out Vector3 beside))
         {
             battery.Phase = ChargePhase.PullingOut;
             battery.Pad = -1;

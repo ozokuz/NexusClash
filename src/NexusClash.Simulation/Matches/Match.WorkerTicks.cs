@@ -229,13 +229,12 @@ public sealed partial class Match
         }
 
         job.UnloadTimer = 0f;
-        GoOnAfterUnloading(worker);
+        GoOnAfterUnloading(worker, job);
     }
 
     /// <summary>Its cargo is unloaded: back to its Pile, on to the Station it was sent to or to the next Deposit, or done after a one-time delivery.</summary>
-    private void GoOnAfterUnloading(UnitState worker)
+    private void GoOnAfterUnloading(UnitState worker, GatheringState job)
     {
-        GatheringState job = worker.Gathering!;
         if (job.IsOneTimeDelivery)
         {
             ClearWork(worker);

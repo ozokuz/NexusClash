@@ -37,7 +37,7 @@ internal sealed class GroupWalk(Match match)
     }
 
     /// <summary>The way of <paramref name="unit"/> to a <paramref name="point"/> that <see cref="CanReach"/> gave.</summary>
-    public Vector3[] PathTo(UnitState unit, Vector3 point) => match.FindPath(unit, StartOf(unit)!.Value.Point, point);
+    public Vector3[] PathTo(UnitState unit, Vector3 point) => match.FindPath(unit, StartOf(unit)?.Point ?? unit.Position, point);
 
     private Place? Find(UnitState unit, Vector3 target)
     {

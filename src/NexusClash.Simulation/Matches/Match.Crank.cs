@@ -86,17 +86,17 @@ public sealed partial class Match
 
         int fire = FireOf(building);
         FactoryRecipeRecord? batch = BlastingRecipeOf(building);
-        if (rigged != null || building.RunsCranked || BurstOf(building) > 0 || fire > 0 || batch != null)
+        if (rigged != null || building.RunsCranked || BurstOf(building, Mode.Power) > 0 || fire > 0 || batch != null)
         {
             _explosions.Enqueue(new Explosion(building, building.RunsCranked ? CrankOf(building) : null, rigged, hero?.Id ?? EntityId.None, fire, batch));
         }
     }
 
     /// <summary>What an Accumulator does to everything round it when it is destroyed: as much as it has in it.</summary>
-    private int BurstOf(BuildingState building)
+    private int BurstOf(BuildingState building, PowerRecord? power)
     {
-        int room = Mode.Power == null || building.IsDemolished ? 0 : Definitions.GetBuilding(building.Definition).Power?.Stores * TickRate.TicksPerSecond ?? 0;
-        return room > 0 ? (int)((long)Mode.Power!.BurstDamage * building.Power.Charge / room) : 0;
+        int room = power == null || building.IsDemolished ? 0 : Definitions.GetBuilding(building.Definition).Power?.Stores * TickRate.TicksPerSecond ?? 0;
+        return power != null && room > 0 ? (int)((long)power.BurstDamage * building.Power.Charge / room) : 0;
     }
 
     /// <summary>What a heap does to everything round it when it is destroyed: the more waste that burns lies on it, the more. Asked before its stores are closed.</summary>
@@ -120,9 +120,9 @@ public sealed partial class Match
                 HurtAll(hit, crank.BlastDamage, building.Id, building.Side);
             }
 
-            if (BurstOf(building) is > 0 and int burst)
+            if (Mode.Power is PowerRecord power && BurstOf(building, power) is > 0 and int burst)
             {
-                float radius = Mode.Power!.BurstRadius;
+                float radius = power.BurstRadius;
                 List<EntityId> hit = NearEdgeOf(building, radius, sparesOwnTeam: false);
                 _tickEvents.Add(new AccumulatorBurst(_tick, building.Side, building.Position, building.Id, radius));
                 HurtAll(hit, burst, building.Id, building.Side);
@@ -135,9 +135,9 @@ public sealed partial class Match
                 HurtAll(hit, batch.BlastDamage, building.Id, building.Side);
             }
 
-            if (explosion.Fire > 0)
+            if (explosion.Fire > 0 && Mode.Workshops is WorkshopsRecord workshops)
             {
-                float radius = Mode.Workshops!.FireRadius;
+                float radius = workshops.FireRadius;
                 List<EntityId> hit = NearEdgeOf(building, radius, sparesOwnTeam: false);
                 _tickEvents.Add(new BuildingBurned(_tick, building.Side, building.Position, building.Id, radius));
                 HurtAll(hit, explosion.Fire, building.Id, building.Side);

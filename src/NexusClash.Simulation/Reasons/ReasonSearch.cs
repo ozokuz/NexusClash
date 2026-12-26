@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Reasons;
 /// Follows one chain: it asks why a building stands still, then what is behind the answer, until a rule has nothing more to ask, a question
 /// comes round again or a step would name something the Side's Team can't see. It only reads the match, so asking never changes play.
 /// </summary>
-internal sealed class ReasonSearch(Match match, SideId side, ImmutableArray<ReasonRule> rules)
+internal sealed class ReasonSearch(Match match, LocalStores stores, SideId side, ImmutableArray<ReasonRule> rules)
 {
     private const int MaxHelps = 2;
 
@@ -26,7 +26,7 @@ internal sealed class ReasonSearch(Match match, SideId side, ImmutableArray<Reas
     /// <summary>The Side whose building it is, and whose eyes it looks with.</summary>
     public SideId Side => side;
 
-    public LocalStores Stores => match.Stores!;
+    public LocalStores Stores => stores;
 
     /// <summary>True for the question the chain began with.</summary>
     public bool IsFirst => _asked.Count == 1;

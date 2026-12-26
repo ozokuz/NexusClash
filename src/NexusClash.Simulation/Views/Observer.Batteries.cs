@@ -19,13 +19,13 @@ public static partial class Observer
 
     private static ChargingView? ChargingOf(Match match, BuildingState building)
     {
-        if (building.IsUnderConstruction || !match.IsCharger(building))
+        if (building.IsUnderConstruction || match.ChargingOf(building) is not ChargingRecord station)
         {
             return null;
         }
 
         (int charging, int coming) = match.CountChargingAt(building);
-        return new ChargingView(match.Definitions.GetBuilding(building.Definition).Charging!.Pads, charging, coming, match.ChargeShareOf(building) * 100 / PowerState.Full);
+        return new ChargingView(station.Pads, charging, coming, match.ChargeShareOf(building) * 100 / PowerState.Full);
     }
 
     /// <summary>What <paramref name="unit"/> does about a battery, its own or another's; null when that is not what it is at.</summary>

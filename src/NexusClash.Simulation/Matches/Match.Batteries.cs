@@ -42,7 +42,7 @@ public sealed partial class Match
             return battery.IdleDrain;
         }
 
-        bool isLoaded = moves && (unit.Gathering is { HasCargo: true } || unit.Stolen != null || (pulls && _fleet!.CartOf(unit.Id)!.Load != null));
+        bool isLoaded = moves && (unit.Gathering is { HasCargo: true } || unit.Stolen != null || (pulls && _fleet?.CartOf(unit.Id) is { Load: not null }));
         return isLoaded ? battery.WorkDrain * rules.LoadFactor : battery.WorkDrain;
     }
 
@@ -116,7 +116,7 @@ public sealed partial class Match
     private QueuedOrder? JobOf(UnitState unit)
     {
         float stopping = Definitions.Rules.MoveStoppingDistance;
-        return RoadWorkOf(unit.Id) is int cell ? new QueuedOrder(UnitOrderKind.WorkOnRoads, _roads!.CenterOf(cell), EntityId.None, stopping)
+        return _roads is Roads.RoadNetwork roads && RoadWorkOf(unit.Id) is int cell ? new QueuedOrder(UnitOrderKind.WorkOnRoads, roads.CenterOf(cell), EntityId.None, stopping)
             : unit.Weapon is { Order: CombatOrder.AttackMoving } weapon ? new QueuedOrder(UnitOrderKind.AttackMove, weapon.AttackMovePoint, EntityId.None, weapon.AttackMoveStoppingDistance)
             : IsPuller(unit.Id) ? null
             : CurrentOrderOf(unit);
@@ -135,7 +135,7 @@ public sealed partial class Match
         {
             if (unit is { IsAlive: true, Battery: { IsFlat: true, IsAside: false, Carrier.IsNone: true } } && BuildGrid.TryCellAt(unit.Position, out int x, out int z))
             {
-                fleet.Traffic.AddFlat(_roads!.IndexOf(x, z), unit.Id);
+                fleet.Traffic.AddFlat(fleet.Roads.IndexOf(x, z), unit.Id);
             }
         }
     }
@@ -151,9 +151,9 @@ public sealed partial class Match
         _pushed.Clear();
         foreach (Carts.CartState cart in fleet.Carts)
         {
-            if (!cart.BehindRobot.IsNone && _pushed.Add(cart.BehindRobot))
+            if (!cart.BehindRobot.IsNone && _pushed.Add(cart.BehindRobot) && _unitsById[cart.BehindRobot].Battery is BatteryState battery)
             {
-                _unitsById[cart.BehindRobot].Battery!.Pushed++;
+                battery.Pushed++;
             }
         }
     }

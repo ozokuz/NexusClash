@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Reasons;
 
 namespace NexusClash.Simulation.Matches;
@@ -12,7 +13,7 @@ public sealed partial class Match
 
     /// <summary>The chain of reasons why <paramref name="building"/> does nothing, as its own Side may know it; null while it works, has nothing to do or is neutral.</summary>
     internal Standstill? WhyStopped(BuildingState building, ImmutableArray<ReasonRule>? rules = null) =>
-        _stores == null || !building.IsAlive || building.Side == SideId.Neutral ? null : new ReasonSearch(this, building.Side, rules ?? ReasonRules.All).Follow(building.Id);
+        _stores is not LocalStores stores || !building.IsAlive || building.Side == SideId.Neutral ? null : new ReasonSearch(this, stores, building.Side, rules ?? ReasonRules.All).Follow(building.Id);
 
     /// <summary>
     /// <see cref="WhyStopped"/> as views show it: worked out again only every <see cref="ShownReasonTicks"/> ticks, on other ticks for other buildings,
@@ -20,12 +21,12 @@ public sealed partial class Match
     /// </summary>
     internal Standstill? ShownReasonOf(BuildingState building)
     {
-        if (_stores == null)
+        if (_stores is not LocalStores stores)
         {
             return null;
         }
 
-        if (building.ShownReason is not { } shown || IsOld(shown.At, building.Id) || !new ReasonSearch(this, building.Side, ReasonRules.All).CanName(shown.Reason))
+        if (building.ShownReason is not { } shown || IsOld(shown.At, building.Id) || !new ReasonSearch(this, stores, building.Side, ReasonRules.All).CanName(shown.Reason))
         {
             building.ShownReason = shown = (_tick, WhyStopped(building));
         }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using NexusClash.Simulation.Buildings;
@@ -15,17 +16,17 @@ internal static class HaulerReasons
 {
     public static ImmutableArray<ReasonRule> Rules { get; } =
     [
-        new(QuestionKind.NotCarried, DepotFull),
-        new(QuestionKind.NotCarried, NoHaulersWanted),
-        new(QuestionKind.NotCarried, NoHaulers),
+        ReasonRule.OfGood(QuestionKind.NotCarried, DepotFull),
+        OfDepot(NoHaulersWanted),
+        OfDepot(NoHaulers),
         new(QuestionKind.NotCarried, NoWayThere),
-        new(QuestionKind.NotCarried, HaulersBusy),
-        new(QuestionKind.NotCarried, WaitsForLoad),
-        new(QuestionKind.NotCarried, HaulerComes),
+        OfDepot(HaulersBusy),
+        ReasonRule.OfGood(QuestionKind.NotCarried, WaitsForLoad),
+        OfDepot(HaulerComes),
     ];
 
-    private static Answer? DepotFull(ReasonSearch search, Question question) =>
-        question.Good is DefinitionId good && !search.Stores.HasHeapFor(question.At, search.Stores.IndexOf(good)) 
+    private static Answer? DepotFull(ReasonSearch search, Question question, DefinitionId good) =>
+        !search.Stores.HasHeapFor(question.At, search.Stores.IndexOf(good))
             ? FrontShareFull(search, question.At, good) ?? NoRoomFor(search, question.At, good)
             : null;
 
@@ -57,15 +58,13 @@ internal static class HaulerReasons
             : new Answer(new ReasonStep(ReasonKind.EnoughThere, at) { Good = good, Amount = store.Held(search.Stores.IndexOf(good)) }, Weight: StandstillWeight.Mild);
     }
 
-    private static Answer? NoHaulersWanted(ReasonSearch search, Question question)
+    private static Answer? NoHaulersWanted(ReasonSearch search, Question question, BuildingStores depot)
     {
-        BuildingStores depot = DepotOf(search, question);
         return depot.Haulers > 0 ? null : new Answer(new ReasonStep(ReasonKind.NoHaulersWanted, depot.Building)) { Helps = [OneMore(search, depot)] };
     }
 
-    private static Answer? NoHaulers(ReasonSearch search, Question question)
+    private static Answer? NoHaulers(ReasonSearch search, Question question, BuildingStores depot)
     {
-        BuildingStores depot = DepotOf(search, question);
         if (search.Stores.HasHaulers(depot.Building))
         {
             return null;
@@ -93,9 +92,8 @@ internal static class HaulerReasons
         return null;
     }
 
-    private static Answer? HaulersBusy(ReasonSearch search, Question question)
+    private static Answer? HaulersBusy(ReasonSearch search, Question question, BuildingStores depot)
     {
-        BuildingStores depot = DepotOf(search, question);
         List<EntityId> haulers = search.Stores.HaulersOf(depot.Building);
         EntityId? goal = null;
         foreach (EntityId hauler in haulers)
@@ -114,25 +112,27 @@ internal static class HaulerReasons
         };
     }
 
-    private static Answer? WaitsForLoad(ReasonSearch search, Question question)
+    private static Answer? WaitsForLoad(ReasonSearch search, Question question, DefinitionId wanted)
     {
         LocalStores stores = search.Stores;
-        int good = stores.IndexOf(question.Good!.Value);
+        int good = stores.IndexOf(wanted);
         if (stores.At(question.At)?.InTray is not GoodsStore tray || stores.FirstCallOf(search.Side) == question.At || tray.LimitOf(good) <= 0)
         {
             return null;
         }
 
-        int fetchable = stores.FetchableAt(question.From, question.Good.Value);
+        int fetchable = stores.FetchableAt(question.From, wanted);
         return stores.IsWorthTheWalk(tray, good, fetchable)
             ? null
             : new Answer(new ReasonStep(ReasonKind.WaitsForLoad, question.From) { Good = question.Good, Amount = fetchable }) { Helps = [FirstCall(search, question)] };
     }
 
-    private static Answer? HaulerComes(ReasonSearch search, Question question) =>
-        new Answer(new ReasonStep(ReasonKind.HaulerComes, DepotOf(search, question).Building) { Good = question.Good }, Weight: StandstillWeight.Passing);
+    private static Answer? HaulerComes(ReasonSearch search, Question question, BuildingStores depot) =>
+        new Answer(new ReasonStep(ReasonKind.HaulerComes, depot.Building) { Good = question.Good }, Weight: StandstillWeight.Passing);
 
-    private static BuildingStores DepotOf(ReasonSearch search, Question question) => CircleReasons.DepotOf(search, question.From)!;
+    /// <summary>A rule about the Depot whose haulers would fetch it, which it is handed.</summary>
+    private static ReasonRule OfDepot(Func<ReasonSearch, Question, BuildingStores, Answer?> find) => new(QuestionKind.NotCarried,
+        (search, question) => CircleReasons.DepotOf(search, question.From) is BuildingStores depot ? find(search, question, depot) : null);
 
     private static MatchOrder? OneMore(ReasonSearch search, BuildingStores depot) =>
         depot.Haulers < search.Stores.Rules.MaxHaulers ? MatchOrder.SetHaulers(search.Side, depot.Building, depot.Haulers + 1) : null;

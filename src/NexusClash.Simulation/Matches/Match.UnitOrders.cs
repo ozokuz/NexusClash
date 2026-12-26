@@ -237,7 +237,7 @@ public sealed partial class Match
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
             UnitOrderKind.GatherPile when _stores != null && job.Stealing != null => QueueRejection.None,
             UnitOrderKind.GatherPile when job.Gathering == null => QueueRejection.CannotGather,
-            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !CanTakePile(job.Gathering!, pile.Good) => QueueRejection.CannotGatherGood,
+            UnitOrderKind.GatherPile when job.Gathering is GatheringRecord gathering && TryGetPile(order.Target, out GroundPile? pile) && !CanTakePile(gathering, pile.Good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.GatherPile => QueueRejection.None,
             UnitOrderKind.DeliverCargo when _stores?.At(order.Target) != null => QueueRejection.None,
             UnitOrderKind.DeliverCargo when TakesPiles(order.Target) => QueueRejection.None,
