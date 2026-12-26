@@ -136,7 +136,7 @@ public sealed class FirstMatchTests
     }
 
     /// <summary>A Robot doesn't eat or breathe, and its first minutes look the same otherwise: no hint speaks of what it doesn't need.</summary>
-    [TestCase("elarans", "mineral_planet", "The first Omen, Your first Settlement, The first who is out of air, The first who is hungry")]
+    [TestCase("elarans", "mineral_planet", "The first Omen, Your first Settlement, The first who is out of air, The first Breakthrough, The first who is hungry")]
     [TestCase("clankers", "mineral_planet", "The first Omen, Your first Version 2.0")]
     public void AColonyIsToldOnlyOfWhatItsPeopleNeed(string faction, string world, string expected)
     {
@@ -169,6 +169,50 @@ public sealed class FirstMatchTests
                 told.Add(hints.Title);
                 hints.CloseButton.InvokeClick();
             }
+        }
+    }
+
+    /// <summary>Each at its moment: the first technology that is studied, the first deed that makes one cheaper, and the first fork, before either way is taken.</summary>
+    [TestCase]
+    public void ResearchIsExplainedAtTheFirstStudyBreakthroughAndFork()
+    {
+        NavSceneRoot nav = StartColony("elarans", "forest_world");
+        MatchController match = nav.MatchController;
+        FirstMatchHints hints = nav.Hud!.Hints;
+        MatchStaging.SetWeather(match, WeatherPhase.Calm, 300f);
+        Vector3 hq = match.PlayerHq!.GlobalPosition;
+        float inward = hq.X < 0f ? 1f : -1f;
+        EntityId hall = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("study_hall"), hq + new Vector3(10f * inward, 0f, 0f));
+        match.RunTicks(TickRate.TicksPerSecond);
+        AssertThat(hints.IsVisible).IsFalse();
+
+        match.Submit(MatchOrder.Study(SideId.Cyan, hall, new DefinitionId("waystations")));
+        AssertThat(Next()).IsEqual("Your first study");
+
+        // Four of one type are the deed of Standard Patterns.
+        for (int i = 0; i < 4; i++)
+        {
+            MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), hq + new Vector3((18f + (5f * i)) * inward, 0f, 0f));
+        }
+
+        AssertThat(Next()).IsEqual("The first Breakthrough");
+
+        match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("swing_crews"));
+        MatchStaging.SetTier(match, SideId.Cyan, 1);
+        AssertThat(Next()).IsEqual("Your first Settlement");
+        AssertThat(Next()).IsEqual("The first fork");
+
+        string Next()
+        {
+            for (int second = 0; second < 5 && !hints.IsVisible; second++)
+            {
+                match.RunTicks(TickRate.TicksPerSecond);
+            }
+
+            string title = hints.Title;
+            AssertThat(hints.Text).NotContains("{");
+            hints.CloseButton.InvokeClick();
+            return title;
         }
     }
 

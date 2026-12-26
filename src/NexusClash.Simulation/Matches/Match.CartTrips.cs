@@ -24,7 +24,7 @@ public sealed partial class Match
     private void TickCart(CartFleet fleet, CartState cart)
     {
         TickPuller(fleet, cart);
-        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && IsStormOn && WaitsOutStorm(cart))
+        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && WaitsOutStorm(cart))
         {
             cart.Activity = CartActivity.WaitsOutStorm;
             return;
@@ -124,6 +124,14 @@ public sealed partial class Match
             return;
         }
 
+        if (RushedOf(cart.Side) == null && WaitsForConvoy(fleet, cart))
+        {
+            cart.Goal = EntityId.None;
+            cart.NeedsRoute = false;
+            cart.Activity = CartActivity.WaitsForConvoy;
+            return;
+        }
+
         SetOffOnRoad(fleet, cart);
     }
 
@@ -139,6 +147,20 @@ public sealed partial class Match
         if (IsAbroad(cart))
         {
             return false;
+        }
+
+        if (RushedOf(cart.Side) is BuildingState rushed)
+        {
+            if (TryHandleForRush(fleet, cart, rushed))
+            {
+                return true;
+            }
+
+            // On to where it is wanted, not back down here.
+            if (cart.Load == null || BringsToRush(fleet, cart, rushed))
+            {
+                return false;
+            }
         }
 
         LocalStores stores = fleet.Stores;
@@ -232,6 +254,7 @@ public sealed partial class Match
                 cart.SetLoad(haul.Good, cart.Amount - haul.Amount);
                 fleet.LineOf(cart.Line)?.NoteDelivered(cart.At, haul.Good, haul.Amount);
                 NoteHandled(cart, haul, isLoaded: false);
+                NoteBroughtOtherwise(cart.Side, haul.To, haul.Good);
             }
         }
 
@@ -246,6 +269,11 @@ public sealed partial class Match
             return NextGoalFor(fleet, cart, deal);
         }
 
+        if (RushedOf(cart.Side) is BuildingState rushed && (cart.Load == null || BringsToRush(fleet, cart, rushed)))
+        {
+            return NextGoalFor(fleet, cart, rushed);
+        }
+
         CartLine? line = fleet.LineOf(cart.Line);
         if (cart.Load is GoodAmount load)
         {
@@ -253,7 +281,7 @@ public sealed partial class Match
             return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(fleet, cart, load.Good);
         }
 
-        return line == null ? (IsAbroad(cart) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
+        return line == null ? (IsAbroad(cart) || IsTaken(cart.Id) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
     }
 
     /// <summary>

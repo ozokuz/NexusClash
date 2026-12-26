@@ -19,7 +19,7 @@ public sealed partial class Match
     private void ChooseFirstRecipe(BuildingState building)
     {
         if (building.AutomaticFactory is AutomaticFactoryState cycle
-            && Definitions.FirstRecipeOf(building.Definition, Environment, recipe => CanRunAt(building, recipe) && MayMake(building.Side, recipe.Id).IsAllowed) is FactoryRecipeRecord first)
+            && Definitions.FirstRecipeOf(building.Definition, Environment, recipe => CanRunAt(building, recipe) && MayMake(building.Side, recipe.Id, place: building.Position).IsAllowed) is FactoryRecipeRecord first)
         {
             cycle.SwitchTo(first.Id, 0f);
         }
@@ -42,9 +42,9 @@ public sealed partial class Match
             return OrderRejection.RecipeNeedsDeposit;
         }
 
-        if (!MayMake(building.Side, named).IsAllowed)
+        if (MayMake(building.Side, named, place: building.Position) is { IsAllowed: false } locked)
         {
-            return OrderRejection.NeedsTier;
+            return OrderRejections.Of(locked);
         }
 
         bool usedNone = PowerUseOf(building).Amount == 0;
@@ -64,10 +64,10 @@ public sealed partial class Match
     }
 
     /// <summary>True when <paramref name="building"/> meets the conditions of <paramref name="recipe"/> where it stands.</summary>
-    private bool CanRunAt(BuildingState building, FactoryRecipeRecord recipe) => CanRunAt(building.Position, building.Footprint, recipe);
+    private bool CanRunAt(BuildingState building, FactoryRecipeRecord recipe) => CanRunAt(building.Definition, building.Position, building.Footprint, recipe);
 
-    private bool CanRunAt(System.Numerics.Vector3 position, System.Numerics.Vector2 footprint, FactoryRecipeRecord recipe) =>
+    private bool CanRunAt(DefinitionId building, System.Numerics.Vector3 position, System.Numerics.Vector2 footprint, FactoryRecipeRecord recipe, System.Func<EntityId, bool>? counts = null) =>
         recipe.OnDeposit is not DefinitionId good
-        || _deposits.Exists(deposit => !deposit.IsDepleted && deposit.Good == good
+        || _deposits.Exists(deposit => DepositSites.Offers(Definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.Good == good && counts?.Invoke(deposit.Id) != false
             && DepositSites.Covers(position, footprint * 0.5f, deposit.Position, Settings.DepositFootprint));
 }

@@ -38,7 +38,7 @@ public sealed partial class MatchDefinitions
     {
         foreach (CoverRecord cover in covers)
         {
-            if (cover is not { Share: > 0, Reach: > 0f, Spread: >= 0f })
+            if (cover is not { Share: > 0, Reach: >= 0f, Spread: >= 0f } || (cover.Reach == 0f && cover.Shape == CoverShape.Behind))
             {
                 throw new ArgumentException($"{owner} gives cover \"{cover.Kind}\" that covers nothing.");
             }

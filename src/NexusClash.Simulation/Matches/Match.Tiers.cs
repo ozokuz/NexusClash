@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -24,23 +25,32 @@ public sealed partial class Match
     /// <summary>What a Side of <paramref name="side"/>'s Faction may build and make at which Tier, and what each Tier is for it.</summary>
     public BuildRights RightsOf(SideId side) => Definitions.RightsOf(FactionOf(side).Id, Mode.Id);
 
-    /// <summary>How far <paramref name="side"/> has come.</summary>
-    public SideProgress ProgressOf(SideId side) => new(TierStateOf(side)?.Tier ?? 0);
+    /// <summary>How far <paramref name="side"/> has come at <paramref name="place"/>: that of its colony around that one, else that of its main HQ.</summary>
+    public SideProgress ProgressOf(SideId side, Vector3? place = null)
+    {
+        TechnologySet known = ResearchOf(side)?.Known ?? default;
+        return place is Vector3 at && ColonyAt(side, at) is ColonyState colony
+            ? new(colony.Growth.Tier, colony.Open is int open ? known.With(open) : known)
+            : new(TierStateOf(side)?.Tier ?? 0, known);
+    }
 
-    /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>
-    public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false) =>
-        side == SideId.Neutral ? new Permission(LockReason.None) : RightsOf(side).Of(id, ProgressOf(side), isBuilding);
+    /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> at <paramref name="place"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>
+    public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false, Vector3? place = null) =>
+        side == SideId.Neutral ? new Permission(LockReason.None) : RightsOf(side).Of(id, ProgressOf(side, place), isBuilding);
 
     /// <summary>The Tier of <paramref name="side"/> with what it is for its Faction; null in a mode without Tiers.</summary>
-    internal TierRecord? TierOf(SideId side) => TierStateOf(side) is SideTier state ? RightsOf(side).Tiers[state.Tier] : null;
+    internal TierRecord? TierOf(SideId side) => TierStateOf(side) is SideTier state ? TierAt(side, state) : null;
+
+    private TierRecord TierAt(SideId side, SideTier state) => RightsOf(side).Tiers[state.Tier];
 
     /// <summary>What <paramref name="side"/> grows to next; null at the last Tier and in a mode without any.</summary>
-    internal TierRecord? NextTierOf(SideId side) =>
-        TierStateOf(side) is SideTier state && RightsOf(side).Tiers is { } tiers && state.Tier + 1 < tiers.Count ? tiers[state.Tier + 1] : null;
+    internal TierRecord? NextTierOf(SideId side) => TierStateOf(side) is SideTier state ? NextTierOf(side, state) : null;
 
-    /// <summary>The Tier <paramref name="building"/> looks like: that of its Side for the main HQ, the first for any other; null for anything but an HQ and in a mode without Tiers.</summary>
-    internal int? TierShownAt(BuildingState building) =>
-        TierStateOf(building.Side) is not SideTier state || !IsHq(building) ? null : state.Hq == building.Id ? state.Tier : 0;
+    /// <summary>What the HQ of <paramref name="side"/> with <paramref name="state"/> grows to next; null at the last Tier.</summary>
+    internal TierRecord? NextTierOf(SideId side, SideTier state) => RightsOf(side).Tiers is { } tiers && state.Tier + 1 < tiers.Count ? tiers[state.Tier + 1] : null;
+
+    /// <summary>The Tier <paramref name="building"/> looks like: its own for the main HQ and a colony, the first for any other; null for anything but an HQ and in a mode without Tiers.</summary>
+    internal int? TierShownAt(BuildingState building) => _tiers == null || !IsHq(building) ? null : GrowthAt(building)?.Tier ?? 0;
 
     /// <summary>Puts <paramref name="side"/> at Tier number <paramref name="tier"/> at once, without a Bill and without anybody hearing of it: how a test, a Scenario or a screenshot stages a colony.</summary>
     public void StageTier(SideId side, int tier)
@@ -54,10 +64,19 @@ public sealed partial class Match
         state.Tier = state.Heard = tier;
     }
 
-    /// <summary>One tick of the upgrade of <paramref name="side"/>'s HQ: it closes once its Bill is paid and the needs of the next Tier are met, and opens again with that Tier.</summary>
+    /// <summary>One tick of the upgrade of <paramref name="side"/>'s HQ and its colony's: each closes once its Bill is paid and the needs of the next Tier are met, and opens again with that Tier.</summary>
     private void TickTier(SideId side)
     {
-        if (TierStateOf(side) is not { IsUpgrading: true } state || !_buildingsById.TryGetValue(state.Hq, out BuildingState? hq))
+        TickGrowth(side, TierStateOf(side), null);
+        if (ColonyOf(side) is ColonyState colony)
+        {
+            TickGrowth(side, colony.Growth, colony);
+        }
+    }
+
+    private void TickGrowth(SideId side, SideTier? state, ColonyState? colony)
+    {
+        if (state is not { IsUpgrading: true } || !_buildingsById.TryGetValue(state.Hq, out BuildingState? hq))
         {
             return;
         }
@@ -73,7 +92,8 @@ public sealed partial class Match
             return;
         }
 
-        if (hq.IsStanding && PromisedWishOf(side) == null && _stores!.IsBillPaid(hq.Id) && NextTierOf(side) is TierRecord next && MeetsNeeds(side, next))
+        if (hq.IsStanding && !IsHatchShut(hq) && (colony != null || PromisedWishOf(side) == null) && _stores!.IsBillPaid(hq.Id) && NextTierOf(side, state) is TierRecord next
+            && MeetsNeeds(side, next, colony != null ? LifeAt(colony) : null))
         {
             _stores.UseBill(hq.Id);
             DropFirstCall(hq);
@@ -100,12 +120,11 @@ public sealed partial class Match
         _stores!.SetShut(hq.Id, isShut);
     }
 
-    /// <summary>What <paramref name="side"/> chose to pay for the next Tier with; nothing at the last.</summary>
-    internal GoodAmounts DueFor(SideId side)
+    /// <summary>What <paramref name="side"/> chose to pay for the next Tier of the HQ with <paramref name="state"/> with; nothing at the last.</summary>
+    private GoodAmounts DueFor(SideId side, SideTier state)
     {
-        SideTier? state = TierStateOf(side);
         List<GoodAmount> due = [];
-        for (int line = 0; state != null && NextTierOf(side) is TierRecord next && line < next.Bill.Count; line++)
+        for (int line = 0; NextTierOf(side, state) is TierRecord next && line < next.Bill.Count; line++)
         {
             due.Add(next.Bill[line].Choices[state.ChoiceOf(line)]);
         }
@@ -139,10 +158,16 @@ public sealed partial class Match
 
     /// <summary>
     /// <paramref name="building"/> is leaving the match. When it was the main HQ, its Side falls back one Tier, an upgrade that was under way is lost, and
-    /// its oldest other HQ takes over. Whatever it has built of the higher Tier keeps working.
+    /// its colony or else its oldest other HQ takes over. Whatever it has built of the higher Tier keeps working.
     /// </summary>
     private void NoteTierLost(BuildingState building)
     {
+        if (ColonyOf(building.Side) is ColonyState colony && colony.Growth.Hq == building.Id)
+        {
+            EndColony(colony, building);
+            return;
+        }
+
         if (TierStateOf(building.Side) is not SideTier state || state.Hq != building.Id)
         {
             return;
@@ -156,7 +181,7 @@ public sealed partial class Match
         building.IsShut = false;
         state.EndUpgrade();
         state.Tier = SimMath.Max(0, state.Tier - 1);
-        BuildingState? heir = _buildings.Find(other => other != building && other.Side == building.Side && other.IsAlive && !other.IsUnderConstruction && IsHq(other));
+        BuildingState? heir = InheritFromColony(building.Side, state) ?? _buildings.Find(other => other != building && other.Side == building.Side && other.IsAlive && !other.IsUnderConstruction && IsHq(other));
         state.Hq = heir?.Id ?? EntityId.None;
         if (heir != null && !IsDefeated(building.Side))
         {
@@ -164,22 +189,30 @@ public sealed partial class Match
         }
     }
 
-    /// <summary><paramref name="building"/> is about to go to another Side. A main HQ opens and lets go of its Bill first, which goes into its Depot and along with it, and its old Side falls back as if it was lost.</summary>
+    /// <summary><paramref name="building"/> is about to go to another Side. A main HQ or a colony opens and lets go of its Bill first, which goes into its Depot and along with it, and its old Side falls back as if it was lost.</summary>
     private void LeaveTier(BuildingState building)
     {
-        if (TierStateOf(building.Side) is SideTier state && state.Hq == building.Id)
+        if (GrowthAt(building) is SideTier state)
         {
             CancelUpgradeOf(state);
             NoteTierLost(building);
         }
     }
 
-    /// <summary>The main HQs that everyone sees through the Fog of war.</summary>
+    /// <summary>The main HQs and colonies that everyone sees through the Fog of war.</summary>
     internal IEnumerable<BuildingState> LandmarkHqs()
     {
         foreach (SideId side in _tiers == null ? [] : _sides)
         {
             if (TierOf(side)!.IsSeenThroughFog && _buildingsById.TryGetValue(TierStateOf(side)!.Hq, out BuildingState? hq) && hq.IsAlive)
+            {
+                yield return hq;
+            }
+        }
+
+        foreach (ColonyState colony in _colonies)
+        {
+            if (TierAt(colony.Side, colony.Growth).IsSeenThroughFog && _buildingsById.TryGetValue(colony.Growth.Hq, out BuildingState? hq) && hq.IsAlive)
             {
                 yield return hq;
             }

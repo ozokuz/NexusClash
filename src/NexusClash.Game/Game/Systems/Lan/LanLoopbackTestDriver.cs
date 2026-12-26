@@ -24,7 +24,7 @@ namespace NexusClash.Systems.Lan;
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
 /// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs,
 /// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs, "short-economy" in LanLoopbackTestDriver.ShortEconomy.cs,
-/// "long-combined" in LanLoopbackTestDriver.LongCombined.cs, "storm" in LanLoopbackTestDriver.Storm.cs.
+/// "long-combined" in LanLoopbackTestDriver.LongCombined.cs, "storm" in LanLoopbackTestDriver.Storm.cs, "research" in LanLoopbackTestDriver.Research.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
@@ -128,7 +128,7 @@ public sealed partial class LanLoopbackTestDriver : Node
         _elapsed += dt;
         _stepElapsed += dt;
 
-        float timeout = _scenario switch { "long-combined" => 110f, "disconnect" or "factions" or "storm" => 70f, _ => 45f };
+        float timeout = _scenario switch { "long-combined" => 110f, "disconnect" or "factions" or "storm" or "research" => 70f, _ => 45f };
         if (_elapsed > timeout)
         {
             string sceneName = GetTree()?.CurrentScene?.Name.ToString() ?? "None";
@@ -152,6 +152,8 @@ public sealed partial class LanLoopbackTestDriver : Node
             ("long-combined", "guest") => TickLongCombinedGuest,
             ("storm", "host") => TickStormHost,
             ("storm", "guest") => TickStormGuest,
+            ("research", "host") => TickResearchHost,
+            ("research", "guest") => TickResearchGuest,
             ("version", "host") => TickVersionHost,
             ("version", "guest") => TickVersionGuest,
             (_, "host") => TickHostMovement,

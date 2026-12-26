@@ -156,11 +156,11 @@ public sealed partial class Match
         return tally.Outcome();
     }
 
-    private bool IsFighter(UnitState unit) => unit.Weapon != null && (unit.Hero != null || Definitions.GetUnit(unit.Definition).IsCombatUnit);
+    private bool MayUseForce(UnitState unit) => unit.Weapon != null && (unit.Hero != null || Definitions.GetUnit(unit.Definition).IsCombatUnit);
 
     private OrderRejection SendForce(UnitState unit, GladeState glade, int choice)
     {
-        if (!IsFighter(unit))
+        if (!MayUseForce(unit))
         {
             return OrderRejection.NeedsFighters;
         }

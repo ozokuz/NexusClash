@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Units;
@@ -24,7 +25,7 @@ public static partial class Observer
         {
             if (card.From == side || card.Terms.To == side)
             {
-                open.Add(new OfferCardView(card.Id, card.From, card.Terms, TickRate.SecondsOf((int)(card.EndsAt - match.Tick)), match.DriverOf(card)));
+                open.Add(new OfferCardView(card.Id, card.From, card.Terms, TickRate.SecondsOf((int)(card.EndsAt - match.Tick)), match.DriverOf(card)) { Advance = card is { From: SideId from, Terms.IsPromise: true } && OfferTerms.GoodOf(card.Terms.Asks) is GoodAmount pay ? match.AdvanceOf(from, pay) : 0, Port = card.From is SideId maker ? SideOfPort(match, match.PortFor(maker, card.Terms)) : null });
             }
         }
 
@@ -32,7 +33,7 @@ public static partial class Observer
         foreach (DealState deal in book.Deals)
         {
             // Over, and nothing left of it but Carts on their way home: nobody has to know of that.
-            if (deal.Has(side) && deal is { End: null } or { Bought: > 0 } or { ToReturn: > 0 })
+            if ((deal.IsAtPort ? deal.Driver == side : deal.Has(side)) && deal is { End: null } or { Bought: > 0 } or { ToReturn: > 0 })
             {
                 deals.Add(DealViewOf(match, deal, side));
             }
@@ -68,12 +69,14 @@ public static partial class Observer
             if (other != side && !match.IsOutOfPlay(other) && !match.IsBranch(other))
             {
                 SideTies ties = book.Of(side, other);
-                partners.Add(new PartnerView(other, match.HasMarketPost(other), ties.IsMuted, ties.Kept, ties.Broken, match.BearsGrudge(side, other)));
+                partners.Add(new PartnerView(other, match.HasMarketPost(other), ties.IsMuted, ties.Kept, ties.Broken, match.BearsGrudge(side, other)) { Distrusts = match.Distrusts(other, side), HasCrossed = ties.HasCrossed, Port = SideOfPort(match, match.PortFor(side, other)), WasCrossed = book.Of(other, side).HasCrossed });
             }
         }
 
-        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = match.HasMarketPost(side) };
+        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = match.HasMarketPost(side), AdvancePercent = match.AdvancePercentOf(side) };
     }
+
+    private static SideId? SideOfPort(Match match, Statecraft.PortState? port) => port == null ? null : match.GetBuilding(port.Building).Side;
 
     private static ValueList<SideId> GuestsAt(Match match, BuildingState building)
     {
@@ -106,6 +109,9 @@ public static partial class Observer
             OnCarts = onCarts,
             HoldsGoods = match.HoldsGuestGoods(deal),
             CanCallOff = match.CanCallOff(side, deal.Id) == Orders.OrderRejection.None,
+            PromisedBy = deal.PromisedBy,
+            Rest = deal.Rest,
+            Port = deal.IsAtPort && match.TryGetBuilding(deal.Place, out BuildingState port) ? port.Side : null,
         };
     }
 

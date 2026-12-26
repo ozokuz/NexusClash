@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/crowbars.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/AddGladeWayDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Carry something out of a Glade while a rival has a Camp in it"
+Kind = 39
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+TimePercent = 5
+RewardPercent = 50
+IsFree = true
+Wakes = true
+
+[resource]
+script = ExtResource("1")
+Id = "crowbars"
+ForkPartner = "careful_hands"
+DisplayName = "Crowbars"
+Description = "Crews can break into a Glade: one Choice within seconds and without paying for it, for half of the reward. Everything that lives there wakes up."
+Icon = ExtResource("2")
+Branch = 3
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("read_the_edge")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

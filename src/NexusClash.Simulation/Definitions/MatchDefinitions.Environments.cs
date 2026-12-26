@@ -30,7 +30,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>
-    /// These definitions with the costs of buildings and what they grow into, Units, Retraining and a Hero's return, the Bills of Tiers, what homes
+    /// These definitions with the costs of buildings and what they grow into, Units, Retraining and a Hero's return, technologies, the Bills of Tiers, what homes
     /// become and what is used on Units that need care as <paramref name="played"/> has them: where no Wood grows, a House stands on Petrified Wood.
     /// </summary>
     public MatchDefinitions WithCostsIn(EnvironmentRecord played)
@@ -52,11 +52,13 @@ public sealed partial class MatchDefinitions
             Recipes,
             [.. Factions.Select(faction => faction with
             {
+                Technologies = WithGoodsIn(faction.Technologies, swaps),
                 Tiers = [.. faction.Tiers.Select(tier => tier with { Bill = tier.Bill is ValueList<BillLineRecord> bill ? WithChoicesIn(bill, swaps) : null })],
                 Needs = [.. faction.Needs.Select(need => need.Kind == NeedKind.Care ? need with { Choices = CostSwap.InChoices(need.Choices, swaps) } : need)],
             })],
             [.. Modes.Select(mode => mode with
             {
+                Research = mode.Research is ResearchRecord research ? research with { Technologies = WithGoodsIn(research.Technologies, swaps) } : null,
                 Tiers = mode.Tiers is TiersRecord tiers ? tiers with { Steps = [.. tiers.Steps.Select(tier => tier with { Bill = WithChoicesIn(tier.Bill, swaps) })] } : null,
                 People = mode.People is PeopleRecord people ? people with { HomeUpgrades = [.. people.HomeUpgrades.Select(upgrade => upgrade with { Cost = CostSwap.In(upgrade.Cost, swaps) })] } : null,
             })],
@@ -84,6 +86,11 @@ public sealed partial class MatchDefinitions
             ValidateStorm(environment);
             ValidateCovers(environment);
             ValidateAir(environment);
+            if (environment.StrangePlaces.Any(place => place.Samples <= 0 || place.Most <= 0 || place.Spacing < 0f || environment.StrangePlaces.Count(other => other.Kind == place.Kind) > 1))
+            {
+                throw new ArgumentException($"Environment \"{environment.Id}\" has a kind of strange place without samples, or twice.");
+            }
+
             HashSet<DefinitionId> modes = [];
             foreach (EnvironmentModeRecord own in environment.Modes)
             {

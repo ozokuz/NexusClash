@@ -351,6 +351,78 @@ public enum MatchOrderKind : ushort
     /// <summary>A Worker goes to the called Glade in Target with Value of the Good in Definition on its cart. What the Side lacks of it is bought at today's price.</summary>
     SendSurvey = 458,
 
+    /// <summary>A building studies the technology in Definition from now on. What it studied before keeps its Knowledge and comes next.</summary>
+    Study = 400,
+
+    /// <summary>The technology in Definition goes to the end of the Side's queue.</summary>
+    QueueStudy = 401,
+
+    /// <summary>The technology in Definition leaves the queue.</summary>
+    UnqueueStudy = 402,
+
+    /// <summary>The technology in Definition goes to place Value of the queue, 0 for the front.</summary>
+    MoveStudy = 403,
+
+    /// <summary>A building stops with the technology in Definition, or without one with all it studies. That keeps its Knowledge.</summary>
+    StopStudy = 404,
+
+    /// <summary>Building Target shares one crew with the building in Value, or with 0 has its own again.</summary>
+    ShareCrew = 408,
+
+    /// <summary>The wheel of building Target is locked with Value 1 and turns with 0.</summary>
+    LockDrive = 409,
+
+    /// <summary>The pressure of building Target goes into the red with Value 1 and into the green with 0.</summary>
+    SetPressure = 410,
+
+    /// <summary>The post Target holds the Good in Definition with Value 1, and no longer with 0.</summary>
+    StockShelf = 411,
+
+    /// <summary>The Carts of line Target leave together every Value seconds, or with 0 each as soon as it can.</summary>
+    SetConvoy = 412,
+
+    /// <summary>Units walk along with the convoy of line or Cart Target, and fight whoever comes near.</summary>
+    EscortConvoy = 413,
+
+    /// <summary>For a while everybody who carries, pulls or has nothing to do serves building Target alone.</summary>
+    Rush = 414,
+
+    /// <summary>The Side gives its people the rations of step Value.</summary>
+    ChooseRations = 415,
+
+    /// <summary>People dig a cellar under building Target.</summary>
+    DigCellar = 416,
+
+    /// <summary>Units go to catcher Target and empty it by hand; without any the nearest Worker with nothing to do goes (<see cref="Definitions.CatcherRecord"/>).</summary>
+    EmptyCatcher = 417,
+
+    /// <summary>The crew of building Target digs the buried Deposit open that it heard in square Value (<see cref="Matches.BuriedDeposit.Cell"/>).</summary>
+    DigUp = 418,
+
+    /// <summary>The Side calls its Workers to arms for a while.</summary>
+    CallLevy = 419,
+
+    /// <summary>Fighters have a post at building Target from now on; without any named the nearest with nothing to do has it.</summary>
+    TakePost = 420,
+
+    /// <summary>Fighters have no post any more: those named, or else the last one that got one at building Target.</summary>
+    LeavePost = 421,
+
+    /// <summary>Those who study in building Target copy the paper on the technology in Definition, or without one stop copying.</summary>
+    CopyPaper = 422,
+
+    /// <summary>The dome of Observatory Target opens with Value 1 and shuts with 0.</summary>
+    SetDome = 423,
+
+    /// <summary>Testing Range Target tests the Good in Definition from now on.</summary>
+    SetTest = 424,
+
+    /// <summary>The crew of Field Laboratory Target packs it, carries it to Placement and sets it up there.</summary>
+    MoveLaboratory = 425,
+
+    /// <summary>The workshop Target is the Master's of its type with Value 1, and no longer with 0.</summary>
+    NameMaster = 430,
+
     /// <summary>A Worker shuts the open gate in the Cover of the Glade in Target, from the side it is on.</summary>
     ShutGladeGate = 470,
 
@@ -362,6 +434,39 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The fighters give the answer in Definition in the Glade in Target, which takes force.</summary>
     ForceGlade = 477,
+
+    /// <summary>Machine Target does to the next Storm what lever Value says (<see cref="Weather.WeatherLever"/>).</summary>
+    PullLever = 434,
+
+    /// <summary>Workers carry the wounded Unit Target to a bed, and then those near it. Without any named the nearest with nothing to do goes; without Target one for each that nobody is after.</summary>
+    FetchWounded = 435,
+
+    /// <summary>The Side pays for an ear in rival building Target from now on.</summary>
+    BuyEar = 438,
+
+    /// <summary>The Side pays no longer for its ear in building Target.</summary>
+    EndEar = 439,
+
+    /// <summary>Building Target is looked through for the ears of others.</summary>
+    SearchForEars = 440,
+
+    /// <summary>The ear in building Target that the Side in Value has there says what Value and Definition name (<see cref="MatchOrder.Story"/>).</summary>
+    TellEar = 441,
+
+    /// <summary>Units take enemy Cart Target, and whoever has it first drives it home.</summary>
+    TakeCart = 442,
+
+    /// <summary>Market Post Target is a port for all from now on (Value 1), or no more (0).</summary>
+    SetPort = 443,
+
+    /// <summary>At Target the Side calls all to a vote on law Definition, against the Side in Value (as its number and one; 0 for none).</summary>
+    CallAssembly = 444,
+
+    /// <summary>The Side votes on what is open: Value 1 for yes, 0 for no.</summary>
+    Vote = 445,
+
+    /// <summary>Second HQ Target becomes a colony, where the closed technology Definition is open; null for none.</summary>
+    FoundColony = 446,
 }
 
 /// <summary>

@@ -37,13 +37,14 @@ public sealed partial class Match
     private int MudTicksOf(WeatherState weather) =>
         MudOf(StormNow) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
 
-    /// <summary>True for a Cart that has to stand still while a Storm is on: one that isn't under cover from all of it. Mud is mud there too.</summary>
-    internal bool WaitsOutStorm(CartState cart) => !IsSafeFromStorm(cart.Position, cart.Side);
+    /// <summary>True for a Cart that has to stand still: one that isn't under cover from all of a Storm that is on, or is stuck on a Track. Mud is mud there too.</summary>
+    internal bool WaitsOutStorm(CartState cart) => IsBogged(cart) || (IsStormOn && !IsSafeFromStorm(cart.Position, cart.Side));
 
     private void TickHazards(WeatherState weather)
     {
         if (weather.Phase != WeatherPhase.Storm)
         {
+            _sentOut.Clear();
             return;
         }
 
@@ -76,7 +77,7 @@ public sealed partial class Match
             }
 
             SideWeather side = weather.Sides[(int)unit.Side];
-            if (!side.Caught.Contains(unit.Id))
+            if (!side.Caught.Contains(unit.Id) && !_sentOut.Contains(unit.Id))
             {
                 side.Caught.Add(unit.Id);
                 Hurt(unit, HurtCause.Storm);
@@ -96,10 +97,11 @@ public sealed partial class Match
     {
         long harm = 0;
         bool mindsRain = MindsRain(unit);
+        int strength = StormStrengthAt(unit.Position);
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
             int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (unit.Air != null ? hazard.LivingHarmPerMinute : 0);
-            harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * StormStrength : 0;
+            harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * strength : 0;
         }
 
         return harm;
@@ -176,6 +178,17 @@ public sealed partial class Match
             return (EntityId.None, down);
         }
 
+        // One with room takes it. A full one still draws it, and it hits what else stands there.
+        if (CatcherDrawing(down) is BuildingState catcher)
+        {
+            if (HasRoomToCatch(catcher))
+            {
+                return (catcher.Id, catcher.Position);
+            }
+
+            down = catcher.Position;
+        }
+
         List<Tall> near = TallThingsNear(down, strikes.Reach);
         near.Sort((a, b) => a.IsMetal != b.IsMetal ? b.IsMetal.CompareTo(a.IsMetal)
             : a.Height != b.Height ? b.Height.CompareTo(a.Height)
@@ -199,16 +212,23 @@ public sealed partial class Match
     /// <summary>Something that reaches up: a building with an <see cref="ExposureRecord"/>, or a Deposit of a Good with a height.</summary>
     private readonly record struct Tall(EntityId Id, Vector3 Place, float Height, bool IsMetal, float Distance);
 
-    /// <summary>What a strike could hit there. A building under cover isn't among it, unless it is there to be hit; a young Deposit isn't tall yet.</summary>
+    /// <summary>What a strike could hit there. A building under cover isn't among it, unless it is there to be hit, nor a Deposit under a roof; a young one isn't tall yet.</summary>
     private List<Tall> TallThingsNear(Vector3 place, float radius)
     {
         // The distance first: every view of an Omen looks through all of them, and few are near.
         List<Tall> found = [];
+        List<BuildingState>? roofs = null;
         DefinitionId? coveredBy = StrikingHazardOf(StormNow)?.CoveredBy;
         foreach (BuildingState building in _buildings)
         {
+            if (!building.IsSolid && GivesCoverByWork(building))
+            {
+                (roofs ??= []).Add(building);
+            }
+
             float distance = UnitMover.FlatDistance(building.Position, place);
             if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
+                && !(IsCatcher(building.Id) && !HasRoomToCatch(building))
                 && (exposure.IsGrounded || !IsCovered(coveredBy, building)))
             {
                 found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
@@ -218,7 +238,8 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits)
         {
             float distance = UnitMover.FlatDistance(deposit.Position, place);
-            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
+            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height
+                && roofs?.Exists(roof => PlacementPreview.FootprintsOverlap(deposit.Position, 0f, 0f, roof.Position, roof.Footprint)) != true)
             {
                 found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
             }
@@ -239,10 +260,19 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
-        if (building != null && !isGrounded)
+        if (!isGrounded && CatcherDrawing(place) == null)
         {
-            int harm = (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L);
-            DealDamage(target, SimMath.Max(1, harm), EntityId.None);
+            // What a catcher draws, full or not, leaves nothing to study: nobody gets samples at its own door that way.
+            AddStrangePlace(StrangePlaceKind.LightningScar, place);
+        }
+
+        if (building != null && HasRoomToCatch(building))
+        {
+            Catch(building, CatcherOf(building)!.PerStrike * StormStrengthAt(place) / 100);
+        }
+        else if (building != null && !isGrounded)
+        {
+            HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrengthAt(place) / 10_000L));
             if (building.IsAlive)
             {
                 building.Conditions.Break();
@@ -250,7 +280,7 @@ public sealed partial class Match
         }
         else if (_depositsById.TryGetValue(target, out DepositState? deposit))
         {
-            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrength / 10_000L));
+            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrengthAt(place) / 10_000L));
         }
     }
 }

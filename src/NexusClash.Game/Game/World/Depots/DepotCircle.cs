@@ -78,19 +78,9 @@ public sealed partial class DepotCircle : MultiMeshInstance3D
 
     private void AddStrip(Vector3 from, Vector3 to, float width, MapTerrain? terrain)
     {
-        (from, to) = (OnGround(from, terrain), OnGround(to, terrain));
-        Vector3 along = to - from;
-        Vector3 right = Vector3.Up.Cross(along);
-        if (right.LengthSquared() < 1e-6f)
+        if (GroundStrip.Between(from, to, width, _lift, terrain) is Transform3D strip)
         {
-            return;
+            _strips.Add(strip);
         }
-
-        right = right.Normalized();
-        Vector3 up = along.Normalized().Cross(right);
-        _strips.Add(new Transform3D(new Basis(right * width, up, along), (from + to) * 0.5f));
     }
-
-    private Vector3 OnGround(Vector3 point, MapTerrain? terrain) =>
-        (terrain == null ? point : terrain.OnGround(point.ToNumerics()).ToGodot()) + (Vector3.Up * _lift);
 }

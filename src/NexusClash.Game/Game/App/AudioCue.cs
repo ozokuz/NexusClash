@@ -55,5 +55,9 @@ public enum AudioCue
     /// <summary>The Call of a Map event.</summary>
     EventCall = 28,
     /// <summary>The Close of a Map event.</summary>
-    EventOver = 29
+    EventOver = 29,
+    /// <summary>A crew somewhere strikes the ground to hear what lies under it.</summary>
+    GroundStrike = 30,
+    /// <summary>Another Side tests a weapon or a machine somewhere: everybody hears it from afar.</summary>
+    TestBang = 31
 }

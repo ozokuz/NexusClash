@@ -71,7 +71,7 @@ public sealed partial class MatchConfig
         BuildPageDefinition[] pages = FindMode(PlayedMode)?.BuildPages ?? [];
         IReadOnlyList<DefinitionId> tools = RoadTools.Of(this);
         return BuildMenu.Of([.. BuildableBy(side), .. tools], [.. pages.Select(page => page.Title)], id => Array.FindIndex(pages, page => RoadTools.IsTool(id)
-            ? page.Groups.Contains(BuildGroup.Logistics)
+            ? page.Groups.Contains(id == RoadTools.Track ? BuildGroup.Supply : BuildGroup.Logistics)
             : page.Holds(Buildings.Find(id)!)));
     }
 

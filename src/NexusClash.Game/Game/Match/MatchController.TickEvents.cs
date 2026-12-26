@@ -35,6 +35,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer saw an Accumulator burst, while the views still hold it.</summary>
     public event Action<AccumulatorBurst>? AccumulatorBurstSeen;
 
+    /// <summary>Raised when somebody blew up a rock, which everybody hears.</summary>
+    public event Action<RockBlownUp>? RockBlastSeen;
+
     /// <summary>Raised when the local viewer saw a destroyed building go up with what lay in it, while the views still hold it.</summary>
     public event Action<BuildingBurned>? BurningSeen;
 
@@ -191,6 +194,10 @@ public sealed partial class MatchController
             case BuildingBurned burned:
                 BurningSeen?.Invoke(burned);
                 break;
+            case RockBlownUp blast:
+                RockBlastSeen?.Invoke(blast);
+                ResearchNews?.Invoke(blast);
+                break;
             case GoodsStolen stolen:
                 GoodsStolenSeen?.Invoke(stolen);
                 break;
@@ -214,6 +221,9 @@ public sealed partial class MatchController
                 break;
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
+                break;
+            case TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or LeverPulled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or EarNews or CartTaken or StatecraftNews:
+                ResearchNews?.Invoke(tickEvent);
                 break;
             case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn:
                 PeopleNews?.Invoke(tickEvent);

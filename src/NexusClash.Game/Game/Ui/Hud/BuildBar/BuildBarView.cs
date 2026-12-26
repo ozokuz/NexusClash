@@ -288,12 +288,12 @@ public sealed partial class BuildBarView : Node
                 continue;
             }
 
-            GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
+            GoodAmounts cost = match?.BillFor(side, card.Type) ?? config?.GetBuildingCost(card.Type) ?? default;
             int credits = config?.GetBuildingCredits(card.Type) ?? 0;
             bool affordable = config == null || !available.HasValue
                 || (string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value)) && CreditsWarning(match, credits) == null);
             bool withinLimit = LimitWarning(match, card.Type) == null;
-            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits, LockedTier(match, side, card.Type));
+            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits, LockOf(match, side, card.Type));
         }
     }
 
@@ -308,9 +308,13 @@ public sealed partial class BuildBarView : Node
         return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : TooEarlyWarning(match, type);
     }
 
-    /// <summary>What the Tier is called that opens <paramref name="id"/> for <paramref name="side"/>; null for what is open.</summary>
-    private static string? LockedTier(MatchController? match, SideId side, DefinitionId id) =>
-        match?.MayMake(side, id) is { Lock: LockReason.NeedsTier, Tier: int tier } ? match.Config.TierNameOf(side, tier) : null;
+    /// <summary>What the Tier or the technology is called that opens <paramref name="id"/> for <paramref name="side"/>; null for what is open.</summary>
+    private static string? LockOf(MatchController? match, SideId side, DefinitionId id) => match?.MayMake(side, id) switch
+    {
+        { Lock: LockReason.NeedsTier, Tier: int tier } => match.Config.TierNameOf(side, tier),
+        { Lock: LockReason.NeedsTechnology, Technology: DefinitionId technology } => match.Config.TechnologyNameOf(technology),
+        _ => null,
+    };
 
     /// <summary>"Heroes come at 3:00" for a Hero building that nobody may build yet, or null.</summary>
     private static string? TooEarlyWarning(MatchController match, DefinitionId type) =>
@@ -343,7 +347,7 @@ public sealed partial class BuildBarView : Node
 
         if (config != null)
         {
-            GoodAmounts cost = config.GetBuildingCost(type);
+            GoodAmounts cost = match?.BillFor(match.LocalSide, type) ?? config.GetBuildingCost(type);
             content.Cost = cost;
             content.Available = available;
             content.Goods = config.Goods;

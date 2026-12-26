@@ -79,6 +79,9 @@ public static class ControlBindings
     /// <summary>M gives the keyboard to the Market, and takes it back.</summary>
     public const Key ToggleMarket = Key.M;
 
+    /// <summary>K opens and closes the research screen, which has every other key meanwhile.</summary>
+    public const Key ToggleResearch = Key.K;
+
     /// <summary>G bids for the lot under the hammer what it asks for next, whatever the player is doing.</summary>
     public const Key Bid = Key.G;
 
@@ -352,6 +355,14 @@ public static class ControlBindings
             new ControlsEntry("Type its automatic lines", "Enter"),
             new ControlsEntry("Next field of a line", "Tab"),
             new ControlsEntry("Bid at the auction", KeyLabel(Bid))),
+        new ControlsSection("Research",
+            new ControlsEntry("Open / close the tree", KeyLabel(ToggleResearch)),
+            new ControlsEntry("Pick a technology", "Up", "Down", "Left", "Right"),
+            new ControlsEntry("Study it now, or stop", "Enter"),
+            new ControlsEntry("Put it in the queue, or take it out", KeyLabel(Key.Space)),
+            new ControlsEntry("Move it in the queue", "Shift", "Left", "Right"),
+            new ControlsEntry("Next Study Hall", "H"),
+            new ControlsEntry("Research of the next Side", "Tab")),
         new ControlsSection("Other",
             new ControlsEntry("What flows on the roads (hold)", KeyLabel(ShowFlow)),
             new ControlsEntry("This screen", KeyLabel(ToggleControls)),

@@ -136,7 +136,7 @@ public sealed partial class Match
             _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
         }
 
-        TickPosts();
+        DropLostEventPosts();
         TickFetches();
         run.Contest.Tick(this);
         if (_tick >= run.CloseAt || run.Contest.IsDecided)

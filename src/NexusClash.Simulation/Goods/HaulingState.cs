@@ -20,4 +20,7 @@ public enum HaulingState
 
     /// <summary>Its Side's Faction carries on roads only, and none joins it to its HQ or Depot.</summary>
     NoRoad = 5,
+
+    /// <summary>It needs nobody: it stands so close to a Common Store that it shares what is in there.</summary>
+    Shares = 6,
 }

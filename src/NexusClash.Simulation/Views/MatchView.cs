@@ -71,11 +71,29 @@ public sealed record MatchView(
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 
+    /// <summary>Those who lie wounded or are carried, as far as the viewer sees them; its own Team's always.</summary>
+    public ValueList<WoundedView> Wounded { get; init; } = [];
+
+    /// <summary>The border of each Side that has marked one, in Seat order.</summary>
+    public ValueList<BorderView> Borders { get; init; } = [];
+
+    /// <summary>The open ports the viewer's Team knows of, in the order they opened.</summary>
+    public ValueList<PortView> Ports { get; init; } = [];
+
+    /// <summary>What all vote on, and the law; null where nobody can call a vote.</summary>
+    public AssemblyView? Assembly { get; init; }
+
+    /// <summary>The ears the viewer's Side pays for, and those it has found in its own buildings, in the order they were bought.</summary>
+    public ValueList<EarView> Ears { get; init; } = [];
+
     /// <summary>The roads the viewer's Team has seen, and what it has planned; null in a Match mode without roads.</summary>
     public RoadsView? Roads { get; init; }
 
     /// <summary>The Carts the viewer sees, and its Team's lines; null in a Match mode without Carts.</summary>
     public CartsView? Carts { get; init; }
+
+    /// <summary>What moves Goods without a road, as far as the viewer sees it: hoists, balloons and pipes.</summary>
+    public ValueList<LinkView> Links { get; init; } = [];
 
     /// <summary>
     /// Roughly where smoke of a running Generator rises out of the Fog, on ground the viewer's Team has explored: not what stands there, how many, or whose.
@@ -83,8 +101,17 @@ public sealed record MatchView(
     /// </summary>
     public ValueList<System.Numerics.Vector3> Smokes { get; init; } = [];
 
+    /// <summary>The numbers of the Obstacles of the Map that were blown up, which everyone knows.</summary>
+    public ValueList<int> GoneRocks { get; init; } = [];
+
     /// <summary>The beams of broken gates that lie on the ground the viewer's Team sees now.</summary>
     public ValueList<BrokenBeamView> BrokenBeams { get; init; } = [];
+
+    /// <summary>The strange places the viewer's Side has seen, in the order they came to be.</summary>
+    public ValueList<StrangePlaceView> StrangePlaces { get; init; } = [];
+
+    /// <summary>The packed laboratories the viewer sees people carry.</summary>
+    public ValueList<CarriedBuildingView> CarriedBuildings { get; init; } = [];
 
     /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
     public WeatherView? Weather { get; init; }

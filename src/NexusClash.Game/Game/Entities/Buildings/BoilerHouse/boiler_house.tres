@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/boiler_house.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoilerHouse/boiler_house.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/DriveDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="drive"]
+script = ExtResource("5")
+ReachCells = 4
+RiseSeconds = 40
+RedPercent = 75
+RedSpeedPercent = 200
+CracksPerMille = 120
+CrackSeconds = 8
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+Makes = 1
+Drive = SubResource("drive")
+
+[resource]
+script = ExtResource("1")
+Id = "boiler_house"
+DisplayName = "Boiler House"
+Description = "Burns anything and drives every building within {Power.Drive.ReachCells} cells, without Pylons. With its pressure in the red they work twice as fast, until it cracks and blows up."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 20, "metal": 15})
+ConstructionSeconds = 25.0
+MaxHp = 300
+SightRange = 6.0
+FootprintCells = Vector2i(3, 3)
+BuildGroup = 6
+Power = SubResource("power")
+IsAutomaticFactory = true
+HasChimney = true
+IsMetal = true
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

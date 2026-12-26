@@ -37,29 +37,60 @@ internal enum GoodsFlow
 
     /// <summary>Used on a Unit to keep it going, such as a Maintenance Kit.</summary>
     UsedOnUnits = 10,
+
+    /// <summary>Written by somebody who studies: a paper.</summary>
+    Written = 11,
+
+    /// <summary>Found by an expedition: a sample.</summary>
+    Found = 12,
+
+    /// <summary>A paper that somebody has learned from.</summary>
+    Read = 13,
+
+    /// <summary>A sample that somebody has learned from.</summary>
+    Studied = 14,
+
+    /// <summary>A copy in an Archive Vault that a newer one took the place of.</summary>
+    Replaced = 15,
+
+    /// <summary>What a Testing Range has tried until it broke.</summary>
+    Tested = 16,
+
+    /// <summary>It grew in a field.</summary>
+    Grown = 17,
+
+    /// <summary>It was ripe, and nobody brought it in before it rotted.</summary>
+    Rotted = 18,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>
-internal sealed class GoodsLedger
+/// <param name="goodCount">How many Goods the match has.</param>
+/// <param name="firstPaper">Which of them is the first paper; all behind it are papers too.</param>
+/// <param name="hasResearch">Whether people study in this Match mode; in any other what comes of that is no part of the state.</param>
+internal sealed class GoodsLedger(int goodCount, int firstPaper, bool hasResearch)
 {
-    private readonly long[,] _amounts;
-
-    public GoodsLedger(int goodCount)
-    {
-        _amounts = new long[System.Enum.GetValues<GoodsFlow>().Length, goodCount];
-    }
+    private static readonly int _flows = System.Enum.GetValues<GoodsFlow>().Length;
+    private readonly long[,] _amounts = new long[_flows, goodCount];
+    private bool _hasPapers;
 
     public long this[GoodsFlow flow, int good] => _amounts[(int)flow, good];
 
-    public void Note(GoodsFlow flow, int good, int amount) => _amounts[(int)flow, good] += amount;
+    /// <summary>How many Goods anybody can have by now: all but the papers until there is one. Every walk over all Goods stops here.</summary>
+    public int InPlay => _hasPapers ? goodCount : firstPaper;
+
+    public void Note(GoodsFlow flow, int good, int amount)
+    {
+        _amounts[(int)flow, good] += amount;
+        _hasPapers |= amount != 0 && good >= firstPaper;
+    }
 
     /// <summary>How much of <paramref name="good"/> there has to be now.</summary>
     public long Expected(int good)
     {
         long expected = 0;
-        for (int flow = 0; flow < _amounts.GetLength(0); flow++)
+        for (int flow = 0; flow < _flows; flow++)
         {
-            expected += (GoodsFlow)flow is GoodsFlow.Deposited or GoodsFlow.Gathered ? _amounts[flow, good] : -_amounts[flow, good];
+            expected += (GoodsFlow)flow is GoodsFlow.Deposited or GoodsFlow.Gathered or GoodsFlow.Written or GoodsFlow.Found or GoodsFlow.Grown ? _amounts[flow, good] : -_amounts[flow, good];
         }
 
         return expected;
@@ -67,9 +98,15 @@ internal sealed class GoodsLedger
 
     public void Walk(IStateWalker walker)
     {
-        for (int flow = 0; flow < _amounts.GetLength(0); flow++)
+        if (firstPaper < goodCount)
         {
-            for (int good = 0; good < _amounts.GetLength(1); good++)
+            walker.Walk(ref _hasPapers);
+        }
+
+        int flows = hasResearch ? _flows : (int)GoodsFlow.Written;
+        for (int flow = 0; flow < flows; flow++)
+        {
+            for (int good = 0; good < InPlay; good++)
             {
                 walker.Walk(ref _amounts[flow, good]);
             }

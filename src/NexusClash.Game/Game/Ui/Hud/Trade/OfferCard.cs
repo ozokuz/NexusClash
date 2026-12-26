@@ -89,12 +89,12 @@ public sealed partial class OfferCard : PanelContainer
         UiKit.SetText(_title, card.From == null ? "An offer" : card.Terms.Gives.Count == 0 ? $"{other} asks you for something" : card.Terms.Asks.Count == 0 ? $"{other} wants to give you something" : $"{other} offers you a trade");
         UiKit.SetText(_clock, ShockText.Clock(card.SecondsLeft));
         UiKit.SetText(_gets, card.Terms.SharedChoice is (DefinitionId choice, EntityId at) && _match.LastView?.Glades?.Find(at) is GladeView glade
-            ? GladeText.Shared(choice, glade, _match.Config) : OffersText.Of(card.Terms.Gives, goods, card.Terms.Times));
+            ? GladeText.Shared(choice, glade, _match.Config) : OffersText.Of(card.Terms.Gives, goods, card.Terms.Times) + (card.Terms.IsPromise ? ", promised before the next Storm" : string.Empty));
         GoodAmount? due = OfferTerms.GoodOf(card.Terms.Asks);
         int have = due is GoodAmount asked ? _match.LastView!.SideOf(side)?.Goods?[asked.Good] ?? 0 : 0;
-        UiKit.SetText(_gives, OffersText.Of(card.Terms.Asks, goods, card.Terms.Times) + (due == null ? string.Empty : $". You have {have}"));
-        _gives.ThemeTypeVariation = (due is GoodAmount part && have < part.Amount ? UiTextStyle.SmallBoldBad : UiTextStyle.SmallBold).Variation;
-        string drives = card.From is SideId maker ? OffersText.Drives(card.Terms, card.Driver, side, maker) : string.Empty;
+        UiKit.SetText(_gives, OffersText.Of(card.Terms.Asks, goods, card.Terms.Times) + (card.Advance > 0 ? $", {card.Advance} of them at once" : string.Empty) + (due == null ? string.Empty : $". You have {have}"));
+        _gives.ThemeTypeVariation = (due is GoodAmount part && have < (card.Advance > 0 ? card.Advance : part.Amount) ? UiTextStyle.SmallBoldBad : UiTextStyle.SmallBold).Variation;
+        string drives = card.From is SideId maker ? OffersText.Drives(card.Terms, card.Driver, side, maker, card.Port) : string.Empty;
         UiKit.SetActive(_drives, drives.Length > 0);
         UiKit.SetText(_drives, drives);
         UiKit.SetActive(_risk, drives.Length > 0);

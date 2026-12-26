@@ -131,7 +131,7 @@ public sealed partial class Match
     /// <summary>Applies an Order that came from a Seat that may give it: from here on <paramref name="issuer"/> is the Side it is for.</summary>
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm or MatchOrderKind.Steal))
+        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm or MatchOrderKind.Steal or MatchOrderKind.TakeCart))
         {
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.CombatIsOff, order.Units.Count);
         }
@@ -148,6 +148,7 @@ public sealed partial class Match
                 or MatchOrderKind.GatherPile => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
             MatchOrderKind.Steal => SubmitSteal(issuer, order, tag),
+            MatchOrderKind.TakeCart => SubmitTakeCart(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),
@@ -212,9 +213,31 @@ public sealed partial class Match
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
             MatchOrderKind.DrawLine or MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine
-                or MatchOrderKind.SetKeep or MatchOrderKind.SetRightOfWay or MatchOrderKind.SetCartQueue or MatchOrderKind.PullCart => SubmitCartOrder(issuer, order, tag),
+                or MatchOrderKind.SetKeep or MatchOrderKind.SetRightOfWay or MatchOrderKind.SetCartQueue or MatchOrderKind.PullCart
+                or MatchOrderKind.SetConvoy or MatchOrderKind.EscortConvoy => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.UpgradeHome or MatchOrderKind.CancelHomeUpgrade => SubmitHomeOrder(issuer, order, tag),
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
+            MatchOrderKind.Study or MatchOrderKind.QueueStudy or MatchOrderKind.UnqueueStudy or MatchOrderKind.MoveStudy or MatchOrderKind.StopStudy
+                => OrderOutcome.Of(tag, order.Kind, SubmitResearchOrder(issuer, order)),
+            MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory => OrderOutcome.Of(tag, order.Kind, SubmitLearningOrder(issuer, order)),
+            MatchOrderKind.ShareCrew => OrderOutcome.Of(tag, order.Kind, ShareCrew(issuer, order)),
+            MatchOrderKind.LockDrive or MatchOrderKind.SetPressure => OrderOutcome.Of(tag, order.Kind, SetDrive(issuer, order)),
+            MatchOrderKind.NameMaster => OrderOutcome.Of(tag, order.Kind, NameMaster(issuer, order)),
+            MatchOrderKind.Rush => OrderOutcome.Of(tag, order.Kind, StartRush(issuer, order)),
+            MatchOrderKind.EmptyCatcher => SubmitEmptyCatcher(issuer, order, tag),
+            MatchOrderKind.CallAssembly => OrderOutcome.Of(tag, order.Kind, SubmitCallAssembly(issuer, order)),
+            MatchOrderKind.FoundColony => OrderOutcome.Of(tag, order.Kind, SubmitFoundColony(issuer, order)),
+            MatchOrderKind.Vote => OrderOutcome.Of(tag, order.Kind, SubmitVote(issuer, order.Value != 0)),
+            MatchOrderKind.SetPort => OrderOutcome.Of(tag, order.Kind, SetPort(issuer, order.Target, order.Value != 0)),
+            >= MatchOrderKind.BuyEar and <= MatchOrderKind.TellEar => OrderOutcome.Of(tag, order.Kind, SubmitEarOrder(issuer, order)),
+            MatchOrderKind.FetchWounded => SubmitFetchWounded(issuer, order, tag),
+            MatchOrderKind.PullLever => OrderOutcome.Of(tag, order.Kind, PullLever(issuer, order)),
+            MatchOrderKind.CallLevy => OrderOutcome.Of(tag, order.Kind, CallLevy(issuer)),
+            MatchOrderKind.TakePost or MatchOrderKind.LeavePost => SubmitPostOrder(issuer, order, tag),
+            MatchOrderKind.DigUp => OrderOutcome.Of(tag, order.Kind, DigUp(issuer, order)),
+            MatchOrderKind.DigCellar => OrderOutcome.Of(tag, order.Kind, DigCellar(issuer, order)),
+            MatchOrderKind.ChooseRations => OrderOutcome.Of(tag, order.Kind, ChooseRations(issuer, order)),
+            MatchOrderKind.StockShelf => OrderOutcome.Of(tag, order.Kind, StockShelf(issuer, order)),
             MatchOrderKind.SetShelf => OrderOutcome.Of(tag, order.Kind, SetShelf(issuer, order)),
             MatchOrderKind.LockCommons => OrderOutcome.Of(tag, order.Kind, LockCommons(issuer, order)),
             MatchOrderKind.AnswerWish => OrderOutcome.Of(tag, order.Kind, AnswerWish(issuer, order)),

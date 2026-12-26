@@ -34,7 +34,7 @@ public static class DepositSites
         {
             foreach (DepositView deposit in view.Deposits)
             {
-                if (!deposit.IsDepleted && deposit.Good == good && Covers(position, half, deposit.Position, settings.DepositFootprint))
+                if (Offers(definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.Good == good && Covers(position, half, deposit.Position, settings.DepositFootprint))
                 {
                     return true;
                 }
@@ -43,6 +43,10 @@ public static class DepositSites
             return false;
         }
     }
+
+    /// <summary>Whether a Deposit has anything for a <paramref name="building"/> over it: most need one with something in it, and a pit (<see cref="PitRecord"/>) an empty one where none has fallen in yet.</summary>
+    internal static bool Offers(BuildingRecord building, bool isDepleted, DepositYouth youth) =>
+        building.KnowHow?.Pit == null ? !isDepleted : isDepleted && youth != DepositYouth.FallenIn;
 
     /// <summary>True when <paramref name="view"/> shows a building that stands on the Deposit of <paramref name="good"/> at <paramref name="deposit"/>, or a site for one.</summary>
     public static bool IsBuiltOver(MatchView view, MatchDefinitions definitions, DefinitionId good, Vector3 deposit)

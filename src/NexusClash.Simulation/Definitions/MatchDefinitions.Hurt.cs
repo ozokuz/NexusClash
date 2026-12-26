@@ -23,7 +23,7 @@ public sealed partial class MatchDefinitions
         }
 
         string owner = $"building \"{building.Id}\"";
-        if (care is not { Beds: > 0, Speed: > 0f, RemedyKept: >= 0, Remedy: null or { Amount: > 0 } })
+        if (care is not { Beds: > 0, Speed: > 0f, RemedyKept: >= 0, Remedy: null or { Amount: > 0 } } || (care.OnlyWounded && (care.ForRobots || care.Remedy != null)))
         {
             throw new ArgumentException($"{owner} has no bed, or nobody gets well in one.");
         }

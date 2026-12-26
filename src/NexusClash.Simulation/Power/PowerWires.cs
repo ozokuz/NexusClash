@@ -21,8 +21,8 @@ public readonly record struct PowerGround(int MinX, int MinZ, int MaxX, int MaxZ
 
     public bool IsWithin(PowerGround other, int cells) => GapTo(other) <= 4L * cells * cells;
 
-    /// <summary>By place, which doesn't depend on what was built first. No two buildings share one.</summary>
-    public int CompareTo(PowerGround other) => (MinX, MinZ).CompareTo((other.MinX, other.MinZ));
+    /// <summary>By place, which doesn't depend on what was built first. No two buildings share one, but a corner of a roof can be that of what stands under it.</summary>
+    public int CompareTo(PowerGround other) => (MinX, MinZ, MaxX).CompareTo((other.MinX, other.MinZ, other.MaxX));
 
     private static int Half(float meters) => (int)SimMath.Round(meters / Buildings.BuildGrid.CellSize * 2.0);
 }

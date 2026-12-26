@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/boiler_houses.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Lose a building to fire or to an explosion of its own"
+Kind = 4
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("boiler_house")
+
+[resource]
+script = ExtResource("1")
+Id = "boiler_houses"
+ForkPartner = "wind_and_water"
+DisplayName = "Boiler Houses"
+Description = "You can build the Boiler House, which drives everything close to it on anything that burns. In the red it all goes twice as fast, and every minute there may crack it."
+Icon = ExtResource("2")
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("swing_crews")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]
