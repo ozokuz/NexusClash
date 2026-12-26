@@ -122,6 +122,36 @@ public sealed class AssemblyTests
         Assert.Equal(OrderRejection.NoVoteNow, Call(match, table, _food));
     }
 
+    /// <summary>A post by the road and whoever pulls a Cart are under the law for the roads too, from the first hit.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHitOnAPostOrAPullerBreaksTheLawForTheRoads(bool isPuller)
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        match.StageTier(SideId.Cyan, LongTiers.Capital);
+        match.StageTechnologies(SideId.Cyan, new DefinitionId("the_assembly"));
+        Assert.Equal(OrderRejection.None, Call(match, match.AddBuilding(SideId.Cyan, _table, new Vector3(-16f, 0f, -20f)), _roads));
+        Assert.Equal(OrderRejection.None, Vote(match, SideId.Orange, isYes: true));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        EntityId target = match.AddBuilding(SideId.Cyan, new DefinitionId("waystation"), new Vector3(4f, 0f, 20f));
+        if (isPuller)
+        {
+            TestCarts.Draw(match, west, east, TestCarts.Wood);
+            Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart) is { IsOnRoad: true, Load: not null }, 60f));
+            target = TestCarts.CartOf(match, cart).Puller;
+        }
+
+        AssemblyView Known() => Observer.Observe(match, Viewer.Of(SideId.Orange)).Assembly!;
+        Assert.Equal((_roads, 0), (Known().Law!.Law, Known().Breaches.Count));
+        EntityId robber = match.SpawnUnit(SideId.Orange, TestWatches.FighterOf(match), new Vector3(isPuller ? 12f : 4f, 0f, isPuller ? 17f : 26f));
+        TestMatches.RunTicks(match, 2);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Orange, [robber], target).Succeeded);
+
+        Assert.True(TestMatches.RunUntil(match, () => Known().Breaches.Count > 0, 10f));
+        Assert.True(isPuller ? match.GetUnit(target).IsAlive : match.GetBuilding(target).Side == SideId.Cyan);
+    }
+
     /// <summary>A Keyframe under a law that lets people dig on brings back a Worker that stands idle as it stood, though there would be work for it by now.</summary>
     [Fact]
     public void AKeyframeUnderALawSetsNobodyToWork()

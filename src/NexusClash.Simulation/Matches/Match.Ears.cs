@@ -127,6 +127,18 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
+    /// <summary><paramref name="building"/> has a new owner, who has found nobody in there yet and told nobody what to say.</summary>
+    private void ForgetEarsFoundIn(EntityId building)
+    {
+        foreach (EarState ear in _ears)
+        {
+            if (ear.Building == building)
+            {
+                (ear.IsFound, ear.Story) = (false, EarStory.Truth);
+            }
+        }
+    }
+
     private OrderRejection TellEar(SideId issuer, MatchOrder order)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out _);

@@ -72,12 +72,12 @@ internal sealed partial class SideResearch
         KeepCounters();
     }
 
-    /// <summary>It has heard of <paramref name="technology"/> from <paramref name="from"/>. Each Side takes as much off the price it had at first.</summary>
+    /// <summary>It has heard of <paramref name="technology"/> from <paramref name="from"/>. Each Side takes as much off the price it had at first, but never what is paid already.</summary>
     public void Hear(int technology, SideId from, int perMille)
     {
-        int before = HeardFrom(technology);
+        int before = OffFor(technology, perMille);
         _heardFrom[technology] |= 1 << (int)from;
-        Cheapen(technology, 1000 - (perMille * (before + 1)), 1000 - (perMille * before));
+        _prices[technology] = SimMath.Max(LeastPriceOf(technology), PriceOf(technology) - OffFor(technology, perMille) + before);
         Clocks.RemoveAll(clock => clock.Technology == technology && clock.From == from);
     }
 
@@ -87,21 +87,29 @@ internal sealed partial class SideResearch
         KeepCounters();
     }
 
-    /// <summary>What it had of <paramref name="technology"/> is lost: what made it cheaper counts for the whole price again.</summary>
+    /// <summary>It has lost what it had of <paramref name="technology"/>, or all but a copy: what made it cheaper counts again for all that isn't paid any more. A loss makes nothing dearer.</summary>
     public void PriceAnew(int technology, ResearchRecord rules)
     {
+        int before = PriceOf(technology);
         _prices[technology] = 0;
-        int heard = HeardFrom(technology);
-        if (heard > 0)
+        if (rules.Hearsay is HearsayRecord hearsay)
         {
-            Cheapen(technology, 1000 - (rules.Hearsay!.PerMille * heard), 1000);
+            _prices[technology] = SimMath.Max(LeastPriceOf(technology), PriceOf(technology) - OffFor(technology, hearsay.PerMille));
         }
 
         if (Broken.Contains(technology))
         {
             Cheapen(technology, rules.BreakthroughPerMille, 1000);
         }
+
+        _prices[technology] = SimMath.Min(before, PriceOf(technology));
     }
+
+    /// <summary>What all it has heard takes off the first price of <paramref name="technology"/>.</summary>
+    private int OffFor(int technology, int perMille) => tree[technology].Knowledge * perMille * HeardFrom(technology) / 1000;
+
+    /// <summary>What is paid for <paramref name="technology"/>, up to whole points: nothing makes it cheaper than that.</summary>
+    private int LeastPriceOf(int technology) => SimMath.Max(1, (int)SimMath.Ceiling(SimMath.Min(StudyOf(technology)?.Knowledge ?? 0f, PriceOf(technology)) - 0.001));
 
     /// <summary>A counter only for what is still of use: no technology that it knows, that is closed to it, or that it has its Breakthrough for.</summary>
     private void KeepCounters()

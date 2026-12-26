@@ -66,7 +66,7 @@ public sealed class StudyBuildingTests
     [InlineData(false)]
     public void NotesGoOnFromTheCopyInTheVaultWhenTheirHallIsLost(bool isCopyThere)
     {
-        Match match = Begin([Technology(First, Granary) with { Knowledge = 100 }]);
+        Match match = Begin([Technology(First, Granary) with { Knowledge = 100, Breakthrough = [new(DeedKind.LoseUnit)] }]);
         EntityId hall = CrewedHall(match);
         EntityId vault = match.AddBuilding(SideId.Cyan, Vault, new Vector3(-11f, 0f, 10f));
         Study(match, hall, First);
@@ -83,10 +83,14 @@ public sealed class StudyBuildingTests
             Run(match, 1);
         }
 
+        LoseWorker(match);
         Give(match, MatchOrder.DebugDestroy(SideId.Cyan, hall));
         Run(match, 1);
 
-        Assert.Equal(isCopyThere ? copied : 0f, StudyOf(match, First)?.Knowledge ?? 0f, 1.1f);
+        // The Breakthrough halves all that the copy doesn't hold.
+        float left = isCopyThere ? copied : 0f;
+        Assert.Equal(left, StudyOf(match, First)?.Knowledge ?? 0f, 1.1f);
+        Assert.Equal((100f + left) / 2f, NoteOf(match, First).Price, 1.1f);
     }
 
     [Fact]
