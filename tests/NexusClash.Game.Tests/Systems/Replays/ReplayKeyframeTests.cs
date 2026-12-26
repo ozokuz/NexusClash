@@ -3,16 +3,21 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Tools;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Cards.Props;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Hud.Playback;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using static GdUnit4.Assertions;
 using NexusClash.Simulation.Replays;
 using NexusClash.Tests.Shared;
@@ -139,6 +144,36 @@ public sealed class ReplayKeyframeTests
         AssertThat(scene.Player.VerifiedHashCount).IsEqual(replay.Hashes.Count);
     }
 
+    /// <summary>What a Scheme shows is a lie to the players of the match; whoever watches the Replay sees that and who is behind it. The Scheme is bought, as a Replay holds only Orders.</summary>
+    [TestCase(Timeout = 180000)]
+    public async Task ASpectatorOfAReplaySeesASchemeAndWhoIsBehindItBeforeAndAfterAJump()
+    {
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(ReplayTestMatches.BotDuel(MapSeed), new DefinitionId("short_economy")) with
+        {
+            Economy = new EconomySettings { LengthSeconds = 100, OpeningCredits = 5000 },
+        };
+        DefinitionId played = default;
+        Replay replay = await ReplayTestMatches.RecordAsync(settings, 60, match => played = BuyAndPlayAScheme(match), eventSeed: 2);
+
+        await using PlaybackScene scene = await PlaybackScene.OpenAsync(replay);
+        await scene.SeekAsync(5 * Second);
+        AssertSeen();
+        await scene.SeekAsync(replay.Header.LengthTicks);
+        AssertThat(scene.Player.IsOutOfSync).IsFalse();
+        await scene.SeekAsync(5 * Second);
+        AssertSeen();
+
+        void AssertSeen()
+        {
+            MatchView view = scene.Match.LastView!;
+            AssertThat(scene.Match.ControlledSeat).IsNull();
+            AssertThat(view.Cards.Any(card => card.Card == played)).IsTrue();
+            AssertThat(view.Tells.Single(tell => tell.Scheme == played).Sender).IsEqual(SideId.Orange);
+            CardProp prop = UiTestHelper.FindAllOfType<CardProps>(scene.Nav).Single().Props.Values.Single(each => each.Tell?.Scheme == played);
+            AssertThat(prop.SenderText).IsEqual("Sent by Orange");
+        }
+    }
+
     [TestCase(Timeout = 180000)]
     public async Task LettingGoOfTheTimelineEarlierSeeksBackward()
     {
@@ -156,6 +191,24 @@ public sealed class ReplayKeyframeTests
         AssertThat(scene.Match.CurrentTick).IsEqual(65 * Second);
         AssertThat(bar.TimeLabel.Text).IsEqual(PlaybackBarView.TimeText(65 * Second, replay.Header.LengthTicks));
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
+    }
+
+    /// <summary>Orange buys a Scheme that needs no building, and uses it on Cyan or on a Good.</summary>
+    private static DefinitionId BuyAndPlayAScheme(MatchController match)
+    {
+        string[] forSides = ["planted_rumour", "leaked_books"];
+        string[] forGoods = ["false_shortage", "phantom_ship"];
+        match.RunTicks(1);
+        StallSlot slot = match.Simulation!.BackMarket!.Slots.FirstOrDefault(each => each.Scheme is DefinitionId id && forSides.Concat(forGoods).Contains(id.Value));
+        AssertThat(slot.Scheme).OverrideFailureMessage("The stall has none of them with this Event seed: take another.").IsNotNull();
+        DefinitionId scheme = slot.Scheme!.Value;
+        match.Submit(MatchOrder.BuyScheme(SideId.Orange, slot.Offer), outcome => AssertThat(outcome.Rejection).IsEqual(OrderRejection.None));
+        match.RunTicks(1);
+        match.Submit(
+            forSides.Contains(scheme.Value) ? MatchOrder.PlaySchemeOnSide(SideId.Orange, scheme, SideId.Cyan) : MatchOrder.PlaySchemeOnGood(SideId.Orange, scheme, 1),
+            outcome => AssertThat(outcome.Rejection).IsEqual(OrderRejection.None));
+        match.RunTicks(1);
+        return scheme;
     }
 
     private static ulong RecordedHashAt(Replay replay, long tick)
