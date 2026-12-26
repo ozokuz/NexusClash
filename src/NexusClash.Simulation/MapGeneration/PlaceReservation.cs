@@ -94,11 +94,10 @@ internal static class PlaceReservation
         }
 
         PlaceSetRules? firstClosed = FirstClosed(draft);
-        Ways Measured(bool withClosed) => new(draft, [.. draft.Sides.Select(side => GroundDistanceField.From(draft.Terrain, draft.HqCell(side), MapFairness.SolidFootprints(draft, side, withClosed)))]);
-        Ways ways = Measured(withClosed: true);
+        Ways ways = Measured(draft, withClosed: true);
 
         // What stands there is chosen with the match, and people walk over some of it: a set has to be fair either way.
-        Ways? across = firstClosed == null ? null : Measured(withClosed: false);
+        Ways? across = firstClosed == null ? null : Measured(draft, withClosed: false);
         foreach (PlaceSetRules rules in draft.Rules.Reserved)
         {
             IGrouping<int, ReservedPlace>[] sets = [.. draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set)];
@@ -129,6 +128,26 @@ internal static class PlaceReservation
         return true;
     }
 
+    /// <summary>False when the ways to some closed places would be unfair once nobody gets through <paramref name="shut"/> either.</summary>
+    public static bool StaysFair(MapDraft draft, GroundRect shut)
+    {
+        (PlaceSetRules Rules, IGrouping<int, ReservedPlace> Places)[] sets = [.. draft.Rules.Reserved.Where(rules => rules.IsClosed)
+            .SelectMany(rules => draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set).Select(set => (rules, set)))];
+        return sets.Length == 0 || new[] { true, false }.All(withClosed => Measured(draft, withClosed, shut) is var ways && sets.All(set => ways.UnfairnessOf(set.Places) <= set.Rules.UnfairPerMille));
+    }
+
+    /// <summary>The ways from every HQ round all that stands on the Map, with the closed places or as if people walked over them, and round <paramref name="shut"/>.</summary>
+    private static Ways Measured(MapDraft draft, bool withClosed, GroundRect? shut = null) => new(draft, [.. draft.Sides.Select(side =>
+    {
+        List<GroundRect> solids = MapFairness.SolidFootprints(draft, side, withClosed);
+        if (shut is GroundRect more)
+        {
+            solids.Add(more);
+        }
+
+        return GroundDistanceField.From(draft.Terrain, draft.HqCell(side), solids, cutsCorners: FirstClosed(draft) != null);
+    })]);
+
     /// <summary>The closed places that matter most: those of the first set the rules ask for. A crowded Map gives up all others first.</summary>
     private static PlaceSetRules? FirstClosed(MapDraft draft) => draft.Rules.Reserved.FirstOrDefault(rules => rules.IsClosed);
 
@@ -155,7 +174,7 @@ internal static class PlaceReservation
         }
 
         GroundDistanceField before = draft.FieldFor(SideId.Cyan);
-        GroundDistanceField after = GroundDistanceField.From(draft.Terrain, draft.HqCell(SideId.Cyan), [.. closed.Select(place => GroundRect.Around(place.Position, place.Size))]);
+        var after = GroundDistanceField.From(draft.Terrain, draft.HqCell(SideId.Cyan), [.. closed.Select(place => GroundRect.Around(place.Position, place.Size))]);
         for (int cell = 0; cell < draft.Terrain.CellCount; cell++)
         {
             if (before.IsReachable(cell) && !after.IsReachable(cell) && !Array.Exists(closed, place => place.Overlaps(draft.Terrain.CellCenter(cell), MapTerrain.CellSize, MapTerrain.CellSize)))
@@ -295,10 +314,10 @@ internal static class PlaceReservation
     }
 
     /// <summary>
-    /// The same for what will be closed: it stands on level ground itself, and the way round it is free, but may climb.
+    /// The same for what will be closed: it stands on level ground, with the cells round it from which people get in, and the rest of the way round it is free, but may climb.
     /// </summary>
     private static bool IsOpenForClosed(MapDraft draft, Vector3 spot, float half, float reach, NavFootprint[] blocked) =>
-        draft.Terrain.IsAreaWalkable(spot, reach, reach) && draft.Terrain.IsLevelArea(spot, half, half) && !draft.Terrain.IsNearRamp(spot, half, half, draft.Rules.RampBuildClearance)
+        draft.Terrain.IsAreaWalkable(spot, reach, reach) && draft.Terrain.IsLevelArea(spot, half + MapTerrain.CellSize, half + MapTerrain.CellSize) && !draft.Terrain.IsNearRamp(spot, half, half, draft.Rules.RampBuildClearance)
         && !Array.Exists(blocked, other => PlacementPreview.Overlaps(other, spot, reach, reach));
 
     private static bool IsNear(ReservedPlace place, Vector3 spot, PlaceSetRules rules) => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing;
