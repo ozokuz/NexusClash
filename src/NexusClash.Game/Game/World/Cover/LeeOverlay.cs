@@ -119,7 +119,7 @@ public sealed partial class LeeOverlay : Node3D
         }
 
         PlacementValidationResult at = _placement.LastValidation;
-        var planned = (_placement.ActiveBuildingType, at.Placement, cover.Map.Version);
+        (DefinitionId ActiveBuildingType, BuildPlacement Placement, int Version) planned = (_placement.ActiveBuildingType, at.Placement, cover.Map.Version);
         if (planned == _planned)
         {
             return;

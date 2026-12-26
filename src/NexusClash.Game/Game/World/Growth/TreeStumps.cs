@@ -87,7 +87,7 @@ public sealed partial class TreeStumps : MultiMeshInstance3D
         }
 
         // The middle of a Deposit lies where four cells meet.
-        BuildGrid grid = BuildGrid.For(_matchController!.StartSettings());
+        var grid = BuildGrid.For(_matchController!.StartSettings());
         return new[] { -0.4f, 0.4f }.SelectMany(x => new[] { -0.4f, 0.4f }.Select(z => deposit.Position + new System.Numerics.Vector3(x, 0f, z)))
             .Any(place => grid.TryCellAt(place, out int x, out int z) && roads.At(x, z).Kind != RoadKind.None);
     }

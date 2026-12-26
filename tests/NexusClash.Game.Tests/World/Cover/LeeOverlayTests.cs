@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
@@ -94,7 +95,7 @@ public sealed class LeeOverlayTests
         AssertThat(_match.Deposits.Count).IsEqual(before + 1);
         Deposit planted = _match.Deposits[^1];
         AssertThat(planted.GrowthStep).IsEqual("SaplingPlanted");
-        AssertThat(_match.LastView!.TryGetDeposit(planted.Id, out var shown)).IsTrue();
+        AssertThat(_match.LastView!.TryGetDeposit(planted.Id, out DepositView? shown)).IsTrue();
         AssertThat(_nav.PlayerInput.DepositHintFor(shown)).StartsWith("Planted wood");
     }
 }

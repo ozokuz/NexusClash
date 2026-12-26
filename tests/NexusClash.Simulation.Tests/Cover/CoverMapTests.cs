@@ -95,7 +95,7 @@ public sealed class CoverMapTests
     [Fact]
     public void HighGroundCoversTheFootOfItsCliffOnTheFarSideOnly()
     {
-        MapTerrain terrain = MapTerrain.CreateFlat(32, 32);
+        var terrain = MapTerrain.CreateFlat(32, 32);
         for (int z = 0; z < 32; z++)
         {
             for (int x = 10; x < 16; x++)
