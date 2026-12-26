@@ -420,7 +420,7 @@ internal sealed partial class ColonyPlayer
         {
             FactoryRecipeRecord[] recipes = [.. circle.Select(_match.ActiveRecipeOf).OfType<FactoryRecipeRecord>()];
             DefinitionId[] comes = [.. circle.Select(GatheredAt).OfType<DefinitionId>(), .. recipes.SelectMany(recipe => recipe.Outputs).Select(output => output.Good).Where(good => !_match.Definitions.GetGood(good).IsWaste)];
-            DefinitionId[] used = [.. recipes.SelectMany(recipe => recipe.Inputs).Select(input => input.Good), .. circle.Where(building => building.Definition == new DefinitionId("commons")).Select(_ => new DefinitionId("bread"))];
+            DefinitionId[] used = [.. recipes.SelectMany(recipe => recipe.Inputs).Select(input => input.Good), .. circle.Where(building => building.Definition == new DefinitionId("commons")).SelectMany(_ => _shelf.DefaultIfEmpty(_comforts[0]))];
             foreach (DefinitionId good in used.Except(comes))
             {
                 yield return (Hq.Id, circle.Key, good);

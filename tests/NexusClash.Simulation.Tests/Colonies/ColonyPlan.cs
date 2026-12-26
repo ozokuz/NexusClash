@@ -41,7 +41,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("water_station"), new("farm", 1, At: "water"), new("bakery", 1, At: "water"), new("commons"), new("shelter", 3),
             ],
             [
-                new("crystal_station"), new("farm", 2, At: "water"), new("steelworks", 1, "steelworks_coal"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13),
+                new("crystal_station"), new("still"), new("farm", 2, At: "water"), new("steelworks", 1, "steelworks_coal"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13),
             ],
         ],
         [
@@ -55,7 +55,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new(Free, 9), new("berries", 3, 80), new("clay", 3, 80),
             ],
             [
-                new(Free, 8), new("wood", 3, 100), new("stone", 2, 80), new("berries", 3, 60), new("cookhouse", 2, 60, "rations"), new("water", 3, 60), new("farm", 3, 60, "grain"), new("bakery", 2, 80, "bread"), new("ore", 3, 80),
+                new(Free, 8), new("wood", 3, 100), new("stone", 2, 80), new("berries", 3, 60), new("cookhouse", 2, 60, "rations"), new("water", 3, 60), new("farm", 3, 60, "grain"), new("bakery", 2, 80, "bread"), new("still", 2, 20, "brandy"), new("ore", 3, 80),
                 new("smelter", 3, 60, "metal"), new("coal", 3, 80), new("sawmill", 2, 80, "planks"), new("toolmaker", 2, 20, "tools"), new("crystal", 2, 60), new("steelworks", 4, 30, "steel"), new("parts_workshop", 2, 20, "parts"),
                 new("engine_works", 3, 5, "engines"), new("glassworks", 2, 40, "glass"), new("instrument_maker", 2, 12, "instruments"), new(Free, 14), new("clay", 2, 60), new("brickworks", 2, 40, "bricks"),
             ],
@@ -93,7 +93,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("farm", 1, At: "ice"), new("bakery", 1, At: "ice"), new("commons"), new("shelter", 3),
             ],
             [
-                new("crystal_station"), new("farm", 2, At: "ice"), new("steelworks", 1, "steelworks_gas"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13),
+                new("crystal_station"), new("fizz_works"), new("farm", 2, At: "ice"), new("steelworks", 1, "steelworks_gas"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13),
             ],
         ],
         [
@@ -106,7 +106,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("smelter", 2, 40, "metal"), new("toolmaker", 2, 24, "tools"), new("brickworks", 2, 80, "bricks"), new("glassworks", 2, 50, "glass"), new("farm", 3, 60, "grain"), new("bakery", 2, 60, "bread"), new(Free, 9),
             ],
             [
-                new(Free, 8), new("petrified_wood", 3, 100), new("stone", 2, 80), new("ice", 4, 60), new("salt", 1, 40), new("gas", 4, 80), new("ice_melter", 2, 60, "water"), new("paste_vats", 2, 100, "paste"), new("farm", 3, 60, "grain"), new("bakery", 2, 80, "bread"),
+                new(Free, 8), new("petrified_wood", 3, 100), new("stone", 2, 80), new("ice", 4, 60), new("salt", 1, 40), new("gas", 4, 80), new("ice_melter", 2, 60, "water"), new("paste_vats", 2, 100, "paste"), new("farm", 3, 60, "grain"), new("bakery", 2, 80, "bread"), new("fizz_works", 2, 30, "fizz"),
                 new("ore", 3, 80), new("smelter", 3, 60, "metal"), new("stone_saw", 2, 80, "planks"), new("toolmaker", 2, 20, "tools"), new("crystal", 2, 60), new("steelworks", 4, 30, "steel"), new("parts_workshop", 2, 20, "parts"),
                 new("engine_works", 3, 5, "engines"), new("glassworks", 2, 40, "glass"), new("instrument_maker", 2, 12, "instruments"), new(Free, 14), new("brickworks", 2, 40, "bricks"),
             ],

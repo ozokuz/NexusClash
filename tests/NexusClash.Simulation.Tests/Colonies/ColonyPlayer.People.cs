@@ -235,12 +235,13 @@ internal sealed partial class ColonyPlayer
             }
         }
 
-        // A Commons that no Depot serves gets its Bread by hand.
-        foreach (BuildingState commons in Standing("commons").Where(building => _match.Stores!.CircleOf(building.Id) == null && Stock("bread") > 0 && _hasShelf && !free.Any(unit => _match.Stores.AskOf(unit.Id)?.To == building.Id)))
+        // A Commons that no Depot serves gets by hand what there is most of.
+        DefinitionId treat = _shelf.Count > 0 ? _shelf.MaxBy(Stock) : default;
+        foreach (BuildingState commons in Standing("commons").Where(building => _match.Stores!.CircleOf(building.Id) == null && _shelf.Count > 0 && Stock(treat) > 0 && !free.Any(unit => _match.Stores.AskOf(unit.Id)?.To == building.Id)))
         {
             if (_match.WhyStopped(commons) != null && Take(commons.Position) is UnitState porter)
             {
-                Order(MatchOrder.Carry(side, [porter.Id], commons.Id, Hq.Id, new DefinitionId("bread")), porter);
+                Order(MatchOrder.Carry(side, [porter.Id], commons.Id, Hq.Id, treat), porter);
             }
         }
 

@@ -147,7 +147,7 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         }
     }
 
-    /// <summary>A stove for every second House, and Bread on the shelf once there is some.</summary>
+    /// <summary>A stove for every second House, and what comforts on the shelf once there is some.</summary>
     private void MindHomes()
     {
         if (Tier == 0)
@@ -163,15 +163,20 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
             Submit(MatchOrder.UpgradeHome(side, next.Id, UpgradeKind.Stove));
         }
 
-        if (Standing("commons").FirstOrDefault() is BuildingState commons && _match.CommonsOf(commons) is { } shelf && !_hasShelf && Stock("bread") >= 12)
+        foreach (DefinitionId comfort in _comforts.Where(comfort => !_shelf.Contains(comfort) && Stock(comfort) >= 12))
         {
-            _hasShelf = true;
-            _ = shelf;
-            Submit(MatchOrder.SetShelf(side, commons.Id, new DefinitionId("bread"), isOn: true));
+            if (Standing("commons").FirstOrDefault() is BuildingState commons)
+            {
+                _shelf.Add(comfort);
+                Submit(MatchOrder.SetShelf(side, commons.Id, comfort, isOn: true));
+            }
         }
     }
 
-    private bool _hasShelf;
+    /// <summary>What goes on the shelf of the Commons as soon as there is some of it, and what lies there.</summary>
+    private static readonly DefinitionId[] _comforts = [new("bread"), new("brandy"), new("fizz")];
+
+    private readonly HashSet<DefinitionId> _shelf = [];
 
     /// <summary>Machines without a crew go on for as long as they get anything; it stops those whose Goods nobody needs more of, so that the others and the haulers get their turn.</summary>
     private void MindMachines()
