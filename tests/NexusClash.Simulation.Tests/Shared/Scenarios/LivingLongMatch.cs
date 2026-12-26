@@ -25,7 +25,8 @@ internal static class LivingLongMatch
     public static readonly LargeLongMatchSize Size = new() { Faction = RunningColony.Elarans, Crews = 14 };
 
     private const float Reach = 70f;
-    private const int Homes = 14;
+    private const int Homes = 18;
+    private const int DealCarts = 2;
 
     private static readonly DefinitionId _worker = new("human_worker");
     private static readonly DefinitionId _rations = new("rations");
@@ -35,7 +36,7 @@ internal static class LivingLongMatch
     /// <summary>What stands in each Capital for its people, besides their homes; what the world has no use for is left out.</summary>
     private static readonly DefinitionId[] _forPeople =
     [
-        .. ((string[])["granary", "granary", "commons", "commons", "infirmary", "shelter", "shelter", "shelter", "shelter", "watchtower", "watchtower", "weather_vane", "lightning_rod", "lightning_rod", "market_post", "air_post", "air_post"])
+        .. ((string[])["commons", "commons", "market_post", "granary", "granary", "infirmary", "shelter", "shelter", "shelter", "shelter", "watchtower", "watchtower", "weather_vane", "lightning_rod", "lightning_rod", "air_post", "air_post"])
             .Select(id => new DefinitionId(id)),
     ];
 
@@ -53,8 +54,8 @@ internal static class LivingLongMatch
         FactionRecord faction = match.FactionOf(side);
         foreach (DefinitionId building in _forPeople.Where(faction.CanPlace))
         {
-            EntityId id = ScenarioStaging.AddNearHq(match, side, building, finished: true, Reach);
             BuildingRecord record = match.Definitions.GetBuilding(building);
+            EntityId id = record.ShelfRows > 0 || record.IsMarketPost ? ScenarioStaging.AddNearDepot(match, side, building) : ScenarioStaging.AddNearHq(match, side, building, finished: true, Reach);
             if (record.FoodRoom > 0)
             {
                 match.StageGoods(id, StoreRole.Larder, [new GoodAmount(_rations, record.FoodRoom)]);
@@ -80,7 +81,28 @@ internal static class LivingLongMatch
         for (int i = 0; i < Homes; i++)
         {
             EntityId id = ScenarioStaging.AddNearHq(match, side, home, finished: true, Reach);
-            match.Submit(side, MatchOrder.UpgradeHome(side, id, i % 2 == 0 ? UpgradeKind.UpperFloor : UpgradeKind.Stove));
+            UpgradeKind upgrade = i % 3 == 0 ? UpgradeKind.UpperFloor : UpgradeKind.Stove;
+            if (i < 2)
+            {
+                match.Submit(side, MatchOrder.UpgradeHome(side, id, upgrade));
+            }
+            else
+            {
+                match.GetBuilding(id).Works.Begin(upgrade, 0);
+            }
+        }
+
+        for (int i = 0; i < DealCarts; i++)
+        {
+            match.AddCart(side, match.StartingHqOf(side));
+        }
+
+        ScenarioStaging.SpawnNearHq(match, side, _worker, DealCarts, loaded: false, side);
+
+        // Every second somebody is due, as in the middle of a match; else the first meal is minutes away.
+        foreach (UnitState unit in match.Units.Where(unit => unit.Side == side && unit.Gathering != null))
+        {
+            unit.TicksToMeal -= (int)(match.Mode.People!.MealSeconds * TickRate.TicksPerSecond / 2f);
         }
     }
 

@@ -9,6 +9,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Weather;
@@ -51,9 +52,9 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_elarans", "4 Sides of 80 Elarans, who eat, with crews in their machines, and 15 Carts", MatchFormat.FreeForAllFour, LivingLongMatch.Size);
         foreach ((string name, DefinitionId world) in new[] { ("long_4_people", LargeLongMatch.Forest), ("long_4_people_mineral", LargeLongMatch.MineralPlanet) })
         {
-            // The Omen is measured from before the bell until everybody is inside, the Storm from its middle on.
+            // The Omen is measured from before its bell until everybody is inside, the Storm once nearly everybody is.
             yield return People(name, "in the Calm", world, WeatherPhase.Calm, 0f, LongWarmupTicks);
-            yield return People(name + "_omen", "in an Omen, while the bell rings", world, WeatherPhase.Omen, 75f, LongWarmupTicks);
+            yield return People(name + "_omen", "in an Omen, while the bell rings", world, WeatherPhase.Omen, 62f, 40 * TickRate.TicksPerSecond, RingAgain);
             yield return People(name + "_storm", "in a Storm, nearly everybody inside", world, WeatherPhase.Omen, 62f, 70 * TickRate.TicksPerSecond);
         }
 
@@ -101,11 +102,28 @@ public static partial class BuiltInScenarios
     }
 
     /// <summary>The four Capitals of <see cref="LivingLongMatch"/>, with homes, meals, comforts, the hurt, deals and the Weather all at once. The same without them is <c>long_4_elarans</c>.</summary>
-    private static ProfileScenario People(string name, string what, DefinitionId world, WeatherPhase phase, float secondsLeft, int settleTicks)
+    private static ProfileScenario People(string name, string what, DefinitionId world, WeatherPhase phase, float secondsLeft, int settleTicks, Action<Match, int>? stage = null)
     {
         string description = $"Long Combined on the largest Map: four Capitals of the living in the {world} with all that people need, {what}";
         return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
-            ExecuteMeasured(name, description, seed, ticks, Math.Max(warmup, settleTicks), 0, 0, LivingLongMatch.Declare(seed, world, phase, secondsLeft).Build().Runner, onTick: null));
+        {
+            MatchRunner runner = LivingLongMatch.Declare(seed, world, phase, secondsLeft).Build().Runner;
+            return ExecuteMeasured(name, description, seed, ticks, Math.Max(warmup, settleTicks), 0, 0, runner, tick => stage?.Invoke(runner.Match, tick));
+        });
+    }
+
+    /// <summary>Ends an Omen in which the bell rang a while ago and begins the next, so that what is measured isn't the first bell of the program, which costs the compiler more than the match.</summary>
+    private static void RingAgain(Match match, int tick)
+    {
+        if (tick == 15 * TickRate.TicksPerSecond)
+        {
+            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+            {
+                match.Submit(side, MatchOrder.Bell(side, rings: false));
+            }
+
+            match.StageWeather(WeatherPhase.Omen, 90f, number: 3);
+        }
     }
 
     /// <summary>The worst a tick with batteries gets: every Robot looks for a place to charge from the next tick on.</summary>
