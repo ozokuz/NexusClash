@@ -102,6 +102,11 @@ public sealed partial class Match
             return FindTrip(stores, hauler, new CarryAsk(EntityId.None, depot, null));
         }
 
+        if (RushedOf(hauler.Side) is BuildingState rushed)
+        {
+            return RushTrip(stores, hauler, rushed);
+        }
+
         if (!IsOpenForGoods(depot) || stores.Circles.Find(each => each.Depot.Building == depot) is not LocalStores.Circle circle)
         {
             return null;

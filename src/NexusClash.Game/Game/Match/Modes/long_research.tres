@@ -10,8 +10,9 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/convoys.tres" id="convoys"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/every_hand_carries.tres" id="every_hand_carries"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/common_store.tres" id="common_store"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/rush_order.tres" id="rush_order"]
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("rush_order")]
 AnnouncedFromTier = 3

@@ -27,6 +27,9 @@ public sealed record KnowHowView
     /// <summary>True for a wheel that a Storm turns too fast.</summary>
     public bool RunsWild { get; init; }
 
+    /// <summary>For how much longer everybody of its Side serves it alone (<see cref="Definitions.RushOrders"/>), in seconds; null for any other building.</summary>
+    public int? RushSeconds { get; init; }
+
     /// <summary>The pressure of a boiler; null for any other building.</summary>
     public PressureView? Pressure { get; init; }
 }

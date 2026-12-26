@@ -26,7 +26,7 @@ public static partial class Observer
 
         return new ResearchView([.. totals], research.Heard)
         {
-            Notes = mine ? new ResearchNotesView(match.ShownTo(side), research.Known, [.. research.Queue], [.. research.Studies.Select(study => StudyViewOf(match, study))]) : null,
+            Notes = mine ? new ResearchNotesView(match.ShownTo(side), research.Known, [.. research.Queue], [.. research.Studies.Select(study => StudyViewOf(match, study))]) { HasRushed = match.HasRushed(side) } : null,
         };
     }
 

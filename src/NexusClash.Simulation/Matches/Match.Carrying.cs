@@ -118,7 +118,7 @@ public sealed partial class Match
     /// <summary>Reserves <paramref name="trip"/> and sends <paramref name="hands"/> on its first leg.</summary>
     private void SetOff(LocalStores stores, GatheringState hands, Haul trip)
     {
-        stores.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround);
+        stores.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround, evenNeeded: IsRushed(trip.To));
         hands.Phase = trip.IsPickedUp ? GatheringPhase.BringingGoods : GatheringPhase.FetchingGoods;
         hands.UnloadTimer = 0f;
     }

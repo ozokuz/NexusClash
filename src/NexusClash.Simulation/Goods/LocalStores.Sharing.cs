@@ -7,10 +7,10 @@ namespace NexusClash.Simulation.Goods;
 public sealed partial class LocalStores
 {
     /// <summary>
-    /// What the buildings of <paramref name="circle"/> made goes into its store, and what they lack comes out of it: what the one with First call lacks first, then the nearest. What it hasn't got
+    /// What the buildings of <paramref name="circle"/> made goes into its store, and what they lack comes out of it: what <paramref name="firstCall"/> lacks first, then the nearest. What it hasn't got
     /// comes from a heap, a Granary or a Depot it shares with. A full store takes nothing in, so everything around it stands still.
     /// </summary>
-    internal void Share(Circle circle, Func<EntityId, bool> isOpen)
+    internal void Share(Circle circle, EntityId firstCall, Func<EntityId, bool> isOpen)
     {
         foreach (BuildingStores at in circle.Served)
         {
@@ -32,7 +32,6 @@ public sealed partial class LocalStores
             }
         }
 
-        EntityId firstCall = FirstCallOf(circle.Depot.Side);
         if (circle.Served.Find(each => each.Building == firstCall) is BuildingStores first)
         {
             Fill(circle, first, isOpen);

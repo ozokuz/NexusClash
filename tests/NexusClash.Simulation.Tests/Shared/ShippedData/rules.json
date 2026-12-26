@@ -2981,6 +2981,15 @@
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["waystations"],
             "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
+          },
+          {
+            "Id": "rush_order",
+            "Branch": "Logistics",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["common_store"],
+            "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
           }
         ],
         "AnnouncedFromTier": 3

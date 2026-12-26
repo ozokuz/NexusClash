@@ -19,7 +19,7 @@ public sealed partial class Match
         {
             if (circle.Depot.Side == side && circle.Depot.Sharing != null && (_tick + circle.Depot.Building.Value) % ShareEveryTicks == 0 && IsOpenForGoods(circle.Depot.Building))
             {
-                stores.Share(circle, IsOpenForGoods);
+                stores.Share(circle, RushedOf(side)?.Id ?? stores.FirstCallOf(side), IsOpenForGoods);
             }
         }
     }

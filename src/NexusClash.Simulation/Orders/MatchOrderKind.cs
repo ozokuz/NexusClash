@@ -356,6 +356,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Units walk along with the convoy of line or Cart Target, and fight whoever comes near.</summary>
     EscortConvoy = 413,
+
+    /// <summary>For a while everybody who carries, pulls or has nothing to do serves building Target alone.</summary>
+    Rush = 414,
 }
 
 /// <summary>

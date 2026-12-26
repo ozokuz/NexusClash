@@ -41,3 +41,11 @@ public sealed record LimitCarts(int Most) : CardEffect
 {
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Most > 0, owner);
 }
+
+/// <summary>Once in each Weather cycle the Side may have everybody who carries, pulls or has nothing to do serve one building alone (Match.Rush.cs).</summary>
+/// <param name="Seconds">For how long.</param>
+/// <param name="CycleSeconds">How long a cycle counts where there is no Weather.</param>
+public sealed record RushOrders(int Seconds, int CycleSeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds > 0 && CycleSeconds >= Seconds, owner);
+}

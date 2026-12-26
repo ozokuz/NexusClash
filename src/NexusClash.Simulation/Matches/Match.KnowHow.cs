@@ -22,6 +22,11 @@ public sealed partial class Match
         {
             building.KnowHow.Walk(walker);
         }
+
+        foreach (RushState rush in _rushes)
+        {
+            rush.Walk(walker);
+        }
     }
 
     /// <summary>Ends what <paramref name="building"/> had to do with others of its Side, as it leaves that or the match.</summary>

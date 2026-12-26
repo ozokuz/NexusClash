@@ -25,7 +25,11 @@ public sealed record ResearchView(ValueList<int> Totals, TechnologySet Heard)
 /// <param name="Known">Those it knows.</param>
 /// <param name="Queue">What it studies next, first to last.</param>
 /// <param name="Studies">What it has begun.</param>
-public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known, ValueList<int> Queue, ValueList<StudyView> Studies);
+public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known, ValueList<int> Queue, ValueList<StudyView> Studies)
+{
+    /// <summary>True when it has used its Rush Order in this Weather cycle.</summary>
+    public bool HasRushed { get; init; }
+}
 
 /// <summary>A technology a Side has begun.</summary>
 /// <param name="Knowledge">What it has of it.</param>

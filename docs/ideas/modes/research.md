@@ -424,7 +424,7 @@ Drop everything. No, not that.
 - **Tier:** IV
 - **Needs:** Common Store
 - **Instead of:** None
-- **Does:** once per Weather cycle, point at one building or Construction site and ring the bell. For two minutes, every hauler, Cart and idle Worker serves only that. They may even take Goods out of your other buildings.
+- **Does:** once per Weather cycle, point at one building or Construction site and ring the bell. For two minutes, every hauler, Cart and idle Worker serves only that. They may even take Goods out of your other buildings, once those lie nowhere else. A Cart that is on the road already brings its load home first, and whoever has an Order from you keeps it. Idle Workers also build when nothing is left to carry.
 - **Breakthrough:** finish a building that needs four different Goods within three minutes of placing it.
 - **The choice:** everything else goes hungry, and it takes a long time to put things back. It finishes a Wonder, or a wall, one step ahead of the enemy. Used badly, it is the most expensive way to build a House.
 
