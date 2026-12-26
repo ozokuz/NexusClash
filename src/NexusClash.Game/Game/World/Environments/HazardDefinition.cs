@@ -1,0 +1,50 @@
+using Godot;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Roads;
+
+namespace NexusClash.World.Environments;
+
+/// <summary>Editor-authored Hazard of a Storm. <see cref="HazardRecord"/> has the rules in full; an effect whose numbers are 0 isn't there.</summary>
+[GlobalClass]
+public sealed partial class HazardDefinition : Resource
+{
+    /// <summary>The stable id it is known by, in lowercase snake_case.</summary>
+    [Export] public string Id { get; set; } = string.Empty;
+    [Export] public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>What it does and what helps against it, in a sentence or two.</summary>
+    [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
+
+    /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP.</summary>
+    [Export] public int HarmPerMinute { get; set; }
+
+    [ExportGroup("Mud")]
+    /// <summary>The kind of road that turns to mud; None for no mud.</summary>
+    [Export] public RoadKind MudRoad { get; set; }
+    /// <summary>What it leaves of the speed of a Cart.</summary>
+    [Export] public float MudCartSpeed { get; set; }
+    /// <summary>How long after the Storm it is dry again, in seconds.</summary>
+    [Export] public int MudDrySeconds { get; set; }
+
+    [ExportGroup("Strikes")]
+    /// <summary>The time between two strikes, in seconds; 0 for no strikes.</summary>
+    [Export] public float StrikeEverySeconds { get; set; }
+    /// <summary>How far from where it comes down a strike finds something to hit, in metres.</summary>
+    [Export] public float StrikeReach { get; set; }
+    /// <summary>How close something taller has to stand to take the strike, in metres.</summary>
+    [Export] public float StrikeLoneRadius { get; set; }
+    /// <summary>What a strike takes off a building in a full Storm, in percent of its full HP.</summary>
+    [Export] public int StrikeBuildingHarm { get; set; }
+    /// <summary>What burns of a Deposit it hits in a full Storm, in percent of its full Yield.</summary>
+    [Export] public int StrikeDepositHarm { get; set; }
+
+    public HazardRecord ToRecord() => new()
+    {
+        Id = new DefinitionId(Id),
+        HarmPerMinute = HarmPerMinute,
+        Mud = MudRoad != RoadKind.None ? new MudRecord(MudRoad, MudCartSpeed, MudDrySeconds) : null,
+        Strikes = StrikeEverySeconds > 0f
+            ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm }
+            : null,
+    };
+}

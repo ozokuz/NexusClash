@@ -1,0 +1,28 @@
+using System.Linq;
+using Godot;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.World.Environments;
+
+/// <summary>Editor-authored Storm of an Environment: its name, how it grows and the Hazards it brings.</summary>
+[GlobalClass]
+public sealed partial class StormDefinition : Resource
+{
+    /// <summary>What the Omen calls it.</summary>
+    [Export] public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>The strength of the first one, what each later one adds, and the most it gets to, in percent.</summary>
+    [Export] public int FirstPercent { get; set; }
+    [Export] public int StepPercent { get; set; }
+    [Export] public int MostPercent { get; set; }
+
+    [Export] public HazardDefinition[] Hazards { get; set; } = [];
+
+    public StormRecord ToRecord() => new()
+    {
+        FirstPercent = FirstPercent,
+        StepPercent = StepPercent,
+        MostPercent = MostPercent,
+        Hazards = [.. Hazards.Select(hazard => hazard.ToRecord())],
+    };
+}

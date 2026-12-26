@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/weather_vane.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_vane.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+Id = "weather_vane"
+DisplayName = "Weather Vane"
+Description = "With a Worker in it, it tells you what comes and when: you get the Omen before the others do. It works on High ground or away from trees."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 8, "stone": 4})
+ConstructionSeconds = 10.0
+MaxHp = 120
+SightRange = 10.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 0
+Places = 1
+SharedCrew = ExtResource("4")
+IsWeatherVane = true
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

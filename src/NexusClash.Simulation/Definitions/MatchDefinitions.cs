@@ -256,6 +256,7 @@ public sealed partial class MatchDefinitions
             ValidateSmoke(building);
             ValidateField(building);
             ValidatePower(building);
+            ValidateWeather(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
@@ -308,9 +309,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0)
+        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0 && !building.IsWeatherVane)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon for one to speed up.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle, weapon or Weather Vane for one to look after.");
         }
 
         HashSet<DefinitionId> members = [];

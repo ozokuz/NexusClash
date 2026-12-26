@@ -36,6 +36,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>The most Elevation levels Match setup offers for its Maps; 0 allows only Flat ones.</summary>
     [Export(PropertyHint.Range, "0,3")] public int MaxElevationLevels { get; set; }
 
+    /// <summary>What its Storms do in a Match mode with a Weather cycle; null when it has none.</summary>
+    [Export] public StormDefinition? Storm { get; set; }
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
@@ -52,6 +55,7 @@ public sealed partial class EnvironmentDefinition : Resource
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
         MaxElevationLevels = MaxElevationLevels,
         ClusterSpacing = ClusterSpacing,
+        Storm = Storm?.ToRecord(),
         Modes = [.. Modes.Select(own => own.ToRecord())],
     };
 }
