@@ -4111,6 +4111,16 @@
             "LeastWayPerMille": 350,
             "MostWayPerMille": 900,
             "LeastSpacing": 16
+          },
+          {
+            "Use": "cracked_dam",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 200,
+            "LeastWayPerMille": 350,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
           }
         ],
         "Times": { "FirstSeconds": 960, "EverySeconds": 600, "FirstCycle": 2, "EveryCycles": 1 },
@@ -4194,6 +4204,63 @@
             "RoughWorth": 600,
             "RoughWorkers": 4,
             "RoughCost": 320
+          },
+          {
+            "Id": "cracked_dam",
+            "Kind": "Shared",
+            "RumourSeconds": 60,
+            "StaySeconds": 460,
+            "Ends": "WithOmen",
+            "Places": ["Everyone"],
+            "Use": "cracked_dam",
+            "StaysOpen": true,
+            "Contest": {
+              "$type": "MendDam",
+              "Cracks": 2,
+              "Apart": 5,
+              "Good": "stone",
+              "Amount": 30,
+              "PerTrip": 5,
+              "LeastHelp": 10,
+              "MendRenown": 1,
+              "Lake": "water",
+              "FloodRadius": 5,
+              "Damage": 120,
+              "MudSeconds": 240,
+              "MudFactor": 0.6,
+              "Fresh": "herbs",
+              "FreshCount": 2
+            },
+            "Environments": ["forest_world"],
+            "RoughWorth": 400,
+            "RoughWorkers": 4,
+            "RoughCost": 300
+          },
+          {
+            "Id": "road_eater",
+            "Kind": "Shared",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone", "OnePerPair"],
+            "StaysOpen": true,
+            "MostPlaces": 3,
+            "LeastPlaces": 1,
+            "Contest": {
+              "$type": "EatRoads",
+              "WarnSeconds": 75,
+              "EverySeconds": 600,
+              "Cells": 12,
+              "MostMeals": 3,
+              "Drums": 3,
+              "DrumsApart": 9,
+              "Crew": 4,
+              "BeatSeconds": 60,
+              "DrumRenown": 1,
+              "Ore": "ore",
+              "OreCount": 3
+            },
+            "RoughWorth": 300,
+            "RoughWorkers": 8
           }
         ]
       },
@@ -5974,6 +6041,7 @@
     "StormBellSeconds": 60,
     "StormShelterSeconds": 240,
     "OfferStockFactor": 2,
+    "HelpWorkers": 4,
     "FoodWarnings": 2,
     "CareLowShare": 0.5,
     "CareHqShare": 0.25

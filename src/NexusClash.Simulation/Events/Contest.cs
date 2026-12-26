@@ -33,6 +33,11 @@ internal abstract class Contest
     /// <summary>Whether it goes on after the Close of an event that may (<see cref="MapEventRecord.StaysOpen"/>).</summary>
     public virtual bool GoesOn => !IsDecided;
 
+    /// <summary>The event closes: the last it can do before its <see cref="Result"/>. It isn't called again for one that goes on.</summary>
+    public virtual void Close(IEventHost host)
+    {
+    }
+
     /// <summary>How it stands: what the event brings once it closes.</summary>
     public abstract ContestResult Result(IEventHost host);
 
@@ -68,7 +73,7 @@ internal interface ITakesDeliveries
     int RoomFor(IEventHost host, SideId side, DefinitionId good);
 
     /// <summary>Takes <paramref name="amount"/>, which is no more than <see cref="RoomFor"/>.</summary>
-    void Take(SideId side, DefinitionId good, int amount);
+    void Take(IEventHost host, SideId side, DefinitionId good, int amount);
 }
 
 /// <summary>A contest Workers carry something home from (Match.EventFetches.cs).</summary>
@@ -131,6 +136,9 @@ internal interface IAsksForHelp
 
     /// <summary>Everybody hears that <paramref name="side"/> will help.</summary>
     void Promise(SideId side);
+
+    /// <summary>Where somebody of <paramref name="side"/> would help most, for a contest with spots; null when it needs nobody there.</summary>
+    int? SpotFor(IEventHost host, SideId side) => null;
 
     /// <summary>Takes <paramref name="cost"/> Renown from each Side that promised and gave no help, and forgets the promises.</summary>
     void Settle(IEventHost host, int cost);

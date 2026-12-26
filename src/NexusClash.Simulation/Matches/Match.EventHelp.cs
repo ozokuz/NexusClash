@@ -26,6 +26,12 @@ public sealed partial class Match
         return null;
     }
 
+    /// <summary>The event <paramref name="id"/> while its contest is on; null when it isn't.</summary>
+    internal MapEventRun? EventOf(EntityId id) => _event is { Contest: not null } open && open.Id == id ? open : _leftOpen?.Id == id ? _leftOpen : null;
+
+    /// <summary>Where somebody of <paramref name="side"/> would help most at <paramref name="run"/>; null when nobody is needed.</summary>
+    internal int? SpotForHelp(MapEventRun run, SideId side) => run.Contest is IAsksForHelp asker ? Hosted(run, () => asker.SpotFor(this, side)) : null;
+
     /// <summary>Asks every Side, at the Call of <paramref name="run"/>.</summary>
     private void AskForHelp(MapEventRun run)
     {

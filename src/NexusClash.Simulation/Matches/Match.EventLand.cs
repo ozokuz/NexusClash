@@ -19,17 +19,16 @@ public sealed partial class Match
     /// <summary>How far from the wanted place a new Deposit may be, in cells.</summary>
     private const int DepositSearchCells = 14;
 
-    void IEventHost.StrikeBuildings(Vector3 at, float radius, int damage, bool canFell)
+    void IEventHost.StrikeBuildings(Vector3 at, float radius, int damage)
     {
-        foreach (BuildingState building in _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && !IsHq(building) && DistanceToEdge(building, at) <= radius).ToArray())
+        foreach (BuildingState building in _buildings.Where(building => IsInItsWay(building) && DistanceToEdge(building, at) <= radius).ToArray())
         {
-            int dealt = canFell ? damage : SimMath.Min(damage, building.Hp - 1);
-            if (dealt > 0)
-            {
-                DealDamage(building.Id, dealt, EntityId.None);
-            }
+            DealDamage(building.Id, damage, EntityId.None);
         }
     }
+
+    /// <summary>True for what an event may damage.</summary>
+    private bool IsInItsWay(BuildingState building) => building.IsAlive && building.Side != SideId.Neutral && !IsHq(building);
 
     bool IEventHost.PutDeposit(DefinitionId good, Vector3 near, int yield)
     {
@@ -103,32 +102,36 @@ public sealed partial class Match
             return [];
         }
 
-        int best = open.MaxBy(cell => busy[cell]);
-        List<int> piece = [best];
-        for (int end = 0; end < 2; end++)
+        // From the busiest cell on at both ends, always over the busier of the next cells.
+        List<int> piece = [open.MaxBy(cell => busy[cell])];
+        bool grew = true;
+        while (grew && piece.Count < cells)
         {
-            // On from both ends of what there is, always over the busier of the next cells.
-            int at = best;
-            while (piece.Count < (end == 0 ? (cells + 1) / 2 : cells))
+            grew = false;
+            foreach (bool isFront in new[] { false, true })
             {
-                int next = -1;
-                foreach (RoadSides side in RoadLinks.Sides)
+                int next = piece.Count < cells ? NextBusy(fleet.Roads, busy, piece, piece[isFront ? 0 : ^1]) : -1;
+                if (next >= 0)
                 {
-                    int beside = (fleet.Roads.LinksOf(at) & side) != 0 ? fleet.Roads.NextTo(at, side) : -1;
-                    next = beside >= 0 && busy.ContainsKey(beside) && !piece.Contains(beside) && (next < 0 || busy[beside] > busy[next]) ? beside : next;
+                    piece.Insert(isFront ? 0 : piece.Count, next);
+                    grew = true;
                 }
-
-                if (next < 0)
-                {
-                    break;
-                }
-
-                piece.Insert(end == 0 ? piece.Count : 0, next);
-                at = next;
             }
         }
 
         return [.. piece.Select(cell => ((IEventHost)this).OnGround(fleet.Roads.CenterOf(cell)))];
+    }
+
+    private static int NextBusy(RoadNetwork roads, SortedDictionary<int, int> busy, List<int> piece, int at)
+    {
+        int next = -1;
+        foreach (RoadSides side in RoadLinks.Sides)
+        {
+            int beside = (roads.LinksOf(at) & side) != 0 ? roads.NextTo(at, side) : -1;
+            next = beside >= 0 && busy.ContainsKey(beside) && !piece.Contains(beside) && (next < 0 || busy[beside] > busy[next]) ? beside : next;
+        }
+
+        return next;
     }
 
     int IEventHost.EatRoad(IReadOnlyList<Vector3> cells)
@@ -172,36 +175,38 @@ public sealed partial class Match
         }
     }
 
-    void IEventHost.WashAway(Vector3 at, float radius)
+    void IEventHost.Flood(IReadOnlyList<Vector3> points, float radius, int damage, int seconds)
     {
+        bool IsWet(Vector3 place) => points.Any(point => UnitMover.FlatDistance(place, point) <= radius);
         foreach (GroundPile pile in _piles)
         {
-            if (UnitMover.FlatDistance(pile.Position, at) <= radius)
+            if (IsWet(pile.Position))
             {
-                pile.Tick(pile.SecondsLeft + 1f);
+                // It is gone with this tick, and counted as any other whose time is up.
+                pile.Tick(pile.SecondsLeft);
             }
         }
 
         if (_roads is RoadNetwork roads)
         {
-            TearUp(roads, [.. RoadGround.CellsUnder(BuildGrid, new NavFootprint(at, new Vector2(2f * radius))).Where(cell => UnitMover.FlatDistance(roads.CenterOf(cell), at) <= radius)]);
+            TearUp(roads, [.. points.SelectMany(point => RoadGround.CellsUnder(BuildGrid, new NavFootprint(point, new Vector2(2f * radius)))).Distinct().Where(cell => IsWet(roads.CenterOf(cell)))]);
         }
-    }
 
-    int IEventHost.SpoilFields(Vector3 at, float radius, int seconds)
-    {
-        int count = 0;
-        foreach (BuildingState building in _buildings)
+        foreach (BuildingState building in _buildings.Where(building => IsInItsWay(building) && points.Any(point => DistanceToEdge(building, point) <= radius)).ToArray())
         {
-            if (IsField(building) && DistanceToEdge(building, at) <= radius)
+            if (IsField(building))
             {
-                _long!.Spoil(building.Id, _tick + TicksOf(seconds));
-                count++;
+                ((IEventHost)this).SpoilField(building.Id, seconds);
+            }
+
+            if (SimMath.Min(damage, building.Hp - 1) is > 0 and int dealt)
+            {
+                DealDamage(building.Id, dealt, EntityId.None);
             }
         }
-
-        return count;
     }
+
+    void IEventHost.SpoilField(EntityId building, int seconds) => _long!.Spoil(building, _tick + TicksOf(seconds));
 
     private bool IsField(BuildingState building) => building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Field != null;
 
@@ -218,15 +223,32 @@ public sealed partial class Match
         }
     }
 
-    void IEventHost.SlowPeople(Vector3 at, float radius, float factor, float seconds)
+    void IEventHost.SlowPeople(IReadOnlyList<Vector3> way, float radius, float factor, float seconds)
     {
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Side != SideId.Neutral && unit.Inside.IsNone && !unit.Forced.IsFlight && UnitMover.FlatDistance(unit.Position, at) <= radius)
+            if (unit.IsAlive && unit.Side != SideId.Neutral && unit.Inside.IsNone && !unit.Forced.IsFlight && IsNearWay(way, unit.Position, radius))
             {
                 unit.Conditions.Give(new UnitCondition(UnitConditionKind.MoveSpeed, seconds, factor), unit.Side);
             }
         }
+    }
+
+    private static bool IsNearWay(IReadOnlyList<Vector3> way, Vector3 place, float radius)
+    {
+        for (int i = 0; i + 1 < way.Count; i++)
+        {
+            Vector2 from = new(way[i].X, way[i].Z);
+            Vector2 leg = new Vector2(way[i + 1].X, way[i + 1].Z) - from;
+            Vector2 at = new Vector2(place.X, place.Z) - from;
+            float along = SimMath.Clamp(Vector2.Dot(at, leg) / SimMath.Max(0.01f, SimMath.LengthSquared(leg)), 0f, 1f);
+            if (SimMath.LengthSquared(at - (leg * along)) <= radius * radius)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     bool IEventHost.IsOnMap(Vector3 point)

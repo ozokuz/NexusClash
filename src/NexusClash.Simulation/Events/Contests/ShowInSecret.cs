@@ -76,7 +76,7 @@ internal sealed class ShowInSecretContest(ShowInSecret rules) : Contest, ITakesD
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => HasShown(side) ? 0 : rules.Amount;
 
-    public void Take(SideId side, DefinitionId good, int amount) => _crates.Add(new Shown(side, good));
+    public void Take(IEventHost host, SideId side, DefinitionId good, int amount) => _crates.Add(new Shown(side, good));
 
     public override int HeldOf(SideId side, DefinitionId good) => _crates.Contains(new Shown(side, good)) ? rules.Amount : 0;
 

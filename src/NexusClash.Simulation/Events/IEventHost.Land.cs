@@ -9,8 +9,7 @@ namespace NexusClash.Simulation.Events;
 internal partial interface IEventHost
 {
     /// <summary>Damages every building of any Side within <paramref name="radius"/> of <paramref name="at"/>, but no HQ.</summary>
-    /// <param name="canFell">False to leave each at least 1 HP.</param>
-    void StrikeBuildings(Vector3 at, float radius, int damage, bool canFell);
+    void StrikeBuildings(Vector3 at, float radius, int damage);
 
     /// <summary>Puts a Deposit of <paramref name="good"/> as near <paramref name="near"/> as one fits; with a yield of 0 it holds as much as those of the Map. False when there is no room for one.</summary>
     bool PutDeposit(DefinitionId good, Vector3 near, int yield = 0);
@@ -25,11 +24,12 @@ internal partial interface IEventHost
     /// <returns>How many Carts there were.</returns>
     int EatRoad(IReadOnlyList<Vector3> cells);
 
-    /// <summary>Washes away all roads and everything that lies on the ground within <paramref name="radius"/> of <paramref name="at"/>.</summary>
-    void WashAway(Vector3 at, float radius);
+    /// <summary>Water comes over <paramref name="points"/>, <paramref name="radius"/> metres round each: it washes away roads and what lies on the ground, nothing grows on the fields there for <paramref name="seconds"/>, and every
+    /// building but an HQ takes <paramref name="damage"/> once, though none falls.</summary>
+    void Flood(IReadOnlyList<Vector3> points, float radius, int damage, int seconds);
 
-    /// <summary>Nothing grows for <paramref name="seconds"/> on the fields (<see cref="BuildingRecord.Field"/>) within <paramref name="radius"/> of <paramref name="at"/>. Returns how many there are.</summary>
-    int SpoilFields(Vector3 at, float radius, int seconds);
+    /// <summary>Nothing grows on field <paramref name="building"/> for <paramref name="seconds"/>.</summary>
+    void SpoilField(EntityId building, int seconds);
 
     /// <summary>The finished fields that can be spoiled now, with the place of each, in entity id order.</summary>
     IReadOnlyList<(EntityId Building, SideId Side, Vector3 Place)> FieldsThatGrow { get; }
@@ -40,8 +40,8 @@ internal partial interface IEventHost
     /// <summary>Takes everything out of <paramref name="deposit"/>: some beast ate it. It grows again where such a Deposit does.</summary>
     void StripDeposit(EntityId deposit);
 
-    /// <summary>Everybody on foot within <paramref name="radius"/> of <paramref name="at"/> goes at <paramref name="factor"/> of their pace for <paramref name="seconds"/>.</summary>
-    void SlowPeople(Vector3 at, float radius, float factor, float seconds);
+    /// <summary>Everybody on foot within <paramref name="radius"/> of the line through <paramref name="way"/> goes at <paramref name="factor"/> of their pace for <paramref name="seconds"/>.</summary>
+    void SlowPeople(IReadOnlyList<Vector3> way, float radius, float factor, float seconds);
 
     /// <summary>True when <paramref name="point"/> lies on the Map.</summary>
     bool IsOnMap(Vector3 point);

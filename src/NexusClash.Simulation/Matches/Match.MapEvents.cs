@@ -145,6 +145,7 @@ public sealed partial class Match
         Hosted(run, () => contest.Tick(this));
         if (_tick >= run.CloseAt || contest.IsDecided)
         {
+            Hosted(run, () => contest.Close(this));
             CloseEvent(rules.Get(run.Event), run, Hosted(run, () => contest.Result(this)));
         }
     }

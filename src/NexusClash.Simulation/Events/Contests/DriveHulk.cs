@@ -70,7 +70,7 @@ internal sealed class DriveHulkContest(DriveHulk rules) : FieldContest, ITakesDe
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Phase == (int)HulkPhase.Cold ? rules.Fuel - Parts.Sum(part => part.Count) : 0;
 
-    public void Take(SideId side, DefinitionId good, int amount)
+    public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {
         int at = Parts.FindIndex(part => part.Good == good);
         Parts[at] = Parts[at] with { Count = Parts[at].Count + amount };
@@ -148,7 +148,7 @@ internal sealed class DriveHulkContest(DriveHulk rules) : FieldContest, ITakesDe
         Parts[0] = Parts[0] with { Place = left <= step ? goal : host.OnGround(place + ((goal - place) * (step / left))) };
         if (host.Tick % TickRate.TicksPerSecond == 0)
         {
-            host.StrikeBuildings(Parts[0].Place, rules.Tread, rules.Stamp, canFell: true);
+            host.StrikeBuildings(Parts[0].Place, rules.Tread, rules.Stamp);
         }
     }
 

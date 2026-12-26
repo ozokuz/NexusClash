@@ -152,7 +152,7 @@ public sealed partial class Match
             }
 
             int taken = SimMath.Min(errand.Load, room);
-            Hosted(run, () => contest.Take(unit.Side, errand.Good, taken));
+            Hosted(run, () => contest.Take(this, unit.Side, errand.Good, taken));
             NoteUsedFromHand(new GoodAmount(errand.Good, taken));
             SetDelivery(errand with { Load = 0 });
             Refund(errand with { Load = errand.Load - taken }, unit.Position);

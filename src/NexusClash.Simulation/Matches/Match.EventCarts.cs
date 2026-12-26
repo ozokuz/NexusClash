@@ -172,7 +172,7 @@ public sealed partial class Match
                 return false;
             }
 
-            Hosted(run, () => contest.Take(cart.Side, load.Good, taken));
+            Hosted(run, () => contest.Take(this, cart.Side, load.Good, taken));
             NoteUsedFromHand(load with { Amount = taken });
             cart.SetLoad(load.Good, load.Amount - taken);
             BeginHandling(fleet, cart);

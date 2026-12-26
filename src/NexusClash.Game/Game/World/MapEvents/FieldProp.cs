@@ -20,6 +20,9 @@ public sealed partial class FieldProp : MapEventProp
     /// <summary>How fast a thing catches up with where it is by the last view.</summary>
     private const float CatchUp = 10f;
 
+    /// <summary>How far from one another things along the way lie, in metres.</summary>
+    private const float WayStep = 1f;
+
     /// <summary>What is further than this from there is put there at once, in metres.</summary>
     private const float Jump = 4f;
 
@@ -72,6 +75,12 @@ public sealed partial class FieldProp : MapEventProp
                 continue;
             }
 
+            if (look.Part == FieldLookDefinition.AlongWay)
+            {
+                LayAlong(i, look, view, match);
+                continue;
+            }
+
             for (int part = 0; part < view.Parts.Count; part++)
             {
                 if (look.Part == part || look.Part == FieldLookDefinition.EveryPart)
@@ -82,6 +91,26 @@ public sealed partial class FieldProp : MapEventProp
         }
 
         _way.Draw(view.Way, match);
+    }
+
+    /// <summary>One at every <see cref="WayStep"/> metres of the way. What lies there no longer goes.</summary>
+    private void LayAlong(int number, FieldLookDefinition look, FieldView view, MatchController match)
+    {
+        int laid = 0;
+        for (int i = 0; i < view.Way.Count; i++)
+        {
+            Vector3 from = view.Way[i].ToGodot();
+            int steps = i + 1 < view.Way.Count ? Mathf.Max(1, Mathf.RoundToInt(from.DistanceTo(view.Way[i + 1].ToGodot()) / WayStep)) : 1;
+            for (int step = 0; step < steps; step++, laid++)
+            {
+                Place(number, look, laid, i + 1 < view.Way.Count ? from.Lerp(view.Way[i + 1].ToGodot(), (float)step / steps) : from, view.Phase, null, match);
+            }
+        }
+
+        for (; _shown.TryGetValue((number, laid), out Node3D? old); laid++)
+        {
+            old.Visible = false;
+        }
     }
 
     private void Place(int number, FieldLookDefinition look, int part, Vector3 at, int state, SideId? side, MatchController match)
@@ -105,6 +134,12 @@ public sealed partial class FieldProp : MapEventProp
         bool isNew = !_goals.TryGetValue(thing, out Vector3 before) || before.DistanceTo(goal) > Jump;
         thing.GlobalPosition = isNew ? goal : thing.GlobalPosition;
         _goals[thing] = goal;
+        if (look.FacesWay && _view is { Way.Count: > 1 } view)
+        {
+            Vector3 way = view.Way[1].ToGodot() - view.Way[0].ToGodot();
+            thing.Rotation = new Vector3(0f, Mathf.Atan2(-way.X, -way.Z), 0f);
+        }
+
         foreach ((string path, Godot.Collections.Array<int> states) in look.Nodes)
         {
             if (thing.GetNodeOrNull<Node3D>(path) is Node3D node)
