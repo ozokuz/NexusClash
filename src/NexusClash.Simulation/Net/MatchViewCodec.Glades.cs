@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -60,6 +61,7 @@ public static partial class MatchViewCodec
             writer.Write(burden.IsForSale);
             writer.Write(burden.RestSeconds);
             writer.Write(burden.IsBeingStolen);
+            writer.Write(burden.IsWrapped);
         });
         WriteAll(writer, glades.Cases, found =>
         {
@@ -106,6 +108,7 @@ public static partial class MatchViewCodec
                 IsForSale = reader.ReadBool(),
                 RestSeconds = reader.ReadSingle(),
                 IsBeingStolen = reader.ReadBool(),
+                IsWrapped = reader.ReadBool(),
             }),
             Cases = ReadAll(reader, () => new CourtCaseView(reader.ReadSide(), reader.ReadInt32())),
             ChairSeconds = Known(reader.ReadSingle()),
@@ -137,6 +140,12 @@ public static partial class MatchViewCodec
                 writer.Write((int)choice.Blocked);
                 writer.Write((int)choice.BlockedByWay);
                 writer.WriteOptional(choice.Lesson);
+                WriteAll(writer, choice.Payments, payment =>
+                {
+                    writer.Write(payment.Side);
+                    writer.Write(payment.Paid.Good);
+                    writer.Write(payment.Paid.Amount);
+                });
             });
             WriteAll(writer, content.Answers, answer =>
             {
@@ -242,10 +251,21 @@ public static partial class MatchViewCodec
     private static GladeContentView ReadGladeContent(PacketReader reader)
     {
         DefinitionId id = reader.ReadDefinitionId();
-        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()) { BlockedByWay = (OrderRejection)reader.ReadInt32(), Lesson = reader.ReadOptionalDefinitionId() });
+        ValueList<GladeChoiceView> choices = ReadAll(reader, () => ReadGladeChoice(reader));
         ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide(), reader.ReadBool()));
         EntityId pointsTo = reader.ReadEntityId();
         return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo, Unrest = KnownCount(reader.ReadInt32()), IsAsleep = reader.ReadBool() };
+    }
+
+    private static GladeChoiceView ReadGladeChoice(PacketReader reader)
+    {
+        DefinitionId id = reader.ReadDefinitionId();
+        return new GladeChoiceView(id, ReadAmounts(reader), (OrderRejection)reader.ReadInt32())
+        {
+            BlockedByWay = (OrderRejection)reader.ReadInt32(),
+            Lesson = reader.ReadOptionalDefinitionId(),
+            Payments = ReadAll(reader, () => new GladePayment(id, reader.ReadSide(), new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32()))),
+        };
     }
 
     private static int? KnownCount(int count) => count < 0 ? null : count;

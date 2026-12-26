@@ -57,6 +57,9 @@ public sealed partial record MatchOrder
     /// <summary>Uses <paramref name="burden"/>, which lies at the Side's own building, for the Goods in it.</summary>
     public static MatchOrder UseBurden(SideId side, EntityId burden) => new(MatchOrderKind.UseBurden, side, Array.Empty<EntityId>(), burden);
 
+    /// <summary>One of <paramref name="units"/> wraps <paramref name="relic"/> of a rival up, or looks whether one of the Side's own is wrapped.</summary>
+    public static MatchOrder WrapRelic(SideId side, IReadOnlyList<EntityId> units, EntityId relic) => new(MatchOrderKind.WrapRelic, side, units, relic);
+
     /// <summary>The kept <paramref name="guardian"/> holds <paramref name="building"/> from now on.</summary>
     public static MatchOrder PostGuardian(SideId side, EntityId guardian, EntityId building) => new(MatchOrderKind.PostGuardian, side, Array.Empty<EntityId>(), building, Value: guardian.Value);
 

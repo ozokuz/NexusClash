@@ -127,7 +127,7 @@ public sealed partial class Match
         }
 
         // Until somebody has taken it out of another Side's building it stays there and works.
-        SetBurden(IsStealing(unit, burden) ? burden with { Carrier = unit.Id } : burden with { Carrier = unit.Id, To = to.Id, IsThere = false, HatchesAt = 0, LiftAt = 0 });
+        SetBurden(IsStealing(unit, burden) ? burden.LeftAlone() with { Carrier = unit.Id } : burden.LeftAlone() with { Carrier = unit.Id, IsHeld = burden.IsHeld && burden.Carrier == unit.Id, To = to.Id, IsThere = false, HatchesAt = 0, WrappedBy = SideId.Neutral });
         return OrderRejection.None;
     }
 
@@ -154,11 +154,15 @@ public sealed partial class Match
             {
                 DropBurden(unit.Id);
             }
+            else if (isAt == true && burden.IsBeingWrapped)
+            {
+                Wrap(unit, burden);
+            }
             else if (isAt == true && TryLift(unit, burden))
             {
                 NoteTakenFromGlade(unit);
                 EntityId goal = IsStealing(unit, burden) ? HomeOf(unit.Side, unit.Position)?.Id ?? EntityId.None : burden.To;
-                SetBurden(burden with { IsHeld = true, Side = unit.Side, Position = unit.Position, To = goal, IsThere = false, LiftAt = 0 });
+                SetBurden(burden with { IsHeld = true, Side = unit.Side, Position = unit.Position, To = goal, IsThere = false, LiftAt = 0, WrappedBy = SideId.Neutral });
             }
 
             return;
@@ -180,7 +184,7 @@ public sealed partial class Match
     private void Arrive(GladeBurden burden, BuildingState to)
     {
         BurdenRecord record = BurdenRecordOf(burden.Kind);
-        burden = burden with { Carrier = EntityId.None, IsHeld = false, IsThere = true, Side = to.Side, To = to.Id, Since = _tick, LiftAt = 0 };
+        burden = burden.LeftAlone() with { IsThere = true, Side = to.Side, To = to.Id, Since = _tick, WrappedBy = SideId.Neutral };
         if (record.Becomes is DefinitionId building && FindRoomNear(to.Position, Definitions.GetBuilding(building)) is BuildPlacement place)
         {
             _burdens.RemoveAll(each => each.Id == burden.Id);
@@ -207,7 +211,7 @@ public sealed partial class Match
                 BreakLantern(burden, _unitsById[unit].Position);
             }
 
-            SetBurden(burden.IsThere ? burden with { Carrier = EntityId.None, LiftAt = 0 } : burden with { Carrier = EntityId.None, IsHeld = false, To = EntityId.None, Position = burden.IsHeld ? _unitsById[unit].Position : burden.Position });
+            SetBurden(burden.IsThere ? burden.LeftAlone() : burden.LeftAlone() with { To = EntityId.None, Position = burden.IsHeld ? _unitsById[unit].Position : burden.Position });
         }
     }
 
@@ -259,7 +263,7 @@ public sealed partial class Match
             GladeBurden burden = _burdens[i];
             if (burden.IsThere && (!_buildingsById.TryGetValue(burden.To, out BuildingState? at) || !at.IsAlive))
             {
-                _burdens[i] = burden with { IsThere = false, To = EntityId.None, HatchesAt = 0, Carrier = EntityId.None, LiftAt = 0, IsForSale = false };
+                _burdens[i] = burden.LeftAlone() with { IsThere = false, To = EntityId.None, HatchesAt = 0, IsForSale = false, WrappedBy = SideId.Neutral };
             }
             else if (burden.HatchesAt > 0 && _tick >= burden.HatchesAt)
             {

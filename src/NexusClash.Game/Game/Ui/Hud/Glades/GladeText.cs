@@ -67,7 +67,7 @@ public static class GladeText
     {
         ArgumentNullException.ThrowIfNull(choice);
         ArgumentNullException.ThrowIfNull(config);
-        List<string> parts = price.Count > 0 ? [config.Goods.Format([.. price])] : [];
+        List<string> parts = price.Count > 0 ? [$"{config.Goods.Format([.. price])}{(choice.LeastShare > 0 ? $", or {choice.LeastShare} and more of it" : string.Empty)}"] : [];
         if (choice.BeatsCreatures)
         {
             return "a fight";
@@ -84,6 +84,10 @@ public static class GladeText
 
         return parts.Count > 0 ? string.Join(", ", parts) : "free";
     }
+
+    /// <summary>"Paid so far: you 10, Orange 5 of 20"; empty while nobody put anything down.</summary>
+    public static string Paid(GladeChoiceView choice, SideId? reader) => choice.Payments.Count == 0 ? string.Empty
+        : $"Paid so far: {string.Join(", ", choice.Payments.Select(payment => $"{(payment.Side == reader ? "you" : SideNames.Of(payment.Side))} {payment.Paid.Amount}"))} of {choice.Price.Sum(price => price.Amount)}";
 
     /// <summary>What a crew takes for <paramref name="choice"/> in the way it has learned, and what that is worth.</summary>
     public static string ByWay(GladeChoiceDefinition choice, ValueList<GoodAmount> price, GladeWayView way, MatchConfig config)
@@ -140,6 +144,7 @@ public static class GladeText
     {
         string whose = burden.Side == reader ? "yours" : SideNames.Of(burden.Side);
         return burden.IsBeingStolen && burden.Side == reader ? $"{name}: somebody is taking it out of your building"
+            : burden.IsWrapped ? $"{name} ({whose}): wrapped up, and keeps quiet"
             : burden.IsForSale ? $"{name} ({whose}): for sale"
             : burden.IsAtWork ? $"{name} ({whose}): works"
             : burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"

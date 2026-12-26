@@ -117,7 +117,7 @@ public enum FalseNewsKind
     SideInTrouble = 1,
 }
 
-/// <summary>The Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>, at every building of its own: less than all, or for its <see cref="LoweredCost.Purchases"/> perhaps more.</summary>
+/// <summary>The Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>, at every building of its own: less than all, or for its <see cref="LoweredCost.Purchases"/> and <see cref="LoweredCost.Charters"/> perhaps more.</summary>
 public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect
 {
     /// <summary>What a Side pays of <paramref name="cost"/> with this card as well, when it pays <paramref name="perMille"/> thousandths without it.</summary>
@@ -132,10 +132,11 @@ public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect
         LoweredCost.Freight => match.Mode is { Logistics: LogisticsKind.FreightedStockpile, Economy.Freight: not null },
         LoweredCost.ContractPenalty => match.Mode.Economy?.Contracts != null,
         LoweredCost.Smoke => match.Mode.Economy?.Neighbourhood != null,
+        LoweredCost.Charters => match.Mode.Economy?.Land?.Charters.Count > 0,
         _ => true,
     };
 
-    internal override void RequireSane(string owner, CardTargetKind target) => Require(PerMille >= 0 && PerMille <= (Cost == LoweredCost.Purchases ? 2000 : 1000), owner);
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(PerMille >= 0 && PerMille <= (Cost is LoweredCost.Purchases or LoweredCost.Charters ? 2000 : 1000), owner);
 }
 
 /// <summary>Whenever a building of the Side makes <paramref name="Making"/>, it needs none of <paramref name="Goods"/> for it.</summary>

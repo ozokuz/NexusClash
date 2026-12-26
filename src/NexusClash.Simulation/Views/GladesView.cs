@@ -146,6 +146,9 @@ public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmo
 
     /// <summary>The technology it would teach the viewer's Side now, or make cheaper; null for none.</summary>
     public DefinitionId? Lesson { get; init; }
+
+    /// <summary>Who put down how much for it so far, where Sides pay together (<see cref="GladeChoiceRecord.LeastShare"/>).</summary>
+    public ValueList<GladePayment> Payments { get; init; } = [];
 }
 
 /// <summary>An answer by force that is being given.</summary>
@@ -171,6 +174,9 @@ public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, En
 
     /// <summary>True while somebody of another Side takes it out of its building.</summary>
     public bool IsBeingStolen { get; init; }
+
+    /// <summary>True for a Relic that doesn't work as the viewer's Team wrapped it up. Its owner isn't told, so this never says so to them.</summary>
+    public bool IsWrapped { get; init; }
 }
 
 /// <summary>A lane somebody is opening.</summary>

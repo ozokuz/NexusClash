@@ -4437,7 +4437,8 @@
             "Choices": [
               {
                 "Id": "stream",
-                "Price": [{ "Good": "stone", "Amount": 12, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "Price": [{ "Good": "stone", "Amount": 20, "Otherwise": { "Good": "planks", "Amount": 16 } }],
+                "LeastShare": 5,
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
               },
@@ -4465,6 +4466,16 @@
                 },
                 "Whose": "All",
                 "Good": "wood"
+              },
+              {
+                "$type": "PlayCardFor",
+                "Card": {
+                  "Id": "heart_grows",
+                  "Target": "OwnSide",
+                  "Effects": [{ "$type": "LowerSideCost", "Cost": "Charters", "PerMille": 1500 }],
+                  "Seconds": 300
+                },
+                "Whose": "All"
               }
             ]
           },
@@ -8118,7 +8129,12 @@
                         "PacePerMille": 600,
                         "Gives": {},
                         "HatchCycles": 1,
-                        "Relic": { "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }], "StealSeconds": 20 }
+                        "Relic": {
+                          "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }],
+                          "StealSeconds": 20,
+                          "WrapSeconds": 10,
+                          "WrapPrice": { "Good": "cloth", "Amount": 5 }
+                        }
                       },
                       {
                         "Id": "empty_coat",

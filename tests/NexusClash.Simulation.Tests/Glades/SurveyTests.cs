@@ -23,6 +23,7 @@ public sealed class SurveyTests
     private const int Notice = 10;
     private static readonly DefinitionId _gift = new("gift");
     private static readonly DefinitionId _strip = new("strip");
+    private static readonly DefinitionId _together = new("together");
 
     private static readonly GladesRecord _glades = new()
     {
@@ -37,6 +38,7 @@ public sealed class SurveyTests
                 [
                     new GladeChoiceRecord { Id = _gift, Price = [new GladePriceRecord(ShippedGoods.Wood, 5)], Effects = [new TellOfGlades(1, WaitsForCalm: true)] },
                     new GladeChoiceRecord { Id = _strip, Price = [new GladePriceRecord(ShippedGoods.Wood, 3)], Effects = [new GiveGoods([new GoodAmount(ShippedGoods.Ore, 12)])] },
+                    new GladeChoiceRecord { Id = _together, Price = [new GladePriceRecord(ShippedGoods.Wood, 10)], LeastShare = 3, Effects = [new GiveGoods([new GoodAmount(ShippedGoods.Ore, 7)])] },
                 ],
             },
         ],
@@ -67,6 +69,33 @@ public sealed class SurveyTests
         Assert.Equal((37, 52), (Wood(match, Orange), match.Goods.Available(Orange, GoodsContext.SideWide, ShippedGoods.Ore)));
         Assert.NotNull(TestDeals.Seen(match, Cyan).Glades!.Find(Called(match, 1))!.Content);
         Assert.Null(TestDeals.Seen(match, Orange).Glades!.Find(Called(match, 1))!.Content);
+        Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>One Side puts down a part: when another pays the rest both get all of what it brings, and when nobody does the part comes home.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SidesPayForOneChoiceTogether(bool comesASecond)
+    {
+        Match match = Begin();
+        EntityId cyan = match.SpawnUnit(Cyan, TestMatches.Worker, new Vector3(-9f, 0f, 0f));
+        EntityId orange = match.SpawnUnit(Orange, TestMatches.Worker, new Vector3(16f, 0f, 0f));
+        EntityId glade = Called(match, 0);
+        TestMapEvents.RunTo(match, First - Notice + 1);
+        Assert.Equal(OrderRejection.None, Send(match, Cyan, cyan, glade, 6));
+        Assert.Equal(OrderRejection.None, Send(match, Orange, orange, glade, comesASecond ? 8 : 2));
+        Assert.True(TestMatches.RunUntil(match, () => Seen(match, glade).IsOpen, 40f));
+        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Cyan, glade, _together));
+        Assert.Equal((34, 40), (Wood(match, Cyan), Ore(match, Cyan)));
+        Assert.Equal(new GladePayment(_together, Cyan, new GoodAmount(ShippedGoods.Wood, 6)), Assert.Single(Seen(match, glade).Content!.Choices.Single(choice => choice.Id == _together).Payments));
+
+        match = TestKeyframes.AssertPlaysOn(match, Begin, each => TestMatches.RunUntil(each, () => Seen(each, glade).Call!.Parties.Any(party => party is { Side: Orange, TurnSeconds: not null }), 8f));
+        Assert.Equal(comesASecond ? OrderRejection.None : OrderRejection.NotYourTurn, TestGlades.Choose(match, Orange, glade, _together));
+        TestMapEvents.RunTo(match, First + 25);
+
+        Assert.True(Seen(match, glade).Content!.IsOver);
+        Assert.Equal(comesASecond ? (34, 47, 36, 47) : (40, 40, 40, 40), (Wood(match, Cyan), Ore(match, Cyan), Wood(match, Orange), Ore(match, Orange)));
         Assert.Null(match.FindGoodsError());
     }
 
@@ -114,6 +143,8 @@ public sealed class SurveyTests
     private static GladeView Seen(Match match, EntityId glade) => TestDeals.Seen(match, null).Glades!.Find(glade)!;
 
     private static OrderRejection Send(Match match, SideId side, EntityId unit, EntityId glade, int amount) => TestMatches.Order(match, side, MatchOrder.SendSurvey(side, unit, glade, ShippedGoods.Wood, amount)).Rejection;
+
+    private static int Ore(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide, ShippedGoods.Ore);
 
     private static int Wood(Match match, SideId side) => match.Goods.Available(side, GoodsContext.SideWide, ShippedGoods.Wood);
 }

@@ -253,16 +253,17 @@ public sealed partial class Match
 
     /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
     /// <param name="way">In which other way than the plain one; null for that.</param>
-    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner, AddGladeWay? way = null)
+    /// <param name="together">Everybody who paid for a Choice of which each gets all (<see cref="GladeChoiceRecord.LeastShare"/>); null for any other.</param>
+    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner, AddGladeWay? way = null, ValueList<SideId>? together = null)
     {
-        List<ContestStanding> standings = [new(side, 1, 1)];
-        if (partner is SideId other)
+        List<ContestStanding> standings = together is ValueList<SideId> payers ? [.. payers.Select(payer => new ContestStanding(payer, 1, 1))] : [new(side, 1, 1)];
+        if (together == null && partner is SideId other)
         {
             standings.Add(new ContestStanding(other, 1, 1));
         }
 
         glade.Answers.Add(new GladeAnswer(choice.Id, side, partner, way != null));
-        int perMille = glade.KeepsPerMille / standings.Count;
+        int perMille = glade.KeepsPerMille / (together == null ? standings.Count : 1);
         foreach (EventEffect effect in way is { RewardPercent: < 100 } ? choice.Effects.Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : choice.Effects)
         {
             effect.Apply(this, new ContestResult(standings) { Glade = glade, PerMille = perMille });
@@ -295,6 +296,7 @@ public sealed partial class Match
         glade.Forces.Clear();
         CloseCamps(glade);
         EndSurveyOf(glade);
+        ReturnPayments(glade);
     }
 
     /// <summary>What each price of <paramref name="choice"/> is on this Map: the certain second Good where not everybody can make the first.</summary>

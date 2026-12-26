@@ -92,6 +92,9 @@ internal sealed class GladeState
     /// <summary>The Choices somebody gave, and who, in the order they did.</summary>
     public List<GladeAnswer> Answers { get; } = [];
 
+    /// <summary>What Survey parties put down for Choices that Sides pay for together, in the order they did (<see cref="GladeChoiceRecord.LeastShare"/>).</summary>
+    public List<GladePayment> Payments { get; } = [];
+
     /// <summary>What a Choice still gives here, in thousandths: less once the inside burnt.</summary>
     public int KeepsPerMille { get => _keepsPerMille; set => _keepsPerMille = value; }
 
@@ -264,6 +267,7 @@ internal sealed class GladeState
         Match.WalkList<GladeLane>(walker, Lanes, lane => GladeLane.Walk(walker, lane));
         Match.WalkList<GladeCamp>(walker, Camps, camp => GladeCamp.Walk(walker, camp));
         Match.WalkList<GladeAnswer>(walker, Answers, answer => GladeAnswer.Walk(walker, answer));
+        Match.WalkList<GladePayment>(walker, Payments, payment => GladePayment.Walk(walker, payment));
     }
 }
 

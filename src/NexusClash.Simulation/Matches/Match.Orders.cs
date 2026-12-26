@@ -194,6 +194,7 @@ public sealed partial class Match
             MatchOrderKind.OfferRelic => SubmitOfferRelic(issuer, order, tag),
             MatchOrderKind.BuyRelic => SubmitBuyRelic(issuer, order, tag),
             MatchOrderKind.CallTruce => SubmitCallTruce(issuer, order, tag),
+            MatchOrderKind.WrapRelic => SubmitWrapRelic(issuer, order, tag),
             MatchOrderKind.PostGuardian => SubmitPostGuardian(issuer, order, tag),
             MatchOrderKind.ForceGlade => SubmitForceGlade(issuer, order, tag),
             MatchOrderKind.ChooseInGlade => SubmitGladeChoice(issuer, order, tag),

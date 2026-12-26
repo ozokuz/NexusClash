@@ -70,10 +70,10 @@ public sealed partial class GladeChoiceRow : VBoxContainer
 
         GladeAnswer[] answers = [.. glade.Content!.Answers.Where(each => each.Choice == choice.Id)];
         bool isLeft = answers.Length < definition.Times && choice.Blocked == OrderRejection.None && !glade.Content.IsOver;
-        string chosen = answers.Length == 0 ? GladeText.Blocked(choice.Blocked, definition)
+        string chosen = answers.Length == 0 ? choice.Blocked == OrderRejection.None ? GladeText.Paid(choice, side) : GladeText.Blocked(choice.Blocked, definition)
             : $"Chosen by {string.Join(", ", answers.Select(given => given.Side).Distinct().Select(given => given == side ? "you" : SideNames.Of(given)))}{(definition.Times > 1 ? $" ({answers.Length} of {definition.Times})" : string.Empty)}";
         string note = isLeft ? string.Empty : chosen;
-        if (note.Length == 0 && turn is SurveyPartyView at && !CanPay(at, choice))
+        if (note.Length == 0 && turn is SurveyPartyView at && !CanPay(at, choice, definition.LeastShare))
         {
             note = "Your cart can't pay that";
         }
@@ -120,7 +120,11 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     /// <summary>Two Camps that share a Choice fill one bar: the player's own shows it, or that of the first Side.</summary>
     private static bool IsShownByPartner(GladeCampView camp, SideId? side) => camp.Partner is SideId partner && camp.Side != side && (partner == side || partner < camp.Side);
 
-    private static bool CanPay(SurveyPartyView party, GladeChoiceView choice) => choice.Price.All(price => price.Good == party.Good && price.Amount <= party.Load);
+    private static bool CanPay(SurveyPartyView party, GladeChoiceView choice, int leastShare)
+    {
+        int missing = choice.Price.Sum(price => price.Amount) - choice.Payments.Sum(payment => payment.Paid.Amount);
+        return choice.Price.All(price => price.Good == party.Good) && party.Load >= (leastShare > 0 ? Math.Min(leastShare, missing) : missing);
+    }
 
     private void ShowBars(GladeCampView[] camps, GladeForceView[] forces, SideId? side)
     {

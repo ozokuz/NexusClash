@@ -83,6 +83,12 @@ public sealed record GladeChoiceRecord
 
     public ValueList<GladePriceRecord> Price { get; init; } = [];
 
+    /// <summary>
+    /// The least of the price a Survey party can put down for it, or all that is missing; 0 when the first has to pay all. Several Sides pay for such a Choice one after the other, whoever paid gets all of what it brings, and what was
+    /// put down for one that nobody finished comes home.
+    /// </summary>
+    public int LeastShare { get; init; }
+
     /// <summary>True when two Sides can give it together: each pays half and gets half.</summary>
     public bool CanShare { get; init; }
 

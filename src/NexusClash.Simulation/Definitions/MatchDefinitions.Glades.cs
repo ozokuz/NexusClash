@@ -98,6 +98,7 @@ public sealed partial class MatchDefinitions
                 }
 
                 // A cart holds one Good only.
+                RequireSane(choice.LeastShare == 0 || (choice.LeastShare > 0 && glades.Survey != null && !choice.CanShare && choice.Price.Count == 1), name);
                 RequireSane(glades.Survey == null || (choice.Price.Count <= 1 && choice.Price.All(price => price.Amount <= glades.Survey.CartLoad && !(price.Otherwise?.Amount > glades.Survey.CartLoad))), name);
             }
 

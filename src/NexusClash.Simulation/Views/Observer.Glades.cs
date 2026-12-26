@@ -29,7 +29,8 @@ public static partial class Observer
                 IsAtWork = match.IsAtWork(burden),
                 IsForSale = burden.IsForSale,
                 RestSeconds = match.RelicOf(burden) == null ? 0f : SimMath.Max(0f, SecondsUntil(match, burden.ReadyAt)),
-                IsBeingStolen = burden.LiftAt > 0,
+                IsBeingStolen = match.IsBeingStolenFor(side, burden),
+                IsWrapped = match.KnowsOfWrap(side, burden),
             })],
             Cases = side is SideId victim ? [.. match.CasesOf(victim).Select(found => new CourtCaseView(found.By, found.Amount))] : [],
             ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
@@ -82,6 +83,7 @@ public static partial class Observer
             choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
         {
             Lesson = side is SideId pupil ? match.LessonOf(pupil, choice) : null,
+            Payments = isOpen && glade.Payments.Count > 0 ? [.. glade.Payments.Where(payment => payment.Choice == choice.Id)] : [],
             BlockedByWay = isOpen && choice.IsPeaceful && side is SideId learner ? match.CheckChoiceByWay(glade, choice, learner) : OrderRejection.InvalidOrder,
         })];
         GladeContentView view = isOpen
