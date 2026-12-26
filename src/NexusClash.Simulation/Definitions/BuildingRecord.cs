@@ -158,6 +158,15 @@ public sealed record BuildingRecord
     /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
     public ChargingRecord? Charging { get; init; }
 
+    /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null when it has none.</summary>
+    public CareRecord? Care { get; init; }
+
+    /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
+    public WatchRecord? Watch { get; init; }
+
+    /// <summary>The gate in it; null when there is no way through.</summary>
+    public GateRecord? Gate { get; init; }
+
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);
 

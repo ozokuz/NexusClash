@@ -66,7 +66,10 @@ public sealed partial class Match
     }
 
     /// <summary>True while <paramref name="building"/> gives the cover that takes work (<see cref="CoverRecord.NeedsWork"/>). What else it may need, such as something to burn, is asked here.</summary>
-    private bool GivesCoverByWork(BuildingState building) => building.IsOperational && CrewSpeedOf(building) > 0f && !StandsWithoutPower(building);
+    private bool GivesCoverByWork(BuildingState building) => IsManned(building);
+
+    /// <summary>True while somebody works in <paramref name="building"/>, or it runs without anybody and has the power it needs for that.</summary>
+    internal bool IsManned(BuildingState building) => building.IsOperational && CrewSpeedOf(building) > 0f && !StandsWithoutPower(building);
 
     /// <summary>True where <paramref name="side"/>'s people have cover of <paramref name="kind"/>. Nobody has any of a kind the world doesn't have.</summary>
     internal bool IsCovered(DefinitionId? kind, Vector3 place, SideId side) => kind is DefinitionId known && _cover?.IsCovered(known, place, TeamOf(side)) == true;

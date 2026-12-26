@@ -142,6 +142,10 @@ public sealed record ShelterBroken(long Tick, SideId Side, Vector3 Position, Ent
 public sealed record StormPassed(long Tick, SideId Side, Vector3 Position, int Number, int Caught)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/>'s <paramref name="Watchtower"/> saw <paramref name="Count"/> enemies come, the first at <paramref name="Position"/> and facing <paramref name="Yaw"/>. Only its own Team is told.</summary>
+public sealed record EnemySighted(long Tick, SideId Side, Vector3 Position, EntityId Watchtower, int Count, float Yaw)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);

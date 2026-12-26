@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Infirmary/infirmary.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/Infirmary/CareVisuals.cs" id="post"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/dark_lamp.tres" id="dark"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(4, 1.6, 4)
@@ -38,6 +40,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 2.3)
 
 [node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 2.85, -1.35)
+
+[node name="CareVisuals" type="Node" parent="." node_paths=PackedStringArray("_model", "_beds")]
+script = ExtResource("post")
+_model = NodePath("../OperationalVisuals/Model")
+_darkLamp = ExtResource("dark")
+_beds = [NodePath("../OperationalVisuals/Bed1"), NodePath("../OperationalVisuals/Bed2"), NodePath("../OperationalVisuals/Bed3"), NodePath("../OperationalVisuals/Bed4")]
+_lying = Vector3(-90, 0, 0)
+
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.2)

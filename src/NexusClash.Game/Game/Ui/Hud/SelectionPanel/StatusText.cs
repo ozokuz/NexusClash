@@ -78,6 +78,8 @@ public static class StatusText
             UnitActivityKind.Resting => "Rests after a long shift",
             UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
             UnitActivityKind.Eating => "Having a meal",
+            UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
+            UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
             _ => "Idle",
         };
     }
@@ -166,6 +168,7 @@ public static class StatusText
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
+            (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];

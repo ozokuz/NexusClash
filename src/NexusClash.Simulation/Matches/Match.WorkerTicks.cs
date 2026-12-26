@@ -58,6 +58,10 @@ public sealed partial class Match
         {
             TickRefuge(unit, refuge);
         }
+        else if (unit.Hurt is { Bed.IsNone: false } hurt)
+        {
+            TickWayToBed(unit, hurt);
+        }
         else if (unit.Protest is ProtestState protest)
         {
             TickProtest(unit, protest);

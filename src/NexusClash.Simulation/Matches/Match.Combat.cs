@@ -340,7 +340,7 @@ public sealed partial class Match
         if (combat.AttackMoveHalted)
         {
             combat.AttackMoveHalted = false;
-            if (unit.Mover.TryValidateDestination(this, combat.AttackMovePoint, out Vector3 sampled, out Vector3[]? path)
+            if (unit.Mover.TryValidateDestination(this, combat.AttackMovePoint, out Vector3 sampled, out Vector3[]? path, waitsAtGates: true)
                 && unit.Mover.TryMoveToValidated(this, sampled, path, combat.AttackMoveStoppingDistance))
             {
                 return;

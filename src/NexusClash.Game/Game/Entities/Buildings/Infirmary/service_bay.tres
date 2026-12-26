@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/service_bay.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Infirmary/service_bay.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CareDefinition.cs" id="caredefinition"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="power"]
+
+[sub_resource type="Resource" id="care"]
+script = ExtResource("caredefinition")
+ForRobots = true
+Beds = 8
+Speed = 2.0
+Remedy = "metal"
+RemedyAmount = 2
+RemedyKept = 5
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("power")
+OwnUse = 5
+OwnCircuit = 0
+
+[resource]
+script = ExtResource("1")
+Id = "service_bay"
+DisplayName = "Service Bay"
+Description = "{Care.Beds} places for broken Robots. They are repaired in half the time, and with {Care.RemedyAmount} Metal at once."
+Buildable = true
+Cost = Dictionary[String, int]({"metal": 15, "glass": 5})
+ConstructionSeconds = 25.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(4, 4)
+BuildGroup = 3
+Places = 1
+SharedCrew = ExtResource("crew")
+Care = SubResource("care")
+Power = SubResource("power")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

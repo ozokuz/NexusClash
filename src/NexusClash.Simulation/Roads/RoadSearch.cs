@@ -58,14 +58,14 @@ internal sealed class RoadSearch
         }
     }
 
-    public IReadOnlyList<int> FindWalk(Vector3 from, Vector3 to, float direct, float offRoadSpeed)
+    public IReadOnlyList<int> FindWalk(Vector3 from, Vector3 to, float direct, float offRoadSpeed, IReadOnlySet<int>? shut)
     {
         _walk.Clear();
         float bound = direct * WorthIt;
         float offRoad = 1f / offRoadSpeed;
         float near = SimMath.Min(NearRoad * offRoad, bound);
         Begin();
-        GetOnNear(from, to, near, offRoad, bound);
+        GetOnNear(from, to, near, offRoad, bound, shut);
         int best = -1;
         while (_open.TryDequeue(out int state, out (float Total, int State) priority) && priority.Total < bound)
         {
@@ -85,7 +85,7 @@ internal sealed class RoadSearch
             foreach (RoadSides side in RoadLinks.Sides)
             {
                 int next = _roads.NextTo(cell, side);
-                if (next >= 0 && _roads.At(next).IsForFeet)
+                if (next >= 0 && _roads.At(next).IsForFeet && shut?.Contains(next) != true)
                 {
                     float reached = cost + ((_footCost[_roads.Codes[cell]] + _footCost[_roads.Codes[next]]) * 0.5f);
                     Reach(next * 2, reached, reached + Left(next, to), state);
@@ -102,7 +102,7 @@ internal sealed class RoadSearch
     }
 
     /// <summary>Opens the search at every road within <paramref name="near"/> of <paramref name="from"/>.</summary>
-    private void GetOnNear(Vector3 from, Vector3 to, float near, float offRoad, float bound)
+    private void GetOnNear(Vector3 from, Vector3 to, float near, float offRoad, float bound, IReadOnlySet<int>? shut)
     {
         _roads.Grid.TryCellAt(from, out int atX, out int atZ);
         int reach = (int)SimMath.Ceiling(near);
@@ -118,7 +118,7 @@ internal sealed class RoadSearch
             {
                 int cell = (z * cellsX) + minX + offset + skip;
                 offset += skip + 1;
-                if (!_roads.At(cell).IsForFeet)
+                if (!_roads.At(cell).IsForFeet || shut?.Contains(cell) == true)
                 {
                     continue;
                 }
@@ -136,7 +136,7 @@ internal sealed class RoadSearch
     /// <summary>The least the rest of a walk from <paramref name="cell"/> can take.</summary>
     private float Left(int cell, Vector3 to) => Flat(_roads.CenterOf(cell), to) / _fastestFoot;
 
-    public bool TryFindCartRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route, int avoid)
+    public bool TryFindCartRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route, int avoid, IReadOnlySet<int>? shut)
     {
         if (to.Count == 0)
         {
@@ -160,7 +160,7 @@ internal sealed class RoadSearch
         Begin();
         foreach (int cell in from)
         {
-            if (_roads.Codes[cell] != 0)
+            if (_roads.Codes[cell] != 0 && shut?.Contains(cell) != true)
             {
                 Reach(cell * 2, 0f, Rest(cell), -1);
                 if (_roads.At(cell).IsCrossing)
@@ -199,7 +199,7 @@ internal sealed class RoadSearch
                 }
 
                 int next = _roads.NextTo(cell, side);
-                if (next == avoid)
+                if (next == avoid || shut?.Contains(next) == true)
                 {
                     continue;
                 }

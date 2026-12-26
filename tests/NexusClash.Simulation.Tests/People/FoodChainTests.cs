@@ -6,6 +6,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.People;
@@ -24,6 +25,7 @@ public sealed class FoodChainTests
         [
             $"modes.long_combined.People.MealSeconds={MealSeconds}", "modes.long_combined.People.HungryAfterSeconds=20", "buildings.elaran_hq.Housing=8",
         ]);
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: 3600f); // A Storm would hurt those outside, and this is about hunger.
         EntityId hq = TestColonies.HqOf(match);
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(TestColonies.Stone, 200)]);
         EntityId depot = TestCarts.AddDepot(match, new Vector3(18f, 0f, 0f), _bread, 10);

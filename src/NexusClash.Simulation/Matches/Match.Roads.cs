@@ -37,7 +37,7 @@ public sealed partial class Match
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
-    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
+    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * HurtPaceOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
 
     private float GroundSpeed(SideId side, RoadCell road) =>
         road.IsForFeet ? _roads!.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
@@ -60,7 +60,8 @@ public sealed partial class Match
     /// <summary>The way <paramref name="unit"/> walks: over roads where that is quicker.</summary>
     internal Vector3[] FindPath(UnitState unit, Vector3 from, Vector3 to)
     {
-        Vector3[] direct = FindPath(from, to);
+        ushort closed = ClosedTo(unit.Side);
+        Vector3[] direct = FindPath(from, to, closed);
         if (_roads is not { Count: > 0 } roads || direct.Length == 0)
         {
             return direct;
@@ -69,7 +70,7 @@ public sealed partial class Match
         float offRoad = OffRoadSpeedOf(unit.Side);
         Vector3 end = direct[^1];
         float time = WalkTime(unit.Side, from, direct);
-        IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad);
+        IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad, ShutCellsFor(unit.Side));
         if (over.Count < 2)
         {
             return direct;
@@ -82,7 +83,7 @@ public sealed partial class Match
         {
             way.Add(from);
         }
-        else if (!TryAddLeg(way, from, OnRoad(over[0])))
+        else if (!TryAddLeg(way, from, OnRoad(over[0]), closed))
         {
             return direct;
         }
@@ -96,7 +97,7 @@ public sealed partial class Match
         }
 
         way.Add(OnRoad(over[^1]));
-        return TryAddLeg(way, way[^1], end) && WalkTime(unit.Side, from, way) < time ? [.. way] : direct;
+        return TryAddLeg(way, way[^1], end, closed) && WalkTime(unit.Side, from, way) < time ? [.. way] : direct;
     }
 
     private Vector3 OnRoad(int cell)
@@ -106,9 +107,9 @@ public sealed partial class Match
     }
 
     /// <summary>Goes on from the end of <paramref name="way"/> across open ground; false when that leads nowhere.</summary>
-    private bool TryAddLeg(List<Vector3> way, Vector3 from, Vector3 to)
+    private bool TryAddLeg(List<Vector3> way, Vector3 from, Vector3 to, ushort closed)
     {
-        NavPath leg = Pathfinder.FindPath(from, to);
+        NavPath leg = Pathfinder.FindPath(from, to, closed);
         if (!leg.IsComplete)
         {
             return false;
@@ -207,7 +208,7 @@ public sealed partial class Match
         return cells;
     }
 
-    /// <summary>A building on <paramref name="ground"/> takes the place of the roads and plans there. Rail-bed kept it from being placed.</summary>
+    /// <summary>A building on <paramref name="ground"/> takes the place of the roads and plans there, but not of those that lead through its middle. Rail-bed kept it from being placed.</summary>
     private void BuildOverRoads(NavFootprint ground)
     {
         if (_roads is not RoadNetwork roads)
@@ -215,7 +216,7 @@ public sealed partial class Match
             return;
         }
 
-        List<int> cells = [.. RoadGround.CellsUnder(BuildGrid, ground)];
+        List<int> cells = [.. ground.Parts().SelectMany(part => RoadGround.CellsUnder(BuildGrid, part))];
         foreach (int cell in cells)
         {
             roads.Set(cell, default);

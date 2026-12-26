@@ -204,6 +204,9 @@ public sealed partial class Match
             MatchOrderKind.LockCommons => OrderOutcome.Of(tag, order.Kind, LockCommons(issuer, order)),
             MatchOrderKind.AnswerWish => OrderOutcome.Of(tag, order.Kind, AnswerWish(issuer, order)),
             MatchOrderKind.TakeShelter => SubmitTakeShelter(issuer, order, tag),
+            MatchOrderKind.SetTreatFirst => SubmitTreatFirst(issuer, order, tag),
+            MatchOrderKind.HoldGate => SubmitHoldGate(issuer, order, tag),
+            MatchOrderKind.LightLamp => SubmitLightLamp(issuer, order, tag),
             MatchOrderKind.RingBell or MatchOrderKind.SoundAllClear => SubmitBell(issuer, order, tag),
             MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),
             MatchOrderKind.GiveCharge or MatchOrderKind.PushAside or MatchOrderKind.CarryOff => SubmitRobotErrand(issuer, order, tag),
@@ -229,6 +232,7 @@ public sealed partial class Match
         units = new List<UnitState>(order.Units.Count);
         HashSet<EntityId> named = new(order.Units.Count);
         bool isAnyFlat = false;
+        bool isAnyHurt = false;
         foreach (EntityId id in order.Units)
         {
             // A Unit the issuer can't see counts as no Unit, so the answer never tells what the fog hides.
@@ -249,6 +253,12 @@ public sealed partial class Match
                 continue;
             }
 
+            if (unit.Hurt != null && !IsForTheHurt(order.Kind))
+            {
+                isAnyHurt = true;
+                continue;
+            }
+
             // The set only answers "named before?"; the list keeps the order's own order.
             if (named.Add(unit.Id))
             {
@@ -256,7 +266,7 @@ public sealed partial class Match
             }
         }
 
-        return units.Count > 0 ? OrderRejection.None : isAnyFlat ? OrderRejection.IsFlat : OrderRejection.NoUnits;
+        return units.Count > 0 ? OrderRejection.None : isAnyHurt ? OrderRejection.IsHurt : isAnyFlat ? OrderRejection.IsFlat : OrderRejection.NoUnits;
     }
 
     /// <summary>Counts each Unit's answer into one outcome: the last refusal is the reason given.</summary>

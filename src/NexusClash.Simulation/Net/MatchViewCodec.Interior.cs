@@ -43,6 +43,7 @@ public static partial class MatchViewCodec
             writer.Write(unit.RestSeconds);
             writer.Write(unit.IsHungry);
             writer.Write(unit.IsSheltering);
+            WriteOptional(writer, unit.HurtSeconds);
         }
     }
 
@@ -70,7 +71,8 @@ public static partial class MatchViewCodec
                 reader.ReadSingle(),
                 reader.ReadSingle(),
                 reader.ReadBool(),
-                reader.ReadBool());
+                reader.ReadBool(),
+                ReadOptionalFloat(reader));
         }
 
         return new InteriorView(places, closed, [.. units], crewSpeed) { ShelterPlaces = shelter };

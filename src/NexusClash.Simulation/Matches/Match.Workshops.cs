@@ -93,7 +93,7 @@ public sealed partial class Match
         bool any = false;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && CrewMemberOf(building, unit.Definition) != null)
+            if (unit.Inside == building.Id && IsOfCrew(unit) && CrewMemberOf(building, unit.Definition) != null)
             {
                 if (!IsRestingIn(building, unit))
                 {

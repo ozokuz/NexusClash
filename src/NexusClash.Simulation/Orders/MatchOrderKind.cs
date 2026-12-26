@@ -293,6 +293,15 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side has what those who walked out ask for brought to its main HQ (Value 1), or no longer does (0).</summary>
     AnswerWish = 342,
+
+    /// <summary>In building Target the remedy goes to fighters first, or with Value 1 to Workers.</summary>
+    SetTreatFirst = 360,
+
+    /// <summary>The lamp of Watchtower Target is lit from now on, or with Value 0 put out.</summary>
+    LightLamp = 361,
+
+    /// <summary>Road Gate Target stays open for everybody from now on, or with Value 0 is shut for enemies while somebody is in it.</summary>
+    HoldGate = 362,
 }
 
 /// <summary>

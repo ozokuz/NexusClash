@@ -105,6 +105,19 @@ public sealed partial class Unit : SideEntity
         return unit;
     }
 
+    /// <summary>The look of a <paramref name="definition"/> in the colour of <paramref name="side"/> and nothing else of it, for somebody shown inside a building.</summary>
+    public static Node3D MakeFigure(UnitDefinition definition, SideId side)
+    {
+        Unit unit = definition.Scene!.Instantiate<Unit>();
+        unit.ApplySideMaterial(side);
+        unit._healthBarAnchor.Free();
+        Node3D figure = unit._visuals!;
+        figure.GetParent().RemoveChild(figure);
+        figure.Owner = null;
+        unit.Free();
+        return figure;
+    }
+
     public override void _Ready()
     {
         if (_selectionRing != null)
