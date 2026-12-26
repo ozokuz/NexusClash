@@ -72,7 +72,7 @@ public static partial class MatchViewCodec
             choices[i] = reader.ReadByte();
         }
 
-        TierNeedView[] needs = new TierNeedView[reader.ReadCount()];
+        var needs = new TierNeedView[reader.ReadCount()];
         for (int i = 0; i < needs.Length; i++)
         {
             needs[i] = new TierNeedView(reader.ReadEnum<TierNeedKind>(), reader.ReadInt32(), ReadOptionalInt(reader), reader.ReadBool());
