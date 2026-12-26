@@ -20,13 +20,15 @@ def format_dealings(groups: dict[str, list[Match]]) -> str:
         schemes = sum(sum(side["schemes"].values()) for side in sides)
         for side in sides:
             played.update(side["schemes"])
+        by_scheme = sum(match["decision"]["scheme"] is not None for match in matches)
+        ahead = sum(match["decision"]["patentsAhead"] > 0 for match in matches)
         rows.append(
             [
                 kind,
                 f"{schemes / len(sides):.1f}",
                 f"{sum(side['exposed'] for side in sides) / max(1, schemes):.0%}",
-                f"{sum(match['decision']['scheme'] is not None for match in matches)}/{len(matches)}",
-                f"{sum(match['decision']['patentsAhead'] > 0 for match in matches)}/{len(matches)}",
+                f"{by_scheme}/{len(matches)}",
+                f"{ahead}/{len(matches)}",
                 str(sum(side["brokenByDividends"] for side in sides)),
                 f"{sum(side['brokenByDividends'] > 0 for side in sides)}/{len(sides)}",
             ]
