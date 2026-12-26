@@ -44,6 +44,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer hears that Goods were stolen: its own Side's, or as a Spectator anyone's.</summary>
     public event Action<GoodsStolen>? GoodsStolenSeen;
 
+    /// <summary>Raised when the local viewer hears that somebody begins to rob a building or a Cart: one of its Team's, or as a Spectator anyone's.</summary>
+    public event Action<RobberyStarted>? RobberyStartedSeen;
+
     /// <summary>Raised when the local viewer hears that a batch of Goods was worth nothing: its own Side's, or as a Spectator anyone's.</summary>
     public event Action<BatchSpoiled>? BatchSpoiledSeen;
 
@@ -157,6 +160,9 @@ public sealed partial class MatchController
                 break;
             case GoodsStolen stolen:
                 GoodsStolenSeen?.Invoke(stolen);
+                break;
+            case RobberyStarted robbery:
+                RobberyStartedSeen?.Invoke(robbery);
                 break;
             case BatchSpoiled spoiled:
                 BatchSpoiledSeen?.Invoke(spoiled);

@@ -112,6 +112,8 @@ public static class ParityShotStaging
         CartStaging.SmallFlowShot,
         CartStaging.JammedShot,
         CartStaging.JammedFlowShot,
+        RaidStaging.RobbedShot,
+        RaidStaging.RaiderShot,
         PowerStaging.ForestShot,
         PowerStaging.MineralShot,
         PowerStaging.PlacingShot,

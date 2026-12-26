@@ -401,6 +401,11 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (altHeld && TryRightClickRaid(hitNode, hitPoint, shiftHeld, cursorPos))
+        {
+            return;
+        }
+
         // A Pile sends those who gather its Good; for anyone else it is only ground.
         if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
         {
