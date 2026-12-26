@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -40,6 +41,13 @@ public static partial class Observer
         }
 
         return MayName(match, entry, viewer) ? entry : entry with { Side = null };
+    }
+
+    /// <summary>The ticker as the player in <paramref name="seat"/> reads it, as a view has it.</summary>
+    internal static IEnumerable<TickerEntry> NewsFor(Match match, SideId seat)
+    {
+        SideId? trader = TraderOf(match, seat);
+        return match.Ticker?.Entries.Select(entry => AsKnown(match, entry, trader)) ?? [];
     }
 
     private static SideId? SenderOfNews(Match match, FalseNews news)

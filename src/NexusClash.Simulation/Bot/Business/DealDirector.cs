@@ -12,14 +12,15 @@ namespace NexusClash.Simulation.Bot.Business;
 internal sealed class DealDirector
 {
     private readonly WorkDirector _work;
-    private readonly List<Rumour> _rumours = [];
+    private readonly Stash _stash;
     private long _heardUntil = -1;
     private double _nextPurchaseAt;
 
-    public DealDirector(WorkDirector work) => _work = work;
-
-    /// <summary>Goods bought on a rumour, what each cost and until when to wait for a better price.</summary>
-    private readonly record struct Rumour(int Good, int Amount, double Paid, double Until);
+    public DealDirector(WorkDirector work, Stash stash)
+    {
+        _work = work;
+        _stash = stash;
+    }
 
     /// <summary>Has the bases keep what they have promised or are waiting to sell dearer.</summary>
     public void Reserve(BusinessWorld world)
@@ -29,11 +30,7 @@ internal sealed class DealDirector
             world.Home.Keep(good, signed.Amount);
         }
 
-        foreach (Rumour rumour in _rumours)
-        {
-            world.Home.Keep(rumour.Good, rumour.Amount);
-        }
-
+        _stash.Reserve(world);
         if (world.Match.Trader is { Wants: true } trader && world.Outlook.IndexOf(trader.Good) is >= 0 and int wanted)
         {
             foreach (OwnBase home in world.Bases)
@@ -62,6 +59,7 @@ internal sealed class DealDirector
             }
         }
 
+        _stash.Sell(world);
         Listen(world);
     }
 
@@ -179,33 +177,16 @@ internal sealed class DealDirector
         }
     }
 
-    /// <summary>
-    /// Buys a Good when the ticker says that somebody will soon need it, and sells it again once it is dearer or the wait is over.
-    /// </summary>
+    /// <summary>Buys a Good when the ticker says that somebody will soon need it, to sell it again once it is dearer.</summary>
     private void Listen(BusinessWorld world)
     {
-        if (world.Character.RumourCredits <= 0 || world.Match.Ticker == null)
+        if (world.Character.RumourCredits <= 0)
         {
             return;
         }
 
-        for (int i = _rumours.Count - 1; i >= 0; i--)
-        {
-            Rumour rumour = _rumours[i];
-            DefinitionId id = world.Outlook.Market.Goods[rumour.Good].Id;
-            int amount = SimMath.Min(rumour.Amount, world.Home.StockOf(rumour.Good));
-            if (amount <= 0 || world.Outlook.SaleOf(rumour.Good, amount) > rumour.Paid || world.Seconds > rumour.Until)
-            {
-                _rumours.RemoveAt(i);
-                if (amount > 0)
-                {
-                    world.Submit(MatchOrder.SellGood(world.Seat, id, amount));
-                }
-            }
-        }
-
         long heard = _heardUntil;
-        foreach (TickerEntry entry in world.Match.Ticker.Entries)
+        foreach (TickerEntry entry in world.News)
         {
             if (entry.Tick <= heard)
             {
@@ -224,18 +205,12 @@ internal sealed class DealDirector
                 continue;
             }
 
-            double spent = 0d;
-            foreach (Rumour rumour in _rumours)
-            {
-                spent += rumour.Paid;
-            }
-
             int amount = SimMath.Min(world.Rules.RumourLot, SimMath.Min(world.Outlook.Market.ShelfOf(id) / world.Rules.RumourShelfOneIn, world.Home.Room - world.Home.StockOf(good)));
             double cost = world.Outlook.CostOf(good, amount);
-            if (amount > 0 && spent + cost <= world.Character.RumourCredits && cost <= world.Cash - world.PutAside
+            if (amount > 0 && _stash.Spent + cost <= world.Character.RumourCredits && cost <= world.Cash - world.PutAside
                 && world.Outlook.Market.PriceOf(id) <= Credits.Of(world.Outlook.Market.Goods[good].Price) && world.Does(MatchOrder.BuyGood(world.Seat, id, amount)))
             {
-                _rumours.Add(new Rumour(good, amount, cost, world.Seconds + world.Character.RumourSeconds));
+                _stash.Add(new StashLot(good, amount, cost, From: 0d, world.Seconds + world.Character.RumourSeconds));
             }
         }
     }

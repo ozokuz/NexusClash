@@ -21,6 +21,7 @@ internal sealed class WorkDirector
     private readonly Dictionary<EntityId, int> _jobOf = [];
     private readonly HashSet<Vector3> _looked = [];
     private readonly Dictionary<EntityId, double> _toggled = [];
+    private readonly Dictionary<EntityId, double> _readsUntil = [];
     private WorkPlan? _plan;
     private WorkPlan? _now;
     private EntityId _scout;
@@ -120,9 +121,22 @@ internal sealed class WorkDirector
         return nearest;
     }
 
-    /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race or a look around.</summary>
+    /// <summary>Sends a Worker to stand at <paramref name="place"/> for <paramref name="seconds"/> besides the way there; false when nobody can go.</summary>
+    public bool SendReader(BusinessWorld world, Vector3 place, double seconds)
+    {
+        if (Nearest(world, world.Home, place) is not UnitState reader || !world.Does(MatchOrder.GroupMove(MatchOrderKind.Move, reader.Side, [reader.Id], place, -1f, 0.5f)))
+        {
+            return false;
+        }
+
+        _readsUntil[reader.Id] = world.Seconds + seconds + (BotWorld.HorizontalDistance(reader.Position, place) * 1.5d / world.Home.WorkerSpeed);
+        return true;
+    }
+
+    /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race, something to read or a look around.</summary>
     public bool IsOnErrand(BusinessWorld world, UnitState worker) =>
-        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null;
+        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null
+        || (_readsUntil.TryGetValue(worker.Id, out double until) && world.Seconds < until);
 
     private bool IsFree(BusinessWorld world, UnitState worker) => PlaceOf(worker).IsNone && !IsOnErrand(world, worker);
 

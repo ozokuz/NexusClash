@@ -43,19 +43,22 @@ public sealed partial class Match
     }
 
     /// <summary>What a batch of <paramref name="recipe"/> needs at <paramref name="building"/>: its inputs without those a card of its Side waives.</summary>
-    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe)
+    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe) => InputsOf(building.Side, recipe);
+
+    /// <summary>What a batch of <paramref name="recipe"/> needs in any building of <paramref name="side"/>.</summary>
+    internal GoodAmounts InputsOf(SideId side, FactoryRecipeRecord recipe)
     {
         GoodAmounts inputs = recipe.Inputs;
         foreach (CardInPlay card in _cards)
         {
-            inputs = WorksFor(card, building.Side) ? CardRecordOf(card.Card).InputsLeftOf(recipe, inputs) : inputs;
+            inputs = WorksFor(card, side) ? CardRecordOf(card.Card).InputsLeftOf(recipe, inputs) : inputs;
         }
 
         return inputs;
     }
 
     /// <summary>How fast Workers of <paramref name="side"/> go on at a Deposit that is empty, as a share of their speed there; 0 when they don't.</summary>
-    private float EmptyDepositSpeedOf(SideId side)
+    internal float EmptyDepositSpeedOf(SideId side)
     {
         int best = 0;
         foreach (CardInPlay card in _cards)

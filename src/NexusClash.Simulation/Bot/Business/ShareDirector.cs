@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -178,7 +179,7 @@ internal sealed class ShareDirector
         double plain = BusinessWorld.ToDouble(prices.Open) / (1d + (rules.StepPerMille * sold / 1000d));
         double cost = 0d;
         int others = 0;
-        foreach (SideId? holder in held.Holders)
+        foreach (SideId? holder in world.KnownHoldersOf(held))
         {
             others += holder is SideId side && !world.Match.AreAllies(side, world.Seat) && side != rival ? 1 : 0;
         }
@@ -267,23 +268,24 @@ internal sealed class ShareDirector
     /// <summary>The Side of <paramref name="buyer"/>'s Team that holds most of <paramref name="shares"/>.</summary>
     private static SideId? MostHolding(BusinessWorld world, SideShares shares, SideId buyer)
     {
+        SideId?[] holders = world.KnownHoldersOf(shares);
         SideId? most = null;
-        foreach (SideId? holder in shares.Holders)
+        int held = 0;
+        foreach (SideId? holder in holders)
         {
-            if (holder is SideId side && world.Match.AreAllies(side, buyer) && (most == null || shares.HeldBy(side) > shares.HeldBy(most)))
-            {
-                most = side;
-            }
+            int theirs = holder is SideId side && world.Match.AreAllies(side, buyer) ? holders.Count(each => each == side) : 0;
+            (most, held) = theirs > held ? (holder, theirs) : (most, held);
         }
 
-        return most;
+        // Nobody it knows of: then it is the gentleman, whoever that is.
+        return most ?? (holders.Contains(SideId.Neutral) ? SideId.Neutral : null);
     }
 
     /// <summary>Whom to take a Share from: a third Side before the one it is about, who would have the Credits to fight back.</summary>
     private static SideId? HolderToBuyFrom(BusinessWorld world, SideShares shares)
     {
         SideId? chosen = null;
-        foreach (SideId? holder in shares.Holders)
+        foreach (SideId? holder in world.KnownHoldersOf(shares))
         {
             if (holder is SideId side && !world.Match.AreAllies(side, world.Seat) && (chosen == null || chosen == shares.Side))
             {

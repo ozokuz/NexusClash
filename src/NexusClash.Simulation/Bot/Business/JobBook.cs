@@ -23,9 +23,10 @@ internal static class JobBook
             }
 
             int times = building.Works.IsBigger || (planned && building.Works.IsEnlarged) ? world.Economy.Bigger?.Times ?? 1 : 1;
-            if (JobIn(world, home, building, times, null) is Job job)
+            double speed = planned ? 1d : world.Sight.SpeedOf(building.Id);
+            if (speed > 0d && JobIn(world, home, building, times, null) is Job job)
             {
-                jobs.Add(job);
+                jobs.Add(speed == 1d ? job : job.At(speed));
             }
         }
     }
@@ -71,7 +72,7 @@ internal static class JobBook
         double cycles = 60d / recipe.CycleSeconds * times * pace * each;
         List<Pace> paces = new(recipe.Inputs.Count + recipe.Outputs.Count);
         double moved = 0d;
-        foreach (GoodAmount input in recipe.Inputs)
+        foreach (GoodAmount input in world.Match.InputsOf(home.Side, recipe))
         {
             double share = 1d;
             foreach (GoodNeighbour neighbour in neighbours)
@@ -119,16 +120,18 @@ internal static class JobBook
         int deposits = 0;
         double way = 0d;
         double steady = 0d;
+        double digging = 0d;
         foreach (DepositState deposit in world.Match.Deposits)
         {
             // The distance first: a search asks this of many places, and hardly any Deposit is near one.
             if (BotWorld.HorizontalSqrDistance(deposit.Position, position) > range * range
-                || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherable(deposit))
+                || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit))
             {
                 continue;
             }
 
             deposits++;
+            digging += deposit.IsDepleted ? home.EmptyDepositSpeed : 1d;
             way += SimMath.Max(0f, BotWorld.HorizontalDistance(deposit.Position, position) - 2.5f);
             steady += deposit.Kind == DepositKind.Steady && deposit.Good == good && world.Match.Mode.DepositGrowth is DepositGrowthRecord growth ? deposit.MaxYield * 60d / growth.SteadySeconds : 0d;
         }
@@ -140,6 +143,7 @@ internal static class JobBook
 
         int load = (record.StationLoad > 0 ? record.StationLoad : gathering.CarryCapacity) * times;
         double speed = record.GathersAroundDeposits ? 1d : SimMath.Max(0.1f, world.Match.Environment.GatherSpeedOf(good));
+        speed *= record.GathersAroundDeposits ? 1d : digging / deposits;
         double round = (gathering.FillSeconds * times / speed) + gathering.UnloadSeconds + (2d * way / deposits / home.WorkerSpeed) + 1d;
         double pace = load * 60d / round;
         int most = deposits * world.Rules.WorkersPerDeposit;

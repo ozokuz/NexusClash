@@ -14,6 +14,8 @@ public sealed class MatchRandom
     private const ulong SeedSalt = 0x6D61746368524E47UL;
     private const ulong EventSeedSalt = 0x6576656E74524E47UL;
 
+    private const ulong BotSeedSalt = 0x626F74736D6E6447UL;
+
     private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
@@ -29,6 +31,12 @@ public sealed class MatchRandom
 
     /// <summary>Starts the stream for neutral things and events; an Event seed equal to the Map seed still gives other draws.</summary>
     public static MatchRandom ForEvents(int eventSeed) => new(eventSeed, EventSeedSalt);
+
+    /// <summary>
+    /// Starts the stream for how long the Bot of <paramref name="side"/> takes to notice things and what it misses. It is the Bot's own, as a Replay plays the Orders of the Bots without them: a draw from
+    /// the match's stream would be missing there. It never comes from the Event seed, which is a secret.
+    /// </summary>
+    internal static MatchRandom ForBot(int mapSeed, SideId side) => new(mapSeed, BotSeedSalt + ((ulong)side * 0xD6E8FEB86659FD93UL));
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

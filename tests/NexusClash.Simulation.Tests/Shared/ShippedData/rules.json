@@ -1697,6 +1697,28 @@
         "SmallSharePerMille": 120,
         "RescueLastSeconds": 8,
         "InvestmentReservePerMille": 1500,
+        "LookSeconds": 1,
+        "TellLeastSeconds": 5,
+        "TellMostSeconds": 40,
+        "DoubtLeastSeconds": 8,
+        "DoubtMostSeconds": 25,
+        "AnswerLeastSeconds": 2,
+        "AnswerMostSeconds": 5,
+        "LeaderHarmPerMille": 600,
+        "OthersHarmPerMille": 300,
+        "RivalPacePerMille": 600,
+        "ReadGain": 90,
+        "TollGain": 14,
+        "StrawPerMille": 400,
+        "GuardPerMille": 350,
+        "SchemeMemorySeconds": 180,
+        "SchemeHurrySeconds": 120,
+        "CoverGainPerMille": 1300,
+        "ReadForecastTimes": 3,
+        "ShockTradeSeconds": 25,
+        "PatentMinutes": 8,
+        "SaveForLotSeconds": 45,
+        "LicenceCredits": 40,
         "Characters": [
           {
             "Id": "miller",
@@ -1714,7 +1736,15 @@
             "MostRescues": 1,
             "ContractGainPerMille": 250,
             "ContractHopePerMille": 500,
-            "MostRunners": 3
+            "MostRunners": 3,
+            "TellPerMille": 600,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 420,
+            "SchemePauseSeconds": 240,
+            "SchemeNervePerMille": 700,
+            "SchemePursePerMille": 250,
+            "BidPerMille": 900,
+            "ShockCredits": 150
           },
           {
             "Id": "shark",
@@ -1732,7 +1762,15 @@
             "MostRescues": 1,
             "ContractGainPerMille": 200,
             "ContractHopePerMille": 500,
-            "MostRunners": 3
+            "MostRunners": 3,
+            "TellPerMille": 500,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 300,
+            "SchemePauseSeconds": 180,
+            "SchemeNervePerMille": 1000,
+            "SchemePursePerMille": 300,
+            "BidPerMille": 700,
+            "ShockCredits": 150
           },
           {
             "Id": "gambler",
@@ -1751,7 +1789,15 @@
             "MostRescues": 2,
             "ContractHopePerMille": 900,
             "SignsLargest": true,
-            "MostRunners": 4
+            "MostRunners": 4,
+            "TellPerMille": 350,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 240,
+            "SchemePauseSeconds": 150,
+            "SchemeNervePerMille": 1200,
+            "SchemePursePerMille": 500,
+            "BidPerMille": 1400,
+            "ShockCredits": 300
           },
           {
             "Id": "gossip",
@@ -1772,7 +1818,15 @@
             "ContractHopePerMille": 600,
             "MostRunners": 6,
             "RumourCredits": 250,
-            "RumourSeconds": 75
+            "RumourSeconds": 75,
+            "TellPerMille": 800,
+            "MostSchemes": 2,
+            "SchemesFromSeconds": 150,
+            "SchemePauseSeconds": 90,
+            "SchemeNervePerMille": 1500,
+            "SchemePursePerMille": 500,
+            "BidPerMille": 800,
+            "ShockCredits": 350
           }
         ]
       }

@@ -29,6 +29,21 @@ internal sealed class WorkPlan
     /// <summary>What all of it brings a minute, in Credits.</summary>
     public double Value { get; private set; }
 
+    /// <summary>What the ways of all of it cost a minute.</summary>
+    public double Freight
+    {
+        get
+        {
+            double freight = 0d;
+            for (int i = 0; i < Jobs.Count; i++)
+            {
+                freight += Jobs[i].Freight * _hands[i];
+            }
+
+            return freight;
+        }
+    }
+
     /// <summary>What the last Worker given out adds; 0 once there is no work left for one.</summary>
     public double LastHand { get; private set; }
 

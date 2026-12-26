@@ -16,4 +16,17 @@ internal readonly record struct Pace(int Good, double PerMinute);
 /// <param name="Freight">What the way of that costs a minute.</param>
 /// <param name="Most">How many Workers find work.</param>
 /// <param name="RunsItself">True when it needs no Workers.</param>
-internal sealed record Job(SideId Side, EntityId Building, IReadOnlyList<Pace> Paces, double Freight, int Most, bool RunsItself);
+internal sealed record Job(SideId Side, EntityId Building, IReadOnlyList<Pace> Paces, double Freight, int Most, bool RunsItself)
+{
+    /// <summary>The same work at <paramref name="speed"/>, a share of the usual.</summary>
+    public Job At(double speed)
+    {
+        List<Pace> paces = new(Paces.Count);
+        foreach (Pace pace in Paces)
+        {
+            paces.Add(pace with { PerMinute = pace.PerMinute * speed });
+        }
+
+        return this with { Paces = paces, Freight = Freight * speed };
+    }
+}

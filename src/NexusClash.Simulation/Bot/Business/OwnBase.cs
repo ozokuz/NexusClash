@@ -21,6 +21,7 @@ internal sealed class OwnBase
         Side = side;
         Faction = world.Match.FactionOf(side);
         Room = world.Match.RoomOf(side);
+        EmptyDepositSpeed = world.Match.EmptyDepositSpeedOf(side);
         _keep = new int[world.Outlook.Count];
         foreach (BuildingState building in world.Match.Buildings)
         {
@@ -92,8 +93,11 @@ internal sealed class OwnBase
     public bool Knows(DepositState deposit)
     {
         ArgumentNullException.ThrowIfNull(deposit);
-        return !_world.Match.Fog.Enabled || (_world.Match.Fog.TeamOf(Side).TryGetLastSeenYield(deposit.Id, out int yield) && yield > 0);
+        return !_world.Match.Fog.Enabled || (_world.Match.Fog.TeamOf(Side).TryGetLastSeenYield(deposit.Id, out int yield) && (yield > 0 || EmptyDepositSpeed > 0d));
     }
+
+    /// <summary>How fast its Workers go on at a Deposit that is empty, as a share of their speed; 0 when they don't.</summary>
+    public double EmptyDepositSpeed { get; }
 
     private void AddWorkers(IReadOnlyList<UnitState> units)
     {

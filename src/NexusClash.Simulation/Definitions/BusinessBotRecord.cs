@@ -207,6 +207,72 @@ public sealed record BusinessBotRecord
     /// <summary>What a Bot has to have to put into a Share it doesn't need, in thousandths of its price.</summary>
     public int InvestmentReservePerMille { get; init; }
 
+    /// <summary>How often a Bot looks round for cards, Tells, auctions and forecasts, in seconds.</summary>
+    public float LookSeconds { get; init; }
+
+    /// <summary>How long a Bot takes at least to find a Tell it finds, in seconds.</summary>
+    public int TellLeastSeconds { get; init; }
+
+    /// <summary>How long it takes at most, in seconds. Some Tells are gone by then.</summary>
+    public int TellMostSeconds { get; init; }
+
+    /// <summary>For how long at least a Bot believes a price somebody moved, or news that isn't true, in seconds.</summary>
+    public int DoubtLeastSeconds { get; init; }
+
+    /// <summary>For how long it believes that at most, in seconds.</summary>
+    public int DoubtMostSeconds { get; init; }
+
+    /// <summary>How long a Bot takes at least to answer something done to it, to top a bid or to cover a building, in seconds.</summary>
+    public int AnswerLeastSeconds { get; init; }
+
+    /// <summary>How long it takes at most, in seconds. More than an auction leaves for the next bid would lose every lot.</summary>
+    public int AnswerMostSeconds { get; init; }
+
+    /// <summary>What a loss of the rival that is worth most counts for to a Bot, in thousandths, while there is more than one rival. That of its only rival, or of the one it is buying out, counts in full.</summary>
+    public int LeaderHarmPerMille { get; init; }
+
+    /// <summary>The same for a loss of any other rival.</summary>
+    public int OthersHarmPerMille { get; init; }
+
+    /// <summary>How much of what a rival's factory could make a Bot reckons that it makes, in thousandths: nobody sees who works inside.</summary>
+    public int RivalPacePerMille { get; init; }
+
+    /// <summary>What a Bot reckons it is worth to read a rival's books, in Credits.</summary>
+    public int ReadGain { get; init; }
+
+    /// <summary>What a Bot reckons a gate takes from each building of a rival whose Freight passes it, in Credits.</summary>
+    public int TollGain { get; init; }
+
+    /// <summary>What it is worth to a Bot that nobody sees who bought a Share, in thousandths of its price.</summary>
+    public int StrawPerMille { get; init; }
+
+    /// <summary>How likely a Bot thinks a Scheme on its best factory is while others hold some, in thousandths.</summary>
+    public int GuardPerMille { get; init; }
+
+    /// <summary>For how long a Bot thinks that a Scheme somebody bought is still in a pocket, in seconds.</summary>
+    public int SchemeMemorySeconds { get; init; }
+
+    /// <summary>How long a Bot holds a Scheme before it plays it for whatever it is worth, in seconds.</summary>
+    public int SchemeHurrySeconds { get; init; }
+
+    /// <summary>What covering a building has to save, in thousandths of what it costs.</summary>
+    public int CoverGainPerMille { get; init; }
+
+    /// <summary>A Bot pays to read a forecast when this many times the fee is at stake for it.</summary>
+    public int ReadForecastTimes { get; init; }
+
+    /// <summary>How long before a shock a Bot trades on it, in seconds.</summary>
+    public int ShockTradeSeconds { get; init; }
+
+    /// <summary>For how many minutes at most a Bot reckons with what a Patent brings.</summary>
+    public int PatentMinutes { get; init; }
+
+    /// <summary>How long before an auction a Bot starts to keep Credits for it, in seconds.</summary>
+    public int SaveForLotSeconds { get; init; }
+
+    /// <summary>What a Bot asks for a licence each time.</summary>
+    public int LicenceCredits { get; init; }
+
     /// <summary>The characters a Bot can have, in the order players see them.</summary>
     public ValueList<BotCharacterRecord> Characters { get; init; } = [];
 
