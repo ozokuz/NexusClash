@@ -83,6 +83,7 @@ internal sealed partial class ColonyPlayer
             Learned.Add((technology.Id, _match.Tick));
         }
 
+        NoteHall();
         MindFighters();
         MindDome();
         if (Second % 5 != 0)
@@ -125,9 +126,38 @@ internal sealed partial class ColonyPlayer
         UseWeather();
     }
 
-    /// <summary>Those who are free and wait for no Order, the nearest to <paramref name="near"/> first.</summary>
+    private readonly Dictionary<string, int> _hallSeconds = [];
+
+    /// <summary>What its first hall did with its time, in minutes.</summary>
+    public string HallTime => string.Join(", ", _hallSeconds.OrderByDescending(each => each.Value).Select(each => $"{each.Value / 60f:0.0} {each.Key}"));
+
+    private void NoteHall()
+    {
+        if (Standing(_hall.Value).FirstOrDefault() is BuildingState hall)
+        {
+            string does = _match.WhyStopped(hall) is { } why ? string.Join("<", why.Steps.Take(2).Select(step => step.Kind)) : _match.HasComforts(hall) ? "learning" : "learning without comforts";
+            string how = _match.IsStormOn || _match.IsBellOn(side) ? $"{does} in the Storm" : does;
+            _hallSeconds[how] = _hallSeconds.GetValueOrDefault(how) + 1;
+        }
+    }
+
+    /// <summary>Those who are free: who carries nothing for an Order first, and of them the nearest to <paramref name="near"/>. A dark hall is worth more than what the others carry.</summary>
     private IEnumerable<UnitState> Hands(Vector3 near) => People().Where(unit => _jobs.TryGetValue(unit.Id, out Post post) && post.Name == ColonyPlan.Free && !IsBusy(unit) && !unit.IsFlat && unit is { Hurt: null, Protest: null, HasSeized: false }
-        && unit.Inside.IsNone && _match.WheelOf(unit.Id).IsNone && _match.Stores!.AskOf(unit.Id) == null).OrderBy(unit => Distance(unit.Position, near));
+        && unit.Inside.IsNone && _match.WheelOf(unit.Id).IsNone && _match.Tick - _hurried.GetValueOrDefault(unit.Id, -10_000) > 30 * TickRate.TicksPerSecond)
+        .OrderBy(unit => Distance(unit.Position, near) + (_match.Stores!.AskOf(unit.Id) == null ? 0f : 40f));
+
+    /// <summary>Whom it sent for its halls, and when: nobody is called away from that again.</summary>
+    private readonly Dictionary<EntityId, long> _hurried = [];
+
+    private void Hurry(MatchOrder order, params UnitState[] units)
+    {
+        foreach (UnitState unit in units)
+        {
+            _hurried[unit.Id] = _match.Tick;
+        }
+
+        Order(order, units);
+    }
 
     /// <summary>A dark hall learns nothing, so whoever hauls goes to the wheel first.</summary>
     private void LightGenerators()
@@ -136,26 +166,66 @@ internal sealed partial class ColonyPlayer
         {
             if (Hands(generator.Position).Take(2).ToArray() is { Length: 2 } pair)
             {
-                Order(MatchOrder.ForUnits(MatchOrderKind.StartGenerator, side, [pair[0].Id, pair[1].Id], generator.Id), pair);
+                Hurry(MatchOrder.ForUnits(MatchOrderKind.StartGenerator, side, [pair[0].Id, pair[1].Id], generator.Id), pair);
             }
         }
     }
 
-    /// <summary>What a study waits for is carried there from wherever it lies, as no line goes to a hall.</summary>
+    /// <summary>What a study waits for is carried there from wherever it lies, as no line goes to a hall, and so are the fuel of a Generator that runs out and what mends the wires.</summary>
     private void BringToHalls()
     {
+        DefinitionId mends = _match.Mode.Supply!.MendGoods.MaxBy(Stock);
+        foreach (BuildingState wire in Standing().Where(building => building is { Conditions.IsBroken: true, Definition.Value: "pylon" or "generator" }).ToArray())
+        {
+            Fetch(wire, mends, 1);
+        }
+
+        foreach (BuildingState site in Own().Where(building => building is { IsUnderConstruction: true, Definition.Value: "pylon" or "generator" }).ToArray())
+        {
+            foreach (GoodAmount due in DueAt(site))
+            {
+                Fetch(site, due.Good, 1);
+            }
+        }
+
+        foreach (BuildingState generator in Standing("generator").ToArray())
+        {
+            GoodAmounts held = _match.Stores!.HeldIn(_match.Stores.At(generator.Id)!.InTray!);
+            foreach (GoodAmount fuel in _match.ActiveRecipeOf(generator)?.Inputs.Where(input => held[input.Good] < 3) ?? [])
+            {
+                Fetch(generator, fuel.Good, Math.Min(2, 1 + held.Count));
+            }
+        }
+
         foreach (BuildingState hall in Standing(_hall.Value).ToArray())
         {
             foreach (GoodAmount due in _match.GoodsStudyWaitsFor(hall))
             {
-                int coming = People().Count(unit => _match.Stores!.AskOf(unit.Id) is { } ask && ask.To == hall.Id && ask.Good == due.Good);
-                BuildingStores? from = _match.Stores!.Buildings.Where(at => at.Side == side && at.Building != hall.Id && ((at.Depot is { } depot && _match.Stores.HeldIn(depot)[due.Good] > 0) || (at.OutTray is { } tray && _match.Stores.HeldIn(tray)[due.Good] > 0)))
-                    .MinBy(at => Distance(at.Position, hall.Position));
-                if (coming == 0 && from != null && Hands(from.Position).FirstOrDefault() is UnitState porter)
+                Fetch(hall, due.Good, 1);
+            }
+
+            // Without anything nice to eat or drink a crew learns at less than half speed.
+            GoodAmounts tray = _match.Stores!.HeldIn(_match.Stores.At(hall.Id)!.InTray!);
+            if (hall.Works.IsBigger && _match.CrewOf(hall) != null && _comforts.All(comfort => tray[comfort] == 0))
+            {
+                foreach (DefinitionId comfort in _comforts)
                 {
-                    Order(MatchOrder.Carry(side, [porter.Id], hall.Id, from.Building, due.Good), porter);
+                    Fetch(hall, comfort, 1);
                 }
             }
+        }
+    }
+
+    /// <summary>Has <paramref name="most"/> at once carry a Good to a building from the nearest store that has any.</summary>
+    private void Fetch(BuildingState to, DefinitionId good, int most)
+    {
+        LocalStores stores = _match.Stores!;
+        int coming = People().Count(unit => stores.AskOf(unit.Id) is { } ask && ask.To == to.Id && ask.Good == good);
+        BuildingStores? from = stores.Buildings.Where(at => at.Side == side && at.Building != to.Id && ((at.Depot is { } depot && stores.HeldIn(depot)[good] > 0) || (at.OutTray is { } tray && stores.HeldIn(tray)[good] > 0)))
+            .MinBy(at => Distance(at.Position, to.Position));
+        if (coming < most && from != null && Hands(from.Position).FirstOrDefault() is UnitState porter)
+        {
+            Hurry(MatchOrder.Carry(side, [porter.Id], to.Id, from.Building, good), porter);
         }
     }
 
@@ -212,8 +282,8 @@ internal sealed partial class ColonyPlayer
         }
     }
 
-    /// <summary>True when it can pay for a building of its path and still go on with its plan.</summary>
-    private bool CanSpare(DefinitionId building) => Own().Count(each => each.IsUnderConstruction) < MostSites
+    /// <summary>True when it can pay for a building of its path and still go on with its plan. In a Town the Parts for the next studies come before all that.</summary>
+    private bool CanSpare(DefinitionId building) => (Tier < 2 || Standing("parts_workshop").Any()) && Own().Count(each => each.IsUnderConstruction) < MostSites
         && _match.Definitions.GetBuilding(building).Cost.All(cost => Stock(cost.Good) - Own().Sum(site => DueAt(site)[cost.Good]) >= cost.Amount + 10);
 
     /// <summary>Has <paramref name="count"/> of a building that <paramref name="technology"/> opens, as near to <paramref name="near"/> as it goes.</summary>
@@ -255,7 +325,7 @@ internal sealed partial class ColonyPlayer
             }
         }
 
-        if (Knows("convoys") && _match.Fleet!.Lines.FirstOrDefault(line => line.Side == side && !line.IsConvoy) is CartLine single)
+        if (Knows("convoys") && _used.GetValueOrDefault("convoys") < 3 && _match.Fleet!.Lines.FirstOrDefault(line => line.Side == side && !line.IsConvoy) is CartLine single)
         {
             Use("convoys", MatchOrder.SetConvoy(side, single.Id, _match.Fleet.Rules.Convoy!.Departures[0]));
         }

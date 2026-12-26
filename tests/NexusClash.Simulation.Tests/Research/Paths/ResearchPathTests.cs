@@ -61,6 +61,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
         for (int minute = start; minute < end && !wanted.All(id => player.Learned.Any(each => each.Technology.Value == id)); minute += 5)
         {
             colony.RunFor(300f, _ => Assert.Null(colony.Match.FindGoodsError()));
+            output.WriteLine($"AT {minute + 5}: {player.State().ReplaceLineEndings(" ")}");
         }
 
         foreach ((DefinitionId technology, long tick) in player.Learned)
@@ -69,6 +70,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
         }
 
         output.WriteLine($"HALLS {string.Join("; ", colony.Match.Buildings.Where(building => building.Side == SideId.Cyan && building.Definition.Value is "study_hall" or "observatory" or "testing_range").Select(hall => $"{hall.Definition} site {hall.IsUnderConstruction} bigger {hall.Works.IsBigger} planned {hall.Works.Planned} crew {colony.Match.UnitsInside.Count(unit => unit.Inside == hall.Id)} {string.Join("<", colony.Match.WhyStopped(hall)?.Steps.Select(step => $"{step.Kind} {step.Good}") ?? [])}"))}");
+        output.WriteLine($"HALLTIME {name} {tier}: {player.HallTime}");
         output.WriteLine($"POWER {string.Join("; ", colony.Match.Buildings.Where(building => building.Side == SideId.Cyan && building.Definition.Value is "hq" or "elaran_hq" or "study_hall" or "generator" or "pylon").Select(each => $"{each.Definition}{(each.IsUnderConstruction ? " SITE" : "")}{(each.Conditions.IsBroken ? " BROKEN" : "")} {each.Position.X:0},{each.Position.Z:0}"))}");
         output.WriteLine($"USED {name} {tier}: {string.Join(", ", player.Used.Select(each => $"{each.Key} {each.Value}"))}");
         output.WriteLine($"STATE {player.State().ReplaceLineEndings(" ")} fighters {player.FighterCount}");

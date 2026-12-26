@@ -181,7 +181,7 @@ internal sealed partial class ColonyPlayer
         }
 
         bool isGeneratorOff(BuildingState building) => building.Definition == new DefinitionId("generator") && !net.Any(from => IsFed(from, building));
-        BuildingState? dark = Standing().FirstOrDefault(building => building.Definition != pylon && (isGeneratorOff(building)
+        BuildingState? dark = Standing().FirstOrDefault(building => building.Definition != pylon && (isGeneratorOff(building) || (building.Definition == _hall && !net.Any(from => IsFed(from, building)))
             || (_match.WhyStopped(building)?.Steps.Any(step => step.Kind is ReasonKind.NoPylonNear or ReasonKind.CutFromGenerator && step.At == building.Id) == true && !net.Any(from => IsFed(from, building)))));
         if (dark == null)
         {
