@@ -38,6 +38,8 @@ public sealed class GuestTests
         Assert.Equal(4, match.UnitsInsideOf(shelter).Count(unit => unit.Side == Cyan));
         Assert.Equal(4, OffersOf(match, Cyan).Lodgings.Single().Used);
         Assert.Equal(OrderRejection.HasGuests, TestMatches.Order(match, Orange, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Orange, shelter)).Rejection);
+        TestMatches.Order(match, Orange, MatchOrder.ForBuilding(MatchOrderKind.ReleaseCrew, Orange, shelter));
+        Assert.Equal(4, match.UnitsInsideOf(shelter).Count(unit => unit.Side == Cyan));
         match.StageWeather(WeatherPhase.Storm, secondsLeft: 5f);
         Assert.Equal(OrderRejection.HasGuests, TestMatches.Order(match, Orange, MatchOrder.EndDeal(Orange, OffersOf(match, Orange).Lodgings.Single().Id)).Rejection);
         Assert.True(TestMatches.RunUntil(match, () => TestWeather.Outside(match).Length == 4, 10f), "They never came out.");
