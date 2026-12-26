@@ -41,7 +41,11 @@ public sealed class WatchtowerTests
         GeneratedMap map = TestElevationMaps.TwoLevelMap();
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 1)
         {
-            Map = map, Mode = TestColonies.Mode, Environment = TestColonies.ForestWorld, Factions = [ShippedElarans.Id, ShippedElarans.Id], FogOfWar = true,
+            Map = map,
+            Mode = TestColonies.Mode,
+            Environment = TestColonies.ForestWorld,
+            Factions = [ShippedElarans.Id, ShippedElarans.Id],
+            FogOfWar = true,
         };
         Match match = new(settings, ShippedDefinitions.Create().ReachableBy([ShippedElarans.Id], [], TestColonies.Mode), TestMaps.Pathfinder(map.Terrain));
         Vector3 low = map.Terrain.OnGround(new Vector3(-6f, 0f, 12f));

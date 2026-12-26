@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using DotRecast.Recast;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Profiling;
 
@@ -169,5 +170,19 @@ public sealed partial class DotRecastPathfinder
                 _dirtyTiles.Add(z * _tilesX + x);
             }
         }
+    }
+
+    private void AddVolume(NavFootprint footprint, int area)
+    {
+        Vector2[] corners = footprint.Corners();
+        float[] verts = new float[corners.Length * 3];
+        for (int i = 0; i < corners.Length; i++)
+        {
+            verts[i * 3] = corners[i].X;
+            verts[i * 3 + 1] = footprint.Center.Y;
+            verts[i * 3 + 2] = corners[i].Y;
+        }
+
+        _geometry.AddConvexVolume(verts, footprint.Center.Y - FootprintDepth, footprint.Center.Y + FootprintRise, new RcAreaModification(area));
     }
 }
