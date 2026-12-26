@@ -3067,6 +3067,7 @@
             "Knowledge": 100,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["swing_crews", "waystations"],
+            "ForkPartner": "master_works",
             "Breakthrough": [
               {
                 "Kind": "OwnOfOneType",
@@ -3088,6 +3089,37 @@
                 "FaultPerMille": 330
               }
             ]
+          },
+          {
+            "Id": "master_works",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["swing_crews"],
+            "ForkPartner": "standard_patterns",
+            "Breakthrough": [
+              {
+                "Kind": "KeepCrew",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "KeepWorking",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "MasterWorks", "SpeedPerMille": 500, "Times": 2, "LearnSeconds": 120, "AwaySeconds": 60 }]
           },
           {
             "Id": "rough_tracks",

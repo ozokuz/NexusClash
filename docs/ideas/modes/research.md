@@ -290,9 +290,9 @@ She says it will be ready when it is ready.
 - **Tier:** III
 - **Needs:** Swing Crews, Standing Contracts
 - **Instead of:** Standard Patterns
-- **Does:** name one building of each type as the **Master's**. It works at half speed, and each piece it makes counts as two: for building, for comforts, for a Wonder and for sale.
+- **Does:** name one workshop of each type as the **Master's**. It works at half speed, and one of its crew learns there for two minutes. Then every batch makes twice the pieces out of the same Goods.
 - **Breakthrough:** let one crew work in the same building for ten minutes without a break.
-- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them. A new one starts from nothing.
+- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them: when they die, or when the others work on without them for a minute. A new one starts from nothing. Where nobody works in a workshop, its machine learns instead.
 
 ### Everburning Furnace
 

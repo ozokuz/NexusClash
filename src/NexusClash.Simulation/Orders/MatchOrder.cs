@@ -471,6 +471,9 @@ public sealed record MatchOrder(
     /// <summary>Everybody who carries, pulls or has nothing to do serves <paramref name="building"/> alone for a while.</summary>
     public static MatchOrder Rush(SideId side, EntityId building) => ForBuilding(MatchOrderKind.Rush, side, building);
 
+    /// <summary>Names <paramref name="building"/> the Master's of its type, in place of any other, or takes the name away.</summary>
+    public static MatchOrder NameMaster(SideId side, EntityId building, bool isNamed) => ForBuilding(MatchOrderKind.NameMaster, side, building, isNamed ? 1 : 0);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

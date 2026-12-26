@@ -15,8 +15,8 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// What research lets the player do with a building, authored in know_how_bar.tscn: whom it shares a crew with, what lies on its shelf, the lock of a wheel, the pressure of a boiler, and
-/// the bell for a Rush Order. Whoever sees a building reads how it works; only its player has the controls.
+/// What research lets the player do with a building, authored in know_how_bar.tscn: whom it shares a crew with, what lies on its shelf, the lock of a wheel, the pressure of a boiler, the
+/// bell for a Rush Order, and the name of the Master's. Whoever sees a building reads how it works; only its player has the controls.
 /// </summary>
 public sealed partial class KnowHowBar : VBoxContainer
 {
@@ -30,6 +30,7 @@ public sealed partial class KnowHowBar : VBoxContainer
     [Export] private UiButton _lockButton = null!;
     [Export] private UiButton _pressureButton = null!;
     [Export] private UiButton _rushButton = null!;
+    [Export] private UiButton _masterButton = null!;
 
     /// <summary>What the list of partners offers, below its first line, which is for none.</summary>
     private readonly List<EntityId> _partners = [];
@@ -43,6 +44,7 @@ public sealed partial class KnowHowBar : VBoxContainer
     public UiButton LockButton => _lockButton;
     public UiButton PressureButton => _pressureButton;
     public UiButton RushButton => _rushButton;
+    public UiButton MasterButton => _masterButton;
 
     /// <summary>The buildings it offers to share a crew with.</summary>
     public IReadOnlyList<EntityId> Partners => _crewRow.Visible ? _partners : [];
@@ -75,6 +77,13 @@ public sealed partial class KnowHowBar : VBoxContainer
             Body = $"For {KnowHowText.Clock(Rule<RushOrders>()?.Seconds ?? 0)} all your haulers, Carts and idle Workers serve only this, and take what it needs even from your other buildings.",
             Warning = _rushButton.Interactable ? null : "Again after the next Storm",
         });
+        UiKit.AddTooltip(_masterButton, () => new TooltipContent
+        {
+            Title = IsMasters ? "Take the Master's sign down" : "Name it the Master's",
+            Body = Rule<MasterWorks>() is MasterWorks rule
+                ? $"One of each type. It works at {rule.SpeedPerMille / 10}% speed, and after {KnowHowText.Clock(rule.LearnSeconds)} of work one of the crew makes {rule.Times} pieces of what others make one of. The skill is theirs alone, and leaves with them."
+                : string.Empty,
+        });
         _shelf.GetPopup().HideOnCheckableItemSelection = false;
         _shelf.GetPopup().IndexPressed += OnShelfPicked;
     }
@@ -106,7 +115,10 @@ public sealed partial class KnowHowBar : VBoxContainer
         UiKit.SetActive(_rushButton, record != null && building.KnowHow?.RushSeconds == null && Rule<RushOrders>() != null
             && (building.StoreFor(StoreRole.Site) ?? building.StoreFor(StoreRole.InTray) ?? building.StoreFor(StoreRole.Bill)) != null);
         _rushButton.Interactable = match?.LastView?.SideOf(building.Side)?.Research?.Notes?.HasRushed == false;
-        UiKit.SetActive(_buttons, _lockButton.Visible || _pressureButton.Visible || _rushButton.Visible);
+        UiKit.SetActive(_masterButton, isFinished && record != null && (IsMasters || (Rule<MasterWorks>() != null && match!.Definitions!.IsWorkshop(building.Definition))));
+        _masterButton.Text = IsMasters ? "No longer the Master's" : "Name it the Master's";
+        _masterButton.ThemeTypeVariation = IsMasters ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        UiKit.SetActive(_buttons, _lockButton.Visible || _pressureButton.Visible || _rushButton.Visible || _masterButton.Visible);
         UiKit.SetActive(this, status.Length > 0 || _crewRow.Visible || _shelf.Visible || _buttons.Visible);
     }
 
@@ -129,6 +141,10 @@ public sealed partial class KnowHowBar : VBoxContainer
     /// <summary>Connected to the bell.</summary>
     public void OnRushPressed() => Give(building => MatchOrder.Rush(building.Side, building.Id));
 
+    /// <summary>Connected to the sign of the Master's.</summary>
+    public void OnMasterPressed() => Give(building => MatchOrder.NameMaster(building.Side, building.Id, !IsMasters));
+
+    private bool IsMasters => _building?.KnowHow?.MasterPercent != null;
     private bool IsLocked => _building?.KnowHow?.IsLocked == true;
     private bool WantsRed => _building?.KnowHow?.Pressure?.WantsRed == true;
 

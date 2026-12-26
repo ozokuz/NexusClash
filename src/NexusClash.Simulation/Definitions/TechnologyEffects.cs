@@ -53,6 +53,17 @@ public sealed record StandardPatterns(ValueList<DefinitionId> Materials, int Cop
         Require(target == CardTargetKind.OwnSide && Materials.Count > 0 && Copies > 0 && KitBuilders > 0 && FaultPerMille is > 0 and < 1000, owner);
 }
 
+/// <summary>The Side may name one workshop of each type the Master's (Match.Masters.cs).</summary>
+/// <param name="SpeedPerMille">How fast it works from then on, in thousandths.</param>
+/// <param name="Times">How many pieces a master makes of what others make one of.</param>
+/// <param name="LearnSeconds">How long somebody works there until they are the master.</param>
+/// <param name="AwaySeconds">For how long others can work there without the master before the skill is gone.</param>
+public sealed record MasterWorks(int SpeedPerMille, int Times, int LearnSeconds, int AwaySeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && SpeedPerMille > 0 && Times > 1 && LearnSeconds >= 0 && AwaySeconds > 0, owner);
+}
+
 /// <summary>No more than <paramref name="Most"/> Carts of the Side may be on the road at once: the others wait in their yards.</summary>
 public sealed record LimitCarts(int Most) : CardEffect
 {

@@ -769,4 +769,7 @@ public enum OrderRejection : ushort
 
     /// <summary>A charge goes only beside a rock that it can blow up; a ridge or a Cliff is too large for it.</summary>
     NeedsRock = 733,
+
+    /// <summary>A master makes Goods of other Goods: nothing else can be named the Master's.</summary>
+    NoMastersPlace = 734,
 }

@@ -359,6 +359,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>For a while everybody who carries, pulls or has nothing to do serves building Target alone.</summary>
     Rush = 414,
+
+    /// <summary>The workshop Target is the Master's of its type with Value 1, and no longer with 0.</summary>
+    NameMaster = 430,
 }
 
 /// <summary>

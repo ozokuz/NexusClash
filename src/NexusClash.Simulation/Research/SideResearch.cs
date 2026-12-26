@@ -34,6 +34,9 @@ internal sealed partial class SideResearch(ResearchTree tree)
     /// <summary>How it builds after patterns; null while it doesn't.</summary>
     public StandardPatterns? Patterns { get; private set; }
 
+    /// <summary>What it knows of masters; null while it doesn't.</summary>
+    public MasterWorks? Masters { get; private set; }
+
     /// <summary>What was last worked out of what the match shows it, and from which facts. No part of the state: it follows from the match.</summary>
     public (int Facts, TechnologySet Shown)? Shown { get; set; }
 
@@ -125,6 +128,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
     {
         Effects = [.. tree.EffectsOf(Known)];
         Patterns = Effects.OfType<StandardPatterns>().FirstOrDefault();
+        Masters = Effects.OfType<MasterWorks>().FirstOrDefault();
         EmptyDepositPerMille = Effects.OfType<DigEmptyDeposits>().Select(dig => dig.SpeedPerMille).DefaultIfEmpty().Max();
     }
 }

@@ -309,6 +309,7 @@ public static class OrderRejectionText
             OrderRejection.OtherWayQueued => "The other way at that fork is in your queue",
             OrderRejection.NotAStudyBuilding => "Nobody can study there",
             OrderRejection.QueueUnchanged => "That changes nothing in the queue",
+            OrderRejection.NoMastersPlace => "Only a workshop that makes Goods of other Goods can be the Master's",
             OrderRejection.CannotShareCrew => "One crew can't serve both: they must stand close together and make things, both with people or both without",
             OrderRejection.NothingToSet => "That building has nothing to lock and no pressure to set",
             OrderRejection.NotAConvoy => "Only a convoy can be escorted: have the Carts of its line leave together first",
@@ -339,7 +340,7 @@ public static class OrderRejectionText
             or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine
             or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate or MatchOrderKind.Study or MatchOrderKind.StopStudy or MatchOrderKind.ShareCrew
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
-            or MatchOrderKind.Rush => "Cannot control an enemy building",
+            or MatchOrderKind.NameMaster or MatchOrderKind.Rush => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

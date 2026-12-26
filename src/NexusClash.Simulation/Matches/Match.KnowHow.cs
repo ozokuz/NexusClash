@@ -16,6 +16,11 @@ public sealed partial class Match
     private void TickKnowHow(BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        if (building.KnowHow.IsMasters)
+        {
+            TickMaster(building);
+        }
+
         if (record.KnowHow?.Pit is PitRecord pit)
         {
             TickPit(building, pit);
@@ -62,5 +67,6 @@ public sealed partial class Match
     {
         Untie(building);
         building.KnowHow.FaultAt = EntityId.None;
+        DropMaster(building);
     }
 }

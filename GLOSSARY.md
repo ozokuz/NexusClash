@@ -1363,6 +1363,10 @@ _Avoid_: bomb, mine, dynamite
 How a **Side** builds more of a type that it has two of: for plain materials only, from a **kit** that one Worker puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
 _Avoid_: Blueprint, template, clone
 
+**Master's**:
+The one workshop of its type where a **Side** has a master: slow, but each batch makes twice the pieces out of the same **Goods**. The master is one **Worker** of its crew, who first has to learn there.
+_Avoid_: Quality, masterpiece, expert
+
 **Waystation**:
 A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
 _Avoid_: Depot, outpost, relay

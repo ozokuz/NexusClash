@@ -118,7 +118,9 @@ public sealed partial class Match
         bool looksForGoods = research.Wants(DeedKind.StandWithoutGoods);
         bool looksForPower = research.Wants(DeedKind.WorkWithoutGenerators);
         bool looksForTypes = research.Wants(DeedKind.OwnOfOneType);
-        if (!looksForGoods && !looksForPower && !looksForTypes)
+        bool looksForCrews = research.Wants(DeedKind.KeepCrew);
+        bool looksForWork = research.Wants(DeedKind.KeepWorking);
+        if (!looksForGoods && !looksForPower && !looksForTypes && !looksForCrews && !looksForWork)
         {
             return;
         }
@@ -142,6 +144,16 @@ public sealed partial class Match
                 most = SimMath.Max(most, types[building.Definition]);
             }
 
+            if (looksForWork && building.AutomaticFactory != null && building.Works.HasWorked)
+            {
+                NoteDeed(side, DeedKind.KeepWorking, of: building.Id.Value);
+            }
+
+            if (looksForCrews && building.AutomaticFactory != null && CrewOf(building) != null && WorkSpeedOf(building) > 0f && CrewMarkOf(building) is int crew and not 0)
+            {
+                NoteDeed(side, DeedKind.KeepCrew, of: crew);
+            }
+
             burns |= IsGenerator(building) && building.Power.IsLit;
             withPower += looksForPower && PowerWantedBy(building) > 0 && WorkSpeedOf(building) > 0f ? 1 : 0;
         }
@@ -149,6 +161,23 @@ public sealed partial class Match
         NoteDeed(side, DeedKind.StandWithoutGoods, withoutGoods);
         NoteDeed(side, DeedKind.OwnOfOneType, most);
         NoteDeed(side, DeedKind.WorkWithoutGenerators, burns ? 0 : withPower);
+    }
+
+    /// <summary>A number for these very people in this building, those out for a meal among them; 0 when nobody belongs there.</summary>
+    private int CrewMarkOf(BuildingState building)
+    {
+        int mark = 0;
+        foreach (UnitState unit in _unitsInside)
+        {
+            mark = unit.Inside == building.Id && unit.IsOfCrew ? unchecked(mark + (unit.Id.Value * 7919)) : mark;
+        }
+
+        foreach (UnitState unit in _units)
+        {
+            mark = unit.NeedTrip is NeedTrip trip && trip.Crew == building.Id ? unchecked(mark + (unit.Id.Value * 7919)) : mark;
+        }
+
+        return mark == 0 ? 0 : unchecked((mark * 31) + building.Id.Value);
     }
 
     /// <summary>Who did it when a Storm damages a building; a Side is its number plus one.</summary>

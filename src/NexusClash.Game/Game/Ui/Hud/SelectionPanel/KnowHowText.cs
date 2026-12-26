@@ -37,6 +37,11 @@ public static class KnowHowText
             lines.Add(building.IsUnderConstruction == true ? "Comes as a kit: one Worker is enough" : "Built after a pattern: a fault in one of its type stops all");
         }
 
+        if (now.MasterPercent is int skill)
+        {
+            lines.Add(now.HasMaster ? "The Master's: slow, and twice the pieces" : skill >= 100 ? "The Master's: waits for its master" : $"The Master's: somebody learns, {skill}%");
+        }
+
         if (now.SecondsToFallIn is int left)
         {
             lines.Add($"Nothing holds it up: it falls in in {Clock(left)}");

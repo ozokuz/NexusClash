@@ -4,11 +4,13 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/swing_sign.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/rush_sign.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/pattern_kit.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/master_sign.tscn" id="5"]
 
-[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_kit", "_kitSide")]
+[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_master", "_kit", "_kitSide")]
 script = ExtResource("1")
 _swing = NodePath("Swing")
 _rush = NodePath("Rush")
+_master = NodePath("Master")
 _kit = NodePath("Kit")
 _kitSide = NodePath("Kit/Model/SideColor")
 
@@ -16,6 +18,9 @@ _kitSide = NodePath("Kit/Model/SideColor")
 visible = false
 
 [node name="Rush" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="Master" parent="." instance=ExtResource("5")]
 visible = false
 
 [node name="Kit" parent="." instance=ExtResource("4")]

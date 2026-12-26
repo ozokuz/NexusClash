@@ -29,5 +29,6 @@ Tier = 2
 Knowledge = 100
 Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
 Needs = PackedStringArray("swing_crews", "waystations")
+ForkPartner = "master_works"
 Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]
