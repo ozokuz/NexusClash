@@ -30,6 +30,7 @@ public enum MapHalves
     West = 8,
 }
 
+/// <summary>Which places lie in <see cref="MapHalves"/>.</summary>
 public static class MapHalvesExtensions
 {
     /// <summary>True when <paramref name="place"/> lies in one of these halves. The line in the middle is in none.</summary>
