@@ -3136,7 +3136,7 @@
               "Cells": 14,
               "ClearCells": 2,
               "UnfairPerMille": 150,
-              "LeastWayPerMille": 200,
+              "LeastWayPerMille": 300,
               "MostWayPerMille": 600,
               "LeastSpacing": 20,
               "IsClosed": true

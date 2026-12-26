@@ -45,7 +45,7 @@ public sealed partial class ArenaHudController
     private void PlaceGladeCard()
     {
         Rect2 above = _eventCard.GetGlobalRect();
-        MoveTo(_gladeCard, _eventCard.Visible ? new Vector2(above.Position.X, above.End.Y + EffectsGap) : above.Position);
+        MoveTo(_gladeCard, _eventCard.Visible ? new Vector2(above.Position.X, above.End.Y + EffectsGap) : BelowStockpileBar(above.Position, _gladeCard));
     }
 
     private void HearGlade(TickEvent news)

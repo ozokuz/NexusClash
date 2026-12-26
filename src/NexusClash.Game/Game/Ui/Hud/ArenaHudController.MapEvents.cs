@@ -34,7 +34,7 @@ public sealed partial class ArenaHudController
             Title = "Map events",
             Body = "What can happen on the Map in this match, and what already did.",
         });
-        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel })
+        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel })
         {
             panel.ItemRectChanged += PlaceEventCard;
             panel.VisibilityChanged += PlaceEventCard;
@@ -66,7 +66,14 @@ public sealed partial class ArenaHudController
     {
         _eventCard.HasRoom = !_market.GoodPanel.Panel.Visible && !_gladeCard.Visible;
         Vector2 corner = _deals.Panel.GetGlobalRect().Position;
-        MoveTo(_eventCard, DealsArea() is Rect2 area ? new Vector2(corner.X, area.End.Y + EffectsGap) : corner);
+        MoveTo(_eventCard, BelowStockpileBar(DealsArea() is Rect2 area ? new Vector2(corner.X, area.End.Y + EffectsGap) : corner, _eventCard));
+    }
+
+    /// <summary><paramref name="corner"/>, or lower where a tall Stockpile bar would lie over <paramref name="card"/>: with many Goods it takes several rows.</summary>
+    private Vector2 BelowStockpileBar(Vector2 corner, Control card)
+    {
+        Rect2 bar = _stockpileBar.Panel.GetGlobalRect();
+        return _stockpileBar.Panel.Visible && bar.Position.X < corner.X + card.Size.X ? corner with { Y = Mathf.Max(corner.Y, bar.End.Y + EffectsGap) } : corner;
     }
 
     private void HearRumour(MapEventView rumour)
