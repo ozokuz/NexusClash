@@ -20,7 +20,7 @@ namespace NexusClash.Tests.Entities.Units;
 [TestSuite]
 public sealed class UnitSceneTests
 {
-    private static readonly string[] _heldInFront = ["Visor", "Cannon", "Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb", "Gear", "GearSideColor"];
+    private static readonly string[] _heldInFront = ["Visor", "Cannon", "Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb", "Gear", "GearSideColor", "GearLamp"];
 
     [TestCase]
     [RequireGodotRuntime]

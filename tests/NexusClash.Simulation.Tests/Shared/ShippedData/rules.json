@@ -46,7 +46,6 @@
       "SightRange": 14,
       "Weapon": { "Damage": 40, "Interval": 2, "Range": 2 },
       "InteractionReach": 1.25,
-      "Radius": 0.9,
       "Height": 4.8
     },
     {
@@ -55,8 +54,7 @@
       "Speed": 3.2,
       "SightRange": 16,
       "Weapon": { "Damage": 14, "Interval": 1.2, "Range": 1.2, "PicksTargets": true, "Charge": { "EngageRange": 5, "Leash": 10 } },
-      "InteractionReach": 1.25,
-      "Radius": 0.3
+      "InteractionReach": 1.25
     },
     {
       "Id": "weaver",
@@ -65,10 +63,9 @@
       "SightRange": 12,
       "Weapon": { "Damage": 28, "Interval": 1.4, "Range": 1.6 },
       "InteractionReach": 1.25,
-      "Radius": 0.8,
       "Height": 1.9
     },
-    { "Id": "storm_cloud", "MaxHp": 300, "Speed": 2.4, "SightRange": 8, "InteractionReach": 1.25, "Radius": 0.8, "Height": 1 },
+    { "Id": "storm_cloud", "MaxHp": 300, "Speed": 2.4, "SightRange": 8, "InteractionReach": 1.25, "Height": 1 },
     {
       "Id": "standing_dead",
       "MaxHp": 90,

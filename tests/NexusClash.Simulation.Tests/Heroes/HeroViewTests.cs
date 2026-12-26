@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -222,11 +221,10 @@ public sealed class HeroViewTests
     }
 
     [Fact]
-    public void HeroesAreThreeQuartersOfACellWideAndOtherUnitsOfASideAtMostHalf()
+    public void HeroesAreThreeQuartersOfACellWideAndOtherUnitsAtMostHalf()
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        HashSet<DefinitionId> creatures = [.. shipped.Modes.SelectMany(mode => mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Units)];
-        foreach (UnitRecord unit in shipped.Units.Where(unit => !creatures.Contains(unit.Id)))
+        foreach (UnitRecord unit in shipped.Units)
         {
             Assert.True(TestHeroes.IsHeroBody(shipped, unit) ? unit.Radius == 0.375f : unit.Radius <= 0.25f, $"{unit.Id} is {unit.Radius * 2f} m wide.");
         }

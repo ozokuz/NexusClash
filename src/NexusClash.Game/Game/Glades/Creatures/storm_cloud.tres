@@ -7,11 +7,11 @@
 script = ExtResource("1")
 Id = "storm_cloud"
 DisplayName = "Lost storm"
-Description = "A small cloud that was kept in a pen for too long and wants to go home. It does one thing at a time, which stands below."
+Description = "Drifts to the tallest building near its pen, and what is beside it stands still while it stays. It attacks nobody and is gone when its time is over."
 MaxHp = 300
 Speed = 2.4
 SightRange = 8.0
 InteractionReach = 1.25
-Radius = 0.8
+Radius = 0.25
 Height = 1.0
 Scene = ExtResource("storm_cloud")

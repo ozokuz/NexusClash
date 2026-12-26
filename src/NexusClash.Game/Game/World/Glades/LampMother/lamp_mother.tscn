@@ -13,7 +13,7 @@ height = 4.8
 [node name="LampMother" instance=ExtResource("1")]
 
 [node name="MoveToTarget" parent="." index="0"]
-_radius = 0.9
+_radius = 0.25
 _height = 4.8
 
 [node name="HitBody" parent="." index="1"]
@@ -31,26 +31,24 @@ scale = Vector3(3, 0.015, 3)
 [node name="HealthBarAnchor" parent="Visuals" index="2"]
 position = Vector3(0, 5.4, 0)
 
-[node name="Body" type="Node3D" parent="Visuals"]
+[node name="Model" parent="Visuals" instance=ExtResource("2")]
 
-[node name="Model" parent="Visuals/Body" instance=ExtResource("2")]
-
-[node name="LegsA" type="Node3D" parent="Visuals/Body"]
+[node name="LegsA" type="Node3D" parent="Visuals"]
 position = Vector3(0, 3.95, 0)
 
-[node name="Model" parent="Visuals/Body/LegsA" instance=ExtResource("3")]
+[node name="Model" parent="Visuals/LegsA" instance=ExtResource("3")]
 position = Vector3(0, -3.95, 0)
 
-[node name="LegsB" type="Node3D" parent="Visuals/Body"]
+[node name="LegsB" type="Node3D" parent="Visuals"]
 position = Vector3(0, 3.95, 0)
 
-[node name="Model" parent="Visuals/Body/LegsB" instance=ExtResource("4")]
+[node name="Model" parent="Visuals/LegsB" instance=ExtResource("4")]
 position = Vector3(0, -3.95, 0)
 
-[node name="LampPoint" type="Marker3D" parent="Visuals/Body"]
+[node name="LampPoint" type="Marker3D" parent="Visuals"]
 position = Vector3(0, 3.45, 2.2)
 
-[node name="WalkingLegs" type="Node" parent="Visuals/Body" node_paths=PackedStringArray("_legsA", "_legsB")]
+[node name="WalkingLegs" type="Node" parent="Visuals" node_paths=PackedStringArray("_legsA", "_legsB")]
 script = ExtResource("legs")
 _legsA = NodePath("../LegsA")
 _legsB = NodePath("../LegsB")

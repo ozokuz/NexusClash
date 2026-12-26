@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "lamp_mother"
 DisplayName = "Lamp Mother"
-Description = "As tall as an old pine, with a lamp where a face should be. She does one thing at a time, which stands below."
+Description = "Comes home to her Glade when its clock runs out, and goes after whoever took something out of her nest. Whoever warms her lamp instead has a friend."
 MaxHp = 900
 Speed = 2.0
 SightRange = 14.0
@@ -15,6 +15,6 @@ InteractionReach = 1.25
 WeaponDamage = 40
 AttackInterval = 2.0
 AttackRange = 2.0
-Radius = 0.9
+Radius = 0.25
 Height = 4.8
 Scene = ExtResource("lamp_mother")

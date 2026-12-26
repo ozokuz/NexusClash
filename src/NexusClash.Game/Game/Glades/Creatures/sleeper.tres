@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "sleeper"
 DisplayName = "Sleeper"
-Description = "Came to hear the song, some time ago. They do one thing at a time, which stands below."
+Description = "Came to hear the song some time ago, and listens. They do nothing else, and lie down when the mushrooms burn."
 MaxHp = 80
 Speed = 2.8
 SightRange = 4.0

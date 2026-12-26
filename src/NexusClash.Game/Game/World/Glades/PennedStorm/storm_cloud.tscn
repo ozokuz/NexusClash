@@ -10,7 +10,7 @@ height = 1
 [node name="StormCloud" instance=ExtResource("1")]
 
 [node name="MoveToTarget" parent="." index="0"]
-_radius = 0.8
+_radius = 0.25
 _height = 1
 
 [node name="HitBody" parent="." index="1"]

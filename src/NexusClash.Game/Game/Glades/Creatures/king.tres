@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "king"
 DisplayName = "King Osbert the Only"
-Description = "Rules this Glade, twelve subjects and a long list of laws. He does one thing at a time, which stands below."
+Description = "Stays in his Glade and wants something from everybody. Refuse him and, where there is war, he attacks whoever comes near."
 MaxHp = 150
 Speed = 1.8
 SightRange = 10.0

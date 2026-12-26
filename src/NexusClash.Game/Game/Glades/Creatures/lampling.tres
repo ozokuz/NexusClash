@@ -18,6 +18,6 @@ AttackRange = 1.2
 PicksTargets = true
 EngageRange = 5.0
 EngageLeash = 10.0
-Radius = 0.3
+Radius = 0.25
 Height = 1.4
 Scene = ExtResource("lampling")

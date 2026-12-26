@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "weaver"
 DisplayName = "Weaver"
-Description = "As wide as a hut and very patient. She does one thing at a time, which stands below."
+Description = "Sits in her web until somebody attacks her, robs her or lets her go hungry. Then she comes out, and whoever is near her has to wait or fight."
 MaxHp = 600
 Speed = 2.6
 SightRange = 12.0
@@ -15,6 +15,6 @@ InteractionReach = 1.25
 WeaponDamage = 28
 AttackInterval = 1.4
 AttackRange = 1.6
-Radius = 0.8
+Radius = 0.25
 Height = 1.9
 Scene = ExtResource("weaver")

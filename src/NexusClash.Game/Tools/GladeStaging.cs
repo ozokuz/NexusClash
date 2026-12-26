@@ -102,11 +102,11 @@ internal static class GladeStaging
         nav.Hud.GladeCard.Refresh();
     }
 
-    /// <summary>The Glade closest to the HQ of <paramref name="side"/>.</summary>
-    public static GladeView NearestTo(MatchController match, SideId side)
+    /// <summary>The Glade with <paramref name="danger"/> closest to the HQ of <paramref name="side"/>.</summary>
+    public static GladeView NearestTo(MatchController match, SideId side, GladeDanger danger = GladeDanger.Quiet)
     {
         Vector3 hq = match.GetHq(side)!.GlobalPosition;
-        return match.LastView!.Glades!.All.MinBy(glade => glade.Position.ToGodot().DistanceSquaredTo(hq))!;
+        return match.LastView!.Glades!.All.Where(glade => glade.Danger == danger).MinBy(glade => glade.Position.ToGodot().DistanceSquaredTo(hq))!;
     }
 
     public static GladeView Find(MatchController match, GladeView glade) => match.LastView!.Glades!.Find(glade.Id)!;
@@ -148,8 +148,8 @@ internal static class GladeStaging
     /// <summary>Waits for the first call of Short Economy, and sends a party of each Side; with <paramref name="isTurn"/> until that of Cyan can choose.</summary>
     public static GladeView StageCall(MatchController match, bool isTurn)
     {
-        RunUntil(match, () => match.LastView!.Glades!.All.Any(each => each.Call != null), 300);
-        GladeView glade = match.LastView!.Glades!.All.First(each => each.Call != null);
+        RunUntil(match, () => match.LastView!.Glades!.All.Any(each => each is { Call: not null, Danger: GladeDanger.Quiet }), 900);
+        GladeView glade = match.LastView!.Glades!.All.First(each => each is { Call: not null, Danger: GladeDanger.Quiet });
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
             MatchStaging.SetGoods(match, side, [new GoodAmount(new DefinitionId("planks"), 60), new GoodAmount(new DefinitionId("tools"), 20)]);
@@ -169,13 +169,13 @@ internal static class GladeStaging
         return Find(match, glade);
     }
 
-    private static Vector3 EdgeOf(MatchController match, SideId side, GladeView glade)
+    public static Vector3 EdgeOf(MatchController match, SideId side, GladeView glade)
     {
         Vector3 middle = glade.Position.ToGodot();
         return middle + ((match.GetHq(side)!.GlobalPosition - middle) with { Y = 0f }).Normalized() * ((glade.Size.X * 0.5f) + 2f);
     }
 
-    private static void RunUntil(MatchController match, Func<bool> isThere, int seconds)
+    public static void RunUntil(MatchController match, Func<bool> isThere, int seconds)
     {
         for (int second = 0; second < seconds && !isThere(); second++)
         {

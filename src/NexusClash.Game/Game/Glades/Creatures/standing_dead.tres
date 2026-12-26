@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "standing_dead"
 DisplayName = "Standing dead"
-Description = "A soldier who waits for somebody to read their name, and is too polite to lie down. They do one thing at a time, which stands below."
+Description = "Stand in the doors of the nearest base for a while after each Storm, and work stops there. Woken by the bell, they guard their Glade instead."
 MaxHp = 90
 Speed = 2.0
 SightRange = 8.0

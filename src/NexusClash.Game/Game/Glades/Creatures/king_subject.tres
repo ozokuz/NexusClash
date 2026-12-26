@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "king_subject"
 DisplayName = "Subject"
-Description = "Has a fence post, and orders to use it. They do one thing at a time, which stands below."
+Description = "Stands beside the King and does as he does. Attack one of them and they all answer."
 MaxHp = 80
 Speed = 2.8
 SightRange = 8.0

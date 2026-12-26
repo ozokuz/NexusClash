@@ -54,6 +54,13 @@ public sealed partial class Match
         return glade.Id;
     }
 
+    /// <summary>Puts <paramref name="content"/> into a Glade nobody has opened, whatever was drawn for it, for a test or a screenshot.</summary>
+    public void StageGlade(EntityId glade, DefinitionId content)
+    {
+        GladeState closed = FindGlade(glade) is GladeState { IsOpen: false } found ? found : throw new System.InvalidOperationException($"No closed Glade {glade}.");
+        closed.Stage(GladeRules!.Get(content).Id);
+    }
+
     private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
     {
         GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };
