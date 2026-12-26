@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PartsProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Glades/PropPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/kettle_spring.tscn" id="2"]
+
+[sub_resource type="Resource" id="part_0"]
+script = ExtResource("part")
+Path = NodePath("Model/Water")
+Until = PackedStringArray("bottle")
+
+[sub_resource type="Resource" id="part_1"]
+script = ExtResource("part")
+Path = NodePath("Model/Bathhouse")
+From = PackedStringArray("bathhouse")
+
+[sub_resource type="Resource" id="part_2"]
+script = ExtResource("part")
+Path = NodePath("Model/Pipe")
+From = PackedStringArray("pipe")
+
+[node name="KettleSpringProp" type="Node3D"]
+script = ExtResource("1")
+_parts = [SubResource("part_0"), SubResource("part_1"), SubResource("part_2")]
+
+[node name="Model" parent="." instance=ExtResource("2")]

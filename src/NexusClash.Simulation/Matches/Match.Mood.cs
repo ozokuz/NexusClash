@@ -204,6 +204,12 @@ public sealed partial class Match
             }
         }
 
+        if (BathsOf(side) is (> 0 and int places, int bathers) && places * 100 >= bathers * rules.ReachedPercent)
+        {
+            had += HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.Baths, 0, null, places, bathers));
+        }
+
         if (mood.IsDull)
         {
             had -= rules.DullFoodCost * HalvesPerComfort;
@@ -276,6 +282,13 @@ public sealed partial class Match
         }
 
         return count;
+    }
+
+    /// <summary>For how many people the baths of <paramref name="side"/> have places, and how many people it has.</summary>
+    private (int Places, int People) BathsOf(SideId side)
+    {
+        int places = _buildings.Where(building => building.Side == side && building.IsOperational).Sum(building => Definitions.GetBuilding(building.Definition).BathPlaces);
+        return (places, places == 0 ? 0 : EveryUnit().Count(unit => unit.Side == side && unit.IsAlive && unit.Hero == null));
     }
 
     /// <summary>How many homes <paramref name="side"/> has that can be made something, and how many of them are made <paramref name="kind"/>.</summary>

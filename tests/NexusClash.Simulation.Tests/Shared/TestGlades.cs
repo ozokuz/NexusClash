@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -21,11 +22,32 @@ internal static class TestGlades
     public static readonly DefinitionId Strip = new("strip");
     public static readonly Vector3 Middle = new(6f, 0f, 0f);
 
-    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes)
+    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes) => BeginWith(WarmStove, fogOfWar, cover, faction, changes);
+
+    /// <summary>The same with <paramref name="content"/> in place of the Warm Stove.</summary>
+    public static Match BeginWith(DefinitionId content, bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes)
     {
         Match match = TestColonies.Begin(faction, fogOfWar: fogOfWar, changes: changes);
-        match.AddGlade(Middle, WarmStove, cover ?? Thicket);
+        match.AddGlade(Middle, content, cover ?? Thicket);
         return match;
+    }
+
+    /// <summary>Cyan opens the first Glade, brings all that <paramref name="choice"/> costs into a Camp and gives that answer. Returns the Camp.</summary>
+    public static EntityId Answer(Match match, DefinitionId choice)
+    {
+        GladeChoiceRecord asked = match.ContentOf(match.Glades[0]).Find(choice)!;
+        EntityId[] crew = Workers(match, SideId.Cyan, SimMath.Max(3, asked.Crew));
+        CutIn(match, SideId.Cyan, crew);
+        EntityId camp = AddCamp(match, SideId.Cyan);
+        Assert.Equal(OrderRejection.None, Choose(match, SideId.Cyan, camp, choice));
+        foreach (GoodAmount price in match.PriceOf(asked))
+        {
+            Bring(match, camp, price.Good, price.Amount);
+        }
+
+        Crew(match, SideId.Cyan, camp, crew[..asked.Crew]);
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Count > 0, asked.Seconds + 10f), "The answer was never given.");
+        return camp;
     }
 
     /// <summary>The first Glade as <paramref name="viewer"/> knows it, a Spectator for null.</summary>

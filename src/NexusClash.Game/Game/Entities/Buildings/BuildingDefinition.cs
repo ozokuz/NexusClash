@@ -114,6 +114,9 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int ShelfRows { get; set; }
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     [Export] public int ShelfBatch { get; set; }
+
+    /// <summary>For how many people it is a comfort that never runs out.</summary>
+    [Export] public int BathPlaces { get; set; }
     /// <summary>How many of what is used on its Side's Units, such as Maintenance Kits, it keeps for each batch its tray is sized for; 0 for none.</summary>
     [Export] public int CareBatch { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
@@ -242,6 +245,7 @@ public sealed partial class BuildingDefinition : Resource
         HeapRoom = HeapRoom,
         FoodRoom = FoodRoom,
         ShelfRows = ShelfRows,
+        BathPlaces = BathPlaces,
         ShelfBatch = ShelfBatch,
         CareBatch = CareBatch,
         IsCartYard = IsCartYard,

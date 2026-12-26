@@ -63,4 +63,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>Somebody from a Glade lives on the steps of the HQ and complains, until there is one more home.</summary>
     Guest = 15,
+
+    /// <summary>There are baths for <see cref="MoodCause.Amount"/> of the <see cref="MoodCause.OutOf"/> people, which is a comfort.</summary>
+    Baths = 112,
 }

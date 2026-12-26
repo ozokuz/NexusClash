@@ -8,7 +8,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Events;
 
 /// <summary>What contests and rewards may ask of the match and do to it (Match.EventHost.cs). Whatever a new one needs is added here, so that none of them reaches into the match by itself.</summary>
-internal interface IEventHost
+internal partial interface IEventHost
 {
     long Tick { get; }
 

@@ -1080,7 +1080,17 @@
       "Housing": 4,
       "FoodRoom": 20,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
-    }
+    },
+    {
+      "Id": "spring_bathhouse",
+      "MaxHp": 260,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "BathPlaces": 20,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+    },
+    { "Id": "steam_pipe", "MaxHp": 200, "SightRange": 8, "WidthCells": 4, "DepthCells": 4, "Power": { "Makes": 40 } }
   ],
   "Recipes": [
     {
@@ -2759,6 +2769,36 @@
                 ]
               }
             ]
+          },
+          {
+            "Id": "kettle_spring",
+            "Sign": "warm_ground",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "bathhouse",
+                "Price": [{ "Good": "planks", "Amount": 12, "Otherwise": { "Good": "stone", "Amount": 15 } }],
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "hot_baths",
+                      "Target": "OwnSide",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 1150, "AfterPerMille": 1000 }],
+                      "Seconds": 240
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              { "Id": "pipe", "Price": [{ "Good": "metal", "Amount": 10 }], "Effects": [{ "$type": "GiveClaims", "Claims": 2 }] },
+              {
+                "Id": "bottle",
+                "Price": [{ "Good": "glass", "Amount": 10 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 14 } }]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -3344,7 +3384,9 @@
         "air_post",
         "market_post",
         "camp",
-        "trapper_house"
+        "trapper_house",
+        "steam_pipe",
+        "spring_bathhouse"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -3446,6 +3488,42 @@
               }
             ],
             "Clock": { "WeatherCycles": 1, "Leaves": ["strip"] }
+          },
+          {
+            "Id": "kettle_spring",
+            "Sign": "warm_ground",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "bathhouse",
+                "Crew": 3,
+                "Seconds": 120,
+                "Price": [
+                  { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 } },
+                  { "Good": "planks", "Amount": 10 }
+                ],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "spring_bathhouse" }]
+              },
+              {
+                "Id": "pipe",
+                "Crew": 3,
+                "Seconds": 90,
+                "Price": [
+                  { "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 20 } },
+                  { "Good": "parts", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 8 } }
+                ],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "steam_pipe" }]
+              },
+              {
+                "Id": "bottle",
+                "Crew": 2,
+                "Seconds": 40,
+                "Price": [{ "Good": "glass", "Amount": 15 }],
+                "CanShare": true,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 20 } }]
+              }
+            ]
           }
         ],
         "ListenSeconds": 30,

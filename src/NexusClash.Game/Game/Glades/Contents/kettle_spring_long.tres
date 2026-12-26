@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/warm_ground.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/kettle_spring_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="bathhouse_price_0"]
+script = ExtResource("price")
+Good = "bricks"
+Amount = 20
+OtherwiseGood = "stone"
+OtherwiseAmount = 30
+
+[sub_resource type="Resource" id="bathhouse_price_1"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 10
+
+[sub_resource type="Resource" id="bathhouse_effect_0"]
+script = ExtResource("SettleInGlade")
+Building = "spring_bathhouse"
+
+[sub_resource type="Resource" id="bathhouse"]
+script = ExtResource("choice")
+Id = "bathhouse"
+DisplayName = "Build a bathhouse"
+Description = "Baths for 20 people. While they are enough for your colony, they count as a comfort that never runs out."
+Crew = 3
+Seconds = 120
+Price = [SubResource("bathhouse_price_0"), SubResource("bathhouse_price_1")]
+Effects = [SubResource("bathhouse_effect_0")]
+
+[sub_resource type="Resource" id="pipe_price_0"]
+script = ExtResource("price")
+Good = "metal"
+Amount = 10
+OtherwiseGood = "stone"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="pipe_price_1"]
+script = ExtResource("price")
+Good = "parts"
+Amount = 5
+OtherwiseGood = "glass"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="pipe_effect_0"]
+script = ExtResource("SettleInGlade")
+Building = "steam_pipe"
+
+[sub_resource type="Resource" id="pipe"]
+script = ExtResource("choice")
+Id = "pipe"
+DisplayName = "Lay a steam pipe"
+Description = "40 power for as long as it stands, without fuel and in every Storm. It needs Pylons to your colony."
+Crew = 3
+Seconds = 90
+Price = [SubResource("pipe_price_0"), SubResource("pipe_price_1")]
+Effects = [SubResource("pipe_effect_0")]
+
+[sub_resource type="Resource" id="bottle_price_0"]
+script = ExtResource("price")
+Good = "glass"
+Amount = 15
+
+[sub_resource type="Resource" id="bottle_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"medicine": 20})
+
+[sub_resource type="Resource" id="bottle"]
+script = ExtResource("choice")
+Id = "bottle"
+DisplayName = "Bottle it"
+Description = "{Effects.0.Goods.medicine} Medicine without any Herbs. Then the spring is dry."
+Crew = 2
+Seconds = 40
+CanShare = true
+Price = [SubResource("bottle_price_0")]
+Effects = [SubResource("bottle_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "kettle_spring"
+DisplayName = "The Kettle Spring"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "Three round pools of hot water, one above the other. One of your people is already in it."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("bathhouse"), SubResource("pipe"), SubResource("bottle")]

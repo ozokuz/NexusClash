@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/warm_ground.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/kettle_spring_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ChangeSpeedDefinition.cs" id="ChangeSpeed"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="bathhouse_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 12
+OtherwiseGood = "stone"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="bathhouse_effect_0_card_0"]
+script = ExtResource("ChangeSpeed")
+PerMille = 1150
+
+[sub_resource type="Resource" id="bathhouse_effect_0_card"]
+script = ExtResource("card")
+Id = "hot_baths"
+DisplayName = "Hot baths"
+Description = "Your buildings work {Effects.0.PerMille:change} faster."
+StatusText = "Well rested"
+Target = 4
+Seconds = 240
+Effects = [SubResource("bathhouse_effect_0_card_0")]
+
+[sub_resource type="Resource" id="bathhouse_effect_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("bathhouse_effect_0_card")
+
+[sub_resource type="Resource" id="bathhouse"]
+script = ExtResource("choice")
+Id = "bathhouse"
+DisplayName = "Build a bathhouse"
+Description = "Everybody of yours works {Effects.0.Card.Effects.0.PerMille:change} faster for {Effects.0.Card.Seconds:minutes} minutes."
+Crew = 0
+Price = [SubResource("bathhouse_price_0")]
+Effects = [SubResource("bathhouse_effect_0")]
+
+[sub_resource type="Resource" id="pipe_price_0"]
+script = ExtResource("price")
+Good = "metal"
+Amount = 10
+
+[sub_resource type="Resource" id="pipe_effect_0"]
+script = ExtResource("GiveClaims")
+Claims = 2
+
+[sub_resource type="Resource" id="pipe"]
+script = ExtResource("choice")
+Id = "pipe"
+DisplayName = "Lay a steam pipe"
+Description = "{Effects.0.Claims} Claims for nothing."
+Crew = 0
+Price = [SubResource("pipe_price_0")]
+Effects = [SubResource("pipe_effect_0")]
+
+[sub_resource type="Resource" id="bottle_price_0"]
+script = ExtResource("price")
+Good = "glass"
+Amount = 10
+
+[sub_resource type="Resource" id="bottle_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"medicine": 14})
+
+[sub_resource type="Resource" id="bottle"]
+script = ExtResource("choice")
+Id = "bottle"
+DisplayName = "Bottle it"
+Description = "{Effects.0.Goods.medicine} Medicine at once. Sell it all and its price falls."
+Crew = 0
+Price = [SubResource("bottle_price_0")]
+Effects = [SubResource("bottle_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "kettle_spring"
+DisplayName = "The Kettle Spring"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "Three round pools of hot water, one above the other. One of your people is already in it."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("bathhouse"), SubResource("pipe"), SubResource("bottle")]
