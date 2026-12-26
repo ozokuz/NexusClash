@@ -1339,6 +1339,18 @@ _Avoid_: Branch, field, discipline, category
 The first building to study in. It holds one **Technology** at a time. A Side has one queue for all its halls, and a hall that is done takes the first of it. Changing what a hall studies keeps the **Knowledge**. If the hall is destroyed or taken, all that lies there is lost.
 _Avoid_: Laboratory, university, school, library
 
+**Breakthrough**:
+What a **Side** gains by a deed that goes with a **Technology**, such as losing two Units in one **Storm**: it pays half of what is left to pay for it. Each Side can have one for each technology. The deed counts from the start of the match, long before the technology can be studied. Where this world, Map or Faction can't do it, another deed takes its place, or none is shown. What a Side does to itself or its **Team** never counts.
+_Avoid_: Eureka, achievement, quest, **Oath** (that is a promise to the public)
+
+**Fork**:
+Two **Technologies** of which a **Side** can have only one. To begin with one closes the other for the rest of the match, with everything that needs it, even if the notes on the first are lost. A queue closes nothing until its turn comes. Everybody hears which way a Side has learned.
+_Avoid_: Branch, choice, exclusive technology
+
+**Hearsay**:
+What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. Allies count, and what a Faction has for itself doesn't.
+_Avoid_: Spying, leak, tech stealing
+
 ## Trade between Sides
 
 Terms of Long Combined. What Short Economy trades is under **Market**.

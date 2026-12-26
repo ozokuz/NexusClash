@@ -30,7 +30,7 @@ Each Study Hall holds one **paper**: the technology it is working on. You can sw
 
 A Breakthrough is a small deed that proves you understand something. It counts from the first minute of the match, even if the technology is two Tiers away.
 
-- **How it works:** do the deed, and a bell rings over your Study Hall. The technology now costs half of what is left. Each one works once per Side. All deeds can be read in the tree from the start, and none needs the technology itself.
+- **How it works:** do the deed, and a bell rings over your Study Hall. The technology now costs half of what is left. Each one works once per Side. Whoever loses the notes with a Study Hall keeps the Breakthrough, and then pays half of the whole price. All deeds can be read in the tree from the start, and none needs the technology itself.
 - **You decide:** how far out of your way to go. Leaving an old Wood Station in the way of the Storm to learn about walls is legal, and sometimes right.
 - **A rival's answer:** stop the deed. If they are holding a camp in the Storm with two Workers, you know what they are after.
 
@@ -48,7 +48,7 @@ Research is half public. You always know that someone is getting smarter, but no
 
 You can learn from what you have watched. This is called **Hearsay**, and it is worth less than a Breakthrough.
 
-- **How it works:** keep a rival's new building, Cart or trick in Current sight for a full minute. The technology now costs a quarter less for you. If two Sides have shown it to you, it costs half. Allies count, so a Team learns quicker when it splits the branches.
+- **How it works:** keep a rival's new building, Cart or trick in Current sight for a full minute without a break. The technology now costs a quarter of its first price less for you, and a second Side that shows it to you takes off as much again. Allies count, so a Team learns quicker when it splits the branches.
 - **You decide:** whether to be first, or to let someone else pay for being first. Being first is dearer and gives you the surprise.
 - **A rival's answer:** build it out of sight, or on High ground. You can't stop allies from talking.
 
@@ -56,7 +56,7 @@ You can learn from what you have watched. This is called **Hearsay**, and it is 
 
 There is no hidden help for the last Side. There are three open ways back.
 
-- **How it works:** Hearsay makes old ideas cheap. The disaster Breakthroughs mostly go to the Side in trouble. And a Study Hall works at double speed on any technology that is two Tiers below your HQ, because by then it is common sense.
+- **How it works:** Hearsay makes old ideas cheap. The disaster Breakthroughs mostly go to the Side in trouble. And a Study Hall works at double speed on any technology that is two Tiers or more below your HQ, because by then it is common sense.
 - **You decide:** whether to fill the old gaps cheaply or to jump ahead on one line.
 - **A rival's answer:** finish the match. A lead in Knowledge is worth most in the half hour after you get it.
 
@@ -72,7 +72,7 @@ The tree is the same in every world, so players only learn it once. The world ch
 
 Two things say no: time and **forks**.
 
-- **How it works:** a fork is a pair of technologies. *Start* one and the other closes for the whole match, once you have confirmed it. There are eight forks. Some later technologies need one side of a fork, so the choice reaches further than it looks.
+- **How it works:** a fork is a pair of technologies. *Start* one and the other closes for the whole match, once you have confirmed it. That holds even if you lose the notes on the one you started. A technology in the queue closes nothing until its turn comes, so the question comes when you queue it, and the queue never holds both. There are eight forks. Some later technologies need one side of a fork, so the choice reaches further than it looks.
 - **You decide:** once, with no way back. The tree shows everything that closes before you confirm.
 - **A rival's answer:** your fork is public. If you take Convoys, every robber on the Map knows what time to get up.
 

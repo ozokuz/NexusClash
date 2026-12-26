@@ -23,7 +23,9 @@ Long Combined has 42 shared **technologies**, and six more for each of 42 **Fact
 ## Consequences
 
 - A rival gets how many technologies a Side knows for each branch and Tier (`ResearchView.Totals`), and by name only those the tree calls `Announced`: both ways of a fork, and all from the Tier the mode names. `TechnologyFinished` leaves out the name for everybody else.
-- What a technology costs is asked in one place, `Match.KnowledgeFor(side, technology)`. **Breakthroughs** and **Hearsay** (#189) change the answer there.
+- What a technology costs a Side is asked in one place, `Match.KnowledgeFor(side, technology)`. A **Breakthrough** and **Hearsay** change the answer there, and `ResearchNotesView.Of` tells it to the Side.
+- A Breakthrough is data as well: a `DeedRecord` says what has to happen and how it is counted, and rules report what happens with `Match.NoteDeed`, without knowing who wants it. So a rule never asks for a technology here either. A technology lists several deeds, and the first that this world, Map and Faction can do counts (`Match.CanHappen`). A kind that no rule reports yet isn't shown.
+- A **Fork** is `ForkPartner` on both technologies. What is closed is kept as a set and never opens again, so it isn't worked out from what a Side studies now.
 - `BuildingRecord.Study` makes a building one to study in. Whatever gives Knowledge in another way (#191) adds to a `Study`.
 - `Match.ProgressOf(side, place)` takes a place and doesn't use it yet. A second colony with a Tier of its own (#193) answers there.
 - Numbers follow the order of the lists, so a Replay from before a technology was added needs the `SimulationVersion` it was recorded with, as for any changed definition.
