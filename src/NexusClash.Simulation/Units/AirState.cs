@@ -14,6 +14,7 @@ public sealed class AirState
     private int _phase;
     private int _source;
     private bool _goesOn;
+    private bool _holds;
     private int _trouble;
     private int _emptyTicks;
 
@@ -51,8 +52,11 @@ public sealed class AirState
     /// <summary>The building it goes to for air; none unless it goes.</summary>
     public EntityId Source { get => new(_source); internal set => _source = value.Value; }
 
-    /// <summary>True while it was told to go on until its job is done, whatever is left.</summary>
+    /// <summary>True while it was told to go on until its job is done, or to stay where it is, whatever is left.</summary>
     public bool GoesOn { get => _goesOn; internal set => _goesOn = value; }
+
+    /// <summary>True for one that was told so with nothing to do but to stand there: it stays until it gets another Order.</summary>
+    internal bool Holds { get => _holds; set => _holds = value; }
 
     /// <summary>What is wrong with its way back; none while all is well.</summary>
     public AirTrouble Trouble { get => (AirTrouble)_trouble; internal set => _trouble = (int)value; }
@@ -83,6 +87,7 @@ public sealed class AirState
         walker.Walk(ref _phase);
         walker.Walk(ref _source);
         walker.Walk(ref _goesOn);
+        walker.Walk(ref _holds);
         walker.Walk(ref _trouble);
         walker.Walk(ref _emptyTicks);
     }

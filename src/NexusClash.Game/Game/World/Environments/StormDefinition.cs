@@ -35,6 +35,9 @@ public sealed partial class StormDefinition : Resource
     /// <summary>What Storm number <paramref name="number"/> is called: after the Hazard that has its turn in it, or as all of them are.</summary>
     public string NameOf(int number) => TurnOf(number)?.DisplayName ?? DisplayName;
 
+    /// <summary>Its sign in the HUD.</summary>
+    public StormSign SignOf(int number) => TurnOf(number)?.Sign ?? StormSign.Cloud;
+
     /// <summary>What the light and the air are like in <paramref name="phase"/> of that Storm; null for the usual.</summary>
     public ShockLook? LookOf(WeatherPhase phase, int number) => phase switch
     {

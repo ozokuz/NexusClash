@@ -24,6 +24,9 @@ public sealed partial class Match
     /// <summary>From what share of its tank on, in percent, the way to a job and back uses it up: such a job is given up, as it would never get anywhere.</summary>
     private const int TooFarPercent = 90;
 
+    /// <summary>How near its place, in metres, somebody who turned back counts as still there.</summary>
+    private const float NoWayAtAll = 6f;
+
     private readonly List<(float Metres, float Reach, BuildingState Building)> _airSources = [];
 
     /// <summary>How many Units may still look for a way back in this tick. Set anew before each one, so not walked.</summary>
@@ -139,8 +142,10 @@ public sealed partial class Match
     {
         if (air.GoesOn)
         {
-            // Only until its job is done.
-            air.GoesOn = !IsUnitIdle(unit.Id);
+            // Only until its job is done, or it has another.
+            bool isIdle = IsUnitIdle(unit.Id);
+            air.Holds = air.Holds && isIdle && !HasAirFor(unit, unit.Position);
+            air.GoesOn = !isIdle || air.Holds;
             return;
         }
 
@@ -341,7 +346,13 @@ public sealed partial class Match
     private OrderRejection GoOn(UnitState unit, AirState air)
     {
         StopGettingAir(unit);
-        air.GoesOn = true;
+        if (unit.Queue is { Count: 1 } && unit.Queue.Entries[0] is { Kind: UnitOrderKind.Move } back && UnitMover.FlatDistance(back.Point, unit.Position) < NoWayAtAll)
+        {
+            // All it had to do was to stand there.
+            unit.Queue.Clear();
+        }
+
+        (air.GoesOn, air.Holds) = (true, IsUnitIdle(unit.Id));
         return OrderRejection.None;
     }
 

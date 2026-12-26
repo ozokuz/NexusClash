@@ -34,6 +34,8 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
     [Export] public ShockLook? OmenLook { get; set; }
     [Export] public ShockLook? StormLook { get; set; }
+    /// <summary>Its sign in the ring beside the match clock, when a Storm is called after it.</summary>
+    [Export] public StormSign Sign { get; set; }
     [Export] public StormSound Sound { get; set; }
 
     [ExportGroup("Surge")]
@@ -96,6 +98,19 @@ public sealed partial class HazardDefinition : Resource
             ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm }
             : null,
     };
+}
+
+/// <summary>What a Storm looks like in the ring of the HUD.</summary>
+public enum StormSign
+{
+    /// <summary>A cloud, with lightning once it is on.</summary>
+    Cloud = 0,
+
+    /// <summary>The sun with a ring of fire.</summary>
+    Sun = 1,
+
+    /// <summary>Lines of dust in the wind.</summary>
+    Dust = 2,
 }
 
 /// <summary>What a Hazard sounds like while its Storm is on.</summary>

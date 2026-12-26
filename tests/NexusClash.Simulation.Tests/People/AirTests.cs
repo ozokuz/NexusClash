@@ -72,6 +72,13 @@ public sealed class AirTests
         AirLow low = Assert.Single(events.OfType<AirLow>());
         Assert.Equal((worker, AirTrouble.TooLate), (low.Unit, low.Trouble));
         Assert.True(match.GetUnit(worker).Air is { IsEmpty: false, Phase: AirPhase.GoingBack });
+
+        // It had nothing to do but to stand there. Told to go on it does, until it gets another Order.
+        Assert.True(TestOrders.For(match, MatchOrderKind.GoOn, [worker]).Succeeded);
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+        Assert.True(match.GetUnit(worker).Air is { IsAway: false, GoesOn: true });
+        TestOrders.Move(match, [worker], match.GetUnit(worker).Position + new Vector3(1f, 0f, 0f));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(worker).Air!.Phase == AirPhase.GoingBack, 5f));
     }
 
     [Fact]

@@ -223,6 +223,7 @@ HarmPerMinute = 20
 LivingHarmPerMinute = 25
 SurgeEverySeconds = 50
 SurgeHarm = 40
+Sign = 1
 OmenLook = SubResource("flare_omen")
 StormLook = SubResource("flare_look")
 
@@ -239,6 +240,7 @@ MudCartSpeed = 0.6
 MudDrySeconds = 30
 MudText = "Dirt roads are full of dust."
 MudLook = ExtResource("dusty_road")
+Sign = 2
 OmenLook = SubResource("dust_omen")
 StormLook = SubResource("dust_look")
 Sound = 2

@@ -106,6 +106,12 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, upgrade.Cost);
         }
 
+        // What is paid there instead, even where the Map has no Deposit of it: a Side starts with some.
+        foreach (CostSwap swap in world?.CostSwaps ?? [])
+        {
+            AddGood(reach.Goods, reach.Goods.Contains(swap.Good) ? swap.By : null);
+        }
+
         PeopleRecord? living = chosen.People;
         if (chosen.People is PeopleRecord people)
         {

@@ -25,6 +25,9 @@ public sealed partial class PowerPanel : PanelContainer
     private SideId? _side;
     private bool _isOff;
 
+    /// <summary>The name of the kind of Storm that burns networks out; null where none does.</summary>
+    private string? _surge;
+
     /// <summary>The main switch; hidden in a world whose Storms harm no power network.</summary>
     public UiButton SwitchButton => _switch;
 
@@ -41,7 +44,7 @@ public sealed partial class PowerPanel : PanelContainer
         UiKit.AddTooltip(_switch, () => new TooltipContent
         {
             Title = _isOff ? "Switch the power on" : "Switch the power off",
-            Body = "A Flare burns out the weakest point of every network that runs. While your power is off nothing of yours has any, and no Flare harms it.",
+            Body = $"A {_surge} burns out the weakest point of every network that runs. While your power is off nothing of yours has any, and no {_surge} harms it.",
         });
     }
 
@@ -64,7 +67,8 @@ public sealed partial class PowerPanel : PanelContainer
         }
 
         _isOff = power.IsSwitchedOff;
-        UiKit.SetActive(_switch, _match!.ControlledSide == _side && _match.Config.PlayedEnvironment.Storm?.Hazards.Any(hazard => hazard.SurgeEverySeconds > 0) == true);
+        _surge = _match!.Config.PlayedEnvironment.Storm?.Hazards.FirstOrDefault(hazard => hazard.SurgeEverySeconds > 0)?.DisplayName;
+        UiKit.SetActive(_switch, _match.ControlledSide == _side && _surge != null);
         _switch.Text = _isOff ? "Switch on" : "Switch off";
         _switch.ThemeTypeVariation = _isOff ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
         UiKit.SetText(_made, power.Made.ToString());
