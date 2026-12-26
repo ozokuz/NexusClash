@@ -108,7 +108,7 @@ public sealed partial record PeopleRows(PeopleView View, NeutralPeopleDefinition
         else if (truce.IsReady && View.Flag is SideId holder)
         {
             yield return new PeopleRow(new EventRowText("Ready", $"They would stand up for {SideNames.Of(holder)}, once", Side: holder, Button: Input != null && holder == Match.LocalSide
-                ? Asking("Send them", "Click the place where they shall sit down.", "send them to sit down there") : null));
+                ? Asking("Send", "Click the place where they shall sit down.", "send them to sit down there") : null));
         }
     }
 

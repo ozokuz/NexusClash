@@ -24,7 +24,7 @@ script = ExtResource("1")
 _tabs = NodePath("Margin/Lines/Head/Tabs")
 _name = NodePath("Margin/Lines/Name/Title")
 _story = NodePath("Margin/Lines/Story")
-_list = NodePath("Margin/Lines/Scroll/List")
+_list = NodePath("Margin/Lines/Scroll/BesideBar/List")
 _tabScene = ExtResource("4")
 _rowScene = ExtResource("3")
 
@@ -98,7 +98,13 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="List" type="VBoxContainer" parent="Margin/Lines/Scroll"]
+[node name="BesideBar" type="MarginContainer" parent="Margin/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_right = 14
+
+[node name="List" type="VBoxContainer" parent="Margin/Lines/Scroll/BesideBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2

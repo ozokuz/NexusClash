@@ -27,6 +27,9 @@ internal static class LongEventStaging
     /// <summary>What a shot of the end of an event is called after its id.</summary>
     private const string EndSuffix = "_end";
 
+    /// <summary>The one event that opens in the Omen and is over with its Storm.</summary>
+    private const string ComesInOmen = "egg_mother_in_town";
+
     private static readonly DefinitionId _depot = new("depot");
     private static readonly DefinitionId _worker = new("human_worker");
 
@@ -42,7 +45,7 @@ internal static class LongEventStaging
         ["egg_hatches_in_crater"] = (_, place) => place,
         ["egg_mother_and_owners"] = (match, place) => MeetMother(match, place, 20),
         ["egg_mother_at_crater"] = (match, place) => MeetMother(match, place, 5),
-        ["egg_mother_in_town"] = (match, place) => MeetMother(match, place, 40),
+        [ComesInOmen] = (match, place) => MeetMother(match, place, 40),
         ["egg_offered_back"] = (match, place) => BringTo(match, place, "planks", 5, "planks", 5, 20),
         ["cracked_dam"] = (match, place) => BringTo(match, place, "stone", 25, "stone", 10, 40),
         ["keep_in_the_weather"] = PlayKeep,
@@ -116,7 +119,13 @@ internal static class LongEventStaging
             match.Simulation!.StageStory(mapEvent, SideId.Cyan, match.LastView!.Events!.Grounds[0].Position);
         }
 
-        CallFirst(match);
+        if (id == ComesInOmen)
+        {
+            // A child that has eaten, or she takes it away at once.
+            MatchStaging.AddGoods(match, match.PlayerHq!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("meat"), 60)]);
+        }
+
+        CallFirst(match, id == ComesInOmen);
         Vector3 place = PlaceOf(match);
         Vector3 at = _events[id](match, place);
         if (shotId.EndsWith(EndSuffix, StringComparison.Ordinal))
@@ -141,7 +150,8 @@ internal static class LongEventStaging
     }
 
     /// <summary>Plays the Weather on until the first event is open.</summary>
-    public static void CallFirst(MatchController match)
+    /// <param name="inOmen">It opens in the Omen and is over with the Storm.</param>
+    public static void CallFirst(MatchController match, bool inOmen = false)
     {
         int first = match.LastView!.Weather!.Number;
         for (int storm = first; storm < first + 4 && match.LastView!.Events!.Current == null; storm++)
@@ -151,7 +161,7 @@ internal static class LongEventStaging
             RunUntil(match, () => match.LastView!.Events!.Current != null || match.LastView!.Weather!.Phase == WeatherPhase.Storm, 62);
         }
 
-        MatchStaging.SetWeather(match, WeatherPhase.Storm, 2f, match.LastView!.Weather!.Number);
+        MatchStaging.SetWeather(match, inOmen ? WeatherPhase.Calm : WeatherPhase.Storm, 2f, match.LastView!.Weather!.Number);
         RunUntil(match, () => ContestOf(match) != null, 900);
         match.RunTicks(2);
     }
