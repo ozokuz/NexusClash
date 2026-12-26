@@ -40,11 +40,11 @@ public sealed partial class Match
 
     private IReadOnlyList<Carts.CartLine> CartLines => _fleet?.Lines ?? [];
 
-    /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode.</summary>
+    /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode, which are what buildings cost in its world.</summary>
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {
         float multiplier = Settings.StartingResourcesMultiplier;
-        return [.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)];
+        return [.. faction.OpeningGoodsAt(multiplier), .. CostSwap.In(Mode.OpeningGoods.Scaled(multiplier), Environment.CostSwaps)];
     }
 
     /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>

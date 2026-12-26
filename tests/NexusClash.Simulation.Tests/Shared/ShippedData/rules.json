@@ -2708,7 +2708,8 @@
               "DefaultClusters": 8
             }
           ],
-          "ClusterSpacing": 9
+          "ClusterSpacing": 9,
+          "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],
       "MaxElevationLevels": 3,

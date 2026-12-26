@@ -329,6 +329,10 @@ public static class StatusText
         }
 
         string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);
-        return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
+        return Standing(reason);
     }
+
+    /// <summary>What a factory that runs no cycle says for <paramref name="reason"/>: "Waiting for 2 Ore", "Waiting: Under construction", or "Idle" without one.</summary>
+    public static string Standing(string reason) =>
+        string.IsNullOrEmpty(reason) ? "Idle" : reason.StartsWith("Waiting", System.StringComparison.Ordinal) ? reason : $"Waiting: {reason}";
 }

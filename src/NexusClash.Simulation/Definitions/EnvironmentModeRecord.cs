@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
@@ -13,4 +16,23 @@ public sealed record EnvironmentModeRecord
 
     /// <summary>How far apart the centres of two Clusters stay in that mode, in metres; 0 for the Map generator's own distance.</summary>
     public float ClusterSpacing { get; init; }
+
+    /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
+    public ValueList<CostSwap> CostSwaps { get; init; } = [];
+}
+
+/// <summary>In a cost, <paramref name="By"/> takes the place of as much <paramref name="Good"/>.</summary>
+public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)
+{
+    /// <summary><paramref name="cost"/> with every one of <paramref name="swaps"/> made.</summary>
+    public static GoodAmounts In(GoodAmounts cost, ValueList<CostSwap> swaps)
+    {
+        List<GoodAmount> swapped = [];
+        foreach (GoodAmount amount in cost)
+        {
+            swapped.Add(swaps.Where(swap => swap.Good == amount.Good).Select(swap => amount with { Good = swap.By }).FirstOrDefault(amount));
+        }
+
+        return [.. swapped];
+    }
 }

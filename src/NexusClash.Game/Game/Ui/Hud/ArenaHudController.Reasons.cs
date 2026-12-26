@@ -13,6 +13,8 @@ public sealed partial class ArenaHudController
     [Export] private StandstillSigns _signs = null!;
     [Export] private AlarmList _alarms = null!;
 
+    private const float PlentyOfRoom = 60f;
+
     private Vector2 _alarmsCorner;
 
     public StandstillSigns StandstillSigns => _signs;
@@ -34,6 +36,8 @@ public sealed partial class ArenaHudController
             panel.ItemRectChanged += PlaceAlarms;
             panel.VisibilityChanged += PlaceAlarms;
         }
+
+        _idleFinderRoot.Resized += PlaceAlarms;
 
         PlaceAlarms();
     }
@@ -64,6 +68,14 @@ public sealed partial class ArenaHudController
             top = panel.Visible ? Mathf.Max(top, panel.GetGlobalRect().End.Y + RuleStatesGap) : top;
         }
 
+        // A Faction with many kinds of Units has no room for their counts beside a long list of Goods. They come back only once there is
+        // plenty, as the list gets wider and narrower with its numbers.
+        float gap = _idleFinderSpot == _idleFinderCorner ? RuleStatesGap : PlentyOfRoom;
+        float end = _idleFinderCorner.X + _idleFinderRoot.GetCombinedMinimumSize().X + gap;
+        bool isCramped = _stockpileBar.Panel.Visible && !_market.Panel.Visible && end > _stockpileBar.Panel.GetGlobalRect().Position.X;
+        _idleFinderSpot = isCramped ? new Vector2(_idleFinderCorner.X, top) : _idleFinderCorner;
+        PlaceAroundMarket();
+        top += isCramped ? _idleFinderRoot.GetCombinedMinimumSize().Y + RuleStatesGap : 0f;
         MoveTo(_alarms, new Vector2(_alarmsCorner.X, top));
     }
 }
