@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.MapEvents;
 
@@ -6,7 +7,8 @@ namespace NexusClash.MapEvents;
 public abstract record EventWork;
 
 /// <summary>Bring <paramref name="Good"/> from the Stockpile, trip after trip.</summary>
-public sealed record BringWork(DefinitionId Good) : EventWork;
+/// <param name="At">Which event, where one that is over still takes Goods; none for the open one.</param>
+public sealed record BringWork(DefinitionId Good, EntityId At = default) : EventWork;
 
 /// <summary>Feed beasts, each Worker another one.</summary>
 /// <param name="Beast">Only this one, by its number; negative for whichever are near and follow nobody of the Team.</param>

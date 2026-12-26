@@ -7,6 +7,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events.Contests;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -26,6 +27,7 @@ internal static partial class MapEventStaging
         ["auditor"] = PlayAuditor,
         ["burning_warehouse"] = PlayWarehouse,
         ["exhibition"] = PlayExhibition,
+        [Bridge] = PlayBridge,
         ["locked_crate"] = PlayLockedCrate,
         ["pack_train"] = PlayPackTrain,
         ["pact_of_silence"] = PlayPact,
@@ -93,6 +95,26 @@ internal static partial class MapEventStaging
         match.Submit(MatchOrder.DeliverToEvent(sides[1], WorkersAt(match, sides[1], place, 1), match.LastView!.Events!.Current!.Id, new DefinitionId("glass")));
         PlayUntilContest(match, contest => ((ShowInSecretView)contest).Crates.Count > 0);
         return place;
+    }
+
+    /// <summary>A match on High ground: the closed Ramp with most of the work done.</summary>
+    private static Vector3 PlayBridge(MatchController match, SideId[] sides)
+    {
+        Vector3 foot = PlacesOf(match)[0];
+        MapTerrain terrain = match.Map!.Terrain;
+        terrain.TryWorldToCell(foot.ToNumerics(), out int x, out int z);
+        MapRamp ramp = terrain.Ramps.First(each => each.Contains(x, z));
+        EntityId id = match.LastView!.Events!.Current!.Id;
+        foreach ((SideId side, string good, int amount) in new[] { (sides[0], "planks", 24), (sides[1], "metal", 12), (sides[1], "planks", 8) })
+        {
+            MatchStaging.SetGoods(match, side, [new GoodAmount(new DefinitionId(good), amount)]);
+            EntityId[] workers = [.. Enumerable.Range(0, 3).Select(_ => MatchStaging.SpawnUnit(match, side, new DefinitionId("worker"), ramp.BottomLanding(terrain).ToGodot()))];
+            match.Submit(MatchOrder.DeliverToEvent(side, workers, id, new DefinitionId(good)));
+            match.RunTicks(35 * TickRate.TicksPerSecond);
+        }
+
+        // It lies near the edge of the Map, where the camera can't go on to the side.
+        return foot - _besideTheCard + new Vector3(0f, 0f, -9f);
     }
 
     private static Vector3 PlayPact(MatchController match, SideId[] sides)

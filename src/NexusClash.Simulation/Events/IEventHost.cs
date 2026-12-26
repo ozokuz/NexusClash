@@ -86,6 +86,9 @@ internal interface IEventHost
     /// <summary>Gives <paramref name="side"/> Credits that are no sale, so that nobody's Shares get a part of them.</summary>
     void Pay(SideId side, Credits credits);
 
+    /// <summary>Opens the Ramp that was closed so far. Every building behind it pays <paramref name="toll"/> with each settlement from now on, which goes to those of <paramref name="shares"/>.</summary>
+    void OpenRamp(Credits toll, IReadOnlyList<WorkShare> shares);
+
     void GiveClaims(SideId side, int claims);
 
     /// <summary>Takes Credits from <paramref name="side"/>, whether or not it has them: what is missing is Debt.</summary>

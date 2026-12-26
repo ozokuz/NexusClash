@@ -13,6 +13,9 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>What a Map keeps free for the first landing of Traders, before the grounds; null in a mode without Traders.</summary>
     [Export] public PlaceSetDefinition? LandingRoom { get; set; }
 
+    /// <summary>Which Ramp begins the match closed, for the event that opens it; null where none does.</summary>
+    [Export] public ClosedRampDefinition? ClosedRamp { get; set; }
+
     /// <summary>When the first Call comes, in seconds.</summary>
     [Export] public int FirstSeconds { get; set; }
 
@@ -52,6 +55,7 @@ public sealed partial class MapEventsDefinition : Resource
     {
         Grounds = [.. Array.ConvertAll(Grounds, grounds => grounds.ToRecord())],
         LandingRoom = LandingRoom?.ToRecord(),
+        ClosedRamp = ClosedRamp?.ToRecord(),
         Times = new CallTimesRecord(FirstSeconds, EverySeconds),
         RareTimes = new CallTimesRecord(RareFirstSeconds, RareEverySeconds),
         RestlessTimes = new CallTimesRecord(RestlessFirstSeconds, RestlessEverySeconds),

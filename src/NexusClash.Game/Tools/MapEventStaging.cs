@@ -32,6 +32,9 @@ internal static partial class MapEventStaging
     private const int Workers = 4;
     private const string Barge = "long_barge";
 
+    /// <summary>It only comes on a Map with High ground.</summary>
+    private const string Bridge = "half_a_bridge";
+
     private static readonly DefinitionId _mode = new("short_economy");
 
     /// <summary>From what a shot shows to its middle, so that the event's card doesn't lie over it.</summary>
@@ -48,7 +51,13 @@ internal static partial class MapEventStaging
 
     public static void ChooseMatch(string shotId)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, _mode));
+        MatchSettings settings = MatchSettings.Default;
+        if (shotId == OpenPrefix + Bridge)
+        {
+            settings = settings with { MapPresetName = "Highlands" };
+        }
+
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(settings, _mode));
         SceneRoutes.EventSeed = SeedFor(shotId.StartsWith(OpenPrefix, StringComparison.Ordinal) ? shotId[OpenPrefix.Length..] : Barge);
     }
 

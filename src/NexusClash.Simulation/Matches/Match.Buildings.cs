@@ -301,6 +301,11 @@ public sealed partial class Match
             obstacles.AddRange(roads.WallFootprints(GroundHeightAt));
         }
 
+        if (RampBarrier is { } barrier)
+        {
+            obstacles.Add(barrier);
+        }
+
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 

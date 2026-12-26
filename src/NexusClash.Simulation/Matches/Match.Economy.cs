@@ -252,6 +252,7 @@ public sealed partial class Match
                 PayUpkeep(_sides[(int)((first + i) % _sides.Count)], market);
             }
 
+            PayTolls();
             ChargeInterest();
             PayDividends();
             foreach (SideBooks books in _books)

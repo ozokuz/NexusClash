@@ -32,6 +32,9 @@ public sealed record MapEventsRecord
     /// <summary>The place a Map keeps free for the first landing of Traders, before the <see cref="Grounds"/>, so that these don't take the last ground that is fair for everyone; null where none come.</summary>
     public PlaceSetRules? LandingRoom { get; init; }
 
+    /// <summary>The Ramp that begins the match closed, for an event that opens it; null where none does.</summary>
+    public ClosedRampRules? ClosedRamp { get; init; }
+
     /// <summary>When Calls come usually, and in a match as it is played.</summary>
     public required CallTimesRecord Times { get; init; }
 
@@ -99,6 +102,12 @@ public sealed record MapEventRecord
 
     /// <summary>For whom its places are fair: the first of these a Map has is used. None for an event that is nowhere in particular.</summary>
     public ValueList<PlaceSharing> Places { get; init; } = [];
+
+    /// <summary>What the Map must keep its place free for (<see cref="PlaceSetRules.Use"/>, <see cref="ClosedRampRules.Use"/>), for an event that needs a place of its own; null for one that is held on any of the common ones.</summary>
+    public DefinitionId? Use { get; init; }
+
+    /// <summary>True when a contest that isn't decided at the Close goes on for the rest of the match, beside the events that follow.</summary>
+    public bool StaysOpen { get; init; }
 
     /// <summary>
     /// For an event that goes from place to place: how many it has at most. It then takes whole sets of any kind in <see cref="Places"/>, in the order of a way from one to the next that ends at a place for everyone.

@@ -2381,6 +2381,13 @@
           "MostWayPerMille": 4000,
           "LeastSpacing": 14
         },
+        "ClosedRamp": {
+          "Use": "half_a_bridge",
+          "UnfairPerMille": 400,
+          "LeastCells": 150,
+          "LeastGainPerMille": 100,
+          "MostDetourPerMille": 50
+        },
         "Times": { "FirstSeconds": 240, "EverySeconds": 240 },
         "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480 },
         "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180 },
@@ -2617,6 +2624,24 @@
             ],
             "RoughWorth": 900,
             "RoughWorkers": 5
+          },
+          {
+            "Id": "half_a_bridge",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 150,
+            "Places": ["Everyone"],
+            "Use": "half_a_bridge",
+            "StaysOpen": true,
+            "Contest": {
+              "$type": "ShareWork",
+              "Needs": [{ "Good": "metal", "Amount": 20 }, { "Good": "planks", "Amount": 40 }],
+              "PerTrip": 4
+            },
+            "Rewards": [{ "$type": "OpenRamp", "Toll": 20 }],
+            "RoughWorth": 700,
+            "RoughWorkers": 4,
+            "RoughCost": 600
           }
         ]
       },

@@ -29,6 +29,9 @@ public sealed partial class Match
     private ValueList<MapEventRecord> _deck = [];
 
     private MapEventRun? _event;
+
+    /// <summary>The one that is over but goes on, as its contest isn't decided (<see cref="MapEventRecord.StaysOpen"/>). It only takes Goods.</summary>
+    private MapEventRun? _leftOpen;
     private MapEventEnd? _lastEvent;
 
     /// <summary>The tick in which the next event is planned, while there is none.</summary>
@@ -41,6 +44,9 @@ public sealed partial class Match
 
     /// <summary>The event that is planned or open. Who may know of it says <see cref="KnowsEvent(SideId)"/>.</summary>
     internal MapEventRun? CurrentEvent => _event;
+
+    /// <summary>The event that is over but still takes Goods; null when there is none.</summary>
+    internal MapEventRun? LeftOpenEvent => _leftOpen;
 
     /// <summary>The events that are over, in the order they came.</summary>
     internal IReadOnlyList<DefinitionId> PlayedEvents => _playedEvents;
@@ -74,10 +80,13 @@ public sealed partial class Match
 
         if (Settings.Map is GeneratedMap map)
         {
-            _eventGrounds.AddRange(map.Reserved.Where(place => rules.Grounds.Any(grounds => grounds.Use == place.Use)));
+            _eventGrounds.AddRange(map.Reserved.Where(place => rules.Grounds.Any(grounds => grounds.Use == place.Use) || rules.ClosedRamp?.Use == place.Use));
         }
 
-        _deck = rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed);
+        CloseRamp();
+
+        // One whose own place this Map lacks can't come, and everybody can see that.
+        _deck = [.. rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed).Where(each => each.Use == null || Settings.Map == null || _eventGrounds.Exists(ground => ground.Use == each.Use))];
         foreach (CardRecord card in _deck.SelectMany(each => each.Cards))
         {
             _eventCards.Add(card.Id, card);
@@ -105,6 +114,16 @@ public sealed partial class Match
             _planEventAt = _tick + TicksOf(rules.Times.EverySeconds);
         }
 
+        if (_leftOpen is { Contest: Contest left } old)
+        {
+            left.Tick(this);
+            if (left.IsDecided)
+            {
+                CloseEvent(rules.Get(old.Event), old, left.Result(this));
+            }
+        }
+
+        TickDeliveries();
         if (_event is not MapEventRun run || _tick < run.CallAt)
         {
             return;
@@ -117,7 +136,6 @@ public sealed partial class Match
             _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
         }
 
-        TickDeliveries();
         TickPosts();
         TickFetches();
         run.Contest.Tick(this);
@@ -136,17 +154,41 @@ public sealed partial class Match
             effect.Apply(this, result);
         }
 
-        _event = null;
-        _planEventAt = _tick;
-        _playedEvents.Add(run.Event);
+        bool isLate = run == _leftOpen;
+        bool goesOn = !isLate && record.StaysOpen && !run.Contest.IsDecided;
+        if (isLate)
+        {
+            _leftOpen = null;
+        }
+        else
+        {
+            _event = null;
+            _planEventAt = _tick;
+            _playedEvents.Add(run.Event);
+            _leftOpen = goesOn ? run : _leftOpen;
+        }
+
         _lastEvent = new MapEventEnd(run.Event, _tick, [.. result.Standings.Select(standing =>
         {
             EventGain gain = _eventGains.GetValueOrDefault(standing.Side);
             return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims);
         })], shown);
         _eventGains.Clear();
+        EndDeliveries();
+        _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
+        if (isLate)
+        {
+            return;
+        }
+
         SendWalkersAway();
+        EndPosts();
         _lastEventWinners.Clear();
+        if (goesOn)
+        {
+            return;
+        }
+
         TeamId[] first = [.. result.Standings.Where(standing => standing.Rank == 1).Select(standing => TeamOf(standing.Side)).Distinct()];
 
         // Two that did equally well both hear it last, but never everybody: that would be no head start for anyone.
@@ -155,10 +197,6 @@ public sealed partial class Match
         {
             _lastEventWinners.Clear();
         }
-
-        EndDeliveries();
-        EndPosts();
-        _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
     }
 
     /// <summary>The Workers of each of <paramref name="group"/>, which was just bought or is out, stop what they do for the open event, and its contest hears of it.</summary>
@@ -194,6 +232,7 @@ public sealed partial class Match
         foreach (SideId side in group)
         {
             _event?.Contest?.Leave(this, side);
+            _leftOpen?.Contest?.Leave(this, side);
         }
     }
 
@@ -227,7 +266,7 @@ public sealed partial class Match
 
         foreach (PlaceSharing sharing in record.Places)
         {
-            int[] sets = [.. _eventGrounds.Where(ground => ground.Sharing == sharing && IsAlive(ground)).Select(ground => ground.Set).Distinct()];
+            int[] sets = [.. _eventGrounds.Where(ground => ground.Sharing == sharing && IsFor(record, ground) && IsAlive(ground)).Select(ground => ground.Set).Distinct()];
             if (sets.Length > 0)
             {
                 int set = random.Pick(sets);
@@ -241,14 +280,14 @@ public sealed partial class Match
     /// <summary>Whole sets of any kind that <paramref name="record"/> can use, up to as many places as it wants, as a way through all of them that ends at one that is fair for everyone; null when that comes to too few.</summary>
     private List<int>? ChooseRoute(MapEventRecord record, MatchRandom random)
     {
-        List<int> ends = [.. Enumerable.Range(0, _eventGrounds.Count).Where(i => _eventGrounds[i].Sharing == PlaceSharing.Everyone)];
+        List<int> ends = [.. Enumerable.Range(0, _eventGrounds.Count).Where(i => _eventGrounds[i].Sharing == PlaceSharing.Everyone && IsFor(record, _eventGrounds[i]))];
         if (ends.Count == 0)
         {
             return null;
         }
 
         int end = random.Pick(ends);
-        List<int> sets = [.. _eventGrounds.Where(ground => record.Places.Contains(ground.Sharing) && ground.Set != _eventGrounds[end].Set).Select(ground => ground.Set).Distinct()];
+        List<int> sets = [.. _eventGrounds.Where(ground => record.Places.Contains(ground.Sharing) && IsFor(record, ground) && ground.Set != _eventGrounds[end].Set).Select(ground => ground.Set).Distinct()];
         List<int> chosen = [];
         while (sets.Count > 0)
         {
@@ -279,6 +318,10 @@ public sealed partial class Match
         route.Reverse();
         return route;
     }
+
+    /// <summary>True when <paramref name="record"/> can be held at <paramref name="ground"/>: at the place of its own, or at any that isn't kept for one event only. Grounds of a match without a Map are for all.</summary>
+    private bool IsFor(MapEventRecord record, ReservedPlace ground) =>
+        Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use);
 
     /// <summary>False for a place that only made sense for a Side that is out.</summary>
     private bool IsAlive(ReservedPlace ground) => ground.Sharing == PlaceSharing.Everyone || ground.For.All(side => !IsOutOfPlay(side));
@@ -326,6 +369,10 @@ public sealed partial class Match
         bool isThere = _event != null;
         walker.Walk(ref isThere);
         _event = isThere ? MapEventRun.Walk(walker, _event, rules) : null;
+        bool goesOn = _leftOpen != null;
+        walker.Walk(ref goesOn);
+        _leftOpen = goesOn ? MapEventRun.Walk(walker, _leftOpen, rules) : null;
+        WalkClosedRamp(walker);
         bool hasLast = _lastEvent != null;
         walker.Walk(ref hasLast);
         _lastEvent = hasLast ? WalkEventEnd(walker, _lastEvent) : null;

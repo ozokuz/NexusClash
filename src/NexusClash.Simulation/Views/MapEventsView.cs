@@ -14,6 +14,12 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Last">How the last one ended; null before the first did.</param>
 public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<EventGroundView> Grounds, ValueList<DefinitionId> Played, MapEventView? Current, MapEventEnd? Last)
 {
+    /// <summary>The event that is over but still takes Goods, for everybody; null when there is none.</summary>
+    public MapEventView? LeftOpen { get; init; }
+
+    /// <summary>The Ramp that begins the match closed; null on a Map without one.</summary>
+    public ClosedRampView? Ramp { get; init; }
+
     /// <summary>The Event seed once the match is over; null before, for everybody.</summary>
     public int? EventSeed { get; init; }
 
@@ -24,13 +30,18 @@ public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<Event
     public Credits SpareClaimPrice { get; init; }
 }
 
-/// <summary>A place kept free for events.</summary>
-/// <param name="Cells">How many Build grid cells it covers along x and along z.</param>
-public readonly record struct EventGroundView(Vector3 Position, int Cells)
+/// <summary>A place kept free for events, in Build grid cells along x and along z.</summary>
+public readonly record struct EventGroundView(Vector3 Position, int CellsX, int CellsZ)
 {
     /// <summary>X by Z, in metres.</summary>
-    public Vector2 Size => new(Cells * Buildings.BuildGrid.CellSize);
+    public Vector2 Size => new Vector2(CellsX, CellsZ) * Buildings.BuildGrid.CellSize;
 }
+
+/// <summary>The Ramp that is closed until a Map event opens it.</summary>
+/// <param name="Ground">Its number in <see cref="MapEventsView.Grounds"/>.</param>
+/// <param name="Toll">What each building behind it pays with every settlement once it is open.</param>
+/// <param name="Shares">Who gets how much of that.</param>
+public sealed record ClosedRampView(int Ground, bool IsOpen, Credits Toll, ValueList<WorkShare> Shares);
 
 /// <summary>A Map event the viewer has heard of.</summary>
 /// <param name="Id">What an Order names.</param>

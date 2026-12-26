@@ -24,11 +24,13 @@ public static partial class Observer
             : null;
         return new MapEventsView(
             [.. rules.Catalogue.Select(each => each.Id).Where(id => match.EventDeck.Any(card => card.Id == id))],
-            [.. match.GroundsForEvents.Select(ground => new EventGroundView(ground.Position, (int)(ground.Size.X / Buildings.BuildGrid.CellSize)))],
+            [.. match.GroundsForEvents.Select(ground => new EventGroundView(ground.Position, (int)(ground.Size.X / Buildings.BuildGrid.CellSize), (int)(ground.Size.Y / Buildings.BuildGrid.CellSize)))],
             [.. match.PlayedEvents],
             current,
             match.LastEvent)
         {
+            LeftOpen = match.LeftOpenEvent is MapEventRun left ? new MapEventView(left.Id, left.Event, [.. left.Grounds], 0f, left.Contest!.View(match, seat)) : null,
+            Ramp = match.ClosedRamp,
             EventSeed = match.Outcome.IsOver ? match.Settings.EventSeed : null,
             SpareClaims = match.SpareClaims.Count,
             SpareClaimPrice = match.SpareClaims.Price,

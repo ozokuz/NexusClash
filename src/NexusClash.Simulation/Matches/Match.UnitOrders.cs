@@ -347,7 +347,7 @@ public sealed partial class Match
             case UnitOrderKind.WorkOnRoads:
                 return _roads is Roads.RoadNetwork roads && BuildGrid.TryCellAt(order.Point, out int x, out int z) && SendToRoads(roads, unit.Side, [unit], roads.IndexOf(x, z));
             case UnitOrderKind.DeliverToEvent:
-                return _event?.Id == order.Target && order.Definition is DefinitionId brought && SendWithGoods(unit, brought) == OrderRejection.None;
+                return TakerOf(order.Target) is { } taker && order.Definition is DefinitionId brought && SendWithGoods(unit, taker, brought) == OrderRejection.None;
             case UnitOrderKind.AttendEvent:
                 return _event?.Id == order.Target && _event.Contest is IHasSpots spots && spots.MayGoTo(this, unit.Side, order.Spot) == OrderRejection.None && SendToSpot(unit, spots, order.Spot) == OrderRejection.None;
             case UnitOrderKind.FetchFromEvent:

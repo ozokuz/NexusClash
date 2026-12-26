@@ -116,12 +116,18 @@ internal readonly record struct HeldStake(ValueList<SideId> Holders, int Claims)
 /// <summary>What a Side bid. Of partners only the higher one <paramref name="Counts"/>.</summary>
 internal readonly record struct FinalBid(SideId Side, Credits Price, bool Counts, bool IsWinner);
 
+/// <summary>How much of a work one Side did, in thousandths.</summary>
+public readonly record struct WorkShare(SideId Side, int PerMille);
+
 /// <summary>How a contest ended, for the rewards to go by. A kind of contest fills in what it knows, a reward uses what it needs.</summary>
 /// <param name="Standings">Everybody who took part, best first.</param>
 internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
 {
     /// <summary>True when somebody took it on and failed: then what happens without an answer happens too.</summary>
     public bool IsFailed { get; init; }
+
+    /// <summary>Who did how much of a work that is done; empty for one that isn't.</summary>
+    public IReadOnlyList<WorkShare> Shares { get; init; } = [];
 
     /// <summary>The Goods it was about.</summary>
     public IReadOnlyList<DefinitionId> Goods { get; init; } = [];

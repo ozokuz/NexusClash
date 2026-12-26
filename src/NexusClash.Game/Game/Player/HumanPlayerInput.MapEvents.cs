@@ -34,7 +34,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Sends the selected Workers to do <paramref name="work"/> at the open event, or says why not.</summary>
     public void DoAtEvent(EventWork work)
     {
-        if (ActiveMatch is not MatchController match || match.LastView?.Events is not { Current: { IsOpen: true } current } events)
+        if (ActiveMatch is not MatchController match || match.LastView?.Events is not MapEventsView events || EventFor(work, events) is not { IsOpen: true } current)
         {
             return;
         }
@@ -74,6 +74,9 @@ public sealed partial class HumanPlayerInput
 
         SubmitForEvent(match, order);
     }
+
+    /// <summary>The event that <paramref name="work"/> is done at: the open one, or one left open for what is brought there.</summary>
+    private static MapEventView? EventFor(EventWork work, MapEventsView events) => work is BringWork bring && events.LeftOpen?.Id == bring.At ? events.LeftOpen : events.Current;
 
     /// <summary>What a right-click on <paramref name="unit"/>, a beast of the open event, does; empty for any other Unit.</summary>
     public string BeastHintFor(Unit unit) => ActiveMatch is { HasMatchEnded: false } match && SelectedWorkers(match).Count > 0 && BeastFeeding.WorkFor(match, unit.Id) != null

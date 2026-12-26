@@ -36,7 +36,8 @@ public static class MapGenerator
         PlaceReservation.TryPlace,
         ObstaclePlacement.TryPlace,
         ClusterPlacement.TryPlace,
-        PlaceReservation.TryKeep
+        PlaceReservation.TryKeep,
+        ClosedRamp.TryClose
     ];
 
     public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules)

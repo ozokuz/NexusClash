@@ -10,7 +10,7 @@ using NexusClash.Ui.MapEvents;
 namespace NexusClash.World.MapEvents;
 
 /// <summary>One of the old paved places of a Map, authored in event_place.tscn. A Map event that comes here is named above it, and from its Call on its <see cref="MapEventProp"/> stands on it.</summary>
-public sealed partial class EventPlace : Node3D
+public partial class EventPlace : Node3D
 {
     [Export] private Label3D _sign = null!;
 
@@ -24,7 +24,10 @@ public sealed partial class EventPlace : Node3D
 
     public string SignText => _sign.Visible ? _sign.Text : string.Empty;
 
-    public void Begin(EventGroundView ground)
+    /// <summary>What is said about it below the event's name; empty for nothing.</summary>
+    protected virtual string Note => _prop?.Note ?? string.Empty;
+
+    public virtual void Begin(EventGroundView ground, MatchController match)
     {
         Position = ground.Position.ToGodot();
         _sign.Visible = false;
@@ -59,11 +62,14 @@ public sealed partial class EventPlace : Node3D
         if (mapEvent != null)
         {
             string name = MatchConfig.GetMapEventDisplayName(mapEvent.Event);
-            string note = _prop?.Note ?? string.Empty;
+            string note = Note;
             _sign.Text = $"{(MatchConfig.FindMapEvent(mapEvent.Event) is { IsRoute: true } ? $"{name} {number + 1}" : name)}\n{(note.Length > 0 ? $"{note}\n" : string.Empty)}{MapEventText.Clock(mapEvent)}";
         }
     }
 
     /// <summary>What a click at <paramref name="point"/> on it has Workers do; null for nothing.</summary>
-    public EventWork? WorkAt(Vector3 point) => _prop?.WorkAt(point);
+    public virtual EventWork? WorkAt(Vector3 point) => _prop?.WorkAt(point);
+
+    /// <summary>Has its sign say <paramref name="text"/> while no event is here.</summary>
+    protected void Say(string text) => (_sign.Visible, _sign.Text) = (true, text);
 }

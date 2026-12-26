@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/pact_of_silence.tres" id="pact_of_silence"]
 [ext_resource type="Resource" path="res://Game/MapEvents/pack_train.tres" id="pack_train"]
 [ext_resource type="Resource" path="res://Game/MapEvents/burning_warehouse.tres" id="burning_warehouse"]
+[ext_resource type="Resource" path="res://Game/MapEvents/half_a_bridge.tres" id="half_a_bridge"]
+[ext_resource type="Script" path="res://Game/MapEvents/ClosedRampDefinition.cs" id="closed_ramp"]
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("2")
@@ -64,10 +66,19 @@ LeastWayPerMille = 250
 MostWayPerMille = 900
 LeastSpacing = 16
 
+[sub_resource type="Resource" id="bridge"]
+script = ExtResource("closed_ramp")
+Use = "half_a_bridge"
+UnfairPerMille = 400
+LeastCells = 150
+LeastGainPerMille = 100
+MostDetourPerMille = 50
+
 [resource]
 script = ExtResource("1")
 Grounds = [SubResource("for_everyone"), SubResource("one_per_side"), SubResource("one_per_pair")]
 LandingRoom = SubResource("landing")
+ClosedRamp = SubResource("bridge")
 FirstSeconds = 240
 EverySeconds = 240
 RareFirstSeconds = 360
@@ -79,4 +90,4 @@ QuietSeconds = 10
 ClearBeforeBellSeconds = 60
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence"), ExtResource("pack_train"), ExtResource("burning_warehouse")]
+Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence"), ExtResource("pack_train"), ExtResource("burning_warehouse"), ExtResource("half_a_bridge")]

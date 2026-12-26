@@ -49,6 +49,11 @@ public static class MapEventText
     {
         ArgumentNullException.ThrowIfNull(current);
         int seconds = (int)MathF.Ceiling(current.SecondsLeft);
+        if (current.IsOpen && seconds <= 0 && MatchConfig.FindMapEvent(current.Event) is { StaysOpen: true })
+        {
+            return "stays open";
+        }
+
         return $"{(current.IsOpen ? "closes" : "begins")} in {seconds / 60}:{seconds % 60:00}";
     }
 

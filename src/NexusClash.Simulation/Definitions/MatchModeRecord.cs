@@ -97,7 +97,7 @@ public sealed record MatchModeRecord
         }
 
         ValueList<MapGeneration.PlaceSetRules> landings = Economy?.Traders != null && events.LandingRoom is MapGeneration.PlaceSetRules room ? [room] : [];
-        return rules with { Reserved = [.. rules.Reserved, .. landings, .. events.Grounds] };
+        return rules with { Reserved = [.. rules.Reserved, .. landings, .. events.Grounds], ClosedRamp = events.ClosedRamp };
     }
 
     /// <summary>

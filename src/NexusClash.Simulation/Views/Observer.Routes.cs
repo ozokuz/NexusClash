@@ -75,7 +75,7 @@ public static partial class Observer
         if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
         {
             return delivery.Load == 0 && match.TryGetBuilding(delivery.Source, out BuildingState source) ? new RoutePoint(MatchOrderKind.DeliverToEvent, source.Position)
-                : match.GroundOfEventFor(unit.Side, unit.Position) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
+                : match.GroundOfDeliveryBy(unit) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
         }
 
         if (match.FetchOf(unit.Id) is Events.FetchErrand fetch)
