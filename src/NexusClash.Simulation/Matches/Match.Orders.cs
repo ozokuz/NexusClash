@@ -186,6 +186,8 @@ public sealed partial class Match
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
             >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
+            MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),
+            MatchOrderKind.GiveCharge or MatchOrderKind.PushAside or MatchOrderKind.CarryOff => SubmitRobotErrand(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),
@@ -200,13 +202,14 @@ public sealed partial class Match
 
     /// <summary>
     /// The live Units <paramref name="order"/> names, each once, in order; <see cref="OrderRejection.NotOwned"/>
-    /// when any of them is another Side's Unit the issuer sees, <see cref="OrderRejection.NoUnits"/> when none is left.
+    /// when any of them is another Side's Unit the issuer sees, <see cref="OrderRejection.NoUnits"/> when none is left, and <see cref="OrderRejection.IsFlat"/> when all of those are flat.
     /// Dead, unknown and unseen ids are skipped: a Unit may die between the order and its tick.
     /// </summary>
     private OrderRejection ResolveOwnUnits(SideId issuer, MatchOrder order, out List<UnitState> units)
     {
         units = new List<UnitState>(order.Units.Count);
         HashSet<EntityId> named = new(order.Units.Count);
+        bool isAnyFlat = false;
         foreach (EntityId id in order.Units)
         {
             // A Unit the issuer can't see counts as no Unit, so the answer never tells what the fog hides.
@@ -221,6 +224,12 @@ public sealed partial class Match
                 return OrderRejection.NotOwned;
             }
 
+            if (unit.IsFlat)
+            {
+                isAnyFlat = true;
+                continue;
+            }
+
             // The set only answers "named before?"; the list keeps the order's own order.
             if (named.Add(unit.Id))
             {
@@ -228,7 +237,7 @@ public sealed partial class Match
             }
         }
 
-        return units.Count > 0 ? OrderRejection.None : OrderRejection.NoUnits;
+        return units.Count > 0 ? OrderRejection.None : isAnyFlat ? OrderRejection.IsFlat : OrderRejection.NoUnits;
     }
 
     /// <summary>Counts each Unit's answer into one outcome: the last refusal is the reason given.</summary>

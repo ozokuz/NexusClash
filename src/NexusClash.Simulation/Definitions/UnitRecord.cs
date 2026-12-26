@@ -39,6 +39,9 @@ public sealed record UnitRecord
     /// <summary>What it does for the Units near it; null when nothing.</summary>
     public AuraRecord? Aura { get; init; }
 
+    /// <summary>Its battery, in a Match mode that has them; null for one that never gets tired.</summary>
+    public BatteryRecord? Battery { get; init; }
+
     /// <summary>How it fights better near its Side's buildings; null when it doesn't.</summary>
     public HomeGroundRecord? HomeGround { get; init; }
 

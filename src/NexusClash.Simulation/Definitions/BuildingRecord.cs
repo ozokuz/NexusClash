@@ -128,6 +128,9 @@ public sealed record BuildingRecord
     /// <summary>What it does in a power network where the Match mode has those (<see cref="PowerRecord"/>); null when it only uses power, if that.</summary>
     public BuildingPowerRecord? Power { get; init; }
 
+    /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
+    public ChargingRecord? Charging { get; init; }
+
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);
 

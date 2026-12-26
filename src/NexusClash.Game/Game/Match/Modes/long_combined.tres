@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://Game/Match/WorkshopsDefinition.cs" id="workshops"]
 [ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="bigger"]
 [ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
+[ext_resource type="Script" path="res://Game/Match/BatteriesDefinition.cs" id="batteries"]
 
 [sub_resource type="Resource" id="bigger"]
 script = ExtResource("bigger")
@@ -47,6 +48,18 @@ Cleaner = SubResource("cleaner")
 BurningWaste = "sawdust"
 FireRadius = 2.0
 FireDamage = 80
+
+[sub_resource type="Resource" id="batteries"]
+script = ExtResource("batteries")
+LowPerMille = 200
+UrgentPerMille = 100
+LoadFactor = 2
+GiftPerMille = 100
+LookSeconds = 5.0
+PushSeconds = 10.0
+CarrySpeed = 0.5
+Prize = Dictionary[String, int]({"metal": 2, "parts": 1})
+DetourFactor = 1.5
 
 [sub_resource type="Resource" id="power"]
 script = ExtResource("power")
@@ -245,6 +258,7 @@ Roads = SubResource("roads")
 Carts = SubResource("carts")
 Power = SubResource("power")
 Workshops = SubResource("workshops")
+Batteries = SubResource("batteries")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
 Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap")

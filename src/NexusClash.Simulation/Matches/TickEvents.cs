@@ -119,6 +119,14 @@ public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, Enti
 public sealed record BuildingExploded(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The battery of <paramref name="Side"/>'s <paramref name="Unit"/> is low, and it goes flat before it can charge, for the reason in <paramref name="Trouble"/>. Only its Team learns of it.</summary>
+public sealed record BatteryLow(long Tick, SideId Side, Vector3 Position, EntityId Unit, Units.ChargeTrouble Trouble)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s <paramref name="Unit"/> is flat, and stands where it is. Only its Team learns of it as it happens; everybody who sees it sees that it is flat.</summary>
+public sealed record RobotFlat(long Tick, SideId Side, Vector3 Position, EntityId Unit)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/>'s Accumulator <paramref name="Building"/> was destroyed with power in it, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
 public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
     : TickEvent(Tick, Side, Position);

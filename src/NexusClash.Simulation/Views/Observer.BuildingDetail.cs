@@ -92,6 +92,7 @@ public static partial class Observer
             HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
             Workshop = WorkshopOf(match, building),
             CartYard = CartYardOf(match, building),
+            Charging = ChargingOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
     }

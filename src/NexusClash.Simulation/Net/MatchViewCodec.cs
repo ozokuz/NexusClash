@@ -269,6 +269,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
         writer.Write(detail.HaulsFor);
+        WriteBattery(writer, detail.Battery);
         WriteOptionalDefinition(writer, detail.JobAfterOrders);
         WriteHeroPart(writer, detail.Hero);
         writer.Write(detail.Route != null);
@@ -337,6 +338,7 @@ public static partial class MatchViewCodec
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
             EntityId haulsFor = reader.ReadEntityId();
+            BatteryView? battery = ReadBattery(reader);
             DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             HeroUnitView? hero = ReadHeroPart(reader);
             RouteView? route = null;
@@ -363,6 +365,7 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero)
             {
                 HaulsFor = haulsFor,
+                Battery = battery,
             };
         }
 
@@ -416,6 +419,7 @@ public static partial class MatchViewCodec
             WriteNeighbourhood(writer, detail.Neighbourhood);
             WriteStoresDetail(writer, detail);
             WriteWorkshop(writer, detail.Workshop);
+            WriteCharging(writer, detail.Charging);
         }
     }
 
@@ -452,7 +456,7 @@ public static partial class MatchViewCodec
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
-            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader) };
+            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader) };
         }
 
         return new BuildingView(

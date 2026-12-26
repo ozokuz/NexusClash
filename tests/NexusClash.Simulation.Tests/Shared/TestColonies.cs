@@ -46,12 +46,12 @@ internal static class TestColonies
     }
 
     /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>.</summary>
-    public static Match BeginOnMap(DefinitionId world, DefinitionId faction)
+    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, float depositYield = 1f)
     {
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world);
         MapGenerationRules rules = played.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped());
         GeneratedMap map = TestMaps.Generate(played.Fit(TestMapSettings.Default, Mode), 4242, rules).Map!;
-        return new Match(SettingsOf(played, faction) with { Map = map }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
+        return new Match(SettingsOf(played, faction) with { Map = map, DepositYieldMultiplier = depositYield }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
     }
 
     private static MatchStartSettings SettingsOf(EnvironmentRecord world, DefinitionId faction) => new(MatchFormat.OneVsOne, 7)

@@ -44,6 +44,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
 
+    /// <summary>How batteries work; null in a mode where no Unit has any.</summary>
+    [Export] public BatteriesDefinition? Batteries { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -84,6 +87,7 @@ public sealed partial class MatchModeDefinition : Resource
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
         Workshops = Workshops?.ToRecord(),
+        Batteries = Batteries?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

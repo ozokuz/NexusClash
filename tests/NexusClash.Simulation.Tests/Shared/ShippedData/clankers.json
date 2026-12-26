@@ -19,7 +19,7 @@
     "UnitCap": 24,
     "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
-    "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator" },
+    "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator", "ChargingStation": "charging_station" },
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],
       "Expansions": [
@@ -75,6 +75,7 @@
       },
       "CanBuild": true,
       "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "Battery": { "WorkSeconds": 480, "IdleSeconds": 720 },
       "InteractionReach": 1.25
     },
     {
@@ -85,6 +86,7 @@
       "Speed": 3,
       "SightRange": 12,
       "Weapon": { "Damage": 10, "Interval": 1, "Range": 7, "PicksTargets": true, "Magazine": { "Capacity": 24, "Good": "ammo" } },
+      "Battery": { "WorkSeconds": 480, "IdleSeconds": 720 },
       "InteractionReach": 1.25,
       "Height": 1.5
     },
@@ -290,7 +292,8 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsHq": true,
-      "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 }
+      "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 },
+      "Charging": { "Pads": 2, "Seconds": 40 }
     },
     {
       "Id": "switch_room",

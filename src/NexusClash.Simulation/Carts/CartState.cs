@@ -171,6 +171,9 @@ internal sealed class CartState
     /// <summary>What it stands behind: the Cart whose place it needs, none when that is only promised. Worked out anew each tick.</summary>
     public EntityId Behind { get; set; }
 
+    /// <summary>The flat Unit that lies where it wants to drive on. Worked out anew each tick.</summary>
+    public EntityId BehindRobot { get; set; }
+
     /// <summary>True when it found no way on at its last look. Worked out from <see cref="Activity"/>.</summary>
     public bool HasNoWay => _activity == CartActivity.NoRoad;
 

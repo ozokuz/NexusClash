@@ -30,6 +30,9 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     private readonly RoadSides[] _priorities = new RoadSides[roads.Codes.Length];
     private const int PlacesPerCell = 8;
 
+    /// <summary>The flat Units on the road, by cell: nobody takes a place in such a cell. Set anew before each tick, so not walked.</summary>
+    private readonly Dictionary<int, EntityId> _flat = [];
+
     /// <summary>The <see cref="RoadNetwork.Version"/> the places were worked out for.</summary>
     private int _roadVersion;
 
@@ -43,6 +46,14 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     public RoadSides PriorityAt(int cell) => _priorities[cell];
 
     public void SetPriority(int cell, RoadSides axis) => _priorities[cell] = axis;
+
+    /// <summary>
+    /// Where flat Units lie in this tick, whom nobody drives into. A Cart that already has a place there drives through: it must never have to
+    /// stop on a crossing. Which of them somebody asked for is in <see cref="CartState.BehindRobot"/> then, and those don't stay for ever.
+    /// </summary>
+    public void ClearFlat() => _flat.Clear();
+
+    public void AddFlat(int cell, EntityId unit) => _flat.TryAdd(cell, unit);
 
     /// <summary>
     /// Works out anew who holds what, after the roads changed or a Keyframe was restored, and adds to <paramref name="lost"/> the Carts that
@@ -77,7 +88,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         _asking.Clear();
         foreach (CartState cart in carts)
         {
-            cart.Behind = EntityId.None;
+            cart.Behind = cart.BehindRobot = EntityId.None;
             if (!cart.CanDrive || cart.Route.Count == 0)
             {
                 continue;
@@ -314,6 +325,13 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
             if (_holders[place] is not 0 and int holder && holder != cart.Id.Value)
             {
                 cart.Behind = new EntityId(holder);
+                return false;
+            }
+
+            // Whoever has a place already keeps it, which is what turn 0 is for.
+            if (turn > 0 && _flat.Count > 0 && _flat.TryGetValue(cart.Route[step / 2], out EntityId robot))
+            {
+                cart.BehindRobot = robot;
                 return false;
             }
 

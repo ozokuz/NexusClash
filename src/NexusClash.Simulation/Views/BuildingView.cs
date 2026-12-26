@@ -122,6 +122,9 @@ public sealed record BuildingDetail(
     /// <summary>Its shift and its Tools; null for one that has neither, and in a mode without them.</summary>
     public WorkshopView? Workshop { get; init; }
 
+    /// <summary>Who charges there; null for a building where nobody can.</summary>
+    public ChargingView? Charging { get; init; }
+
     /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
     public CartYardView? CartYard { get; init; }
 

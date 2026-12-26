@@ -29,6 +29,8 @@ public static class TickEventCodec
         SideBoughtOut = 17,
         BatchSpoiled = 18,
         AccumulatorBurst = 50,
+        BatteryLow = 57,
+        RobotFlat = 58,
         BuildingBurned = 59,
     }
 
@@ -126,6 +128,13 @@ public static class TickEventCodec
                 writer.Write(burned.Building);
                 writer.Write(burned.Radius);
                 break;
+            case BatteryLow low:
+                writer.Write(low.Unit);
+                writer.Write((byte)low.Trouble);
+                break;
+            case RobotFlat flat:
+                writer.Write(flat.Unit);
+                break;
             case AccumulatorBurst burst:
                 writer.Write(burst.Building);
                 writer.Write(burst.Radius);
@@ -179,6 +188,8 @@ public static class TickEventCodec
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
             Kind.BuildingBurned => new BuildingBurned(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
+            Kind.BatteryLow => new BatteryLow(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<Units.ChargeTrouble>()),
+            Kind.RobotFlat => new RobotFlat(tick, side, position, reader.ReadEntityId()),
             Kind.AccumulatorBurst => new AccumulatorBurst(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
@@ -204,6 +215,8 @@ public static class TickEventCodec
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
         BuildingBurned => Kind.BuildingBurned,
+        BatteryLow => Kind.BatteryLow,
+        RobotFlat => Kind.RobotFlat,
         AccumulatorBurst => Kind.AccumulatorBurst,
         GoodsStolen => Kind.GoodsStolen,
         FinalCallStarted => Kind.FinalCallStarted,

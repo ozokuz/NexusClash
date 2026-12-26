@@ -149,6 +149,7 @@ public sealed partial class Match
     /// </summary>
     private void RunSidePhase(bool matchEnded)
     {
+        _chargeLooksLeft = ChargeLooksPerTick;
         if (!matchEnded)
         {
             TickAuras();
@@ -230,6 +231,11 @@ public sealed partial class Match
         }
 
         TickHqHealing(unit, matchEnded);
+        if (!matchEnded)
+        {
+            TickBattery(unit);
+        }
+
         UnitState? taunter = TaunterOf(unit, matchEnded);
         if (!unit.CanAct)
         {
@@ -250,6 +256,11 @@ public sealed partial class Match
 
         const float dt = TickRate.TickSeconds;
         unit.RepathCooldown = SimMath.Max(0f, unit.RepathCooldown - dt);
+        if (unit.CanWork)
+        {
+            TickCharging(unit);
+        }
+
         TickGoal(unit);
         ISimulationProfiler? profiler = _profiler;
         if (unit.IsWorking && unit.CanWork)
@@ -278,11 +289,12 @@ public sealed partial class Match
             TickRoadWork(unit);
             TickWheelWork(unit);
             TickRace(unit);
+            TickRobotErrand(unit);
         }
 
-        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true } || IsHarnessed(unit))
+        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true } || IsHarnessed(unit) || IsBusyWithBattery(unit))
         {
-            // Its work took it into a building, or it stands as a wall or pulls a Cart and can't attack.
+            // Its work took it into a building, or it stands as a wall, pulls a Cart or is busy with a battery and can't attack.
             return;
         }
 
@@ -357,7 +369,7 @@ public sealed partial class Match
         _avoidance.Clear();
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap && !IsHarnessed(unit))
+            if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap && !IsOffItsFeet(unit))
             {
                 _avoidance.Add(unit.Mover.PrepareAvoidance(this));
             }
@@ -373,12 +385,13 @@ public sealed partial class Match
             {
                 unit.Mover.ApplyLeap(this, dt);
             }
-            else if (unit.IsAlive && unit.Hero is not { IsWall: true } && !IsHarnessed(unit))
+            else if (unit.IsAlive && unit.Hero is not { IsWall: true } && !IsOffItsFeet(unit))
             {
                 unit.Mover.ApplyAvoided(this, dt);
             }
         }
 
+        MoveCarried();
         TickCarts();
         ApplyUnitRemovals();
         ApplyInsideRemovals();
@@ -416,12 +429,22 @@ public sealed partial class Match
             _unitsById.Remove(unit.Id);
             ReturnStolen(unit);
             NoteHeroLost(unit);
-            SalvageFrom(unit);
+            bool leavesSomething = !WasBroughtIn(unit);
+            if (leavesSomething)
+            {
+                SalvageFrom(unit);
+            }
+
             NoteLost(unit.Side);
-            LeaveWreckOf(unit);
+            if (leavesSomething)
+            {
+                LeaveWreckOf(unit);
+            }
+
             DropCarried(unit);
             _roads?.EndJob(unit.Id);
             DropWheelJob(unit.Id);
+            _robotErrands.RemoveAll(errand => errand.Unit == unit.Id);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 
@@ -472,7 +495,7 @@ public sealed partial class Match
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || unit.IsWorking || HasCurrentOrder(unit) || IsPuller(id) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.IsFlat || unit.Queue.Count > 0 || unit.IsWorking || HasCurrentOrder(unit) || IsPuller(id) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
         {
             return false;
         }
@@ -499,6 +522,7 @@ public sealed partial class Match
                 || HasRoadJob(unit.Id)
                 || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
+                || IsBusyWithBattery(unit)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }
                 || unit.Weapon is { Order: not CombatOrder.Idle })

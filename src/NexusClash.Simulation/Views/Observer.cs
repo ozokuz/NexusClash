@@ -227,7 +227,7 @@ public static partial class Observer
     /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
+    /// leaving sight never looks like a destruction. Combat stops, HQ alerts, batteries and produced Units are only
     /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
     /// so an ability's blast shows only to its own Team here.
     /// </summary>
@@ -346,7 +346,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced:
+                case CombatStopped or HqDamaged or UnitProduced or BatteryLow or RobotFlat:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -455,6 +455,7 @@ public static partial class Observer
             HeroPartOf(match, unit, isOwn: withRoute))
         {
             HaulsFor = match.Stores?.DepotOfHauler(unit.Id) ?? EntityId.None,
+            Battery = BatteryOf(match, unit),
         };
     }
 
@@ -488,7 +489,7 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
         }
