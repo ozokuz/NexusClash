@@ -33,6 +33,12 @@ depth_draw_mode = 2
 shading_mode = 0
 albedo_color = Color(0.92, 0.28, 0.25, 0.6)
 
+[sub_resource type="StandardMaterial3D" id="mud"]
+transparency = 1
+albedo_color = Color(0.13, 0.085, 0.05, 0.72)
+metallic_specular = 0.35
+roughness = 0.5
+
 [node name="Roads" type="Node3D" node_paths=PackedStringArray("_laid", "_planned", "_tornUp", "_drawn", "_refused")]
 script = ExtResource("1")
 _laid = NodePath("Laid")
@@ -42,6 +48,7 @@ _drawn = NodePath("Drawn")
 _refused = NodePath("Refused")
 _affordableLook = SubResource("affordable")
 _tooDearLook = SubResource("too_dear")
+_mud = SubResource("mud")
 
 [node name="Laid" parent="." instance=ExtResource("2")]
 _lift = 0.005

@@ -1,13 +1,15 @@
-"""Makes the sound effects of the economy: a sale, a Share bought, the bell, a buyout, Schemes,
-auctions and forecasts.
+"""Makes the sound effects of the economy (a sale, a Share bought, the bell, a buyout, Schemes,
+auctions and forecasts) and of the Weather (storm bell, its phases, thunder, wind and rain).
 
-Each is a few struck notes, added up from decaying sine waves, so every run writes the same files.
+Each is a few struck notes, added up from decaying sine waves, and gusts of filtered noise, always
+the same noise, so every run writes the same files.
 Usage: uv run tools/build_sounds.py
 """
 
 from __future__ import annotations
 
 import math
+import random
 import struct
 import wave
 from dataclasses import dataclass
@@ -43,10 +45,25 @@ class Note:
 
 
 @dataclass(frozen=True)
+class Gust:
+    """Noise without a pitch: when, how long it swells and until it is down to a third."""
+
+    at: float
+    swell: float
+    decay: float
+    lowest: float
+    highest: float
+    loudness: float = 1.0
+
+
+@dataclass(frozen=True)
 class Sound:
     seconds: float
     peak: float
-    notes: tuple[Note, ...]
+    notes: tuple[Note, ...] = ()
+    gusts: tuple[Gust, ...] = ()
+    # Its end runs on into its start.
+    loops: bool = False
 
 
 SOUNDS = {
@@ -104,13 +121,106 @@ SOUNDS = {
             Note(0.6, 523.3, 0.45, BELL, 0.8),
         ),
     ),
+    # The colony's bell, struck fast: everyone inside.
+    "storm_bell": Sound(
+        3.4,
+        0.85,
+        tuple(Note(i * 0.32, 740.0, 0.42, BELL, 1.0 if i % 2 == 0 else 0.8) for i in range(7)),
+    ),
+    # The same bell at ease, rising: everyone out again.
+    "all_clear": Sound(
+        2.8,
+        0.7,
+        (
+            Note(0.0, 740.0, 0.5, BELL, 0.8),
+            Note(0.45, 932.3, 0.5, BELL, 0.8),
+            Note(0.9, 1108.7, 0.7, BELL, 0.8),
+        ),
+    ),
+    # A low horn of wind with two dull strokes: something comes.
+    "omen": Sound(
+        3.6,
+        0.75,
+        (Note(0.2, 146.8, 0.8, BELL, 0.9), Note(1.3, 138.6, 1.0, BELL, 0.9)),
+        (Gust(0.0, 1.4, 0.7, 120.0, 520.0, 1.6),),
+    ),
+    # The first thunder, close by.
+    "storm_breaks": Sound(
+        3.8,
+        0.95,
+        (Note(0.0, 48.0, 0.5, WOOD, 0.7),),
+        (
+            Gust(0.0, 0.01, 0.12, 200.0, 5000.0, 1.4),
+            Gust(0.1, 0.1, 0.9, 30.0, 190.0, 5.0),
+            Gust(1.1, 0.3, 0.7, 30.0, 140.0, 3.5),
+        ),
+    ),
+    # A strike of Lightning.
+    "thunder": Sound(
+        2.4,
+        0.8,
+        (),
+        (
+            Gust(0.0, 0.004, 0.06, 500.0, 7000.0, 1.6),
+            Gust(0.05, 0.05, 0.55, 35.0, 230.0, 4.0),
+        ),
+    ),
+    "wind_loop": Sound(
+        6.0,
+        0.5,
+        (),
+        (
+            Gust(0.0, 0.01, 1000.0, 150.0, 420.0, 0.5),
+            Gust(0.8, 1.0, 0.9, 260.0, 700.0),
+            Gust(3.2, 1.1, 0.8, 200.0, 560.0),
+        ),
+        loops=True,
+    ),
+    "rain_loop": Sound(
+        4.0,
+        0.4,
+        (),
+        (
+            Gust(0.0, 0.01, 1000.0, 900.0, 7000.0),
+            Gust(0.0, 0.01, 1000.0, 120.0, 500.0, 0.5),
+        ),
+        loops=True,
+    ),
 }
+
+# How much of a loop's end is mixed into its start.
+LOOP_SECONDS = 0.6
+
+
+def noise(count: int, lowest: float, highest: float, seed: int) -> list[float]:
+    """Noise between two frequencies, by one filter that takes off the top and one the bottom."""
+    draws = random.Random(seed)
+    top = 1.0 - math.exp(-math.tau * highest / RATE)
+    bottom = 1.0 - math.exp(-math.tau * lowest / RATE)
+    first = second = low = 0.0
+    samples = []
+    for _ in range(count):
+        first += top * (draws.uniform(-1.0, 1.0) - first)
+        second += top * (first - second)
+        low += bottom * (second - low)
+        samples.append(second - low)
+
+    loudness = math.sqrt(sum(sample * sample for sample in samples) / max(1, count))
+    return [sample / loudness * 0.3 for sample in samples]
 
 
 def render(sound: Sound) -> list[float]:
     """The samples of ``sound``, its loudest at its peak."""
-    count = round(sound.seconds * RATE)
+    overlap = round(LOOP_SECONDS * RATE) if sound.loops else 0
+    count = round(sound.seconds * RATE) + overlap
     samples = [0.0] * count
+    for number, gust in enumerate(sound.gusts):
+        start = round(gust.at * RATE)
+        for i, sample in enumerate(noise(count - start, gust.lowest, gust.highest, number + 1)):
+            seconds = i / RATE
+            swell = min(1.0, seconds / gust.swell)
+            fall = math.exp(-max(0.0, seconds - gust.swell) / gust.decay)
+            samples[start + i] += gust.loudness * swell * swell * fall * sample
     for note in sound.notes:
         start = round(note.at * RATE)
         for multiple, loudness, length in note.timbre:
@@ -120,6 +230,16 @@ def render(sound: Sound) -> list[float]:
                 decay = math.exp(-seconds / (note.decay * length))
                 envelope = min(1.0, seconds / ATTACK_SECONDS) * decay
                 samples[i] += note.loudness * loudness * envelope * math.sin(step * (i - start))
+
+    if overlap > 0:
+        end = samples[count - overlap :]
+        samples = samples[: count - overlap]
+        for i, sample in enumerate(end):
+            share = i / overlap
+            samples[i] = samples[i] * math.sqrt(share) + sample * math.sqrt(1.0 - share)
+
+        loudest = max(abs(sample) for sample in samples)
+        return [sample / loudest * sound.peak for sample in samples]
 
     loudest = max(abs(sample) for sample in samples)
     fade = round(FADE_SECONDS * RATE)

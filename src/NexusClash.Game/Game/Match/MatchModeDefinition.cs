@@ -44,6 +44,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The Tiers its HQs grow through; null for a mode without any.</summary>
     [Export] public TiersDefinition? Tiers { get; set; }
 
+    /// <summary>Its Weather cycle; null for a mode without one.</summary>
+    [Export] public WeatherDefinition? Weather { get; set; }
+
     /// <summary>How many Workers each Side starts with; 0 to leave that to its Faction.</summary>
     [Export] public int OpeningWorkers { get; set; }
 
@@ -96,6 +99,7 @@ public sealed partial class MatchModeDefinition : Resource
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
         Tiers = Tiers?.ToRecord(),
+        Weather = Weather?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
         Supply = Supply?.ToRecord(),

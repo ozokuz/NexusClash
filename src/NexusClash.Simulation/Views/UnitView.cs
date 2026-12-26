@@ -195,6 +195,12 @@ public enum UnitActivityKind
 
     /// <summary>Stands about after a long shift, as long as that was.</summary>
     Resting = 170,
+
+    /// <summary>On its way into a building that keeps it safe from a Storm.</summary>
+    GoingInside = 189,
+
+    /// <summary>The bell called it, and there is no place for it now.</summary>
+    WaitingForPlace = 190,
 }
 
 /// <summary>

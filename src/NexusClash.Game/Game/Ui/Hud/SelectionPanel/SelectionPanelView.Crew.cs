@@ -13,8 +13,8 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// The crew of a selected building in the selection panel: how many are inside and how fast that makes
-/// it work, a row for each of them that lets that one out, and a button that lets everyone out.
+/// Who is inside a selected building in the selection panel: how many crew it and how fast that makes it work, how many wait there for a Storm to pass,
+/// a row for each of them that lets that one out, and a button that lets everyone out.
 /// </summary>
 public sealed partial class SelectionPanelView
 {
@@ -30,7 +30,7 @@ public sealed partial class SelectionPanelView
     /// <summary>Raised when the player lets Units out of a building; no Units means its whole crew.</summary>
     public event Action<Building, IReadOnlyList<EntityId>>? CrewReleaseRequested;
 
-    /// <summary>"Crew 2/3, speed 100%"; empty when the selected building takes no crew.</summary>
+    /// <summary>"Crew 2/3, speed 100%", "Sheltering 4/12"; empty when the selected building takes neither.</summary>
     public string CrewText => _crewRoot.Visible ? _crewText.Text : string.Empty;
 
     /// <summary>A button for each Unit inside, which lets that one out; disabled for a viewer who doesn't control the building.</summary>
@@ -40,18 +40,21 @@ public sealed partial class SelectionPanelView
     /// <summary>Shows the crew inside <paramref name="interior"/>; nothing for a building without one, or Units.</summary>
     private void RefreshCrew(InteriorView? interior, bool isMine)
     {
-        UiKit.SetActive(_crewRoot, interior?.CrewSpeed != null);
-        if (interior is not { CrewSpeed: float speed })
+        bool isShown = interior is { CrewSpeed: not null } or { ShelterPlaces: > 0 };
+        UiKit.SetActive(_crewRoot, isShown);
+        if (!isShown)
         {
             return;
         }
 
-        string text = $"Crew {interior.Units.Count}/{interior.Places}, speed {Mathf.RoundToInt(speed * 100f)}%";
+        int sheltering = interior!.Units.Count(unit => unit.IsSheltering);
+        string crewLine = interior.CrewSpeed is float speed ? $"Crew {interior.Units.Count - sheltering}/{interior.Places}, speed {Mathf.RoundToInt(speed * 100f)}%" : string.Empty;
+        string text = interior.ShelterPlaces > 0 ? $"{crewLine}{(crewLine.Length > 0 ? "\n" : string.Empty)}Sheltering {sheltering}/{interior.ShelterPlaces}" : crewLine;
         UiKit.SetText(_crewText, interior.IsClosed ? $"{text}\n{ClosedText()}" : text);
-        EntityId[] crew = [.. interior.Units.Select(unit => unit.Id)];
-        if (!crew.SequenceEqual(_shownCrew))
+        EntityId[] inside = [.. interior.Units.Select(unit => unit.Id)];
+        if (!inside.SequenceEqual(_shownCrew))
         {
-            _shownCrew = crew;
+            _shownCrew = inside;
             MakeCrewRows(interior);
         }
 
@@ -61,7 +64,7 @@ public sealed partial class SelectionPanelView
             _crewRowButtons[i].Text = WorkshopText.Release(NameOf(interior.Units[i].Definition), interior.Units[i].RestSeconds);
         }
 
-        UiKit.SetActive(_releaseAllButton, isMine && crew.Length > 0);
+        UiKit.SetActive(_releaseAllButton, isMine && inside.Length > 0);
     }
 
     private void MakeCrewRows(InteriorView interior)

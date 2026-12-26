@@ -11,7 +11,9 @@ public sealed partial class Match
     /// <summary>How far <paramref name="side"/> has come with <paramref name="need"/>, counted as its <see cref="TierNeedRecord.Amount"/> is; null while no rule of the match looks at that kind, and then it counts as met.</summary>
     internal int? ProvidedFor(SideId side, TierNeedRecord need) => need.Kind switch
     {
-        // A ticket that brings the thing adds its line here: #179 beds and meals, #180 Storms, #182 comforts and Houses, #183 charge, dry places and maintenance.
+        TierNeedKind.StormsWithNobodyOutside => WeatherOf(side)?.SafeStorms,
+
+        // A ticket that brings the thing adds its line here: #179 beds and meals, #182 comforts and Houses, #183 charge, dry places and maintenance.
         _ => null,
     };
 

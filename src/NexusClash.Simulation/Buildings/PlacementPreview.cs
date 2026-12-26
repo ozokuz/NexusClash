@@ -10,6 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Buildings;
 
@@ -238,6 +239,13 @@ public static class PlacementPreview
                     return PlacementRejection.BlockedByObstacle;
                 }
             }
+        }
+
+        if (!OpenGround.Suits(
+            record, definitions.ModeOrDefault(settings.Mode).Weather, terrain, position, definitions,
+            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position))))
+        {
+            return PlacementRejection.NeedsOpenGround;
         }
 
         PlacementRejection land = LandPreview.Check(view, definitions, settings, side, record, new NavFootprint(position, footprint), purpose);

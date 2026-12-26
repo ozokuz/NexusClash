@@ -23,5 +23,7 @@ SightRange = 5.0
 FootprintCells = Vector2i(1, 1)
 BuildGroup = 6
 Power = SubResource("power")
+Height = 3.2
+IsMetal = true
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

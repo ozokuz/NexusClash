@@ -10,6 +10,7 @@ using NexusClash.Ui.Hud;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.MapGeneration;
+using NexusClash.World.Storm;
 using NexusClash.Simulation.Replays;
 using ReplayRecorder = NexusClash.Systems.Replays.ReplayRecorder;
 
@@ -33,6 +34,7 @@ public sealed partial class NavSceneRoot : Node3D
     [Export] private ReplayRecorder? _replayRecorder;
     [Export] private ReplayPlayer? _replayPlayer;
     [Export] private ShockWeather? _shockWeather;
+    [Export] private StormWeather? _stormWeather;
 
     public ArenaBuildResult? Arena { get; private set; }
 
@@ -48,6 +50,7 @@ public sealed partial class NavSceneRoot : Node3D
     public ReplayRecorder? ReplayRecorder => _replayRecorder;
     public ReplayPlayer? ReplayPlayer => _replayPlayer;
     public ShockWeather? ShockWeather => _shockWeather;
+    public StormWeather? StormWeather => _stormWeather;
 
     /// <summary>Instances nav_scene.tscn (the authored match scene <see cref="SceneRoutes"/> loads).</summary>
     public static NavSceneRoot Instantiate()
@@ -105,6 +108,7 @@ public sealed partial class NavSceneRoot : Node3D
             map: generated.Map);
 
         _shockWeather?.Begin(Arena.Environment);
+        _stormWeather?.Begin(Arena.Environment);
         _matchController = Arena.MatchController;
         _fogOfWar = Arena.FogOfWar;
         _placementController = Arena.PlacementController;

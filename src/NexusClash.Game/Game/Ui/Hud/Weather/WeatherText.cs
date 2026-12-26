@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Data;
+using NexusClash.Match;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Shocks;
+using NexusClash.World.Environments;
+
+namespace NexusClash.Ui.Hud.Weather;
+
+/// <summary>The words for the Weather cycle.</summary>
+public static class WeatherText
+{
+    /// <summary>"Calm", "Omen" or "Storm".</summary>
+    public static string Phase(WeatherPhase phase) => phase.ToString();
+
+    /// <summary>"Thunderstorm in 1:12", or "Thunderstorm, 0:48 left".</summary>
+    public static string Title(WeatherView weather, StormDefinition? storm)
+    {
+        ArgumentNullException.ThrowIfNull(weather);
+        string name = storm?.DisplayName ?? "Storm";
+        return weather.Phase == WeatherPhase.Storm ? $"{name}, {ShockText.Clock(weather.SecondsLeft)} left" : $"{name} in {ShockText.Clock(weather.SecondsLeft)}";
+    }
+
+    /// <summary>What the ring tells in full: what comes when, what it does and what helps, and for a Spectator how each Side is prepared.</summary>
+    public static string Body(WeatherView weather, StormDefinition? storm, MatchController match)
+    {
+        ArgumentNullException.ThrowIfNull(weather);
+        ArgumentNullException.ThrowIfNull(match);
+        List<string> lines = [weather.Phase switch
+        {
+            WeatherPhase.Calm => $"The Omen of Storm {weather.Number} begins in {ShockText.Clock(weather.SecondsLeft)}.",
+            WeatherPhase.Omen => $"Storm {weather.Number} breaks in {ShockText.Clock(weather.SecondsLeft)}. Ring the bell to call everybody in.",
+            _ => $"Storm {weather.Number} is over in {ShockText.Clock(weather.SecondsLeft)}.",
+        }];
+        if (weather.Strength > 0)
+        {
+            lines.Add($"Strength {weather.Strength}%. Each Storm is stronger than the one before, up to {storm?.MostPercent}%.");
+        }
+        else
+        {
+            lines.Add("Each Storm is stronger than the one before. A Weather Vane tells how strong the next one is, and when it comes.");
+        }
+
+        if (weather.IsMuddy)
+        {
+            lines.Add("Dirt roads are muddy.");
+        }
+
+        lines.AddRange((storm?.Hazards ?? []).Select(hazard => $"{hazard.DisplayName}: {hazard.Description}"));
+        if (match.IsSpectating && match.LastView is MatchView view)
+        {
+            lines.AddRange(view.Sides.Where(side => side.Shelter != null).Select(side => $"{SideNames.Of(side.Side)}: {side.Shelter!.Places} places, {side.Shelter.Outside} outside{(side.Shelter.IsBellOn ? ", its bell is on" : string.Empty)}"));
+        }
+
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>"3 have no place. Worker is the farthest"; empty while there is a place for everybody.</summary>
+    public static string NoPlace(int withoutPlace, string farthest) =>
+        withoutPlace <= 0 ? string.Empty : $"{withoutPlace} {(withoutPlace == 1 ? "has" : "have")} no place. {farthest} is the farthest";
+
+    /// <summary>What a Side is told once a Storm is over.</summary>
+    public static string Passed(StormPassed passed)
+    {
+        ArgumentNullException.ThrowIfNull(passed);
+        return passed.Caught == 0 ? "The Storm is over. Nobody was left outside" : $"The Storm is over. It caught {passed.Caught} of your people outside";
+    }
+
+    /// <summary>What everybody is told when people were driven out of a Shelter.</summary>
+    public static string Broken(ShelterBroken broken, MatchController match)
+    {
+        ArgumentNullException.ThrowIfNull(broken);
+        ArgumentNullException.ThrowIfNull(match);
+        string by = match.Controls(broken.By) ? "You drove" : $"{SideNames.Of(broken.By)} drove";
+        return $"{by} {(match.Controls(broken.Side) ? "your people" : $"the people of {SideNames.Of(broken.Side)}")} out into the Storm";
+    }
+}

@@ -2,7 +2,7 @@ using Godot;
 
 namespace NexusClash.World.Environments;
 
-/// <summary>What a shock does to the light and the air of the Map while it lasts, at its hardest. It changes nothing of how a match plays.</summary>
+/// <summary>What a shock or a phase of the Weather cycle does to the light and the air of the Map while it lasts, at its hardest. It changes nothing of how a match plays.</summary>
 [GlobalClass]
 public sealed partial class ShockLook : Resource
 {

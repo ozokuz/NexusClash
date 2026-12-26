@@ -11,6 +11,7 @@ using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Weather;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Views;
@@ -37,6 +38,8 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_roads", "4 Sides of 80 Units and 15 Carts, with a net of roads in every Capital", MatchFormat.FreeForAllFour, full with { HasRoads = true });
         yield return Long("long_4_power", "4 Sides of 80 Units and 15 Carts, with Generators, Pylons and an Accumulator in every Capital", MatchFormat.FreeForAllFour, full with { HasPower = true });
         yield return Long("long_4_battle", "4 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllFour, full with { IsBattle = true });
+        yield return Long("long_4_omen", "4 Sides of 80 Units and 15 Carts in an Omen, before anybody rings the bell", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Omen);
+        yield return Long("long_4_storm", "4 Sides of 80 Units and 15 Carts in a Storm that finds everybody outside", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Storm);
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
         yield return Long("long_3", "3 Sides of 80 Units and 15 Carts", MatchFormat.FreeForAllThree, full);
         yield return Long("long_3_battle", "3 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllThree, full with { IsBattle = true });
@@ -44,12 +47,17 @@ public static partial class BuiltInScenarios
         yield return Long("long_2_battle", "2 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.OneVsOne, full with { IsBattle = true });
     }
 
-    private static ProfileScenario Long(string name, string what, MatchFormat format, LargeLongMatchSize size, DefinitionId? world = null)
+    private static ProfileScenario Long(string name, string what, MatchFormat format, LargeLongMatchSize size, DefinitionId? world = null, WeatherPhase weather = WeatherPhase.Calm)
     {
         string description = $"Long Combined on the largest Map: {what}";
         return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
         {
             StagedMatch staged = LargeLongMatch.Declare(format, seed, size, world).Build();
+            if (weather != WeatherPhase.Calm)
+            {
+                staged.Match.StageWeather(weather);
+            }
+
             GeneratedMap map = staged.Match.Map!;
 
             // Staging takes both from a cache, so they are made once more to time them.

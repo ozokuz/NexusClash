@@ -73,6 +73,7 @@ public static partial class MatchViewCodec
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
+        WriteWeather(writer, view.Weather);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -133,6 +134,7 @@ public static partial class MatchViewCodec
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
+            Weather = ReadWeather(reader),
         };
     }
 
@@ -207,6 +209,7 @@ public static partial class MatchViewCodec
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
         WriteTier(writer, side.Tier);
+        WriteShelter(writer, side.Shelter);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -230,6 +233,7 @@ public static partial class MatchViewCodec
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
             Tier = ReadTier(reader),
+            Shelter = ReadShelter(reader),
         };
     }
 

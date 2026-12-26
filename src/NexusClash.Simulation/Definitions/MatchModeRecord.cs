@@ -33,6 +33,9 @@ public sealed record MatchModeRecord
     /// <summary>The Tiers an HQ grows through and what each opens; null in a mode where everything is open from the start.</summary>
     public TiersRecord? Tiers { get; init; }
 
+    /// <summary>The Weather cycle; null in a mode without one, where no Storm ever comes.</summary>
+    public WeatherRecord? Weather { get; init; }
+
     /// <summary>How many Workers each Side starts with, in place of its Faction's own number; 0 for that.</summary>
     public int OpeningWorkers { get; init; }
 

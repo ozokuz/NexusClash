@@ -8,6 +8,9 @@ public sealed record GoodRecord
     /// <summary>The Yield a new Deposit of this Good holds before the Deposit yield Match setting; 0 for Goods without Deposits.</summary>
     public int DepositYield { get; init; }
 
+    /// <summary>How high its Deposits reach over the ground, in metres, for what strikes out of the sky; 0 for those that lie flat.</summary>
+    public float DepositHeight { get; init; }
+
     /// <summary>What becomes of its Deposits in a Match mode where they grow (<see cref="MatchModeRecord.DepositGrowth"/>).</summary>
     public DepositKind DepositKind { get; init; }
 

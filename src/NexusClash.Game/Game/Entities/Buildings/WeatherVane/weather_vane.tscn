@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/signal_storm.glb" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_arrow.glb" id="6"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_cups.glb" id="7"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/WeatherVane/WeatherVaneVisuals.cs" id="weather"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/dark_lamp.tres" id="dark"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(2, 2.4, 2)
@@ -49,6 +51,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
 [node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.3)
+
+[node name="WeatherVaneVisuals" type="Node" parent="." node_paths=PackedStringArray("_calm", "_omen", "_storm", "_arrow", "_cups")]
+script = ExtResource("weather")
+_calm = NodePath("../OperationalVisuals/LampCalm")
+_omen = NodePath("../OperationalVisuals/LampOmen")
+_storm = NodePath("../OperationalVisuals/LampStorm")
+_arrow = NodePath("../OperationalVisuals/Arrow")
+_cups = NodePath("../OperationalVisuals/Cups")
+_darkLamp = ExtResource("dark")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.2)

@@ -134,6 +134,12 @@ public sealed record BuildingRecord
     /// <summary>What it does in a power network where the Match mode has those (<see cref="PowerRecord"/>); null when it only uses power, if that.</summary>
     public BuildingPowerRecord? Power { get; init; }
 
+    /// <summary>The places it has for people in a Storm; null when it has none. It counts only where the Match mode has a Weather cycle (<see cref="WeatherRecord"/>).</summary>
+    public ShelterRecord? Shelter { get; init; }
+
+    /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
+    public ExposureRecord? Exposure { get; init; }
+
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);
 

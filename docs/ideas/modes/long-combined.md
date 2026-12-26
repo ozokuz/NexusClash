@@ -357,6 +357,7 @@ The Storm asks one question: **where is everyone?** What it does to those outsid
 
 - **You see:** two numbers in the Omen, big and in the middle: *places inside* and *people outside*. They are the only thing on the screen that matters for ninety seconds.
 - **You decide:** when to ring the bell. Everyone not in a crew then walks to the nearest free place: a Shelter, a House with a stove, or the HQ. A crew may stay in its building, safe, with its hands in its lap. Ring at the start of the Omen, and you lose a minute of work. Ring at the end, and the woodcutters are still in the woods.
+- **As built:** the board at the top of the screen shows the free places inside and the people outside, both in big numbers, and who is farthest away when places are too few. Those nearest to a free place get it. A place is kept for whoever is on the way. An Order goes before the bell: somebody inside who gets one comes out and does it. A right-click on a Shelter or the HQ sends the picked people in without the bell. The HQ has eight places at every Tier, besides anyone who retrains there.
 - **Goes wrong:** forty people and thirty places. The game doesn't choose for you. It shows who is farthest away, and you can call a rival's Shelter with one Order: *may ten of mine come in?* They have the rest of the Omen to say yes, no, or how much. Many alliances start at such a door.
 
 In the Storm, all Carts without cover stand still. Buildings go on until their trays are empty. So a Storm is also an exam about what you put in the trays, and it is the best time to look at the flow view and repair your plan.
@@ -435,6 +436,7 @@ A stone vault under grass, with benches. It smells of wet coats. It is the most 
 - **Costs:** 30 Stone, 10 Planks. Later 20 Bricks make it bigger, for twenty.
 - **Choice:** *Where people live:* the whole Town arrives in time; *Where people work:* the miners stay out twenty seconds longer each cycle, and that is a lot of Ore. If there is a Glade far out, a Shelter beside it is worth more than a road.
 - **Raided:** people inside Evacuate, into the Storm if it is still on. For most Factions this is a crime, and everyone's Minimap shows who did it. It still happens. In Calm, a lost Shelter is only twelve missing places, and seven minutes to do something about it.
+- **As built:** a Shelter costs 30 Stone and 10 Planks. For 20 Bricks it is Bigger, with 20 places, and it stays open while it is built up; this needs no Tier. Everybody hears who drove people out, and the Minimap marks the place for a while.
 
 ### Commons
 

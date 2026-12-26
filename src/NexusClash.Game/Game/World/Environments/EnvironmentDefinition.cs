@@ -40,6 +40,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>What can happen to its Market, in a Match mode with shocks.</summary>
     [Export] public ShockDefinition[] Shocks { get; set; } = [];
 
+    /// <summary>What its Storms do in a Match mode with a Weather cycle; null when it has none.</summary>
+    [Export] public StormDefinition? Storm { get; set; }
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
@@ -56,6 +59,7 @@ public sealed partial class EnvironmentDefinition : Resource
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
         MaxElevationLevels = MaxElevationLevels,
         ClusterSpacing = ClusterSpacing,
+        Storm = Storm?.ToRecord(),
         Modes = [.. Modes.Select(own => own.ToRecord())],
         Shocks = [.. Shocks.Select(shock => shock.ToRecord())],
     };

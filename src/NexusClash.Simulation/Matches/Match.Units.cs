@@ -211,6 +211,7 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            TickWeather();
             TickShifts();
             TickEconomy();
         }

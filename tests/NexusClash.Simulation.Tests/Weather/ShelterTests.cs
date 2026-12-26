@@ -1,0 +1,230 @@
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Weather;
+
+/// <summary>The bell, the places inside, who is left out, and what everybody does after the all-clear.</summary>
+public sealed class ShelterTests
+{
+    private const string TwoInHq = "modes.long_combined.Weather.HqPlaces=2";
+
+    [Fact]
+    public void WithTooFewPlacesTheNearestGetThemAndTheStormHarmsTheOthers()
+    {
+        Match match = TestColonies.Begin(changes: TwoInHq);
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId far = TestColonies.WorkerBeside(match, hq, new Vector3(30f, 0f, 0f));
+        match.StageWeather(WeatherPhase.Omen);
+
+        SideShelterView before = OwnShelterOf(match);
+        Assert.Equal((2, 5, far), (before.FreePlaces, before.Outside, before.Farthest));
+
+        TestWeather.RingAndWait(match);
+        UnitState[] inside = [.. match.UnitsInsideOf(hq)];
+        match.StageWeather(WeatherPhase.Storm);
+        TestMatches.RunTicks(match, 30 * TickRate.TicksPerSecond);
+
+        Assert.Equal(2, inside.Length);
+        Assert.All(inside, unit => Assert.Equal(unit.MaxHp, unit.Hp));
+        Assert.Equal(3, TestWeather.Outside(match).Length);
+        Assert.All(TestWeather.Outside(match), unit => Assert.True(unit.Hp < unit.MaxHp));
+    }
+
+    [Fact]
+    public void AShelterBrokenInTheStormLetsEveryoneOutIntoItAndTheBellFindsThemOtherPlaces()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: "modes.long_combined.Weather.HqPlaces=1");
+        EntityId shelter = TestWeather.AddShelter(match, new Vector3(-10f, 0f, 10f));
+        match.StageWeather(WeatherPhase.Omen);
+        TestWeather.RingAndWait(match);
+        Assert.Empty(TestWeather.Outside(match));
+        match.StageWeather(WeatherPhase.Storm);
+
+        EntityId attacker = TestCaster.Shooter(match, SideId.Orange, match.GetBuilding(shelter).Position + new Vector3(3f, 0f, 0f));
+        match.GetBuilding(shelter).TakeDamage((int)(match.GetBuilding(shelter).Hp * 0.7f), 0f);
+        Assert.Equal(OrderRejection.None, TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Orange, [attacker], shelter).Rejection);
+        ShelterBroken? broken = null;
+        for (int i = 0; i < 20 * TickRate.TicksPerSecond && broken == null; i++)
+        {
+            broken = match.Step().Events.OfType<ShelterBroken>().FirstOrDefault();
+        }
+
+        Assert.Equal(SideId.Orange, broken?.By);
+        Assert.NotEmpty(TestWeather.Outside(match));
+        EntityId second = TestWeather.AddShelter(match, new Vector3(-10f, 0f, -10f));
+        Assert.True(TestMatches.RunUntil(match, () => TestWeather.Outside(match).Length == 0, 30f), "Nobody found the second Shelter.");
+        Assert.NotEmpty(match.UnitsInsideOf(second));
+    }
+
+    [Fact]
+    public void AnOrderCallsSomebodyOutWhoComesBackInWhenItIsDone()
+    {
+        Match match = TestColonies.Begin();
+        match.StageWeather(WeatherPhase.Storm);
+        TestWeather.RingAndWait(match);
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId called = match.UnitsInsideOf(hq)[0].Id;
+
+        Assert.False(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Cyan, [called], hq).Succeeded);
+        Assert.Equal(hq, match.UnitsInsideOf(hq)[0].Inside);
+
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [called], new Vector3(-5f, 0f, 0f)).Succeeded);
+        Assert.True(match.TryGetUnit(called, out UnitState unit));
+        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(unit.Position, new Vector3(-5f, 0f, 0f)) < 1.5f, 20f), "It never went where it was sent.");
+        Assert.True(TestMatches.RunUntil(match, () => unit.Inside == hq, 20f), "It stayed out.");
+    }
+
+    [Fact]
+    public void TheAllClearSendsEveryoneBackToWhatTheyDid()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId[] workers = TestColonies.WorkersOf(match);
+        OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, new Vector3(-8f, 0f, -12f));
+        EntityId site = placed.Created;
+        match.StageGoods(site, StoreRole.Site, match.Definitions.GetBuilding(TestColonies.Depot).Cost);
+        TestOrders.For(match, MatchOrderKind.Build, [workers[0]], site);
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 20f);
+        TestWeather.RingAndWait(match);
+        float built = match.GetBuilding(site).ConstructionElapsed;
+        Assert.True(match.GetBuilding(site).IsUnderConstruction);
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        Assert.Equal(built, match.GetBuilding(site).ConstructionElapsed);
+
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 60f), "The Builder didn't go back to its site.");
+        Assert.Empty(match.UnitsInsideOf(TestColonies.HqOf(match)));
+        Assert.Null(match.FindGoodsError());
+    }
+
+    [Fact]
+    public void ACrewStaysWhereItWorksAndIsSafeThere()
+    {
+        Match match = TestColonies.Begin();
+        EntityId mill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(0f, 0f, 12f));
+        EntityId[] crew = TestColonies.Crew(match, mill);
+        match.StageWeather(WeatherPhase.Storm);
+        TestWeather.RingAndWait(match);
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+
+        Assert.True(TestColonies.AreInside(match, mill, crew));
+        Assert.All(match.UnitsInsideOf(mill), unit => Assert.Equal(unit.MaxHp, unit.Hp));
+    }
+
+    [Fact]
+    public void AnHqThatIsClosedForItsNextTierSheltersNobody()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods);
+        match.StageSafeStorms(SideId.Cyan, 0);
+        TestTiers.Start(match);
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total == 90, 90f));
+        match.StageWeather(WeatherPhase.Omen);
+        TestWeather.RingAndWait(match);
+        Assert.NotEmpty(match.UnitsInsideOf(TestColonies.HqOf(match)));
+
+        match.StageSafeStorms(SideId.Cyan, 1);
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+
+        Assert.Empty(match.UnitsInsideOf(TestColonies.HqOf(match)));
+        Assert.Equal(0, OwnShelterOf(match).Places);
+    }
+
+    [Fact]
+    public void AStormInWhichNobodyWasLeftOutsideCountsForTheNextTier()
+    {
+        Match match = TestColonies.Begin(tier: LongTiers.Outpost);
+        match.StageWeather(WeatherPhase.Omen, secondsLeft: 10f);
+        TestWeather.RingAndWait(match);
+        match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), new Vector3(20f, 0f, 0f));
+        StormPassed[] passed = RunToTheEnd(match);
+
+        Assert.Equal(0, passed.Single(told => told.Side == SideId.Cyan).Caught);
+        Assert.Equal(1, passed.Single(told => told.Side == SideId.Orange).Caught);
+        Assert.Equal((1, 0), (StormsOf(SideId.Cyan), StormsOf(SideId.Orange)));
+
+        int? StormsOf(SideId side) => match.ProvidedFor(side, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1));
+    }
+
+    [Fact]
+    public void OnlyTheSideItselfLearnsOfItsPlacesAndAGuestGetsWhatTheHostSees()
+    {
+        Match match = TestColonies.Begin();
+        EntityId vane = match.AddBuilding(SideId.Cyan, TestWeather.Vane, new Vector3(-10f, 0f, 14f));
+        Assert.Equal(WeatherPhase.Calm, PhaseSeenBy(SideId.Cyan));
+        EntityId watcher = TestColonies.WorkersOf(match)[0];
+        TestOrders.For(match, MatchOrderKind.Crew, [watcher], vane);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, vane, [watcher]), 20f));
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: match.Definitions.GetBuilding(TestWeather.Vane).ForecastSeconds - 1);
+
+        // The Vane tells its Side alone, which may ring its bell now.
+        Assert.Equal((WeatherPhase.Omen, WeatherPhase.Calm), (PhaseSeenBy(SideId.Cyan), PhaseSeenBy(SideId.Orange)));
+        Assert.Equal(OrderRejection.NoStormComes, TestWeather.Ring(match, SideId.Orange).Rejection);
+        Assert.True(TestWeather.Ring(match).Succeeded);
+
+        MatchView own = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        Assert.Null(Observer.Observe(match, Viewer.Of(SideId.Orange)).SideOf(SideId.Cyan)!.Shelter);
+        PacketWriter writer = new();
+        MatchViewCodec.Write(writer, own);
+        MatchView sent = MatchViewCodec.Read(new PacketReader(writer.ToArray()));
+        Assert.Equal((own.Weather, own.SideOf(SideId.Cyan)!.Shelter), (sent.Weather, sent.SideOf(SideId.Cyan)!.Shelter));
+        Assert.Equal(own.Units, sent.Units);
+
+        WeatherPhase PhaseSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Weather!.Phase;
+    }
+
+    /// <summary>Trees close by hide the sky from it; Stone doesn't. A Guest's own check says the same.</summary>
+    [Fact]
+    public void AWeatherVaneStandsAwayFromTrees()
+    {
+        Match match = TestColonies.Begin(tier: LongTiers.Outpost);
+        Vector3 spot = new(-10f, 0f, 10f);
+        match.AddDeposit(TestColonies.Stone, spot + new Vector3(0f, 0f, 5f), 100);
+        Assert.Equal((PlacementRejection.None, PlacementRejection.None), Checks());
+
+        match.AddDeposit(TestCarts.Wood, spot + new Vector3(5f, 0f, 0f), 100);
+        Assert.Equal((PlacementRejection.NeedsOpenGround, PlacementRejection.NeedsOpenGround), Checks());
+
+        (PlacementRejection Match, PlacementRejection Guest) Checks() =>
+            (match.CheckPlacement(SideId.Cyan, TestWeather.Vane, spot).Rejection,
+                PlacementPreview.Check(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestWeather.Vane, spot).Rejection);
+    }
+
+    [Fact]
+    public void TwentyBricksMakeAShelterBiggerWhileItStaysOpen()
+    {
+        Match match = TestColonies.Begin(tier: LongTiers.Settlement);
+        EntityId shelter = TestWeather.AddShelter(match, new Vector3(-20f, 0f, 8f));
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, match.Definitions.GetBuilding(TestWeather.Shelter).Shelter!.BiggerCost);
+        int before = OwnShelterOf(match).Places;
+
+        Assert.Equal(OrderRejection.None, TestOrders.OnBuilding(match, MatchOrderKind.MakeBigger, shelter).Rejection);
+        Assert.Equal(before, OwnShelterOf(match).Places);
+        Assert.True(TestMatches.RunUntil(match, () => OwnShelterOf(match).Places > before, 60f));
+    }
+
+    private static SideShelterView OwnShelterOf(Match match) => Observer.Observe(match, Viewer.Of(SideId.Cyan)).SideOf(SideId.Cyan)!.Shelter!;
+
+    private static StormPassed[] RunToTheEnd(Match match)
+    {
+        for (int i = 0; i < 300 * TickRate.TicksPerSecond; i++)
+        {
+            StormPassed[] passed = [.. match.Step().Events.OfType<StormPassed>()];
+            if (passed.Length > 0)
+            {
+                return passed;
+            }
+        }
+
+        return [];
+    }
+}

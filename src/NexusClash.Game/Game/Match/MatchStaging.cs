@@ -11,6 +11,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 using NexusClash.Simulation.Units;
 using NexusClash.Data;
 using NexusClash.World;
@@ -218,6 +219,13 @@ public static class MatchStaging
     {
         SimulationOf(match).StageGoods(building, role, goods);
         match.RedrawStaged();
+    }
+
+    /// <summary>Puts the Weather <paramref name="secondsLeft"/> before the end of <paramref name="phase"/> of Storm <paramref name="number"/>, and shows it.</summary>
+    public static void SetWeather(MatchController match, WeatherPhase phase, float secondsLeft = 0f, int number = 1)
+    {
+        match.Simulation!.StageWeather(phase, secondsLeft, number);
+        match.RunTicks(1);
     }
 
     /// <summary>Gives <paramref name="side"/> Tier number <paramref name="tier"/> at once, in a Match mode with Tiers.</summary>

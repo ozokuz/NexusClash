@@ -49,7 +49,8 @@ public sealed partial class WorkshopBar : VBoxContainer
         UiKit.AddTooltip(_biggerButton, () => new TooltipContent
         {
             Title = "Make Bigger",
-            Body = $"×{_rules?.Bigger?.Times} in and out, ×{_rules?.Bigger?.CrewTimes} places for a crew. It doesn't run without power any more. Can't be undone, and rules out Cleaner.\n{CostText(UpgradeKind.Bigger)}",
+            Body = Shelter is ShelterRecord shelter ? $"{shelter.BiggerPlaces} places in a Storm instead of {shelter.Places}. It stays open meanwhile. Can't be undone.\n{CostText(UpgradeKind.Bigger)}"
+                : $"×{_rules?.Bigger?.Times} in and out, ×{_rules?.Bigger?.CrewTimes} places for a crew. It doesn't run without power any more. Can't be undone, and rules out Cleaner.\n{CostText(UpgradeKind.Bigger)}",
             Warning = LockTextOf(UpgradeKind.Bigger),
         });
         UiKit.AddTooltip(_cleanerButton, () => new TooltipContent
@@ -64,13 +65,13 @@ public sealed partial class WorkshopBar : VBoxContainer
     public void Refresh(BuildingView building, MatchController? match, bool controls)
     {
         if (!controls || match?.Definitions is not MatchDefinitions definitions
-            || definitions.ModeOrDefault(match.Config.Mode) is not { Workshops: WorkshopsRecord rules } mode)
+            || definitions.ModeOrDefault(match.Config.Mode) is not { } mode || (mode.Workshops == null && !definitions.CanBeBigger(building.Definition, mode)))
         {
             Clear();
             return;
         }
 
-        (_building, _match, _rules) = (building, match, rules);
+        (_building, _match, _rules) = (building, match, mode.Workshops);
         WorkshopView? now = building.Detail?.Workshop;
         ShowToggle(_longShiftButton, now?.CanOverwork == true, now?.IsLongShift == true);
         _toolsButton.Text = ToolsName;
@@ -133,8 +134,11 @@ public sealed partial class WorkshopBar : VBoxContainer
         button.Interactable = isOffered && LockTextOf(upgrade) == null && _match!.LastView?.SideOf(_building!.Side)?.Goods is GoodAmounts stored && stored.Covers(CostOf(upgrade));
     }
 
+    /// <summary>What the building has for people in a Storm when that is what grows; null for a workshop.</summary>
+    private ShelterRecord? Shelter => _building is BuildingView building ? _match?.Definitions?.GetBuilding(building.Definition).Shelter : null;
+
     /// <summary>"Needs Town"; null once the Side may do it.</summary>
-    private string? LockTextOf(UpgradeKind upgrade) => _building is BuildingView building ? _match?.LockTextOf(building.Side, BuildRights.IdOf(upgrade)) : null;
+    private string? LockTextOf(UpgradeKind upgrade) => Shelter == null && _building is BuildingView building ? _match?.LockTextOf(building.Side, BuildRights.IdOf(upgrade)) : null;
 
     private GoodAmounts CostOf(UpgradeKind upgrade)
     {
@@ -143,12 +147,17 @@ public sealed partial class WorkshopBar : VBoxContainer
             return [];
         }
 
+        if (record.Shelter is ShelterRecord shelter)
+        {
+            return shelter.BiggerCost;
+        }
+
         return (upgrade == UpgradeKind.Cleaner ? _rules?.Cleaner?.GoodsFor(record) : _rules?.Bigger?.GoodsFor(record)) ?? [];
     }
 
     /// <summary>"Costs 60 Wood + 40 Ore from its Depot, closed for 60s".</summary>
-    private string CostText(UpgradeKind upgrade) =>
-        $"Costs {_match?.Config.Goods.FormatMissing(CostOf(upgrade), default)}. Closed for {(upgrade == UpgradeKind.Cleaner ? _rules?.Cleaner?.Seconds : _rules?.Bigger?.Seconds)}s.";
+    private string CostText(UpgradeKind upgrade) => Shelter is ShelterRecord shelter ? $"Costs {_match?.Config.Goods.FormatMissing(shelter.BiggerCost, default)}. Takes {shelter.BiggerSeconds}s."
+        : $"Costs {_match?.Config.Goods.FormatMissing(CostOf(upgrade), default)}. Closed for {(upgrade == UpgradeKind.Cleaner ? _rules?.Cleaner?.Seconds : _rules?.Bigger?.Seconds)}s.";
 
     private static int Percent(float? factor) => Mathf.RoundToInt(((factor ?? 1f) - 1f) * 100f);
 }

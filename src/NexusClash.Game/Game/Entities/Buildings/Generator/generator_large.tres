@@ -24,5 +24,7 @@ IsAutomaticFactory = true
 HasChimney = true
 BuildGroup = 6
 Power = SubResource("power")
+Height = 4.5
+IsMetal = true
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

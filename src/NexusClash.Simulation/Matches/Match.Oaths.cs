@@ -5,6 +5,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Oaths;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -282,6 +283,11 @@ public sealed partial class Match
 
     private void NoteLost(SideId side)
     {
+        if (WeatherOf(side) is SideWeather weather)
+        {
+            weather.Lost++;
+        }
+
         if (Counting(side, OathTask.LoseNobody) is SideOaths state)
         {
             state.LostUnit = true;

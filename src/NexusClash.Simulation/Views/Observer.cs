@@ -83,6 +83,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
+                Shelter = mine ? ShelterViewOf(match, each) : null,
             });
         }
 
@@ -218,6 +219,7 @@ public static partial class Observer
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
+            Weather = WeatherViewOf(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -280,7 +282,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BellRung or StormPassed:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -309,6 +311,13 @@ public static partial class Observer
                     }
 
                     break;
+                case LightningStruck strike:
+                    if ((strike.Side != SideId.Neutral && isTeam(strike.Side)) || Saw(strike.Target) || seesPlace(strike.Position))
+                    {
+                        visible.Add(strike);
+                    }
+
+                    break;
                 case AbilityBlast blast:
                     if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
                     {
@@ -334,7 +343,7 @@ public static partial class Observer
 
                     break;
                 default:
-                    // Defeats, the bells of an upgrade and the match's end are public.
+                    // Defeats, the bells of an upgrade, a Shelter somebody broke open and the match's end are public.
                     visible.Add(tickEvent);
                     break;
             }
@@ -487,6 +496,11 @@ public static partial class Observer
         if (!unit.Crewing.IsNone)
         {
             return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
+        if (unit.Refuge is Weather.RefugeState refuge)
+        {
+            return refuge.Building.IsNone ? new UnitActivity(UnitActivityKind.WaitingForPlace) : new UnitActivity(UnitActivityKind.GoingInside, Subject(refuge.Building));
         }
 
         if (unit.Hero is { IsStripping: true } hero)

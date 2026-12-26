@@ -24,8 +24,9 @@
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
+[ext_resource type="PackedScene" path="res://Game/World/Storm/storm_weather.tscn" id="storm"]
 
-[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer", "_shockWeather")]
+[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer", "_shockWeather", "_stormWeather")]
 script = ExtResource("1")
 _matchController = NodePath("MatchSystems/MatchController")
 _fogOfWar = NodePath("MatchSystems/FogOfWarSystem")
@@ -36,6 +37,7 @@ _hud = NodePath("ArenaHudController")
 _replayRecorder = NodePath("MatchSystems/ReplayRecorder")
 _replayPlayer = NodePath("MatchSystems/ReplayPlayer")
 _shockWeather = NodePath("MatchSystems/ShockWeather")
+_stormWeather = NodePath("MatchSystems/StormWeather")
 
 [node name="MatchSystems" type="Node3D" parent="."]
 
@@ -110,6 +112,9 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="ShockWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("shocks")]
+_matchController = NodePath("../MatchController")
+
+[node name="StormWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("storm")]
 _matchController = NodePath("../MatchController")
 
 [node name="Explosions" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("16")]

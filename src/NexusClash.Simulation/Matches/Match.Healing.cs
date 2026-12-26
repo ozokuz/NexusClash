@@ -47,7 +47,7 @@ public sealed partial class Match
     private void TickHqHealing(UnitState unit, bool matchEnded)
     {
         const float seconds = TickRate.TickSeconds;
-        if (matchEnded)
+        if (matchEnded || IsStormOn)
         {
             return;
         }

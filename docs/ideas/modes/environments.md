@@ -34,6 +34,7 @@ A full cycle takes about ten minutes: six of Calm, one and a half of Omen, two a
 - **Storm:** the hazards run. Unprotected buildings stop, then take damage. Unprotected Units take damage from the first second. When it ends there is a short, quiet minute in which everyone is weak. Good players attack in it.
 - **It grows:** each Storm is a little stronger than the one before, up to a limit. A Tier II colony that never prepared survives the third Storm, but not the sixth.
 - **You decide:** at the Omen, who comes home. A crew that stays out finishes its Glade or its Cart run, and may not return. Calling everyone in at the first sign is safe, and costs you a fifth of the match.
+- **As built:** the first Storm has half of a full one's strength, each later one a tenth more, up to one and a half. The quiet minute is the first of the next Calm, while the mud dries; nothing else is different in it. Anyone in a crew is safe in their building, also in one that stops. A Side can ring its bell from the moment it knows of the Omen. The all-clear sounds by itself when the Storm is over, or earlier when the player gives it, and everybody goes back to what they did. Only the Forest World turns its Weather so far; the other worlds stay in one long Calm until their hazards are built.
 
 ### Three ways to be safe
 
@@ -53,6 +54,7 @@ A cheap Outpost building for one Worker. It is a hut with a pole, a flag and an 
 - **The trade-off:** it works only on High ground or at the edge of open land, which is never where your guards are.
 - **A rival's answer:** watch your colony. When your Carts turn round in bright sunshine, everyone knows. A Side with a Vane can also call its people in for no reason and see who copies it.
 - **In Short Economy:** it shows each forecast forty-five seconds before the others get it, with an icon over each of your buildings that the shock will slow. That leaves time to read it and to buy before anyone knows there is something to buy. It stands anywhere, but it takes up a Claim and a Worker.
+- **As built:** it is one building in both modes, at the same price. In a Long match it needs High ground, or a place with no Deposit that stands tall within six metres. It also tells how strong the next Storm is and turns its arrow into the wind. A Side has one at most. In Short Economy its three lamps tell of shocks: none, one that is forecast, one that is on.
 
 ### The forecast in Short Economy
 
@@ -261,6 +263,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the light goes flat, and puddles show where water will stand.
 - **Protects:** a roof, the lee of trees, and Paved roads.
 - **Who enjoys it:** Tempestari, farmers, and anyone being chased by carts.
+- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; those who are hurt and lie in bed come later (#184), and so do machines that short-circuit (#183). Carts without cover wait out the Storm, so mud slows them only in the minute after it. The puddles are leaves in the wind and flat light instead.
 
 ### Lightning
 
@@ -270,6 +273,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the targets of the first three strikes crackle a little.
 - **Protects:** something taller and cheaper nearby. A bare pole is the best lightning rod, and a lone tree is the second best.
 - **Who enjoys it:** Tempestari, whose Lightning Rods collect Charge from it, and everybody with an old tree next to a rival's Generator.
+- **As built:** a strike every four seconds comes down somewhere on the Map and looks for metal within twelve metres, then for trees. Something taller within eight metres takes it instead. A Pylon or a Generator that was hit is out of order until it has all its HP again. A tree loses half of its Yield and does not set others on fire. The Lightning Rod is a building of its own for 2 Planks and 1 Metal: it takes no harm and needs nobody.
 
 ### Flood
 

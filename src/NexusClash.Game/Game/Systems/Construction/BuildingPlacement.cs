@@ -296,6 +296,7 @@ public static class PlacementRejectionText
         PlacementRejection.NotEnoughCredits => "Not enough Credits",
         PlacementRejection.PlaceHeld => "This Claim is in dispute: have a Worker stand at it and read the stake",
         PlacementRejection.NeedsTier => "Your HQ needs a higher Tier for that",
+        PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

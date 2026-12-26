@@ -22,6 +22,8 @@ public sealed partial class GoodDefinition : Resource
     [Export] public ParcelKind Parcel { get; set; }
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
+    /// <summary>How high its Deposits reach over the ground, in metres, for Lightning; 0 for those that lie flat.</summary>
+    [Export] public float DepositHeight { get; set; }
     /// <summary>What becomes of its Deposits in the Match modes where they grow; in the others all run out.</summary>
     [Export] public DepositKind DepositKind { get; set; }
     /// <summary>How much one of it adds to the Hoard of a Side that has one: 1 for a Good that is gathered or made in plenty, more for a scarce one.</summary>
@@ -38,5 +40,5 @@ public sealed partial class GoodDefinition : Resource
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);
 
-    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositKind = DepositKind, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf, IsWaste = IsWaste };
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositHeight = DepositHeight, DepositKind = DepositKind, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf, IsWaste = IsWaste };
 }

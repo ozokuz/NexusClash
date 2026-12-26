@@ -1,0 +1,49 @@
+using Godot;
+using NexusClash.App;
+using NexusClash.Match;
+using NexusClash.Simulation.Matches;
+using NexusClash.Ui.Hud.Weather;
+using NexusClash.World;
+
+namespace NexusClash.Ui.Hud;
+
+/// <summary>The Weather in the HUD: the ring and the board, the sound of the bell and of the all-clear, and the place on the Minimap where a Shelter was broken open.</summary>
+public sealed partial class ArenaHudController
+{
+    [Export] private WeatherPanel _weather = null!;
+
+    private MatchController? _weatherOf;
+
+    public WeatherPanel Weather => _weather;
+
+    private void BindWeather(MatchController? match)
+    {
+        if (_weatherOf != null && IsInstanceValid(_weatherOf))
+        {
+            _weatherOf.WeatherNews -= HearWeather;
+        }
+
+        _weatherOf = match;
+        _weather.Bind(match);
+        if (match != null)
+        {
+            match.WeatherNews += HearWeather;
+        }
+    }
+
+    private void HearWeather(TickEvent news)
+    {
+        switch (news)
+        {
+            case BellRung:
+                NexusClashAudio.PlayCue(this, AudioCue.StormBell);
+                break;
+            case StormPassed:
+                NexusClashAudio.PlayCue(this, AudioCue.AllClear);
+                break;
+            case ShelterBroken broken:
+                _minimapView.Ping(broken.Position.ToGodot());
+                break;
+        }
+    }
+}

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Weather/WeatherRing.cs" id="2"]
+
+[node name="WeatherPanel" instance=ExtResource("1")]
+visible = false
+custom_minimum_size = Vector2(112, 42)
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -214.0
+offset_top = 14.0
+offset_right = -102.0
+offset_bottom = 56.0
+grow_horizontal = 0
+theme_type_variation = &"PillPanel"
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="Ring" type="Control" parent="Margin/Content" index="0"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2")
+_calm = Color(0.93, 0.8, 0.45, 1)
+_omen = Color(0.95, 0.6, 0.24, 1)
+_storm = Color(0.55, 0.75, 1, 1)
+_track = Color(0.2, 0.27, 0.36, 1)
+
+[node name="Lines" type="VBoxContainer" parent="Margin/Content" index="1"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="Phase" type="Label" parent="Margin/Content/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Clock" type="Label" parent="Margin/Content/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"

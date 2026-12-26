@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -177,6 +178,13 @@ public sealed partial class Match
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
         {
             return PlacementRejection.BlockedByObstacle;
+        }
+
+        if (!OpenGround.Suits(
+            record, Mode.Weather, terrain, position, Definitions,
+            _deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(deposit => (deposit.Good, deposit.Position))))
+        {
+            return PlacementRejection.NeedsOpenGround;
         }
 
         PlacementRejection land = CheckLand(side, record, position, halfX, halfZ, purpose);
