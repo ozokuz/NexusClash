@@ -70,6 +70,12 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>How long, in seconds, crates lie on the ground before they are gone.</summary>
     [Export] public float CrateSeconds { get; set; }
 
+    /// <summary>How near a raider has to be to a Cart to hold it up, in metres.</summary>
+    [Export] public float RobReach { get; set; }
+
+    /// <summary>How near its Station a Worker waits for room for its load, in metres: near enough that it may step out of the way of others.</summary>
+    [Export] public float StationWaitReach { get; set; }
+
     public LocalStoresRecord ToRecord() => new()
     {
         LeanBatches = LeanBatches,
@@ -93,5 +99,7 @@ public sealed partial class LocalStoresDefinition : Resource
         LoadedSpeed = LoadedSpeed,
         CrateShare = CrateShare,
         CrateSeconds = CrateSeconds,
+        RobReach = RobReach,
+        StationWaitReach = StationWaitReach,
     };
 }

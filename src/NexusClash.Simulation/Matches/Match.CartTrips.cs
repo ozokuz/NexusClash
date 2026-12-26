@@ -117,7 +117,7 @@ public sealed partial class Match
             return;
         }
 
-        SetOffOnRoad(cart);
+        SetOffOnRoad(fleet, cart);
     }
 
     /// <summary>Puts down or takes on what it can where <paramref name="cart"/> stands; true while it has to stay for that.</summary>
@@ -226,7 +226,7 @@ public sealed partial class Match
         if (cart.Load is GoodAmount load)
         {
             EntityId end = line?.EndFor(load.Good) ?? EntityId.None;
-            return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(cart, load.Good);
+            return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(fleet, cart, load.Good);
         }
 
         return line == null ? EntityId.None : cart.At == line.From ? line.To : line.From;
@@ -236,7 +236,7 @@ public sealed partial class Match
     /// The HQ or Depot of its Side with room for what is on <paramref name="cart"/> to which its road leads the quickest. The room is kept for
     /// it from now on. None when all are full, or when no road leads to one: then it says so.
     /// </summary>
-    private EntityId NearestDepotFor(CartState cart, DefinitionId good)
+    private EntityId NearestDepotFor(CartFleet fleet, CartState cart, DefinitionId good)
     {
         LocalStores stores = _stores!;
         if (stores.HaulOf(cart.Id) is Haul { IsPickedUp: true } known && IsOpenForGoods(known.To))
@@ -273,7 +273,7 @@ public sealed partial class Match
         _waysLeft--;
         if (!_roads!.TryFindRoute(StartOf(cart), doors, _way))
         {
-            cart.LookAgainAt = _tick + NoWayTicks;
+            cart.LookAgainAt = _tick + TicksOf(fleet.Rules.NoWaySeconds);
             return EntityId.None;
         }
 
@@ -283,7 +283,7 @@ public sealed partial class Match
     }
 
     /// <summary>Finds the way to where <paramref name="cart"/> goes; the traffic lets it onto the road as soon as there is room.</summary>
-    private void SetOffOnRoad(CartState cart)
+    private void SetOffOnRoad(CartFleet fleet, CartState cart)
     {
         cart.NeedsRoute = true;
         cart.DropRoute();
@@ -300,7 +300,7 @@ public sealed partial class Match
             // Others may have the room it can't get to, and next time it looks for a Depot anew.
             _stores!.Cancel(cart.Id);
             cart.Activity = CartActivity.NoRoad;
-            cart.LookAgainAt = _tick + NoWayTicks;
+            cart.LookAgainAt = _tick + TicksOf(fleet.Rules.NoWaySeconds);
             return;
         }
 

@@ -352,7 +352,7 @@ public sealed partial class Match
         }
 
         UpkeepRecord? food = faction.Food;
-        return new LocalStores.FrontNeeds([.. shots], rules.FrontShots, food == null ? [] : food.OtherGood is DefinitionId other ? [food.Good, other] : [food.Good], rules.FrontFood);
+        return new LocalStores.FrontNeeds([.. shots], rules.FrontShots, food == null ? [] : food.OtherGood is DefinitionId other ? [food.Good, other] : [food.Good], rules.FrontFood, rules.FrontReach);
     }
 
     private OrderOutcome SubmitSetFront(SideId issuer, MatchOrder order, OrderTag tag)

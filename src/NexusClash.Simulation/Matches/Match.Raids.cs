@@ -20,7 +20,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>How near a raider has to be to a Cart to hold it up, in metres.</summary>
-    private const float CartRobReach = ShaftReach;
+    private float CartRobReach => Mode.Stores?.RobReach ?? 0f;
 
     /// <summary>
     /// How much of its pace <paramref name="unit"/> has left with what it carries. Whatever else is to slow a loaded Unit down belongs here.

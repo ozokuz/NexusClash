@@ -50,6 +50,9 @@ public sealed partial class SupplyDefinition : Resource
     /// <summary>What share is filled with food.</summary>
     [Export] public float FrontFood { get; set; }
 
+    /// <summary>How far away, in metres, the HQ or Depot may stand from which the haulers of a Depot at the front fetch that.</summary>
+    [Export] public float FrontReach { get; set; }
+
     public SupplyRecord ToRecord() => new()
     {
         Meals = Meals,
@@ -66,5 +69,6 @@ public sealed partial class SupplyDefinition : Resource
         MendTray = MendTray,
         FrontShots = FrontShots,
         FrontFood = FrontFood,
+        FrontReach = FrontReach,
     };
 }

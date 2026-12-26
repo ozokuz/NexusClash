@@ -16,15 +16,7 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How near a station a Unit takes a pad or a place to wait, in metres.</summary>
-    private const float StationNear = 7f;
-
-    /// <summary>How far from a station the first places to wait are, in cells, so that nobody stands in its yard, and how far the last.</summary>
-    private const int FirstWaitingRing = 2;
-    private const int LastWaitingRing = 8;
-
-    /// <summary>For how many stations at most a Unit looks for a way at once, and how many Units do that in one tick.</summary>
-    private const int StationsTried = 3;
+    /// <summary>How many Units look for a way to a station in one tick.</summary>
     private const int ChargeLooksPerTick = 1;
 
     /// <summary>How often those who wait look whether a pad is free.</summary>
@@ -84,7 +76,7 @@ public sealed partial class Match
             case ChargePhase.Waiting: TickWaiting(unit, battery, rules); break;
             case ChargePhase.PullingIn: TickPullingIn(unit, battery, rules); break;
             case ChargePhase.Charging: TickOnPad(unit, battery, rules); break;
-            case ChargePhase.PullingOut: TickPullingOut(unit, battery); break;
+            case ChargePhase.PullingOut: TickPullingOut(unit, battery, rules); break;
         }
     }
 
@@ -182,7 +174,7 @@ public sealed partial class Match
 
         _chargers.Sort(static (a, b) => a.Seconds != b.Seconds ? a.Seconds.CompareTo(b.Seconds) : a.Building.Id.CompareTo(b.Building.Id));
         float shortest = float.PositiveInfinity;
-        for (int i = 0; i < _chargers.Count && i < StationsTried; i++)
+        for (int i = 0; i < _chargers.Count && i < rules.StationsTried; i++)
         {
             BuildingState building = _chargers[i].Building;
             if (!TryPlanWalkTo(unit, building, out Vector3 beside, out Vector3[]? way))
@@ -250,7 +242,7 @@ public sealed partial class Match
             return;
         }
 
-        if (DistanceToEdge(station, unit.Position) <= StationNear)
+        if (DistanceToEdge(station, unit.Position) <= rules.StationReach)
         {
             if (FreePadAt(station) is int pad && FirstInLineAt(station) == null)
             {
@@ -258,7 +250,7 @@ public sealed partial class Match
             }
             else
             {
-                TakePlaceToWait(unit, battery, station);
+                TakePlaceToWait(unit, battery, station, rules);
             }
         }
         else if (!TryKeepWalkingTo(unit, station))
@@ -298,12 +290,12 @@ public sealed partial class Match
         return first;
     }
 
-    private void TakePlaceToWait(UnitState unit, BatteryState battery, BuildingState station)
+    private void TakePlaceToWait(UnitState unit, BatteryState battery, BuildingState station, BatteriesRecord rules)
     {
         battery.Phase = ChargePhase.Waiting;
         battery.Since = _tick;
         int half = (int)(SimMath.Max(station.Footprint.X, station.Footprint.Y) * 0.5f);
-        battery.Place = TryFindGroundOffRoad(unit, station.Position, half + FirstWaitingRing, half + LastWaitingRing, out Vector3 place) ? place : unit.Position;
+        battery.Place = TryFindGroundOffRoad(unit, station.Position, half + rules.WaitFromCells, half + rules.WaitToCells, out Vector3 place) ? place : unit.Position;
         unit.RepathCooldown = 0f;
         unit.Mover.Stop(this);
     }
@@ -350,7 +342,7 @@ public sealed partial class Match
     {
         if (battery.IsOnPad)
         {
-            battery.Phase = SlideTo(unit, battery.Place) ? ChargePhase.Charging : ChargePhase.PullingIn;
+            battery.Phase = SlideTo(unit, battery.Place, rules) ? ChargePhase.Charging : ChargePhase.PullingIn;
             return;
         }
 
@@ -407,9 +399,9 @@ public sealed partial class Match
         }
     }
 
-    private void TickPullingOut(UnitState unit, BatteryState battery)
+    private void TickPullingOut(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        if (SlideTo(unit, battery.Place))
+        if (SlideTo(unit, battery.Place, rules))
         {
             battery.Leave();
         }

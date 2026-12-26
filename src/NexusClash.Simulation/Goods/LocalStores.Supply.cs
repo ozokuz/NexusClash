@@ -8,8 +8,8 @@ namespace NexusClash.Simulation.Goods;
 /// <summary>What fighters take for themselves, what buildings mend with, and how a Depot at the front is filled.</summary>
 public sealed partial class LocalStores
 {
-    /// <summary>What the haulers of a Depot at the front bring before anything else, and up to what share of its room: what the weapons of its Side fire, then food.</summary>
-    internal sealed record FrontNeeds(ValueList<DefinitionId> Shots, float ShotShare, ValueList<DefinitionId> Food, float FoodShare)
+    /// <summary>What the haulers of a Depot at the front bring before anything else, and up to what share of its room: what the weapons of its Side fire, then food. They fetch that from an HQ or Depot within <paramref name="Reach"/> metres too.</summary>
+    internal sealed record FrontNeeds(ValueList<DefinitionId> Shots, float ShotShare, ValueList<DefinitionId> Food, float FoodShare, float Reach)
     {
         internal bool Has(DefinitionId good) => Shots.Contains(good) || Food.Contains(good);
     }
@@ -78,7 +78,7 @@ public sealed partial class LocalStores
 
     /// <summary>
     /// What the haulers of the Depot at the front in <paramref name="circle"/> bring it next: of the Goods in <paramref name="needs"/>, in their
-    /// order, the first that lacks some of its share and lies in an Out-tray of the circle, or in the Depot of the next circle, which keeps what
+    /// order, the first that lacks some of its share and lies in an Out-tray of the circle, or in the nearest other HQ or Depot, which keeps what
     /// it is to keep. Null when there is none.
     /// </summary>
     private (EntityId From, int Good, int Amount)? NextSupply(Circle circle, FrontNeeds needs, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
@@ -111,7 +111,7 @@ public sealed partial class LocalStores
         BuildingStores? NextDepotWith(int good)
         {
             BuildingStores? nearest = null;
-            float closest = 4f * _depotReach * _depotReach;
+            float closest = needs.Reach * needs.Reach;
             foreach (BuildingStores each in _buildings)
             {
                 if (each.Side == circle.Depot.Side && each is { IsFront: false, Depot: GoodsStore held } && held.Fetchable(good) > each.KeepOf(good)

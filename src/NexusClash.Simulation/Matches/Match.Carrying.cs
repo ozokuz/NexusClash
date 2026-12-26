@@ -15,9 +15,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How near its Station a Worker waits for room for its load, in metres: near enough that it may step out of the way of others.</summary>
-    private const float WaitingReach = 3f;
-
     private OrderOutcome SubmitCarry(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out System.Collections.Generic.List<UnitState> units);
@@ -437,7 +434,7 @@ public sealed partial class Match
 
         job.Phase = GatheringPhase.MovingToStation;
         BuildingState station = _buildingsById[job.Station];
-        if (!worker.Mover.IsMoving && DistanceToEdge(station, worker.Position) > WaitingReach && TryPlanWalkTo(worker, station, out Vector3 beside, out Vector3[]? way))
+        if (!worker.Mover.IsMoving && DistanceToEdge(station, worker.Position) > (Mode.Stores?.StationWaitReach ?? 0f) && TryPlanWalkTo(worker, station, out Vector3 beside, out Vector3[]? way))
         {
             WalkPlanned(worker, beside, way);
         }

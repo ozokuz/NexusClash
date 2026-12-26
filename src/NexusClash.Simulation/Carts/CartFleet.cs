@@ -11,9 +11,6 @@ namespace NexusClash.Simulation.Carts;
 /// </summary>
 internal sealed class CartFleet(RoadNetwork roads, CartsRecord rules)
 {
-    /// <summary>How much the newest wait counts in the mean of a crossing.</summary>
-    private const float NewestShare = 0.4f;
-
     private readonly List<CartState> _carts = [];
     private readonly Dictionary<EntityId, CartState> _cartsById = [];
     private readonly Dictionary<EntityId, CartState> _cartsByPuller = [];
@@ -180,7 +177,7 @@ internal sealed class CartFleet(RoadNetwork roads, CartsRecord rules)
     public void NotePassed(int cell, SideId side, float seconds, long tick)
     {
         float before = _waits.TryGetValue((cell, side), out CrossingWait wait) ? wait.Seconds : seconds;
-        _waits[(cell, side)] = new CrossingWait(before + ((seconds - before) * NewestShare), tick);
+        _waits[(cell, side)] = new CrossingWait(before + ((seconds - before) * Rules.NewestWaitShare), tick);
     }
 
     /// <summary>Forgets the crossings nobody came through for long.</summary>

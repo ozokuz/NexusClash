@@ -21,14 +21,8 @@ public sealed partial class Match
     /// <summary>How often a Cart that waits for something looks again, a Side hands out Carts and Workers, and a Cart Yard looks for its Goods.</summary>
     private const int CartLookTicks = 15;
 
-    /// <summary>How long a Cart waits after it found no way at all, in ticks.</summary>
-    private const int NoWayTicks = 5 * TickRate.TicksPerSecond;
-
     /// <summary>How many ways are looked for in one tick at most: the others wait for the next.</summary>
     private const int WaysPerTick = 3;
-
-    /// <summary>How fast a Cart rolls beside the road, in metres a second.</summary>
-    private const float RollSpeed = 2.5f;
 
     /// <summary>How far beside its file a Cart stands that pulled over, and how much further each next one there.</summary>
     private const float VergeDistance = 0.55f;
@@ -37,11 +31,6 @@ public sealed partial class Match
     /// <summary>How many Carts stand beside each other there, how long each row is, and for how many it looks for a free place at all.</summary>
     private const int VergeRow = 3;
     private const float VergeLength = 1.3f;
-    private const int MostOnVerge = 9;
-
-    /// <summary>How big a Cart is to whoever attacks it, in metres.</summary>
-    private const float CartRadius = 0.4f;
-
     private readonly CartFleet? _fleet;
     private readonly List<CartState> _displaced = [];
     private readonly List<int> _way = [];
@@ -132,7 +121,7 @@ public sealed partial class Match
         foreach (CartState cart in fleet.Carts)
         {
             AfterTraffic(fleet, cart);
-            Settle(cart);
+            Settle(fleet, cart);
         }
     }
 
@@ -264,7 +253,7 @@ public sealed partial class Match
         Vector3 right = new((float)SimMath.Cos(cart.Yaw), 0f, -(float)SimMath.Sin(cart.Yaw));
         Vector3 back = new(-(float)SimMath.Sin(cart.Yaw), 0f, -(float)SimMath.Cos(cart.Yaw));
         Vector3 spot = from;
-        for (int i = 0; i < MostOnVerge; i++)
+        for (int i = 0; i < fleet.Rules.MostOnVerge; i++)
         {
             // Rows beside the road, each behind the one before.
             Vector3 place = from - (right * (VergeDistance + (i % VergeRow * VergeStep))) + (back * (i / VergeRow * VergeLength));
@@ -345,7 +334,7 @@ public sealed partial class Match
     }
 
     /// <summary>Puts a Cart where its place on the road is, or lets it roll to its spot beside it, with its puller in front.</summary>
-    private void Settle(CartState cart)
+    private void Settle(CartFleet fleet, CartState cart)
     {
         Vector3 puller;
         float pullerYaw;
@@ -359,7 +348,7 @@ public sealed partial class Match
             if (cart.Position != cart.Spot)
             {
                 Vector3 way = cart.Spot - cart.Position;
-                float step = RollSpeed * TickRate.TickSeconds;
+                float step = fleet.Rules.VergeSpeed * TickRate.TickSeconds;
                 bool isThere = SimMath.LengthSquared(way) <= step * step;
                 cart.Position = isThere ? cart.Spot : cart.Position + (SimMath.Normalize(way) * step);
                 cart.Yaw = isThere ? cart.SpotYaw : cart.Yaw;
@@ -472,8 +461,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>How far it will drive until something breaks: between half and one and a half times the mean.</summary>
-    private float NextBreak(CartsRecord rules) => rules.BreakMetres * (0.5f + (float)Random.NextDouble());
+    /// <summary>How far it will drive until something breaks: the mean, give or take its spread.</summary>
+    private float NextBreak(CartsRecord rules) => rules.BreakMetres * (1f - rules.BreakSpread + (2f * rules.BreakSpread * (float)Random.NextDouble()));
 
     private void WalkCarts(IStateWalker walker)
     {

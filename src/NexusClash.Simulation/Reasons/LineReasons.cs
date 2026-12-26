@@ -13,9 +13,6 @@ namespace NexusClash.Simulation.Reasons;
 /// <summary>What keeps the Carts of a line from bringing a Good from one Depot's circle into another's, down to the crossing where they stand.</summary>
 internal static class LineReasons
 {
-    /// <summary>A Cart that stood for less says nothing about its road: it waits its turn.</summary>
-    private const int JamTicks = 10 * TickRate.TicksPerSecond;
-
     /// <summary>How many Carts one behind the other it looks past for the crossing they wait for.</summary>
     private const int LongestQueue = 100;
 
@@ -154,7 +151,7 @@ internal static class LineReasons
             return robot;
         }
 
-        if (cart.Waited < JamTicks)
+        if (cart.Waited < (int)(fleet.Rules.JamSeconds * TickRate.TicksPerSecond))
         {
             return null;
         }

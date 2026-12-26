@@ -217,7 +217,7 @@ public sealed partial class Match
             if (!unit.Mover.IsMoving && unit.RepathCooldown <= 0f)
             {
                 unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-                if (!unit.Mover.TryMoveTo(this, ground.Center, RoadStoppingDistance, 1f))
+                if (!unit.Mover.TryMoveTo(this, ground.Center, roads.Rules.StandReach, 1f))
                 {
                     EndRoadJob(unit);
                 }
@@ -239,9 +239,6 @@ public sealed partial class Match
         roads.Set(job.Cell, plan.Becomes);
         GoOnWithRoads(unit, job.Cell);
     }
-
-    /// <summary>How close to the middle of a cell a Worker walks to work on it, in metres.</summary>
-    private const float RoadStoppingDistance = 0.8f;
 
     /// <summary>False when somebody else changed what lies on <paramref name="cell"/>, or built there, so that <paramref name="plan"/> makes no sense any more.</summary>
     private bool IsStillWanted(int cell, RoadPlan plan)

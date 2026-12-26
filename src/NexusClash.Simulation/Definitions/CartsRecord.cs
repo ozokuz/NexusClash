@@ -49,6 +49,36 @@ public sealed record CartsRecord
     /// <summary>How long a crossing is remembered to have made Carts wait after the last one came through.</summary>
     public float CrossingMemorySeconds { get; init; }
 
+    /// <summary>How far from its middle a Cart is hit, in metres.</summary>
+    public float Radius { get; init; }
+
+    /// <summary>How fast a Cart rolls beside the road, in metres a second.</summary>
+    public float VergeSpeed { get; init; }
+
+    /// <summary>How many places beside the road are looked at for a Cart that pulls over there.</summary>
+    public int MostOnVerge { get; init; }
+
+    /// <summary>How near a Worker has to be to take the shafts, in metres: from the verge into the middle of a road.</summary>
+    public float ShaftReach { get; init; }
+
+    /// <summary>How long a Cart waits after no Worker could get to it.</summary>
+    public float NobodyComesSeconds { get; init; }
+
+    /// <summary>How long a Cart waits after it found no way at all.</summary>
+    public float NoWaySeconds { get; init; }
+
+    /// <summary>By what share of <see cref="BreakMetres"/> a Cart may break sooner or later than that.</summary>
+    public float BreakSpread { get; init; }
+
+    /// <summary>How many half cells before a crossing with a sign a Cart that has right of way keeps the others out.</summary>
+    public int GiveWayHalfCells { get; init; }
+
+    /// <summary>How much the newest wait counts in the mean of a crossing.</summary>
+    public float NewestWaitShare { get; init; }
+
+    /// <summary>A Cart that stood for less says nothing about its road: it waits its turn.</summary>
+    public float JamSeconds { get; init; }
+
     /// <summary>What a Cart Yard needs for one Cart.</summary>
     public GoodAmounts Price { get; init; } = [];
 

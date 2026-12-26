@@ -27,6 +27,9 @@ public sealed record RoadsRecord
     /// <summary>How often new Rail-bed starts to stand in the way, in seconds: all that was laid since then at once.</summary>
     public float RailBatchSeconds { get; init; }
 
+    /// <summary>How close to the middle of a cell a Worker walks to work on it, in metres.</summary>
+    public float StandReach { get; init; }
+
     /// <summary>The numbers of <paramref name="kind"/>.</summary>
     public RoadKindRecord Of(RoadKind kind) => kind switch
     {

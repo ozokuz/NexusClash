@@ -69,6 +69,12 @@ public sealed record LocalStoresRecord
     /// <summary>How long, in seconds, crates lie on the ground before they are gone.</summary>
     public float CrateSeconds { get; init; }
 
+    /// <summary>How near a raider has to be to a Cart to hold it up, in metres.</summary>
+    public float RobReach { get; init; }
+
+    /// <summary>How near its Station a Worker waits for room for its load, in metres: near enough that it may step out of the way of others.</summary>
+    public float StationWaitReach { get; init; }
+
     /// <summary>For how many batches trays of <paramref name="size"/> have room.</summary>
     public int BatchesOf(Goods.TraySize size) => size switch
     {

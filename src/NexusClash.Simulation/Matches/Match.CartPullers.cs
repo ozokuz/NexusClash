@@ -15,12 +15,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How near a Worker has to be to take the shafts, in metres: from the verge into the middle of a road.</summary>
-    private const float ShaftReach = 1.6f;
-
-    /// <summary>How long a Cart waits after no Worker could get to it, in ticks.</summary>
-    private const int NobodyComesTicks = 10 * TickRate.TicksPerSecond;
-
     /// <summary>True for a Unit that pulls a Cart or is on its way to one.</summary>
     internal bool IsPuller(EntityId unit) => _fleet?.CartOf(unit) != null;
 
@@ -54,7 +48,7 @@ public sealed partial class Match
             return;
         }
 
-        if (UnitMover.FlatDistance(puller.Position, cart.Position) <= ShaftReach)
+        if (UnitMover.FlatDistance(puller.Position, cart.Position) <= fleet.Rules.ShaftReach)
         {
             puller.Mover.Stop(this);
             cart.IsHarnessed = true;
@@ -63,16 +57,16 @@ public sealed partial class Match
         else if (!puller.Mover.IsMoving && puller.RepathCooldown <= 0f)
         {
             puller.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-            if (!TryWalkToCart(puller, cart))
+            if (!TryWalkToCart(puller, cart, fleet.Rules))
             {
                 ReleasePuller(cart);
-                cart.LookAgainAt = _tick + NobodyComesTicks;
+                cart.LookAgainAt = _tick + TicksOf(fleet.Rules.NobodyComesSeconds);
             }
         }
     }
 
-    private bool TryWalkToCart(UnitState unit, CartState cart) =>
-        TrySampleNavMesh(cart.Position, ShaftReach - 0.3f, out Vector3 beside) && unit.Mover.TryMoveTo(this, beside, 0.2f, 1f);
+    private bool TryWalkToCart(UnitState unit, CartState cart, CartsRecord rules) =>
+        TrySampleNavMesh(cart.Position, rules.ShaftReach - 0.3f, out Vector3 beside) && unit.Mover.TryMoveTo(this, beside, 0.2f, 1f);
 
     /// <summary>True when <paramref name="cart"/> has something to do that takes a Worker.</summary>
     private bool NeedsPuller(CartState cart) =>
