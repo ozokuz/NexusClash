@@ -24,7 +24,7 @@ public sealed partial class Match
     private void TickCart(CartFleet fleet, CartState cart)
     {
         TickPuller(fleet, cart);
-        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && IsStormOn && WaitsOutStorm(cart))
+        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && WaitsOutStorm(cart))
         {
             cart.Activity = CartActivity.WaitsOutStorm;
             return;
@@ -121,6 +121,14 @@ public sealed partial class Match
                 ReleasePuller(fleet, cart);
             }
 
+            return;
+        }
+
+        if (WaitsForConvoy(fleet, cart))
+        {
+            cart.Goal = EntityId.None;
+            cart.NeedsRoute = false;
+            cart.Activity = CartActivity.WaitsForConvoy;
             return;
         }
 

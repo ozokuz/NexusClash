@@ -322,6 +322,12 @@ public sealed partial class Match
         {
             Remove(building);
         }
+        else
+        {
+            TickPit(building);
+            TickDrive(building);
+            TickPost(building);
+        }
     }
 
     /// <summary>

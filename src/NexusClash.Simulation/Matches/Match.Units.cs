@@ -225,6 +225,7 @@ public sealed partial class Match
             TickAirSupplies();
             TickMood();
             TickStudies();
+            TickSharedCrews();
             TickOffers();
             TickEconomy();
         }

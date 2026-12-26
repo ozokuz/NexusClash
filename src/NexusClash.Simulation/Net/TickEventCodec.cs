@@ -63,6 +63,9 @@ public static class TickEventCodec
         StudiesLost = 102,
         BreakthroughMade = 103,
         HearsayGained = 104,
+        PitFellIn = 105,
+        DriveInDanger = 106,
+        PostTaken = 107,
         NetworkBurnedOut = 98,
     }
 
@@ -209,6 +212,17 @@ public static class TickEventCodec
             case HearsayGained heard:
                 writer.Write(heard.Technology);
                 writer.Write((byte)heard.From);
+                break;
+            case PitFellIn fell:
+                writer.Write(fell.Pit);
+                break;
+            case PostTaken taken:
+                writer.Write(taken.Post);
+                writer.Write((byte)taken.By);
+                break;
+            case DriveInDanger danger:
+                writer.Write(danger.Building);
+                writer.Write(danger.HasCracked);
                 break;
             case TierReached reached:
                 writer.Write(reached.Hq);
@@ -360,6 +374,9 @@ public static class TickEventCodec
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
+            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
+            Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
+            Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -419,6 +436,9 @@ public static class TickEventCodec
         StudiesLost => Kind.StudiesLost,
         BreakthroughMade => Kind.BreakthroughMade,
         HearsayGained => Kind.HearsayGained,
+        PitFellIn => Kind.PitFellIn,
+        DriveInDanger => Kind.DriveInDanger,
+        PostTaken => Kind.PostTaken,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,
         UnitProduced => Kind.UnitProduced,

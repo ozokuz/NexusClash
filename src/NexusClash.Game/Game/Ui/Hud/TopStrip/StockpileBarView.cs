@@ -342,7 +342,7 @@ public sealed partial class StockpileBarView : Node
 
         (StoreRole Role, string Place)[] places =
         [
-            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"), (StoreRole.Bill, "brought for a Bill or a House"), (StoreRole.Larder, "in Granaries"), (StoreRole.Counter, "on the counter of a Market Post"),
+            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"), (StoreRole.Bill, "brought for a Bill or a House"), (StoreRole.Larder, "in Granaries"), (StoreRole.Shelf, "in Waystations"), (StoreRole.Counter, "on the counter of a Market Post"),
         ];
         string[] parts = [.. places.Where(place => held.GetValueOrDefault(place.Role) > 0).Select(place => $"{held[place.Role]} {place.Place}")];
         return parts.Length > 0 ? string.Join(", ", parts) + "." : string.Empty;

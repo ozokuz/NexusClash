@@ -212,7 +212,7 @@ Nobody is paid to look at an empty furnace.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you tie two nearby production buildings together with one crew. The crew walks to whichever has Goods to work on. Buildings that run without a crew share one supply of power in the same way.
+- **Does:** lets you tie two buildings that make things together with one crew, if they stand within 8 cells of each other. One of them works and the other rests. When the crew has had nothing to work on for three seconds and the other building could start, it walks over. Buildings that run without a crew share one supply of power in the same way: the one that rests takes none. A Generator can't be tied.
 - **Breakthrough:** have three production buildings stand still at the same moment because they have no Goods.
 - **The choice:** only one of the two ever runs. If your hauling is good, both are always full, and you have just halved your own industry.
 
@@ -225,9 +225,9 @@ The Deposit is empty. Have you looked under it?
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you build a **Deep Pit** on a used-up Deposit of Ore, Stone, Coal, Clay, Salt or Crystal. It gives a slow trickle that never ends, as long as Planks arrive to hold the roof up.
+- **Does:** lets you build a **Deep Pit** on a used-up Deposit of Ore, Stone, Coal, Clay, Salt or Crystal. With a crew it gives a slow trickle of that Good that never ends, as long as Planks arrive to hold the roof up. Nothing happens to a new pit before its first Planks.
 - **Breakthrough:** empty a Deposit to the last piece.
-- **The choice:** if the Planks stop, the pit shakes for a minute and then falls in for good. Players who like to move to new Deposits don't need it. Players who are surrounded do.
+- **The choice:** if the Planks stop, the pit shakes for a minute and then falls in for good. Everybody gets out and the Goods in it lie around, but nobody can dig there again. Players who like to move to new Deposits don't need it. Players who are surrounded do.
 
 ### Wind and Water
 
@@ -238,9 +238,9 @@ The river works for free and has never asked for a day off.
 - **Tier:** II
 - **Needs:** Swing Crews
 - **Instead of:** Boiler Houses
-- **Does:** adds the **Great Wheel**, built on a shore, a windy ridge or a steam vent. It drives up to three buildings that touch it, without Pylons, fuel or a crew.
+- **Does:** adds the **Great Wheel**, built beside a Water Deposit, at the top edge of a Cliff or beside a Gas Deposit. It drives the first three buildings that touch it, without Pylons, fuel or a crew. When it stops, they hang on their Pylons again.
 - **Breakthrough:** keep three buildings running for five minutes while your Generators give nothing.
-- **The choice:** the good spots are few, and rarely inside your walls. In a Storm the wheel must be locked by hand, or it runs wild and breaks itself and its neighbours.
+- **The choice:** the good spots are few, and rarely inside your walls. In a Storm the wheel must be locked by your order, and drives nothing until you let it go. Unlocked it runs wild and breaks itself and its neighbours bit by bit.
 
 ### Boiler Houses
 
@@ -251,9 +251,9 @@ It is perfectly safe while the needle is in the green part. There is also a red 
 - **Tier:** II
 - **Needs:** Swing Crews
 - **Instead of:** Wind and Water
-- **Does:** adds the **Boiler House**. It drives every building within a short circle, without Pylons, on anything that burns. You set its pressure. In the red, everything around it works twice as fast.
+- **Does:** adds the **Boiler House**. It drives every building within a short circle, without Pylons, on anything that burns. You set its pressure, green or red, and the needle takes its time. In the red, everything it drives works twice as fast, and it burns twice the fuel.
 - **Breakthrough:** lose a building to fire or to an explosion.
-- **The choice:** every minute in the red may crack it, and a crack is a blast in the middle of your own industry. Don't take it if you can't haul Coal every minute, or if you know yourself.
+- **The choice:** every minute in the red may crack it. A crack can't be mended: you have eight seconds to get away from the blast in the middle of your own industry. Don't take it if you can't haul Coal every minute, or if you know yourself.
 
 ### Blasting Powder
 
@@ -320,9 +320,9 @@ A roof, a shelf and a sign that says how far it still is.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** adds a small roadside post that holds a little of up to three Goods you choose. Haulers drop loads there and turn back, and others carry them on. Builders and fighters nearby can take from it.
+- **Does:** adds a small roadside post that holds a little of up to three Goods you choose. It hangs on every HQ, Depot and post close enough to it. Haulers drop loads there and turn back, and others carry them on, from where there is more to where there is less. Buildings and building sites near it are supplied from it, also outside every circle, and fighters fill up at it.
 - **Breakthrough:** have one Worker carry one load across half the Map.
-- **The choice:** a shelf without a lock. Everything in it can be seen and taken by whoever stands next to it. A line of posts is a supply line for the army that captures it.
+- **The choice:** a shelf without a lock. Everything in it can be seen and stolen, and enemy fighters who stand there alone for eight seconds have the whole post. A line of posts is a supply line for the army that captures it.
 
 ### Rough Tracks
 
@@ -333,9 +333,9 @@ It isn't a road. It is a promise between a Cart and a field.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** Carts may leave the road and drive over open ground, at walking speed. Workers who need roads may leave them too, for a short way.
+- **Does:** lets you draw Tracks over open ground you can see. A Track is there at once, for nothing and without a Worker, and anyone may use it: Carts at walking speed, and Workers who only carry on roads. It grows over when nobody has used it for two minutes. A real road may be laid over it, but a Track never crosses Rail-bed.
 - **Breakthrough:** have a loaded Cart destroyed, or a road cut while a Cart is on it.
-- **The choice:** a Cart in the open when a Storm starts gets stuck until it ends, with its load for everyone to see. If your colony is compact and well paved, you will never need this.
+- **The choice:** a Cart on a Track when a Storm starts is stuck until the ground is dry again, cover or not, with its load for everyone to see. If your colony is compact and well paved, you will never need this.
 
 ### Convoys
 
@@ -346,7 +346,7 @@ Everybody leaves together, and everybody arrives together or not at all.
 - **Tier:** II
 - **Needs:** Waystations
 - **Instead of:** Every Hand Carries
-- **Does:** lets you tie up to six Carts into one convoy with a route and a departure time. It moves at full speed on any road, and fighters can ride along and get off fighting.
+- **Does:** a line can become a convoy of up to six Carts. They wait, loaded, for the clock, which strikes every one, two or three minutes for everyone alike, then leave together and come back together. They go as fast as on a paved road wherever there is a road at all, and fighters can walk along and fight whoever comes near; the convoy goes no faster than the slowest of them.
 - **Breakthrough:** lose the load of two Carts to robbers.
 - **The choice:** six full Carts are the best target on the Map, and they leave on time. Take it if you have fighters to spare. Between two convoys, nothing arrives.
 

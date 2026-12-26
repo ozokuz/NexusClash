@@ -23,6 +23,16 @@ public sealed partial class MatchDefinitions
             return;
         }
 
+        if (power.Drive is DriveRecord drive)
+        {
+            bool hasBlast = !building.IsAutomaticFactory || drive.Pressure == null || drive.Pressure is { RiseSeconds: > 0, RedPercent: > 0 and <= 100, SpeedPercent: > 100, CracksPerMille: >= 0, CrackSeconds: > 0 };
+            if (power is not { Makes: > 0, HasWires: false, Stores: 0 } || drive is not { ReachCells: >= 0, MaxDriven: >= 0, SpotReachCells: >= 0 } || !hasBlast
+                || drive.Runaway is { EverySeconds: <= 0 } || drive.Spots.Any(spot => spot.Kind == DriveSpot.None))
+            {
+                throw new ArgumentException($"building \"{building.Id}\" drives others but hangs on wires, makes nothing, or has a rule that is below zero.");
+            }
+        }
+
         bool isBelowZero = power is not { Makes: >= 0, WireReach: >= 0, FeedReach: >= 0, Stores: >= 0 } || power.Uses?.Amount < 0;
         if (isBelowZero || (power.FeedReach > 0 && !power.HasWires) || (power.Uses is { Amount: > 0 } && power.Makes > 0))
         {

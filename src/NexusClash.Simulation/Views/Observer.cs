@@ -163,6 +163,7 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
+                    KnowHow = KnowHowOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -316,6 +317,27 @@ public static partial class Observer
                     if (isTeam(exploded.Side) || Saw(exploded.Building))
                     {
                         visible.Add(exploded);
+                    }
+
+                    break;
+                case PostTaken taken:
+                    if (isTeam(taken.Side) || isTeam(taken.By) || Saw(taken.Post))
+                    {
+                        visible.Add(taken);
+                    }
+
+                    break;
+                case DriveInDanger danger:
+                    if (isTeam(danger.Side) || Saw(danger.Building))
+                    {
+                        visible.Add(danger);
+                    }
+
+                    break;
+                case PitFellIn fell:
+                    if (isTeam(fell.Side) || Saw(fell.Pit))
+                    {
+                        visible.Add(fell);
                     }
 
                     break;
@@ -539,6 +561,11 @@ public static partial class Observer
         if (unit.Hero is { IsStripping: true } hero)
         {
             return new UnitActivity(UnitActivityKind.Stripping, Subject(hero.StrippedSite));
+        }
+
+        if (match.Fleet?.Escorts.ContainsKey(unit.Id) == true && unit.Weapon is not { Target.IsLive: true })
+        {
+            return new UnitActivity(UnitActivityKind.Escorting);
         }
 
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)

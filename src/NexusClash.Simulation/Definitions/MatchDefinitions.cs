@@ -270,6 +270,7 @@ public sealed partial class MatchDefinitions
         }
 
         ValidateRecipes();
+        ValidateKnowHow();
         ValidateHqFootprints();
         ValidateGoodCovers();
         ValidateFactions();

@@ -84,11 +84,11 @@ public sealed class ResearchHudTests
         {
         }
 
+        AssertThat(Screen.Details.NameText).IsEqual("Swing Crews");
+        Press(Key.Down);
         AssertThat(Screen.Details.NameText).IsEqual("Second Seam");
         Press(Key.Enter);
         AssertThat(Screen.NowText).StartsWith("Second Seam");
-        Press(Key.Down);
-        AssertThat(Screen.Details.NameText).IsEqual("Swing Crews");
         Press(Key.Right);
         AssertThat(Screen.Details.NameText).IsEqual("Boiler Houses");
 
@@ -167,8 +167,8 @@ public sealed class ResearchHudTests
         Begin();
         Lose(2);
         Screen.Open();
-        Screen.PickTechnology(new DefinitionId("swing_crews"));
-        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Swing Crews");
+        Screen.PickTechnology(new DefinitionId("ration_cards"));
+        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Ration Cards");
         AssertThat(card.DeedShare).IsEqual(0.5f);
         AssertThat(Screen.Details.CheaperText).EndsWith("(2 of 4)");
 

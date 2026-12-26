@@ -143,7 +143,7 @@ public sealed class StudyTests
     [Fact]
     public void ATechnologyChangesANumberTheRulesUse()
     {
-        Match match = TestColonies.Begin(tier: LongTiers.Outpost);
+        Match match = Begin([new() { Id = First, Knowledge = Knowledge, Effects = [new DigEmptyDeposits(500)] }]);
         EntityId station = match.AddBuilding(SideId.Cyan, new DefinitionId("stone_station"), new Vector3(0f, 0f, 14f));
         match.AddDeposit(TestColonies.Stone, new Vector3(6f, 0f, 14f), 4);
         EntityId worker = TestColonies.WorkerBeside(match, station, new Vector3(4f, 0f, 0f));
@@ -151,7 +151,7 @@ public sealed class StudyTests
         Run(match, 30);
         Assert.Equal(4, TestColonies.In(match, station, StoreRole.OutTray)[TestColonies.Stone]);
 
-        match.StageTechnologies(SideId.Cyan, new DefinitionId("second_seam"));
+        match.StageTechnologies(SideId.Cyan, First);
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, station, StoreRole.OutTray)[TestColonies.Stone] > 4, 90f));
     }
 

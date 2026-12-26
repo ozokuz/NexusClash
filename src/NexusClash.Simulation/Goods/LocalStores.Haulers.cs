@@ -26,7 +26,14 @@ public sealed partial class LocalStores
     private readonly Dictionary<EntityId, Circle> _circleOf = [];
 
     /// <summary>An HQ or Depot with its store, <paramref name="Hub"/>, and the buildings it serves, the nearest first.</summary>
-    internal sealed record Circle(BuildingStores Depot, GoodsStore Hub, List<BuildingStores> Served);
+    internal sealed record Circle(BuildingStores Depot, GoodsStore Hub, List<BuildingStores> Served)
+    {
+        /// <summary>The legs its haulers carry Goods along, from post to post.</summary>
+        internal List<Leg> Legs { get; } = [];
+
+        /// <summary>What stands in no circle but near one of those posts, which is all it gets anything from.</summary>
+        internal List<BuildingStores> Beside { get; } = [];
+    }
 
     /// <summary>What the match knows of the moment a job is looked for (<see cref="NextJob"/>).</summary>
     /// <param name="Tick">The tick it is, for buildings that haulers leave alone for a while.</param>
@@ -59,6 +66,7 @@ public sealed partial class LocalStores
         Mending,
         ToLiveBy,
         EmptyTray,
+        OnShelf,
         FullTray,
         Leftover,
         ToKeep,
@@ -134,7 +142,7 @@ public sealed partial class LocalStores
     /// <summary>
     /// What a hauler of <paramref name="circle"/> should carry next, not reserved yet; null when nothing needs carrying or nobody can.
     /// First what the building with First call lacks, then the nearest crate on the ground, which will be gone soon, then for a Depot at the front what fighters need (<see cref="FrontNeeds"/>), then what mends a broken Cart, then what people live by while there is little of it, then the emptiest In-tray or
-    /// bill, then the fullest Out-tray, then what an In-tray no longer takes, and last the waste and the food in the Depot. What a building lacks comes from the
+    /// bill, then the next leg along a line of posts, then the fullest Out-tray, then what an In-tray no longer takes, and last the waste and the food in the Depot. What a building lacks comes from the
     /// Depot, or straight from an Out-tray, a heap or a Granary in the circle when the Depot has none; waste goes to a heap and food to a Granary as long as one has room,
     /// everything else to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
     /// </summary>
@@ -148,7 +156,8 @@ public sealed partial class LocalStores
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
         // The HQ itself lacks what its Bill asks for: haulers bring it from its own store too, so it stands in its own line.
-        foreach (BuildingStores at in circle.Depot.Bill == null ? circle.Served : [circle.Depot, .. circle.Served])
+        List<BuildingStores> served = circle.Beside.Count == 0 ? circle.Served : [.. circle.Served, .. circle.Beside];
+        foreach (BuildingStores at in circle.Depot.Bill == null ? served : [circle.Depot, .. served])
         {
             if (!now.IsReachable(at))
             {
@@ -186,6 +195,22 @@ public sealed partial class LocalStores
                 continue;
             }
 
+            if (circle.Beside.Contains(at))
+            {
+                BuildingStores post = _postOf[at.Building];
+                for (int good = 0; at.OutTray != null && good < _goods.Length; good++)
+                {
+                    float filled = -at.OutTray.Fetchable(good) / (float)SimMath.Max(1, at.OutTray.LimitOf(good));
+                    if (at.OutTray.Fetchable(good) > 0 && post.OnShelf!.RoomFor(good) > 0 && Beats((JobRank.FullTray, filled), best)
+                        && now.IsReachable(post) && !now.LacksRoad(at.Building, post.Building))
+                    {
+                        (best, job) = ((JobRank.FullTray, filled), (at.Building, post.Building, good));
+                    }
+                }
+
+                continue;
+            }
+
             bool reachesHub = !now.LacksRoad(at.Building, circle.Depot.Building);
 
             for (int good = 0; good < _goods.Length; good++)
@@ -219,6 +244,11 @@ public sealed partial class LocalStores
         if (best.Rank > JobRank.Supply && front != null && NextSupply(circle, front, now) is var (from, supply, amount))
         {
             return new Haul(carrier, _goods[supply], amount, from, default, circle.Depot.Building, default);
+        }
+
+        if (best.Rank > JobRank.OnShelf && NextLeg(circle, hubRooms, now) is var (start, end, shelved, load))
+        {
+            return new Haul(carrier, _goods[shelved], load, start, default, end, default);
         }
 
         for (int good = 0; best.Rank == JobRank.None && good < _goods.Length; good++)
@@ -294,9 +324,19 @@ public sealed partial class LocalStores
     private static bool Beats((JobRank Rank, float Order) job, (JobRank Rank, float Order) best) =>
         job.Rank < best.Rank || (job.Rank == best.Rank && job.Order < best.Order);
 
-    /// <summary>Where in <paramref name="circle"/> a hauler gets <paramref name="good"/> for <paramref name="taker"/>: its Depot, else the Out-tray with the most, else the heap or Granary with the most; null when there is none that may be carried from there.</summary>
-    private static BuildingStores? SourceIn(Circle circle, BuildingStores taker, int good, JobConditions now)
+    /// <summary>Where in <paramref name="circle"/> a hauler gets <paramref name="good"/> for <paramref name="taker"/>: the post beside it, else its Depot, else the Out-tray with the most, else the heap or Granary with the most; null when there is none that may be carried from there.</summary>
+    private BuildingStores? SourceIn(Circle circle, BuildingStores taker, int good, JobConditions now)
     {
+        if (PostWith(taker, good, now) is BuildingStores post)
+        {
+            return post;
+        }
+
+        if (circle.Beside.Contains(taker))
+        {
+            return null;
+        }
+
         if (circle.Hub.Fetchable(good) > 0 && !now.LacksRoad(circle.Depot.Building, taker.Building))
         {
             return circle.Depot;
@@ -350,6 +390,8 @@ public sealed partial class LocalStores
                 return byDistance != 0 ? byDistance : a.Building.CompareTo(b.Building);
             });
         }
+
+        HangPosts(circles);
 
         return circles;
     }

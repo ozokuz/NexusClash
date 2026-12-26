@@ -77,7 +77,7 @@ public sealed partial class Match
         bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool isMarketPost = record.IsMarketPost && _offers != null;
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
-        if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
+        if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && record.Shelf == null && !hasInTray && !hasOutTray)
         {
             return;
         }
@@ -97,6 +97,7 @@ public sealed partial class Match
             stores.LimitFood(at.Larder, building.Side);
         }
 
+        at.OnShelf = record.Shelf != null ? stores.NewStore(StoreRole.Shelf) : null;
         at.Counter = isMarketPost ? stores.NewStore(StoreRole.Counter) : null;
         at.Guests = isMarketPost ? stores.NewStore(StoreRole.Guests) : null;
         at.IsStation = record.StationGood != null;
@@ -138,6 +139,7 @@ public sealed partial class Match
         }
 
         LeaveStudies(building, isTaken: false);
+        LeaveKnowHow(building);
         DropFirstCall(building);
         TakeCartsFrom(building.Id);
         ForgetGuestGoodsAt(building.Id);

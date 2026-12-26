@@ -21,6 +21,7 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, Broken),
         new(QuestionKind.StandsStill, NotReady),
         new(QuestionKind.StandsStill, Paused),
+        .. KnowHowReasons.Rules,
         .. PowerReasons.Rules,
         .. WorkshopReasons.Rules,
         .. MoodReasons.Rules,

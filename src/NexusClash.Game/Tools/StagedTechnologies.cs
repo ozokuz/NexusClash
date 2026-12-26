@@ -95,11 +95,14 @@ public sealed class StagedTechnologies : IDisposable
     public StagedTechnologies(bool withOwn = false)
     {
         (_shippedShared, _shippedOwn) = (_research.Technologies, _faction.Technologies);
-        _research.Technologies = [.. _shippedShared, .. _shared.Where(row => !_shippedShared.Any(shipped => shipped.Id == row.Id)).Select(row => Make(row, FactionPlace.None))];
+        _research.Technologies = [.. _shippedShared, .. _shared.Where(row => !_shippedShared.Any(shipped => shipped.Id == row.Id)).Select(row => Make(IsForkWhole(row) ? row : row with { ForkPartner = string.Empty }, FactionPlace.None))];
         _faction.Technologies = withOwn ? [.. _own.Select(own => Make(own.Row, own.Place))] : _shippedOwn;
     }
 
     public void Dispose() => (_research.Technologies, _faction.Technologies) = (_shippedShared, _shippedOwn);
+
+    /// <summary>False for a row whose other way ships already, but doesn't name it yet: both ways of a fork have to.</summary>
+    private bool IsForkWhole(Row row) => !_shippedShared.Any(shipped => shipped.Id == row.ForkPartner && shipped.ForkPartner != row.Id);
 
     private static TechnologyDefinition Make(Row row, FactionPlace place) => new()
     {

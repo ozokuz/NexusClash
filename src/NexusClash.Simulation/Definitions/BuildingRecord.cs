@@ -98,6 +98,9 @@ public sealed record BuildingRecord
     /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
     public int FoodRoom { get; init; }
 
+    /// <summary>The shelf of a post by the road; null for all but one.</summary>
+    public ShelfRecord? Shelf { get; init; }
+
     /// <summary>How many kinds of comfort have a row on its shelf at once; 0 for all but a Commons. It counts only where the Match mode has people (<see cref="PeopleRecord"/>).</summary>
     public int ShelfRows { get; init; }
 
@@ -169,6 +172,9 @@ public sealed record BuildingRecord
 
     /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
     public ChargingRecord? Charging { get; init; }
+
+    /// <summary>What makes it work in a way of its own; null for most buildings.</summary>
+    public KnowHowRecord? KnowHow { get; init; }
 
     /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null when it has none.</summary>
     public CareRecord? Care { get; init; }

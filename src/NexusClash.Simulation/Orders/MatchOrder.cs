@@ -69,7 +69,7 @@ public sealed record MatchOrder(
     public bool RoadGoesAlongXFirst => ((Value >> (2 * RoadCellBits)) & 1) != 0;
 
     /// <summary>The kind of road a PlaceRoad order lays.</summary>
-    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 3);
+    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 7);
 
     /// <summary>The way that goes first over the crossing of a SetRightOfWay order; none takes the sign down.</summary>
     public RoadSides RightOfWay => Value switch
@@ -448,6 +448,25 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="building"/> stops with what it studies.</summary>
     public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
+
+    /// <summary><paramref name="building"/> shares one crew with <paramref name="partner"/>, or with none has its own again.</summary>
+    public static MatchOrder ShareCrew(SideId side, EntityId building, EntityId partner) => ForBuilding(MatchOrderKind.ShareCrew, side, building, partner.Value);
+
+    /// <summary>Locks the wheel <paramref name="building"/>, or lets it turn.</summary>
+    public static MatchOrder LockDrive(SideId side, EntityId building, bool isLocked) => ForBuilding(MatchOrderKind.LockDrive, side, building, isLocked ? 1 : 0);
+
+    /// <summary>Sets the pressure of <paramref name="building"/> to the red, or back to the green.</summary>
+    public static MatchOrder SetPressure(SideId side, EntityId building, bool isRed) => ForBuilding(MatchOrderKind.SetPressure, side, building, isRed ? 1 : 0);
+
+    /// <summary>Puts <paramref name="good"/> on the list of what lies on the shelf of <paramref name="building"/>, or takes it off.</summary>
+    public static MatchOrder StockShelf(SideId side, EntityId building, DefinitionId good, bool isOn) =>
+        ForBuilding(MatchOrderKind.StockShelf, side, building, isOn ? 1 : 0) with { Definition = good };
+
+    /// <summary>The Carts of <paramref name="line"/> leave together every <paramref name="seconds"/>, or with 0 each as soon as it can.</summary>
+    public static MatchOrder SetConvoy(SideId side, EntityId line, int seconds) => ForBuilding(MatchOrderKind.SetConvoy, side, line, seconds);
+
+    /// <summary><paramref name="units"/> walk along with the convoy of <paramref name="lineOrCart"/> and fight whoever comes near.</summary>
+    public static MatchOrder EscortConvoy(SideId side, IReadOnlyList<EntityId> units, EntityId lineOrCart) => new(MatchOrderKind.EscortConvoy, side, units, lineOrCart);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

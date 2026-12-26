@@ -1,8 +1,13 @@
 [gd_resource type="Resource" script_class="ResearchDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Research/ResearchDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/swing_crews.tres" id="swing_crews"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/second_seam.tres" id="second_seam"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/wind_and_water.tres" id="wind_and_water"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/boiler_houses.tres" id="boiler_houses"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/waystations.tres" id="waystations"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/rough_tracks.tres" id="rough_tracks"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/convoys.tres" id="convoys"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 
 [sub_resource type="Resource" id="hearsay_1"]
@@ -13,7 +18,7 @@ Sides = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("second_seam"), ExtResource("waystations")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

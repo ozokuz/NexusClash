@@ -15,16 +15,16 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what cards, Heroes' abilities, its Crank, its neighbours and their smoke, a long shift and Tools do; not at all while a card stops it.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what cards, Heroes' abilities, its Crank, its neighbours and their smoke, a long shift, Tools and a drive in the red do; not at all while a card stops it.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
-        if (StopOn(building) != null)
+        if (StopOn(building) != null || building.KnowHow.RestsForPartner)
         {
             return 0f;
         }
 
         float crew = WithPower(building, CrewSpeedOf(building)) * CardFactorOf(building);
-        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) * WorkshopFactorOf(building) : 0f;
+        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) * WorkshopFactorOf(building) * DriveFactorOf(building) : 0f;
     }
 
     /// <summary>
@@ -76,6 +76,7 @@ public sealed partial class Match
             rejection = ValidateCrewTarget(issuer, order.Target);
         }
 
+        order = rejection == OrderRejection.None ? order with { Target = WhereCrewWorks(GetBuilding(order.Target)).Id } : order;
         if (rejection == OrderRejection.None && !order.IsQueued && GetBuilding(order.Target).IsClosedToUnits)
         {
             rejection = OrderRejection.CrewClosed;
@@ -143,6 +144,7 @@ public sealed partial class Match
         }
 
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        building = building != null ? WhereCrewWorks(building) : null;
         if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null } && ShelterPlacesOf(building) == 0)
         {
             rejection = OrderRejection.TakesNoCrew;
@@ -249,6 +251,9 @@ public sealed partial class Match
             return OrderRejection.NotOperational;
         }
 
+        // It may have been told before the two were tied, or before they changed places.
+        building = WhereCrewWorks(building);
+        target = building.Id;
         OrderRejection rejection = CanCrew(unit.Definition, building);
         if (rejection != OrderRejection.None)
         {

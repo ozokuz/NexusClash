@@ -93,6 +93,13 @@ public static class ResearchText
         StudyBegan began when !isMine => $"{SideNames.Of(began.Side)} has begun to study {config.TechnologyNameOf(began.Technology)}",
         BreakthroughMade made => $"{(isMine ? "A Breakthrough" : $"{SideNames.Of(made.Side)} has a Breakthrough")}: {config.TechnologyNameOf(made.Technology)} costs {(isMine ? "you " : string.Empty)}less now",
         HearsayGained gained when isMine => $"Hearsay from {SideNames.Of(gained.From)}: {config.TechnologyNameOf(gained.Technology)} costs you less now",
+        PitFellIn when isMine => "Your Deep Pit has fallen in. Nobody can dig there again",
+        PostTaken taken when isMine => $"{SideNames.Of(taken.By)} has taken one of your Waystations",
+        PostTaken taken => $"{SideNames.Of(taken.By)} has taken a Waystation of {SideNames.Of(taken.Side)}",
+        DriveInDanger { HasCracked: true } when isMine => "Your Boiler House has cracked. Get everyone away from it",
+        DriveInDanger { HasCracked: true } danger => $"{SideNames.Of(danger.Side)}'s Boiler House has cracked",
+        DriveInDanger when isMine => "The Storm turns your Great Wheel too fast. Lock it",
+        DriveInDanger danger => $"{SideNames.Of(danger.Side)}'s Great Wheel runs wild",
         StudiesLost lost => $"{(isMine ? "You" : SideNames.Of(lost.Side))} lost all notes on {(lost.Count == 1 ? "a technology" : $"{lost.Count} technologies")} with that building",
         _ => string.Empty,
     };

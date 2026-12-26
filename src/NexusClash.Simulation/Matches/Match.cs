@@ -323,6 +323,7 @@ public sealed partial class Match
             WalkPower(walker);
             WalkTiers(walker);
             WalkResearch(walker);
+            WalkKnowHow(walker);
             WalkWorkshops(walker);
             WalkMeals(walker);
             WalkBatteries(walker);
@@ -362,6 +363,7 @@ public sealed partial class Match
         WalkPower(walker);
         WalkTiers(walker);
         WalkResearch(walker);
+        WalkKnowHow(walker);
         WalkWorkshops(walker);
         WalkMeals(walker);
         WalkBatteries(walker);
@@ -390,7 +392,7 @@ public sealed partial class Match
                 SideStockpiles stockpiles = new(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]);
                 return (stockpiles, stockpiles, null);
             case LogisticsKind.LocalStores when Mode.Stores is LocalStoresRecord rules:
-                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null, hasOffers: Mode.Offers != null);
+                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null, hasOffers: Mode.Offers != null, hasShelves: HasKnowHow, ShelfOf);
                 return (stores, null, stores);
             default:
                 throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}.");

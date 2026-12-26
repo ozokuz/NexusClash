@@ -133,6 +133,18 @@ public sealed record BreakthroughMade(long Tick, SideId Side, Vector3 Position, 
 public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, DefinitionId Technology, SideId From)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in. Its own Team is told, and who sees it.</summary>
+public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s <paramref name="Building"/>, which drives others, runs wild in a Storm or has cracked and is about to blow up. Its own Team is told, and who sees it.</summary>
+public sealed record DriveInDanger(long Tick, SideId Side, Vector3 Position, EntityId Building, bool HasCracked)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Fighters of <paramref name="By"/> took <paramref name="Side"/>'s <paramref name="Post"/> by the road, with all that lies in it. Both Teams are told, and who sees it.</summary>
+public sealed record PostTaken(long Tick, SideId Side, Vector3 Position, EntityId Post, SideId By)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>The Bill on <paramref name="Side"/>'s main HQ <paramref name="Hq"/> is paid: it is closed until tick <paramref name="EndsAt"/> and has Tier number <paramref name="Tier"/> then. Everybody hears it and sees where.</summary>
 public sealed record TierUpgradeBegan(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier, long EndsAt)
     : TickEvent(Tick, Side, Position);

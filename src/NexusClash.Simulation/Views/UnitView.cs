@@ -261,6 +261,9 @@ public enum UnitActivityKind
 
     /// <summary>There, until its tank is full.</summary>
     FillingTank = 215,
+
+    /// <summary>It walks along with a convoy.</summary>
+    Escorting = 221,
 }
 
 /// <summary>

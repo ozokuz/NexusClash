@@ -27,7 +27,7 @@ public sealed partial class Match
     {
         if (!_powerNetworks.TryGetValue(side, out PowerNetwork? network) || !network.IsCurrent)
         {
-            network = new PowerNetwork(_buildings.Where(building => building.Side == side && building.IsAlive), Definitions, PowerUseOf);
+            network = new PowerNetwork(_buildings.Where(building => building.Side == side && building.IsAlive), Definitions, PowerUseOf, MakesPower);
             _powerNetworks[side] = network;
             PowerNetworksBuilt++;
         }
@@ -49,7 +49,13 @@ public sealed partial class Match
             bool isOff = IsSwitchedOff(side);
             foreach (PowerIsland island in network.Islands)
             {
-                if (isOff)
+                int driven = island.Drive == null ? 0 : DrivePercentOf(island.Drive);
+                foreach (BuildingState user in island.Users)
+                {
+                    user.KnowHow.DrivenPercent = driven;
+                }
+
+                if (isOff && island.Drive == null)
                 {
                     foreach (BuildingState user in island.Users)
                     {
@@ -71,6 +77,7 @@ public sealed partial class Match
             foreach (BuildingState user in network.CutOff)
             {
                 user.Power.Share = 0;
+                user.KnowHow.DrivenPercent = 0;
             }
         }
         finally
@@ -108,7 +115,11 @@ public sealed partial class Match
             rest += user.Power.Circuit == PowerCircuit.Rest ? wanted : 0;
         }
 
-        return PowerBalance.Of(made, stored, room, vital, work, rest);
+        // A drive gives whatever it drives all it wants.
+        long all = vital + work + rest;
+        return island.Drive != null
+            ? new PowerBalance(all, all, all, 0, 0, new PowerShares(PowerState.Full, PowerState.Full, PowerState.Full))
+            : PowerBalance.Of(made, stored, room, vital, work, rest);
     }
 
     /// <summary><see cref="BalanceOf"/> as views show it: worked out once a tick.</summary>
@@ -164,8 +175,8 @@ public sealed partial class Match
         int AbleTo(BuildingState store, int holds) => !store.IsOperational ? 0 : surplus > 0 ? holds - store.Power.Charge : store.Power.Charge;
     }
 
-    /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns, an HQ also while it is closed for a new Tier.</summary>
-    internal bool MakesPower(BuildingState maker) => maker.IsStanding && (!IsGenerator(maker) || maker.Power.IsLit);
+    /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns, an HQ also while it is closed for a new Tier, a drive unless it is locked.</summary>
+    internal bool MakesPower(BuildingState maker) => maker.IsStanding && !maker.KnowHow.IsLocked && (!IsGenerator(maker) || maker.Power.IsLit);
 
     private bool IsGenerator(BuildingState building) => Mode.Power != null && Definitions.IsGenerator(building.Definition);
 
@@ -207,7 +218,7 @@ public sealed partial class Match
     internal int PowerWantedBy(BuildingState building)
     {
         int amount = PowerUseOf(building).Amount;
-        if (amount == 0 || !IsOpen(building) || building.Conditions.WorkFactor <= 0f || !IsAtWork(building))
+        if (amount == 0 || building.KnowHow.RestsForPartner || !IsOpen(building) || building.Conditions.WorkFactor <= 0f || !IsAtWork(building))
         {
             return 0;
         }
