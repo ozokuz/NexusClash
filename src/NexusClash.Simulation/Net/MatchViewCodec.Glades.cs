@@ -136,6 +136,7 @@ public static partial class MatchViewCodec
                 WriteAmounts(writer, choice.Price);
                 writer.Write((int)choice.Blocked);
                 writer.Write((int)choice.BlockedByWay);
+                writer.WriteOptional(choice.Lesson);
             });
             WriteAll(writer, content.Answers, answer =>
             {
@@ -241,7 +242,7 @@ public static partial class MatchViewCodec
     private static GladeContentView ReadGladeContent(PacketReader reader)
     {
         DefinitionId id = reader.ReadDefinitionId();
-        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()) { BlockedByWay = (OrderRejection)reader.ReadInt32() });
+        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()) { BlockedByWay = (OrderRejection)reader.ReadInt32(), Lesson = reader.ReadOptionalDefinitionId() });
         ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide(), reader.ReadBool()));
         EntityId pointsTo = reader.ReadEntityId();
         return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo, Unrest = KnownCount(reader.ReadInt32()), IsAsleep = reader.ReadBool() };

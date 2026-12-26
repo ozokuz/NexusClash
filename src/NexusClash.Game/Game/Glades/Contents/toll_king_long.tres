@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
 
 [sub_resource type="Resource" id="open_0_task"]
 script = ExtResource("task")
@@ -188,15 +189,19 @@ script = ExtResource("TurnAwayPeople")
 People = "settlements"
 PeopleName = "settlement"
 
+[sub_resource type="Resource" id="gate_renown"]
+script = ExtResource("GiveRenown")
+Renown = -3
+
 [sub_resource type="Resource" id="gate"]
 script = ExtResource("choice")
 Id = "gate"
 DisplayName = "Take the store"
-Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run, and no settlement talks to you again."
+Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run, and no settlement talks to you again: {Effects.4.Renown} Renown."
 Crew = 0
 Seconds = 40
 Fighters = 6
-Effects = [SubResource("gate_effect_0"), SubResource("gate_effect_1"), SubResource("gate_effect_2"), SubResource("gate_effect_3")]
+Effects = [SubResource("gate_effect_0"), SubResource("gate_effect_1"), SubResource("gate_effect_2"), SubResource("gate_effect_3"), SubResource("gate_renown")]
 
 [sub_resource type="Resource" id="clock_end_0_task"]
 script = ExtResource("task")

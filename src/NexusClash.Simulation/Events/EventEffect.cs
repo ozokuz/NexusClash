@@ -34,6 +34,9 @@ public abstract record EventEffect
     /// <summary>False when <paramref name="side"/> has yet to learn that this can be done: a Choice with it isn't shown to it then.</summary>
     internal virtual bool IsKnownTo(IEventHost host, SideId side) => true;
 
+    /// <summary>The technology it would be about if <paramref name="side"/> chose it now; null for one that teaches none.</summary>
+    internal virtual DefinitionId? LessonFor(IEventHost host, SideId side) => null;
+
     /// <summary>What a crew that breaks into a Glade gets of it, for <paramref name="percent"/> of the reward; null when it can't be had so. What isn't an amount is the same.</summary>
     internal virtual EventEffect? Broken(int percent) => this;
 

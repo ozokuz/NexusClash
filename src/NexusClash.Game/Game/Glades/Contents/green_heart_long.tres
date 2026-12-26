@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ThinCoversDefinition.cs" id="ThinCovers"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/FinishTechnologyDefinition.cs" id="FinishTechnology"]
 
 [sub_resource type="Resource" id="choices_0_price_0"]
 script = ExtResource("GladePrice")
@@ -141,15 +142,20 @@ script = ExtResource("ClearMiddle")
 script = ExtResource("GiveGoods")
 Goods = Dictionary[String, int]({"wood": 200, "herbs": 40})
 
+[sub_resource type="Resource" id="cut_seed"]
+script = ExtResource("FinishTechnology")
+Tier = 2
+Percent = 100
+
 [sub_resource type="Resource" id="choices_3"]
 script = ExtResource("GladeChoice")
 Id = "cut"
 DisplayName = "Cut it out"
-Description = "You carry home {Effects.2.Goods.wood} Wood, and {Effects.2.Goods.herbs} Herbs that grow on it."
+Description = "You carry home {Effects.2.Goods.wood} Wood, {Effects.2.Goods.herbs} Herbs that grow on it, and a seed that explains one technology of Tier III from start to end."
 Crew = 0
 Seconds = 90
 Fighters = 14
-Effects = [SubResource("choices_3_effects_0"), SubResource("choices_3_effects_1"), SubResource("choices_3_effects_2")]
+Effects = [SubResource("choices_3_effects_0"), SubResource("choices_3_effects_1"), SubResource("choices_3_effects_2"), SubResource("cut_seed")]
 
 [sub_resource type="Resource" id="atopen_0_parts_0"]
 script = ExtResource("GrowCovers")

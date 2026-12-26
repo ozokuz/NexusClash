@@ -6946,7 +6946,8 @@
                 "NeedsStillness": true,
                 "Effects": [
                   { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
-                  { "$type": "GiveGoods", "Amounts": { "medicine": 10, "cloth": 15 } }
+                  { "$type": "GiveGoods", "Amounts": { "medicine": 10, "cloth": 15 } },
+                  { "$type": "GiveRenown", "Renown": 3 }
                 ]
               },
               {
@@ -6956,7 +6957,10 @@
                 "Price": [{ "Good": "meat", "Amount": 15, "Otherwise": { "Good": "rations", "Amount": 15 } }],
                 "TalksTo": "creatures",
                 "Times": 3,
-                "Effects": [{ "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveRenown", "Renown": 1 }
+                ]
               },
               {
                 "Id": "smoke",
@@ -6977,7 +6981,8 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveRenown", "Renown": 2 }
                 ]
               },
               {
@@ -6985,7 +6990,8 @@
                 "BeatsCreatures": true,
                 "Effects": [
                   { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
-                  { "$type": "GiveGoods", "Amounts": { "cloth": 30 } }
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 30 } },
+                  { "$type": "GiveRenown", "Renown": 3 }
                 ]
               },
               {
@@ -7232,7 +7238,7 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }
+                  { "$type": "GiveRenown", "Renown": 2 }
                 ]
               },
               {
@@ -7580,7 +7586,8 @@
                       "SparesWinner": false
                     }
                   },
-                  { "$type": "TurnAwayPeople", "People": "settlements" }
+                  { "$type": "TurnAwayPeople", "People": "settlements" },
+                  { "$type": "GiveRenown", "Renown": -3 }
                 ]
               }
             ],
@@ -7920,7 +7927,7 @@
                 "Seconds": 120,
                 "LeavesOthers": true,
                 "Times": 2,
-                "Effects": [{ "$type": "TellOfGlades", "Count": 2, "WaitsForCalm": false }]
+                "Effects": [{ "$type": "TellOfGlades", "Count": 2, "WaitsForCalm": false }, { "$type": "GiveKnowledge", "Knowledge": 20 }]
               },
               {
                 "Id": "mend",
@@ -8019,7 +8026,19 @@
                 "Effects": [
                   { "$type": "EndRepeats" },
                   { "$type": "KnowStorms", "Storms": 3 },
-                  { "$type": "GiveGoods", "Amounts": { "medicine": 12 } }
+                  {
+                    "$type": "CheapenTechnology",
+                    "Technologies": [
+                      "storm_harvest",
+                      "stretcher_teams",
+                      "storm_catchers",
+                      "lee_walls",
+                      "ration_cards",
+                      "storm_cellars",
+                      "great_dome"
+                    ],
+                    "PerMille": 500
+                  }
                 ]
               },
               {
@@ -8140,10 +8159,7 @@
                 "Price": [{ "Good": "rations", "Amount": 30 }],
                 "LeavesOthers": true,
                 "Times": 2,
-                "Effects": [
-                  { "$type": "KeepCrew", "Count": 4 },
-                  { "$type": "GiveGoods", "Amounts": { "instruments": 12, "medicine": 20 } }
-                ]
+                "Effects": [{ "$type": "KeepCrew", "Count": 4 }, { "$type": "FinishTechnology", "Tier": -1, "Percent": 100 }]
               },
               { "Id": "dump", "Crew": 2, "Seconds": 30, "LeavesOthers": true, "Times": 99, "Effects": [{ "$type": "EndDanger" }] },
               {
@@ -8235,7 +8251,8 @@
                 "Effects": [
                   { "$type": "EndRepeats" },
                   { "$type": "ClearMiddle" },
-                  { "$type": "GiveGoods", "Amounts": { "wood": 200, "herbs": 40 } }
+                  { "$type": "GiveGoods", "Amounts": { "wood": 200, "herbs": 40 } },
+                  { "$type": "FinishTechnology", "Tier": 2, "Percent": 100 }
                 ]
               }
             ],
@@ -8365,7 +8382,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "steel", "Amount": 12 }],
-                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
             "Clock": {
@@ -8453,7 +8470,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "steel", "Amount": 12 }],
-                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
             "Clock": {
@@ -8511,7 +8528,7 @@
                 "Crew": 4,
                 "Seconds": 120,
                 "Price": [{ "Good": "steel", "Amount": 12 }],
-                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }, { "$type": "GiveKnowledge", "Knowledge": 100 }]
               }
             ],
             "Clock": {

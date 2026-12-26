@@ -44,13 +44,7 @@ public sealed partial class Match
             return;
         }
 
-        if (research.StudyOf(technology) is not Study study)
-        {
-            // Nobody studies it yet, as with what is left of a building that is gone.
-            study = new Study { Technology = technology };
-            research.Studies.Add(study);
-        }
-
+        Study study = BegunStudyOf(research, technology);
         float before = study.Knowledge;
         GiveKnowledge(side, study, KnowledgeFor(side, technology) * percent / 100f);
         _tickEvents.Add(new KnowledgeGained(_tick, side, PlaceOfStudiesOf(side, research), KnowledgeSource.Explained, research.Tree[technology].Id, (int)(study.Knowledge - before)));

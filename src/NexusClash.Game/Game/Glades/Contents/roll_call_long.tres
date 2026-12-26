@@ -10,10 +10,10 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
 [ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
-[ext_resource type="Script" path="res://Game/MapEvents/Effects/LiftMoodDefinition.cs" id="LiftMood"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveRenownDefinition.cs" id="GiveRenown"]
 
 [sub_resource type="Resource" id="names_effect_0"]
 script = ExtResource("EndRepeats")
@@ -78,20 +78,19 @@ Kind = 8
 script = ExtResource("DirectCreatures")
 Task = SubResource("bury_effect_1_task")
 
-[sub_resource type="Resource" id="bury_effect_2"]
-script = ExtResource("LiftMood")
-Steps = 1
-WeatherCycles = 3
+[sub_resource type="Resource" id="bury_renown"]
+script = ExtResource("GiveRenown")
+Renown = 2
 
 [sub_resource type="Resource" id="bury"]
 script = ExtResource("choice")
 Id = "bury"
 DisplayName = "Bury them well"
-Description = "They lie down for good. Your people are glad of it: {Effects.2.Steps} step of mood for {Effects.2.WeatherCycles} Weather cycles."
+Description = "They lie down for good, and everybody hears who was so kind: {Effects.2.Renown} Renown."
 Crew = 4
 Seconds = 90
 Price = [SubResource("bury_price_0")]
-Effects = [SubResource("bury_effect_0"), SubResource("bury_effect_1"), SubResource("bury_effect_2")]
+Effects = [SubResource("bury_effect_0"), SubResource("bury_effect_1"), SubResource("bury_renown")]
 
 [sub_resource type="Resource" id="bell_effect_0"]
 script = ExtResource("EndRepeats")

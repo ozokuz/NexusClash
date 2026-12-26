@@ -143,6 +143,9 @@ public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmo
 {
     /// <summary>The same for the way its crews have learned (<see cref="GladesView.Way"/>).</summary>
     public OrderRejection BlockedByWay { get; init; }
+
+    /// <summary>The technology it would teach the viewer's Side now, or make cheaper; null for none.</summary>
+    public DefinitionId? Lesson { get; init; }
 }
 
 /// <summary>An answer by force that is being given.</summary>

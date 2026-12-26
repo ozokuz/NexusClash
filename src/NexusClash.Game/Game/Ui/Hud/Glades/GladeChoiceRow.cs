@@ -64,9 +64,9 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         SurveyPartyView? turn = glade.Call?.Parties.Where(party => party.Side == side && party.TurnSeconds != null).Select(party => (SurveyPartyView?)party).FirstOrDefault();
         UiKit.SetText(_name, definition.DisplayName);
         UiKit.SetText(_takes, GladeText.Takes(definition, choice.Price, match.Config.GladesPlayed?.Camp != null, match.Config));
-        UiKit.SetText(_gives, definition.Describe());
+        UiKit.SetText(_gives, Gives(choice, definition));
         UiKit.SetActive(_gives, hasRoom);
-        UiKit.AddTooltip(_choose, new TooltipContent { Title = definition.DisplayName, Body = definition.Describe() });
+        UiKit.AddTooltip(_choose, new TooltipContent { Title = definition.DisplayName, Body = Gives(choice, definition) });
 
         GladeAnswer[] answers = [.. glade.Content!.Answers.Where(each => each.Choice == choice.Id)];
         bool isLeft = answers.Length < definition.Times && choice.Blocked == OrderRejection.None && !glade.Content.IsOver;
@@ -94,6 +94,10 @@ public sealed partial class GladeChoiceRow : VBoxContainer
 
         ShowBars([.. camps.Where(camp => camp.Choice == choice.Id && !IsShownByPartner(camp, side))], [.. glade.Forces.Where(force => force.Choice == choice.Id)], side);
     }
+
+    /// <summary>What it gives, with the technology that would be now.</summary>
+    private string Gives(GladeChoiceView choice, GladeChoiceDefinition definition) =>
+        choice.Lesson is DefinitionId lesson ? $"{definition.Describe()} That would be {_match.Config.TechnologyNameOf(lesson)} now." : definition.Describe();
 
     private void ShowWay(GladeWayView? way, GladeChoiceDefinition definition, GladeChoiceView choice, bool canChoose)
     {
