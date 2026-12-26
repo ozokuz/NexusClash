@@ -9,8 +9,8 @@ using NexusClash.Ui.MapEvents;
 
 namespace NexusClash.World.MapEvents;
 
-/// <summary>One of the old paved places of a Map, authored in event_place.tscn. A Map event that comes here is named above it, and from its Call on its <see cref="MapEventProp"/> stands on it.</summary>
-public partial class EventPlace : Node3D
+/// <summary>A place of a Map where Map events are. One that comes here is named above it, and from its Call on its <see cref="MapEventProp"/> stands on it.</summary>
+public abstract partial class EventPlace : Node3D
 {
     [Export] private Label3D _sign = null!;
 

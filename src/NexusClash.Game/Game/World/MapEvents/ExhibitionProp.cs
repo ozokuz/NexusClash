@@ -15,6 +15,8 @@ namespace NexusClash.World.MapEvents;
 public sealed partial class ExhibitionProp : MapEventProp
 {
     [Export] private Node3D[] _tables = [];
+    [Export] private Node3D[] _cloths = [];
+    [Export] private Node3D[] _goodsPoints = [];
     [Export] private Node3D _medal = null!;
     [Export] private PackedScene _crate = null!;
     [Export] private StandardMaterial3D _tint = null!;
@@ -37,7 +39,7 @@ public sealed partial class ExhibitionProp : MapEventProp
             for (int i = 0; i < _tables.Length; i++)
             {
                 _tables[i].Visible = i < _sides.Length;
-                ClothOf(i).Visible = i < _sides.Length && view.Crates.Any(crate => crate.Side == _sides[i]);
+                _cloths[i].Visible = i < _sides.Length && view.Crates.Any(crate => crate.Side == _sides[i]);
             }
         }
     }
@@ -63,9 +65,9 @@ public sealed partial class ExhibitionProp : MapEventProp
                 continue;
             }
 
-            ClothOf(table).Visible = false;
+            _cloths[table].Visible = false;
             Node3D shown = _crate.Instantiate<Node3D>();
-            _tables[table].GetNode("GoodsPoint").AddChild(shown);
+            _goodsPoints[table].AddChild(shown);
             if (shown.FindChild("Goods", recursive: true, owned: false) is MeshInstance3D goods)
             {
                 var tint = (StandardMaterial3D)_tint.Duplicate();
@@ -76,7 +78,7 @@ public sealed partial class ExhibitionProp : MapEventProp
             if (crate.Side == view.Finest)
             {
                 _medal.Visible = true;
-                _medal.GlobalPosition = _tables[table].GetNode<Node3D>("GoodsPoint").GlobalPosition + new Vector3(0f, 0.7f, 0f);
+                _medal.GlobalPosition = _goodsPoints[table].GlobalPosition + new Vector3(0f, 0.7f, 0f);
             }
         }
 
@@ -84,6 +86,4 @@ public sealed partial class ExhibitionProp : MapEventProp
         tween.TweenInterval(_staySeconds);
         tween.TweenCallback(Callable.From(QueueFree));
     }
-
-    private Node3D ClothOf(int table) => _tables[table].GetNode<Node3D>("Cloth");
 }

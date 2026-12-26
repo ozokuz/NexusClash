@@ -37,7 +37,8 @@ public sealed class BridgeTests
         Contest = new ShareWork([new WorkNeed(ShippedGoods.Wood, 12), new WorkNeed(ShippedGoods.Crystal, 4)], PerTrip: 4),
         Rewards = [new OpenRamp(Toll)],
         Unanswered = [],
-    }) with { ClosedRamp = new ClosedRampRules(_use, UnfairPerMille: 400, LeastCells: 150, LeastGainPerMille: 100, MostDetourPerMille: 50) };
+    }) with
+    { ClosedRamp = new ClosedRampRules(_use, UnfairPerMille: 400, LeastCells: 150, LeastGainPerMille: 100, MostDetourPerMille: 50) };
 
     [Fact]
     public void WhoeverGaveSomethingSharesTheTollOfEveryBuildingBehindIt()
@@ -97,7 +98,7 @@ public sealed class BridgeTests
 
         // A house each by the Ramp, so that nobody walks far for a load.
         (Vector3 foot, Vector3 top) = Ends(match);
-        Vector3 down = Vector3.Normalize((foot - top) with { Y = 0f });
+        var down = Vector3.Normalize((foot - top) with { Y = 0f });
         Vector3 aside = new(down.Z * 4f, 0f, down.X * 4f);
         match.AddBuilding(SideId.Cyan, _house, foot + (down * 4f) + aside);
         match.AddBuilding(SideId.Orange, _house, foot + (down * 4f) - aside);

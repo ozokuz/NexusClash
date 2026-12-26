@@ -27,7 +27,8 @@ public sealed partial class EmptyRowsBoard : RowsBoard
             string text = i == next ? $"burns in {view.Seconds} s" : string.Empty;
             yield return OfGood(match, row.Good, text, $"{row.Left} x {row.Amount}", isStrong: i == next, button: input == null || row.Left == 0 ? null
                 : new EventRowButton("Carry", $"The selected Workers carry out a crate of {row.Amount} each and bring it home, trip after trip. When this row is empty they take the next.", () => input.DoAtEvent(new FetchWork(spot, row.Good))))
-                with { IsDim = row.Left == 0 };
+                with
+            { IsDim = row.Left == 0 };
         }
 
         SideView? own = input == null ? null : match.LastView!.SideOf(match.LocalSide);

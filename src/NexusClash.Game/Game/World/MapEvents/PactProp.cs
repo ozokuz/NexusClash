@@ -13,10 +13,13 @@ public sealed partial class PactProp : MapEventProp
 {
     [Export] private Node3D _bell = null!;
     [Export] private Node3D[] _posts = [];
+    [Export] private Node3D[] _ropes = [];
+
     /// <summary>How far and how fast the bell swings when it rings, in degrees and seconds.</summary>
     [Export] private float _swing = 28f;
     [Export] private float _swingSeconds = 1.1f;
     [Export] private float _ringSeconds = 7f;
+
     /// <summary>How far the rope of whoever sold is pulled down.</summary>
     [Export] private float _pull = 0.35f;
 
@@ -57,7 +60,7 @@ public sealed partial class PactProp : MapEventProp
         {
             if (view.Sellers.Contains(_sides[i]))
             {
-                _posts[i].GetNode<Node3D>("Rope").Position += Vector3.Down * _pull;
+                _ropes[i].Position += Vector3.Down * _pull;
             }
         }
     }

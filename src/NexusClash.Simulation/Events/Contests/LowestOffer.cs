@@ -166,7 +166,7 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
             return new ContestResult([]) { Goods = [.. rules.Wants.Select(want => want.Good)] };
         }
 
-        Dictionary<SideId, int> scores = _brought.GroupBy(each => each.Side).ToDictionary(each => each.Key, each => each.Sum(brought => brought.Count));
+        var scores = _brought.GroupBy(each => each.Side).ToDictionary(each => each.Key, each => each.Sum(brought => brought.Count));
         ContestStanding[] standings = IsDone ? [.. ContestResult.Rank(host, scores)] : [new ContestStanding(_side, scores.GetValueOrDefault(_side), 2)];
         return new ContestResult(standings)
         {

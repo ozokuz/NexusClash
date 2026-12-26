@@ -20,7 +20,7 @@ public sealed partial class HoldLeastBoard : RowsBoard
         }
 
         yield return OfGood(match, good, "is counted");
-        Dictionary<TeamId, int> teams = view.Sides.Where(each => each.Counts).GroupBy(each => match.TeamOf(each.Side)).ToDictionary(team => team.Key, team => team.Sum(each => each.Amount));
+        var teams = view.Sides.Where(each => each.Counts).GroupBy(each => match.TeamOf(each.Side)).ToDictionary(team => team.Key, team => team.Sum(each => each.Amount));
         foreach (CountedSide each in view.Sides)
         {
             int team = each.Counts ? teams[match.TeamOf(each.Side)] : 0;

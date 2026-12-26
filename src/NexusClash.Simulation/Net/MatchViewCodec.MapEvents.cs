@@ -92,7 +92,7 @@ public static partial class MatchViewCodec
                 ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32())),
                 reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
             : null;
-        return new MapEventsView(deck, grounds, played, current, last) 
+        return new MapEventsView(deck, grounds, played, current, last)
         {
             LeftOpen = leftOpen,
             Ramp = ramp,

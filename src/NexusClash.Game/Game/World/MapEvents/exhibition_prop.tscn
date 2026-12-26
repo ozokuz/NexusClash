@@ -8,9 +8,11 @@
 [sub_resource type="StandardMaterial3D" id="tint"]
 roughness = 0.85
 
-[node name="ExhibitionProp" type="Node3D" node_paths=PackedStringArray("_tables", "_medal")]
+[node name="ExhibitionProp" type="Node3D" node_paths=PackedStringArray("_tables", "_cloths", "_goodsPoints", "_medal")]
 script = ExtResource("1")
 _tables = [NodePath("Stage/Table1"), NodePath("Stage/Table2"), NodePath("Stage/Table3"), NodePath("Stage/Table4")]
+_cloths = [NodePath("Stage/Table1/Cloth"), NodePath("Stage/Table2/Cloth"), NodePath("Stage/Table3/Cloth"), NodePath("Stage/Table4/Cloth")]
+_goodsPoints = [NodePath("Stage/Table1/GoodsPoint"), NodePath("Stage/Table2/GoodsPoint"), NodePath("Stage/Table3/GoodsPoint"), NodePath("Stage/Table4/GoodsPoint")]
 _medal = NodePath("Stage/Medal")
 _crate = ExtResource("3")
 _tint = SubResource("tint")
