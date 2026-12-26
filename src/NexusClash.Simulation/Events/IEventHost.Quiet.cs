@@ -6,4 +6,8 @@ namespace NexusClash.Simulation.Events;
 internal partial interface IEventHost
 {
     void PlayCardFor(ContestResult result, PlayCardFor play);
+
+    void ClearMiddle(ContestResult result);
+
+    void Deliver(ContestResult result, DeliverGoods goods);
 }

@@ -50,6 +50,42 @@ internal static class TestGlades
         return camp;
     }
 
+    /// <summary>Short Economy as it ships, on flat ground, with <paramref name="content"/> in the middle and called almost at once.</summary>
+    public static Match BeginShort(DefinitionId content, DefinitionId? world = null)
+    {
+        DefinitionId mode = new("short_economy");
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord played = shipped.EnvironmentOrDefault(world ?? TestColonies.ForestWorld).PlayedIn(mode);
+        MatchModeRecord economyMode = shipped.ModeOrDefault(mode);
+        GladesRecord glades = economyMode.Glades!;
+        MatchDefinitions definitions = shipped.With(modes: [economyMode with
+        {
+            Events = null,
+            Glades = glades with { Survey = glades.Survey! with { FirstSeconds = 10, NoticeSeconds = 5, EverySeconds = 300, StaySeconds = 60, OpenSeconds = 1, QuietSeconds = 1 } },
+        }]);
+        Match match = new(
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode, Environment = played.Id, Factions = [ShippedElarans.Id, ShippedElarans.Id], FogOfWar = false, MapSize = new(64f, 64f) },
+            definitions,
+            TestMaps.FlatPathfinder(64, 64));
+        match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-22f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(26f, 0f, 0f));
+        match.AddGlade(new Vector3(2f, 0f, 0f), content, Thicket, cells: 10);
+        return match;
+    }
+
+    /// <summary>A party of <paramref name="side"/> goes to the only Glade with what <paramref name="choice"/> costs, waits for its turn and gives that answer.</summary>
+    public static void AnswerShort(Match match, SideId side, DefinitionId choice)
+    {
+        GladeState glade = match.Glades[0];
+        GoodAmount price = match.PriceOf(match.ContentOf(glade).Find(choice)!) is [GoodAmount first] ? first : new GoodAmount(ShippedGoods.Wood, 1);
+        EntityId unit = match.SpawnUnit(side, match.Definitions.Units.First(each => each.Gathering != null && each.Hero == null).Id, new Vector3(side == SideId.Cyan ? -6f : 10f, 0f, 0f));
+        match.Goods.Deposit(side, GoodsContext.SideWide, price.Good, price.Amount);
+        TestMapEvents.RunTo(match, 6);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, side, MatchOrder.SendSurvey(side, unit, glade.Id, price.Good, price.Amount)).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => Seen(match).Call!.Parties.Any(party => party.Side == side && party.TurnSeconds != null), 40f), "Its turn never came.");
+        Assert.Equal(OrderRejection.None, Choose(match, side, glade.Id, choice));
+    }
+
     /// <summary>The first Glade as <paramref name="viewer"/> knows it, a Spectator for null.</summary>
     public static GladeView Seen(Match match, SideId? viewer = null) => TestDeals.Seen(match, viewer).Glades!.All[0];
 

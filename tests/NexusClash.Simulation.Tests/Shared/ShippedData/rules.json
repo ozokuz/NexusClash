@@ -2799,6 +2799,56 @@
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 14 } }]
               }
             ]
+          },
+          {
+            "Id": "stuck_merchant",
+            "Sign": "wheel_tracks",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "dig_out",
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 12 } }],
+                "TalksTo": "merchants",
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "good_word",
+                      "Target": "OwnSide",
+                      "Effects": [{ "$type": "LowerSideCost", "Cost": "Purchases", "PerMille": 750 }],
+                      "Seconds": 180
+                    },
+                    "Whose": "Winner"
+                  },
+                  { "$type": "ClearMiddle" }
+                ]
+              },
+              {
+                "Id": "buy",
+                "Price": [{ "Good": "rations", "Amount": 15 }],
+                "TalksTo": "merchants",
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "parts": 3, "tools": 3, "glass": 5 } }]
+              },
+              {
+                "Id": "unload",
+                "Price": [{ "Good": "tools", "Amount": 1 }],
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "parts": 3, "tools": 3, "glass": 5 } },
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "bad_word",
+                      "Target": "OwnSide",
+                      "Effects": [{ "$type": "LowerSideCost", "Cost": "Purchases", "PerMille": 1250 }],
+                      "Seconds": 180
+                    },
+                    "Whose": "Winner"
+                  },
+                  { "$type": "TurnAwayPeople", "People": "merchants" }
+                ]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -3524,6 +3574,45 @@
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 20 } }]
               }
             ]
+          },
+          {
+            "Id": "stuck_merchant",
+            "Sign": "wheel_tracks",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "dig_out",
+                "Crew": 4,
+                "Seconds": 90,
+                "Price": [{ "Good": "planks", "Amount": 10 }],
+                "TalksTo": "merchants",
+                "Effects": [
+                  { "$type": "DeliverGoods", "Good": "instruments", "Amount": 3, "EverySeconds": 600, "Times": 0 },
+                  { "$type": "ClearMiddle" }
+                ]
+              },
+              {
+                "Id": "buy",
+                "Crew": 1,
+                "Seconds": 20,
+                "Price": [{ "Good": "rations", "Amount": 20 }],
+                "CanShare": true,
+                "TalksTo": "merchants",
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "parts": 6, "tools": 4, "glass": 6, "medicine": 4 } }]
+              },
+              {
+                "Id": "unload",
+                "Crew": 4,
+                "Seconds": 40,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "parts": 4, "tools": 3, "glass": 6 } },
+                  { "$type": "LeaveGuest", "Guest": "merchant", "MoodSteps": 1 },
+                  { "$type": "TurnAwayPeople", "People": "merchants" }
+                ]
+              }
+            ],
+            "Clock": { "WeatherCycles": 1 }
           }
         ],
         "ListenSeconds": 30,

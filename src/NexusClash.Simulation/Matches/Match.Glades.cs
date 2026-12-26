@@ -70,11 +70,6 @@ public sealed partial class Match
             return;
         }
 
-        foreach (CardRecord card in rules.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards))
-        {
-            _eventCards.Add(card.Id, card);
-        }
-
         List<HashSet<DefinitionId>> made = MakeableBySide();
         _makeable = [.. made[0].Where(good => made.TrueForAll(side => side.Contains(good)))];
         var contents = MatchRandom.ForGlades(Settings.EventSeed);
@@ -141,6 +136,7 @@ public sealed partial class Match
         }
 
         TellGladeNews();
+        TickQuietGlades();
     }
 
     private void StartGladeClock(GladeState glade)
@@ -245,6 +241,7 @@ public sealed partial class Match
         WalkList<GladeNews>(walker, _gladeNews, news => GladeNews.Walk(walker, news));
         WalkList<GladeGuest>(walker, _gladeGuests, guest => GladeGuest.Walk(walker, guest));
         WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
+        WalkQuietGlades(walker);
     }
 
     private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)

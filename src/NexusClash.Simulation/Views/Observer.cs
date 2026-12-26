@@ -293,7 +293,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or GladeGoodsBrought or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);

@@ -9,12 +9,14 @@ namespace NexusClash.Simulation.Economy;
 public static class SideCards
 {
     /// <summary>The cards that work for <paramref name="side"/> now, as far as the viewer knows: its own, and those of its owner and the other Branches of that one.</summary>
-    public static IEnumerable<CardRecord> WorkingFor(MatchView view, EconomyRecord? economy, SideId side)
+    public static IEnumerable<CardRecord> WorkingFor(MatchView view, EconomyRecord? economy, SideId side) => WorkingFor(view, id => economy?.FindCard(id), side);
+
+    private static IEnumerable<CardRecord> WorkingFor(MatchView view, System.Func<DefinitionId, CardRecord?> find, SideId side)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         foreach (CardView card in view.Cards)
         {
-            if (card.IsWorking && card.Target.Side is SideId target && view.OwnerOf(target) == view.OwnerOf(side) && economy?.FindCard(card.Card) is CardRecord record)
+            if (card.IsWorking && card.Target.Side is SideId target && view.OwnerOf(target) == view.OwnerOf(side) && find(card.Card) is CardRecord record)
             {
                 yield return record;
             }
@@ -101,10 +103,11 @@ public static class SideCards
     }
 
     /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/> by its cards alone, in thousandths of the usual. A Hero of its own may lower it further.</summary>
-    public static int CostPerMilleOf(MatchView view, EconomyRecord? economy, SideId side, LoweredCost cost)
+    public static int CostPerMilleOf(MatchView view, MatchModeRecord mode, SideId side, LoweredCost cost)
     {
+        System.ArgumentNullException.ThrowIfNull(mode);
         int perMille = 1000;
-        foreach (CardRecord card in WorkingFor(view, economy, side))
+        foreach (CardRecord card in WorkingFor(view, id => mode.Economy?.FindCard(id) ?? mode.Glades?.FindCard(id), side))
         {
             foreach (CardEffect effect in card.Effects)
             {

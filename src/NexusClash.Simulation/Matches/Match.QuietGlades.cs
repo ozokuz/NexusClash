@@ -1,13 +1,32 @@
+using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Effects;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>What the Choices of the Quiet Glades do that nothing else did before (<see cref="IEventHost"/>).</summary>
 public sealed partial class Match
 {
+    /// <summary>Who is brought what again and again, in the order it came to that.</summary>
+    private readonly List<GladeDelivery> _gladeDeliveries = [];
+
+    /// <summary>The card <paramref name="id"/> of a Choice, which is known like those of Map events from then on; null when none plays it.</summary>
+    private CardRecord? GladeCard(DefinitionId id)
+    {
+        CardRecord? card = GladeRules?.FindCard(id);
+        if (card != null)
+        {
+            _eventCards.Add(id, card);
+        }
+
+        return card;
+    }
+
     void IEventHost.PlayCardFor(ContestResult result, PlayCardFor play)
     {
         foreach (SideId side in result.Winners)
@@ -15,4 +34,55 @@ public sealed partial class Match
             PutInPlay(play.Card, new CardTarget(Side: side));
         }
     }
+
+    void IEventHost.ClearMiddle(ContestResult result)
+    {
+        if (result.Glade is GladeState { HasCentre: true } glade)
+        {
+            glade.HasCentre = false;
+            PushCover(_glades.IndexOf(glade));
+        }
+    }
+
+    void IEventHost.Deliver(ContestResult result, DeliverGoods goods)
+    {
+        long every = TicksOf(goods.EverySeconds);
+        GoodAmount part = new(goods.Good, SimMath.Max(1, (int)((long)goods.Amount * result.PerMille / 1000)));
+        foreach (SideId side in result.Winners)
+        {
+            _gladeDeliveries.Add(new GladeDelivery(side, part, every, _tick + every, goods.Times == 0 ? GladeDelivery.ForEver : goods.Times));
+        }
+    }
+
+    /// <summary>What the Quiet Glades left behind and goes on by itself.</summary>
+    private void TickQuietGlades() => TickGladeDeliveries();
+
+    private void TickGladeDeliveries()
+    {
+        for (int i = 0; i < _gladeDeliveries.Count;)
+        {
+            GladeDelivery delivery = _gladeDeliveries[i];
+            if (IsOutOfPlay(delivery.Side) || delivery.Left == 0)
+            {
+                _gladeDeliveries.RemoveAt(i);
+                continue;
+            }
+
+            if (_tick >= delivery.NextAt)
+            {
+                // Without an HQ nobody knows where to; the next time is as good.
+                if (((IEventHost)this).HomeOf(delivery.Side) is Vector3 home)
+                {
+                    Goods.Deposit(delivery.Side, _stores == null ? GoodsContext.SideWide : new GoodsContext(EntityId.None, home), delivery.Goods.Good, delivery.Goods.Amount);
+                    _tickEvents.Add(new GladeGoodsBrought(_tick, delivery.Side, home, delivery.Goods.Good, delivery.Goods.Amount));
+                }
+
+                _gladeDeliveries[i] = delivery with { NextAt = delivery.NextAt + delivery.EveryTicks, Left = delivery.Left == GladeDelivery.ForEver ? GladeDelivery.ForEver : delivery.Left - 1 };
+            }
+
+            i++;
+        }
+    }
+
+    private void WalkQuietGlades(IStateWalker walker) => WalkList<GladeDelivery>(walker, _gladeDeliveries, delivery => GladeDelivery.Walk(walker, delivery));
 }

@@ -55,6 +55,9 @@ public sealed record GladesRecord
 
     public GladeCoverRecord GetCover(DefinitionId id) => Covers.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Glade Cover \"{id}\".", nameof(id));
 
+    /// <summary>The card <paramref name="id"/> that a Choice plays; null when none does.</summary>
+    public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards).FirstOrDefault(card => card.Id == id);
+
     /// <summary>The same with as many Glades as <paramref name="amount"/> says; null for none.</summary>
     public GladesRecord? With(GladeAmount amount) => amount switch
     {

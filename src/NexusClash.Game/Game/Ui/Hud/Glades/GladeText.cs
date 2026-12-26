@@ -117,6 +117,7 @@ public static class GladeText
             GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
             GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
             GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
+            GladeGoodsBrought brought => $"{brought.Amount} {config.Goods.GetDisplayName(brought.Good)} came to your HQ from a Glade",
             GladeBlasted => $"{who} blew a way into a Glade",
             _ => string.Empty,
         };
