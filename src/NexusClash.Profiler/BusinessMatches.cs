@@ -89,7 +89,10 @@ internal static class BusinessMatches
         float firstBuyout = match.Buyouts.Count > 0 ? (float)TickRate.SecondsOf(match.Buyouts[0].Tick) : -1f;
         return new Result(
             job.Variant, job.Seed, job.Mode!, job.Teams, winner, match.Tick / TickRate.TicksPerSecond, outcome.EndReason.ToString(), firstBuyout, moved,
-            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat) { Decision = dealings.Decide(match) };
+            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat)
+        {
+            Decision = dealings.Decide(match),
+        };
     }
 
     /// <summary>
