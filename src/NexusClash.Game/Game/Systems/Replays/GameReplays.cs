@@ -84,6 +84,9 @@ public static class GameReplays
     /// <summary>The first one whose Replays carry what the Host changed about the economy.</summary>
     private const int EconomySince = 94;
 
+    /// <summary>The first one whose Replays say whether there are Schemes, Patents and shocks.</summary>
+    private const int CardSwitchesSince = 105;
+
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 
     /// <summary>What the header's Match settings hold: one that names no Match mode or no Environment is from before they did.</summary>
@@ -93,6 +96,7 @@ public static class GameReplays
         { Environment: null } => MatchSettingsFormat.WithMode,
         { SimulationVersion: < CharactersSince } => MatchSettingsFormat.WithEnvironment,
         { SimulationVersion: < EconomySince } => MatchSettingsFormat.WithCharacters,
+        { SimulationVersion: < CardSwitchesSince } => MatchSettingsFormat.WithEconomy,
         _ => MatchSettingsFormat.Current,
     };
 
