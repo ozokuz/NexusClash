@@ -23,7 +23,8 @@ namespace NexusClash.Systems.Lan;
 /// drives the real TitleScene -> Match setup / Join Match -> Start -> NavScene -> selection -> movement -> sight
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
 /// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs,
-/// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs, "short-economy" in LanLoopbackTestDriver.ShortEconomy.cs.
+/// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs, "short-economy" in LanLoopbackTestDriver.ShortEconomy.cs,
+/// "long-combined" in LanLoopbackTestDriver.LongCombined.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
@@ -127,7 +128,7 @@ public sealed partial class LanLoopbackTestDriver : Node
         _elapsed += dt;
         _stepElapsed += dt;
 
-        float timeout = _scenario is "disconnect" or "factions" ? 65f : 45f;
+        float timeout = _scenario is "disconnect" or "factions" or "long-combined" ? 70f : 45f;
         if (_elapsed > timeout)
         {
             string sceneName = GetTree()?.CurrentScene?.Name.ToString() ?? "None";
@@ -147,6 +148,8 @@ public sealed partial class LanLoopbackTestDriver : Node
             ("mineral-planet", "guest") => TickMineralPlanetGuest,
             ("short-economy", "host") => TickShortEconomyHost,
             ("short-economy", "guest") => TickShortEconomyGuest,
+            ("long-combined", "host") => TickLongCombinedHost,
+            ("long-combined", "guest") => TickLongCombinedGuest,
             ("version", "host") => TickVersionHost,
             ("version", "guest") => TickVersionGuest,
             (_, "host") => TickHostMovement,

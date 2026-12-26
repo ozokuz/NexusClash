@@ -27,6 +27,19 @@ public sealed partial class Match
     /// <summary>The roads of the match; null in a mode without any.</summary>
     public RoadNetwork? Roads => _roads;
 
+    /// <summary>Lays a finished stretch along X or Z, for nothing: how a test or a screenshot stages a colony.</summary>
+    public void StageRoad(RoadKind kind, (int X, int Z) from, (int X, int Z) to)
+    {
+        RoadNetwork roads = _roads ?? throw new System.InvalidOperationException("This Match mode has no roads.");
+        for (int z = SimMath.Min(from.Z, to.Z); z <= SimMath.Max(from.Z, to.Z); z++)
+        {
+            for (int x = SimMath.Min(from.X, to.X); x <= SimMath.Max(from.X, to.X); x++)
+            {
+                roads.Set(roads.IndexOf(x, z), RoadCell.Of(kind));
+            }
+        }
+    }
+
     /// <summary>
     /// True when Units of <paramref name="side"/> can't carry Goods from <paramref name="from"/> to <paramref name="to"/> because no road
     /// joins the two buildings, and its Faction carries on roads only (<see cref="FactionRoadsRecord.CarriesOnRoadsOnly"/>).
