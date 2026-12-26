@@ -76,8 +76,13 @@ public sealed class EveryFieldReachesItsRecordTests
 
     private static Array OneOf(Type element, Type[] around)
     {
-        var array = Array.CreateInstance(element, 1);
-        array.SetValue(Unusual(element, element == typeof(string) ? string.Empty : element.IsValueType ? Activator.CreateInstance(element) : null, around), 0);
+        object? one = Unusual(element, element == typeof(string) ? string.Empty : element.IsValueType ? Activator.CreateInstance(element) : null, around);
+        var array = Array.CreateInstance(element, one == null ? 0 : 1);
+        if (one != null)
+        {
+            array.SetValue(one, 0);
+        }
+
         return array;
     }
 
