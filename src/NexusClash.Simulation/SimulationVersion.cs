@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 106;
+    public const int Current = 107;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -104,5 +104,6 @@ public static class SimulationVersion
         "104: a Match mode may have Carts that Workers pull on roads along lines between HQs and Depots, Cart Yards that make them, and signs at crossings (#171)",
         "105: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
         "106: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
+        "107: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
     ];
 }

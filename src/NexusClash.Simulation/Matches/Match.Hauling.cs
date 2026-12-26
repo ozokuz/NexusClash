@@ -58,7 +58,7 @@ public sealed partial class Match
     /// <summary>Adds the idle Workers nearest to <paramref name="depot"/> in its circle to its <paramref name="haulers"/> until it has as many as its Side wants.</summary>
     private void TakeHaulers(BuildingStores depot, List<EntityId> haulers)
     {
-        if (haulers.Count >= depot.Haulers)
+        if (haulers.Count >= depot.Haulers || IsBellOn(depot.Side))
         {
             return;
         }

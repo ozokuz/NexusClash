@@ -45,4 +45,7 @@ public enum CartActivity : byte
 
     /// <summary>It is broken.</summary>
     Broken = 9,
+
+    /// <summary>It stands still until the Storm is over.</summary>
+    WaitsOutStorm = 10,
 }

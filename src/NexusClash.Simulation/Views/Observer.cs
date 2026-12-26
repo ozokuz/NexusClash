@@ -81,6 +81,7 @@ public static partial class Observer
                 MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
+                Shelter = mine ? ShelterViewOf(match, each) : null,
             });
         }
 
@@ -215,6 +216,7 @@ public static partial class Observer
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
+            Weather = WeatherViewOf(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -353,6 +355,11 @@ public static partial class Observer
         if (!unit.Crewing.IsNone)
         {
             return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
+        if (unit.Refuge is Weather.RefugeState refuge)
+        {
+            return refuge.Building.IsNone ? new UnitActivity(UnitActivityKind.WaitingForPlace) : new UnitActivity(UnitActivityKind.GoingInside, Subject(refuge.Building));
         }
 
         if (unit.Hero is { IsStripping: true } hero)

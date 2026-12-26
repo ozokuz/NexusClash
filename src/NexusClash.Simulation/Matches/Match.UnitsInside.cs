@@ -4,6 +4,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -26,7 +27,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="building"/> takes one more Unit in now: it is finished, open and has a free place.</summary>
     private bool HasFreePlace(BuildingState building) =>
         building.IsOperational && !building.IsClosedToUnits
-        && CountInside(building.Id) < PlacesOf(building);
+        && CountCrewIn(building.Id) < PlacesOf(building);
 
     /// <summary>True while <paramref name="unit"/> is alive inside a building.</summary>
     private bool IsInsideBuilding(EntityId unit)
@@ -49,6 +50,21 @@ public sealed partial class Match
         foreach (UnitState unit in _unitsInside)
         {
             if (unit.Inside == building)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>How many of those inside <paramref name="building"/> take the places of its crew: all but those the bell called in.</summary>
+    private int CountCrewIn(EntityId building)
+    {
+        int count = 0;
+        foreach (UnitState unit in _unitsInside)
+        {
+            if (unit.Inside == building && unit.Refuge == null)
             {
                 count++;
             }
@@ -158,6 +174,14 @@ public sealed partial class Match
         building.IsClosedToUnits = IsUnderHpShare(building, Definitions.Rules.ReopenAboveHpShare);
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
+            if (unit.Refuge is RefugeState refuge)
+            {
+                // It still knows what it did before the bell, and looks for another place.
+                refuge.Building = EntityId.None;
+                LeaveBuilding(unit, building);
+                continue;
+            }
+
             ClearOrders(unit);
             unit.Queue.Clear();
             LeaveBuilding(unit, building);
@@ -165,11 +189,12 @@ public sealed partial class Match
     }
 
     /// <summary>After a hit <paramref name="building"/> survived: evacuates it when it dropped too low.</summary>
-    private void EvacuateIfBadlyDamaged(BuildingState building)
+    private void EvacuateIfBadlyDamaged(BuildingState building, SideId? by)
     {
-        if (Definitions.GetBuilding(building.Definition).Places > 0
+        if ((Definitions.GetBuilding(building.Definition).Places > 0 || ShelterPlacesOf(building) > 0)
             && building.Hp < Definitions.Rules.EvacuateBelowHpShare * (double)building.MaxHp)
         {
+            NoteShelterBroken(building, by);
             Evacuate(building);
         }
     }

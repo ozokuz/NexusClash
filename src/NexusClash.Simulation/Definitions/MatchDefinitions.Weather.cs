@@ -55,9 +55,9 @@ public sealed partial class MatchDefinitions
             RequireGood(cost.Good, owner);
         }
 
-        if (building.Exposure is { Height: <= 0f } || (building.IsWeatherVane && building.Crew == null))
+        if (building.Exposure is { Height: <= 0f })
         {
-            throw new ArgumentException($"{owner} stands in the open without a height, or is a Weather Vane without a crew.");
+            throw new ArgumentException($"{owner} stands in the open without a height.");
         }
     }
 }

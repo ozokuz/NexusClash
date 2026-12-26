@@ -96,6 +96,25 @@ public sealed record TierReached(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record TierTakenOver(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// A strike of the Storm came down at <paramref name="Position"/> and hit building or Deposit <paramref name="Target"/>, which is <paramref name="Side"/>'s when it is a building,
+/// or nothing at all. Something <paramref name="IsGrounded"/> took no harm. Whoever sees the place sees it, and the owner's Team.
+/// </summary>
+public sealed record LightningStruck(long Tick, SideId Side, Vector3 Position, EntityId Target, bool IsGrounded)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> rang its bell. Its own Team hears it.</summary>
+public sealed record BellRung(long Tick, SideId Side, Vector3 Position)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>A hit by <paramref name="By"/> drove the people out of <paramref name="Side"/>'s <paramref name="Building"/> in a Storm or its Omen, or killed them in it. Everybody hears it, sees where, and who did it.</summary>
+public sealed record ShelterBroken(long Tick, SideId Side, Vector3 Position, EntityId Building, SideId By)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Storm number <paramref name="Number"/> is over and caught <paramref name="Caught"/> Units of <paramref name="Side"/> in the open. Only its own Team is told.</summary>
+public sealed record StormPassed(long Tick, SideId Side, Vector3 Position, int Number, int Caught)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);

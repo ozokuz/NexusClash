@@ -203,6 +203,15 @@ public enum MatchOrderKind : ushort
 
     /// <summary>What the Side pays a line of the next Bill with: the line's number in Value, and one of its Goods. It may choose before it starts and until the HQ closes.</summary>
     ChooseBillLine = 302,
+
+    /// <summary>The Side rings its bell: everyone who isn't in a crew goes to the nearest free place inside. From its Omen until the Storm is over.</summary>
+    RingBell = 320,
+
+    /// <summary>The Side sounds the all-clear before the Storm is over: everyone goes back to what they did.</summary>
+    SoundAllClear = 321,
+
+    /// <summary>These Units go into building Target until the Storm is over. The nearest get its free places.</summary>
+    TakeShelter = 322,
 }
 
 /// <summary>

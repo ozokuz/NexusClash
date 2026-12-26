@@ -105,6 +105,8 @@ public sealed partial class Match
             LookAtNewRoads(fleet);
         }
 
+        fleet.Traffic.StandsStill = IsStormOn ? WaitsOutStorm : null;
+        fleet.Traffic.Mud = MudNow;
         TickLines(fleet);
         TickYards(fleet);
         foreach (CartState cart in fleet.Carts)

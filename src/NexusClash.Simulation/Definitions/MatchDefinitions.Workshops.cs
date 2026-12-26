@@ -15,11 +15,16 @@ public sealed partial class MatchDefinitions
     public bool IsWorkshop(DefinitionId building) =>
         GetBuilding(building) is { IsAutomaticFactory: true, BurnsByItself: false } && !IsGenerator(building) && RecipesOf(building).Any(recipe => !recipe.Inputs.IsEmpty);
 
-    /// <summary>True when <paramref name="building"/> can be made Bigger in <paramref name="mode"/>: any factory or Station where there is a Market, else a factory with machines.</summary>
+    /// <summary>True when <paramref name="building"/> can be made Bigger in <paramref name="mode"/>: any factory or Station where there is a Market, else a factory with machines, and a Shelter where there are Storms.</summary>
     public bool CanBeBigger(DefinitionId building, MatchModeRecord mode)
     {
         ArgumentNullException.ThrowIfNull(mode);
         BuildingRecord record = GetBuilding(building);
+        if (record.Shelter != null)
+        {
+            return mode.Weather != null && record.Shelter.BiggerPlaces > 0;
+        }
+
         return mode.Economy != null ? mode.Bigger != null && record.CanBeBigger : mode.Bigger != null && record.HasMachines && IsWorkshop(building);
     }
 

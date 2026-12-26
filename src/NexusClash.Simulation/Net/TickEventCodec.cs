@@ -33,6 +33,10 @@ public static class TickEventCodec
         TierUpgradeBegan = 70,
         TierReached = 71,
         TierTakenOver = 72,
+        LightningStruck = 76,
+        BellRung = 77,
+        ShelterBroken = 78,
+        StormPassed = 79,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -100,6 +104,18 @@ public static class TickEventCodec
                 break;
             case MatchEnded ended:
                 MatchViewCodec.WriteOutcome(writer, ended.Outcome);
+                break;
+            case LightningStruck strike:
+                writer.Write(strike.Target);
+                writer.Write(strike.IsGrounded);
+                break;
+            case ShelterBroken broken:
+                writer.Write(broken.Building);
+                writer.Write(broken.By);
+                break;
+            case StormPassed passed:
+                writer.Write(passed.Number);
+                writer.Write(passed.Caught);
                 break;
             case TierUpgradeBegan began:
                 writer.Write(began.Hq);
@@ -191,6 +207,10 @@ public static class TickEventCodec
             Kind.FinalCallStarted => new FinalCallStarted(tick, side, position, reader.ReadSide(), reader.ReadInt64()),
             Kind.FinalCallStopped => new FinalCallStopped(tick, side, position, reader.ReadSide()),
             Kind.SideBoughtOut => new SideBoughtOut(tick, side, position, reader.ReadSide()),
+            Kind.LightningStruck => new LightningStruck(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
+            Kind.BellRung => new BellRung(tick, side, position),
+            Kind.ShelterBroken => new ShelterBroken(tick, side, position, reader.ReadEntityId(), reader.ReadSide()),
+            Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -219,6 +239,10 @@ public static class TickEventCodec
         MatchEnded => Kind.MatchEnded,
         ConstructionFinished => Kind.ConstructionFinished,
         HqDamaged => Kind.HqDamaged,
+        LightningStruck => Kind.LightningStruck,
+        BellRung => Kind.BellRung,
+        ShelterBroken => Kind.ShelterBroken,
+        StormPassed => Kind.StormPassed,
         TierUpgradeBegan => Kind.TierUpgradeBegan,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,

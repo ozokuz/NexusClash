@@ -136,7 +136,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or TierTakenOver:
+                case CombatStopped or HqDamaged or UnitProduced or TierTakenOver or BellRung or StormPassed:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -162,6 +162,13 @@ public static partial class Observer
                     if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
                     {
                         visible.Add(tickEvent);
+                    }
+
+                    break;
+                case LightningStruck strike:
+                    if ((strike.Side != SideId.Neutral && isTeam(strike.Side)) || Saw(strike.Target) || seesPlace(strike.Position))
+                    {
+                        visible.Add(strike);
                     }
 
                     break;

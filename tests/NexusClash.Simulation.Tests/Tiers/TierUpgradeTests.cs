@@ -174,6 +174,7 @@ public sealed class TierUpgradeTests
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
             .WithFactions(ShippedElarans.Id, TestFactions.Clankers)
             .WithGoods(SideId.Cyan, TestTiers.SettlementGoods.Less(TestColonies.Planks, 40)).WithBot(SideId.Cyan).Build();
+        stage.Match.StageSafeStorms(SideId.Cyan, 1);
 
         stage.RunFor(200f, _ => Assert.Null(stage.Match.FindGoodsError()));
 

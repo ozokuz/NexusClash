@@ -23,6 +23,12 @@ public sealed partial class Match
     private void TickCart(CartFleet fleet, CartState cart)
     {
         TickPuller(fleet, cart);
+        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && IsStormOn && WaitsOutStorm(cart))
+        {
+            cart.Activity = CartActivity.WaitsOutStorm;
+            return;
+        }
+
         if (cart.IsOnRoad)
         {
             TickOnRoad(fleet, cart);

@@ -35,7 +35,8 @@ public sealed partial class Match
             return building.Works.IsEnlarged ? OrderRejection.AlreadyBigger : OrderRejection.AlreadyCleaner;
         }
 
-        if (!MayMake(building.Side, BuildRights.IdOf(upgrade)).IsAllowed)
+        ShelterRecord? shelter = Definitions.GetBuilding(building.Definition).Shelter;
+        if (shelter == null && !MayMake(building.Side, BuildRights.IdOf(upgrade)).IsAllowed)
         {
             return OrderRejection.NeedsTier;
         }
@@ -52,7 +53,7 @@ public sealed partial class Match
             return OrderRejection.NotAffordable;
         }
 
-        OrderRejection payment = Pay(building.Side, Economy.Credits.Of(upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Credits : 0), cost);
+        OrderRejection payment = Pay(building.Side, Economy.Credits.Of(upgrade == UpgradeKind.Bigger && shelter == null ? Mode.Bigger!.Credits : 0), cost);
         if (payment != OrderRejection.None)
         {
             return payment;
@@ -61,7 +62,7 @@ public sealed partial class Match
         Goods.TryCharge(building.Side, at, cost);
         building.StopCrank();
         building.AutomaticFactory?.Close();
-        building.Works.Begin(upgrade, upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds);
+        building.Works.Begin(upgrade, shelter != null ? shelter.BiggerSeconds : upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds);
         return OrderRejection.None;
     }
 
@@ -94,7 +95,7 @@ public sealed partial class Match
     /// <summary>True when what <paramref name="building"/> runs on can't be done by hand: its recipe says so, or its second machine does.</summary>
     private bool HasMachinesOnPower(BuildingState building) => HasPoweredUpgrade(building) || ActiveRecipeOf(building) is { NeedsPower: true };
 
-    private bool HasPoweredUpgrade(BuildingState building) => building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 };
+    private bool HasPoweredUpgrade(BuildingState building) => building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 } && Definitions.GetBuilding(building.Definition).Shelter == null;
 
     /// <summary>What <paramref name="recipe"/> makes in <paramref name="building"/> a batch: a Bigger one more of it, a Cleaner one no waste.</summary>
     internal GoodAmounts OutputsOf(BuildingState building, FactoryRecipeRecord? recipe) =>
@@ -106,6 +107,7 @@ public sealed partial class Match
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         return upgrade switch
         {
+            UpgradeKind.Bigger when record.Shelter is ShelterRecord shelter => shelter.BiggerCost,
             UpgradeKind.Bigger => Mode.Bigger?.GoodsFor(record) ?? default,
             UpgradeKind.Cleaner => Mode.Workshops?.Cleaner?.GoodsFor(record) ?? default,
             _ => default,

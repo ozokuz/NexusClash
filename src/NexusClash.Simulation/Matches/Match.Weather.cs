@@ -1,0 +1,194 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The Weather cycle of a Match mode that has one (<see cref="WeatherRecord"/>), in a world with Storms (<see cref="StormRecord"/>): one clock for
+/// everybody that goes from the Calm to the Omen to the Storm and round again. What the Storm does is in Match.Hazards.cs, how people get out
+/// of it in Match.Shelter.cs. Chance comes from the <see cref="StormPlan"/> alone.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly WeatherState? _weather;
+
+    /// <summary>The Storm that is on or comes next. Worked out from the Map seed, so not walked.</summary>
+    private StormPlan? _stormPlan;
+
+    /// <summary>The clock; null where no Storm ever comes.</summary>
+    internal WeatherState? Weather => _weather;
+
+    /// <summary>True while a Storm is on.</summary>
+    public bool IsStormOn => _weather is { Phase: WeatherPhase.Storm };
+
+    /// <summary>The plan of the Storm that is on or comes next.</summary>
+    internal StormPlan ComingStorm
+    {
+        get
+        {
+            if (_stormPlan?.Number != _weather!.Number)
+            {
+                _stormPlan = new StormPlan(Settings.MapSeed, _weather.Number, Map?.Size ?? Settings.MapSize);
+            }
+
+            return _stormPlan;
+        }
+    }
+
+    /// <summary>The strength of the Storm that is on or comes next, in percent.</summary>
+    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number);
+
+    private WeatherState? CreateWeather() =>
+        Mode.Weather is WeatherRecord cycle && Environment.Storm != null ? new WeatherState(_sides.Count, cycle.CalmSeconds * TickRate.TicksPerSecond) : null;
+
+    internal SideWeather? WeatherOf(SideId side) => side == SideId.Neutral ? null : _weather?.Sides[(int)side];
+
+    /// <summary>The phase as <paramref name="side"/> knows it: with a Weather Vane at work its Omen comes earlier.</summary>
+    internal WeatherPhase PhaseFor(SideId side) =>
+        _weather is not WeatherState weather ? WeatherPhase.Calm
+            : weather.Phase == WeatherPhase.Calm && weather.TicksLeft <= Mode.Weather!.VaneSeconds * TickRate.TicksPerSecond && HasWeatherVane(side) ? WeatherPhase.Omen
+            : weather.Phase;
+
+    /// <summary>The seconds from now until the Storm breaks, or while it is on until it is over.</summary>
+    internal float SecondsToStormOrEnd => _weather is not WeatherState weather ? 0f
+        : TickRate.SecondsOf(weather.TicksLeft) + (weather.Phase == WeatherPhase.Calm ? Mode.Weather!.OmenSeconds : 0);
+
+    /// <summary>True while <paramref name="side"/> has a Weather Vane with its crew in it.</summary>
+    internal bool HasWeatherVane(SideId side)
+    {
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && IsVaneAtWork(building))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal bool IsVaneAtWork(BuildingState building) =>
+        _weather != null && Definitions.GetBuilding(building.Definition).IsWeatherVane && building.IsOperational && CrewSpeedOf(building) > 0f;
+
+    /// <summary>
+    /// Puts the clock <paramref name="secondsLeft"/> before the end of a phase of Storm number <paramref name="number"/>, 0 for all of the phase:
+    /// how a test, a Scenario or a screenshot stages the Weather. Nobody hears of it, and nobody goes in or out.
+    /// </summary>
+    public void StageWeather(WeatherPhase phase, float secondsLeft = 0f, int number = 1)
+    {
+        WeatherState weather = _weather ?? throw new System.InvalidOperationException("No Weather cycle in this match.");
+        weather.Number = number;
+        weather.Turn(phase, secondsLeft > 0f ? (int)(secondsLeft * TickRate.TicksPerSecond) : TicksOf(phase));
+        weather.MudTicks = phase == WeatherPhase.Storm ? MudTicksOf(weather) : 0;
+        weather.Strikes = StrikesDue(weather);
+    }
+
+    /// <summary>Says that <paramref name="side"/> came through <paramref name="storms"/> Storms with nobody left outside, for whoever stages a colony that wants to grow.</summary>
+    public void StageSafeStorms(SideId side, int storms)
+    {
+        if (WeatherOf(side) is SideWeather state)
+        {
+            state.SafeStorms = storms;
+        }
+    }
+
+    private int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
+    {
+        WeatherPhase.Calm => Mode.Weather!.CalmSeconds,
+        WeatherPhase.Omen => Mode.Weather!.OmenSeconds,
+        _ => Mode.Weather!.StormSeconds,
+    };
+
+    /// <summary>One tick of the Weather, once everybody's turn is over: the clock, what the Storm does, and who the bell still has to find a place for.</summary>
+    private void TickWeather()
+    {
+        if (_weather is not WeatherState weather)
+        {
+            return;
+        }
+
+        TickHazards(weather);
+        TickShelters(weather);
+        weather.MudTicks = SimMath.Max(0, weather.MudTicks - 1);
+        weather.TicksLeft--;
+        if (weather.TicksLeft > 0)
+        {
+            return;
+        }
+
+        switch (weather.Phase)
+        {
+            case WeatherPhase.Calm:
+                weather.Turn(WeatherPhase.Omen, TicksOf(WeatherPhase.Omen));
+                break;
+            case WeatherPhase.Omen:
+                weather.Turn(WeatherPhase.Storm, TicksOf(WeatherPhase.Storm));
+                weather.MudTicks = MudTicksOf(weather);
+                break;
+            default:
+                EndCycle(weather);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The Storm is over, and with it the cycle: every Side hears how it fared, and everyone goes back to what they did. What a Side makes of a
+    /// whole cycle (<see cref="SideWeather.Lost"/>, comforts, a mood) is counted here, before the next one starts from nothing.
+    /// </summary>
+    private void EndCycle(WeatherState weather)
+    {
+        foreach (SideId side in _sides)
+        {
+            SideWeather own = weather.Sides[(int)side];
+            if (!IsOutOfPlay(side) && UnitCountOf(side) > 0)
+            {
+                own.SafeStorms += own.Caught.Count == 0 ? 1 : 0;
+                _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count));
+            }
+
+            SoundAllClear(side, own);
+            own.Caught.Clear();
+            own.Lost = 0;
+        }
+
+        weather.Number++;
+        weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
+    }
+
+    private Vector3 HqPlaceOf(SideId side)
+    {
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && IsHq(building))
+            {
+                return building.Position;
+            }
+        }
+
+        return Vector3.Zero;
+    }
+
+    private void WalkWeather(IStateWalker walker)
+    {
+        if (_weather == null)
+        {
+            return;
+        }
+
+        _weather.Walk(walker);
+        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        {
+            foreach (UnitState unit in units)
+            {
+                bool isCalled = unit.Refuge != null;
+                walker.Walk(ref isCalled);
+                unit.Refuge = isCalled ? unit.Refuge ?? new RefugeState() : null;
+                unit.Refuge?.Walk(walker);
+            }
+        }
+    }
+}

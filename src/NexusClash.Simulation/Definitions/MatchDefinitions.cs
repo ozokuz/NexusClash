@@ -311,7 +311,7 @@ public sealed partial class MatchDefinitions
 
         if (!building.IsAutomaticFactory && building.WeaponDamage <= 0 && !building.IsWeatherVane)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle, weapon or Weather Vane for one to look after.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon for one to look after, and is no Weather Vane.");
         }
 
         HashSet<DefinitionId> members = [];

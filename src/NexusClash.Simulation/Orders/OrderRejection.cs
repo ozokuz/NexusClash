@@ -453,4 +453,24 @@ public enum OrderRejection : ushort
 
     /// <summary>The Bill has no such line, or the line can't be paid with that Good.</summary>
     NotOnTheBill = 606,
+
+    // Weather.
+
+    /// <summary>No Storm is on or announced, as far as the Side knows.</summary>
+    NoStormComes = 620,
+
+    /// <summary>The bell has been rung already.</summary>
+    BellIsOn = 621,
+
+    /// <summary>The bell hasn't been rung.</summary>
+    BellIsOff = 622,
+
+    /// <summary>A Weather Vane needs High ground, or ground without trees around it.</summary>
+    NeedsOpenGround = 623,
+
+    /// <summary>The building keeps nobody safe in a Storm.</summary>
+    NoShelter = 624,
+
+    /// <summary>All its places are taken, or it takes nobody in now.</summary>
+    ShelterFull = 625,
 }

@@ -62,6 +62,9 @@ public sealed record MatchView(
     /// </summary>
     public ValueList<System.Numerics.Vector3> Smokes { get; init; } = [];
 
+    /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
+    public WeatherView? Weather { get; init; }
+
     /// <summary>
     /// What the viewer's Side trades over the fence, is offered or could offer; a Spectator gets every trade offered or running. Nobody else is
     /// told of one, not even an ally.
