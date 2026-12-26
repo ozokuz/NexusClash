@@ -168,7 +168,7 @@ public static class StatusText
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
-            (UnitConditionFlags.Flat, "Flat battery"),
+            (UnitConditionFlags.Flat, unit.Detail?.Activity.Kind == UnitActivityKind.Seized ? "Seized: standing still" : "Flat battery"),
         ];
         UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];

@@ -84,7 +84,7 @@ public sealed partial class Unit
         }
 
         SyncHp(shown.Hp, shown.MaxHp);
-        ShowConditions(shown.Conditions);
+        ShowConditions(shown);
         ShowSizeAndFlight(shown);
         ShowLoad(shown.Load?.Good);
         ShowBattery(shown.Detail?.Battery);

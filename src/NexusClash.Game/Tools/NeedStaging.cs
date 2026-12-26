@@ -31,10 +31,10 @@ internal static class NeedStaging
         Vector3 At(float x, float z) => match.OnGround(hq + (inward * new Vector3(x, 0f, z)));
         bool isTuned = shotId == TunedShot;
         MatchStaging.SetTier(match, SideId.Cyan, 1);
-        MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("pylon"), At(9f, 5f));
-        EntityId station = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("charging_station"), At(13f, 8f));
-        RoadStaging.Lay(match, RoadKind.Dirt, At(0f, 0f), At(13f, 0f));
-        RoadStaging.Lay(match, RoadKind.Dirt, At(13f, 0f), At(13f, 5f));
+        MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("pylon"), At(6f, 6f));
+        EntityId station = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("charging_station"), At(9f, 8f));
+        RoadStaging.Lay(match, RoadKind.Dirt, At(0f, 0f), At(9f, 0f));
+        RoadStaging.Lay(match, RoadKind.Dirt, At(9f, 0f), At(9f, 5f));
         if (isTuned)
         {
             MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("shelter"), At(20f, 3f));

@@ -149,7 +149,7 @@ public sealed partial class Unit : SideEntity
         }
 
         ShowHealth(view.Hp, view.MaxHp);
-        ShowConditions(view.Conditions);
+        ShowConditions(view);
         ShowSizeAndFlight(view);
         ShowLoad(view.Load?.Good);
         if (view.Detail is UnitDetail detail && detail.MagazineCapacity > 0)
@@ -161,10 +161,11 @@ public sealed partial class Unit : SideEntity
     }
 
     /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, its size, the wall a Hero stands as and the sack a thief carries.</summary>
-    private void ShowConditions(UnitConditionFlags conditions)
+    private void ShowConditions(UnitView view)
     {
+        UnitConditionFlags conditions = view.Conditions;
         _conditionRing?.Show(conditions);
-        _conditionIcons?.Show(conditions);
+        _conditionIcons?.Show(conditions, view.Detail?.Activity.Kind == UnitActivityKind.Seized);
         if (_visuals != null)
         {
             _visuals.Scale = Vector3.One * (conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f);

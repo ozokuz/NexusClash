@@ -4,7 +4,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or taunted, kept from dying, drumming, on guard or flat;
+/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or taunted, kept from dying, drumming, on guard, flat or seized;
 /// authored in unit_condition_icons.tscn. Each shows once, however many conditions it stands for.
 /// </summary>
 public sealed partial class UnitConditionIcons : Node3D
@@ -25,17 +25,20 @@ public sealed partial class UnitConditionIcons : Node3D
     [Export] private Sprite3D _drumming = null!;
     [Export] private Sprite3D _onGuard = null!;
     [Export] private Sprite3D _flat = null!;
+    [Export] private Sprite3D _seized = null!;
+
+    private (Sprite3D Icon, UnitConditionFlags For)[]? _icons;
 
     /// <summary>From the middle of one icon to the next, in pixels of the icon.</summary>
     [Export] private float _spacing = 136f;
-
-    private (Sprite3D Icon, UnitConditionFlags For)[]? _icons;
 
     /// <summary>
     /// Shows the icons of <paramref name="conditions"/> side by side. Called with every view, unchanged ones too:
     /// Fog of war makes all sprites under a Unit visible when the Unit comes into sight.
     /// </summary>
-    public void Show(UnitConditionFlags conditions)
+    /// <param name="conditions">What anybody sees of it.</param>
+    /// <param name="hasSeized">For one of the viewer's that stands for lack of care, not for its battery.</param>
+    public void Show(UnitConditionFlags conditions, bool hasSeized)
     {
         (Sprite3D Icon, UnitConditionFlags For)[] icons = _icons ??=
         [
@@ -50,11 +53,12 @@ public sealed partial class UnitConditionIcons : Node3D
             (_drumming, UnitConditionFlags.Drumming),
             (_onGuard, UnitConditionFlags.OnGuard),
             (_flat, UnitConditionFlags.Flat),
+            (_seized, UnitConditionFlags.Flat),
         ];
         int count = 0;
         foreach ((Sprite3D icon, UnitConditionFlags shownFor) in icons)
         {
-            icon.Visible = (conditions & shownFor) != 0;
+            icon.Visible = (conditions & shownFor) != 0 && icon != (hasSeized ? _flat : _seized);
             count += icon.Visible ? 1 : 0;
         }
 

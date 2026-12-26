@@ -81,7 +81,7 @@ public sealed class UnitConditionDisplayTests
         UnitConditionIcons icons = ResourceLoader.Load<PackedScene>("res://Game/Heroes/Visuals/unit_condition_icons.tscn").Instantiate<UnitConditionIcons>();
         try
         {
-            icons.Show(UnitConditionFlags.Stunned | UnitConditionFlags.Silenced | UnitConditionFlags.Armoured);
+            icons.Show(UnitConditionFlags.Stunned | UnitConditionFlags.Silenced | UnitConditionFlags.Armoured, hasSeized: false);
             float[] at = [.. icons.GetChildren().OfType<Sprite3D>().Where(icon => icon.Visible).Select(icon => icon.Offset.X)];
             AssertThat(at.Length).IsEqual(3);
             AssertThat(at.Sum()).IsEqual(0f);
