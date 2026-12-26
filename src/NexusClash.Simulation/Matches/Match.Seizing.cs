@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.People;
 using NexusClash.Simulation.Units;
@@ -31,10 +32,9 @@ public sealed partial class Match
             return;
         }
 
-        mood.Walkouts++;
-        uint Chance(UnitState unit) => unchecked(((uint)Settings.MapSeed ^ ((uint)mood.Walkouts * 2246822519u) ^ (uint)unit.Id.Value) * 2654435769u);
+        EventRandom.Shuffle(able);
         int Rank(UnitState unit) => care != null && LacksCare(unit, care) ? 0 : 1;
-        able.Sort((a, b) => Rank(a) != Rank(b) ? Rank(a).CompareTo(Rank(b)) : Chance(a) != Chance(b) ? Chance(a).CompareTo(Chance(b)) : a.Id.CompareTo(b.Id));
+        able = [.. able.OrderBy(Rank)];
         if (workers > 0)
         {
             // Of those who can work, the last stays: somebody has to fetch what all of them lack.

@@ -28,7 +28,6 @@ internal sealed class SideMood
     private bool _hasEndedWell = true;
     private int _ticksLate;
     private int _cycleTicks;
-    private int _walkouts;
     private bool _isWalkout;
     private int _wishGood = -1;
     private int _wishAmount;
@@ -110,9 +109,6 @@ internal sealed class SideMood
     /// <summary>How far the cycle is, in ticks, where no Storm ends it.</summary>
     public int CycleTicks { get => _cycleTicks; set => _cycleTicks = value; }
 
-    /// <summary>How many Walkouts there have been: chance in the next one comes from this number.</summary>
-    public int Walkouts { get => _walkouts; set => _walkouts = value; }
-
     public bool IsWalkout { get => _isWalkout; set => _isWalkout = value; }
 
     /// <summary>What those who walked out ask for, by its position in the match's list; -1 when they ask for nothing.</summary>
@@ -159,7 +155,6 @@ internal sealed class SideMood
         walker.Walk(ref _hasEndedWell);
         walker.Walk(ref _ticksLate);
         walker.Walk(ref _cycleTicks);
-        walker.Walk(ref _walkouts);
         walker.Walk(ref _isWalkout);
         walker.Walk(ref _wishGood);
         walker.Walk(ref _wishAmount);

@@ -28,9 +28,7 @@ public sealed partial class Match
             return;
         }
 
-        mood.Walkouts++;
-        uint Chance(UnitState unit) => unchecked(((uint)Settings.MapSeed ^ ((uint)mood.Walkouts * 2246822519u) ^ (uint)unit.Id.Value) * 2654435769u);
-        workers.Sort((a, b) => Chance(a) != Chance(b) ? Chance(a).CompareTo(Chance(b)) : a.Id.CompareTo(b.Id));
+        EventRandom.Shuffle(workers);
         int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, workers.Count);
         foreach (UnitState unit in workers.Take(count))
         {
