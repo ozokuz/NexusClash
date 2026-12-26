@@ -22,6 +22,8 @@ public sealed partial class HazardDefinition : Resource
     [Export] public int HarmPerMinute { get; set; }
 
     [ExportGroup("Wet")]
+    /// <summary>What it does to somebody who wants a dry place; shown only to those who do.</summary>
+    [Export(PropertyHint.MultilineText)] public string WetDescription { get; set; } = string.Empty;
     /// <summary>What a minute takes off, on top of that, somebody who wants a dry place.</summary>
     [Export] public int WetHarmPerMinute { get; set; }
     /// <summary>For how long at a time such a one stands still, and how often, in seconds; 0 for never.</summary>

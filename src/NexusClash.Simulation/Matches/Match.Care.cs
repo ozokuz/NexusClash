@@ -137,7 +137,17 @@ public sealed partial class Match
             nearest = CountComingForCare(building) < CareLeftAt(building, need) && (nearest == null || DistanceToEdge(building, unit.Position) < DistanceToEdge(nearest, unit.Position)) ? building : nearest;
         }
 
-        if (nearest == null || !mayLeave || unit.TicksOfCare > 0 || !unit.Inside.IsNone || IsBellOn(unit.Side) || IsStormOn || !(CanLeaveWork(unit) || IsFighterAtRest(unit)))
+        if (nearest == null || !mayLeave || unit.TicksOfCare > 0 || IsBellOn(unit.Side) || IsStormOn)
+        {
+            return false;
+        }
+
+        if (!unit.Inside.IsNone)
+        {
+            return CanLeaveCrew(unit) && LeaveCrewFor(unit, nearest, isForCare: true);
+        }
+
+        if (!(CanLeaveWork(unit) || IsFighterAtRest(unit)))
         {
             return false;
         }

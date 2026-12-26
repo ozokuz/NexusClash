@@ -363,7 +363,7 @@ More than a dozen Factions have nobody who eats. They don't get a free match. Th
 - **You see:** for the Clankers, the four steps are **Tuned**, **Fair**, **Worn** and **Seized**. Worn Robots squeak, and you can hear it with the camera close.
 - **You decide:** whether to repair at all. A Worn Robot works at three quarters of its speed. Kits for forty Robots are forty Kits that could have been Engines.
 - **Goes wrong:** Robots don't walk out. One in five simply stops, in the middle of the road.
-- **As built:** a Kit lasts a Robot ten minutes, and two more are left to fetch the next. Too few pads or dry places cost a step each. Missing Kits cost one step, and one more for each whole cycle without them. After a cycle at the lowest step one in five stops, those without a Kit first. They stand until the Side is off that step and then go on by themselves. You can't order them, but the rain does them no more harm.
+- **As built:** a Kit lasts a Robot ten minutes, and two more are left to fetch the next. Too few pads or dry places cost a step each. Missing Kits cost one step, and one more for each whole cycle without them. After a cycle at the lowest step one in five stops, those without a Kit first. They stand until the Side is off that step and then go on by themselves. The last one who can work never stops, and if others are lost some go on sooner, so it stays at one in five. You can't order them, but the rain does them no more harm.
 - **As built:** a Munitions Factory makes Kits, two from 2 Metal and 1 Crystal. Parts would come one Tier too late for a need that starts at Settlement.
 - **As built:** Tuned Robots work and drive a tenth faster, and after the bell they work on until the last ten seconds. Robots don't grieve: losses cost them nothing.
 

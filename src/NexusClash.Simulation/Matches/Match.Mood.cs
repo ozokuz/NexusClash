@@ -86,6 +86,10 @@ public sealed partial class Match
         {
             EndSeizing(side, mood);
         }
+        else if (mood.HasSeized)
+        {
+            EaseSeizing(side, FactionOf(side).Mood!);
+        }
 
         mood.Step = mood.IsWalkout || mood.HasSeized ? MoodStep.Worst : (MoodStep)SimMath.Clamp(level, (int)MoodStep.Low, (int)MoodStep.Best);
     }
