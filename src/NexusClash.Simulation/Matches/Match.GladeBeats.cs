@@ -113,7 +113,7 @@ public sealed partial class Match
 
         SideId spared = song.SparesWinner ? result.Winners.FirstOrDefault(SideId.Neutral) : SideId.Neutral;
         bool Hears(SideId side) => side != SideId.Neutral && (spared == SideId.Neutral || !AreAllies(side, spared));
-        float reach = ((glade.Screen.Cells * 0.5f) + song.Cells + (song.Grows * glade.Verses)) * BuildGrid.CellSize;
+        float reach = ((glade.Screen.Cells * 0.5f) + song.Cells + SimMath.Min(song.Most, song.Grows * glade.Verses)) * BuildGrid.CellSize;
         glade.Verses += song.Grows > 0 ? 1 : 0;
         foreach (UnitState unit in _units)
         {

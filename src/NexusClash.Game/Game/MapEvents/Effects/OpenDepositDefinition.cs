@@ -12,6 +12,7 @@ public sealed partial class OpenDepositDefinition : EventEffectDefinition
     [Export] public string Good { get; set; } = string.Empty;
     [Export] public int Yield { get; set; }
     [Export] public int Count { get; set; } = 1;
+    [Export] public bool TakesCentre { get; set; }
 
-    public override EventEffect ToRecord() => new OpenDeposit(new DefinitionId(Good), Yield, Count);
+    public override EventEffect ToRecord() => new OpenDeposit(new DefinitionId(Good), Yield, Count, TakesCentre);
 }

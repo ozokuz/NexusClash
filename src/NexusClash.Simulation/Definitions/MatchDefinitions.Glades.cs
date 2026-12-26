@@ -79,6 +79,8 @@ public sealed partial class MatchDefinitions
 
                 // Where nothing can be attacked, force is no answer.
                 RequireSane(choice.IsPeaceful || (!mode.IsCombatOff && choice.Price.Count == 0), name);
+                RequireSane(choice is { StormSeconds: >= 0, MostCrew: >= 0 } && (glades.Camp != null || choice is { KeepsCrew: false, NeedsStillness: false, StormSeconds: 0, NeedsSecondLane: false, MostCrew: 0 }), name);
+                RequireSane((choice.StormSeconds == 0 || mode.Weather != null) && (!choice.NeedsStillness || glade.Clock != null) && (choice.MostCrew == 0 || choice.MostCrew >= choice.Crew), name);
                 RequireSane(!choice.HoldsToClock || (glade.Clock != null && choice.IsPeaceful && glades.Camp != null), name);
                 foreach (GladePriceRecord price in choice.Price)
                 {
@@ -96,7 +98,7 @@ public sealed partial class MatchDefinitions
 
             // Every Side can answer it without fighting.
             RequireSane(glade.Choices.Any(choice => choice.IsPeaceful), name);
-            RequireSane(glade.Clock is null || (glade.Clock is { Seconds: >= 0, WeatherCycles: >= 0 } clock && clock.Seconds + clock.WeatherCycles >= 1 && clock.Leaves.All(choices.Contains)), name);
+            RequireSane(glade.Clock is null || (glade.Clock is { Seconds: >= 0, WeatherCycles: >= 0 } clock && (glades.Survey != null || clock.Seconds + clock.WeatherCycles >= 1) && (!clock.AtStorm || mode.Weather != null) && clock.Leaves.All(choices.Contains)), name);
             foreach (EventEffect effect in glade.AllEffects)
             {
                 effect.RequireSane(name, mode);

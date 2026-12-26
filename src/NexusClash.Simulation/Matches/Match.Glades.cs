@@ -150,7 +150,7 @@ public sealed partial class Match
 
     private void StartGladeClock(GladeState glade)
     {
-        if (ContentOf(glade).Clock is GladeClockRecord clock)
+        if (GladeRules!.Survey == null && ContentOf(glade).Clock is GladeClockRecord clock)
         {
             glade.ClockEndsAt = _tick + TicksOf(clock.Seconds) + (clock.WeatherCycles * (Mode.Weather == null ? 0 : CycleTicks));
             if (clock.AtStorm && _weather != null)

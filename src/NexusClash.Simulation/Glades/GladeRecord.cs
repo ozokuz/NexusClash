@@ -126,7 +126,7 @@ public sealed record GladePriceRecord(DefinitionId Good, int Amount)
     public GoodAmount? Otherwise { get; init; }
 }
 
-/// <summary>What happens to an open Glade that nobody answers.</summary>
+/// <summary>What happens to an open Glade that nobody answers. Where Survey parties are called it is what happens when none of them does, and needs no time of its own.</summary>
 public sealed record GladeClockRecord
 {
     /// <summary>How long after it was opened, in seconds.</summary>

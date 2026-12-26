@@ -63,6 +63,13 @@ public sealed partial class Match
         {
             foreach (UnitState creature in CreaturesOf(glade).ToArray())
             {
+                if (task.Kind == CreatureTaskKind.LieDown)
+                {
+                    _creatures.RemoveAll(each => each.Unit == creature.Id);
+                    TakeOffMap(creature);
+                    continue;
+                }
+
                 Direct(glade, creature, task, result);
             }
         }

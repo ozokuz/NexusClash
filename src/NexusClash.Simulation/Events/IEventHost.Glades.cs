@@ -1,4 +1,3 @@
-using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
 
@@ -13,7 +12,7 @@ internal partial interface IEventHost
 
     void Blast(ContestResult result, Blast blast);
 
-    void OpenDeposits(ContestResult result, DefinitionId good, int yield, int count);
+    void OpenDeposits(ContestResult result, OpenDeposit deposits);
 
     void GivePeople(ContestResult result, GivePeople people);
 

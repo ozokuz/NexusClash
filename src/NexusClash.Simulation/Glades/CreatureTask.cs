@@ -30,6 +30,9 @@ public enum CreatureTaskKind
 
     /// <summary>Walks about in its Glade.</summary>
     Wander = 7,
+
+    /// <summary>Is gone at once.</summary>
+    LieDown = 8,
 }
 
 /// <summary>A place on the Map that follows from a Glade. Resources hold the numbers: append only.</summary>
