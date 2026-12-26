@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Entities.Buildings;
 using NexusClash.Factions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -21,6 +22,14 @@ public sealed partial class MatchConfig
     {
         (TierDefinition? shared, FactionTierDefinition? own) = AuthoredTierOf(side, tier);
         return own?.Look ?? shared?.Look;
+    }
+
+    /// <summary>What <paramref name="building"/> looks like on the build bar of <paramref name="side"/>: a new HQ stands at the first Tier, and some worlds build of other stuff.</summary>
+    public Texture2D? PreviewOf(BuildingDefinition building, SideId side)
+    {
+        (TierDefinition? shared, FactionTierDefinition? own) = building.IsHq ? AuthoredTierOf(side, 0) : default;
+        return own?.PreviewIcon ?? shared?.PreviewIcon
+            ?? (PlayedEnvironment.Look?.BuildingPreviews.TryGetValue(building.Id, out Texture2D? here) == true ? here : building.PreviewIcon);
     }
 
     private (TierDefinition? Shared, FactionTierDefinition? Own) AuthoredTierOf(SideId side, int tier)

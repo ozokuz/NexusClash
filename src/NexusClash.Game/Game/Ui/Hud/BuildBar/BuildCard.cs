@@ -70,10 +70,10 @@ public sealed partial class BuildCard : Node
     }
 
     /// <summary>Binds the preview, last hotkey in <paramref name="menu"/> and tooltip of the card's building.</summary>
-    public void Bind(BuildingDefinition building, BuildMenu menu, Func<GoodAmounts?> available)
+    public void Bind(BuildingDefinition building, Texture2D? preview, BuildMenu menu, Func<GoodAmounts?> available)
     {
         Type = building.DefinitionId;
-        Bind(building.PreviewIcon, building.DisplayName, menu, available);
+        Bind(preview, building.DisplayName, menu, available);
     }
 
     private void Bind(Texture2D? texture, string name, BuildMenu menu, Func<GoodAmounts?> available)
