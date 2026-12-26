@@ -81,15 +81,19 @@ public static class MapGenerator
             }
         }
 
+        if (best is null or { Shortage: PlaceShortage.All } && rules.Reserved.Any(places => places.IsClosed))
+        {
+            // A Map never fails for what only makes it richer, nor is it left without any ground that has to be free.
+            MapGenerationResult open = Generate(settings, seed, rules with { Reserved = [.. rules.Reserved.Where(places => !places.IsClosed)] });
+            if (best == null || open.Map?.Reserved.Count > 0)
+            {
+                return open;
+            }
+        }
+
         if (best != null)
         {
             return MapGenerationResult.Success(best.Value.Map, best.Value.Map.Attempt + 1);
-        }
-
-        if (rules.Reserved.Any(places => places.IsClosed))
-        {
-            // A Map never fails for what only makes it richer.
-            return Generate(settings, seed, rules with { Reserved = [.. rules.Reserved.Where(places => !places.IsClosed)] });
         }
 
         return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);

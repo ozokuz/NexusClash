@@ -139,6 +139,11 @@ public sealed class GladeHudTests
         GladeView glade = GladeStaging.StageCall(_match, isTurn: false);
         Unit worker = Workers([.. _match.GetUnits(SideId.Cyan).Select(unit => unit.Id)])[^1];
         Play(1);
+        AssertThat(Card.Glade!.Call).IsNotNull();
+
+        // The card shows the first called one by itself. The one before may still be open when the next is called.
+        _nav.PlayerInput.PickGlade(glade.Id);
+        Play(1);
         AssertThat(Card.Glade!.Id).IsEqual(glade.Id);
         AssertThat(Card.OpeningButtons.Any(button => button.IsVisibleInTree())).IsFalse();
 
