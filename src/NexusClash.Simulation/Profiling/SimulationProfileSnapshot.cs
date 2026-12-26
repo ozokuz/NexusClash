@@ -12,6 +12,9 @@ public sealed record SimulationSectionStats(
     long TotalAllocatedBytes,
     double AllocatedBytesPerTick);
 
+/// <summary>One of the longest ticks of a profiled run: the time of each section in it, by its number, and the garbage collections that fell in it.</summary>
+public sealed record SlowTick(long Tick, double Ms, IReadOnlyList<double> SectionMs, long AllocatedBytes, int Collections, double CollectionPauseMs);
+
 /// <summary>
 /// Immutable summary of a profiled simulation run: per-tick latency percentiles, allocations and
 /// exclusive per-subsystem breakdowns.
@@ -28,4 +31,5 @@ public sealed record SimulationProfileSnapshot(
     long TotalTickAllocatedBytes,
     long TotalMeasuredAllocatedBytes,
     double AllocatedBytesPerTick,
-    IReadOnlyList<SimulationSectionStats> Sections);
+    IReadOnlyList<SimulationSectionStats> Sections,
+    IReadOnlyList<SlowTick> SlowestTicks);
