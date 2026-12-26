@@ -88,7 +88,7 @@ public sealed partial class Match
 
         BuildingState building = GetBuilding(order.Target);
         int places = PlacesOf(building);
-        int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id);
+        int freeNow = places - CountCrewIn(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
