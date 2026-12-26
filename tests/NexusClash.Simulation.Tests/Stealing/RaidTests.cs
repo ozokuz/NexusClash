@@ -129,6 +129,21 @@ public sealed class RaidTests
         Assert.Null(match.GetUnit(second).Stolen);
     }
 
+    /// <summary>A crate nobody gets to, here under the HQ, keeps no hauler from the one behind it or from its other work. Haulers don't search for a way to it at every look.</summary>
+    [Fact]
+    public void ACrateOutOfReachHoldsNobodyUp()
+    {
+        Match match = TestColonies.Begin(haulers: 1);
+        EntityId hq = TestColonies.HqOf(match);
+        Vector3 at = match.GetBuilding(hq).Position;
+        EntityId buried = match.AddPile(TestColonies.Planks, at, 4, 60f);
+        EntityId other = match.AddPile(TestColonies.Planks, at + new Vector3(0f, 0f, -9f), 4, 60f);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.Piles.All(pile => pile.Id != other), 15f));
+        Assert.Equal(buried, Assert.Single(match.Piles).Id);
+        Assert.True(match.Stores!.At(hq)!.IsOutOfReach(buried, match.Tick));
+    }
+
     /// <summary>A raider leaves the waste of a Depot alone, however much of it there is, and takes it only off a heap, where nothing else lies.</summary>
     [Fact]
     public void WasteIsTakenOnlyWhereThereIsNothingBetter()
@@ -178,13 +193,25 @@ public sealed class RaidTests
         TestOrders.Move(match, SideId.Orange, [raider], new Vector3(26f, 0f, 0f));
         Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(raider), 30f));
         Assert.Equal(OrderRejection.TargetNotVisible, Raid(match, raider, new EntityId(99999)));
+        Assert.Equal(OrderRejection.None, Raid(match, raider, mill));
+        (UnitActivity?, RoutePoint?) shown = Shown();
         TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, mill));
         Assert.DoesNotContain(match.Buildings, building => building.Id == mill);
+        Assert.Equal((UnitActivityKind.MovingToSteal, TestColonies.Sawmill), (shown.Item1!.Value.Kind, shown.Item1.Value.Subject));
+        Assert.Equal(shown, Shown());
 
         Assert.Equal(OrderRejection.None, Raid(match, raider, mill));
+        Assert.Equal(shown, Shown());
         Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(raider), 40f));
         Assert.True(match.GetUnit(raider).Position.X < 0f);
         Assert.Null(match.GetUnit(raider).Stolen);
+
+        // What its own player sees of its Order.
+        (UnitActivity?, RoutePoint?) Shown()
+        {
+            UnitDetail detail = Observer.Observe(match, Viewer.Of(SideId.Orange)).Units.Single(unit => unit.Id == raider).Detail!;
+            return (detail.Activity, detail.Route!.Current);
+        }
     }
 
     /// <summary>Whoever loses the building sees who is at it only when it sees them; another Team hears nothing.</summary>
