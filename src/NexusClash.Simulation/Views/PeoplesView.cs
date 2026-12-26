@@ -51,6 +51,7 @@ public sealed record LikingView(SideId Side, int Liking, int GrudgeCycles, Value
 /// <param name="FavoursLeft">How many favours it can still ask for.</param>
 public sealed record EnvoyView(SideId Side, EntityId Unit, DefinitionId Good, int Amount, int FavoursLeft);
 
+/// <summary>What they do for a Side because its envoy asked, for everybody to read.</summary>
 /// <param name="Against">The rival a gate is shut to; null for the other favours.</param>
 /// <param name="Cycles">For how many Weather cycles still, the one that is on counted.</param>
 public sealed record FavourView(FavourKind Kind, SideId For, SideId? Against, int Cycles);
@@ -66,6 +67,7 @@ public sealed record RiverView(Vector3 From, Vector3 To, float Width, bool IsBac
 /// <param name="Debts">What has to be paid after verdicts.</param>
 public sealed record CourtView(ValueList<Offence> Offences, ValueList<CaseView> Cases, ValueList<CourtDebt> Debts);
 
+/// <summary>A complaint the court is still thinking about.</summary>
 /// <param name="Cycles">In how many Weather cycles the verdict comes.</param>
 public sealed record CaseView(CourtCase Case, int Cycles);
 
