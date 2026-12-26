@@ -76,6 +76,17 @@ internal static class TestColonies
         return match.SpawnUnit(SideId.Cyan, worker, match.GetBuilding(building).Position + aside);
     }
 
+    /// <summary>Two more Workers stand beside <paramref name="building"/> and go in as its crew.</summary>
+    public static EntityId[] Crew(Match match, EntityId building)
+    {
+        EntityId[] crew = [.. Enumerable.Range(0, 2).Select(i => WorkerBeside(match, building, new Vector3(3.5f, 0f, i)))];
+        Assert.True(TestOrders.For(match, MatchOrderKind.Crew, crew, building).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => AreInside(match, building, crew), 15f));
+        return crew;
+    }
+
+    public static bool AreInside(Match match, EntityId building, EntityId[] units) => units.All(match.UnitsInsideOf(building).Select(unit => unit.Id).Contains);
+
     /// <summary>What lies in the <paramref name="role"/> store of <paramref name="building"/>; nothing when it has none.</summary>
     public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>
         match.Stores!.At(building)?[role] is GoodsStore store ? match.Stores.HeldIn(store) : [];
