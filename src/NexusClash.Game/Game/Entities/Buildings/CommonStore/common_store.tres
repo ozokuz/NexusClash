@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/common_store.png" id="picture"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CommonStore/common_store.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/SharingDefinition.cs" id="4"]
@@ -24,5 +25,6 @@ FootprintCells = Vector2i(5, 5)
 DepotRoom = 400
 Sharing = SubResource("sharing")
 BuildGroup = 7
+PreviewIcon = ExtResource("picture")
 Scene = ExtResource("3")
 Covers = [ExtResource("air")]

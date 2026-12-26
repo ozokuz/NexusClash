@@ -11,6 +11,7 @@ Content = PackedStringArray("boiler_house")
 [resource]
 script = ExtResource("1")
 Id = "boiler_houses"
+ForkPartner = "wind_and_water"
 DisplayName = "Boiler Houses"
 Description = "You can build the Boiler House, which drives everything close to it on anything that burns. In the red it all goes twice as fast, and every minute there may crack it."
 Icon = ExtResource("2")
