@@ -97,6 +97,7 @@ public sealed class NetCodecTests
             MatchOrder.Carry(SideId.Cyan, [new(3), new(5)], to: new EntityId(12), from: new EntityId(8), new DefinitionId("planks")),
             MatchOrder.Surrender(SideId.Magenta),
             MatchOrder.ChooseBillLine(SideId.Cyan, new EntityId(3), 2, new DefinitionId("metal")), // A kind past 255.
+            MatchOrder.UpgradeHome(SideId.Cyan, new EntityId(9), UpgradeKind.Stove),
         ];
 
         uint tag = 40;

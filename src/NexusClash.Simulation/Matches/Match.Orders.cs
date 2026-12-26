@@ -197,6 +197,7 @@ public sealed partial class Match
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
             >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
+            MatchOrderKind.UpgradeHome or MatchOrderKind.CancelHomeUpgrade => SubmitHomeOrder(issuer, order, tag),
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
             MatchOrderKind.TakeShelter => SubmitTakeShelter(issuer, order, tag),
             MatchOrderKind.RingBell or MatchOrderKind.SoundAllClear => SubmitBell(issuer, order, tag),

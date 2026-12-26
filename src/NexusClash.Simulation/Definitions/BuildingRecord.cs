@@ -92,6 +92,9 @@ public sealed record BuildingRecord
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell. A mark is there at once and costs no work.</summary>
     public int HeapRoom { get; init; }
 
+    /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
+    public int FoodRoom { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 

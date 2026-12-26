@@ -132,9 +132,17 @@ public sealed record BuildingDetail(
     /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
     public CartYardView? CartYard { get; init; }
 
+    /// <summary>What can be made of it as a home, or is being brought for that; null for one that is none, and in a mode without people.</summary>
+    public HomeView? Home { get; init; }
+
     /// <summary>Why it stands still, down to what can be done about it; null while it works or has nothing to do, and in a mode with a Stockpile.</summary>
     public Standstill? Standstill { get; init; }
 }
+
+/// <summary>A home that can be upgraded once. What it was made shows as <see cref="BuildingView.Upgrade"/>, to everyone.</summary>
+/// <param name="Housing">For how many it has room now.</param>
+/// <param name="Planned">What Goods are being brought for; none when nothing is planned.</param>
+public sealed record HomeView(int Housing, UpgradeKind Planned);
 
 /// <summary>How the work in a building goes beyond its recipe.</summary>
 /// <param name="CanOverwork">True when it has a crew that could work a long shift.</param>

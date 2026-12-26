@@ -49,7 +49,7 @@ public sealed record FactionRecord
     /// <summary>What its Sides use up every minute in a Match mode with an economy; null when nothing.</summary>
     public UpkeepRecord? Upkeep { get; init; }
 
-    /// <summary>What its fighters eat out of their Packs in a Match mode with supply; null when they don't eat.</summary>
+    /// <summary>What its Units eat, fighters out of their Packs in a Match mode with supply and everybody in one with people; null when they don't eat.</summary>
     public UpkeepRecord? Food => Upkeep is { IsFood: true } ? Upkeep : null;
 
     /// <summary>How its Units treat roads in a Match mode that has them; null when they walk anywhere and lay roads themselves.</summary>
@@ -58,11 +58,28 @@ public sealed record FactionRecord
     /// <summary>What power means for it in a Match mode that has it; null when its buildings only work faster for it.</summary>
     public FactionPowerRecord? Power { get; init; }
 
+    /// <summary>What each of its Units wants in a match of a mode with people (<see cref="PeopleRecord"/>), the most urgent first; worked out for each match, and empty when they want nothing.</summary>
+    public ValueList<NeedRecord> Needs { get; init; } = [];
+
     /// <summary>What Tiers are for it where that differs from the Match mode's (<see cref="TiersRecord"/>); empty when nothing does.</summary>
     public ValueList<FactionTierRecord> Tiers { get; init; } = [];
 
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
+
+    /// <summary>What its Units want of <paramref name="kind"/>; null when they don't.</summary>
+    public NeedRecord? NeedFor(NeedKind kind)
+    {
+        foreach (NeedRecord need in Needs)
+        {
+            if (need.Kind == kind)
+            {
+                return need;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>True when a Side of this Faction may place <paramref name="building"/>.</summary>
     public bool CanPlace(DefinitionId building) => Buildings.Contains(building);

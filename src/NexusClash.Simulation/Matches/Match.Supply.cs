@@ -29,8 +29,8 @@ public sealed partial class Match
     /// <summary>True when nothing more fits into its Magazine and its Pack.</summary>
     internal bool IsSupplied(UnitState unit) => unit.Weapon is null or { IsMagazineFull: true } && !(IsFed(unit) && unit.Pack!.RoomForMeals > 0);
 
-    /// <summary>True for a fighter that has nothing left to eat. Its HP don't come back then.</summary>
-    internal bool IsHungry(UnitState unit) => IsFed(unit) && unit.Pack!.IsHungry;
+    /// <summary>True for a fighter that has nothing left to eat. It attacks slowly and its HP don't come back then.</summary>
+    internal bool IsOutOfMeals(UnitState unit) => IsFed(unit) && unit.Pack!.IsHungry;
 
     /// <summary>
     /// For how many seconds <paramref name="unit"/> goes on as it is without coming home; null for one that needs nothing. Shots don't count: they last until
@@ -52,7 +52,7 @@ public sealed partial class Match
     private bool IsFed(UnitState unit) => unit.Pack != null && FactionOf(unit.Side).Food != null;
 
     /// <summary>How fast it attacks for having eaten or not.</summary>
-    private float FedAttackSpeedOf(UnitState unit) => IsHungry(unit) ? Mode.Supply!.HungryAttackSpeed : 1f;
+    private float FedAttackSpeedOf(UnitState unit) => IsOutOfMeals(unit) ? Mode.Supply!.HungryAttackSpeed : 1f;
 
     private GoodAmounts MealsOf(UnitState unit) => unit.Pack is PackState pack && FactionOf(unit.Side).Food is UpkeepRecord food
         ? [new GoodAmount(food.Good, pack.Meals), .. food.OtherGood is DefinitionId other ? new[] { new GoodAmount(other, pack.OtherMeals) } : []]
@@ -109,11 +109,11 @@ public sealed partial class Match
         bool hasOwn = pack.Meals > 0;
         (pack.Meals, pack.OtherMeals) = hasOwn ? (pack.Meals - 1, pack.OtherMeals) : (pack.Meals, pack.OtherMeals - 1);
         pack.Eat();
-        _stores!.Note(GoodsFlow.Used, [new GoodAmount(hasOwn ? food.Good : food.OtherGood!.Value, 1)]);
+        _stores!.Note(GoodsFlow.Eaten, [new GoodAmount(hasOwn ? food.Good : food.OtherGood!.Value, 1)]);
     }
 
     /// <summary>True when it is hungry or has an empty Magazine: what it goes home for from anywhere.</summary>
-    private bool NeedsSupply(UnitState unit) => IsHungry(unit) || unit.Weapon is { IsLoaded: false };
+    private bool NeedsSupply(UnitState unit) => IsOutOfMeals(unit) || unit.Weapon is { IsLoaded: false };
 
     /// <summary>True for one that is Idle whether it recovers at an HQ or not, and that nothing keeps where it is.</summary>
     private bool IsFreeToFetch(UnitState unit) => unit is { Muster: null, Neutral: null, Queue.Count: 0 } && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true })
@@ -220,7 +220,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         UpkeepRecord? food = FactionOf(side).Food;
-        return at.Depot != null || Fits(record.RearmGood) || (at.OutTray != null && _stores.LimitsOf(at.OutTray).Any(limit => Fits(limit.Good)));
+        return at.Depot != null || (at.Larder != null && food != null) || Fits(record.RearmGood) || (at.OutTray != null && _stores.LimitsOf(at.OutTray).Any(limit => Fits(limit.Good)));
 
         bool Fits(DefinitionId? good) => good != null && (good == job.Weapon?.Magazine?.Good || good == food?.Good || good == food?.OtherGood);
     }

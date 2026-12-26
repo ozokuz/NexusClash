@@ -51,8 +51,8 @@ public static class NeighbourhoodText
         return string.Join("\n", lines);
     }
 
-    /// <summary>"Closed: being made Bigger (42s left)" or "Bigger: ×2 in and out"; empty for a building that wasn't upgraded.</summary>
-    public static string Upgrade(UpgradeView? upgrade, MatchModeRecord? mode) => upgrade == null ? string.Empty
+    /// <summary>"Closed: being made Bigger (42s left)" or "Bigger: ×2 in and out"; empty for a building that wasn't upgraded, and for a home (<see cref="HomeText"/>).</summary>
+    public static string Upgrade(UpgradeView? upgrade, MatchModeRecord? mode) => upgrade is null or { Kind: UpgradeKind.UpperFloor or UpgradeKind.Stove } ? string.Empty
         : upgrade.IsClosed ? $"Closed: being made {upgrade.Kind} ({Mathf.CeilToInt(upgrade.SecondsLeft)}s left)"
         : upgrade.Kind == UpgradeKind.Cleaner ? $"Cleaner: no waste, one fuel less in every {mode?.Workshops?.Cleaner?.FuelSavedEvery} batches"
         : $"Bigger: ×{mode?.Bigger?.Times} in and out";

@@ -110,7 +110,7 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
 - **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, half of what lay on its bill falls as crates, like that of any other store, and the rest is lost. If you dismantle it, all of it lies there as crates. Raiders can rob the HQ's own store, also while it is closed, but not the bill.
-- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. A need that the match doesn't count yet is met: beds, meals, Storms, comforts and the rest come with their own tickets. The panel already lists them.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses and safe Storms are counted. A need that the match doesn't count yet is met: comforts and the rest come with their own tickets. The panel already lists them.
 - **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
 - **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
 
@@ -124,7 +124,7 @@ A tent on a floor, and that floor is the luxury. Everyone is close enough to sho
 - **Needs:** a bed and a meal for everyone. For Clankers, charge and a dry place.
 - **Opens:** Depot, Granary, Shelter, Watchtower, Road Gate, Dirt roads, Wood, Ore and other stations, Planks, Metal, Tools, Ammo and Mana, the first fighters, and the Study Hall. Clankers also start with small Generators, Pylons and Charging Stations.
 - **The choice:** the first Tools. They pay for the Settlement, or they make your buildings faster. If you hold them back you are late. If you don't, you are slow.
-- **As built:** the start has no crates of food until people eat.
+- **As built:** the crates hold 40 Rations, which is about 25 minutes for eight people. Clankers get none.
 - **Rivals see:** a small camp. The only useful secret now is where you gather, so expect a visitor with a stick.
 
 ### Settlement
@@ -299,7 +299,12 @@ One meal per person every five minutes. One Rations or one Paste is one meal, an
 - **You decide:** how many minutes are enough. Before a Storm, everyone goes for twelve. A Side with twenty minutes has too many people in the kitchen. A Side with six is brave, or was robbed.
 - **Goes wrong:** at zero nobody dies. People work at half speed and look for food themselves, in the Berries, in the Omen. Nobody arrives. Morale falls a step every cycle.
 
-Fighters eat from their Packs. A house where nobody has come home for a while still gets its meals carried in. Some Workers claim they don't know about this.
+- **As built:** food counts once it lies at an HQ, a Depot or a Granary. The number is shown on the bar with your Goods, and is red at zero. Below three minutes you get an alarm, which says what is behind it: no kitchen, a kitchen without Grain, food that nobody hauls.
+- **As built:** everybody has their own clock, so meals are spread over the five minutes, and at most a quarter of your Workers is away for one at the same time. A Worker walks to the nearest food and then goes on with what it did. A crew near an HQ, a Depot or a Granary gets its meals brought. Elsewhere one of them goes, and the others work on. In a Storm no crew goes, and while the bell is on nobody does: they'd rather be hungry.
+- **As built:** a Worker is hungry a minute after its meal was due. Bread is eaten first, so that Rations are left for the Packs, then Rations and Paste, and raw food last. When no store has a meal, the hungry pick Berries at a Deposit you have found.
+- **As built:** an HQ that is closed for its next Tier feeds nobody, like one that burns. Its food still counts, and people wait or go elsewhere.
+
+Fighters eat from their Packs, which they fill at a Granary too. **As built:** they live by that alone, so nobody eats twice. In a tower or another building they eat what is in the Pack, then what is brought. A house where nobody has come home for a while still gets its meals carried in. Some Workers claim they don't know about this.
 
 ### Houses
 
@@ -307,6 +312,8 @@ People arrive for free while there is Housing, as in Short Combat. A plain House
 
 - **You see:** a second floor, or a chimney with smoke. You can read a rival's plan from their roofs.
 - **You decide:** *Upper floor:* sleeps eight. More hands for the same ground, and these people need one comfort more than others to be content; *Stove:* still four. It counts as a comfort, and the family stays at home in a Storm, so it needs no place in a Shelter.
+- **As built:** the Goods are a bill that haulers bring to the House: 20 Planks for the upper floor, 10 Stone and 5 Metal for the stove. Then it takes 30 seconds. People live on in it meanwhile, and you can call it off and get the Goods back. Every living Faction can upgrade its own homes, but only the Elaran House shows it on its roof so far. The panel says it for all of them.
+- **As built:** a House with a stove has four places in a Storm for whoever is near, not only for its own family. The comforts of both upgrades come with their own ticket.
 - **Goes wrong:** a colony of upper floors looks wonderful for twenty minutes. Then comes the Capital, which expects two comforts, and yours expects three.
 
 ### Comforts and habits
@@ -423,6 +430,7 @@ A store on stone feet, so that mice can't get in. The cat is for the mice who ha
 
 - **Does:** holds 300 food, and only food. Everyone within its circle eats from it without a hauler. Berries and Meat in it don't go bad when a Storm ends.
 - **Costs:** 20 Planks, 10 Stone.
+- **As built:** it takes no hauler to eat there, but one brings the food: what the Depot has beyond what it keeps, and what the kitchens make. Factions that don't eat can't build it. Nothing goes bad yet.
 - **Choice:** *Near the Houses:* short walks, and everything is in one place; *Near the farms:* the harvest is safe quickly, and your people walk for each meal. Two Granaries solve it, and then you have two to guard.
 - **Raided:** the worst loss in the match. Thieves can take only four each, so they usually burn it. Your counter jumps from fourteen minutes to two, and everybody sees the smoke. Expect offers of Bread, at new prices.
 

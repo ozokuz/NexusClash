@@ -58,6 +58,11 @@ public static class TierText
                 return id == BuildRights.Bigger ? "Bigger buildings" : "Cleaner buildings";
             }
 
+            if (HomeText.NameOf(id, match.Config) is string home)
+            {
+                return $"{home} for a House";
+            }
+
             if (RoadTools.IsTool(id))
             {
                 return RoadTools.ShownAs(id, match.Config)?.DisplayName;

@@ -42,6 +42,9 @@ public sealed record MatchModeRecord
     /// <summary>Long shifts, Tools and upgrades of buildings with trays; null in a mode without them.</summary>
     public WorkshopsRecord? Workshops { get; init; }
 
+    /// <summary>How living Units eat and what their homes can become; null in a mode where nobody wants anything.</summary>
+    public PeopleRecord? People { get; init; }
+
     /// <summary>What fighters live on and buildings mend with; null in a mode where a Magazine is all a fighter needs and buildings mend for nothing.</summary>
     public SupplyRecord? Supply { get; init; }
 

@@ -41,6 +41,7 @@ public static partial class MatchViewCodec
             writer.Write(unit.Progress);
             writer.Write(unit.RemainingSeconds);
             writer.Write(unit.RestSeconds);
+            writer.Write(unit.IsHungry);
             writer.Write(unit.IsSheltering);
         }
     }
@@ -68,6 +69,7 @@ public static partial class MatchViewCodec
                 reader.ReadSingle(),
                 reader.ReadSingle(),
                 reader.ReadSingle(),
+                reader.ReadBool(),
                 reader.ReadBool());
         }
 

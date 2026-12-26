@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
 
@@ -50,6 +51,9 @@ public sealed record SideView(
 
     /// <summary>How far it has grown; null in a Match mode without Tiers.</summary>
     public SideTierView? Tier { get; init; }
+
+    /// <summary>What its people have to eat; null when hidden, and for a Side whose people don't eat.</summary>
+    public FoodState? Food { get; init; }
 
     /// <summary>How it is prepared for a Storm; null when hidden, and in a match without a Weather cycle.</summary>
     public SideShelterView? Shelter { get; init; }

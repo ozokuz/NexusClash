@@ -12,6 +12,7 @@ internal static class ReasonRules
     public static ImmutableArray<ReasonRule> All { get; } =
     [
         // Is it at work at all, and has it what it needs?
+        .. FoodReasons.Rules,
         .. TierReasons.Rules,
         .. WorkReasons.Rules,
         .. PowerReasons.LastRules,

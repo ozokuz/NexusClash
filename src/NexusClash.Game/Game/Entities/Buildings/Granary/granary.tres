@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/granary.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Granary/granary.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "granary"
+DisplayName = "Granary"
+Description = "Holds {FoodRoom} food, and only food. Workers of a Depot near it fill it. Everyone near it eats from it."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 20, "stone": 10})
+ConstructionSeconds = 15.0
+MaxHp = 220
+SightRange = 8.0
+FootprintCells = Vector2i(4, 3)
+BuildGroup = 3
+FoodRoom = 300
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

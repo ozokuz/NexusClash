@@ -24,7 +24,7 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
 
     public StoreRole Role => role;
 
-    /// <summary>The most Goods of all kinds together, for a Depot and a heap; the others have a limit for each Good instead.</summary>
+    /// <summary>The most Goods of all kinds together, for a Depot, a heap and a Granary; the others have a limit for each Good instead.</summary>
     public int Room { get => _room; set => _room = value; }
 
     public int Held(int good) => _held[good];
@@ -35,7 +35,7 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     /// <summary>How much is on its way here.</summary>
     public int Coming(int good) => _coming[good];
 
-    /// <summary>The most of one Good. In a Depot those with a limit share it: it is the room for all waste together. A heap takes only what has one.</summary>
+    /// <summary>The most of one Good. In a Depot those with a limit share it: it is the room for all waste together. A heap and a Granary take only what has one.</summary>
     public int LimitOf(int good) => _limits[good];
 
     public void SetLimit(int good, int limit)
@@ -69,10 +69,11 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     {
         StoreRole.Depot => _limits[good] > 0 ? SimMath.Min(FreeRoom, SimMath.Max(0, _limits[good] - TotalLimited())) : FreeRoom,
         StoreRole.Heap => _limits[good] > 0 && TotalHeld() + Total(_coming) == _held[good] + _coming[good] ? FreeRoom : 0,
+        StoreRole.Larder => _limits[good] > 0 ? FreeRoom : 0,
         _ => SimMath.Max(0, _limits[good] - _held[good] - _coming[good]),
     };
 
-    /// <summary>How much more fits in all, for a Depot and a heap.</summary>
+    /// <summary>How much more fits in all, for a Depot, a heap and a Granary.</summary>
     public int FreeRoom => SimMath.Max(0, _room - TotalHeld() - Total(_coming));
 
     public int TotalHeld() => Total(_held);

@@ -105,6 +105,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool FrontDepot { get; set; }
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell.</summary>
     [Export] public int HeapRoom { get; set; }
+    /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
+    [Export] public int FoodRoom { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
@@ -203,6 +205,7 @@ public sealed partial class BuildingDefinition : Resource
         DepotRoom = DepotRoom,
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
+        FoodRoom = FoodRoom,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,

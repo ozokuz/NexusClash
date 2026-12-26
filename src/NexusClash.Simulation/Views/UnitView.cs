@@ -196,6 +196,12 @@ public enum UnitActivityKind
     /// <summary>Stands about after a long shift, as long as that was.</summary>
     Resting = 170,
 
+    /// <summary>On its way to a meal.</summary>
+    MovingToMeal = 185,
+
+    /// <summary>Has its meal.</summary>
+    Eating = 186,
+
     /// <summary>On its way into a building that keeps it safe from a Storm.</summary>
     GoingInside = 189,
 

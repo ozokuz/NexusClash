@@ -24,6 +24,7 @@ public sealed partial class Match
     internal int ShelterPlacesOf(BuildingState building) =>
         _weather == null || building.Side == SideId.Neutral ? 0
             : Definitions.GetBuilding(building.Definition) is { Shelter: ShelterRecord shelter } ? (building.Works.IsBigger ? SimMath.Max(shelter.Places, shelter.BiggerPlaces) : shelter.Places)
+            : HomeUpgradeOf(building) is { ShelterPlaces: > 0 } home ? home.ShelterPlaces
             : IsHq(building) ? Mode.Weather!.HqPlaces
             : 0;
 
@@ -145,6 +146,11 @@ public sealed partial class Match
         List<UnitState> called = [];
         foreach (UnitState unit in _units)
         {
+            if (unit.Side == side && unit.Meal is { Crew.IsNone: false } trip)
+            {
+                EndMealTrip(unit, trip);
+            }
+
             // Whoever is on the way to a crew has a place there.
             if (unit.Side == side && unit.IsAlive && unit.Crewing.IsNone && MindsStorm(unit))
             {

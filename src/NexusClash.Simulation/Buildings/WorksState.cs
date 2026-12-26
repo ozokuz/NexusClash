@@ -16,12 +16,16 @@ public sealed class WorksState
     private int _toolBatches;
     private bool _hasToolsNow;
     private int _batchesSinceSaving;
+    private UpgradeKind _planned;
 
     /// <summary>How many batches it started with a good neighbour since the last one that was free.</summary>
     public int Batches { get => _batches; internal set => _batches = value; }
 
     /// <summary>What it was upgraded to, from the moment that was paid for; it can't be done again.</summary>
     public UpgradeKind Upgrade => _upgrade;
+
+    /// <summary>What a home will be made once the Goods for it are there; none when nothing is planned.</summary>
+    public UpgradeKind Planned { get => _planned; internal set => _planned = value; }
 
     /// <summary>True from the moment making it Bigger was paid for.</summary>
     public bool IsEnlarged => _upgrade == UpgradeKind.Bigger;
@@ -105,5 +109,8 @@ public sealed class WorksState
         walker.Walk(ref _toolBatches);
         walker.Walk(ref _hasToolsNow);
         walker.Walk(ref _batchesSinceSaving);
+        int planned = (int)_planned;
+        walker.Walk(ref planned);
+        _planned = (UpgradeKind)planned;
     }
 }

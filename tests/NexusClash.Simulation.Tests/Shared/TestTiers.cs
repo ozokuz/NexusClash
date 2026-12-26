@@ -18,14 +18,32 @@ internal static class TestTiers
     public static readonly GoodAmounts SettlementGoods =
         [new(TestColonies.Planks, 40), new(TestColonies.Stone, 40), new(Tools, 10), new(ShippedGoods.Metal, 20)];
 
-    /// <summary>A colony at <paramref name="tier"/> with exactly <paramref name="goods"/> in its HQ and two who haul for it. It has come through a Storm safely, which a Settlement wants.</summary>
-    public static Match Begin(GoodAmounts goods, int tier = LongTiers.Outpost, bool fogOfWar = false)
+    /// <summary>
+    /// A colony at <paramref name="tier"/> with exactly <paramref name="goods"/> in its HQ, meals for everybody in a Granary aside unless it isn't
+    /// <paramref name="fed"/>, and two who haul for it. It has come through a Storm safely, which a Settlement wants.
+    /// </summary>
+    public static Match Begin(GoodAmounts goods, int tier = LongTiers.Outpost, bool fogOfWar = false, bool fed = true)
     {
         Match match = TestColonies.Begin(fogOfWar: fogOfWar, haulers: 2, tier: tier);
         match.StageSafeStorms(SideId.Cyan, 1);
         TestMatches.SetGoods(match, SideId.Cyan, goods);
+        if (fed)
+        {
+            Feed(match);
+        }
+
         return match;
     }
+
+    /// <summary>Puts up a Granary with 40 meals, which no Bill asks for.</summary>
+    public static void Feed(Match match)
+    {
+        EntityId granary = match.AddBuilding(SideId.Cyan, new DefinitionId("granary"), new Vector3(-20f, 0f, -26f));
+        match.StageGoods(granary, StoreRole.Larder, [new GoodAmount(new DefinitionId("rations"), 40)]);
+    }
+
+    /// <summary>What Cyan has besides the meals in its Granary, which nobody ate yet.</summary>
+    public static GoodAmounts GoodsBesideMeals(Match match) => TestMatches.GoodsOf(match, SideId.Cyan).Less(new DefinitionId("rations"), 40);
 
     public static OrderRejection Start(Match match, EntityId? hq = null) => Give(match, MatchOrder.StartUpgrade(SideId.Cyan, hq ?? TestColonies.HqOf(match)));
 

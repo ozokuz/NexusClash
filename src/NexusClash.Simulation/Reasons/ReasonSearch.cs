@@ -38,6 +38,7 @@ internal sealed class ReasonSearch(Match match, SideId side, ImmutableArray<Reas
     {
         List<ReasonStep> steps = [];
         Answer last = default;
+        bool isUrgent = false;
         Question? next = new Question(QuestionKind.StandsStill, building);
         while (next is Question question)
         {
@@ -55,11 +56,12 @@ internal sealed class ReasonSearch(Match match, SideId side, ImmutableArray<Reas
             }
 
             last = answer;
+            isUrgent |= answer.IsUrgent;
             steps.Add(answer.Step);
             next = answer.Next;
         }
 
-        return steps.Count == 0 ? null : new Standstill([.. steps], last.Weight, [.. HelpsOf(last)]);
+        return steps.Count == 0 ? null : new Standstill([.. steps], isUrgent ? StandstillWeight.Stuck : last.Weight, [.. HelpsOf(last)]);
     }
 
     /// <summary>The first answer any rule has; null when none does.</summary>

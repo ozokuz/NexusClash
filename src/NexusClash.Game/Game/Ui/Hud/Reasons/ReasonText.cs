@@ -79,6 +79,7 @@ public static class ReasonText
         [ReasonKind.WasteUnwanted] = told => $"The {told.At} takes no more waste ({told.Amount} of {told.Step.OutOf}): use the {told.Good}, or mark a Waste heap near it",
         [ReasonKind.CrewRests] = told => $"The crew of the {told.At} rests for {told.Amount} s more after a long shift",
         [ReasonKind.BillLacks] = told => $"The Bill on the {told.At} still wants {told.Amount} {told.Good}",
+        [ReasonKind.NoFood] = told => told.Amount > 0 ? $"The food lasts only {told.Amount} s more" : "Nobody has anything to eat: people work slower, and no new ones come",
         [ReasonKind.WaitsOutStorm] = _ => "Nobody carries it until the Storm has passed",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
