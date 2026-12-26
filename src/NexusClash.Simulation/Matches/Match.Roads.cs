@@ -220,6 +220,7 @@ public sealed partial class Match
         foreach (int cell in cells)
         {
             roads.Set(cell, default);
+            _brokenBeams.Remove(cell);
         }
 
         // Plans in the fog stay, or their loss would tell that somebody built there: a Worker finds out.
