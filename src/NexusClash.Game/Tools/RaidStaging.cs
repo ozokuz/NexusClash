@@ -27,7 +27,7 @@ internal static class RaidStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         Vector3 At(float x, float z) => match.OnGround(hq + (inward * new Vector3(x, 0f, z)));
 
         bool isRobbed = shotId == RobbedShot;

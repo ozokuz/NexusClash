@@ -27,13 +27,10 @@ internal static class CartStaging
 
     private static readonly DefinitionId _depot = new("depot");
 
-    private const int MapSeed = 4242;
-
     /// <summary>Has the next match scene play Long Combined on open ground, so that no Deposit stands where a road is to go.</summary>
     public static void ChooseMatch()
     {
-        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed };
-        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { Clusters = [], StarterClustersPerSide = 0, ObstacleDensity = 0 } });
+        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: false), LongCombinedStaging.WithoutDeposits);
     }
 
     /// <summary>Builds the colony of <paramref name="shotId"/>, runs its Carts for a while and returns the point to look at.</summary>
@@ -42,7 +39,7 @@ internal static class CartStaging
         bool isJammed = shotId is JammedShot or JammedFlowShot;
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
 
         // Enough of what leaves each of them for as long as the shot runs, and room for what comes.
