@@ -91,6 +91,10 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
     Exchange/       the Exchange in the middle of the Map
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
+    Storm/          the weather of an Omen and a Storm, and lightning; Cover/ shows what is in the lee or has air
+    Growth/         stumps and trees that grow back
+    Landmarks/ Traders/  the towers in the fog, and where traders land
+    Carts/ Roads/ Depots/ Power/ Stakes/  Carts, roads, networks and claims on the ground
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
                 HumanWorker/, Guard/, Mage/
@@ -106,7 +110,8 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
                 Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
     Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
-                Schemes/ Auctions/ Shocks/ Effects/
+                Schemes/ Auctions/ Shocks/ Effects/ Weather/ Mood/ Trade/ Flow/ IdleFinder/ Reasons/ RuleStates/
+                Hints/ Playback/ Spectator/
     World/      health bars, placement hint chip and cursor message box
     Dialogs/    Settings/ Controls/ FieldGuide/
   Data/         catalog .tres files
