@@ -139,6 +139,9 @@ public sealed partial class Match
         }
     }
 
+    private int CountEmptyHeaps(SideId side, DefinitionId heap) =>
+        _buildings.FindAll(building => building.Side == side && building.Definition == heap && building.IsAlive && !HoldsWaste(building)).Count;
+
     /// <summary>True for a heap with waste on it, which nobody can wish away.</summary>
     private bool HoldsWaste(BuildingState building) => _stores?.At(building.Id)?.Heap is GoodsStore heap && heap.TotalHeld() > 0;
 

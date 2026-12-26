@@ -95,6 +95,15 @@ public sealed class StandstillTests
         Assert.True(TestMatches.RunUntil(match, () => Why(match, mill) == null, 40f));
     }
 
+    [Fact]
+    public void ASitePlacedAheadOfTimeHasASignButIsNoAlarm()
+    {
+        Match match = TestColonies.Begin(haulers: 4);
+        EntityId site = TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, new Vector3(-20f, 0f, 9f)).Created;
+        Assert.True(TestMatches.RunUntil(match, () => Why(match, site)?.Steps[0].Kind == ReasonKind.NobodyBuilds, 60f));
+        Assert.Equal(StandstillWeight.Mild, Why(match, site)!.Weight);
+    }
+
     /// <summary>The Toolmaker needs Planks, and the Sawmill of this test needs Tools.</summary>
     [Fact]
     public void TwoThatWaitForEachOtherEndTheChainWithOneCause()
