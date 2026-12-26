@@ -124,6 +124,8 @@ public static partial class ParityShotStaging
         PeopleStaging.GranaryShot,
         PeopleStaging.HouseShot,
         PeopleStaging.HungryShot,
+        MoodStaging.ProudShot,
+        MoodStaging.WalkoutShot,
         WeatherStaging.CalmShot,
         WeatherStaging.OmenShot,
         WeatherStaging.BellShot,

@@ -65,6 +65,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer sees Lightning strike, hears its bell or how a Storm went for its people, and when somebody breaks a Shelter open, which everybody hears.</summary>
     public event Action<TickEvent>? WeatherNews;
 
+    /// <summary>Raised when people of the viewer's Side walk out, go back to work, leave for good, or come to it from a rival.</summary>
+    public event Action<TickEvent>? PeopleNews;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -193,6 +196,9 @@ public sealed partial class MatchController
                 break;
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
+                break;
+            case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined:
+                PeopleNews?.Invoke(tickEvent);
                 break;
             case LightningStruck or BellRung or ShelterBroken or StormPassed:
                 WeatherNews?.Invoke(tickEvent);

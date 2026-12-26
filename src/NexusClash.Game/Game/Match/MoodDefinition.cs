@@ -46,6 +46,9 @@ public sealed partial class MoodDefinition : Resource
     /// <summary>For how much of that they stand at the HQ before they go to a Commons, in seconds.</summary>
     [Export] public int AtHqSeconds { get; set; }
 
+    /// <summary>What it says about <paramref name="good"/>; null for one that is no comfort.</summary>
+    public ComfortDefinition? ComfortOf(DefinitionId good) => Array.Find(Comforts, comfort => comfort.Good == good.Value);
+
     public MoodRecord ToRecord() => new()
     {
         Steps = [.. Array.ConvertAll(Steps, step => step.ToRecord())],

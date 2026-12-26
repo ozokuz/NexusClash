@@ -65,6 +65,8 @@ public static class StatusText
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             UnitActivityKind.GoingInside => subject != null ? $"Going into the {subject}, out of the Storm" : "Going inside, out of the Storm",
             UnitActivityKind.WaitingForPlace => "Looks for a place inside",
+            UnitActivityKind.GoingToProtest => subject != null ? $"Walked out, on the way to the {subject}" : "Walked out",
+            UnitActivityKind.Protesting => "Walked out, and waits for what they asked for",
             UnitActivityKind.Resting => "Rests after a long shift",
             UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
             UnitActivityKind.Eating => "Having a meal",
