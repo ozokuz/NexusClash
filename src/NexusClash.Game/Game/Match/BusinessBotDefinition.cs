@@ -281,7 +281,7 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>How many of its Shares a Bot reckons rivals take from it, when it thinks about a Patent that makes them dearer.</summary>
     [Export] public int SharesTaken { get; set; }
 
-    /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
+    /// <summary>How long after one Worker it sends to look at a rival's base a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
     [Export] public int VisitSeconds { get; set; }
 
     /// <summary>How far before the HQ that Worker stops, in metres: near enough to see it, and not where the rival could build it in.</summary>

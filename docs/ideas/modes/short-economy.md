@@ -776,7 +776,7 @@ What it does with secrets, news and lots:
 
 - **It knows what you would know in its Seat.** It sees that something was sold at the Back Market, not to whom. It takes a false price or a rumour for true until it has had time to doubt it, 8 to 25 seconds, unless it finds the Tell first.
 - **It misses things.** Whether it finds a Tell is a throw of the dice for each one: the Gossip finds most, the Gambler few. What it finds and answers takes it a few seconds, as it would you.
-- **It goes and looks.** Now and then one of its Workers walks past a rival's HQ. That is how it learns what is worth a Strike.
+- **It goes and looks.** Now and then one of its Workers walks to within sight of a rival's HQ. That is how it learns what is worth a Strike.
 - **It trades before a shock.** It sells what will get cheaper, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
 - **It bids what a lot is worth to it now.** So a Patent for Debt goes to whoever owes the most. A licence goes to the poorest rival, and never to an only one.
 
