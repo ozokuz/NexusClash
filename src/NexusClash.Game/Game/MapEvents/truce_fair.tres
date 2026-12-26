@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/HoldFairDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/truce_fair.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FairWareDefinition.cs" id="FairWareDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/trader_stall.tscn" id="trader_stall"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/fair_stall.tscn" id="fair_stall"]
+
+[sub_resource type="Resource" id="ware_metal"]
+script = ExtResource("FairWareDefinition")
+Good = "metal"
+Tokens = 3
+Lot = 5
+Stock = 10
+
+[sub_resource type="Resource" id="ware_parts"]
+script = ExtResource("FairWareDefinition")
+Good = "parts"
+Tokens = 4
+Lot = 4
+Stock = 4
+
+[sub_resource type="Resource" id="ware_tools"]
+script = ExtResource("FairWareDefinition")
+Good = "tools"
+Tokens = 8
+Lot = 2
+Stock = 4
+
+[sub_resource type="Resource" id="ware_clothes"]
+script = ExtResource("FairWareDefinition")
+Good = "clothes"
+Tokens = 6
+Lot = 3
+Stock = 3
+
+[sub_resource type="Resource" id="ware_medicine"]
+script = ExtResource("FairWareDefinition")
+Good = "medicine"
+Tokens = 5
+Lot = 3
+Stock = 6
+
+[sub_resource type="Resource" id="ware_instruments"]
+script = ExtResource("FairWareDefinition")
+Good = "instruments"
+Tokens = 8
+Lot = 2
+Stock = 2
+
+[sub_resource type="Resource" id="ware_jewels"]
+script = ExtResource("FairWareDefinition")
+Good = "jewels"
+Tokens = 13
+Lot = 1
+Stock = 1
+
+[sub_resource type="Resource" id="ware_engines"]
+script = ExtResource("FairWareDefinition")
+Good = "engines"
+Tokens = 19
+Lot = 1
+Stock = 1
+
+[sub_resource type="Resource" id="ware_glass"]
+script = ExtResource("FairWareDefinition")
+Good = "glass"
+Tokens = 3
+Lot = 5
+Stock = 5
+
+[sub_resource type="Resource" id="ware_bricks"]
+script = ExtResource("FairWareDefinition")
+Good = "bricks"
+Tokens = 2
+Lot = 8
+Stock = 8
+
+[sub_resource type="Resource" id="ware_rations"]
+script = ExtResource("FairWareDefinition")
+Good = "rations"
+Tokens = 2
+Lot = 8
+Stock = 16
+
+[sub_resource type="Resource" id="ware_crystal"]
+script = ExtResource("FairWareDefinition")
+Good = "crystal"
+Tokens = 3
+Lot = 5
+Stock = 5
+
+[sub_resource type="Resource" id="merchant"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("trader_stall")
+Part = -2
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="stall"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("fair_stall")
+Part = -2
+States = Array[int]([1])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+All = [SubResource("ware_metal"), SubResource("ware_parts"), SubResource("ware_tools"), SubResource("ware_clothes"), SubResource("ware_medicine"), SubResource("ware_instruments"), SubResource("ware_jewels"), SubResource("ware_engines"), SubResource("ware_glass"), SubResource("ware_bricks"), SubResource("ware_rations"), SubResource("ware_crystal")]
+Wares = 5
+DoubleFirst = 20
+SellPerMille = 1500
+PerTrip = 5
+LeastSold = 5
+KindsRenown = 1
+StonesRadius = 11.0
+Change = "rations"
+ChangePerMille = 400
+PhaseTexts = PackedStringArray("nobody fights among the stones")
+PartNames = PackedStringArray("Merchant", "Merchant", "Merchant", "Merchant", "Merchant", "Stall")
+PointsText = "kinds sold"
+TakesGoods = true
+Looks = [SubResource("merchant"), SubResource("stall")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "truce_fair"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Truce Fair"
+RumourText = "Merchants will put up {Contest.Wares} stalls inside white stones, and leave the rest of the Map as it is."
+TaskText = "Bring what they trade in. It earns fair tokens, twice as many for the first {Contest.DoubleFirst} of each Good, whoever brings them. Tokens buy what lies on the tables, also what a rival brought."
+PrizeText = "Whatever you buy lies at your stall. Whoever sold the most kinds, {Contest.LeastSold} of each at least, gets {Contest.KindsRenown} Renown. Tokens that are left become Rations."
+NobodyText = "A very sad fair, with {Contest.Wares} merchants buying from each other."
+ScoreText = "kinds sold"
+Kind = 1
+RumourSeconds = 60
+StaySeconds = 460
+Ends = 1
+Places = Array[int]([0, 2])
+RoughWorth = 400
+RoughWorkers = 4
+RoughCost = 150
+Contest = SubResource("contest")

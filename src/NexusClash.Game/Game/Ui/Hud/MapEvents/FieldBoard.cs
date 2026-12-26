@@ -67,7 +67,7 @@ public sealed partial class FieldBoard : RowsBoard
     }
 
     private static IEnumerable<EventRowText> AnswersOf(MapEventView mapEvent, FieldView view, FieldContestDefinition words, MatchController match, HumanPlayerInput input) =>
-        words.Answers.Where(answer => answer.Phase < 0 || answer.Phase == view.Phase).Select(answer => new EventRowText(answer.Title, DataText.Fill(answer.Text, words), Button: new EventRowButton(
+        words.AnswersFor(view, match).Select(answer => new EventRowText(answer.Title, DataText.Fill(answer.Text, words), Button: new EventRowButton(
             answer.Button, DataText.Fill(answer.Hint, words), () => input.AnswerAtEvent(mapEvent.Id, answer))));
 
     /// <summary>A row for each Good that a road could bring: one more Cart with each press, and none any more after the last.</summary>

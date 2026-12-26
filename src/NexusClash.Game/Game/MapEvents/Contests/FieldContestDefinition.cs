@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
@@ -46,6 +47,9 @@ public abstract partial class FieldContestDefinition : ContestDefinition
 
     /// <summary>True when the Good of part <paramref name="number"/> is brought there.</summary>
     public virtual bool TakesAt(int number) => TakesGoods;
+
+    /// <summary>What one can say there now.</summary>
+    public virtual IEnumerable<FieldAnswerDefinition> AnswersFor(FieldView view, MatchController match) => Answers.Where(answer => answer.Phase < 0 || answer.Phase == view.Phase);
 
     public string PhaseText(int phase) => Filled(PhaseTexts, phase);
 

@@ -4358,6 +4358,43 @@
             "RoughWorth": 400,
             "RoughWorkers": 2,
             "RoughCost": 240
+          },
+          {
+            "Id": "truce_fair",
+            "Kind": "Goods",
+            "RumourSeconds": 60,
+            "StaySeconds": 460,
+            "Ends": "WithCalm",
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "HoldFair",
+              "All": [
+                { "Good": "metal", "Tokens": 3, "Lot": 5, "Stock": 10 },
+                { "Good": "parts", "Tokens": 4, "Lot": 4, "Stock": 4 },
+                { "Good": "tools", "Tokens": 8, "Lot": 2, "Stock": 4 },
+                { "Good": "clothes", "Tokens": 6, "Lot": 3, "Stock": 3 },
+                { "Good": "medicine", "Tokens": 5, "Lot": 3, "Stock": 6 },
+                { "Good": "instruments", "Tokens": 8, "Lot": 2, "Stock": 2 },
+                { "Good": "jewels", "Tokens": 13, "Lot": 1, "Stock": 1 },
+                { "Good": "engines", "Tokens": 19, "Lot": 1, "Stock": 1 },
+                { "Good": "glass", "Tokens": 3, "Lot": 5, "Stock": 5 },
+                { "Good": "bricks", "Tokens": 2, "Lot": 8, "Stock": 8 },
+                { "Good": "rations", "Tokens": 2, "Lot": 8, "Stock": 16 },
+                { "Good": "crystal", "Tokens": 3, "Lot": 5, "Stock": 5 }
+              ],
+              "Wares": 5,
+              "DoubleFirst": 20,
+              "SellPerMille": 1500,
+              "PerTrip": 5,
+              "LeastSold": 5,
+              "KindsRenown": 1,
+              "StonesRadius": 11,
+              "Change": "rations",
+              "ChangePerMille": 400
+            },
+            "RoughWorth": 400,
+            "RoughWorkers": 4,
+            "RoughCost": 150
           }
         ]
       },
