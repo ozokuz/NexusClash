@@ -30,6 +30,9 @@ internal abstract class Contest
     /// <summary>True once nothing can change it any more, so that the event closes early.</summary>
     public virtual bool IsDecided => false;
 
+    /// <summary>Whether it goes on after the Close of an event that may (<see cref="MapEventRecord.StaysOpen"/>).</summary>
+    public virtual bool GoesOn => !IsDecided;
+
     /// <summary>How it stands: what the event brings once it closes.</summary>
     public abstract ContestResult Result(IEventHost host);
 
@@ -116,6 +119,21 @@ internal interface ITakesChoices
 
     /// <summary>Takes the answer, which it said yes to.</summary>
     void Choose(IEventHost host, SideId side, int choice, Vector3 point);
+}
+
+/// <summary>A contest that nobody can win alone, or not soon enough, and that asks everybody for help (Match.EventHelp.cs).</summary>
+internal interface IAsksForHelp
+{
+    /// <summary>True as long as help can still change something.</summary>
+    bool NeedsHelp { get; }
+
+    bool HasPromised(SideId side);
+
+    /// <summary>Everybody hears that <paramref name="side"/> will help.</summary>
+    void Promise(SideId side);
+
+    /// <summary>Takes <paramref name="cost"/> Renown from each Side that promised and gave no help, and forgets the promises.</summary>
+    void Settle(IEventHost host, int cost);
 }
 
 /// <summary>How a Side did. Partners share their <paramref name="Rank"/>, as a Team comes first together.</summary>

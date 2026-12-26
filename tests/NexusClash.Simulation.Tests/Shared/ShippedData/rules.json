@@ -4101,6 +4101,16 @@
             "LeastWayPerMille": 250,
             "MostWayPerMille": 900,
             "LeastSpacing": 16
+          },
+          {
+            "Use": "colossus",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 200,
+            "LeastWayPerMille": 350,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
           }
         ],
         "Times": { "FirstSeconds": 960, "EverySeconds": 600, "FirstCycle": 2, "EveryCycles": 1 },
@@ -4156,6 +4166,34 @@
             },
             "RoughWorth": 450,
             "RoughWorkers": 2
+          },
+          {
+            "Id": "stalled_colossus",
+            "Kind": "Force",
+            "RumourSeconds": 60,
+            "StaySeconds": 340,
+            "Returns": 3,
+            "Places": ["Everyone"],
+            "Use": "colossus",
+            "StaysOpen": true,
+            "Contest": {
+              "$type": "DriveHulk",
+              "Fuels": ["coal", "gas"],
+              "Fuel": 40,
+              "PerTrip": 5,
+              "DrawSeconds": 45,
+              "MostLegs": 3,
+              "WalkSeconds": 300,
+              "Speed": 1.5,
+              "Tread": 2,
+              "Stamp": 120,
+              "Wreck": { "metal": 120 },
+              "LeastHelp": 10,
+              "HelpRenown": 1
+            },
+            "RoughWorth": 600,
+            "RoughWorkers": 4,
+            "RoughCost": 320
           }
         ]
       },

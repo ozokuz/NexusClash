@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Events;
@@ -51,6 +52,24 @@ internal sealed class LongEventState(int sides)
     /// <summary>How often each event closed with nobody there.</summary>
     public SortedDictionary<DefinitionId, int> Unanswered { get; } = new(Comparer<DefinitionId>.Create((a, b) => string.CompareOrdinal(a.Value, b.Value)));
 
+    /// <summary>The fields on which nothing grows, and until when.</summary>
+    private readonly List<HeldUp> _spoiled = [];
+
+    /// <summary>Who has a dry place at an event while a Storm is on, in the order the event gave them.</summary>
+    public List<EntityId> Dry { get; } = [];
+
+    public bool IsSpoiled(EntityId building, long tick) => _spoiled.Count > 0 && _spoiled.Exists(field => field.Building == building && field.Until > tick);
+
+    public void Spoil(EntityId building, long until)
+    {
+        long before = _spoiled.Find(field => field.Building == building).Until;
+        _spoiled.RemoveAll(field => field.Building == building);
+        _spoiled.Add(new HeldUp(building, System.Math.Max(before, until)));
+    }
+
+    /// <summary>Forgets what is over.</summary>
+    public void Tidy(long tick) => _spoiled.RemoveAll(field => field.Until <= tick);
+
     public void Walk(IStateWalker walker)
     {
         for (int i = 0; i < Renown.Length; i++)
@@ -82,6 +101,14 @@ internal sealed class LongEventState(int sides)
             walker.Walk(ref count);
             return new EventCarts(side, mapEvent, good, count);
         });
+        Match.WalkList<HeldUp>(walker, _spoiled, field =>
+        {
+            (EntityId building, long until) = field;
+            walker.Walk(ref building);
+            walker.Walk(ref until);
+            return new HeldUp(building, until);
+        });
+        WalkIds(walker, Dry);
     }
 
     private delegate void WalkOne<T>(ref T value);

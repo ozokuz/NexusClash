@@ -17,7 +17,14 @@ public sealed partial class FieldProp : MapEventProp
 {
     [Export] private WayLine _way = null!;
 
+    /// <summary>How fast a thing catches up with where it is by the last view.</summary>
+    private const float CatchUp = 10f;
+
+    /// <summary>What is further than this from there is put there at once, in metres.</summary>
+    private const float Jump = 4f;
+
     private readonly Dictionary<(int Look, int Part), Node3D> _shown = [];
+    private readonly Dictionary<Node3D, Vector3> _goals = [];
     private FieldContestDefinition? _words;
     private FieldView? _view;
 
@@ -25,6 +32,25 @@ public sealed partial class FieldProp : MapEventProp
     public int Standing => _shown.Values.Count(each => each.Visible);
 
     public override string Note => _view == null ? string.Empty : _words?.PhaseText(_view.Phase) ?? string.Empty;
+
+    /// <summary>What goes somewhere glides there, and turns that way.</summary>
+    public override void _Process(double delta)
+    {
+        foreach ((Node3D thing, Vector3 goal) in _goals)
+        {
+            Vector3 way = goal - thing.GlobalPosition;
+            if (way.LengthSquared() < 0.0001f)
+            {
+                continue;
+            }
+
+            thing.GlobalPosition += way * Mathf.Min(1f, (float)delta * CatchUp);
+            if (new Vector2(way.X, way.Z).Length() > 0.01f)
+            {
+                thing.Rotation = new Vector3(0f, Mathf.RotateToward(thing.Rotation.Y, Mathf.Atan2(-way.X, -way.Z), (float)delta * 3f), 0f);
+            }
+        }
+    }
 
     public override void Show(MapEventView mapEvent, MatchController match)
     {
@@ -75,7 +101,10 @@ public sealed partial class FieldProp : MapEventProp
 
         thing.Visible = isThere;
         thing.ProcessMode = isThere ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
-        thing.GlobalPosition = match.OnGround(at + look.Offset);
+        Vector3 goal = match.OnGround(at + look.Offset);
+        bool isNew = !_goals.TryGetValue(thing, out Vector3 before) || before.DistanceTo(goal) > Jump;
+        thing.GlobalPosition = isNew ? goal : thing.GlobalPosition;
+        _goals[thing] = goal;
         foreach ((string path, Godot.Collections.Array<int> states) in look.Nodes)
         {
             if (thing.GetNodeOrNull<Node3D>(path) is Node3D node)

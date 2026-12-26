@@ -63,7 +63,6 @@ public sealed partial class Match
 
     Vector3 IEventHost.OpenPlaceNear(Vector3 from) => TrySampleNavMesh(from, WalkerSampleDistance, out Vector3 place) ? place : from;
 
-    /// <summary>Everything that Map events of open country do in a tick beside the contest that is on.</summary>
     /// <summary>Whether <paramref name="record"/> can be drawn: one that wasn't played yet, or that nobody came to and that comes again once some others were.</summary>
     private bool MayCome(MapEventRecord record)
     {
@@ -90,12 +89,14 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Everything that Map events of open country do in a tick beside the contest that is on.</summary>
     private void TickEventCountry()
     {
         if (_long is LongEventState state)
         {
             TickEventCarts(state);
             TickRings(state);
+            state.Tidy(_tick);
         }
     }
 

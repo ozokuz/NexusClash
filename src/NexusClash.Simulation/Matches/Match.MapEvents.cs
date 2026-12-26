@@ -137,6 +137,7 @@ public sealed partial class Match
         {
             Hosted(run, () => contest.Open(this));
             _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
+            AskForHelp(run);
         }
 
         TickPosts();
@@ -152,6 +153,7 @@ public sealed partial class Match
     {
         _eventGains.Clear();
         Contest contest = run.Contest!;
+        SettlePromises(run);
         ContestView shown = Hosted(run, () => contest.View(this, null));
         foreach (EventEffect effect in (result.Standings.Count > 0 ? record.Rewards : []).Concat(result.Standings.Count == 0 || result.IsFailed ? record.Unanswered : []))
         {
@@ -159,7 +161,7 @@ public sealed partial class Match
         }
 
         bool isLate = run == _leftOpen;
-        bool goesOn = !isLate && record.StaysOpen && !contest.IsDecided;
+        bool goesOn = !isLate && record.StaysOpen && contest.GoesOn;
         if (isLate)
         {
             _leftOpen = null;
@@ -354,7 +356,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="record"/> can be held at <paramref name="ground"/>: at the place of its own, or at any that isn't kept for one event only. Grounds of a match without a Map are for all.</summary>
     private bool IsFor(MapEventRecord record, ReservedPlace ground) =>
-        Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use);
+        Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use && !EventRules.Catalogue.Any(other => other.Use == ground.Use));
 
     /// <summary>False for a place that only made sense for a Side that is out.</summary>
     private bool IsAlive(ReservedPlace ground) => ground.Sharing == PlaceSharing.Everyone || ground.For.All(side => !IsOutOfPlay(side));

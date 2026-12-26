@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/OpenCountryDefinition.cs" id="open_country"]
 [ext_resource type="Resource" path="res://Game/MapEvents/paymasters_wagon.tres" id="paymasters_wagon"]
 [ext_resource type="Resource" path="res://Game/MapEvents/two_keys.tres" id="two_keys"]
+[ext_resource type="Resource" path="res://Game/MapEvents/stalled_colossus.tres" id="stalled_colossus"]
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("open_country")
@@ -40,9 +41,22 @@ LeastWayPerMille = 250
 MostWayPerMille = 900
 LeastSpacing = 16
 
+[sub_resource type="Resource" id="for_colossus"]
+script = ExtResource("2")
+Use = "colossus"
+Sharing = 0
+Sets = 1
+LeastSets = 0
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 200
+LeastWayPerMille = 350
+MostWayPerMille = 900
+LeastSpacing = 16
+
 [resource]
 script = ExtResource("1")
-Grounds = [SubResource("for_everyone"), SubResource("one_per_pair")]
+Grounds = [SubResource("for_everyone"), SubResource("one_per_pair"), SubResource("for_colossus")]
 Open = SubResource("open")
 FirstSeconds = 960
 EverySeconds = 600
@@ -60,4 +74,4 @@ DeckSize = 20
 QuietSeconds = 10
 SmallPrizePerMille = 1000
 LargePrizePerMille = 1000
-Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys")]
+Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus")]

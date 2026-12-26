@@ -115,6 +115,29 @@ internal abstract class FieldContest : Contest
         Set(Of(side) with { Renown = Of(side).Renown + renown });
     }
 
+    /// <summary>What a Side that will help has said (<see cref="IAsksForHelp"/>). A contest that asks for help lets Sides say nothing else.</summary>
+    public const int WillHelp = 1;
+
+    /// <summary>What one has said that broke its word.</summary>
+    public const int BrokeWord = 2;
+
+    public bool HasPromised(SideId side) => Of(side).Said == WillHelp;
+
+    public void Promise(SideId side) => Set(Of(side) with { Said = WillHelp });
+
+    /// <summary>Whoever has a point has helped.</summary>
+    public void Settle(IEventHost host, int cost)
+    {
+        foreach (FieldSide side in Sides.ToArray())
+        {
+            if (side is { Said: WillHelp, Score: 0 } && !host.IsOut(side.Side))
+            {
+                Honour(host, side.Side, -cost);
+                Set(Of(side.Side) with { Said = BrokeWord });
+            }
+        }
+    }
+
     public override int RenownOf(SideId side) => Of(side).Renown;
 
     /// <summary>By default whoever scored takes part, and the most points come first.</summary>

@@ -1,0 +1,239 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>What Map events of open country do to the ground: they fell buildings, eat roads, wash things away, spoil fields and leave Deposits. The owner loses it to nobody, and no HQ is ever touched.</summary>
+public sealed partial class Match
+{
+    /// <summary>How far from the wanted place a new Deposit may be, in cells.</summary>
+    private const int DepositSearchCells = 14;
+
+    void IEventHost.StrikeBuildings(Vector3 at, float radius, int damage, bool canFell)
+    {
+        foreach (BuildingState building in _buildings.Where(building => building.IsAlive && building.Side != SideId.Neutral && !IsHq(building) && DistanceToEdge(building, at) <= radius).ToArray())
+        {
+            int dealt = canFell ? damage : SimMath.Min(damage, building.Hp - 1);
+            if (dealt > 0)
+            {
+                DealDamage(building.Id, dealt, EntityId.None);
+            }
+        }
+    }
+
+    bool IEventHost.PutDeposit(DefinitionId good, Vector3 near, int yield)
+    {
+        Vector2 half = Settings.DepositFootprint * 0.5f;
+        IEnumerable<(int X, int Z)> around = Enumerable.Range(-DepositSearchCells, (2 * DepositSearchCells) + 1).SelectMany(x => Enumerable.Range(-DepositSearchCells, (2 * DepositSearchCells) + 1).Select(z => (x, z)));
+        foreach ((int x, int z) in around.OrderBy(cell => (cell.X * cell.X) + (cell.Z * cell.Z)).ThenBy(cell => cell.X).ThenBy(cell => cell.Z))
+        {
+            Vector3 spot = BuildGrid.SnapFootprint(near + new Vector3(x * BuildGrid.CellSize, 0f, z * BuildGrid.CellSize), Settings.DepositFootprint);
+            if (IsFreeForDeposit(spot, half))
+            {
+                CreateDeposit(good, spot with { Y = GroundHeightAt(spot) }, yield > 0 ? yield : DepositYieldOf(good));
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsFreeForDeposit(Vector3 spot, Vector2 half)
+    {
+        Vector2 size = 2f * half;
+        return ((IEventHost)this).IsOnMap(spot) && !OverlapsBuilding(spot, half.X, half.Y, _ => true) && !_deposits.Exists(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y))
+            && !HasRoadOn(new NavFootprint(spot, size)) && !_eventGrounds.Exists(ground => ground.Overlaps(spot, half.X, half.Y))
+            && TrySampleNavMesh(spot, BuildGrid.CellSize, out Vector3 open) && SimMath.Abs(open.Y - GroundHeightAt(spot)) < 1f
+            && !_units.Exists(unit => unit.IsAlive && SimMath.Abs(unit.Position.X - spot.X) < half.X + unit.Radius && SimMath.Abs(unit.Position.Z - spot.Z) < half.Y + unit.Radius);
+    }
+
+    int IEventHost.RefillDeposits(DefinitionId good, Vector3 at, float radius, int perMille)
+    {
+        int count = 0;
+        foreach (DepositState deposit in _deposits)
+        {
+            if (deposit.Good == good && UnitMover.FlatDistance(deposit.Position, at) <= radius)
+            {
+                deposit.Refill(deposit.MaxYield * perMille / 1000);
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    IReadOnlyList<Vector3> IEventHost.BusiestRoad(int cells)
+    {
+        if (_fleet is not CartFleet fleet)
+        {
+            return [];
+        }
+
+        // Every way that Carts take now, and those of the lines whose Carts stand in a yard.
+        SortedDictionary<int, int> busy = [];
+        foreach (CartState cart in fleet.Carts)
+        {
+            foreach (int cell in cart.Route)
+            {
+                busy[cell] = busy.GetValueOrDefault(cell) + 1;
+            }
+        }
+
+        foreach (CartLine line in fleet.Lines)
+        {
+            foreach (int cell in CartWay(fleet, ClosedTo(line.Side), line.From, line.To) ?? [])
+            {
+                busy[cell] = busy.GetValueOrDefault(cell) + 1;
+            }
+        }
+
+        int[] open = [.. busy.Keys.Where(cell => fleet.Roads.At(cell).Kind != RoadKind.None)];
+        if (open.Length == 0)
+        {
+            return [];
+        }
+
+        int best = open.MaxBy(cell => busy[cell]);
+        List<int> piece = [best];
+        for (int end = 0; end < 2; end++)
+        {
+            // On from both ends of what there is, always over the busier of the next cells.
+            int at = best;
+            while (piece.Count < (end == 0 ? (cells + 1) / 2 : cells))
+            {
+                int next = -1;
+                foreach (RoadSides side in RoadLinks.Sides)
+                {
+                    int beside = (fleet.Roads.LinksOf(at) & side) != 0 ? fleet.Roads.NextTo(at, side) : -1;
+                    next = beside >= 0 && busy.ContainsKey(beside) && !piece.Contains(beside) && (next < 0 || busy[beside] > busy[next]) ? beside : next;
+                }
+
+                if (next < 0)
+                {
+                    break;
+                }
+
+                piece.Insert(end == 0 ? piece.Count : 0, next);
+                at = next;
+            }
+        }
+
+        return [.. piece.Select(cell => ((IEventHost)this).OnGround(fleet.Roads.CenterOf(cell)))];
+    }
+
+    int IEventHost.EatRoad(IReadOnlyList<Vector3> cells)
+    {
+        if (_roads is not RoadNetwork roads)
+        {
+            return 0;
+        }
+
+        int eaten = 0;
+        foreach (CartState cart in new List<CartState>(_fleet?.Carts ?? []))
+        {
+            if (cart.At.IsNone && cells.Any(cell => UnitMover.FlatDistance(cell, cart.Position) <= BuildGrid.CellSize))
+            {
+                if (cart.Load is GoodAmount load)
+                {
+                    // What it swallows is gone, not spilled.
+                    NoteLostOnTheWay(cart, load.Amount, null);
+                    _stores!.Note(GoodsFlow.LostWithCart, [load]);
+                    cart.SetLoad(load.Good, 0);
+                }
+
+                LoseCart(_fleet!, cart);
+                eaten++;
+            }
+        }
+
+        TearUp(roads, [.. cells.Select(cell => BuildGrid.TryCellAt(cell, out int x, out int z) ? roads.IndexOf(x, z) : -1).Where(cell => cell >= 0)]);
+        return eaten;
+    }
+
+    private void TearUp(RoadNetwork roads, IReadOnlyList<int> cells)
+    {
+        foreach (int cell in cells)
+        {
+            if (roads.At(cell).Kind != RoadKind.None)
+            {
+                roads.Set(cell, default);
+                _brokenBeams.Remove(cell);
+            }
+        }
+    }
+
+    void IEventHost.WashAway(Vector3 at, float radius)
+    {
+        foreach (GroundPile pile in _piles)
+        {
+            if (UnitMover.FlatDistance(pile.Position, at) <= radius)
+            {
+                pile.Tick(pile.SecondsLeft + 1f);
+            }
+        }
+
+        if (_roads is RoadNetwork roads)
+        {
+            TearUp(roads, [.. RoadGround.CellsUnder(BuildGrid, new NavFootprint(at, new Vector2(2f * radius))).Where(cell => UnitMover.FlatDistance(roads.CenterOf(cell), at) <= radius)]);
+        }
+    }
+
+    int IEventHost.SpoilFields(Vector3 at, float radius, int seconds)
+    {
+        int count = 0;
+        foreach (BuildingState building in _buildings)
+        {
+            if (IsField(building) && DistanceToEdge(building, at) <= radius)
+            {
+                _long!.Spoil(building.Id, _tick + TicksOf(seconds));
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private bool IsField(BuildingState building) => building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Field != null;
+
+    IReadOnlyList<(EntityId Building, SideId Side, Vector3 Place)> IEventHost.FieldsThatGrow =>
+        [.. _buildings.Where(building => IsField(building) && !IsHeldUp(building)).OrderBy(building => building.Id.Value).Select(building => (building.Id, building.Side, building.Position))];
+
+    IReadOnlyList<(EntityId Deposit, Vector3 Place)> IEventHost.DepositsOf(DefinitionId good) => [.. _deposits.Where(deposit => deposit.Good == good && !deposit.IsDepleted).Select(deposit => (deposit.Id, deposit.Position))];
+
+    void IEventHost.StripDeposit(EntityId deposit)
+    {
+        if (_depositsById.TryGetValue(deposit, out DepositState? stripped))
+        {
+            stripped.Extract(stripped.RemainingYield, Mode.DepositGrowth);
+        }
+    }
+
+    void IEventHost.SlowPeople(Vector3 at, float radius, float factor, float seconds)
+    {
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && unit.Side != SideId.Neutral && unit.Inside.IsNone && !unit.Forced.IsFlight && UnitMover.FlatDistance(unit.Position, at) <= radius)
+            {
+                unit.Conditions.Give(new UnitCondition(UnitConditionKind.MoveSpeed, seconds, factor), unit.Side);
+            }
+        }
+    }
+
+    bool IEventHost.IsOnMap(Vector3 point)
+    {
+        Vector2 half = (Map?.Size ?? Settings.MapSize) * 0.5f;
+        return SimMath.Abs(point.X) < half.X - 1f && SimMath.Abs(point.Z) < half.Y - 1f;
+    }
+
+    Vector3 IEventHost.OnGround(Vector3 point) => point with { Y = GroundHeightAt(point) };
+}

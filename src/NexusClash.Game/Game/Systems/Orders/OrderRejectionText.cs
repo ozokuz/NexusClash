@@ -315,6 +315,7 @@ public static class OrderRejectionText
             OrderRejection.NobodyThere => "Somebody of yours has to stand there first",
             OrderRejection.NoRoadToEvent => "No road leads there from an HQ or Depot of yours",
             OrderRejection.NotAChoiceThere => "That can't be done there now",
+            OrderRejection.NotYoursToSay => "Another Side has the say there",
             OrderRejection.NoBidsNow => "No offers are taken now",
             OrderRejection.BidOutOfRange => "That offer doesn't count",
             OrderRejection.CannotWorkAtGlade => "Only Workers can do that at a Glade",
