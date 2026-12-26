@@ -68,6 +68,8 @@ public sealed class AmberlynInputTests
         CastOn(Key.Z, AbilitySlot.FirstCombat, stinger);
         CastOn(Key.X, AbilitySlot.SecondCombat, enemy);
 
+        // Every frame is drawn between two ticks: that keeps the size.
+        stinger.Mover!.InterpolateDrawing(0.5f);
         AssertThat(stinger.IsShownEnlarged).IsTrue();
         AssertThat(stinger.HealthBarHeight).IsGreater(barHeight);
         AssertThat(_queen.IsShownEnlarged).IsFalse();

@@ -167,7 +167,13 @@ public sealed partial class Unit : SideEntity
         _conditionIcons?.Show(conditions);
         if (_visuals != null)
         {
-            Vector3 scale = Vector3.One * (conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f);
+            float size = conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f;
+            if (_mover != null)
+            {
+                _mover.DrawnSize = size;
+            }
+
+            Vector3 scale = Vector3.One * size;
             if (!_visuals.Scale.IsEqualApprox(scale))
             {
                 _visuals.Scale = scale;

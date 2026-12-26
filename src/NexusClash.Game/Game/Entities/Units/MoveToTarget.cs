@@ -28,6 +28,9 @@ public sealed partial class MoveToTarget : Node
     private Transform3D _previousTransform;
     private bool _hasPreviousTransform;
 
+    /// <summary>How many times its size the Unit is drawn, wherever it is between two ticks.</summary>
+    public float DrawnSize { get; set; } = 1f;
+
     /// <summary>Ground height under a point, for drawing routes on the ground; null keeps a point's height.</summary>
     public Func<Vector3, float>? GroundHeight { get; set; }
 
@@ -78,18 +81,19 @@ public sealed partial class MoveToTarget : Node
         }
 
         Transform3D current = Body.GlobalTransform;
+        Transform3D standing = new(Basis.FromScale(Vector3.One * DrawnSize), Vector3.Zero);
         if (!_hasPreviousTransform || _previousTransform.IsEqualApprox(current))
         {
             // Most Units stand still, and moving a node moves all its parts.
-            if (_visuals.Transform != Transform3D.Identity)
+            if (_visuals.Transform != standing)
             {
-                _visuals.Transform = Transform3D.Identity;
+                _visuals.Transform = standing;
             }
 
             return;
         }
 
         Transform3D drawn = _previousTransform.InterpolateWith(current, Mathf.Clamp(fraction, 0f, 1f));
-        _visuals.Transform = current.AffineInverse() * drawn;
+        _visuals.Transform = current.AffineInverse() * drawn * standing;
     }
 }
