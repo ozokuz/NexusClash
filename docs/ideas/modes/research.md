@@ -18,11 +18,11 @@ Knowledge isn't a pile you save up. It goes straight into the one technology you
 
 ### Choosing what to study
 
-Each Study Hall holds one **paper**: the technology it is working on. You can swap papers at any time, and a half-finished paper keeps its progress.
+Each Study Hall holds one **paper**: the technology it is working on. You can swap papers at any time, and a half-finished paper keeps its progress and comes next in the queue. A Side has one queue for all its halls.
 
-- **How it works:** a technology has a Tier, and your HQ must have reached it. From Tier II, a finished paper also needs a **sample**: a small crate of Goods, carried to the study building. Tier II asks for Tools, Tier III for Glass and Parts, Tier IV for Instruments.
+- **How it works:** a technology has a Tier, and your HQ must have reached it. A finished paper also needs a **sample**: a small crate of Goods, carried to the study building and used up at the end. Tier I asks for Planks, Tier II for Tools, Tier III for Glass and Parts, Tier IV for Instruments.
 - **You decide:** the order. You also decide whether to start now at full price or wait for the Breakthrough. A Breakthrough only halves what you haven't paid yet, so the deed is worth most before you start.
-- **A rival's answer:** the paper lies in the building. If the Study Hall is destroyed, all progress on unfinished papers is lost. Finished technologies are never lost.
+- **A rival's answer:** the paper lies in the building. If the Study Hall is destroyed or taken, all progress on the unfinished papers in it is lost, also on those put aside there. If you take it down yourself, you keep them. Finished technologies are never lost.
 
 ### Breakthroughs
 
@@ -64,7 +64,7 @@ There is no hidden help for the last Side. There are three open ways back.
 
 The tree is the same in every world, so players only learn it once. The world changes what is easy.
 
-- **How it works:** no technology is ever useless. If it names something the world doesn't have, it has a second line for it. On the Mineral Planet, a wheel in the wind stands on a steam vent instead of a river. A Storm deed counts for whatever that world calls a Storm. Samples follow the substitutes, so nobody needs a tree to study carts.
+- **How it works:** no technology you see is useless: one that could do nothing for you in this world isn't shown, and whatever needs it doesn't ask for it. If it names something the world doesn't have, it has a second line for it. On the Mineral Planet, a wheel in the wind stands on a steam vent instead of a river. A Storm deed counts for whatever that world calls a Storm. Samples follow the substitutes, so nobody needs a tree to study carts.
 - **You decide:** which Breakthroughs this Map gives away. A Map with many Cliffs almost pays for Cliff Hoists. A flat one doesn't.
 - **A rival's answer:** they read the same Map. Expect both of you at the same Cliff.
 
@@ -72,7 +72,7 @@ The tree is the same in every world, so players only learn it once. The world ch
 
 Two things say no: time and **forks**.
 
-- **How it works:** a fork is a pair of technologies. Finish one and the other closes for the whole match. There are eight forks. Some later technologies need one side of a fork, so the choice reaches further than it looks.
+- **How it works:** a fork is a pair of technologies. *Start* one and the other closes for the whole match, once you have confirmed it. There are eight forks. Some later technologies need one side of a fork, so the choice reaches further than it looks.
 - **You decide:** once, with no way back. The tree shows everything that closes before you confirm.
 - **A rival's answer:** your fork is public. If you take Convoys, every robber on the Map knows what time to get up.
 
@@ -80,7 +80,7 @@ The table shows proportions, not balance.
 
 | Tier | Opens with | Technologies | Cost in Knowledge | Sample |
 | --- | --- | ---: | ---: | --- |
-| I | Outpost | 10 | 20 | None |
+| I | Outpost | 10 | 20 | 2 Planks |
 | II | Settlement | 15 | 45 | 4 Tools |
 | III | Town | 11 | 100 | 4 Glass and 4 Parts |
 | IV | Capital | 6 | 200 | 4 Instruments |

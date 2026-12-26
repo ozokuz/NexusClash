@@ -382,7 +382,7 @@ _Avoid_: Takeover, merger, conquest
 
 **Branch**:
 A **Side** that was bought out and works for its owner. It keeps its **Faction**, people, buildings, **Stockpile** and **Lines**, uses its owner's **Credits** and **Claims**, and counts towards its owner's **Worth**. It takes **Orders** from its owner's **Seat**, but can't get new buildings or land, or make deals of its own on **Shares**, Contracts or Loans.
-_Avoid_: Colony, subsidiary, vassal, puppet
+_Avoid_: Colony, subsidiary, vassal, puppet. Never use the bare word for a part of the tree of **Technologies**: that is a **Branch of research**
 
 **Partner**:
 Another **Side** of the same **Team** in a **Match mode** with **Buyouts**. Partners send each other **Goods** and **Credits**, their **Shares** of a rival count together, and they can't buy each other out. The **Seat** of one that was bought gives **Orders** for the other from then on, together with the Seat it started with.
@@ -1320,6 +1320,24 @@ _Avoid_: sandstorm, fog, smoke
 **Main switch**:
 What turns off all **Power** of a **Side** at once, and on again. It exists only where a **Storm** burns out networks, which spares those that are off.
 _Avoid_: breaker, fuse, circuit (that is one of three a building hangs on)
+
+## Research
+
+**Technology**:
+Something a **Side** can learn once, in a **Match mode** with research. It lets the Side do something new, or changes a rule for it, for the rest of the match. It has a **Tier**, may need others first, and costs **Knowledge** and Goods. What a Side has learned is never lost. One that could do nothing for a Side in this match isn't shown to it.
+_Avoid_: Tech, upgrade (that is done to a building), perk, Patent (that is bought at an auction)
+
+**Knowledge**:
+What the crew of a **Study Hall** makes of its time. It goes straight into the one **Technology** they are studying and can't be saved up, sold or moved to another. It lies in the building where it was made, and is lost with it.
+_Avoid_: Science, research points, insight
+
+**Branch of research**:
+One of the five parts of the tree of **Technologies**: Industry, Logistics, Survival, Exploration and Statecraft. Always the whole name, or the name of the one that is meant: a **Branch** alone is a Side that was bought out.
+_Avoid_: Branch, field, discipline, category
+
+**Study Hall**:
+The first building to study in. It holds one **Technology** at a time. A Side has one queue for all its halls, and a hall that is done takes the first of it. Changing what a hall studies keeps the **Knowledge**. If the hall is destroyed or taken, all that lies there is lost.
+_Avoid_: Laboratory, university, school, library
 
 ## Trade between Sides
 

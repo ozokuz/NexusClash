@@ -71,6 +71,9 @@ public sealed class NetCodecTests
             new OfferMade(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), null),
             new OfferEnded(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), SideId.Cyan, OfferEnd.Lapsed),
             new DealEnded(14, SideId.Orange, Vector3.UnitZ, new EntityId(18), SideId.Cyan, DealEnd.Robbed, SideId.Lime),
+            new TechnologyFinished(15, SideId.Orange, default, null, ResearchBranch.Survival, 2, false),
+            new StudyBegan(15, SideId.Orange, default, new DefinitionId("great_dome")),
+            new StudiesLost(16, SideId.Orange, Vector3.UnitZ, 2),
         ];
 
         using PacketWriter writer = new();
@@ -104,6 +107,8 @@ public sealed class NetCodecTests
             MatchOrder.UpgradeHome(SideId.Cyan, new EntityId(9), UpgradeKind.Stove),
             MatchOrder.MakeOffer(SideId.Cyan, new OfferTerms(SideId.Lime, [OfferItem.Of(new DefinitionId("coal"), 30), OfferItem.Places(4)], [OfferItem.Of(new DefinitionId("bread"), 40)], 5, OfferRisk.Receiver)),
             MatchOrder.MuteOffers(SideId.Cyan, SideId.Lime, true),
+            MatchOrder.Study(SideId.Cyan, new EntityId(9), new DefinitionId("waystations")),
+            MatchOrder.MoveStudy(SideId.Cyan, new DefinitionId("waystations"), 3),
         ];
 
         uint tag = 40;

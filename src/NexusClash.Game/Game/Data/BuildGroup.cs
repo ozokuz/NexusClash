@@ -21,4 +21,7 @@ public enum BuildGroup
 
     /// <summary>What makes, carries and stores power.</summary>
     Power,
+
+    /// <summary>What a Side studies in, and what the technologies it learns let it build.</summary>
+    Research,
 }

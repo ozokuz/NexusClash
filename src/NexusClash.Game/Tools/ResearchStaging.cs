@@ -284,7 +284,7 @@ internal static class ResearchStaging
             Part<Node3D>(dome, "Glass").Visible = i == 0;
             Part<Node3D>(dome, "GlassBroken").Visible = i == 1;
             SetLamp(dome, i == 0);
-            Node3D gate = dome.GetNode<Node3D>("OperationalVisuals/GateFront");
+            Node3D gate = Part<Node3D>(dome, "GateFront");
             Part<Node3D>(gate, "LeafLeft").RotationDegrees = new Vector3(0f, 100f, 0f);
             Part<Node3D>(gate, "LeafRight").RotationDegrees = new Vector3(0f, -100f, 0f);
             foreach ((float x, float z) in new[] { (-2.4f, -1.8f), (2.2f, -1.8f), (-2.2f, 2f), (2.2f, 2f) })
