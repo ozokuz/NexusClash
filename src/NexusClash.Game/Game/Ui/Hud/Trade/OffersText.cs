@@ -69,7 +69,7 @@ public static class OffersText
             { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
             _ => string.Empty,
         };
-        return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {ShockText.Clock(deal.SecondsLeft)} left";
+        return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {(deal is { PromisedBy: not null, Rest: 0 } ? "before the Storm" : $"{ShockText.Clock(deal.SecondsLeft)} left")}";
     }
 
     /// <summary>How far a deal is, with what it waits for.</summary>
@@ -88,8 +88,14 @@ public static class OffersText
             DealStage.IsOff => $"Off: {Why(deal.End ?? DealEnd.CalledOff)}. {carts} fetch what is theirs{(deal.Waiting > 0 ? $", {deal.Waiting} still there" : string.Empty)}",
             _ => string.Empty,
         };
+        state = Promised(deal) + state;
         return deal.Times > 1 && deal.Stage != DealStage.IsOff ? $"{deal.Rounds}/{deal.Times} done. {state}" : state;
     }
+
+    /// <summary>What was promised before the next Storm, and what of the pay is out; empty for any other deal.</summary>
+    private static string Promised(DealView deal) => deal.PromisedBy is null || deal.Stage is DealStage.IsOff or DealStage.Fetches ? string.Empty
+        : deal.Rest > 0 ? $"In advance, {deal.Rest} more follow once the Goods are there. "
+        : deal.PromisedBy == deal.Other ? "Paid in part, the Goods are due before the Storm. " : "You were paid in part: due before the Storm. ";
 
     private static string OnTheWay(DealView deal) => deal.OnCarts > 0 ? $", {deal.OnCarts} on Carts" : string.Empty;
 
@@ -102,6 +108,7 @@ public static class OffersText
         DealEnd.SideOut => "a Side is out of the match",
         DealEnd.Robbed => "one robbed the other",
         DealEnd.PostRobbed => "the Market Post was robbed",
+        DealEnd.Late => "the Storm came first",
         _ => "called off",
     };
 
@@ -159,6 +166,7 @@ public static class OffersText
                 DealEnd.SideOut => "a Side is out of the match",
                 DealEnd.Robbed => $"{by} robbed the other",
                 DealEnd.PostRobbed => $"{by} robbed the Market Post",
+                DealEnd.Late => $"the Storm is here, and {by} broke the promise",
                 _ => "it can't be kept",
             };
     }

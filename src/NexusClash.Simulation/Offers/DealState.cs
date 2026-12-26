@@ -50,6 +50,8 @@ internal sealed class DealState
     private int _end;
     private int _by = -1;
     private EntityId _lodging;
+    private int _promisedBy = -1;
+    private int _rest;
 
     internal DealState()
     {
@@ -66,6 +68,33 @@ internal sealed class DealState
 
     /// <summary>The lodging its Goods are paid for, which is one deal with it (<see cref="LodgingState"/>); none for Goods alone. It stays once that is over.</summary>
     public EntityId Lodging { get => _lodging; init => _lodging = value; }
+
+    /// <summary>Who promised its Goods before the next Storm; null for any other deal.</summary>
+    public SideId? PromisedBy => _promisedBy < 0 ? null : (SideId)_promisedBy;
+
+    /// <summary>With such a promise, what is paid only when the Goods are there. Until the first part of the pay changed hands the deal is about that part alone; 0 from then on.</summary>
+    public int Rest => _rest;
+
+    /// <summary><paramref name="side"/> promises its Goods before the next Storm, and gets <paramref name="advance"/> of its pay at once.</summary>
+    public void Promise(SideId side, int advance)
+    {
+        _promisedBy = (int)side;
+        if (side == _driver)
+        {
+            (_fetchesAmount, _rest) = (advance, _fetchesAmount - advance);
+        }
+        else
+        {
+            (_bringsAmount, _rest) = (advance, _bringsAmount - advance);
+        }
+    }
+
+    /// <summary>The first part of the pay changed hands: from now on it is about the Goods and the rest.</summary>
+    public void PayRest()
+    {
+        (_fetchesAmount, _bringsAmount) = PromisedBy == _driver ? (_rest, _bringsAmount) : (_fetchesAmount, _rest);
+        _rest = 0;
+    }
 
     /// <summary>The Side whose Carts are on the road for it.</summary>
     public SideId Driver => _driver;
@@ -120,8 +149,8 @@ internal sealed class DealState
     /// <summary>True while more has to be brought: not once every round changed hands.</summary>
     public bool TakesMore => _end == 0 && _rounds < _times;
 
-    /// <summary>True when the Carts may load: the part of the Host is there, or it has none.</summary>
-    public bool IsReady => TakesMore && (_isSetOut || _fetches == null);
+    /// <summary>True when the Carts may load: the part of the Host is there, or it has none, or they bring the first part of the pay for a promise.</summary>
+    public bool IsReady => TakesMore && (_rest > 0 ? PromisedBy == _host : _isSetOut || _fetches == null);
 
     public SideId OtherThan(SideId side) => side == _driver ? _host : _driver;
 
@@ -150,6 +179,8 @@ internal sealed class DealState
         walker.Walk(ref _end);
         walker.Walk(ref _by);
         _lodging = CartState.WalkId(walker, _lodging);
+        walker.Walk(ref _promisedBy);
+        walker.Walk(ref _rest);
     }
 
     internal static SideId WalkSide(IStateWalker walker, SideId side)

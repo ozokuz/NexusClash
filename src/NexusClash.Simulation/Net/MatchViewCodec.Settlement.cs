@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
@@ -11,9 +12,10 @@ public static partial class MatchViewCodec
     private const byte HatchShut = 4;
     private const byte IsACatcher = 8;
     private const byte Listens = 16;
+    private const byte HasPromise = 32;
 
     private static byte SettlementFlagsOf(KnowHowView view) => (byte)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
-        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0));
+        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -33,6 +35,11 @@ public static partial class MatchViewCodec
         {
             writer.Write((byte)full);
             writer.Write((ushort)view.Caught);
+        }
+
+        if (view.Promised is DefinitionId promised)
+        {
+            writer.Write(promised);
         }
 
         if (view.Sounding is SoundingView sounding)
@@ -57,6 +64,7 @@ public static partial class MatchViewCodec
         view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0 };
         view = (flags & HasCellar) != 0 ? view with { CellarPlaces = reader.ReadByte(), DiggingSeconds = reader.ReadUInt16() } : view;
         view = (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
+        view = (flags & HasPromise) != 0 ? view with { Promised = reader.ReadDefinitionId() } : view;
         return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
     }
 

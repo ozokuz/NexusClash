@@ -69,7 +69,8 @@ public sealed partial class Match
     /// <summary>What <paramref name="building"/> shows of what its Side has decided for its people, and of what they have done to it.</summary>
     private TechnologySet CustomsShownBy(BuildingState building, ResearchTree tree) =>
         (CustomsOf(building.Side) is { Rations: not 0 } && ShowsRations(building) ? tree.With<SetRations>() : default)
-            .Or(building.KnowHow.CellarPlaces > 0 ? tree.With<DigCellars>() : default);
+            .Or(building.KnowHow.CellarPlaces > 0 ? tree.With<DigCellars>() : default)
+            .Or(PromisedAt(building.Id)?.By == building.Side ? tree.With<PromiseGoods>() : default);
 
     private OrderRejection ChooseRations(SideId issuer, MatchOrder order)
     {

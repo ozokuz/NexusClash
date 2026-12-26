@@ -128,7 +128,7 @@ public sealed partial class Match
     }
 
     private MatchFacts FactsFor(IReadOnlyList<FactionRecord> factions) =>
-        new(Definitions, Mode, factions, _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks);
+        new(Definitions, Mode, factions, _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks, _sides.Count);
 
     /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
     private void SendIdleWorkersBack(SideId side)

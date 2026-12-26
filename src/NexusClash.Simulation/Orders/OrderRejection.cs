@@ -787,4 +787,7 @@ public enum OrderRejection : ushort
 
     /// <summary>A building stands on it.</summary>
     BuiltOver = 724,
+
+    /// <summary>The Side has broken more deals with the other than it kept, so that one pays nothing in advance.</summary>
+    WordIsBroken = 725,
 }

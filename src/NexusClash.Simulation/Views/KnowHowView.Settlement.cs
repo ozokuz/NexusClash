@@ -27,8 +27,11 @@ public sealed partial record KnowHowView
     /// <summary>What a crew does that strikes the ground and listens; null for any other building.</summary>
     public SoundingView? Sounding { get; init; }
 
+    /// <summary>The Good that somebody promised there before the next Storm; null for none.</summary>
+    public DefinitionId? Promised { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
-    public bool HasSign => Rations != null;
+    public bool HasSign => Rations != null || Promised != null;
 }
 
 /// <summary>A crew that strikes the ground and listens (<see cref="SounderRecord"/>).</summary>

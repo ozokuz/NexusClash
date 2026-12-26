@@ -297,6 +297,7 @@ public static class OrderRejectionText
             OrderRejection.TooManyDeals => "You have as many deals running as you can",
             OrderRejection.NeedsMarketPost => "Goods for Goods needs a Market Post of one of you",
             OrderRejection.CannotBeKept => "The other can't keep that offer any more",
+            OrderRejection.WordIsBroken => "It pays you nothing in advance: you broke more deals with it than you kept",
             OrderRejection.LacksOffered => "You don't have that much to give",
             OrderRejection.NoRoadBetween => "No road leads there from an HQ or Depot of yours",
             OrderRejection.HasNoCart => "You have no Cart to bring it with",

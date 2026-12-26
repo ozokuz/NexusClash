@@ -657,9 +657,9 @@ A handshake is a contract nobody can find later.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** Traders offer contracts. You promise a number of some Good before the next Storm, and get half the pay *now*, in Credits or in Goods you can't make.
-- **Breakthrough:** sell three different Goods to Traders.
-- **The choice:** break a contract and you lose Renown, and the next Trader wants a deposit. It is the best way to get Goods for an early Tier, and the best way to be short of Bread at the worst time.
+- **Does:** you can offer other Sides Goods that you don't have yet. You promise them before the next Storm, and get half the pay *now*, in Goods you can't make. The other half follows when yours are there. (Traders offer the same once they come here, #134.)
+- **Breakthrough:** trade three different Goods away for something.
+- **The choice:** what you were paid stays yours, but break a promise and your word is worth less: that Side pays you nothing in advance until you have kept as many deals with it as you broke. It is the best way to get Goods for an early Tier, and the best way to be short of Bread at the worst time.
 
 ### Border Stones
 

@@ -3351,6 +3351,25 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["sounding_line"] }]
+          },
+          {
+            "Id": "standing_contracts",
+            "Branch": "Statecraft",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "TradeGood",
+                "Amount": 3,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "PromiseGoods", "AdvancePercent": 50 }]
           }
         ],
         "AnnouncedFromTier": 3,

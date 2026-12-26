@@ -46,6 +46,18 @@ public sealed record DigCellars(int Places, GoodAmounts Cost, int Seconds) : Car
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Places > 0 && Cost.Total > 0 && Seconds > 0, owner);
 }
 
+/// <summary>
+/// The Side may promise Goods in an offer (Match.Promises.cs), to be there before the next Storm breaks, and gets part of what it asks for them at once. It means nothing where nobody makes
+/// offers, or no Storm comes.
+/// </summary>
+/// <param name="AdvancePercent">How much of that it gets at once.</param>
+public sealed record PromiseGoods(int AdvancePercent) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => match.Mode is { Offers: not null, Weather: not null } && match.Sides > 1;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && AdvancePercent is > 0 and < 100, owner);
+}
+
 /// <summary>What a Side gives its people at one step of its rations. As it is made it changes nothing.</summary>
 public sealed record RationStepRecord
 {

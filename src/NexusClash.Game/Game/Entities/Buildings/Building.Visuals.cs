@@ -161,7 +161,7 @@ public sealed partial class Building
         if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null } or { HasSign: true })
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
-            WorkSigns.Show(shown);
+            WorkSigns.Show(shown, shown?.Promised == null ? null : MatchController.FindFor(this)?.Config.Goods);
         }
 
         if (Cellar != null || shown is { CellarPlaces: > 0 })

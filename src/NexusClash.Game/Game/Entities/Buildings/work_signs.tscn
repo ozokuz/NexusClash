@@ -4,12 +4,14 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/swing_sign.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/rush_sign.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/ration_sign.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/contract_sign.tscn" id="5"]
 
-[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_rations", "_rationSteps")]
+[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_rations", "_promise", "_rationSteps")]
 script = ExtResource("1")
 _swing = NodePath("Swing")
 _rush = NodePath("Rush")
 _rations = NodePath("Rations")
+_promise = NodePath("Promise")
 _rationSteps = [NodePath("Rations/Short"), NodePath("Rations/Normal"), NodePath("Rations/Feast")]
 
 [node name="Swing" parent="." instance=ExtResource("2")]
@@ -19,4 +21,7 @@ visible = false
 visible = false
 
 [node name="Rations" parent="." instance=ExtResource("4")]
+visible = false
+
+[node name="Promise" parent="." instance=ExtResource("5")]
 visible = false
