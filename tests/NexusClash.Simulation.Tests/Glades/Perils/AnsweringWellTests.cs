@@ -15,7 +15,6 @@ namespace NexusClash.Simulation.Tests.Glades.Perils;
 public sealed class AnsweringWellTests
 {
     private const SideId Cyan = SideId.Cyan;
-    private const SideId Orange = SideId.Orange;
 
     /// <summary>A Worker of the nearest base walks there and stays until its player orders it home, or the well is closed.</summary>
     [Fact]

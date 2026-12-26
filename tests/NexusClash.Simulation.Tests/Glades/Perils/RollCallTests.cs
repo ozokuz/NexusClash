@@ -14,7 +14,6 @@ namespace NexusClash.Simulation.Tests.Glades.Perils;
 public sealed class RollCallTests
 {
     private const SideId Cyan = SideId.Cyan;
-    private const SideId Orange = SideId.Orange;
 
     /// <summary>Those who were given work are Workers until the next Storm begins, and are gone then.</summary>
     [Fact]

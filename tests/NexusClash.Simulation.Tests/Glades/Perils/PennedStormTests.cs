@@ -14,7 +14,6 @@ namespace NexusClash.Simulation.Tests.Glades.Perils;
 public sealed class PennedStormTests
 {
     private const SideId Cyan = SideId.Cyan;
-    private const SideId Orange = SideId.Orange;
 
     /// <summary>Whoever lets it out has the Storm begin for everybody.</summary>
     [Fact]
