@@ -47,13 +47,13 @@ public sealed partial class Match
     /// <summary>How much one pair of hands takes from a Pile.</summary>
     private int PileLoadOf(GatheringRecord record) => _stores != null ? Mode.Stores!.HandLoad : SimMath.Max(1, record.CarryCapacity);
 
-    /// <summary>The crates in the circle of <paramref name="circle"/> that its Side sees, in entity-id order.</summary>
+    /// <summary>The crates in the circle of <paramref name="circle"/> that its Side sees and its haulers find a way to, in entity-id order.</summary>
     private List<GroundPile> CratesIn(LocalStores.Circle circle)
     {
         List<GroundPile> crates = [];
         foreach (GroundPile pile in _piles)
         {
-            if (!pile.IsGone && UnitMover.FlatDistance(pile.Position, circle.Depot.Position) <= Mode.Stores!.DepotReach
+            if (!pile.IsGone && !circle.Depot.IsOutOfReach(pile.Id, _tick) && UnitMover.FlatDistance(pile.Position, circle.Depot.Position) <= Mode.Stores!.DepotReach
                 && Fog.IsVisible(circle.Depot.Side, pile.Position) && _stores!.DepotServing(circle.Depot.Side, pile.Position) == circle.Depot)
             {
                 crates.Add(pile);
@@ -61,6 +61,15 @@ public sealed partial class Match
         }
 
         return crates;
+    }
+
+    /// <summary><paramref name="hauler"/> found no way to <paramref name="crate"/>: haulers of <paramref name="depot"/> leave it alone for a while, unless the hauler itself is shut in.</summary>
+    private void NoteNoWayToCrate(UnitState hauler, BuildingStores depot, EntityId crate)
+    {
+        if (TryPlanWalkTo(hauler, _buildingsById[depot.Building], out _, out _))
+        {
+            depot.NoteOutOfReach(crate, _tick + (long)(Mode.Stores!.UnreachableSeconds * TickRate.TicksPerSecond), _tick);
+        }
     }
 
     /// <summary>Plans the way of <paramref name="unit"/> to within reach of <paramref name="pile"/>; false when there is none.</summary>

@@ -124,10 +124,9 @@ public sealed partial class Match
             return;
         }
 
-        bool hasRoom = theft.Phase == StealingPhase.Robbing || HasRoomForThief(unit, theft.Building);
         if (!isInReach)
         {
-            if (theft.Phase == StealingPhase.WaitingForTurn && !hasRoom)
+            if (theft.Phase == StealingPhase.WaitingForTurn && !HasRoomForThief(unit, theft.Building))
             {
                 return;
             }
@@ -143,7 +142,7 @@ public sealed partial class Match
 
         if (theft.Phase != StealingPhase.Robbing)
         {
-            if (!hasRoom)
+            if (!HasRoomForThief(unit, theft.Building))
             {
                 if (theft.Phase == StealingPhase.MovingToBuilding)
                 {
@@ -309,7 +308,7 @@ public sealed partial class Match
             return;
         }
 
-        if (theft.Home.IsNone || !IsOpenForGoods(theft.Home))
+        if (theft.Home.IsNone || !IsOpenForGoods(theft.Home) || stores.At(theft.Home)!.Side != unit.Side)
         {
             stores.Cancel(unit.Id);
             theft.Home = EntityId.None;

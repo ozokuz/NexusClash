@@ -100,7 +100,11 @@ public static partial class Observer
         else if (unit.Stealing is { IsUnderWay: true } theft)
         {
             target = theft.Phase == StealingPhase.CarryingHome ? theft.Home : theft.Building;
-            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : match.TryGetPile(theft.Building, out _) ? MatchOrderKind.GatherPile : MatchOrderKind.Steal;
+            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : SeesPile(match, theft.Building, viewer, out _) ? MatchOrderKind.GatherPile : MatchOrderKind.Steal;
+            if (TryLocateRobbed(match, target, viewer, out Vector3 robbed, out _))
+            {
+                return new RoutePoint(kind, robbed);
+            }
         }
         else if (unit.Retraining is RetrainState retraining)
         {
