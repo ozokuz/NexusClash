@@ -97,6 +97,7 @@ public sealed partial class Match
         }
 
         TickStrangePlaces();
+        TickAssembly();
         TickPapers();
         foreach (BuildingState building in _buildings)
         {

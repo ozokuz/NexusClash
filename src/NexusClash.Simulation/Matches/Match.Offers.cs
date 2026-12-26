@@ -134,6 +134,7 @@ public sealed partial class Match
         }
 
         BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
+        NoteAgreed(from, side);
         EndOffer(book, card, OfferEnd.Accepted);
         return OrderRejection.None;
     }

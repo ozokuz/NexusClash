@@ -18,9 +18,11 @@ public static partial class MatchViewCodec
             writer.Write(port.Side);
             writer.Write(port.Reach);
         }
+
+        WriteAssembly(writer, view.Assembly);
     }
 
-    private static MatchView ReadStatecraft(PacketReader reader, MatchView view) => view with { Ears = ReadEars(reader), Ports = ReadPorts(reader) };
+    private static MatchView ReadStatecraft(PacketReader reader, MatchView view) => view with { Ears = ReadEars(reader), Ports = ReadPorts(reader), Assembly = ReadAssembly(reader) };
 
     private static ValueList<PortView> ReadPorts(PacketReader reader)
     {
@@ -31,6 +33,95 @@ public static partial class MatchViewCodec
         }
 
         return [.. ports];
+    }
+
+    private static void WriteAssembly(PacketWriter writer, AssemblyView? assembly)
+    {
+        writer.Write(assembly != null);
+        if (assembly == null)
+        {
+            return;
+        }
+
+        WriteMotion(writer, assembly.Open);
+        WriteMotion(writer, assembly.Law);
+        WriteNames(writer, assembly.Laws);
+        writer.WriteCount(assembly.Votes.Count);
+        foreach (VoteView vote in assembly.Votes)
+        {
+            writer.Write(vote.Side);
+            writer.Write(vote.IsYes);
+        }
+
+        writer.WriteCount(assembly.Called.Count);
+        foreach (SideId side in assembly.Called)
+        {
+            writer.Write(side);
+        }
+
+        writer.WriteCount(assembly.Breaches.Count);
+        foreach (BreachView breach in assembly.Breaches)
+        {
+            writer.Write(breach.Side);
+            writer.Write(breach.Times);
+        }
+    }
+
+    private static AssemblyView? ReadAssembly(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        MotionView? open = ReadMotion(reader);
+        MotionView? law = ReadMotion(reader);
+        ValueList<DefinitionId> laws = ReadNames(reader);
+        var votes = new VoteView[reader.ReadCount()];
+        for (int i = 0; i < votes.Length; i++)
+        {
+            votes[i] = new VoteView(reader.ReadSide(), reader.ReadBool());
+        }
+
+        var called = new SideId[reader.ReadCount()];
+        for (int i = 0; i < called.Length; i++)
+        {
+            called[i] = reader.ReadSide();
+        }
+
+        var breaches = new BreachView[reader.ReadCount()];
+        for (int i = 0; i < breaches.Length; i++)
+        {
+            breaches[i] = new BreachView(reader.ReadSide(), reader.ReadInt32());
+        }
+
+        return new AssemblyView(open, law, laws, [.. votes], [.. called], [.. breaches]);
+    }
+
+    private static void WriteMotion(PacketWriter writer, MotionView? motion)
+    {
+        writer.Write(motion != null);
+        if (motion != null)
+        {
+            writer.Write(motion.Law);
+            writer.Write(motion.By);
+            writer.Write(motion.Named);
+            writer.Write(motion.SecondsLeft != null);
+            writer.Write(motion.SecondsLeft ?? 0f);
+        }
+    }
+
+    private static MotionView? ReadMotion(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        MotionView motion = new(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide(), null);
+        bool isTimed = reader.ReadBool();
+        float seconds = reader.ReadSingle();
+        return isTimed ? motion with { SecondsLeft = seconds } : motion;
     }
 
     private static void WriteEars(PacketWriter writer, ValueList<EarView> ears)

@@ -29,6 +29,9 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>On for what gives back all it cost when it is taken apart.</summary>
     [Export] public bool PacksUp { get; set; }
 
+    /// <summary>On for a table where all Sides are called to a vote.</summary>
+    [Export] public bool HoldsAssembly { get; set; }
+
     /// <summary>For a charge that blows up rocks; null for any other building.</summary>
     [Export] public RockChargeDefinition? RockCharge { get; set; }
 
@@ -49,5 +52,6 @@ public sealed partial class KnowHowDefinition : Resource
         Border = BorderReach > 0f ? new BorderRecord(BorderReach, BorderQuietSeconds) : null,
         PostPlaces = PostPlaces,
         PacksUp = PacksUp,
+        HoldsAssembly = HoldsAssembly,
     };
 }

@@ -61,6 +61,9 @@ public sealed record MatchOrder(
     public SideId EarOwner => (SideId)(Value & ((1 << HolderShift) - 1));
     public Statecraft.EarStory Story => new((Statecraft.EarStoryKind)((Value >> HolderShift) & byte.MaxValue), Definition, Value >> StoryAmountShift);
 
+    /// <summary>The Side that the law of a CallAssembly order is against; null for none.</summary>
+    public SideId? Named => Value > 0 ? (SideId)(Value - 1) : null;
+
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
 
@@ -465,6 +468,13 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="side"/> opens its Market Post <paramref name="building"/> to all, or closes it to them.</summary>
     public static MatchOrder SetPort(SideId side, EntityId building, bool opens) => ForBuilding(MatchOrderKind.SetPort, side, building, opens ? 1 : 0);
+
+    /// <summary><paramref name="side"/> calls all to a vote on <paramref name="law"/> at its <paramref name="building"/>, against <paramref name="named"/> if the law is against somebody.</summary>
+    public static MatchOrder CallAssembly(SideId side, EntityId building, DefinitionId law, SideId? named = null) =>
+        ForBuilding(MatchOrderKind.CallAssembly, side, building, named is SideId against ? (int)against + 1 : 0) with { Definition = law };
+
+    /// <summary><paramref name="side"/> votes on the law that is put to all.</summary>
+    public static MatchOrder Vote(SideId side, bool isYes) => new(MatchOrderKind.Vote, side, Array.Empty<EntityId>(), Value: isYes ? 1 : 0);
 
     /// <summary>The ear that <paramref name="owner"/> has in <paramref name="building"/> of <paramref name="side"/> tells <paramref name="story"/> from now on.</summary>
     public static MatchOrder TellEar(SideId side, EntityId building, SideId owner, Statecraft.EarStory story) =>

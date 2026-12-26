@@ -10,6 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Statecraft;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using NexusClash.Ui.Hud.Research;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -44,7 +45,39 @@ public static class StatecraftActions
                 : new BarAction("Open the port", "Any two other Sides can trade here with each other, and one piece in ten stays with you. Nobody can hurt or rob anybody in the circle, and neither can you.", MatchOrder.SetPort(building.Side, building.Id, opens: true)));
         }
 
+        if (controls && match.EffectOf<CallAssembly>(building.Side) != null && building.IsUnderConstruction != true && match.Definitions!.GetBuilding(building.Definition).KnowHow?.HoldsAssembly == true)
+        {
+            AddLaws(actions, building, match);
+        }
+
         return actions;
+    }
+
+    private static void AddLaws(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        if (match.LastView?.Assembly is not AssemblyView assembly)
+        {
+            return;
+        }
+
+        string? warning = assembly.Open != null ? "One vote at a time" : match.LastView.Weather is { Phase: WeatherPhase.Storm } ? "Not in a Storm"
+            : assembly.Called.Contains(building.Side) ? "You have called one vote already: again after the next Storm" : null;
+        foreach (LawDefinition law in match.Config.TechnologyEffect<CallAssemblyDefinition>()?.Laws ?? [])
+        {
+            DefinitionId id = new(law.Id);
+            if (!assembly.Laws.Contains(id))
+            {
+                continue;
+            }
+
+            SideId?[] against = law.NamesSide
+                ? [.. match.LastView.Sides.Select(each => each.Side).Where(side => match.TeamOf(side) != match.TeamOf(building.Side) && !match.LastView.Outcome.IsDefeated(side)).Select(side => (SideId?)side)]
+                : [null];
+            foreach (SideId? named in against)
+            {
+                actions.Add(new BarAction(LawText.NameOf(law, named), $"{LawText.Of(law, named)} All Sides vote, and it holds until the next Storm, for you too.", MatchOrder.CallAssembly(building.Side, building.Id, id, named)) { Warning = warning });
+            }
+        }
     }
 
     private static void AddEar(List<BarAction> actions, BuildingView building, MatchController match, SideId side, BuyEars rule)

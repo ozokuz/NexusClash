@@ -162,6 +162,15 @@ public sealed partial class Match
 
             unit.Mover.Stop(this);
             NoteRobbery(theft.Building);
+            if (_fleet?.Find(theft.Building) is Carts.CartState robbed)
+            {
+                NoteHarmOnRoad(unit.Side, robbed.Side);
+            }
+            else if (_buildingsById.TryGetValue(theft.Building, out BuildingState? post) && Definitions.GetBuilding(post.Definition).Shelf != null)
+            {
+                NoteHarmOnRoad(unit.Side, post.Side);
+            }
+
             theft.Phase = StealingPhase.Robbing;
             theft.Seconds = 0f;
         }

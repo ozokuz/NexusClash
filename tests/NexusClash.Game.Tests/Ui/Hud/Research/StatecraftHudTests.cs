@@ -12,6 +12,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Ui.Hud.Statecraft;
 using NexusClash.World;
 using NexusClash.World.Statecraft;
 using static GdUnit4.Assertions;
@@ -65,6 +66,25 @@ public sealed class StatecraftHudTests
         AssertThat(Ports.Shown).ContainsExactly(post.Id);
         Press(post, "Close the port");
         AssertThat(Ports.Shown).IsEmpty();
+    }
+
+    [TestCase]
+    public void AVoteIsCalledAtTheTableAndAnsweredOnTheCard()
+    {
+        Begin("the_assembly");
+        Building table = Add(SideId.Cyan, "assembly_table");
+        AssertThat(_nav.Hud!.AssemblyCard.Visible).IsFalse();
+        Press(table, "No attacks on roads");
+        AssemblyCard card = _nav.Hud.AssemblyCard;
+        card.Refresh();
+        AssertThat(card.LawName).IsEqual("No attacks on roads");
+        AssertThat(card.VotesText).IsEqual("Yes: Cyan");
+        AssertThat(card.YesButton.Disabled).IsTrue();
+        card.NoButton.InvokeClick();
+        _match.RunTicks(1);
+        card.Refresh();
+        AssertThat(card.VotesText).IsEqual("No: Cyan");
+        AssertThat(UiTestHelper.FindAllOfType<AssemblyVisuals>(table).Single().ShowsLaw).IsTrue();
     }
 
     private void Press(Building building, string text)

@@ -830,6 +830,9 @@ public enum OrderRejection : ushort
     /// <summary>It is in the circle of a port, where nobody does harm.</summary>
     InFreePort = 743,
 
+    /// <summary>Nobody votes on anything now, or no vote can be called: another is open, or the Storm is on.</summary>
+    NoVoteNow = 744,
+
     /// <summary>Enemy fighters stand in the circle of that Market Post, or somebody has just hit it.</summary>
     FightersAtPort = 747,
 

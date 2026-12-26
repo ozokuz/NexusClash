@@ -24,19 +24,36 @@ public static class StatecraftText
     };
 
     /// <summary>What a notice says of <paramref name="news"/>, which everybody hears.</summary>
-    public static string News(StatecraftNews news, bool isMine)
+    public static string News(StatecraftNews news, bool isMine, MatchConfig config)
     {
         string who = isMine ? "You" : SideNames.Of(news.Side);
+        string law = news.About is DefinitionId about && LawText.Find(about, config) is { } found ? LawText.NameOf(found, news.Other) : string.Empty;
         return news.What switch
         {
             StatecraftNewsKind.PortOpened => $"{who} {(isMine ? "have" : "has")} opened a port for all: nobody does harm there",
+            StatecraftNewsKind.VoteCalled => $"{who} {(isMine ? "call" : "calls")} all to a vote: {law}",
+            StatecraftNewsKind.LawPassed => $"It is law until the next Storm: {law}",
+            StatecraftNewsKind.LawRefused => $"It is no law: {law}",
+            StatecraftNewsKind.LawEnded => $"The law is over: {law}",
+            StatecraftNewsKind.LawBroken => $"{who} broke the law: {law}",
             _ => isMine ? "Your port is closed" : $"The port of {who} is closed",
         };
     }
 
     /// <summary>One line for each thing there is to say about <paramref name="building"/>, which may be a rival's or only be remembered.</summary>
     public static string Of(BuildingView building, MatchController match) =>
-        string.Join("\n", new[] { PortAt(building, match), EarsAt(building, match) }.Where(line => line.Length > 0));
+        string.Join("\n", new[] { PortAt(building, match), LawAt(building, match), EarsAt(building, match) }.Where(line => line.Length > 0));
+
+    private static string LawAt(BuildingView building, MatchController match)
+    {
+        if (match.LastView?.Assembly is not AssemblyView assembly || match.Definitions?.GetBuilding(building.Definition).KnowHow?.HoldsAssembly != true)
+        {
+            return string.Empty;
+        }
+
+        return assembly.Open is MotionView open ? $"All vote: {LawText.NameOf(open, match.Config)}"
+            : assembly.Law is MotionView law ? $"The law: {LawText.NameOf(law, match.Config)}" : "No law is in force";
+    }
 
     private static string PortAt(BuildingView building, MatchController match) => match.LastView?.Ports.Any(port => port.Building == building.Id) == true
         ? "A free port: any two Sides trade here, one piece in ten stays, and nobody does harm in the circle" : string.Empty;

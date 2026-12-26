@@ -273,6 +273,7 @@ public sealed partial class Match
             if (DamageUnit(target, toHp))
             {
                 NotePullerKilled(attacker, pulled);
+                NoteHarmOnRoad(pulled == null ? null : attacker, unit.Side);
                 NoteDefeated(attacker, unit);
                 RewardDefeat(source, unit);
             }

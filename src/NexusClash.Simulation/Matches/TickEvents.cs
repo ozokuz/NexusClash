@@ -157,9 +157,24 @@ public enum StatecraftNewsKind : byte
 
     /// <summary>It is none any more: closed, taken or gone.</summary>
     PortClosed = 1,
+
+    /// <summary>The Side calls all to a vote on a law.</summary>
+    VoteCalled = 2,
+
+    /// <summary>What it called them for is law now.</summary>
+    LawPassed = 3,
+
+    /// <summary>There weren't enough votes for it, or the vote came to nothing.</summary>
+    LawRefused = 4,
+
+    /// <summary>The law holds no longer.</summary>
+    LawEnded = 5,
+
+    /// <summary>The Side broke the law that is in force.</summary>
+    LawBroken = 6,
 }
 
-/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs). Everybody hears of it.</summary>
+/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs, Match.Assembly.cs). Everybody hears of it.</summary>
 /// <param name="Other">The Side it is about; null for none.</param>
 /// <param name="About">What it is about, by id; null for nothing.</param>
 public sealed record StatecraftNews(long Tick, SideId Side, Vector3 Position, StatecraftNewsKind What, SideId? Other, DefinitionId? About)

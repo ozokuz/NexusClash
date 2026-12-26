@@ -230,6 +230,7 @@ public static partial class Observer
             Borders = BordersFor(match, side),
             Ears = EarsFor(match, Mine),
             Ports = PortsFor(match, side),
+            Assembly = AssemblyOf(match),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Links = LinksFor(match, side),

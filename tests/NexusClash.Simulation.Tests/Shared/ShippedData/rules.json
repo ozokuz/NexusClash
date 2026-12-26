@@ -1445,6 +1445,18 @@
       "KnowHow": {
         "Link": { "Kind": "Pipe", "Load": 2, "Longest": 70, "DigSecondsPerMetre": 4, "Goods": ["water", "gas", "mana", "grain"] }
       }
+    },
+    {
+      "Id": "assembly_table",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "planks": 40, "stone": 40, "glass": 8 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 400,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "KnowHow": { "HoldsAssembly": true }
     }
   ],
   "Recipes": [
@@ -4061,6 +4073,52 @@
               }
             ],
             "Effects": [{ "$type": "OpenPorts", "Reach": 7, "KeepsPercent": 10, "QuietSeconds": 20 }]
+          },
+          {
+            "Id": "the_assembly",
+            "Branch": "Statecraft",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["envoys", "paid_ears"],
+            "Breakthrough": [
+              {
+                "Kind": "LeadRenown",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "TradeGood",
+                "Amount": 4,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              { "$type": "OpenContent", "Content": ["assembly_table"] },
+              {
+                "$type": "CallAssembly",
+                "Laws": [
+                  { "Id": "safe_roads", "Effects": [{ "$type": "KeepRoadsSafe" }], "NamesSide": false },
+                  { "Id": "no_trade", "Effects": [{ "$type": "ShunSide" }], "NamesSide": true },
+                  { "Id": "shared_food", "Effects": [{ "$type": "ShareTables" }], "NamesSide": false },
+                  { "Id": "empty_roads", "Effects": [{ "$type": "LimitCarts", "Most": 6 }], "NamesSide": false },
+                  { "Id": "dig_on", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 400 }], "NamesSide": false }
+                ],
+                "VoteSeconds": 45,
+                "CycleSeconds": 600,
+                "BreachSeconds": 60
+              }
+            ]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -4284,7 +4342,8 @@
         "cliff_hoist",
         "hoist_foot",
         "balloon_mast",
-        "pipe_end"
+        "pipe_end",
+        "assembly_table"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

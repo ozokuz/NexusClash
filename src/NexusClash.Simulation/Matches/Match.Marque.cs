@@ -121,6 +121,7 @@ public sealed partial class Match
             if (!cart.IsHeldUp)
             {
                 NoteRobbery(cart.Id);
+                NoteHarmOnRoad(unit.Side, cart.Side);
             }
 
             theft.Phase = StealingPhase.Taking;

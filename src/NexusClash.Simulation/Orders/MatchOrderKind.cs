@@ -413,6 +413,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Market Post Target is a port for all from now on (Value 1), or no more (0).</summary>
     SetPort = 443,
+
+    /// <summary>At Target the Side calls all to a vote on law Definition, against the Side in Value (as its number and one; 0 for none).</summary>
+    CallAssembly = 444,
+
+    /// <summary>The Side votes on what is open: Value 1 for yes, 0 for no.</summary>
+    Vote = 445,
 }
 
 /// <summary>

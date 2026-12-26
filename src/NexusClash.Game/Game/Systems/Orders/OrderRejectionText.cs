@@ -65,7 +65,7 @@ public static class OrderRejectionText
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
                     or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
-                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools or MatchOrderKind.SetPort
+                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
@@ -329,11 +329,14 @@ public static class OrderRejectionText
             OrderRejection.NotAConvoy => "Only a convoy can be escorted: have the Carts of its line leave together first",
             OrderRejection.ConvoyTooLong => "That many Carts can't go as one convoy: take some off the line first",
             OrderRejection.AlreadyRushed when kind == MatchOrderKind.CallLevy => "They have fought once already: ring again after the next Storm",
+            OrderRejection.AlreadyRushed when kind == MatchOrderKind.CallAssembly => "You have called one vote already: again after the next Storm",
             OrderRejection.AlreadyRushed => "You have had your Rush Order: ring again after the next Storm",
             OrderRejection.NeedsTechnology => "You need to study something first for that",
             OrderRejection.OnlyInTheCalm => "That can only be changed in the Calm",
             OrderRejection.NothingToHear => "Nobody there could tell you anything",
             OrderRejection.InFreePort => "It is in a free port, or your people are: nobody does harm there",
+            OrderRejection.NoVoteNow when kind == MatchOrderKind.Vote => "Nobody votes on anything now",
+            OrderRejection.NoVoteNow => "One vote at a time, and none in a Storm",
             OrderRejection.FightersAtPort => "Not while other Sides' fighters are in the circle or it was just shot at",
             OrderRejection.CannotTakeCart => "Broken: nobody can drive it away",
             OrderRejection.TooManyEars => "You pay for as many ears as you can",
@@ -368,7 +371,7 @@ public static class OrderRejectionText
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
             or MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory
             or MatchOrderKind.NameMaster or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
-            or MatchOrderKind.SearchForEars or MatchOrderKind.TellEar => "Cannot control an enemy building",
+            or MatchOrderKind.SearchForEars or MatchOrderKind.TellEar or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

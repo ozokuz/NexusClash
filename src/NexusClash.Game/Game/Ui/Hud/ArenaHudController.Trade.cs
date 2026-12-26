@@ -1,21 +1,24 @@
 using Godot;
 using NexusClash.Match;
+using NexusClash.Ui.Hud.Statecraft;
 using NexusClash.Ui.Hud.Trade;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Offers in the HUD: the button and the panel where the player makes them, and the card of an offer to the player. The panel stands where the selection does, so one closes the other.</summary>
+/// <summary>Offers in the HUD: the button and the panel where the player makes them, and the card of an offer to the player, with that of a vote all are called to below it. The panel stands where the selection does, so one closes the other.</summary>
 public sealed partial class ArenaHudController
 {
     private const float TradeMargin = 14f;
 
     [Export] private TradePanel _trade = null!;
     [Export] private OfferCard _offerCard = null!;
+    [Export] private AssemblyCard _assemblyCard = null!;
     [Export] private UiButton _tradeButton = null!;
 
     public TradePanel Trade => _trade;
     public OfferCard OfferCard => _offerCard;
+    public AssemblyCard AssemblyCard => _assemblyCard;
     public UiButton TradeButton => _tradeButton;
 
     private void MakeRoomForTrade()
@@ -41,6 +44,7 @@ public sealed partial class ArenaHudController
     {
         _trade.Bind(match);
         _offerCard.Bind(match);
+        _assemblyCard.Bind(match);
     }
 
     /// <summary>The button is there where anybody trades, and the panel goes when something is selected.</summary>

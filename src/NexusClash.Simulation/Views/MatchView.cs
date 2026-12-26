@@ -71,6 +71,9 @@ public sealed record MatchView(
     /// <summary>The open ports the viewer's Team knows of, in the order they opened.</summary>
     public ValueList<PortView> Ports { get; init; } = [];
 
+    /// <summary>What all vote on, and the law; null where nobody can call a vote.</summary>
+    public AssemblyView? Assembly { get; init; }
+
     /// <summary>The ears the viewer's Side pays for, and those it has found in its own buildings, in the order they were bought.</summary>
     public ValueList<EarView> Ears { get; init; } = [];
 
