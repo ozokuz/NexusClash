@@ -63,14 +63,14 @@ public sealed partial class Match
 
     private UnitState AddUnit(SideId side, DefinitionId definition, Vector3 position, float yaw)
     {
-        UnitState unit = new(AllocateId(), side, Definitions.GetUnit(definition), position, yaw);
+        UnitState unit = new(_places, AllocateId(), side, Definitions.GetUnit(definition), position, yaw);
         if (unit.Hero != null)
         {
             HeroOf(side).Take(unit.Id);
         }
 
-        unit.TicksToMeal = FirstMealOf(unit);
-        unit.TicksOfCare = FirstCareOf(unit);
+        unit.TicksToMeal = FirstTicksOf(unit, Mode.People?.MealSeconds ?? 0);
+        unit.TicksOfCare = FirstTicksOf(unit, side == SideId.Neutral || Mode.People == null ? 0 : FactionOf(side).NeedFor(NeedKind.Care)?.Seconds ?? 0);
         unit.Air = NewTankOf(unit);
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
@@ -310,7 +310,7 @@ public sealed partial class Match
             }
         }
 
-        if (unit.CanWork && unit.Meal == null)
+        if (unit.CanWork && unit.NeedTrip == null)
         {
             TickStakeErrand(unit);
             TickRoadWork(unit);
@@ -561,11 +561,12 @@ public sealed partial class Match
         walker.Walk(ref count);
         if (walker.IsReading)
         {
+            _places.Change();
             _units.Clear();
             _unitsById.Clear();
             for (int i = 0; i < count; i++)
             {
-                UnitState unit = new();
+                UnitState unit = new(_places);
                 unit.Walk(walker);
                 _units.Add(unit);
                 _unitsById.Add(unit.Id, unit);

@@ -93,7 +93,7 @@ public sealed partial class Match
         bool any = false;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && IsOfCrew(unit) && CrewMemberOf(building, unit.Definition) != null)
+            if (unit.Inside == building.Id && unit.IsOfCrew && CrewMemberOf(building, unit.Definition) != null)
             {
                 if (!IsRestingIn(building, unit))
                 {
@@ -178,14 +178,11 @@ public sealed partial class Match
             building.Works.WalkWorkshop(walker);
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                int ticks = unit.TicksToRest;
-                walker.Walk(ref ticks);
-                unit.TicksToRest = ticks;
-            }
+            int ticks = unit.TicksToRest;
+            walker.Walk(ref ticks);
+            unit.TicksToRest = ticks;
         }
     }
 }

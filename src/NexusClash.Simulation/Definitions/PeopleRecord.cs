@@ -24,6 +24,9 @@ public sealed record PeopleRecord
     /// <summary>How long it stands and eats, in seconds.</summary>
     public float EatSeconds { get; init; }
 
+    /// <summary>For how long a post with one place still counts as manned while its keeper is out for a meal or for care, in seconds.</summary>
+    public int KeeperAwaySeconds { get; init; }
+
     /// <summary>The share of a Side's Workers that may leave their work for a meal at the same time.</summary>
     public float AtTableShare { get; init; }
 
@@ -32,6 +35,9 @@ public sealed record PeopleRecord
 
     /// <summary>For how long the meals in store have to last before the Side is told to do something, in seconds.</summary>
     public int LowFoodSeconds { get; init; }
+
+    /// <summary>With fewer Workers than this a Side gets newcomers also when it has no meal in store: without anybody to cook or gather it could never get one again.</summary>
+    public int WorkersWithoutMeal { get; init; }
 
     /// <summary>What makes a meal at home beside what a Faction's fighters carry. It is eaten first, so that the rest is left for the Packs.</summary>
     public GoodAmounts FreshFood { get; init; } = [];
@@ -77,4 +83,8 @@ public sealed record HomeUpgradeRecord
 
     /// <summary>How many of those who live there stay inside in a Storm, in place of going to a Shelter.</summary>
     public int ShelterPlaces { get; init; }
+
+    /// <summary>How many comforts a Side has more, and how many its people expect more, once a big enough share of its homes is made this (<see cref="MoodRecord.HomesPercent"/>).</summary>
+    public int ComfortsGiven { get; init; }
+    public int ComfortsExpected { get; init; }
 }

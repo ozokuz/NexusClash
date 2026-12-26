@@ -407,15 +407,12 @@ public sealed partial class Match
             building.WalkMending(walker);
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            unit.WalkPack(walker);
+            if (walker.IsReading)
             {
-                unit.WalkPack(walker);
-                if (walker.IsReading)
-                {
-                    unit.Weapon?.TakeStick(Definitions.GetUnit(unit.Definition).Weapon?.Stick);
-                }
+                unit.Weapon?.TakeStick(Definitions.GetUnit(unit.Definition).Weapon?.Stick);
             }
         }
     }

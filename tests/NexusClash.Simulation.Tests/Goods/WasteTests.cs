@@ -137,20 +137,20 @@ public sealed class WasteTests
     }
 
     [Fact]
-    public void ABotMarksAHeapBeforeItsHqTakesNoMoreWaste()
+    public void ABotMarksOneHeapBeforeItsHqTakesNoMoreWasteAndItsHaulersFillIt()
     {
-        Match match = TestColonies.Begin(haulers: 0);
+        Match match = TestColonies.Begin(haulers: 2);
         EntityId hq = TestColonies.HqOf(match);
         MatchRunner runner = new(match, [new MatchBot(SideId.Cyan)], record: false);
         runner.Run(10 * TickRate.TicksPerSecond);
         Assert.DoesNotContain(match.Buildings, building => building.Definition == _heap);
 
-        match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(_slag, WasteShareOf(match, hq) - 10)]);
-        runner.Run(90 * TickRate.TicksPerSecond);
+        // So much that the HQ has room again once one heap is full.
+        match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(_slag, WasteShareOf(match, hq) * 4 / 5)]);
+        runner.Run(150 * TickRate.TicksPerSecond);
 
-        // Nobody hauls here: the heap would be full by now, and the next one marked.
-        Assert.Single(match.Buildings, building => building.Definition == _heap);
-        Assert.True(match.Stores!.HasHeapFor(hq, match.Stores.IndexOf(_slag)));
+        BuildingState heap = Assert.Single(match.Buildings, building => building.Definition == _heap);
+        Assert.True(TestColonies.In(match, heap.Id, StoreRole.Heap)[_slag] > 0, "Nobody brought anything there.");
     }
 
     private static int WasteShareOf(Match match, EntityId depot)

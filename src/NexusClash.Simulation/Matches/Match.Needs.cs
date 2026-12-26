@@ -53,16 +53,13 @@ public sealed partial class Match
         int robots = 0;
         int flat = 0;
         int shortest = int.MaxValue;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit.IsAlive && unit.Battery is BatteryState battery)
             {
-                if (unit.Side == side && unit.IsAlive && unit.Battery is BatteryState battery)
-                {
-                    robots++;
-                    flat += battery.IsFlat ? 1 : 0;
-                    shortest = SimMath.Min(shortest, Definitions.GetUnit(unit.Definition).Battery?.WorkSeconds ?? shortest);
-                }
+                robots++;
+                flat += battery.IsFlat ? 1 : 0;
+                shortest = SimMath.Min(shortest, Definitions.GetUnit(unit.Definition).Battery?.WorkSeconds ?? shortest);
             }
         }
 

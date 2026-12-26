@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -473,6 +474,23 @@ public sealed partial class Match
     {
         nearest = NearestBuilding(unit, building => IsOpenForGoods(building.Id) && counts(building.Id), withWay: false, out _, out _);
         return nearest != null;
+    }
+
+    /// <summary>The one of <paramref name="places"/> that is nearest by what <paramref name="metres"/> says, the first of equally near ones; null when it says null, which rules one out, to all.</summary>
+    private static T? NearestOf<T>(IEnumerable<T> places, System.Func<T, float?> metres)
+        where T : class
+    {
+        T? nearest = null;
+        float closest = float.PositiveInfinity;
+        foreach (T place in places)
+        {
+            if (metres(place) is float distance && distance < closest)
+            {
+                (nearest, closest) = (place, distance);
+            }
+        }
+
+        return nearest;
     }
 
     /// <summary>

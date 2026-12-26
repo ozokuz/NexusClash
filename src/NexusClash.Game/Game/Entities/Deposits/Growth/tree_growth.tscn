@@ -5,8 +5,14 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_sapling_planted.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_young.glb" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_half_grown.glb" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Deposits/Growth/TreeGrowth.cs" id="6"]
 
-[node name="TreeGrowth" type="Node3D"]
+[node name="TreeGrowth" type="Node3D" node_paths=PackedStringArray("_sapling", "_saplingPlanted", "_young", "_halfGrown")]
+script = ExtResource("6")
+_sapling = NodePath("Sapling")
+_saplingPlanted = NodePath("SaplingPlanted")
+_young = NodePath("Young")
+_halfGrown = NodePath("HalfGrown")
 
 [node name="Stump" parent="." instance=ExtResource("1")]
 

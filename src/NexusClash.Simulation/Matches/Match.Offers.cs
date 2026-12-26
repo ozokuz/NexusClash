@@ -128,8 +128,7 @@ public sealed partial class Match
             return OrderRejection.CannotBeKept;
         }
 
-        BeginLodging(book, from, card.Terms);
-        BeginDeal(book, rules, from, card.Terms);
+        BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
         EndOffer(book, card, OfferEnd.Accepted);
         return OrderRejection.None;
     }
@@ -255,7 +254,7 @@ public sealed partial class Match
             return OrderRejection.LacksOffered;
         }
 
-        if (RoutePlanOf(from, terms.To, gives, asks) is not (SideId driver, EntityId place))
+        if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place))
         {
             return OrderRejection.NeedsMarketPost;
         }
@@ -266,24 +265,9 @@ public sealed partial class Match
             : OrderRejection.None;
     }
 
-    /// <summary>Whose Carts drive for such a deal, and where to; null when it takes a Market Post and neither has one. Whoever has the Market Post waits there for the other; when both do, the one who made the offer drives.</summary>
-    private (SideId Driver, EntityId Place)? RoutePlanOf(SideId from, SideId to, GoodAmount? gives, GoodAmount? asks)
-    {
-        if (gives != null && asks != null)
-        {
-            EntityId post = NearestPlaceFor(from, to, forTrade: true);
-            if (!post.IsNone)
-            {
-                return (from, post);
-            }
-
-            post = NearestPlaceFor(to, from, forTrade: true);
-            return post.IsNone ? null : (to, post);
-        }
-
-        (SideId driver, SideId host) = gives != null ? (from, to) : (to, from);
-        return (driver, NearestPlaceFor(driver, host, forTrade: false));
-    }
+    /// <summary>Whose Carts drive for a deal on <paramref name="terms"/>, and where to; null when nobody's do (<see cref="OfferTerms.DriverFrom"/>).</summary>
+    private (SideId Driver, EntityId Place)? RoutePlanOf(SideId from, OfferTerms terms) => terms.DriverFrom(from, HasMarketPost) is not SideId driver ? null
+        : (driver, NearestPlaceFor(driver, driver == from ? terms.To : from, forTrade: OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null));
 
     /// <summary>The Market Post of <paramref name="host"/>, or its Depot, nearest to the HQ of <paramref name="driver"/>, one with a road between before any without; none when it has none.</summary>
     private EntityId NearestPlaceFor(SideId driver, SideId host, bool forTrade)
@@ -326,18 +310,14 @@ public sealed partial class Match
     }
 
     /// <summary>Whose Carts would drive for <paramref name="card"/>; null for one without Goods, or while neither has a Market Post for it.</summary>
-    internal SideId? DriverOf(OfferCard card)
-    {
-        GoodAmount? gives = OfferTerms.GoodOf(card.Terms.Gives);
-        GoodAmount? asks = OfferTerms.GoodOf(card.Terms.Asks);
-        return card.From is SideId from && (gives ?? asks) != null ? RoutePlanOf(from, card.Terms.To, gives, asks)?.Driver : null;
-    }
+    internal SideId? DriverOf(OfferCard card) => card.From is SideId from ? card.Terms.DriverFrom(from, HasMarketPost) : null;
 
+    /// <summary>True when <paramref name="side"/> has a Market Post that is open for Carts.</summary>
     internal bool HasMarketPost(SideId side)
     {
         foreach (BuildingStores at in _stores?.Buildings ?? [])
         {
-            if (at.Side == side && at.Counter != null)
+            if (at.Side == side && at.Counter != null && IsOpenForGoods(at.Building))
             {
                 return true;
             }

@@ -56,6 +56,7 @@ public static partial class Observer
         bool Mine(SideId owner) => seat == null || match.Control.MayOrder(seat.Value, owner);
         TeamFog? teamFog = side is SideId own && fog.Enabled ? fog.TeamOf(own) : null;
         using FogOfWar.StillScope still = fog.WhileNothingMoves();
+        using Match.CountScope counts = match.CountNewcomersOnce();
 
         SideId? trader = TraderOf(match, seat);
         List<SideView> sides = new();
@@ -469,11 +470,11 @@ public static partial class Observer
             return atPost;
         }
 
-        if (unit.Meal is MealTrip meal)
+        if (unit.NeedTrip is NeedTrip trip)
         {
-            return meal.IsForCare
-                ? new UnitActivity(meal.IsEating ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(meal.At))
-                : new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
+            return trip.Need == NeedKind.Care
+                ? new UnitActivity(trip.IsServed ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(trip.At))
+                : new UnitActivity(trip.IsServed ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(trip.At));
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

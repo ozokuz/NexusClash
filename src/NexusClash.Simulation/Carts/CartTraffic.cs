@@ -75,9 +75,6 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         }
     }
 
-    /// <summary>Which Carts the Weather lets go nowhere; null when all may. The match sets it before each tick, so it is no state.</summary>
-    public Func<CartState, bool>? StandsStill { get; set; }
-
     /// <summary>What the Weather made of the roads; null while they are dry. The match sets it before each tick, so it is no state.</summary>
     public MudRecord? Mud { get; set; }
 
@@ -88,14 +85,15 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// One tick: every Cart that can drive goes on towards the last place it holds, then those that need the next one ask for it, in the
     /// order of <see cref="ComesFirst"/>. Calls <paramref name="passed"/> with each one that enters a crossing, before it forgets how long it stood.
     /// </summary>
-    public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed)
+    /// <param name="standsStill">Which Carts go nowhere in this Weather; null when all may.</param>
+    public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed, Func<CartState, bool>? standsStill = null)
     {
         ForgetClaims();
         _asking.Clear();
         foreach (CartState cart in carts)
         {
             cart.Behind = cart.BehindRobot = EntityId.None;
-            if (!cart.CanDrive || cart.Route.Count == 0 || StandsStill?.Invoke(cart) == true)
+            if (!cart.CanDrive || cart.Route.Count == 0 || standsStill?.Invoke(cart) == true)
             {
                 continue;
             }

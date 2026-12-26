@@ -28,6 +28,10 @@ public sealed partial class OffersDefinition : Resource
     /// <summary>How much a Bot wants to get for what it gives, in thousandths of what that is worth to it.</summary>
     [Export] public int BotGainPerMille { get; set; }
 
+    /// <summary>How many times its price a Good is worth to a Bot whose people miss it or lack food, and one that they walked out for.</summary>
+    [Export] public int BotMissedFactor { get; set; } = 1;
+    [Export] public int BotWishFactor { get; set; } = 1;
+
     public OffersRecord ToRecord() => new()
     {
         AnswerSeconds = AnswerSeconds,
@@ -39,5 +43,7 @@ public sealed partial class OffersDefinition : Resource
         WayHomeSeconds = WayHomeSeconds,
         GrudgeSeconds = GrudgeSeconds,
         BotGainPerMille = BotGainPerMille,
+        BotMissedFactor = BotMissedFactor,
+        BotWishFactor = BotWishFactor,
     };
 }
