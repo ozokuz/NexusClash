@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Victory;
@@ -28,6 +29,24 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
     [Export] public LogisticsKind Logistics { get; set; }
 
+    /// <summary>How big trays and Depots are; null for a mode where each Side has a Stockpile.</summary>
+    [Export] public LocalStoresDefinition? Stores { get; set; }
+
+    /// <summary>The roads one can build in it; null for a mode without any.</summary>
+    [Export] public RoadsDefinition? Roads { get; set; }
+
+    /// <summary>The Carts that drive on them; null for a mode without any.</summary>
+    [Export] public CartsDefinition? Carts { get; set; }
+
+    /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
+    [Export] public PowerDefinition? Power { get; set; }
+
+    /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
+    [Export] public WorkshopsDefinition? Workshops { get; set; }
+
+    /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
+
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     [Export] public float RecipeSwitchSeconds { get; set; }
 
@@ -39,6 +58,9 @@ public sealed partial class MatchModeDefinition : Resource
 
     /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them. A Resource Station is only offered where the Map has its Raw resource.</summary>
     [Export] public string[] Buildings { get; set; } = [];
+
+    /// <summary>The pages of the build bar, in the order of their keys, for a mode with more buildings than keys. A building goes on the first one that holds it, or on the first of all.</summary>
+    [Export] public BuildPageDefinition[] BuildPages { get; set; } = [];
 
     /// <summary>How living Deposits grow back and steady ones give; null when every Deposit runs out.</summary>
     [Export] public DepositGrowthDefinition? DepositGrowth { get; set; }
@@ -57,6 +79,12 @@ public sealed partial class MatchModeDefinition : Resource
         Id = new DefinitionId(Id),
         Victory = Victory,
         Logistics = Logistics,
+        Stores = Stores?.ToRecord(),
+        Roads = Roads?.ToRecord(),
+        Carts = Carts?.ToRecord(),
+        Power = Power?.ToRecord(),
+        Workshops = Workshops?.ToRecord(),
+        OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,
         Economy = Economy?.ToRecord(),

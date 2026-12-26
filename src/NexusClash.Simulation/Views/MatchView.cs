@@ -47,8 +47,35 @@ public sealed record MatchView(
     /// <summary>The Final Calls, the buyouts so far and the Closing Bell, which everyone knows; null in a Match mode without buyouts.</summary>
     public BuyoutsView? Buyouts { get; init; }
 
+    /// <summary>The stall that sells Schemes, which everyone sees alike; null in a Match mode without one.</summary>
+    public BackMarketView? BackMarket { get; init; }
+
+    /// <summary>The cards the viewer sees at work or about to be, in the order they were played. None says who played it.</summary>
+    public ValueList<CardView> Cards { get; init; } = [];
+
+    /// <summary>The Tells the viewer can look into; a Spectator gets every one, with the sender.</summary>
+    public ValueList<TellView> Tells { get; init; } = [];
+
+    /// <summary>The Auction House, its lots and who owns which Patent; null in a Match mode without one.</summary>
+    public AuctionHouseView? AuctionHouse { get; init; }
+
+    /// <summary>The forecast and the shock that is on; null in a match without shocks.</summary>
+    public ShocksView? Shocks { get; init; }
+
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
+
+    /// <summary>The roads the viewer's Team has seen, and what it has planned; null in a Match mode without roads.</summary>
+    public RoadsView? Roads { get; init; }
+
+    /// <summary>The Carts the viewer sees, and its Team's lines; null in a Match mode without Carts.</summary>
+    public CartsView? Carts { get; init; }
+
+    /// <summary>
+    /// Roughly where smoke of a running Generator rises out of the Fog, on ground the viewer's Team has explored: not what stands there, how many, or whose.
+    /// None for a spectator, and in a mode without power.
+    /// </summary>
+    public ValueList<System.Numerics.Vector3> Smokes { get; init; } = [];
 
     /// <summary>
     /// What the viewer's Side trades over the fence, is offered or could offer; a Spectator gets every trade offered or running. Nobody else is
@@ -80,16 +107,25 @@ public sealed record MatchView(
         return pile != null;
     }
 
-    /// <summary>True when a Unit or building <paramref name="id"/> is in the view (seen or remembered).</summary>
-    public bool Contains(EntityId id) => TryGetUnit(id, out _) || TryGetBuilding(id, out _);
+    public bool TryGetCart(EntityId id, out CartView cart)
+    {
+        cart = (Carts == null ? null : Find(Carts.Carts, id, static c => c.Id))!;
+        return cart != null;
+    }
 
-    /// <summary>True when Unit or building <paramref name="id"/> is seen now (not only remembered).</summary>
+    /// <summary>True when a Unit, building or Cart <paramref name="id"/> is in the view (seen or remembered).</summary>
+    public bool Contains(EntityId id) => TryGetUnit(id, out _) || TryGetBuilding(id, out _) || TryGetCart(id, out _);
+
+    /// <summary>True when Unit, building or Cart <paramref name="id"/> is seen now (not only remembered).</summary>
     public bool Sees(EntityId id) =>
-        TryGetUnit(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
+        TryGetUnit(id, out _) || TryGetCart(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
 
     /// <summary>True while a cast of <paramref name="ability"/> sends what <paramref name="side"/> has out already to another point, whatever the cooldown (<see cref="DamageStorm.MoveSpeed"/>).</summary>
     public bool CanSendOn(SideId side, AbilityRecord ability) =>
         ability is { Effect: DamageStorm { MoveSpeed: > 0f } } && Areas.Any(area => area.Side == side && area.Ability == ability.Id);
+
+    /// <summary>Whoever <paramref name="side"/> belongs to: itself unless somebody bought it.</summary>
+    public SideId OwnerOf(SideId side) => SideOf(side)?.Owner ?? side;
 
     public SideView? SideOf(SideId side)
     {

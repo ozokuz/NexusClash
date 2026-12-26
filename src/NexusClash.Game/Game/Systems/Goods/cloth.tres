@@ -11,4 +11,5 @@ Step = 1
 Use = "Woven from Fibre. Sewn into Clothes, tents and Cart covers."
 Icon = ExtResource("2")
 BarColor = Color(0.9372549, 0.8941176, 0.7764706, 1)
+Parcel = 1
 HoardWeight = 2

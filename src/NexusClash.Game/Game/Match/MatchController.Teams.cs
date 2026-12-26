@@ -18,7 +18,7 @@ public sealed partial class MatchController
     public IReadOnlyList<SideId> Sides => MatchFormats.Sides(Format);
 
     /// <summary>The Side <paramref name="side"/> is a Branch of, or itself while nobody bought it out.</summary>
-    public SideId OwnerOf(SideId side) => _simulation?.OwnerOf(side) ?? (_lastView is { Buyouts: { Done.Count: > 0 } } view ? view.SideOf(side)?.Owner ?? side : side);
+    public SideId OwnerOf(SideId side) => _simulation?.OwnerOf(side) ?? (_lastView is { Buyouts: { Done.Count: > 0 } } view ? view.OwnerOf(side) : side);
 
     /// <summary>The Team <paramref name="side"/> is on now.</summary>
     public TeamId TeamOf(SideId side) => MatchFormats.TeamOf(Format, OwnerOf(side));
@@ -61,6 +61,9 @@ public sealed partial class MatchController
             return null;
         }
     }
+
+    /// <summary>How trays, Depots and haulers work in the match's mode; null where Goods lie in a Stockpile.</summary>
+    public LocalStoresRecord? StoreRules => Definitions?.ModeOrDefault(Config.Mode).Stores;
 
     /// <summary>What partners may do for each other in the match's mode; null for nothing.</summary>
     public PartnersRecord? PartnerRules => Definitions?.ModeOrDefault(Config.Mode).Economy?.Partners;

@@ -71,10 +71,14 @@ public sealed record SideBoughtOut(long Tick, SideId Side, Vector3 Position, Sid
     : TickEvent(Tick, Side, Position);
 
 /// <summary>
-/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile at its building <paramref name="From"/>, or with a hit on its Unit or building <paramref name="From"/>.
+/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile or stores at its building <paramref name="From"/>, off its Cart <paramref name="From"/>, or with a hit on its Unit or building <paramref name="From"/>.
 /// It is the victim's notice, so it says nothing of who did it: the victim sees the thief when it has it in sight.
 /// </summary>
 public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId From, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Somebody begins to rob <paramref name="Target"/>, a building or Cart of <paramref name="Side"/>: the alert its Team gets before anything is gone. It says nothing of who it is.</summary>
+public sealed record RobberyStarted(long Tick, SideId Side, Vector3 Position, EntityId Target)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>
@@ -82,6 +86,29 @@ public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, Entit
 /// spoiled it. It is the victim's notice, and the first it hears of it.
 /// </summary>
 public sealed record BatchSpoiled(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Card <paramref name="Card"/> begins to work on <paramref name="Side"/>'s <paramref name="Building"/>: the notice its own Team gets. It doesn't say who played it.</summary>
+public sealed record CardStarted(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Card)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><see cref="TickEvent.Side"/> was insured with <paramref name="Card"/> and got <paramref name="Paid"/> as somebody else closed its <paramref name="Building"/>. Only its Team is told.</summary>
+public sealed record ClosingInsured(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Card, Economy.Credits Paid)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// <paramref name="Sender"/> was exposed: it played <paramref name="Scheme"/> on <paramref name="Side"/>, or that found out about one that was on nobody more than others, and pays it <paramref name="Paid"/>. Everybody hears it, so it names no place.
+/// </summary>
+/// <param name="WasCaught">True when a guard caught it and it did nothing.</param>
+public sealed record SchemeExposed(long Tick, SideId Side, Vector3 Position, SideId Sender, DefinitionId Scheme, Economy.Credits Paid, bool WasCaught)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The bell rings: an auction for a Claim, or for <paramref name="Patent"/>, begins. It is nobody's, and everybody hears it.</summary>
+public sealed record AuctionOpened(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> paid <paramref name="Paid"/> for a Claim, or for <paramref name="Patent"/>, and each of its rivals got <paramref name="Share"/>. Everybody hears it.</summary>
+public sealed record AuctionClosed(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent, Economy.Credits Paid, Economy.Credits Share)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
@@ -117,4 +144,12 @@ public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, Enti
 
 /// <summary><paramref name="Side"/>'s Cranked <paramref name="Building"/> reached 0 HP and exploded at <paramref name="Position"/>; what the blast hit has <see cref="EntityDamaged"/> events of its own.</summary>
 public sealed record BuildingExploded(long Tick, SideId Side, Vector3 Position, EntityId Building)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s Accumulator <paramref name="Building"/> was destroyed with power in it, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
+public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What lay in <paramref name="Side"/>'s <paramref name="Building"/> went up in flames when it was destroyed, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
+public sealed record BuildingBurned(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
     : TickEvent(Tick, Side, Position);

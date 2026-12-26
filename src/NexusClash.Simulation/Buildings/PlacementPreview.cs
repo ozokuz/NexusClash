@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Buildings;
@@ -50,7 +51,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        if (record.Buildable && view.SideOf(side) is SideView own && !definitions.GetFaction(own.Faction).CanPlace(definition))
+        if (record.Buildable && purpose != PlacementPurpose.Move && view.SideOf(side) is SideView own && !definitions.GetFaction(own.Faction).CanPlace(definition))
         {
             return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
         }
@@ -122,12 +123,13 @@ public static class PlacementPreview
             return PlacementRejection.InvalidBuildingType;
         }
 
-        if (record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
+        bool isMove = purpose == PlacementPurpose.Move;
+        if (!isMove && record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
         }
 
-        if (CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
+        if (!isMove && CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
         {
             return hero;
         }
@@ -155,7 +157,7 @@ public static class PlacementPreview
                 return PlacementRejection.NearRamp;
             }
 
-            if (!terrain.IsLevelArea(position, halfX, halfZ))
+            if (record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ))
             {
                 return PlacementRejection.UnbuildableGround;
             }
@@ -166,7 +168,7 @@ public static class PlacementPreview
             return PlacementRejection.InFogOfWar;
         }
 
-        foreach (UnitView unit in purpose == PlacementPurpose.Stake ? [] : view.Units)
+        foreach (UnitView unit in purpose == PlacementPurpose.Stake || isMove ? [] : view.Units)
         {
             float r = definitions.GetUnit(unit.Definition).Radius + rules.PlacementUnitClearancePadding;
             float dx = unit.Position.X - SimMath.Clamp(unit.Position.X, position.X - halfX, position.X + halfX);
@@ -197,6 +199,12 @@ public static class PlacementPreview
             {
                 return PlacementRejection.BlockedByBuilding;
             }
+        }
+
+        if (view.Roads is RoadsView roads
+            && RoadGround.CellsUnder(grid, new NavFootprint(position, footprint)).Any(cell => new RoadCell(roads.Codes[cell]).Kind == RoadKind.RailBed))
+        {
+            return PlacementRejection.OnRailBed;
         }
 
         foreach (DepositView deposit in view.Deposits)
@@ -230,12 +238,13 @@ public static class PlacementPreview
         }
 
         GoodAmounts goods = view.SideOf(side)?.Goods ?? default;
-        if (purpose == PlacementPurpose.Stake)
+        if (purpose == PlacementPurpose.Stake || isMove)
         {
             return PlacementRejection.None;
         }
 
-        return !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
+        bool isPaidAtOnce = definitions.ModeOrDefault(settings.Mode).Stores == null;
+        return isPaidAtOnce && !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
             : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }

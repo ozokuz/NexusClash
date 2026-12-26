@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Reasons;
 
 namespace NexusClash.Simulation.Views;
 
@@ -57,7 +59,7 @@ public static partial class Observer
             turret = new TurretView(
                 weapon.OutOfAmmo,
                 ownGoods && match.Definitions.GetBuilding(building.Definition).WeaponGood is DefinitionId good
-                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position), good)
+                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.InTray }, good)
                     : null,
                 aiming ? DefinitionOf(match, weapon.Target) : null,
                 aiming ? weapon.Target : EntityId.None,
@@ -82,6 +84,54 @@ public static partial class Observer
             building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,
             match.NeighbourBonusOf(building),
             match.RetrainDiscountOf(building),
-            NeighbourhoodOf(match, building));
+            NeighbourhoodOf(match, building))
+        {
+            TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null } trays ? trays.Size : null,
+            Haulers = HaulersOf(match, building.Id),
+            Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
+            HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
+            Workshop = WorkshopOf(match, building),
+            CartYard = CartYardOf(match, building),
+            Standstill = StandstillOf(match, building, ownGoods),
+        };
+    }
+
+    /// <summary>The Orders that would help are for who may give them.</summary>
+    private static Standstill? StandstillOf(Match match, BuildingState building, bool isOwn) =>
+        match.ShownReasonOf(building) is Standstill why ? (isOwn ? why : why with { Helps = [] }) : null;
+
+    /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits.</summary>
+    private static ValueList<StoreView> StoresOf(Match match, BuildingState building, bool team)
+    {
+        if (match.Stores is not LocalStores stores || stores.At(building.Id) is not BuildingStores at)
+        {
+            return [];
+        }
+
+        List<StoreView> views = [];
+        foreach (GoodsStore? store in at.All)
+        {
+            if (store != null)
+            {
+                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0)
+                {
+                    Coming = team ? stores.ComingTo(store) : [],
+                    Keeps = team && store.Role == StoreRole.Depot ? KeepsOf(stores, at) : [],
+                });
+            }
+        }
+
+        return [.. views];
+    }
+
+    private static HaulersView? HaulersOf(Match match, EntityId building)
+    {
+        if (match.Stores?.At(building) is not { Depot: not null } depot)
+        {
+            return null;
+        }
+
+        List<EntityId> haulers = match.Stores.HaulersOf(building);
+        return new HaulersView(depot.Haulers, haulers.Count, haulers.FindAll(hauler => match.Stores.HaulOf(hauler) != null).Count);
     }
 }

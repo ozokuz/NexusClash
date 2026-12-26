@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Production;
 
 namespace NexusClash.Simulation.Buildings;
@@ -42,6 +43,9 @@ public sealed class BuildingState
     private bool _isDemolished;
     private bool _isCranked;
     private float _wear;
+
+    /// <summary>What a view last said about why it stands still, and at which tick (<see cref="Match.ShownReasonOf"/>). Only views read it, so it is in no Keyframe.</summary>
+    internal (long At, Reasons.Standstill? Reason)? ShownReason { get; set; }
 
     internal BuildingState()
     {
@@ -131,6 +135,9 @@ public sealed class BuildingState
     /// <summary>What it keeps for the rules of a mode with an economy.</summary>
     public WorksState Works { get; } = new();
 
+    /// <summary>What it keeps for the rules of a mode with power.</summary>
+    public PowerState Power { get; } = new();
+
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();
 
@@ -156,6 +163,14 @@ public sealed class BuildingState
 
         float max = rules.ConstructionMaxSpeedMultiplier;
         return max - (max - 1f) * (float)SimMath.Pow(rules.ConstructionAdditionalBuilderDecay, activeBuilders - 1);
+    }
+
+    /// <summary>Puts it on another place, as it is.</summary>
+    internal void MoveTo(BuildPlacement placement, Vector3 position, Vector2 footprint)
+    {
+        _placement = placement;
+        _position = position;
+        _footprint = footprint;
     }
 
     internal bool AddBuilder(EntityId unit) => _isUnderConstruction && IsAlive && _builders.Add(unit);
@@ -329,6 +344,8 @@ public sealed class BuildingState
     {
         _side = side;
         _builders.Clear();
+        Power.Use = null; // Its new Side's Faction may use another amount, or none.
+        ShownReason = null; // It named the people of the Side that had it.
     }
 
     internal void MarkRemoved()

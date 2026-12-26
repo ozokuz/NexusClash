@@ -25,6 +25,7 @@ public static class OrderRejections
         WorkerOrderRejection.InvalidConstructionSite => OrderRejection.InvalidConstructionSite,
         WorkerOrderRejection.AlreadyComplete => OrderRejection.AlreadyComplete,
         WorkerOrderRejection.ConstructionSiteUnreachable => OrderRejection.ConstructionSiteUnreachable,
+        WorkerOrderRejection.NoRoomForCargo => OrderRejection.NoRoomForCargo,
         WorkerOrderRejection.PileUnreachable => OrderRejection.TargetUnreachable,
         _ => OrderRejection.InvalidOrder,
     };
@@ -55,6 +56,7 @@ public static class OrderRejections
     {
         QueueRejection.None => OrderRejection.None,
         QueueRejection.AfterLoopingOrder => OrderRejection.AfterLoopingOrder,
+        QueueRejection.CannotCarry => OrderRejection.CannotCarry,
         QueueRejection.CannotGather => OrderRejection.CannotGather,
         QueueRejection.CannotBuild => OrderRejection.CannotBuild,
         QueueRejection.CannotAttack => OrderRejection.CannotAttack,
@@ -76,6 +78,8 @@ public static class OrderRejections
         PlacementRejection.InsufficientResources => OrderRejection.NotAffordable,
         PlacementRejection.TooEarlyForHero => OrderRejection.TooEarlyForHero,
         PlacementRejection.NotEnoughCredits => OrderRejection.NotEnoughCredits,
+        PlacementRejection.PlaceHeld => OrderRejection.PlaceHeld,
+        PlacementRejection.OnRailBed => OrderRejection.OnRailBed,
         _ => (OrderRejection)(70 + (int)rejection),
     };
 
@@ -86,6 +90,8 @@ public static class OrderRejections
         OrderRejection.NotAffordable => PlacementRejection.InsufficientResources,
         OrderRejection.TooEarlyForHero => PlacementRejection.TooEarlyForHero,
         OrderRejection.NotEnoughCredits => PlacementRejection.NotEnoughCredits,
+        OrderRejection.PlaceHeld => PlacementRejection.PlaceHeld,
+        OrderRejection.OnRailBed => PlacementRejection.OnRailBed,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,
         OrderRejection.DepositNotCovered or OrderRejection.NeedsStake or OrderRejection.NoClaimFree or OrderRejection.Staked or OrderRejection.ClosesLastWay

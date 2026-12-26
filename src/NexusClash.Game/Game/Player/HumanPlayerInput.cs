@@ -16,6 +16,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
+using NexusClash.World.Carts;
 using NexusClash.World.Stakes;
 using NexusClash.World.Traders;
 using NexusClash.Simulation.Orders;
@@ -112,6 +113,7 @@ public sealed partial class HumanPlayerInput : Node
         _selection.PruneDeadEntities(ActiveMatch);
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
+        KeepSchemeWhileItIsHeld();
         ShowAimCursor();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
@@ -149,7 +151,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (HandleAimInput(@event))
+        if (HandleSchemeInput(@event) || HandleAimInput(@event))
         {
             GetViewport()?.SetInputAsHandled();
             return;
@@ -205,6 +207,12 @@ public sealed partial class HumanPlayerInput : Node
         if (match == null || match.HasMatchEnded || match.IsSpectating)
         {
             return false;
+        }
+
+        // Before all else, and it ends nothing: a building stays in hand, and the build menu open.
+        if (key == ControlBindings.Bid)
+        {
+            return Bid(match);
         }
 
         if (ChoosingAbility != null && ControlBindings.ChoiceForKey(key) is int choice and > 0)
@@ -374,7 +382,11 @@ public sealed partial class HumanPlayerInput : Node
 
         if (PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
-            IssueRightClickOrder(ctrlHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, shiftHeld, screenPos);
+            if (ctrlHeld || shiftHeld || !TryRightClickRoad(groundPoint))
+            {
+                IssueRightClickOrder(ctrlHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, shiftHeld, screenPos);
+            }
+
             return;
         }
 
@@ -396,6 +408,11 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (altHeld && TryRightClickRaid(hitNode, hitPoint, shiftHeld, cursorPos))
+        {
+            return;
+        }
+
         // A Pile sends those who gather its Good; for anyone else it is only ground.
         if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
         {
@@ -403,6 +420,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake && TryRightClickStake(stake))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<CartVisual>(hitNode) is CartVisual cart && TryRightClickCart(cart))
         {
             return;
         }
@@ -439,6 +461,16 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
+            if (!altHeld && !shiftHeld && TryRightClickColdGenerator(hitBuilding))
+            {
+                return;
+            }
+
+            if (TryRightClickCarry(hitBuilding, altHeld, shiftHeld))
+            {
+                return;
+            }
+
             // Units that can crew the building go in; right-clicking with nobody who can keeps its other meaning.
             if (!altHeld && !hitBuilding.IsUnderConstruction && TryRightClickCrew(hitBuilding, shiftHeld))
             {
@@ -463,6 +495,11 @@ public sealed partial class HumanPlayerInput : Node
             }
         }
 
+        if (hitEntity == null && !shiftHeld && TryRightClickRoad(hitPoint))
+        {
+            return;
+        }
+
         IssueRightClickOrder(MatchOrderKind.Move, null, hitPoint, shiftHeld, cursorPos);
     }
 
@@ -484,6 +521,11 @@ public sealed partial class HumanPlayerInput : Node
 
     public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
     {
+        if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _) && TryClickTell(clicked))
+        {
+            return;
+        }
+
         // A click on something of another Side the player has gives Orders for that one from now on.
         if (!shiftHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
             && PlayerWorldPicking.FindAncestor<SideEntity>(hit) is { IsAlive: true } entity)

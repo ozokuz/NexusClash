@@ -30,6 +30,7 @@ public sealed partial class Match
 
         Definitions.GetUnit(unit);
         queue.Enqueue(unit);
+        SizeTrays(building);
         TryStartUnitBuild(building, queue);
         return true;
     }
@@ -42,6 +43,7 @@ public sealed partial class Match
             return false;
         }
 
+        SizeTrays(building);
         TryStartUnitBuild(building, queue);
         return true;
     }
@@ -91,6 +93,7 @@ public sealed partial class Match
     private void TickProduction(BuildingState building)
     {
         const float seconds = TickRate.TickSeconds;
+        building.Works.HasWorked = false;
         if (building.ProductionBuilding is ProductionBuildingState queue)
         {
             TickProductionBuilding(building, queue, seconds);
@@ -117,15 +120,17 @@ public sealed partial class Match
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
-            queue.SetBlock(ProductionBlock.Resting, default);
+            // One that asks for no crew lacks none: whatever else has no name of its own is a rest.
+            queue.SetBlock(StandstillOf(building) is not ProductionBlock.NoCrew and var why ? why : ProductionBlock.Resting, default);
             return;
         }
 
-        if (queue.Block == ProductionBlock.Resting)
+        if (queue.Block is ProductionBlock.Resting or ProductionBlock.Stopped or ProductionBlock.NoPower or ProductionBlock.CrewResting)
         {
             queue.SetBlock(ProductionBlock.None, default);
         }
 
+        building.Works.HasWorked = queue.HasActiveBuild;
         if (queue.HasActiveBuild && queue.Advance(seconds * speed))
         {
             CompleteUnitBuild(building, queue);
@@ -157,6 +162,7 @@ public sealed partial class Match
         }
 
         queue.StartNext(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, next.BuildSeconds));
+        SizeTrays(building);
     }
 
     private void CompleteUnitBuild(BuildingState building, ProductionBuildingState queue)
@@ -176,9 +182,16 @@ public sealed partial class Match
     /// <summary>Runs an automatic factory's cycle, or lets its field rest while none runs.</summary>
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
     {
-        if (!RunAutomaticFactory(building, cycle, seconds) && Definitions.GetBuilding(building.Definition).Field is FieldRecord field)
+        bool ran = RunAutomaticFactory(building, cycle, seconds);
+        building.Works.HasWorked = ran;
+        if (!ran && Definitions.GetBuilding(building.Definition).Field is FieldRecord field)
         {
             cycle.Rest(field, seconds);
+        }
+
+        if (IsGenerator(building))
+        {
+            building.Power.Tend(burns: ran && cycle.IsProducing);
         }
     }
 
@@ -209,6 +222,11 @@ public sealed partial class Match
             return false;
         }
 
+        if (building.Power.IsCold && !TryColdStart(building, cycle, recipe))
+        {
+            return false;
+        }
+
         if (cycle.IsProducing)
         {
             // Someone may have come back to a cycle that stood still.
@@ -226,8 +244,8 @@ public sealed partial class Match
         }
 
         FieldRecord? field = Definitions.GetBuilding(building.Definition).Field;
-        GoodAmounts outputs = field != null && cycle.IsTired ? field.TiredHarvestOf(recipe.Outputs) : recipe.Outputs;
-        GoodAmounts batch = outputs.Times(TimesOf(building));
+        GoodAmounts outputs = OutputsOf(building, recipe);
+        GoodAmounts batch = field != null && cycle.IsTired ? field.TiredHarvestOf(outputs) : outputs;
         if (cycle.TakeSpoiled())
         {
             _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.MainGood, batch[recipe.MainGood]));
@@ -247,12 +265,14 @@ public sealed partial class Match
     }
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
-    private static ProductionBlock StandstillOf(BuildingState building) =>
-        building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
+    private ProductionBlock StandstillOf(BuildingState building) =>
+        IsClosedByCard(building) ? ProductionBlock.Stopped
+            : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower
+            : IsCrewResting(building) ? ProductionBlock.CrewResting : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
-        if (!IsOpen(building) || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
+        if (!IsOpen(building) || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching || building.Power.IsCold
             || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
             return false;
@@ -261,6 +281,12 @@ public sealed partial class Match
         if (WorkSpeedOf(building) <= 0f)
         {
             cycle.SetBlock(StandstillOf(building), default);
+            return false;
+        }
+
+        if (!HasRoomForBatch(building, recipe))
+        {
+            cycle.SetBlock(ProductionBlock.OutTrayFull, default);
             return false;
         }
 

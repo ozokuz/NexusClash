@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using NexusClash.Simulation.Definitions;
 
@@ -26,6 +27,21 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
     public int Count => Entries.Length;
 
     public bool IsEmpty => Count == 0;
+
+    /// <summary>How many Goods these are together.</summary>
+    public int Total
+    {
+        get
+        {
+            int total = 0;
+            foreach (GoodAmount entry in Entries)
+            {
+                total += entry.Amount;
+            }
+
+            return total;
+        }
+    }
 
     /// <summary>The entry at <paramref name="index"/>, in the order the Goods were listed.</summary>
     public GoodAmount this[int index] => Entries[index];
@@ -118,6 +134,19 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
         return [.. product];
     }
 
+    /// <summary>Every amount times <paramref name="multiplier"/>, rounded down.</summary>
+    public GoodAmounts Scaled(float multiplier)
+    {
+        var scaled = new GoodAmount[Count];
+        for (int i = 0; i < scaled.Length; i++)
+        {
+            // Ignores float noise just below a whole number.
+            scaled[i] = Entries[i] with { Amount = (int)SimMath.Floor((Entries[i].Amount * (double)multiplier) + 1e-4) };
+        }
+
+        return [.. scaled];
+    }
+
     /// <summary>These without <paramref name="amount"/> of <paramref name="good"/>.</summary>
     public GoodAmounts Less(DefinitionId good, int amount)
     {
@@ -130,6 +159,10 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
 
         return [.. rest];
     }
+
+    /// <summary>These and <paramref name="amount"/> of <paramref name="good"/>, at the end when there was none.</summary>
+    public GoodAmounts Plus(DefinitionId good, int amount) =>
+        this[good] > 0 ? [.. this.Select(entry => entry.Good == good ? entry with { Amount = entry.Amount + amount } : entry)] : [.. this.Where(entry => entry.Good != good), new GoodAmount(good, amount)];
 
     public override bool Equals(object? obj) => obj is GoodAmounts other && Equals(other);
 

@@ -13,6 +13,7 @@ Use = "Used in construction and refined into Metal."
 Icon = ExtResource("2")
 MapColor = Color(0.9490196, 0.7019608, 0.23921569, 1)
 BarColor = Color(0.8156863, 0.41568628, 0.24705882, 1)
+Parcel = 5
 DepositScene = ExtResource("3")
 DepositYield = 200
 Price = 12

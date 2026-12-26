@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Parcels/CarriedLoad.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Parcels/parcels.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="tint"]
+roughness = 0.85
+
+[node name="CarriedLoad" type="Node3D" node_paths=PackedStringArray("_goods", "_body")]
+visible = false
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0.42, 0.42)
+script = ExtResource("1")
+_parcels = ExtResource("2")
+_tint = SubResource("tint")
+_goods = NodePath("Goods")
+_body = NodePath("Body")
+
+[node name="Goods" type="MeshInstance3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="."]

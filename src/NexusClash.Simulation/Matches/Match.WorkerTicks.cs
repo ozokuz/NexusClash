@@ -18,6 +18,8 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         switch (unit.Gathering?.Phase)
         {
+            case GatheringPhase.FetchingGoods or GatheringPhase.BringingGoods: TickCarrying(unit); break;
+            case GatheringPhase.MovingToStation or GatheringPhase.Unloading when _stores != null: TickDropOff(unit); break;
             case GatheringPhase.MovingToDeposit when !unit.Gathering.Pile.IsNone: TickMovingToPile(unit); break;
             case GatheringPhase.Gathering when !unit.Gathering.Pile.IsNone: TickGatheringPile(unit, dt); break;
             case GatheringPhase.MovingToDeposit: TickMovingToDeposit(unit); break;
@@ -55,7 +57,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!TryGetLiveDeposit(job.Deposit, out DepositState? deposit))
+        if (!TryGetLiveDeposit(worker.Side, job.Deposit, out DepositState? deposit))
         {
             RecoverAfterDepositUnavailable(worker);
             return;
@@ -93,7 +95,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!TryGetLiveDeposit(job.Deposit, out DepositState? deposit))
+        if (!TryGetLiveDeposit(worker.Side, job.Deposit, out DepositState? deposit))
         {
             RecoverAfterDepositUnavailable(worker);
             return;
@@ -113,10 +115,11 @@ public sealed partial class Match
         }
 
         // A Station that leaves the Deposit's own Good alone gathers at its usual speed.
-        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f);
-        while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
+        bool wasEmpty = deposit.IsDepleted;
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * CardFactorOf(_buildingsById[job.Station]) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f) * (wasEmpty ? EmptyDepositSpeedOf(worker.Side) : 1f);
+        while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && deposit.IsDepleted == wasEmpty)
         {
-            if (good == deposit.Good && !deposit.HasSomethingReady)
+            if (good == deposit.Good && !wasEmpty && !deposit.HasSomethingReady)
             {
                 // A Steady Deposit sets the pace: the Worker waits for the next one with its own work done.
                 job.GatherUnitTimer = secondsPerUnit;
@@ -124,7 +127,7 @@ public sealed partial class Match
             }
 
             int wanted = SimMath.Min(times, capacity - job.CargoAmount);
-            int extracted = good == deposit.Good ? Extract(deposit, wanted) : wanted;
+            int extracted = good == deposit.Good && !wasEmpty ? Extract(deposit, wanted) : wanted;
 
             // One that gives less than was asked for takes only that share of the work, so a Bigger Station gets all a Steady Deposit gives.
             job.GatherUnitTimer -= extracted < wanted ? secondsPerUnit * extracted / wanted : secondsPerUnit;
@@ -135,6 +138,7 @@ public sealed partial class Match
 
             job.CargoType = good;
             job.CargoAmount += extracted;
+            NoteGathered(good, extracted);
         }
 
         if (job.CargoAmount >= capacity)
@@ -143,7 +147,7 @@ public sealed partial class Match
             return;
         }
 
-        if (deposit.IsDepleted)
+        if (deposit.IsDepleted && !wasEmpty)
         {
             if (job.CargoAmount > 0)
             {
@@ -225,6 +229,13 @@ public sealed partial class Match
         }
 
         job.UnloadTimer = 0f;
+        GoOnAfterUnloading(worker);
+    }
+
+    /// <summary>Its cargo is unloaded: back to its Pile, on to the Station it was sent to or to the next Deposit, or done after a one-time delivery.</summary>
+    private void GoOnAfterUnloading(UnitState worker)
+    {
+        GatheringState job = worker.Gathering!;
         if (job.IsOneTimeDelivery)
         {
             ClearWork(worker);
@@ -275,6 +286,15 @@ public sealed partial class Match
         if (!IsStationStanding(job.Station))
         {
             HandleStationLost(worker);
+            return;
+        }
+
+        if (_stores != null)
+        {
+            // The next tick looks for the nearest place with room.
+            job.Phase = GatheringPhase.MovingToStation;
+            worker.RepathCooldown = 0f;
+            worker.Mover.Stop(this);
             return;
         }
 
@@ -349,8 +369,10 @@ public sealed partial class Match
     {
         if (_unitsById.TryGetValue(unit, out UnitState? worker) && worker.Gathering != null)
         {
+            _stores?.Note(GoodsFlow.Used, [new GoodAmount(worker.Gathering.CargoType ?? good, worker.Gathering.CargoAmount)]);
             worker.Gathering.CargoType = good;
             worker.Gathering.CargoAmount = SimMath.Max(0, amount);
+            NoteGathered(good, worker.Gathering.CargoAmount);
         }
     }
 

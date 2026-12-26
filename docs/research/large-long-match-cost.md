@@ -1,0 +1,304 @@
+# What a large Long match costs (#166)
+
+Measured on 25 December 2026 on **titan** (laptop, Intel Core i7-13700H, 13.7 GB, GeForce RTX 4050 Laptop, Linux 7.3), .NET 10.0.16,
+Release, pinned to the P-cores with nothing else heavy running, at simulation version 87. Times are milliseconds. Those of the
+simulation are the median of three runs; those of the game are one run of 12 s for each speed. Another machine has another budget.
+Drawing was measured again at version 89, once the game [drew once a frame](#drawing-once-a-frame).
+
+## In short
+
+- **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, played at 4x at about
+  68 frames a second after #166, and 13 before it. The tree with all systems up to #171 plays at [39 to 50](#the-whole-tree-with-real-carts-171).
+- **All systems still to come share 0.8 ms per tick** ([the split](#the-budget-for-the-systems-to-come)). With that spent, four Sides
+  should still draw nearly 60 frames a second at 4x.
+- **The game draws once a frame**, however many ticks fall in it. Until then it redrew every Unit, building and fog cell for ticks nobody
+  saw, which took 28% of a frame at 4x.
+- The largest Map generates for four Sides on both worlds, 10 seeds of 10, in about 1 s (worst 2.8 s), and its navmesh takes 0.2 s.
+
+| `long_4` | Before | After | Drawn once a frame |
+| --- | --- | --- | --- |
+| Tick, mean | 4.52 | 2.32 | same |
+| Tick, p95 | 5.64 | 2.75 | same |
+| View of one player | 1.96 | 0.34 | same |
+| Tick + view | 6.48 | 2.66 | same |
+| A frame, paused | 10.6 | 5.1 | 5.2 |
+| A frame at 1x | 16.4 | 7.7 | 8.0 |
+| A frame at 4x | 78.8 | 19.4 | 14.7 |
+
+## The whole tree with real Carts (#171)
+
+Measured on 26 December 2026 on titan as above, at simulation version 113 (104 before a renumbering): haulers, roads, reasons, power and Carts together. The simulation is the
+median of three runs. In `long_4` the 60 stand-ins are gone. Each Side has 15 real Carts with pullers instead, on roads of their own from
+the HQ to its Depots. All 60 are at work: after 90 s, 23 were driving and 37 loading, and none waited in a queue.
+
+| Scenario | Tick, mean | p95 | p99 | Longest | View | Tick + view | Movement | Path queries | Fog | Carts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `long_4` | 1.88 | 2.17 | 2.35 | 3.0 | 0.48 | **2.41** | 0.50 | 0.08 | 0.70 | 0.017 |
+| `long_4_no_carts` | 1.62 | 1.71 | 1.83 | 2.1 | 0.38 | **2.02** | 0.43 | 0.07 | 0.62 | 0.001 |
+| `long_4_half` | 0.92 | 1.00 | 1.36 | 1.5 | 0.25 | **1.18** | 0.17 | 0.06 | 0.46 | 0.010 |
+| `long_4_roads` | 1.95 | 2.15 | 2.85 | 15.8 | 0.47 | **2.44** | 0.52 | 0.09 | 0.72 | 0.014 |
+| `long_4_power` | 2.34 | 2.48 | 2.76 | 3.0 | 0.65 | **3.01** | 0.50 | 0.11 | 1.04 | 0.012 |
+| `long_4_battle` | 2.44 | 2.49 | 7.99 | 50.7 | 0.43 | **2.89** | 0.33 | 0.33 | 1.03 | 0.012 |
+| `long_4_mineral` | 1.97 | 2.12 | 2.49 | 2.7 | 0.48 | **2.47** | 0.48 | 0.07 | 0.83 | 0.012 |
+| `long_3` | 1.28 | 1.39 | 1.61 | 1.9 | 0.37 | **1.66** | 0.32 | 0.06 | 0.51 | 0.009 |
+| `long_3_battle` | 1.75 | 1.63 | 7.55 | 52.9 | 0.33 | **2.09** | 0.24 | 0.36 | 0.69 | 0.009 |
+| `long_2` | 0.75 | 1.02 | 1.11 | 1.3 | 0.27 | **1.03** | 0.19 | 0.06 | 0.29 | 0.006 |
+| `long_2_battle` | 1.06 | 1.11 | 3.98 | 30.0 | 0.26 | **1.32** | 0.15 | 0.20 | 0.47 | 0.006 |
+| `bot_ffa4` | 0.10 | 0.33 | 0.52 | 3.6 | 0.01 | **0.11** | 0.01 | 0.00 | 0.03 | 0.000 |
+
+**The Carts take 0.017 of their 0.15.** The same day's tree without #171 (version 103, one run) needed 2.00 for a tick of `long_4` with its
+stand-ins, so real Carts are 0.12 cheaper: they ask the navmesh for no paths. With their pullers, who are Units to fight and see, 15 Carts a
+Side cost 0.26 more than none. Queues don't make
+them dearer: the full ring of `CartJamTests`, where 45 of 72 Carts stand and wait on average, takes 0.020 a tick for its Carts.
+
+The longest ticks of the battles (30 to 60) are not from Carts: without #171 they were 59 and 60. They were not looked into.
+The Longest column of `long_4_battle` differed from 50 to 99 between runs.
+
+| Scenario | Keyframe | Size | Compress | Restore | View sent | Navmesh change | The tick after it |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `long_4` | 1.7 | 295 KiB | 1.2 | 1.9 | 25.7 KiB | 2.1 | 1.9 |
+| `long_4_no_carts` | 1.8 | 262 KiB | 0.9 | 2.1 | 22.8 KiB | 2.0 | 1.7 |
+| `long_3` | 1.1 | 227 KiB | 1.0 | 1.2 | 26.1 KiB | 2.8 | 1.4 |
+| `long_2` | 0.8 | 153 KiB | 0.7 | 0.9 | 25.6 KiB | 2.2 | 0.8 |
+| `bot_ffa4` | 0.2 | 14 KiB | 0.1 | 0.1 | 1.7 KiB | 1.6 | 0.1 |
+
+Carts, lines and waits add 14 KiB to the Keyframe of `long_4` (280 before) and 1 KiB to a view.
+
+Drawing `long_4`, 12 s for each speed, two runs with #171 and two without it, as single runs differ by a quarter:
+
+| Speed | A frame, without #171 | with #171 | Its p95, without | with | GPU, without | with |
+| --- | --- | --- | --- | --- | --- | --- |
+| paused | 6.6 and 7.9 | 6.5 and 7.7 | 9.5 and 12.7 | 8.7 and 11.8 | 1.9 and 2.3 | 2.0 and 2.3 |
+| 1x | 9.8 and 12.7 | 11.0 and 13.8 | 19.2 and 24.8 | 21.8 and 25.0 | 2.5 and 3.4 | 2.7 and 3.7 |
+| 4x | 19.9 and 24.7 | 20.1 and 25.5 | 27.1 and 33.6 | 27.6 and 35.0 | 5.8 and 6.5 | 5.8 and 6.6 |
+
+Carts add 3340 nodes and 150 draw calls, and at 1x about 1 ms a frame. At 4x the game now draws 39 to 50 frames a second, not the 60 this budget was made for.
+That was so before #171. Since the 14.7 of version 89 the stage got 24 more buildings and a view that costs 0.1 more; what else made a frame dearer isn't known.
+
+## With real haulers (#168)
+
+Measured at simulation version 109 (100 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
+Units that walked between doors, which makes it 144 buildings in place of 120. Its numbers can't be compared with the tables below, so the
+stand-ins were measured again on the same day.
+
+| `long_4` | Tick + view | View | Path queries | Hauler jobs |
+| --- | --- | --- | --- | --- |
+| Stand-ins | 2.35 | 0.36 | 0.56 | |
+| Real haulers | 2.06 | 0.41 | 0.25 | **0.008** of 0.20 |
+
+Each Depot looks for idle Workers and jobs twice a second, in a tick of its own, and a hauler that arrives gets its next job at once. Real
+haulers stay in their circle and walk short ways, so they look for fewer paths.
+
+Drawing it (`tools/measure_long_match_drawing.py`, 12 s for each speed) took 5.9 ms a frame paused, 9.0 at 1x and 18.5 at 4x. Without the
+circles, marks and carried parcels of #168 the same stage took 5.8, 9.0 and 17.9, so most of what it adds to the 14.7 of version 89 comes
+from the 24 extra buildings and the pallets of #167.
+
+## What was measured
+
+`long_4` is the stage `LargeLongMatch` of the scenario catalogue: Long Combined on a raised 192 x 192 m Forest World, four Sides with 30
+buildings and 80 Units each (what follows was so until #168). Of those 80, 40 walk between building doors as haulers, 14 gather and 26 stand guard. On top, each Side had
+15 Workers that got a new Move every cell, as stand-ins for Carts until #171. No Bot thinks in it, so nothing here counts Bots.
+
+| Name | Differs from `long_4` in |
+| --- | --- |
+| `long_2`, `long_3` | two or three Sides |
+| `long_4_no_carts` | no Carts |
+| `long_4_half` | 40 Units a Side |
+| `long_4_battle` and the like | the 26 fighters meet in the middle |
+| `long_4_mineral` | the Mineral Planet |
+
+`bot_ffa4` is the largest match measured until now: four Bots on 128 x 128 m, 16 Units at its end.
+
+The simulation runs 30 ticks a second, so 120 at 4x. The last tick of a frame is followed by a new view and by redrawing every node. A
+frame with ticks in it thus costs D + n x t: D for drawing and redrawing, and t for each of the n ticks that fall in it. At 4x that is
+**frame = D / (1 - 0.12 t)**. In `long_4`, t is about 2.4 (the tick, and a little to follow each Unit), so the 14.7 ms measured mean D = 10.5.
+This grows steeply near its end: 30 frames a second need t below 5.7, 60 need t below 3.1, and above 8.3 the match falls behind.
+
+A new system therefore costs a frame less than it did: with the view and the redraw after every tick, t was 6.1 already. The redraw was about
+2.7 of that: view 0.4 (a Spectator's, who sees everything), Units and buildings 1.9, fog texture 0.4.
+
+## The budget for the systems to come
+
+Milliseconds per tick, mean, for the whole match of four Sides. Measure with `long_4`; a system that goes over takes it from another.
+
+| System | Budget | Notes |
+| --- | --- | --- |
+| Hauler jobs | 0.20 | Uses 0.008 ([#168](#with-real-haulers-168)). Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
+| Carts | 0.15 | Uses 0.017 for 60 Carts ([#171](#the-whole-tree-with-real-carts-171)). They go from cell to cell with cached paths over the roads, without navmesh or avoidance. Their pullers cost as much as other Units do. |
+| Roads and path cost | 0.15 | Spread over many ticks. Each navmesh change costs 2 to 4 ms, and in the next tick everybody who moves looks for a new path (3.1 ms in all). Lay a dragged road as one change, and don't cut the navmesh for roads at all if a cost by cell can do it. |
+| Reason chain | 0.10 | Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
+| Power | 0.05 | Recompute a grid only when it changes. |
+| Bots | 0.15 | Three Bots in Solo, with their thinking spread over ticks. Four small Bots cost 0.1 to 0.2 today, so this needs care. |
+| **All** | **0.80** | t = 3.2: nearly 60 frames a second at 4x |
+
+A Unit costs about 0.008 ms per tick in the simulation and view (`long_4` against `long_4_half`), and about as much again in the game.
+Single ticks may go over: one of 10 ms costs one late frame.
+
+### Unit caps
+
+| Sides | Cap per Side | Units at most | Tick + view | Holds at 4x |
+| --- | --- | --- | --- | --- |
+| 2 | 80 | 160 and 30 Carts | 1.2 | yes, with much to spare |
+| 3 | 80 | 240 and 45 Carts | 1.9 | yes |
+| 4 | 80 | 320 and 60 Carts | 2.7 | yes, while the coming systems stay within 0.8 |
+
+For two and three Sides only the simulation was measured. A match should not go over 320 Units and 60 Carts in all, whatever its Sides. The budget was
+set for 30 frames a second with a redraw after every tick. Up to about 3 ms per tick would now still give 30, but that leaves nothing for a slower machine.
+
+LAN runs at 1x. There a Host's tick has 33 ms and each Guest costs it one more view (0.35) and its encoding (0.1), so LAN sets no limit.
+
+## What must get faster first
+
+1. **Repathing after a navmesh change.** Everybody who moves repaths in the same tick. Spread it over ticks, or only repath those whose path crosses the
+   changed tiles. This changes play, so it needs a new simulation version. Do it before roads.
+2. **The fog's stamping** is now the largest part of a tick (0.67). Only Units that changed cell need a new stamp.
+3. **Drawing each Unit** (about 27 nodes each): 384 health bars turn to the camera each frame even when hidden (0.8 ms), and the drawn position of
+   Units that stand still is set again (1.6 ms a frame with all Units).
+
+## Drawing once a frame
+
+Done after #166. `MatchController.RunTicks` draws and publishes a view after the last tick of a frame only (`DrawTicks`). What had to stay right:
+
+- **Events.** Those of every tick play as before. What a player sees of them depends on their view of the tick before, so a player's view is
+  still taken after every tick (0.34 ms); only a Spectator's is skipped, who sees everything. Only matches without a player can be sped up, so
+  that is where it counts.
+- **Deaths** are kept until the next redraw, so that a Unit that died in an earlier tick of the frame still dies on screen.
+- **What appears within a frame** gets its node at once, by an extra redraw, or hits on it would find nobody to play on.
+- **Movement** is drawn between the last two ticks: where a Unit stood before the last one comes from the match when no node was drawn there.
+- **`TickCompleted`** is still raised for every tick, with `LastView` possibly older; `ViewUpdated` once a frame. A Replay's seek runs up to 600 ticks a
+  frame, all behind one redraw. Guests get one snapshot a frame, as before.
+
+## What was made faster
+
+Play is the same: all ten scenarios end with the same state hash as before, and the match traces are unchanged.
+
+- The nearest polygon of the navmesh is looked for within half a metre first (`DotRecastPathfinder.TryFindNearestPoly`).
+- What a Team sees with is gathered once for a view, not again for every enemy and Deposit (`FogOfWar.WhileNothingMoves`).
+- Walls around buildings are built only when a building comes or goes, and found through a grid (`AvoidanceWalls`).
+- Stepping aside asks only the Units that are held up (`Match.StepAside`).
+- The minimap draws its dots from one texture; the engine made GPU buffers for every circle, 5.5 ms a frame.
+
+## Measuring again
+
+```sh
+uv run tools/profile_sim.py --scenario long_4                         # --list names the others
+agent-display exec uv run tools/measure_long_match_drawing.py         # the game
+dotnet run -c Release --project src/NexusClash.Profiler -- maps 10    # Maps and navmesh
+```
+
+## After the changes
+
+| Scenario | Tick, mean | p95 | p99 | View | Tick + view | Movement | Path queries | Fog | Combat |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `bot_ffa4` | 0.67 | 1.94 | 2.09 | 0.10 | **0.77** | 0.09 | 0.01 | 0.28 | 0.00 |
+| `long_2` | 0.99 | 1.30 | 1.64 | 0.19 | **1.18** | 0.27 | 0.25 | 0.28 | 0.06 |
+| `long_2_battle` | 0.90 | 1.07 | 2.28 | 0.16 | **1.06** | 0.19 | 0.23 | 0.30 | 0.10 |
+| `long_3` | 1.67 | 1.96 | 2.22 | 0.27 | **1.94** | 0.45 | 0.41 | 0.51 | 0.15 |
+| `long_3_battle` | 1.64 | 2.04 | 4.92 | 0.21 | **1.84** | 0.29 | 0.49 | 0.54 | 0.18 |
+| `long_4` | 2.32 | 2.75 | 3.32 | 0.34 | **2.66** | 0.62 | 0.52 | 0.67 | 0.27 |
+| `long_4_no_carts` | 1.99 | 2.38 | 2.65 | 0.29 | **2.27** | 0.52 | 0.40 | 0.58 | 0.25 |
+| `long_4_half` | 1.14 | 1.20 | 1.60 | 0.18 | **1.32** | 0.24 | 0.28 | 0.46 | 0.04 |
+| `long_4_battle` | 2.09 | 2.55 | 4.97 | 0.27 | **2.36** | 0.39 | 0.54 | 0.70 | 0.30 |
+| `long_4_mineral` | 2.36 | 2.79 | 3.19 | 0.36 | **2.72** | 0.60 | 0.51 | 0.73 | 0.27 |
+
+| Scenario | Keyframe | Size | Compress | Restore | Navmesh change | The tick after it |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bot_ffa4` | 0.4 | 14 KiB | 0.1 | 0.3 | 5.4 | 0.6 |
+| `long_2` | 0.7 | 81 KiB | 0.6 | 0.4 | 2.2 | 1.5 |
+| `long_3` | 0.8 | 122 KiB | 0.8 | 0.3 | 3.8 | 2.5 |
+| `long_4` | 1.0 | 154 KiB | 0.9 | 0.4 | 2.0 | 3.1 |
+
+## Before any change
+
+| Scenario | Tick, mean | p95 | p99 | View | Tick + view | Movement | Path queries | Fog | Combat |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `bot_ffa4` | 0.76 | 1.66 | 2.50 | 0.16 | **0.92** | 0.30 | 0.02 | 0.22 | 0.00 |
+| `long_2` | 1.94 | 2.38 | 3.06 | 0.84 | **2.77** | 0.66 | 0.77 | 0.36 | 0.06 |
+| `long_2_battle` | 1.78 | 2.03 | 3.57 | 0.71 | **2.49** | 0.51 | 0.71 | 0.38 | 0.10 |
+| `long_3` | 3.26 | 4.06 | 4.69 | 1.37 | **4.63** | 1.09 | 1.23 | 0.64 | 0.15 |
+| `long_3_battle` | 3.03 | 3.56 | 6.74 | 1.12 | **4.15** | 0.82 | 1.24 | 0.66 | 0.19 |
+| `long_4` | 4.52 | 5.64 | 6.88 | 1.96 | **6.48** | 1.59 | 1.56 | 0.85 | 0.27 |
+| `long_4_no_carts` | 3.77 | 4.76 | 5.39 | 1.59 | **5.36** | 1.35 | 1.19 | 0.74 | 0.26 |
+| `long_4_half` | 2.40 | 2.55 | 3.34 | 1.03 | **3.43** | 0.80 | 0.83 | 0.60 | 0.04 |
+| `long_4_battle` | 3.96 | 4.55 | 7.57 | 1.60 | **5.56** | 1.14 | 1.49 | 0.86 | 0.31 |
+| `long_4_mineral` | 4.59 | 5.66 | 6.70 | 2.02 | **6.61** | 1.62 | 1.53 | 0.90 | 0.27 |
+
+| Scenario | Keyframe | Size | Compress | Restore | Navmesh change | The tick after it |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bot_ffa4` | 0.4 | 14 KiB | 0.1 | 0.3 | 7.3 | 0.3 |
+| `long_2` | 0.6 | 81 KiB | 0.5 | 0.4 | 2.2 | 2.6 |
+| `long_3` | 0.8 | 122 KiB | 0.8 | 0.3 | 3.7 | 4.5 |
+| `long_4` | 1.1 | 154 KiB | 0.9 | 0.4 | 2.0 | 5.6 |
+
+## Maps
+
+Not changed by this ticket. Largest Maps (192 x 192 m), 10 seeds each:
+
+| World | Ground | Format | Made | Attempts, most | Generate, median / worst ms | Navmesh, median / worst ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| forest_world | flat | OneVsOne | 10 of 10 | 1 | 83 / 286 | 176 / 501 |
+| forest_world | flat | TwoVsTwo | 10 of 10 | 6 | 204 / 518 | 173 / 177 |
+| forest_world | flat | FreeForAllThree | 10 of 10 | 2 | 111 / 236 | 174 / 176 |
+| forest_world | flat | FreeForAllFour | 10 of 10 | 5 | 164 / 431 | 174 / 176 |
+| forest_world | raised | OneVsOne | 10 of 10 | 10 | 672 / 2781 | 196 / 205 |
+| forest_world | raised | TwoVsTwo | 10 of 10 | 12 | 705 / 3116 | 195 / 199 |
+| forest_world | raised | FreeForAllThree | 10 of 10 | 10 | 949 / 2797 | 195 / 200 |
+| forest_world | raised | FreeForAllFour | 10 of 10 | 10 | 715 / 2794 | 195 / 199 |
+| mineral_planet | flat | OneVsOne | 10 of 10 | 2 | 76 / 145 | 174 / 177 |
+| mineral_planet | flat | TwoVsTwo | 10 of 10 | 6 | 177 / 515 | 174 / 177 |
+| mineral_planet | flat | FreeForAllThree | 10 of 10 | 2 | 99 / 204 | 174 / 177 |
+| mineral_planet | flat | FreeForAllFour | 10 of 10 | 4 | 90 / 332 | 174 / 176 |
+| mineral_planet | raised | OneVsOne | 10 of 10 | 10 | 682 / 2791 | 194 / 198 |
+| mineral_planet | raised | TwoVsTwo | 10 of 10 | 10 | 960 / 2836 | 193 / 198 |
+| mineral_planet | raised | FreeForAllThree | 10 of 10 | 13 | 1039 / 3130 | 193 / 196 |
+| mineral_planet | raised | FreeForAllFour | 10 of 10 | 10 | 1053 / 2799 | 195 / 199 |
+
+## Drawing
+
+Drawing `long_4` in the game (`tools/measure_long_match_drawing.py`): a Spectator who sees all 384 Units, 1280 x 720 at the default
+quality, GeForce RTX 4050 Laptop, the game built optimised, no vsync, 12 s for each speed. "After" is after #166:
+
+| Speed | A frame, before | after | Its p95, before | after | Ticks in a frame, before | after | GPU, before | after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| paused | 10.6 | 5.1 | 14.1 | 6.4 | 0 | 0 | 2.3 | 1.5 |
+| 1x | 16.4 | 7.7 | 23.4 | 13.4 | 0.5 | 0.2 | 4.3 | 2.3 |
+| 4x | 78.8 | 19.4 | 97.3 | 26.0 | 9.5 | 2.3 | 12.5 | 5.4 |
+
+Drawing once a frame, at version 89 with the same tool (the mean of two runs after it):
+
+| Speed | A frame, before | after | Its p95, before | after | Ticks in a frame, before | after | GPU, before | after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| paused | 5.0 | 5.2 | 6.3 | 6.8 | 0 | 0 | 1.5 | 1.6 |
+| 1x | 7.7 | 8.0 | 13.3 | 14.3 | 0.2 | 0.2 | 2.3 | 2.4 |
+| 4x | 20.3 | 14.7 | 27.5 | 19.1 | 2.5 | 1.8 | 5.5 | 4.1 |
+
+Paused and at 1x hardly a frame has more than one tick, so nothing changes there but noise.
+
+## Roads
+
+Measured with #170 on titan as above (mean of a tick, best and worst of the runs). `long_4_roads` is `long_4` with 1138 cells of road between
+the buildings of every Side:
+
+| Scenario | A tick |
+| --- | --- |
+| `long_4` with haulers and roads in the rules, none laid | 2.10 to 2.11 |
+| `long_4_roads` | 2.18 to 2.27 |
+
+So roads cost 0.08 to 0.16 a tick, at most about their budget of 0.15. Part of that is that everyone walks faster and so asks for more paths.
+Placing a road takes about 1 ms once, and Rail-bed 5 to 12 ms, as it is checked that nothing is shut in. Rail-bed enters the navmesh in
+batches of up to 48 cells every few seconds, and the tick of a batch is the longest: about 14 ms. It was up to 22 ms until its tiles of the
+navmesh were built side by side on several threads and Units took turns looking for new paths over 8 ticks. About 2 ms of it checks that
+the batch shuts no Unit, building or Deposit in. The test that a drawn line of 41 cells goes in as one change keeps the batch from being smaller.
+
+## Power
+
+Measured with #174 on titan as above. `long_4_power` is `long_4` with a Generator, a line of Pylons and an Accumulator for every Side's
+buildings, 140 more buildings in all (284 instead of 144):
+
+| Scenario | The power section of a tick |
+| --- | --- |
+| `long_4`, with the HQs' own power only | 0.003 |
+| `long_4_power` | 0.007 |
+
+The budget is 0.05. A tick of `long_4_power` takes 2.5 where one of `long_4` takes 2.0. Nearly all of that is the Fog and the views of the
+140 more buildings, not the power.

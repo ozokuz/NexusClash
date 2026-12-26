@@ -21,8 +21,8 @@ public sealed partial class Match
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
     /// anything. Checks in order: the Side's Faction, building limit, the grid and the Map outline, Ramps and level
-    /// ground, sight, Units, buildings and Deposits the Side sees or remembers, the Map's static
-    /// obstacles, stakes and Claims, room for the Units that step off, then Goods. Buildings may stand flush: only
+    /// ground, sight, Units, buildings, Rail-bed and Deposits the Side sees or remembers, the Map's static
+    /// obstacles, stakes and Claims, room for the Units that step off, then Goods where a site is paid for at once. Buildings may stand flush: only
     /// overlapping cells block. The Team's Idle Units on the footprint or its clearance ring don't
     /// block (#54): they are <see cref="PlacementCheck.UnitsToMove"/>, refused as blocking only when
     /// one has no free place to step off to. Every answer but that room can be worked out from the
@@ -33,7 +33,8 @@ public sealed partial class Match
     public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement) =>
         CheckPlacement(side, definition, placement, PlacementPurpose.Site);
 
-    private PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement, PlacementPurpose purpose)
+    /// <summary>The same for whatever <paramref name="purpose"/> the ground is wanted for.</summary>
+    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement, PlacementPurpose purpose)
     {
         if (!Definitions.HasBuilding(definition))
         {
@@ -42,7 +43,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        if (record.Buildable && !FactionOf(side).CanPlace(definition))
+        if (record.Buildable && purpose != PlacementPurpose.Move && !FactionOf(side).CanPlace(definition))
         {
             return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
         }
@@ -101,12 +102,13 @@ public sealed partial class Match
             return PlacementRejection.InvalidBuildingType;
         }
 
-        if (record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
+        bool isMove = purpose == PlacementPurpose.Move;
+        if (!isMove && record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
         }
 
-        PlacementRejection heroBuilding = CheckHeroBuilding(side, record);
+        PlacementRejection heroBuilding = isMove ? PlacementRejection.None : CheckHeroBuilding(side, record);
         if (heroBuilding != PlacementRejection.None)
         {
             return heroBuilding;
@@ -135,7 +137,7 @@ public sealed partial class Match
                 return PlacementRejection.NearRamp;
             }
 
-            if (!terrain.IsLevelArea(position, halfX, halfZ))
+            if (record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ))
             {
                 return PlacementRejection.UnbuildableGround;
             }
@@ -150,7 +152,7 @@ public sealed partial class Match
         // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
         // footprint, and naming a hidden blocker there would reveal it.
         SiteArea area = new(position, halfX, halfZ, rules.PlacementUnitClearancePadding);
-        if (purpose != PlacementPurpose.Stake && !SortUnitsOnSite(side, area))
+        if (purpose != PlacementPurpose.Stake && !isMove && !SortUnitsOnSite(side, area))
         {
             return PlacementRejection.BlockedByUnit;
         }
@@ -159,6 +161,11 @@ public sealed partial class Match
             || OverlapsRememberedBuilding(side, position, halfX, halfZ))
         {
             return PlacementRejection.BlockedByBuilding;
+        }
+
+        if (OverlapsRailBed(position, halfX, halfZ))
+        {
+            return PlacementRejection.OnRailBed;
         }
 
         PlacementRejection onDeposit = CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id));
@@ -183,12 +190,12 @@ public sealed partial class Match
             return PlacementRejection.BlockedByUnit;
         }
 
-        if (purpose == PlacementPurpose.Stake)
+        if (purpose == PlacementPurpose.Stake || isMove)
         {
             return PlacementRejection.None;
         }
 
-        return !Goods.CanAfford(side, GoodsContext.At(position), record.Cost) ? PlacementRejection.InsufficientResources
+        return !HasSiteBills && !Goods.CanAfford(side, GoodsContext.At(position), record.Cost) ? PlacementRejection.InsufficientResources
             : CheckPay(side, Credits.Of(record.Credits), record.Cost) != OrderRejection.None ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }

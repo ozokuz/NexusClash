@@ -317,6 +317,11 @@ public sealed partial class HumanPlayerInput
 
     private void SetAim(AbilitySlot? slot, AbilitySlot? choosing = null, int choice = 0)
     {
+        if ((slot ?? choosing) != null)
+        {
+            PutSchemeBack();
+        }
+
         _aimedChoice = choice;
         if (AimedAbility != slot || ChoosingAbility != choosing)
         {

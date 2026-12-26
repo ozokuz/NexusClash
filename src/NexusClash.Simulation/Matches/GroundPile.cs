@@ -4,8 +4,8 @@ using NexusClash.Simulation.Definitions;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// A Good lying on the ground for a while: what a wreck left (<see cref="WreckageRecord"/>). Workers that
-/// gather the Good carry it off. It stands in nobody's way, and leaves the match once empty or its time is up.
+/// A Good lying on the ground for a while: what a wreck left (<see cref="WreckageRecord"/>), or a crate that fell out of a store, a Cart or
+/// somebody's hands (Match.Crates.cs). Workers that gather the Good carry it off, and a crate whoever comes first. It stands in nobody's way, and leaves the match once empty or its time is up.
 /// </summary>
 public sealed class GroundPile
 {

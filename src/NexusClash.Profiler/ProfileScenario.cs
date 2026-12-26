@@ -45,6 +45,9 @@ public sealed record ScenarioReport(
     string FinalStateHash,
     IReadOnlyList<SectionReport> Sections)
 {
+    /// <summary>What it costs to copy or send the match as it stands after the last tick.</summary>
+    public StateReport? States { get; init; }
+
     /// <summary>Builds a <see cref="ScenarioReport"/> from a <see cref="SimulationProfileSnapshot"/>.</summary>
     public static ScenarioReport FromSnapshot(
         string name,
@@ -96,6 +99,21 @@ public sealed record ScenarioReport(
             sections);
     }
 }
+
+/// <summary>
+/// What the match as it stands costs to put into a Keyframe (its state hash included), to compress for a file and to restore, and what a
+/// LAN Guest's view of it costs to encode; then what a building that goes up or falls costs, in the navmesh and in the tick after. Each time is the median of several.
+/// </summary>
+public sealed record StateReport(
+    double KeyframeMs,
+    int KeyframeBytes,
+    double CompressMs,
+    int CompressedBytes,
+    double RestoreMs,
+    double EncodeViewMs,
+    int ViewBytes,
+    double NavmeshChangeMs,
+    double TickAfterNavmeshChangeMs);
 
 /// <summary>JSON metrics for a single <see cref="SimulationProfileSection"/>.</summary>
 public sealed record SectionReport(

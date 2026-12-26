@@ -36,11 +36,11 @@ internal static class ScenarioStaging
         match.Goods.Deposit(side, GoodsContext.SideWide, goods);
     }
 
-    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished)
+    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f, float from = 0f)
     {
         BuildingState hq = HqOf(match, side);
-        float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f;
-        Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + 30f, hq.Position.Y, TowardCentre(hq.Position))
+        float start = Math.Max(from, (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f);
+        Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + reach, hq.Position.Y, TowardCentre(hq.Position))
             ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
@@ -69,12 +69,17 @@ internal static class ScenarioStaging
     public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId unit, int count, bool loaded, SideId besideHqOf)
     {
         BuildingState hq = HqOf(match, besideHqOf);
-        Vector3 forward = TowardCentre(hq.Position);
-        float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2f;
+        return SpawnNear(match, side, unit, count, hq.Position, (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2f, loaded);
+    }
+
+    /// <summary>Stands <paramref name="count"/> of <paramref name="unit"/> in rings round <paramref name="around"/>, the first <paramref name="start"/> metres away, on its level.</summary>
+    public static IReadOnlyList<EntityId> SpawnNear(Match match, SideId side, DefinitionId unit, int count, Vector3 around, float start, bool loaded = false)
+    {
+        Vector3 forward = TowardCentre(around);
         List<EntityId> spawned = new();
         for (float radius = start; spawned.Count < count && radius < start + 30f; radius += UnitSpacing)
         {
-            foreach (Vector3 point in Ring(hq.Position, radius, forward))
+            foreach (Vector3 point in Ring(around, radius, forward))
             {
                 if (spawned.Count == count)
                 {
@@ -87,7 +92,7 @@ internal static class ScenarioStaging
                 }
 
                 sampled.Y = match.GroundHeightAt(sampled);
-                if (MathF.Abs(sampled.Y - match.GroundHeightAt(hq.Position)) < 0.1f
+                if (MathF.Abs(sampled.Y - match.GroundHeightAt(around)) < 0.1f
                     && !match.Units.Any(r => r.IsAlive && Horizontal(r.Position, sampled) < UnitSpacing))
                 {
                     float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
@@ -104,7 +109,7 @@ internal static class ScenarioStaging
 
         if (spawned.Count < count)
         {
-            throw new InvalidOperationException($"No room for {count} of {side}'s {unit} in front of its HQ.");
+            throw new InvalidOperationException($"No room for {count} of {side}'s {unit} near {around}.");
         }
 
         return spawned;
@@ -147,11 +152,17 @@ internal static class ScenarioStaging
         {
             foreach (Vector3 point in Ring(around, radius, preferred))
             {
-                PlacementCheck check = match.CheckPlacement(side, building, point);
+                // The placement check costs far more than the others on a large Map, so it comes last.
+                BuildPlacement placement = match.BuildGrid.Near(record, point);
+                Vector3 center = match.BuildGrid.CenterOf(record, placement);
+                if (!KeepsClear(match, record, center) || !HasRoom(match, record, center))
+                {
+                    continue;
+                }
+
+                PlacementCheck check = match.CheckPlacement(side, building, placement);
                 if (check.Rejection is PlacementRejection.None or PlacementRejection.InFogOfWar or PlacementRejection.InsufficientResources
-                    && MathF.Abs(check.Position.Y - level) < 0.1f
-                    && KeepsClear(match, record, check.Position)
-                    && HasRoom(match, record, check.Position))
+                    && MathF.Abs(check.Position.Y - level) < 0.1f)
                 {
                     return check.Position;
                 }

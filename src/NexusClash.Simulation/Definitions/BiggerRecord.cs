@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
@@ -18,16 +17,12 @@ public sealed record BiggerRecord
     /// <summary>How long the building is closed for it, in seconds.</summary>
     public int Seconds { get; init; }
 
-    /// <summary>The Goods it costs for <paramref name="building"/>, each rounded down.</summary>
-    public GoodAmounts GoodsFor(BuildingRecord building)
-    {
-        System.ArgumentNullException.ThrowIfNull(building);
-        List<GoodAmount> cost = new(building.Cost.Count);
-        foreach (GoodAmount amount in building.Cost)
-        {
-            cost.Add(amount with { Amount = (int)((long)amount.Amount * CostPerMille / 1000) });
-        }
+    /// <summary>What the places of its crew are multiplied by; each of them then does as much less, so that it takes the whole crew for the full speed.</summary>
+    public int CrewTimes { get; init; } = 1;
 
-        return [.. cost];
-    }
+    /// <summary>What the power it uses is multiplied by where the Match mode has any, which it does nothing without then; 0 when it needs none.</summary>
+    public int PowerTimes { get; init; }
+
+    /// <summary>The Goods it costs for <paramref name="building"/>, each rounded down.</summary>
+    public GoodAmounts GoodsFor(BuildingRecord building) => UpgradePrice.ShareOf(building, CostPerMille);
 }

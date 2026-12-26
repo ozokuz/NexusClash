@@ -2,7 +2,8 @@
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
-Planet and production.blend the production buildings all Factions share, which are nobody's. A model
+Planet, production.blend the production buildings all Factions share and logistics.blend what Long
+Combined hauls and powers with, which are nobody's. A model
 from another .blend names that file. Add a line per model to MODELS; its target is relative to
 src/NexusClash.Game/Game, without the ending.
 """
@@ -111,6 +112,20 @@ MODELS: tuple[Model, ...] = (
         # Without its Worker, the cart and the crate on the hoist, which stand in front.
         keeps=(((-4.0, -1.5, 0.0), (4.0, 3.0, 5.0)), ((-3.0, -1.9, 2.3), (3.0, -1.5, 4.0))),
     ),
+    Model(
+        "depot",
+        "Entities/Buildings/Depot/depot",
+        4,
+        longest_side=3.8,
+        blend="modes/art/long-combined/blend/depot.blend",
+        # Without the ground, the two people, the crane and its crates in front:
+        # the store, its signs and its ramp.
+        keeps=(
+            ((-3.2, -1.2, 0.1), (3.2, 3.0, 5.0)),
+            ((-2.3, -1.47, 0.4), (2.3, -1.2, 0.56)),
+            ((0.1, -2.0, 0.3), (0.13, -1.9, 0.4)),
+        ),
+    ),
     # The pier and the skyship keep their size and place, so that they fit together.
     Model(
         "trader_skyship",
@@ -144,6 +159,149 @@ MODELS: tuple[Model, ...] = (
         ),
     ),
     Model(
+        "auction_house",
+        "World/Exchange/auction_house",
+        3,
+        has_side_color=False,
+        longest_side=2.4,
+        blend="modes/art/short-economy/blend/auction_house.blend",
+        # Without the one who sells behind the desk and the one who bids at the bench.
+        keeps=(
+            ((-3.0, -1.2, 0.0), (3.0, 3.0, 0.25)),
+            ((-3.0, -0.35, 0.0), (3.0, 3.0, 6.0)),
+            ((-0.6, -1.2, 0.0), (3.0, 3.0, 6.0)),
+            ((-3.0, -1.2, 0.0), (-1.4, 3.0, 6.0)),
+            ((-3.0, -1.2, 2.0), (3.0, 3.0, 6.0)),
+            ((-1.2, -1.2, 0.5), (-0.7, -0.75, 0.7)),
+        ),
+    ),
+    Model(
+        "back_market",
+        "World/Exchange/back_market",
+        2,
+        has_side_color=False,
+        longest_side=2.0,
+        blend="modes/art/short-economy/blend/back_market.blend",
+    ),
+    Model(
+        "back_market",
+        "Cards/Props/lantern",
+        1,
+        has_side_color=False,
+        longest_side=0.35,
+        blend="modes/art/short-economy/blend/back_market.blend",
+        keeps=(((-1.2, -1.2, 1.7), (-0.7, -0.7, 2.38)),),  # the amber lantern under the awning
+    ),
+    Model(
+        "building_on_strike",
+        "Cards/Props/pickets",
+        4,
+        has_side_color=False,
+        longest_side=3.0,
+        blend="modes/art/short-economy/blend/building_on_strike.blend",
+        # The people with their signs, left and right of the brazier.
+        keeps=(((-2.4, -2.6, 0.0), (0.2, -1.0, 3.0)), ((0.9, -2.2, 0.0), (3.0, -0.55, 3.0))),
+    ),
+    Model(
+        "building_on_strike",
+        "Cards/Props/brazier",
+        1,
+        has_side_color=False,
+        longest_side=0.45,
+        blend="modes/art/short-economy/blend/building_on_strike.blend",
+        keeps=(((0.21, -2.7, 0.0), (0.85, -1.95, 1.4)),),
+    ),
+    Model(
+        "scheme_tells",
+        "Cards/Props/painted_crates",
+        2,
+        has_side_color=False,
+        longest_side=1.6,
+        blend="modes/art/short-economy/blend/scheme_tells.blend",
+        keeps=(((-3.3, -1.0, -0.1), (-1.0, 1.0, 2.0)),),
+    ),
+    Model(
+        "scheme_tells",
+        "Cards/Props/straw",
+        2,
+        has_side_color=False,
+        longest_side=1.2,
+        blend="modes/art/short-economy/blend/scheme_tells.blend",
+        keeps=(((-0.9, -1.0, -0.1), (0.9, 1.0, 2.0)),),
+    ),
+    Model(
+        "scheme_tells",
+        "Cards/Props/reading_desk",
+        1,
+        has_side_color=False,
+        longest_side=0.95,
+        blend="modes/art/short-economy/blend/scheme_tells.blend",
+        keeps=(((1.4, -1.0, -0.1), (2.9, 1.0, 2.0)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/forged_stake",
+        1,
+        has_side_color=False,
+        longest_side=0.85,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((-7.6, -1.0, -0.1), (-6.3, 1.0, 2.8)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/toll_gate",
+        3,
+        has_side_color=False,
+        longest_side=2.9,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((-5.65, -1.2, -0.1), (-2.6, 1.0, 2.8)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/inspector_hat",
+        1,
+        has_side_color=False,
+        longest_side=0.75,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((-2.2, -1.0, -0.1), (-0.9, 1.0, 2.8)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/closed_window",
+        2,
+        has_side_color=False,
+        longest_side=1.5,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((-0.5, -1.2, -0.1), (1.4, 1.0, 2.8)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/brass_plate",
+        1,
+        has_side_color=False,
+        longest_side=0.72,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((1.6, -1.0, -0.1), (2.6, 1.0, 2.8)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/night_lamps",
+        2,
+        has_side_color=False,
+        longest_side=2.0,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((3.0, -1.0, -0.1), (5.6, 1.0, 2.8)),),
+    ),
+    Model(
+        "later_tells",
+        "Cards/Props/bunting",
+        3,
+        has_side_color=False,
+        longest_side=2.3,
+        blend="modes/art/short-economy/blend/later_tells.blend",
+        keeps=(((5.9, -1.0, -0.1), (8.9, 1.0, 2.8)),),
+    ),
+    Model(
         "brokers_office",
         "Entities/Buildings/BrokersOffice/brokers_office",
         3,
@@ -158,6 +316,21 @@ MODELS: tuple[Model, ...] = (
             ((1.0, -1.1, 2.2), (1.25, -0.62, 2.7)),
             ((0.25, -1.25, 0.1), (0.75, -0.8, 1.1)),
         ),
+    ),
+    Model(
+        "covered",
+        "Cards/Props/cover",
+        2,
+        has_side_color=False,
+        longest_side=1.9,
+        blend="modes/art/short-economy/blend/covered.blend",
+    ),
+    Model(
+        "weather_vane",
+        "Entities/Buildings/WeatherVane/weather_vane",
+        2,
+        longest_side=1.9,
+        blend="modes/art/environments/blend/weather_vane.blend",
     ),
     hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
     hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),
@@ -347,6 +520,40 @@ MODELS: tuple[Model, ...] = (
     building("production_still", "Entities/Buildings/Still/still", 4, 3.8),
     building("production_fizz_works", "Entities/Buildings/FizzWorks/fizz_works", 4, 3.8),
     building("production_jeweller", "Entities/Buildings/Jeweller/jeweller", 4, 3.8),
+    Model("logistics_cart", "Entities/Carts/cart", 1.7),
+    Model("logistics_cart_broken", "Entities/Carts/cart_broken", 1.8),
+    *(
+        prop(f"logistics_load_{kind}", f"Entities/Carts/Loads/load_{kind}", widest=1.0)
+        for kind in ("crates", "sacks", "barrels", "logs", "boards", "heap", "bars")
+    ),
+    *(
+        prop(f"logistics_parcel_{kind}", f"Entities/Parcels/parcel_{kind}", widest=0.35)
+        for kind in ("crate", "sack", "barrel", "logs", "boards", "heap", "bars")
+    ),
+    *(
+        prop(f"logistics_{kind}_{shape}", f"World/Roads/{kind}_{shape}", widest=1.05)
+        for kind in ("dirt", "paved", "rail")
+        for shape in ("single", "end", "straight", "turn", "t", "cross")
+    ),
+    prop("logistics_rail_crossing", "World/Roads/rail_crossing", widest=1.2),
+    building("logistics_right_of_way", "World/Roads/right_of_way", 1),
+    building("logistics_cart_yard", "Entities/Buildings/CartYard/cart_yard", 4, 3.8),
+    building("logistics_front_depot", "Entities/Buildings/FrontDepot/front_depot", 2, 1.9),
+    building("logistics_generator", "Entities/Buildings/Generator/generator", 3, 2.9),
+    building("logistics_generator_large", "Entities/Buildings/Generator/generator_large", 5, 4.8),
+    building("logistics_pylon", "Entities/Buildings/Pylon/pylon", 1),
+    building("logistics_pylon_high", "Entities/Buildings/Pylon/pylon_high", 2),
+    building("logistics_accumulator", "Entities/Buildings/Accumulator/accumulator", 2),
+    building(
+        "logistics_charging_station",
+        "Entities/Buildings/ChargingStation/charging_station",
+        4,
+        3.8,
+    ),
+    *(
+        prop(f"logistics_upgrade_{kind}", f"Entities/Buildings/Upgrades/{kind}", widest=1.4)
+        for kind in ("bigger", "cleaner")
+    ),
     *(
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
         for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))

@@ -1,15 +1,24 @@
 namespace NexusClash.Data;
 
-/// <summary>What the build bar puts together when there are more buildings than keys, in the order of its groups.</summary>
+/// <summary>What kind of building it is to somebody who looks for it in the build bar. A Match mode puts one or more of these on a page (<see cref="Match.BuildPageDefinition"/>).</summary>
 public enum BuildGroup
 {
     /// <summary>What a Side lives and trains in, and everything that fits nowhere else.</summary>
     Base,
     Stations,
 
-    /// <summary>Factories of materials, parts and machines.</summary>
+    /// <summary>Factories of materials.</summary>
     Industry,
 
     /// <summary>Factories of what people eat, wear and enjoy.</summary>
     Household,
+
+    /// <summary>Factories of tools, parts and machines.</summary>
+    Machines,
+
+    /// <summary>What Goods are stored in and travel on.</summary>
+    Logistics,
+
+    /// <summary>What makes, carries and stores power.</summary>
+    Power,
 }

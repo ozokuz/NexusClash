@@ -32,6 +32,7 @@ public sealed partial class NavSceneRoot : Node3D
     [Export] private ArenaHudController? _hud;
     [Export] private ReplayRecorder? _replayRecorder;
     [Export] private ReplayPlayer? _replayPlayer;
+    [Export] private ShockWeather? _shockWeather;
 
     public ArenaBuildResult? Arena { get; private set; }
 
@@ -46,6 +47,7 @@ public sealed partial class NavSceneRoot : Node3D
     public ArenaHudController? Hud => _hud;
     public ReplayRecorder? ReplayRecorder => _replayRecorder;
     public ReplayPlayer? ReplayPlayer => _replayPlayer;
+    public ShockWeather? ShockWeather => _shockWeather;
 
     /// <summary>Instances nav_scene.tscn (the authored match scene <see cref="SceneRoutes"/> loads).</summary>
     public static NavSceneRoot Instantiate()
@@ -102,6 +104,7 @@ public sealed partial class NavSceneRoot : Node3D
             existingPlayerInput: _playerInput,
             map: generated.Map);
 
+        _shockWeather?.Begin(Arena.Environment);
         _matchController = Arena.MatchController;
         _fogOfWar = Arena.FogOfWar;
         _placementController = Arena.PlacementController;

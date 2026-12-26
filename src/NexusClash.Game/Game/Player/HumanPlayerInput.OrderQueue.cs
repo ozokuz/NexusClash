@@ -108,7 +108,7 @@ public sealed partial class HumanPlayerInput
 
             // What follows a Retrain is for the job the Unit will have by then.
             UnitDefinition? after = unit.ShownDetail?.JobAfterOrders is { } job ? ActiveMatch?.Config.Units.Find(job) : unit.Definition;
-            if (!QueueableOrders.CanTake(after, kind, out string reason))
+            if (!QueueableOrders.CanTake(after, kind, out string reason, raids: GoodsLieInStores && after != null && ActiveMatch!.Definitions!.GetUnit(after.DefinitionId).Stealing != null))
             {
                 refusal = reason;
                 continue;

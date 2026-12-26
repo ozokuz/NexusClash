@@ -1,11 +1,15 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
@@ -96,6 +100,110 @@ public sealed class SimulationTickTests
 
             walker.Mover.InterpolateDrawing(1f);
             AssertThat(visuals.GlobalPosition.DistanceTo(after)).IsLess(0.0001f);
+        }
+        finally
+        {
+            NavTestHelper.DisposeArenaRoot(root);
+            runner.Scene().QueueFree();
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task ManyTicksInAFrameDrawOnceAndSlideOnlyBetweenTheLastTwo()
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "ManyTicksScene" });
+        Node3D root = new() { Name = "ManyTicksRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            (MatchController match, Unit walker, _) = await StageMatchAsync(runner, root);
+            match.RunTicks(1);
+            int drawn = 0;
+            List<Vector3> stood = [];
+            match.ViewUpdated += _ => drawn++;
+            match.TickCompleted += _ => stood.Add(walker.SimulationState!.Position.ToGodot());
+
+            match.RunTicks(4);
+
+            AssertThat(stood).HasSize(4);
+            AssertThat(drawn).IsEqual(1);
+            AssertThat(walker.GlobalPosition.DistanceTo(stood[3])).IsLess(0.0001f);
+            Node3D visuals = walker.GetNode<Node3D>("Visuals");
+            walker.Mover!.InterpolateDrawing(0f);
+            AssertThat(stood[2].DistanceTo(stood[3])).IsGreater(0.01f);
+            AssertThat(visuals.GlobalPosition.DistanceTo(stood[2])).IsLess(0.001f);
+
+            // A match that halts within a frame is drawn where it stopped.
+            match.TickCompleted += stopping => stopping.HaltSimulation();
+            match.RunTicks(4);
+            AssertThat(stood).HasSize(5);
+            AssertThat(drawn).IsEqual(2);
+            AssertThat(walker.GlobalPosition.DistanceTo(stood[4])).IsLess(0.0001f);
+        }
+        finally
+        {
+            NavTestHelper.DisposeArenaRoot(root);
+            runner.Scene().QueueFree();
+        }
+    }
+
+    /// <summary>A player's own view and a Spectator's: in one frame a Unit appears, is shot at and dies, and each moment of it still plays.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    [RequireGodotRuntime]
+    public async Task EveryHitAndDeathOfAFrameWithManyTicksPlays(bool spectating)
+    {
+        ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "FrameEventsScene" });
+        Node3D root = new() { Name = "FrameEventsRoot" };
+        runner.Scene().AddChild(root);
+
+        try
+        {
+            ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
+            MatchController match = arena.MatchController;
+            match.SetBotEnabled(false);
+            match.InitializeMatch();
+            match.SimulationSpeed = 0f;
+            if (spectating)
+            {
+                arena.FogOfWar.ToggleFullMapReveal();
+            }
+
+            Vector3 at = OpenGround.Near(match, Vector3.Zero, 14f);
+            Unit shooter = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, at);
+            MatchStaging.SetAmmo(shooter, 24);
+            match.RunTicks(1);
+
+            EntityId late = EntityId.None;
+            bool listening = false;
+            int dealt = 0;
+            int hits = 0;
+            int deaths = 0;
+            match.TickCompleted += _ =>
+            {
+                dealt += match.LastTick!.Events.OfType<EntityDamaged>().Count(damaged => damaged.Target == late);
+                if (late.IsNone)
+                {
+                    late = match.Simulation!.SpawnUnit(SideId.Orange, UnitIds.Worker, (at + new Vector3(3f, 0f, 0f)).ToNumerics(), 0f);
+                }
+                else if (!listening && match.TryGetUnit(late, out Unit? shown))
+                {
+                    listening = true;
+                    shown.Damaged += (_, _) => hits++;
+                    shown.Died += _ => deaths++;
+                    UnitCommandService.IssueAttackOrder(shooter, shown, match);
+                }
+            };
+
+            match.RunTicks(40 * TickRate.TicksPerSecond);
+
+            AssertThat(match.Simulation!.TryGetUnit(late, out _)).IsFalse();
+            AssertThat(dealt).IsGreater(1);
+            AssertThat(hits).IsEqual(dealt);
+            AssertThat(deaths).IsEqual(1);
+            AssertThat(match.TryGetUnit(late, out _)).IsFalse();
         }
         finally
         {

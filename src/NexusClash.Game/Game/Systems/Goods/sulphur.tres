@@ -13,6 +13,7 @@ Use = "Burns wherever Coal does, and goes into Medicine and blasting charges."
 Icon = ExtResource("2")
 MapColor = Color(1, 0.9411765, 0.2509804, 1)
 BarColor = Color(0.9411765, 0.8313725, 0.1529412, 1)
+Parcel = 1
 DepositScene = ExtResource("3")
 DepositYield = 100
 Price = 12

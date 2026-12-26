@@ -72,6 +72,12 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What its Sides' buildings get from those they touch; null when nothing.</summary>
     [Export] public NeighboursDefinition? Neighbours { get; set; }
 
+    /// <summary>How its Units treat roads, where a Match mode has them; null when they walk anywhere and dig them.</summary>
+    [Export] public FactionRoadsDefinition? Roads { get; set; }
+
+    /// <summary>What power means for it, where a Match mode has it; null when its people only work faster with it.</summary>
+    [Export] public FactionPowerDefinition? Power { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
@@ -92,6 +98,8 @@ public sealed partial class FactionDefinition : Resource
         UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),
         Hoard = Hoard?.ToRecord(),
         Neighbours = Neighbours?.ToRecord(),
+        Roads = Roads?.ToRecord(),
+        Power = Power?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

@@ -1,4 +1,4 @@
-"""Writes the Scheme and Patent icons: python3 icons.py. 64 x 64, drawn inside a circle of radius 28."""
+"""Writes the icons of Schemes, Patents and shocks: python3 icons.py. 64 x 64, drawn inside a circle of radius 28."""
 from math import cos, sin, pi
 from pathlib import Path
 
@@ -85,6 +85,11 @@ ICONS = {
     "makers-mark": R(12, 34, 40, 20, CREAM) + P("M26 12q6-6 12 0l-3 12h-6Z", WOOD) + P("M21 24h22v8h-22Z", DARK) + G(gear(0, 0, 8, 8, RED, CREAM), "translate(32 44)"),
     "golden-clause": G(paper(0, 0, 32, 40, 4), "translate(12 9)") + R(26, 34, 24, 19, GOLD, 2) + L("M31 33v-5q7-10 14 0v5", STEEL, 3) + C(38, 42, 2.8, INK, 0) + L("M38 42v6", INK, 2.4, False),
     "self-winding-engine": gear(29, 35, 18, 10, STEEL) + C(29, 35, 8, DARK) + L("M29 35h17", GOLD, 4) + P("M46 35q-2-10 7-10q5 5 0 10q5 5 0 10q-9 0-7-10Z", GOLD) + L("M11 17q6-9 17-8M24 5l5 4-5 4", CREAM, 2.2),
+    # Shocks of the worlds, and what a building is covered with
+    "wet-week": P("M14 34q-7-1-6-8t9-8q3-9 13-8 8 0 11 7 12-1 13 8 0 8-8 9Z", STEEL) + L("M17 40l-3 8M27 40l-4 11M37 40l-3 8M47 40l-4 11", TEAL, 3) + L("M14 27q3-4 7-3M29 16q5-2 8 2", CREAM, 1.8, False),
+    "flare": "".join(L(f"M{32 + 19 * cos(a):.1f} {30 + 19 * sin(a):.1f}L{32 + (26 if i % 2 else 23) * cos(a):.1f} {30 + (26 if i % 2 else 23) * sin(a):.1f}", GOLD, 3) for i, a in enumerate(k * pi / 6 for k in range(12) if k not in (2, 3, 4)))
+        + C(32, 30, 13, GOLD) + C(32, 30, 7.5, "#f0e2b4", 0) + P("M8 56h48l-8-12-8 5-9-8-9 9-7-4Z", DARK),
+    "cover": house(14, 26, 36, 26, STONE) + G(R(-24, -3, 48, 6, WOOD) + R(-24, 5, 48, 6, WOODD) + R(-24, 13, 48, 6, WOOD), "translate(32 33) rotate(-5)") + C(13, 36, 1.4, INK, 0) + C(51, 33, 1.4, INK, 0) + E(17, 53, 8, 4.5, CREAM) + E(32, 54, 8, 4.5, CREAM) + E(47, 53, 8, 4.5, CREAM),
 }
 
 out = Path(__file__).resolve().parent / "icons"

@@ -82,8 +82,14 @@ SHARDS = (
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
-# A shard takes a minute or two. When its Godot crashes, the test host waits for it forever.
+# A shard takes a minute or two.
 SHARD_LIMIT_SECONDS = 600
+# When its Godot crashes, gdUnit4's test host reads the closed pipe in a loop forever. After a
+# normal exit of Godot the test host needs a few seconds to write its results.
+GODOT_GONE_SECONDS = 30.0
+GODOT_POLL_SECONDS = 5.0
+# In the command line of the Godot that runs the tests, and of no other Godot gdUnit4 starts.
+GODOT_RUNNER = "GdUnit4TestRunnerScene"
 
 
 def shard_filter(shard: Shard) -> str:
@@ -174,16 +180,26 @@ def run_godot_suite(
     return returncode
 
 
-def descendants(pid: int) -> list[int]:
-    """The processes started by pid and by those it started, on a system with ps."""
+def descendants(pid: int) -> dict[int, str]:
+    """The processes started by pid and by those it started, with their command lines (needs ps)."""
     listing = subprocess.run(
-        ["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True
+        ["ps", "-A", "-o", "pid=,ppid=,args="],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        check=True,
     )
-    pairs = [tuple(map(int, line.split())) for line in listing.stdout.splitlines()]
-    found = [pid]
-    for parent in found:
-        found.extend(child for child, its_parent in pairs if its_parent == parent)
-    return found[1:]
+    rows = [line.split(maxsplit=2) for line in listing.stdout.splitlines()]
+    found = {pid: ""}
+    queue = [pid]
+    for parent in queue:
+        for row in rows:
+            if int(row[1]) == parent:
+                child = int(row[0])
+                found[child] = row[2] if len(row) > 2 else ""
+                queue.append(child)
+    del found[pid]
+    return found
 
 
 def stop_tree(process: subprocess.Popen[bytes]) -> None:
@@ -199,13 +215,36 @@ def stop_tree(process: subprocess.Popen[bytes]) -> None:
     process.wait()
 
 
-def wait_for_shard(process: subprocess.Popen[bytes], limit: float) -> int | None:
-    """The shard's exit code; None when it took longer than limit seconds and was stopped."""
-    try:
-        return process.wait(limit)
-    except subprocess.TimeoutExpired:
-        stop_tree(process)
-        return None
+def wait_for_shard(
+    process: subprocess.Popen[bytes],
+    limit: float,
+    gone_limit: float = GODOT_GONE_SECONDS,
+    poll: float = GODOT_POLL_SECONDS,
+) -> int | str:
+    """The shard's exit code, or why it was stopped.
+
+    It is stopped after limit seconds, or when its Godot has been gone for gone_limit seconds (not
+    on Windows, which has no ps).
+    """
+    deadline = time.monotonic() + limit
+    godot_last_seen: float | None = None
+    while True:
+        remaining = deadline - time.monotonic()
+        try:
+            return process.wait(max(0.0, min(poll, remaining)))
+        except subprocess.TimeoutExpired:
+            now = time.monotonic()
+        if now >= deadline:
+            stop_tree(process)
+            return "over its time limit"
+        if sys.platform == "win32":
+            continue
+        # A crashed process that nobody has collected yet has lost its command line.
+        if any(GODOT_RUNNER in command for command in descendants(process.pid).values()):
+            godot_last_seen = now
+        elif godot_last_seen is not None and now - godot_last_seen >= gone_limit:
+            stop_tree(process)
+            return "its Godot crashed or quit before the tests ended"
 
 
 def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -> int:
@@ -253,8 +292,8 @@ def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -
             code = future.result()
             elapsed = time.monotonic() - started
             status = "passed" if code == 0 else f"FAILED (exit {code})"
-            if code is None:
-                status = "STOPPED: over its time limit, so its Godot may have crashed,"
+            if isinstance(code, str):
+                status = f"STOPPED: {code},"
             print(f"\n=== Shard {shard.name} {status} after {elapsed:.0f} s ===", flush=True)
             print(output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
             if code != 0:

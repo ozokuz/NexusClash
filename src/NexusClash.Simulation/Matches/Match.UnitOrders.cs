@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
@@ -192,7 +193,7 @@ public sealed partial class Match
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
-    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew, Steal).</summary>
+    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew, and Steal for one that goes back for more).</summary>
     internal bool EndsWithLoopingOrder(EntityId unit)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? state))
@@ -201,7 +202,9 @@ public sealed partial class Match
         }
 
         QueuedOrder? last = state.Queue.Last;
-        return last != null ? last.Value.IsLooping : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true } || state.Stealing is { Building.IsNone: false };
+        bool goesBack = Definitions.GetUnit(DefinitionAfterQueue(state)).Stealing is { GoesBack: true };
+        return last != null ? last.Value.IsLooping && (goesBack || last.Value.Kind != UnitOrderKind.Steal)
+            : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true } || (goesBack && state.Stealing is { Building.IsNone: false });
     }
 
     /// <summary>Whether Unit <paramref name="unit"/> can queue <paramref name="order"/> with the job it has by then, and why not.</summary>
@@ -219,11 +222,14 @@ public sealed partial class Match
             UnitOrderKind.Attack when state.Hero is { IsDrumming: true } => QueueRejection.Drumming,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
             UnitOrderKind.Steal => job.Stealing != null ? QueueRejection.None : QueueRejection.CannotSteal,
-            UnitOrderKind.DeliverCargo when job.Stealing != null => TakesStolenGoods(order.Target) ? QueueRejection.None : QueueRejection.NotAStation,
+            UnitOrderKind.DeliverCargo when job.Stealing != null => (_stores == null ? TakesStolenGoods(order.Target) : _stores.At(order.Target) != null) ? QueueRejection.None : QueueRejection.NotAStation,
+            UnitOrderKind.Carry => job.Gathering != null && _stores != null ? QueueRejection.None : QueueRejection.CannotCarry,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.GatherPile when _stores != null && job.Stealing != null => QueueRejection.None,
             UnitOrderKind.GatherPile when job.Gathering == null => QueueRejection.CannotGather,
-            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !job.Gathering!.Gathers(pile.Good) => QueueRejection.CannotGatherGood,
+            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !CanTakePile(job.Gathering!, pile.Good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.GatherPile => QueueRejection.None,
+            UnitOrderKind.DeliverCargo when _stores?.At(order.Target) != null => QueueRejection.None,
             UnitOrderKind.DeliverCargo when TakesPiles(order.Target) => QueueRejection.None,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when !TryGetStationGood(order.Target, out _) => QueueRejection.NotAStation,
             UnitOrderKind.AssignWorker when job.Gathering != null && TryGetStationGood(order.Target, out DefinitionId good)
@@ -323,6 +329,8 @@ public sealed partial class Match
                 return Rearm(id, order.Target) == CombatOrderRejection.None;
             case UnitOrderKind.Retrain:
                 return order.Definition is DefinitionId to && StartRetrain(unit, order.Target, to) == OrderRejection.None;
+            case UnitOrderKind.Carry:
+                return StartCarrying(unit, new CarryAsk(order.From, order.Target, order.Definition)) == OrderRejection.None;
             case UnitOrderKind.Crew:
                 return StartCrew(unit, order.Target) == OrderRejection.None;
             case UnitOrderKind.AttackMove:
@@ -373,4 +381,7 @@ public enum QueueRejection
 
     /// <summary>The Hero drums, and can't attack until it stops.</summary>
     Drumming,
+
+    /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>
+    CannotCarry,
 }

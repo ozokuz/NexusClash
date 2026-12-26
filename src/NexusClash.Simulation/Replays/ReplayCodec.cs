@@ -185,7 +185,7 @@ public static class ReplayCodec
             List<AppliedOrder> orders = new(SimMath.Min(orderCount, 4096));
             for (int i = 0; i < orderCount; i++)
             {
-                orders.Add(ReadOrder(reader));
+                orders.Add(ReadOrder(reader, header.SimulationVersion));
             }
 
             int interval = reader.ReadInt32();
@@ -383,7 +383,13 @@ public static class ReplayCodec
         }
     }
 
-    private static AppliedOrder ReadOrder(BinaryReader reader)
+    /// <summary>The first <see cref="SimulationVersion"/> in whose Replays a trade in Goods names a price.</summary>
+    private const int TradePricesSince = 100;
+
+    private static bool HadPrice(MatchOrderKind kind, int simulationVersion) =>
+        kind.HasPrice() && (simulationVersion >= TradePricesSince || kind is not (MatchOrderKind.BuyGood or MatchOrderKind.SellGood));
+
+    private static AppliedOrder ReadOrder(BinaryReader reader, int simulationVersion)
     {
         long tick = reader.ReadInt64();
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
@@ -403,7 +409,7 @@ public static class ReplayCodec
         MatchOrder order = new(kind, side, units, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         string definition = reader.ReadString();
         order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
-        order = kind.HasPrice() ? order with { Price = new Economy.Credits(reader.ReadInt64()) } : order;
+        order = HadPrice(kind, simulationVersion) ? order with { Price = new Economy.Credits(reader.ReadInt64()) } : order;
         return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) },
             otherSeat == 0 ? null : ReadEnum<SideId>((byte)(otherSeat - 1)));
     }

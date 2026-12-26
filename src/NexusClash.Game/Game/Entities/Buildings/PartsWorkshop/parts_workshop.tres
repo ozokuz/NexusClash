@@ -17,6 +17,7 @@ MaxHp = 240
 SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsAutomaticFactory = true
+BuildGroup = 4
 Places = 3
 SharedCrew = ExtResource("3")
 PreviewIcon = ExtResource("4")

@@ -207,7 +207,7 @@ public sealed partial class Match
     {
         for (int i = unit.Queue.Count - 1; i >= 0; i--)
         {
-            if (unit.Queue.Entries[i].Definition is DefinitionId to)
+            if (unit.Queue.Entries[i] is { Kind: UnitOrderKind.Retrain, Definition: DefinitionId to })
             {
                 return to;
             }

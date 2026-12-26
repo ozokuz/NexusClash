@@ -14,6 +14,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
+using NexusClash.Ui.Hud.Reasons;
 using NexusClash.Ui.World;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
@@ -40,12 +41,22 @@ public sealed partial class Building : SideEntity
     [Export] private Node3D? _selectionOutline;
     [Export] private NoCrewIcon? _noCrewIcon;
     [Export] private RecipeSwitchIcon? _recipeSwitchIcon;
+    [Export] private HaulingIcons? _haulingIcons;
     [Export] private BuildingConditionIcon? _conditionIcon;
     [Export] private MeshInstance3D[] _sideMaterialSlots = [];
     /// <summary>What a Side's Rule state piles up around its starting HQ, from the first level on: at each level it and those before it show.</summary>
     [Export] private Node3D[] _levelVisuals = [];
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
+
+    /// <summary>The lamp of its own model that shows its power; none for a building that gets a post with one.</summary>
+    [Export] private MeshInstance3D? _powerLamp;
+
+    /// <summary>Where wires reach its own model.</summary>
+    [Export] private Node3D? _wirePoint;
+
+    /// <summary>The top of its chimney, which smokes while its fire burns.</summary>
+    [Export] private Node3D? _smokePoint;
     [Export] private AutomaticFactory? _automaticFactory;
     [Export] private ProductionBuilding? _productionBuilding;
     [Export] private TurretBehavior? _turretBehavior;
@@ -73,6 +84,7 @@ public sealed partial class Building : SideEntity
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
     public NoCrewIcon? NoCrewIcon => _noCrewIcon;
     public RecipeSwitchIcon? RecipeSwitchIcon => _recipeSwitchIcon;
+    public HaulingIcons? HaulingIcons => _haulingIcons;
     public BuildingConditionIcon? ConditionIcon => _conditionIcon;
     public ProductionBuilding? ProductionBuilding => _productionBuilding;
     public TurretBehavior? Turret => _turretBehavior;
@@ -299,11 +311,19 @@ public sealed partial class Building : SideEntity
     /// <summary>What <paramref name="side"/> opens with; a neutral building's nothing.</summary>
     private IEnumerable<OpeningUnits> OpeningUnitsOf(SideId side) => side == SideId.Neutral ? [] : Config?.FactionOf(side).OpeningUnits ?? [];
 
+    /// <summary>One sign at most says why it stands still: with the one that knows the whole chain in the HUD, the icons for single reasons stay away.</summary>
     private void ShowIcons(BuildingView view)
     {
+        bool hasSign = StandstillSign.IsFor(view);
         _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
         _recipeSwitchIcon?.ShowFor(view, view.Switching == null ? null : MatchController.FindFor(this)?.Definitions);
         _conditionIcon?.ShowFor(view);
+        _haulingIcons?.ShowFor(view, _footprintSize, isStopSignShown: hasSign || _noCrewIcon?.Visible == true);
+        if (hasSign)
+        {
+            _noCrewIcon?.Hide();
+            _conditionIcon?.Hide();
+        }
     }
 
     /// <summary>
@@ -321,7 +341,15 @@ public sealed partial class Building : SideEntity
         _isBroken = view.Conditions.HasFlag(BuildingConditionFlags.Broken);
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
-        ShowBigger(view.Bigger);
+        ShowPlace(view);
+        ShowUpgrade(view.Upgrade, view.Folding != null);
+        if (_smoke != null)
+        {
+            _smoke.Emitting = view.Conditions.HasFlag(BuildingConditionFlags.Smokes);
+        }
+
+        ShowGoods(view.Stores);
+        ShowPower(view.Power);
         _turretBehavior?.SyncView();
         if (view.Detail is BuildingDetail detail)
         {

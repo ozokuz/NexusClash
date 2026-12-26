@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -54,12 +55,123 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Match mode \"{mode.Id}\" lets Deposits grow by a share or in a time that can't be.");
             }
 
+            ValidateStores(mode);
+            ValidateRoads(mode);
+            ValidateCarts(mode);
+            ValidatePower(mode);
+            ValidateWorkshops(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);
             ValidateNeighbourhood(mode);
             ValidateDeals(mode);
+            ValidateSchemes(mode);
+            ValidatePatents(mode);
+            ValidateShockRules(mode);
+            RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
+        }
+    }
+
+    private void ValidateStores(MatchModeRecord mode)
+    {
+        foreach (GoodAmount amount in mode.OpeningGoods)
+        {
+            RequireGood(amount.Good, $"Match mode \"{mode.Id}\"");
+        }
+
+        if ((mode.Logistics == LogisticsKind.LocalStores) != (mode.Stores != null) || (mode.Stores != null && mode.Economy != null))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" needs the sizes of trays exactly when Goods lie in them, and has no Market then.");
+        }
+
+        if (mode.Stores is { } stores && !(stores is { LeanBatches: > 0, NormalBatches: > 0, HoardBatches: > 0, StationBatch: > 0, TurretBatch: > 0, HqRoom: > 0, WasteShare: > 0f and <= 1f, DepotReach: > 0f, HandLoad: > 0 }))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" has trays or Depots without room.");
+        }
+
+        if (mode.Stores is { } hauled && !(hauled is { MaxHaulers: > 0, HqHaulers: >= 0, DepotHaulers: >= 0, HaulerLookSeconds: > 0f, UnreachableSeconds: > 0f }
+            && hauled.HqHaulers <= hauled.MaxHaulers && hauled.DepotHaulers <= hauled.MaxHaulers))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" starts Depots with more haulers than they may have, or its haulers never look for a job.");
+        }
+
+        if (mode.Stores is { } robbed && !(robbed is { RaidSeconds: > 0f, RaidersPerTarget: > 0, LoadedSpeed: > 0f and <= 1f, CrateShare: >= 0f and <= 1f, CrateSeconds: > 0f }))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" has raiders who take no time, get no turn or can't walk off with anything, or crates that are gone at once.");
+        }
+    }
+
+    private void ValidateRoads(MatchModeRecord mode)
+    {
+        if (mode.Roads is not RoadsRecord roads)
+        {
+            return;
+        }
+
+        string owner = $"The roads of Match mode \"{mode.Id}\"";
+        foreach (RoadKindRecord kind in new[] { roads.Dirt, roads.Paved, roads.RailBed })
+        {
+            if (kind is not { DigSeconds: > 0f, FootSpeed: > 0f, CartSpeed: > 0f })
+            {
+                throw new ArgumentException($"{owner} have one without a speed or a time to lay it.");
+            }
+
+            foreach (RoadPriceRecord price in kind.Prices)
+            {
+                ValidateRoadPrice(price, owner);
+            }
+        }
+
+        ValidateRoadPrice(roads.Crossing, owner);
+        if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, RailBatchSeconds: > 0f })
+        {
+            throw new ArgumentException($"{owner} name no time to tear one up, no reach or no time between batches.");
+        }
+    }
+
+    private void ValidateCarts(MatchModeRecord mode)
+    {
+        if (mode.Carts is not CartsRecord carts)
+        {
+            return;
+        }
+
+        string owner = $"The Carts of Match mode \"{mode.Id}\"";
+        if (mode.Roads == null || mode.Stores == null)
+        {
+            throw new ArgumentException($"{owner} need roads to drive on and Depots to drive between.");
+        }
+
+        RequireGoods(carts.Price, owner);
+        RequireGoods(carts.RepairPrice, owner);
+        if (carts is not { Capacity: > 0, Speed: > 0f, MaxHp: > 0, StartingCarts: >= 0, MaxLines: > 0, LoadSeconds: >= 0f, FillSeconds: >= 0f, GiveWaySeconds: >= 0f, PushSeconds: > 0f }
+            || carts is not { PatienceSeconds: > 0f, PullerReach: > 0f, BreakMetres: > 0f, CycleSeconds: > 0f, CrossingMemorySeconds: > 0f, BuildSeconds: > 0f, RepairSeconds: > 0f }
+            || carts.MaxPerSide < carts.StartingCarts)
+        {
+            throw new ArgumentException($"{owner} can't drive, never lose patience, or are more at the start than a Side may have.");
+        }
+    }
+
+    private void ValidateRoads(FactionRecord faction, string owner)
+    {
+        if (faction.Roads is { OffRoadSpeed: not > 0f })
+        {
+            throw new ArgumentException($"{owner} can't move without a road.");
+        }
+
+        if (faction.Roads?.DirtPrice is RoadPriceRecord price)
+        {
+            ValidateRoadPrice(price, owner);
+        }
+    }
+
+    private void ValidateRoadPrice(RoadPriceRecord price, string owner)
+    {
+        RequireGoods(price.Goods, owner);
+        if (price.Cells < 1)
+        {
+            throw new ArgumentException($"{owner} have a price for no cell at all.");
         }
     }
 

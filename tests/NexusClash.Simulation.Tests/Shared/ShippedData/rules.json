@@ -30,9 +30,9 @@
     { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
     { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
     { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
-    { "Id": "slag" },
-    { "Id": "sawdust" },
-    { "Id": "manure" },
+    { "Id": "slag", "IsWaste": true },
+    { "Id": "sawdust", "IsWaste": true },
+    { "Id": "manure", "IsWaste": true },
     { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
@@ -681,6 +681,29 @@
       "IsBrokersOffice": true
     },
     {
+      "Id": "weather_vane",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "wood": 25, "ore": 15 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "ForecastSeconds": 45
+    },
+    {
       "Id": "warehouse",
       "Buildable": true,
       "Cost": { "wood": 50, "ore": 20 },
@@ -690,50 +713,123 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "StockpileRoom": 60
+    },
+    {
+      "Id": "depot",
+      "Buildable": true,
+      "Cost": { "planks": 15, "stone": 10 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "DepotRoom": 200
+    },
+    {
+      "Id": "generator",
+      "Buildable": true,
+      "Cost": { "stone": 20, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 250,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 2,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": { "Makes": 50 }
+    },
+    {
+      "Id": "generator_large",
+      "Buildable": true,
+      "Cost": { "engines": 2, "stone": 20, "metal": 10 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": { "Makes": 250 }
+    },
+    {
+      "Id": "pylon",
+      "Buildable": true,
+      "Cost": { "planks": 4, "metal": 1 },
+      "ConstructionSeconds": 5,
+      "MaxHp": 80,
+      "SightRange": 5,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "Power": { "WireReach": 8, "FeedReach": 4 }
+    },
+    {
+      "Id": "pylon_high",
+      "Buildable": true,
+      "Cost": { "parts": 2 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "WireReach": 16, "FeedReach": 8, "StandsOnCliffs": true }
+    },
+    {
+      "Id": "accumulator",
+      "Buildable": true,
+      "Cost": { "metal": 10, "crystal": 5, "bricks": 10 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 12000 }
+    },
+    {
+      "Id": "clanker_accumulator",
+      "Buildable": true,
+      "Cost": { "metal": 10, "crystal": 5 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 12000 }
+    },
+    {
+      "Id": "cart_yard",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10, "tools": 4 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 350,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsCartYard": true
+    },
+    {
+      "Id": "charcoal_clamp",
+      "Buildable": true,
+      "Cost": { "stone": 10 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 120,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "IsAutomaticFactory": true,
+      "BurnsByItself": true
+    },
+    {
+      "Id": "waste_heap",
+      "Buildable": true,
+      "MaxPerSide": 16,
+      "MaxHp": 60,
+      "SightRange": 3,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "HeapRoom": 40
     }
   ],
   "Recipes": [
-    {
-      "Id": "smelter_vent",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2 },
-      "CycleSeconds": 6,
-      "OnDeposit": "gas",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_wood",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "wood": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_coal",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "coal": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_gas",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "gas": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_sulphur",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "sulphur": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
     {
       "Id": "smelter_coal_economy",
       "Factory": "smelter",
@@ -900,6 +996,7 @@
       "Outputs": { "bricks": 3 },
       "Inputs": { "clay": 2, "coal": 1 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -916,6 +1013,7 @@
       "Outputs": { "bricks": 2 },
       "Inputs": { "slag": 3, "coal": 1 },
       "CycleSeconds": 12,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -924,6 +1022,7 @@
       "Outputs": { "bricks": 2 },
       "Inputs": { "slag": 3, "gas": 1 },
       "CycleSeconds": 12,
+      "Fuel": "gas",
       "Modes": ["long_combined"]
     },
     {
@@ -932,6 +1031,7 @@
       "Outputs": { "bricks": 2 },
       "Inputs": { "slag": 3, "sulphur": 1 },
       "CycleSeconds": 12,
+      "Fuel": "sulphur",
       "Modes": ["long_combined"]
     },
     {
@@ -948,6 +1048,7 @@
       "Outputs": { "glass": 2 },
       "Inputs": { "stone": 2, "coal": 1 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -956,6 +1057,7 @@
       "Outputs": { "glass": 2 },
       "Inputs": { "stone": 2, "gas": 1 },
       "CycleSeconds": 6,
+      "Fuel": "gas",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -964,6 +1066,7 @@
       "Outputs": { "glass": 2 },
       "Inputs": { "stone": 2, "sulphur": 1 },
       "CycleSeconds": 6,
+      "Fuel": "sulphur",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -988,6 +1091,7 @@
       "Outputs": { "steel": 1, "slag": 1 },
       "Inputs": { "metal": 2, "coal": 2 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -996,6 +1100,7 @@
       "Outputs": { "steel": 1, "slag": 1 },
       "Inputs": { "metal": 2, "gas": 2 },
       "CycleSeconds": 6,
+      "Fuel": "gas",
       "Modes": ["long_combined"]
     },
     {
@@ -1004,6 +1109,7 @@
       "Outputs": { "steel": 1, "slag": 1 },
       "Inputs": { "metal": 2, "sulphur": 2 },
       "CycleSeconds": 6,
+      "Fuel": "sulphur",
       "Modes": ["long_combined"]
     },
     {
@@ -1060,6 +1166,7 @@
       "Outputs": { "water": 4 },
       "Inputs": { "ice": 4, "gas": 1 },
       "CycleSeconds": 6,
+      "Fuel": "gas",
       "Modes": ["long_combined"]
     },
     {
@@ -1077,6 +1184,382 @@
       "Inputs": { "petrified_wood": 3 },
       "CycleSeconds": 9,
       "Modes": ["short_economy", "long_combined"]
+    },
+    { "Id": "generator_coal", "Factory": "generator", "Inputs": { "coal": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_gas", "Factory": "generator", "Inputs": { "gas": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_sulphur", "Factory": "generator", "Inputs": { "sulphur": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_wood", "Factory": "generator", "Inputs": { "wood": 2 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_sawdust", "Factory": "generator", "Inputs": { "sawdust": 3 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_manure", "Factory": "generator", "Inputs": { "manure": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_large_coal", "Factory": "generator_large", "Inputs": { "coal": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_large_gas", "Factory": "generator_large", "Inputs": { "gas": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_sulphur",
+      "Factory": "generator_large",
+      "Inputs": { "sulphur": 4 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    { "Id": "generator_large_wood", "Factory": "generator_large", "Inputs": { "wood": 8 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_sawdust",
+      "Factory": "generator_large",
+      "Inputs": { "sawdust": 12 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "generator_large_manure",
+      "Factory": "generator_large",
+      "Inputs": { "manure": 16 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "munitions_sulphur",
+      "Factory": "munitions_factory",
+      "Outputs": { "ammo": 20 },
+      "Inputs": { "metal": 1, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "BlastRadius": 3,
+      "BlastDamage": 80,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "ice_melter_power",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4 },
+      "CycleSeconds": 6,
+      "NeedsPower": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "charcoal_clamp",
+      "Factory": "charcoal_clamp",
+      "Outputs": { "coal": 2 },
+      "Inputs": { "wood": 3 },
+      "CycleSeconds": 60,
+      "SmokesFar": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_vent",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_wood",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_coal",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_gas",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_sulphur",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_vent",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_wood",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_coal",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_gas",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_sulphur",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_vent",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_wood",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_coal",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_gas",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_sulphur",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_vent",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_wood",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_coal",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_gas",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_sulphur",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_vent",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_wood",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_coal",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_gas",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_sulphur",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_vent",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_wood",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_coal",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_gas",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_sulphur",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_tools",
+      "Factory": "smelter",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_tools",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_tools",
+      "Factory": "forge",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_tools",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_tools",
+      "Factory": "smithy",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_tools",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
     },
     {
       "Id": "farm",
@@ -1262,6 +1745,7 @@
       "Outputs": { "brandy": 2 },
       "Inputs": { "berries": 4, "coal": 1 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -1287,6 +1771,14 @@
       "Inputs": { "metal": 1, "crystal": 2 },
       "CycleSeconds": 6,
       "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "apothecary_brandy",
+      "Factory": "apothecary",
+      "Outputs": { "medicine": 1 },
+      "Inputs": { "brandy": 1, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
     }
   ],
   "Modes": [
@@ -1299,6 +1791,7 @@
       "Buildings": [
         "warehouse",
         "brokers_office",
+        "weather_vane",
         "sawmill",
         "smelter",
         "toolmaker",
@@ -1424,7 +1917,195 @@
         },
         "Heroes": { "HomeCredits": 400, "FromSeconds": 180, "SupportCooldownSeconds": 120, "RaceWeight": 2, "AreSeenByAll": true },
         "Partners": { "SendFeePerMille": 100 },
-        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
+        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 },
+        "Schemes": {
+          "Catalogue": [
+            {
+              "Card": { "Id": "strike", "Effects": [{ "$type": "StopWork" }], "NoticeSeconds": 10, "Seconds": 45 },
+              "Credits": 140,
+              "BuyOffCredits": 60
+            },
+            {
+              "Card": { "Id": "watchman", "Target": "OwnBuilding", "Effects": [{ "$type": "GuardBuilding", "SeenWithin": 12 }] },
+              "Credits": 90
+            },
+            {
+              "Card": {
+                "Id": "false_shortage",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 900 }],
+                "Seconds": 45,
+                "AfterSeconds": 15
+              },
+              "Credits": 170,
+              "Tell": "Exchange"
+            },
+            {
+              "Card": {
+                "Id": "phantom_ship",
+                "Target": "Good",
+                "Effects": [
+                  { "$type": "MovePrice", "PerMille": 667, "AfterPerMille": 1200 },
+                  { "$type": "SpreadFalseNews", "Kind": "ShipComing" }
+                ],
+                "Seconds": 60,
+                "AfterSeconds": 15
+              },
+              "Credits": 130,
+              "Tell": "News"
+            },
+            {
+              "Card": {
+                "Id": "planted_rumour",
+                "Target": "RivalSide",
+                "Effects": [{ "$type": "MoveSharePrice", "PerMille": 750 }, { "$type": "SpreadFalseNews", "Kind": "SideInTrouble" }],
+                "Seconds": 45
+              },
+              "Credits": 200,
+              "OpenBooksSeconds": 60,
+              "Tell": "News"
+            },
+            {
+              "Card": { "Id": "leaked_books", "Target": "RivalSide", "Effects": [{ "$type": "ReadBooks" }], "Seconds": 120 },
+              "Credits": 80,
+              "Tell": "Hq"
+            },
+            {
+              "Card": { "Id": "straw_buyer", "Target": "OwnSide", "Effects": [{ "$type": "HideTrades", "Trades": 3, "TellSeconds": 60 }] },
+              "Credits": 100,
+              "Tell": "Exchange"
+            },
+            {
+              "Card": {
+                "Id": "forged_claim",
+                "Target": "RivalPlace",
+                "Effects": [{ "$type": "HoldPlace" }, { "$type": "EndWhenRead", "WorkerSeconds": 10, "HeroSeconds": 5, "Within": 3 }],
+                "Seconds": 60
+              },
+              "Credits": 90
+            },
+            {
+              "Card": {
+                "Id": "toll_gate",
+                "Target": "Ground",
+                "Effects": [
+                  { "$type": "TollFreight", "ExtraPerMille": 1000, "Width": 3 },
+                  { "$type": "EndWhenRead", "WorkerSeconds": 15, "HeroSeconds": 5, "Within": 3 }
+                ],
+                "Seconds": 90
+              },
+              "Credits": 110,
+              "Tell": "Ground"
+            },
+            {
+              "Card": {
+                "Id": "inspector",
+                "Target": "RivalSide",
+                "Effects": [{ "$type": "TakeHeldScheme", "NoneCredits": 80 }],
+                "NoticeSeconds": 20,
+                "Seconds": 5
+              },
+              "Credits": 80,
+              "Tell": "Hq"
+            },
+            {
+              "Card": { "Id": "lost_paperwork", "Target": "AnySide", "Effects": [{ "$type": "CloseShareTrade" }], "Seconds": 40 },
+              "Credits": 180,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "paid_up_policy",
+                "Target": "OwnSide",
+                "Effects": [{ "$type": "InsureClosings", "Credits": 180 }],
+                "Seconds": 300
+              },
+              "Credits": 100,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "lights_on",
+                "Target": "OwnBuilding",
+                "Effects": [{ "$type": "ChangeSpeed", "PerMille": 2000, "AfterPerMille": 0 }],
+                "Seconds": 60,
+                "AfterSeconds": 30
+              },
+              "Credits": 60,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "open_day",
+                "Target": "OwnSide",
+                "Effects": [
+                  { "$type": "MoveSharePrice", "PerMille": 1250 },
+                  { "$type": "ChangeSpeed", "PerMille": 500, "AfterPerMille": 1000 }
+                ],
+                "Seconds": 90
+              },
+              "Credits": 70,
+              "Tell": "None"
+            }
+          ],
+          "Offers": 4,
+          "MostHeld": 2,
+          "RefillSeconds": 45,
+          "RichestPerMille": 1250,
+          "PoorestPerMille": 750,
+          "BuildingRestSeconds": 90,
+          "SameSchemeRestSeconds": 180
+        },
+        "Patents": {
+          "Catalogue": [
+            {
+              "Id": "cold_crucible",
+              "Target": "OwnSide",
+              "Effects": [{ "$type": "WaiveInputs", "Making": "metal", "Goods": ["coal", "gas", "sulphur", "wood"] }]
+            },
+            {
+              "Id": "double_entry",
+              "Target": "OwnSide",
+              "Effects": [
+                { "$type": "LowerSideCost", "Cost": "Interest", "PerMille": 500 },
+                { "$type": "LowerSideCost", "Cost": "DebtInWorth", "PerMille": 500 }
+              ]
+            },
+            { "Id": "deep_drill", "Target": "OwnSide", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 333 }] },
+            { "Id": "pneumatic_post", "Target": "OwnSide", "Effects": [{ "$type": "LowerSideCost", "Cost": "Freight", "PerMille": 0 }] },
+            { "Id": "folding_walls", "Target": "OwnSide", "Effects": [{ "$type": "FoldBuildings", "Seconds": 20 }] },
+            { "Id": "fast_telegraph", "Target": "OwnSide", "Effects": [{ "$type": "HearNewsEarly", "Seconds": 60 }] },
+            { "Id": "good_enough", "Target": "OwnSide", "Effects": [{ "$type": "ReplaceRawGoods", "EverySeconds": 60 }] },
+            { "Id": "delayed_ledger", "Target": "OwnSide", "Effects": [{ "$type": "DelaySales", "Seconds": 30 }] },
+            { "Id": "party_wall", "Target": "OwnSide", "Effects": [{ "$type": "WelcomeRivalNeighbours" }] },
+            { "Id": "makers_mark", "Target": "OwnSide", "Effects": [{ "$type": "BrandGood", "PerMille": 100 }] },
+            { "Id": "golden_clause", "Target": "OwnSide", "Effects": [{ "$type": "RaiseHeldSharePrice", "PerMille": 1500 }] },
+            { "Id": "self_winding_engine", "Target": "OwnSide", "Effects": [{ "$type": "RunWithoutCrew", "Buildings": 3 }] }
+          ],
+          "Lots": [
+            { "AtSeconds": 300, "Kind": "Patent" },
+            { "AtSeconds": 540, "Kind": "Patent" },
+            { "AtSeconds": 540, "Kind": "Claim" },
+            { "AtSeconds": 780, "Kind": "Patent" },
+            { "AtSeconds": 1020, "Kind": "Patent" },
+            { "AtSeconds": 1020, "Kind": "Claim" },
+            { "AtSeconds": 1260, "Kind": "Patent" }
+          ],
+          "OpenSeconds": 20,
+          "BidSeconds": 8,
+          "BidStep": 20,
+          "LosersPerMille": 500,
+          "LicenceSeconds": 60,
+          "MostLicenceCredits": 100
+        },
+        "Shocks": {
+          "Times": { "FirstAtSeconds": 540, "EverySeconds": 240, "NoticeSeconds": 120, "StaySeconds": 90 },
+          "HardPerMille": 450,
+          "ReadCredits": 60,
+          "ClearBeforeBellSeconds": 120,
+          "Cover": { "Id": "cover", "Target": "OwnBuilding", "Effects": [{ "$type": "WorkThroughShocks" }] },
+          "CoverPrices": [{ "Good": "planks", "Amount": 6 }, { "Good": "stone", "Amount": 6 }]
+        }
       },
       "BusinessBot": {
         "DecisionSeconds": 0.5,
@@ -1494,6 +2175,41 @@
         "SmallSharePerMille": 120,
         "RescueLastSeconds": 8,
         "InvestmentReservePerMille": 1500,
+        "LookSeconds": 1,
+        "TellLeastSeconds": 5,
+        "TellMostSeconds": 40,
+        "DoubtLeastSeconds": 8,
+        "DoubtMostSeconds": 25,
+        "AnswerLeastSeconds": 2,
+        "AnswerMostSeconds": 5,
+        "LeaderHarmPerMille": 600,
+        "OthersHarmPerMille": 300,
+        "RivalPacePerMille": 600,
+        "ReadGain": 250,
+        "TollGain": 40,
+        "StrawPerMille": 400,
+        "GuardPerMille": 450,
+        "SchemeMemorySeconds": 180,
+        "SchemeHurrySeconds": 120,
+        "VisitSeconds": 90,
+        "VisitMeters": 8,
+        "CoverGainPerMille": 1300,
+        "ReadForecastTimes": 3,
+        "ShockTradeSeconds": 25,
+        "PatentMinutes": 8,
+        "SaveForLotSeconds": 45,
+        "LicenceCredits": 40,
+        "EarlyNewsCredits": 20,
+        "SharesTaken": 2,
+        "RefusedSchemeSeconds": 15,
+        "LeastPausePerMille": 670,
+        "MostPausePerMille": 1340,
+        "GatePlaces": 6,
+        "GateSeconds": 10,
+        "ErrandWayPerMille": 1500,
+        "NewChoicePerMille": 1500,
+        "SpareClaimPerMille": 500,
+        "ExpectedDebtPerMille": 500,
         "Characters": [
           {
             "Id": "miller",
@@ -1511,7 +2227,14 @@
             "MostRescues": 1,
             "ContractGainPerMille": 250,
             "ContractHopePerMille": 500,
-            "MostRunners": 3
+            "MostRunners": 3,
+            "TellPerMille": 600,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 420,
+            "SchemePauseSeconds": 240,
+            "SchemeNervePerMille": 700,
+            "SchemePursePerMille": 250,
+            "BidPerMille": 900
           },
           {
             "Id": "shark",
@@ -1529,7 +2252,14 @@
             "MostRescues": 1,
             "ContractGainPerMille": 200,
             "ContractHopePerMille": 500,
-            "MostRunners": 3
+            "MostRunners": 3,
+            "TellPerMille": 500,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 300,
+            "SchemePauseSeconds": 180,
+            "SchemeNervePerMille": 1000,
+            "SchemePursePerMille": 300,
+            "BidPerMille": 700
           },
           {
             "Id": "gambler",
@@ -1548,7 +2278,14 @@
             "MostRescues": 2,
             "ContractHopePerMille": 900,
             "SignsLargest": true,
-            "MostRunners": 4
+            "MostRunners": 4,
+            "TellPerMille": 350,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 240,
+            "SchemePauseSeconds": 150,
+            "SchemeNervePerMille": 1200,
+            "SchemePursePerMille": 500,
+            "BidPerMille": 1400
           },
           {
             "Id": "gossip",
@@ -1569,7 +2306,14 @@
             "ContractHopePerMille": 600,
             "MostRunners": 6,
             "RumourCredits": 250,
-            "RumourSeconds": 75
+            "RumourSeconds": 75,
+            "TellPerMille": 800,
+            "MostSchemes": 2,
+            "SchemesFromSeconds": 150,
+            "SchemePauseSeconds": 90,
+            "SchemeNervePerMille": 1500,
+            "SchemePursePerMille": 500,
+            "BidPerMille": 800
           }
         ]
       }
@@ -1577,9 +2321,91 @@
     {
       "Id": "long_combined",
       "Victory": "HqDestruction",
-      "Logistics": "SideStockpile",
+      "Logistics": "LocalStores",
+      "Stores": {
+        "LeanBatches": 2,
+        "NormalBatches": 5,
+        "HoardBatches": 15,
+        "StationBatch": 10,
+        "TurretBatch": 4,
+        "HqRoom": 400,
+        "WasteShare": 0.5,
+        "DepotReach": 12,
+        "HandLoad": 4,
+        "MaxHaulers": 6,
+        "HqHaulers": 2,
+        "DepotHaulers": 2,
+        "HaulerLookSeconds": 0.5,
+        "LowTrayShare": 0.5,
+        "UnreachableSeconds": 10,
+        "RaidSeconds": 5,
+        "RaidersPerTarget": 6,
+        "LoadedSpeed": 0.6,
+        "CrateShare": 0.5,
+        "CrateSeconds": 120
+      },
+      "Roads": {
+        "Dirt": { "DigSeconds": 1, "FootSpeed": 1.25 },
+        "Paved": {
+          "Prices": [{ "Goods": { "stone": 1 } }, { "Goods": { "bricks": 1 } }],
+          "DigSeconds": 2,
+          "FootSpeed": 1.5,
+          "CartSpeed": 1.5
+        },
+        "RailBed": { "Prices": [{ "Goods": { "steel": 1, "planks": 1 }, "Cells": 4 }], "DigSeconds": 3, "CartSpeed": 3 },
+        "Crossing": { "Goods": { "planks": 1 } },
+        "TearUpSeconds": 1,
+        "DoorReach": 1.5,
+        "WorkReach": 15,
+        "RailBatchSeconds": 5
+      },
+      "Carts": {
+        "Capacity": 20,
+        "Speed": 2.5,
+        "MaxHp": 80,
+        "StartingCarts": 1,
+        "MaxPerSide": 60,
+        "MaxLines": 24,
+        "LoadSeconds": 3,
+        "FillSeconds": 30,
+        "PatienceSeconds": 60,
+        "PushSeconds": 10,
+        "GiveWaySeconds": 10,
+        "PullerReach": 60,
+        "BreakMetres": 2000,
+        "CycleSeconds": 60,
+        "CrossingMemorySeconds": 60,
+        "Price": { "planks": 8, "tools": 1 },
+        "BuildSeconds": 20,
+        "RepairPrice": { "planks": 2 },
+        "RepairSeconds": 10
+      },
+      "Power": {
+        "Machines": { "Amount": 10 },
+        "Turrets": { "Amount": 2, "Circuit": "Vital" },
+        "WheelWorkers": 2,
+        "WheelSeconds": 30,
+        "SmokeCells": 6,
+        "BurstRadius": 2,
+        "BurstDamage": 120,
+        "Accumulator": "accumulator"
+      },
+      "Workshops": {
+        "LongShiftSpeed": 1.5,
+        "Tools": "tools",
+        "ToolsSpeed": 1.5,
+        "BatchesPerTools": 10,
+        "ToolsKept": 1,
+        "Bigger": { "Times": 2, "CostPerMille": 1000, "Seconds": 60, "CrewTimes": 2, "PowerTimes": 2 },
+        "Cleaner": { "CostPerMille": 500, "Seconds": 60, "FuelSavedEvery": 2 },
+        "BurningWaste": "sawdust",
+        "FireRadius": 2,
+        "FireDamage": 80
+      },
+      "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,
       "Buildings": [
+        "depot",
         "stone_station",
         "clay_station",
         "coal_station",
@@ -1613,7 +2439,15 @@
         "hothouse",
         "still",
         "fizz_works",
-        "jeweller"
+        "jeweller",
+        "generator",
+        "generator_large",
+        "pylon",
+        "pylon_high",
+        "accumulator",
+        "cart_yard",
+        "charcoal_clamp",
+        "waste_heap"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -1687,7 +2521,70 @@
           "ClusterSpacing": 9
         }
       ],
-      "MaxElevationLevels": 3
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "wet_week",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "wet_week_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["wood"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "wet_week_mild_dear",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["wood"]
+            },
+            {
+              "Card": {
+                "Id": "wet_week_mild_cheap",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 750, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["grain", "berries"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "wet_week_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["wood"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "wet_week_hard_dear",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["wood"]
+            },
+            {
+              "Card": {
+                "Id": "wet_week_hard_cheap",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 500, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["grain", "berries"]
+            }
+          ]
+        }
+      ]
     },
     {
       "Id": "mineral_planet",
@@ -1759,7 +2656,72 @@
           "ClusterSpacing": 9
         }
       ],
-      "MaxElevationLevels": 3
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "flare",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "flare_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ice", "gas"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "flare_mild_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "flare_mild_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "flare_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ice", "gas"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "flare_hard_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "flare_hard_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1450, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ]
+        }
+      ]
     }
   ],
   "Rules": {

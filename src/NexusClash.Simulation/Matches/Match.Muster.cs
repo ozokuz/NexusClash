@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Units;
 
@@ -49,6 +50,8 @@ public sealed partial class Match
             gathering.CargoAmount = muster.CargoAmount;
         }
 
+        KeepStolen(unit);
+
         // Its Order queue starts them in turn, skipping what no longer applies. A repair isn't a queued Order: a Hero called it.
         List<QueuedOrder> orders = [.. muster.Orders];
         if (muster.RepairHpPerSecond > 0f && orders.Count > 0)
@@ -71,6 +74,12 @@ public sealed partial class Match
     /// <summary>What <paramref name="unit"/> is doing now, as an Order it can be given again; null when it is Idle.</summary>
     private QueuedOrder? CurrentOrderOf(UnitState unit)
     {
+        if (IsHauler(unit.Id))
+        {
+            // Its Depot takes it or another one when it is back.
+            return null;
+        }
+
         float stopping = Definitions.Rules.MoveStoppingDistance;
         if (unit.Retraining is RetrainState retraining)
         {
@@ -86,12 +95,17 @@ public sealed partial class Match
         {
             return theft.Building.IsNone
                 ? new QueuedOrder(UnitOrderKind.DeliverCargo, unit.Position, theft.Home, stopping)
-                : new QueuedOrder(UnitOrderKind.Steal, unit.Position, theft.Building, stopping);
+                : new QueuedOrder(TryGetPile(theft.Building, out _) ? UnitOrderKind.GatherPile : UnitOrderKind.Steal, unit.Position, theft.Building, stopping);
         }
 
         if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
         {
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
+        }
+
+        if (_stores?.AskOf(unit.Id) is CarryAsk ask)
+        {
+            return new QueuedOrder(UnitOrderKind.Carry, unit.Position, ask.To, stopping, ask.Good) { From = ask.From };
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: false } atPile)

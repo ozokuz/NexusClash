@@ -49,6 +49,12 @@ public sealed record FactionRecord
     /// <summary>What its Sides use up every minute in a Match mode with an economy; null when nothing.</summary>
     public UpkeepRecord? Upkeep { get; init; }
 
+    /// <summary>How its Units treat roads in a Match mode that has them; null when they walk anywhere and lay roads themselves.</summary>
+    public FactionRoadsRecord? Roads { get; init; }
+
+    /// <summary>What power means for it in a Match mode that has it; null when its buildings only work faster for it.</summary>
+    public FactionPowerRecord? Power { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 
@@ -58,13 +64,6 @@ public sealed record FactionRecord
     /// <summary>The Goods a Side opens with under the Starting resources <paramref name="multiplier"/>: each scaled and rounded down.</summary>
     public GoodAmounts OpeningGoodsAt(float multiplier)
     {
-        List<GoodAmount> scaled = [];
-        foreach (GoodAmount amount in OpeningGoods)
-        {
-            // Ignores float noise just below a whole number.
-            scaled.Add(amount with { Amount = (int)SimMath.Floor(amount.Amount * (double)multiplier + 1e-4) });
-        }
-
-        return [.. scaled];
+        return OpeningGoods.Scaled(multiplier);
     }
 }

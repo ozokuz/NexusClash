@@ -137,8 +137,10 @@ public sealed partial class Match
         foreach (SideId side in group)
         {
             DropStakesOf(side);
+            _roads?.DropPlansOf(side);
             DropContractOf(side);
             CloseDeskOf(side);
+            LeaveAuctionHouse(side);
             _tickEvents.Add(new SideDefeated(_tick, side, Vector3.Zero, standingAfter + 1, reason));
         }
     }
@@ -205,6 +207,7 @@ public sealed partial class Match
             }
         }
 
+        LoseCartsOf(side);
         RemoveTrapsOf(side);
     }
 

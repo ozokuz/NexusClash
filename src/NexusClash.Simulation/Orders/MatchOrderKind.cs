@@ -131,6 +131,114 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side sends Credits to a partner on its Team, who gets them less a fee.</summary>
     SendCredits = 91,
+
+    /// <summary>The Side buys a Scheme off the stall of the Back Market.</summary>
+    BuyScheme = 100,
+
+    /// <summary>The Side uses up a Scheme it holds on a target.</summary>
+    PlayScheme = 101,
+
+    /// <summary>The Side looks into a Tell it found: everyone reads who sent the Scheme.</summary>
+    ExposeScheme = 102,
+
+    /// <summary>The Side pays to end at once what a Scheme does to one of its buildings.</summary>
+    BuyOffScheme = 103,
+
+    /// <summary>The Side looks into a piece of news on the ticker: when a Scheme spread it, everyone reads who did.</summary>
+    LookIntoNews = 110,
+
+    /// <summary>The Side lets everybody read its Stockpile for a while, which ends a Scheme that lives on what they believe of it.</summary>
+    OpenBooks = 111,
+
+    /// <summary>The Side bids for the lot under the hammer, for the price it names.</summary>
+    Bid = 130,
+
+    /// <summary>The Side offers a rival a licence for its Patent, for a price each time.</summary>
+    OfferLicence = 131,
+
+    /// <summary>The Side takes a licence it was offered.</summary>
+    TakeLicence = 132,
+
+    /// <summary>The Side ends a licence it gave or has, takes its offer back, or turns one down.</summary>
+    EndLicence = 133,
+
+    /// <summary>The Side folds one of its buildings and moves it to another place, which a card has to let it do.</summary>
+    MoveBuilding = 140,
+
+    /// <summary>The Side names a Good for a card of its own that asks for one.</summary>
+    NameGood = 141,
+
+    /// <summary>The Side chooses one of its buildings for a card of its own that asks for some, or takes the choice back.</summary>
+    ChooseBuilding = 142,
+
+    /// <summary>The Side pays to read in the forecast how strong the coming shock will be.</summary>
+    ReadForecast = 150,
+
+    /// <summary>The Side covers one of its buildings with a Good it has, so that it works through the shock.</summary>
+    CoverBuilding = 151,
+
+    /// <summary>Workers fetch Goods at one of their Side's buildings and bring them to another, trip by trip, until there is no more to bring.</summary>
+    Carry = 160,
+
+    /// <summary>A building keeps more or less in its trays (<see cref="Goods.TraySize"/> in Value).</summary>
+    SetTraySize = 161,
+
+    /// <summary>How many Workers haul for an HQ or a Depot, in Value.</summary>
+    SetHaulers = 165,
+
+    /// <summary>A building of the Side gets every Good first (Value 1), in place of the one that did, or no longer does (0).</summary>
+    SetFirstCall = 166,
+
+    /// <summary>The Side draws a road from one cell to another and pays for it; Workers named with it go and lay it.</summary>
+    PlaceRoad = 172,
+
+    /// <summary>The Side tears up the roads from one cell to another, and takes back what it planned there.</summary>
+    TearUpRoad = 173,
+
+    /// <summary>Workers lay and tear up the roads their Side has planned, from the named cell on.</summary>
+    WorkOnRoads = 174,
+
+    /// <summary>The Side draws a line: its Carts bring a Good from one of its HQs and Depots (Target) to another (Value).</summary>
+    DrawLine = 185,
+
+    /// <summary>How many Carts the Side wants on a line, in Value.</summary>
+    SetLineCarts = 186,
+
+    /// <summary>What the Carts of a line bring back; without a Good they come back empty.</summary>
+    SetLineReturn = 187,
+
+    /// <summary>The Side takes a line away. Its Carts bring in what is on them and are free.</summary>
+    RemoveLine = 188,
+
+    /// <summary>How much of a Good an HQ or a Depot keeps: Carts take only what is over that.</summary>
+    SetKeep = 189,
+
+    /// <summary>Which way goes first over a crossing (<see cref="MatchOrder.RightOfWay"/>), or neither.</summary>
+    SetRightOfWay = 190,
+
+    /// <summary>How many more Carts a Cart Yard is to make, in Value.</summary>
+    SetCartQueue = 191,
+
+    /// <summary>The nearest of the named Workers pulls a Cart of its Side, in place of whoever does.</summary>
+    PullCart = 192,
+
+    /// <summary>What the Carts of a line bring there. What is on them already goes to the nearest Depot with room.</summary>
+    SetLineGood = 193,
+
+    /// <summary>The Side puts a building on one of the three circuits of its network.</summary>
+    SetCircuit = 205,
+
+    /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
+    StartGenerator = 206,
+
+    /// <summary>The crew of a building works a long shift (Value 1), or no longer does (0).</summary>
+    SetLongShift = 236,
+
+    /// <summary>A factory keeps Tools in its In-tray and works faster with them (Value 1), or no longer does (0).</summary>
+    SetTools = 237,
+
+    /// <summary>A factory is made Cleaner, in place of <see cref="MakeBigger"/>.</summary>
+    MakeCleaner = 238,
 }
 
 /// <summary>
@@ -148,7 +256,8 @@ public static class MatchOrderKinds
 {
     /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
     public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
-        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits;
+        or MatchOrderKind.BuyGood or MatchOrderKind.SellGood or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence;
 
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>

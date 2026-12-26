@@ -46,6 +46,9 @@ public sealed partial class MarketPanelView : Node
     /// <summary>The player sold a Good by hand, or set a line that sells it.</summary>
     public event Action? SaleMade;
 
+    /// <summary>Told of a Good clicked; when it answers true, the click was for a Scheme that waits for its Good.</summary>
+    public Func<DefinitionId, bool>? AimedAt { get; set; }
+
     public Control Panel => _panel;
 
     /// <summary>The rows, in the Market's order of Goods.</summary>
@@ -325,6 +328,11 @@ public sealed partial class MarketPanelView : Node
 
     private void Click(int index)
     {
+        if (AimedAt?.Invoke(_goods[index].Id) == true)
+        {
+            return;
+        }
+
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (_goods[index].Id == _picked)
         {
@@ -340,13 +348,19 @@ public sealed partial class MarketPanelView : Node
     {
         if (_match is { IsSpectating: false } match)
         {
-            HudOrders.Give(this, match, order(match.LocalSide), HearOutcome);
+            MatchOrder given = order(match.LocalSide);
+            HudOrders.Give(this, match, given, outcome => HearOutcome(given, outcome));
         }
     }
 
-    /// <summary>Only a sale by hand is heard: a line may sell every few seconds.</summary>
-    private void HearOutcome(OrderOutcome outcome)
+    /// <summary>Only a sale by hand is heard: a line may sell every few seconds. Every trade by hand has its slip.</summary>
+    private void HearOutcome(MatchOrder order, OrderOutcome outcome)
     {
+        if (outcome is { Succeeded: true, Kind: MatchOrderKind.SellGood or MatchOrderKind.BuyGood })
+        {
+            _goodPanel.ShowSlip(order, outcome.Sum);
+        }
+
         if (outcome is { Succeeded: true, Kind: MatchOrderKind.SellGood })
         {
             NexusClashAudio.PlayCue(this, AudioCue.Sale);

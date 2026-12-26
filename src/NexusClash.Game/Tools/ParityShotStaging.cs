@@ -68,6 +68,10 @@ public static class ParityShotStaging
         SharedGoodsStaging.StationsShot,
         SharedGoodsStaging.ProductionShot,
         SharedGoodsStaging.ProductionSitesShot,
+        LogisticsStaging.ForestShot,
+        LogisticsStaging.MineralShot,
+        LogisticsStaging.CloseShot,
+        LogisticsStaging.UpgradesShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -86,12 +90,53 @@ public static class ParityShotStaging
         MarketStaging.WorthShot,
         MarketStaging.DealsShot,
         MarketStaging.TraderShot,
+        MarketStaging.StrikeShot,
+        MarketStaging.TellHintShot,
+        MarketStaging.BackMarketShot,
+        MarketStaging.LiesShot,
+        MarketStaging.LiesSpectatorShot,
+        MarketStaging.LandSchemesShot,
+        MarketStaging.OfficeSchemesShot,
+        MarketStaging.AuctionShot,
+        MarketStaging.PatentShot,
+        MarketStaging.EveryPatentShot,
+        MarketStaging.FoldedShot,
+        MarketStaging.ForecastShot,
+        MarketStaging.WetWeekShot,
+        MarketStaging.FlareShot,
         BuyoutStaging.FinalCallShot,
         BuyoutStaging.HintShot,
         BuyoutStaging.ResultShot,
         BuyoutStaging.PartnersShot,
         MarketStaging.IndustryShot,
         MarketStaging.HouseholdShot,
+        LongBuildStaging.MaterialsShot,
+        LongBuildStaging.MinesShot,
+        LongStoresStaging.TraysShot,
+        LongStoresStaging.DepotShot,
+        LongStoresStaging.SiteShot,
+        LongStoresStaging.HaulersShot,
+        LongStoresStaging.PlacingShot,
+        LongStoresStaging.StoppedShot,
+        RoadStaging.ForestShot,
+        RoadStaging.MineralShot,
+        RoadStaging.RampShot,
+        RoadStaging.DrawingShot,
+        CartStaging.SmallShot,
+        CartStaging.SmallFlowShot,
+        CartStaging.JammedShot,
+        CartStaging.JammedFlowShot,
+        RaidStaging.RobbedShot,
+        RaidStaging.RaiderShot,
+        PowerStaging.ForestShot,
+        PowerStaging.MineralShot,
+        PowerStaging.PlacingShot,
+        PowerStaging.SmokeShot,
+        WorkshopStaging.ShotPrefix,
+        WorkshopStaging.RestShot,
+        WorkshopStaging.OfferShot,
+        WorkshopStaging.WasteShot,
+        WorkshopStaging.MineralShot,
         SharedGoodsStaging.ManyGoodsShot,
         ClaimsStaging.ClaimsShot,
         NeighbourhoodStaging.PreviewShot,
@@ -194,6 +239,8 @@ public static class ParityShotStaging
         "screen_field_guide_worlds",
         "screen_field_guide_longer_modes",
         "screen_field_guide_short_economy",
+        "screen_field_guide_schemes",
+        "screen_field_guide_auctions",
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
@@ -246,6 +293,11 @@ public static class ParityShotStaging
         if (shotId.StartsWith(ScreenPrefix) || shotId.StartsWith(HudPrefix))
         {
             return ParityUiStaging.Stage(parent, shotId);
+        }
+
+        if (shotId == LogisticsStaging.MineralShot)
+        {
+            MineralPlanetStaging.ChooseEnvironment();
         }
 
         NavSceneRoot navRoot = ParityUiStaging.BuildMatch(parent);
@@ -313,6 +365,9 @@ public static class ParityShotStaging
             SharedGoodsStaging.DepositsShot => 17f,
             SharedGoodsStaging.StationsShot => 22f,
             SharedGoodsStaging.ProductionShot or SharedGoodsStaging.ProductionSitesShot => 40f,
+            LogisticsStaging.ForestShot or LogisticsStaging.MineralShot => cam.CurrentZoomDistance,
+            LogisticsStaging.CloseShot => 13f,
+            LogisticsStaging.UpgradesShot => 40f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -398,6 +453,16 @@ public static class ParityShotStaging
                 break;
             case SharedGoodsStaging.StationsShot:
                 SharedGoodsStaging.StageStations(arena, container, spot, right);
+                break;
+            case LogisticsStaging.ForestShot:
+            case LogisticsStaging.MineralShot:
+                LogisticsStaging.StageTown(arena, container, spot);
+                break;
+            case LogisticsStaging.CloseShot:
+                LogisticsStaging.StageGoods(arena, container, spot);
+                break;
+            case LogisticsStaging.UpgradesShot:
+                LogisticsStaging.StageUpgrades(arena, container, spot);
                 break;
         }
 

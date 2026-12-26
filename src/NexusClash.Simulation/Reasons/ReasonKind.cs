@@ -1,0 +1,161 @@
+namespace NexusClash.Simulation.Reasons;
+
+/// <summary>
+/// What one step of a <see cref="Standstill"/> says. Sent over LAN as a number that a Guest reads without knowing every one of them: append only.
+/// Each ticket that adds reasons starts at the next free ten.
+/// </summary>
+public enum ReasonKind : ushort
+{
+    /// <summary>It lacks <see cref="ReasonStep.Amount"/> of the Good for its next batch, Unit or shot.</summary>
+    LacksGood = 1,
+
+    /// <summary>Nobody works at the Construction site.</summary>
+    NobodyBuilds = 2,
+
+    /// <summary>It is broken until it has its HP back.</summary>
+    Broken = 3,
+
+    /// <summary>It gets ready for another recipe for <see cref="ReasonStep.Amount"/> more seconds.</summary>
+    SwitchesRecipe = 4,
+
+    /// <summary>It is closed while it is made Bigger.</summary>
+    Closed = 5,
+
+    /// <summary>The player paused it.</summary>
+    Paused = 6,
+
+    /// <summary>Nobody is inside; <see cref="ReasonStep.Amount"/> are on their way.</summary>
+    NoCrew = 7,
+
+    /// <summary>A Hero's ability makes it rest.</summary>
+    Rests = 8,
+
+    /// <summary>Its Out-tray has no room for more of the Good, of which <see cref="ReasonStep.Amount"/> lie there.</summary>
+    OutTrayFull = 9,
+
+    /// <summary>The Side has all the Units it may have.</summary>
+    UnitCapReached = 10,
+
+    /// <summary>No Worker gathers for the Station.</summary>
+    NobodyGathers = 11,
+
+    /// <summary>The Team knows no Deposit with anything left for the Station.</summary>
+    NoDepositLeft = 12,
+
+    /// <summary>Nobody who could work there is idle.</summary>
+    NobodyIdle = 13,
+
+    /// <summary><see cref="ReasonStep.Amount"/> of the Good are on their way there.</summary>
+    OnItsWay = 20,
+
+    /// <summary><see cref="ReasonStep.Amount"/> of the Good lie there, free to be fetched.</summary>
+    LiesAt = 21,
+
+    /// <summary>It works, and makes the Good.</summary>
+    BeingMade = 22,
+
+    /// <summary>It would make the Good, and stands still itself: the next step says why.</summary>
+    MadeAt = 23,
+
+    /// <summary>No Station of the Side is for the Good. The step is at the nearest Deposit of it that the Team knows, or at none.</summary>
+    NoStation = 24,
+
+    /// <summary>No building of the Side makes the Good.</summary>
+    NobodyMakes = 25,
+
+    /// <summary>What it waits for waits for it: a step in this chain comes round again.</summary>
+    WaitsInACircle = 26,
+
+    /// <summary>Somebody is on the way to fetch <see cref="ReasonStep.Amount"/> of the Good there.</summary>
+    BeingFetched = 30,
+
+    /// <summary>It stands in no Depot's circle.</summary>
+    InNoCircle = 31,
+
+    /// <summary>The Good lies in the circle of one Depot and is needed in that of the <see cref="ReasonStep.Other"/>.</summary>
+    BetweenCircles = 32,
+
+    /// <summary>The Depot is full: <see cref="ReasonStep.Amount"/> of <see cref="ReasonStep.OutOf"/>.</summary>
+    DepotFull = 33,
+
+    /// <summary>The Depot has its number of haulers set to none.</summary>
+    NoHaulersWanted = 34,
+
+    /// <summary>The Depot wants <see cref="ReasonStep.Amount"/> haulers and has none: no Worker near it is idle.</summary>
+    NoHaulers = 35,
+
+    /// <summary>Haulers found no way to it.</summary>
+    NoWayThere = 36,
+
+    /// <summary>All <see cref="ReasonStep.Amount"/> haulers of the Depot carry something else, to the <see cref="ReasonStep.Other"/> if they all go to one place.</summary>
+    HaulersBusy = 37,
+
+    /// <summary>Haulers wait until there is a whole load for a tray that is half full.</summary>
+    WaitsForLoad = 38,
+
+    /// <summary>A free hauler of the Depot takes it next.</summary>
+    HaulerComes = 39,
+
+    /// <summary>No road joins it with <see cref="ReasonStep.Other"/>, and its Side carries on roads only.</summary>
+    NoRoad = 40,
+
+    /// <summary>Carts stand and wait at the crossing at <see cref="ReasonStep.Place"/>, by <see cref="ReasonStep.Other"/>.</summary>
+    CrossingJammed = 50,
+
+    /// <summary>The line from it to <see cref="ReasonStep.Other"/> has no Cart.</summary>
+    LineWithoutCarts = 51,
+
+    /// <summary>Nobody pulls the Cart at <see cref="ReasonStep.Place"/>.</summary>
+    CartWithoutPuller = 52,
+
+    /// <summary>The Cart at <see cref="ReasonStep.Place"/> is broken.</summary>
+    CartBroken = 53,
+
+    /// <summary>A Cart that can't drive on blocks the road at <see cref="ReasonStep.Place"/>.</summary>
+    CartInTheWay = 54,
+
+    /// <summary>The Depot keeps its last <see cref="ReasonStep.Amount"/> of the Good, so the line to <see cref="ReasonStep.Other"/> gets none.</summary>
+    KeepReached = 55,
+
+    /// <summary>A Cart is about to bring it.</summary>
+    CartComes = 56,
+
+    /// <summary>The Good goes by the line from this Depot to <see cref="ReasonStep.Other"/>, but it isn't at the Depot yet.</summary>
+    GoesByLine = 57,
+
+    /// <summary>The Cart at <see cref="ReasonStep.Place"/> finds no road to where it has to go.</summary>
+    CartFindsNoRoad = 58,
+
+    /// <summary>It does nothing without power and gets none: the next step says why.</summary>
+    NoPower = 60,
+
+    /// <summary>It stands near no Pylon that works.</summary>
+    NoPylonNear = 61,
+
+    /// <summary>There is too little power, and none is left for its circuit, <see cref="ReasonStep.Amount"/> (<see cref="Power.PowerCircuit"/>).</summary>
+    CircuitIsOff = 62,
+
+    /// <summary>The Generator that should feed it doesn't run: the next step says why.</summary>
+    GeneratorStopped = 63,
+
+    /// <summary>Its part of the network has no Generator, and hangs on none of those that run, such as <see cref="ReasonStep.Other"/>.</summary>
+    CutFromGenerator = 64,
+
+    /// <summary>The Side has no Generator that feeds it.</summary>
+    NoGenerator = 65,
+
+    /// <summary>The fire of the Generator went out: <see cref="ReasonStep.OutOf"/> Workers have to turn its wheel, and <see cref="ReasonStep.Amount"/> are there or on their way.</summary>
+    NeedsColdStart = 66,
+
+    /// <summary>It works at <see cref="ReasonStep.Amount"/> percent, as there is too little power for its circuit, <see cref="ReasonStep.OutOf"/>.</summary>
+    Brownout = 67,
+
+    /// <summary>The Depot keeps no more waste: it has <see cref="ReasonStep.Amount"/>, and lets in <see cref="ReasonStep.OutOf"/>. Nobody uses the Good fast enough, and no heap has room for it.</summary>
+    WasteUnwanted = 80,
+
+    /// <summary>Everybody inside rests after a long shift; the first of them is done in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    CrewRests = 81,
+
+    /// <summary>It works without the Good its player wants it to use, as none is there.</summary>
+    NoTools = 82,
+}

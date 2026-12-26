@@ -13,6 +13,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 import balance  # noqa: E402
 import business_matches  # noqa: E402
+import patent_matches  # noqa: E402
 
 
 def match(winning_seat: int | None, *factions: str, seconds: int = 600) -> dict[str, Any]:
@@ -102,6 +103,11 @@ class BusinessTests(unittest.TestCase):
             }
             for character in business_matches.CHARACTERS
         ]
+        for side in sides:
+            side["dealings"] = {"schemes": {}, "exposed": 0, "patents": [], "brokenByDividends": 0}
+        sides[0]["dealings"].update(
+            schemes={"strike": 3, "open_day": 1}, exposed=1, brokenByDividends=2
+        )
         played = {
             "variant": "now",
             "teams": True,
@@ -111,13 +117,46 @@ class BusinessTests(unittest.TestCase):
             "buyoutSeconds": 800.0,
             "moved": {"ore": [5, 0], "fizz": [0, 0]},
             "botMicroseconds": 50.0,
+            "decision": {"scheme": "strike", "patentsAhead": 0},
             "sides": sides,
         }
 
         self.assertEqual([2, 3], business_matches.winners(played))
-        self.assertIn(
-            "Goods never traded: fizz\n", business_matches.format_business_report([played])
+        report = business_matches.format_business_report([played])
+        self.assertIn("Goods never traded: fizz\n", report)
+        self.assertRegex(report, r"2v2 +1\.0 +25% +1/1 +0/1 +2 +1/4")
+        self.assertIn("Schemes played: strike 3, open_day 1", report)
+
+
+class PatentTests(unittest.TestCase):
+    def test_a_patent_is_judged_by_the_same_match_without_it(self) -> None:
+        def match(patent: str | None, worths: list[int]) -> dict[str, Any]:
+            paid = [0] * 7 + ([30, 20, 900] if patent else [10, 0, 0])
+            sides = [
+                {"faction": "a", "worths": worths, "dividends": paid},
+                {"faction": "b", "worths": [0] * 8, "dividends": []},
+            ]
+            return {
+                "variant": "now",
+                "seed": 1,
+                "teams": False,
+                "winningSeat": 0 if patent else 1,
+                "buyoutSeconds": 480.0 if patent else -1.0,
+                "sides": sides,
+                "patent": patent,
+                "patentSeat": 0,
+                "patentMinute": 5,
+            }
+
+        jobs = patent_matches.plan_patent_jobs([{"seed": 1, "factions": ["a", "b"]}], ["post"])
+        self.assertEqual(
+            [None, 0, 1], [job.get("patentSeat") for job in jobs], "once plain, once each Seat"
         )
+
+        played = [match(None, [100] * 10), match("post", [900] * 6 + [300, 400, 500, 9999])]
+        self.assertEqual(300, patent_matches.gain_of(played[1], played[0]))
+        report = patent_matches.format_patent_report(played, 200)
+        self.assertRegex(report, r"post +all +1 +300 +0 +1 +0 +50 +10 +0 +0 +NO")
 
 
 if __name__ == "__main__":

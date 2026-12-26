@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 /// A match <see cref="ScenarioBuilder"/> staged, with its runner (which does not record a Replay)
 /// and the Bots in its Seats. It runs whole ticks through the runner, as the game does.
 /// </summary>
-internal sealed class StagedMatch(MatchRunner runner, IReadOnlyList<MatchBot> bots)
+internal sealed class StagedMatch(MatchRunner runner, IReadOnlyList<MatchBot> bots, IReadOnlyList<Func<IOrderSource>> drivers)
 {
     public MatchRunner Runner { get; } = runner;
 
@@ -28,7 +28,7 @@ internal sealed class StagedMatch(MatchRunner runner, IReadOnlyList<MatchBot> bo
 
     /// <summary>
     /// A twin of this match: a match made from the same settings and definitions with a keyframe
-    /// captured now restored into it, and fresh Bots in the same Seats. A Bot's state is not match
+    /// captured now restored into it, and fresh Bots and drivers in the same Seats. A Bot's state is not match
     /// state, so the twin follows this match only when taken before the first tick, while every Bot
     /// is still fresh; the keyframe then carries the staging, its queued orders included.
     /// </summary>
@@ -44,7 +44,7 @@ internal sealed class StagedMatch(MatchRunner runner, IReadOnlyList<MatchBot> bo
         Match twin = new(Match.Settings, Match.Definitions, TestMaps.Pathfinder(terrain));
         twin.RestoreKeyframe(keyframe);
         List<MatchBot> bots = [.. Bots.Select(bot => new MatchBot(bot.Side))];
-        return new StagedMatch(new MatchRunner(twin, [.. bots], record: false), bots);
+        return new StagedMatch(new MatchRunner(twin, [.. drivers.Select(driver => driver()), .. bots], record: false), bots, drivers);
     }
 
     /// <summary>Runs one tick.</summary>

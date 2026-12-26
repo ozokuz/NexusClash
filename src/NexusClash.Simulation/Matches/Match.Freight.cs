@@ -24,30 +24,58 @@ public sealed partial class Match
     /// <summary>What <paramref name="side"/> pays for each piece that comes in at <paramref name="building"/>; nothing without Freight.</summary>
     public Credits FreightOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? state) ? FreightOf(state) : default;
 
-    private Credits FreightOf(BuildingState building) =>
+    /// <summary>The Freight of a piece that comes in at <paramref name="building"/> with the toll on its way.</summary>
+    private Credits FreightOf(BuildingState building)
+    {
+        Credits each = FreightWithoutToll(building);
+        return _cards.Count == 0 ? each : each + (TollOf(building, each)?.Toll ?? default);
+    }
+
+    private Credits FreightWithoutToll(BuildingState building) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
             ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostPerMilleOf(building.Side, LoweredCost.Freight, building))
             : default;
 
-    /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>
-    private void Deliver(BuildingState building, GoodAmounts goods) =>
-        Deliver(building.Side, new GoodsContext(building.Id, building.Position), goods, FreightOf(building));
+    /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods, or its Out-tray, and charges the Freight.</summary>
+    private void Deliver(BuildingState building, GoodAmounts goods)
+    {
+        Credits each = FreightWithoutToll(building);
+        PayToll(building, each, PiecesOf(goods));
+        Deliver(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.Building }, goods, each);
+    }
+
+    private static long PiecesOf(GoodAmounts goods) => goods.Sum(amount => (long)SimMath.Max(0, amount.Amount));
 
     /// <summary>Puts <paramref name="goods"/> into <paramref name="side"/>'s and charges <paramref name="each"/> a piece for their way.</summary>
     private void Deliver(SideId side, GoodsContext at, GoodAmounts goods, Credits each)
     {
+        foreach (GoodAmount amount in goods)
+        {
+            NoteUsed(side, amount.Good);
+        }
+
         Goods.Deposit(side, at, goods);
         if (BooksOf(side) is SideBooks books)
         {
-            books.Owe(new Credits(each.Hundredths * goods.Sum(amount => (long)SimMath.Max(0, amount.Amount))));
+            books.Owe(new Credits(each.Hundredths * PiecesOf(goods)));
             SellForDebt(side, books, goods);
         }
     }
 
     /// <summary>Puts <paramref name="amount"/> of <paramref name="good"/> that a Unit brought to <paramref name="building"/> into its Side's Goods, with the Freight and the scent of it.</summary>
-    private void HandIn(BuildingState building, DefinitionId good, int amount)
+    /// <param name="fromWorker">True for the cargo of a Worker, which the match counts already where Goods lie in stores.</param>
+    private void HandIn(BuildingState building, DefinitionId good, int amount, bool fromWorker = false)
     {
-        Deliver(building, [new GoodAmount(good, amount)]);
+        GoodsContext at = new(building.Id, building.Position);
+        if (_stores != null && fromWorker)
+        {
+            _stores.PutAway(building.Side, at, good, amount);
+        }
+        else
+        {
+            Deliver(building.Side, at, [new GoodAmount(good, amount)], FreightOf(building));
+        }
+
         LeaveScent(building.Id, good, amount);
     }
 
@@ -114,5 +142,7 @@ public sealed partial class Match
             NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && Stores.SequenceEqual(stores);
 
         public int? From(NavFootprint building) => Ground.WayFrom(Distances, building);
+
+        public bool Pass(NavFootprint building, System.Numerics.Vector3 place, float within) => Ground.WayPasses(Distances, building, place, within);
     }
 }

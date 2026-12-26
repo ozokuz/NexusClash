@@ -68,6 +68,8 @@ public static partial class ParityUiStaging
             case "screen_field_guide_worlds":
             case "screen_field_guide_longer_modes":
             case "screen_field_guide_short_economy":
+            case "screen_field_guide_schemes":
+            case "screen_field_guide_auctions":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
@@ -259,6 +261,14 @@ public static partial class ParityUiStaging
                 StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
                 break;
 
+            case LongStoresStaging.PlacingShot:
+                StagePlacementGhost(arena, cam, LongStoresStaging.PlacingSpot(arena), new DefinitionId("depot"));
+                break;
+
+            case PowerStaging.PlacingShot:
+                StagePlacementGhost(arena, cam, PowerStaging.PlacingSpot(arena), new DefinitionId("pylon"));
+                break;
+
             case MineralPlanetStaging.PlaceShot:
                 MineralPlanetStaging.HoldOverVent(arena, cam);
                 break;
@@ -295,7 +305,7 @@ public static partial class ParityUiStaging
         }
     }
 
-    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
+    internal static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
     {
         BuildingPlacementController placement = arena.PlacementController;
         placement.BeginPlacement(type ?? BuildingIds.WoodStation);

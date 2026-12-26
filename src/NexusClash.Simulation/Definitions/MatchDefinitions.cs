@@ -85,6 +85,9 @@ public sealed partial class MatchDefinitions
     /// <summary>True when <paramref name="id"/> names one of the match's Unit definitions.</summary>
     public bool HasUnit(DefinitionId id) => _unitsById.ContainsKey(id);
 
+    /// <summary>True when <paramref name="id"/> names one of the match's Goods.</summary>
+    public bool HasGood(DefinitionId id) => _goodsById.ContainsKey(id);
+
     /// <summary>True when <paramref name="id"/> names one of the match's building definitions.</summary>
     public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
 
@@ -252,6 +255,7 @@ public sealed partial class MatchDefinitions
             ValidateGathersAroundDeposits(building);
             ValidateSmoke(building);
             ValidateField(building);
+            ValidatePower(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
@@ -304,9 +308,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0)
+        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0 && building.ForecastSeconds <= 0)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon for one to speed up.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, that needs one.");
         }
 
         HashSet<DefinitionId> members = [];
@@ -372,6 +376,8 @@ public sealed partial class MatchDefinitions
 
             RequireGoods(faction.OpeningGoods, owner);
             ValidateHousing(faction);
+            ValidateRoads(faction, owner);
+            ValidatePower(faction, owner);
             ValidateWreckage(faction);
             ValidateOaths(faction);
             ValidateStealing(faction);

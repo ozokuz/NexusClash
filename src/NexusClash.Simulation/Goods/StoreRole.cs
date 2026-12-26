@@ -1,0 +1,23 @@
+namespace NexusClash.Simulation.Goods;
+
+/// <summary>What a place that holds Goods is for. Sent over LAN and kept in Keyframes: append only.</summary>
+public enum StoreRole
+{
+    /// <summary>What a building works from.</summary>
+    InTray = 1,
+
+    /// <summary>What a building made, or what the Workers of a Station brought in, until somebody takes it away.</summary>
+    OutTray = 2,
+
+    /// <summary>The store of an HQ or a Depot: any mix of Goods, up to its room.</summary>
+    Depot = 3,
+
+    /// <summary>What was brought to a Construction site towards its bill. Nobody carries it off again.</summary>
+    Site = 4,
+
+    /// <summary>A marked cell: waste of one kind at a time, up to its room, until somebody wants it.</summary>
+    Heap = 5,
+
+    /// <summary>No store: a crate on the ground, which is where a <see cref="Haul"/> may begin.</summary>
+    Ground = 6,
+}

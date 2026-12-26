@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -86,19 +88,95 @@ internal sealed class WalkingGround
     /// <summary>The way in tenths of a cell from <paramref name="building"/>, by the <paramref name="distances"/> from its Side's stores; null when there is none.</summary>
     public int? WayFrom(int[] distances, NavFootprint building)
     {
+        return StartOf(distances, building) is (int corner, int ring) ? distances[corner] + (ring * GroundDistanceField.StraightCost) : null;
+    }
+
+    /// <summary>
+    /// True when the way <see cref="WayFrom"/> measures comes within <paramref name="within"/> metres of <paramref name="place"/>. Of several as short it is always the same one, which turns as seldom as it can: a load goes one way.
+    /// </summary>
+    public bool WayPasses(int[] distances, NavFootprint building, Vector3 place, float within)
+    {
+        if (StartOf(distances, building) is not (int corner, _))
+        {
+            return false;
+        }
+
+        (int X, int Z) last = default;
+        while (true)
+        {
+            float x = _grid.Origin.X + (corner % _cornersX * BuildGrid.CellSize) - place.X;
+            float z = _grid.Origin.Y + (corner / _cornersX * BuildGrid.CellSize) - place.Z;
+            if ((x * x) + (z * z) <= within * within)
+            {
+                return true;
+            }
+
+            if (distances[corner] == 0)
+            {
+                return false;
+            }
+
+            last = LeadsOn(distances, corner, last.X, last.Z) ? last : NextStep(distances, corner);
+            corner += (last.Z * _cornersX) + last.X;
+        }
+    }
+
+    /// <summary>True when Units can stand at <paramref name="place"/>, by the corner nearest to it.</summary>
+    public bool IsOpenAt(Vector3 place)
+    {
+        int x = CellAt(place.X - _grid.Origin.X);
+        int z = CellAt(place.Z - _grid.Origin.Y);
+        return x > 0 && z > 0 && x < _grid.CellsX && z < _grid.CellsZ && IsOpen(x, z);
+    }
+
+    private (int X, int Z) NextStep(int[] distances, int corner)
+    {
+        for (int dz = -1; dz <= 1; dz++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (LeadsOn(distances, corner, dx, dz))
+                {
+                    return (dx, dz);
+                }
+            }
+        }
+
+        throw new InvalidOperationException("A way measured from a store leads back to it.");
+    }
+
+    /// <summary>True when a step that way is one of a shortest way to a store.</summary>
+    private bool LeadsOn(int[] distances, int corner, int dx, int dz)
+    {
+        if (dx == 0 && dz == 0)
+        {
+            return false;
+        }
+
+        int next = corner + (dz * _cornersX) + dx;
+        int step = dx != 0 && dz != 0 ? GroundDistanceField.DiagonalCost : GroundDistanceField.StraightCost;
+        return distances[next] != Unreachable && distances[next] + step == distances[corner] && CanStep(corner, dx, dz);
+    }
+
+    /// <summary>The corner a way from <paramref name="building"/> starts at, and how far out from its edge that is, in cells; null when there is no way.</summary>
+    private (int Corner, int Ring)? StartOf(int[] distances, NavFootprint building)
+    {
         CellRect cells = CellsOf(building);
         int most = SimMath.Max(_grid.CellsX, _grid.CellsZ);
         for (int ring = 0; ring < most; ring++)
         {
-            int best = Unreachable;
+            int best = -1;
             foreach (int corner in EdgeCorners(cells.Grown(ring)))
             {
-                best = SimMath.Min(best, distances[corner]);
+                if (distances[corner] != Unreachable && (best < 0 || distances[corner] < distances[best]))
+                {
+                    best = corner;
+                }
             }
 
-            if (best != Unreachable)
+            if (best >= 0)
             {
-                return best + (ring * GroundDistanceField.StraightCost);
+                return (best, ring);
             }
         }
 
@@ -122,6 +200,154 @@ internal sealed class WalkingGround
         bool keeps = CanWalkRound(CellsOf(added)) || KeepsEveryWay(closed, hqs);
         SetCovered(closed, false);
         return keeps;
+    }
+
+    /// <summary>
+    /// True when nobody could get any more to one of <paramref name="places"/> that can be got to now, once <paramref name="added"/> is there
+    /// too: what is shut in on its own as well as what is shut in together with others.
+    /// </summary>
+    public bool ShutsIn(IReadOnlyList<NavFootprint> added, IReadOnlyList<NavFootprint> places)
+    {
+        if (places.Count < 2)
+        {
+            return false;
+        }
+
+        int[] before = DistancesFrom([places[0]]);
+        foreach (NavFootprint each in added)
+        {
+            SetCovered(CoveredBy(each), true);
+        }
+
+        int[] after = DistancesFrom([places[0]]);
+        for (int i = 1; i < places.Count; i++)
+        {
+            if (IsReached(before, places[i]) && !IsReached(after, places[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Those of the grid's cells <paramref name="added"/> that must stay free, so that everybody at <paramref name="places"/> who can get out
+    /// into the open now still can with the others covered. The open is the largest part that is left of the ground they are on.
+    /// </summary>
+    public HashSet<int> ThoseShuttingIn(IReadOnlyList<int> added, IReadOnlyList<NavFootprint> places)
+    {
+        HashSet<int> held = [];
+        List<int> closed = [.. added.Where(cell => !_covered[cell])];
+        int[]? before = null;
+        while (closed.Count > 0)
+        {
+            SetCovered(closed, true);
+            (int[] parts, List<int> sizes) = PartsOfGround();
+            SetCovered(closed, false);
+            if (before == null)
+            {
+                // Most of the time nobody is anywhere but in the open, and one look is enough.
+                int largest = sizes.IndexOf(sizes.Count == 0 ? 0 : sizes.Max()) + 1;
+                if (places.All(place => EdgeCorners(CellsOf(place)).Any(corner => parts[corner] == largest)))
+                {
+                    return held;
+                }
+
+                before = PartsOfGround().Parts;
+            }
+
+            // The largest part left of each part there was.
+            Dictionary<int, int> open = [];
+            for (int corner = 0; corner < parts.Length; corner++)
+            {
+                if (parts[corner] != 0 && (!open.TryGetValue(before[corner], out int best) || sizes[parts[corner] - 1] > sizes[best - 1]))
+                {
+                    open[before[corner]] = parts[corner];
+                }
+            }
+
+            HashSet<int> shut = [];
+            HashSet<int> near = [];
+            foreach (NavFootprint place in places)
+            {
+                List<int> edge = [.. EdgeCorners(CellsOf(place))];
+                foreach (int was in edge.Select(corner => before[corner]).Where(part => part != 0).Distinct())
+                {
+                    if (!open.TryGetValue(was, out int way) || !edge.Exists(corner => parts[corner] == way))
+                    {
+                        shut.UnionWith(edge.Select(corner => parts[corner]).Where(part => part != 0 && part != way));
+                        near.UnionWith(edge);
+                    }
+                }
+            }
+
+            if (near.Count == 0)
+            {
+                return held;
+            }
+
+            List<int> opened = closed.FindAll(cell => CornersOf(cell).Any(corner => shut.Contains(parts[corner]) || near.Contains(corner)));
+            if (opened.Count == 0)
+            {
+                opened = closed;
+            }
+
+            held.UnionWith(opened);
+            closed = closed.FindAll(cell => !held.Contains(cell));
+        }
+
+        return held;
+    }
+
+    /// <summary>Which part of the ground each corner is in, by numbers from 1 (0: nobody can stand there), and how many corners each has. One can walk everywhere within a part and nowhere else.</summary>
+    private (int[] Parts, List<int> Sizes) PartsOfGround()
+    {
+        int[] parts = new int[_cornersX * (_grid.CellsZ + 1)];
+        List<int> sizes = [];
+        Stack<int> open = new();
+        for (int first = 0; first < parts.Length; first++)
+        {
+            if (parts[first] != 0 || !IsOpen(first))
+            {
+                continue;
+            }
+
+            int part = sizes.Count + 1;
+            int size = 0;
+            parts[first] = part;
+            open.Push(first);
+            while (open.TryPop(out int corner))
+            {
+                size++;
+
+                // A step across a cell never leads where two along its edges don't.
+                Visit(corner, 1, 0);
+                Visit(corner, -1, 0);
+                Visit(corner, 0, 1);
+                Visit(corner, 0, -1);
+            }
+
+            sizes.Add(size);
+
+            void Visit(int corner, int dx, int dz)
+            {
+                int next = corner + (dz * _cornersX) + dx;
+                if (parts[next] == 0 && CanStep(corner, dx, dz))
+                {
+                    parts[next] = part;
+                    open.Push(next);
+                }
+            }
+        }
+
+        return (parts, sizes);
+    }
+
+    private int[] CornersOf(int cell)
+    {
+        int corner = (cell / _grid.CellsX * _cornersX) + (cell % _grid.CellsX);
+        return [corner, corner + 1, corner + _cornersX, corner + _cornersX + 1];
     }
 
     private bool KeepsEveryWay(List<int> closed, IReadOnlyList<NavFootprint> hqs)

@@ -1,7 +1,66 @@
-[gd_resource type="Resource" script_class="MatchModeDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MatchModeDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
+[ext_resource type="Script" path="res://Game/Match/LocalStoresDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Match/RoadsDefinition.cs" id="roads"]
+[ext_resource type="Script" path="res://Game/Match/RoadKindDefinition.cs" id="road_kind"]
+[ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
+[ext_resource type="Script" path="res://Game/Match/RoadTearUpDefinition.cs" id="road_tool"]
+[ext_resource type="Script" path="res://Game/Match/CartsDefinition.cs" id="carts"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_dirt.png" id="picture_dirt"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_paved.png" id="picture_paved"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_rail_bed.png" id="picture_rail_bed"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_tear_up.png" id="picture_tear_up"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/cart_line.png" id="picture_line"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/right_of_way.png" id="picture_sign"]
+[ext_resource type="Script" path="res://Game/Match/CartToolDefinition.cs" id="cart_tool"]
+[ext_resource type="Script" path="res://Game/Match/PowerDefinition.cs" id="power"]
+[ext_resource type="Script" path="res://Game/Match/WorkshopsDefinition.cs" id="workshops"]
+[ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="bigger"]
+[ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
+
+[sub_resource type="Resource" id="bigger"]
+script = ExtResource("bigger")
+Times = 2
+CostPerMille = 1000
+Seconds = 60
+CrewTimes = 2
+PowerTimes = 2
+
+[sub_resource type="Resource" id="cleaner"]
+script = ExtResource("cleaner")
+CostPerMille = 500
+Seconds = 60
+FuelSavedEvery = 2
+
+[sub_resource type="Resource" id="workshops"]
+script = ExtResource("workshops")
+LongShiftSpeed = 1.5
+Tools = "tools"
+ToolsSpeed = 1.5
+BatchesPerTools = 10
+ToolsKept = 1
+Bigger = SubResource("bigger")
+Cleaner = SubResource("cleaner")
+BurningWaste = "sawdust"
+FireRadius = 2.0
+FireDamage = 80
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("power")
+MachineUse = 10
+MachineCircuit = 1
+TurretUse = 2
+TurretCircuit = 0
+HandsPerWorker = 2.0
+WheelWorkers = 2
+WheelSeconds = 30.0
+SmokeCells = 6
+BurstRadius = 2.0
+BurstDamage = 120
+Accumulator = "accumulator"
 
 [sub_resource type="Resource" id="deposit_growth"]
 script = ExtResource("2")
@@ -12,13 +71,187 @@ ReturnSeconds = 900.0
 ReturnShare = 0.1
 SteadySeconds = 300.0
 
+[sub_resource type="Resource" id="stores"]
+script = ExtResource("3")
+LeanBatches = 2
+NormalBatches = 5
+HoardBatches = 15
+StationBatch = 10
+TurretBatch = 4
+HqRoom = 400
+WasteShare = 0.5
+DepotReach = 12.0
+HandLoad = 4
+MaxHaulers = 6
+HqHaulers = 2
+DepotHaulers = 2
+HaulerLookSeconds = 0.5
+LowTrayShare = 0.5
+UnreachableSeconds = 10.0
+RaidSeconds = 5.0
+RaidersPerTarget = 6
+LoadedSpeed = 0.6
+CrateShare = 0.5
+CrateSeconds = 120.0
+
+[sub_resource type="Resource" id="pay_stone"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"stone": 1})
+Cells = 1
+
+[sub_resource type="Resource" id="pay_bricks"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"bricks": 1})
+Cells = 1
+
+[sub_resource type="Resource" id="pay_steel"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"steel": 1, "planks": 1})
+Cells = 4
+
+[sub_resource type="Resource" id="pay_crossing"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"planks": 1})
+Cells = 1
+
+[sub_resource type="Resource" id="dirt"]
+script = ExtResource("road_kind")
+DisplayName = "Dirt road"
+Description = "Everyone walks {FootSpeed:%} faster on it, enemies too."
+Picture = ExtResource("picture_dirt")
+DigSeconds = 1.0
+FootSpeed = 1.25
+CartSpeed = 1.0
+
+[sub_resource type="Resource" id="paved"]
+script = ExtResource("road_kind")
+DisplayName = "Paved road"
+Description = "Everyone walks {FootSpeed:%} faster on it, enemies too."
+Picture = ExtResource("picture_paved")
+Prices = Array[Resource]([SubResource("pay_stone"), SubResource("pay_bricks")])
+DigSeconds = 2.0
+FootSpeed = 1.5
+CartSpeed = 1.5
+
+[sub_resource type="Resource" id="rail_bed"]
+script = ExtResource("road_kind")
+DisplayName = "Rail-bed"
+Description = "For Carts only. Nobody can walk across it, except at a crossing: draw a road straight over it."
+Picture = ExtResource("picture_rail_bed")
+Prices = Array[Resource]([SubResource("pay_steel")])
+DigSeconds = 3.0
+FootSpeed = 1.0
+CartSpeed = 3.0
+
+[sub_resource type="Resource" id="tear_up"]
+script = ExtResource("road_tool")
+DisplayName = "Tear up"
+Description = "Workers tear up any road or Rail-bed you see, yours or not. Nothing comes back but the Goods of what isn't laid yet."
+Picture = ExtResource("picture_tear_up")
+
+[sub_resource type="Resource" id="roads"]
+script = ExtResource("roads")
+Dirt = SubResource("dirt")
+Paved = SubResource("paved")
+RailBed = SubResource("rail_bed")
+TearUp = SubResource("tear_up")
+Crossing = SubResource("pay_crossing")
+TearUpSeconds = 1.0
+DoorReach = 1.5
+WorkReach = 15.0
+RailBatchSeconds = 5.0
+
+[sub_resource type="Resource" id="line_tool"]
+script = ExtResource("cart_tool")
+DisplayName = "Line"
+Description = "Drag from an HQ or Depot to another: Carts bring a Good from the first to the second for as long as the line is there. Then choose the Good, how many Carts, and what they bring back. It needs a road and a Worker for each Cart."
+Picture = ExtResource("picture_line")
+
+[sub_resource type="Resource" id="sign_tool"]
+script = ExtResource("cart_tool")
+DisplayName = "Right of way"
+Description = "A sign at a crossing: Carts along its arrow go first, and the others give way for a while. Click again to turn it, and once more to take it down."
+Picture = ExtResource("picture_sign")
+
+[sub_resource type="Resource" id="carts"]
+script = ExtResource("carts")
+Capacity = 20
+Speed = 2.5
+MaxHp = 80
+LoadSeconds = 3.0
+FillSeconds = 30.0
+PatienceSeconds = 60.0
+PushSeconds = 10.0
+GiveWaySeconds = 10.0
+PullerReach = 60.0
+StartingCarts = 1
+MaxPerSide = 60
+MaxLines = 24
+Price = Dictionary[String, int]({"planks": 8, "tools": 1})
+BuildSeconds = 20.0
+BreakMetres = 2000.0
+RepairPrice = Dictionary[String, int]({"planks": 2})
+RepairSeconds = 10.0
+CycleSeconds = 60.0
+CrossingMemorySeconds = 60.0
+LineTool = SubResource("line_tool")
+SignTool = SubResource("sign_tool")
+
+[sub_resource type="Resource" id="page_base"]
+script = ExtResource("build_page")
+Title = "Base"
+Groups = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="page_gathering"]
+script = ExtResource("build_page")
+Title = "Gathering"
+Groups = PackedInt32Array(1)
+StationGoods = PackedStringArray("wood", "berries", "herbs", "water", "honey")
+
+[sub_resource type="Resource" id="page_mines"]
+script = ExtResource("build_page")
+Title = "Mines"
+Groups = PackedInt32Array(1)
+
+[sub_resource type="Resource" id="page_materials"]
+script = ExtResource("build_page")
+Title = "Materials"
+Groups = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="page_machines"]
+script = ExtResource("build_page")
+Title = "Machines"
+Groups = PackedInt32Array(4)
+
+[sub_resource type="Resource" id="page_household"]
+script = ExtResource("build_page")
+Title = "Household"
+Groups = PackedInt32Array(3)
+
+[sub_resource type="Resource" id="page_logistics"]
+script = ExtResource("build_page")
+Title = "Logistics"
+Groups = PackedInt32Array(5)
+
+[sub_resource type="Resource" id="page_power"]
+script = ExtResource("build_page")
+Title = "Power"
+Groups = PackedInt32Array(6)
+
 [resource]
 script = ExtResource("1")
 Id = "long_combined"
 DisplayName = "Long Combined"
 Description = "Grow a colony with roads, power and food, and win in one of several ways."
 Victory = 1
-Logistics = 1
+Logistics = 3
+Stores = SubResource("stores")
+Roads = SubResource("roads")
+Carts = SubResource("carts")
+Power = SubResource("power")
+Workshops = SubResource("workshops")
+OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
+Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap")
+BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

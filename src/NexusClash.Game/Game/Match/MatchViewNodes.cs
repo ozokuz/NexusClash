@@ -25,7 +25,7 @@ internal sealed class MatchViewNodes
     private const string ExchangeScenePath = "res://Game/World/Exchange/exchange.tscn";
 
     private readonly Node _owner;
-    private Node3D? _exchange;
+    private ExchangeVisual? _exchange;
 
     public MatchViewNodes(Node owner)
     {
@@ -69,10 +69,10 @@ internal sealed class MatchViewNodes
     /// <summary>Stands the Exchange where <paramref name="view"/> has it, once: it never moves or goes away.</summary>
     public void ShowExchange(MatchView view)
     {
-        if (_exchange == null && view.Market?.Exchange is Exchange exchange)
+        if (_exchange == null && view.Market?.Exchange != null)
         {
-            _exchange = ResourceCache.Load<PackedScene>(ExchangeScenePath).Instantiate<Node3D>();
-            _exchange.Position = exchange.Position.ToGodot();
+            _exchange = ResourceCache.Load<PackedScene>(ExchangeScenePath).Instantiate<ExchangeVisual>();
+            _exchange.Begin(view);
             BuildingParent.AddChild(_exchange);
         }
     }

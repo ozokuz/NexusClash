@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_single.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_end.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_straight.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_turn.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_t.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_cross.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/rail_crossing.glb" id="7"]
+
+[node name="RailBedPieces" type="Node3D"]
+
+[node name="Single" parent="." instance=ExtResource("1")]
+
+[node name="End" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+
+[node name="Straight" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+
+[node name="Turn" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
+
+[node name="T" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+
+[node name="Cross" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 0)
+
+[node name="Crossing" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)

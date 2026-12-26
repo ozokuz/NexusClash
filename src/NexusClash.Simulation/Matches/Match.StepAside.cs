@@ -22,6 +22,9 @@ public sealed partial class Match
     private const float StepAsideOnNavMesh = 0.1f;
 
     private readonly List<UnitState> _movingTeammates = new();
+
+    /// <summary>The moving Units that were held up when the movement phase began; stepping aside makes no other one held up.</summary>
+    private readonly List<UnitState> _heldUp = new();
     private readonly List<Vector3> _stepAsideClaims = new();
     private readonly List<(float ClearOfPaths, Vector3 Place)> _stepAsideCandidates = new();
 
@@ -33,6 +36,20 @@ public sealed partial class Match
     /// </summary>
     private void StepAsideForTeammates()
     {
+        _heldUp.Clear();
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && IsHeldUp(unit))
+            {
+                _heldUp.Add(unit);
+            }
+        }
+
+        if (_heldUp.Count == 0)
+        {
+            return;
+        }
+
         foreach (UnitState unit in _units)
         {
             bool stuckSteppingAside = unit.IsAlive && unit.Mover.IsSteppingAside && IsHeldUp(unit);
@@ -65,7 +82,7 @@ public sealed partial class Match
             return false;
         }
 
-        float heldUp = unit.Speed * Definitions.Rules.StepAsideHeldUpShare;
+        float heldUp = PaceOf(unit) * Definitions.Rules.StepAsideHeldUpShare;
         return SimMath.LengthSquared(unit.Mover.Velocity) < heldUp * heldUp;
     }
 
@@ -78,7 +95,7 @@ public sealed partial class Match
     /// </summary>
     private bool HasNothingToDo(UnitState unit)
     {
-        if (!unit.Mover.NavigationEnabled || !unit.CanWork || unit.Hero is { IsWall: true } or { IsStripping: true } || unit.Escort is { IsUnderWay: true, Waits: false })
+        if (!unit.Mover.NavigationEnabled || !unit.CanWork || IsPuller(unit.Id) || unit.Hero is { IsWall: true } or { IsStripping: true } || unit.Escort is { IsUnderWay: true, Waits: false })
         {
             return false;
         }
@@ -125,7 +142,7 @@ public sealed partial class Match
     private bool IsInTeammatesWay(UnitState unit)
     {
         MatchRulesRecord rules = Definitions.Rules;
-        foreach (UnitState other in _units)
+        foreach (UnitState other in _heldUp)
         {
             if (!IsMovingTeammate(unit, other) || !IsHeldUp(other))
             {

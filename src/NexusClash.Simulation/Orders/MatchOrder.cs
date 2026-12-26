@@ -4,7 +4,9 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Orders;
 
@@ -12,9 +14,9 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade or a DebugAddGoods order is about, by its stable id; <see cref="Placement"/>
-/// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
+/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a NameGood, a Carry or a DebugAddGoods order is about, the card a ChooseBuilding order is for, by its stable id; <see cref="Placement"/>
+/// is the Build grid cells and quarter turn a PlaceBuilding, SetStake or MoveBuilding order names; <see cref="Value"/> is
+/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, the building a Carry order fetches from, the size of trays, where a road ends and its kind, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -39,11 +41,35 @@ public sealed record MatchOrder(
     private const int ChoiceShift = 8;
     private const int HolderShift = 8;
 
+    /// <summary>Bits for one coordinate of a cell: no Map is 4096 cells wide.</summary>
+    private const int RoadCellBits = 12;
+    private const int RoadCellMask = (1 << RoadCellBits) - 1;
+
     /// <summary>The price an Order of a kind that <see cref="MatchOrderKinds.HasPrice"/> names; 0 for any other.</summary>
     public Credits Price { get; init; }
 
+    /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
+    public EntityId CarryFrom => new(Value & ~QueuedFlag);
+
     /// <summary>True for an order that joins its Units' Order queues.</summary>
     public bool IsQueued => (Value & QueuedFlag) != 0;
+
+    /// <summary>The cell where the road of a PlaceRoad or TearUpRoad order ends; it starts at its <see cref="Placement"/>.</summary>
+    public (int X, int Z) RoadEnd => (Value & RoadCellMask, (Value >> RoadCellBits) & RoadCellMask);
+
+    /// <summary>True when that road goes along X first and then along Z; else the other way round.</summary>
+    public bool RoadGoesAlongXFirst => ((Value >> (2 * RoadCellBits)) & 1) != 0;
+
+    /// <summary>The kind of road a PlaceRoad order lays.</summary>
+    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 3);
+
+    /// <summary>The way that goes first over the crossing of a SetRightOfWay order; none takes the sign down.</summary>
+    public RoadSides RightOfWay => Value switch
+    {
+        1 => RoadSides.North | RoadSides.South,
+        2 => RoadSides.East | RoadSides.West,
+        _ => RoadSides.None,
+    };
 
     /// <summary>The slot of the ability a CastAbility order uses.</summary>
     public AbilitySlot Slot => (AbilitySlot)(Value & ((1 << ChoiceShift) - 1));
@@ -57,7 +83,7 @@ public sealed record MatchOrder(
     /// <summary>Who a BuyShare order takes the Share from; null for the open pile.</summary>
     public SideId? ShareHolder => Value >> HolderShift is > 0 and int holder ? (SideId)(holder - 1) : null;
 
-    /// <summary>The partner a SendGoods or SendCredits order is for.</summary>
+    /// <summary>The partner a SendGoods or SendCredits order is for, or the rival an OfferLicence order is for.</summary>
     public SideId Receiver => (SideId)(Value & ((1 << HolderShift) - 1));
 
     /// <summary>How many of its Good a SendGoods order sends.</summary>
@@ -110,6 +136,26 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> buys <paramref name="building"/> for the <paramref name="price"/> it is offered at.</summary>
     public static MatchOrder BuyBuilding(SideId side, EntityId building, int price) => ForBuilding(MatchOrderKind.BuyBuilding, side, building, price);
 
+    /// <summary>A line of <paramref name="side"/> that brings <paramref name="good"/> from its building <paramref name="from"/> to <paramref name="to"/>.</summary>
+    public static MatchOrder DrawLine(SideId side, EntityId from, EntityId to, DefinitionId good) =>
+        new(MatchOrderKind.DrawLine, side, [], from, Value: to.Value, Definition: good);
+
+    /// <summary>The Carts of <paramref name="line"/> bring <paramref name="good"/> back, or nothing.</summary>
+    public static MatchOrder SetLineReturn(SideId side, EntityId line, DefinitionId? good) =>
+        new(MatchOrderKind.SetLineReturn, side, [], line, Definition: good);
+
+    /// <summary>The Carts of <paramref name="line"/> bring <paramref name="good"/> there from now on.</summary>
+    public static MatchOrder SetLineGood(SideId side, EntityId line, DefinitionId good) =>
+        new(MatchOrderKind.SetLineGood, side, [], line, Definition: good);
+
+    /// <summary>The HQ or Depot <paramref name="depot"/> keeps <paramref name="amount"/> of <paramref name="good"/>.</summary>
+    public static MatchOrder SetKeep(SideId side, EntityId depot, DefinitionId good, int amount) =>
+        new(MatchOrderKind.SetKeep, side, [], depot, Value: amount, Definition: good);
+
+    /// <summary>A sign at the crossing at <paramref name="cell"/> that lets those along X go first, or those along Z; for null it comes down.</summary>
+    public static MatchOrder SetRightOfWay(SideId side, BuildPlacement cell, bool? alongX) =>
+        new(MatchOrderKind.SetRightOfWay, side, [], Value: alongX switch { null => 0, false => 1, true => 2 }, Placement: cell);
+
     /// <summary>An order of <paramref name="kind"/> on building <paramref name="building"/>.</summary>
     public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>
         new(kind, side, Array.Empty<EntityId>(), building, Value: value);
@@ -126,13 +172,13 @@ public sealed record MatchOrder(
     public static MatchOrder Choose(SideId side, DefinitionId choice) =>
         new(MatchOrderKind.Choose, side, Array.Empty<EntityId>(), Definition: choice);
 
-    /// <summary><paramref name="side"/> buys <paramref name="amount"/> of <paramref name="good"/> at the Exchange.</summary>
-    public static MatchOrder BuyGood(SideId side, DefinitionId good, int amount) =>
-        new(MatchOrderKind.BuyGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
+    /// <summary><paramref name="side"/> buys <paramref name="amount"/> of <paramref name="good"/> at the Exchange, for no more than <paramref name="most"/> in all; 0 for whatever they cost.</summary>
+    public static MatchOrder BuyGood(SideId side, DefinitionId good, int amount, Credits most = default) =>
+        new(MatchOrderKind.BuyGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good) { Price = most };
 
-    /// <summary><paramref name="side"/> sells <paramref name="amount"/> of <paramref name="good"/> at the Exchange.</summary>
-    public static MatchOrder SellGood(SideId side, DefinitionId good, int amount) =>
-        new(MatchOrderKind.SellGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
+    /// <summary><paramref name="side"/> sells <paramref name="amount"/> of <paramref name="good"/> at the Exchange, for no less than <paramref name="least"/> in all.</summary>
+    public static MatchOrder SellGood(SideId side, DefinitionId good, int amount, Credits least = default) =>
+        new(MatchOrderKind.SellGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good) { Price = least };
 
     /// <summary><paramref name="side"/> keeps <paramref name="keep"/> of <paramref name="good"/> and sells the rest while its price is above <paramref name="above"/>.</summary>
     public static MatchOrder SetSellLine(SideId side, DefinitionId good, int keep, Credits above) =>
@@ -176,6 +222,72 @@ public sealed record MatchOrder(
     public static MatchOrder SellShare(SideId side, SideId of, Credits least) =>
         new(MatchOrderKind.SellShare, side, Array.Empty<EntityId>(), Value: (int)of) { Price = least };
 
+    /// <summary><paramref name="side"/> buys what lies on the stall of the Back Market as <paramref name="offer"/>.</summary>
+    public static MatchOrder BuyScheme(SideId side, EntityId offer) => ForBuilding(MatchOrderKind.BuyScheme, side, offer);
+
+    /// <summary><paramref name="side"/> plays <paramref name="scheme"/>, which it holds, on <paramref name="building"/>, which may be a Construction site or a stake too.</summary>
+    public static MatchOrder PlayScheme(SideId side, DefinitionId scheme, EntityId building) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), building, Definition: scheme);
+
+    /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on the Good that is number <paramref name="good"/> on the Market, in its order.</summary>
+    public static MatchOrder PlaySchemeOnGood(SideId side, DefinitionId scheme, int good) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Value: good, Definition: scheme);
+
+    /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on <paramref name="target"/>, a rival or itself.</summary>
+    public static MatchOrder PlaySchemeOnSide(SideId side, DefinitionId scheme, SideId target) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Value: (int)target, Definition: scheme);
+
+    /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on <paramref name="ground"/>, a place on the Map.</summary>
+    public static MatchOrder PlaySchemeOnGround(SideId side, DefinitionId scheme, Vector3 ground) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Point: ground, Definition: scheme);
+
+    /// <summary><paramref name="side"/> looks into the news of tick <paramref name="tick"/>.</summary>
+    public static MatchOrder LookIntoNews(SideId side, long tick) =>
+        new(MatchOrderKind.LookIntoNews, side, Array.Empty<EntityId>(), Value: (int)tick);
+
+    /// <summary><paramref name="side"/> opens its Stockpile to everybody to end what a Scheme makes them believe.</summary>
+    public static MatchOrder OpenBooks(SideId side) => new(MatchOrderKind.OpenBooks, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="side"/> pays to read how strong the coming shock will be.</summary>
+    public static MatchOrder ReadForecast(SideId side) => new(MatchOrderKind.ReadForecast, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="side"/> covers its <paramref name="building"/> against a shock and pays in <paramref name="good"/>.</summary>
+    public static MatchOrder CoverBuilding(SideId side, EntityId building, DefinitionId good) =>
+        new(MatchOrderKind.CoverBuilding, side, Array.Empty<EntityId>(), building, Definition: good);
+
+    /// <summary><paramref name="side"/> looks into <paramref name="tell"/>, the Tell of a Scheme that hit it.</summary>
+    public static MatchOrder ExposeScheme(SideId side, EntityId tell) => ForBuilding(MatchOrderKind.ExposeScheme, side, tell);
+
+    /// <summary><paramref name="side"/> pays to end what a Scheme does to its <paramref name="building"/>.</summary>
+    public static MatchOrder BuyOffScheme(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyOffScheme, side, building);
+
+    /// <summary><paramref name="side"/> bids <paramref name="amount"/> in <paramref name="auction"/>.</summary>
+    public static MatchOrder Bid(SideId side, EntityId auction, Credits amount) => ForBuilding(MatchOrderKind.Bid, side, auction) with { Price = amount };
+
+    /// <summary><paramref name="side"/> offers <paramref name="rival"/> a licence for its <paramref name="patent"/>, for <paramref name="each"/> every time.</summary>
+    public static MatchOrder OfferLicence(SideId side, DefinitionId patent, SideId rival, Credits each) =>
+        new(MatchOrderKind.OfferLicence, side, Array.Empty<EntityId>(), Value: (int)rival, Definition: patent) { Price = each };
+
+    /// <summary><paramref name="side"/> takes the licence for <paramref name="patent"/> it was offered for <paramref name="each"/> every time.</summary>
+    public static MatchOrder TakeLicence(SideId side, DefinitionId patent, Credits each) =>
+        new(MatchOrderKind.TakeLicence, side, Array.Empty<EntityId>(), Definition: patent) { Price = each };
+
+    /// <summary><paramref name="side"/> ends the licence for <paramref name="patent"/> it gave or has, or the offer of one.</summary>
+    public static MatchOrder EndLicence(SideId side, DefinitionId patent) =>
+        new(MatchOrderKind.EndLicence, side, Array.Empty<EntityId>(), Definition: patent);
+
+    /// <summary><paramref name="side"/> folds its <paramref name="building"/> and moves it to <paramref name="placement"/>.</summary>
+    public static MatchOrder MoveBuilding(SideId side, EntityId building, BuildPlacement placement) =>
+        new(MatchOrderKind.MoveBuilding, side, Array.Empty<EntityId>(), building, Placement: placement);
+
+    /// <summary><paramref name="side"/> names <paramref name="good"/> for its card <paramref name="card"/>.</summary>
+    public static MatchOrder NameGood(SideId side, EntityId card, DefinitionId good) =>
+        new(MatchOrderKind.NameGood, side, Array.Empty<EntityId>(), card, Definition: good);
+
+    /// <summary><paramref name="side"/> has the building <paramref name="building"/> run by <paramref name="card"/>, or no longer.</summary>
+    public static MatchOrder ChooseBuilding(SideId side, DefinitionId card, EntityId building, bool isChosen) =>
+        new(MatchOrderKind.ChooseBuilding, side, Array.Empty<EntityId>(), building, Value: isChosen ? 1 : 0, Definition: card);
+
     public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);
 
@@ -193,6 +305,15 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> makes its <paramref name="building"/> Bigger.</summary>
     public static MatchOrder MakeBigger(SideId side, EntityId building) => ForBuilding(MatchOrderKind.MakeBigger, side, building);
 
+    /// <summary><paramref name="side"/> pays to have <paramref name="building"/> made Cleaner.</summary>
+    public static MatchOrder MakeCleaner(SideId side, EntityId building) => ForBuilding(MatchOrderKind.MakeCleaner, side, building);
+
+    /// <summary>The crew of <paramref name="building"/> works a long shift from now on, or no longer.</summary>
+    public static MatchOrder SetLongShift(SideId side, EntityId building, bool isLong) => ForBuilding(MatchOrderKind.SetLongShift, side, building, isLong ? 1 : 0);
+
+    /// <summary><paramref name="building"/> gets Tools and works with them from now on, or no longer.</summary>
+    public static MatchOrder SetTools(SideId side, EntityId building, bool usesTools) => ForBuilding(MatchOrderKind.SetTools, side, building, usesTools ? 1 : 0);
+
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);
@@ -200,6 +321,38 @@ public sealed record MatchOrder(
     /// <summary>Automatic factory <paramref name="factory"/> gets ready for its recipe <paramref name="recipe"/>.</summary>
     public static MatchOrder SwitchRecipe(SideId side, EntityId factory, DefinitionId recipe) =>
         new(MatchOrderKind.SwitchRecipe, side, Array.Empty<EntityId>(), factory, Definition: recipe);
+
+    /// <summary><paramref name="units"/> bring <paramref name="good"/>, or whatever is needed there when null, from <paramref name="from"/>, or the nearest place that has some when none, to <paramref name="to"/>.</summary>
+    public static MatchOrder Carry(SideId side, IReadOnlyList<EntityId> units, EntityId to, EntityId from = default, DefinitionId? good = null) =>
+        new(MatchOrderKind.Carry, side, units, to, Value: from.Value, Definition: good);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> keeps trays of <paramref name="size"/>.</summary>
+    public static MatchOrder SetTraySize(SideId side, EntityId building, TraySize size) => ForBuilding(MatchOrderKind.SetTraySize, side, building, (int)size);
+
+    /// <summary><paramref name="count"/> Workers haul for <paramref name="side"/>'s HQ or Depot <paramref name="depot"/>.</summary>
+    public static MatchOrder SetHaulers(SideId side, EntityId depot, int count) => ForBuilding(MatchOrderKind.SetHaulers, side, depot, count);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> gets First call, or loses it.</summary>
+    public static MatchOrder SetFirstCall(SideId side, EntityId building, bool has) => ForBuilding(MatchOrderKind.SetFirstCall, side, building, has ? 1 : 0);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> gets its power on <paramref name="circuit"/> from now on.</summary>
+    public static MatchOrder SetCircuit(SideId side, EntityId building, Power.PowerCircuit circuit) => ForBuilding(MatchOrderKind.SetCircuit, side, building, (int)circuit);
+
+    /// <summary><paramref name="side"/> draws a road of <paramref name="kind"/> from one cell to another, with one turn; <paramref name="units"/> go and lay it, if any.</summary>
+    public static MatchOrder PlaceRoad(SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst = true, IReadOnlyList<EntityId>? units = null) =>
+        ForRoad(MatchOrderKind.PlaceRoad, side, kind, from, to, alongXFirst, units);
+
+    /// <summary><paramref name="side"/> tears up the roads from one cell to another and takes back what it planned there; <paramref name="units"/> go and do it, if any.</summary>
+    public static MatchOrder TearUpRoad(SideId side, (int X, int Z) from, (int X, int Z) to, bool alongXFirst = true, IReadOnlyList<EntityId>? units = null) =>
+        ForRoad(MatchOrderKind.TearUpRoad, side, RoadKind.None, from, to, alongXFirst, units);
+
+    /// <summary><paramref name="units"/> lay and tear up what is planned near cell <paramref name="near"/>.</summary>
+    public static MatchOrder WorkOnRoads(SideId side, IReadOnlyList<EntityId> units, (int X, int Z) near) =>
+        new(MatchOrderKind.WorkOnRoads, side, units, Placement: new BuildPlacement(near.X, near.Z));
+
+    private static MatchOrder ForRoad(MatchOrderKind order, SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst, IReadOnlyList<EntityId>? units) =>
+        new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:
+            (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -23,10 +24,13 @@ internal sealed class ScenarioBuilder
 {
     private readonly List<Action<Match>> _steps = new();
     private readonly List<SideId> _botSides = new();
+    private readonly List<Func<IOrderSource>> _drivers = new();
     private MapSettings _mapSettings;
     private MatchDefinitions? _definitions;
     private DefinitionId? _mode;
+    private DefinitionId? _world;
     private bool _fogOfWar = true;
+    private DefinitionId[] _factions = [];
 
     private ScenarioBuilder(int seed, MatchFormat format)
     {
@@ -70,6 +74,30 @@ internal sealed class ScenarioBuilder
         return this;
     }
 
+    /// <summary>
+    /// Plays in the Environment <paramref name="world"/> as the Match mode has it: on a Map with its Raw resources and with the
+    /// shipped definitions that can be used there, as the game narrows them.
+    /// </summary>
+    public ScenarioBuilder InWorld(DefinitionId world)
+    {
+        _world = world;
+        return this;
+    }
+
+    /// <summary>Has the Sides play <paramref name="factions"/>, in Seat order.</summary>
+    public ScenarioBuilder WithFactions(params DefinitionId[] factions)
+    {
+        _factions = factions;
+        return this;
+    }
+
+    /// <summary>Has an order source of the scenario's own, made anew for each match, give Orders before the Bots.</summary>
+    public ScenarioBuilder WithDriver(Func<IOrderSource> driver)
+    {
+        _drivers.Add(driver);
+        return this;
+    }
+
     /// <summary>Plays without Fog of war: every Side sees everything.</summary>
     public ScenarioBuilder WithoutFogOfWar()
     {
@@ -104,6 +132,8 @@ internal sealed class ScenarioBuilder
         Stage(match => ScenarioStaging.SpawnNearHq(match, side, unit, count, loaded, besideHqOf ?? side));
 
     /// <summary>Runs <paramref name="step"/> on the match once everything declared before it is staged.</summary>
+    public ScenarioBuilder WithStep(Action<Match> step) => Stage(step);
+
     private ScenarioBuilder Stage(Action<Match> step)
     {
         _steps.Add(step);
@@ -139,16 +169,32 @@ internal sealed class ScenarioBuilder
     /// <summary>Makes a fresh match from the declaration, stages it and hands it over with its runner and Bots.</summary>
     public StagedMatch Build()
     {
-        GeneratedMap map = TestMaps.Generate(_mapSettings, Seed, TestMapRules.Shipped() with { Format = Format }).Map
+        MapSettings mapSettings = _mapSettings;
+        MapGenerationRules mapRules = TestMapRules.Shipped() with { Format = Format };
+        MatchDefinitions definitions = _definitions ?? ShippedDefinitions.For();
+        if (_world is DefinitionId worldId)
+        {
+            MatchDefinitions all = ShippedDefinitions.Create();
+            DefinitionId mode = all.ModeOrDefault(_mode).Id;
+            EnvironmentRecord world = all.EnvironmentOrDefault(worldId);
+            mapSettings = world.Fit(mapSettings, mode);
+            world = world.PlayedIn(mode);
+            mapRules = world.ApplyTo(mapRules);
+            definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode);
+        }
+
+        GeneratedMap map = TestMaps.Generate(mapSettings, Seed, mapRules).Map
             ?? throw new InvalidOperationException($"Seed {Seed} made no {Format} Map.");
         MatchStartSettings settings = new(Format, Seed)
         {
             Mode = _mode,
+            Environment = _world,
             Map = map,
             FogOfWar = _fogOfWar,
             SidesKnowingEnemyHqs = Sides,
+            Factions = [.. _factions],
         };
-        Match match = new(settings, _definitions ?? ShippedDefinitions.For(), TestMaps.Pathfinder(map.Terrain));
+        Match match = new(settings, definitions, TestMaps.Pathfinder(map.Terrain));
         foreach (Action<Match> step in _steps)
         {
             step(match);
@@ -163,6 +209,6 @@ internal sealed class ScenarioBuilder
             }
         }
 
-        return new StagedMatch(new MatchRunner(match, [.. bots], record: false), bots);
+        return new StagedMatch(new MatchRunner(match, [.. _drivers.Select(driver => driver()), .. bots], record: false), bots, _drivers);
     }
 }

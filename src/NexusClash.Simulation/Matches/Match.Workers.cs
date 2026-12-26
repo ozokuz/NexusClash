@@ -26,6 +26,15 @@ public sealed partial class Match
         }
 
         GatheringState job = worker!.Gathering!;
+        if (job.HasCargo && _stores != null)
+        {
+            // It unloads at the nearest place that takes it, whatever it is, then gathers.
+            ClearOrders(worker);
+            job.Station = station;
+            StartMovingToStation(worker);
+            return WorkerOrderRejection.None;
+        }
+
         if (job.HasCargo)
         {
             EntityId cargoStation = station;
@@ -60,6 +69,11 @@ public sealed partial class Match
         if (_unitsById.TryGetValue(unit, out UnitState? thief) && thief is { IsAlive: true, Stealing: StealingState theft })
         {
             return DeliverStolen(thief, theft, station);
+        }
+
+        if (_stores != null)
+        {
+            return DeliverToStore(unit, station);
         }
 
         WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: true,
@@ -131,6 +145,24 @@ public sealed partial class Match
     private static bool NeedsBuilder(BuildingState building, float repairHpPerSecond) =>
         building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing && !building.RunsCranked));
 
+    /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
+    internal int CountActiveBuilders(EntityId site) =>
+        _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
+
+    private int CountActiveBuilders(BuildingState site)
+    {
+        int active = 0;
+        foreach (EntityId unit in site.Builders)
+        {
+            if (IsActivelyBuilding(unit, site.Id))
+            {
+                active++;
+            }
+        }
+
+        return active;
+    }
+
     /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId unit, EntityId site)
     {
@@ -168,7 +200,11 @@ public sealed partial class Match
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
+        _stores?.Release(unit.Id);
         DropStakeErrand(unit.Id);
+        _roads?.EndJob(unit.Id);
+        LetCartGo(unit);
+        DropWheelJob(unit.Id);
         LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
@@ -339,7 +375,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (!IsGatherable(deposit) || !record.GathersAt(deposit.Good))
+            if (!IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
             {
                 continue;
             }
@@ -352,9 +388,14 @@ public sealed partial class Match
             }
         }
 
-        // A stable sort, so equally near Deposits keep entity-id order.
+        // A stable sort, so equally near Deposits keep entity-id order. Empty ones come last, for those who can go on there.
         candidates.Sort((a, b) =>
         {
+            if (a.IsDepleted != b.IsDepleted)
+            {
+                return a.IsDepleted ? 1 : -1;
+            }
+
             int byDistance = SimMath.LengthSquared(a.Position - unitPosition).CompareTo(SimMath.LengthSquared(b.Position - unitPosition));
             return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
         });
@@ -376,9 +417,9 @@ public sealed partial class Match
     private bool IsStationStanding(EntityId station) =>
         _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && (building.IsDeconstructing || building.Conditions.IsBroken)));
 
-    private bool TryGetLiveDeposit(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
+    private bool TryGetLiveDeposit(SideId side, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit) && IsGatherable(deposit);
+        return _depositsById.TryGetValue(id, out deposit) && IsGatherableBy(side, deposit);
     }
 
     private bool TryGetStationGood(BuildingState building, out DefinitionId good)

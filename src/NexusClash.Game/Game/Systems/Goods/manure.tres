@@ -11,3 +11,5 @@ Step = 5
 Use = "Left over from Meat. Makes a farm grow more Grain, and burns badly."
 Icon = ExtResource("2")
 BarColor = Color(0.4784314, 0.3215686, 0.1960784, 1)
+Parcel = 1
+IsWaste = true

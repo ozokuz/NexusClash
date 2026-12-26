@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Orders;
 
 /// <summary>Why the match refused an order, or some of its Units did. The numeric values travel over LAN: append only.</summary>
-public enum OrderRejection : byte
+public enum OrderRejection : ushort
 {
     None = 0,
 
@@ -328,4 +328,204 @@ public enum OrderRejection : byte
 
     /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
     IsBranch = 250,
+
+    // Schemes.
+
+    /// <summary>What lay there on the stall was sold, or never was there.</summary>
+    SchemeGone = 300,
+
+    /// <summary>The Side holds as many Schemes as it can.</summary>
+    PocketFull = 301,
+
+    /// <summary>The Side doesn't hold that Scheme.</summary>
+    SchemeNotHeld = 302,
+
+    /// <summary>A Scheme hit the building too short a time ago.</summary>
+    BuildingHitLately = 303,
+
+    /// <summary>The Side the building belongs to got the same Scheme too short a time ago.</summary>
+    SideHitLately = 304,
+
+    /// <summary>There is no such Tell for the Side to look into, or no longer.</summary>
+    TellGone = 305,
+
+    /// <summary>The crew can't leave while a Scheme stops its building.</summary>
+    CrewHeld = 306,
+
+    /// <summary>A Scheme moved the price of the Good too short a time ago.</summary>
+    GoodHitLately = 310,
+
+    /// <summary>There is nothing behind that news for the Side to find, or no longer.</summary>
+    NewsHolds = 311,
+
+    /// <summary>A Scheme keeps anybody from working on that stake or Construction site.</summary>
+    PlaceHeld = 320,
+
+    /// <summary>A Scheme is at that place on the Map already, or was too short a time ago.</summary>
+    GroundTaken = 321,
+
+    /// <summary>Units can't walk there.</summary>
+    NotOnAWay = 322,
+
+    /// <summary>A Scheme keeps everybody from trading in the Shares of that Side.</summary>
+    SharesClosed = 323,
+
+    // Auctions and Patents.
+
+    /// <summary>That auction is over.</summary>
+    AuctionOver = 330,
+
+    /// <summary>Somebody else bid that much first.</summary>
+    Outbid = 331,
+
+    /// <summary>The Side or its partner leads the auction already.</summary>
+    AlreadyLeading = 332,
+
+    /// <summary>The Side doesn't own the Patent.</summary>
+    NotYourPatent = 333,
+
+    /// <summary>The Patent has a licence that has to end first.</summary>
+    PatentLicensed = 334,
+
+    /// <summary>A licence can only be offered to a rival that is in the match and no Branch.</summary>
+    LicenceForRivalsOnly = 335,
+
+    /// <summary>A licence may not cost that much.</summary>
+    LicenceTooDear = 336,
+
+    /// <summary>There is no such licence or offer, or no longer.</summary>
+    LicenceGone = 337,
+
+    // What single Patents let a Side do.
+
+    /// <summary>The Side has no card that lets it do that.</summary>
+    NoSuchPatent = 340,
+
+    /// <summary>The Good named for the card stays for good.</summary>
+    AlreadyNamed = 341,
+
+    /// <summary>The Side named a Good for the card too short a time ago.</summary>
+    NamingWait = 342,
+
+    /// <summary>Only a Raw resource can be named.</summary>
+    NotARawResource = 343,
+
+    /// <summary>The card runs as many buildings as it can.</summary>
+    NoMoreBuildings = 344,
+
+    /// <summary>The building needs nobody to run it, so nothing stops its people.</summary>
+    RunsByItself = 345,
+
+    /// <summary>The building can't be folded: it uses no Claim.</summary>
+    CannotFold = 346,
+
+    // Shocks.
+
+    /// <summary>The Side has no forecast of a shock. It isn't told whether somebody else has.</summary>
+    NoForecast = 350,
+
+    /// <summary>The Side has read this forecast.</summary>
+    AlreadyRead = 351,
+
+    // Trays and Depots.
+
+    /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>
+    CannotCarry = 400,
+
+    /// <summary>What should be carried lies nowhere, or somebody else is on the way to fetch it.</summary>
+    NothingToCarry = 401,
+
+    /// <summary>No Goods are brought to that building.</summary>
+    TakesNoGoods = 402,
+
+    /// <summary>The building has all it takes, on the way or there.</summary>
+    NoRoomForGoods = 403,
+
+    /// <summary>Nothing nearby has room for what the Unit carries.</summary>
+    NoRoomForCargo = 404,
+
+    /// <summary>The building has no trays to make bigger or smaller.</summary>
+    HasNoTrays = 405,
+
+    // Haulers.
+
+    /// <summary>The building is no HQ or finished Depot, so nobody hauls for it.</summary>
+    NotADepot = 410,
+
+    // Roads.
+
+    /// <summary>The Faction carries on roads only, and no road joins the two buildings.</summary>
+    NoRoad = 420,
+
+    /// <summary>Nothing can be laid on any cell the road goes over.</summary>
+    NoRoomForRoad = 421,
+
+    /// <summary>The Side doesn't see the ground, or was never there.</summary>
+    RoadOutOfSight = 422,
+
+    /// <summary>The same or a better road lies there or is planned.</summary>
+    RoadIsThere = 423,
+
+    /// <summary>Nobody could get to a building or a Deposit any more: nothing crosses Rail-bed.</summary>
+    RailShutsIn = 424,
+
+    /// <summary>There is no road to tear up, or it is out of sight.</summary>
+    NoRoadThere = 425,
+
+    /// <summary>No road is planned that a Worker could work on.</summary>
+    NoRoadWork = 426,
+
+    /// <summary>A building can't be placed on Rail-bed.</summary>
+    OnRailBed = 427,
+
+    // Carts and lines.
+
+    /// <summary>A line begins and ends at two different Depots.</summary>
+    SameLineEnds = 440,
+
+    /// <summary>The Side has such a line already.</summary>
+    LineIsThere = 441,
+
+    /// <summary>The Side has as many lines as it may.</summary>
+    TooManyLines = 442,
+
+    /// <summary>The Side has no such line.</summary>
+    NoSuchLine = 443,
+
+    /// <summary>No roads cross there, as far as the Side sees.</summary>
+    NoCrossingThere = 444,
+
+    /// <summary>The building is no finished Cart Yard.</summary>
+    NotACartYard = 445,
+
+    /// <summary>The Side would have more Carts than it may.</summary>
+    TooManyCarts = 446,
+
+    /// <summary>None of the Units can pull a Cart.</summary>
+    CannotPull = 447,
+
+    // Power.
+
+    /// <summary>Power does nothing for the building, so it is on no circuit.</summary>
+    UsesNoPower = 460,
+
+    /// <summary>The building is no Generator, or its fire didn't go out.</summary>
+    NeedsNoColdStart = 461,
+
+    // Long shifts, Tools, waste and upgrades.
+
+    /// <summary>Nobody works in the building whose shift could be longer.</summary>
+    NoCrewToOverwork = 500,
+
+    /// <summary>Nothing about the building could be made Cleaner.</summary>
+    CannotBeCleaner = 501,
+
+    /// <summary>The building was made Cleaner already, which it is for good.</summary>
+    AlreadyCleaner = 502,
+
+    /// <summary>The heap holds waste, which has to go somewhere first.</summary>
+    HeapNotEmpty = 503,
+
+    /// <summary>Tools don't make the building faster.</summary>
+    UsesNoTools = 504,
 }

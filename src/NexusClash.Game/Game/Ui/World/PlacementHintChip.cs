@@ -20,7 +20,9 @@ public sealed partial class PlacementHintChip : Node
     public const string ScenePath = "res://Game/Ui/World/placement_hint_chip.tscn";
     public const float TopOffset = 70f;
     public const string ReadyText = "Left-click to place";
+    public const string DrawText = "Drag to draw";
     public const string StakeText = "Left-click to set a stake";
+    public const string MoveText = "Left-click to fold it up and open it there";
 
     [Export] private UiPanel _panel = null!;
     [Export] private Label _placingPrefixLabel = null!;
@@ -28,6 +30,8 @@ public sealed partial class PlacementHintChip : Node
     [Export] private Label _actionLabel = null!;
     [Export] private Control _line = null!;
     [Export] private Control _keys = null!;
+    [Export] private Label _firstKeyLabel = null!;
+    [Export] private Label _firstKeyMeaningLabel = null!;
     [Export] private Label _detailLabel = null!;
     private string _buildingName = string.Empty;
     private string _missingGoods = string.Empty;
@@ -52,17 +56,20 @@ public sealed partial class PlacementHintChip : Node
 
     /// <param name="setsStake">A click sends a Worker to set a stake, whatever the Stockpile holds.</param>
     /// <param name="freight">What bringing Goods from there costs; empty where nothing does.</param>
+    /// <param name="isMove">It is a building the player has, which costs nothing to move.</param>
     /// <param name="costEffect">What paying for it would do to the player's Side, when it can.</param>
     /// <param name="spot">What it would get from the buildings it touches there and the Deposit under it.</param>
-    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "", string spot = "", bool setsStake = false, string freight = "")
+    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "", string spot = "", bool setsStake = false, string freight = "", bool isMove = false)
     {
         _buildingName = (config?.Buildings ?? BuildingCatalog.Default).GetDisplayName(type);
         _missingGoods = missing ?? string.Empty;
 
         UiKit.SetText(_buildingNameLabel, _buildingName);
 
+        ShowFirstKey("Shift", "keep placing");
         bool waiting = _missingGoods.Length > 0;
-        UiKit.SetText(_actionLabel, setsStake ? StakeText : waiting ? $"waiting for {_missingGoods}" : ReadyText);
+        UiKit.SetText(_placingPrefixLabel, isMove ? "Moving" : "Placing");
+        UiKit.SetText(_actionLabel, isMove ? MoveText : setsStake ? StakeText : waiting ? $"waiting for {_missingGoods}" : ReadyText);
         string payment = !waiting ? (setsStake ? string.Empty : costEffect) : setsStake ? $"then waiting for {_missingGoods}" : string.Empty;
         UiKit.SetText(_detailLabel, string.Join(" · ", new[] { payment, spot, freight }.Where(part => part.Length > 0)));
         _detailLabel.Visible = _detailLabel.Text.Length > 0;
@@ -73,6 +80,34 @@ public sealed partial class PlacementHintChip : Node
         {
             _panel.Visible = true;
         }
+    }
+
+    /// <summary>Shows the road tool in hand and, as <paramref name="road"/>, what letting go would lay.</summary>
+    public void ShowRoad(string tool, string missing, string road)
+    {
+        _buildingName = tool;
+        _missingGoods = missing;
+        UiKit.SetText(_buildingNameLabel, tool);
+        ShowFirstKey("R", "turn at the other corner");
+        UiKit.SetText(_actionLabel, missing.Length > 0 ? $"needs {missing} more" : DrawText);
+        UiKit.SetText(_detailLabel, road);
+        _detailLabel.Visible = road.Length > 0;
+        _actionLabel.ThemeTypeVariation = (missing.Length > 0 ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
+        _panel.Visible = true;
+    }
+
+    /// <summary>Shows a tool for Carts, which needs one click or a drag from one building to another: <paramref name="how"/>, and what letting go would do.</summary>
+    public void ShowCartTool(string tool, string how, string effect)
+    {
+        ShowRoad(tool, string.Empty, effect);
+        ShowFirstKey("RMB", "put it down");
+        UiKit.SetText(_actionLabel, how);
+    }
+
+    private void ShowFirstKey(string key, string meaning)
+    {
+        UiKit.SetText(_firstKeyLabel, key);
+        UiKit.SetText(_firstKeyMeaningLabel, meaning);
     }
 
     /// <summary>Makes it as wide as it needs to be, up to <paramref name="width"/>: the second line wraps, and the keys go when even the first line is too long.</summary>

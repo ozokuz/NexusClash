@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -27,8 +28,9 @@ public sealed partial class FogOfWar
     private readonly HashSet<SideId> _sidesKnowingEnemyHqs;
     private readonly List<SightSource> _sources = new();
 
-    /// <summary>The Team <see cref="_sources"/> already holds while <see cref="RefreshTeam"/> asks about one Deposit and building after another.</summary>
+    /// <summary>The Team <see cref="_sources"/> already holds while nothing moves (<see cref="WhileNothingMoves"/>).</summary>
     private TeamFog? _gatheredTeam;
+    private bool _isStill;
     private readonly List<EntityId> _forgotten = new();
     private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
     private VisibilityState[]? _scratch;
@@ -229,6 +231,18 @@ public sealed partial class FogOfWar
         }
     }
 
+    /// <summary>Has every other Team forget <paramref name="building"/>, which moved, until it sees it again.</summary>
+    internal void ForgetWhere(BuildingState building)
+    {
+        foreach (TeamFog team in _teams)
+        {
+            if (team.Team != _match.TeamOf(building.Side))
+            {
+                team.MutableDiscoveredBuildings.Remove(building.Id);
+            }
+        }
+    }
+
     internal void Walk(IStateWalker walker)
     {
         foreach (TeamFog team in _teams)
@@ -246,14 +260,7 @@ public sealed partial class FogOfWar
         }
 
         VisibilityState[] cells = team.MutableCells;
-        for (int i = 0; i < cells.Length; i++)
-        {
-            if (cells[i] == VisibilityState.Visible)
-            {
-                cells[i] = VisibilityState.Explored;
-            }
-        }
-
+        MemoryMarshal.AsBytes(cells.AsSpan()).Replace((byte)VisibilityState.Visible, (byte)VisibilityState.Explored);
         StampBuildingSight(team, cells);
         _sources.Clear();
         AddMovingSources(team.Team, _sources);
@@ -262,15 +269,9 @@ public sealed partial class FogOfWar
             StampCircle(cells, source.Position, source.Range);
         }
 
-        TeamSources(viewer);
-        _gatheredTeam = team;
-        try
+        using (WhileNothingMoves())
         {
             RememberSeen(team, viewer);
-        }
-        finally
-        {
-            _gatheredTeam = null;
         }
     }
 
@@ -380,6 +381,12 @@ public sealed partial class FogOfWar
         if (_match.TryGetBuilding(id, out BuildingState building) && building.IsAlive)
         {
             side = building.Side;
+            return true;
+        }
+
+        if (_match.Fleet?.Find(id) is Carts.CartState cart)
+        {
+            side = cart.Side;
             return true;
         }
 

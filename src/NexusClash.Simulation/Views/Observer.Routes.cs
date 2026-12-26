@@ -40,6 +40,16 @@ public static partial class Observer
             return atStake;
         }
 
+        if (match.RoadWorkOf(unit.Id) is int cell)
+        {
+            return new RoutePoint(MatchOrderKind.WorkOnRoads, match.Roads!.CenterOf(cell));
+        }
+
+        if (match.WheelOf(unit.Id) is { IsNone: false } wheel && match.TryGetBuilding(wheel, out BuildingState generator))
+        {
+            return new RoutePoint(MatchOrderKind.StartGenerator, generator.Position);
+        }
+
         if (match.RaceOf(unit.Id) is Events.RaceEntry race && match.RacePlaceOf(race.Place) is Events.RacePlace place)
         {
             return new RoutePoint(MatchOrderKind.JoinRace, place.Ground.Center);
@@ -74,7 +84,12 @@ public static partial class Observer
                 return atPile;
             }
 
-            target = gathering.Station;
+            if (gathering.Phase is GatheringPhase.FetchingGoods or GatheringPhase.BringingGoods)
+            {
+                return TryLocate(match, match.EndOfHaul(unit.Id), viewer, out Vector3 end) ? new RoutePoint(MatchOrderKind.Carry, end) : null;
+            }
+
+            target = match.DropOffOf(unit.Id, gathering);
             kind = gathering.Pile.IsNone ? MatchOrderKind.AssignWorker : MatchOrderKind.GatherPile;
         }
         else if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
@@ -85,7 +100,11 @@ public static partial class Observer
         else if (unit.Stealing is { IsUnderWay: true } theft)
         {
             target = theft.Phase == StealingPhase.CarryingHome ? theft.Home : theft.Building;
-            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : MatchOrderKind.Steal;
+            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : SeesPile(match, theft.Building, viewer, out _) ? MatchOrderKind.GatherPile : MatchOrderKind.Steal;
+            if (TryLocateRobbed(match, target, viewer, out Vector3 robbed, out _))
+            {
+                return new RoutePoint(kind, robbed);
+            }
         }
         else if (unit.Retraining is RetrainState retraining)
         {
@@ -125,6 +144,18 @@ public static partial class Observer
         {
             position = building.Position;
             return viewer == null || match.Fog.HasDiscovered(viewer.Value, id);
+        }
+
+        if (match.TryGetPile(id, out GroundPile? pile))
+        {
+            position = pile.Position;
+            return viewer == null || match.Fog.IsVisible(viewer.Value, position);
+        }
+
+        if (match.Fleet?.Find(id) is Carts.CartState cart)
+        {
+            position = cart.Position;
+            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
         }
 
         return false;

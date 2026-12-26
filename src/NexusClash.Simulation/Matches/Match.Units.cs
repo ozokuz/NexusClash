@@ -85,6 +85,7 @@ public sealed partial class Match
 
         unit.Mover.Disable(this);
         DropWall(unit);
+        DropCargoOf(unit);
         ClearWork(unit);
         unit.Queue.Clear();
         return true;
@@ -142,8 +143,8 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, shares out its power (<see cref="TickPower"/>), then its
+    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then those who took hold of Goods get them (<see cref="HandOutTakings"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -176,7 +177,12 @@ public sealed partial class Match
                 HeroOf(side).Tick(TickRate.TickSeconds);
             }
 
+            TickPower(side);
             TickBuildingsOf(side, matchEnded);
+            if (!matchEnded)
+            {
+                TickHaulers(side);
+            }
         }
 
         foreach (EntityId id in UnitIdsOf(SideId.Neutral))
@@ -185,6 +191,7 @@ public sealed partial class Match
         }
 
         TickBuildingsOf(SideId.Neutral, matchEnded);
+        HandOutTakings();
         if (!matchEnded)
         {
             TickAbilityAreas();
@@ -194,6 +201,7 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            TickShifts();
             TickEconomy();
         }
 
@@ -268,12 +276,14 @@ public sealed partial class Match
         if (unit.CanWork)
         {
             TickStakeErrand(unit);
+            TickRoadWork(unit);
+            TickWheelWork(unit);
             TickRace(unit);
         }
 
-        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true })
+        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true } || IsHarnessed(unit))
         {
-            // Its work took it into a building, or it stands as a wall and can't attack.
+            // Its work took it into a building, or it stands as a wall or pulls a Cart and can't attack.
             return;
         }
 
@@ -348,7 +358,7 @@ public sealed partial class Match
         _avoidance.Clear();
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap)
+            if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap && !IsHarnessed(unit))
             {
                 _avoidance.Add(unit.Mover.PrepareAvoidance(this));
             }
@@ -364,15 +374,17 @@ public sealed partial class Match
             {
                 unit.Mover.ApplyLeap(this, dt);
             }
-            else if (unit.IsAlive && unit.Hero is not { IsWall: true })
+            else if (unit.IsAlive && unit.Hero is not { IsWall: true } && !IsHarnessed(unit))
             {
                 unit.Mover.ApplyAvoided(this, dt);
             }
         }
 
+        TickCarts();
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         TickDeposits();
+        TickRoads();
         ApplyBuildingRemovals();
         TickOaths();
     }
@@ -409,6 +421,8 @@ public sealed partial class Match
             NoteLost(unit.Side);
             LeaveWreckOf(unit);
             DropCarried(unit);
+            _roads?.EndJob(unit.Id);
+            DropWheelJob(unit.Id);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 
@@ -459,7 +473,7 @@ public sealed partial class Match
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || unit.IsWorking || HasCurrentOrder(unit) || IsPuller(id) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
         {
             return false;
         }
@@ -474,7 +488,7 @@ public sealed partial class Match
 
     /// <summary>
     /// True while Unit <paramref name="unit"/> is still carrying out an Order: moving, working, or
-    /// fighting one. A charge an Idle Unit started by itself is not one, so a queued Order replaces it.
+    /// fighting one. A charge an Idle Unit started by itself is not one, and neither is hauling or pulling a Cart, so a queued Order replaces it.
     /// </summary>
     private bool HasCurrentOrder(UnitState unit)
     {
@@ -483,10 +497,13 @@ public sealed partial class Match
             && (unit.Mover.IsMoving
                 || unit.IsWorking
                 || HasStakeErrand(unit.Id)
+                || HasRoadJob(unit.Id)
+                || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }
-                || unit.Weapon is { Order: not CombatOrder.Idle });
+                || unit.Weapon is { Order: not CombatOrder.Idle })
+            && !IsHauler(unit.Id) && !IsPuller(unit.Id);
     }
 
     private List<EntityId> UnitIdsOf(SideId side)

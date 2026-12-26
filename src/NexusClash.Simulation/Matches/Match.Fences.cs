@@ -120,7 +120,7 @@ public sealed partial class Match
 
     /// <summary>What a batch of <paramref name="building"/> takes in now; nothing while it is closed or gets ready for another recipe.</summary>
     private GoodAmounts UsedBy(BuildingState building) =>
-        IsOpen(building) && building.AutomaticFactory?.IsSwitching == false && ActiveRecipeOf(building) is FactoryRecipeRecord recipe ? recipe.Inputs : default;
+        IsOpen(building) && building.AutomaticFactory?.IsSwitching == false && ActiveRecipeOf(building) is FactoryRecipeRecord recipe ? InputsOf(building, recipe) : default;
 
     private void TickFences()
     {
@@ -142,7 +142,7 @@ public sealed partial class Match
         }
 
         List<FenceLoad> loads = [];
-        Credits left = BooksOf(user.Side)!.Credits;
+        Credits left = SpendableOf(user.Side);
         foreach (FenceTrade trade in _fences.ToArray())
         {
             if (trade.User != user.Id || trade.State != FenceState.Running || !CanGoOn(trade))

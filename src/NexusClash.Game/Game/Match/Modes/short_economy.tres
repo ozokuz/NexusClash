@@ -21,7 +21,39 @@
 [ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
 [ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
 [ext_resource type="Resource" path="res://Game/Match/Modes/short_economy_bots.tres" id="21"]
+[ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
 [ext_resource type="Script" path="res://Game/Match/ModeSettingsDefinition.cs" id="22"]
+[ext_resource type="Script" path="res://Game/Match/SchemesDefinition.cs" id="23"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/strike.tres" id="24"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/watchman.tres" id="25"]
+[ext_resource type="Script" path="res://Game/Match/PatentsDefinition.cs" id="26"]
+[ext_resource type="Script" path="res://Game/Match/LotDefinition.cs" id="27"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/cold_crucible.tres" id="28"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/double_entry.tres" id="29"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/deep_drill.tres" id="30"]
+[ext_resource type="Script" path="res://Game/Match/ShocksDefinition.cs" id="shocks_script"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/cover.tres" id="cover"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/false_shortage.tres" id="false_shortage"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/phantom_ship.tres" id="phantom_ship"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/planted_rumour.tres" id="planted_rumour"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/leaked_books.tres" id="leaked_books"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/straw_buyer.tres" id="straw_buyer"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/pneumatic_post.tres" id="pneumatic_post"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/folding_walls.tres" id="folding_walls"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/fast_telegraph.tres" id="fast_telegraph"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/good_enough.tres" id="good_enough"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/delayed_ledger.tres" id="delayed_ledger"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/party_wall.tres" id="party_wall"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/makers_mark.tres" id="makers_mark"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/golden_clause.tres" id="golden_clause"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/self_winding_engine.tres" id="self_winding_engine"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/forged_claim.tres" id="forged_claim"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/toll_gate.tres" id="toll_gate"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/inspector.tres" id="inspector"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/lost_paperwork.tres" id="lost_paperwork"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/paid_up_policy.tres" id="paid_up_policy"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/lights_on.tres" id="lights_on"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/open_day.tres" id="open_day"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -170,6 +202,74 @@ SupportCooldownSeconds = 120
 RaceWeight = 2
 AreSeenByAll = true
 
+[sub_resource type="Resource" id="schemes"]
+script = ExtResource("23")
+Catalogue = Array[Resource]([ExtResource("24"), ExtResource("25"), ExtResource("false_shortage"), ExtResource("phantom_ship"), ExtResource("planted_rumour"), ExtResource("leaked_books"), ExtResource("straw_buyer"), ExtResource("forged_claim"), ExtResource("toll_gate"), ExtResource("inspector"), ExtResource("lost_paperwork"), ExtResource("paid_up_policy"), ExtResource("lights_on"), ExtResource("open_day")])
+Offers = 4
+MostHeld = 2
+RefillSeconds = 45
+RichestPerMille = 1250
+PoorestPerMille = 750
+BuildingRestSeconds = 90
+SameSchemeRestSeconds = 180
+
+[sub_resource type="Resource" id="lot_1"]
+script = ExtResource("27")
+AtSeconds = 300
+
+[sub_resource type="Resource" id="lot_2"]
+script = ExtResource("27")
+AtSeconds = 540
+
+[sub_resource type="Resource" id="lot_3"]
+script = ExtResource("27")
+AtSeconds = 540
+Kind = 1
+
+[sub_resource type="Resource" id="lot_4"]
+script = ExtResource("27")
+AtSeconds = 780
+
+[sub_resource type="Resource" id="lot_5"]
+script = ExtResource("27")
+AtSeconds = 1020
+
+[sub_resource type="Resource" id="lot_6"]
+script = ExtResource("27")
+AtSeconds = 1020
+Kind = 1
+
+[sub_resource type="Resource" id="lot_7"]
+script = ExtResource("27")
+AtSeconds = 1260
+
+[sub_resource type="Resource" id="patents"]
+script = ExtResource("26")
+Catalogue = Array[Resource]([ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("pneumatic_post"), ExtResource("folding_walls"), ExtResource("fast_telegraph"), ExtResource("good_enough"), ExtResource("delayed_ledger"), ExtResource("party_wall"), ExtResource("makers_mark"), ExtResource("golden_clause"), ExtResource("self_winding_engine")])
+Lots = Array[Resource]([SubResource("lot_1"), SubResource("lot_2"), SubResource("lot_3"), SubResource("lot_4"), SubResource("lot_5"), SubResource("lot_6"), SubResource("lot_7")])
+OpenSeconds = 20
+BidSeconds = 8
+BidStep = 20
+LosersPerMille = 500
+LicenceSeconds = 60
+MostLicenceCredits = 100
+
+[sub_resource type="Resource" id="shock_times"]
+script = ExtResource("13")
+FirstAtSeconds = 540
+EverySeconds = 240
+NoticeSeconds = 120
+StaySeconds = 90
+
+[sub_resource type="Resource" id="shocks"]
+script = ExtResource("shocks_script")
+Times = SubResource("shock_times")
+HardPerMille = 450
+ReadCredits = 60
+ClearBeforeBellSeconds = 120
+Cover = ExtResource("cover")
+CoverPrices = Dictionary[String, int]({"planks": 6, "stone": 6})
+
 [sub_resource type="Resource" id="partners"]
 script = ExtResource("20")
 SendFeePerMille = 100
@@ -195,6 +295,9 @@ Brokerage = SubResource("brokerage")
 Shares = SubResource("shares")
 Buyouts = SubResource("buyouts")
 Heroes = SubResource("heroes")
+Schemes = SubResource("schemes")
+Patents = SubResource("patents")
+Shocks = SubResource("shocks")
 Partners = SubResource("partners")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
@@ -212,12 +315,35 @@ ReturnSeconds = 240.0
 ReturnShare = 0.1
 SteadySeconds = 150.0
 
+[sub_resource type="Resource" id="page_base"]
+script = ExtResource("build_page")
+Title = "Base"
+Groups = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="page_stations"]
+script = ExtResource("build_page")
+Title = "Stations"
+Groups = PackedInt32Array(1)
+
+[sub_resource type="Resource" id="page_industry"]
+script = ExtResource("build_page")
+Title = "Industry"
+Groups = PackedInt32Array(2, 4)
+
+[sub_resource type="Resource" id="page_household"]
+script = ExtResource("build_page")
+Title = "Household"
+Groups = PackedInt32Array(3)
+
 [sub_resource type="Resource" id="own_settings"]
 script = ExtResource("22")
 LengthMinutes = PackedInt32Array(15, 20, 30, 45)
 OpeningCredits = PackedInt32Array(250, 500, 1000, 2000)
 ClaimsCanBeOff = true
 TradersCanBeOff = true
+SchemesCanBeOff = true
+PatentsCanBeOff = true
+ShocksCanBeOff = true
 
 [resource]
 script = ExtResource("1")
@@ -232,6 +358,7 @@ Logistics = 2
 RecipeSwitchSeconds = 40.0
 DepositGrowth = SubResource("deposit_growth")
 CombatOff = true
-Buildings = PackedStringArray("warehouse", "brokers_office", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
+Buildings = PackedStringArray("warehouse", "brokers_office", "weather_vane", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
+BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_stations"), SubResource("page_industry"), SubResource("page_household")])
 Economy = SubResource("economy")
 BusinessBot = ExtResource("21")

@@ -27,6 +27,9 @@ public sealed record UnitView(
 {
     /// <summary>What a neutral Unit does with itself, for whoever sees it; null for a Side's.</summary>
     public NeutralGoalKind? Goal { get; init; }
+
+    /// <summary>What everyone who sees it sees in its hands, in a Match mode where Goods are carried from store to store; null with empty hands, and in any other mode.</summary>
+    public GoodAmount? Load { get; init; }
 }
 
 /// <summary>
@@ -77,6 +80,9 @@ public sealed record UnitDetail(
 {
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => MagazineCapacity > 0;
+
+    /// <summary>The HQ or Depot it hauls for; none when it doesn't.</summary>
+    public EntityId HaulsFor { get; init; }
 }
 
 /// <summary>
@@ -150,6 +156,30 @@ public enum UnitActivityKind
 
     /// <summary>There, until it is its turn.</summary>
     WaitingInLine = 31,
+
+    /// <summary>On its way to a building to fetch Goods, or loading them.</summary>
+    FetchingGoods = 100,
+
+    /// <summary>On its way with the Goods it fetched, or unloading them.</summary>
+    BringingGoods = 101,
+
+    /// <summary>Hauling for an HQ or a Depot that has nothing to carry now.</summary>
+    WaitingToHaul = 110,
+
+    /// <summary>Laying or tearing up a road, or on its way to it.</summary>
+    WorkingOnRoad = 120,
+
+    /// <summary>Pulling a Cart, also while that stands.</summary>
+    PullingCart = 130,
+
+    /// <summary>On its way to a Cart to pull it.</summary>
+    MovingToCart = 131,
+
+    /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
+    StartingGenerator = 180,
+
+    /// <summary>Stands about after a long shift, as long as that was.</summary>
+    Resting = 170,
 }
 
 /// <summary>

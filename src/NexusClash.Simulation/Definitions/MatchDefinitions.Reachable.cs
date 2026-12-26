@@ -15,7 +15,7 @@ public sealed partial class MatchDefinitions
     /// name in an ability, directly or through each other.
     /// <list type="bullet">
     /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
-    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/>, and so do the
+    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks come, and so do the
     /// Goods its Charters cost. With a Market every Good that can be traded stays, and can be gathered, though nobody here makes or uses it.</item>
     /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
     /// can't be placed, and a Good that only they name goes.</item>
@@ -42,6 +42,22 @@ public sealed partial class MatchDefinitions
             reach.Goods.Add(good);
         }
 
+        AddGoods(reach.Goods, chosen.OpeningGoods);
+        if (chosen.Roads is RoadsRecord roads)
+        {
+            RoadPriceRecord[] prices = [.. roads.Dirt.Prices, .. roads.Paved.Prices, .. roads.RailBed.Prices, roads.Crossing];
+            foreach (RoadPriceRecord price in prices)
+            {
+                AddGoods(reach.Goods, price.Goods);
+            }
+        }
+
+        if (chosen.Carts is CartsRecord carts)
+        {
+            AddGoods(reach.Goods, carts.Price);
+            AddGoods(reach.Goods, carts.RepairPrice);
+        }
+
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
@@ -49,12 +65,19 @@ public sealed partial class MatchDefinitions
         }
 
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
-        HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
+        HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
+            || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
+        if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
+        {
+            chosen = chosen with { Power = power with { Accumulator = null } };
+        }
+
         FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };
         foreach (DefinitionId id in played)
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
+            AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
         }
@@ -68,6 +91,13 @@ public sealed partial class MatchDefinitions
         {
             AddGoods(reach.Goods, charter.Goods);
         }
+
+        if (chosen.Workshops is WorkshopsRecord workshops)
+        {
+            chosen = chosen with { Workshops = workshops with { Tools = OnlyIfThere(workshops.Tools), BurningWaste = OnlyIfThere(workshops.BurningWaste) } };
+        }
+
+        DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
 
         return new MatchDefinitions(
             Rules,
@@ -90,6 +120,11 @@ public sealed partial class MatchDefinitions
     private static MatchModeRecord WithoutContent(MatchModeRecord mode) => mode with
     {
         Buildings = [],
+        OpeningGoods = [],
+        Roads = null,
+        Carts = null,
+        Power = null,
+        Workshops = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

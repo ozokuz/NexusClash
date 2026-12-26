@@ -51,7 +51,7 @@ public sealed partial class MatchConfig
     private (PlayedFor For, ValueList<FactionRecord> Factions)? _playedFactions;
 
     /// <summary><see cref="FactionOf"/> as this match plays it: with the buildings its Match mode adds, and without those that have no use in it, such as what is only for fighting when nobody can.</summary>
-    private FactionRecord PlayedFactionOf(SideId side)
+    public FactionRecord PlayedFactionOf(SideId side)
     {
         PlayedFor now = new(PlayedMode, Environment, MapSettings, SideFactions);
         if (_playedFactions is not { } played || played.For != now)

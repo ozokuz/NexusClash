@@ -8,12 +8,16 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.World;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;
@@ -39,9 +43,14 @@ public sealed class LanStealingTests
         _rules?.Dispose();
     }
 
-    private NavSceneRoot Play(NetworkRole role)
+    private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)
     {
         LanTestHelper.CleanupLanAndUi(_sceneHost);
+        if (settings != null)
+        {
+            SceneRoutes.UseMatchSettings(settings);
+        }
+
         NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(role, out Node3D created);
         _sceneHost = created;
         return nav;
@@ -89,5 +98,48 @@ public sealed class LanStealingTests
         AssertThat(nav.Hud!.TheftNotice.Button.Text).StartsWith("8 Ore stolen from your ");
         AssertThat(guest.TryGetUnit(hosts, out Unit? seen)).IsTrue();
         AssertThat(seen!.IsSackShown).IsTrue();
+    }
+
+    /// <summary>In a mode where Goods lie in stores: a Guest's fighter raids what the Guest only remembers, and the Guest is warned of a raid.</summary>
+    [TestCase]
+    public void AGuestRaidsInLongCombinedAndIsWarned()
+    {
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("long_combined"));
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        host.SetBotEnabled(false);
+        EntityId cyanHq = host.PlayerHq!.Id;
+        EntityId orangeHq = host.OrangeHq!.Id;
+        EntityId guests = MatchStaging.SpawnUnit(host, SideId.Orange, UnitIds.CombatRobot, host.OnGround(host.PlayerHq.GlobalPosition + new Vector3(5f, 0f, 0f)));
+        EntityId hosts = MatchStaging.SpawnUnit(host, SideId.Cyan, UnitIds.CombatRobot, host.OnGround(host.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, 0f)));
+        host.RunTicks(1);
+        MatchStaging.WalkUnit(host, guests, host.OnGround(host.OrangeHq.GlobalPosition + new Vector3(0f, 0f, 8f)));
+        host.RunTicks(2);
+        byte[] before = LanTestHelper.SerializeLastTickForGuest(host);
+        host.Simulation!.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [hosts], orangeHq));
+        byte[]? warned = null;
+        for (int tick = 0; tick < 20 * TickRate.TicksPerSecond && warned == null; tick++)
+        {
+            host.RunTicks(1);
+            warned = host.Simulation.GetUnit(hosts).Stealing!.Phase == StealingPhase.Robbing ? LanTestHelper.SerializeLastTickForGuest(host) : null;
+        }
+
+        AssertThat(warned).IsNotNull();
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, before);
+        AssertThat(guest.TryGetUnit(guests, out Unit? raider)).IsTrue();
+        BuildingView target = guest.LastView!.Buildings.Single(building => building.Id == cyanHq);
+        AssertThat(target.IsRemembered).IsTrue();
+        MatchOrder? received = null;
+        LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
+        nav.PlayerInput.Selection.SelectSingleUnit(raider!);
+        nav.PlayerInput.HandleRightClickTarget(guest, target.Position.ToGodot(), shiftHeld: false, altHeld: true);
+        AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
+        AssertThat(received!.Kind).IsEqual(MatchOrderKind.Steal);
+        AssertThat(received.Target).IsEqual(cyanHq);
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, warned!);
+        AssertThat(nav.Hud!.TheftNotice.Button.Text).EndsWith(" is being robbed");
     }
 }

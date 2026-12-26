@@ -13,6 +13,7 @@ Use = "Made into Paste, and into Medicine where no Herbs grow."
 Icon = ExtResource("2")
 MapColor = Color(1, 1, 1, 1)
 BarColor = Color(0.9647059, 0.945098, 0.9254902, 1)
+Parcel = 1
 DepositScene = ExtResource("3")
 DepositYield = 150
 Price = 10

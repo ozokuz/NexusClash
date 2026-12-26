@@ -5,11 +5,11 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>What can be stolen where, and checks of what the definitions say about it.</summary>
 public sealed partial class MatchDefinitions
 {
-    /// <summary>True for a building others can steal at: a Resource Station, a factory that makes a Good and an HQ.</summary>
+    /// <summary>True for a building others can steal at: a Resource Station, a factory that makes a Good, an HQ and a Depot.</summary>
     public bool CanBeRobbed(DefinitionId building)
     {
         BuildingRecord record = GetBuilding(building);
-        return record.IsHq || record.StationGood != null || (record.IsAutomaticFactory && RecipesOf(building).Count > 0);
+        return record.IsHq || record.DepotRoom > 0 || record.StationGood != null || (record.IsAutomaticFactory && RecipesOf(building).Count > 0);
     }
 
     private static void ValidateStealing(UnitRecord unit)
@@ -17,9 +17,9 @@ public sealed partial class MatchDefinitions
         string owner = $"Unit \"{unit.Id}\"";
         if (unit.Stealing is StealingRecord stealing)
         {
-            if (stealing.Amount <= 0 || !(stealing.Seconds > 0f) || stealing.ThievesPerBuilding <= 0)
+            if (stealing.Amount <= 0 || !(stealing.Seconds > 0f) || stealing.ThievesPerBuilding <= 0 || stealing.LoadedSpeed is not (> 0f and <= 1f))
             {
-                throw new ArgumentException($"{owner} steals nothing, in no time, or from buildings nobody may rob.");
+                throw new ArgumentException($"{owner} steals nothing, in no time, from buildings nobody may rob, or can't walk off with it.");
             }
 
             if (unit.Gathering != null)

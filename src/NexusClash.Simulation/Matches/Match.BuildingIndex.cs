@@ -11,12 +11,12 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private List<BuildingState>? _stores;
+    private List<BuildingState>? _dropOffs;
     private List<BuildingState>? _chimneys;
     private readonly Dictionary<EntityId, List<BuildingState>> _overDeposits = [];
 
     /// <summary>The buildings that hold Goods once finished.</summary>
-    private List<BuildingState> Stores => _stores ??= _buildings.FindAll(building => Definitions.GetBuilding(building.Definition).IsStore);
+    private List<BuildingState> DropOffs => _dropOffs ??= _buildings.FindAll(building => Definitions.GetBuilding(building.Definition).IsStore);
 
     /// <summary>The buildings with a chimney.</summary>
     private List<BuildingState> Chimneys => _chimneys ??= _buildings.FindAll(building => Definitions.GetBuilding(building.Definition).HasChimney);
@@ -39,9 +39,10 @@ public sealed partial class Match
     {
         if (isChanged)
         {
-            _stores = null;
+            _dropOffs = null;
             _chimneys = null;
             _overDeposits.Clear();
+            _powerNetworks.Clear();
         }
     }
 }

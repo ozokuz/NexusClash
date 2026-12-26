@@ -107,14 +107,18 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForMarket();
         MakeRoomForRivals();
         MakeRoomForDeals();
+        MakeRoomForEffects();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
+        MakeRoomForAlarms();
+        ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
         _buildBar.BuildingPicked += OnBuildButtonClicked;
         _selectionView.BuildBar = _buildBar;
         _selectionView.RemovalBar.RefusedAtCursor += RefuseAtCursor;
+        _selectionView.CardBar.MoveAsked += building => _placementController?.BeginMove(building);
 
         UiKit.AddTooltip(_hudPauseButton, new TooltipContent
         {
@@ -201,10 +205,15 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMarket(match);
         _rivals.Bind(match);
         BindFences(match);
+        BindCardNews(match);
+        BindAuctionNews(match);
+        _effects.Bind(match);
         _deals.Bind(match);
         _theftNotice.Bind(match);
         BindBuyouts(match);
         BindHints(match);
+        BindReasons(match);
+        _flow.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -233,35 +242,10 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _shownGoods = null;
         _stockpileBar?.Bind(_playerSide, GoodsMatch());
+        _power.Bind(GoodsMatch(), _playerSide?.Side);
         RefreshGoods();
         RefreshBuildMenuVisuals();
     }
-
-    /// <summary>
-    /// Shows the Spectator's HUD for <paramref name="match"/>: the side panel and fog switcher in
-    /// place of the own Side's Stockpile bar and build bar.
-    /// </summary>
-    public void BindSpectating(MatchController match)
-    {
-        _stockpileBar.Panel.Visible = false;
-        _buildBar.Panel.Visible = false;
-        _spectatorPanel.Bind(match);
-    }
-
-    /// <summary>A Defeated player switches to the Spectator's HUD; a later defeat may open more fog views.</summary>
-    private void HandleSideDefeated(SideId side)
-    {
-        if (_boundMatch != null && _boundMatch.HoldsSeat && _boundMatch.IsSpectating && !_boundMatch.HasMatchEnded)
-        {
-            BindSpectating(_boundMatch);
-        }
-    }
-
-    /// <summary>Shows the playback bar when no human holds a Seat of <paramref name="match"/>; hides it otherwise.</summary>
-    public void BindPlayback(MatchController match) => _playbackBar.Bind(match);
-
-    /// <summary>Adds the Replay controls (Restart, timeline) for <paramref name="player"/> to the playback bar.</summary>
-    public void BindReplay(ReplayPlayer player) => _playbackBar.BindReplay(player);
 
     public void BindSelection(SelectionManager selection)
     {
@@ -300,6 +284,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
             UnbindHero();
+            UnbindSchemes();
         }
 
         _boundInput = input;
@@ -316,6 +301,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             BindCrewReleases();
             BindRetrainJobs();
             BindHero();
+            BindSchemes();
         }
 
         _idleFinder.Bind(_boundMatch, _boundInput);
@@ -428,18 +414,26 @@ public sealed partial class ArenaHudController : CanvasLayer
         MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         MatchConfig? config = match?.Config;
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        DefinitionId? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
+        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
 
         _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
 
         if (_placementHint != null)
         {
-            if (isPlacing)
+            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
+            {
+                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
+            }
+            else if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+            }
+            else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
-                    _placementController!.SetsStake, _placementController!.FreightText);
+                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }
             else
             {
@@ -454,6 +448,8 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         BindBuyouts(null);
         BindHints(null);
+        BindReasons(null);
+        _flow.Bind(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;

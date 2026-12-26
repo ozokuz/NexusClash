@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/folding_walls.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/FoldBuildingsDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 20
+
+[resource]
+script = ExtResource("1")
+Id = "folding_walls"
+DisplayName = "Folding Walls"
+Description = "You may move any building that uses a Claim to another free place in {Effects.0.Seconds} seconds, for nothing. It is closed meanwhile, and opens where it was if the place is taken by then."
+StatusText = "Folding Walls: its buildings can move"
+Icon = ExtResource("2")
+Target = 4
+Effects = [SubResource("effect_1")]

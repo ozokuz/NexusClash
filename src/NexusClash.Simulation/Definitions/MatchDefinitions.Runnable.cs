@@ -18,6 +18,7 @@ public sealed partial class MatchDefinitions
     {
         bool hasMarket = mode.Economy != null;
         HashSet<DefinitionId> goods = [.. mapGoods, .. Goods.Where(good => hasMarket && good.IsOnMarket).Select(good => good.Id)];
+        AddGoods(goods, mode.OpeningGoods);
         HashSet<DefinitionId> placeable = [.. mode.Buildings];
         foreach (FactionRecord faction in Factions.Where(faction => !hasMarket || played.Contains(faction.Id)))
         {

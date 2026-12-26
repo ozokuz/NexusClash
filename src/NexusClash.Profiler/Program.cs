@@ -9,7 +9,7 @@ using NexusClash.Simulation;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON.</summary>
+/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON. <c>maps seeds</c> times the generation of the largest Maps, <c>replay file ticks</c> records the large Long match for tools/measure_long_match_drawing.py.</summary>
 public static class Program
 {
     private const int ReportSchemaVersion = 1;
@@ -25,6 +25,18 @@ public static class Program
         if (args is ["balance", string jobs, string parallel])
         {
             return BalanceMatches.Run(jobs, int.Parse(parallel, CultureInfo.InvariantCulture));
+        }
+
+        if (args is ["maps", string seeds])
+        {
+            LargeMaps.Run(int.Parse(seeds, CultureInfo.InvariantCulture));
+            return 0;
+        }
+
+        if (args is ["replay", string path, string length])
+        {
+            File.WriteAllBytes(path, BuiltInScenarios.RecordLongMatch(int.Parse(length, CultureInfo.InvariantCulture)));
+            return 0;
         }
 
         if (!TryParseArgs(args, out CliOptions options, out string? error))

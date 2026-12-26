@@ -49,7 +49,7 @@ public sealed class ModeBuildingTests
         Assert.True(clankers.CanPlace(new("brickworks")));
         Assert.All(["stone_saw", "ice_melter", "paste_vats", "fizz_works"], id => Assert.False(clankers.CanPlace(new(id)), id));
         Assert.Empty(played.Goods.Select(good => good.Id.Value).Intersect(["salt", "gas", "petrified_wood", "paste", "fizz"]));
-        Assert.Equal(["apothecary"], played.RecipesOf(new("apothecary")).Select(recipe => recipe.Id.Value));
+        Assert.Equal(["apothecary", "apothecary_brandy"], played.RecipesOf(new("apothecary")).Select(recipe => recipe.Id.Value));
     }
 
     [Fact]

@@ -21,13 +21,19 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/ticker.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/rivals_panel.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Deals/deals_panel.tscn" id="deals"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Effects/effects_list.tscn" id="effects"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Buyouts/buyout_notice.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Hints/first_match_hint.tscn" id="hint"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/EconomySounds.cs" id="sounds"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Reasons/StandstillSigns.cs" id="signs"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Reasons/standstill_sign.tscn" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Reasons/alarm_list.tscn" id="alarms"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Flow/flow_view.tscn" id="flow"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/power_panel.tscn" id="power"]
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_rivals", "_deals", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -62,10 +68,15 @@ _idleFinderRoot = NodePath("ArenaHUD/IdleFinder")
 _theftNotice = NodePath("ArenaHUD/TheftNotice/TheftNoticeLogic")
 _rivals = NodePath("ArenaHUD/RivalsPanel/RivalsLogic")
 _deals = NodePath("ArenaHUD/DealsPanel/DealsLogic")
+_effects = NodePath("ArenaHUD/EffectsList/EffectsLogic")
 _buyoutNotice = NodePath("ArenaHUD/BuyoutNotice/BuyoutNoticeLogic")
 _finalCallClocks = NodePath("FinalCallClocks")
 _hints = NodePath("ArenaHUD/FirstMatchHint/FirstMatchHintsLogic")
 _economySounds = NodePath("EconomySounds")
+_signs = NodePath("ArenaHUD/StandstillSigns")
+_alarms = NodePath("ArenaHUD/AlarmList")
+_flow = NodePath("ArenaHUD/FlowView")
+_power = NodePath("ArenaHUD/PowerPanel")
 
 [node name="EconomySounds" type="Node" parent="."]
 script = ExtResource("sounds")
@@ -80,6 +91,19 @@ layout_mode = 3
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="FlowView" parent="ArenaHUD" instance=ExtResource("flow")]
+layout_mode = 1
+
+[node name="StandstillSigns" type="Control" parent="ArenaHUD"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("signs")
+_signScene = ExtResource("sign")
+_height = 4.5
 
 [node name="StockpileBar" parent="ArenaHUD" instance=ExtResource("2")]
 layout_mode = 1
@@ -144,7 +168,21 @@ offset_top = 64.0
 offset_right = 14.0
 offset_bottom = 64.0
 
+[node name="PowerPanel" parent="ArenaHUD" instance=ExtResource("power")]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 110.0
+offset_right = 14.0
+offset_bottom = 110.0
+
 [node name="RuleStates" parent="ArenaHUD" instance=ExtResource("16")]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 112.0
+offset_right = 14.0
+offset_bottom = 112.0
+
+[node name="AlarmList" parent="ArenaHUD" instance=ExtResource("alarms")]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 112.0
@@ -158,6 +196,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="DealsPanel" parent="ArenaHUD" instance=ExtResource("deals")]
+layout_mode = 1
+
+[node name="EffectsList" parent="ArenaHUD" instance=ExtResource("effects")]
 layout_mode = 1
 
 [node name="RivalsPanel" parent="ArenaHUD" instance=ExtResource("20")]

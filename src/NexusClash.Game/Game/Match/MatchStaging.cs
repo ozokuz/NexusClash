@@ -190,6 +190,14 @@ public static class MatchStaging
         return added;
     }
 
+    /// <summary>Stands a Construction site of <paramref name="side"/> on the Build grid nearest <paramref name="position"/>, whatever is allowed there.</summary>
+    public static EntityId AddSite(MatchController match, SideId side, DefinitionId type, Vector3 position)
+    {
+        EntityId added = SimulationOf(match).AddBuilding(side, type, position.ToNumerics(), underConstruction: true);
+        match.RedrawStaged();
+        return added;
+    }
+
     /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/>.</summary>
     public static void SetGoods(MatchController match, SideId side, GoodAmounts amounts)
     {
@@ -203,6 +211,29 @@ public static class MatchStaging
         goods.TryCharge(side, GoodsContext.SideWide, goods.Available(side, GoodsContext.SideWide));
         goods.Deposit(side, GoodsContext.SideWide, amounts);
         match.RedrawStaged();
+    }
+
+    /// <summary>Puts Goods into one store of <paramref name="building"/>, in a Match mode where they lie in trays and Depots.</summary>
+    public static void AddGoods(MatchController match, EntityId building, StoreRole role, GoodAmounts goods)
+    {
+        SimulationOf(match).StageGoods(building, role, goods);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Draws a line for <paramref name="side"/> with room for <paramref name="carts"/> Carts, in a Match mode with Carts.</summary>
+    public static EntityId AddLine(MatchController match, SideId side, EntityId from, EntityId to, DefinitionId good, DefinitionId? back, int carts)
+    {
+        EntityId added = SimulationOf(match).AddLine(side, from, to, good, back, carts);
+        match.RedrawStaged();
+        return added;
+    }
+
+    /// <summary>Stands a Cart of <paramref name="side"/> in the yard of <paramref name="building"/>.</summary>
+    public static EntityId AddCart(MatchController match, SideId side, EntityId building)
+    {
+        EntityId added = SimulationOf(match).AddCart(side, building);
+        match.RedrawStaged();
+        return added;
     }
 
     /// <summary>Gives each entity's owner a debug destroy order for it through the match's order path, and runs the one tick they apply in.</summary>

@@ -13,6 +13,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Screens;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Minimap;
@@ -421,7 +422,7 @@ public sealed partial class MinimapView : Control
                 tint.A = 160f / 255f;
             }
 
-            DrawCircle(pt, 2.6f, tint);
+            UiDot.Draw(this, pt, 2.6f, tint);
         }
 
         // What is neutral and the other Teams first, so the local Team draws on top.
@@ -466,7 +467,7 @@ public sealed partial class MinimapView : Control
                 tint.A = 160f / 255f;
             }
 
-            DrawCircle(NormToLocal(WorldToNormalizedMapPoint(deposit.Position.ToGodot()), size), 2.6f, tint);
+            UiDot.Draw(this, NormToLocal(WorldToNormalizedMapPoint(deposit.Position.ToGodot()), size), 2.6f, tint);
         }
 
         SideId localSide = _match!.LocalSide;
@@ -490,7 +491,7 @@ public sealed partial class MinimapView : Control
             {
                 if (_match.AreAllies(unit.Side, localSide) == allies && DrawsFromView(view, unit.Id))
                 {
-                    DrawCircle(NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, ColourOf(unit.Side));
+                    UiDot.Draw(this, NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, ColourOf(unit.Side));
                 }
             }
         }
@@ -524,7 +525,7 @@ public sealed partial class MinimapView : Control
 
             Vector3 pos = unit.IsInsideTree() ? unit.GlobalPosition : unit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
-            DrawCircle(pt, 2.4f, tint);
+            UiDot.Draw(this, pt, 2.4f, tint);
         }
     }
 

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/PowerPanel.cs" id="1"]
+
+[node name="PowerPanel" type="PanelContainer" node_paths=PackedStringArray("_made", "_used", "_stored")]
+visible = false
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+_made = NodePath("Margin/Columns/Made/Amount")
+_used = NodePath("Margin/Columns/Used/Amount")
+_stored = NodePath("Margin/Columns/Stored/Amount")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
+
+[node name="Columns" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Made" type="VBoxContainer" parent="Margin/Columns"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Margin/Columns/Made"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "POWER"
+
+[node name="Amount" type="Label" parent="Margin/Columns/Made"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+text = "0"
+
+[node name="Used" type="VBoxContainer" parent="Margin/Columns"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Margin/Columns/Used"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "USED"
+
+[node name="Amount" type="Label" parent="Margin/Columns/Used"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+text = "0"
+
+[node name="Stored" type="VBoxContainer" parent="Margin/Columns"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Margin/Columns/Stored"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "STORED"
+
+[node name="Amount" type="Label" parent="Margin/Columns/Stored"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+text = "0"

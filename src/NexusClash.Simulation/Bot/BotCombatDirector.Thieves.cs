@@ -80,7 +80,7 @@ internal sealed partial class BotCombatDirector
         w.GetVisibleEnemyUnits(_visibleEnemyUnitsBuffer);
         foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
         {
-            if (enemy.Stealing != null && IsNearOwnBuilding(w, enemy.Position))
+            if (w.IsThief(enemy) && IsNearOwnBuilding(w, enemy.Position))
             {
                 thieves.Add(enemy);
             }

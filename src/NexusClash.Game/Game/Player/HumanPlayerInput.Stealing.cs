@@ -6,6 +6,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
@@ -58,14 +59,16 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    private List<Unit> ThievesOf(bool queued) =>
+    /// <summary>The selected Units whose job it is to steal, and with <paramref name="orRaiders"/> also every fighter that can in this Match mode.</summary>
+    private List<Unit> ThievesOf(bool queued, bool orRaiders = false) =>
         ActiveMatch is not { Definitions: MatchDefinitions definitions } ? []
-        : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && definitions.GetUnit(CrewRules.JobFor(shown, queued)).Stealing != null)];
+        : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown
+            && definitions.GetUnit(CrewRules.JobFor(shown, queued)).Stealing is { } stealing && (orRaiders || stealing.GoesBack))];
 
     private bool CanBeRobbed(Building building) =>
         building.Side != SideId.Neutral && !building.IsUnderConstruction && ActiveMatch is { Definitions: MatchDefinitions definitions } && definitions.CanBeRobbed(building.Type);
 
     private bool SelectionBringsStolenGoodsTo(Building building) =>
-        building.Definition is { IsHq: true } or { TakesStolenGoods: true }
+        (GoodsLieInStores ? building.Shown?.StoreFor(StoreRole.Depot) != null : building.Definition is { IsHq: true } or { TakesStolenGoods: true })
         && _selection.SelectedUnits.All(unit => unit.Shown?.Conditions.HasFlag(UnitConditionFlags.CarriesStolenGoods) == true);
 }

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Auctions/NamingBar.cs" id="bar"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/naming_good.tscn" id="good"]
+
+[node name="NamingBar" type="VBoxContainer" node_paths=PackedStringArray("_goods", "_nameButton")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("bar")
+_goods = NodePath("Goods")
+_nameButton = NodePath("Name")
+_goodScene = ExtResource("good")
+
+[node name="Goods" type="HFlowContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+
+[node name="Name" parent="." instance=ExtResource("btn")]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Name/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[connection signal="pressed" from="Name" to="." method="OnNamePressed"]
+
+[editable path="Name"]
