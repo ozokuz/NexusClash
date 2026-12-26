@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/EverburningFurnace/everburning_furnace.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/EverburningFurnace/everburning_cracks.glb" id="3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(5, 3.6, 5)
+
+[node name="EverburningFurnace" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(5, 5)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Cracks" parent="OperationalVisuals" instance=ExtResource("3")]
+visible = false
+
+[node name="DoorPointMetal" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 0)
+
+[node name="DoorPointGlass" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.8)
+
+[node name="DoorPointSteel" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 0)
+
+[node name="DoorPointFuel" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.8)
+
+[node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(5.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(5.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -2.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 5.5, 2.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 5.5, -2.7, 0.06, 0)
