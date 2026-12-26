@@ -132,6 +132,7 @@ EatSeconds = 3.0
 AtTableShare = 0.25
 ForageReach = 40.0
 LowFoodSeconds = 180
+WorkersWithoutMeal = 1
 FreshFood = Dictionary[String, int]({"bread": 1})
 RawFood = Dictionary[String, int]({"berries": 2, "meat": 2})
 OpeningFood = Dictionary[String, int]({"rations": 40})

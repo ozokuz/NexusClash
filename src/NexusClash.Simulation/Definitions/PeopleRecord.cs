@@ -36,6 +36,9 @@ public sealed record PeopleRecord
     /// <summary>For how long the meals in store have to last before the Side is told to do something, in seconds.</summary>
     public int LowFoodSeconds { get; init; }
 
+    /// <summary>With fewer Workers than this a Side gets newcomers also when it has no meal in store: without anybody to cook or gather it could never get one again.</summary>
+    public int WorkersWithoutMeal { get; init; }
+
     /// <summary>What makes a meal at home beside what a Faction's fighters carry. It is eaten first, so that the rest is left for the Packs.</summary>
     public GoodAmounts FreshFood { get; init; } = [];
 

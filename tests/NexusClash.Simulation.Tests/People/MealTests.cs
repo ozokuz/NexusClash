@@ -92,6 +92,20 @@ public sealed class MealTests
     }
 
     [Fact]
+    public void ASideWithoutWorkersGetsOneBackWithoutAMealInStore()
+    {
+        Match match = Begin([], changes: "modes.long_combined.People.WorkersWithoutMeal=1");
+        foreach (EntityId worker in TestColonies.WorkersOf(match))
+        {
+            match.GetUnit(worker).TakeDamage(10000);
+        }
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 240);
+
+        Assert.Single(TestColonies.WorkersOf(match));
+    }
+
+    [Fact]
     public void AMealBreakDoesNotEndTheJobItInterrupts()
     {
         Match match = Begin([new(_rations, 60), new(TestColonies.Planks, 40), new(TestColonies.Stone, 40), new(ShippedGoods.Metal, 20), new(ShippedGoods.Wood, 60)]);

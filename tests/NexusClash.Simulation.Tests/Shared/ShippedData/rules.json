@@ -2738,6 +2738,7 @@
         "AtTableShare": 0.25,
         "ForageReach": 40,
         "LowFoodSeconds": 180,
+        "WorkersWithoutMeal": 1,
         "FreshFood": { "bread": 1 },
         "RawFood": { "berries": 2, "meat": 2 },
         "OpeningFood": { "rations": 40 },
