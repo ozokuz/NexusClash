@@ -167,4 +167,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The haulers of the Depot, or the Cart at <see cref="ReasonStep.Place"/>, wait until the Storm has passed or the all-clear sounds.</summary>
     WaitsOutStorm = 92,
+
+    /// <summary>The mood is low, so the crew starts late after the Storm: in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    CrewStartsLate = 94,
 }

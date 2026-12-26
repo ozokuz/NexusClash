@@ -5,6 +5,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
@@ -24,6 +25,8 @@ public class CommonsTests
         Assert.Equal(OrderRejection.None, TestMoods.SetRow(match, commons, TestMoods.Bread));
         Assert.Equal(OrderRejection.AlreadySet, TestMoods.SetRow(match, commons, TestMoods.Bread));
         Assert.Equal(OrderRejection.NotAComfort, TestMoods.SetRow(match, commons, TestMoods.Rations));
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal((ReasonKind.LacksGood, TestMoods.Bread), match.WhyStopped(match.GetBuilding(commons)) is { } why ? (why.Steps[0].Kind, why.Steps[0].Good) : default);
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, commons, StoreRole.InTray)[TestMoods.Bread] > 3, 60f));
         Assert.Equal(0, TestColonies.In(match, commons, StoreRole.InTray)[TestMoods.Clothes]);
 

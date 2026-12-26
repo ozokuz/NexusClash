@@ -23,6 +23,7 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, Paused),
         .. PowerReasons.Rules,
         .. WorkshopReasons.Rules,
+        .. MoodReasons.Rules,
         new(QuestionKind.StandsStill, NoCrew),
         new(QuestionKind.StandsStill, OutTrayFull),
         new(QuestionKind.StandsStill, UnitCapReached),
