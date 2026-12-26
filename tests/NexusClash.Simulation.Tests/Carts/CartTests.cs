@@ -101,6 +101,22 @@ public sealed class CartTests
         Assert.True(TestMatches.RunUntil(match, () => state.Load == null, 1f));
     }
 
+    /// <summary>A Cart that lost its Worker and its line while it was loaded doesn't keep the Goods and the room reserved for ever.</summary>
+    [Fact]
+    public void ACartWithoutALineLetsGoOfWhatItWasLoading()
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        EntityId line = TestCarts.Draw(match, west, east, TestCarts.Wood);
+        CartState state = TestCarts.CartOf(match, cart);
+        Assert.True(TestMatches.RunUntil(match, () => match.Stores!.HaulOf(cart) is { IsPickedUp: false }, 30f), TestCarts.Describe(state));
+
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [state.Puller], state.Position + new Vector3(2f, 0f, 4f), 0f, 0.4f));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.ForBuilding(MatchOrderKind.RemoveLine, SideId.Cyan, line));
+
+        Assert.True(TestMatches.RunUntil(match, () => match.Stores!.HaulOf(cart) == null && state.Load == null, 40f), TestCarts.Describe(state));
+        Assert.Equal(100, match.Stores!.FetchableAt(west, TestCarts.Wood));
+    }
+
     /// <summary>A Cart Yard makes what its Side asks for from its tray, and what breaks on the road is pushed aside by whoever pulls it and mended.</summary>
     [Fact]
     public void ACartYardMakesCartsAndMendsBrokenOnes()

@@ -61,7 +61,7 @@ public static class ReasonText
         [ReasonKind.CrossingJammed] = told => $"Carts jam at the crossing by the {told.Other}",
         [ReasonKind.LineWithoutCarts] = told => $"The line from the {told.At} to the {told.Other} has no Cart",
         [ReasonKind.CartWithoutPuller] = _ => "A Cart has no Worker to pull it",
-        [ReasonKind.CartBroken] = _ => "A Cart is broken until a Cart Yard with the Goods for it has it mended",
+        [ReasonKind.CartBroken] = _ => "A Cart is broken: it takes a Worker and a Cart Yard with the Goods to mend it",
         [ReasonKind.CartInTheWay] = _ => "A Cart that can't go on blocks the road",
         [ReasonKind.KeepReached] = told => $"The {told.At} keeps its last {told.Amount} {told.Good}",
         [ReasonKind.CartComes] = told => $"A Cart brings {told.Good} next",

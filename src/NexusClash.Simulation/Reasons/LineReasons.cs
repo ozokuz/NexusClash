@@ -150,16 +150,20 @@ internal static class LineReasons
         }
 
         CartState first = cart;
-        for (int i = 0; i < LongestQueue && first.WaitsAt < 0 && fleet.Find(first.Behind) is CartState ahead; i++)
+        for (int i = 0; i < LongestQueue && first.WaitsAt < 0 && SeenAhead(search, fleet, first) is CartState ahead; i++)
         {
             first = ahead;
         }
 
         return first.IsStuck ? WhyStuck(search, first, isInTheWay: true)
-            : fleet.Find(first.Behind) is { IsStuck: true } blocker ? WhyStuck(search, blocker, isInTheWay: true)
+            : SeenAhead(search, fleet, first) is { IsStuck: true } blocker ? WhyStuck(search, blocker, isInTheWay: true)
             : first.WaitsAt >= 0 ? new Answer(NameOf(search, search.Match.Roads!.CenterOf(first.WaitsAt)))
             : null;
     }
+
+    /// <summary>The Cart <paramref name="cart"/> stands behind, when its Side sees that one: a queue may lead on into the Fog of war.</summary>
+    private static CartState? SeenAhead(ReasonSearch search, CartFleet fleet, CartState cart) =>
+        fleet.Find(cart.Behind) is CartState ahead && search.Match.Fog.IsVisibleTo(search.Side, ahead.Id) ? ahead : null;
 
     /// <summary>A crossing has no name of its own: it is the one by the nearest building of the Side.</summary>
     private static ReasonStep NameOf(ReasonSearch search, Vector3 crossing)
