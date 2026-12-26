@@ -85,7 +85,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
-                Research = ResearchViewOf(match, each, mine),
+                Research = ResearchViewOf(match, each, mine, side),
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
@@ -164,7 +164,8 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
-                    KnowHow = KnowHowOf(match, building, team),
+                    KnowHow = KnowHowOf(match, building, team, side),
+                    Learning = LearningOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -232,6 +233,8 @@ public static partial class Observer
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             BrokenBeams = BrokenBeamsFor(match, side),
             Weather = WeatherViewOf(match, side),
+            StrangePlaces = StrangePlacesFor(match, side),
+            CarriedBuildings = CarriedBuildingsFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -301,13 +304,17 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained:
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained:
                     // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
                         visible.Add(tickEvent);
                     }
 
+                    break;
+                case TestHeard heard:
+                    // Everybody hears where it is; what it is, who sees the building.
+                    visible.Add(isTeam(heard.Side) || Saw(heard.Range) ? heard : heard with { Range = EntityId.None, Good = null });
                     break;
                 case TechnologyFinished finished:
                     visible.Add(finished.Side == viewer.Side ? finished : AsRivalsHear(finished));
@@ -472,7 +479,7 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit) ?? LaboratoryActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
         }

@@ -71,7 +71,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
             || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
             || (GetBuilding(id).Care != null && chosen.Hurt == null)
-            || (GetBuilding(id).Study != null && chosen.Research == null)
+            || (GetBuilding(id).IsForLearning && chosen.Research == null)
             || (GetBuilding(id).KnowHow?.Engine != null && (chosen.Weather == null || chosen.Power == null))
             || IsUselessIn(world, GetBuilding(id), someoneBreathes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
@@ -142,6 +142,7 @@ public sealed partial class MatchDefinitions
 
         bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
             || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
+        AddGood(reach.Goods, chosen.Research?.Samples?.Good);
         chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
         chosen = chosen with { Research = chosen.Research is ResearchRecord research ? research with { Technologies = TrimTechnologies(research.Technologies, IsHeld) } : null };
         FactionRecord WithTechnologies(FactionRecord faction) =>
@@ -152,9 +153,9 @@ public sealed partial class MatchDefinitions
         return new MatchDefinitions(
             Rules,
             BotTuning,
-            [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
+            [.. Goods.Where(good => reach.Goods.Contains(good.Id) && !good.IsPaper), .. PapersOf(chosen.Research, played)],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
-            [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
+            [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew).Select(reach.TrimTests)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers).Select(WithTechnologies)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
@@ -265,6 +266,10 @@ public sealed partial class MatchDefinitions
             return members.Length > 0 ? building with { Crew = crew with { Members = [.. members] } } : building with { Crew = null, Places = 0 };
         }
 
+        /// <summary><paramref name="building"/> testing only what was found: what no Faction here has for itself isn't brought into the match for that.</summary>
+        public BuildingRecord TrimTests(BuildingRecord building) => building.Study is not { Tests.Count: > 0 } study ? building
+            : building with { Study = study with { Tests = [.. study.Tests.Where(test => Goods.Contains(test.Good))] } };
+
         /// <summary>False for a factory none of whose recipes can run in the match.</summary>
         public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(CanRun);
 
@@ -307,6 +312,7 @@ public sealed partial class MatchDefinitions
 
             BuildingRecord building = all.GetBuilding(id);
             AddGoods(Goods, building.Cost);
+            AddGoods(Goods, building.Study?.Greater?.Cost ?? []);
             AddGood(Goods, building.StationGood);
             AddGood(Goods, building.KnowHow?.Catcher?.Good);
             AddGood(Goods, building.DeliveryGood);

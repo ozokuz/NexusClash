@@ -425,6 +425,7 @@ public sealed partial class Match
 
         WatchBorders();
         MoveCarried();
+        TickLaboratoriesOnTheWay();
         TickCarts();
         ApplyUnitRemovals();
         ApplyInsideRemovals();

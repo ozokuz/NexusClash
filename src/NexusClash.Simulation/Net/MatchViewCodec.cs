@@ -77,6 +77,7 @@ public static partial class MatchViewCodec
         WriteBorders(writer, view.Borders);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
+        WriteStrangePlaces(writer, view);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -121,7 +122,7 @@ public static partial class MatchViewCodec
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
-        return new MatchView(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome)
+        MatchView view = new(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome)
         {
             Areas = ReadAreas(reader),
             Piles = ReadPiles(reader),
@@ -142,6 +143,7 @@ public static partial class MatchViewCodec
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
         };
+        return ReadStrangePlaces(reader, view);
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)
@@ -437,6 +439,7 @@ public static partial class MatchViewCodec
         writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
         WritePost(writer, building.Post);
         WriteKnowHow(writer, building.KnowHow);
+        WriteLearning(writer, building.Learning);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -467,6 +470,7 @@ public static partial class MatchViewCodec
             WriteCharging(writer, detail.Charging);
             WriteCare(writer, detail.Care);
             WriteOptionalBool(writer, detail.PostSwitch);
+            WriteLearningDetail(writer, detail.Learning);
         }
     }
 
@@ -496,6 +500,7 @@ public static partial class MatchViewCodec
         int tier = reader.ReadByte() - 1;
         PostView? post = ReadPost(reader);
         KnowHowView? knowHow = ReadKnowHow(reader);
+        LearningView? learning = ReadLearning(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -509,7 +514,7 @@ public static partial class MatchViewCodec
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
-            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader), Care = ReadCare(reader), PostSwitch = ReadOptionalBool(reader) };
+            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader), Care = ReadCare(reader), PostSwitch = ReadOptionalBool(reader), Learning = ReadLearningDetail(reader) };
         }
 
         return new BuildingView(
@@ -523,6 +528,7 @@ public static partial class MatchViewCodec
             Tier = tier < 0 ? null : tier,
             Post = post,
             KnowHow = knowHow,
+            Learning = learning,
         };
     }
 

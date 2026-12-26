@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/broken_beams.tscn" id="broken_beams"]
+[ext_resource type="PackedScene" path="res://Game/World/Expeditions/strange_place_marks.tscn" id="strange_places"]
+[ext_resource type="PackedScene" path="res://Game/World/Expeditions/carried_buildings.tscn" id="carried_buildings"]
 [ext_resource type="PackedScene" path="res://Game/World/Landmarks/towers_in_fog.tscn" id="towers_in_fog"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/mood_signs.tscn" id="mood_signs"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
@@ -103,6 +105,16 @@ unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
 [node name="BrokenBeams" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("broken_beams")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="StrangePlaceMarks" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_playerInput", "_placement") instance=ExtResource("strange_places")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+_playerInput = NodePath("../HumanPlayerInput")
+_placement = NodePath("../BuildingPlacementController")
+
+[node name="CarriedBuildings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("carried_buildings")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 

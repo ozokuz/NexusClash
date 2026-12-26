@@ -25,6 +25,12 @@ public sealed partial class ResearchDefinition : Resource
     /// <summary>How fast a Side studies such a one, in thousandths of the usual.</summary>
     [Export] public int OldSpeedPerMille { get; set; }
 
+    /// <summary>How long a crew takes to copy a paper; 0 when nobody copies any.</summary>
+    [Export] public int CopySeconds { get; set; }
+
+    /// <summary>What expeditions bring home; null when there is nothing to find.</summary>
+    [Export] public SampleDefinition? Samples { get; set; }
+
     public ResearchRecord ToRecord() => new()
     {
         Technologies = [.. Array.ConvertAll(Technologies, technology => technology.ToRecord())],
@@ -33,5 +39,7 @@ public sealed partial class ResearchDefinition : Resource
         Hearsay = Hearsay?.ToRecord(),
         OldAfterTiers = OldAfterTiers,
         OldSpeedPerMille = OldSpeedPerMille,
+        CopySeconds = CopySeconds,
+        Samples = Samples?.ToRecord(),
     };
 }

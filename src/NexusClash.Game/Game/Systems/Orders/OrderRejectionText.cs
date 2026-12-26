@@ -319,6 +319,11 @@ public static class OrderRejectionText
             OrderRejection.QueueUnchanged => "That changes nothing in the queue",
             OrderRejection.CannotShareCrew => "One crew can't serve both: they must stand close together and make things, both with people or both without",
             OrderRejection.NothingToSet => "That building has nothing to lock and no pressure to set",
+            OrderRejection.NothingToCopy => "You neither know that nor have notes on it there",
+            OrderRejection.HasNoDome => "That building has no dome",
+            OrderRejection.NotTestedThere => "Nobody can test that there",
+            OrderRejection.NotALaboratory => "That building can't be carried",
+            OrderRejection.NeedsWholeCrew => "It takes both of its crew to carry it: wait until they are inside",
             OrderRejection.NotAConvoy => "Only a convoy can be escorted: have the Carts of its line leave together first",
             OrderRejection.ConvoyTooLong => "That many Carts can't go as one convoy: take some off the line first",
             OrderRejection.AlreadyRushed when kind == MatchOrderKind.CallLevy => "They have fought once already: ring again after the next Storm",
@@ -359,6 +364,7 @@ public static class OrderRejectionText
             or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine
             or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate or MatchOrderKind.Study or MatchOrderKind.StopStudy or MatchOrderKind.ShareCrew
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
+            or MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory
             or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp or MatchOrderKind.PullLever => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",

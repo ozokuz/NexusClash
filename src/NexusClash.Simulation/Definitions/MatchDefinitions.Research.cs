@@ -16,6 +16,15 @@ public sealed partial class MatchDefinitions
         }
 
         string owner = $"The research of Match mode \"{mode.Id}\"";
+        if (research.Samples is SampleRecord samples)
+        {
+            RequireGood(samples.Good, owner);
+            if (samples.Knowledge <= 0 || samples.Room <= 0)
+            {
+                throw new ArgumentException($"{owner} has samples that are worth nothing or fit nowhere.");
+            }
+        }
+
         if (mode.Stores == null || mode.Tiers == null || research.AnnouncedFromTier < 0)
         {
             throw new ArgumentException($"{owner} needs Tiers, and trays for what is used up.");
@@ -89,11 +98,26 @@ public sealed partial class MatchDefinitions
         deed.Kind != DeedKind.None && Enum.IsDefined(deed.Kind) && Enum.IsDefined(deed.Tally) && Enum.IsDefined(deed.Span) && deed is { Amount: > 0, Goal: <= ushort.MaxValue } && deed.SecondsApart >= 0
         && (deed.Seconds > 0) == (deed.Span is DeedSpan.Within or DeedSpan.Held);
 
-    private static void ValidateStudy(BuildingRecord building)
+    private void ValidateStudy(BuildingRecord building)
     {
-        if (building.Study is StudyRecord study && (!(study.KnowledgePerMinute > 0f) || building.IsAutomaticFactory || building.IsProductionBuilding || building.DepotRoom > 0))
+        string named = $"building \"{building.Id}\"";
+        if (building is { Sky: { OmenKnowledge: < 0 } or { StormKnowledge: < 0 } or { HitPerMille: < 0 or > 1000 } or { HitHarm: < 0 or > 100 } } or { Archive.Knowledge: < 0 }
+            or { Expedition: { Reach: not > 0f } or { Seconds: <= 0 } or { PackSeconds: < 0 } or { CarrySpeed: not > 0f } })
         {
-            throw new ArgumentException($"building \"{building.Id}\" gives no Knowledge to those who study in it, or makes or stores something as well.");
+            throw new ArgumentException($"{named} learns or keeps less than nothing.");
+        }
+
+        RequireGoods(building.Study?.Greater?.Cost ?? [], named);
+        if (building.Study is { Greater: { Places: <= 0 } or { Desks: <= 0 } or { KnowledgePerMinute: not > 0f } or { Seconds: <= 0 } or { ComfortSeconds: <= 0 } or { DullPerMille: < 0 or > 1000 } }
+            || building.Study?.Tests.Any(test => test.Amount <= 0 || test.Seconds <= 0 || test.Knowledge <= 0) == true)
+        {
+            throw new ArgumentException($"{named} has no room when it is greater, or tests nothing.");
+        }
+
+        RequireGoods([.. building.Study?.Tests.Select(test => new GoodAmount(test.Good, test.Amount)) ?? []], named);
+        if (building.Study is StudyRecord study && (study.KnowledgePerMinute < 0f || building.IsAutomaticFactory || building.IsProductionBuilding || building.DepotRoom > 0))
+        {
+            throw new ArgumentException($"{named} gives no Knowledge to those who study in it, or makes or stores something as well.");
         }
     }
 

@@ -94,7 +94,7 @@ public sealed partial class UiCostRow : HBoxContainer
         UseGoods(goods);
         _shortGoods.Clear();
         int before = 0;
-        foreach (DefinitionId good in Goods.All)
+        foreach (DefinitionId good in Goods.ButPapers.Concat(MatchGoods.PapersIn(cost)))
         {
             int amount = cost[good];
             bool shown = amount > 0 || ShownAtZero.Contains(good);

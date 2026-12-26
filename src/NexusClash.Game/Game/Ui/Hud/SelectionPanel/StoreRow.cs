@@ -36,7 +36,7 @@ public sealed partial class StoreRow : VBoxContainer
     public void Show(StoreView store, MatchGoods goods, bool isShut = false)
     {
         UiKit.SetText(_title, isShut ? "Locked in here until it opens" : TitleOf(store));
-        DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsShared(store)))];
+        DefinitionId[] shown = [.. goods.ButPapers.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsShared(store))).Concat(MatchGoods.PapersIn(store.Held))];
         while (_entries.Count < shown.Length)
         {
             UiCostEntry added = _entryScene.Instantiate<UiCostEntry>();

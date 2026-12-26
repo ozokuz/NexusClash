@@ -306,8 +306,9 @@ public sealed partial class StockpileBarView : Node
         bool isNew = false;
         foreach ((DefinitionId good, Label amount) in _amounts)
         {
-            isNew |= goods[good] > 0 && !_onMarket.Contains(good) && _shown.Add(good);
-            UiKit.SetText(amount, goods[good].ToString());
+            int held = good == _goods?.Paper ? MatchGoods.PapersIn(goods).Sum(paper => goods[paper]) : goods[good];
+            isNew |= held > 0 && !_onMarket.Contains(good) && _shown.Add(good);
+            UiKit.SetText(amount, held.ToString());
         }
 
         if (isNew)
@@ -321,7 +322,8 @@ public sealed partial class StockpileBarView : Node
     public TooltipContent GoodTooltip(DefinitionId good)
     {
         MatchGoods goods = _goods ?? MatchGoods.Shipped;
-        string where = WhereText(good);
+        string where = good != goods.Paper ? WhereText(good)
+            : string.Join("\n", MatchGoods.PapersIn(CurrentGoods() ?? []).Select(paper => $"{goods.GetDisplayName(paper)}: {WhereText(paper)}"));
         string use = goods.GetUse(good);
         return new TooltipContent { Title = goods.GetDisplayName(good), Body = where.Length > 0 ? $"{use}\n\n{where}" : use };
     }

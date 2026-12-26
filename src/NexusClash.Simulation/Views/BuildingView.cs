@@ -58,6 +58,9 @@ public sealed record BuildingView(
     /// <summary>How it works in a way that research opened; null for none of them, for one that is only remembered, and in a mode without research.</summary>
     public KnowHowView? KnowHow { get; init; }
 
+    /// <summary>What goes on in a building to learn in; null for any other, while it is built, and for a remembered one.</summary>
+    public LearningView? Learning { get; init; }
+
     /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
     public StoreView? StoreFor(StoreRole role)
     {
@@ -155,6 +158,9 @@ public sealed record BuildingDetail(
 
     /// <summary>What can be made of it as a home, or is being brought for that; null for one that is none, and in a mode without people.</summary>
     public HomeView? Home { get; init; }
+
+    /// <summary>How far those who learn there are; null where nobody can.</summary>
+    public LearningDetail? Learning { get; init; }
 
     /// <summary>Why it stands still, down to what can be done about it; null while it works or has nothing to do, and in a mode with a Stockpile.</summary>
     public Standstill? Standstill { get; init; }

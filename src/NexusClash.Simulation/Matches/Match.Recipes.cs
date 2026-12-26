@@ -66,8 +66,8 @@ public sealed partial class Match
     /// <summary>True when <paramref name="building"/> meets the conditions of <paramref name="recipe"/> where it stands.</summary>
     private bool CanRunAt(BuildingState building, FactoryRecipeRecord recipe) => CanRunAt(building.Definition, building.Position, building.Footprint, recipe);
 
-    private bool CanRunAt(DefinitionId building, System.Numerics.Vector3 position, System.Numerics.Vector2 footprint, FactoryRecipeRecord recipe) =>
+    private bool CanRunAt(DefinitionId building, System.Numerics.Vector3 position, System.Numerics.Vector2 footprint, FactoryRecipeRecord recipe, System.Func<EntityId, bool>? counts = null) =>
         recipe.OnDeposit is not DefinitionId good
-        || _deposits.Exists(deposit => DepositSites.Offers(Definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.Good == good
+        || _deposits.Exists(deposit => DepositSites.Offers(Definitions.GetBuilding(building), deposit.IsDepleted, deposit.Youth) && deposit.Good == good && counts?.Invoke(deposit.Id) != false
             && DepositSites.Covers(position, footprint * 0.5f, deposit.Position, Settings.DepositFootprint));
 }

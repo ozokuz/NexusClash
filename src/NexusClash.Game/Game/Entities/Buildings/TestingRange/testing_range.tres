@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/testing_range.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TestingRange/testing_range.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+[ext_resource type="Script" path="res://Game/Research/TestDefinition.cs" id="TestDefinition"]
+
+[sub_resource type="Resource" id="ammo"]
+script = ExtResource("TestDefinition")
+Good = "ammo"
+Amount = 10
+Seconds = 40
+Knowledge = 4
+
+[sub_resource type="Resource" id="mana"]
+script = ExtResource("TestDefinition")
+Good = "mana"
+Amount = 10
+Seconds = 40
+Knowledge = 4
+
+[sub_resource type="Resource" id="engines"]
+script = ExtResource("TestDefinition")
+Good = "engines"
+Amount = 1
+Seconds = 60
+Knowledge = 10
+
+[resource]
+script = ExtResource("1")
+Id = "testing_range"
+DisplayName = "Testing Range"
+Description = "Turns Ammo, Mana or Engines into Knowledge for whatever is studied there, fast and as long as somebody brings more. Engines teach the most. Everybody hears each test and sees on the Minimap where it was."
+MaxPerSide = 1
+Cost = Dictionary[String, int]({"stone": 40, "steel": 4, "bricks": 20})
+ConstructionSeconds = 45.0
+MaxHp = 500
+SightRange = 8.0
+FootprintCells = Vector2i(5, 4)
+Tests = [SubResource("ammo"), SubResource("mana"), SubResource("engines")]
+Buildable = true
+BuildGroup = 7
+Places = 2
+SharedCrew = ExtResource("crew")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

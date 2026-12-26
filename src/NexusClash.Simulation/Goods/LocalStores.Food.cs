@@ -76,17 +76,17 @@ public sealed partial class LocalStores
         return null;
     }
 
-    /// <summary>One of <paramref name="good"/> in the In-tray of <paramref name="building"/> is used up in the way <paramref name="flow"/> says; false without any.</summary>
-    internal bool TryUse(EntityId building, DefinitionId good, GoodsFlow flow)
+    /// <summary><paramref name="amount"/> of <paramref name="good"/> in the In-tray of <paramref name="building"/> are used up in the way <paramref name="flow"/> says; false without so many.</summary>
+    internal bool TryUse(EntityId building, DefinitionId good, GoodsFlow flow, int amount = 1)
     {
         int index = IndexOf(good);
-        if (At(building) is not { InTray: GoodsStore tray } at || tray.Usable(index) <= 0)
+        if (At(building) is not { InTray: GoodsStore tray } at || tray.Usable(index) < amount)
         {
             return false;
         }
 
-        Change(at, tray, index, held: -1);
-        Ledger.Note(flow, index, 1);
+        Change(at, tray, index, held: -amount);
+        Ledger.Note(flow, index, amount);
         return true;
     }
 

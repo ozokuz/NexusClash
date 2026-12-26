@@ -197,7 +197,7 @@ public sealed partial class Match
         }
 
         PowerUseRecord use = building.Turret != null ? power.Turrets
-            : record.HasMachines || (record.Study != null && CrewOf(building) == null) ? power.Machines
+            : record.HasMachines || (record.IsForLearning && record.Archive == null && CrewOf(building) == null) || GreatNow(building) != null ? power.Machines
             : _usesNoPower;
         if (ActiveRecipeOf(building) is { NeedsPower: true } && use.Amount == 0)
         {
@@ -243,7 +243,7 @@ public sealed partial class Match
     {
         { AutomaticFactory: AutomaticFactoryState cycle } => cycle is { IsPaused: false, IsSwitching: false } && (cycle.IsProducing || IsReady(cycle.Block)) && ActiveRecipeOf(building) != null,
         { ProductionBuilding: ProductionBuildingState queue } => !queue.IsPaused && (queue.HasActiveBuild || (queue.Waiting.Count > 0 && IsReady(queue.Block))),
-        _ => !IsStudyBuilding(building) || StudyAt(building) != null,
+        _ => !IsLearningBuilding(building) || IsLearningAt(building),
     };
 
     private static bool IsReady(ProductionBlock block) => block is ProductionBlock.None or ProductionBlock.NoPower;
@@ -263,7 +263,8 @@ public sealed partial class Match
         }
 
         float share = building.Power.Share / (float)PowerState.Full;
-        return CrewOf(building) is CrewRecord crew
+        return GreatNow(building) != null ? hands * share
+            : CrewOf(building) is CrewRecord crew
             ? NeedsPower(building) ? SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * power.HandsPerWorker)) * share
             : SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * (1f + ((power.HandsPerWorker - 1f) * share))))
             : NeedsPower(building) ? hands * share
@@ -280,7 +281,7 @@ public sealed partial class Match
         }
 
         // Twice the crew at half the speed each comes to the same.
-        return crew.EmptySpeed + (best * Definitions.GetBuilding(building.Definition).Places);
+        return crew.EmptySpeed + (best * (GreatNow(building)?.Places ?? Definitions.GetBuilding(building.Definition).Places));
     }
 
     /// <summary>Puts a new building on the circuit the Match mode names for it.</summary>

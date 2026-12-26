@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_vault_rock.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_door.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_copies.glb" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ArchiveVault/ArchiveVisuals.cs" id="visuals"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(4, 1.5, 3)
@@ -43,6 +44,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
 
 [node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, 1.8)
+
+[node name="ArchiveVisuals" type="Node" parent="." node_paths=PackedStringArray("_door", "_boards")]
+script = ExtResource("visuals")
+_door = NodePath("../OperationalVisuals/Door")
+_boards = [NodePath("../OperationalVisuals/Copies/Low"), NodePath("../OperationalVisuals/Copies/Half"), NodePath("../OperationalVisuals/Copies/Full")]
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)

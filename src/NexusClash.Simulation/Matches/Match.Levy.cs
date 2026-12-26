@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The levy (<see cref="ArmWorkers"/>): all Workers at home are basic fighters for a while, right where they stand, as with a Hero's <see cref="TemporaryJob"/>. Whoever is in a crew comes out,
-/// so everything stops meanwhile. Those who are hurt, shelter, walked out or see to themselves stay out of it.
+/// so everything stops meanwhile. Those who are hurt, shelter, walked out, see to themselves, carry a laboratory or sit under a shut hatch stay out of it.
 /// </summary>
 public sealed partial class Match
 {
@@ -70,7 +70,7 @@ public sealed partial class Match
         foreach (UnitState unit in EveryUnit())
         {
             if (unit.Side == issuer && unit is { IsAlive: true, IsFlat: false, Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null, Forced.IsLeap: false }
-                && !IsAwayForItself(unit) && !IsOffItsFeet(unit) && stores.DepotServing(issuer, unit.Position) != null && BasicFighterOf(issuer, unit.Definition) is DefinitionId to)
+                && !IsAwayForItself(unit) && !IsOffItsFeet(unit) && !IsShutIn(unit) && stores.DepotServing(issuer, unit.Position) != null && BasicFighterOf(issuer, unit.Definition) is DefinitionId to)
             {
                 called.Add((unit, to));
             }

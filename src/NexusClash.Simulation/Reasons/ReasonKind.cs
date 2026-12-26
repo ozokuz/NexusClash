@@ -200,4 +200,7 @@ public enum ReasonKind : ushort
 
     /// <summary>Nothing holds its roof up: without <see cref="ReasonStep.Good"/> it falls in in <see cref="ReasonStep.Amount"/> seconds.</summary>
     FallsIn = 103,
+
+    /// <summary>People could look for samples there, but no strange place is near that nobody has been to.</summary>
+    NoStrangePlace = 106,
 }

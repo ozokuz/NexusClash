@@ -158,7 +158,7 @@ public sealed partial class Building
 
     private void ShowSigns(KnowHowView? shown)
     {
-        if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null } or { HasSign: true })
+        if (WorkSigns != null || shown is { IsTied: true } or { RushSeconds: not null } or { HasSign: true })
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
             WorkSigns.Show(shown, shown?.Promised == null ? null : MatchController.FindFor(this)?.Config.Goods);
@@ -199,7 +199,7 @@ public sealed partial class Building
         if (upgrade != null || isFolded)
         {
             _upgradeVisuals ??= UpgradeVisuals.Create(this, _footprintSize);
-            if (Definition?.Shelter != null)
+            if (Definition?.Shelter != null || Definition?.GreatStudy != null)
             {
                 // It has a model of its own for when it is Bigger.
                 _upgradeVisuals.ShowScaffold(isFolded || upgrade is { IsClosed: true });

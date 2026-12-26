@@ -128,7 +128,7 @@ internal static class WorkReasons
     internal static bool HasWork(ReasonSearch search, BuildingState building) =>
         building.AutomaticFactory != null ? search.Match.ActiveRecipeOf(building) != null
             : building.ProductionBuilding is ProductionBuildingState queue ? queue.HasActiveBuild || queue.Waiting.Count > 0
-            : building.Turret != null || search.Match.IsCharger(building) || search.Match.StudyAt(building) != null;
+            : building.Turret != null || search.Match.IsCharger(building) || search.Match.IsLearningAt(building);
 
     private static Answer? OutTrayFull(ReasonSearch search, Question question)
     {

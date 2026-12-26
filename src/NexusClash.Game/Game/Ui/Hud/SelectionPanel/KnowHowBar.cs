@@ -185,10 +185,10 @@ public sealed partial class KnowHowBar : VBoxContainer
 
         PopupMenu menu = _shelf.GetPopup();
         MatchGoods goods = _match.Config.Goods;
-        if (!_goods.SequenceEqual(goods.All))
+        if (!_goods.SequenceEqual(goods.ButPapers))
         {
             _goods.Clear();
-            _goods.AddRange(goods.All);
+            _goods.AddRange(goods.ButPapers);
             menu.Clear();
             foreach (DefinitionId good in _goods)
             {

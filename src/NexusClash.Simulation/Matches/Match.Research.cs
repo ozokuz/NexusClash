@@ -58,27 +58,28 @@ public sealed partial class Match
     /// <summary>Gives the crew of <paramref name="building"/> <paramref name="knowledge"/> of what it studies at once: how a test or a screenshot stages a colony.</summary>
     public void StageKnowledge(EntityId building, float knowledge)
     {
-        Study study = ResearchOf(_buildingsById[building].Side)?.OpenAt(building) ?? throw new System.InvalidOperationException($"Nobody studies anything in {building}.");
+        Study study = StudiesAt(_buildingsById[building]).FirstOrDefault() ?? throw new System.InvalidOperationException($"Nobody studies anything in {building}.");
         study.Knowledge = knowledge;
     }
 
-    /// <summary>What the crew of <paramref name="building"/> studies; null for nothing, and for a building nobody studies in.</summary>
-    internal Study? StudyAt(BuildingState building) => ResearchOf(building.Side)?.OpenAt(building.Id);
+    /// <summary>What the crew of <paramref name="building"/> studies; empty for nothing, and for a building nobody studies in.</summary>
+    internal IReadOnlyList<Study> StudiesAt(BuildingState building) => ResearchOf(building.Side)?.OpenAt(building.Id) ?? [];
 
     internal bool IsStudyBuilding(BuildingState building) => _research != null && Definitions.GetBuilding(building.Definition).Study != null;
 
     /// <summary>The Goods that what is studied in <paramref name="building"/> will use up.</summary>
-    private GoodAmounts GoodsStudiedAt(BuildingState building) => StudyAt(building) is Study study ? ResearchOf(building.Side)!.Tree[study.Technology].Goods : [];
+    private IEnumerable<GoodAmount> GoodsStudiedAt(BuildingState building) => StudiesAt(building).SelectMany(study => ResearchOf(building.Side)!.Tree[study.Technology].Goods);
 
-    /// <summary>What <paramref name="building"/> still needs brought to finish what is studied there; empty before all the Knowledge is there.</summary>
+    /// <summary>What <paramref name="building"/> still needs brought to finish what is studied there, or to go on with its tests; empty before all the Knowledge is there.</summary>
     internal GoodAmounts GoodsStudyWaitsFor(BuildingState building)
     {
-        if (StudyAt(building) is not Study study || study.Knowledge < KnowledgeFor(building.Side, study.Technology) || _stores?.At(building.Id)?.InTray is not GoodsStore tray)
+        if (_stores?.At(building.Id)?.InTray is not GoodsStore tray)
         {
             return [];
         }
 
-        return [.. GoodsStudiedAt(building).Select(due => due with { Amount = due.Amount - tray.Usable(_stores.IndexOf(due.Good)) }).Where(due => due.Amount > 0)];
+        GoodAmounts due = [.. StudiesAt(building).Where(study => !NeedsKnowledge(building.Side, study)).SelectMany(study => ResearchOf(building.Side)!.Tree[study.Technology].Goods), .. GoodsTestWaitsFor(building)];
+        return [.. due.Select(each => each with { Amount = each.Amount - tray.Usable(_stores.IndexOf(each.Good)) }).Where(each => each.Amount > 0)];
     }
 
     /// <summary>Once a second, everybody who studies gets a second further, and whoever has nothing to study takes the next of the queue.</summary>
@@ -90,45 +91,25 @@ public sealed partial class Match
         }
 
         LookForDeeds();
+        TickStrangePlaces();
+        TickPapers();
         foreach (BuildingState building in _buildings)
         {
-            if (Definitions.GetBuilding(building.Definition).Study is not StudyRecord place || !building.IsStanding || ResearchOf(building.Side) is not SideResearch research
-                || (research.OpenAt(building.Id) ?? OpenNext(research, building)) is not Study study)
+            if (Definitions.GetBuilding(building.Definition) is { IsForLearning: true } record && building.IsStanding && ResearchOf(building.Side) is SideResearch research)
             {
-                continue;
-            }
-
-            float speed = StudySpeedOf(building, research, study.Technology);
-            if (speed <= 0f)
-            {
-                continue;
-            }
-
-            float due = KnowledgeFor(building.Side, study.Technology);
-            study.Knowledge = SimMath.Min(due, study.Knowledge + (place.KnowledgePerMinute * speed / 60f));
-            if (study.Knowledge >= due && UseGoodsStudied(building))
-            {
-                Finish(building, research, study.Technology);
+                TickLearning(building, record, research);
             }
         }
     }
 
-    /// <summary>How fast the crew of <paramref name="building"/> gets on with <paramref name="technology"/>, as a share of the usual: faster with what is old to its Side.</summary>
-    internal float StudySpeedOf(BuildingState building, SideResearch research, int technology) =>
-        WorkSpeedOf(building) * (IsOldTo(building.Side, research, technology) ? Mode.Research!.OldSpeedPerMille / 1000f : 1f);
-
-    /// <summary>True for a technology so many Tiers below <paramref name="side"/> that everybody has heard of it by now.</summary>
-    private bool IsOldTo(SideId side, SideResearch research, int technology) =>
-        Mode.Research!.OldAfterTiers is > 0 and int tiers && ProgressOf(side).Tier - research.Tree[technology].Tier >= tiers;
-
-    private bool UseGoodsStudied(BuildingState building) =>
-        GoodsStudiedAt(building) is not { IsEmpty: false } due || Goods.TryCharge(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.InTray }, due);
+    private bool TryUseGoodsStudied(BuildingState building, SideResearch research, Study study) =>
+        research.Tree[study.Technology].Goods is not { IsEmpty: false } due || Goods.TryCharge(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.InTray }, due);
 
     private void Finish(BuildingState building, SideResearch research, int technology)
     {
         Learn(building.Side, research, technology);
         _tickEvents.Add(new TechnologyFinished(_tick, building.Side, building.Position, research.Tree[technology].Id, research.Tree[technology].Branch, research.Tree[technology].Tier, research.Tree.Announced.Contains(technology)));
-        OpenNext(research, building);
+        FillDesks(research, building);
         SizeTrays(building);
     }
 
@@ -143,24 +124,26 @@ public sealed partial class Match
         }
 
         SendIdleWorkersBack(side);
+        SizeStudies(side);
     }
 
-    /// <summary>The crew of <paramref name="building"/>, which studies nothing, begins with the first of the queue that it may; null when there is none.</summary>
-    private Study? OpenNext(SideResearch research, BuildingState building)
+    /// <summary>Whoever studies nothing in <paramref name="building"/> begins with the first of the queue that they may.</summary>
+    private void FillDesks(SideResearch research, BuildingState building)
     {
-        foreach (int technology in research.Queue)
+        for (int free = DesksIn(building) - research.OpenAt(building.Id).Count; free > 0; free--)
         {
-            if (CheckStudy(building.Side, research, technology) == Orders.OrderRejection.None)
+            int next = research.Queue.FindIndex(technology => CheckStudy(building.Side, research, technology) == Orders.OrderRejection.None);
+            if (next < 0)
             {
-                return Open(research, building, technology);
+                return;
             }
-        }
 
-        return null;
+            Open(research, building, research.Queue[next]);
+        }
     }
 
     /// <summary>The crew of <paramref name="building"/> studies <paramref name="technology"/> from now on, going on from what its Side has of it, wherever that lay.</summary>
-    private Study Open(SideResearch research, BuildingState building, int technology)
+    private void Open(SideResearch research, BuildingState building, int technology)
     {
         research.Queue.Remove(technology);
         if (research.StudyOf(technology) is not Study study)
@@ -184,8 +167,6 @@ public sealed partial class Match
             research.Heard = research.Heard.With(technology);
             _tickEvents.Add(new StudyBegan(_tick, building.Side, building.Position, research.Tree[technology].Id));
         }
-
-        return study;
     }
 
     /// <summary>The first step on one way of a fork closes the other for good, and with it all that needs that one, also when what was begun is lost again.</summary>
@@ -194,6 +175,7 @@ public sealed partial class Match
         if (research.Tree.OtherWayOf(technology) is int other && !research.Closed.Contains(other) && ShownTo(side).Contains(other))
         {
             research.Close(other);
+            SizeStudies(side);
         }
     }
 
@@ -201,53 +183,77 @@ public sealed partial class Match
     internal TechnologySet OutOfReachOf(SideId side) =>
         ResearchOf(side) is SideResearch { Closed.IsEmpty: false } research ? research.Tree.OutOfReach(research.Closed, ShownTo(side)) : default;
 
-    /// <summary>The crew of <paramref name="building"/> stops, and what it has learned stays there. With <paramref name="queued"/> its Side comes back to it first of all.</summary>
-    private void CloseStudy(SideResearch research, BuildingState building, bool queued)
+    /// <summary>The crew of <paramref name="building"/> stops with <paramref name="study"/>, and what it has learned stays there. With <paramref name="queued"/> its Side comes back to it first of all.</summary>
+    private void CloseStudy(SideResearch research, BuildingState building, Study study, bool queued)
     {
-        if (research.OpenAt(building.Id) is Study study)
+        study.IsOpen = false;
+        if (queued)
         {
-            study.IsOpen = false;
-            if (queued)
-            {
-                research.Queue.Insert(0, study.Technology);
-            }
-
-            SizeTrays(building);
+            research.Queue.Insert(0, study.Technology);
         }
+
+        SizeTrays(building);
     }
 
     /// <summary>
-    /// <paramref name="building"/> leaves its Side. What was begun there is lost when it was destroyed or <paramref name="isTaken"/>, and else its Side keeps it until somebody goes on with it elsewhere. What a
-    /// Side knows is never lost. Whatever was being studied goes to the front of the queue.
+    /// <paramref name="building"/> leaves its Side. What was begun there is lost when it was destroyed or <paramref name="isTaken"/>, unless an Archive Vault has a copy, and else its Side keeps it until
+    /// somebody goes on with it elsewhere. What a Side knows is never lost. Whatever was being studied goes to the front of the queue.
     /// </summary>
     private void LeaveStudies(BuildingState building, bool isTaken)
     {
-        if (ResearchOf(building.Side) is not SideResearch research || !research.Studies.Exists(study => study.Building == building.Id))
+        if (ResearchOf(building.Side) is not SideResearch research)
         {
             return;
         }
 
-        CloseStudy(research, building, queued: true);
-        if (!building.IsDestroyed && !isTaken)
+        research.Copies.RemoveAll(copy => copy.Building == building.Id);
+        if (ArchiveOf(building.Side) == building)
         {
-            foreach (Study study in research.Studies)
+            research.LoseArchive();
+        }
+
+        List<Study> open = research.OpenAt(building.Id);
+        for (int i = open.Count - 1; i >= 0; i--)
+        {
+            CloseStudy(research, building, open[i], queued: true);
+        }
+
+        bool isLost = building.IsDestroyed || isTaken;
+        int lost = 0;
+        int saved = 0;
+        foreach (Study study in research.Studies.FindAll(study => study.Building == building.Id))
+        {
+            study.Building = EntityId.None;
+            if (!isLost)
             {
-                study.Building = study.Building == building.Id ? EntityId.None : study.Building;
+                continue;
             }
 
+            if (research.KeptOf(study.Technology) is > 0f and float kept)
+            {
+                study.Knowledge = SimMath.Min(study.Knowledge, kept);
+                saved++;
+                continue;
+            }
+
+            research.Studies.Remove(study);
+            research.PriceAnew(study.Technology, Mode.Research!);
+            lost++;
+        }
+
+        if (IsDefeated(building.Side))
+        {
             return;
         }
 
-        List<Study> gone = research.Studies.FindAll(study => study.Building == building.Id);
-        int lost = research.Studies.RemoveAll(study => study.Building == building.Id);
-        foreach (Study study in gone)
-        {
-            research.PriceAnew(study.Technology, Mode.Research!);
-        }
-
-        if (!IsDefeated(building.Side))
+        if (lost > 0)
         {
             _tickEvents.Add(new StudiesLost(_tick, building.Side, building.Position, lost));
+        }
+
+        if (saved > 0)
+        {
+            _tickEvents.Add(new KnowledgeGained(_tick, building.Side, building.Position, KnowledgeSource.SavedByCopy, null, saved));
         }
     }
 
@@ -258,6 +264,16 @@ public sealed partial class Match
             research.Walk(walker);
         }
 
+        foreach (BuildingState building in _research == null ? [] : _buildings)
+        {
+            if (Definitions.GetBuilding(building.Definition).IsForLearning)
+            {
+                building.Learning.Walk(walker);
+            }
+        }
+
         WalkLoads(walker);
+
+        WalkStrangePlaces(walker);
     }
 }

@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/study_bar.tscn" id="study_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/know_how_bar.tscn" id="know_how_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/settlement_bar.tscn" id="settlement_bar"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/learning_bar.tscn" id="learning_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/tier_bar.tscn" id="tier_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Reasons/reason_bar.tscn" id="reason_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
@@ -280,6 +281,9 @@ layout_mode = 2
 [node name="StudyBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("study_bar")]
 layout_mode = 2
 
+[node name="LearningBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("learning_bar")]
+layout_mode = 2
+
 [node name="KnowHowBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("know_how_bar")]
 layout_mode = 2
 
@@ -415,7 +419,7 @@ layout_mode = 2
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_landBar", "_neighbourhoodBar", "_cardBar", "_coverBar", "_paidArrivalBar", "_storeBar", "_haulingBar", "_linesBar", "_powerBar", "_workshopBar", "_tierBar", "_homeBar", "_commonsBar", "_postBar", "_batteryBar", "_airBar", "_reasonBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton", "_marketPostBar", "_studyBar", "_knowHowBar", "_settlementBar")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_landBar", "_neighbourhoodBar", "_cardBar", "_coverBar", "_paidArrivalBar", "_storeBar", "_haulingBar", "_linesBar", "_powerBar", "_workshopBar", "_tierBar", "_homeBar", "_commonsBar", "_postBar", "_batteryBar", "_airBar", "_reasonBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton", "_marketPostBar", "_studyBar", "_knowHowBar", "_settlementBar", "_learningBar")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -456,6 +460,7 @@ _marketPostBar = NodePath("../Margin/Content/Scroll/Sections/MarketPostBar")
 _studyBar = NodePath("../Margin/Content/Scroll/Sections/StudyBar")
 _knowHowBar = NodePath("../Margin/Content/Scroll/Sections/KnowHowBar")
 _settlementBar = NodePath("../Margin/Content/Scroll/Sections/SettlementBar")
+_learningBar = NodePath("../Margin/Content/Scroll/Sections/LearningBar")
 _batteryBar = NodePath("../Margin/Content/Scroll/Sections/BatteryBar")
 _airBar = NodePath("../Margin/Content/Scroll/Sections/AirBar")
 _removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
