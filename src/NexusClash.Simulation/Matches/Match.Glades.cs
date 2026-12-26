@@ -153,12 +153,12 @@ public sealed partial class Match
         if (GladeRules!.Survey == null && ContentOf(glade).Clock is GladeClockRecord clock)
         {
             glade.ClockEndsAt = _tick + TicksOf(clock.Seconds) + (clock.WeatherCycles * (Mode.Weather == null ? 0 : CycleTicks));
-            if (clock.AtStorm && _weather != null)
-            {
-                glade.ClockEndsAt = NextStormAfter(glade.ClockEndsAt.Value);
-            }
         }
     }
+
+    /// <summary>When the clock of <paramref name="glade"/> runs out as far as anybody can tell: one that waits for a Storm goes by the Weather as it is now. Null without one.</summary>
+    internal long? ClockEndOf(GladeState glade) =>
+        glade.ClockEndsAt is long end && _weather != null && ContentOf(glade).Clock is { AtStorm: true } ? IsStormOn && _tick >= end ? _tick : NextStormAfter(end) : glade.ClockEndsAt;
 
     /// <summary>The first tick of the first Storm that begins at or after <paramref name="tick"/>.</summary>
     private long NextStormAfter(long tick)
@@ -180,6 +180,11 @@ public sealed partial class Match
         }
 
         GladeRecord content = ContentOf(glade);
+        if (content.Clock!.AtStorm && _weather != null && !IsStormOn)
+        {
+            return;
+        }
+
         glade.ClockEndsAt = null;
         glade.HasClockRun = true;
         if (AnswerHeldToClock(glade))
@@ -187,7 +192,7 @@ public sealed partial class Match
             return;
         }
 
-        ApplyInGlade(glade, content.Clock!.AtEnd, winner: null);
+        ApplyInGlade(glade, content.Clock.AtEnd, winner: null);
 
         if (!content.Choices.Any(choice => CanStillChoose(glade, choice.Id)))
         {

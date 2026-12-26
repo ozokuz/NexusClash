@@ -9,6 +9,13 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/warm_stove_short.tres" id="warm_stove_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_mother_short.tres" id="lamp_mother_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/weaver_short.tres" id="weaver_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/old_foundry_short.tres" id="old_foundry_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/penned_storm_short.tres" id="penned_storm_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/roll_call_short.tres" id="roll_call_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/mushroom_choir_short.tres" id="mushroom_choir_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/toll_king_short.tres" id="toll_king_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/answering_well_short.tres" id="answering_well_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/courier_ship_short.tres" id="courier_ship_short"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -71,5 +78,5 @@ ClearBeforeBellSeconds = 60
 script = ExtResource("1")
 Sets = [SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall")]
-Catalogue = [ExtResource("warm_stove_short"), ExtResource("lamp_mother_short"), ExtResource("weaver_short")]
+Catalogue = [ExtResource("warm_stove_short"), ExtResource("lamp_mother_short"), ExtResource("weaver_short"), ExtResource("old_foundry_short"), ExtResource("penned_storm_short"), ExtResource("roll_call_short"), ExtResource("mushroom_choir_short"), ExtResource("toll_king_short"), ExtResource("answering_well_short"), ExtResource("courier_ship_short")]
 Survey = SubResource("answer")

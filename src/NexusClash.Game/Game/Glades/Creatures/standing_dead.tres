@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/RollCall/standing_dead.tscn" id="standing_dead"]
+
+[resource]
+script = ExtResource("1")
+Id = "standing_dead"
+DisplayName = "Standing dead"
+Description = "A soldier who waits for somebody to read their name, and is too polite to lie down. They do one thing at a time, which stands below."
+MaxHp = 90
+Speed = 2.0
+SightRange = 8.0
+InteractionReach = 1.25
+WeaponDamage = 8
+AttackInterval = 1.2
+AttackRange = 1.0
+Radius = 0.25
+Height = 1.1
+Scene = ExtResource("standing_dead")

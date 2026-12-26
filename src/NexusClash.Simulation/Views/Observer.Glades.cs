@@ -61,7 +61,7 @@ public static partial class Observer
         ValueList<GladeChoiceView> choices = [.. content.Choices.Select(choice => new GladeChoiceView(
             choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone))];
         return isOpen
-            ? new GladeContentView(content.Id, choices, [.. glade.Answers], glade.ClockEndsAt is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver)
+            ? new GladeContentView(content.Id, choices, [.. glade.Answers], match.ClockEndOf(glade) is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver)
             : new GladeContentView(content.Id, choices, [], null, false, true, 1000, false);
     }
 

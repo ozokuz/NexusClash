@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/voice.tres" id="voice"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/AnsweringWell/answering_well_prop.tscn" id="answering_well_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
+
+[sub_resource type="Resource" id="send_planks_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 10
+
+[sub_resource type="Resource" id="send_planks_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"wood": 30})
+
+[sub_resource type="Resource" id="send_planks"]
+script = ExtResource("choice")
+Id = "send_planks"
+DisplayName = "Send Planks down"
+Description = "{Effects.0.Goods.wood} Wood come up."
+Crew = 0
+Price = [SubResource("send_planks_price_0")]
+LeavesOthers = false
+Effects = [SubResource("send_planks_effect_0")]
+
+[sub_resource type="Resource" id="send_metal_price_0"]
+script = ExtResource("price")
+Good = "metal"
+Amount = 10
+
+[sub_resource type="Resource" id="send_metal_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"ore": 30})
+
+[sub_resource type="Resource" id="send_metal"]
+script = ExtResource("choice")
+Id = "send_metal"
+DisplayName = "Send Metal down"
+Description = "{Effects.0.Goods.ore} Ore come up."
+Crew = 0
+Price = [SubResource("send_metal_price_0")]
+LeavesOthers = false
+Effects = [SubResource("send_metal_effect_0")]
+
+[sub_resource type="Resource" id="send_rations_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 10
+
+[sub_resource type="Resource" id="send_rations_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"grain": 30})
+
+[sub_resource type="Resource" id="send_rations"]
+script = ExtResource("choice")
+Id = "send_rations"
+DisplayName = "Send Rations down"
+Description = "{Effects.0.Goods.grain} Grain come up."
+Crew = 0
+Price = [SubResource("send_rations_price_0")]
+LeavesOthers = false
+Effects = [SubResource("send_rations_effect_0")]
+
+[sub_resource type="Resource" id="lie_effect_0"]
+script = ExtResource("HoldUpBuildings")
+Whose = 3
+Count = 1
+Seconds = 60
+
+[sub_resource type="Resource" id="lie"]
+script = ExtResource("choice")
+Id = "lie"
+DisplayName = "Tell it a lie"
+Description = "It calls the crew of your nearest rival: one of their buildings stands still for {Effects.0.Seconds} seconds."
+Crew = 0
+Effects = [SubResource("lie_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "answering_well"
+DisplayName = "The Answering Well"
+FootprintCells = Vector2i(2, 2)
+Danger = 2
+Description = "If you shout into it, it answers in your own voice. There is a row of hats next to it."
+Sign = ExtResource("voice")
+Prop = ExtResource("answering_well_prop")
+Choices = [SubResource("send_planks"), SubResource("send_metal"), SubResource("send_rations"), SubResource("lie")]

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PartsProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Glades/PropPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/mushroom_choir.tscn" id="2"]
+
+[sub_resource type="Resource" id="part_0"]
+script = ExtResource("part")
+Path = NodePath("Model/Model")
+Until = PackedStringArray("burn")
+
+[sub_resource type="Resource" id="part_1"]
+script = ExtResource("part")
+Path = NodePath("Model/Burnt")
+From = PackedStringArray("burn")
+
+[sub_resource type="Resource" id="part_2"]
+script = ExtResource("part")
+Path = NodePath("Model/Herbs")
+Until = PackedStringArray("ears", "rain", "burn", "herbs:2")
+
+[node name="MushroomChoirProp" type="Node3D"]
+script = ExtResource("1")
+_parts = [SubResource("part_0"), SubResource("part_1"), SubResource("part_2")]
+
+[node name="Model" parent="." instance=ExtResource("2")]

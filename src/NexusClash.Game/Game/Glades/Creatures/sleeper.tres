@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/sleeper.tscn" id="sleeper"]
+
+[resource]
+script = ExtResource("1")
+Id = "sleeper"
+DisplayName = "Sleeper"
+Description = "Came to hear the song, some time ago. They do one thing at a time, which stands below."
+MaxHp = 80
+Speed = 2.8
+SightRange = 4.0
+InteractionReach = 1.25
+Radius = 0.25
+Height = 0.8
+Scene = ExtResource("sleeper")

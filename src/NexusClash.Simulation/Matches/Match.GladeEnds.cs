@@ -159,10 +159,6 @@ public sealed partial class Match
             weather.Turn(WeatherPhase.Storm, SimMath.Max(1, (int)((long)TicksOf(WeatherPhase.Storm) * perMille / 1000)));
             weather.MudTicks = MudTicksOf(weather);
             weather.Strikes = StrikesDue(weather);
-            foreach (GladeState glade in _glades.Where(glade => glade.ClockEndsAt != null && ContentOf(glade).Clock is { AtStorm: true }))
-            {
-                glade.ClockEndsAt = _tick;
-            }
         }
         else if (ShockRules is ShocksRecord rules && (_forecast ?? DrawForecast(rules, _shockRound++)) is Forecast next)
         {

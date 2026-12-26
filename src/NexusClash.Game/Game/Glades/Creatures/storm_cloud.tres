@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/storm_cloud.tscn" id="storm_cloud"]
+
+[resource]
+script = ExtResource("1")
+Id = "storm_cloud"
+DisplayName = "Lost storm"
+Description = "A small cloud that was kept in a pen for too long and wants to go home. It does one thing at a time, which stands below."
+MaxHp = 300
+Speed = 2.4
+SightRange = 8.0
+InteractionReach = 1.25
+Radius = 0.8
+Height = 1.0
+Scene = ExtResource("storm_cloud")
