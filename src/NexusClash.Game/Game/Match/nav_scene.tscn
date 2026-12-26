@@ -18,12 +18,14 @@
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/card_props.tscn" id="cards"]
+[ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 
-[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
+[node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer", "_shockWeather")]
 script = ExtResource("1")
 _matchController = NodePath("MatchSystems/MatchController")
 _fogOfWar = NodePath("MatchSystems/FogOfWarSystem")
@@ -33,6 +35,7 @@ _matchFlow = NodePath("MatchFlowController")
 _hud = NodePath("ArenaHudController")
 _replayRecorder = NodePath("MatchSystems/ReplayRecorder")
 _replayPlayer = NodePath("MatchSystems/ReplayPlayer")
+_shockWeather = NodePath("MatchSystems/ShockWeather")
 
 [node name="MatchSystems" type="Node3D" parent="."]
 
@@ -101,6 +104,12 @@ _matchController = NodePath("../MatchController")
 _playerInput = NodePath("../HumanPlayerInput")
 
 [node name="TraderLandings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("traders")]
+_matchController = NodePath("../MatchController")
+
+[node name="CardProps" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("cards")]
+_matchController = NodePath("../MatchController")
+
+[node name="ShockWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("shocks")]
 _matchController = NodePath("../MatchController")
 
 [node name="Explosions" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("16")]

@@ -142,6 +142,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 - **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half. Wood has the largest normal amount, 160: every base needs it at the start, and the Mineral Planet has no trees.
 - **You decide:** when to sell, and how much at once. Ten Glass sold together earn less than ten sold one by one, because each piece makes the next one cheaper. The Exchange also keeps 5% of every sale, so buying and selling in a circle loses money.
+- **No free Credits from a moved price:** a Scheme or a shock can make a Good cheaper or dearer for a while. What you bought while that was so, or sell while it is dearer for that reason, brings no more than it cost you, and no more than it would without the card. The Market shows what a sale really brings. What you made yourself brings the full price. A sale takes bought pieces first. Goods keep this mark when a partner, a buyer or a Branch gets them.
 - **Goes wrong:** you wait for the top. The shelf drifts back towards normal by a tenth of the gap each minute, because the outside world also trades. High prices don't last.
 
 ### Upkeep
@@ -399,9 +400,9 @@ The **Back Market** is a stall in a gap between two walls. Schemes are the only 
 
 - **Four at a time.** The stall shows four Schemes. Bought ones are replaced after a while. All Sides see the same four and can take them from under your nose.
 - **Two in your pocket.** You can hold two Schemes at most, and nobody sees which.
-- **The ticker talks.** "A Strike was sold." It never says to whom.
-- **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, the sender is **exposed**: everybody reads the name, and the sender pays the victim what the Scheme had cost.
-- **No piling on.** A building that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
+- **The ticker talks.** "A Strike was sold." It never says to whom. What it cost stays in the buyer's Worth until the first settlement after it was used, so that Worth doesn't say it either. The same goes for both ends of a toll, and of what an Inspector pays who finds nothing.
+- **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, or any rival where the Scheme hit nobody in particular, the sender is **exposed**: everybody reads the name, and the sender pays the finder what the Scheme had cost, on Debt if need be. The Scheme itself goes on. A Tell stays until the Scheme would have ended.
+- **No piling on.** A building or a Good that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
 
 Prices below are for a Side in the middle. Each Faction also has a Scheme of its own, described with the Factions.
 
@@ -413,7 +414,7 @@ Prices below are for a Side in the middle. Each Faction also has a Scheme of its
 
 The best building of a rival closes, and its people stand outside with signs.
 
-- **Does:** one building stops for 45 seconds. Its Crew can't be sent elsewhere.
+- **Does:** one building that makes something stops for 45 seconds. Its Crew can't be sent elsewhere. A Station can't be struck.
 - **Costs:** 140.
 - **Tell:** ten seconds before, somebody carries firewood to the door. Whoever clicks the brazier learns who paid for the wood.
 - **Answer:** pay the crew 60 Credits and they go back in at once. Or use the time to switch the recipe, which would have closed the building anyway.
@@ -424,10 +425,10 @@ The best building of a rival closes, and its people stand outside with signs.
 
 The Market believes that a shelf is nearly empty.
 
-- **Does:** one Good costs 60% more for 45 seconds. Then the crates are "found" and it costs a little less than before.
+- **Does:** one Good costs 60% more for 45 seconds, for everyone and their automatic lines. The missing pieces can't be bought. What is sold meanwhile fills the shelf and brings the price down. Then the crates are "found" and it costs a little less than before.
 - **Costs:** 170.
-- **Tell:** the number on the shelf falls, but the ticker shows no buyer. At the Exchange the painted crates are visible if you look.
-- **Answer:** sell into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
+- **Tell:** the number on the shelf falls, but the ticker shows no buyer. At the Exchange the painted crates are visible if you look. Any rival may click them, and the first is paid.
+- **Answer:** sell what you made into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
 
 ### Phantom Ship
 
@@ -437,8 +438,8 @@ A rumour says that a ship full of one Good is about to land.
 
 - **Does:** that Good loses a third of its price for 60 seconds. When no ship comes, the price jumps above normal for a moment.
 - **Costs:** 130.
-- **Tell:** real ships are always announced with a landing. This one has none.
-- **Answer:** buy. If you are the one with a contract for that Good, you should send flowers.
+- **Tell:** real ships are always announced with a landing. This one has none. Any rival who clicks the news in the ticker finds out who wrote it. True news is just true.
+- **Answer:** buy what you will use. Selling it again brings only what it cost. If you are the one with a contract for that Good, you should send flowers.
 
 ### Forged Claim
 
@@ -446,10 +447,10 @@ A rumour says that a ship full of one Good is about to land.
 
 A second stake appears next to a rival's stake, with a very convincing seal.
 
-- **Does:** no work can start on that Claim for 60 seconds. It works only on a stake or a Construction site, not on a finished building.
+- **Does:** no work can start or go on there for 60 seconds. It works only on a stake or a Construction site, not on a finished building. Nobody can pull the real stake out meanwhile, and its own time stands still. Once somebody builds there, the Tell stays with the site.
 - **Costs:** 90.
 - **Tell:** the seal is the wrong way round.
-- **Answer:** let one Worker stand at the stake for ten seconds and read it aloud. The forged one falls over. Workers who are already near save you the whole minute.
+- **Answer:** let one of your Workers stand at the stake for ten seconds, or a Hero for five, and read it aloud. The forged one falls over. More of them are no faster. Workers who are already near save you the whole minute.
 
 ### Toll Gate
 
@@ -457,10 +458,10 @@ A second stake appears next to a rival's stake, with a very convincing seal.
 
 A barrier appears on a path. It looks official.
 
-- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too.
+- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too, but that only moves your Credits from one pocket to the other. The gate closes no way and stands in nobody's, and no second one stands within six metres of it. A load that passes several pays only the dearest.
 - **Costs:** 110.
 - **Tell:** a barrier on the Map, and a gatekeeper who doesn't know the name of the road.
-- **Answer:** ask for the gatekeeper's papers: a Worker beside the gate for fifteen seconds opens it for everyone. Workers can walk through without paying. Only Goods pay.
+- **Answer:** ask for the gatekeeper's papers: a Worker of any rival beside the gate for fifteen seconds, or a Hero for five, opens it for everyone. Workers can walk through without paying. Only Goods pay.
 
 ### Leaked Books
 
@@ -470,7 +471,7 @@ You read everything a rival has written down.
 
 - **Does:** for two minutes you see one Side's Credits, Stockpile, automatic lines, contract progress and the Schemes in its pocket.
 - **Costs:** 80.
-- **Tell:** a light in the HQ window at the wrong time.
+- **Tell:** a reading lamp burning at the HQ at the wrong time.
 - **Answer:** change your lines, and leave one that is a trap. If they buy Coal because your books say you will need it, sell them yours.
 
 ### Planted Rumour
@@ -479,9 +480,9 @@ You read everything a rival has written down.
 
 A newspaper writes that a Side is in trouble. It is printed very nicely.
 
-- **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change.
+- **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change. A Share bought for three quarters of its price sells for three quarters of whatever that is later, so the discount pays in a buyout and in dividends, not by selling again.
 - **Costs:** 200.
-- **Tell:** the paper has tomorrow's date.
+- **Tell:** the paper has tomorrow's date. Only the Side it writes about can find out who paid for it, by clicking the news.
 - **Answer:** buy your own Shares at a discount. Or **open your books**: everyone sees your Stockpile for a minute, and the rumour ends at once.
 
 ### Inspector
@@ -501,7 +502,7 @@ A person with a very clean hat walks to a rival's HQ to look for things that sho
 
 The office that handles Shares can't find the form. It will take a moment.
 
-- **Does:** for 40 seconds nobody can buy or sell Shares of one chosen Side. A Final Call on that Side stops counting and goes on afterwards.
+- **Does:** for 40 seconds nobody can buy or sell Shares of one chosen Side, which may be your own. A Final Call on that Side stops counting and goes on afterwards.
 - **Costs:** 180.
 - **Tell:** none is needed. Everyone sees the closed window.
 - **Answer:** use the pause. Both sides will try to sell enough Goods in 40 seconds, and the one with more on hand is glad about the delay.
@@ -512,9 +513,9 @@ The office that handles Shares can't find the form. It will take a moment.
 
 A gentleman made mostly of straw buys things for you.
 
-- **Does:** your next three trades appear as "a gentleman", even Shares and even for a Broker's Office. The Share boxes stay grey until the third one.
+- **Does:** your next three trades appear as "a gentleman", even Shares and even for a Broker's Office. The Share boxes stay grey until the third one. Trades too small for the ticker don't count, and automatic lines don't either. A Final Call still names its buyer.
 - **Costs:** 100.
-- **Tell:** straw on the steps of the Exchange. And somebody's Worth falls at the same moment.
+- **Tell:** straw on the steps of the Exchange for a minute after each trade. And somebody's Worth falls at the same moment.
 - **Answer:** in 1v1 there is nothing to guess, and nobody should buy this. In an FFA, compare Worths. The one that dropped by 264 has just bought a Share for 264.
 
 ### Watchman
@@ -523,7 +524,7 @@ A gentleman made mostly of straw buys things for you.
 
 An honest Scheme for honest people who have met the others.
 
-- **Does:** guards one building and everything that touches it, until it has worked once. The next Scheme against them fails, and the sender is exposed.
+- **Does:** guards one building and everything that touches it, until it has worked once. A Construction site counts, a stake doesn't: it is a stick in the ground, and nobody pays a Watchman for that. The next Scheme against them fails, and the sender is exposed.
 - **Costs:** 90.
 - **Tell:** a lantern by the door. Rivals see it only if they have a Unit or a building near.
 - **Answer:** look before you strike, or send something cheap first to use the Watchman up.
@@ -534,10 +535,10 @@ An honest Scheme for honest people who have met the others.
 
 You are insured. It is a strange feeling.
 
-- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 220 Credits.
+- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 180 Credits. What you close yourself doesn't count, and neither does one that was closed before you paid, or whose Strike had been announced by then.
 - **Costs:** 100, and it is lost if nothing happens.
 - **Tell:** a brass plate on your HQ that everyone can read.
-- **Answer:** leave them alone for five minutes. The policy then did its work by being boring. Two players can also agree on a small accident, and nobody can stop them.
+- **Answer:** leave them alone for five minutes. The policy then did its work by being boring. Two players can also agree on a small accident, and nobody can stop them, but it never pays: the policy and the cheapest Strike cost at least as much together.
 
 ### Lights On
 
@@ -545,7 +546,7 @@ You are insured. It is a strange feeling.
 
 One of your own buildings works through the night.
 
-- **Does:** it runs at double speed for 60 seconds, then closes for 30.
+- **Does:** a building that makes something runs at double speed for 60 seconds, then closes for 30.
 - **Costs:** 60. The extra inputs come on top.
 - **Tell:** every window is lit, and you can see it from far away.
 - **Answer:** sell that Good now, before the others arrive. A contract that looked impossible is about to be kept, so stop buying its inputs.
@@ -556,7 +557,7 @@ One of your own buildings works through the night.
 
 Everybody may come and look at your very fine company.
 
-- **Does:** your Shares cost 25% more for 90 seconds. All your buildings work at half speed, because there are visitors in the way.
+- **Does:** your Shares cost 25% more for 90 seconds. Whoever sells one meanwhile gets the extra from you, not from the bank. All your buildings work at half speed, because there are visitors in the way.
 - **Costs:** 70.
 - **Tell:** bunting, and other people's Workers eating cake.
 - **Answer:** wait. It ends, and a company that needed a party has told you that it is afraid. It also works the other way: buy Shares before the party and sell them during it.
@@ -565,7 +566,7 @@ Everybody may come and look at your very fine company.
 
 ![Auction night](art/short-economy/auction_night.webp)
 
-A Patent is a technology that only one Side can hold. All of them are sold at the **Auction House**, in public. Twelve are described here, and a match uses about five, so no two matches have the same set.
+A Patent is a technology that only one Side can hold. All of them are sold at the **Auction House**, in public. Twelve are described here, and a match uses about five, so no two matches have the same set. A match never offers one that nobody in it could use.
 
 ### How an auction works
 
@@ -573,12 +574,12 @@ A Patent is a technology that only one Side can hold. All of them are sold at th
 
 At 5:00, 9:00, 13:00, 17:00 and 21:00 the bell rings. The game doesn't pause.
 
-- **The lot:** one Patent. At 9:00 and 17:00 a spare **Claim** is sold as well. You always see the next lot one auction ahead, so you can prepare for it or pretend to.
-- **The bidding:** open, in steps of 20. After each bid there are eight seconds for the next. An auction takes 20 to 40 seconds. You bid with one key, so you can go on working.
-- **On Debt:** you may bid Credits you don't have, up to your limit.
-- **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
-- **Licences:** the owner of a Patent can offer it to one rival for Credits each minute. Both can end it at any time. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
-- **After a buyout:** Patents go to the buyer.
+- **The lot:** one Patent. At 9:00 and 17:00 a spare **Claim** is sold as well. You always see the next lot one auction ahead, so you can prepare for it or pretend to. A Patent nobody bids for goes back and may come again.
+- **The bidding:** open, in steps of 20. After each bid there are at least eight seconds for the next. An auction takes 20 to 40 seconds. You bid with one key, so you can go on working. If two bid at once, the first counts, and the other pays nothing and can bid again.
+- **On Debt:** you may bid Credits you don't have, up to your limit. While you lead you can't spend what you bid on anything else. It is only paid when the lot is sold, so a bid doesn't change your Worth before that. The bid of a Side that is bought meanwhile falls, and the others start again.
+- **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. A partner of the winner gets nothing, and a Branch has no share of its own. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
+- **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Either can end it at any time, and then it works until the next payment would be due: a paid minute is a minute. The owner can offer it again only after that. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
+- **After a buyout:** Patents go to the buyer. The licences the bought Side gave or took end. The buyer's others go on.
 
 ### Cold Crucible
 
@@ -606,9 +607,9 @@ Goods travel by pipe. Please don't post the cat.
 
 Every building has hinges now.
 
-- **Does:** you can move a whole building with its Claim in 20 seconds. It keeps its size and its recipe, and you pay nothing.
+- **Does:** you can move a whole building with its Claim in 20 seconds. It keeps its size and its recipe, and you pay nothing. Everybody sees that it is folded, but not where it goes. Only buildings that use a Claim have hinges, and the new place may not overlap the old one.
 - **Worth it when:** Deposits run out early, or a shock will close one part of the Map.
-- **Rival's answer:** fill the good spots with stakes. A folded building that finds no place unfolds where it was, 20 seconds later.
+- **Rival's answer:** fill the good spots with stakes. A folded building that finds no place unfolds where it was, 20 seconds later. It waits up to 20 seconds more for people who stand in the way.
 
 ### Deep Drill
 
@@ -616,7 +617,7 @@ Every building has hinges now.
 
 There is always a little more, if you are rude to the ground.
 
-- **Does:** your Deposits never run out. When they are empty, they go on at a third of the speed.
+- **Does:** your Deposits never run out. When they are empty, they go on at a third of the speed. An empty one is still free ground, so a rival can build on it, and that ends it.
 - **Worth it when:** the Map is poor or the match will be long. Before minute 12 it does nothing.
 - **Rival's answer:** end the match sooner. This is the Patent of somebody who plans to be here at 25:00.
 
@@ -626,7 +627,7 @@ There is always a little more, if you are rude to the ground.
 
 You know it one minute before the others do.
 
-- **Does:** you see every Trader, forecast, contract and Map event 60 seconds early.
+- **Does:** you see every Trader, forecast and Map event, and the next contract, 60 seconds early. With a Weather Vane you see a forecast earlier by both.
 - **Worth it when:** you have free hands and free Credits. It gives you no Goods. It gives you a head start.
 - **Rival's answer:** watch their Workers. If four of them leave for an empty landing, follow with five.
 
@@ -636,7 +637,7 @@ You know it one minute before the others do.
 
 The recipe says Coal. It doesn't say it has to be Coal.
 
-- **Does:** once a minute you name one Raw resource that may replace any other Raw resource in all your recipes.
+- **Does:** once a minute you name one Raw resource. It replaces any other Raw resource that a recipe of yours is short of, piece for piece.
 - **Worth it when:** somebody tries to empty shelves. It is the best answer to a corner, and makes your contracts nearly safe.
 - **Rival's answer:** attack the second step. It doesn't work for Metal, Glass, Planks or anything that was made.
 
@@ -646,7 +647,7 @@ The recipe says Coal. It doesn't say it has to be Coal.
 
 The Debt is written down twice, once on each side, and so it is gone.
 
-- **Does:** your Debt counts once in your Worth instead of twice. Your interest is halved.
+- **Does:** your Debt counts once in your Worth instead of twice. Your interest is halved. With several effects on the same number, each takes its part of what the others leave.
 - **Worth it when:** you are in Debt and want to stay there. It turns a weakness into a second purse.
 - **Rival's answer:** they are still short of Credits. Start a bidding war or a Final Call. Both need real money at once.
 
@@ -656,7 +657,7 @@ The Debt is written down twice, once on each side, and so it is gone.
 
 The Exchange gets your paperwork half a minute late.
 
-- **Does:** when you sell, the price moves 30 seconds later. You can sell 20 at the top price.
+- **Does:** when you sell what you made, the price moves 30 seconds later. You can sell 20 at the top price. What you bought, or got from somebody, sells as always.
 - **Worth it when:** you make large lots of something dear, such as Instruments or Engines.
 - **Rival's answer:** the ticker still shows the sale. When "unknown sells 20 Instruments" and the price doesn't move, sell yours at once. In half a minute it falls for everybody.
 
@@ -666,7 +667,7 @@ The Exchange gets your paperwork half a minute late.
 
 What is yours is ours, as far as the bricks are concerned.
 
-- **Does:** rivals' buildings count as good neighbours for you, and their chimneys no longer bother you.
+- **Does:** rivals' buildings count as good neighbours for you, and their chimneys no longer bother you. Your own still do.
 - **Worth it when:** the Map is crowded and two rivals have already built what you need.
 - **Rival's answer:** switch recipe. It takes them 40 seconds, and you built a whole block around that wall.
 
@@ -676,7 +677,7 @@ What is yours is ours, as far as the bricks are concerned.
 
 You put your name on a Good, and now it is a brand.
 
-- **Does:** choose one Good, once. When a rival sells it on the Market, you get a tenth of the money.
+- **Does:** choose one Good, once. When a rival sells it on the Market, a tenth of what it gets goes to you. Everybody sees the name.
 - **Worth it when:** everybody makes the same thing. You don't have to make any yourself.
 - **Rival's answer:** contracts, the Trader and trades over the fence aren't the Market, and pay you nothing.
 
@@ -686,7 +687,7 @@ You put your name on a Good, and now it is a brand.
 
 Page nine, second paragraph, small letters.
 
-- **Does:** taking a Share that **you** hold costs three times the price instead of twice. This includes your Shares in others.
+- **Does:** taking a Share that **you** hold costs three times the price instead of twice. This includes your Shares in others, but not one that a gentleman holds for you, or everybody would know whose he is.
 - **Worth it when:** you are worth buying, or you hold three Shares in the leader and want to keep them.
 - **Rival's answer:** six open Shares are outside the clause. Buy those first, quickly, and never let it come to the owner's four.
 
@@ -696,7 +697,7 @@ Page nine, second paragraph, small letters.
 
 It winds itself up. Nobody asks where the first turn comes from.
 
-- **Does:** three buildings of your choice need no Crew. They can't go on Strike, and nobody can hire their people away.
+- **Does:** three factories of your choice need no Crew, and you can choose others at any time. They can't go on Strike, and nobody can hire their people away.
 - **Worth it when:** you want your Workers at a landing or a Glade, not at a machine. For Clankers it does nearly nothing, but they may bid so that you don't get it.
 - **Rival's answer:** ask what the free Workers are doing. That is where the next race will be lost.
 
@@ -769,13 +770,21 @@ Numbers are tunable. The table shows the first try.
 
 A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn. The Host picks one for each Bot's Seat or leaves it to chance, and everyone sees its name.
 
-All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking.
+All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking. It also never folds up a building, so it doesn't bid on Folding Walls, and it builds no Weather Vane.
+
+What it does with secrets, news and lots:
+
+- **It knows what you would know in its Seat.** It sees that something was sold at the Back Market, not to whom. It takes a false price or a rumour for true until it has had time to doubt it, 8 to 25 seconds, unless it finds the Tell first.
+- **It misses things.** Whether it finds a Tell is a throw of the dice for each one: the Gossip finds most, the Gambler few. What it finds and answers takes it a few seconds, as it would you.
+- **It goes and looks.** Now and then one of its Workers walks to within sight of a rival's HQ. That is how it learns what is worth a Strike.
+- **It trades before a shock.** It sells what will get cheaper, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
+- **It bids what a lot is worth to it now.** So a Patent for Debt goes to whoever owes the most. A licence goes to the poorest rival, and never to an only one.
 
 ### The Miller
 
 A patient Bot that believes in Bread, and is sad that this mode has only Rations.
 
-- **Plays:** full chains, few Schemes, and after minute 6 no new Debt for its base. It still borrows to buy somebody out or to stay its own. Buys its own Shares when it has nothing better to do.
+- **Plays:** full chains, few Schemes and none before minute 7, and after minute 6 no new Debt for its base. It still borrows to buy somebody out or to stay its own. Buys its own Shares when it has nothing better to do.
 - **You notice it by:** automatic lines that sell in lots of five, every ten seconds, like a clock.
 - **Beat it by:** its habits. It always buys the same inputs. Empty that shelf, and the clock stops.
 
@@ -791,8 +800,8 @@ It doesn't want to make anything. It wants to own things that others made.
 
 This one lives behind the Back Market and knows everybody.
 
-- **Until there are secrets:** it buys what a contract, a Trader or an empty Shelf will soon make dear, sends the most Workers to landings, and stops other people's buyouts.
-- **Plays:** always has two Schemes. Uses them when a building of yours is busiest, and likes to blame it on the third Side.
+- **Plays:** has two Schemes in its pocket whenever it can, from minute 2:30. Uses them on the building of yours that earns the most, or on the Goods it is about to trade. In a match of three or more it is easy to blame somebody else.
+- **Besides that:** it buys what a contract, a Trader or an empty Shelf will soon make dear, sends the most Workers to landings, and stops other people's buyouts.
 - **You notice it by:** "sold at the Back Market" on the ticker every ninety seconds.
 - **Beat it by:** finding Tells. Each one you click takes money from it. An Inspector is nearly always right about this Bot, and a Watchman ruins its evening.
 
@@ -834,6 +843,6 @@ Two Teams of two, on one side of the Map each.
 - **Are ten Shares and a majority of six right for four Sides?** With three rivals holding two each, nobody gets to six without paying double. I think this is good, because it makes helpers rich. Test FFA with four Sides first. If matches reach the Closing Bell too often, let the buyout start at five.
 - **Should Upkeep exist in Short Economy?** I suggest yes. Without it nobody has to buy food, and a quarter of the Market has no customers. README.md gives Needs only to Long matches, so this is a smaller rule with a different name.
 - **Does the Exchange need to be a real building on the Map?** I suggest yes, but it never needs a visit. It gives the landings, the contract board and the false crates a place, and it makes the centre feel like one.
-- **Can a player be exposed too easily?** Clicking on Tells rewards people with fast eyes. My suggestion: a Tell stays for as long as the Scheme works, and a Side with a Broker's Office gets a soft sound when one appears near its buildings.
+- **Can a player be exposed too easily?** Clicking on Tells rewards people with fast eyes. A Tell stays for as long as the Scheme works. My suggestion: a Side with a Broker's Office gets a soft sound when one appears near its buildings.
 - **Is the Trader's chair worth building?** It is small, because it only chooses between visits the seed has already made. I would build the mode without it, and add it when four-player matches work.
 - **How long does the winner need to be sure?** The 60 seconds of a Final Call may feel long in 1v1, where it always ends the match. I suggest 60 in an FFA and 40 in 1v1 and 2v2.

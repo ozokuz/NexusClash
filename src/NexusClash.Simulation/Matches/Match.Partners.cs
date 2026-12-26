@@ -42,7 +42,7 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (amount > books.Credits)
+        if (amount > SpendableOf(from))
         {
             return OrderRejection.NotEnoughCredits;
         }
@@ -71,15 +71,25 @@ public sealed partial class Match
         }
 
         GoodAmounts goods = [new GoodAmount(good, amount)];
-        if (BooksOf(from)!.Debt is var debt && debt > default(Credits) && debt > DebtLimitOf(from, goods))
+        if (SpendableOf(from) is var spendable && spendable < default(Credits) && -spendable.Hundredths > DebtLimitOf(from, goods).Hundredths)
         {
             return OrderRejection.DebtLimitReached;
         }
 
+        NoteUsed(from, good);
+        NoteUsed(to, good);
         Goods.TryCharge(from, GoodsContext.SideWide, good, amount);
         NoteGoods(from, good, -amount);
         NoteGoods(to, good, amount);
-        Deliver(to, GoodsContext.SideWide, goods, default);
+        Goods.Deposit(to, GoodsContext.SideWide, goods);
+        if (_sales?.Of(good) is BoughtGoods bought)
+        {
+            // What the partner made counts as bought too, at today's price: a card that delays the sales of one works for what that one made.
+            int made = amount - bought.Send(from, to, amount);
+            bought.Add(new BoughtLot(to, made, PlainCostOf(good, made).Hundredths, IsMarked: false));
+        }
+
+        SellForDebt(to, BooksOf(to)!, goods);
         return OrderRejection.None;
     }
 
@@ -107,8 +117,7 @@ public sealed partial class Match
     private OrderRejection CheckSaleToPartner(BuildingState building, Credits price)
     {
         SideId seller = OwnerOf(building.Side);
-        SideBooks books = BooksOf(seller)!;
-        Credits after = books.Credits + price;
+        Credits after = SpendableOf(seller) + price;
         return IsInFinalCall(seller) ? OrderRejection.CannotSendInFinalCall
             : after < default(Credits) && Mode.Economy!.Debt is DebtRecord debt
                 && -after.Hundredths > DebtLimitOf(seller).Hundredths - (WorthOfBuilding(building).Hundredths * debt.LimitPerMille / 1000)

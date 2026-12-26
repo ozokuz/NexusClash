@@ -33,8 +33,9 @@ public sealed partial class LocalStores
     /// <summary>
     /// Reserves up to <paramref name="most"/> of <paramref name="good"/> for <paramref name="carrier"/> at <paramref name="from"/> and at
     /// <paramref name="to"/>, in place of what it had reserved; returns how much, 0 when one of the two has none. From none it has the Goods in hand already.
+    /// <paramref name="fromGround"/> says that <paramref name="from"/> is a crate, of which the caller knows how much there is (<see cref="PromisedOf"/>).
     /// </summary>
-    internal int Reserve(EntityId carrier, DefinitionId good, EntityId from, EntityId to, int most, bool gathered = false)
+    internal int Reserve(EntityId carrier, DefinitionId good, EntityId from, EntityId to, int most, bool gathered = false, bool fromGround = false)
     {
         Cancel(carrier);
         int index = IndexOf(good);
@@ -43,9 +44,9 @@ public sealed partial class LocalStores
             return 0;
         }
 
-        GoodsStore? source = from.IsNone ? null : FetchStore(from, index);
+        GoodsStore? source = from.IsNone || fromGround ? null : FetchStore(from, index);
         int amount = SimMath.Min(most, receiver.RoomFor(index));
-        amount = from.IsNone ? amount : SimMath.Min(amount, source?.Fetchable(index) ?? 0);
+        amount = from.IsNone || fromGround ? amount : SimMath.Min(amount, source?.Fetchable(index) ?? 0);
         if (amount <= 0)
         {
             return 0;
@@ -57,7 +58,7 @@ public sealed partial class LocalStores
         }
 
         Change(At(to)!, receiver, index, coming: amount);
-        _hauls.Add(carrier, new Haul(carrier, good, amount, from, source?.Role ?? default, to, receiver.Role));
+        _hauls.Add(carrier, new Haul(carrier, good, amount, from, fromGround ? StoreRole.Ground : source?.Role ?? default, to, receiver.Role));
         return amount;
     }
 
@@ -86,7 +87,7 @@ public sealed partial class LocalStores
         }
 
         int good = IndexOf(haul.Good);
-        if (!haul.IsPickedUp)
+        if (!haul.IsPickedUp && !haul.IsFromGround)
         {
             Change(At(haul.From)!, At(haul.From)![haul.FromRole]!, good, leaving: -haul.Amount);
         }

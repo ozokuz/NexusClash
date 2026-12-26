@@ -40,7 +40,7 @@ public sealed partial class Match
             return OrderRejection.NeedsTier;
         }
 
-        if (!building.IsOperational)
+        if (!building.IsOperational || building.Works.IsClosed)
         {
             return OrderRejection.NotOperational;
         }
@@ -58,17 +58,25 @@ public sealed partial class Match
             return payment;
         }
 
-        Goods.TryCharge(building.Side, at, cost);
-        building.StopCrank();
-        building.AutomaticFactory?.Close();
-        building.Works.Begin(upgrade, upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds);
+        ChargeForBuilding(building.Side, at, cost);
+        NoteBuiltIn(building.Side, building.Id, cost);
+        CloseFor(building, works => works.Begin(upgrade, upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds));
         return OrderRejection.None;
     }
 
-    /// <summary>One tick of upgrading <paramref name="building"/>, which waits while it is being taken down.</summary>
-    private void TickUpgrade(BuildingState building)
+    /// <summary>Stops everything in <paramref name="building"/> for what <paramref name="work"/> does to it.</summary>
+    private static void CloseFor(BuildingState building, System.Action<WorksState> work)
     {
-        if (building.Works.IsClosed && building.IsOperational)
+        building.StopCrank();
+        building.AutomaticFactory?.Close();
+        work(building.Works);
+    }
+
+    /// <summary>One tick of what <paramref name="building"/> is closed for, which waits while it is being taken down. A home whose upgrade is paid closes for it first.</summary>
+    private void TickClosed(BuildingState building)
+    {
+        TickHomeUpgrade(building);
+        if (building.Works.IsClosed && building.IsOperational && (!building.Works.IsAboutToOpen || TryUnfold(building)))
         {
             bool usedNone = PowerUseOf(building).Amount == 0;
             building.Works.Tick();

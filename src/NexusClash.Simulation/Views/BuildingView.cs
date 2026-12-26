@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>
 /// A building the viewer sees now, or an enemy one its Team found earlier and remembers
 /// (<see cref="IsRemembered"/>): a remembered building shows only what never changes (what and
-/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Upgrade"/> for one that was never upgraded or is only remembered. <see cref="Detail"/> is null for another Team's building.
+/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Upgrade"/> for one that was never upgraded or is only remembered. <see cref="Folding"/> is null unless it is folded up to move. <see cref="Detail"/> is null for another Team's building.
 /// </summary>
 public sealed record BuildingView(
     EntityId Id,
@@ -31,7 +31,8 @@ public sealed record BuildingView(
     BuildingDetail? Detail,
     BuildingConditionFlags Conditions = BuildingConditionFlags.None,
     RecipeSwitchView? Switching = null,
-    UpgradeView? Upgrade = null)
+    UpgradeView? Upgrade = null,
+    FoldingView? Folding = null)
 {
     /// <summary>What it works as now: nothing special while it is still closed.</summary>
     public UpgradeKind WorkingUpgrade => Upgrade is { IsClosed: false } done ? done.Kind : UpgradeKind.None;

@@ -98,6 +98,9 @@ public sealed record BuildingRecord
     /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
     public bool IsBrokersOffice { get; init; }
 
+    /// <summary>How much earlier than everybody its Side gets the forecast of a shock while it is finished and has its crew, in seconds; 0 for all but a Weather Vane.</summary>
+    public int ForecastSeconds { get; init; }
+
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
 

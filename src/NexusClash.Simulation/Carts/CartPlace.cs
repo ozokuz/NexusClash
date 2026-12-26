@@ -45,4 +45,7 @@ public enum CartActivity : byte
 
     /// <summary>It is broken.</summary>
     Broken = 9,
+
+    /// <summary>An enemy holds it up and takes what is on it.</summary>
+    HeldUp = 10,
 }

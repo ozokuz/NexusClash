@@ -57,8 +57,8 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
-                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
+                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
                     or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
@@ -68,6 +68,7 @@ public static class OrderRejectionText
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
+            OrderRejection.FriendlyTarget when kind == MatchOrderKind.PlayScheme => "Pick a rival, not your own Team",
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
             OrderRejection.StakeStillHeld => "That stake hasn't expired yet",
             OrderRejection.NeedsHq => "Needs a finished HQ",
@@ -128,7 +129,7 @@ public static class OrderRejectionText
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding
                 or MatchOrderKind.StartUpgrade => "Building not operational",
             OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
@@ -139,6 +140,8 @@ public static class OrderRejectionText
             OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
             OrderRejection.InvalidWaitingIndex => "Nothing waiting there",
             OrderRejection.QueueFull => "Production queue is full",
+            OrderRejection.AlreadySet when kind == MatchOrderKind.PlayScheme => "One like it works there already",
+            OrderRejection.AlreadySet when kind == MatchOrderKind.CoverBuilding => "It is Covered already",
             OrderRejection.AlreadySet => string.Empty,
             OrderRejection.AlreadyDeconstructing => AlreadyDeconstructing,
             OrderRejection.NotDeconstructing => NotDeconstructing,
@@ -155,6 +158,9 @@ public static class OrderRejectionText
             OrderRejection.OutOfCastRange => OutOfCastRange,
             OrderRejection.HeroNotAllowed => HeroNotAllowed,
             OrderRejection.InvalidChoice => "That ability doesn't offer that choice",
+            OrderRejection.NothingToAffect when kind == MatchOrderKind.OpenBooks => "Nobody writes anything bad about you now",
+            OrderRejection.NothingToAffect when kind == MatchOrderKind.PlayScheme => "Nothing here for that Scheme",
+            OrderRejection.NothingToAffect when kind == MatchOrderKind.CoverBuilding => "The shock does nothing to that building",
             OrderRejection.NothingToAffect => "Nothing here for that ability",
             OrderRejection.NothingToSwingTo => NothingToSwingTo,
             OrderRejection.TargetInFlight => "Nothing can hit it in the air",
@@ -189,6 +195,35 @@ public static class OrderRejectionText
             OrderRejection.IsBranch => "A Branch can't do that",
             OrderRejection.NoPartner => "No partner to send that to",
             OrderRejection.CannotSendInFinalCall => "A Side in a Final Call can't send anything away",
+            OrderRejection.SchemeGone => "Somebody else was faster: that Scheme is sold",
+            OrderRejection.PocketFull => "You can't hold more Schemes: use one first",
+            OrderRejection.SchemeNotHeld => "You don't have that Scheme any more",
+            OrderRejection.BuildingHitLately => "That building was hit a short time ago",
+            OrderRejection.SideHitLately => "That Side got the same Scheme a short time ago",
+            OrderRejection.TellGone => "Nothing to find there any more",
+            OrderRejection.GoodHitLately => "Somebody moved the price of that Good a short time ago",
+            OrderRejection.NewsHolds => "You find nothing wrong with that news",
+            OrderRejection.GroundTaken => "Too close to another gate, or to one of a short time ago",
+            OrderRejection.NotOnAWay => "Nobody can walk there",
+            OrderRejection.SharesClosed => "Nobody can trade in Shares of that Side now",
+            OrderRejection.CrewHeld => "Nobody of the crew leaves while the work has stopped",
+            OrderRejection.AuctionOver => "That auction is over",
+            OrderRejection.Outbid => "Somebody else was faster: look at the bid now",
+            OrderRejection.AlreadyLeading => "Your Team leads already",
+            OrderRejection.NotYourPatent => "That Patent isn't yours any more",
+            OrderRejection.PatentLicensed => "That Patent has a licence: end it first",
+            OrderRejection.LicenceForRivalsOnly => "That Side can't have a licence from you",
+            OrderRejection.LicenceTooDear => "A licence can't cost that much",
+            OrderRejection.LicenceGone => "That licence isn't there any more",
+            OrderRejection.NoForecast => "There is no forecast to go by",
+            OrderRejection.AlreadyRead => "You have read it already",
+            OrderRejection.NoSuchPatent => "None of your Patents lets you do that",
+            OrderRejection.AlreadyNamed => "The Good is named, for good",
+            OrderRejection.NamingWait => "Wait before you name another one",
+            OrderRejection.NotARawResource => "Name a Raw resource",
+            OrderRejection.NoMoreBuildings => "That Patent runs no more factories: choose another one out first",
+            OrderRejection.RunsByItself => "Nobody works there: it runs by itself",
+            OrderRejection.CannotFold => "That building can't be folded",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             OrderRejection.CannotCarry => CannotCarry,
             OrderRejection.NothingToCarry => "Nothing to fetch for it",
@@ -237,8 +272,8 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
-            or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
+            or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         _ => "Cannot command enemy Units",
     };

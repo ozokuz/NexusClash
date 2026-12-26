@@ -25,11 +25,17 @@ internal static class TestTiers
         TestMatches.SetGoods(match, SideId.Cyan, goods);
         if (fed)
         {
-            EntityId granary = match.AddBuilding(SideId.Cyan, new DefinitionId("granary"), new Vector3(-20f, 0f, -26f));
-            match.StageGoods(granary, StoreRole.Larder, [new GoodAmount(new DefinitionId("rations"), 40)]);
+            Feed(match);
         }
 
         return match;
+    }
+
+    /// <summary>Puts up a Granary with 40 meals, which no Bill asks for.</summary>
+    public static void Feed(Match match)
+    {
+        EntityId granary = match.AddBuilding(SideId.Cyan, new DefinitionId("granary"), new Vector3(-20f, 0f, -26f));
+        match.StageGoods(granary, StoreRole.Larder, [new GoodAmount(new DefinitionId("rations"), 40)]);
     }
 
     /// <summary>What Cyan has besides the meals in its Granary, which nobody ate yet.</summary>

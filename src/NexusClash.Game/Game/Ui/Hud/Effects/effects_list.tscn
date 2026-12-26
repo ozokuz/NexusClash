@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="panel"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Effects/EffectsListView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Effects/effect_row.tscn" id="row"]
+
+[node name="EffectsList" instance=ExtResource("panel")]
+visible = false
+custom_minimum_size = Vector2(430, 0)
+offset_left = 393.0
+offset_top = 64.0
+offset_right = 393.0
+offset_bottom = 64.0
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 3
+
+[node name="List" type="GridContainer" parent="Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 1
+columns = 2
+
+[node name="EffectsLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_list")]
+script = ExtResource("view")
+_panel = NodePath("..")
+_list = NodePath("../Margin/Content/List")
+_rowScene = ExtResource("row")

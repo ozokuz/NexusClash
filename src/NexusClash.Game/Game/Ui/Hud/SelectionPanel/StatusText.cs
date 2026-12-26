@@ -233,6 +233,10 @@ public static class StatusText
     /// <summary>"Land 40% tired" for a field that isn't rested; empty for any other building.</summary>
     public static string Land(float? tiredness) => tiredness is > 0f and float tired ? $"Land {Mathf.CeilToInt(tired * 100f)}% tired" : string.Empty;
 
+    /// <summary>"Folded up, opens in 12 s" for a building that moves; empty for any other. One that waits for people to go away has no time left.</summary>
+    public static string Folded(FoldingView? folding) => folding is null ? string.Empty
+        : folding.SecondsLeft > 0f ? $"Folded up, opens in {Mathf.CeilToInt(folding.SecondsLeft)} s" : "Folded up, somebody is in the way";
+
     /// <summary>"Leaves in 12 s" for a building that stands only for a while; empty for any other.</summary>
     public static string LeavesIn(float? seconds) => seconds is float left ? $"Leaves in {Mathf.CeilToInt(left)} s" : string.Empty;
 

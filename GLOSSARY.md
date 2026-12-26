@@ -311,15 +311,23 @@ _Avoid_: Geyser, gas node
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that.
 
 **Pile**:
-An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
+An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from. In a **Match mode** without a **Stockpile** most Piles are **Crates**.
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
+**Crate**:
+A **Pile** in a **Match mode** without a **Stockpile**: **Goods** that fell out of a building, a **Cart** or somebody's hands. A destroyed building or Cart leaves a part of what it held; a building taken down and whoever dies carrying something leave all of it. **Haulers** fetch those in their **Depot circle** by themselves, and any **Worker** or fighter of any **Side** takes an armful by **Order**. What nobody takes is gone after a while.
+_Avoid_: Loot, drop
+
+**Raid**:
+Fighters sent to **Steal** in a **Match mode** without a **Stockpile**, where every one of them can. Each takes one armful from a tray, a **Depot**, a **Waste heap** or a **Cart** of an enemy, or a **Crate**, and brings it to the nearest Depot of its own **Side** by itself, slower than it came. It doesn't go back for more. The owner's **Team** is warned when a robbery begins.
+_Avoid_: Theft, heist; attack (that is meant to destroy)
+
 **Steal**:
-A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat.
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat. Without a **Stockpile** it is the Order for a **Raid**, and only a **Unit** that lives by stealing goes again and again.
 _Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
 
 **Stolen Goods**:
-**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one.
+**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one. In a **Match mode** without a **Stockpile** they stay what they are, and fall as a **Crate** when the Unit dies.
 _Avoid_: Loot, plunder, booty, cargo (when meaning Goods that were stolen)
 
 **Scrap**:
@@ -399,6 +407,106 @@ _Avoid_: Auto-trade, limit order, rule
 **Ticker**:
 The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, and every **Loan**, naming nobody but the reader, and every trade in **Shares** and what becomes of each **Contract**, naming who did it. A **Side** with a **Broker's Office** and a **Spectator** see every name. It also announces each **Trader**.
 _Avoid_: Log, feed, notifications
+
+**Back Market**:
+The stall beside the **Exchange** that sells **Schemes**, a few at a time and the same to every **Side**. One that is bought is replaced after a while. The Side with the highest **Worth** pays more and the one with the lowest pays less. The **Ticker** says which Scheme was sold and never to whom.
+_Avoid_: Black market, shop
+
+**Scheme**:
+Something a **Side** buys at the **Back Market** and uses once, by an **Order**: on a building (**Strike**, **Watchman**), on a **Good** (**False Shortage**, **Phantom Ship**), on a rival (**Planted Rumour**, **Leaked Books**, **Inspector**), on a **Stake** or a **Construction site** (**Forged Claim**), on a place on the **Map** (**Toll Gate**), on any Side (**Lost Paperwork**) or for itself (**Straw Buyer**, **Paid-up Policy**, **Lights On**, **Open Day**). A Side holds only a few, and only a **Spectator** sees whose they are. What one makes players see can be false, but nobody ever trades at a false price. What was bought while a Scheme or a shock moved its price is sold for no more than it cost. Most leave a **Tell**; those a Side plays openly leave none. A building or a Good that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
+_Avoid_: Card (when meaning only these), trick, **Ability** (that is a **Hero**'s)
+
+**Tell**:
+The trace a **Scheme** leaves, such as a brazier by the door, straw at the **Exchange** or a mistake in the news on the **Ticker**. A click on it has the sender **Exposed**, once. The victim can do that, or any rival of the sender where nobody was hit more than others. Nobody is told that news has a Tell: they have to look.
+_Avoid_: Clue, evidence, hint
+
+**Exposed**:
+Said of the **Side** that used a **Scheme** when somebody found its **Tell** in time, or a **Watchman** caught it. Everyone reads its name on the **Ticker**, and it pays the finder what the Scheme had cost, on **Debt** if it must. The Scheme goes on, unless a Watchman stopped it.
+_Avoid_: Caught, revealed
+
+**Strike**:
+A **Scheme** that stops one building of a rival that makes something. Its **Crew** stays outside until the time is up or the victim pays them. Its **Tell** stands there before the work stops.
+_Avoid_: Attack, sabotage
+
+**Watchman**:
+A **Scheme** that guards one's own building and those of the same **Team** touching it, **Construction sites** too, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
+_Avoid_: Guard, shield
+
+**False Shortage**:
+A **Scheme** that hides much of one **Good**'s Shelf, so that it costs more for everyone. The hidden part can't be bought until it is "found", and then the Good is a little cheaper for a moment. Its **Tell** is a pile of painted crates at the **Exchange**.
+_Avoid_: Corner, hoarding
+
+**Phantom Ship**:
+A **Scheme** that announces a **Trader** who never comes, which makes one **Good** cheaper for everyone, and dearer for a moment afterwards. Its **Tell** is in that news: there is no landing.
+_Avoid_: Fake Trader
+
+**Planted Rumour**:
+A **Scheme** that has a paper write that a rival is in trouble. Its **Shares** cost less for everyone, but its **Worth** stays, and one bought then brings only that part of its price when it is sold. The rival can end it by opening its books: everyone reads its **Stockpile** for a while. Its **Tell** is the date of the paper, and only that rival can find it.
+_Avoid_: Slander
+
+**Leaked Books**:
+A **Scheme** with which a **Side** reads a rival's **Credits**, **Stockpile**, automatic lines and Schemes for a while. Its **Tell** is a reading lamp at the rival's **HQ**.
+_Avoid_: Spying, hacking
+
+**Straw Buyer**:
+A **Scheme** that has a gentleman do the next few trades for a **Side**. Nobody can read whose they are, not even with a **Broker's Office**, and **Shares** he buys show as his until the last trade. Its **Tell** is straw at the **Exchange** for a while after each one.
+_Avoid_: Proxy, alias
+
+**Forged Claim**:
+A **Scheme** that puts a second **Stake** beside a rival's, or by its **Construction site**. No work starts or goes on there, and nobody can pull the real Stake out, until the time is up or one of the victim's **Workers** or **Heroes** has stood there long enough to read the false one aloud. A Hero is faster. Its **Tell** is that second Stake.
+_Avoid_: Fake Claim, false deed
+
+**Toll Gate**:
+A **Scheme** that puts a barrier on a way. All **Freight** that passes it costs more, and the sender gets the difference. **Units** walk through it, so it closes no way. A Worker or a Hero of any rival who stands there long enough opens it for everyone. The keeper beside it is its **Tell**.
+_Avoid_: Barrier, roadblock, tax
+
+**Inspector**:
+A **Scheme** that sends somebody to a rival's **HQ**, who takes one of the Schemes held there. Everyone reads on the **Ticker** which it was. When there is none the sender pays the rival. The rival sees the Inspector coming, which is its **Tell**, and can use its Schemes before.
+_Avoid_: Auditor, police
+
+**Lost Paperwork**:
+A **Scheme** that stops all trade in the **Shares** of one **Side**, also the sender's own, for a short time. A **Final Call** on that Side stands still meanwhile. Everyone sees the closed window at the **Exchange**.
+_Avoid_: Freeze, suspension
+
+**Paid-up Policy**:
+A **Scheme** that insures a **Side** for some minutes: the first time a rival's Scheme or a **Shock** closes one of its buildings it gets **Credits**, never more than the policy and that Scheme cost together. Everyone can read the brass plate at its **HQ**.
+_Avoid_: Insurance (as a name)
+
+**Lights On**:
+A **Scheme** with which a **Side** has one of its own buildings work faster for a while and then close for a shorter one. Everyone who has found the building sees its lamps.
+_Avoid_: Overtime, double shift
+
+**Open Day**:
+A **Scheme** that makes a **Side**'s own **Shares** dearer for everyone while all its buildings work slower. Whoever sells one meanwhile gets the usual price from the bank and the rest from that Side.
+_Avoid_: Party, festival
+
+**Auction House**:
+The hall beside the **Exchange** that sells one lot after the other at times everyone knows: a **Patent**, and at some of them a **Claim** after it. Everyone sees the next lots. Bids are open and rise by steps, and each late one adds time for the next. The leading **Side** can't spend what it bid. The winner pays, on **Debt** if it must; half of it leaves the match, and the Sides of other **Teams** share the rest.
+_Avoid_: Shop, bidding war
+
+**Patent**:
+A technology that only one **Side** owns, bought at the **Auction House**. It changes a rule for that Side and its **Branches** for as long as it is theirs. Everyone sees whose it is. It goes to the buyer when the Side is bought. A match never sells one that nobody in it could use. Some ask their owner to choose buildings or name a **Good**.
+_Avoid_: Upgrade, research, card (when meaning only these)
+
+**Licence**:
+Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. When either wants no more of it, it works until the next payment would be due. It also ends when it isn't paid, and at once when either Side of it is bought.
+_Avoid_: Rent, lease, **Loan** (that is of **Goods**)
+
+**Shock**:
+Weather of an **Environment** that hits the whole Market for a short time: some **Goods** come in slower or not at all, and prices move. Everyone gets a **Forecast** of it. It is **mild** or **hard**, and nobody is told which before it hits, except a **Side** that paid to read the Forecast. Two are never on at once, and none comes near the **Closing Bell**.
+_Avoid_: Event, disaster, Storm, hazard
+
+**Forecast**:
+The news of the next **Shock**: which one, and when it hits, but not how strong it is. A **Side** can pay **Credits** to read the strength. Everyone sees that it paid, not what it read.
+_Avoid_: Omen, warning, prediction
+
+**Cover**:
+What a **Side** pays a few **Goods** for to have one of its buildings work through the current or the next **Shock**. Everyone who sees the building sees it. It is gone when that Shock ends.
+_Avoid_: Shield, shelter, protection
+
+**Weather Vane**:
+A building with one **Worker** inside that gives its **Side** and its **Branches** each **Forecast** earlier than the others get it. Nobody else is told that they have it.
+_Avoid_: Weather station, radar, tower
 
 **Contract**:
 An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.

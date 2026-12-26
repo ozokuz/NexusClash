@@ -85,7 +85,7 @@ public sealed partial class Match
             return room;
         }
 
-        if (!HasSiteBills && !Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
+        if (!HasSiteBills && !ChargeForBuilding(side, GoodsContext.At(check.Position), record.Cost))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -94,7 +94,8 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
-        BuildOverStakes(side, site.NavFootprint);
+        NoteBuiltIn(side, site.Id, HasSiteBills ? [] : record.Cost);
+        BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
@@ -274,7 +275,8 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building)
+            && !IsHeld(building.Id))
         {
             if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {
@@ -299,8 +301,7 @@ public sealed partial class Match
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);
-            TickUpgrade(building);
-            TickHomeUpgrade(building);
+            TickClosed(building);
         }
 
         if (!building.IsDamaged)
@@ -341,6 +342,7 @@ public sealed partial class Match
             }
 
             _buildingsById.Remove(building.Id);
+            _sales?.ForgetBuilt(building.Id);
             if (building.IsDestroyed)
             {
                 LeaveWreckOf(building);
@@ -349,6 +351,7 @@ public sealed partial class Match
         }
 
         ForgetBuildingIndex(isChanged: kept < _buildings.Count);
+        DropFoldsOfLostBuildings();
         _buildings.RemoveRange(kept, _buildings.Count - kept);
         // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together, and Deposits that came back enter it.
         Pathfinder.ApplyChanges();
@@ -465,7 +468,6 @@ public sealed partial class Match
         }
 
         NoteHqStands(building);
-
         BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         return building;
@@ -473,8 +475,8 @@ public sealed partial class Match
 
     private void CompleteDeconstruct(BuildingState building)
     {
+        Remove(building); // Before the refund, which would else go into stores that are about to close.
         Refund(building, Definitions.Rules.DeconstructRefundFraction);
-        Remove(building);
     }
 
     private void Remove(BuildingState building)

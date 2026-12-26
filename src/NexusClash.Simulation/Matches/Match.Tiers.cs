@@ -164,6 +164,16 @@ public sealed partial class Match
         }
     }
 
+    /// <summary><paramref name="building"/> is about to go to another Side. A main HQ opens and lets go of its Bill first, which goes into its Depot and along with it, and its old Side falls back as if it was lost.</summary>
+    private void LeaveTier(BuildingState building)
+    {
+        if (TierStateOf(building.Side) is SideTier state && state.Hq == building.Id)
+        {
+            CancelUpgradeOf(state);
+            NoteTierLost(building);
+        }
+    }
+
     /// <summary>The main HQs that everyone sees through the Fog of war.</summary>
     internal IEnumerable<BuildingState> LandmarkHqs()
     {

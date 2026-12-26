@@ -1,8 +1,13 @@
+using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 
@@ -10,14 +15,17 @@ namespace NexusClash.Systems.Lan;
 
 /// <summary>
 /// The "short-economy" two-process scenario: the Host picks Short Economy with a short match length and turns the Traders off, which the Guest sees in
-/// Match setup. The Guest sells some Wood on the Market and both play until the Closing Bell, see the result, and are back in Match setup with the same settings.
+/// Match setup. The Guest sells some Wood on the Market and reads the Host's books with a Scheme, the Host finds the Tell and exposes the Guest, and the Guest bids at the
+/// first auction. The Host plays the time in between faster. Both see the result at the Closing Bell, and are back in Match setup with the same settings.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver
 {
-    private const int ShortEconomySeconds = 12;
+    private const int ShortEconomySeconds = 345;
+    private const float ShortEconomyHaste = 15f;
     private const int ShortEconomySale = 10;
 
     private static readonly DefinitionId _shortEconomy = new("short_economy");
+    private static readonly DefinitionId _leakedBooks = new("leaked_books");
 
     private long _creditsBefore;
 
@@ -46,6 +54,9 @@ public sealed partial class LanLoopbackTestDriver
         return match;
     }
 
+    private static bool IsExposed(MatchController match) =>
+        match.LastView?.Market?.Ticker.OfType<SenderExposed>().Any(news => news.Side == SideId.Orange) == true;
+
     private void TickShortEconomyHost()
     {
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
@@ -56,22 +67,41 @@ public sealed partial class LanLoopbackTestDriver
             title.MatchSetup.EconomyRows.TradersRow.Toggle.InvokeClick();
             AdvanceStep(1);
         }
-        else if (_step == 1 && !TryStartFromMatchSetup() && RunningShortEconomy() != null)
+        else if (_step == 1 && !TryStartFromMatchSetup() && RunningShortEconomy() is { } match)
         {
+            // What the Back Market sells is random.
+            match.Simulation!.GiveScheme(SideId.Orange, _leakedBooks);
             AdvanceStep(2);
         }
-        else if (_step == 2 && IsOnShortEconomyResult())
+        else if (_step == 2 && RunningShortEconomy() is { LastView: { } view } read && view.Tells.FirstOrDefault(tell => tell.Scheme == _leakedBooks) is TellView tell)
         {
-            GD.Print("[LanLoopback:Host] The Closing Bell ended the match.");
+            if (tell.Sender != null)
+            {
+                Fail($"The Tell names {tell.Sender} before anybody looked into it.");
+                return;
+            }
+
+            read.Submit(MatchOrder.ExposeScheme(SideId.Cyan, tell.Id));
             AdvanceStep(3);
         }
-        else if (_step == 3 && _stepElapsed > 2f)
+        else if (_step == 3 && RunningShortEconomy() is { } played)
+        {
+            // Quickly to the auction, and once the Guest leads it, to the Closing Bell.
+            AuctionView? auction = played.LastView!.AuctionHouse?.Current;
+            played.SimulationSpeed = !IsExposed(played) || (auction != null && auction.Leader != SideId.Orange) ? 1f : ShortEconomyHaste;
+        }
+        else if (_step == 3 && IsOnShortEconomyResult())
+        {
+            GD.Print("[LanLoopback:Host] Exposed the Guest, and the Closing Bell ended the match.");
+            AdvanceStep(4);
+        }
+        else if (_step == 4 && _stepElapsed > 2f)
         {
             // The Guest has seen its own result screen by now.
             MatchFlowController.Find(this)?.BackToMatchSetup();
-            AdvanceStep(4);
+            AdvanceStep(5);
         }
-        else if (_step == 4 && title is { IsMatchSetupOpen: true } && LanSession.From(this) is { Phase: LanSessionPhase.InMatchSetup, HasGuest: true })
+        else if (_step == 5 && title is { IsMatchSetupOpen: true } && LanSession.From(this) is { Phase: LanSessionPhase.InMatchSetup, HasGuest: true })
         {
             if (!IsShortEconomyAsChosen(title.MatchSetup.Settings))
             {
@@ -79,9 +109,9 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            AdvanceStep(5);
+            AdvanceStep(6);
         }
-        else if (_step == 5 && _stepElapsed > 2.5f)
+        else if (_step == 6 && _stepElapsed > 2.5f)
         {
             Pass("Host played Short Economy to the Closing Bell and is back in Match setup with its settings.");
         }
@@ -110,20 +140,44 @@ public sealed partial class LanLoopbackTestDriver
             nav.Hud.Market.GoodPanel.Trade(-ShortEconomySale);
             AdvanceStep(3);
         }
-        else if (_step == 3 && IsOnShortEconomyResult())
+        else if (_step == 3 && RunningShortEconomy() is { LastView: { } view } holder && view.SideOf(SideId.Orange) is { Books: { } now, Pocket: { } pocket }
+            && now.Credits.Hundredths > _creditsBefore && pocket.Held.Contains(_leakedBooks))
         {
-            if (MatchController.FindFor(this)?.LastView?.SideOf(SideId.Orange)?.Books is not { } after || after.Credits.Hundredths <= _creditsBefore)
+            GD.Print("[LanLoopback:Guest] Sold Wood, and plays a Scheme on the Host.");
+            HumanPlayerInput input = ((NavSceneRoot)GetTree().CurrentScene).PlayerInput;
+            input.AimScheme(_leakedBooks);
+            if (!input.ConfirmSchemeOnSide(SideId.Cyan))
             {
-                Fail("The Guest's sale brought it no Credits.");
+                Fail($"The Guest could not use its Scheme on {holder.OwnerOf(SideId.Cyan)}.");
                 return;
             }
 
-            GD.Print("[LanLoopback:Guest] Sold Wood, and saw the result at the Closing Bell.");
             AdvanceStep(4);
         }
-        else if (_step == 4 && isShown && LanSession.From(this)?.Phase == LanSessionPhase.InMatchSetup)
+        else if (_step == 4 && RunningShortEconomy() is { } found && IsExposed(found))
         {
-            Pass("Guest saw the Host's settings, sold Wood, played to the Closing Bell and followed the Host back to Match setup.");
+            GD.Print("[LanLoopback:Guest] Was exposed.");
+            AdvanceStep(5);
+        }
+        else if (_step == 5 && RunningShortEconomy() is { } bidding && AuctionBar.BidIn(bidding) != null)
+        {
+            ((NavSceneRoot)GetTree().CurrentScene).Hud!.Deals.Refresh();
+            ((NavSceneRoot)GetTree().CurrentScene).Hud!.Deals.AuctionBar.BidButton.InvokeClick();
+            AdvanceStep(6);
+        }
+        else if (_step == 6 && RunningShortEconomy() is { } bid && bid.LastView!.AuctionHouse?.Current?.Leader == SideId.Orange)
+        {
+            GD.Print("[LanLoopback:Guest] Leads the first auction.");
+            AdvanceStep(7);
+        }
+        else if (_step == 7 && IsOnShortEconomyResult())
+        {
+            GD.Print("[LanLoopback:Guest] Saw the result at the Closing Bell.");
+            AdvanceStep(8);
+        }
+        else if (_step == 8 && isShown && LanSession.From(this)?.Phase == LanSessionPhase.InMatchSetup)
+        {
+            Pass("Guest saw the Host's settings, sold Wood, played a Scheme, was exposed, led an auction, played to the Closing Bell and followed the Host back to Match setup.");
         }
     }
 }

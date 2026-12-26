@@ -61,11 +61,12 @@ public static partial class Observer
         foreach (SideId each in MatchFormats.Sides(format))
         {
             bool mine = Mine(each);
+            bool readsBooks = mine || match.ReadsBooksOf(seat!.Value, each);
             sides.Add(new SideView(
                 each, match.TeamOf(each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
-                mine || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                readsBooks || match.HasOpenBooks(each) || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.HeardUnitCapOf(each),
                 mine ? HeroOf(match, each) : null,
@@ -73,12 +74,13 @@ public static partial class Observer
             {
                 Owner = match.IsBranch(each) ? match.OwnerOf(each) : null,
                 RuleStates = RuleStatesOf(match, each, side, mine),
-                Books = mine ? BooksViewOf(match, each) : null,
+                Books = readsBooks ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
-                Shares = SharesViewOf(match, each, trader),
+                Shares = SharesViewOf(match, each, trader, Mine),
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
-                MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
+                Pocket = readsBooks ? PocketViewOf(match, each) : null,
+                MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
             });
@@ -113,7 +115,7 @@ public static partial class Observer
                 unit.Conditions.SightLimit)
             {
                 Goal = unit.Neutral?.Goal.Kind,
-                Load = match.Stores != null && unit.Gathering is { HasCargo: true, CargoType: DefinitionId carried } hands ? new GoodAmount(carried, hands.CargoAmount) : null,
+                Load = match.Stores == null ? null : LoadOf(unit),
             });
         }
 
@@ -146,7 +148,8 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    UpgradeOf(building))
+                    UpgradeOf(match, building),
+                    FoldingOf(match, building, team))
                 {
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
@@ -220,7 +223,136 @@ public static partial class Observer
             Fences = FencesOf(match, seat),
             Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
             Buyouts = BuyoutsOf(match),
+            BackMarket = BackMarketOf(match),
+            Cards = CardsOf(match, side, seat),
+            Tells = TellsOf(match, seat),
+            AuctionHouse = AuctionHouseOf(match, seat),
+            Shocks = ShocksOf(match, seat),
         };
+    }
+
+    private static List<TickEvent> Filter(
+        IEnumerable<TickEvent> events,
+        Viewer viewer,
+        MatchView? before,
+        int epoch,
+        System.Func<EntityId, bool> seesNow,
+        System.Func<Vector3, bool> seesPlace,
+        System.Func<SideId, bool> isTeam,
+        System.Func<EntityId, SideId?> sideOf)
+    {
+        System.ArgumentNullException.ThrowIfNull(events);
+        List<TickEvent> visible = new();
+        if (viewer.IsSpectator)
+        {
+            visible.AddRange(events);
+            return visible;
+        }
+
+        bool Saw(EntityId id) => !id.IsNone && (seesNow(id) || (before != null && before.Epoch == epoch && before.Sees(id)));
+        foreach (TickEvent tickEvent in events)
+        {
+            switch (tickEvent)
+            {
+                case ShotFired shot:
+                    if (Saw(shot.Shooter))
+                    {
+                        visible.Add(Saw(shot.Target) ? shot : IntoTheFog(shot));
+                    }
+                    else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
+                    {
+                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result, shot.BlastRadius));
+                    }
+
+                    break;
+                case EntityDamaged damaged:
+                    if (Saw(damaged.Target))
+                    {
+                        visible.Add(damaged.Source.IsNone || Saw(damaged.Source) ? damaged : damaged with { Source = EntityId.None });
+                    }
+
+                    break;
+                case EntityDestroyed destroyed:
+                    // Its own Team's Units die inside buildings too, where no view lists them.
+                    if (Saw(destroyed.Entity) || isTeam(destroyed.Side))
+                    {
+                        visible.Add(destroyed);
+                    }
+
+                    break;
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver:
+                    if (isTeam(tickEvent.Side))
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case GoodsStolen or BatchSpoiled:
+                    // A Stockpile is private, so not even an ally hears of it.
+                    if (tickEvent.Side == viewer.Side)
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case BuildingExploded exploded:
+                    if (isTeam(exploded.Side) || Saw(exploded.Building))
+                    {
+                        visible.Add(exploded);
+                    }
+
+                    break;
+                case AccumulatorBurst or BuildingBurned:
+                    if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case AbilityBlast blast:
+                    if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
+                    {
+                        visible.Add(isTeam(blast.Side) || Saw(blast.Caster) ? blast : blast with { Caster = EntityId.None, From = blast.Position });
+                    }
+
+                    break;
+                case ConstructionFinished finished:
+                    if (isTeam(finished.Side) || Saw(finished.Building))
+                    {
+                        visible.Add(finished);
+                    }
+
+                    break;
+                case AbilityCast cast:
+                    if (isTeam(cast.Side) || (!cast.IsSecret && Saw(cast.Caster)))
+                    {
+                        // Where it was cast shows only with what it was cast on.
+                        visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)
+                            ? cast
+                            : cast with { Target = EntityId.None, Point = cast.Position });
+                    }
+
+                    break;
+                default:
+                    // Defeats, the bells of an upgrade and the match's end are public.
+                    visible.Add(tickEvent);
+                    break;
+            }
+        }
+
+        return visible;
+    }
+
+    /// <summary>
+    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
+    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
+    /// </summary>
+    private static ShotFired IntoTheFog(ShotFired shot)
+    {
+        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
+        float length = SimMath.Length(flat);
+        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
+        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>

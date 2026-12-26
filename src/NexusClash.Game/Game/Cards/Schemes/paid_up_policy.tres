@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/paid_up_policy.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/paid_up_policy_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/InsureClosingsDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+Credits = 180
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "paid_up_policy"
+DisplayName = "Paid-up Policy"
+Description = "For {Seconds} seconds you are insured: the first time a rival's Scheme or a shock closes one of your buildings, you get {Effects.0.Credits} Credits."
+StatusText = "Insured"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 4
+Effects = [SubResource("effect_1")]
+Seconds = 300
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 100
+Tell = 5
+Answer = "Everybody can read the brass plate at your HQ, and rivals can leave your buildings alone until it has run out."

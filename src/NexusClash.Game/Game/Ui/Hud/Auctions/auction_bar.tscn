@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Auctions/AuctionBar.cs" id="bar"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/licence_row.tscn" id="licence"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/naming_bar.tscn" id="naming"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/patent_button.tscn" id="patent"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/claim.svg" id="claim"]
+
+[node name="AuctionBar" type="VBoxContainer" node_paths=PackedStringArray("_icon", "_lotText", "_timeText", "_bidButton", "_patentRow", "_patents", "_licence", "_naming")]
+visible = false
+custom_minimum_size = Vector2(240, 0)
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("bar")
+_icon = NodePath("LotRow/Mask/Icon")
+_lotText = NodePath("LotRow/Text")
+_timeText = NodePath("LotRow/Time")
+_bidButton = NodePath("LotRow/Bid")
+_patentRow = NodePath("PatentRow")
+_patents = NodePath("PatentRow/Patents")
+_licence = NodePath("Licence")
+_naming = NodePath("Naming")
+_claimIcon = ExtResource("claim")
+_patentScene = ExtResource("patent")
+
+[node name="LotRow" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Mask" type="Panel" parent="LotRow"]
+clip_children = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"AbilityIconMask"
+
+[node name="Icon" type="TextureRect" parent="LotRow/Mask"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="LotRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"SmallBoldLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Time" type="Label" parent="LotRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Bid" parent="LotRow" instance=ExtResource("btn")]
+visible = false
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="LotRow/Bid/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="PatentRow" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="PatentRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Patents"
+
+[node name="Patents" type="HBoxContainer" parent="PatentRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Licence" parent="." instance=ExtResource("licence")]
+layout_mode = 2
+
+[node name="Naming" parent="." instance=ExtResource("naming")]
+layout_mode = 2
+
+[connection signal="pressed" from="LotRow/Bid" to="." method="OnBidPressed"]
+
+[editable path="LotRow/Bid"]

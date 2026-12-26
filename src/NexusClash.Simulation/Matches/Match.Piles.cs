@@ -26,6 +26,7 @@ public sealed partial class Match
     {
         GroundPile pile = new(AllocateId(), Definitions.GetGood(good).Id, position with { Y = GroundHeightAt(position) }, SimMath.Max(1, amount), seconds);
         _piles.Add(pile);
+        _stores?.Note(GoodsFlow.Deposited, [new GoodAmount(pile.Good, pile.Amount)]);
         return pile.Id;
     }
 
@@ -76,6 +77,7 @@ public sealed partial class Match
             return;
         }
 
+        _stores?.Note(GoodsFlow.Deposited, [new GoodAmount(good, amount)]);
         if (_piles.Find(pile => pile.Good == good && pile.Position == at && pile.SecondsLeft >= seconds) is GroundPile fresh)
         {
             fresh.Add(amount);
@@ -134,6 +136,10 @@ public sealed partial class Match
         foreach (GroundPile pile in _piles)
         {
             pile.Tick(TickRate.TickSeconds);
+            if (pile.IsGone && pile.Amount > 0)
+            {
+                _stores?.Note(GoodsFlow.LostOnGround, [new GoodAmount(pile.Good, pile.Amount)]);
+            }
         }
 
         _piles.RemoveAll(static pile => pile.IsGone);

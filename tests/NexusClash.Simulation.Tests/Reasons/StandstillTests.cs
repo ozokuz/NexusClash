@@ -65,6 +65,7 @@ public sealed class StandstillTests
         Match match = TestColonies.Begin(haulers: 0, tier: LongTiers.Outpost);
         EntityId hq = TestColonies.HqOf(match);
         TestMatches.SetGoods(match, SideId.Cyan, TestTiers.SettlementGoods);
+        TestTiers.Feed(match);
         Assert.Null(Why(match, hq));
 
         TestTiers.Start(match);

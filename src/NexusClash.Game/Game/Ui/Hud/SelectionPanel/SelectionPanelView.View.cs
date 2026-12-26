@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
@@ -40,6 +41,8 @@ public sealed partial class SelectionPanelView
                 _crankBar.Clear();
                 _landBar.Clear();
                 _neighbourhoodBar.Clear();
+                _cardBar.Clear();
+                _coverBar.Clear();
                 _recipeList.Clear();
                 _paidArrivalBar.Clear();
                 _storeBar.Clear();
@@ -62,6 +65,7 @@ public sealed partial class SelectionPanelView
             {
                 AddDetailsLine(StatusText.Switching(building.Switching, _match?.Definitions, Goods));
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.Folded(building.Folding));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
@@ -75,6 +79,8 @@ public sealed partial class SelectionPanelView
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _cardBar.Refresh(building, _match);
+            _coverBar.Refresh(building, _match);
             _neighbourhoodBar.Refresh(building, _match);
             _landBar.Refresh(building, _match);
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -97,6 +103,8 @@ public sealed partial class SelectionPanelView
         _crankBar.Clear();
         _landBar.Clear();
         _neighbourhoodBar.Clear();
+        _cardBar.Clear();
+        _coverBar.Clear();
         _recipeList.Clear();
         _paidArrivalBar.Clear();
         _storeBar.Clear();
@@ -196,7 +204,7 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions is MatchDefinitions definitions && ModeRules is MatchModeRecord mode
-                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode))]
+                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => definitions.AsUpgraded(SideCards.RecipeFor(view, mode.Economy, building.Side, recipe), building.WorkingUpgrade, mode))]
                 : [];
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
