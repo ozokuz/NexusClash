@@ -138,7 +138,7 @@ public sealed class PackTests
         }
     }
 
-    /// <summary>Whoever its Faction is, a new shooter, a new melee fighter and a Hero find what they fire and eat in the stores of their HQ. The Clankers eat nothing.</summary>
+    /// <summary>Whoever its Faction is, a new shooter, a new melee fighter and a Hero find what they fire and eat in the stores of their HQ. The Clankers eat nothing, and go on for as long as their batteries last.</summary>
     [Theory]
     [MemberData(nameof(ShippedFactionIds))]
     public void FightersAndHeroesOfEveryFactionFillUpAtTheirHq(string id)
@@ -158,7 +158,9 @@ public sealed class PackTests
             .Select((unit, i) => match.SpawnUnit(SideId.Cyan, unit.Id, beside + new Vector3((i % 4) * 1.5f, 0f, (i / 4) * 1.5f)))];
 
         Assert.True(TestMatches.RunUntil(match, () => units.All(unit => match.IsSupplied(match.GetUnit(unit))), 60f));
-        Assert.All(units, unit => Assert.Equal(food != null, match.SecondsOfSupplyOf(match.GetUnit(unit)) != null));
+        Assert.All(units.Select(match.GetUnit), unit => Assert.Equal(
+            unit.Battery != null ? (int)unit.Battery.SecondsLeft : food != null ? unit.Pack!.TicksOfFood / TickRate.TicksPerSecond : null,
+            match.SecondsOfSupplyOf(unit)));
     }
 
     public static TheoryData<string> ShippedFactionIds() => [.. ShippedDefinitions.Create().Factions.Select(faction => faction.Id.Value)];

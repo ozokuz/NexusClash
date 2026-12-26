@@ -12,6 +12,9 @@ namespace NexusClash.Simulation.Views;
 /// <summary>What a viewer knows of where a Unit is going: the way it walks, its current Order and those queued.</summary>
 public static partial class Observer
 {
+    private static bool IsTeam(Match match, SideId? viewer, SideId owner) =>
+        viewer == null || match.AreAllies(viewer.Value, owner);
+
     private static RouteView RouteOf(Match match, UnitState unit, SideId? viewer)
     {
         Vector3? destination = unit.Mover.IsMoving ? unit.Mover.Destination : null;
@@ -33,6 +36,11 @@ public static partial class Observer
         if (unit.Escort is { IsUnderWay: true } escort)
         {
             return new RoutePoint(MatchOrderKind.AttackMove, escort.Point);
+        }
+
+        if (BatteryPointOf(match, unit, viewer) is RoutePoint atBattery)
+        {
+            return atBattery;
         }
 
         if (StakePointOf(match, unit) is RoutePoint atStake)

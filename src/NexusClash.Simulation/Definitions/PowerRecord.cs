@@ -74,4 +74,7 @@ public sealed record FactionPowerRecord
 
     /// <summary>The Accumulator its Sides place instead of the one everyone else has; null when they place that.</summary>
     public DefinitionId? Accumulator { get; init; }
+
+    /// <summary>The Charging Station its Sides may place in a Match mode with batteries; null for a Faction that needs none.</summary>
+    public DefinitionId? ChargingStation { get; init; }
 }

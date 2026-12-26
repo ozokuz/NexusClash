@@ -155,6 +155,13 @@ public static class MatchStaging
         match.RedrawStaged();
     }
 
+    /// <summary>Leaves <paramref name="unit"/> of <paramref name="match"/> so many thousandths of its battery; with 0 it goes flat in the next tick.</summary>
+    public static void SetBattery(MatchController match, EntityId unit, int perMille)
+    {
+        SimulationOf(match).SetBattery(unit, perMille);
+        match.RedrawStaged();
+    }
+
     /// <summary>Gives Worker <paramref name="unit"/> <paramref name="amount"/> of <paramref name="cargo"/> to carry.</summary>
     public static void SetCargo(Unit unit, DefinitionId cargo, int amount)
     {

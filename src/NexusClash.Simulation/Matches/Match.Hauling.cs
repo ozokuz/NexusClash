@@ -67,7 +67,7 @@ public sealed partial class Match
         List<(float Distance, UnitState Unit)> idle = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.Side == depot.Side && unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true, TicksToRest: 0 } && _stores!.DepotOfHauler(unit.Id).IsNone && IsUnitIdle(unit.Id))
+            if (unit.Side == depot.Side && unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true, TicksToRest: 0 } && !IsAboutToCharge(unit) && _stores!.DepotOfHauler(unit.Id).IsNone && IsUnitIdle(unit.Id))
             {
                 float distance = Movement.UnitMover.FlatDistance(unit.Position, depot.Position);
                 if (distance <= reach)

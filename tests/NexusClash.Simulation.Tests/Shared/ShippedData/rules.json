@@ -839,6 +839,18 @@
       "DepthCells": 2,
       "DepotRoom": 80,
       "IsFrontDepot": true
+    },
+    {
+      "Id": "charging_station",
+      "Buildable": true,
+      "Cost": { "metal": 10, "stone": 5 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "Power": { "Uses": { "Amount": 10, "Circuit": "Vital" } },
+      "Charging": { "Pads": 2, "Seconds": 30, "PadSpacing": 2.4 }
     }
   ],
   "Recipes": [
@@ -2413,6 +2425,17 @@
         "BurningWaste": "sawdust",
         "FireRadius": 2,
         "FireDamage": 80
+      },
+      "Batteries": {
+        "LowPerMille": 200,
+        "UrgentPerMille": 100,
+        "LoadFactor": 2,
+        "GiftPerMille": 100,
+        "LookSeconds": 5,
+        "PushSeconds": 10,
+        "CarrySpeed": 0.5,
+        "Prize": { "metal": 2, "parts": 1 },
+        "DetourFactor": 1.5
       },
       "Supply": {
         "Meals": 2,

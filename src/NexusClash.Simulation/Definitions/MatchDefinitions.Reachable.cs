@@ -30,7 +30,7 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
-        MatchDefinitions played = PlayedIn(chosen);
+        MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen);
         return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id));
     }
 
@@ -99,6 +99,11 @@ public sealed partial class MatchDefinitions
             chosen = chosen with { Workshops = workshops with { Tools = OnlyIfThere(workshops.Tools), BurningWaste = OnlyIfThere(workshops.BurningWaste) } };
         }
 
+        if (chosen.Batteries is BatteriesRecord batteries)
+        {
+            chosen = chosen with { Batteries = batteries with { Prize = [.. batteries.Prize.Where(amount => reach.Goods.Contains(amount.Good))] } };
+        }
+
         if (chosen.Supply is SupplyRecord supply)
         {
             chosen = chosen with { Supply = supply with { MendGoods = [.. supply.MendGoods.Where(reach.Goods.Contains)] } };
@@ -132,6 +137,7 @@ public sealed partial class MatchDefinitions
         Carts = null,
         Power = null,
         Workshops = null,
+        Batteries = null,
         Supply = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };

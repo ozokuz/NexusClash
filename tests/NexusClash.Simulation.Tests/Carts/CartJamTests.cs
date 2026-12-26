@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Carts;
@@ -17,8 +18,8 @@ public sealed class CartJamTests
     private const int Carts = 72;
 
     /// <summary>
-    /// Every minute something arrives, and no Cart is given up, while Carts break on the ring, lose their Workers and signs at crossings
-    /// change. <paramref name="seed"/> says which and when.
+    /// Every minute something arrives, and no Cart is given up, while Carts break on the ring, lose their Workers, whoever pulls them goes flat on
+    /// the road and signs at crossings change. <paramref name="seed"/> says which and when.
     /// </summary>
     [Theory]
     [InlineData(1, 60f)]
@@ -34,6 +35,7 @@ public sealed class CartJamTests
     {
         Match match = TestCarts.Ring(Carts, patience);
         System.Random random = new(seed);
+        System.Random flats = new(seed);
         int most = 0;
         for (int minute = 0; minute < minutes; minute++)
         {
@@ -43,6 +45,7 @@ public sealed class CartJamTests
                 if (tick % (10 * TickRate.TicksPerSecond) == 0)
                 {
                     Disturb(match, random);
+                    Flatten(match, flats);
                 }
 
                 int before = TestCarts.DeliveredBy(match);
@@ -56,6 +59,7 @@ public sealed class CartJamTests
 
         Assert.True(most < 4 * 60 * TickRate.TicksPerSecond, $"A Cart stood still for {most / TickRate.TicksPerSecond} s.");
         Assert.DoesNotContain(match.Fleet!.Carts, cart => cart.Activity == CartActivity.NoRoad);
+        Assert.Contains(match.Units, unit => unit.IsFlat);
     }
 
     private static void Disturb(Match match, System.Random random)
@@ -74,6 +78,22 @@ public sealed class CartJamTests
                 (int x, int z) = TestRoads.CellOf(match, match.Roads.CenterOf(crossings[random.Next(crossings.Length)]));
                 match.Submit(SideId.Cyan, MatchOrder.SetRightOfWay(SideId.Cyan, new BuildPlacement(x, z), random.Next(3) switch { 0 => null, 1 => true, _ => false }));
                 break;
+        }
+    }
+
+    /// <summary>Whoever pulls a Cart on the road goes flat there now and then, and another comes for it. All others stay full, as there is nowhere to charge so many.</summary>
+    private static void Flatten(Match match, System.Random random)
+    {
+        foreach (UnitState unit in match.Units.Where(unit => !unit.IsFlat))
+        {
+            TestBatteries.SetCharge(match, unit.Id, 1000);
+        }
+
+        CartState cart = match.Fleet!.Carts[random.Next(match.Fleet.Carts.Count)];
+        if (cart is { IsHarnessed: true, IsOnRoad: true })
+        {
+            TestBatteries.SetCharge(match, cart.Puller, 0);
+            TestColonies.WorkerBeside(match, match.Fleet.Lines[random.Next(match.Fleet.Lines.Count)].From, new Vector3(0f, 0f, 4f));
         }
     }
 

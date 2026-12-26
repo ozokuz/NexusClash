@@ -150,6 +150,11 @@ internal static class LineReasons
             return new Answer(new ReasonStep(ReasonKind.CartFindsNoRoad, EntityId.None) { Place = cart.Position });
         }
 
+        if (cart.Waited > TickRate.TicksPerSecond && BatteryReasons.InTheWay(search, cart) is Answer robot)
+        {
+            return robot;
+        }
+
         if (cart.Waited < JamTicks)
         {
             return null;
