@@ -48,6 +48,7 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_storm", "4 Sides of 80 Units and 15 Carts in a Storm that finds everybody outside", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Storm);
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
+        yield return Long("long_4_research", "long_4_power, with every Side studying and using what it knows", MatchFormat.FreeForAllFour, full with { HasPower = true, HasResearch = true });
         yield return Long("long_3", "3 Sides of 80 Units and 15 Carts", MatchFormat.FreeForAllThree, full);
         yield return Long("long_3_battle", "3 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllThree, full with { IsBattle = true });
         yield return Long("long_2", "2 Sides of 80 Units and 15 Carts", MatchFormat.OneVsOne, full);

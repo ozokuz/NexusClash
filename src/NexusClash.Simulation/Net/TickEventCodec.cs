@@ -61,6 +61,8 @@ public static class TickEventCodec
         TechnologyFinished = 100,
         StudyBegan = 101,
         StudiesLost = 102,
+        BreakthroughMade = 103,
+        HearsayGained = 104,
         PitFellIn = 105,
         DriveInDanger = 106,
         PostTaken = 107,
@@ -203,6 +205,13 @@ public static class TickEventCodec
                 break;
             case StudiesLost lost:
                 writer.Write(lost.Count);
+                break;
+            case BreakthroughMade broken:
+                writer.Write(broken.Technology);
+                break;
+            case HearsayGained heard:
+                writer.Write(heard.Technology);
+                writer.Write((byte)heard.From);
                 break;
             case PitFellIn fell:
                 writer.Write(fell.Pit);
@@ -363,6 +372,8 @@ public static class TickEventCodec
             Kind.TechnologyFinished => new TechnologyFinished(tick, side, position, reader.ReadOptionalDefinitionId(), reader.ReadEnum<Definitions.ResearchBranch>(), reader.ReadInt32(), reader.ReadBool()),
             Kind.StudyBegan => new StudyBegan(tick, side, position, reader.ReadDefinitionId()),
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
+            Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
+            Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
@@ -423,6 +434,8 @@ public static class TickEventCodec
         TechnologyFinished => Kind.TechnologyFinished,
         StudyBegan => Kind.StudyBegan,
         StudiesLost => Kind.StudiesLost,
+        BreakthroughMade => Kind.BreakthroughMade,
+        HearsayGained => Kind.HearsayGained,
         PitFellIn => Kind.PitFellIn,
         DriveInDanger => Kind.DriveInDanger,
         PostTaken => Kind.PostTaken,

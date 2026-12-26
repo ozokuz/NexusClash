@@ -30,6 +30,9 @@ internal sealed record LargeLongMatchSize
 
     /// <summary>True when every fighter attacks towards the middle of the Map; else they stand by their HQ.</summary>
     public bool IsBattle { get; init; }
+
+    /// <summary>True when every Side studies and works in all the ways that research opens. Its Study Hall needs power.</summary>
+    public bool HasResearch { get; init; }
 }
 
 /// <summary>
@@ -37,7 +40,7 @@ internal sealed record LargeLongMatchSize
 /// each Side's Units haul for its HQ and Depots, which have room and Goods without end, a few gather and the others fight.
 /// Carts bring Goods from the HQ to every Depot and others back.
 /// </summary>
-internal static class LargeLongMatch
+internal static partial class LargeLongMatch
 {
     public static readonly DefinitionId Mode = new("long_combined");
     public static readonly DefinitionId Forest = new("forest_world");
@@ -76,7 +79,8 @@ internal static class LargeLongMatch
                 .WithUnits(side, StageScenarios.CombatRobot, (size.Units / 2) - Gatherers)
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
                 .WithStep(match => AddHaulers(match, side, size.Units / 2))
-                .WithStep(match => AddCarts(match, side, size.Carts)))
+                .WithStep(match => AddCarts(match, side, size.Carts))
+                .WithStep(match => AddResearch(match, side, size.HasResearch)))
             .WithDriver(() => new Traffic(size));
     }
 

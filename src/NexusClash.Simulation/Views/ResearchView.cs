@@ -29,6 +29,45 @@ public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known,
 {
     /// <summary>True when it has used its Rush Order in this Weather cycle.</summary>
     public bool HasRushed { get; init; }
+
+    /// <summary>Those it has its Breakthrough for.</summary>
+    public TechnologySet Broken { get; init; }
+
+    /// <summary>Those it can never learn, as it went the other way at a fork.</summary>
+    public TechnologySet OutOfReach { get; init; }
+
+    /// <summary>What there is to say of single technologies. One that costs what the tree says, whose first deed counts and that nothing has happened for isn't listed (<see cref="Of"/>).</summary>
+    public ValueList<TechnologyNoteView> Notes { get; init; } = [];
+
+    /// <summary>What the Side knows of technology <paramref name="number"/> of its <paramref name="tree"/>.</summary>
+    public TechnologyNoteView Of(ResearchTree tree, int number)
+    {
+        foreach (TechnologyNoteView note in Notes)
+        {
+            if (note.Technology == number)
+            {
+                return note;
+            }
+        }
+
+        return TechnologyNoteView.Untouched(tree, number);
+    }
+}
+
+/// <summary>What a technology costs a Side now, and what makes it cheaper.</summary>
+/// <param name="Price">The Knowledge it takes in all.</param>
+/// <param name="Deed">The number of the deed that brings the Breakthrough here, of those the technology has (<see cref="TechnologyRecord.Breakthrough"/>); null when none can be done.</param>
+/// <param name="Progress">How far the Side is with it, up to <see cref="DeedRecord.Goal"/>.</param>
+/// <param name="HeardFrom">From how many Sides it has Hearsay of it.</param>
+/// <param name="SecondsWatched">For how long it has something of it in Current sight that it has no Hearsay from yet.</param>
+public sealed record TechnologyNoteView(int Technology, int Price, int? Deed, int Progress, int HeardFrom, int SecondsWatched)
+{
+    /// <summary>One that nothing has happened for.</summary>
+    public static TechnologyNoteView Untouched(ResearchTree tree, int number)
+    {
+        System.ArgumentNullException.ThrowIfNull(tree);
+        return new(number, tree[number].Knowledge, tree[number].Breakthrough.Count > 0 ? 0 : null, 0, 0, 0);
+    }
 }
 
 /// <summary>A technology a Side has begun.</summary>

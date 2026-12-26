@@ -4,6 +4,16 @@
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/every_hand_carries.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/CarryAlongDefinition.cs" id="3"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/LimitCartsDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have {Amount} different Workers deliver a load within {Seconds} seconds"
+Kind = 12
+Amount = 10
+Tally = 2
+Span = 1
+Seconds = 60
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -25,4 +35,5 @@ Tier = 1
 Knowledge = 45
 Goods = Dictionary[String, int]({"tools": 4})
 Needs = PackedStringArray("waystations")
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1"), SubResource("effect_2")]

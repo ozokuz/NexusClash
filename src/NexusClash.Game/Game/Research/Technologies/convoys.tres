@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/convoys.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Lose the load of {Amount} Carts to robbers"
+Kind = 11
+Amount = 2
+Tally = 2
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -15,8 +23,10 @@ ForkPartner = "every_hand_carries"
 DisplayName = "Convoys"
 Description = "The Carts of a line can leave together when the clock strikes, up to six, at full speed on any road, and your fighters can walk along."
 Icon = ExtResource("2")
+Branch = 1
 Tier = 1
 Knowledge = 45
 Goods = Dictionary[String, int]({"tools": 4})
 Needs = PackedStringArray("waystations")
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

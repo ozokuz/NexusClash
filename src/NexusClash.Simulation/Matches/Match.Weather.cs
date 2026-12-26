@@ -155,6 +155,7 @@ public sealed partial class Match
                 _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count));
             }
 
+            EndStormOfDeeds(side);
             SoundAllClear(side, own);
             EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();

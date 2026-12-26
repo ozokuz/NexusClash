@@ -734,6 +734,12 @@ public enum OrderRejection : ushort
     /// <summary>A technology the Side doesn't know opens it.</summary>
     NeedsTechnology = 705,
 
+    /// <summary>The Side has begun with the other way at the fork, or with one that closed what this needs. It never can.</summary>
+    OtherWayTaken = 706,
+
+    /// <summary>The Side means to go the other way at the fork: that one is in its queue.</summary>
+    OtherWayQueued = 707,
+
     /// <summary>One crew can't serve both buildings: they are too far apart, one makes nothing, or only one takes people.</summary>
     CannotShareCrew = 710,
 

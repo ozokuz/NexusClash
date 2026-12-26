@@ -6,6 +6,8 @@ namespace NexusClash.Simulation.Net;
 /// <summary>Research on the wire, by the numbers of the technologies. One byte stands for a Side in a mode without it.</summary>
 public static partial class MatchViewCodec
 {
+    private const byte NoDeed = byte.MaxValue;
+
     private static void WriteResearch(PacketWriter writer, ResearchView? research)
     {
         writer.Write(research != null);
@@ -35,6 +37,19 @@ public static partial class MatchViewCodec
             writer.Write(study.IsOpen);
             writer.Write(study.PerMinute);
         }
+
+        writer.Write(notes.Broken.Bits);
+        writer.Write(notes.OutOfReach.Bits);
+        writer.WriteCount(notes.Notes.Count);
+        foreach (TechnologyNoteView note in notes.Notes)
+        {
+            writer.Write((byte)note.Technology);
+            writer.Write((ushort)note.Price);
+            writer.Write((byte)(note.Deed ?? NoDeed));
+            writer.Write((ushort)note.Progress);
+            writer.Write((byte)note.HeardFrom);
+            writer.Write((byte)SimMath.Min(byte.MaxValue, note.SecondsWatched));
+        }
     }
 
     private static ResearchView? ReadResearch(PacketReader reader)
@@ -60,7 +75,15 @@ public static partial class MatchViewCodec
             studies[i] = new StudyView(reader.ReadByte(), reader.ReadSingle(), reader.ReadEntityId(), reader.ReadBool(), reader.ReadSingle());
         }
 
-        return research with { Notes = new ResearchNotesView(shown, known, queue, [.. studies]) { HasRushed = hasRushed } };
+        var broken = new TechnologySet(reader.ReadUInt64());
+        var outOfReach = new TechnologySet(reader.ReadUInt64());
+        var notes = new TechnologyNoteView[reader.ReadCount()];
+        for (int i = 0; i < notes.Length; i++)
+        {
+            notes[i] = new TechnologyNoteView(reader.ReadByte(), reader.ReadUInt16(), reader.ReadByte() is not NoDeed and byte deed ? deed : null, reader.ReadUInt16(), reader.ReadByte(), reader.ReadByte());
+        }
+
+        return research with { Notes = new ResearchNotesView(shown, known, queue, [.. studies]) { HasRushed = hasRushed, Broken = broken, OutOfReach = outOfReach, Notes = [.. notes] } };
     }
 
     private static void WriteNumbers(PacketWriter writer, ValueList<int> numbers)

@@ -95,6 +95,8 @@ public sealed partial class Match
             BuildOpeningPosts();
         }
 
+        StartCountingDeeds();
+
         // A view taken before the first tick shows what each Team sees from the start.
         Fog.Refresh();
     }

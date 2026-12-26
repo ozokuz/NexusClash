@@ -3,6 +3,12 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/boiler_houses.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Lose a building to fire or to an explosion of its own"
+Kind = 4
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -19,4 +25,5 @@ Tier = 1
 Knowledge = 45
 Goods = Dictionary[String, int]({"tools": 4})
 Needs = PackedStringArray("swing_crews")
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

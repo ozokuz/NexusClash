@@ -2927,14 +2927,59 @@
       },
       "Research": {
         "Technologies": [
-          { "Id": "swing_crews", "Knowledge": 20, "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }] },
-          { "Id": "second_seam", "Knowledge": 20, "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }] },
+          {
+            "Id": "second_seam",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "EmptyDeposit",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }]
+          },
+          {
+            "Id": "swing_crews",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "StandWithoutGoods",
+                "Amount": 3,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }]
+          },
           {
             "Id": "wind_and_water",
             "Tier": 1,
             "Knowledge": 45,
             "Goods": { "tools": 4 },
             "Needs": ["swing_crews"],
+            "ForkPartner": "boiler_houses",
+            "Breakthrough": [
+              {
+                "Kind": "WorkWithoutGenerators",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 300,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["great_wheel"] }]
           },
           {
@@ -2943,26 +2988,77 @@
             "Knowledge": 45,
             "Goods": { "tools": 4 },
             "Needs": ["swing_crews"],
+            "ForkPartner": "wind_and_water",
+            "Breakthrough": [
+              {
+                "Kind": "LoseToFire",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["boiler_house"] }]
           },
           {
             "Id": "waystations",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "CarryFar",
+                "Amount": 50,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
           },
           {
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadedCart",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
           },
           {
             "Id": "convoys",
+            "Branch": "Logistics",
             "Tier": 1,
             "Knowledge": 45,
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
+            "ForkPartner": "every_hand_carries",
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadToRobbers",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
           },
           {
@@ -2971,6 +3067,19 @@
             "Knowledge": 45,
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
+            "ForkPartner": "convoys",
+            "Breakthrough": [
+              {
+                "Kind": "BringLoad",
+                "Amount": 10,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 60,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
           },
           {
@@ -2980,6 +3089,18 @@
             "Knowledge": 100,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["waystations"],
+            "Breakthrough": [
+              {
+                "Kind": "HoldGoods",
+                "Amount": 10,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
           },
           {
@@ -2989,10 +3110,26 @@
             "Knowledge": 200,
             "Goods": { "instruments": 4 },
             "Needs": ["common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "BuildQuickly",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Within",
+                "Seconds": 180,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
           }
         ],
-        "AnnouncedFromTier": 3
+        "AnnouncedFromTier": 3,
+        "BreakthroughPerMille": 500,
+        "Hearsay": { "Seconds": 60, "PerMille": 250, "Sides": 2 },
+        "OldAfterTiers": 2,
+        "OldSpeedPerMille": 2000
       },
       "Weather": {
         "CalmSeconds": 360,

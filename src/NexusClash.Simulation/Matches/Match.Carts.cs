@@ -414,6 +414,7 @@ public sealed partial class Match
     private void LoseCart(CartFleet fleet, CartState cart, SideId? by = null)
     {
         NoteLostOnTheWay(cart, cart.Amount, by);
+        NoteCartLost(cart, by);
         fleet.Stores.Cancel(cart.Id);
         if (cart.Load is GoodAmount load)
         {

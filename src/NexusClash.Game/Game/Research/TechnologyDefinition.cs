@@ -37,6 +37,9 @@ public sealed partial class TechnologyDefinition : Resource
     /// <summary>The id of the other way at a fork, which names this one too; empty for none.</summary>
     [Export] public string ForkPartner { get; set; } = string.Empty;
 
+    /// <summary>The deeds for its Breakthrough. The first that this world, Map and Faction allow counts, and the others are for where that one can't be done.</summary>
+    [Export] public DeedDefinition[] Breakthrough { get; set; } = [];
+
     [Export] public CardEffectDefinition[] Effects { get; set; } = [];
 
     /// <summary>For a Faction's own technology, which of its places it fills.</summary>
@@ -57,6 +60,7 @@ public sealed partial class TechnologyDefinition : Resource
         Goods = AuthoredGoods.ToAmounts(Goods),
         Needs = AuthoredIds.ToIds(Needs),
         ForkPartner = AuthoredGoods.ToOptionalId(ForkPartner),
+        Breakthrough = [.. Array.ConvertAll(Breakthrough, deed => deed.ToRecord())],
         Effects = [.. Array.ConvertAll(Effects, effect => effect.ToRecord())],
         Place = Place,
         Swaps = AuthoredGoods.ToOptionalId(Swaps),

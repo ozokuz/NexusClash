@@ -20,7 +20,8 @@ public sealed partial class ResearchScreen
 
     /// <summary>
     /// What <paramref name="key"/> does here; false when it is no key of the screen's. K opens and closes it. While it is open every other key is its own, or one would give Orders to
-    /// Units nobody sees: the arrows pick a technology, Enter studies it, Space queues it, Shift with left and right moves it in the queue, H goes to the next hall and Tab to the next Side.
+    /// Units nobody sees: the arrows pick a technology, Enter studies it, Space queues it, Shift with left and right moves it in the queue, H goes to the next hall and Tab to the next Side. While the screen asks
+    /// about a fork, Enter is the yes, and Space and Escape are the no.
     /// </summary>
     public bool HandleKey(Key key, bool shiftHeld = false, bool isEcho = false)
     {
@@ -64,7 +65,7 @@ public sealed partial class ResearchScreen
             case Key.Tab when !isEcho:
                 ShowNextSide();
                 break;
-            case Key.Escape:
+            case Key.Escape when !SayNo():
                 Close();
                 break;
         }

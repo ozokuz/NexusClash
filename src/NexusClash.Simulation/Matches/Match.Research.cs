@@ -42,8 +42,8 @@ public sealed partial class Match
         return shown.Shown;
     }
 
-    /// <summary>The Knowledge <paramref name="side"/> needs of <paramref name="technology"/>. Whatever makes one cheaper for a Side belongs here.</summary>
-    internal float KnowledgeFor(SideId side, int technology) => ResearchOf(side)!.Tree[technology].Knowledge;
+    /// <summary>The Knowledge <paramref name="side"/> needs of <paramref name="technology"/>. Whatever makes one cheaper for a Side is in its <see cref="SideResearch"/>.</summary>
+    internal float KnowledgeFor(SideId side, int technology) => ResearchOf(side)!.PriceOf(technology);
 
     /// <summary>Lets <paramref name="side"/> know <paramref name="technologies"/> at once, without anybody hearing of it: how a test, a Scenario or a screenshot stages a colony.</summary>
     public void StageTechnologies(SideId side, params IReadOnlyList<DefinitionId> technologies)
@@ -89,6 +89,7 @@ public sealed partial class Match
             return;
         }
 
+        LookForDeeds();
         foreach (BuildingState building in _buildings)
         {
             if (Definitions.GetBuilding(building.Definition).Study is not StudyRecord place || !building.IsStanding || ResearchOf(building.Side) is not SideResearch research
@@ -97,7 +98,7 @@ public sealed partial class Match
                 continue;
             }
 
-            float speed = WorkSpeedOf(building);
+            float speed = StudySpeedOf(building, research, study.Technology);
             if (speed <= 0f)
             {
                 continue;
@@ -111,6 +112,14 @@ public sealed partial class Match
             }
         }
     }
+
+    /// <summary>How fast the crew of <paramref name="building"/> gets on with <paramref name="technology"/>, as a share of the usual: faster with what is old to its Side.</summary>
+    internal float StudySpeedOf(BuildingState building, SideResearch research, int technology) =>
+        WorkSpeedOf(building) * (IsOldTo(building.Side, research, technology) ? Mode.Research!.OldSpeedPerMille / 1000f : 1f);
+
+    /// <summary>True for a technology so many Tiers below <paramref name="side"/> that everybody has heard of it by now.</summary>
+    private bool IsOldTo(SideId side, SideResearch research, int technology) =>
+        Mode.Research!.OldAfterTiers is > 0 and int tiers && ProgressOf(side).Tier - research.Tree[technology].Tier >= tiers;
 
     private bool UseGoodsStudied(BuildingState building) =>
         GoodsStudiedAt(building) is not { IsEmpty: false } due || Goods.TryCharge(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.InTray }, due);
@@ -127,6 +136,7 @@ public sealed partial class Match
     private void Learn(SideId side, SideResearch research, int technology)
     {
         research.Learn(technology);
+        CloseOtherWay(side, research, technology);
         if (research.Tree.Announced.Contains(technology))
         {
             research.Heard = research.Heard.With(technology);
@@ -157,6 +167,7 @@ public sealed partial class Match
         {
             study = new Study { Technology = technology };
             research.Studies.Add(study);
+            CloseOtherWay(building.Side, research, technology);
         }
 
         BuildingState? before = study.IsOpen && study.Building != building.Id ? _buildingsById.GetValueOrDefault(study.Building) : null;
@@ -176,6 +187,19 @@ public sealed partial class Match
 
         return study;
     }
+
+    /// <summary>The first step on one way of a fork closes the other for good, and with it all that needs that one, also when what was begun is lost again.</summary>
+    private void CloseOtherWay(SideId side, SideResearch research, int technology)
+    {
+        if (research.Tree.OtherWayOf(technology) is int other && !research.Closed.Contains(other) && ShownTo(side).Contains(other))
+        {
+            research.Close(other);
+        }
+    }
+
+    /// <summary>What <paramref name="side"/> can never learn any more.</summary>
+    internal TechnologySet OutOfReachOf(SideId side) =>
+        ResearchOf(side) is SideResearch { Closed.IsEmpty: false } research ? research.Tree.OutOfReach(research.Closed, ShownTo(side)) : default;
 
     /// <summary>The crew of <paramref name="building"/> stops, and what it has learned stays there. With <paramref name="queued"/> its Side comes back to it first of all.</summary>
     private void CloseStudy(SideResearch research, BuildingState building, bool queued)
@@ -214,7 +238,13 @@ public sealed partial class Match
             return;
         }
 
+        List<Study> gone = research.Studies.FindAll(study => study.Building == building.Id);
         int lost = research.Studies.RemoveAll(study => study.Building == building.Id);
+        foreach (Study study in gone)
+        {
+            research.PriceAnew(study.Technology, Mode.Research!);
+        }
+
         if (!IsDefeated(building.Side))
         {
             _tickEvents.Add(new StudiesLost(_tick, building.Side, building.Position, lost));
@@ -227,5 +257,7 @@ public sealed partial class Match
         {
             research.Walk(walker);
         }
+
+        WalkLoads(walker);
     }
 }

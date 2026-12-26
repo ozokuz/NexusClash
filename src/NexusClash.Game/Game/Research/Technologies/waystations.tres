@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/waystations.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have one Worker carry one load across half the Map"
+Kind = 9
+Amount = 50
+Tally = 1
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -16,4 +24,5 @@ Description = "You can build Waystations: small roadside posts where haulers put
 Icon = ExtResource("2")
 Branch = 1
 Knowledge = 20
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

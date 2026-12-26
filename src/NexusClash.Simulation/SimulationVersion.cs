@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 131;
+    public const int Current = 133;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -129,5 +129,7 @@ public static class SimulationVersion
         "129: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
         "130: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew; a bad mood no longer sends Robots to charge early (#187)",
         "131: a Match mode may have research: the crew of a Study Hall turns time and Goods into Knowledge of one technology after another, which changes numbers the rules use or opens what a Side may build (#188)",
+        "132: Breakthroughs, Hearsay and what is two Tiers old make technologies cheaper, and a fork closes its other way (#189)",
+        "133: ten technologies of Industry and Logistics: crews shared by two workshops, pits over used-up Deposits, wheels and boilers that drive what is beside them, Waystations, Tracks, convoys, Workers who carry along, a Common Store and the Rush Order (#190)",
     ];
 }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Research;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -19,6 +20,7 @@ public static class ResearchText
         TechnologyState.Studied when status.Knowledge >= status.Price => "Studied to the end: it waits for its Goods",
         TechnologyState.Studied when status.PerMinute > 0f => $"Being studied, ready in about {Minutes((status.Price - status.Knowledge) / status.PerMinute)}",
         TechnologyState.Studied => "Nobody gets on with it now",
+        TechnologyState.Closed => ClosedText(tree, notes, status.Note.Technology, config),
         TechnologyState.NeedsTier => $"Needs {config.TierNameOf(side, technology.Tier)}",
         TechnologyState.NeedsOther => $"Needs {Names(tree, Numbers(tree.NeedsOf(tree.NumberOf(technology.Id) ?? 0, notes.Shown).Except(notes.Known)), config)}",
         _ when status.Place > 0 => $"{Ordinal(status.Place)} in the queue",
@@ -26,17 +28,58 @@ public static class ResearchText
         _ => "Ready to be studied",
     };
 
-    /// <summary>What a Study Hall does now, for its Info card.</summary>
-    public static string OfHall(StudyView? study, ResearchTree tree, MatchConfig config)
+    /// <summary>What a fork asks of whoever begins with <paramref name="number"/>, to follow what it needs; empty when there is none, or it is behind the Side.</summary>
+    public static string ForkOf(ResearchTree tree, ResearchNotesView notes, int number, MatchConfig config) =>
+        tree.OtherWayOf(number) is int other && notes.Shown.Contains(other) && !notes.OutOfReach.Contains(number) && !notes.OutOfReach.Contains(other)
+            ? $". A fork: you can have this or {config.TechnologyNameOf(tree[other].Id)}, never both" : string.Empty;
+
+    /// <summary>What makes a technology cheaper or faster for its Side, or did: its Breakthrough, Hearsay, and that it is old.</summary>
+    public static string CheaperBy(TechnologyStatus status, TechnologyRecord technology, TechnologyDefinition? authored, int tier, MatchConfig config)
     {
-        if (study == null)
+        if (status.State is TechnologyState.Known or TechnologyState.Closed || config.Research is not ResearchDefinition rules)
+        {
+            return string.Empty;
+        }
+
+        List<string> lines = [];
+        if (status.IsBroken)
+        {
+            lines.Add("You have its Breakthrough");
+        }
+        else if (status is { Goal: > 0, Note.Deed: int deed })
+        {
+            string text = authored != null && deed < authored.Breakthrough.Length ? authored.Breakthrough[deed].Describe() : string.Empty;
+            string done = technology.Breakthrough[deed].Span == DeedSpan.Held ? $"{status.Note.Progress} of {status.Goal} s" : $"{status.Note.Progress} of {status.Goal}";
+            lines.Add($"Breakthrough, {rules.BreakthroughPerMille / 10f:0.#}% off what is left to pay: {text} ({done})");
+        }
+
+        if (rules.Hearsay is HearsayDefinition hearsay && (status.Note.HeardFrom > 0 || status.Note.SecondsWatched > 0))
+        {
+            string heard = status.Note.HeardFrom > 0 ? $"Hearsay from {(status.Note.HeardFrom == 1 ? "another Side" : $"{status.Note.HeardFrom} Sides")}" : string.Empty;
+            string watched = status.Note.SecondsWatched > 0 ? $"{(heard.Length > 0 ? ", watching one more" : "Hearsay: watching what another Side has of it")} ({status.Note.SecondsWatched} of {hearsay.Seconds} s)" : string.Empty;
+            lines.Add(heard + watched);
+        }
+
+        if (rules.OldAfterTiers > 0 && tier - technology.Tier >= rules.OldAfterTiers)
+        {
+            lines.Add($"Old news to your colony: studied at {rules.OldSpeedPerMille / 1000f:0.#} times the pace");
+        }
+
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>What a Study Hall does now, for its Info card. <paramref name="notes"/> are those of its Side.</summary>
+    public static string OfHall(StudyView? study, ResearchTree tree, ResearchNotesView? notes, MatchConfig config)
+    {
+        if (study == null || notes == null)
         {
             return "Nothing to study: pick a technology";
         }
 
         TechnologyRecord technology = tree[study.Technology];
-        string name = $"{config.TechnologyNameOf(technology.Id)}: {Amount(study.Knowledge)} of {technology.Knowledge} Knowledge";
-        return study.Knowledge >= technology.Knowledge ? $"{name}, waits for its Goods"
+        int price = notes.Of(tree, study.Technology).Price;
+        string name = $"{config.TechnologyNameOf(technology.Id)}: {Amount(study.Knowledge)} of {price} Knowledge";
+        return study.Knowledge >= price ? $"{name}, waits for its Goods"
             : study.PerMinute > 0f ? $"{name}, {study.PerMinute:0.#} a minute"
             : $"{name}, stands still";
     }
@@ -48,6 +91,8 @@ public static class ResearchText
         TechnologyFinished { Technology: DefinitionId named } finished => $"{SideNames.Of(finished.Side)} has learned {config.TechnologyNameOf(named)}",
         TechnologyFinished finished => $"{SideNames.Of(finished.Side)} has learned something: {finished.Branch}, {config.TierNameOf(finished.Side, finished.Tier)}",
         StudyBegan began when !isMine => $"{SideNames.Of(began.Side)} has begun to study {config.TechnologyNameOf(began.Technology)}",
+        BreakthroughMade made => $"{(isMine ? "A Breakthrough" : $"{SideNames.Of(made.Side)} has a Breakthrough")}: {config.TechnologyNameOf(made.Technology)} costs {(isMine ? "you " : string.Empty)}less now",
+        HearsayGained gained when isMine => $"Hearsay from {SideNames.Of(gained.From)}: {config.TechnologyNameOf(gained.Technology)} costs you less now",
         PitFellIn when isMine => "Your Deep Pit has fallen in. Nobody can dig there again",
         PostTaken taken when isMine => $"{SideNames.Of(taken.By)} has taken one of your Waystations",
         PostTaken taken => $"{SideNames.Of(taken.By)} has taken a Waystation of {SideNames.Of(taken.Side)}",
@@ -76,6 +121,12 @@ public static class ResearchText
             }
         }
     }
+
+    /// <summary>Why a technology is closed: by the other way at its own fork, or as it needs one that is.</summary>
+    private static string ClosedText(ResearchTree tree, ResearchNotesView notes, int number, MatchConfig config) =>
+        tree.OtherWayOf(number) is int other && notes.Shown.Contains(other) && !notes.OutOfReach.Contains(other)
+            ? $"Closed for good: you went for {config.TechnologyNameOf(tree[other].Id)}"
+            : $"Closed for good: it needs {Names(tree, Numbers(tree.NeedsOf(number, notes.Shown).And(notes.OutOfReach)), config)}";
 
     /// <summary>Knowledge in whole points: one that lacks a bit isn't there yet.</summary>
     public static int Amount(float knowledge) => Mathf.FloorToInt(knowledge + 0.001f);

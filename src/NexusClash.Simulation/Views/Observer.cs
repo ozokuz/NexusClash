@@ -299,8 +299,8 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded:
-                    // A Stockpile is private and so is what a Side agrees with another, so not even an ally hears of it.
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained:
+                    // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
                         visible.Add(tickEvent);
@@ -394,18 +394,6 @@ public static partial class Observer
         }
 
         return visible;
-    }
-
-    /// <summary>
-    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
-    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
-    /// </summary>
-    private static ShotFired IntoTheFog(ShotFired shot)
-    {
-        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
-        float length = SimMath.Length(flat);
-        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
@@ -599,15 +587,5 @@ public static partial class Observer
         }
 
         return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : unit.TicksToRest > 0 ? UnitActivityKind.Resting : UnitActivityKind.Idle);
-    }
-
-    private static DefinitionId? DefinitionOf(Match match, EntityId id)
-    {
-        if (match.TryGetUnit(id, out UnitState unit))
-        {
-            return unit.Definition;
-        }
-
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Definition : null;
     }
 }

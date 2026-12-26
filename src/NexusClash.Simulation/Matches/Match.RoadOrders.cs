@@ -242,6 +242,11 @@ public sealed partial class Match
             return;
         }
 
+        if (plan.IsTearUp)
+        {
+            NoteRoadCut(roads, job.Cell, unit.Side);
+        }
+
         roads.FinishPlan(unit.Side, job.Cell, plan);
         roads.Set(job.Cell, plan.Becomes);
         GoOnWithRoads(roads, unit, job.Cell);

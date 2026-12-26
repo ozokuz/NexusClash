@@ -138,7 +138,7 @@ public sealed partial class Match
         unit.RepathCooldown = 0f;
         if (haul.IsPickedUp)
         {
-            PutDownCargo(stores, hands, haul);
+            PutDownCargo(stores, unit, hands, haul);
             return;
         }
 
