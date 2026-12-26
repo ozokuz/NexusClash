@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/TurnKeysDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/two_keys.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TwoKeys/vault.tscn" id="vault"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TwoKeys/key_post.tscn" id="key_post"]
+
+[sub_resource type="Resource" id="share"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Share"
+Text = "half of it each, if both share"
+Button = "Share"
+Hint = "Turns the key where one of yours stands, with the lever on share. Nobody sees the lever until the door opens. If the other grabs, you get {LeftForOther}."
+Value = 0
+Phase = 0
+
+[sub_resource type="Resource" id="grab"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Grab"
+Text = "all but {LeftForOther}, if they share"
+Button = "Grab"
+Hint = "Turns the key where one of yours stands, with the lever on grab. Nobody sees the lever until the door opens. If the other grabs too, you get {BothGrab} each and the door shuts on the rest."
+Value = 1
+Phase = 0
+
+[sub_resource type="Resource" id="vault"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("vault")
+Part = -1
+Nodes = Dictionary[String, Array]({"Door": Array[int]([0])})
+
+[sub_resource type="Resource" id="posts"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("key_post")
+Part = -2
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Apart = 20.0
+StonesRadius = 15.0
+WindowSeconds = 5
+Crates = Dictionary[String, int]({"parts": 4, "instruments": 2, "medicine": 3, "tools": 2, "jewels": 1, "engines": 1})
+Count = 6
+MoreEachTime = 2
+LeftForOther = 1
+BothGrab = 1
+PhaseTexts = PackedStringArray("two Teams, two keys, at once", "the door is open")
+PartNames = PackedStringArray("First lock", "Second lock")
+StateTexts = PackedStringArray("locked", "key turned")
+PointsText = "crates"
+SaidTexts = PackedStringArray("shared", "grabbed")
+Does = "wait at the lock"
+Answers = [SubResource("share"), SubResource("grab")]
+Looks = [SubResource("vault"), SubResource("posts")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "two_keys"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "Two Keys"
+RumourText = "A vault with two locks, {Contest.Apart} metres apart. White stones will stand round it: nobody fights inside."
+TaskText = "Send somebody to a lock. Two Teams have to turn a key each within {Contest.WindowSeconds} seconds. With your key you say in secret: share or grab."
+PrizeText = "{Contest.Count} crates: parts, instruments, medicine, tools, jewels, an engine. They lie at the locks, and somebody has to carry them out of the stones."
+NobodyText = "The vault stays shut, and comes back later with {Contest.MoreEachTime} more crates in it."
+ScoreText = "crates"
+NobodyCameText = "The door stayed shut."
+Kind = 3
+RumourSeconds = 60
+StaySeconds = 240
+Returns = 2
+Places = Array[int]([0, 2])
+RoughWorth = 450
+RoughWorkers = 2
+RoughCost = 0
+Contest = SubResource("contest")

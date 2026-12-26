@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.World.MapEvents;
@@ -12,7 +14,10 @@ public sealed partial class EventPlaces : Node3D
     [Export] private PackedScene _placeScene = null!;
     [Export] private PackedScene _rampScene = null!;
 
+    [Export] private PackedScene _ringScene = null!;
+
     private readonly List<EventPlace> _places = [];
+    private readonly Dictionary<System.Numerics.Vector3, StoneRing> _rings = [];
 
     /// <summary>The places drawn, numbered as <see cref="MapEventsView.Grounds"/>.</summary>
     public IReadOnlyList<EventPlace> Places => _places;
@@ -60,6 +65,30 @@ public sealed partial class EventPlaces : Node3D
             {
                 _places[i].ShowEvent(here, number, _matchController!);
             }
+        }
+
+        DrawRings(events.Open?.Rings ?? []);
+    }
+
+    /// <summary>White stones stay a while after their event, so they belong to no place.</summary>
+    private void DrawRings(ValueList<RingView> rings)
+    {
+        foreach (System.Numerics.Vector3 gone in _rings.Keys.Where(center => !rings.Any(ring => ring.Center == center)).ToArray())
+        {
+            _rings[gone].QueueFree();
+            _rings.Remove(gone);
+        }
+
+        foreach (RingView ring in rings.Where(ring => !ring.IsArena))
+        {
+            if (!_rings.TryGetValue(ring.Center, out StoneRing? stones))
+            {
+                stones = _ringScene.Instantiate<StoneRing>();
+                AddChild(stones);
+                _rings.Add(ring.Center, stones);
+            }
+
+            stones.Show(ring, _matchController!);
         }
     }
 }

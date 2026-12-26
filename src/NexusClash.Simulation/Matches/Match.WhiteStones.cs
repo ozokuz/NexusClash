@@ -14,6 +14,8 @@ public sealed partial class Match
     /// <summary>What Map events hold in open country; null in a match without that.</summary>
     private readonly LongEventState? _long;
 
+    internal LongEventState? LongEvents => _long;
+
     void IEventHost.PutRing(Vector3 center, float radius, bool isArena) => _long!.Rings.Add(new PeaceRing(_hosted!.Id, center, radius, 0, isArena));
 
     /// <summary>Marks who stands in a ring now, once in each tick after everybody walked. What it finds holds for the tick that follows.</summary>

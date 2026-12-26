@@ -22,8 +22,11 @@ public abstract record ContestRules
     /// <summary>The neutral Units it sends out, so that the match has them.</summary>
     internal virtual IEnumerable<DefinitionId> Walkers => [];
 
-    /// <summary>The Goods it gives or asks for by name, so that the match has them. An event whose Goods a world lacks doesn't come there.</summary>
+    /// <summary>The Goods it gives, so that the match has them.</summary>
     internal virtual IEnumerable<GoodAmount> Goods => [];
+
+    /// <summary>False when it asks for something that nobody has in a match with these <paramref name="goods"/>: then the event doesn't come there.</summary>
+    internal virtual bool CanBeMet(IReadOnlySet<DefinitionId> goods) => true;
 
     /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Claims: then the event isn't in its deck.</summary>
     internal virtual bool Suits(EconomyRecord economy) => true;

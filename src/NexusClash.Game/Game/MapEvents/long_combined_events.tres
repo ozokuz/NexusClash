@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="MapEventsDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventsDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/OpenCountryDefinition.cs" id="open_country"]
+[ext_resource type="Resource" path="res://Game/MapEvents/paymasters_wagon.tres" id="paymasters_wagon"]
+[ext_resource type="Resource" path="res://Game/MapEvents/two_keys.tres" id="two_keys"]
+
+[sub_resource type="Resource" id="open"]
+script = ExtResource("open_country")
+PrizeSeconds = 480.0
+TruceSeconds = 20.0
+StonesSeconds = 30.0
+MostCarts = 3
+BrokenPledgeRenown = 1
+
+[sub_resource type="Resource" id="for_everyone"]
+script = ExtResource("2")
+Use = "event_ground"
+Sharing = 0
+Sets = 3
+LeastSets = 1
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 200
+LeastWayPerMille = 250
+MostWayPerMille = 900
+LeastSpacing = 16
+
+[sub_resource type="Resource" id="one_per_pair"]
+script = ExtResource("2")
+Use = "event_ground"
+Sharing = 2
+Sets = 1
+LeastSets = 0
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 200
+LeastWayPerMille = 250
+MostWayPerMille = 900
+LeastSpacing = 16
+
+[resource]
+script = ExtResource("1")
+Grounds = [SubResource("for_everyone"), SubResource("one_per_pair")]
+Open = SubResource("open")
+FirstSeconds = 960
+EverySeconds = 600
+RareFirstSeconds = 960
+RareEverySeconds = 1200
+RestlessFirstSeconds = 360
+RestlessEverySeconds = 600
+FirstCycle = 2
+EveryCycles = 1
+RareFirstCycle = 2
+RareEveryCycles = 2
+RestlessFirstCycle = 1
+RestlessEveryCycles = 1
+DeckSize = 20
+QuietSeconds = 10
+SmallPrizePerMille = 1000
+LargePrizePerMille = 1000
+Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys")]

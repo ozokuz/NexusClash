@@ -88,7 +88,17 @@
     },
     { "Id": "auditor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
     { "Id": "surveyor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
-    { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.9 }
+    { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.9 },
+    { "Id": "pay_wagon", "MaxHp": 420, "Speed": 1.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.8 },
+    {
+      "Id": "pay_guard",
+      "MaxHp": 150,
+      "Speed": 3.2,
+      "SightRange": 6,
+      "Weapon": { "Damage": 11, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25,
+      "Height": 1.1
+    }
   ],
   "Buildings": [
     {
@@ -2471,9 +2481,9 @@
           "LeastGainPerMille": 100,
           "MostDetourPerMille": 50
         },
-        "Times": { "FirstSeconds": 240, "EverySeconds": 240 },
-        "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480 },
-        "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180 },
+        "Times": { "FirstSeconds": 240, "EverySeconds": 240, "FirstCycle": 0, "EveryCycles": 1 },
+        "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480, "FirstCycle": 0, "EveryCycles": 1 },
+        "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180, "FirstCycle": 0, "EveryCycles": 1 },
         "DeckSize": 20,
         "QuietSeconds": 10,
         "ClearBeforeBellSeconds": 60,
@@ -3789,6 +3799,87 @@
         "ReturnShare": 0.1,
         "GrownShare": 0.33,
         "SteadySeconds": 300
+      },
+      "Events": {
+        "Grounds": [
+          {
+            "Use": "event_ground",
+            "Sets": 3,
+            "LeastSets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 200,
+            "LeastWayPerMille": 250,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
+          },
+          {
+            "Use": "event_ground",
+            "Sharing": "OnePerPair",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 200,
+            "LeastWayPerMille": 250,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
+          }
+        ],
+        "Times": { "FirstSeconds": 960, "EverySeconds": 600, "FirstCycle": 2, "EveryCycles": 1 },
+        "RareTimes": { "FirstSeconds": 960, "EverySeconds": 1200, "FirstCycle": 2, "EveryCycles": 2 },
+        "RestlessTimes": { "FirstSeconds": 360, "EverySeconds": 600, "FirstCycle": 1, "EveryCycles": 1 },
+        "DeckSize": 20,
+        "QuietSeconds": 10,
+        "SmallPrizePerMille": 1000,
+        "LargePrizePerMille": 1000,
+        "Open": { "PrizeSeconds": 480, "TruceSeconds": 20, "StonesSeconds": 30, "MostCarts": 3, "BrokenPledgeRenown": 1 },
+        "Catalogue": [
+          {
+            "Id": "paymasters_wagon",
+            "Kind": "Force",
+            "RumourSeconds": 45,
+            "StaySeconds": 330,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "EscortWagons",
+              "Wagon": "pay_wagon",
+              "Guard": "pay_guard",
+              "Count": 3,
+              "GapSeconds": 45,
+              "Guards": 2,
+              "Near": 10,
+              "EscortRenown": 1,
+              "Tip": { "rations": 6, "parts": 1 },
+              "RobberRenown": 2,
+              "Chests": { "metal": 6, "parts": 3, "clothes": 2 }
+            },
+            "Unanswered": [{ "$type": "LeavePresents", "Presents": { "rations": 5 } }],
+            "RoughWorth": 500,
+            "RoughWorkers": 4,
+            "RoughCost": 60
+          },
+          {
+            "Id": "two_keys",
+            "Kind": "Shared",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Returns": 2,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "TurnKeys",
+              "Apart": 20,
+              "StonesRadius": 15,
+              "WindowSeconds": 5,
+              "Crates": { "parts": 4, "instruments": 2, "medicine": 3, "tools": 2, "jewels": 1, "engines": 1 },
+              "Count": 6,
+              "MoreEachTime": 2,
+              "LeftForOther": 1,
+              "BothGrab": 1
+            },
+            "RoughWorth": 450,
+            "RoughWorkers": 2
+          }
+        ]
       },
       "Glades": {
         "Sets": [

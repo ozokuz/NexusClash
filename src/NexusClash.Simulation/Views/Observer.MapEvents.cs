@@ -35,6 +35,10 @@ public static partial class Observer
             EventSeed = match.Outcome.IsOver ? match.Settings.EventSeed : null,
             SpareClaims = match.SpareClaims.Count,
             SpareClaimPrice = match.SpareClaims.Price,
+            Open = match.LongEvents is not LongEventState open ? null : new OpenCountryView(
+                [.. open.Rings.Select(ring => new RingView(ring.Center, ring.Radius, ring.IsArena, ring.Until == 0 ? 0f : SecondsUntil(match, ring.Until)))],
+                [.. open.Renown],
+                [.. open.Carts.Where(carts => seat is SideId player && match.Control.MayOrder(player, carts.Side)).Select(carts => new EventCartsView(carts.Side, carts.Event, carts.Good, carts.Count))]),
         };
     }
 

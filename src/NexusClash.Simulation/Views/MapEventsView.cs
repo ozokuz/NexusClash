@@ -28,7 +28,23 @@ public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<Event
 
     /// <summary>What one of the <see cref="SpareClaims"/> costs.</summary>
     public Credits SpareClaimPrice { get; init; }
+
+    /// <summary>What events have in open country; null in a mode without that.</summary>
+    public OpenCountryView? Open { get; init; }
 }
+
+/// <summary>Rings, Renown and Carts of Map events in open country.</summary>
+/// <param name="Rings">For everybody.</param>
+/// <param name="Renown">What each Side has by events, in the order of the Sides, for everybody.</param>
+/// <param name="Carts">What the viewer's own Carts bring; empty for a Spectator.</param>
+public sealed record OpenCountryView(ValueList<RingView> Rings, ValueList<int> Renown, ValueList<EventCartsView> Carts);
+
+/// <summary>White stones, among which nobody fights, or an arena.</summary>
+/// <param name="SecondsLeft">Until its last stone turns grey; 0 while its event is open.</param>
+public readonly record struct RingView(Vector3 Center, float Radius, bool IsArena, float SecondsLeft);
+
+/// <summary>How many Carts of a Side bring a Good to an event.</summary>
+public readonly record struct EventCartsView(SideId Side, EntityId Event, DefinitionId Good, int Count);
 
 /// <summary>A place kept free for events, in Build grid cells along x and along z.</summary>
 public readonly record struct EventGroundView(Vector3 Position, int CellsX, int CellsZ)
