@@ -15,7 +15,7 @@ public static class ResearchText
     /// <summary>What is going on with a technology, for the panel below the tree.</summary>
     public static string Of(TechnologyStatus status, TechnologyRecord technology, ResearchNotesView notes, ResearchTree tree, SideId side, MatchConfig config) => status.State switch
     {
-        TechnologyState.Known => "You know this",
+        TechnologyState.Known => "Known",
         TechnologyState.Studied when status.Knowledge >= status.Price => "Studied to the end: it waits for its Goods",
         TechnologyState.Studied when status.PerMinute > 0f => $"Being studied, ready in about {Minutes((status.Price - status.Knowledge) / status.PerMinute)}",
         TechnologyState.Studied => "Nobody gets on with it now",
