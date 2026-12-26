@@ -3005,7 +3005,7 @@
               "LoneRadius": 8,
               "BuildingHarm": 60,
               "DepositHarm": 50,
-              "FireReach": 3,
+              "FireReach": 4,
               "FirePercent": 25
             }
           }

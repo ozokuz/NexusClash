@@ -199,7 +199,7 @@ StrikeReach = 12.0
 StrikeLoneRadius = 8.0
 StrikeBuildingHarm = 60
 StrikeDepositHarm = 50
-FireReach = 3.0
+FireReach = 4.0
 FirePercent = 25
 
 [sub_resource type="Resource" id="omen_look"]
