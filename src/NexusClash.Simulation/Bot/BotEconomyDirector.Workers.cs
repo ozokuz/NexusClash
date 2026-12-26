@@ -87,7 +87,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsPayingBill(w, unit))
+            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit))
             {
                 continue;
             }
@@ -110,6 +110,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         LeaveHaulersFree(w);
+        SendWorkersToFarSites(w);
         if (_constructionSitesBuffer.Count > 0)
         {
             AssignIdleWorkersToSites(w, maxPerSite: 1);

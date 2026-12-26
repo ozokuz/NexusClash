@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>How a Bot of a living Faction gets on where its people carry their air.</summary>
 public sealed class BotAirTests
 {
-    /// <summary>Two minutes are the first trip of whoever builds or gathers out there, and its way back.</summary>
+    /// <summary>The first carry Goods to the sites out there. Four minutes are the first long trip of who builds there after that, and its way back.</summary>
     [Fact]
     public void ItsPeopleComeBackForAirInTimeFromTheirFirstTrip()
     {
@@ -19,7 +19,7 @@ public sealed class BotAirTests
         int lowest = 1000;
         bool isBack = false;
         List<TickEvent> events = [];
-        stage.RunFor(150f, result =>
+        stage.RunFor(240f, result =>
         {
             events.AddRange(result.Events.Where(each => each is OutOfAir or AirLow or EntityDestroyed));
             int least = stage.Match.Units.Where(unit => unit.Air != null).Min(unit => unit.Air!.PerMille);
