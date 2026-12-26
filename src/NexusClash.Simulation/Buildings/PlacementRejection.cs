@@ -50,6 +50,9 @@ public enum PlacementRejection
     /// <summary>Rail-bed lies there. The number is that of <see cref="Orders.OrderRejection.OnRailBed"/>.</summary>
     OnRailBed = 427,
 
+    /// <summary>Too many heaps of the Side have nothing on them. The number is that of <see cref="Orders.OrderRejection.HeapsLieEmpty"/>.</summary>
+    HeapsLieEmpty = 505,
+
     /// <summary>It is for a higher Tier than the Side has. The number is that of <see cref="Orders.OrderRejection.NeedsTier"/>.</summary>
     NeedsTier = 600,
 

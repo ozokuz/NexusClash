@@ -141,6 +141,45 @@ public sealed class CartTests
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == 20, 60f), TestCarts.Describe(state));
     }
 
+    /// <summary>What Carts bring stops short of the room for what haulers bring, or else a workshop beside a Depot full of Wood could never clear its tray.</summary>
+    [Fact]
+    public void ADepotKeepsRoomForEachGoodThatComesToIt()
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        EntityId mill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(18f, 0f, 20f));
+        GoodsStore depot = match.Stores!.At(east)!.Depot!;
+        match.StageGoods(east, StoreRole.Depot, [new GoodAmount(TestCarts.Wood, depot.FreeRoom - match.Mode.Stores!.RoomPerGood)]);
+        match.StageGoods(mill, StoreRole.InTray, match.Stores.LimitsOf(match.Stores.At(mill)!.InTray!));
+        match.StageGoods(mill, StoreRole.OutTray, [new GoodAmount(TestColonies.Planks, 4)]);
+        int wood = TestCarts.HeldAt(match, east, TestCarts.Wood);
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        TestMatches.RunTicks(match, 30 * TickRate.TicksPerSecond);
+        Assert.Equal((wood, null), (TestCarts.HeldAt(match, east, TestCarts.Wood), TestCarts.CartOf(match, cart).Load));
+
+        TestColonies.WorkerBeside(match, east, new Vector3(0f, 0f, 3f));
+        match.Stores.At(east)!.Haulers = 1;
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestColonies.Planks) == 4, 30f));
+    }
+
+    /// <summary>With few Planks about, a Cart Yard gets its own before a workshop nearer the Depot does: a broken Cart may be why there are few.</summary>
+    [Fact]
+    public void WhatMendsABrokenCartIsBroughtBeforeWhatWorkshopsLack()
+    {
+        (Match match, EntityId west, _, EntityId cart) = TestCarts.TwoDepots();
+        match.AddBuilding(SideId.Cyan, new DefinitionId("toolmaker"), new Vector3(-10f, 0f, 20f));
+        EntityId yard = match.AddBuilding(SideId.Cyan, TestCarts.CartYard, new Vector3(-10f, 0f, 6f));
+        TestRoads.Lay(match, Simulation.Roads.RoadKind.Dirt, new Vector3(-7.5f, 0f, 6.5f), new Vector3(-7.5f, 0f, 20.5f));
+        match.StageGoods(west, StoreRole.Depot, match.Mode.Carts!.RepairPrice);
+        TestCarts.CartOf(match, cart).IsBroken = true;
+        TestMatches.RunTicks(match, 1);
+        TestColonies.WorkerBeside(match, west, new Vector3(1f, 0f, 3f));
+        match.Stores!.At(west)!.Haulers = 1;
+
+        Assert.True(TestMatches.RunUntil(match, () => match.Stores.Hauls.Any(haul => haul.Good == TestColonies.Planks), 5f));
+        Assert.Equal(yard, match.Stores.Hauls.First(haul => haul.Good == TestColonies.Planks).To);
+        Assert.True(TestMatches.RunUntil(match, () => !TestCarts.CartOf(match, cart).IsBroken, 60f), TestCarts.Describe(TestCarts.CartOf(match, cart)));
+    }
+
     /// <summary>A rival sees a Cart that its Team sees, with what is on it, and nothing of where it goes, what its Side keeps or where it waits.</summary>
     [Fact]
     public void ARivalSeesACartButNothingOfItsLine()

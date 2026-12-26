@@ -89,21 +89,26 @@ public sealed partial class Unit
         ShowLoad(shown.Load?.Good);
         ShowBattery(shown.Detail?.Battery);
         _workerBehavior?.ObserveSync(shown.Side, shown.Detail);
-        _combatLogic?.ObserveSync();
+        _combatLogic?.ObserveSync(shown.Detail);
     }
 
+    /// <summary>Leaves a Unit that stands still alone, as moving a node moves all its parts.</summary>
     private void DrawPose(Vector3 position, float yaw)
     {
-        if (IsInsideTree())
-        {
-            GlobalPosition = position;
-        }
-        else
+        if (!IsInsideTree())
         {
             Position = position;
         }
+        else if (GlobalPosition != position)
+        {
+            GlobalPosition = position;
+        }
 
-        Rotation = new Vector3(0f, yaw, 0f);
+        Vector3 rotation = new(0f, yaw, 0f);
+        if (Rotation != rotation)
+        {
+            Rotation = rotation;
+        }
     }
 
     /// <summary>

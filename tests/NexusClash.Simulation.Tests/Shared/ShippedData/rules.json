@@ -828,6 +828,7 @@
       "Id": "waste_heap",
       "Buildable": true,
       "MaxPerSide": 16,
+      "MaxEmpty": 3,
       "MaxHp": 60,
       "SightRange": 3,
       "WidthCells": 1,
@@ -2517,6 +2518,7 @@
         "TurretBatch": 4,
         "HqRoom": 400,
         "WasteShare": 0.5,
+        "RoomPerGood": 40,
         "DepotReach": 12,
         "HandLoad": 4,
         "MaxHaulers": 6,
@@ -3042,7 +3044,8 @@
               "DefaultClusters": 8
             }
           ],
-          "ClusterSpacing": 9
+          "ClusterSpacing": 9,
+          "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],
       "MaxElevationLevels": 3,

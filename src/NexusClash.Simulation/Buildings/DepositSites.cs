@@ -51,7 +51,7 @@ public static class DepositSites
         System.ArgumentNullException.ThrowIfNull(definitions);
         foreach (BuildingView building in view.Buildings)
         {
-            if (definitions.StandsOn(building.Definition, good) && StandsOver(building.Position, building.Footprint, deposit))
+            if (StandsOver(building.Position, building.Footprint, deposit) && definitions.StandsOn(building.Definition, good))
             {
                 return true;
             }

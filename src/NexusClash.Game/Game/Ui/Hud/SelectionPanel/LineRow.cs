@@ -62,8 +62,8 @@ public sealed partial class LineRow : VBoxContainer
         ShowChoices(match.Config.Goods);
         Choose(_good, _goods.IndexOf(line.Good));
         Choose(_return, line.ReturnGood is DefinitionId back ? _goods.IndexOf(back) + 1 : 0);
-        UiKit.SetText(_thereLabel, FlowText.Rate(FlowText.There(line, view.Tick, cycleSeconds), view.Tick, cycleSeconds));
-        UiKit.SetText(_backLabel, line.ReturnGood == null ? string.Empty : FlowText.Rate(FlowText.Back(line, view.Tick, cycleSeconds), view.Tick, cycleSeconds));
+        UiKit.SetText(_thereLabel, FlowText.Rate(line, FlowText.There(line, view.Tick, cycleSeconds), view.Tick, cycleSeconds));
+        UiKit.SetText(_backLabel, line.ReturnGood == null ? string.Empty : FlowText.Rate(line, FlowText.Back(line, view.Tick, cycleSeconds), view.Tick, cycleSeconds));
     }
 
     /// <summary>"24 m NE": tells two Depots apart.</summary>

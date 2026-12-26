@@ -91,7 +91,7 @@ public sealed partial class Match
 
     /// <summary>
     /// True when <paramref name="unit"/> has nothing to do but stand, leaving any walk aside out of
-    /// it: Idle, or waiting for Ammo at a Munitions Factory or for its turn to Retrain or steal, which it still gets wherever it stands.
+    /// it: Idle, or waiting for Ammo at a Munitions Factory, for room for its load or for its turn to Retrain or steal, which it still gets wherever it stands.
     /// </summary>
     private bool HasNothingToDo(UnitState unit)
     {
@@ -114,6 +114,12 @@ public sealed partial class Match
 
         if (unit.Stealing is { Phase: StealingPhase.WaitingForTurn })
         {
+            return true;
+        }
+
+        if (WaitsForRoom(unit))
+        {
+            // It unloads from wherever it stands then.
             return true;
         }
 

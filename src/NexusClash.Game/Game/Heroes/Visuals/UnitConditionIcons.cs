@@ -56,8 +56,18 @@ public sealed partial class UnitConditionIcons : Node3D
         int count = 0;
         foreach ((Sprite3D icon, UnitConditionFlags shownFor) in icons)
         {
-            icon.Visible = (conditions & shownFor) != 0;
-            count += icon.Visible ? 1 : 0;
+            bool isShown = (conditions & shownFor) != 0;
+            if (icon.Visible != isShown)
+            {
+                icon.Visible = isShown;
+            }
+
+            count += isShown ? 1 : 0;
+        }
+
+        if (count == 0)
+        {
+            return;
         }
 
         float x = -(count - 1) * _spacing / 2f;
