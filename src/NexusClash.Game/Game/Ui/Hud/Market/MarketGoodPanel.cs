@@ -95,7 +95,9 @@ public sealed partial class MarketGoodPanel : Node
         }
     }
 
-    /// <summary>Asks for <paramref name="amount"/> to be bought, or sold when it is below 0, unless its button is greyed out.</summary>
+    /// <summary>
+    /// Asks for <paramref name="amount"/> to be bought, or sold when it is below 0, unless its button is greyed out. Where a Scheme or a shock can move the price, only near the one shown.
+    /// </summary>
     public void Trade(int amount)
     {
         UiButton button = amount switch { Few => _buyFew, Many => _buyMany, -Few => _sellFew, _ => _sellMany };
@@ -104,6 +106,11 @@ public sealed partial class MarketGoodPanel : Node
             const long PerMille = 1000;
             Credits most = new(shown.CostOf(Math.Max(amount, 0)).Hundredths * (PerMille + _priceRoomPerMille) / PerMille);
             Credits least = new(shown.EarnedBy(Math.Max(-amount, 0)).Hundredths * (PerMille - _priceRoomPerMille) / PerMille);
+            if (shown.Economy is { Schemes: null, Shocks: null })
+            {
+                (most, least) = (default, default);
+            }
+
             Ask((side, good) => amount > 0 ? MatchOrder.BuyGood(side, good, amount, most) : MatchOrder.SellGood(side, good, -amount, least));
         }
     }
