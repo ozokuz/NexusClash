@@ -108,7 +108,7 @@ public sealed partial class Match
         {
             UpgradeKind.Bigger => Mode.Bigger?.GoodsFor(record) ?? default,
             UpgradeKind.Cleaner => Mode.Workshops?.Cleaner?.GoodsFor(record) ?? default,
-            _ => default,
+            _ => Mode.People?.HomeUpgradeOf(upgrade)?.Cost ?? default,
         };
     }
 

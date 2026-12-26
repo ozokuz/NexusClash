@@ -453,4 +453,15 @@ public enum OrderRejection : ushort
 
     /// <summary>The Bill has no such line, or the line can't be paid with that Good.</summary>
     NotOnTheBill = 606,
+
+    // People and their homes.
+
+    /// <summary>The building is no home that can be made that.</summary>
+    NoSuchHomeUpgrade = 610,
+
+    /// <summary>The home was upgraded already, or will be: each can be once.</summary>
+    HomeAlreadyUpgraded = 611,
+
+    /// <summary>Nothing is being brought to the home for an upgrade.</summary>
+    NoHomeUpgradePlanned = 612,
 }

@@ -32,7 +32,7 @@ public sealed class TierUpgradeTests
 
         Assert.Equal([new GoodAmount(ShippedGoods.Metal, 20)], TestColonies.In(match, hq, StoreRole.Depot)); // The choice it didn't pay with.
         Assert.False(match.GetBuilding(hq).IsOperational);
-        Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Total); // What lies in it is out of reach.
+        Assert.Equal(0, TestTiers.GoodsBesideMeals(match).Total); // What lies in it is out of reach.
         Assert.Equal(OrderRejection.HqIsClosed, TestTiers.Give(match, MatchOrder.CancelUpgrade(SideId.Cyan, hq)));
         Assert.Equal(OrderRejection.HqIsClosed, TestTiers.Give(match, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, SideId.Cyan, hq)));
         Assert.Equal(OrderRejection.HqIsClosed, RemovalCheck.Of(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, SideId.Cyan, MatchOrderKind.Deconstruct, hq));
@@ -42,7 +42,7 @@ public sealed class TierUpgradeTests
 
         Assert.Equal(LongTiers.Settlement, TestTiers.TierOf(match));
         Assert.True(match.GetBuilding(hq).IsOperational);
-        Assert.Equal(20, TestMatches.GoodsOf(match, SideId.Cyan).Total);
+        Assert.Equal(20, TestTiers.GoodsBesideMeals(match).Total);
 
         BuildingView HqSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Buildings.Single(building => building.Id == hq);
     }
@@ -60,7 +60,7 @@ public sealed class TierUpgradeTests
         Assert.Equal(0, TestTiers.Paid(match)[TestColonies.Planks]);
         TestTiers.RunUntilClosed(match);
         TestMatches.RunUntil(match, () => !TestTiers.IsClosed(match), 100f);
-        Assert.Equal([new GoodAmount(TestColonies.Planks, 40)], TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal([new GoodAmount(TestColonies.Planks, 40)], TestTiers.GoodsBesideMeals(match));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class TierUpgradeTests
         Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.CancelUpgrade(SideId.Cyan, TestColonies.HqOf(match))));
 
         TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
-        Assert.Equal(TestTiers.SettlementGoods.Total, TestMatches.GoodsOf(match, SideId.Cyan).Total);
+        Assert.Equal(TestTiers.SettlementGoods.Total, TestTiers.GoodsBesideMeals(match).Total);
         Assert.False(TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!.IsRunning);
     }
 
@@ -173,7 +173,7 @@ public sealed class TierUpgradeTests
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
             .WithFactions(ShippedElarans.Id, TestFactions.Clankers)
-            .WithGoods(SideId.Cyan, TestTiers.SettlementGoods.Less(TestColonies.Planks, 40)).WithBot(SideId.Cyan).Build();
+            .WithGoods(SideId.Cyan, [.. TestTiers.SettlementGoods.Less(TestColonies.Planks, 40), new(new DefinitionId("rations"), 60)]).WithBot(SideId.Cyan).Build();
 
         stage.RunFor(200f, _ => Assert.Null(stage.Match.FindGoodsError()));
 

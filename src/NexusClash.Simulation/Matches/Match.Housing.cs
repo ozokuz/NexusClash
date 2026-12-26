@@ -24,16 +24,22 @@ public sealed partial class Match
             return most;
         }
 
+        return SimMath.Min(BedsOf(side), most);
+    }
+
+    /// <summary>The Housing of <paramref name="side"/>'s finished buildings added up.</summary>
+    private int BedsOf(SideId side)
+    {
         int housing = 0;
         foreach (BuildingState building in _buildings)
         {
             if (building.Side == side && building.IsAlive && !building.IsUnderConstruction)
             {
-                housing += Definitions.GetBuilding(building.Definition).Housing;
+                housing += HousingOf(building);
             }
         }
 
-        return SimMath.Min(housing, most);
+        return housing;
     }
 
     /// <summary>The highest cap <paramref name="side"/> can have now, with all the Housing in the world: that of its Faction, or of its Tier.</summary>

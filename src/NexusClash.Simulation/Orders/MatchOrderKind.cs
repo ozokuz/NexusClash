@@ -203,6 +203,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>What the Side pays a line of the next Bill with: the line's number in Value, and one of its Goods. It may choose before it starts and until the HQ closes.</summary>
     ChooseBillLine = 302,
+
+    /// <summary>The Goods to make a home more than it is are brought there, and then it is built: the <see cref="Buildings.UpgradeKind"/> in Value.</summary>
+    UpgradeHome = 310,
+
+    /// <summary>The Side calls the upgrade of a home off before everything for it is there. What was brought goes back.</summary>
+    CancelHomeUpgrade = 311,
 }
 
 /// <summary>

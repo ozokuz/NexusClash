@@ -300,6 +300,7 @@ public sealed partial class Match
         {
             ReopenWhenRecovered(building);
             TickUpgrade(building);
+            TickHomeUpgrade(building);
         }
 
         if (!building.IsDamaged)

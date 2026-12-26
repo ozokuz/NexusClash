@@ -288,6 +288,12 @@ public sealed record MatchOrder(
         new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:
             (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));
 
+    /// <summary><paramref name="side"/> has the Goods to make <paramref name="home"/> a <paramref name="kind"/> brought there.</summary>
+    public static MatchOrder UpgradeHome(SideId side, EntityId home, Buildings.UpgradeKind kind) => ForBuilding(MatchOrderKind.UpgradeHome, side, home, (int)kind);
+
+    /// <summary><paramref name="side"/> calls the upgrade of <paramref name="home"/> off while its Goods are still being brought.</summary>
+    public static MatchOrder CancelHomeUpgrade(SideId side, EntityId home) => ForBuilding(MatchOrderKind.CancelHomeUpgrade, side, home);
+
     /// <summary><paramref name="side"/> puts the Bill of its next Tier on its main <paramref name="hq"/>.</summary>
     public static MatchOrder StartUpgrade(SideId side, EntityId hq) => ForBuilding(MatchOrderKind.StartUpgrade, side, hq);
 

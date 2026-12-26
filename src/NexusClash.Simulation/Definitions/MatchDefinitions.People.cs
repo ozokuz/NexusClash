@@ -12,6 +12,13 @@ public sealed partial class MatchDefinitions
     /// <summary>False for a store of nothing but food where <paramref name="faction"/> doesn't eat.</summary>
     private bool HasUseFor(FactionRecord faction, DefinitionId building) => GetBuilding(building).FoodRoom == 0 || faction.NeedFor(NeedKind.Food) != null;
 
+    /// <summary>True for a home that can be made something else in <paramref name="mode"/>: one that is neither an HQ nor a Hero's.</summary>
+    public bool CanUpgradeHome(DefinitionId building, MatchModeRecord mode)
+    {
+        ArgumentNullException.ThrowIfNull(mode);
+        return mode.People is { HomeUpgrades.Count: > 0 } && GetBuilding(building) is { Housing: > 0, IsHq: false, HeroHome: null };
+    }
+
     /// <summary>Adds what a Side of <paramref name="faction"/> starts with for its meals. What else it could eat doesn't come into the match for that alone.</summary>
     private static void AddOpeningFood(HashSet<DefinitionId> goods, PeopleRecord? people, FactionRecord faction)
     {
@@ -35,10 +42,10 @@ public sealed partial class MatchDefinitions
         }
 
         string owner = $"The people of Match mode \"{mode.Id}\"";
-        if (mode.Stores == null
+        if (mode.Stores == null || (mode.Workshops == null && people.HomeUpgrades.Count > 0)
             || people is not { MealSeconds: > 0, HungryAfterSeconds: >= 0, HungrySpeed: > 0f and <= 1f, LookSeconds: > 0f, EatSeconds: >= 0f, AtTableShare: > 0f and <= 1f, ForageReach: >= 0f, LowFoodSeconds: >= 0 })
         {
-            throw new ArgumentException($"{owner} need stores to eat from, and a meal, hunger and a table with numbers that make sense.");
+            throw new ArgumentException($"{owner} need stores to eat from, workshops to upgrade homes, and a meal, hunger and a table with numbers that make sense.");
         }
 
         RequireGoods(people.OpeningFood, owner);
