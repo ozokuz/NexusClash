@@ -14,7 +14,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>What moves the mood of a colony, and what each of its steps does.</summary>
-public class MoodTests
+public sealed class MoodTests
 {
     [Fact]
     public void ComfortsAboveWhatTheTierExpectsLiftTheMoodAndOneTooFewLowersIt()

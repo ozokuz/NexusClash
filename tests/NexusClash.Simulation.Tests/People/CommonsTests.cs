@@ -14,7 +14,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>The shelf of a Commons: who fills it, who uses it up and who sees it.</summary>
-public class CommonsTests
+public sealed class CommonsTests
 {
     [Fact]
     public void HaulersFillTheRowsAPlayerPutUpAndWhoLivesNearUsesThemUp()

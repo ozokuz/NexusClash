@@ -14,7 +14,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>What happens when a colony misses too much for a whole cycle.</summary>
-public class WalkoutTests
+public sealed class WalkoutTests
 {
     /// <summary>A Capital of 20 without any comfort at the end of a cycle, with 30 Bread in its HQ.</summary>
     private static Match BeginWalkout(int haulers = 0)
