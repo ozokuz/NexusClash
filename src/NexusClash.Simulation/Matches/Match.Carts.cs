@@ -223,7 +223,7 @@ public sealed partial class Match
     /// <summary>Looks for the way from the last cell a Cart on the road holds to its goal, into <see cref="_way"/>.</summary>
     private bool TryFindWayOnRoad(CartState cart, int avoid = -1) =>
         _buildingsById.TryGetValue(cart.Goal, out BuildingState? goal)
-        && _roads!.TryFindRoute([cart.Route[cart.Reserved / 2]], _roads.DoorsOf(goal.NavFootprint), _way, avoid);
+        && _roads!.TryFindRoute(StartOf(cart), _roads.DoorsOf(goal.NavFootprint), _way, avoid);
 
     /// <summary>A Cart on the road goes on along <see cref="_way"/>, which begins at the last cell it holds. One that has to turn round for it pulls over first, once it stands still; false until then.</summary>
     private bool TakeWay(CartFleet fleet, CartState cart)

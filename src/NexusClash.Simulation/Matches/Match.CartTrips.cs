@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// What each Cart does next: it loads where its line begins, brings that to where it ends, takes what goes back from there, and starts again.
 /// What is on it is reserved as a hauler's load is, from when it is loaded until it is put down. One whose line, Depot or road went away
-/// brings its Goods to the nearest Depot of its Side that has room.
+/// brings its Goods to the Depot of its Side with room that a road leads to the quickest.
 /// </summary>
 public sealed partial class Match
 {
@@ -97,6 +97,12 @@ public sealed partial class Match
             return;
         }
 
+        if (cart.Load != null && _waysLeft <= 0)
+        {
+            cart.LookAgainAt = _tick;
+            return;
+        }
+
         cart.Goal = NextGoalOf(fleet, cart);
         if (cart.Goal.IsNone || cart.Goal == cart.At)
         {
@@ -106,10 +112,6 @@ public sealed partial class Match
             {
                 cart.Activity = CartActivity.Free;
                 ReleasePuller(cart);
-            }
-            else if (cart.Load != null)
-            {
-                cart.Activity = CartActivity.WaitsForRoom;
             }
 
             return;
@@ -230,7 +232,10 @@ public sealed partial class Match
         return line == null ? EntityId.None : cart.At == line.From ? line.To : line.From;
     }
 
-    /// <summary>The nearest HQ or Depot of its Side with room for what is on <paramref name="cart"/>, which is kept for it from now on; none when all are full.</summary>
+    /// <summary>
+    /// The HQ or Depot of its Side with room for what is on <paramref name="cart"/> to which its road leads the quickest. The room is kept for
+    /// it from now on. None when all are full, or when no road leads to one: then it says so.
+    /// </summary>
     private EntityId NearestDepotFor(CartState cart, DefinitionId good)
     {
         LocalStores stores = _stores!;
@@ -239,8 +244,9 @@ public sealed partial class Match
             return known.To;
         }
 
-        EntityId nearest = EntityId.None;
-        float closest = float.PositiveInfinity;
+        List<int> doors = [];
+        Dictionary<int, EntityId> depotAt = [];
+        bool hasRoom = false;
         foreach (BuildingStores at in stores.Buildings)
         {
             if (at.Side != cart.Side || at.Depot == null || !IsOpenForGoods(at.Building) || stores.RoomAt(at.Building, good) <= 0)
@@ -248,18 +254,31 @@ public sealed partial class Match
                 continue;
             }
 
-            float distance = Movement.UnitMover.FlatDistance(at.Position, cart.Position);
-            if (distance < closest && _roads!.DoorsOf(_buildingsById[at.Building].NavFootprint).Count > 0)
+            hasRoom = true;
+            foreach (int door in _roads!.DoorsOf(_buildingsById[at.Building].NavFootprint))
             {
-                (nearest, closest) = (at.Building, distance);
+                if (depotAt.TryAdd(door, at.Building))
+                {
+                    doors.Add(door);
+                }
             }
         }
 
-        if (!nearest.IsNone)
+        cart.Activity = hasRoom ? CartActivity.NoRoad : CartActivity.WaitsForRoom;
+        if (doors.Count == 0)
         {
-            stores.Reserve(cart.Id, good, EntityId.None, nearest, cart.Amount);
+            return EntityId.None;
         }
 
+        _waysLeft--;
+        if (!_roads!.TryFindRoute(StartOf(cart), doors, _way))
+        {
+            cart.LookAgainAt = _tick + NoWayTicks;
+            return EntityId.None;
+        }
+
+        EntityId nearest = depotAt[_way[^1]];
+        stores.Reserve(cart.Id, good, EntityId.None, nearest, cart.Amount);
         return nearest;
     }
 
@@ -278,6 +297,8 @@ public sealed partial class Match
         IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(cart) : CartWay(cart.At, cart.Goal);
         if (way == null)
         {
+            // Others may have the room it can't get to, and next time it looks for a Depot anew.
+            _stores!.Cancel(cart.Id);
             cart.Activity = CartActivity.NoRoad;
             cart.LookAgainAt = _tick + NoWayTicks;
             return;
@@ -294,18 +315,31 @@ public sealed partial class Match
         }
     }
 
-    private List<int>? WayFromVerge(CartState cart)
+    private List<int>? WayFromVerge(CartState cart) =>
+        _roads!.TryFindRoute(StartOf(cart), _roads.DoorsOf(_buildingsById[cart.Goal].NavFootprint), _way) ? _way : null;
+
+    /// <summary>The cells from which <paramref name="cart"/> can set off: the last it holds on the road, those at the building it stands at, or those nearest to it beside the road.</summary>
+    private List<int> StartOf(CartState cart)
     {
-        List<int> doors = _roads!.DoorsOf(_buildingsById[cart.Goal].NavFootprint);
+        if (cart.IsOnRoad)
+        {
+            return [cart.Route[cart.Reserved / 2]];
+        }
+
+        if (!cart.At.IsNone)
+        {
+            return _roads!.DoorsOf(_buildingsById[cart.At].NavFootprint);
+        }
+
         foreach (float reach in RoadLookouts)
         {
-            List<int> near = _roads.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
+            List<int> near = _roads!.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
             if (near.Count > 0)
             {
-                return _roads.TryFindRoute(near, doors, _way) ? _way : null;
+                return near;
             }
         }
 
-        return null;
+        return [];
     }
 }

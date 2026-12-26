@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 119;
+    public const int Current = 120;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -117,5 +117,6 @@ public static class SimulationVersion
         "117: a Match mode may slow its fights down, give fighters Packs with meals and a stick when their Magazine is empty, which they fill at Out-trays and Depots, let buildings mend only with Goods from their own trays, and fill Depots at the front with what fighters need first (#173)",
         "118: a Match mode may give Robots batteries, which they charge at Charging Stations and HQs, and a flat one stands on the road until somebody pushes it aside or an enemy carries it off (#175)",
         "119: an HQ or Depot keeps room for each Good that lines, Stations or workshops bring to it, so that none crowds out the others; Workers waiting with a full load make way and charge, Robots go to Charging stations they can reach, and what mends a broken Cart is brought first, no more than three heaps lie empty, Rail-bed taken back cell by cell is paid back, and on the Mineral Planet buildings cost Petrified Wood in place of Wood (#177)",
+        "120: a loaded Cart without a line goes only to a Depot its road leads to, two who carry a Robot off give up when one of them is lost, a road is paid from the nearest Depots a Worker can walk from and paid back there, and only a Depot that has its share of a Good leaves it where it is (#130)",
     ];
 }
