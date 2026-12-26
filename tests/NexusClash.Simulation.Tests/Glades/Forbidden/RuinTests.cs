@@ -89,11 +89,11 @@ public sealed class RuinTests
         Assert.Null(match.FindGoodsError());
     }
 
-    /// <summary>Between two lamps that burn a rival walks three times as fast as beside them; once one of them is out, no faster.</summary>
+    /// <summary>Between two lamps that burn a rival walks three times as fast as beside them; once one of them is out, no faster. They need no power, not even those of a Faction whose machines do.</summary>
     [Fact]
     public void BurningLampsHurryEverybodyAlong()
     {
-        Match match = TestPerils.Closed("lamp_road");
+        Match match = TestGlades.BeginWith(new("lamp_road"), faction: new DefinitionId("clankers"));
         EntityId[] lamps = [.. new[] { -20f, -11f, -2f }.Select(x => match.AddBuilding(Cyan, new("road_lamp"), new Vector3(x, 0f, 24f)))];
         foreach (EntityId lamp in lamps)
         {

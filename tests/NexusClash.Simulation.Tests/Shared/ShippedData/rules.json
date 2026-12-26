@@ -5853,6 +5853,13 @@
                         "Gives": {},
                         "HatchCycles": 1,
                         "Relic": { "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }], "StealSeconds": 20 }
+                      },
+                      {
+                        "Id": "empty_coat",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "WorkAlone" }], "StealSeconds": 20 }
                       }
                     ]
                   }

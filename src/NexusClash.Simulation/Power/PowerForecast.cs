@@ -87,7 +87,7 @@ public sealed class PowerForecast
     {
         BuildingRecord record = _definitions.GetBuilding(building);
         return record.Power != null
-            || ((record.HasMachines || record.WeaponDamage > 0) && !record.IsHq && (_faction.Power is { StandsStillWithout: true } || _definitions.CrewOf(_faction, building) != null));
+            || ((record.HasMachines || record.WeaponDamage > 0) && record is { IsHq: false, Ruin: null } && (_faction.Power is { StandsStillWithout: true } || _definitions.CrewOf(_faction, building) != null));
     }
 
     /// <summary>False for a Pylon that is broken or being taken apart: no wires hang on it, though it stands.</summary>

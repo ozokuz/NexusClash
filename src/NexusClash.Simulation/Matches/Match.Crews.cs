@@ -51,6 +51,11 @@ public sealed partial class Match
             return 1f;
         }
 
+        if (_burdens.Count > 0 && CoatSpeedOf(building, crew) is > 0f and float alone)
+        {
+            return alone;
+        }
+
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {

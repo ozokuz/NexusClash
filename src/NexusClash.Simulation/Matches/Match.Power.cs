@@ -176,7 +176,7 @@ public sealed partial class Match
     private PowerUseRecord FindPowerUse(BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        if (Mode.Power is not PowerRecord power || building.Side == SideId.Neutral || record.IsHq || record.Power is { Makes: > 0 })
+        if (Mode.Power is not PowerRecord power || building.Side == SideId.Neutral || record.IsHq || record.Ruin != null || record.Power is { Makes: > 0 })
         {
             return _usesNoPower;
         }

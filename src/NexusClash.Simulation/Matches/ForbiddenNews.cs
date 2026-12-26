@@ -50,6 +50,9 @@ public enum ForbiddenNewsKind
 
     /// <summary>What turned Storms away stands no more, and all of them come down there.</summary>
     StormsCameBack = 14,
+
+    /// <summary>The Empty Coat left a building of the other Side and works in one of the Side now.</summary>
+    CoatMoved = 15,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

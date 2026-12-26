@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ForgiveDeedsDefinition.cs" id="ForgiveDeeds"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
 [ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_long.tres" id="honest_bell_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/empty_coat.tres" id="empty_coat"]
 
 [sub_resource type="Resource" id="choices_0_price_0"]
 script = ExtResource("GladePrice")
@@ -69,7 +70,7 @@ Effects = [SubResource("choices_2_effects_0")]
 
 [sub_resource type="Resource" id="choices_3_effects_0"]
 script = ExtResource("HandOutRelic")
-Relics = [ExtResource("honest_bell_long")]
+Relics = [ExtResource("honest_bell_long"), ExtResource("empty_coat")]
 
 [sub_resource type="Resource" id="choices_3"]
 script = ExtResource("GladeChoice")

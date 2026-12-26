@@ -189,6 +189,7 @@ public static class GladeText
             ForbiddenNewsKind.RelicsTold => $"{who} know{(told.Side == reader ? string.Empty : "s")} from now on where every Relic is",
             ForbiddenNewsKind.GiantAwake => $"{who} woke the giant. In {told.Amount} seconds it walks straight ahead, through everything on the line on the Map",
             ForbiddenNewsKind.StormsCameBack => $"The Nail of {SideNames.Of(told.Side)} is out: every Storm it kept away came down there at once",
+            ForbiddenNewsKind.CoatMoved => $"The Empty Coat works in {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName} now",
             ForbiddenNewsKind.StormEnded => $"{who} used up a star, and the Storm is over",
             ForbiddenNewsKind.StarPassed => $"{who} had to buy the star from {other} for {told.Amount} Credits",
             ForbiddenNewsKind.StarPaid => $"The last chain broke: {who} had the star and paid {told.Amount} Credits for the damage",
