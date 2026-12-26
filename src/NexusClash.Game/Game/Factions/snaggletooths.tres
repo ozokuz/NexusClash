@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://Game/Factions/WreckageDefinition.cs" id="6"]
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/snaggletooths.png" id="guide_picture"]
+[ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
+[ext_resource type="Script" path="res://Game/Match/BillLineDefinition.cs" id="bill_line"]
 
 [sub_resource type="Resource" id="more_scrap"]
 script = ExtResource("3")
@@ -81,6 +83,65 @@ Boss Grizzik bolts Scrap onto his walker, and gets a lost one back in the Walker
 Weakness: without wrecks Scrap runs short, and one blast hurts a whole crowd of Stabbers."
 Picture = ExtResource("guide_picture")
 
+[sub_resource type="Resource" id="tier_outpost"]
+script = ExtResource("faction_tier")
+Tier = "outpost"
+DisplayName = "Heap"
+
+[sub_resource type="Resource" id="settlement_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"planks": 40})
+
+[sub_resource type="Resource" id="settlement_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"stone": 40})
+
+[sub_resource type="Resource" id="settlement_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"scrap": 60})
+
+[sub_resource type="Resource" id="tier_settlement"]
+script = ExtResource("faction_tier")
+Tier = "settlement"
+DisplayName = "Bigger Heap"
+Bill = Array[Resource]([SubResource("settlement_pay_1"), SubResource("settlement_pay_2"), SubResource("settlement_pay_3")])
+
+[sub_resource type="Resource" id="town_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"bricks": 60, "stone": 120})
+
+[sub_resource type="Resource" id="town_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"glass": 30})
+
+[sub_resource type="Resource" id="town_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"scrap": 90})
+
+[sub_resource type="Resource" id="tier_town"]
+script = ExtResource("faction_tier")
+Tier = "town"
+DisplayName = "Town (Sort Of)"
+Bill = Array[Resource]([SubResource("town_pay_1"), SubResource("town_pay_2"), SubResource("town_pay_3")])
+
+[sub_resource type="Resource" id="capital_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"scrap": 200})
+
+[sub_resource type="Resource" id="capital_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"glass": 30})
+
+[sub_resource type="Resource" id="capital_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"medicine": 20, "bread": 40})
+
+[sub_resource type="Resource" id="tier_capital"]
+script = ExtResource("faction_tier")
+Tier = "capital"
+DisplayName = "The Pile"
+Bill = Array[Resource]([SubResource("capital_pay_1"), SubResource("capital_pay_2"), SubResource("capital_pay_3")])
+
 [resource]
 script = ExtResource("1")
 Id = "snaggletooths"
@@ -98,4 +159,5 @@ UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 2
 Wreckage = SubResource("wreckage")
+Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

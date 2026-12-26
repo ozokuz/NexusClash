@@ -73,6 +73,7 @@ public static partial class MatchViewCodec
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
+        WriteWeather(writer, view.Weather);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -133,6 +134,7 @@ public static partial class MatchViewCodec
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
+            Weather = ReadWeather(reader),
         };
     }
 
@@ -206,6 +208,9 @@ public static partial class MatchViewCodec
         WriteLines(writer, side.MarketLines);
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
+        WriteTier(writer, side.Tier);
+        WriteFood(writer, side.Food);
+        WriteShelter(writer, side.Shelter);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -228,6 +233,9 @@ public static partial class MatchViewCodec
             MarketLines = ReadLines(reader),
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
+            Tier = ReadTier(reader),
+            Food = ReadFood(reader),
+            Shelter = ReadShelter(reader),
         };
     }
 
@@ -304,7 +312,7 @@ public static partial class MatchViewCodec
             writer.WriteCount(route.Queued.Count);
             foreach (RoutePoint point in route.Queued)
             {
-                writer.Write((byte)point.Kind);
+                writer.Write((ushort)point.Kind);
                 writer.Write(point.Point);
             }
         }
@@ -369,7 +377,7 @@ public static partial class MatchViewCodec
                 var queuedPoints = new RoutePoint[reader.ReadCount()];
                 for (int i = 0; i < queuedPoints.Length; i++)
                 {
-                    queuedPoints[i] = new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3());
+                    queuedPoints[i] = new RoutePoint(reader.ReadWideEnum<MatchOrderKind>(), reader.ReadVector3());
                 }
 
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
@@ -409,6 +417,7 @@ public static partial class MatchViewCodec
         WriteFolding(writer, building.Folding);
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
+        writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -461,6 +470,7 @@ public static partial class MatchViewCodec
         FoldingView? folding = ReadFolding(reader);
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
+        int tier = reader.ReadByte() - 1;
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -483,6 +493,7 @@ public static partial class MatchViewCodec
         {
             Stores = stores,
             Power = power,
+            Tier = tier < 0 ? null : tier,
         };
     }
 

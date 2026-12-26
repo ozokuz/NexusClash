@@ -69,6 +69,7 @@ public sealed partial class Match
             HeroOf(side).Take(unit.Id);
         }
 
+        unit.TicksToMeal = FirstMealOf(unit);
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
         _unitsById.Add(unit.Id, unit);
@@ -111,7 +112,7 @@ public sealed partial class Match
             double baseAngle = SimMath.Atan2(forward.Z, forward.X);
             float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
             float spawnRadius = (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + Definitions.Rules.OpeningWorkerSpacing;
-            DefinitionId[] units = [.. FactionOf(side).OpeningUnits.SelectMany(opening => Enumerable.Repeat(opening.Unit, SimMath.Max(0, opening.Count)))];
+            DefinitionId[] units = [.. OpeningUnitsOf(FactionOf(side))];
             int count = units.Length;
             for (int i = 0; i < count; i++)
             {
@@ -124,6 +125,15 @@ public sealed partial class Match
                 SpawnUnit(side, units[i], at, yaw);
             }
         }
+    }
+
+    /// <summary>The Units <paramref name="faction"/> opens with, one by one: as many Workers as the Match mode says, if it does, in place of the Faction's own.</summary>
+    private IEnumerable<DefinitionId> OpeningUnitsOf(FactionRecord faction)
+    {
+        bool IsWorker(OpeningUnits opening) => Definitions.GetUnit(opening.Unit) is { Gathering: not null, Hero: null };
+        OpeningUnits? first = Mode.OpeningWorkers > 0 ? faction.OpeningUnits.FirstOrDefault(IsWorker) : null;
+        return faction.OpeningUnits.SelectMany(opening => Enumerable.Repeat(
+            opening.Unit, first == null || !IsWorker(opening) ? SimMath.Max(0, opening.Count) : opening == first ? Mode.OpeningWorkers : 0));
     }
 
     /// <summary>Turns Unit <paramref name="id"/> to face <paramref name="point"/> (attacking it).</summary>
@@ -144,7 +154,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, shares out its power (<see cref="TickPower"/>), then its
-    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then those who took hold of Goods get them (<see cref="HandOutTakings"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>) and the upgrade of its HQ (<see cref="TickTier"/>); then what is neutral, in the same way; then those who took hold of Goods get them (<see cref="HandOutTakings"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -183,6 +193,7 @@ public sealed partial class Match
             if (!matchEnded)
             {
                 TickHaulers(side);
+                TickTier(side);
             }
         }
 
@@ -202,7 +213,9 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            TickWeather();
             TickShifts();
+            TickMeals();
             TickEconomy();
         }
 
@@ -284,7 +297,7 @@ public sealed partial class Match
             }
         }
 
-        if (unit.CanWork)
+        if (unit.CanWork && unit.Meal == null)
         {
             TickStakeErrand(unit);
             TickRoadWork(unit);
@@ -415,44 +428,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Drops dead Units from <see cref="Units"/> in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
-    private void ApplyUnitRemovals()
-    {
-        int kept = 0;
-        for (int i = 0; i < _units.Count; i++)
-        {
-            UnitState unit = _units[i];
-            if (unit.IsAlive)
-            {
-                _units[kept++] = unit;
-                continue;
-            }
-
-            _unitsById.Remove(unit.Id);
-            ReturnStolen(unit);
-            NoteHeroLost(unit);
-            bool leavesSomething = !WasBroughtIn(unit);
-            if (leavesSomething)
-            {
-                SalvageFrom(unit);
-            }
-
-            NoteLost(unit.Side);
-            if (leavesSomething)
-            {
-                LeaveWreckOf(unit);
-            }
-
-            DropCarried(unit);
-            _roads?.EndJob(unit.Id);
-            DropWheelJob(unit.Id);
-            _robotErrands.RemoveAll(errand => errand.Unit == unit.Id);
-            _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
-        }
-
-        _units.RemoveRange(kept, _units.Count - kept);
-    }
-
     /// <summary>Ground height of the Map under <paramref name="point"/>; 0 without a Map.</summary>
     public float GroundHeightAt(Vector3 point) => Map?.Terrain.HeightAt(point) ?? 0f;
 
@@ -507,7 +482,7 @@ public sealed partial class Match
             return false;
         }
 
-        return !(unit.IsDamaged && !IsHungry(unit) && IsWithinHealRange(unit));
+        return !(unit.IsDamaged && !IsStormOn && !IsOutOfMeals(unit) && IsWithinHealRange(unit));
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
@@ -145,6 +146,18 @@ internal sealed partial class BotWorld
 
     public OrderOutcome Submit(MatchOrder order)
     {
+        if (order.Units.Count > 0 && Match.IsBellOn(Side))
+        {
+            // An Order would call people out of their Shelter, into the Storm.
+            EntityId[] free = [.. order.Units.Where(id => !Match.IsSheltering(id))];
+            if (free.Length == 0)
+            {
+                return OrderOutcome.Refuse(default, order.Kind, OrderRejection.BellIsOn, order.Units.Count);
+            }
+
+            order = order with { Units = free };
+        }
+
         OrderOutcome outcome = Sink.Submit(Side, order);
         if (order.Kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.Deconstruct or MatchOrderKind.ReleaseCrew)
         {

@@ -15,7 +15,7 @@ public sealed partial class MatchDefinitions
     /// name in an ability, directly or through each other.
     /// <list type="bullet">
     /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
-    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks come, and so do the
+    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks or Storms come, and so do the
     /// Goods its Charters cost. With a Market every Good that can be traded stays, and can be gathered, though nobody here makes or uses it.</item>
     /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
     /// can't be placed, and a Good that only they name goes.</item>
@@ -67,7 +67,7 @@ public sealed partial class MatchDefinitions
 
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
-            || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null))];
+            || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
         {
@@ -79,6 +79,8 @@ public sealed partial class MatchDefinitions
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
             AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
+            AddBills(reach.Goods, chosen.Tiers, GetFaction(id));
+            AddOpeningFood(reach.Goods, chosen.People, GetFaction(id));
             UpkeepRecord? eaten = hasEconomy ? GetFaction(id).Upkeep : chosen.Supply != null ? GetFaction(id).Food : null;
             AddGood(reach.Goods, eaten?.Good);
             AddGood(reach.Goods, eaten?.OtherGood);
@@ -92,6 +94,16 @@ public sealed partial class MatchDefinitions
         foreach (CharterRecord charter in chosen.Economy?.Land?.Charters ?? [])
         {
             AddGoods(reach.Goods, charter.Goods);
+        }
+
+        foreach (HomeUpgradeRecord upgrade in chosen.People?.HomeUpgrades ?? [])
+        {
+            AddGoods(reach.Goods, upgrade.Cost);
+        }
+
+        if (chosen.People is PeopleRecord people)
+        {
+            chosen = chosen with { People = people with { OpeningFood = OfTheMatch(people.OpeningFood), FreshFood = OfTheMatch(people.FreshFood), RawFood = OfTheMatch(people.RawFood) } };
         }
 
         if (chosen.Workshops is WorkshopsRecord workshops)
@@ -109,7 +121,15 @@ public sealed partial class MatchDefinitions
             chosen = chosen with { Supply = supply with { MendGoods = [.. supply.MendGoods.Where(reach.Goods.Contains)] } };
         }
 
+        GoodAmounts OfTheMatch(GoodAmounts goods) => [.. goods.Where(amount => reach.Goods.Contains(amount.Good))];
+
         DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
+
+        bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
+            || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
+        chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
+        FactionRecord WithTiers(FactionRecord faction) =>
+            chosen.Tiers == null ? faction : faction with { Tiers = [.. faction.Tiers.Select(tier => tier with { Opens = [.. tier.Opens.Where(IsHeld)] })] };
 
         return new MatchDefinitions(
             Rules,
@@ -118,7 +138,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, chosen.People, reach.Goods)).Select(WithTiers)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
@@ -136,7 +156,9 @@ public sealed partial class MatchDefinitions
         Roads = null,
         Carts = null,
         Power = null,
+        Tiers = null,
         Workshops = null,
+        People = null,
         Batteries = null,
         Supply = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,

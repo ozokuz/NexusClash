@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/Factions/FittingPairDefinition.cs" id="7"]
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/combhold.png" id="guide_picture"]
+[ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
 
 [sub_resource type="Resource" id="fits_honey_press_hex_hive"]
 script = ExtResource("7")
@@ -113,6 +114,26 @@ Heroes: Queen Amberlyn strengthens one bee or building at a time. Sir Bumble cha
 Leave gaps to walk through. Weakness: blasts hurt a packed base."
 Picture = ExtResource("guide_picture")
 
+[sub_resource type="Resource" id="tier_outpost"]
+script = ExtResource("faction_tier")
+Tier = "outpost"
+DisplayName = "Swarm"
+
+[sub_resource type="Resource" id="tier_settlement"]
+script = ExtResource("faction_tier")
+Tier = "settlement"
+DisplayName = "Hive"
+
+[sub_resource type="Resource" id="tier_town"]
+script = ExtResource("faction_tier")
+Tier = "town"
+DisplayName = "Comb City"
+
+[sub_resource type="Resource" id="tier_capital"]
+script = ExtResource("faction_tier")
+Tier = "capital"
+DisplayName = "Queendom"
+
 [resource]
 script = ExtResource("1")
 Id = "combhold"
@@ -130,4 +151,5 @@ OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 2
 Heroes = PackedStringArray("Queen Amberlyn IV", "Sir Bumble of the Wax Gate")
 Neighbours = SubResource("neighbours")
+Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

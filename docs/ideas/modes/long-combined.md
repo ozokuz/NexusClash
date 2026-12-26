@@ -53,7 +53,7 @@ It is Short Combat with the same Units, Heroes and Orders, about a fifth slower.
 Units walk at about four fifths of their Short Combat speed and have about a quarter more health. So a fight lasts long enough for someone who was busy with a Bakery to notice it and come.
 
 - **How it works:** fighters carry a **Pack**: a full Magazine and two meals, enough for ten minutes. An empty Pack doesn't kill anyone. A hungry fighter doesn't recover health and hits at half speed. An empty Magazine is just a person with a stick.
-- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building don't get hungry. Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
+- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building get hungry too, and eat what is brought from a store nearby, or one of the crew goes for it (see Food). Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
 - **You decide:** how long to stay. A fight that you could win in minute eleven isn't worth starting in minute nine. Turning around in time is a skill in this mode, and running away works, because a retreating army isn't much slower than its hunters.
 - **A rival's answer:** wait. Give up a Watchtower, then another, and let the clock in their Packs do the work.
 
@@ -109,6 +109,11 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
+- **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, half of what lay on its bill falls as crates, like that of any other store, and the rest is lost. If you dismantle it, all of it lies there as crates. Raiders can rob the HQ's own store, also while it is closed, but not the bill.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses and safe Storms are counted. A need that the match doesn't count yet is met: comforts and the rest come with their own tickets. The panel already lists them.
+- **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
+- **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
+
 ### Outpost
 
 ![A canvas hall on a plank floor, with crates, a camp fire and the signal mast](art/long-combined/hq_outpost.webp)
@@ -119,6 +124,7 @@ A tent on a floor, and that floor is the luxury. Everyone is close enough to sho
 - **Needs:** a bed and a meal for everyone. For Clankers, charge and a dry place.
 - **Opens:** Depot, Granary, Shelter, Watchtower, Road Gate, Dirt roads, Wood, Ore and other stations, Planks, Metal, Tools, Ammo and Mana, the first fighters, and the Study Hall. Clankers also start with small Generators, Pylons and Charging Stations.
 - **The choice:** the first Tools. They pay for the Settlement, or they make your buildings faster. If you hold them back you are late. If you don't, you are slow.
+- **As built:** the crates hold 40 Rations, which is about 25 minutes for eight people. Clankers get none.
 - **Rivals see:** a small camp. The only useful secret now is where you gather, so expect a visitor with a stick.
 
 ### Settlement
@@ -130,6 +136,7 @@ The hall has walls, a bell and an opinion about noise. The old tent is now the s
 - **Bill:** 40 Planks **or** 20 Metal, 40 Stone, 10 Tools.
 - **Needs:** all of the above, and one Storm in which nobody was left outside.
 - **Opens:** Cart Yard and more Carts, Paved roads, small Generators, Pylons and Accumulators for everyone, Bricks, Glass, farms and Bread, Medicine, Commons and Infirmary, Market Post, the second HQ, and Hero Homes.
+- **As built:** also the Hothouse, the Boar Pen, the Weaver, the Still and the Fizz Works. On the Mineral Planet nothing else gives Wood, so there the opening Wood has to last until Settlement. Clothes wait for Town, although the Weaver doesn't.
 - **The choice:** Metal is quicker to find in one place, but it is also your first four fighters. Paying in Planks says that you feel safe. A rival who counts your Guards will know which one you did.
 - **Rivals see:** a bell and a mark. For the next 90 seconds your HQ helps nobody. Many first raids start exactly now.
 
@@ -144,6 +151,7 @@ There is a clock, so people can now be late. A Town no longer fits into your hea
 - **Opens:** Rail-bed, large Generators, High Pylons, the *Bigger* and *Cleaner* upgrades of [Production chains](production-chains.md), Parts, Steel, Engines, Instruments and Clothes.
 - **The choice:** the Glass must travel, and one in five breaks on a Dirt road. So you pay in Stone for a Paved road first, or pay for 36 Glass and use 30.
 - **Rivals see:** the bell, and from now on your clock tower through the Fog of war, on High ground or not. A Town can't hide.
+- **As built:** the Minimap shows the HQ of a Town or a Capital to everybody from the moment it is one, wherever it stands. The world itself still shows a building only while somebody of yours sees it.
 
 ### Capital
 
@@ -291,7 +299,12 @@ One meal per person every five minutes. One Rations or one Paste is one meal, an
 - **You decide:** how many minutes are enough. Before a Storm, everyone goes for twelve. A Side with twenty minutes has too many people in the kitchen. A Side with six is brave, or was robbed.
 - **Goes wrong:** at zero nobody dies. People work at half speed and look for food themselves, in the Berries, in the Omen. Nobody arrives. Morale falls a step every cycle.
 
-Fighters eat from their Packs. A house where nobody has come home for a while still gets its meals carried in. Some Workers claim they don't know about this.
+- **As built:** food counts once it lies at an HQ, a Depot or a Granary. The number is shown on the bar with your Goods, and is red at zero. Below three minutes you get an alarm, which says what is behind it: no kitchen, a kitchen without Grain, food that nobody hauls.
+- **As built:** everybody has their own clock, so meals are spread over the five minutes, and at most a quarter of your Workers is away for one at the same time. A Worker walks to the nearest food and then goes on with what it did. A crew near an HQ, a Depot or a Granary gets its meals brought. Elsewhere one of them goes, and the others work on. In a Storm no crew goes, and while the bell is on nobody does: they'd rather be hungry.
+- **As built:** a Worker is hungry a minute after its meal was due. Bread is eaten first, so that Rations are left for the Packs, then Rations and Paste, and raw food last. When no store has a meal, the hungry pick Berries at a Deposit you have found.
+- **As built:** an HQ that is closed for its next Tier feeds nobody, like one that burns. Its food still counts, and people wait or go elsewhere.
+
+Fighters eat from their Packs, which they fill at a Granary too. **As built:** they live by that alone, so nobody eats twice. In a tower or another building they eat what is in the Pack, then what is brought. A house where nobody has come home for a while still gets its meals carried in. Some Workers claim they don't know about this.
 
 ### Houses
 
@@ -299,6 +312,8 @@ People arrive for free while there is Housing, as in Short Combat. A plain House
 
 - **You see:** a second floor, or a chimney with smoke. You can read a rival's plan from their roofs.
 - **You decide:** *Upper floor:* sleeps eight. More hands for the same ground, and these people need one comfort more than others to be content; *Stove:* still four. It counts as a comfort, and the family stays at home in a Storm, so it needs no place in a Shelter.
+- **As built:** the Goods are a bill that haulers bring to the House: 20 Planks for the upper floor, 10 Stone and 5 Metal for the stove. Then it takes 30 seconds. People live on in it meanwhile, and you can call it off and get the Goods back. Every living Faction can upgrade its own homes, but only the Elaran House shows it on its roof so far. The panel says it for all of them.
+- **As built:** a House with a stove has four places in a Storm for whoever is near, not only for its own family. The comforts of both upgrades come with their own ticket.
 - **Goes wrong:** a colony of upper floors looks wonderful for twenty minutes. Then comes the Capital, which expects two comforts, and yours expects three.
 
 ### Comforts and habits
@@ -326,7 +341,7 @@ One word for the whole Side, not a percentage: **Proud**, **Steady**, **Grumblin
 
 ### Those who don't eat
 
-More than a dozen Factions have nobody who eats. They don't get a free match. They get another bill, with the same four steps under other names. Here are four of them. The rest are in the Faction economies [1](faction-economies-1.md), [2](faction-economies-2.md), [3](faction-economies-3.md) and [4](faction-economies-4.md).
+More than a dozen Factions have nobody who eats. They don't get a free match. They get another bill, with the same four steps under other names. (As built, a Clanker Side goes from Version 1.0 to 4.0 with a cap of 15, 30, 45 and 60 Units. It needs charge and dry places first, then a Storm with nobody outside, then Maintenance, and for Version 4.0 nobody Grumbling.) Here are four of them. The rest are in the Faction economies [1](faction-economies-1.md), [2](faction-economies-2.md), [3](faction-economies-3.md) and [4](faction-economies-4.md).
 
 | Faction | Instead of food | Instead of a bed | Instead of comforts |
 | --- | --- | --- | --- |
@@ -349,6 +364,7 @@ The Storm asks one question: **where is everyone?** What it does to those outsid
 
 - **You see:** two numbers in the Omen, big and in the middle: *places inside* and *people outside*. They are the only thing on the screen that matters for ninety seconds.
 - **You decide:** when to ring the bell. Everyone not in a crew then walks to the nearest free place: a Shelter, a House with a stove, or the HQ. A crew may stay in its building, safe, with its hands in its lap. Ring at the start of the Omen, and you lose a minute of work. Ring at the end, and the woodcutters are still in the woods.
+- **As built:** the board at the top of the screen shows the free places inside and the people outside, both in big numbers, and who is farthest away when places are too few. Those nearest to a free place get it. A place is kept for whoever is on the way. An Order goes before the bell: somebody inside who gets one comes out and does it. A right-click on a Shelter or the HQ sends the picked people in without the bell. The HQ has eight places at every Tier, besides anyone who retrains there.
 - **Goes wrong:** forty people and thirty places. The game doesn't choose for you. It shows who is farthest away, and you can call a rival's Shelter with one Order: *may ten of mine come in?* They have the rest of the Omen to say yes, no, or how much. Many alliances start at such a door.
 
 In the Storm, all Carts without cover stand still. Buildings go on until their trays are empty. So a Storm is also an exam about what you put in the trays, and it is the best time to look at the flow view and repair your plan.
@@ -414,6 +430,7 @@ A store on stone feet, so that mice can't get in. The cat is for the mice who ha
 
 - **Does:** holds 300 food, and only food. Everyone within its circle eats from it without a hauler. Berries and Meat in it don't go bad when a Storm ends.
 - **Costs:** 20 Planks, 10 Stone.
+- **As built:** it takes no hauler to eat there, but one brings the food: what the Depot has beyond what it keeps, and what the kitchens make. Factions that don't eat can't build it. Nothing goes bad yet.
 - **Choice:** *Near the Houses:* short walks, and everything is in one place; *Near the farms:* the harvest is safe quickly, and your people walk for each meal. Two Granaries solve it, and then you have two to guard.
 - **Raided:** the worst loss in the match. Thieves can take only four each, so they usually burn it. Your counter jumps from fourteen minutes to two, and everybody sees the smoke. Expect offers of Bread, at new prices.
 
@@ -427,6 +444,7 @@ A stone vault under grass, with benches. It smells of wet coats. It is the most 
 - **Costs:** 30 Stone, 10 Planks. Later 20 Bricks make it bigger, for twenty.
 - **Choice:** *Where people live:* the whole Town arrives in time; *Where people work:* the miners stay out twenty seconds longer each cycle, and that is a lot of Ore. If there is a Glade far out, a Shelter beside it is worth more than a road.
 - **Raided:** people inside Evacuate, into the Storm if it is still on. For most Factions this is a crime, and everyone's Minimap shows who did it. It still happens. In Calm, a lost Shelter is only twelve missing places, and seven minutes to do something about it.
+- **As built:** a Shelter costs 30 Stone and 10 Planks. For 20 Bricks it is Bigger, with 20 places, and it stays open while it is built up; this needs no Tier. Everybody hears who drove people out, and the Minimap marks the place for a while.
 
 ### Commons
 

@@ -53,6 +53,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.HasFirstCall);
         WriteOptional(writer, detail.IsFront is bool front ? (front ? 1 : 0) : null);
         WriteCartYard(writer, detail.CartYard);
+        WriteHome(writer, detail.Home);
         WriteStandstill(writer, detail.Standstill);
     }
 
@@ -101,6 +102,7 @@ public static partial class MatchViewCodec
         HasFirstCall = reader.ReadBool(),
         IsFront = ReadOptionalInt(reader) is int front ? front != 0 : null,
         CartYard = ReadCartYard(reader),
+        Home = ReadHome(reader),
         Standstill = ReadStandstill(reader),
     };
 }

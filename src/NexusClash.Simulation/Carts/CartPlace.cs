@@ -48,4 +48,7 @@ public enum CartActivity : byte
 
     /// <summary>An enemy holds it up and takes what is on it.</summary>
     HeldUp = 10,
+
+    /// <summary>It stands still until the Storm is over.</summary>
+    WaitsOutStorm = 11,
 }

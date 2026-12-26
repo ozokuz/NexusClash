@@ -105,6 +105,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool FrontDepot { get; set; }
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell.</summary>
     [Export] public int HeapRoom { get; set; }
+    /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
+    [Export] public int FoodRoom { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
@@ -137,6 +139,15 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>Its part in a power network, where the Match mode has those; null when it only uses power, if that.</summary>
     [Export] public BuildingPowerDefinition? Power { get; set; }
 
+    /// <summary>The places it has for people in a Storm, in a Match mode with a Weather cycle; null for none. An HQ has those the mode says.</summary>
+    [Export] public ShelterDefinition? Shelter { get; set; }
+
+    /// <summary>How high it reaches over the ground, in metres, for Lightning; 0 for a building that is never struck.</summary>
+    [Export] public float Height { get; set; }
+    /// <summary>On when Lightning hits it before what isn't metal. Unused without a <see cref="Height"/>.</summary>
+    [Export] public bool IsMetal { get; set; }
+    /// <summary>On when Lightning does it no harm. Unused without a <see cref="Height"/>.</summary>
+    [Export] public bool IsGrounded { get; set; }
     /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
     [Export] public ChargingDefinition? Charging { get; set; }
 
@@ -197,6 +208,7 @@ public sealed partial class BuildingDefinition : Resource
         DepotRoom = DepotRoom,
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
+        FoodRoom = FoodRoom,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,
@@ -211,6 +223,8 @@ public sealed partial class BuildingDefinition : Resource
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
         Power = Power?.ToRecord(),
+        Shelter = Shelter?.ToRecord(),
+        Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
         Charging = Charging?.ToRecord(),
     };
 }

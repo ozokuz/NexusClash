@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Weather/StormBoard.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="StormBoard" type="PanelContainer" node_paths=PackedStringArray("_title", "_places", "_outside", "_noPlaceRow", "_noPlaceText", "_bellButton")]
+visible = false
+custom_minimum_size = Vector2(300, 0)
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 106.0
+offset_bottom = 106.0
+grow_horizontal = 2
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+_title = NodePath("Margin/Lines/Head/Title")
+_places = NodePath("Margin/Lines/Numbers/Inside/Number")
+_outside = NodePath("Margin/Lines/Numbers/Outside/Number")
+_noPlaceRow = NodePath("Margin/Lines/NoPlace")
+_noPlaceText = NodePath("Margin/Lines/NoPlace/Text")
+_bellButton = NodePath("Margin/Lines/Head/Bell")
+_calm = Color(0.93, 0.96, 1, 1)
+_alarm = Color(0.98, 0.44, 0.36, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="Lines" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/Lines/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
+[node name="Bell" parent="Margin/Lines/Head" instance=ExtResource("2")]
+custom_minimum_size = Vector2(112, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="Margin/Lines/Head/Bell/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="Numbers" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="Inside" type="VBoxContainer" parent="Margin/Lines/Numbers"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -8
+
+[node name="Number" type="Label" parent="Margin/Lines/Numbers/Inside"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2Label"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Margin/Lines/Numbers/Inside"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "free places inside"
+horizontal_alignment = 1
+
+[node name="Outside" type="VBoxContainer" parent="Margin/Lines/Numbers"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -8
+
+[node name="Number" type="Label" parent="Margin/Lines/Numbers/Outside"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Heading2Label"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Margin/Lines/Numbers/Outside"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "people outside"
+horizontal_alignment = 1
+
+[node name="NoPlace" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="Label" parent="Margin/Lines/NoPlace"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldAmberLabel"
+
+[node name="Show" parent="Margin/Lines/NoPlace" instance=ExtResource("2")]
+custom_minimum_size = Vector2(60, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/NoPlace/Show/Content" index="1"]
+text = "Show"
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[connection signal="pressed" from="Margin/Lines/Head/Bell" to="." method="OnBellPressed"]
+[connection signal="pressed" from="Margin/Lines/NoPlace/Show" to="." method="OnShowPressed"]
+
+[editable path="Margin/Lines/Head/Bell"]
+[editable path="Margin/Lines/NoPlace/Show"]

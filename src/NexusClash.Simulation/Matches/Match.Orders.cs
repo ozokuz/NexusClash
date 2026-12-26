@@ -50,7 +50,7 @@ public sealed partial class Match
         OrderRejection rejection = ValidateIssuer(issuer, order);
         OrderOutcome outcome = rejection != OrderRejection.None
             ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count)
-            : ValidateAndApply(order.Side, order, tag);
+            : ApplyToThoseInside(order.Side, order, tag);
         _orderOutcomes.Add(outcome);
         if (outcome.Applied)
         {
@@ -197,6 +197,10 @@ public sealed partial class Match
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
             >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
+            MatchOrderKind.UpgradeHome or MatchOrderKind.CancelHomeUpgrade => SubmitHomeOrder(issuer, order, tag),
+            MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
+            MatchOrderKind.TakeShelter => SubmitTakeShelter(issuer, order, tag),
+            MatchOrderKind.RingBell or MatchOrderKind.SoundAllClear => SubmitBell(issuer, order, tag),
             MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),
             MatchOrderKind.GiveCharge or MatchOrderKind.PushAside or MatchOrderKind.CarryOff => SubmitRobotErrand(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),

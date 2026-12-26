@@ -184,6 +184,9 @@ internal sealed partial class BotWorld
     /// <summary>True when the Side has a Hero building, or the Construction site of one: it may have no second.</summary>
     public bool HasHeroBuilding() => _buildings.Exists(b => b.IsAlive && Match.Definitions.GetBuilding(b.Definition).HeroHome != null);
 
+    /// <summary>True when the Side may build <paramref name="building"/> as far as it has come.</summary>
+    public bool MayPlace(DefinitionId building) => Match.MayMake(Side, building, isBuilding: true).IsAllowed;
+
     public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
 
     /// <summary>

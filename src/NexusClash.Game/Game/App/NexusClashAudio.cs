@@ -175,6 +175,7 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.ShareBought => 1f,
             AudioCue.Scheme => 0.5f,
             AudioCue.Outbid => 0.5f,
+            AudioCue.Thunder => 0.8f,
             _ => 0f
         };
     }

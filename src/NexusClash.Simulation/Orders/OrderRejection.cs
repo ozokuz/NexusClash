@@ -568,4 +568,58 @@ public enum OrderRejection : ushort
 
     /// <summary>Tools don't make the building faster.</summary>
     UsesNoTools = 504,
+
+    // Tiers.
+
+    /// <summary>It is for a higher Tier than the Side has.</summary>
+    NeedsTier = 600,
+
+    /// <summary>Only the main HQ of a Side has a Tier, and only in a Match mode with Tiers.</summary>
+    NotTheMainHq = 601,
+
+    /// <summary>There is no higher Tier.</summary>
+    HighestTier = 602,
+
+    /// <summary>The Bill is on the HQ already.</summary>
+    AlreadyUpgrading = 603,
+
+    /// <summary>No Bill is on the HQ.</summary>
+    NotUpgrading = 604,
+
+    /// <summary>The HQ is closed for its next Tier: it can't be stopped, taken down or paid in another way any more.</summary>
+    HqIsClosed = 605,
+
+    /// <summary>The Bill has no such line, or the line can't be paid with that Good.</summary>
+    NotOnTheBill = 606,
+
+    // People and their homes.
+
+    /// <summary>The building is no home that can be made that.</summary>
+    NoSuchHomeUpgrade = 610,
+
+    /// <summary>The home was upgraded already, or will be: each can be once.</summary>
+    HomeAlreadyUpgraded = 611,
+
+    /// <summary>Nothing is being brought to the home for an upgrade.</summary>
+    NoHomeUpgradePlanned = 612,
+
+    // Weather.
+
+    /// <summary>No Storm is on or announced, as far as the Side knows.</summary>
+    NoStormComes = 620,
+
+    /// <summary>The bell has been rung already.</summary>
+    BellIsOn = 621,
+
+    /// <summary>The bell hasn't been rung.</summary>
+    BellIsOff = 622,
+
+    /// <summary>A Weather Vane needs High ground, or ground without trees around it.</summary>
+    NeedsOpenGround = 623,
+
+    /// <summary>The building keeps nobody safe in a Storm.</summary>
+    NoShelter = 624,
+
+    /// <summary>All its places are taken, or it takes nobody in now.</summary>
+    ShelterFull = 625,
 }

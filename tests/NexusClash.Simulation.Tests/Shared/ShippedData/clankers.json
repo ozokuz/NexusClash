@@ -20,6 +20,21 @@
     "Upkeep": { "Good": "wood", "UnitsPerGood": 2, "IsFood": false },
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
     "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator", "ChargingStation": "charging_station" },
+    "Tiers": [
+      {
+        "Tier": "outpost",
+        "UnitCap": 15,
+        "Needs": [{ "Kind": "Charge", "Amount": 0 }, { "Kind": "DryPlaces", "Amount": 0 }],
+        "Opens": ["generator", "pylon", "clanker_accumulator"]
+      },
+      {
+        "Tier": "settlement",
+        "UnitCap": 30,
+        "Needs": [{ "Kind": "StormsWithNobodyOutside", "Amount": 1 }, { "Kind": "Maintenance", "Amount": 100 }]
+      },
+      { "Tier": "town", "UnitCap": 45, "Needs": [{ "Kind": "Maintenance", "Amount": 100 }] },
+      { "Tier": "capital", "UnitCap": 60, "Needs": [{ "Kind": "Maintenance", "Amount": 100 }, { "Kind": "NoGrumbling", "Amount": 0 }] }
+    ],
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],
       "Expansions": [
@@ -38,7 +53,7 @@
     }
   },
   "Goods": [
-    { "Id": "wood", "DepositYield": 200, "DepositKind": "Renewable", "Price": 10, "NormalShelf": 160 },
+    { "Id": "wood", "DepositYield": 200, "DepositHeight": 5, "DepositKind": "Renewable", "Price": 10, "NormalShelf": 160 },
     { "Id": "ore", "DepositYield": 200, "Price": 12, "NormalShelf": 40 },
     { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3, "Price": 30, "NormalShelf": 20 },
     { "Id": "metal", "HoardWeight": 3, "Price": 30, "NormalShelf": 30 },

@@ -17,9 +17,20 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/right_of_way.png" id="picture_sign"]
 [ext_resource type="Script" path="res://Game/Match/CartToolDefinition.cs" id="cart_tool"]
 [ext_resource type="Script" path="res://Game/Match/PowerDefinition.cs" id="power"]
+[ext_resource type="Script" path="res://Game/Match/WeatherDefinition.cs" id="weather"]
+[ext_resource type="Script" path="res://Game/Match/TiersDefinition.cs" id="tiers"]
+[ext_resource type="Script" path="res://Game/Match/TierDefinition.cs" id="tier"]
+[ext_resource type="Script" path="res://Game/Match/TierNeedDefinition.cs" id="tier_need"]
+[ext_resource type="Script" path="res://Game/Match/BillLineDefinition.cs" id="bill_line"]
 [ext_resource type="Script" path="res://Game/Match/WorkshopsDefinition.cs" id="workshops"]
 [ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="bigger"]
 [ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
+[ext_resource type="Script" path="res://Game/Match/PeopleDefinition.cs" id="people"]
+[ext_resource type="Script" path="res://Game/Match/HomeUpgradeDefinition.cs" id="home_upgrade"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/outpost.tscn" id="look_outpost"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/settlement.tscn" id="look_settlement"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/town.tscn" id="look_town"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/capital.tscn" id="look_capital"]
 [ext_resource type="Script" path="res://Game/Match/BatteriesDefinition.cs" id="batteries"]
 [ext_resource type="Script" path="res://Game/Match/SupplyDefinition.cs" id="supply"]
 [ext_resource type="Script" path="res://Game/Match/PaceDefinition.cs" id="pace"]
@@ -74,6 +85,39 @@ Cleaner = SubResource("cleaner")
 BurningWaste = "sawdust"
 FireRadius = 2.0
 FireDamage = 80
+
+[sub_resource type="Resource" id="upper_floor"]
+script = ExtResource("home_upgrade")
+Kind = 3
+DisplayName = "Upper floor"
+Description = "Room for {Housing} more people on the same ground."
+Cost = Dictionary[String, int]({"planks": 20})
+Seconds = 30
+Housing = 4
+
+[sub_resource type="Resource" id="stove"]
+script = ExtResource("home_upgrade")
+Kind = 4
+DisplayName = "Stove"
+Description = "Warm in every Storm: {ShelterPlaces} people can stay at home then."
+Cost = Dictionary[String, int]({"stone": 10, "metal": 5})
+Seconds = 30
+ShelterPlaces = 4
+
+[sub_resource type="Resource" id="people"]
+script = ExtResource("people")
+MealSeconds = 300
+HungryAfterSeconds = 60
+HungrySpeed = 0.5
+LookSeconds = 5.0
+EatSeconds = 3.0
+AtTableShare = 0.25
+ForageReach = 40.0
+LowFoodSeconds = 180
+FreshFood = Dictionary[String, int]({"bread": 1})
+RawFood = Dictionary[String, int]({"berries": 2, "meat": 2})
+OpeningFood = Dictionary[String, int]({"rations": 40})
+HomeUpgrades = Array[Resource]([SubResource("upper_floor"), SubResource("stove")])
 
 [sub_resource type="Resource" id="batteries"]
 script = ExtResource("batteries")
@@ -277,6 +321,132 @@ script = ExtResource("build_page")
 Title = "Power"
 Groups = PackedInt32Array(6)
 
+[sub_resource type="Resource" id="outpost_need_beds"]
+script = ExtResource("tier_need")
+Kind = 1
+
+[sub_resource type="Resource" id="outpost_need_meals"]
+script = ExtResource("tier_need")
+Kind = 2
+
+[sub_resource type="Resource" id="outpost"]
+script = ExtResource("tier")
+Id = "outpost"
+DisplayName = "Outpost"
+Look = ExtResource("look_outpost")
+UnitCap = 20
+Needs = Array[Resource]([SubResource("outpost_need_beds"), SubResource("outpost_need_meals")])
+
+[sub_resource type="Resource" id="settlement_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"planks": 40, "metal": 20})
+
+[sub_resource type="Resource" id="settlement_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"stone": 40})
+
+[sub_resource type="Resource" id="settlement_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"tools": 10})
+
+[sub_resource type="Resource" id="settlement_need_storms"]
+script = ExtResource("tier_need")
+Kind = 3
+Amount = 1
+
+[sub_resource type="Resource" id="settlement"]
+script = ExtResource("tier")
+Id = "settlement"
+DisplayName = "Settlement"
+Look = ExtResource("look_settlement")
+UnitCap = 40
+Bill = Array[Resource]([SubResource("settlement_pay_1"), SubResource("settlement_pay_2"), SubResource("settlement_pay_3")])
+Needs = Array[Resource]([SubResource("settlement_need_storms")])
+Opens = PackedStringArray("cart_yard", "road_paved", "generator", "pylon", "accumulator", "brickworks", "glassworks", "farm", "boar_pen", "bakery", "apothecary", "weaver", "still", "fizz_works", "hothouse", "upper_floor", "stove")
+OpensHqs = true
+OpensHeroHomes = true
+
+[sub_resource type="Resource" id="town_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"bricks": 60})
+
+[sub_resource type="Resource" id="town_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"glass": 30})
+
+[sub_resource type="Resource" id="town_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"tools": 20})
+
+[sub_resource type="Resource" id="town_need_comforts"]
+script = ExtResource("tier_need")
+Kind = 4
+Amount = 1
+
+[sub_resource type="Resource" id="town_need_houses"]
+script = ExtResource("tier_need")
+Kind = 5
+Amount = 50
+
+[sub_resource type="Resource" id="town"]
+script = ExtResource("tier")
+Id = "town"
+DisplayName = "Town"
+Look = ExtResource("look_town")
+UnitCap = 60
+Bill = Array[Resource]([SubResource("town_pay_1"), SubResource("town_pay_2"), SubResource("town_pay_3")])
+Needs = Array[Resource]([SubResource("town_need_comforts"), SubResource("town_need_houses")])
+Opens = PackedStringArray("road_rail_bed", "generator_large", "pylon_high", "bigger", "cleaner", "parts_workshop", "steelworks", "engine_works", "instrument_maker", "weaver_clothes", "jeweller")
+IsSeenThroughFog = true
+
+[sub_resource type="Resource" id="capital_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"steel": 20})
+
+[sub_resource type="Resource" id="capital_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"engines": 4})
+
+[sub_resource type="Resource" id="capital_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"clothes": 20, "instruments": 10})
+
+[sub_resource type="Resource" id="capital_need_comforts"]
+script = ExtResource("tier_need")
+Kind = 4
+Amount = 2
+
+[sub_resource type="Resource" id="capital_need_nogrumbling"]
+script = ExtResource("tier_need")
+Kind = 6
+
+[sub_resource type="Resource" id="capital"]
+script = ExtResource("tier")
+Id = "capital"
+DisplayName = "Capital"
+Look = ExtResource("look_capital")
+UnitCap = 80
+Bill = Array[Resource]([SubResource("capital_pay_1"), SubResource("capital_pay_2"), SubResource("capital_pay_3")])
+Needs = Array[Resource]([SubResource("capital_need_comforts"), SubResource("capital_need_nogrumbling")])
+Opens = PackedStringArray("core_foundry")
+IsSeenThroughFog = true
+
+[sub_resource type="Resource" id="tiers"]
+script = ExtResource("tiers")
+Steps = Array[Resource]([SubResource("outpost"), SubResource("settlement"), SubResource("town"), SubResource("capital")])
+UpgradeSeconds = 90.0
+
+[sub_resource type="Resource" id="weather"]
+script = ExtResource("weather")
+CalmSeconds = 360
+OmenSeconds = 90
+StormSeconds = 150
+HqPlaces = 8
+StrikesShown = 3
+VaneMarkSeconds = 60
+VaneMarkRadius = 25.0
+VaneOpenRadius = 6.0
+
 [resource]
 script = ExtResource("1")
 Id = "long_combined"
@@ -288,12 +458,16 @@ Stores = SubResource("stores")
 Roads = SubResource("roads")
 Carts = SubResource("carts")
 Power = SubResource("power")
+Tiers = SubResource("tiers")
+Weather = SubResource("weather")
+OpeningWorkers = 8
 Workshops = SubResource("workshops")
+People = SubResource("people")
 Batteries = SubResource("batteries")
 Supply = SubResource("supply")
 Pace = SubResource("pace")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap")
+Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

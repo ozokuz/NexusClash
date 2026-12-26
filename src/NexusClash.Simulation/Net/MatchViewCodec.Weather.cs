@@ -1,0 +1,74 @@
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>The Weather on the wire. One byte stands for it, and one for each Side, in a match without a cycle.</summary>
+public static partial class MatchViewCodec
+{
+    private static void WriteWeather(PacketWriter writer, WeatherView? weather)
+    {
+        writer.Write(weather != null);
+        if (weather == null)
+        {
+            return;
+        }
+
+        writer.Write((byte)weather.Phase);
+        writer.Write(weather.Number);
+        writer.Write(weather.SecondsLeft);
+        writer.Write(weather.PhaseSeconds);
+        writer.Write(weather.Strength);
+        WriteOptional(writer, weather.WindYaw);
+        writer.Write(weather.IsMuddy);
+        writer.WriteCount(weather.Strikes.Count);
+        foreach (StrikeMarkView mark in weather.Strikes)
+        {
+            writer.Write(mark.Target);
+            writer.Write(mark.Place);
+            writer.Write(mark.IsGrounded);
+        }
+    }
+
+    private static WeatherView? ReadWeather(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        WeatherView weather = new(reader.ReadEnum<WeatherPhase>(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle())
+        {
+            Strength = reader.ReadInt32(),
+            WindYaw = ReadOptionalFloat(reader),
+            IsMuddy = reader.ReadBool(),
+        };
+        var strikes = new StrikeMarkView[reader.ReadCount()];
+        for (int i = 0; i < strikes.Length; i++)
+        {
+            strikes[i] = new StrikeMarkView(reader.ReadEntityId(), reader.ReadVector3(), reader.ReadBool());
+        }
+
+        return weather with { Strikes = [.. strikes] };
+    }
+
+    private static void WriteShelter(PacketWriter writer, SideShelterView? shelter)
+    {
+        writer.Write(shelter != null);
+        if (shelter == null)
+        {
+            return;
+        }
+
+        writer.Write(shelter.Places);
+        writer.Write(shelter.FreePlaces);
+        writer.Write(shelter.Outside);
+        writer.Write(shelter.IsBellOn);
+        writer.Write(shelter.Farthest);
+        writer.Write(shelter.HasVane);
+    }
+
+    private static SideShelterView? ReadShelter(PacketReader reader) => reader.ReadBool()
+        ? new SideShelterView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()) { Farthest = reader.ReadEntityId(), HasVane = reader.ReadBool() }
+        : null;
+}

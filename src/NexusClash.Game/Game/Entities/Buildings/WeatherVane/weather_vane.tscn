@@ -2,22 +2,64 @@
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_vane.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/signal_calm.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/signal_omen.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/signal_storm.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_arrow.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_cups.glb" id="7"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/WeatherVane/WeatherVaneVisuals.cs" id="weather"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/dark_lamp.tres" id="dark"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
-size = Vector3(2, 4.6, 2)
+size = Vector3(2, 2.4, 2)
 
 [node name="WeatherVane" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
 _footprintSize = Vector2(2, 2)
-_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/Arrow/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 
 [node name="CollisionShape3D" parent="HitBody" index="0"]
 shape = SubResource("BoxShape3D_hit")
 
 [node name="HealthBarAnchor" parent="." index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, 0)
 
 [node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
-rotation = Vector3(0, 3.1415927, 0)
+
+[node name="LampCalm" parent="OperationalVisuals" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0)
+
+[node name="LampOmen" parent="OperationalVisuals" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+
+[node name="LampStorm" parent="OperationalVisuals" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+
+[node name="Arrow" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.98, 0)
+
+[node name="Model" parent="OperationalVisuals/Arrow" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Cups" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
+
+[node name="Model" parent="OperationalVisuals/Cups" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.3)
+
+[node name="WeatherVaneVisuals" type="Node" parent="." node_paths=PackedStringArray("_calm", "_omen", "_storm", "_arrow", "_cups")]
+script = ExtResource("weather")
+_calm = NodePath("../OperationalVisuals/LampCalm")
+_omen = NodePath("../OperationalVisuals/LampOmen")
+_storm = NodePath("../OperationalVisuals/LampStorm")
+_arrow = NodePath("../OperationalVisuals/Arrow")
+_cups = NodePath("../OperationalVisuals/Cups")
+_darkLamp = ExtResource("dark")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.2)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using NexusClash.Data;
@@ -47,8 +48,8 @@ public static class MatchSettingsDescriptions
         return Tooltip(SeatOccupants.Name(occupant), description);
     }
 
-    /// <summary>What <paramref name="definition"/> is about, and what a Side that plays it opens with, builds and may own.</summary>
-    public static TooltipContent Faction(MatchRulesResource rules, FactionDefinition definition)
+    /// <summary>What <paramref name="definition"/> is about, and what a Side that plays it opens with, builds and may own in <paramref name="mode"/>.</summary>
+    public static TooltipContent Faction(MatchRulesResource rules, FactionDefinition definition, MatchModeDefinition? mode = null)
     {
         FactionRecord faction = definition.ToRecord();
         var buildings = BuildingCatalog.For(rules.BuildingCatalog);
@@ -64,7 +65,9 @@ public static class MatchSettingsDescriptions
             hasHousing |= (buildings.Find(building)?.Housing ?? 0) > 0;
         }
 
-        string cap = hasHousing ? $"Unit cap from Housing, at most {faction.UnitCap}" : $"Unit cap {faction.UnitCap}";
+        int CapAt(TierDefinition tier) => Array.Find(definition.Tiers, own => own.Tier == tier.Id) is { UnitCap: > 0 and int own } ? own : tier.UnitCap;
+        string cap = mode?.Tiers?.Steps is { Length: > 0 } tiers ? $"Unit cap {CapAt(tiers[0])} to {CapAt(tiers[^1])}, by the Tier of its HQ"
+            : hasHousing ? $"Unit cap from Housing, at most {faction.UnitCap}" : $"Unit cap {faction.UnitCap}";
         string heroes = definition.Heroes.Length > 0 ? $"Heroes: {JoinList([.. definition.Heroes])}.\n" : string.Empty;
         string about = definition.Rule.Length > 0 ? $"{definition.People}. {definition.Rule}\n{heroes}" : heroes;
         return Tooltip(definition.DisplayName,

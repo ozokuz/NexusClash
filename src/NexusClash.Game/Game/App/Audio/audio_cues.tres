@@ -26,6 +26,11 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/gavel.wav" id="gavel"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/outbid.wav" id="outbid"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/forecast.wav" id="forecast"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/storm_bell.wav" id="storm_bell"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/all_clear.wav" id="all_clear"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/omen.wav" id="omen"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/storm_breaks.wav" id="storm_breaks"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/thunder.wav" id="thunder"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -70,3 +75,8 @@ Exposed = ExtResource("exposed")
 Gavel = ExtResource("gavel")
 Outbid = ExtResource("outbid")
 Forecast = ExtResource("forecast")
+StormBell = ExtResource("storm_bell")
+AllClear = ExtResource("all_clear")
+Omen = ExtResource("omen")
+StormBreaks = ExtResource("storm_breaks")
+Thunder = ExtResource("thunder")

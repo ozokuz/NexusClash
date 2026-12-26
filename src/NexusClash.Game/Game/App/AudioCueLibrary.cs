@@ -27,6 +27,11 @@ public sealed partial class AudioCueLibrary : Resource
     [Export] public AudioStream? Gavel { get; set; }
     [Export] public AudioStream? Outbid { get; set; }
     [Export] public AudioStream? Forecast { get; set; }
+    [Export] public AudioStream? StormBell { get; set; }
+    [Export] public AudioStream? AllClear { get; set; }
+    [Export] public AudioStream? Omen { get; set; }
+    [Export] public AudioStream? StormBreaks { get; set; }
+    [Export] public AudioStream? Thunder { get; set; }
 
     public AudioStream? Get(AudioCue cue)
     {
@@ -50,6 +55,11 @@ public sealed partial class AudioCueLibrary : Resource
             AudioCue.Gavel => Gavel,
             AudioCue.Outbid => Outbid,
             AudioCue.Forecast => Forecast,
+            AudioCue.StormBell => StormBell,
+            AudioCue.AllClear => AllClear,
+            AudioCue.Omen => Omen,
+            AudioCue.StormBreaks => StormBreaks,
+            AudioCue.Thunder => Thunder,
             _ => null
         };
     }

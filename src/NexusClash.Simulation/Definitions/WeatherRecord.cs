@@ -1,0 +1,104 @@
+using NexusClash.Simulation.Roads;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// The Weather cycle of a Match mode that has one: the time of its Calm, its Omen and its Storm, and what a Weather Vane does. What a Storm
+/// brings is up to the world (<see cref="StormRecord"/>); in one without Storms there is no cycle either.
+/// </summary>
+public sealed record WeatherRecord
+{
+    /// <summary>How long each of the three lasts, in seconds. They follow each other for as long as the match goes on.</summary>
+    public int CalmSeconds { get; init; }
+    public int OmenSeconds { get; init; }
+    public int StormSeconds { get; init; }
+
+    /// <summary>How many people an HQ shelters, whatever its Tier.</summary>
+    public int HqPlaces { get; init; }
+
+    /// <summary>How many of the strikes to come the Omen shows.</summary>
+    public int StrikesShown { get; init; }
+
+    /// <summary>How long before the Omen its Vane shows the strikes to come near itself, in seconds, and how near, in metres.</summary>
+    public int VaneMarkSeconds { get; init; }
+    public float VaneMarkRadius { get; init; }
+
+    /// <summary>How far from the edge of a Weather Vane that doesn't stand on High ground nothing tall may grow, in metres.</summary>
+    public float VaneOpenRadius { get; init; }
+}
+
+/// <summary>What the Storms of a world are like: how strong the first is, how much each later one adds, and which Hazards they bring.</summary>
+public sealed record StormRecord
+{
+    /// <summary>The strength of the first Storm, what each one after it adds, and the most it gets to, in percent of what the Hazards say.</summary>
+    public int FirstPercent { get; init; }
+    public int StepPercent { get; init; }
+    public int MostPercent { get; init; }
+
+    public ValueList<HazardRecord> Hazards { get; init; } = [];
+
+    /// <summary>The strength of Storm number <paramref name="number"/>, from 1, in percent.</summary>
+    public int StrengthOf(int number) => SimMath.Min(MostPercent, FirstPercent + (StepPercent * (SimMath.Max(1, number) - 1)));
+}
+
+/// <summary>
+/// A Hazard: something a Storm does to places, with the answer to it. Each part is one effect, and a part a Hazard doesn't have is null or 0.
+/// Being inside answers every harm. Another kind of effect is another part here and a rule of its own in the match.
+/// </summary>
+public sealed record HazardRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP. The answer is to be inside.</summary>
+    public int HarmPerMinute { get; init; }
+
+    /// <summary>What it does to roads; null for nothing.</summary>
+    public MudRecord? Mud { get; init; }
+
+    /// <summary>What strikes out of the sky; null for nothing.</summary>
+    public StrikesRecord? Strikes { get; init; }
+}
+
+/// <summary>A kind of road that turns to mud, on which Carts go at <paramref name="CartSpeed"/> of their speed until it dried for <paramref name="DrySeconds"/> after the Storm. The answer is any other kind of road.</summary>
+public sealed record MudRecord(RoadKind Road, float CartSpeed, int DrySeconds);
+
+/// <summary>
+/// Strikes from the sky. Each comes down somewhere on the Map and hits the tallest thing around that stands alone (<see cref="ExposureRecord"/>), metal
+/// before anything else. The answer is something taller close by that takes no harm, or less.
+/// </summary>
+public sealed record StrikesRecord
+{
+    /// <summary>The time from one to the next, in seconds.</summary>
+    public float EverySeconds { get; init; }
+
+    /// <summary>How far from where it comes down it finds something to hit, in metres.</summary>
+    public float Reach { get; init; }
+
+    /// <summary>How close something taller has to stand for a thing not to stand alone, in metres.</summary>
+    public float LoneRadius { get; init; }
+
+    /// <summary>What it takes off a building in a full Storm, in percent of its full HP. The building does no work until it has all of it again.</summary>
+    public int BuildingHarm { get; init; }
+
+    /// <summary>What burns of the Deposit it hits in a full Storm, in percent of its full Yield.</summary>
+    public int DepositHarm { get; init; }
+}
+
+/// <summary>How a building stands in the open, for what strikes out of the sky.</summary>
+/// <param name="Height">How high it reaches over the ground, in metres.</param>
+/// <param name="IsMetal">True when it is hit before what isn't.</param>
+/// <param name="IsGrounded">True when a strike does it no harm.</param>
+public sealed record ExposureRecord(float Height, bool IsMetal = false, bool IsGrounded = false);
+
+/// <summary>The places of a building for people who come in from a Storm, besides those for its crew.</summary>
+public sealed record ShelterRecord
+{
+    public int Places { get; init; }
+
+    /// <summary>How many places it has once it is Bigger; 0 when it can't be.</summary>
+    public int BiggerPlaces { get; init; }
+
+    /// <summary>What making it Bigger costs, and how long that takes in seconds. It stays open meanwhile.</summary>
+    public Goods.GoodAmounts BiggerCost { get; init; } = [];
+    public int BiggerSeconds { get; init; }
+}

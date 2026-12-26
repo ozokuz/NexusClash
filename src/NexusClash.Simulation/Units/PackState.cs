@@ -52,8 +52,8 @@ public sealed class PackState
     /// <summary>True when it went to fill its Pack by itself: then it doesn't wait where there is nothing.</summary>
     internal bool IsOwnTrip { get => _isOwnTrip; set => _isOwnTrip = value; }
 
-    /// <summary>Uses up a tick of its meal.</summary>
-    internal void Digest() => _fedTicks = SimMath.Max(0, _fedTicks - 1);
+    /// <summary>Uses up <paramref name="ticks"/> of its meal.</summary>
+    internal void Digest(int ticks = 1) => _fedTicks = SimMath.Max(0, _fedTicks - ticks);
 
     /// <summary>It ate a meal.</summary>
     internal void Eat() => _fedTicks = _mealTicks;

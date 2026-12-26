@@ -86,13 +86,14 @@ public static partial class Observer
             match.RetrainDiscountOf(building),
             NeighbourhoodOf(match, building))
         {
-            TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null } trays ? trays.Size : null,
+            TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null, Bill: null, Larder: null } trays ? trays.Size : null,
             Haulers = HaulersOf(match, building.Id),
             Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
             HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
             IsFront = match.Mode.Supply != null && !match.Definitions.GetBuilding(building.Definition).IsHq && match.Stores?.At(building.Id) is { Depot: not null } depotAt ? depotAt.IsFront : null,
             Workshop = WorkshopOf(match, building),
             CartYard = CartYardOf(match, building),
+            Home = building.Side != SideId.Neutral && match.Definitions.CanUpgradeHome(building.Definition, match.Mode) ? new HomeView(match.HousingOf(building), building.Works.Planned) : null,
             Charging = ChargingOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
@@ -102,7 +103,7 @@ public static partial class Observer
     private static Standstill? StandstillOf(Match match, BuildingState building, bool isOwn) =>
         match.ShownReasonOf(building) is Standstill why ? (isOwn ? why : why with { Helps = [] }) : null;
 
-    /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits.</summary>
+    /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits. Others see what was brought for a Bill, but not that one waits there with nothing on it yet.</summary>
     private static ValueList<StoreView> StoresOf(Match match, BuildingState building, bool team)
     {
         if (match.Stores is not LocalStores stores || stores.At(building.Id) is not BuildingStores at)
@@ -111,16 +112,18 @@ public static partial class Observer
         }
 
         List<StoreView> views = [];
-        foreach (GoodsStore? store in at.All)
+        foreach (GoodsStore store in at.All)
         {
-            if (store != null)
+            if (!team && store.Role == StoreRole.Bill && store.TotalHeld() == 0)
             {
-                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0)
-                {
-                    Coming = team ? stores.ComingTo(store) : [],
-                    Keeps = team && store.Role == StoreRole.Depot ? KeepsOf(stores, at) : [],
-                });
+                continue;
             }
+
+            views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0)
+            {
+                Coming = team ? stores.ComingTo(store) : [],
+                Keeps = team && store.Role == StoreRole.Depot ? KeepsOf(stores, at) : [],
+            });
         }
 
         return [.. views];

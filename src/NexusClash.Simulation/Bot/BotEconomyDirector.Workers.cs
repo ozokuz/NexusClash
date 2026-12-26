@@ -87,6 +87,11 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
+            if (IsPayingBill(w, unit))
+            {
+                continue;
+            }
+
             if (IsGatheringPile(unit) && !IsPileInDanger(w, unit))
             {
                 continue;
@@ -104,6 +109,7 @@ internal sealed partial class BotEconomyDirector
             CountStaff(w, assigned!);
         }
 
+        LeaveHaulersFree(w);
         if (_constructionSitesBuffer.Count > 0)
         {
             AssignIdleWorkersToSites(w, maxPerSite: 1);
@@ -131,6 +137,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        SendWorkersToBill(w);
         SendWorkersToPiles(w);
         foreach (UnitState worker in _idleWorkersBuffer)
         {

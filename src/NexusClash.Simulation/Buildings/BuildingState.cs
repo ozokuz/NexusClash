@@ -115,7 +115,16 @@ public sealed class BuildingState
 
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
-    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing && !Conditions.IsBroken;
+
+    /// <summary>True for a finished building that isn't being taken down or broken. It does its work unless it is closed (<see cref="IsShut"/>).</summary>
+    public bool IsStanding => IsAlive && !_isUnderConstruction && !_isDeconstructing && !Conditions.IsBroken;
+
+    /// <summary>True while it does what it is for: stores, heals, shelters, makes and fires.</summary>
+    public bool IsOperational => IsStanding && !IsShut;
+
+    /// <summary>True for an HQ that is closed until it has its next Tier. The match keeps it with the Tiers of its Side, so it isn't walked here.</summary>
+    public bool IsShut { get; internal set; }
+
     public float ConstructionDuration => _constructionDuration;
     public float ConstructionElapsed => _constructionElapsed;
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : SimMath.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);

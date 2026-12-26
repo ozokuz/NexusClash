@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=44 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -18,6 +18,8 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_call_to_arms.png" id="icon_call_to_arms"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/oath_raise_the_hall.png" id="icon_raise_the_hall"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/glory.png" id="icon_glory"]
+[ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
+[ext_resource type="Script" path="res://Game/Match/BillLineDefinition.cs" id="bill_line"]
 
 [sub_resource type="Resource" id="tear_it_down"]
 script = ExtResource("7")
@@ -220,6 +222,39 @@ The Moot Stone turns Cleavers and Drummers into elites for Glory. The Forge make
 Weakness: enemies know what you swore and can deny it. All orcs fight in melee, and without their Drummers they hit less hard."
 Picture = ExtResource("guide_picture")
 
+[sub_resource type="Resource" id="capital_pay_1"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"steel": 40})
+
+[sub_resource type="Resource" id="capital_pay_2"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"tools": 20})
+
+[sub_resource type="Resource" id="capital_pay_3"]
+script = ExtResource("bill_line")
+Choices = Dictionary[String, int]({"clothes": 20})
+
+[sub_resource type="Resource" id="tier_capital"]
+script = ExtResource("faction_tier")
+Tier = "capital"
+DisplayName = "Seat of Drums"
+Bill = Array[Resource]([SubResource("capital_pay_1"), SubResource("capital_pay_2"), SubResource("capital_pay_3")])
+
+[sub_resource type="Resource" id="tier_outpost"]
+script = ExtResource("faction_tier")
+Tier = "outpost"
+DisplayName = "Camp"
+
+[sub_resource type="Resource" id="tier_settlement"]
+script = ExtResource("faction_tier")
+Tier = "settlement"
+DisplayName = "Hold"
+
+[sub_resource type="Resource" id="tier_town"]
+script = ExtResource("faction_tier")
+Tier = "town"
+DisplayName = "Great Hold"
+
 [resource]
 script = ExtResource("1")
 Id = "gorrakai"
@@ -237,4 +272,5 @@ UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 2
 Oaths = SubResource("oaths")
+Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

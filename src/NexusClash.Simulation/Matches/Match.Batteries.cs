@@ -102,12 +102,18 @@ public sealed partial class Match
     private void RememberJob(UnitState unit, bool comesBack)
     {
         List<QueuedOrder> orders = [];
-        if (unit.Battery is not { IsCharging: true } && JobOf(unit) is QueuedOrder job)
+        if (unit.Battery is not { IsCharging: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
         {
             orders.Add(job);
         }
 
-        orders.AddRange(unit.Queue.Entries);
+        orders.AddRange(unit.Refuge?.Orders ?? unit.Queue.Entries);
+        if (unit.Refuge != null && WeatherOf(unit.Side) is { IsBellOn: true } own && !own.WithoutPlace.Contains(unit.Id))
+        {
+            // The bell finds it a place again as soon as it can walk.
+            own.WithoutPlace.Add(unit.Id);
+        }
+
         if (comesBack && orders.Count == 0 && !IsHauler(unit.Id) && !IsPuller(unit.Id))
         {
             orders.Add(new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance));

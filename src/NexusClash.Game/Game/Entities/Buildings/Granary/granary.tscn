@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Granary/granary.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Granary/granary_stock.glb" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/Granary/GranaryVisuals.cs" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(4, 2.2, 3)
+
+[node name="Granary" node_paths=PackedStringArray("_sideMaterialSlots", "_granary") instance=ExtResource("1")]
+_footprintSize = Vector2(4, 3)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_granary = NodePath("GranaryVisuals")
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Stock" type="Node3D" parent="OperationalVisuals"]
+
+[node name="Low" type="Node3D" parent="OperationalVisuals/Stock"]
+
+[node name="Row1" parent="OperationalVisuals/Stock/Low" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 1.17)
+
+[node name="Row2" parent="OperationalVisuals/Stock/Low" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.3, 0, -1.28)
+
+[node name="Half" type="Node3D" parent="OperationalVisuals/Stock"]
+
+[node name="Row1" parent="OperationalVisuals/Stock/Half" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 1.27)
+
+[node name="Row2" parent="OperationalVisuals/Stock/Half" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.3, 0, -1.28)
+
+[node name="Full" type="Node3D" parent="OperationalVisuals/Stock"]
+
+[node name="Row1" parent="OperationalVisuals/Stock/Full" instance=ExtResource("3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.76, 0, 0.1)
+
+[node name="Row2" parent="OperationalVisuals/Stock/Full" instance=ExtResource("3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.76, 0, 0.1)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 1.75)
+
+[node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -0.25)
+
+[node name="GranaryVisuals" type="Node" parent="." node_paths=PackedStringArray("_stock")]
+script = ExtResource("4")
+_stock = [NodePath("../OperationalVisuals/Stock/Low"), NodePath("../OperationalVisuals/Stock/Half"), NodePath("../OperationalVisuals/Stock/Full")]
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -1.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, 2.2, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, -2.2, 0.06, 0)

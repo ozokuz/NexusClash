@@ -105,6 +105,7 @@ public static partial class Observer
             | When(!match.Mode.IsCombatOff && unit.Hero is { IsFighting: false } && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<Riposte>() != null, UnitConditionFlags.OnGuard)
             | When(unit.IsFlat, UnitConditionFlags.Flat)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
+            | When(team && match.IsHungry(unit) && !match.IsOutOfMeals(unit), UnitConditionFlags.Hungry)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
         static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;
@@ -121,6 +122,7 @@ public static partial class Observer
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
         | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0)
         | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0)
+        | (building.IsShut ? BuildingConditionFlags.ClosedForTier : 0)
         | (match.SmokesFar(building) && !building.Power.IsLit ? BuildingConditionFlags.Smokes : 0);
 
     /// <summary>

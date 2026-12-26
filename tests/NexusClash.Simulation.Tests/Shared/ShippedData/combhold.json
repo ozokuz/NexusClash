@@ -35,6 +35,7 @@
       ]
     },
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
+    "Tiers": [{ "Tier": "outpost" }, { "Tier": "settlement" }, { "Tier": "town" }, { "Tier": "capital" }],
     "BotPlan": {
       "Opening": ["bee_wood_station", "bee_ore_station", "honey_press", "royal_yard", "wax_smelter"],
       "Expansions": [{ "Building": "hex_hive", "MaxCount": 6, "MinStockpile": { "wood": 40 } }],

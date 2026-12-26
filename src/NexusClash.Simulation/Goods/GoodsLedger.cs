@@ -25,6 +25,9 @@ internal enum GoodsFlow
 
     /// <summary>Lost with the Cart it was on: what didn't fall off it.</summary>
     LostWithCart = 6,
+
+    /// <summary>Eaten by somebody.</summary>
+    Eaten = 7,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

@@ -1,0 +1,124 @@
+using Godot;
+using NexusClash.App;
+using NexusClash.Data;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
+using NexusClash.Ui.Hud.Weather;
+using NexusClash.Ui.Kit;
+using NexusClash.World;
+
+namespace NexusClash.Ui.Hud.TopStrip;
+
+/// <summary>
+/// Rings the bell for everybody when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, and everybody who drove people out of a
+/// Shelter. Authored in tier_notice.tscn. A click takes the camera there; the newest news replaces the one before.
+/// </summary>
+public sealed partial class TierNotice : Node
+{
+    public const float DurationSeconds = 10f;
+
+    private const float SidePadding = 18f;
+
+    [Export] private UiButton _button = null!;
+
+    private MatchController? _match;
+    private Vector3 _at;
+    private float _top;
+    private float _remainingSeconds;
+
+    public UiButton Button => _button;
+    public bool IsVisible => _button.Visible;
+
+    public override void _Ready()
+    {
+        _top = _button.OffsetTop;
+        _button.Pressed += GoThere;
+    }
+
+    public override void _ExitTree() => Bind(null);
+
+    public void Bind(MatchController? match)
+    {
+        if (_match != null && IsInstanceValid(_match))
+        {
+            _match.TierNews -= Tell;
+            _match.WeatherNews -= Tell;
+            _match.EffectsCleared -= Hide;
+        }
+
+        _match = match;
+        Hide();
+        if (_match != null)
+        {
+            _match.TierNews += Tell;
+            _match.WeatherNews += Tell;
+            _match.EffectsCleared += Hide;
+        }
+    }
+
+    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under a tall Stockpile bar and the placement hint.</summary>
+    public void PlaceUnderAlerts(float down) => _button.OffsetTop = _top + down;
+
+    public override void _Process(double delta)
+    {
+        if (!IsVisible)
+        {
+            return;
+        }
+
+        _remainingSeconds -= (float)delta;
+        if (_remainingSeconds <= 0f)
+        {
+            Hide();
+        }
+    }
+
+    private void Tell(TickEvent news)
+    {
+        MatchConfig config = _match!.Config;
+        (SideId side, System.Numerics.Vector3 at, string text) = news switch
+        {
+            TierUpgradeBegan began => (began.Side, began.Position, IsMine(began.Side)
+                ? $"Your HQ is closed for {SecondsOf(began)}s, then it is a {config.TierNameOf(began.Side, began.Tier)}"
+                : $"The HQ of {SideNames.Of(began.Side)} is closed for {SecondsOf(began)}s while it grows to a {config.TierNameOf(began.Side, began.Tier)}"),
+            TierReached reached => (reached.Side, reached.Position, $"{(IsMine(reached.Side) ? "Your HQ" : $"The HQ of {SideNames.Of(reached.Side)}")} is a {config.TierNameOf(reached.Side, reached.Tier)} now"),
+            TierTakenOver taken => (taken.Side, taken.Position, $"{(IsMine(taken.Side) ? "Your" : $"{SideNames.Of(taken.Side)}'s")} other HQ takes over, as a {config.TierNameOf(taken.Side, taken.Tier)}"),
+            StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
+            ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
+            _ => (SideId.Neutral, default, string.Empty),
+        };
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        if (news is not StormPassed)
+        {
+            NexusClashAudio.PlayCue(this, news is TierTakenOver or ShelterBroken ? AudioCue.Alert : AudioCue.Bell);
+        }
+
+        _at = at.ToGodot();
+        _remainingSeconds = DurationSeconds;
+        _button.Text = text;
+        float half = (_button.Label.GetMinimumSize().X * 0.5f) + SidePadding;
+        _button.OffsetLeft = -half;
+        _button.OffsetRight = half;
+        _button.Visible = true;
+    }
+
+    private bool IsMine(SideId side) => _match!.Controls(side);
+
+    private static int SecondsOf(TierUpgradeBegan began) => Mathf.CeilToInt((began.EndsAt - began.Tick) / (float)TickRate.TicksPerSecond);
+
+    private void Hide() => _button.Visible = false;
+
+    private void GoThere()
+    {
+        if (GetViewport()?.GetCamera3D() is RtsCameraController camera)
+        {
+            camera.CenterOn(_at);
+        }
+    }
+}

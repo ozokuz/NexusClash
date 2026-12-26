@@ -46,6 +46,29 @@ public sealed class ProductionWebTests
     public void EveryShippedFactionCanPayForAFighterOnEveryWorld() =>
         Assert.Empty(ForEveryMatch((faction, world, mode) => mode.IsCombatOff || WebOf(_shipped, faction, world, mode).CanPayForAFighter() ? [] : ["no fighter"]));
 
+    /// <summary>
+    /// Every line of every Bill can be paid, on every world, with something that the Tiers before it open. What a Side starts with pays for its
+    /// first buildings, where the world has no Wood, but no Bill.
+    /// </summary>
+    [Fact]
+    public void EveryShippedFactionCanPayForEachTierWithWhatTheOnesBeforeItOpen()
+    {
+        string[] unpaid = ForEveryMatch((faction, world, mode) =>
+        {
+            BuildRights rights = _shipped.RightsOf(faction.Id, mode.Id);
+            return Enumerable.Range(1, Math.Max(0, rights.Tiers.Count - 1)).SelectMany(tier =>
+            {
+                IEnumerable<DefinitionId> opening = [.. mode.OpeningGoods.Select(amount => amount.Good), .. faction.OpeningGoods.Select(amount => amount.Good)];
+                MatchDefinitions played = _shipped.PlayedIn(mode);
+                ProductionWeb web = new(played, played.GetFaction(faction.Id), mode, RawOf(world, mode), opening, id => rights.Of(id, new SideProgress(tier - 1)).IsAllowed);
+                return rights.Tiers[tier].Bill.Where(line => !line.Choices.Any(choice => web.Made.Contains(choice.Good)))
+                    .Select(line => $"nothing pays {string.Join(" or ", line.Choices.Select(choice => choice.Good))} for {rights.Tiers[tier].Id}");
+            });
+        });
+
+        Assert.True(unpaid.Length == 0, string.Join('\n', unpaid));
+    }
+
     /// <summary>Where fighters eat out of their Packs, some kitchen for what their Faction eats must stand on every world.</summary>
     [Fact]
     public void EveryShippedFactionCanCookForItsFightersOnEveryWorld() =>

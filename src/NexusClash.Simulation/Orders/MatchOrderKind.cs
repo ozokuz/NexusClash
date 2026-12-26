@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Orders;
 
-/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN: append only.</summary>
-public enum MatchOrderKind : byte
+/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN, in two bytes: append only.</summary>
+public enum MatchOrderKind : ushort
 {
     Move = 1,
     AssignWorker = 2,
@@ -260,6 +260,30 @@ public enum MatchOrderKind : byte
 
     /// <summary>A factory is made Cleaner, in place of <see cref="MakeBigger"/>.</summary>
     MakeCleaner = 238,
+
+    /// <summary>The Side puts the Bill of its next Tier on its main HQ. Haulers bring what it asks for.</summary>
+    StartUpgrade = 300,
+
+    /// <summary>The Side calls the upgrade of its HQ off before that closes. What was brought goes back into its stores.</summary>
+    CancelUpgrade = 301,
+
+    /// <summary>What the Side pays a line of the next Bill with: the line's number in Value, and one of its Goods. It may choose before it starts and until the HQ closes.</summary>
+    ChooseBillLine = 302,
+
+    /// <summary>The Goods to make a home more than it is are brought there, and then it is built: the <see cref="Buildings.UpgradeKind"/> in Value.</summary>
+    UpgradeHome = 310,
+
+    /// <summary>The Side calls the upgrade of a home off before everything for it is there. What was brought goes back.</summary>
+    CancelHomeUpgrade = 311,
+
+    /// <summary>The Side rings its bell: everyone who isn't in a crew goes to the nearest free place inside. From its Omen until the Storm is over.</summary>
+    RingBell = 320,
+
+    /// <summary>The Side sounds the all-clear before the Storm is over: everyone goes back to what they did.</summary>
+    SoundAllClear = 321,
+
+    /// <summary>These Units go into building Target until the Storm is over. The nearest get its free places.</summary>
+    TakeShelter = 322,
 }
 
 /// <summary>

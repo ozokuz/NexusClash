@@ -41,8 +41,20 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
     [Export] public PowerDefinition? Power { get; set; }
 
+    /// <summary>The Tiers its HQs grow through; null for a mode without any.</summary>
+    [Export] public TiersDefinition? Tiers { get; set; }
+
+    /// <summary>Its Weather cycle; null for a mode without one.</summary>
+    [Export] public WeatherDefinition? Weather { get; set; }
+
+    /// <summary>How many Workers each Side starts with; 0 to leave that to its Faction.</summary>
+    [Export] public int OpeningWorkers { get; set; }
+
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
+
+    /// <summary>Meals, hunger and what homes can become; null for a mode where nobody wants anything.</summary>
+    [Export] public PeopleDefinition? People { get; set; }
 
     /// <summary>How batteries work; null in a mode where no Unit has any.</summary>
     [Export] public BatteriesDefinition? Batteries { get; set; }
@@ -92,7 +104,11 @@ public sealed partial class MatchModeDefinition : Resource
         Roads = Roads?.ToRecord(),
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
+        Tiers = Tiers?.ToRecord(),
+        Weather = Weather?.ToRecord(),
+        OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
+        People = People?.ToRecord(),
         Batteries = Batteries?.ToRecord(),
         Supply = Supply?.ToRecord(),
         Pace = Pace?.ToRecord(),

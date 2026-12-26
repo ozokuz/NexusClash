@@ -109,6 +109,6 @@ public sealed partial class MatchSetupPanel
     private void RefreshFactionField(SideId side)
     {
         FactionDefinition faction = _factionChoices[ShownFactionIndex(side)];
-        FactionField(side).Display(faction.DisplayName, () => MatchSettingsDescriptions.Faction(MatchConfig.LoadDefaultRules(), faction));
+        FactionField(side).Display(faction.DisplayName, () => MatchSettingsDescriptions.Faction(MatchConfig.LoadDefaultRules(), faction, Settings.Mode is { } mode ? MatchConfig.FindMode(mode) : null));
     }
 }

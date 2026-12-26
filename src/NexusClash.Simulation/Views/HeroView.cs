@@ -88,6 +88,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>Its battery is empty: it stands where it stopped until somebody helps it.</summary>
     Flat = 1 << 30,
+
+    /// <summary>It went without its meal for too long and works slower. Only its own Team is told.</summary>
+    Hungry = 1u << 31,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
@@ -128,6 +131,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>It smokes, for all to see: a Charcoal clamp that burns.</summary>
     Smokes = 1024,
+
+    /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
+    ClosedForTier = 2048,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

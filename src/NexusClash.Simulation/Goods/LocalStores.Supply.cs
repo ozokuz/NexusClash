@@ -14,11 +14,11 @@ public sealed partial class LocalStores
         internal bool Has(DefinitionId good) => Shots.Contains(good) || Food.Contains(good);
     }
 
-    /// <summary>How much of <paramref name="good"/> a fighter can take at <paramref name="building"/>: what lies in its Out-tray or Depot and nobody was promised. An In-tray keeps what is in it for its building.</summary>
+    /// <summary>How much of <paramref name="good"/> a fighter can take at <paramref name="building"/>: what lies in its Out-tray, Depot or Granary and nobody was promised. An In-tray keeps what is in it for its building.</summary>
     internal int SupplyAt(EntityId building, DefinitionId good)
     {
         int index = IndexOf(good);
-        return At(building) is BuildingStores at ? (at.OutTray?.Usable(index) ?? 0) + (at.Depot?.Usable(index) ?? 0) : 0;
+        return At(building) is BuildingStores at ? (at.OutTray?.Usable(index) ?? 0) + (at.Depot?.Usable(index) ?? 0) + (at.Larder?.Usable(index) ?? 0) : 0;
     }
 
     /// <summary>Takes up to <paramref name="most"/> of <paramref name="good"/> out of <paramref name="building"/>. The caller has it in hand then.</summary>
@@ -26,7 +26,7 @@ public sealed partial class LocalStores
     {
         int index = IndexOf(good);
         int left = most;
-        foreach (GoodsStore? store in At(building) is BuildingStores at ? new[] { at.OutTray, at.Depot } : [])
+        foreach (GoodsStore? store in At(building) is BuildingStores at ? new[] { at.OutTray, at.Depot, at.Larder } : [])
         {
             int taken = SimMath.Min(left, store?.Usable(index) ?? 0);
             if (taken > 0)

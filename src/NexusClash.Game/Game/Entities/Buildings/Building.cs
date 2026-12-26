@@ -343,6 +343,7 @@ public sealed partial class Building : SideEntity
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         ShowPlace(view);
         ShowUpgrade(view.Upgrade, view.Folding != null);
+        ShowTier(view);
         if (_smoke != null)
         {
             _smoke.Emitting = view.Conditions.HasFlag(BuildingConditionFlags.Smokes);

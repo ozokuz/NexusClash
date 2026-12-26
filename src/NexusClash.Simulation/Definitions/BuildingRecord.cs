@@ -92,6 +92,9 @@ public sealed record BuildingRecord
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell. A mark is there at once and costs no work.</summary>
     public int HeapRoom { get; init; }
 
+    /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
+    public int FoodRoom { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 
@@ -133,6 +136,12 @@ public sealed record BuildingRecord
 
     /// <summary>What it does in a power network where the Match mode has those (<see cref="PowerRecord"/>); null when it only uses power, if that.</summary>
     public BuildingPowerRecord? Power { get; init; }
+
+    /// <summary>The places it has for people in a Storm; null when it has none. It counts only where the Match mode has a Weather cycle (<see cref="WeatherRecord"/>).</summary>
+    public ShelterRecord? Shelter { get; init; }
+
+    /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
+    public ExposureRecord? Exposure { get; init; }
 
     /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
     public ChargingRecord? Charging { get; init; }

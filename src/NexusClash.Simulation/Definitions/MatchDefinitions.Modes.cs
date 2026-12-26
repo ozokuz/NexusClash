@@ -49,6 +49,11 @@ public sealed partial class MatchDefinitions
                 RequireBuilding(building, $"Match mode \"{mode.Id}\"");
             }
 
+            if (mode.OpeningWorkers < 0)
+            {
+                throw new ArgumentException($"Match mode \"{mode.Id}\" starts with {mode.OpeningWorkers} Workers.");
+            }
+
             if (mode.DepositGrowth is { } growth
                 && !(growth is { HealthyShare: > 0f and < 1f, ReturnShare: > 0f and <= 1f, RefillSeconds: > 0f, SlowRefillSeconds: > 0f, ReturnSeconds: > 0f, SteadySeconds: > 0f }))
             {
@@ -59,7 +64,10 @@ public sealed partial class MatchDefinitions
             ValidateRoads(mode);
             ValidateCarts(mode);
             ValidatePower(mode);
+            ValidateTiers(mode);
+            ValidateWeather(mode);
             ValidateWorkshops(mode);
+            ValidatePeople(mode);
             ValidateBatteries(mode);
             ValidateSupply(mode);
             ValidateEconomy(mode);

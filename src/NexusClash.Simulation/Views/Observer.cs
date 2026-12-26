@@ -68,7 +68,7 @@ public static partial class Observer
                 match.IsDefeated(each),
                 readsBooks || match.HasOpenBooks(each) || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
-                mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
+                mine ? match.UnitCapOf(each) : match.HeardUnitCapOf(each),
                 mine ? HeroOf(match, each) : null,
                 mine ? match.HalfPlacesUsedBy(each) : null)
             {
@@ -82,6 +82,9 @@ public static partial class Observer
                 Pocket = readsBooks ? PocketViewOf(match, each) : null,
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
+                Tier = TierViewOf(match, each, mine),
+                Food = mine ? match.FoodOf(each) : null,
+                Shelter = mine ? ShelterViewOf(match, each) : null,
             });
         }
 
@@ -152,6 +155,7 @@ public static partial class Observer
                 {
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
+                    Tier = match.TierShownAt(building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -216,6 +220,7 @@ public static partial class Observer
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
+            Weather = WeatherViewOf(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -278,7 +283,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or BatteryLow or RobotFlat:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -307,6 +312,13 @@ public static partial class Observer
                     }
 
                     break;
+                case LightningStruck strike:
+                    if ((strike.Side != SideId.Neutral && isTeam(strike.Side)) || Saw(strike.Target) || seesPlace(strike.Position))
+                    {
+                        visible.Add(strike);
+                    }
+
+                    break;
                 case AbilityBlast blast:
                     if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
                     {
@@ -332,7 +344,7 @@ public static partial class Observer
 
                     break;
                 default:
-                    // Defeats and the match's end are public.
+                    // Defeats, the bells of an upgrade, a Shelter somebody broke open and the match's end are public.
                     visible.Add(tickEvent);
                     break;
             }
@@ -354,7 +366,7 @@ public static partial class Observer
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
-        new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null);
+        new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null) { Tier = memory.Tier };
 
     private static UnitDetail DetailOf(Match match, UnitState unit, bool withRoute, SideId? viewer)
     {
@@ -425,6 +437,11 @@ public static partial class Observer
             return atPost;
         }
 
+        if (unit.Meal is MealTrip meal)
+        {
+            return new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
+        }
+
         if (match.RoadWorkOf(unit.Id) != null)
         {
             return new UnitActivity(UnitActivityKind.WorkingOnRoad);
@@ -483,6 +500,11 @@ public static partial class Observer
         if (!unit.Crewing.IsNone)
         {
             return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
+        if (unit.Refuge is Weather.RefugeState refuge)
+        {
+            return refuge.Building.IsNone ? new UnitActivity(UnitActivityKind.WaitingForPlace) : new UnitActivity(UnitActivityKind.GoingInside, Subject(refuge.Building));
         }
 
         if (unit.Hero is { IsStripping: true } hero)

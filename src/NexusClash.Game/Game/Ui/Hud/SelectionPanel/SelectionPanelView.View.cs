@@ -50,6 +50,8 @@ public sealed partial class SelectionPanelView
                 _linesBar.Clear();
                 _powerBar.Clear();
                 _workshopBar.Clear();
+                _tierBar.Clear();
+                _homeBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -71,6 +73,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
                 AddDetailsLine(NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
+                AddDetailsLine(HomeText.Of(building.Upgrade, _match?.Config));
                 AddDetailsLine(NeighbourhoodText.Status(building.Detail?.Neighbourhood, ModeRules?.Economy?.Neighbourhood, Goods));
                 AddDetailsLine(StockpileText(view, building.Side));
             }
@@ -90,6 +93,8 @@ public sealed partial class SelectionPanelView
             _linesBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _powerBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _workshopBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _tierBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
+            _homeBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -112,6 +117,8 @@ public sealed partial class SelectionPanelView
         _linesBar.Clear();
         _powerBar.Clear();
         _workshopBar.Clear();
+        _tierBar.Clear();
+        _homeBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
@@ -192,7 +199,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_titleText, name);
         SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
         bool mine = building.Side == controlledSide;
-        string housing = StatusText.Housing(definition?.Housing ?? 0, detail?.Arrivals, _match?.Config);
+        string housing = StatusText.Housing(detail?.Home?.Housing ?? definition?.Housing ?? 0, detail?.Arrivals, _match?.Config);
         if (mine && _side != null && detail?.ProductionBuilding != null && _selection.SelectedBuilding?.ProductionBuilding is { } productionBuilding)
         {
             ResetSections(true, false, false, false, false, true, false, details: housing.Length > 0);
@@ -228,7 +235,7 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
-        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : "Operational";
+        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : building.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? "Closed" : "Operational";
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {_match?.Definitions?.GetBuilding(building.Definition).WeaponDamage ?? definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";

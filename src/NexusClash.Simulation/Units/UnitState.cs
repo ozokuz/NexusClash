@@ -4,6 +4,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Units;
 
@@ -227,8 +228,17 @@ public sealed class UnitState
     /// <summary>The building it is inside; none while it stands on the ground.</summary>
     public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
 
+    /// <summary>What the bell called it away from, and where to; null for everyone else. The match walks it only in a mode with a Weather cycle.</summary>
+    internal RefugeState? Refuge { get; set; }
+
     /// <summary>How long it still has to rest after long shifts, in ticks: as long as it overworked. The match walks it only in a mode with long shifts.</summary>
     public int TicksToRest { get; internal set; }
+
+    /// <summary>In how many ticks it wants its next meal; negative once that is late. The match walks and counts it only in a mode with people.</summary>
+    public int TicksToMeal { get; internal set; }
+
+    /// <summary>Its break for a meal; null while it takes none.</summary>
+    public MealTrip? Meal { get; internal set; }
 
     /// <summary>True when it fights by itself.</summary>
     public bool PicksTargets => Weapon is { PicksTargets: true };
@@ -245,9 +255,9 @@ public sealed class UnitState
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers, builds, steals, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
+    /// <summary>True while it gathers, delivers, builds, steals, Retrains, goes to crew a building or to shelter in one, or takes a break for a meal: its weapon then picks no targets.</summary>
     public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
-        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone;
+        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone || Refuge != null || Meal != null;
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }

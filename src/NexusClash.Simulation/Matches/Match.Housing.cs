@@ -13,27 +13,40 @@ public sealed partial class Match
 {
     /// <summary>
     /// The most Units <paramref name="side"/> may have now: the Housing of its finished buildings added
-    /// up, at most its Faction's <see cref="FactionRecord.UnitCap"/>. A Faction without Housing has that cap always.
+    /// up, at most its Faction's <see cref="FactionRecord.UnitCap"/>, or that of its Tier in a Match mode with those. A Faction without Housing has that cap always.
     /// </summary>
     public int UnitCapOf(SideId side)
     {
         FactionRecord faction = FactionOf(side);
+        int most = HighestUnitCapOf(side);
         if (!Definitions.HasHousing(faction))
         {
-            return faction.UnitCap;
+            return most;
         }
 
+        return SimMath.Min(BedsOf(side), most);
+    }
+
+    /// <summary>The Housing of <paramref name="side"/>'s finished buildings added up.</summary>
+    private int BedsOf(SideId side)
+    {
         int housing = 0;
         foreach (BuildingState building in _buildings)
         {
             if (building.Side == side && building.IsAlive && !building.IsUnderConstruction)
             {
-                housing += Definitions.GetBuilding(building.Definition).Housing;
+                housing += HousingOf(building);
             }
         }
 
-        return SimMath.Min(housing, faction.UnitCap);
+        return housing;
     }
+
+    /// <summary>The highest cap <paramref name="side"/> can have now, with all the Housing in the world: that of its Faction, or of its Tier.</summary>
+    internal int HighestUnitCapOf(SideId side) => TierOf(side)?.UnitCap ?? FactionOf(side).UnitCap;
+
+    /// <summary>The highest cap <paramref name="side"/> can have as far as everyone knows: that of its Faction, or of the Tier it was last heard to reach.</summary>
+    internal int HeardUnitCapOf(SideId side) => TierStateOf(side) is { } state ? RightsOf(side).Tiers[state.Heard].UnitCap : FactionOf(side).UnitCap;
 
     private void TickArrivals(BuildingState building)
     {
@@ -41,7 +54,8 @@ public sealed partial class Match
             || !building.IsOperational
             || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
-            || !HasRoomFor(building.Side, record.Unit))
+            || !HasRoomFor(building.Side, record.Unit)
+            || !HasFood(building.Side))
         {
             return;
         }

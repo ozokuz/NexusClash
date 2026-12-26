@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_stump.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_sapling.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_sapling_planted.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_young.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_half_grown.glb" id="5"]
+
+[node name="TreeGrowth" type="Node3D"]
+
+[node name="Stump" parent="." instance=ExtResource("1")]
+
+[node name="Sapling" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+
+[node name="SaplingPlanted" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+
+[node name="Young" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
+
+[node name="HalfGrown" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)

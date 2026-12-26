@@ -40,13 +40,13 @@ internal static class SupplyReasons
         return nearest;
     }
 
-    private static Answer? OnItsWay(ReasonSearch search, Question question) =>
-        search.Stores.At(question.At) is { } at && (at.Site ?? at.InTray)?.Coming(search.Stores.IndexOf(question.Good!.Value)) is int coming and > 0
+    public static Answer? OnItsWay(ReasonSearch search, Question question) =>
+        search.Stores.At(question.At) is { } at && (at.Taker ?? at.Depot)?.Coming(search.Stores.IndexOf(question.Good!.Value)) is int coming and > 0
             ? new Answer(new ReasonStep(ReasonKind.OnItsWay, question.At) { Good = question.Good, Amount = coming }, Weight: StandstillWeight.Passing)
             : null;
 
     /// <summary>The store its haulers would fetch it from: its Depot, then the fullest Out-tray or heap in its circle, then the nearest anywhere.</summary>
-    private static Answer? LiesElsewhere(ReasonSearch search, Question question)
+    public static Answer? LiesElsewhere(ReasonSearch search, Question question)
     {
         LocalStores stores = search.Stores;
         if (stores.At(question.At) is not BuildingStores taker)
@@ -60,7 +60,8 @@ internal static class SupplyReasons
         (int Rank, float Order) lowest = (int.MaxValue, 0f);
         foreach (BuildingStores each in stores.Buildings)
         {
-            if (each.Side != taker.Side || each == taker || (each.Depot ?? each.OutTray ?? each.Heap) is not GoodsStore store || store.Fetchable(good) <= 0)
+            // Where people eat already, food doesn't lack.
+            if (each.Side != taker.Side || (each == taker && taker.Bill == null) || (question.Kind == QuestionKind.Unfed && each.Table != null) || (each.Depot ?? each.OutTray ?? each.Heap ?? each.Larder) is not GoodsStore store || store.Fetchable(good) <= 0)
             {
                 continue;
             }
@@ -76,7 +77,7 @@ internal static class SupplyReasons
 
         return best is BuildingStores source
             ? new Answer(
-                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray ?? source.Heap)!.Fetchable(good) },
+                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray ?? source.Heap ?? source.Larder)!.Fetchable(good) },
                 new Question(QuestionKind.NotCarried, taker.Building, question.Good, source.Building))
             : null;
     }
@@ -85,7 +86,7 @@ internal static class SupplyReasons
     /// The building that makes it: the nearest that stands still, since that is where something can be done; else one that works, and last
     /// one this chain has been at already, which closes a circle.
     /// </summary>
-    private static Answer? MadeSomewhere(ReasonSearch search, Question question)
+    public static Answer? MadeSomewhere(ReasonSearch search, Question question)
     {
         if (search.BuildingAt(question.At) is not BuildingState taker)
         {
@@ -151,7 +152,7 @@ internal static class SupplyReasons
         return false;
     }
 
-    private static Answer? NoStation(ReasonSearch search, Question question)
+    public static Answer? NoStation(ReasonSearch search, Question question)
     {
         DefinitionId good = question.Good!.Value;
         if (search.Match.Definitions.GetGood(good).DepositYield <= 0 || search.BuildingAt(question.At) is not BuildingState taker)
@@ -162,6 +163,6 @@ internal static class SupplyReasons
         return new Answer(new ReasonStep(ReasonKind.NoStation, NearestKnownDeposit(search, taker.Position, good)) { Good = good });
     }
 
-    private static Answer? NobodyMakes(ReasonSearch search, Question question) =>
+    public static Answer? NobodyMakes(ReasonSearch search, Question question) =>
         new Answer(new ReasonStep(ReasonKind.NobodyMakes, EntityId.None) { Good = question.Good });
 }

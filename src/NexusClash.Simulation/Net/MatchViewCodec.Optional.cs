@@ -24,13 +24,13 @@ public static partial class MatchViewCodec
         writer.Write(point.HasValue);
         if (point is RoutePoint value)
         {
-            writer.Write((byte)value.Kind);
+            writer.Write((ushort)value.Kind);
             writer.Write(value.Point);
         }
     }
 
     private static RoutePoint? ReadOptionalPoint(PacketReader reader) =>
-        reader.ReadBool() ? new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
+        reader.ReadBool() ? new RoutePoint(reader.ReadWideEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
 
     private static void WriteOptional(PacketWriter writer, int? value)
     {

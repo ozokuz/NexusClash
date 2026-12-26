@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Replays;
 /// list can read it alone (Replays from before Factions end theirs at the kept mark, those from before Match modes at the Factions, those from before Environments at the Match mode, those from before Event seeds at the Environment), then the orders, the state hashes and the persisted Keyframes.
 /// Little-endian throughout.
 /// <para>
-/// Each order ends with its Build grid placement (format 5): grid X, grid Z and quarter turn.
+/// Each order names its kind in two bytes (format 6; one in format 5, which is still read) and ends with its Build grid placement (format 5): grid X, grid Z and quarter turn.
 /// The Keyframes (format 4) come as a seek table, then their Brotli-compressed states back to back.
 /// Each table entry holds the tick, the state hash, where its state starts in the block that
 /// follows, its compressed length and its unpacked length. A decoded Keyframe keeps its state
@@ -26,14 +26,18 @@ namespace NexusClash.Simulation.Replays;
 public static class ReplayCodec
 {
     private const uint Magic = 0x50524352; // "RCRP"
-    private const int FormatNumber = 5;
+    private const int FormatNumber = 6;
+
+    /// <summary>The format before this one, still read: it wrote an Order's kind in one byte, this one in two.</summary>
+    private const int NarrowKindsFormat = 5;
+
     /// <summary>The high half of an Order's Side byte is the Seat that gave it plus one, or 0 for the Side's own.</summary>
     private const int OtherSeatShift = 4;
     private const int MaxCount = 50_000_000;
 
     /// <summary>
     /// An order with no Units: tick, phase, kind, Side, Unit count, target, point, spacing, stopping
-    /// distance, value, an empty definition id and the Build grid placement.
+    /// distance, value, an empty definition id and the Build grid placement. Its kind counts for the one byte of <see cref="NarrowKindsFormat"/>.
     /// </summary>
     private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1 + 4 + 4 + 1;
 
@@ -179,13 +183,13 @@ public static class ReplayCodec
     /// <summary>Reads a whole Replay; throws <see cref="InvalidDataException"/> when the stream doesn't hold one.</summary>
     public static Replay Decode(Stream stream)
     {
-        return Read(stream, (reader, header) =>
+        return Read(stream, (reader, header, format) =>
         {
             int orderCount = ReadCount(reader, OrderMinBytes);
             List<AppliedOrder> orders = new(SimMath.Min(orderCount, 4096));
             for (int i = 0; i < orderCount; i++)
             {
-                orders.Add(ReadOrder(reader, header.SimulationVersion));
+                orders.Add(ReadOrder(reader, format, header.SimulationVersion));
             }
 
             int interval = reader.ReadInt32();
@@ -219,7 +223,7 @@ public static class ReplayCodec
     }
 
     /// <summary>Reads only the header; throws <see cref="InvalidDataException"/> when the stream doesn't hold a Replay.</summary>
-    public static ReplayHeader DecodeHeader(Stream stream) => Read(stream, (_, header) => header);
+    public static ReplayHeader DecodeHeader(Stream stream) => Read(stream, (_, header, _) => header);
 
     public static ReplayHeader DecodeHeader(byte[] bytes)
     {
@@ -228,7 +232,7 @@ public static class ReplayCodec
         return DecodeHeader(stream);
     }
 
-    private static T Read<T>(Stream stream, Func<BinaryReader, ReplayHeader, T> readBody)
+    private static T Read<T>(Stream stream, Func<BinaryReader, ReplayHeader, int, T> readBody)
     {
         ArgumentNullException.ThrowIfNull(stream);
         try
@@ -240,7 +244,7 @@ public static class ReplayCodec
             }
 
             int format = reader.ReadInt32();
-            if (format != FormatNumber)
+            if (format is not (FormatNumber or NarrowKindsFormat))
             {
                 throw new InvalidDataException($"Replay file format {format} is not supported.");
             }
@@ -258,7 +262,7 @@ public static class ReplayCodec
                 header = ReadHeader(headerReader);
             }
 
-            return readBody(reader, header);
+            return readBody(reader, header, format);
         }
         catch (EndOfStreamException)
         {
@@ -358,7 +362,7 @@ public static class ReplayCodec
         MatchOrder order = recorded.Order;
         writer.Write(recorded.Tick);
         writer.Write((byte)recorded.Phase);
-        writer.Write((byte)order.Kind);
+        writer.Write((ushort)order.Kind);
         writer.Write((byte)((int)order.Side | ((int?)recorded.OtherSeat + 1 ?? 0) << OtherSeatShift));
         writer.Write(order.Units.Count);
         foreach (EntityId id in order.Units)
@@ -389,11 +393,11 @@ public static class ReplayCodec
     private static bool HadPrice(MatchOrderKind kind, int simulationVersion) =>
         kind.HasPrice() && (simulationVersion >= TradePricesSince || kind is not (MatchOrderKind.BuyGood or MatchOrderKind.SellGood));
 
-    private static AppliedOrder ReadOrder(BinaryReader reader, int simulationVersion)
+    private static AppliedOrder ReadOrder(BinaryReader reader, int format, int simulationVersion)
     {
         long tick = reader.ReadInt64();
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
-        MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
+        MatchOrderKind kind = ReadEnum<MatchOrderKind>(format == NarrowKindsFormat ? reader.ReadByte() : reader.ReadUInt16());
         byte sides = reader.ReadByte();
         SideId side = ReadEnum<SideId>((byte)(sides & ((1 << OtherSeatShift) - 1)));
         int otherSeat = sides >> OtherSeatShift;
@@ -447,7 +451,7 @@ public static class ReplayCodec
         return count;
     }
 
-    private static T ReadEnum<T>(byte raw) where T : struct, Enum
+    private static T ReadEnum<T>(int raw) where T : struct, Enum
     {
         var value = (T)Enum.ToObject(typeof(T), raw);
         if (!Enum.IsDefined(value))

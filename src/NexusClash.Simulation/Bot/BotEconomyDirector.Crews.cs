@@ -215,7 +215,7 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>True when the Side has no Hero building and lacks <paramref name="good"/>, which no fighter takes, to pay for one.</summary>
     private static bool IsShortForHero(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
-        w.Roster.HeroHome is BuildingRecord home && stockpile[good] < home.Cost[good] && NeededForFighters(w.Roster, good) == 0 && !w.HasHeroBuilding();
+        w.Roster.HeroHome is BuildingRecord home && stockpile[good] < home.Cost[good] && NeededForFighters(w.Roster, good) == 0 && !w.HasHeroBuilding() && w.MayPlace(home.Id);
 
     /// <summary>True when the Stockpile holds so much of <paramref name="good"/> that its crews can go: the plan's number of times what is short for fighters.</summary>
     private static bool HasPlenty(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>

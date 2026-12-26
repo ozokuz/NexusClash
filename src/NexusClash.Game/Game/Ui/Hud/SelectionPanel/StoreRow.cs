@@ -30,10 +30,13 @@ public sealed partial class StoreRow : VBoxContainer
     /// <summary>"12/20" for a Good with a limit, "12" for any other; empty for one that isn't shown.</summary>
     public string AmountText(DefinitionId good) => _entries.FirstOrDefault(entry => entry.Visible && entry.Good == good)?.Amount.Text ?? string.Empty;
 
-    public void Show(StoreView store, MatchGoods goods)
+    /// <param name="store">What to show.</param>
+    /// <param name="goods">The match's Goods.</param>
+    /// <param name="isShut">True while nobody gets anything out of it.</param>
+    public void Show(StoreView store, MatchGoods goods, bool isShut = false)
     {
-        UiKit.SetText(_title, TitleOf(store));
-        DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsForWaste(store)))];
+        UiKit.SetText(_title, isShut ? "Locked in here until it opens" : TitleOf(store));
+        DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsShared(store)))];
         while (_entries.Count < shown.Length)
         {
             UiCostEntry added = _entryScene.Instantiate<UiCostEntry>();
@@ -51,7 +54,7 @@ public sealed partial class StoreRow : VBoxContainer
                 int held = store.Held[shown[i]];
                 int limit = store.Limits[shown[i]];
                 _entries[i].ShowGood(shown[i], goods.GetIcon(shown[i]));
-                UiKit.SetText(_entries[i].Amount, limit > 0 && !IsForWaste(store) ? $"{held}/{limit}" : $"{held}");
+                UiKit.SetText(_entries[i].Amount, limit > 0 && !IsShared(store) ? $"{held}/{limit}" : $"{held}");
                 bool holdsUp = limit > 0 && (store.Role == StoreRole.InTray ? held == 0 : store.Role == StoreRole.OutTray ? held >= limit : IsForWaste(store) && WasteIn(store) >= limit);
                 _entries[i].SetAmountVariation(UiStyles.CostAmount(FontSize, holdsUp ? UiCostAmountState.Short : UiCostAmountState.Normal));
             }
@@ -63,6 +66,9 @@ public sealed partial class StoreRow : VBoxContainer
     /// <summary>True for a Depot and a heap, where a limit is how much waste of all kinds fits.</summary>
     private static bool IsForWaste(StoreView store) => store.Role is StoreRole.Depot or StoreRole.Heap;
 
+    /// <summary>True for a store whose title says how full it is, as all its Goods share the room: it lists only what is there.</summary>
+    private static bool IsShared(StoreView store) => IsForWaste(store) || store.Role == StoreRole.Larder;
+
     private static int WasteIn(StoreView store) => store.Held.Where(held => store.Limits[held.Good] > 0).Sum(held => held.Amount);
 
     private static string TitleOf(StoreView store) => store.Role switch
@@ -70,6 +76,8 @@ public sealed partial class StoreRow : VBoxContainer
         StoreRole.InTray => "In-tray",
         StoreRole.OutTray => "Out-tray",
         StoreRole.Site => "Brought so far",
+        StoreRole.Bill => "Brought so far",
+        StoreRole.Larder => $"Food here {store.Held.Total}/{store.Room}",
         StoreRole.Heap => $"Waste here {store.Held.Total}/{store.Room}",
         _ when WasteIn(store) is > 0 and int waste => $"Goods here {store.Held.Total}/{store.Room}, waste {waste}/{store.Limits.Max(limit => limit.Amount)}",
         _ => store.Room > 0 ? $"Goods here {store.Held.Total}/{store.Room}" : "Goods here",

@@ -53,7 +53,7 @@ public sealed partial class RecipeList : VBoxContainer
         for (int i = 0; i < _cards.Count; i++)
         {
             bool isActive = recipes[i].Id == active;
-            _cards[i].Show(match.Definitions.AsUpgraded(recipes[i], upgrade, mode), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
+            _cards[i].Show(match.Definitions.AsUpgraded(recipes[i], upgrade, mode), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods, match.LockTextOf(building.Side, recipes[i].Id));
         }
 
         UiKit.SetActive(this, true);

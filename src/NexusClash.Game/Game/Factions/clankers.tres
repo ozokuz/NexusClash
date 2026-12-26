@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -10,6 +10,12 @@
 [ext_resource type="Script" path="res://Game/Factions/FactionRoadsDefinition.cs" id="roads"]
 [ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
 [ext_resource type="Script" path="res://Game/Factions/FactionPowerDefinition.cs" id="power"]
+[ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
+[ext_resource type="Script" path="res://Game/Match/TierNeedDefinition.cs" id="tier_need"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_1.tscn" id="look_version_1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_2.tscn" id="look_version_2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_3.tscn" id="look_version_3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_4.tscn" id="look_version_4"]
 
 [sub_resource type="Resource" id="power"]
 script = ExtResource("power")
@@ -84,6 +90,71 @@ Select a finished Robot Factory and use its queue buttons to build Workers and C
 Build a Munitions Factory to turn Metal into Ammo. Keep enough Metal for both Units and Ammo. Turrets fire Ammo from the Stockpile."
 Picture = ExtResource("guide_picture")
 
+[sub_resource type="Resource" id="outpost_need_charge"]
+script = ExtResource("tier_need")
+Kind = 7
+
+[sub_resource type="Resource" id="outpost_need_dry"]
+script = ExtResource("tier_need")
+Kind = 8
+
+[sub_resource type="Resource" id="tier_outpost"]
+script = ExtResource("faction_tier")
+Tier = "outpost"
+DisplayName = "Version 1.0"
+Look = ExtResource("look_version_1")
+UnitCap = 15
+Needs = Array[Resource]([SubResource("outpost_need_charge"), SubResource("outpost_need_dry")])
+Opens = PackedStringArray("generator", "pylon", "clanker_accumulator")
+
+[sub_resource type="Resource" id="settlement_need_storms"]
+script = ExtResource("tier_need")
+Kind = 3
+Amount = 1
+
+[sub_resource type="Resource" id="settlement_need_maintenance"]
+script = ExtResource("tier_need")
+Kind = 9
+Amount = 100
+
+[sub_resource type="Resource" id="tier_settlement"]
+script = ExtResource("faction_tier")
+Tier = "settlement"
+DisplayName = "Version 2.0"
+Look = ExtResource("look_version_2")
+UnitCap = 30
+Needs = Array[Resource]([SubResource("settlement_need_storms"), SubResource("settlement_need_maintenance")])
+
+[sub_resource type="Resource" id="town_need_maintenance"]
+script = ExtResource("tier_need")
+Kind = 9
+Amount = 100
+
+[sub_resource type="Resource" id="tier_town"]
+script = ExtResource("faction_tier")
+Tier = "town"
+DisplayName = "Version 3.0"
+Look = ExtResource("look_version_3")
+UnitCap = 45
+Needs = Array[Resource]([SubResource("town_need_maintenance")])
+
+[sub_resource type="Resource" id="capital_need_maintenance"]
+script = ExtResource("tier_need")
+Kind = 9
+Amount = 100
+
+[sub_resource type="Resource" id="capital_need_nogrumbling"]
+script = ExtResource("tier_need")
+Kind = 6
+
+[sub_resource type="Resource" id="tier_capital"]
+script = ExtResource("faction_tier")
+Tier = "capital"
+DisplayName = "Version 4.0"
+Look = ExtResource("look_version_4")
+UnitCap = 60
+Needs = Array[Resource]([SubResource("capital_need_maintenance"), SubResource("capital_need_nogrumbling")])
+
 [resource]
 script = ExtResource("1")
 Id = "clankers"
@@ -102,4 +173,5 @@ UnitsPerUpkeepGood = 2
 UpkeepIsFood = false
 Roads = SubResource("roads")
 Power = SubResource("power")
+Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

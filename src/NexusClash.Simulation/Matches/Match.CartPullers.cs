@@ -35,7 +35,7 @@ public sealed partial class Match
     {
         if (cart.Puller.IsNone)
         {
-            if ((_tick + cart.Id.Value) % CartLookTicks == 0 && (_tick >= cart.LookAgainAt || cart.IsOnRoad) && NeedsPuller(cart))
+            if ((_tick + cart.Id.Value) % CartLookTicks == 0 && (_tick >= cart.LookAgainAt || cart.IsOnRoad) && NeedsPuller(cart) && !IsBellOn(cart.Side))
             {
                 TakePuller(fleet, cart);
             }

@@ -296,7 +296,7 @@ How much a building keeps in its **In-tray** and **Out-tray**, which its player 
 _Avoid_: Stock level, buffer size, Hoard level (that is a **Faction**'s **Rule**)
 
 **Bill**:
-The **Goods** a **Construction site** needs, in a **Match mode** without a **Stockpile**. They have to be brought to it. **Workers** can build only as far as what is there goes.
+The **Goods** a **Construction site** or an **HQ** on its way to the next **Tier** needs, in a **Match mode** without a **Stockpile**. They have to be brought to it. **Workers** can build a site only as far as what is there goes; an HQ grows only once everything is there. A line of an HQ's Bill may offer a choice of Goods to pay it with, which the player can change until it is paid.
 _Avoid_: Price, cost (when meaning what still has to be brought)
 
 **Haul**:
@@ -498,18 +498,18 @@ _Avoid_: Rent, lease, **Loan** (that is of **Goods**)
 
 **Shock**:
 Weather of an **Environment** that hits the whole Market for a short time: some **Goods** come in slower or not at all, and prices move. Everyone gets a **Forecast** of it. It is **mild** or **hard**, and nobody is told which before it hits, except a **Side** that paid to read the Forecast. Two are never on at once, and none comes near the **Closing Bell**.
-_Avoid_: Event, disaster, Storm, hazard
+_Avoid_: Event, disaster, **Storm**, **Hazard** (those are of a **Match mode** with a **Weather cycle**)
 
 **Forecast**:
 The news of the next **Shock**: which one, and when it hits, but not how strong it is. A **Side** can pay **Credits** to read the strength. Everyone sees that it paid, not what it read.
-_Avoid_: Omen, warning, prediction
+_Avoid_: **Omen** (that comes before a **Storm**), warning, prediction
 
 **Cover**:
 What a **Side** pays a few **Goods** for to have one of its buildings work through the current or the next **Shock**. Everyone who sees the building sees it. It is gone when that Shock ends.
 _Avoid_: Shield, shelter, protection
 
 **Weather Vane**:
-A building with one **Worker** inside that gives its **Side** and its **Branches** each **Forecast** earlier than the others get it. Nobody else is told that they have it.
+A building with one **Worker** inside that gives its **Side** and its **Branches** each **Forecast** earlier than the others get it. In a **Match mode** with a **Weather cycle** it gives them the **Omen** earlier, and tells how strong the next **Storm** is. Nobody else is told that they have it.
 _Avoid_: Weather station, radar, tower
 
 **Contract**:
@@ -684,7 +684,7 @@ _Avoid_: Soldier, battle unit
 The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 
 **Unit cap**:
-The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
+The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. Where there are **Tiers**, the number is that of its Tier. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
 _Avoid_: Population, supply, unit limit
 
 **Half place**:
@@ -709,7 +709,7 @@ _Avoid_: Resupply, reload (as the order or state name)
 A **Combat unit**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the Unit stops and waits. In Long Combined it is on from the start, and a fighter goes for food too when it is **Hungry**.
 
 **Pack**:
-The meals a fighter carries in a **Match mode** without a **Stockpile**, besides its **Magazine**. It eats one every few minutes and fills the Pack where it **Rearms**, or beside any building of its **Side** that has the food in a tray. What it eats depends on its **Faction**; Clankers eat nothing, so their Packs hold none. Those who have no weapon have no Pack.
+The meals a fighter carries in a **Match mode** without a **Stockpile**, besides its **Magazine**. It eats one every few minutes and fills the Pack where it **Rearms**, or beside any building of its **Side** that has the food in a tray. What it eats depends on its **Faction**; Clankers eat nothing, so their Packs hold none. In a building it eats from its Pack too, and then what is brought. Those who have no weapon have no Pack.
 _Avoid_: Rations (that is a Good), backpack, supplies
 
 **Hungry**:
@@ -834,6 +834,10 @@ _Avoid_: Control group, squad, hotkey group
 The starting building and storage for a side, where idle friendly **Units** can recover health nearby. A **Side** may build one more HQ; a Side with no HQ left is **Defeated**.
 _Avoid_: Base, headquarters, main base
 
+**Tier**:
+How far a **Side**'s main **HQ** has grown, in a **Match mode** that has Tiers: Outpost, Settlement, Town and Capital, or a **Faction**'s own names, such as Version 1.0 to 4.0. It sets the **Unit cap** and what the Side may build and make. The next one costs a **Bill** and may have needs. Then the HQ is closed for a while, and every Side hears it. A Tier is only lost with the main HQ: another HQ then takes over one Tier lower.
+_Avoid_: Level, age, era, tech level
+
 **Resource Station**:
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all. A **Match mode** may offer these to every **Side**, each only where the **Map** has **Deposits** for it.
 
@@ -914,6 +918,18 @@ The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages*
 **Arcane Tower**:
 The **Elaran** stationary defense building, which consumes **Mana** to fire.
 _Avoid_: Turret (that is the Clankers' building), mage tower
+
+**Meal**:
+What one person eats every few minutes in Long Combined: a Bread, a Rations or a Paste, or two pieces of raw food. **Workers** walk to it at the nearest **HQ**, **Depot** or **Granary**; a fighter has it in its **Pack**. Who went without for a minute is **hungry** and works at half speed until the next one, and with no Meal in store nobody new arrives. Nobody dies of it. Clankers eat none.
+_Avoid_: Upkeep (that is what a Side with a Market uses up), ration (when meaning a Meal of any kind)
+
+**Granary**:
+A store for food and nothing else in Long Combined. People eat there, fighters fill their **Packs** there, and **Haulers** bring it the food its **Depot** has too much of.
+_Avoid_: Warehouse (that makes room in a Stockpile), larder, silo
+
+**Home upgrade**:
+What a **House** or another home can be made once, from the second **Tier** on: an **Upper floor**, which gives more **Housing**, or a **Stove**, which keeps its people warm in a Storm. Its **Bill** is hauled to it, and people live on in it meanwhile.
+_Avoid_: Renovation, extension
 
 **Hovel**:
 A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.
@@ -1185,6 +1201,40 @@ The terrain and **Deposits** a **Team** has discovered during the match. They re
 
 **Current sight**:
 The area presently in sight of a **Team**'s **Units** and buildings. During normal play, the player sees enemy **Units** and buildings only in **Current sight**.
+
+## Weather
+
+**Weather cycle**:
+The clock of a **Match mode** that has Storms, the same for everybody: **Calm**, **Omen**, **Storm**, and Calm again. The **Map seed** decides every Storm of a match.
+_Avoid_: Season, day, round
+
+**Calm**:
+The longest part of the **Weather cycle**, in which nothing threatens. A ring on the screen fills until the **Omen**.
+_Avoid_: Peace, clear weather, pause
+
+**Omen**:
+The part of the **Weather cycle** before each **Storm**. It names the Storm and marks what its first strikes will hit. A **Side** can ring its bell from here on.
+_Avoid_: Warning, **Forecast** (that is of a **Shock**), alarm phase
+
+**Storm**:
+The part of the **Weather cycle** in which the **Hazards** of the **Environment** run. Each is stronger than the one before, up to a limit. People in the open come to harm, and **Carts** wait where they are.
+_Avoid_: Disaster, wave, **Shock**
+
+**Hazard**:
+One thing a **Storm** does to what isn't covered from it, such as Rain or Lightning, with what helps against it. An **Environment** lists those of its Storms, and each works the same in every world.
+_Avoid_: Effect, danger, disaster
+
+**Shelter**:
+A building with places for people to wait out a **Storm** in. An **HQ** has a few such places too. Whoever waits there is no crew and does no work.
+_Avoid_: Bunker, garrison, Housing
+
+**Storm bell**:
+What calls everybody of a **Side** who isn't in a crew to the nearest free place inside. The **all-clear** sends them back to what they did: the player gives it, or it sounds by itself after the **Storm**. An **Order** goes before the bell.
+_Avoid_: Alarm, siren, **Closing Bell** (that ends a Short Economy match)
+
+**Lightning Rod**:
+A bare pole that takes the strikes of Lightning meant for lower things around it, and takes no harm.
+_Avoid_: Pylon, antenna, conductor
 
 ## Simulation
 

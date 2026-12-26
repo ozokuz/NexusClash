@@ -38,7 +38,7 @@ public sealed partial class MatchDefinitions
             Units,
             Buildings,
             Recipes,
-            [.. Factions.Select(faction => faction with { Buildings = WithOwnAccumulator(faction, mode, [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode)))]) })],
+            [.. Factions.Select(faction => faction with { Buildings = WithOwnAccumulator(faction, mode, [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode) && HasUseFor(faction, building)))]) })],
             Modes,
             Environments);
     }
@@ -208,5 +208,6 @@ public sealed partial class MatchDefinitions
     /// <summary>True when <paramref name="building"/> does anything besides standing there and making Goods that aren't <paramref name="wanted"/>.</summary>
     private bool HasUse(BuildingRecord building, HashSet<DefinitionId> wanted) =>
         building.IsHq || (building.IsAutomaticFactory && RecipesOf(building.Id).Any(recipe => recipe.Outputs.Any(output => wanted.Contains(output.Good)))) || building.IsProductionBuilding || building.Retrains.Count > 0
-        || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null || building.StockpileRoom > 0 || building.IsBrokersOffice || building.ForecastSeconds > 0;
+        || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null || building.StockpileRoom > 0 || building.IsBrokersOffice || building.ForecastSeconds > 0
+        || building.Shelter != null || building.Exposure is { IsGrounded: true };
 }

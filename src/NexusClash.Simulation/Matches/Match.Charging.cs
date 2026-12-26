@@ -79,6 +79,7 @@ public sealed partial class Match
 
         switch (battery.Phase)
         {
+            case ChargePhase.None when unit.Refuge is { Building.IsNone: false }: break; // Inside it uses nothing.
             case ChargePhase.None: LookAfterBattery(unit, battery, rules); break;
             case ChargePhase.Going: TickGoing(unit, battery, rules); break;
             case ChargePhase.Waiting: TickWaiting(unit, battery, rules); break;

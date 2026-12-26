@@ -33,6 +33,19 @@
       "BrokenSeconds": 30
     },
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
+    "Tiers": [
+      { "Tier": "outpost" },
+      { "Tier": "settlement" },
+      { "Tier": "town" },
+      {
+        "Tier": "capital",
+        "Bill": [
+          { "Choices": [{ "Good": "steel", "Amount": 40 }] },
+          { "Choices": [{ "Good": "tools", "Amount": 20 }] },
+          { "Choices": [{ "Good": "clothes", "Amount": 20 }] }
+        ]
+      }
+    ],
     "BotPlan": {
       "Opening": ["orc_wood_station", "orc_ore_station", "fighting_ring", "moot_stone", "forge"],
       "Expansions": [{ "Building": "hide_tent", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],

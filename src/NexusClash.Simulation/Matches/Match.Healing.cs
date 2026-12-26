@@ -47,7 +47,7 @@ public sealed partial class Match
     private void TickHqHealing(UnitState unit, bool matchEnded)
     {
         const float seconds = TickRate.TickSeconds;
-        if (matchEnded)
+        if (matchEnded || IsStormOn)
         {
             return;
         }
@@ -55,7 +55,7 @@ public sealed partial class Match
         MatchRulesRecord rules = Definitions.Rules;
         float eligible = unit.AdvanceRecoveryTimer(seconds, rules.RecoveryDelaySeconds);
         bool idle = IsStandingIdle(unit);
-        bool inRange = idle && !IsHungry(unit) && IsWithinHealRange(unit);
+        bool inRange = idle && !IsOutOfMeals(unit) && IsWithinHealRange(unit);
         if (!unit.IsDamaged || eligible <= 0f || rules.UnitHqHealPerSecond <= 0f || !idle || !inRange)
         {
             if (!unit.IsDamaged || !idle || !inRange)

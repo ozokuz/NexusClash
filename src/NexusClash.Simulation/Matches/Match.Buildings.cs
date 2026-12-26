@@ -142,7 +142,7 @@ public sealed partial class Match
 
         if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
         {
-            EvacuateIfBadlyDamaged(building);
+            EvacuateIfBadlyDamaged(building, by);
             return false;
         }
 
@@ -429,7 +429,7 @@ public sealed partial class Match
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 
-    private bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
+    internal bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
 
     private List<EntityId> BuildingIdsOf(SideId side)
     {
@@ -467,6 +467,7 @@ public sealed partial class Match
             Fog?.DiscoverKnownEnemyHqs();
         }
 
+        NoteHqStands(building);
         BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         return building;
@@ -487,6 +488,7 @@ public sealed partial class Match
     private void ReleaseFootprint(BuildingState building)
     {
         NoteHqLost(building);
+        NoteTierLost(building);
         WithdrawOffer(building.Id);
         if (IsHq(building) && !building.IsUnderConstruction)
         {

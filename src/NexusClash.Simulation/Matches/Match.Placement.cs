@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -20,7 +21,7 @@ public sealed partial class Match
     /// <summary>
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
-    /// anything. Checks in order: the Side's Faction, building limit, the grid and the Map outline, Ramps and level
+    /// anything. Checks in order: what the Side's Faction and Tier allow, building limit, the grid and the Map outline, Ramps and level
     /// ground, sight, Units, buildings, Rail-bed and Deposits the Side sees or remembers, the Map's static
     /// obstacles, stakes and Claims, room for the Units that step off, then Goods where a site is paid for at once. Buildings may stand flush: only
     /// overlapping cells block. The Team's Idle Units on the footprint or its clearance ring don't
@@ -43,9 +44,9 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        if (record.Buildable && purpose != PlacementPurpose.Move && !FactionOf(side).CanPlace(definition))
+        if (record.Buildable && purpose != PlacementPurpose.Move && MayMake(side, definition, isBuilding: true) is { IsAllowed: false } locked)
         {
-            return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
+            return new PlacementCheck(PlacementPreview.RejectionOf(locked), position, placement);
         }
 
         PlacementRejection rejection = Reject(side, record, placement, position, purpose);
@@ -177,6 +178,13 @@ public sealed partial class Match
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
         {
             return PlacementRejection.BlockedByObstacle;
+        }
+
+        if (!OpenGround.Suits(
+            record, Mode.Weather, terrain, position, Definitions,
+            _deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(deposit => (deposit.Good, deposit.Position))))
+        {
+            return PlacementRejection.NeedsOpenGround;
         }
 
         PlacementRejection land = CheckLand(side, record, position, halfX, halfZ, purpose);

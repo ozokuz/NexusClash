@@ -7,7 +7,7 @@ namespace NexusClash.Entities.Buildings;
 
 /// <summary>
 /// What tells a building that was made Bigger or Cleaner from others, authored in upgrade_visuals.tscn: scaffolding around it while it is
-/// closed, then a dark tower with two stacks for a Bigger one and a white drum for a Cleaner one. In a Match mode with a Market, where there is
+/// closed (an HQ that grows to its next Tier has only that), then a dark tower with two stacks for a Bigger one and a white drum for a Cleaner one. In a Match mode with a Market, where there is
 /// only Bigger, it stands taller with a band round its foot instead. A folded building lies low in the same scaffolding. Everyone who sees the building sees it.
 /// </summary>
 public sealed partial class UpgradeVisuals : Node3D
@@ -45,6 +45,9 @@ public sealed partial class UpgradeVisuals : Node3D
         visuals._bigger.Position = corner with { X = -corner.X };
         return visuals;
     }
+
+    /// <summary>Shows only whether it is closed: how an HQ grows to its next Tier.</summary>
+    public void ShowScaffold(bool isClosed) => (_scaffold.Visible, _band.Visible, _bigger.Visible, _cleaner.Visible) = (isClosed, false, false, false);
 
     /// <summary>
     /// Shows how far <paramref name="upgrade"/> is, null for a building without one. The meshes under <paramref name="operational"/> lie low while it is folded; with

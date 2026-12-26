@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/BillRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_entry.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/bill_choice.tscn" id="3"]
+
+[node name="BillRow" type="HBoxContainer" node_paths=PackedStringArray("_entry", "_others")]
+custom_minimum_size = Vector2(0, 24)
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1")
+_entry = NodePath("Entry")
+_others = NodePath("Others")
+_choiceScene = ExtResource("3")
+
+[node name="Entry" parent="." instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Others" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6

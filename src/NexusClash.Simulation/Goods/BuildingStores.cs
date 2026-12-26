@@ -16,6 +16,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     private int _haulers;
     private long _unreachableUntil;
     private int[]? _keeps;
+    private bool _isShut;
 
     public EntityId Building => _building;
     public SideId Side => _side;
@@ -57,15 +58,44 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? Site { get; set; }
     public GoodsStore? Heap { get; set; }
 
-    /// <summary>Every place it could have, those it lacks as null. Whoever counts what lies in the match goes through these.</summary>
-    public GoodsStore?[] All => [InTray, OutTray, Depot, Site, Heap];
+    /// <summary>What an HQ was brought for its next Tier; null while its Side pays no Bill.</summary>
+    public GoodsStore? Bill { get; set; }
+
+    /// <summary>The food in a Granary.</summary>
+    public GoodsStore? Larder { get; set; }
+
+    /// <summary>Where people eat; null for one that doesn't feed anybody.</summary>
+    public GoodsStore? Table => Depot ?? Larder;
+
+    /// <summary>Where it lacks something that haulers bring; null when nothing is ever brought to it but to keep.</summary>
+    public GoodsStore? Taker => Bill ?? Site ?? InTray;
+
+    /// <summary>True while an HQ is closed for its next Tier: nothing is brought to it, fetched from it or paid out of it.</summary>
+    public bool IsShut { get => _isShut; set => _isShut = value; }
+
+    /// <summary>Every store it has. Whoever counts what lies in the match goes through these.</summary>
+    public IEnumerable<GoodsStore> All
+    {
+        get
+        {
+            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill, Larder })
+            {
+                if (store != null)
+                {
+                    yield return store;
+                }
+            }
+        }
+    }
 
     public GoodsStore? this[StoreRole role] => role switch
     {
         StoreRole.InTray => InTray,
         StoreRole.OutTray => OutTray,
         StoreRole.Depot => Depot,
+        StoreRole.Bill => Bill,
         StoreRole.Heap => Heap,
+        StoreRole.Larder => Larder,
         _ => Site,
     };
 
@@ -100,7 +130,10 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
         Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
         Site = Walk(walker, Site, StoreRole.Site, goodCount);
+        Bill = Walk(walker, Bill, StoreRole.Bill, goodCount);
+        walker.Walk(ref _isShut);
         Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
+        Larder = Walk(walker, Larder, StoreRole.Larder, goodCount);
     }
 
     /// <summary>True while haulers of this Depot leave <paramref name="crate"/> alone, as one of them found no way to it a while ago.</summary>

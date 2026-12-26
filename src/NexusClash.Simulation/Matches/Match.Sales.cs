@@ -134,10 +134,17 @@ public sealed partial class Match
         }
 
         WithdrawOffer(building.Id);
+        LeaveTier(building);
+        DropHomeUpgrade(building);
         List<UnitState> people = UnitsInsideOf(building.Id);
         Evacuate(building);
         foreach (UnitState unit in _units)
         {
+            if (unit.Refuge is { } refuge && refuge.Building == building.Id)
+            {
+                refuge.Building = EntityId.None; // It was on its way in, and finds another place.
+            }
+
             if (unit.Side == before && WorksFor(unit, building.Id))
             {
                 ClearWork(unit);
@@ -158,6 +165,7 @@ public sealed partial class Match
         TakeCartsFrom(building.Id);
         building.PassTo(side);
         _stores?.PassTo(building.Id, side);
+        NoteHqStands(building);
         ForgetBuildingIndex(); // It hangs in the network of its new Side now.
         OpenPower(building);
         Fog.NoteNewOwner(building, before);
@@ -171,6 +179,8 @@ public sealed partial class Match
     /// <summary>True when the Order <paramref name="unit"/> carries out is about building <paramref name="building"/>.</summary>
     private bool WorksFor(UnitState unit, EntityId building) =>
         unit.Crewing == building
+        || unit.Meal?.At == building
+        || unit.Meal?.Crew == building
         || WheelOf(unit.Id) == building
         || unit.Retraining?.Building == building
         || unit.Builder?.ConstructionSite == building

@@ -13,7 +13,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True when the Bot placed its Hero building or is saving up for it, so nothing else spends the Stockpile this decision.</summary>
     private bool TickHeroBuilding(BotWorld w)
     {
-        if (w.Roster.HeroHome is not BuildingRecord home || w.HasHeroBuilding())
+        if (w.Roster.HeroHome is not BuildingRecord home || !w.MayPlace(home.Id) || w.HasHeroBuilding())
         {
             return false;
         }

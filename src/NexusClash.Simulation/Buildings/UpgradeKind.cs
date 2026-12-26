@@ -10,4 +10,10 @@ public enum UpgradeKind
 
     /// <summary>It leaves no waste and burns less fuel.</summary>
     Cleaner = 2,
+
+    /// <summary>A home for more people.</summary>
+    UpperFloor = 3,
+
+    /// <summary>A home whose family stays inside in a Storm.</summary>
+    Stove = 4,
 }

@@ -202,12 +202,17 @@ public static class BuildingPlacementService
     }
 
     /// <summary>
-    /// True when <paramref name="side"/> already has as many of <paramref name="type"/> (Construction
+    /// True when <paramref name="side"/> can't have a <paramref name="type"/> for now wherever it stands: it is for a higher Tier, or the Side already has as many of <paramref name="type"/> (Construction
     /// sites included) as a Side may have, e.g. two HQs or one Hero building, or when its other Hero is alive; <paramref name="message"/> says so.
     /// </summary>
     public static bool IsAtBuildingLimit(MatchController match, SideId side, DefinitionId type, out string message)
     {
-        message = string.Empty;
+        message = match.LockTextOf(side, type) ?? string.Empty;
+        if (message.Length > 0)
+        {
+            return true;
+        }
+
         BuildingDefinition? wanted = match.Config.Buildings.Find(type);
         if (wanted is { IsHeroHome: true } && match.LastView?.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive.Value != wanted.Hero)
         {
@@ -250,7 +255,7 @@ public static class BuildingPlacementService
         }
 
         GoodsContext at = GoodsContexts.At(position);
-        string message = PlacementRejectionText.Format(
+        string message = (rejection == PlacementRejection.NeedsTier ? controller.LockTextOf(side, type) : null) ?? PlacementRejectionText.Format(
             rejection, type, controller.Config!, controller.GoodsAt(side, at));
         return new PlacementValidationResult(false, rejection, message, position, placement, unitsToMove);
     }
@@ -290,6 +295,8 @@ public static class PlacementRejectionText
         PlacementRejection.TooEarlyForHero => "Heroes come later in the match",
         PlacementRejection.NotEnoughCredits => "Not enough Credits",
         PlacementRejection.PlaceHeld => "This Claim is in dispute: have a Worker stand at it and read the stake",
+        PlacementRejection.NeedsTier => "Your HQ needs a higher Tier for that",
+        PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

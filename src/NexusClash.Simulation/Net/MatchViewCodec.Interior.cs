@@ -27,6 +27,7 @@ public static partial class MatchViewCodec
         }
 
         writer.Write(interior.Places);
+        writer.Write(interior.ShelterPlaces);
         writer.Write(interior.IsClosed);
         WriteOptional(writer, interior.CrewSpeed);
         writer.WriteCount(interior.Units.Count);
@@ -40,6 +41,8 @@ public static partial class MatchViewCodec
             writer.Write(unit.Progress);
             writer.Write(unit.RemainingSeconds);
             writer.Write(unit.RestSeconds);
+            writer.Write(unit.IsHungry);
+            writer.Write(unit.IsSheltering);
         }
     }
 
@@ -51,6 +54,7 @@ public static partial class MatchViewCodec
         }
 
         int places = reader.ReadInt32();
+        int shelter = reader.ReadInt32();
         bool closed = reader.ReadBool();
         float? crewSpeed = ReadOptionalFloat(reader);
         var units = new InsideUnitView[reader.ReadCount()];
@@ -64,9 +68,11 @@ public static partial class MatchViewCodec
                 ReadOptionalDefinition(reader),
                 reader.ReadSingle(),
                 reader.ReadSingle(),
-                reader.ReadSingle());
+                reader.ReadSingle(),
+                reader.ReadBool(),
+                reader.ReadBool());
         }
 
-        return new InteriorView(places, closed, [.. units], crewSpeed);
+        return new InteriorView(places, closed, [.. units], crewSpeed) { ShelterPlaces = shelter };
     }
 }

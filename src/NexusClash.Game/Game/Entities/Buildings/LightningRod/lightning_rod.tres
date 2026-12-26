@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/lightning_rod.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/LightningRod/lightning_rod.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "lightning_rod"
+DisplayName = "Lightning Rod"
+Description = "Takes the Lightning for everything lower that stands near it, and nothing happens to it."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 2, "metal": 1})
+ConstructionSeconds = 5.0
+MaxHp = 80
+SightRange = 3.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 6
+Height = 6.5
+IsMetal = true
+IsGrounded = true
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

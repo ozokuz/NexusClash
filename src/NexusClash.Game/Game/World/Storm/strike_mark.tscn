@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Storm/StrikeMark.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/World/Storm/strike.svg" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="ring_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.68, 0.84, 1, 0.85)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("ring_material")
+inner_radius = 1.25
+outer_radius = 1.4
+rings = 32
+ring_segments = 6
+
+[sub_resource type="ParticleProcessMaterial" id="burst"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+spread = 180.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.6
+gravity = Vector3(0, -2, 0)
+scale_min = 0.4
+scale_max = 1.0
+color = Color(0.75, 0.88, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="spark_material"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 2
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="spark"]
+material = SubResource("spark_material")
+size = Vector2(0.05, 0.26)
+
+[node name="StrikeMark" type="Node3D" node_paths=PackedStringArray("_ring", "_sign", "_sparks")]
+script = ExtResource("1")
+_ring = NodePath("Ring")
+_sign = NodePath("Sign")
+_sparks = NodePath("Sparks")
+_harmful = Color(1, 0.86, 0.42, 1)
+_grounded = Color(0.62, 0.86, 1, 1)
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("ring")
+
+[node name="Sign" type="Sprite3D" parent="."]
+pixel_size = 0.0085
+billboard = 1
+shaded = false
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("2")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 18
+lifetime = 0.45
+explosiveness = 0.35
+process_material = SubResource("burst")
+draw_pass_1 = SubResource("spark")
