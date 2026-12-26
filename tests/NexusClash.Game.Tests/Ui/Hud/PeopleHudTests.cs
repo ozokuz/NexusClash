@@ -63,17 +63,18 @@ public sealed class PeopleHudTests
         AssertThat(_match.TryGetBuilding(id, out Building? added)).IsTrue();
         Building house = added!;
 
+        HomeUpgradeRecord upgrade = _match.Simulation!.Mode.People!.HomeUpgradeOf(UpgradeKind.UpperFloor)!;
         HomeBar bar = Select(house).HomeBar;
         bar.ButtonOf(UpgradeKind.UpperFloor)!.InvokeClick();
         _match.RunTicks(1);
-        AssertThat(Select(house).HomeBar.StatusText).Contains("0/20");
+        AssertThat(Select(house).HomeBar.StatusText).Contains($"0/{upgrade.Cost[0].Amount}");
         AssertThat(bar.ButtonOf(UpgradeKind.Stove)!.IsVisibleInTree()).IsFalse();
 
-        MatchStaging.AddGoods(_match, id, StoreRole.Bill, _match.Simulation!.Mode.People!.HomeUpgradeOf(UpgradeKind.UpperFloor)!.Cost);
+        MatchStaging.AddGoods(_match, id, StoreRole.Bill, upgrade.Cost);
         _match.RunTicks(1);
         AssertThat(house.UpgradeVisuals!.ShowsScaffold).IsTrue();
         AssertThat(house.HomeVisuals!.Shows(UpgradeKind.UpperFloor)).IsFalse();
-        _match.RunTicks((_match.Simulation!.Mode.People.HomeUpgradeOf(UpgradeKind.UpperFloor)!.Seconds + 1) * TickRate.TicksPerSecond);
+        _match.RunTicks((upgrade.Seconds + 1) * TickRate.TicksPerSecond);
         AssertThat(house.HomeVisuals.Shows(UpgradeKind.UpperFloor)).IsTrue();
         AssertThat(Select(house).HomeBar.Visible).IsFalse();
     }

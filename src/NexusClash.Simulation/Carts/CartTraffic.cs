@@ -75,12 +75,6 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         }
     }
 
-    /// <summary>Which Carts the Weather lets go nowhere; null when all may. The match sets it before each tick, so it is no state.</summary>
-    public Func<CartState, bool>? StandsStill { get; set; }
-
-    /// <summary>Whether a Cart beside the road may drive onto it at all, asked for each that wants to; null when all may. The match sets it before each tick, so it is no state.</summary>
-    public Func<CartState, bool>? MayJoin { get; set; }
-
     /// <summary>What the Weather made of the roads; null while they are dry. The match sets it before each tick, so it is no state.</summary>
     public MudRecord? Mud { get; set; }
 
@@ -91,14 +85,16 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// One tick: every Cart that can drive goes on towards the last place it holds, then those that need the next one ask for it, in the
     /// order of <see cref="ComesFirst"/>. Calls <paramref name="passed"/> with each one that enters a crossing, before it forgets how long it stood.
     /// </summary>
-    public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed)
+    /// <param name="standsStill">Which Carts go nowhere in this Weather; null when all may.</param>
+    /// <param name="mayJoin">Whether a Cart beside the road may drive onto it at all, asked for each that wants to; null when all may.</param>
+    public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed, Func<CartState, bool>? standsStill = null, Func<CartState, bool>? mayJoin = null)
     {
         ForgetClaims();
         _asking.Clear();
         foreach (CartState cart in carts)
         {
             cart.Behind = cart.BehindRobot = EntityId.None;
-            if (!cart.CanDrive || cart.Route.Count == 0 || StandsStill?.Invoke(cart) == true)
+            if (!cart.CanDrive || cart.Route.Count == 0 || standsStill?.Invoke(cart) == true)
             {
                 continue;
             }
@@ -121,7 +117,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
         for (int i = 0; i < _asking.Count; i++)
         {
-            Ask(_asking[i], turn: i + 1, hasSigns ? carts : null, passed);
+            Ask(_asking[i], turn: i + 1, hasSigns ? carts : null, passed, mayJoin);
         }
     }
 
@@ -205,12 +201,12 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         }
     }
 
-    private void Ask(CartState cart, int turn, IReadOnlyList<CartState>? othersWithSigns, Action<CartState, int> passed)
+    private void Ask(CartState cart, int turn, IReadOnlyList<CartState>? othersWithSigns, Action<CartState, int> passed, Func<CartState, bool>? mayJoin)
     {
         int from = cart.Reserved + 1;
         int crossing = roads.IsJunction(cart.Route[from / 2]) ? cart.Route[from / 2] : -1;
         bool joins = !cart.IsOnRoad;
-        if (joins && MayJoin?.Invoke(cart) == false)
+        if (joins && mayJoin?.Invoke(cart) == false)
         {
             cart.Waited++;
             return;

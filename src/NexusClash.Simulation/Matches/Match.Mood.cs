@@ -79,22 +79,35 @@ public sealed partial class Match
         (int level, IReadOnlyList<MoodCause> causes) = Judge(side, mood);
         mood.Causes = causes;
         mood.Samples++;
-        mood.LowSamples += level <= (int)MoodStep.Worst ? 1 : 0;
+        mood.NoteDue(level);
         mood.HungrySamples += IsHungry(side) ? 1 : 0;
         NoteNeeds(side, mood);
-        if (mood.HasSeized && level > (int)MoodStep.Worst)
+        if (mood.HasSeized && level > (int)mood.StopsAt)
         {
             EndSeizing(side, mood);
         }
         else if (mood.HasSeized)
         {
-            EaseSeizing(side, FactionOf(side).Mood!);
+            EaseSeizing(side, mood);
         }
 
-        mood.Step = mood.IsWalkout || mood.HasSeized ? MoodStep.Worst : (MoodStep)SimMath.Clamp(level, (int)MoodStep.Low, (int)MoodStep.Best);
+        MoodStep due = AtOnce(FactionOf(side).Mood!, level);
+        mood.Step = (mood.IsWalkout || mood.HasSeized) && mood.StopsAt < due ? mood.StopsAt : due;
     }
 
-    /// <summary>What the mood of <paramref name="side"/> would be if it followed at once, and why. The lowest step takes a whole cycle to come.</summary>
+    /// <summary>The step for <paramref name="level"/> that comes without waiting for the end of a cycle.</summary>
+    private static MoodStep AtOnce(MoodRecord rules, int level)
+    {
+        int step = SimMath.Clamp(level, 0, rules.Steps.Count - 1);
+        while (rules.Steps[step].AfterWholeCycle)
+        {
+            step++;
+        }
+
+        return (MoodStep)step;
+    }
+
+    /// <summary>What the mood of <paramref name="side"/> would be if it followed at once, and why.</summary>
     private (int Level, IReadOnlyList<MoodCause> Causes) Judge(SideId side, SideMood mood)
     {
         MoodRecord rules = FactionOf(side).Mood!;
@@ -162,22 +175,30 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.OldLuxury, 0, rules.Comforts[only].Good));
         }
 
-        (int homes, int stoves, int floors) = CountUpgrades(side);
-        if (rules.HomesPercent > 0 && homes > 0 && stoves * 100 >= homes * rules.HomesPercent)
+        foreach (HomeUpgradeRecord upgrade in rules.HomesPercent > 0 ? Mode.People!.HomeUpgrades : [])
         {
-            had += HalvesPerComfort;
-            causes.Add(new MoodCause(MoodCauseKind.Stoves, 0, null, stoves, homes));
-        }
+            (int homes, int made) = CountHomesMade(side, upgrade.Kind);
+            if (homes == 0 || made * 100 < homes * rules.HomesPercent)
+            {
+                continue;
+            }
 
-        if (rules.HomesPercent > 0 && homes > 0 && floors * 100 >= homes * rules.HomesPercent)
-        {
-            expected += HalvesPerComfort;
-            causes.Add(new MoodCause(MoodCauseKind.UpperFloors, 0, null, floors, homes));
+            had += upgrade.ComfortsGiven * HalvesPerComfort;
+            expected += upgrade.ComfortsExpected * HalvesPerComfort;
+            if (upgrade.ComfortsGiven > 0)
+            {
+                causes.Add(new MoodCause(MoodCauseKind.Stoves, 0, null, made, homes));
+            }
+
+            if (upgrade.ComfortsExpected > 0)
+            {
+                causes.Add(new MoodCause(MoodCauseKind.UpperFloors, 0, null, made, homes));
+            }
         }
 
         if (mood.IsDull)
         {
-            had -= HalvesPerComfort;
+            had -= rules.DullFoodCost * HalvesPerComfort;
             causes.Add(new MoodCause(MoodCauseKind.DullFood, 0, rules.DullFood));
         }
 
@@ -207,11 +228,11 @@ public sealed partial class Match
         return hasMore;
     }
 
-    /// <summary>How much the comforts that <paramref name="counts"/> are worth together: two each, and one for a luxury that has been the only one for longer than a cycle.</summary>
+    /// <summary>How much the comforts that <paramref name="counts"/> are worth together: two each, and less for a luxury that has been the only one for longer than a cycle.</summary>
     private static int CountHalves(SideMood mood, MoodRecord rules, System.Func<ComfortState, bool> counts)
     {
         int only = SoleLuxury(mood, rules, counts);
-        return (mood.Comforts.Count(counts) * HalvesPerComfort) - (only >= 0 && only == mood.SoleLuxury ? 1 : 0);
+        return (mood.Comforts.Count(counts) * HalvesPerComfort) - (only >= 0 && only == mood.SoleLuxury ? HalvesPerComfort - rules.OldLuxuryHalves : 0);
     }
 
     /// <summary>The luxury among the comforts that <paramref name="counts"/> when it is the only one; -1 for none or several.</summary>
@@ -249,26 +270,25 @@ public sealed partial class Match
         return count;
     }
 
-    private (int Homes, int Stoves, int Floors) CountUpgrades(SideId side)
+    /// <summary>How many homes <paramref name="side"/> has that can be made something, and how many of them are made <paramref name="kind"/>.</summary>
+    private (int Homes, int Made) CountHomesMade(SideId side, UpgradeKind kind)
     {
-        (int homes, int stoves, int floors) = (0, 0, 0);
+        (int homes, int made) = (0, 0);
         foreach (BuildingState building in _buildings)
         {
             if (building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && Definitions.CanUpgradeHome(building.Definition, Mode))
             {
                 homes++;
-                UpgradeKind? kind = HomeUpgradeOf(building)?.Kind;
-                stoves += kind == UpgradeKind.Stove ? 1 : 0;
-                floors += kind == UpgradeKind.UpperFloor ? 1 : 0;
+                made += HomeUpgradeOf(building)?.Kind == kind ? 1 : 0;
             }
         }
 
-        return (homes, stoves, floors);
+        return (homes, made);
     }
 
     /// <summary>
     /// A cycle is over for <paramref name="side"/>, whose people are all out again, and <paramref name="caught"/> of them were left outside: habits form, what goes
-    /// flat is poured away, crews of a Side that grumbles start late, and where the lowest step was due all along some walk out.
+    /// flat is poured away, crews of a Side that grumbles start late, and where a step was due all along at which people stop, some do.
     /// </summary>
     private void EndMoodCycle(SideId side, int caught)
     {
@@ -301,17 +321,32 @@ public sealed partial class Match
         mood.IsDull = mood.DullMeals > 0 && mood.OtherMeals == 0 && !hadLuxury;
         mood.HungryCycles = IsWhole(mood.HungrySamples) ? mood.HungryCycles + 1 : 0;
         mood.EndCycleOfNeeds(IsWhole);
-        mood.HasEndedWell = mood.Step >= MoodStep.Normal;
-        bool walksOut = !mood.IsWalkout && !mood.HasSeized && IsWhole(mood.LowSamples);
+        mood.HasEndedWell = rules[mood.Step].IsContent;
+        MoodStep? stopsAt = mood.IsWalkout || mood.HasSeized ? null : WholeCycleAt(mood, rules, IsWhole);
         mood.LostBefore = mood.Lost + CountCaught(side);
         mood.LeftOutside = caught;
-        (mood.Samples, mood.LowSamples, mood.HungrySamples, mood.Lost, mood.DullMeals, mood.OtherMeals) = (0, 0, 0, 0, 0, 0);
+        mood.ForgetDue();
+        (mood.Samples, mood.HungrySamples, mood.Lost, mood.DullMeals, mood.OtherMeals) = (0, 0, 0, 0, 0);
         mood.TicksLate = rules[mood.Step].LateStartSeconds * TickRate.TicksPerSecond;
-        if (walksOut && UnitCountOf(side) > 0)
+        if (stopsAt is MoodStep at && UnitCountOf(side) > 0)
         {
-            BeginWalkout(side, mood, rules);
-            BeginSeizing(side, mood, rules);
+            BeginWalkout(side, mood, rules, at);
+            BeginSeizing(side, mood, rules, at);
         }
+    }
+
+    /// <summary>The worst step at which people leave their work or stop that was due, or a worse one, for the whole cycle that ends now; null for none.</summary>
+    private static MoodStep? WholeCycleAt(SideMood mood, MoodRecord rules, System.Func<int, bool> isWhole)
+    {
+        for (int step = 0; step < rules.Steps.Count; step++)
+        {
+            if (rules.Steps[step].StopsPeople && isWhole(mood.DueSamples((MoodStep)step)))
+            {
+                return (MoodStep)step;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>True for somebody in a crew who doesn't begin yet, because the mood is low after a Storm. Fighters at a weapon don't wait.</summary>
@@ -346,15 +381,12 @@ public sealed partial class Match
             CommonsOf(building)?.Walk(walker);
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                bool isOut = unit.Protest != null;
-                walker.Walk(ref isOut);
-                unit.Protest = isOut ? unit.Protest ?? new ProtestState() : null;
-                unit.Protest?.Walk(walker);
-            }
+            bool isOut = unit.Protest != null;
+            walker.Walk(ref isOut);
+            unit.Protest = isOut ? unit.Protest ?? new ProtestState(new InterruptedWork([])) : null;
+            unit.Protest?.Walk(walker);
         }
     }
 }

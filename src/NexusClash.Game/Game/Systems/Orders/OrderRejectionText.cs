@@ -317,6 +317,7 @@ public static class OrderRejectionText
             OrderRejection.NeedsTechnology => "You need to study something first for that",
             OrderRejection.ShelfFull => "The shelf holds as many Goods as it can: take one off first",
             OrderRejection.DealIsOver => "That deal is over",
+            OrderRejection.PaysForPlaces => "It is binding: the places are kept until the Storm is over, and the Goods for them are owed",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

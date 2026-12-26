@@ -173,7 +173,8 @@ public sealed record ShelterBroken(long Tick, SideId Side, Vector3 Position, Ent
     : TickEvent(Tick, Side, Position);
 
 /// <summary>Storm number <paramref name="Number"/> is over and caught <paramref name="Caught"/> Units of <paramref name="Side"/> in the open. Only its own Team is told.</summary>
-public sealed record StormPassed(long Tick, SideId Side, Vector3 Position, int Number, int Caught)
+/// <param name="CouldHarm">False when nothing in it could have harmed anybody of the Side: then no Tier counts it.</param>
+public sealed record StormPassed(long Tick, SideId Side, Vector3 Position, int Number, int Caught, bool CouldHarm)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Side"/>'s <paramref name="Watchtower"/> saw <paramref name="Count"/> enemies come, the first at <paramref name="Position"/> and facing <paramref name="Yaw"/>. Only its own Team is told.</summary>

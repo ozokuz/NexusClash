@@ -1,28 +1,30 @@
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Units;
 
-/// <summary>A Worker's way to a meal: a break in whatever it does, which it goes back to afterwards.</summary>
-public sealed class MealTrip
+/// <summary>A Unit's way to what it needs, a meal or something that is used on it: a break in whatever it does, which it goes back to afterwards.</summary>
+public sealed class NeedTrip
 {
     private EntityId _at;
     private EntityId _crew;
     private Vector3 _from;
     private bool _goesBack;
-    private int _ticksEaten;
+    private int _ticksServed;
     private bool _isForCare;
 
-    internal MealTrip()
+    internal NeedTrip()
     {
     }
 
-    internal MealTrip(EntityId at)
+    internal NeedTrip(EntityId at, NeedKind need)
     {
         _at = at;
+        _isForCare = need == NeedKind.Care;
     }
 
-    /// <summary>Where it eats: an HQ, a Depot, a Granary, or a Deposit when none of them has a meal.</summary>
+    /// <summary>Where it gets that. For a meal an HQ, a Depot, a Granary, or a Deposit when none of them has one.</summary>
     public EntityId At => _at;
 
     /// <summary>The building it came out of and goes in again; none for one that worked outside.</summary>
@@ -35,14 +37,14 @@ public sealed class MealTrip
         init => (_goesBack, _from) = (value != null, value ?? default);
     }
 
-    /// <summary>True when it doesn't eat there but has something used on it (<see cref="Definitions.NeedKind.Care"/>).</summary>
-    public bool IsForCare { get => _isForCare; internal init => _isForCare = value; }
+    /// <summary>What it goes for: <see cref="NeedKind.Food"/> or <see cref="NeedKind.Care"/>.</summary>
+    public NeedKind Need => _isForCare ? NeedKind.Care : NeedKind.Food;
 
-    /// <summary>True once it is there and eats.</summary>
-    public bool IsEating => _ticksEaten > 0;
+    /// <summary>True once it is there and gets it.</summary>
+    public bool IsServed => _ticksServed > 0;
 
-    /// <summary>One more tick of eating; how many that makes.</summary>
-    internal int Chew() => ++_ticksEaten;
+    /// <summary>One more tick of that; how many that makes.</summary>
+    internal int Serve() => ++_ticksServed;
 
     internal void Walk(IStateWalker walker)
     {
@@ -54,7 +56,7 @@ public sealed class MealTrip
         _crew = new EntityId(crew);
         walker.Walk(ref _from);
         walker.Walk(ref _goesBack);
-        walker.Walk(ref _ticksEaten);
+        walker.Walk(ref _ticksServed);
         walker.Walk(ref _isForCare);
     }
 }

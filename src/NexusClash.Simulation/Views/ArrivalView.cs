@@ -20,14 +20,15 @@ public sealed record ArrivalView(DefinitionId Unit, float Progress, float Remain
             return null;
         }
 
+        Match.Newcomers newcomers = match.NewcomersOf(building.Side);
         return new ArrivalView(
             arrivals.Unit,
             SimMath.Clamp(state.Elapsed / arrivals.Seconds, 0f, 1f),
             SimMath.Max(0f, arrivals.Seconds - state.Elapsed),
-            !match.HasRoomFor(building.Side, arrivals.Unit),
+            newcomers.FreeHalfPlaces < match.Definitions.GetUnit(arrivals.Unit).HalfPlaces,
             PaidArrivalView.Of(arrivals, state))
         {
-            LacksFood = !match.HasFood(building.Side),
+            LacksFood = !newcomers.HasFood,
         };
     }
 }

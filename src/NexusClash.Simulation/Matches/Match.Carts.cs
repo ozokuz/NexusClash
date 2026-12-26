@@ -94,11 +94,9 @@ public sealed partial class Match
             LookAtNewRoads(fleet);
         }
 
-        fleet.Traffic.StandsStill = IsStormOn || MudNow != null ? WaitsOutStorm : null;
         fleet.Traffic.Mud = MudNow;
         fleet.Traffic.Gates = GateSpeeds();
         TickConvoys(fleet);
-        TickCartLimits(fleet);
         HoldUpCarts(fleet);
         TickDealCarts(fleet);
         TickLines(fleet);
@@ -109,7 +107,8 @@ public sealed partial class Match
         }
 
         LookForFlatUnits(fleet);
-        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick));
+        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick),
+            IsStormOn || MudNow != null ? WaitsOutStorm : null, CartLimits(fleet));
         PushFlatUnits(fleet);
         foreach (CartState cart in fleet.Carts)
         {

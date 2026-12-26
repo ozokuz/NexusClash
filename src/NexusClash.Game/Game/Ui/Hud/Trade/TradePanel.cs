@@ -180,7 +180,7 @@ public sealed partial class TradePanel : PanelContainer
         OfferTerms terms = Terms(partner.Side);
         UiKit.SetText(_timesLabel, terms.Times == 1 ? "Once" : $"{terms.Times} times");
         _riskButton.Text = _risk == OfferRisk.Sender ? "Loss: whoever sends" : "Loss: whoever gets";
-        UiKit.SetText(_plan, PlanOf(terms, partner));
+        UiKit.SetText(_plan, PlanOf(terms, partner, offers));
         _offerButton.Interactable = terms.Gives.Count + terms.Asks.Count > 0;
         _offerButton.Text = $"Offer it to {SideNames.Of(partner.Side)}";
     }
@@ -228,29 +228,12 @@ public sealed partial class TradePanel : PanelContainer
         return new OfferTerms(to, gives, asks, OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0 ? 1 : _times, _risk);
     }
 
-    private string PlanOf(OfferTerms terms, PartnerView partner)
+    private string PlanOf(OfferTerms terms, PartnerView partner, OffersView offers)
     {
-        bool isTrade = OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null;
         SideId side = Side!.Value;
-        SideId? driver = !isTrade ? (OfferTerms.GoodOf(terms.Gives) != null ? side : partner.Side)
-            : partner.HasMarketPost ? side
-            : HasPost(side) ? partner.Side : null;
         return terms.Gives.Count + terms.Asks.Count == 0 ? "Pick what you give and what you want for it"
-            : OffersText.Drives(terms, driver, side, partner.Side) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
+            : OffersText.Drives(terms, offers.DriverOf(side, terms), side, partner.Side) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
             : "The places are kept from the yes on, until the Storm is over";
-    }
-
-    private bool HasPost(SideId side)
-    {
-        foreach (BuildingView building in _match!.LastView!.Buildings)
-        {
-            if (building.Side == side && building.IsUnderConstruction != true && _match.Config.Buildings.Find(building.Definition) is { IsMarketPost: true })
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void ShowTabs(SideId[] sides)
@@ -301,13 +284,13 @@ public sealed partial class TradePanel : PanelContainer
         {
             RowAt(count++).ShowRow(
                 ColourOf(deal.Other), $"{SideNames.Of(deal.Other)}: {(deal.IsDriver || deal.Fetches == null ? OffersText.Short(deal.Brings, deal.Fetches, deal.Times, goods) : OffersText.Short(deal.Fetches.Value, deal.Brings, deal.Times, goods))}",
-                OffersText.State(deal, goods, watched), Action(deal.End == null ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, deal.Id)));
+                OffersText.State(deal, goods, watched), Action(deal.CanCallOff ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, deal.Id)));
         }
 
         foreach (LodgingView lodging in offers.Lodgings)
         {
             RowAt(count++).ShowRow(
-                ColourOf(lodging.Other), $"{(lodging.IsHost ? "Guests" : "Shelter")}: {SideNames.Of(lodging.Other)}", OffersText.Of(lodging, watched), Action("Call off"), () => Give(MatchOrder.EndDeal(side, lodging.Id)));
+                ColourOf(lodging.Other), $"{(lodging.IsHost ? "Guests" : "Shelter")}: {SideNames.Of(lodging.Other)}", OffersText.Of(lodging, watched), Action(lodging.CanCallOff ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, lodging.Id)));
         }
 
         for (int i = 0; i < _rows.Count; i++)

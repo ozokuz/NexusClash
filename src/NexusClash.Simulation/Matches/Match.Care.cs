@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
-using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Units;
@@ -10,7 +9,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// Goods that are used on Units (<see cref="NeedKind.Care"/>), such as Maintenance Kits on Robots. They lie in the In-tray of each building that keeps some
 /// (<see cref="BuildingRecord.CareBatch"/>), where haulers bring them. A Unit that is there anyway, on a pad for one, gets its next when the last is half used up;
-/// one whose last is used up goes there, as others go to a meal (<see cref="MealTrip"/>). What is left of the last one counts on, so it is one for each Unit and time.
+/// one whose last is used up goes there, as others go to a meal (<see cref="NeedTrip"/>). What is left of the last one counts on, so it is one for each Unit and time.
 /// </summary>
 public sealed partial class Match
 {
@@ -42,26 +41,16 @@ public sealed partial class Match
     {
         int all = 0;
         int without = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit is { IsAlive: true, Hero: null, HasSeized: false })
             {
-                if (unit.Side == side && unit is { IsAlive: true, Hero: null, HasSeized: false })
-                {
-                    all++;
-                    without += LacksCare(unit, need) ? 1 : 0;
-                }
+                all++;
+                without += LacksCare(unit, need) ? 1 : 0;
             }
         }
 
         return new NeedState(all - without, all);
-    }
-
-    /// <summary>For how long a new Unit has been looked after: half the time at least, and no two in a row are due together.</summary>
-    private int FirstCareOf(UnitState unit)
-    {
-        int time = TicksIn(unit.Side == SideId.Neutral || Mode.People == null ? 0 : FactionOf(unit.Side).NeedFor(NeedKind.Care)?.Seconds ?? 0);
-        return (time / 2) + (int)(((ulong)unchecked((uint)unit.Id.Value * 2654435769u) * (ulong)time) >> 32);
     }
 
     /// <summary>Says for how many more <paramref name="seconds"/> all Units of <paramref name="side"/> have been looked after, less than 0 for how long they have gone without: how a test or a screenshot stages it.</summary>
@@ -83,44 +72,20 @@ public sealed partial class Match
                 continue;
             }
 
-            int look = SimMath.Max(1, TicksIn(Mode.People!.LookSeconds));
-            int half = TicksIn(need.Seconds) / 2;
-
-            // Whoever sets off changes the lists.
-            List<UnitState> due = [];
-            int all = 0;
-            int away = 0;
-            foreach (List<UnitState> units in new[] { _units, _unitsInside })
+            foreach (UnitState unit in EveryUnit())
             {
-                foreach (UnitState unit in units)
-                {
-                    if (unit.Side != side || unit is not { IsAlive: true, Hero: null })
-                    {
-                        continue;
-                    }
-
-                    all++;
-                    away += unit.Meal != null ? 1 : 0;
-                    unit.TicksOfCare--;
-                    if (unit.TicksOfCare <= half && unit.Meal == null && !unit.IsFlat && (_tick + unit.Id.Value) % look == 0)
-                    {
-                        due.Add(unit);
-                    }
-                }
+                unit.TicksOfCare -= unit.Side == side && unit is { IsAlive: true, Hero: null } ? 1 : 0;
             }
 
-            int most = SimMath.Max(1, (int)(all * Mode.People!.AtTableShare));
-            foreach (UnitState unit in due)
-            {
-                away += LookForCare(unit, need, mayLeave: away < most) ? 1 : 0;
-            }
+            int early = TicksIn(need.Seconds) * need.EarlyPercent / 100;
+            SendThoseDue(side, static unit => unit.Hero == null, unit => unit.Hero == null && unit.TicksOfCare <= early && !unit.IsFlat, (unit, mayLeave) => LookForCare(unit, need, mayLeave));
         }
     }
 
     /// <summary><paramref name="unit"/> could do with care: it gets it where it is, or sets off once it is due; true when it did that. Nobody sets off while the bell or a Storm is on.</summary>
     private bool LookForCare(UnitState unit, NeedRecord need, bool mayLeave)
     {
-        bool HasPlace(BuildingState building) => building.IsOperational && HasCareFor(building, need) && CountComingForCare(building) < CareLeftAt(building, need);
+        bool HasPlace(BuildingState building) => building.IsOperational && HasCareFor(building, need) && _places.ComingForCareTo(building.Id) < CareLeftAt(building, need);
         foreach (BuildingState building in _buildings)
         {
             if (building.Side != unit.Side || !building.IsOperational || !HasCareFor(building, need))
@@ -142,7 +107,7 @@ public sealed partial class Match
 
         if (!unit.Inside.IsNone)
         {
-            return CanLeaveCrew(unit) && LeaveCrewFor(unit, nearest, isForCare: true);
+            return CanLeaveCrew(unit) && LeaveCrewFor(unit, nearest, NeedKind.Care);
         }
 
         if (!(CanLeaveWork(unit) || IsFighterAtRest(unit)))
@@ -150,20 +115,14 @@ public sealed partial class Match
             return false;
         }
 
-        if (_fleet is Carts.CartFleet fleet && fleet.CartOf(unit.Id) is CartState cart)
-        {
-            ReleasePuller(fleet, cart);
-        }
+        LeaveCart(unit);
 
         if (NearestBuilding(unit, HasPlace, withWay: true, out System.Numerics.Vector3 point, out System.Numerics.Vector3[]? path) is not BuildingState keeper)
         {
             return false;
         }
 
-        bool hasWork = unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id);
-        PutWorkDown(unit);
-        unit.Meal = new MealTrip(keeper.Id) { IsForCare = true, Back = hasWork ? null : unit.Position };
-        WalkPlanned(unit, point, path);
+        SetOffFor(unit, NeedKind.Care, keeper.Id, point, path);
         return true;
     }
 
@@ -187,17 +146,6 @@ public sealed partial class Match
         }
 
         return left;
-    }
-
-    private int CountComingForCare(BuildingState building)
-    {
-        int coming = 0;
-        foreach (UnitState unit in _units)
-        {
-            coming += unit.Meal is { IsForCare: true } trip && trip.At == building.Id && unit.IsAlive ? 1 : 0;
-        }
-
-        return coming;
     }
 
     /// <summary>Uses the best there is at <paramref name="building"/> on <paramref name="unit"/>. What it had left counts on, and one that came late is due again a little sooner.</summary>
@@ -228,16 +176,13 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                int ticks = unit.TicksOfCare;
-                bool hasSeized = unit.HasSeized;
-                walker.Walk(ref ticks);
-                walker.Walk(ref hasSeized);
-                (unit.TicksOfCare, unit.HasSeized) = (ticks, hasSeized);
-            }
+            int ticks = unit.TicksOfCare;
+            bool hasSeized = unit.HasSeized;
+            walker.Walk(ref ticks);
+            walker.Walk(ref hasSeized);
+            (unit.TicksOfCare, unit.HasSeized) = (ticks, hasSeized);
         }
     }
 }

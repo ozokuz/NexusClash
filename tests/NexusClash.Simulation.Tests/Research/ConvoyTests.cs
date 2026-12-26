@@ -49,6 +49,22 @@ public sealed class ConvoyTests
         Assert.Equal(OrderRejection.NotAConvoy, TestResearch.Give(match, MatchOrder.EscortConvoy(SideId.Cyan, [fighter], line)));
     }
 
+    /// <summary>To walk along is no Order in a queue, so it is remembered like a Cart one pulls.</summary>
+    [Fact]
+    public void AFighterWhoWasHurtGoesBackToItsConvoy()
+    {
+        (Match match, _, _, EntityId line, _) = TwoCartsOnALine();
+        EntityId fighter = match.SpawnUnit(SideId.Cyan, match.Definitions.Units.First(unit => unit.IsCombatUnit).Id, new Vector3(-10f, 0f, 10f));
+        TestResearch.Give(match, MatchOrder.EscortConvoy(SideId.Cyan, [fighter], line));
+        TestInfirmaries.Wound(match, fighter);
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, TestColonies.HqOf(match), fighter), 60f));
+        Assert.Empty(match.Fleet!.Escorts);
+
+        TestInfirmaries.SecondsToGetWell(match, fighter);
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal(line, Assert.Single(match.Fleet.Escorts).Value);
+    }
+
     [Fact]
     public void AConvoyHasToBeLearnedAndHoldsOnlySoManyCarts()
     {

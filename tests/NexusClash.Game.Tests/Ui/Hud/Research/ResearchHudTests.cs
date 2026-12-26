@@ -178,7 +178,7 @@ public sealed class ResearchHudTests
         AssertThat(int.Parse(card.MarkText)).IsLess(before);
         AssertThat(card.DeedShare).IsEqual(0f);
         AssertThat(Screen.Details.CheaperText).IsEqual("You have its Breakthrough");
-        AssertThat(_nav.Hud!.TierNotice.Button.Text).StartsWith("A Breakthrough: ");
+        AssertThat(_nav.Hud!.NewsNotice.Button.Text).StartsWith("A Breakthrough: ");
     }
 
     private void Lose(int count)
@@ -215,7 +215,7 @@ public sealed class ResearchHudTests
 
         _match.Simulation!.StageKnowledge(hall.Id, 1000f);
         _match.RunTicks(2 * TickRate.TicksPerSecond);
-        AssertThat(_nav.Hud!.TierNotice.Button.Text).IsEqual("You know Waystations now");
+        AssertThat(_nav.Hud!.NewsNotice.Button.Text).IsEqual("You know Waystations now");
         AssertThat(visuals.IsRinging).IsTrue();
         AssertThat(CardOf(_waystation).LockText).IsEmpty();
     }

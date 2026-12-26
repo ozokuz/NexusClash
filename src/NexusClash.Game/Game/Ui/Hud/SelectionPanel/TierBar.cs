@@ -27,6 +27,8 @@ public sealed partial class TierBar : VBoxContainer
     [Export] private PackedScene _lineScene = null!;
     [Export] private Label _met = null!;
     [Export] private Label _missing = null!;
+    [Export] private Label _opens = null!;
+    [Export] private Label _expects = null!;
     [Export] private Label _status = null!;
 
     private readonly List<BillRow> _lines = [];
@@ -41,6 +43,9 @@ public sealed partial class TierBar : VBoxContainer
 
     /// <summary>What the next Tier needs besides its Bill, met and missing.</summary>
     public string NeedsText => string.Join("\n", new[] { _missing, _met }.Where(label => label.IsVisibleInTree()).Select(label => label.Text));
+
+    /// <summary>What the next Tier opens, and what its people expect from then on; both only until the Bill is on the HQ.</summary>
+    public string PromiseText => string.Join("\n", new[] { _opens, _expects }.Where(label => label.IsVisibleInTree()).Select(label => label.Text));
 
     /// <summary>Puts the Bill on the HQ, or takes it off.</summary>
     public UiButton StartButton => _startButton;
@@ -128,14 +133,19 @@ public sealed partial class TierBar : VBoxContainer
 
         ShowNeeds(_missing, "Still needs", upgrade.Needs.Where(need => !need.IsMet), isClosed, config, building.Side);
         ShowNeeds(_met, "Also needs, and has", upgrade.Needs.Where(need => need.IsMet), isClosed, config, building.Side);
+        bool isOpen = !upgrade.IsRunning && !isClosed;
+        ShowLine(_opens, "Opens", isOpen ? TierText.Opens(_match, building.Side, _tier.Tier + 1) : string.Empty);
+        ShowLine(_expects, $"From then on {config.PeopleOf(building.Side)} always expect", isOpen ? TierText.Expects(_match, building.Side, _tier.Tier + 1) : string.Empty);
         string status = TierText.Status(_tier, isPaid, name);
         UiKit.SetActive(_status, status.Length > 0);
         UiKit.SetText(_status, status);
     }
 
-    private static void ShowNeeds(Label label, string lead, IEnumerable<TierNeedView> needs, bool isClosed, MatchConfig config, SideId side)
+    private static void ShowNeeds(Label label, string lead, IEnumerable<TierNeedView> needs, bool isClosed, MatchConfig config, SideId side) =>
+        ShowLine(label, lead, isClosed ? string.Empty : string.Join(", ", needs.Select(need => TierText.Of(need, config, side))));
+
+    private static void ShowLine(Label label, string lead, string list)
     {
-        string list = isClosed ? string.Empty : string.Join(", ", needs.Select(need => TierText.Of(need, config, side)));
         string text = list.Length > 0 ? $"{lead}: {list}" : string.Empty;
         UiKit.SetActive(label, text.Length > 0);
         UiKit.SetText(label, text);

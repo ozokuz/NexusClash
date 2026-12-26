@@ -43,15 +43,16 @@ public sealed class MoodTests
             TestMoods.Stock(match, commons, isProud ? [TestMoods.Bread] : []);
             match.StageWeather(WeatherPhase.Calm);
             int people = match.UnitCountOf(SideId.Cyan);
-            TestMatches.RunTicks(match, TickRate.TicksPerSecond * 60);
+            TestMatches.RunTicks(match, TickRate.TicksPerSecond * 150);
             return match.UnitCountOf(SideId.Cyan) - people;
         }
 
         int steady = Arrived(isProud: false);
-        Assert.InRange(Arrived(isProud: true), (steady * 2) - 1, (steady * 2) + 1);
-        Assert.True(steady > 0);
-
         (Match match, EntityId commons) = TestMoods.Begin();
+        int faster = (int)(steady * match.FactionOf(SideId.Cyan).Mood![MoodStep.Best].ArrivalSpeed);
+        Assert.InRange(Arrived(isProud: true), faster - 1, faster + 1);
+        Assert.True(faster > steady + 1 && steady > 0);
+
         TestMoods.Stock(match, commons, TestMoods.Bread);
         TestMoods.StepOf(match);
         match.StageWeather(WeatherPhase.Omen);
@@ -81,8 +82,11 @@ public sealed class MoodTests
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * 60);
         Assert.Equal(people, match.UnitCountOf(SideId.Cyan));
         Assert.True(match.WorkSpeedOf(match.GetBuilding(sawmill)) > 0f);
+        EntityId tower = match.AddBuilding(SideId.Cyan, TestWatches.Watchtower, new Vector3(4f, 0f, 14f));
+        TestWatches.Man(match, tower);
 
         TestMoods.EndCycle(match);
+        Assert.True(match.IsManned(match.GetBuilding(tower))); // Its keeper needs no hands to look out.
         Assert.Equal(0f, match.WorkSpeedOf(match.GetBuilding(sawmill)));
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * match.MoodStepOf(SideId.Cyan)!.LateStartSeconds);
         Assert.True(match.WorkSpeedOf(match.GetBuilding(sawmill)) > 0f);
@@ -100,11 +104,12 @@ public sealed class MoodTests
     }
 
     [Fact]
-    public void EveryFiveLostOrLeftOutsideInACycleCostAStepUntilTheNextOneIsOver()
+    public void SoManyLostOrLeftOutsideInACycleCostAStepUntilTheNextOneIsOver()
     {
         (Match match, EntityId commons) = TestMoods.Begin(people: 24);
         TestMoods.Stock(match, commons, TestMoods.Bread);
         Assert.Equal(MoodStep.Best, TestMoods.StepOf(match));
+        int perStep = match.FactionOf(SideId.Cyan).Mood!.LossesPerStep;
         void Lose(int count)
         {
             foreach (EntityId worker in TestColonies.WorkersOf(match).Take(count))
@@ -113,13 +118,13 @@ public sealed class MoodTests
             }
         }
 
-        Lose(4);
+        Lose(perStep - 1);
         Assert.Equal(MoodStep.Best, TestMoods.StepOf(match));
         Lose(1);
         Assert.Equal(MoodStep.Normal, TestMoods.StepOf(match));
-        Lose(5);
+        Lose(perStep);
         Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
-        Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause is { Kind: MoodCauseKind.Losses, Steps: -2, Amount: 10 });
+        Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause is { Kind: MoodCauseKind.Losses, Steps: -2 } && cause.Amount == 2 * perStep);
 
         TestMoods.EndCycle(match);
         Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
@@ -129,12 +134,12 @@ public sealed class MoodTests
         // Whoever a Storm finds outside counts like one who died, and nobody is proud after that.
         match.StageWeather(WeatherPhase.Storm, 10f);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * 11);
-        Assert.True(match.MoodOf(SideId.Cyan)!.LeftOutside > 5);
+        Assert.True(match.MoodOf(SideId.Cyan)!.LeftOutside > perStep);
         Assert.True(TestMoods.StepOf(match) < MoodStep.Best);
     }
 
     [Fact]
-    public void AComfortOfTwoWholeCyclesBecomesAHabitAndCostsAStepWhenItIsGone()
+    public void AComfortOfEnoughWholeCyclesBecomesAHabitAndCostsAStepWhenItIsGone()
     {
         MoodStep After(int cycles)
         {
@@ -149,8 +154,9 @@ public sealed class MoodTests
             return TestMoods.StepOf(match);
         }
 
-        Assert.Equal(MoodStep.Normal, After(cycles: 1));
-        Assert.Equal(MoodStep.Low, After(cycles: 2));
+        int habit = TestMoods.Begin().Match.FactionOf(SideId.Cyan).Mood!.HabitCycles;
+        Assert.Equal(MoodStep.Normal, After(habit - 1));
+        Assert.Equal(MoodStep.Low, After(habit));
     }
 
     [Fact]
