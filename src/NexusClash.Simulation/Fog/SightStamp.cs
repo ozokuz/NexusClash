@@ -19,7 +19,7 @@ internal static class SightStamp
 
     /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill, from <paramref name="levelsUp"/> levels above the ground there, and the Cover of a Glade in <paramref name="screens"/> every way.</summary>
     public static void StampCircle(VisibilityState[] grid, int width, int height, Vector2 origin, MapTerrain? terrain, Vector3 center, float radius, int levelsUp = 0,
-        IReadOnlyList<CoverScreen>? screens = null)
+        List<CoverScreen>? screens = null)
     {
         if (radius <= 0f)
         {
@@ -27,11 +27,11 @@ internal static class SightStamp
         }
 
         List<CoverScreen>? near = null;
-        foreach (CoverScreen screen in screens ?? [])
+        for (int i = 0; i < (screens?.Count ?? 0); i++)
         {
-            if (screen.IsNear(center, radius))
+            if (screens![i].IsNear(center, radius))
             {
-                (near ??= []).Add(screen);
+                (near ??= []).Add(screens[i]);
             }
         }
 

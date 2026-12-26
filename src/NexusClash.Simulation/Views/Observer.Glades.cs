@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -14,8 +15,12 @@ public static partial class Observer
         ? null
         : new GladesView(
             [.. match.Glades.Select(glade => GladeOf(match, rules, glade, side))],
-            [.. match.GladeGuests.Select(guest => new GladeGuestView(guest.Side, guest.Guest))],
+            [.. match.GladeGuests.Where(guest => SeesGuest(match, guest, side)).Select(guest => new GladeGuestView(guest.Side, guest.Guest))],
             [.. match.GladeGrudges.Where(grudge => grudge.Side == side).Select(grudge => grudge.People)]);
+
+    /// <summary>Whoever sits on the steps of an HQ tells what was inside a Glade, so only its Team knows, and who sees that HQ now.</summary>
+    private static bool SeesGuest(Match match, GladeGuest guest, SideId? side) =>
+        side is not SideId looker || match.AreAllies(looker, guest.Side) || match.Fog.CellAt(looker, match.HqPlaceOf(guest.Side)) == VisibilityState.Visible;
 
     private static GladeView GladeOf(Match match, GladesRecord rules, GladeState glade, SideId? side)
     {

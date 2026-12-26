@@ -9,6 +9,7 @@ namespace NexusClash.Simulation.Glades;
 public sealed class CoverScreen
 {
     private readonly bool[] _solid;
+    private readonly Vector2 _farCorner;
 
     /// <param name="cells">How many cells it is wide and deep.</param>
     /// <param name="ring">How many cells thick it is.</param>
@@ -19,6 +20,7 @@ public sealed class CoverScreen
         Ring = ring;
         float half = cells * 0.5f;
         Corner = new Vector2(position.X - (half * BuildGrid.CellSize), position.Z - (half * BuildGrid.CellSize));
+        _farCorner = Corner + new Vector2(cells * BuildGrid.CellSize);
         _solid = new bool[cells * cells];
         for (int cell = 0; cell < _solid.Length; cell++)
         {
@@ -67,15 +69,16 @@ public sealed class CoverScreen
     /// <summary>True when the Cover stands somewhere between <paramref name="eyes"/> and <paramref name="target"/>; the cells those two are on don't count.</summary>
     public bool Blocks(Vector3 eyes, Vector3 target)
     {
-        float fromX = (eyes.X - Corner.X) / BuildGrid.CellSize;
-        float fromZ = (eyes.Z - Corner.Y) / BuildGrid.CellSize;
-        float toX = (target.X - Corner.X) / BuildGrid.CellSize;
-        float toZ = (target.Z - Corner.Y) / BuildGrid.CellSize;
-        if ((fromX < 0f && toX < 0f) || (fromZ < 0f && toZ < 0f) || (fromX >= Cells && toX >= Cells) || (fromZ >= Cells && toZ >= Cells))
+        // Every sight on the Map asks this, and nearly all of them pass by.
+        if ((eyes.X < Corner.X && target.X < Corner.X) || (eyes.Z < Corner.Y && target.Z < Corner.Y) || (eyes.X >= _farCorner.X && target.X >= _farCorner.X) || (eyes.Z >= _farCorner.Y && target.Z >= _farCorner.Y))
         {
             return false;
         }
 
+        float fromX = (eyes.X - Corner.X) / BuildGrid.CellSize;
+        float fromZ = (eyes.Z - Corner.Y) / BuildGrid.CellSize;
+        float toX = (target.X - Corner.X) / BuildGrid.CellSize;
+        float toZ = (target.Z - Corner.Y) / BuildGrid.CellSize;
         float acrossX = toX - fromX;
         float acrossZ = toZ - fromZ;
         float enter = 0f;
