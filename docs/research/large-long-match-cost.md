@@ -239,3 +239,16 @@ Placing a road takes about 1 ms once, and Rail-bed 5 to 12 ms, as it is checked 
 batches of up to 48 cells every few seconds, and the tick of a batch is the longest: about 14 ms. It was up to 22 ms until its tiles of the
 navmesh were built side by side on several threads and Units took turns looking for new paths over 8 ticks. About 2 ms of it checks that
 the batch shuts no Unit, building or Deposit in. The test that a drawn line of 41 cells goes in as one change keeps the batch from being smaller.
+
+## Power
+
+Measured with #174 on titan as above. `long_4_power` is `long_4` with a Generator, a line of Pylons and an Accumulator for every Side's
+buildings, 140 more buildings in all (284 instead of 144):
+
+| Scenario | The power section of a tick |
+| --- | --- |
+| `long_4`, with the HQs' own power only | 0.003 |
+| `long_4_power` | 0.007 |
+
+The budget is 0.05. A tick of `long_4_power` takes 2.5 where one of `long_4` takes 2.0. Nearly all of that is the Fog and the views of the
+140 more buildings, not the power.
