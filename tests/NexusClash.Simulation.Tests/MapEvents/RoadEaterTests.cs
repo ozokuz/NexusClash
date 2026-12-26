@@ -42,7 +42,7 @@ public sealed class RoadEaterTests
         match.AddCart(SideId.Cyan, depot);
         TestColonies.WorkerBeside(match, depot, new Vector3(0f, 0f, 3f));
         Assert.True(TestMatches.RunUntil(match, () => match.Fleet!.Carts.Count == 0, 10f), "It got away.");
-        Assert.Equal(20, match.Stores!.Ledger[GoodsFlow.LostWithCart, match.Stores.IndexOf(TestColonies.Stone)]);
+        Assert.Equal(20, match.Stores!.Ledger[GoodsFlow.TakenByEvent, match.Stores.IndexOf(TestColonies.Stone)]);
         Assert.Null(match.FindGoodsError());
         Assert.Contains(match.Units, unit => unit.Side == SideId.Cyan);
     }

@@ -814,6 +814,9 @@ public enum OrderRejection : ushort
     /// <summary>Another Side has that to say at the Map event.</summary>
     NotYoursToSay = 817,
 
+    /// <summary>White stones or the ropes of an arena are between the two: nobody does anything to an enemy across them.</summary>
+    KeptApartThere = 818,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 }

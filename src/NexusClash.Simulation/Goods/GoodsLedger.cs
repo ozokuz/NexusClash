@@ -37,6 +37,12 @@ internal enum GoodsFlow
 
     /// <summary>Used on a Unit to keep it going, such as a Maintenance Kit.</summary>
     UsedOnUnits = 10,
+
+    /// <summary>Water took it off the ground (<see cref="Events.IEventHost.Flood"/>).</summary>
+    WashedAway = 11,
+
+    /// <summary>Something of a Map event took it off a Cart: bandits, or what ate the road with the Cart on it. What bandits had lies there again as a gift.</summary>
+    TakenByEvent = 12,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

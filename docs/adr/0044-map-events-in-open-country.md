@@ -14,7 +14,7 @@ status: accepted
 
 **An event names the phase of the Weather it opens in and what ends it.** `Opens` and `Ends` do both, so an entry says by data whether it goes on through a Storm. One that goes on for the rest of the match (`StaysOpen`) stands beside the next ones, and there is one of those at a time.
 
-**White stones are a place, not a state of a Unit.** Whoever stands among them can't attack or be attacked, and one who attacked lately isn't protected. Both sides of an attack ask the same method.
+**White stones are a place, not a state of a Unit.** Whoever stands among them can't attack or be attacked, and one who attacked lately, with a weapon or an ability, isn't protected. Both sides of an attack ask the same method.
 
 **A shared event asks with the offer card of [ADR 0034](0034-offers-are-lists-of-things-and-ordinary-carts-carry-deals-out.md).** `OfferItemKind.Help` is one more thing on an offer. The event sends a card that comes from no Side; two Sides can also trade Goods for the promise. Everybody hears a yes, and whoever gave no help by the Close loses Renown. A Bot answers it by what the event is worth to it and how many Workers it can spare.
 

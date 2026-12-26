@@ -221,6 +221,11 @@ public sealed partial class Match
             return false;
         }
 
+        if (!source.IsNone && SideOf(source) != SideOf(target))
+        {
+            NoteAttack(source);
+        }
+
         amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {

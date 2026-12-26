@@ -108,10 +108,10 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True when <paramref name="amount"/> would end <paramref name="unit"/> in an arena, where nobody dies: it keeps its last HP, and its contest hears of it.</summary>
+    /// <summary>True when <paramref name="amount"/> would end <paramref name="unit"/> in an arena, where nobody dies but with its Side: it keeps its last HP, and its contest hears of it.</summary>
     private bool IsSparedInArena(UnitState unit, int amount)
     {
-        if (unit.Ring != RingKind.Arena || amount < unit.Hp || !unit.IsAlive)
+        if (unit.Ring != RingKind.Arena || amount < unit.Hp || !unit.IsAlive || IsOutOfPlay(unit.Side))
         {
             return false;
         }
@@ -163,10 +163,10 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Remembers that <paramref name="unit"/> attacked just now.</summary>
+    /// <summary>Remembers that <paramref name="unit"/> attacked just now, with its weapon or an ability.</summary>
     private void NoteAttack(EntityId unit)
     {
-        if (_long != null)
+        if (_long != null && _unitsById.ContainsKey(unit))
         {
             _long.LastAttacks[unit.Value] = _tick;
         }

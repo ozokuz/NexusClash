@@ -44,7 +44,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
     [Export] private Control _hudRoot = null!;
     [Export] private StockpileBarView _stockpileBar = null!;
-    [Export] private HBoxContainer _topLeftButtons = null!;
+    [Export] private GridContainer _topLeftButtons = null!;
     [Export] private Control _matchTimer = null!;
     [Export] private Label _matchTimerText = null!;
     [Export] private BuildBarView _buildBar = null!;
@@ -78,7 +78,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public StockpileBarView StockpileBar => _stockpileBar;
     public BuildBarView BuildBar => _buildBar;
     public PlacementHintChip PlacementHint => _placementHint;
-    public HBoxContainer TopLeftButtons => _topLeftButtons;
+    public GridContainer TopLeftButtons => _topLeftButtons;
     public UiButton PauseButton => _hudPauseButton;
     public UiButton ControlsButton => _hudControlsButton;
     public SelectionPanelView SelectionView => _selectionView;

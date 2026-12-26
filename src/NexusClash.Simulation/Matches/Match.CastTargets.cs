@@ -63,6 +63,11 @@ public sealed partial class Match
             rejection = OrderRejection.HeroNotAllowed;
         }
 
+        if (rejection == OrderRejection.None && !AreAllies(unit.Side, hero.Side) && !MayHarm(hero.Id, null, unit))
+        {
+            rejection = OrderRejection.KeptApartThere;
+        }
+
         if (rejection == OrderRejection.None && ability.Targeting == AbilityTargeting.EnemyUnit && !unit.CanBeHit)
         {
             rejection = OrderRejection.TargetInFlight;

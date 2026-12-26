@@ -28,6 +28,9 @@ internal static class TestLongEvents
     /// <summary>A neutral fighter.</summary>
     public static readonly DefinitionId Hired = new("hired");
 
+    /// <summary>A Hero whose first combat ability drags every enemy within 5 m to it.</summary>
+    public static readonly DefinitionId Puller = new("puller");
+
     public static readonly Vector3 Middle = new(4f, 0f, 0f);
 
     /// <summary>A work that takes Stone and Planks: any contest will do where only the clock or the way of the Goods matters.</summary>
@@ -51,6 +54,7 @@ internal static class TestLongEvents
         all = all.With(
             units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],
             modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = null } : mode)]);
+        MatchDefinitions reachable = all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played);
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Match match = new(
             new MatchStartSettings(format, 7)
@@ -62,7 +66,7 @@ internal static class TestLongEvents
                 MapSize = new Vector2(96f, 96f),
                 EventSeed = eventSeed,
             },
-            all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played),
+            reachable.With(units: [.. reachable.Units, PullerOf(all.GetUnit(ShippedHeroes.Maren))]),
             TestMaps.FlatPathfinder(96, 96));
         for (int i = 0; i < sides.Length; i++)
         {
@@ -78,6 +82,13 @@ internal static class TestLongEvents
 
         TestMatches.RunTicks(match, 1);
         return match;
+    }
+
+    private static UnitRecord PullerOf(UnitRecord hero)
+    {
+        AbilityRecord[] abilities = [.. hero.Hero!.Abilities.Select(ability => ability with { Id = new DefinitionId($"test_{ability.Id}") })];
+        abilities[(int)AbilitySlot.FirstCombat] = TargetCaster.Cast(new MagnetPull(5f, 1f, 4f), AbilityTargeting.Self) with { CastRange = 0f };
+        return hero with { Id = Puller, Hero = new HeroRecord([.. abilities]) };
     }
 
     /// <summary>The same with the event open.</summary>
