@@ -67,7 +67,8 @@ public sealed partial class Match
 
         if (rejection == OrderRejection.None)
         {
-            rejection = index < 0 || to == null || !to.IsAlive || !KnowsOfBurden(issuer, _burdens[index]) ? OrderRejection.InvalidOrder
+            // A building the issuer never saw is refused like one that isn't there: the answer must not tell which it is.
+            rejection = index < 0 || to == null || !to.IsAlive || !Fog.HasDiscovered(issuer, to.Id) || !KnowsOfBurden(issuer, _burdens[index]) ? OrderRejection.InvalidOrder
                 : _burdens[index] is { IsHeld: true } held && !units.Exists(unit => unit.Id == held.Carrier) ? OrderRejection.BurdenTaken
                 : _burdens[index].IsThere && SideOf(_burdens[index].To) != issuer ? OrderRejection.BurdenTaken
                 : !units.Exists(CanWorkAtGlade) ? OrderRejection.CannotWorkAtGlade
