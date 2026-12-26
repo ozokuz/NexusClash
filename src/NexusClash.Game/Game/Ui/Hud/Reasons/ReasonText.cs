@@ -65,7 +65,7 @@ public static class ReasonText
         [ReasonKind.GeneratorStopped] = told => $"The {told.At} makes no power",
         [ReasonKind.CutFromGenerator] = told => $"No wires lead from the {told.Other} to the {told.At}",
         [ReasonKind.NoGenerator] = _ => "You have no Generator that runs",
-        [ReasonKind.NeedsColdStart] = told => $"The fire of the {told.At} is out: {told.Amount} of {told.Step.OutOf} Workers come to turn its wheel",
+        [ReasonKind.NeedsColdStart] = told => $"The {told.At} is out: {told.Amount} of {told.Step.OutOf} Workers sent to its wheel",
         [ReasonKind.Brownout] = told => $"The {told.At} gets {told.Amount}% of its power, like all on the {PowerText.NameOf((PowerCircuit)told.Step.OutOf)} circuit",
     };
 

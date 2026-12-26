@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Power;
 
 namespace NexusClash.Entities.Buildings;
 
@@ -19,8 +20,22 @@ public sealed partial class BuildingPowerDefinition : Resource
     /// <summary>How much it stores: so many units of power for one second.</summary>
     [Export] public int Stores { get; set; }
 
+    /// <summary>What it uses, where that isn't what the Match mode says for its kind; 0 when it is.</summary>
+    [Export] public int OwnUse { get; set; }
+
+    /// <summary>The circuit it starts on, with an <see cref="OwnUse"/>.</summary>
+    [Export] public PowerCircuit OwnCircuit { get; set; } = PowerCircuit.Work;
+
     /// <summary>True when it may stand across a Cliff.</summary>
     [Export] public bool StandsOnCliffs { get; set; }
 
-    public BuildingPowerRecord ToRecord() => new() { Makes = Makes, WireReach = WireReach, FeedReach = FeedReach, Stores = Stores, StandsOnCliffs = StandsOnCliffs };
+    public BuildingPowerRecord ToRecord() => new()
+    {
+        Makes = Makes,
+        WireReach = WireReach,
+        FeedReach = FeedReach,
+        Stores = Stores,
+        Uses = OwnUse > 0 ? new PowerUseRecord { Amount = OwnUse, Circuit = OwnCircuit } : null,
+        StandsOnCliffs = StandsOnCliffs,
+    };
 }
