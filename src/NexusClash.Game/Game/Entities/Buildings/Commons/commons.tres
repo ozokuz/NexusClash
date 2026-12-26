@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/commons.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Commons/commons.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "commons"
+DisplayName = "Commons"
+Description = "Its shelf holds up to {ShelfRows} kinds of comfort for those who live near it. Rivals who see it see the shelf, unless you lock the door."
+Buildable = true
+Cost = Dictionary[String, int]({"bricks": 20, "glass": 10, "planks": 10})
+ConstructionSeconds = 30.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(5, 5)
+BuildGroup = 3
+ShelfRows = 5
+ShelfBatch = 4
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

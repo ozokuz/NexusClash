@@ -876,6 +876,18 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "FoodRoom": 300
+    },
+    {
+      "Id": "commons",
+      "Buildable": true,
+      "Cost": { "bricks": 20, "glass": 10, "planks": 10 },
+      "ConstructionSeconds": 30,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "ShelfRows": 5,
+      "ShelfBatch": 4
     }
   ],
   "Recipes": [
@@ -2467,6 +2479,7 @@
               "still",
               "fizz_works",
               "hothouse",
+              "commons",
               "upper_floor",
               "stove"
             ],
@@ -2550,7 +2563,34 @@
         "HomeUpgrades": [
           { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4 },
           { "Kind": "Stove", "Cost": { "stone": 10, "metal": 5 }, "Seconds": 30, "ShelterPlaces": 4 }
-        ]
+        ],
+        "Mood": {
+          "Steps": [
+            { "ArrivalSpeed": 0, "LateStartSeconds": 30, "WalkoutPercent": 20 },
+            { "ArrivalSpeed": 0, "LateStartSeconds": 30 },
+            {},
+            { "ArrivalSpeed": 2, "LastCallSeconds": 10 }
+          ],
+          "Expects": ["Beds", "Meals", "Comforts", "UpgradedHouses"],
+          "LossesPerStep": 5,
+          "HungryPercent": 10,
+          "Comforts": [
+            { "Good": "bread", "PeoplePerGood": 2, "IsLuxury": false, "GoesFlat": false },
+            { "Good": "clothes", "PeoplePerGood": 4, "IsLuxury": false, "GoesFlat": false },
+            { "Good": "brandy", "PeoplePerGood": 4, "IsLuxury": true, "GoesFlat": false },
+            { "Good": "fizz", "PeoplePerGood": 2, "IsLuxury": true, "GoesFlat": true },
+            { "Good": "jewels", "PeoplePerGood": 8, "IsLuxury": true, "GoesFlat": false },
+            { "Good": "honey", "PeoplePerGood": 4, "IsLuxury": true, "GoesFlat": false }
+          ],
+          "HabitCycles": 2,
+          "WholePercent": 90,
+          "ReachedPercent": 50,
+          "HomesPercent": 50,
+          "CommonsReach": 15,
+          "DullFood": "paste",
+          "WishSeconds": 360,
+          "AtHqSeconds": 60
+        }
       },
       "Supply": {
         "Meals": 2,
@@ -2619,7 +2659,8 @@
         "granary",
         "shelter",
         "weather_vane",
-        "lightning_rod"
+        "lightning_rod",
+        "commons"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

@@ -107,6 +107,10 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int HeapRoom { get; set; }
     /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
     [Export] public int FoodRoom { get; set; }
+    /// <summary>How many kinds of comfort have a row on its shelf at once, in a Match mode with people; 0 for all but a Commons.</summary>
+    [Export] public int ShelfRows { get; set; }
+    /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
+    [Export] public int ShelfBatch { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
@@ -206,6 +210,8 @@ public sealed partial class BuildingDefinition : Resource
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
         FoodRoom = FoodRoom,
+        ShelfRows = ShelfRows,
+        ShelfBatch = ShelfBatch,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,

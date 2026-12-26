@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="MoodDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Match/MoodDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/MoodStepDefinition.cs" id="step"]
+[ext_resource type="Script" path="res://Game/Match/ComfortDefinition.cs" id="comfort"]
+
+[sub_resource type="Resource" id="walkout"]
+script = ExtResource("step")
+DisplayName = "Walkout"
+Description = "One in five leaves work, stands at the HQ and asks for one thing. Nobody new arrives."
+ArrivalSpeed = 0.0
+LateStartSeconds = 30
+WalkoutPercent = 20
+
+[sub_resource type="Resource" id="grumbling"]
+script = ExtResource("step")
+DisplayName = "Grumbling"
+Description = "Nobody new arrives. Crews start {LateStartSeconds} seconds late after each Storm."
+ArrivalSpeed = 0.0
+LateStartSeconds = 30
+
+[sub_resource type="Resource" id="steady"]
+script = ExtResource("step")
+DisplayName = "Steady"
+Description = "All is as it should be."
+
+[sub_resource type="Resource" id="proud"]
+script = ExtResource("step")
+DisplayName = "Proud"
+Description = "People arrive {ArrivalSpeed} times as fast. After the bell they work on until the last {LastCallSeconds} seconds."
+ArrivalSpeed = 2.0
+LastCallSeconds = 10
+
+[sub_resource type="Resource" id="bread"]
+script = ExtResource("comfort")
+Good = "bread"
+PeoplePerGood = 2
+ShelfPart = "Loaves"
+
+[sub_resource type="Resource" id="clothes"]
+script = ExtResource("comfort")
+Good = "clothes"
+PeoplePerGood = 4
+ShelfPart = "Cloth"
+
+[sub_resource type="Resource" id="brandy"]
+script = ExtResource("comfort")
+Good = "brandy"
+PeoplePerGood = 4
+IsLuxury = true
+ShelfPart = "Bottles"
+
+[sub_resource type="Resource" id="fizz"]
+script = ExtResource("comfort")
+Good = "fizz"
+PeoplePerGood = 2
+IsLuxury = true
+GoesFlat = true
+ShelfPart = "Bottles"
+
+[sub_resource type="Resource" id="jewels"]
+script = ExtResource("comfort")
+Good = "jewels"
+PeoplePerGood = 8
+IsLuxury = true
+ShelfPart = "Jewels"
+
+[sub_resource type="Resource" id="honey"]
+script = ExtResource("comfort")
+Good = "honey"
+PeoplePerGood = 4
+IsLuxury = true
+ShelfPart = "Jars"
+
+[resource]
+script = ExtResource("1")
+Steps = Array[Resource]([SubResource("walkout"), SubResource("grumbling"), SubResource("steady"), SubResource("proud")])
+Expects = PackedInt32Array(1, 2, 4, 5)
+LossesPerStep = 5
+HungryPercent = 10
+Comforts = Array[Resource]([SubResource("bread"), SubResource("clothes"), SubResource("brandy"), SubResource("fizz"), SubResource("jewels"), SubResource("honey")])
+HabitCycles = 2
+WholePercent = 90
+ReachedPercent = 50
+HomesPercent = 50
+CommonsReach = 15.0
+DullFood = "paste"
+WishSeconds = 360
+AtHqSeconds = 60
