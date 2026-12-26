@@ -639,4 +639,48 @@ public enum OrderRejection : ushort
 
     /// <summary>The building is no finished Commons.</summary>
     HasNoShelf = 644,
+
+    // Offers between Sides.
+
+    /// <summary>That offer isn't open any more.</summary>
+    OfferIsGone = 670,
+
+    /// <summary>The other Side takes no offers from this one, or is out of the match.</summary>
+    TakesNoOffers = 671,
+
+    /// <summary>The Side still has an offer open with that one.</summary>
+    OfferIsOpen = 672,
+
+    /// <summary>The Side has as many deals running as it can have.</summary>
+    TooManyDeals = 673,
+
+    /// <summary>Goods for Goods needs a Market Post of one of the two.</summary>
+    NeedsMarketPost = 674,
+
+    /// <summary>Whoever made the offer can't keep it any more.</summary>
+    CannotBeKept = 675,
+
+    /// <summary>The Side doesn't have what it would have to give.</summary>
+    LacksOffered = 676,
+
+    /// <summary>No road leads from an HQ or Depot of the Side to where the Goods have to go.</summary>
+    NoRoadBetween = 677,
+
+    /// <summary>The Side has no Cart to bring the Goods with.</summary>
+    HasNoCart = 678,
+
+    /// <summary>Places in a Shelter are given from the Omen until the Storm breaks.</summary>
+    OnlyInOmen = 679,
+
+    /// <summary>The Side hasn't that many free places.</summary>
+    TooFewPlaces = 680,
+
+    /// <summary>Goods of a guest lie in the building: its Carts still have to fetch them.</summary>
+    HoldsGuestGoods = 681,
+
+    /// <summary>The building has places for guests, who can't be put out before the Storm is over.</summary>
+    HasGuests = 682,
+
+    /// <summary>The Side has no such deal running.</summary>
+    DealIsOver = 683,
 }

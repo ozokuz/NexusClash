@@ -6,6 +6,7 @@ using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Offers;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -127,6 +128,17 @@ public sealed partial class Match
     /// <summary>Puts down or takes on what it can where <paramref name="cart"/> stands; true while it has to stay for that.</summary>
     private bool TryHandleHere(CartFleet fleet, CartState cart)
     {
+        if (_offers?.DealOf(cart.Line) is DealState deal && (cart.Load == null || cart.At == deal.Place || IsInbound(deal, cart)))
+        {
+            return TryHandleForDeal(fleet, cart, deal);
+        }
+
+        // Another Side takes nothing from it but for a deal.
+        if (IsAbroad(cart))
+        {
+            return false;
+        }
+
         LocalStores stores = _stores!;
         CartLine? line = fleet.LineOf(cart.Line);
         if (cart.Load is GoodAmount load)
@@ -211,12 +223,14 @@ public sealed partial class Match
             {
                 stores.PickUp(cart.Id);
                 cart.SetLoad(haul.Good, haul.Amount);
+                NoteHandled(cart, haul, isLoaded: true);
             }
             else if (haul.To == cart.At)
             {
                 stores.PutDown(cart.Id);
                 cart.SetLoad(haul.Good, cart.Amount - haul.Amount);
                 fleet.LineOf(cart.Line)?.NoteDelivered(cart.At, haul.Good, haul.Amount);
+                NoteHandled(cart, haul, isLoaded: false);
             }
         }
 
@@ -226,6 +240,11 @@ public sealed partial class Match
     /// <summary>Where <paramref name="cart"/> has to go next; none when nowhere.</summary>
     private EntityId NextGoalOf(CartFleet fleet, CartState cart)
     {
+        if (_offers?.DealOf(cart.Line) is DealState deal)
+        {
+            return NextGoalFor(cart, deal);
+        }
+
         CartLine? line = fleet.LineOf(cart.Line);
         if (cart.Load is GoodAmount load)
         {
@@ -233,7 +252,7 @@ public sealed partial class Match
             return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(cart, load.Good);
         }
 
-        return line == null ? EntityId.None : cart.At == line.From ? line.To : line.From;
+        return line == null ? (IsAbroad(cart) ? NearestDepotWhere(cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
     }
 
     /// <summary>The nearest HQ or Depot of its Side with room for what is on <paramref name="cart"/>, which is kept for it from now on; none when all are full.</summary>

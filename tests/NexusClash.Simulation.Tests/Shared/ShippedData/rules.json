@@ -913,6 +913,17 @@
       "DepthCells": 5,
       "ShelfRows": 5,
       "ShelfBatch": 4
+    },
+    {
+      "Id": "market_post",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10, "glass": 5 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "IsMarketPost": true
     }
   ],
   "Recipes": [
@@ -2506,7 +2517,8 @@
               "hothouse",
               "commons",
               "upper_floor",
-              "stove"
+              "stove",
+              "market_post"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2617,6 +2629,17 @@
           "AtHqSeconds": 60
         }
       },
+      "Offers": {
+        "AnswerSeconds": 60,
+        "PatienceSeconds": 240,
+        "MostGoods": 200,
+        "MostTimes": 10,
+        "MostDeals": 4,
+        "MostCarts": 3,
+        "WayHomeSeconds": 90,
+        "GrudgeSeconds": 1800,
+        "BotGainPerMille": 1100
+      },
       "Batteries": {
         "LowPerMille": 200,
         "UrgentPerMille": 100,
@@ -2697,7 +2720,8 @@
         "weather_vane",
         "lightning_rod",
         "sapling",
-        "commons"
+        "commons",
+        "market_post"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

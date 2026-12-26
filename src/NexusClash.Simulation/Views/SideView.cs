@@ -61,6 +61,9 @@ public sealed record SideView(
     /// <summary>How it is prepared for a Storm; null when hidden, and in a match without a Weather cycle.</summary>
     public SideShelterView? Shelter { get; init; }
 
+    /// <summary>What it has going with others; null when hidden, and in a Match mode without offers.</summary>
+    public OffersView? Offers { get; init; }
+
     /// <summary>How far it has come, for the question what it may build and make (<see cref="BuildRights.Of"/>).</summary>
     public SideProgress Progress => new(Tier?.Tier ?? 0);
 }

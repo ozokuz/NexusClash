@@ -40,7 +40,12 @@ public sealed partial class LocalStores
     internal void SetBill(EntityId building, GoodAmounts due)
     {
         BuildingStores at = At(building)!;
-        GoodsStore bill = at.Bill ??= NewStore(StoreRole.Bill);
+        SetDue(at, at.Bill ??= NewStore(StoreRole.Bill), due);
+    }
+
+    /// <summary>Makes <paramref name="due"/> all that is brought to <paramref name="bill"/>, a store that is spoken for. What it has too much of then goes back.</summary>
+    internal void SetDue(BuildingStores at, GoodsStore bill, GoodAmounts due)
+    {
         SetLimits(bill, due);
         for (int good = 0; good < _goods.Length; good++)
         {
@@ -49,12 +54,12 @@ public sealed partial class LocalStores
                 continue;
             }
 
-            CancelHaulsTo(building, StoreRole.Bill, _goods[good]);
+            CancelHaulsTo(at.Building, bill.Role, _goods[good]);
             int over = bill.Held(good) - bill.LimitOf(good);
             if (over > 0)
             {
                 Change(at, bill, good, held: -over);
-                PutAway(at.Side, new GoodsContext(building, at.Position), _goods[good], over);
+                PutAway(at.Side, new GoodsContext(at.Building, at.Position), _goods[good], over);
             }
         }
     }

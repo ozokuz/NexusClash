@@ -108,6 +108,7 @@ public sealed partial class Match
         fleet.Traffic.StandsStill = IsStormOn ? WaitsOutStorm : null;
         fleet.Traffic.Mud = MudNow;
         HoldUpCarts(fleet);
+        TickDealCarts(fleet);
         TickLines(fleet);
         TickYards(fleet);
         foreach (CartState cart in fleet.Carts)
@@ -410,15 +411,16 @@ public sealed partial class Match
         _tickEvents.Add(new EntityDamaged(_tick, cart.Side, cart.Position, id, source, amount, cart.Hp));
         if (!cart.IsAlive)
         {
-            LoseCart(cart);
+            LoseCart(cart, SideOf(source));
         }
 
         return true;
     }
 
     /// <summary>A Cart is destroyed, and a part of what is on it falls to the ground. Its puller stands there with empty hands.</summary>
-    private void LoseCart(CartState cart)
+    private void LoseCart(CartState cart, SideId? by = null)
     {
+        NoteLostOnTheWay(cart, cart.Amount, by);
         _stores!.Cancel(cart.Id);
         if (cart.Load is GoodAmount load)
         {
@@ -445,6 +447,7 @@ public sealed partial class Match
     private void TakeCartsFrom(EntityId building)
     {
         _fleet?.Forget(building);
+        EndDealsAt(building);
         SendCartsOff(building);
     }
 

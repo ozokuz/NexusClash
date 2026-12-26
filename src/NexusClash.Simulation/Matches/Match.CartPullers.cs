@@ -76,7 +76,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="cart"/> has something to do that takes a Worker.</summary>
     private bool NeedsPuller(CartState cart) =>
-        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f);
+        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f || IsAbroad(cart));
 
     private void TakePuller(CartFleet fleet, CartState cart)
     {

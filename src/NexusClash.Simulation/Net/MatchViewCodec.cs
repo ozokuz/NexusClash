@@ -214,6 +214,7 @@ public static partial class MatchViewCodec
         WriteFood(writer, side.Food);
         WriteMood(writer, side.Mood);
         WriteShelter(writer, side.Shelter);
+        WriteOffers(writer, side.Offers);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -240,6 +241,7 @@ public static partial class MatchViewCodec
             Food = ReadFood(reader),
             Mood = ReadMood(reader),
             Shelter = ReadShelter(reader),
+            Offers = ReadOffers(reader),
         };
     }
 

@@ -53,13 +53,13 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     /// <summary>What can be used here: all but what somebody will fetch.</summary>
     public int Usable(int good) => _held[good] - _leaving[good];
 
-    /// <summary>True for what is brought here for good, to be built in or to pay a Bill: no rule takes from it and nobody carries it off.</summary>
-    public bool IsSpokenFor => role is StoreRole.Site or StoreRole.Bill;
+    /// <summary>True for what is brought here for good, to be built in, to pay a Bill or for a deal: no rule takes from it and nobody carries it off.</summary>
+    public bool IsSpokenFor => role is StoreRole.Site or StoreRole.Bill or StoreRole.Counter or StoreRole.Guests;
 
-    /// <summary>What somebody could still be sent to fetch: of an In-tray only what is over its limit, of a site or a Bill nothing.</summary>
+    /// <summary>What somebody could still be sent to fetch: of an In-tray only what is over its limit, of a site, a Bill or a counter nothing.</summary>
     public int Fetchable(int good) => role switch
     {
-        StoreRole.Site or StoreRole.Bill => 0,
+        StoreRole.Site or StoreRole.Bill or StoreRole.Counter => 0,
         StoreRole.InTray => SimMath.Max(0, Usable(good) - _limits[good]),
         _ => Usable(good),
     };
@@ -70,6 +70,7 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
         StoreRole.Depot => _limits[good] > 0 ? SimMath.Min(FreeRoom, SimMath.Max(0, _limits[good] - TotalLimited())) : FreeRoom,
         StoreRole.Heap => _limits[good] > 0 && TotalHeld() + Total(_coming) == _held[good] + _coming[good] ? FreeRoom : 0,
         StoreRole.Larder => _limits[good] > 0 ? FreeRoom : 0,
+        StoreRole.Guests => int.MaxValue / 2,
         _ => SimMath.Max(0, _limits[good] - _held[good] - _coming[good]),
     };
 

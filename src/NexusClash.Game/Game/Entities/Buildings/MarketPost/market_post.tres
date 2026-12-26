@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/market_post.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MarketPost/market_post.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "market_post"
+DisplayName = "Market Post"
+Description = "Goods for Goods with other Sides. Your part lies on the counter first, and their Carts fetch it. Whoever robs it stops every deal here."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 20, "stone": 10, "glass": 5})
+ConstructionSeconds = 20.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(4, 3)
+IsMarketPost = true
+BuildGroup = 5
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

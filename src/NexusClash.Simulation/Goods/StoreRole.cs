@@ -26,4 +26,10 @@ public enum StoreRole
 
     /// <summary>A Granary: any food of its Side, up to its room. People eat from it, and haulers and Carts may take from it again.</summary>
     Larder = 8,
+
+    /// <summary>The counter of a Market Post: what its Side has ready for the next round of a deal. Nobody carries it off, but it comes back when the deal is off.</summary>
+    Counter = 9,
+
+    /// <summary>What lies at a Market Post for guests, and only their Carts take it: what they brought until it changes hands, and what they got for it.</summary>
+    Guests = 10,
 }

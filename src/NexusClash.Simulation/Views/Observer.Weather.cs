@@ -95,8 +95,9 @@ public static partial class Observer
         {
             if (building.IsOperational)
             {
-                places += match.ShelterPlacesOf(building);
-                free += match.FreeShelterIn(building);
+                int open = match.FreeShelterIn(building, side);
+                places += building.Side == side ? match.ShelterPlacesOf(building) : open;
+                free += open;
                 shelters.Add(building);
             }
         }

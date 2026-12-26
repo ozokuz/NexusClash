@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using System.IO;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Offers;
+
+/// <summary>What one thing on an offer is. Sent over LAN and kept in Replays and Keyframes: append only.</summary>
+public enum OfferItemKind
+{
+    /// <summary>An amount of a Good each time, brought by Cart.</summary>
+    Goods = 1,
+
+    /// <summary>Places in a Shelter or HQ until the next Storm is over.</summary>
+    Shelter = 2,
+}
+
+/// <summary>Who bears it when Goods are lost on their way. Sent over LAN and kept in Replays and Keyframes: append only.</summary>
+public enum OfferRisk
+{
+    /// <summary>What is lost counts as never sent: whoever owes it sends it again.</summary>
+    Sender = 0,
+
+    /// <summary>What is lost counts as delivered: whoever should have got it goes without.</summary>
+    Receiver = 1,
+}
+
+/// <summary>One thing that one side of an offer gives.</summary>
+/// <param name="Good">Which Good; null for anything else.</param>
+/// <param name="Amount">How many of the Good each time, or how many places.</param>
+public readonly record struct OfferItem(OfferItemKind Kind, DefinitionId? Good, int Amount)
+{
+    public static OfferItem Of(DefinitionId good, int amount) => new(OfferItemKind.Goods, good, amount);
+
+    public static OfferItem Places(int amount) => new(OfferItemKind.Shelter, null, amount);
+}
+
+/// <summary>What an offer says: this for that, so many times, and who bears a loss on the way. Whoever reads it knows all there is to the deal.</summary>
+/// <param name="To">Who may say yes or no to it.</param>
+/// <param name="Gives">What the one who makes it gives each time.</param>
+/// <param name="Asks">What that one asks for each time.</param>
+public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList<OfferItem> Asks, int Times = 1, OfferRisk Risk = OfferRisk.Sender)
+{
+    /// <summary>The most things on one side of an offer that anybody reads from the wire or a file.</summary>
+    private const int MostItems = 8;
+
+    /// <summary>What of <paramref name="items"/> is a Good; null when none is.</summary>
+    public static GoodAmount? GoodOf(ValueList<OfferItem> items)
+    {
+        foreach (OfferItem item in items)
+        {
+            if (item is { Kind: OfferItemKind.Goods, Good: DefinitionId good })
+            {
+                return new GoodAmount(good, item.Amount);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>How many places in a Shelter are among <paramref name="items"/>.</summary>
+    public static int PlacesIn(ValueList<OfferItem> items)
+    {
+        int places = 0;
+        foreach (OfferItem item in items)
+        {
+            places += item.Kind == OfferItemKind.Shelter ? item.Amount : 0;
+        }
+
+        return places;
+    }
+
+    /// <summary>One form for the state of a match, the wire and Replays.</summary>
+    internal static OfferTerms Walk(IStateWalker walker, OfferTerms? terms)
+    {
+        int to = (int)(terms?.To ?? default);
+        int times = terms?.Times ?? 0;
+        int risk = (int)(terms?.Risk ?? default);
+        walker.Walk(ref to);
+        ValueList<OfferItem> gives = Walk(walker, terms?.Gives ?? []);
+        ValueList<OfferItem> asks = Walk(walker, terms?.Asks ?? []);
+        walker.Walk(ref times);
+        walker.Walk(ref risk);
+        return walker.IsReading ? new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)risk) : terms!;
+    }
+
+    private static ValueList<OfferItem> Walk(IStateWalker walker, ValueList<OfferItem> items)
+    {
+        int count = items.Count;
+        walker.Walk(ref count);
+        if (count is < 0 or > MostItems)
+        {
+            throw new InvalidDataException($"An offer can't have {count} things on one side.");
+        }
+
+        List<OfferItem> walked = [];
+        for (int i = 0; i < count; i++)
+        {
+            OfferItem item = walker.IsReading ? default : items[i];
+            int kind = (int)item.Kind;
+            DefinitionId? good = item.Good;
+            int amount = item.Amount;
+            walker.Walk(ref kind);
+            walker.Walk(ref good);
+            walker.Walk(ref amount);
+            walked.Add(new OfferItem((OfferItemKind)kind, good, amount));
+        }
+
+        return walker.IsReading ? [.. walked] : items;
+    }
+}

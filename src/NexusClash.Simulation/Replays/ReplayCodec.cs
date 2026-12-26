@@ -385,6 +385,15 @@ public static class ReplayCodec
         {
             writer.Write(order.Price.Hundredths);
         }
+
+        if (order.Kind.HasOffer())
+        {
+            KeyframeWriter offer = new();
+            Offers.OfferTerms.Walk(offer, order.Offer);
+            byte[] bytes = offer.ToArray();
+            writer.Write((ushort)bytes.Length);
+            writer.Write(bytes);
+        }
     }
 
     /// <summary>The first <see cref="SimulationVersion"/> in whose Replays a trade in Goods names a price.</summary>
@@ -414,6 +423,7 @@ public static class ReplayCodec
         string definition = reader.ReadString();
         order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
         order = HadPrice(kind, simulationVersion) ? order with { Price = new Economy.Credits(reader.ReadInt64()) } : order;
+        order = kind.HasOffer() ? order with { Offer = Offers.OfferTerms.Walk(new KeyframeReader(reader.ReadBytes(reader.ReadUInt16())), null) } : order;
         return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) },
             otherSeat == 0 ? null : ReadEnum<SideId>((byte)(otherSeat - 1)));
     }

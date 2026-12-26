@@ -101,6 +101,9 @@ public sealed record BuildingRecord
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     public int ShelfBatch { get; init; }
 
+    /// <summary>True for a Market Post, where a Side trades Goods with others where the Match mode has offers (<see cref="OffersRecord"/>).</summary>
+    public bool IsMarketPost { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 

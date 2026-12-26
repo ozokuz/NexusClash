@@ -293,6 +293,24 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side has what those who walked out ask for brought to its main HQ (Value 1), or no longer does (0).</summary>
     AnswerWish = 342,
+
+    /// <summary>The Side makes the offer in <see cref="MatchOrder.Offer"/> to another.</summary>
+    MakeOffer = 370,
+
+    /// <summary>The Side takes back the open offer in Target that it made.</summary>
+    WithdrawOffer = 371,
+
+    /// <summary>The Side says yes to the offer in Target. It stands as it is, or not at all.</summary>
+    AcceptOffer = 372,
+
+    /// <summary>The Side says no to the offer in Target.</summary>
+    RefuseOffer = 373,
+
+    /// <summary>The Side calls the deal in Target off, or gives the places of a lodging back. Goods already there go back to whose they are.</summary>
+    EndDeal = 374,
+
+    /// <summary>The Side takes no offers from the Side in Value any more, or does again.</summary>
+    MuteOffers = 375,
 }
 
 /// <summary>
@@ -312,6 +330,9 @@ public static class MatchOrderKinds
     public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
         or MatchOrderKind.BuyGood or MatchOrderKind.SellGood or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits
         or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence;
+
+    /// <summary>True for an Order with <see cref="MatchOrder.Offer"/>, which only then is saved, sent and hashed with it.</summary>
+    public static bool HasOffer(this MatchOrderKind kind) => kind is MatchOrderKind.MakeOffer;
 
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>
