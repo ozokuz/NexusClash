@@ -138,7 +138,7 @@ public sealed partial class Match
             GladeChoiceRecord? choice = glade != null && KnowsOpen(issuer, glade) && KnowsContent(issuer, glade) ? ContentOf(glade).Find(order.Definition) : null;
             number = choice == null ? -1 : ContentOf(glade!).NumberOf(choice.Id);
             rejection = choice is not { Fighters: > 0 } ? OrderRejection.InvalidOrder
-                : !units.Exists(IsFighter) ? OrderRejection.NeedsFighters
+                : !units.Exists(MayUseForce) ? OrderRejection.NeedsFighters
                 : CheckChoice(glade!, choice, issuer);
         }
 
@@ -156,11 +156,11 @@ public sealed partial class Match
         return tally.Outcome();
     }
 
-    private bool IsFighter(UnitState unit) => unit.Weapon != null && (unit.Hero != null || Definitions.GetUnit(unit.Definition).IsCombatUnit);
+    private bool MayUseForce(UnitState unit) => unit.Weapon != null && (unit.Hero != null || Definitions.GetUnit(unit.Definition).IsCombatUnit);
 
     private OrderRejection SendForce(UnitState unit, GladeState glade, int choice)
     {
-        if (!IsFighter(unit))
+        if (!MayUseForce(unit))
         {
             return OrderRejection.NeedsFighters;
         }

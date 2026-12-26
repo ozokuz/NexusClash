@@ -116,7 +116,7 @@ public sealed partial class Match
 
         if (_leftOpen is { Contest: Contest left } old)
         {
-            TickPosts();
+            DropLostEventPosts();
             Hosted(old, () => left.Tick(this));
             if (left.IsDecided)
             {
@@ -140,7 +140,7 @@ public sealed partial class Match
             AskForHelp(run);
         }
 
-        TickPosts();
+        DropLostEventPosts();
         TickFetches();
         Hosted(run, () => contest.Tick(this));
         if (_tick >= run.CloseAt || contest.IsDecided)

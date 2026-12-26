@@ -177,12 +177,12 @@ public sealed partial class Match
     }
 
     /// <summary>Drops the posts of those who are gone.</summary>
-    private void TickPosts() => _eventPosts.RemoveAll(post => !_unitsById.TryGetValue(post.Unit, out UnitState? unit) || !unit.IsAlive);
+    private void DropLostEventPosts() => _eventPosts.RemoveAll(post => !_unitsById.TryGetValue(post.Unit, out UnitState? unit) || !unit.IsAlive);
 
     /// <summary>Sends those home who stand at an event that has no more spots.</summary>
     private void EndPosts()
     {
-        TickPosts();
+        DropLostEventPosts();
         foreach (EventPost post in _eventPosts.ToArray())
         {
             if (SpotsOf(post.Event) == null)
