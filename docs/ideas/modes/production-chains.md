@@ -27,6 +27,7 @@ A building has one to four places for its Crew. Each person adds speed, as in th
 - **You see:** the people at the machine. You can count them without clicking.
 - **You decide:** who works where, and for how long. A **long shift** makes a building half as fast again until you stop it. Its Crew eats twice as much and gets no comforts from anything until they have rested as long as they overworked.
 - **Goes wrong:** a long shift just before a Storm. The Crew enters the shelter tired, hungry and in a mood to discuss it.
+- **As built:** the rest is owed by each person, not by the building. It passes inside a workplace on a normal shift, where a tired person does nothing, or while they stand idle. So a fresh Crew works at once, and moving a tired one next door gains nothing. Calling a tired Crew back to a long shift is possible, and adds to what it owes. The food and the comforts come with morale (#131).
 - **In Short Economy:** Crews exist for the Factions that have them. Long shifts cost Rations from the Stockpile, and nobody rests.
 
 ### Tools wear out
@@ -36,6 +37,7 @@ Tools are not only a building cost. Put Tools in a building's in-tray and it wor
 - **You see:** a tool rack on the wall. It empties one hook at a time.
 - **You decide:** which few buildings deserve them. One Toolmaker keeps about ten buildings supplied, and a Town has more than ten.
 - **Goes wrong:** you plan your colony around the faster speed. Then the Toolmaker burns down and everything is slow at the same moment.
+- **As built:** you choose for each building whether it gets Tools. One is in use and one more waits in the in-tray. The rack is a line on the panel for now, not hooks on the wall.
 - **In Short Economy:** the same rule, but it is one switch for the whole Side. When Tools are cheap, everyone turns it on. Then they aren't cheap.
 
 ### Waste
@@ -45,6 +47,7 @@ Three recipes leave something behind: **Slag** from Metal and Steel, **Sawdust**
 - **You see:** a heap that grows in front of the building.
 - **You decide:** what to do with it. *Use it:* build the Brickworks near the Smelter, or the Boar pen near the Farm; *Sell it:* a Trader sometimes pays for Slag, and never pays well; *Dump it:* mark a cell of the Build grid as a heap.
 - **Goes wrong:** heaps are not free. Slag blocks its cell until you use it. Sawdust burns if a fire comes near. Manure within five cells of a House takes a comfort away from it. A rival can set your Sawdust alight with one torch.
+- **As built:** a heap is one cell that costs nothing and is there at once, up to sixteen of them. It holds 40 of one kind of waste, and haulers fill it and take from it for the recipes that want it. A heap can't be removed while anything lies on it. A Depot takes waste too, but only up to half its room, so waste never pushes out the Goods you need. An HQ with 400 room meets its limit after ten minutes of a Sawmill and a Smelter that never stop. A heap of Sawdust that is destroyed burns what stands within two cells, harder the fuller it is. Nothing sells waste in this mode yet, and Manure doesn't bother Houses before they have comforts (#131). The Factions' own metal buildings leave Slag as well.
 - **In Short Economy:** no waste. Life is simple when it is only about money.
 
 ### Alternative recipes
@@ -63,6 +66,7 @@ From Tier II you can upgrade a building where it stands. Tier III asks a questio
 - **You see:** scaffolding, then a taller chimney. At Tier III the two versions look different from far away.
 - **You decide:** at Tier III, one of two. *Bigger:* a second machine, twice the output, twice the Crew, and it now needs power; *Cleaner:* the same speed and no power, but it makes no waste and needs one fuel less in every two batches.
 - **Goes wrong:** the building is closed for a full minute while it is upgraded. Do the only Smelter first and you will learn how many things need Metal.
+- **As built:** both upgrades are offered from the start, until Tiers exist (#131), and there is no first step before them. *Bigger* costs what the building cost, *Cleaner* half of that. Only buildings that turn Goods into other Goods can have one: no Stations, fields, Generators, Gas rigs or Charcoal clamps. *Cleaner* is offered where there is waste or fuel to save.
 - **In Short Economy:** one upgrade per factory or Station, always *Bigger*, with the same Crew and no power. It costs Credits as well as Goods, and it raises the price of your Shares.
 
 ### First call
@@ -587,6 +591,8 @@ A piece of the Forest World in a box. You choose one crop, and it grows with Wat
 ## Alternative recipes and by-products
 
 Ten recipes for when the normal one has let you down. All of them work. None is free. They are for Long Combined, unless the entry says otherwise.
+
+As built, Long Combined has Slag Bricks, Sawdust Bread, Charcoal, Brandy as Medicine, Sulphur shells and Melt the Tools, wherever their inputs can be had. A Charcoal clamp needs no Crew. Storm Glass and Blind Cores have to be discovered first (#132), Burn the Clothes and what the Bread and the Brandy do to people wait for morale and shelters (#131), and Recycled heat isn't built.
 
 ### Slag Bricks
 
