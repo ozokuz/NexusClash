@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 118;
+    public const int Current = 119;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -116,5 +116,6 @@ public static class SimulationVersion
         "116: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
         "117: a Match mode may slow its fights down, give fighters Packs with meals and a stick when their Magazine is empty, which they fill at Out-trays and Depots, let buildings mend only with Goods from their own trays, and fill Depots at the front with what fighters need first (#173)",
         "118: a Match mode may give Robots batteries, which they charge at Charging Stations and HQs, and a flat one stands on the road until somebody pushes it aside or an enemy carries it off (#175)",
+        "119: an HQ or Depot keeps room for each Good that lines, Stations or workshops bring to it, so that none crowds out the others (#177)",
     ];
 }

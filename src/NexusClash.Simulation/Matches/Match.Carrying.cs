@@ -439,12 +439,12 @@ public sealed partial class Match
     private bool IsOpenForGoods(EntityId building) =>
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.Conditions.IsBroken;
 
-    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one. A hauler passes over those that haulers found no way to.</summary>
+    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one, and leaves a Depot the room it keeps for other Goods. A hauler passes over those that haulers found no way to.</summary>
     private EntityId NearestTakerOf(UnitState unit, DefinitionId good, EntityId from = default)
     {
         bool isHauler = IsHauler(unit.Id);
-        return TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0 && !LacksRoad(unit.Side, from, building)
-            && (!isHauler || _tick >= _stores.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
+        return TryFindNearestStore(unit, building => (from.IsNone ? _stores!.RoomAt(building, good, gathered: true) : RoomToBring(building, good, gathered: true)) > 0 && !LacksRoad(unit.Side, from, building)
+            && (!isHauler || _tick >= _stores!.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
     }
 
     /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot or a heap comes from trays, waste for a heap also from a Depot.</summary>

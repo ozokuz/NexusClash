@@ -24,6 +24,12 @@ public sealed record LocalStoresRecord
     /// <summary>The share of an HQ or a Depot that waste of all kinds may fill together. The rest stays free for what somebody wants.</summary>
     public float WasteShare { get; init; } = 1f;
 
+    /// <summary>
+    /// How many of each Good that lines, Stations or workshops bring to an HQ or a Depot it has room for whatever the others do, as far as its
+    /// room goes round. Without it one Good fills the place, and then nothing that is made nearby can leave its tray.
+    /// </summary>
+    public int RoomPerGood { get; init; }
+
     /// <summary>How far, in metres from its middle, the buildings stand that belong to an HQ or a Depot.</summary>
     public float DepotReach { get; init; }
 

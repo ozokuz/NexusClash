@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -116,12 +117,13 @@ public sealed partial class LocalStores
     /// <param name="crates">The crates in the circle its Side sees.</param>
     /// <param name="isOpen">Whether Goods can be brought to a building and fetched from it now.</param>
     /// <param name="front">What fighters need, when the Depot is at the front; everything else then gets only the rest of its room.</param>
+    /// <param name="lines">The lines of the match, some of which end here (<see cref="RoomsToBring"/>).</param>
     /// <param name="lacksRoad">Whether nothing may be carried between two buildings because no road joins them.</param>
-    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, FrontNeeds? front, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
+    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, FrontNeeds? front, IReadOnlyList<CartLine> lines, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         GoodsStore hub = circle.Depot.Depot!;
-        int hubRoom = front == null ? hub.FreeRoom : RoomForTheRest(hub, front);
-        int hubWasteRoom = SimMath.Min(hubRoom, RoomForWasteIn(hub));
+        int[] hubRooms = RoomsToBring(circle, rules, lines);
+        int mostOfTheRest = front == null ? int.MaxValue : RoomForTheRest(hub, front);
         EntityId firstCall = FirstCallOf(circle.Depot.Side);
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
@@ -163,7 +165,7 @@ public sealed partial class LocalStores
 
             for (int good = 0; good < _goods.Length; good++)
             {
-                bool hasHubRoom = reachesHub && (_isWaste[good] ? hubWasteRoom : hubRoom) > 0 && front?.Has(_goods[good]) != true;
+                bool hasHubRoom = reachesHub && SimMath.Min(hubRooms[good], mostOfTheRest) > 0 && front?.Has(_goods[good]) != true;
 
                 // Fullest first, so the order counts down.
                 if (at.OutTray is GoodsStore full && full.Fetchable(good) > 0
@@ -219,13 +221,6 @@ public sealed partial class LocalStores
         }
 
         return nearest;
-    }
-
-    /// <summary>How much more waste <paramref name="hub"/> takes, whatever else it holds.</summary>
-    private int RoomForWasteIn(GoodsStore hub)
-    {
-        int waste = System.Array.IndexOf(_isWaste, true);
-        return waste < 0 ? 0 : hub.RoomFor(waste);
     }
 
     /// <summary>True when a heap in the circle of <paramref name="depot"/> takes <paramref name="good"/>.</summary>

@@ -119,6 +119,7 @@ StationBatch = 10
 TurretBatch = 4
 HqRoom = 400
 WasteShare = 0.5
+RoomPerGood = 40
 DepotReach = 12.0
 HandLoad = 4
 MaxHaulers = 6

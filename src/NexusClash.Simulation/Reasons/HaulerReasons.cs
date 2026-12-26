@@ -25,9 +25,20 @@ internal static class HaulerReasons
     ];
 
     private static Answer? DepotFull(ReasonSearch search, Question question) =>
-        search.Stores.At(question.At)?.Depot is GoodsStore store && store.FreeRoom <= 0 && !(question.Good is DefinitionId good && search.Stores.HasHeapFor(question.At, search.Stores.IndexOf(good)))
-            ? new Answer(new ReasonStep(ReasonKind.DepotFull, question.At) { Amount = store.TotalHeld(), OutOf = store.Room })
-            : null;
+        question.Good is DefinitionId good && !search.Stores.HasHeapFor(question.At, search.Stores.IndexOf(good)) ? NoRoomFor(search, question.At, good) : null;
+
+    /// <summary>Why nobody brings <paramref name="good"/> to the HQ or Depot <paramref name="at"/> by himself; null when there is room for it, and for any other building.</summary>
+    internal static Answer? NoRoomFor(ReasonSearch search, EntityId at, DefinitionId good)
+    {
+        if (search.Stores.At(at)?.Depot is not GoodsStore store || search.Match.RoomToBring(at, good) > 0)
+        {
+            return null;
+        }
+
+        return store.FreeRoom <= 0
+            ? new Answer(new ReasonStep(ReasonKind.DepotFull, at) { Amount = store.TotalHeld(), OutOf = store.Room })
+            : new Answer(new ReasonStep(ReasonKind.EnoughThere, at) { Good = good, Amount = store.Held(search.Stores.IndexOf(good)) }, Weight: StandstillWeight.Mild);
+    }
 
     private static Answer? NoHaulersWanted(ReasonSearch search, Question question)
     {

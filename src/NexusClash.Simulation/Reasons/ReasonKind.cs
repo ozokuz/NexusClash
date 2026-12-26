@@ -99,6 +99,9 @@ public enum ReasonKind : ushort
     /// <summary>No road joins it with <see cref="ReasonStep.Other"/>, and its Side carries on roads only.</summary>
     NoRoad = 40,
 
+    /// <summary>The Depot has <see cref="ReasonStep.Amount"/> of the Good and keeps the rest of its room for others.</summary>
+    EnoughThere = 42,
+
     /// <summary>Carts stand and wait at the crossing at <see cref="ReasonStep.Place"/>, by <see cref="ReasonStep.Other"/>.</summary>
     CrossingJammed = 50,
 
