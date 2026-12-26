@@ -175,7 +175,7 @@ public sealed partial class Match
         _lastEvent = new MapEventEnd(run.Event, _tick, [.. result.Standings.Select(standing =>
         {
             EventGain gain = _eventGains.GetValueOrDefault(standing.Side);
-            return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims, gain.Renown);
+            return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims, gain.Renown + contest.RenownOf(standing.Side));
         })], shown);
         _eventGains.Clear();
         EndDeliveries();

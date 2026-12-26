@@ -44,6 +44,9 @@ internal abstract class Contest
     /// <summary>How much of <paramref name="good"/> it holds of <paramref name="side"/>'s: that counts towards the Side's Worth until the event is over, so that nobody is cheaper to buy out meanwhile.</summary>
     public virtual int HeldOf(SideId side, DefinitionId good) => 0;
 
+    /// <summary>The Renown it gave <paramref name="side"/> while it was open, for what everybody hears at the Close.</summary>
+    public virtual int RenownOf(SideId side) => 0;
+
     public abstract void Walk(IStateWalker walker);
 }
 

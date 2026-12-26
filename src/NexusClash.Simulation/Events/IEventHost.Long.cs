@@ -1,8 +1,14 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Events;
+
+/// <summary>Somebody near a place of an event.</summary>
+/// <param name="Fights">True for one with a weapon.</param>
+internal readonly record struct PersonNear(EntityId Unit, SideId Side, bool IsHero, bool Fights);
 
 /// <summary>What events ask of a match with open country (Match.EventCountry.cs, Match.WhiteStones.cs).</summary>
 internal partial interface IEventHost
@@ -18,6 +24,21 @@ internal partial interface IEventHost
 
     /// <summary>How often the event that asks closed with nobody there so far.</summary>
     int TimesUnanswered { get; }
+
+    /// <summary>A way across the Map from edge to edge through <paramref name="middle"/>, which passes every home at as equal a distance as there is: where it comes in, the middle, and where it goes out.</summary>
+    IReadOnlyList<Vector3> WayAcross(Vector3 middle);
+
+    /// <summary>The people of any Side within <paramref name="radius"/> of <paramref name="at"/> who are on their feet, in Unit id order.</summary>
+    IReadOnlyList<PersonNear> PeopleNear(Vector3 at, float radius);
+
+    /// <summary>Who attacked <paramref name="walker"/> last; null when nobody did.</summary>
+    EntityId? AttackerOf(EntityId walker);
+
+    /// <summary>Whose <paramref name="unit"/> is; null for what is neutral or gone.</summary>
+    SideId? SideOf(EntityId unit);
+
+    /// <summary>Has <paramref name="guard"/>, a neutral one that strikes back, go for <paramref name="foe"/> as if that had attacked it.</summary>
+    void SetOn(EntityId guard, EntityId foe);
 
     /// <summary>Where one can stand near <paramref name="from"/>.</summary>
     Vector3 OpenPlaceNear(Vector3 from);

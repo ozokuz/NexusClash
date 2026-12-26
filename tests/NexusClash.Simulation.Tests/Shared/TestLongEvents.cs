@@ -22,6 +22,12 @@ internal static class TestLongEvents
     public const SideId Orange = SideId.Orange;
     public static readonly DefinitionId Planks = new("planks");
     public static readonly DefinitionId Guard = new("guard");
+    /// <summary>A neutral one that walks where it is sent and has no weapon: a wagon, a boar, whatever a test needs.</summary>
+    public static readonly DefinitionId Rover = new("rover");
+
+    /// <summary>A neutral fighter.</summary>
+    public static readonly DefinitionId Hired = new("hired");
+
     public static readonly Vector3 Middle = new(4f, 0f, 0f);
 
     /// <summary>A work that takes Stone and Planks: any contest will do where only the clock or the way of the Goods matters.</summary>
@@ -41,7 +47,10 @@ internal static class TestLongEvents
         DefinitionId faction = ShippedElarans.Id;
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
         MatchDefinitions all = ShippedDefinitions.Create();
-        all = all.With(modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = null } : mode)]);
+        UnitRecord person = all.GetUnit(new("auditor"));
+        all = all.With(
+            units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],
+            modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = null } : mode)]);
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Match match = new(
             new MatchStartSettings(format, 7)
@@ -78,6 +87,9 @@ internal static class TestLongEvents
         Call(match);
         return match;
     }
+
+    /// <summary>An event with <paramref name="contest"/> and nothing else to it.</summary>
+    public static MapEventRecord Of(ContestRules contest, int seconds = 120) => Barge with { Contest = contest, StaySeconds = seconds };
 
     /// <summary>Puts the clock before the Rumour, and once that went round to the end of the Storm, and waits for the Call.</summary>
     public static void Call(Match match)
