@@ -3102,6 +3102,25 @@
                 "Usual": 1
               }
             ]
+          },
+          {
+            "Id": "storm_cellars",
+            "Branch": "Survival",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "LoseUnit",
+                "Amount": 2,
+                "Tally": "Sum",
+                "Span": "Storm",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "DigCellars", "Places": 4, "Cost": { "stone": 12 }, "Seconds": 30 }]
           }
         ],
         "AnnouncedFromTier": 3,

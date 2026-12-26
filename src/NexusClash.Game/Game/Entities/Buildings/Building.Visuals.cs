@@ -52,6 +52,9 @@ public sealed partial class Building
     /// <summary>The signs before it; null while it never had any.</summary>
     public WorkSigns? WorkSigns { get; private set; }
 
+    /// <summary>The hatch of the cellar under it; null while it never had one.</summary>
+    public StormCellar.CellarVisuals? Cellar { get; private set; }
+
     /// <summary>Its lamps, its smoke and its shade; null where it has no part in a network.</summary>
     public BuildingPowerVisuals? PowerVisuals { get; private set; }
 
@@ -159,6 +162,12 @@ public sealed partial class Building
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
             WorkSigns.Show(shown);
+        }
+
+        if (Cellar != null || shown is { CellarPlaces: > 0 })
+        {
+            Cellar ??= StormCellar.CellarVisuals.Create(this, _footprintSize);
+            Cellar.Show(shown);
         }
     }
 

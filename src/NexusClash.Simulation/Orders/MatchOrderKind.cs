@@ -362,6 +362,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side gives its people the rations of step Value.</summary>
     ChooseRations = 415,
+
+    /// <summary>People dig a cellar under building Target.</summary>
+    DigCellar = 416,
 }
 
 /// <summary>

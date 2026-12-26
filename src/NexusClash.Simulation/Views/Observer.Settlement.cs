@@ -9,6 +9,8 @@ public static partial class Observer
     private static KnowHowView SettlementOf(Match match, BuildingState building, KnowHowView view)
     {
         view = match.ShowsRations(building) ? view with { Rations = match.RationStepOf(building.Side) } : view;
+        view = building.KnowHow is { CellarPlaces: > 0 } cellar
+            ? view with { CellarPlaces = cellar.CellarPlaces, DiggingSeconds = (int)SimMath.Ceiling(TickRate.SecondsOf(cellar.TicksDigging)), IsHatchShut = match.IsHatchShut(building) } : view;
         return view;
     }
 }

@@ -156,7 +156,7 @@ public sealed partial class Match
             }
 
             EndStormOfDeeds(side);
-            SoundAllClear(side, own);
+            SoundAllClear(side, own, isStormOver: true);
             EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();
         }

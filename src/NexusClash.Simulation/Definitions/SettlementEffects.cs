@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -28,6 +30,20 @@ public sealed record SetRations(ValueList<RationStepRecord> Steps, int Usual) : 
             Require(step is { UsePerMille: > 0, ChargePerMille: > 0, FullPerMille: > 0 and <= 1000 }, owner);
         }
     }
+}
+
+/// <summary>
+/// The Side may dig a cellar under its buildings (Match.Cellars.cs): places in a Storm for neighbours, and food for the crew. Its hatch stays shut until the Storm is over. It means nothing where no
+/// Storm comes.
+/// </summary>
+/// <param name="Places">How many people it keeps safe besides the crew.</param>
+/// <param name="Cost">What it uses up, which nobody gets back.</param>
+/// <param name="Seconds">How long it takes, while the building works on.</param>
+public sealed record DigCellars(int Places, GoodAmounts Cost, int Seconds) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Weather != null;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Places > 0 && Cost.Total > 0 && Seconds > 0, owner);
 }
 
 /// <summary>What a Side gives its people at one step of its rations. As it is made it changes nothing.</summary>

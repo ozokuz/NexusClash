@@ -175,7 +175,7 @@ public sealed partial class Match
         bool isInside = !unit.Inside.IsNone;
         bool canLeave = !IsBellOn(unit.Side) && (isInside ? !IsStormOn && CanLeaveCrew(unit) : CanLeaveWork(unit));
         BuildingStores? table = NearestTable(unit);
-        bool isServed = table != null && Movement.UnitMover.FlatDistance(table.Position, unit.Position) <= Mode.Stores!.DepotReach;
+        bool isServed = table != null && (isInside && EatsFromCellar(unit) || Movement.UnitMover.FlatDistance(table.Position, unit.Position) <= Mode.Stores!.DepotReach);
         if (table != null && ((isServed && (isInside || !canLeave)) || (!isInside && IsAtBuilding(unit, _buildingsById[table.Building]))))
         {
             EatFrom(unit, table);

@@ -150,6 +150,11 @@ public sealed partial class Match
             rejection = OrderRejection.TakesNoCrew;
         }
 
+        if (building != null && rejection == OrderRejection.None && IsHatchShut(building))
+        {
+            rejection = OrderRejection.HatchShut;
+        }
+
         if (building != null && rejection == OrderRejection.None && StopOn(building) != null)
         {
             rejection = OrderRejection.CrewHeld;

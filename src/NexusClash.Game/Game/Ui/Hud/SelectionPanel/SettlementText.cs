@@ -22,6 +22,12 @@ public static class SettlementText
             lines.Add($"Rations: {rations.Steps[step].DisplayName}");
         }
 
+        if (now.CellarPlaces > 0)
+        {
+            lines.Add(now.DiggingSeconds > 0 ? $"People dig a cellar, {KnowHowText.Clock(now.DiggingSeconds)} left"
+                : now.IsHatchShut ? "The hatch is shut: nobody gets out before the Storm is over" : $"A cellar with room for {now.CellarPlaces}");
+        }
+
         return string.Join("\n", lines);
     }
 }

@@ -2,8 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormCellar/cellar_hatch.glb" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormCellar/cellar_leaf.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/StormCellar/CellarVisuals.cs" id="3"]
 
-[node name="StormCellar" type="Node3D"]
+[node name="StormCellar" type="Node3D" node_paths=PackedStringArray("_leafLeft", "_leafRight")]
+script = ExtResource("3")
+_leafLeft = NodePath("LeafLeft")
+_leafRight = NodePath("Right/LeafRight")
 
 [node name="Model" parent="." instance=ExtResource("1")]
 

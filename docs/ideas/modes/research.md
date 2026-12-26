@@ -454,9 +454,9 @@ It is dark, it is damp, and it is the best room in the house.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you dig a cellar under any building for some Stone. A crew that stays inside in a Storm normally just waits. With a cellar it goes on working, and four neighbours can hide there too.
+- **Does:** lets you dig a cellar under any building that people work or live in or keep Goods in, for some Stone from close by. A crew goes on working through a Storm anyway, but nobody carries it a meal from far away. With a cellar its food is below before the Storm comes, and four neighbours can hide there too. For robots these are dry places.
 - **Breakthrough:** lose two Units in one Storm.
-- **The choice:** the hatch opens only when the Storm is over. If the building is destroyed before that, nobody Evacuates. A good trade in peace. Under attack, it is a box.
+- **The choice:** the hatch opens only when the Storm is over. Until then nobody gets out, neither for an Order nor for the all-clear, and you can't take the building down. If it is destroyed before that, nobody Evacuates. The Stone doesn't come back either. A good trade in peace. Under attack, it is a box.
 
 ### Storm Catchers
 

@@ -66,9 +66,10 @@ public sealed partial class Match
     internal bool ShowsRations(BuildingState building) =>
         building.IsStanding && RationStepOf(building.Side) != null && ((Eats(building.Side) && _stores?.At(building.Id)?.Table != null) || IsCharger(building));
 
-    /// <summary>What <paramref name="building"/> shows of what its Side has decided for its people.</summary>
+    /// <summary>What <paramref name="building"/> shows of what its Side has decided for its people, and of what they have done to it.</summary>
     private TechnologySet CustomsShownBy(BuildingState building, ResearchTree tree) =>
-        CustomsOf(building.Side) is { Rations: not 0 } && ShowsRations(building) ? tree.With<SetRations>() : default;
+        (CustomsOf(building.Side) is { Rations: not 0 } && ShowsRations(building) ? tree.With<SetRations>() : default)
+            .Or(building.KnowHow.CellarPlaces > 0 ? tree.With<DigCellars>() : default);
 
     private OrderRejection ChooseRations(SideId issuer, MatchOrder order)
     {

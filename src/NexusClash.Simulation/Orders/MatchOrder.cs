@@ -474,6 +474,9 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> gives its people the rations of <paramref name="step"/> (<see cref="SetRations.Steps"/>).</summary>
     public static MatchOrder ChooseRations(SideId side, int step) => new(MatchOrderKind.ChooseRations, side, Array.Empty<EntityId>(), Value: step);
 
+    /// <summary>People of <paramref name="side"/> dig a cellar under <paramref name="building"/>.</summary>
+    public static MatchOrder DigCellar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.DigCellar, side, building);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

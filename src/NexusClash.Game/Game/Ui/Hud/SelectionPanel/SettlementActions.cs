@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Cards.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
+using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -17,10 +20,26 @@ public static class SettlementActions
         if (building.IsUnderConstruction != true)
         {
             AddRations(actions, building, match);
+            AddCellar(actions, building, match);
         }
 
         return actions;
     }
+
+    private static void AddCellar(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        if (match.EffectOf<DigCellars>(building.Side) is not DigCellars rule || building.KnowHow is { CellarPlaces: > 0 } || match.Definitions?.GetBuilding(building.Definition) is not BuildingRecord record || !SimulationMatch.CanHaveCellar(record))
+        {
+            return;
+        }
+
+        string text = $"Costs {Goods(rule.Cost, match)} from close by. {rule.Places} more people can hide there in a Storm, and the crew has its meals brought from below. Nobody gets out before the Storm is over, even if the building falls.";
+        actions.Add(new BarAction("Dig a cellar", text, MatchOrder.DigCellar(building.Side, building.Id)));
+    }
+
+    /// <summary>"12 Stone and 4 Planks".</summary>
+    private static string Goods(GoodAmounts amounts, MatchController match) =>
+        string.Join(" and ", amounts.Select(amount => $"{amount.Amount} {match.Config.Goods.GetDisplayName(amount.Good)}"));
 
     private static void AddRations(List<BarAction> actions, BuildingView building, MatchController match)
     {

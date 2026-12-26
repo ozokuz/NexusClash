@@ -6,7 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
@@ -40,6 +40,25 @@ public sealed class SettlementHudTests
 
         AssertThat(Select(hq).StatusText).IsEqual("Rations: Short");
         AssertThat(hq.WorkSigns!.ShownRations).IsEqual(0);
+    }
+
+    [TestCase]
+    public void ACellarIsDugAtItsBuildingAndItsHatchShutsForTheStorm()
+    {
+        Begin("storm_cellars");
+        Building hq = _match.PlayerHq!;
+        SettlementBar bar = Select(hq);
+        AssertThat(bar.Actions.Single().Text).IsEqual("Dig a cellar");
+        bar.ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select(hq).StatusText).StartsWith("People dig a cellar");
+        AssertThat(Select(hq).Actions.Count).IsEqual(0);
+
+        _match.RunTicks(31 * TickRate.TicksPerSecond);
+        AssertThat(hq.Cellar!.IsShut).IsFalse();
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 60f);
+        _match.RunTicks(1);
+        AssertThat(hq.Cellar.IsShut).IsTrue();
     }
 
     private void Begin(params string[] technologies)

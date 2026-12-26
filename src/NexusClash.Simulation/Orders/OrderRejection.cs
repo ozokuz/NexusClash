@@ -766,4 +766,13 @@ public enum OrderRejection : ushort
 
     /// <summary>It can be changed only in the Calm.</summary>
     OnlyInTheCalm = 718,
+
+    /// <summary>Nobody gets out of a building with a cellar before the Storm is over.</summary>
+    HatchShut = 719,
+
+    /// <summary>Nobody digs under a building that people neither go into nor keep things in.</summary>
+    CannotHaveCellar = 720,
+
+    /// <summary>There is a cellar under it already, or people dig one.</summary>
+    HasCellar = 721,
 }
