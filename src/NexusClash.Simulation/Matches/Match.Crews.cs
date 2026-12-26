@@ -101,7 +101,7 @@ public sealed partial class Match
             OrderRejection result = joinsQueue ? OrderRejections.From(QueueRejectionOf(unit, entry)) : CanCrew(unit.Definition, building);
 
             // One already on its way or out for a meal keeps its place, so sending it again never frees that for another.
-            bool hasPlace = !joinsQueue && (unit.Crewing == building.Id || unit.Meal?.Crew == building.Id);
+            bool hasPlace = !joinsQueue && (unit.Crewing == building.Id || unit.NeedTrip?.Crew == building.Id);
             if (result == OrderRejection.None && !hasPlace && sent >= (joinsQueue ? places : freeNow))
             {
                 result = OrderRejection.CrewFull;
@@ -175,9 +175,9 @@ public sealed partial class Match
         // One of them may be out for a meal: it eats that and doesn't come back in.
         foreach (UnitState unit in _units)
         {
-            if (unit.Meal is MealTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
+            if (unit.NeedTrip is NeedTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
-                unit.Meal = new MealTrip(trip.At) { IsForCare = trip.IsForCare };
+                unit.NeedTrip = new NeedTrip(trip.At, trip.Need);
                 tally.Accept();
             }
         }
@@ -232,7 +232,7 @@ public sealed partial class Match
         int count = 0;
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hurt == null && (unit.Crewing == building || unit.Meal?.Crew == building))
+            if (unit.IsAlive && unit.Hurt == null && (unit.Crewing == building || unit.NeedTrip?.Crew == building))
             {
                 count++;
             }

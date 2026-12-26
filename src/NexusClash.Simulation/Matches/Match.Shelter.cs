@@ -156,9 +156,9 @@ public sealed partial class Match
         List<UnitState> called = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.Side == side && unit.Meal is { Crew.IsNone: false } trip)
+            if (unit.Side == side && unit.NeedTrip is { Crew.IsNone: false } trip)
             {
-                EndMealTrip(unit, trip);
+                EndNeedTrip(unit, trip);
             }
 
             // Whoever is on the way to a crew or to a bed has a place there.

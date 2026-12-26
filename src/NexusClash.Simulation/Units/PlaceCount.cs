@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Units;
@@ -60,7 +61,7 @@ internal sealed class PlaceCount(IReadOnlyList<UnitState> outside, IReadOnlyList
         foreach (UnitState unit in outside)
         {
             CountPlacesOf(unit);
-            if (unit is { IsAlive: true, Meal: { IsForCare: true } trip })
+            if (unit is { IsAlive: true, NeedTrip: { Need: NeedKind.Care } trip })
             {
                 Add(_comingForCare, trip.At);
             }

@@ -199,9 +199,9 @@ public sealed partial class Match
     /// <summary>A hurt Worker lets go of what it does, a place in a crew too, and remembers it.</summary>
     private void LeaveWork(UnitState unit, HurtState hurt)
     {
-        if (unit.Meal is { Crew.IsNone: false } trip)
+        if (unit.NeedTrip is { Crew.IsNone: false } trip)
         {
-            EndMealTrip(unit, trip);
+            EndNeedTrip(unit, trip);
         }
 
         if (hurt.Work is null or { Orders.Count: 0, Served.IsNone: true })

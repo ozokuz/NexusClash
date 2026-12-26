@@ -49,9 +49,9 @@ public sealed partial class Match
     {
         List<QueuedOrder> orders = [];
         EntityId served = default;
-        if (unit.Meal is { Crew.IsNone: false } trip)
+        if (unit.NeedTrip is { Crew.IsNone: false } trip)
         {
-            EndMealTrip(unit, trip); // It is out of its crew only to eat.
+            EndNeedTrip(unit, trip); // It is out of its crew only to eat.
         }
 
         if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))

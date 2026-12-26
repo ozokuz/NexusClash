@@ -39,7 +39,7 @@ public sealed class LivingLongMatchTests(ITestOutputHelper output)
             }
 
             patients = System.Math.Max(patients, match.UnitsInside.Count(unit => unit.IsPatient));
-            meals = System.Math.Max(meals, match.Units.Count(unit => unit.Meal != null));
+            meals = System.Math.Max(meals, match.Units.Count(unit => unit.NeedTrip != null));
             away = System.Math.Max(away, match.Units.Count(unit => unit.Air is { IsAway: true }));
             sheltered = System.Math.Max(sheltered, MatchFormats.Sides(MatchFormat.FreeForAllFour).Min(match.CountSheltered));
             bought = System.Math.Max(bought, match.Dealings!.Deals.Sum(deal => deal.Brought));

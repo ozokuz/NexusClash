@@ -181,8 +181,8 @@ public sealed partial class Match
     /// <summary>True when the Order <paramref name="unit"/> carries out is about building <paramref name="building"/>.</summary>
     private bool WorksFor(UnitState unit, EntityId building) =>
         unit.Crewing == building
-        || unit.Meal?.At == building
-        || unit.Meal?.Crew == building
+        || unit.NeedTrip?.At == building
+        || unit.NeedTrip?.Crew == building
         || WheelOf(unit.Id) == building
         || unit.Retraining?.Building == building
         || unit.Builder?.ConstructionSite == building

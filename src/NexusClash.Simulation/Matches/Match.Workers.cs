@@ -211,7 +211,7 @@ public sealed partial class Match
         LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
-        unit.Meal = null;
+        unit.NeedTrip = null;
         unit.Refuge = null;
         if (unit.Hurt is HurtState hurt)
         {

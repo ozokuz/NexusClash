@@ -37,7 +37,7 @@ public sealed class UnitState
     private bool _hasAura;
     private RefugeState? _refuge;
     private HurtState? _hurt;
-    private MealTrip? _meal;
+    private NeedTrip? _needTrip;
     private readonly PlaceCount _places;
 
     internal UnitState(PlaceCount places)
@@ -294,13 +294,13 @@ public sealed class UnitState
     /// <summary>In how many ticks it wants its next meal; negative once that is late. The match walks and counts it only in a mode with people.</summary>
     public int TicksToMeal { get; internal set; }
 
-    /// <summary>Its break for a meal; null while it takes none.</summary>
-    public MealTrip? Meal
+    /// <summary>Its break for what it needs; null while it takes none.</summary>
+    public NeedTrip? NeedTrip
     {
-        get => _meal;
+        get => _needTrip;
         internal set
         {
-            _meal = value;
+            _needTrip = value;
             _places.Change();
         }
     }
@@ -329,9 +329,9 @@ public sealed class UnitState
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers, builds, steals, Retrains, goes to crew a building, to shelter or to a bed in one, takes a break for a meal or has walked out: its weapon then picks no targets.</summary>
+    /// <summary>True while it gathers, delivers, builds, steals, Retrains, goes to crew a building, to shelter or to a bed in one, takes a break for what it needs or has walked out: its weapon then picks no targets.</summary>
     public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
-        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone || Refuge != null || Meal != null || Protest != null || Hurt is { Bed.IsNone: false };
+        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone || Refuge != null || NeedTrip != null || Protest != null || Hurt is { Bed.IsNone: false };
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }

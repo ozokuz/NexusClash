@@ -23,7 +23,7 @@ public sealed partial class Match
         }
 
         if (_tick < building.Post.KeptUntil && _unitsById.TryGetValue(building.Post.KeeperOut, out UnitState? keeper) && keeper.Side == building.Side
-            && keeper is { IsAlive: true, Hurt: null } && (keeper.Meal?.Crew == building.Id || keeper.Crewing == building.Id))
+            && keeper is { IsAlive: true, Hurt: null } && (keeper.NeedTrip?.Crew == building.Id || keeper.Crewing == building.Id))
         {
             return true;
         }

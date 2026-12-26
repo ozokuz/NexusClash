@@ -230,7 +230,7 @@ public sealed class NeedTests
         EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-6f, 0f, 9f));
         Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [worker.Id], sawmill).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => worker.Inside == sawmill, 30f));
-        Assert.True(TestMatches.RunUntil(match, () => worker.Meal is { IsForCare: true } trip && trip.Crew == sawmill, 40f));
+        Assert.True(TestMatches.RunUntil(match, () => worker.NeedTrip is { Need: NeedKind.Care } trip && trip.Crew == sawmill, 40f));
         Assert.True(TestMatches.RunUntil(match, () => worker.Inside == sawmill && worker.TicksOfCare > 0, 40f));
     }
 

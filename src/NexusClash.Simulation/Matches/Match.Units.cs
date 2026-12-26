@@ -69,8 +69,8 @@ public sealed partial class Match
             HeroOf(side).Take(unit.Id);
         }
 
-        unit.TicksToMeal = FirstMealOf(unit);
-        unit.TicksOfCare = FirstCareOf(unit);
+        unit.TicksToMeal = FirstTicksOf(unit, Mode.People?.MealSeconds ?? 0);
+        unit.TicksOfCare = FirstTicksOf(unit, side == SideId.Neutral || Mode.People == null ? 0 : FactionOf(side).NeedFor(NeedKind.Care)?.Seconds ?? 0);
         unit.Air = NewTankOf(unit);
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
@@ -308,7 +308,7 @@ public sealed partial class Match
             }
         }
 
-        if (unit.CanWork && unit.Meal == null)
+        if (unit.CanWork && unit.NeedTrip == null)
         {
             TickStakeErrand(unit);
             TickRoadWork(unit);

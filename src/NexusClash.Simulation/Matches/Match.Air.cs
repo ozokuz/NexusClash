@@ -136,20 +136,8 @@ public sealed partial class Match
     private bool GivesAirTo(UnitState unit, EntityId source) => _buildingsById.TryGetValue(source, out BuildingState? building) && AirReachFor(unit, building) > 0f;
 
     /// <summary>The building whose air begins nearest to <paramref name="unit"/>, whatever the way; none without any.</summary>
-    private EntityId NearestAirTo(UnitState unit)
-    {
-        EntityId nearest = EntityId.None;
-        float closest = float.PositiveInfinity;
-        foreach (BuildingState building in _buildings)
-        {
-            if (AirReachFor(unit, building) is > 0f and float reach && DistanceToEdge(building, unit.Position) - reach is float metres && metres < closest)
-            {
-                (nearest, closest) = (building.Id, metres);
-            }
-        }
-
-        return nearest;
-    }
+    private EntityId NearestAirTo(UnitState unit) =>
+        NearestOf(_buildings, building => AirReachFor(unit, building) is > 0f and float reach ? DistanceToEdge(building, unit.Position) - reach : null)?.Id ?? EntityId.None;
 
     /// <summary><paramref name="unit"/> found the way to the air of <paramref name="source"/>.</summary>
     private static void Learn(AirState air, BuildingState source, float metres) => (air.Near, air.WayBack) = (source.Id, SimMath.Max(BuildGrid.CellSize, metres));
