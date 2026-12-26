@@ -36,7 +36,7 @@ public static class RoadPreview
             return new RoadOffer([], [], OrderRejection.InvalidOrder);
         }
 
-        settings = view.AsNow(settings);
+        settings = settings.Without(view.GoneRocks);
         FactionRecord faction = definitions.GetFaction(own.Faction);
         byte[] codes = roads.WithPlansOf(side);
         IEnumerable<NavFootprint> solids = view.Buildings.Select(building => new NavFootprint(building.Position, building.Footprint, PassWidth: definitions.GetBuilding(building.Definition).Gate?.PassWidth ?? 0f))

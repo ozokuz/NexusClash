@@ -24,4 +24,7 @@ public enum BuildGroup
 
     /// <summary>What a Side studies in, and what the technologies it learns let it build.</summary>
     Research,
+
+    /// <summary>What brings Goods on where no road or line does.</summary>
+    Supply,
 }

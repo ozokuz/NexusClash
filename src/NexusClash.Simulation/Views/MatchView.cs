@@ -86,13 +86,6 @@ public sealed record MatchView(
     /// <summary>The numbers of the Obstacles of the Map that were blown up, which everyone knows.</summary>
     public ValueList<int> GoneRocks { get; init; } = [];
 
-    /// <summary><paramref name="settings"/> with the Map as it is now, without the rocks that are gone.</summary>
-    public MatchStartSettings AsNow(MatchStartSettings settings)
-    {
-        System.ArgumentNullException.ThrowIfNull(settings);
-        return GoneRocks.Count == 0 || settings.Map == null ? settings : settings with { Map = settings.Map.Without(GoneRocks) };
-    }
-
     /// <summary>The beams of broken gates that lie on the ground the viewer's Team sees now.</summary>
     public ValueList<BrokenBeamView> BrokenBeams { get; init; } = [];
 

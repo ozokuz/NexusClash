@@ -132,7 +132,7 @@ public static class PlacementPreview
         BuildPlacement placement, Vector3 position, List<EntityId>? moving, PlacementPurpose purpose, DefinitionId? partOf = null)
     {
         GeneratedMap? begun = settings.Map;
-        settings = view.AsNow(settings);
+        settings = settings.Without(view.GoneRocks);
         if (!record.Buildable)
         {
             return PlacementRejection.InvalidBuildingType;
