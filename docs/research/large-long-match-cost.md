@@ -428,18 +428,20 @@ two minutes a Weather cycle, all Workers at home are fighters.
 
 ### What it was made of, and what was made faster (#132)
 
-On the titan laptop all of #190 cost 0.72 ms a tick (2.62 to 3.34) and one tick took 14.7. `long_4_power_more` has as many buildings and Units as
-`long_4_research` but no research, which tells the rules from the stage. These are million instructions a tick, counted on the game's thread, as
+On the titan laptop all of #190 cost 0.72 ms a tick (2.62 to 3.34) and one tick took 14.7. The budget of 0.3 is for the rules
+on the same buildings and people, so `long_4_research_idle` has those of `long_4_research` on the same places, but nobody knows, studies or uses anything:
+the rules are `research` less `idle`, the stage `idle` less `power`. What works in a building without a technology (a wheel that turns, a Common Store that shares, borders)
+is in both. These are million instructions a tick, counted on the game's thread, as
 the machine was too busy for times; 32.8 of them took about 2.6 ms there. Play is the same: every state hash is what it was.
 
-| Part of a tick | `power` before | `research` before | `power` | `power_more` | `research` |
+| Part of a tick | `power` before | `research` before | `power` | `idle` | `research` |
 | --- | --- | --- | --- | --- | --- |
-| All of it | 32.8 | 41.7 | 17.6 | 19.2 | 21.0 |
+| All of it | 32.8 | 41.7 | 17.2 | 19.2 | 20.6 |
 | Fog of war | 17.1 | 22.5 | 5.6 | 6.2 | 6.2 |
-| Movement | 5.3 | 5.9 | 4.1 | 4.3 | 4.7 |
+| Movement | 5.3 | 5.9 | 4.1 | 4.4 | 4.7 |
 | Path queries | 1.0 | 2.5 | 0.8 | 0.9 | 2.3 |
-| Combat | 3.1 | 4.3 | 1.5 | 1.6 | 1.8 |
-| The view, outside the tick | 11.2 | 13.8 | 3.8 | 4.5 | 4.8 |
+| Combat | 3.1 | 4.3 | 1.5 | 1.6 | 1.7 |
+| The view, outside the tick | 11.2 | 13.8 | 3.6 | 4.6 | 4.5 |
 
 - **The slow tick was .NET compiling.** A method that runs its loop more than about a thousand times in one call is compiled in the middle of
   that call, on the game's thread. `FindLoadAlong` went over all pairs of stores and was large: 11 to 14 ms, once a process, at a tick that varies from run to

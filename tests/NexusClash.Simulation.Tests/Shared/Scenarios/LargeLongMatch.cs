@@ -40,8 +40,8 @@ internal sealed record LargeLongMatchSize
     /// <summary>True when every Side studies and works in all the ways that research opens. Its Study Hall needs power.</summary>
     public bool HasResearch { get; init; }
 
-    /// <summary>A size whose number of buildings and Units every Side gets, with ordinary ones for what is missing: what the rest of that stage costs is not the mere number of things in it.</summary>
-    public LargeLongMatchSize? AsManyAs { get; init; }
+    /// <summary>The same buildings and Units as with <see cref="HasResearch"/> on the same places, but no Side knows or studies anything, and nothing that research opens is asked for or supplied.</summary>
+    public bool IsResearchIdle { get; init; }
 }
 
 /// <summary>
@@ -84,7 +84,7 @@ internal static partial class LargeLongMatch
             builder.WithFactions([.. builder.Sides.Select(_ => faction)]);
         }
 
-        Lazy<Match>? example = size.AsManyAs is LargeLongMatchSize other ? new(() => Declare(format, seed, other, world).Build().Match) : null;
+        Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
@@ -96,7 +96,7 @@ internal static partial class LargeLongMatch
                 .WithStep(match => AddCrews(match, side, size.Crews))
                 .WithStep(match => AddCarts(match, side, size.Carts))
                 .WithStep(match => AddResearch(match, side, size.HasResearch))
-                .WithStep(match => FillUpTo(match, side, example?.Value)))
+                .WithStep(match => AddIdleResearch(match, side, atWork?.Value)))
             .WithDriver(() => new Traffic(size));
     }
 
@@ -191,24 +191,6 @@ internal static partial class LargeLongMatch
         {
             CartColony.AddLines(match, side, carts);
         }
-    }
-
-    /// <summary>Gives <paramref name="side"/> as many buildings and Units as it has in <paramref name="example"/>: a Pylon for each workshop, as half of what research builds only stands there, and idle Workers.</summary>
-    private static void FillUpTo(Match match, SideId side, Match? example)
-    {
-        if (example == null)
-        {
-            return;
-        }
-
-        DefinitionId[] workshops = [.. _capital.Where(match.FactionOf(side).CanPlace).Where(id => match.Definitions.GetBuilding(id).IsAutomaticFactory)];
-        int missing = example.Buildings.Count(building => building.Side == side) - match.Buildings.Count(building => building.Side == side);
-        for (int i = 0; i < missing; i++)
-        {
-            ScenarioStaging.AddNearHq(match, side, i % 2 == 0 ? new("pylon") : workshops[i / 2 % workshops.Length], finished: true, reach: 70f);
-        }
-
-        ScenarioStaging.SpawnNearHq(match, side, WorkerOf(match, side), example.Units.Count(unit => unit.Side == side) - match.Units.Count(unit => unit.Side == side), loaded: false, side);
     }
 
     /// <summary>A net of roads every 16 m round the HQ. What stands in the way leaves a gap.</summary>
