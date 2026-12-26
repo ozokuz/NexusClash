@@ -771,6 +771,17 @@
       "WidthCells": 2,
       "DepthCells": 2,
       "Power": { "Stores": 12000 }
+    },
+    {
+      "Id": "cart_yard",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10, "tools": 4 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 350,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsCartYard": true
     }
   ],
   "Recipes": [
@@ -1720,6 +1731,27 @@
         "WorkReach": 15,
         "RailBatchSeconds": 5
       },
+      "Carts": {
+        "Capacity": 20,
+        "Speed": 2.5,
+        "MaxHp": 80,
+        "StartingCarts": 1,
+        "MaxPerSide": 60,
+        "MaxLines": 24,
+        "LoadSeconds": 3,
+        "FillSeconds": 30,
+        "PatienceSeconds": 60,
+        "PushSeconds": 10,
+        "GiveWaySeconds": 10,
+        "PullerReach": 60,
+        "BreakMetres": 2000,
+        "CycleSeconds": 60,
+        "CrossingMemorySeconds": 60,
+        "Price": { "planks": 8, "tools": 1 },
+        "BuildSeconds": 20,
+        "RepairPrice": { "planks": 2 },
+        "RepairSeconds": 10
+      },
       "Power": {
         "Machines": { "Amount": 10 },
         "Turrets": { "Amount": 2, "Circuit": "Vital" },
@@ -1772,7 +1804,8 @@
         "generator_large",
         "pylon",
         "pylon_high",
-        "accumulator"
+        "accumulator",
+        "cart_yard"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Heroes.Visuals;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Minimap;
@@ -18,7 +19,7 @@ public sealed partial class MinimapView
             Vector2 at = NormToLocal(WorldToNormalizedMapPoint(scent.Position.ToGodot()), size);
             Color colour = GoodCatalog.GetMapColor(scent.Good);
             DrawArc(at, ScentRadius, 0f, Mathf.Tau, 24, colour, 2f, true);
-            DrawDot(at, 2f, colour);
+            UiDot.Draw(this, at, 2f, colour);
         }
     }
 }

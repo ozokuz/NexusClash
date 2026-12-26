@@ -30,7 +30,7 @@ internal static class StageScenarios
     /// <summary>The Combat robots each Side holds by its HQ in <see cref="LateGameAssault"/>.</summary>
     public const int Defenders = 2;
 
-    /// <summary>The six stage scenarios with their defaults.</summary>
+    /// <summary>Every stage scenario with their defaults.</summary>
     public static IReadOnlyList<StageScenario> All { get; } =
     [
         new("EarlyEconomy", 90f, () => EarlyEconomy()),
@@ -40,6 +40,8 @@ internal static class StageScenarios
         new("LargeLongMatch", 60f, () => LargeLongMatch.Declare(MatchFormat.FreeForAllFour, DefaultSeed, new LargeLongMatchSize())),
         new("BotDecisions", 60f,
             () => BotDecisions().WithUnits(SideId.Cyan, CombatRobot, ArmySize)),
+        new("SmallCartColony", 60f, () => CartColony.Small(DefaultSeed)),
+        new("JammedCartColony", 120f, () => CartColony.Jammed(DefaultSeed)),
     ];
 
     /// <summary>

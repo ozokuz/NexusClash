@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
+[ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 
@@ -83,6 +84,10 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="Roads" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("roads")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="Carts" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("carts")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 

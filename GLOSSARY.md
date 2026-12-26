@@ -994,8 +994,27 @@ The **Road** for Carts alone. Nobody can walk across it or build on it, so it ne
 _Avoid_: Railway, rails, track
 
 **Crossing**:
-A cell where a **Dirt road** or a **Paved road** leads straight over **Rail-bed**. The only place to walk across it.
-_Avoid_: Junction (where **Roads** meet), level crossing
+A cell where three or four **Roads** meet, or where a **Dirt road** or a **Paved road** leads straight over **Rail-bed**. One **Cart** at a time goes over it. Over Rail-bed it is also the only place to walk across. A right-of-way sign lets the Carts of one direction go first.
+_Avoid_: Junction, intersection, level crossing
+
+**Cart**:
+What carries twenty **Goods** at once between **Depots**, on **Roads** only. A **Worker** has to pull it. It isn't a **Unit**: it takes no **Orders** and drives for its **Line**. Without one it waits in a yard. A broken Cart is mended with Goods from a **Cart Yard**.
+_Avoid_: Wagon, truck, vehicle
+
+**Line**:
+A standing instruction: this **Good** goes from this **HQ** or **Depot** to that one, on this many **Carts**, and perhaps another Good on the way back. It says nothing about which **Roads** they take.
+_Avoid_: Route (that is the way one Cart takes), trade route, connection
+
+**Keep**:
+How much of a **Good** a **Depot** holds back from its **Lines**. Haulers and builders may still take it.
+_Avoid_: Reserve (a Bot's fighters), minimum, limit
+
+**Cart Yard**:
+The building that makes **Carts** and has the Goods to mend broken ones.
+
+**Flow view**:
+What the player sees while holding one key: the buildings grey, the **Lines** with what they delivered, the Goods on the **Carts** as coloured dots, and each **Crossing** coloured by how long Carts wait there.
+_Avoid_: Overlay, logistics mode
 
 **Minimap**:
 A top-down view of the map that shares the player's **Fog of war** and shows the area covered by the gameplay camera. It is turned so that its top is roughly the player's **Start heading**, and it stays that way for the whole match. A **Spectator**'s Minimap is not turned.

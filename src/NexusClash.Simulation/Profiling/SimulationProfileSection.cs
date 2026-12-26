@@ -16,4 +16,5 @@ public enum SimulationProfileSection
     Observe = 10,
     Hauling = 11,
     Power = 12,
+    Carts = 13,
 }

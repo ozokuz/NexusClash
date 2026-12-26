@@ -16,9 +16,11 @@ internal static class ReasonRules
         .. PowerReasons.LastRules,
 
         // Where is what it lacks?
+        .. LineReasons.UnderWay,
         .. SupplyReasons.Rules,
 
-        // Why doesn't anybody carry it? Lines between Depots (#171) go before the circles.
+        // Why doesn't anybody carry it? A line goes from one circle to another, so it comes before them.
+        .. LineReasons.Rules,
         .. CircleReasons.Rules,
 
         .. RoadReasons.Rules,

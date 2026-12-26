@@ -157,7 +157,7 @@ public sealed partial class BuildBarView : Node
     }
 
     /// <summary>Gives each building of <paramref name="roster"/> its card, in the order of its page in <paramref name="menuOf"/>, and fits the panel to them.</summary>
-    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf, RoadsDefinition? roads = null)
+    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf, MatchConfig? config = null)
     {
         if (ReferenceEquals(_shownBuildings, buildings) && _shownRoster.SequenceEqual(roster))
         {
@@ -183,7 +183,7 @@ public sealed partial class BuildBarView : Node
             BuildCard card = button.GetNode<BuildCard>("%CardLogic");
             if (RoadTools.IsTool(id))
             {
-                card.Bind(id, RoadTools.ShownAs(id, roads), _menu, () => _availableProvider());
+                card.Bind(id, RoadTools.ShownAs(id, config), _menu, () => _availableProvider());
             }
             else
             {
@@ -269,7 +269,7 @@ public sealed partial class BuildBarView : Node
     {
         if (config != null)
         {
-            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side), config.Roads);
+            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side), config);
         }
         else if (_shownBuildings == null)
         {

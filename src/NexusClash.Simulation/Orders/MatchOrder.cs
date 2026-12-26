@@ -63,6 +63,14 @@ public sealed record MatchOrder(
     /// <summary>The kind of road a PlaceRoad order lays.</summary>
     public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 3);
 
+    /// <summary>The way that goes first over the crossing of a SetRightOfWay order; none takes the sign down.</summary>
+    public RoadSides RightOfWay => Value switch
+    {
+        1 => RoadSides.North | RoadSides.South,
+        2 => RoadSides.East | RoadSides.West,
+        _ => RoadSides.None,
+    };
+
     /// <summary>The slot of the ability a CastAbility order uses.</summary>
     public AbilitySlot Slot => (AbilitySlot)(Value & ((1 << ChoiceShift) - 1));
 
@@ -127,6 +135,26 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="side"/> buys <paramref name="building"/> for the <paramref name="price"/> it is offered at.</summary>
     public static MatchOrder BuyBuilding(SideId side, EntityId building, int price) => ForBuilding(MatchOrderKind.BuyBuilding, side, building, price);
+
+    /// <summary>A line of <paramref name="side"/> that brings <paramref name="good"/> from its building <paramref name="from"/> to <paramref name="to"/>.</summary>
+    public static MatchOrder DrawLine(SideId side, EntityId from, EntityId to, DefinitionId good) =>
+        new(MatchOrderKind.DrawLine, side, [], from, Value: to.Value, Definition: good);
+
+    /// <summary>The Carts of <paramref name="line"/> bring <paramref name="good"/> back, or nothing.</summary>
+    public static MatchOrder SetLineReturn(SideId side, EntityId line, DefinitionId? good) =>
+        new(MatchOrderKind.SetLineReturn, side, [], line, Definition: good);
+
+    /// <summary>The Carts of <paramref name="line"/> bring <paramref name="good"/> there from now on.</summary>
+    public static MatchOrder SetLineGood(SideId side, EntityId line, DefinitionId good) =>
+        new(MatchOrderKind.SetLineGood, side, [], line, Definition: good);
+
+    /// <summary>The HQ or Depot <paramref name="depot"/> keeps <paramref name="amount"/> of <paramref name="good"/>.</summary>
+    public static MatchOrder SetKeep(SideId side, EntityId depot, DefinitionId good, int amount) =>
+        new(MatchOrderKind.SetKeep, side, [], depot, Value: amount, Definition: good);
+
+    /// <summary>A sign at the crossing at <paramref name="cell"/> that lets those along X go first, or those along Z; for null it comes down.</summary>
+    public static MatchOrder SetRightOfWay(SideId side, BuildPlacement cell, bool? alongX) =>
+        new(MatchOrderKind.SetRightOfWay, side, [], Value: alongX switch { null => 0, false => 1, true => 2 }, Placement: cell);
 
     /// <summary>An order of <paramref name="kind"/> on building <paramref name="building"/>.</summary>
     public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>

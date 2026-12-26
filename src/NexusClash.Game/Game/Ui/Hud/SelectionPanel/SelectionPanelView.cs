@@ -66,6 +66,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private StoreBar _storeBar = null!;
     [Export] private HaulingBar _haulingBar = null!;
+    [Export] private LinesBar _linesBar = null!;
     [Export] private PowerBar _powerBar = null!;
     [Export] private ReasonBar _reasonBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
@@ -96,6 +97,7 @@ public sealed partial class SelectionPanelView : Node
     public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public StoreBar StoreBar => _storeBar;
     public HaulingBar HaulingBar => _haulingBar;
+    public LinesBar LinesBar => _linesBar;
     public PowerBar PowerBar => _powerBar;
     public ReasonBar ReasonBar => _reasonBar;
     public BuildingRemovalBar RemovalBar => _removalBar;

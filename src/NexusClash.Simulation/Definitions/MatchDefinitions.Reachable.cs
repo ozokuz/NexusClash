@@ -52,6 +52,12 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        if (chosen.Carts is CartsRecord carts)
+        {
+            AddGoods(reach.Goods, carts.Price);
+            AddGoods(reach.Goods, carts.RepairPrice);
+        }
+
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
@@ -108,6 +114,7 @@ public sealed partial class MatchDefinitions
         Buildings = [],
         OpeningGoods = [],
         Roads = null,
+        Carts = null,
         Power = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };

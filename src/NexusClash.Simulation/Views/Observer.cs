@@ -105,7 +105,7 @@ public static partial class Observer
                 unit.Yaw,
                 unit.Hp,
                 unit.MaxHp,
-                unit.Mover.IsMoving && unit.CanAct,
+                (unit.Mover.IsMoving && unit.CanAct) || match.PullsNow(unit),
                 team ? DetailOf(match, unit, Mine(unit.Side), side) : null,
                 ConditionsOf(match, unit, team),
                 unit.Conditions.Armour,
@@ -211,6 +211,7 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Roads = RoadsFor(match, side),
+            Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
@@ -283,7 +284,7 @@ public static partial class Observer
             return unit.Side;
         }
 
-        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : null;
+        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : view.TryGetCart(id, out CartView cart) ? cart.Side : null;
     }
 
     private static SideId? SideIn(Match match, EntityId id)
@@ -293,7 +294,7 @@ public static partial class Observer
             return unit.Side;
         }
 
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : null;
+        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side;
     }
 
     private static List<TickEvent> Filter(
@@ -487,9 +488,9 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if (StakeActivityOf(match, unit) is UnitActivity atStake)
+        if ((StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
-            return atStake;
+            return atPost;
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

@@ -57,6 +57,7 @@ public sealed partial class MatchDefinitions
 
             ValidateStores(mode);
             ValidateRoads(mode);
+            ValidateCarts(mode);
             ValidatePower(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
@@ -116,6 +117,29 @@ public sealed partial class MatchDefinitions
         if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, RailBatchSeconds: > 0f })
         {
             throw new ArgumentException($"{owner} name no time to tear one up, no reach or no time between batches.");
+        }
+    }
+
+    private void ValidateCarts(MatchModeRecord mode)
+    {
+        if (mode.Carts is not CartsRecord carts)
+        {
+            return;
+        }
+
+        string owner = $"The Carts of Match mode \"{mode.Id}\"";
+        if (mode.Roads == null || mode.Stores == null)
+        {
+            throw new ArgumentException($"{owner} need roads to drive on and Depots to drive between.");
+        }
+
+        RequireGoods(carts.Price, owner);
+        RequireGoods(carts.RepairPrice, owner);
+        if (carts is not { Capacity: > 0, Speed: > 0f, MaxHp: > 0, StartingCarts: >= 0, MaxLines: > 0, LoadSeconds: >= 0f, FillSeconds: >= 0f, GiveWaySeconds: >= 0f, PushSeconds: > 0f }
+            || carts is not { PatienceSeconds: > 0f, PullerReach: > 0f, BreakMetres: > 0f, CycleSeconds: > 0f, CrossingMemorySeconds: > 0f, BuildSeconds: > 0f, RepairSeconds: > 0f }
+            || carts.MaxPerSide < carts.StartingCarts)
+        {
+            throw new ArgumentException($"{owner} can't drive, never lose patience, or are more at the start than a Side may have.");
         }
     }
 

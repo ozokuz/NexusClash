@@ -36,10 +36,10 @@ internal static class ScenarioStaging
         match.Goods.Deposit(side, GoodsContext.SideWide, goods);
     }
 
-    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f)
+    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f, float from = 0f)
     {
         BuildingState hq = HqOf(match, side);
-        float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f;
+        float start = Math.Max(from, (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f);
         Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + reach, hq.Position.Y, TowardCentre(hq.Position))
             ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
         return match.AddBuilding(side, building, spot, underConstruction: !finished);

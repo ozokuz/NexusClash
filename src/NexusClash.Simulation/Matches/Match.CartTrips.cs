@@ -1,0 +1,311 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// What each Cart does next: it loads where its line begins, brings that to where it ends, takes what goes back from there, and starts again.
+/// What is on it is reserved as a hauler's load is, from when it is loaded until it is put down. One whose line, Depot or road went away
+/// brings its Goods to the nearest Depot of its Side that has room.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>How far around a Cart beside the road it looks for the road to get back on, in metres.</summary>
+    private static ReadOnlySpan<float> RoadLookouts => [0.5f, 2f, 4f];
+
+    /// <summary>One tick of a Cart, before the traffic moves it.</summary>
+    private void TickCart(CartFleet fleet, CartState cart)
+    {
+        TickPuller(fleet, cart);
+        if (cart.IsOnRoad)
+        {
+            TickOnRoad(fleet, cart);
+            return;
+        }
+
+        if (cart.IsBroken)
+        {
+            TickMending(fleet, cart);
+            return;
+        }
+
+        if (cart.Handling > 0f)
+        {
+            Handle(fleet, cart);
+            return;
+        }
+
+        if (!cart.Goal.IsNone && !cart.NeedsRoute && cart.Route.Count > 0)
+        {
+            // It waits for a place on the road, which the traffic gives it.
+            cart.Activity = !cart.IsHarnessed ? CartActivity.NeedsPuller : cart.Waited > CartLookTicks ? CartActivity.InQueue : CartActivity.Driving;
+            return;
+        }
+
+        if (!cart.IsHarnessed)
+        {
+            cart.Activity = NeedsPuller(cart) ? CartActivity.NeedsPuller : CartActivity.Free;
+            return;
+        }
+
+        if (_tick < cart.LookAgainAt)
+        {
+            return;
+        }
+
+        cart.LookAgainAt = _tick + CartLookTicks;
+        Decide(fleet, cart);
+    }
+
+    private void TickOnRoad(CartFleet fleet, CartState cart)
+    {
+        cart.Activity = cart.IsBroken ? CartActivity.Broken : !cart.IsHarnessed ? CartActivity.NeedsPuller
+            : cart.Waited > CartLookTicks ? CartActivity.InQueue : CartActivity.Driving;
+
+        // It rolls on to the last place it holds before it looks where to go from there.
+        if (!cart.NeedsRoute || !cart.CanDrive || cart.Front < cart.Reserved || _waysLeft <= 0)
+        {
+            return;
+        }
+
+        _waysLeft--;
+        if (cart.Goal.IsNone || !IsOpenForGoods(cart.Goal))
+        {
+            cart.Goal = NextGoalOf(fleet, cart);
+        }
+
+        if (cart.Goal.IsNone || !TryFindWayOnRoad(cart))
+        {
+            PullOver(fleet, cart);
+            return;
+        }
+
+        TakeWay(fleet, cart);
+    }
+
+    /// <summary>A Cart that stands in a yard or beside the road does the next thing it can: put down, take on, or set off.</summary>
+    private void Decide(CartFleet fleet, CartState cart)
+    {
+        if (!cart.At.IsNone && IsOpenForGoods(cart.At) && TryHandleHere(fleet, cart))
+        {
+            return;
+        }
+
+        cart.Goal = NextGoalOf(fleet, cart);
+        if (cart.Goal.IsNone || cart.Goal == cart.At)
+        {
+            cart.Goal = EntityId.None;
+            cart.NeedsRoute = false;
+            if (cart.Load == null && cart.Line.IsNone)
+            {
+                cart.Activity = CartActivity.Free;
+                ReleasePuller(cart);
+            }
+            else if (cart.Load != null)
+            {
+                cart.Activity = CartActivity.WaitsForRoom;
+            }
+
+            return;
+        }
+
+        SetOffOnRoad(cart);
+    }
+
+    /// <summary>Puts down or takes on what it can where <paramref name="cart"/> stands; true while it has to stay for that.</summary>
+    private bool TryHandleHere(CartFleet fleet, CartState cart)
+    {
+        LocalStores stores = _stores!;
+        CartLine? line = fleet.LineOf(cart.Line);
+        if (cart.Load is GoodAmount load)
+        {
+            EntityId end = line?.EndFor(load.Good) ?? EntityId.None;
+            if (!end.IsNone && end != cart.At)
+            {
+                return false;
+            }
+
+            if (stores.HaulOf(cart.Id) is not Haul haul || haul.To != cart.At)
+            {
+                stores.Reserve(cart.Id, load.Good, EntityId.None, cart.At, load.Amount);
+            }
+
+            if (stores.HaulOf(cart.Id) != null)
+            {
+                BeginHandling(fleet, cart);
+                return true;
+            }
+
+            cart.Activity = CartActivity.WaitsForRoom;
+            return !end.IsNone;
+        }
+
+        if (line == null || line.OtherEnd(cart.At).IsNone)
+        {
+            return false;
+        }
+
+        bool goesThere = cart.At == line.From;
+        if (!goesThere && line.ReturnGood == null)
+        {
+            return false;
+        }
+
+        DefinitionId good = goesThere ? line.Good : line.ReturnGood!.Value;
+        EntityId to = line.OtherEnd(cart.At);
+        int lies = stores.FetchableAt(cart.At, good);
+        int spare = SimMath.Max(0, lies - stores.At(cart.At)!.KeepOf(stores.IndexOf(good)));
+        int amount = SimMath.Min(fleet.Rules.Capacity, SimMath.Min(spare, stores.RoomAt(to, good)));
+        cart.Filling += CartLookTicks * TickRate.TickSeconds;
+        if (amount >= fleet.Rules.Capacity || (amount > 0 && (!goesThere || cart.Filling >= fleet.Rules.FillSeconds)))
+        {
+            stores.Reserve(cart.Id, good, cart.At, to, amount);
+            BeginHandling(fleet, cart);
+            return true;
+        }
+
+        cart.Activity = spare > amount ? CartActivity.WaitsForRoom : lies > spare ? CartActivity.WaitsForKeep : CartActivity.WaitsForGoods;
+        return goesThere;
+    }
+
+    private static void BeginHandling(CartFleet fleet, CartState cart)
+    {
+        cart.Filling = 0f;
+        cart.Handling = SimMath.Max(TickRate.TickSeconds, fleet.Rules.LoadSeconds);
+        cart.Activity = CartActivity.Loading;
+    }
+
+    /// <summary>Goes on with loading or unloading. What was reserved may have been called off meanwhile, as when the Depot at the other end is gone.</summary>
+    private void Handle(CartFleet fleet, CartState cart)
+    {
+        if (!cart.IsHarnessed)
+        {
+            cart.Activity = CartActivity.NeedsPuller;
+            return;
+        }
+
+        cart.Activity = CartActivity.Loading;
+        cart.Handling -= TickRate.TickSeconds;
+        if (cart.Handling > 0f)
+        {
+            return;
+        }
+
+        cart.Handling = 0f;
+        LocalStores stores = _stores!;
+        if (stores.HaulOf(cart.Id) is Haul haul)
+        {
+            if (!haul.IsPickedUp)
+            {
+                stores.PickUp(cart.Id);
+                cart.SetLoad(haul.Good, haul.Amount);
+            }
+            else if (haul.To == cart.At)
+            {
+                stores.PutDown(cart.Id);
+                cart.SetLoad(haul.Good, cart.Amount - haul.Amount);
+                fleet.LineOf(cart.Line)?.NoteDelivered(cart.At, haul.Good, haul.Amount);
+            }
+        }
+
+        Decide(fleet, cart);
+    }
+
+    /// <summary>Where <paramref name="cart"/> has to go next; none when nowhere.</summary>
+    private EntityId NextGoalOf(CartFleet fleet, CartState cart)
+    {
+        CartLine? line = fleet.LineOf(cart.Line);
+        if (cart.Load is GoodAmount load)
+        {
+            EntityId end = line?.EndFor(load.Good) ?? EntityId.None;
+            return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(cart, load.Good);
+        }
+
+        return line == null ? EntityId.None : cart.At == line.From ? line.To : line.From;
+    }
+
+    /// <summary>The nearest HQ or Depot of its Side with room for what is on <paramref name="cart"/>, which is kept for it from now on; none when all are full.</summary>
+    private EntityId NearestDepotFor(CartState cart, DefinitionId good)
+    {
+        LocalStores stores = _stores!;
+        if (stores.HaulOf(cart.Id) is Haul { IsPickedUp: true } known && IsOpenForGoods(known.To))
+        {
+            return known.To;
+        }
+
+        EntityId nearest = EntityId.None;
+        float closest = float.PositiveInfinity;
+        foreach (BuildingStores at in stores.Buildings)
+        {
+            if (at.Side != cart.Side || at.Depot == null || !IsOpenForGoods(at.Building) || stores.RoomAt(at.Building, good) <= 0)
+            {
+                continue;
+            }
+
+            float distance = Movement.UnitMover.FlatDistance(at.Position, cart.Position);
+            if (distance < closest && _roads!.DoorsOf(_buildingsById[at.Building].NavFootprint).Count > 0)
+            {
+                (nearest, closest) = (at.Building, distance);
+            }
+        }
+
+        if (!nearest.IsNone)
+        {
+            stores.Reserve(cart.Id, good, EntityId.None, nearest, cart.Amount);
+        }
+
+        return nearest;
+    }
+
+    /// <summary>Finds the way to where <paramref name="cart"/> goes; the traffic lets it onto the road as soon as there is room.</summary>
+    private void SetOffOnRoad(CartState cart)
+    {
+        cart.NeedsRoute = true;
+        cart.DropRoute();
+        if (_waysLeft <= 0)
+        {
+            cart.LookAgainAt = _tick;
+            return;
+        }
+
+        _waysLeft--;
+        IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(cart) : CartWay(cart.At, cart.Goal);
+        if (way == null)
+        {
+            cart.Activity = CartActivity.NoRoad;
+            cart.LookAgainAt = _tick + NoWayTicks;
+            return;
+        }
+
+        cart.Route.AddRange(way);
+        cart.NeedsRoute = false;
+        cart.Waited = 0;
+        cart.Activity = CartActivity.Driving;
+        if (!cart.At.IsNone)
+        {
+            // It drives off from the side it leaves by, not through the building.
+            (cart.Spot, cart.SpotYaw) = YardSpotOf(_buildingsById[cart.At], way[0], except: cart);
+        }
+    }
+
+    private List<int>? WayFromVerge(CartState cart)
+    {
+        List<int> doors = _roads!.DoorsOf(_buildingsById[cart.Goal].NavFootprint);
+        foreach (float reach in RoadLookouts)
+        {
+            List<int> near = _roads.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
+            if (near.Count > 0)
+            {
+                return _roads.TryFindRoute(near, doors, _way) ? _way : null;
+            }
+        }
+
+        return null;
+    }
+}
