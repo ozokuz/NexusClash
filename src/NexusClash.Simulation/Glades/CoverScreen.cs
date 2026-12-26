@@ -49,6 +49,9 @@ public sealed class CoverScreen
     /// <summary>True for a cell of the open space inside.</summary>
     public bool IsInside(int cell) => DistanceOf(cell) <= (Cells * 0.5f) - Ring;
 
+    /// <summary>True for a place in the open space inside.</summary>
+    public bool IsInsideAt(Vector3 place) => CellAt(place) is >= 0 and int cell && IsInside(cell);
+
     public Vector3 CenterOf(int cell) => new(Corner.X + (((cell % Cells) + 0.5f) * BuildGrid.CellSize), Position.Y, Corner.Y + (((cell / Cells) + 0.5f) * BuildGrid.CellSize));
 
     /// <summary>The cell under <paramref name="point"/>; -1 outside the square of the Glade.</summary>

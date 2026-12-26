@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -49,6 +51,7 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_storm", "4 Sides of 80 Units and 15 Carts in a Storm that finds everybody outside", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Storm);
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
+        yield return Long("long_4_glades", "4 Sides of 80 Units and 15 Carts, every Glade open and awake", MatchFormat.FreeForAllFour, full, stage: WakeGlades);
         yield return Long("long_4_elarans", "4 Sides of 80 Elarans, who eat, with crews in their machines, and 15 Carts", MatchFormat.FreeForAllFour, LivingLongMatch.Size);
         foreach ((string name, DefinitionId world) in new[] { ("long_4_people", LargeLongMatch.Forest), ("long_4_people_mineral", LargeLongMatch.MineralPlanet) })
         {
@@ -123,6 +126,17 @@ public static partial class BuiltInScenarios
             }
 
             match.StageWeather(WeatherPhase.Omen, 90f, number: 3);
+        }
+    }
+
+    /// <summary>Every Glade of the Map is open at once, with another Perilous one in each: their creatures, clocks, songs and calls all go on.</summary>
+    private static void WakeGlades(Match match)
+    {
+        DefinitionId[] perilous = [.. match.Mode.Glades!.Catalogue.Where(glade => glade.Danger == GladeDanger.Perilous).Select(glade => glade.Id)];
+        EntityId[] glades = [.. match.GladesWith(GladeDanger.Quiet), .. match.GladesWith(GladeDanger.Perilous)];
+        for (int i = 0; i < glades.Length; i++)
+        {
+            match.StageOpenGlade(glades[i], perilous[i % perilous.Length]);
         }
     }
 

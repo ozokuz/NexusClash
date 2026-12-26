@@ -21,7 +21,19 @@ public sealed partial class GladeBar : VBoxContainer
     public void Show(GladeCampView camp, SideId? reader, MatchConfig config)
     {
         UiKit.SetText(_text, GladeText.Of(camp, reader, config));
-        _bar.Value = camp.FilledPerMille;
-        _bar.SelfModulate = SidePaletteResource.Default.Of(camp.Side).Colour;
+        Fill(camp.FilledPerMille, camp.Side);
+    }
+
+    /// <summary>The same for the fighters of a Side.</summary>
+    public void Show(GladeForceView force, SideId? reader)
+    {
+        UiKit.SetText(_text, GladeText.Of(force, reader));
+        Fill(force.FilledPerMille, force.Side);
+    }
+
+    private void Fill(int perMille, SideId side)
+    {
+        _bar.Value = perMille;
+        _bar.SelfModulate = SidePaletteResource.Default.Of(side).Colour;
     }
 }

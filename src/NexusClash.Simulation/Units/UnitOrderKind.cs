@@ -31,6 +31,12 @@ public enum UnitOrderKind : byte
     /// <summary>Shuts the gate of the Glade, remembered in the same way.</summary>
     ShutGladeGate = 235,
 
+    /// <summary>Goes on with an answer by force in the Glade. Nobody queues it either.</summary>
+    ForceGlade = 236,
+
+    /// <summary>Goes on carrying the thing out of a Glade. Nobody queues it either.</summary>
+    CarryBurden = 237,
+
     /// <summary>Goes back to its spot at the Map event, remembered in the same way.</summary>
     AttendEvent = 242,
 

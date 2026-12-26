@@ -32,7 +32,10 @@ public sealed partial class MatchConfig
 
     public GladeSignDefinition? FindGladeSign(DefinitionId id) => GladesPlayed?.Catalogue.Select(each => each.Sign).FirstOrDefault(sign => sign?.Id == id.Value);
 
+    /// <summary>Something one carries out of a Glade, by its id.</summary>
+    public BurdenDefinition? FindBurden(DefinitionId id) => GladesPlayed?.Catalogue.SelectMany(each => each.Effects).OfType<HandOutDefinition>().Select(effect => effect.Burden).FirstOrDefault(burden => burden?.Id == id.Value);
+
     /// <summary>Who came to live on the steps of an HQ, by the id its effect gives.</summary>
     public LeaveGuestDefinition? FindGuest(DefinitionId id) =>
-        GladesPlayed?.Catalogue.SelectMany(each => each.Choices).SelectMany(choice => choice.Effects).OfType<LeaveGuestDefinition>().FirstOrDefault(guest => guest.Guest == id.Value);
+        GladesPlayed?.Catalogue.SelectMany(each => each.Effects).OfType<LeaveGuestDefinition>().FirstOrDefault(guest => guest.Guest == id.Value);
 }

@@ -27,7 +27,7 @@ public sealed partial class Match
         return index < 0 ? null : _gladeErrands[index];
     }
 
-    internal bool IsAtGlade(EntityId unit) => (_gladeErrands.Count > 0 && GladeErrandOf(unit) != null) || (_surveys.Count > 0 && SurveyOf(unit) != null);
+    internal bool IsAtGlade(EntityId unit) => (_burdens.Count > 0 && BurdenOf(unit) != null) || (_gladeErrands.Count > 0 && GladeErrandOf(unit) != null) || (_surveys.Count > 0 && SurveyOf(unit) != null);
 
     private OrderOutcome SubmitOpenGlade(SideId issuer, MatchOrder order, OrderTag tag)
     {
@@ -169,6 +169,18 @@ public sealed partial class Match
         if (errand.Kind == GladeErrandKind.Shut)
         {
             TickShutting(unit, errand, glade);
+            return;
+        }
+
+        if (errand.Kind == GladeErrandKind.Force)
+        {
+            TickForceErrand(unit, errand, glade);
+            return;
+        }
+
+        if (errand.Kind == GladeErrandKind.Called)
+        {
+            TickCalled(unit, glade);
             return;
         }
 
@@ -326,9 +338,20 @@ public sealed partial class Match
     }
 
     /// <summary>What a Worker that is called away from <paramref name="errand"/> remembers of it.</summary>
-    private QueuedOrder OrderOf(GladeErrand errand, Vector3 from, float stopping)
+    private QueuedOrder? OrderOf(GladeErrand errand, Vector3 from, float stopping)
     {
+        if (errand.Kind == GladeErrandKind.Called)
+        {
+            // Once it is away from there it knows better.
+            return null;
+        }
+
         GladeState glade = FindGlade(errand.Glade)!;
+        if (errand.Kind == GladeErrandKind.Force)
+        {
+            return new QueuedOrder(UnitOrderKind.ForceGlade, from, glade.Id, stopping, ContentOf(glade).Choices[errand.Lane].Id);
+        }
+
         return errand.Kind == GladeErrandKind.Shut ? new QueuedOrder(UnitOrderKind.ShutGladeGate, from, glade.Id, stopping)
             : errand.Kind != GladeErrandKind.Open
             ? new QueuedOrder(UnitOrderKind.ListenAtGlade, from, glade.Id, stopping, errand.Kind == GladeErrandKind.Name ? GladeRules!.NamePrice!.Value.Good : null)
@@ -346,6 +369,11 @@ public sealed partial class Match
         if (order.Kind == UnitOrderKind.ShutGladeGate)
         {
             return SendToShut(unit, glade) == OrderRejection.None;
+        }
+
+        if (order.Kind == UnitOrderKind.ForceGlade)
+        {
+            return ContentOf(glade).Find(order.Definition) is GladeChoiceRecord choice && CanStillChoose(glade, choice.Id) && SendForce(unit, glade, ContentOf(glade).NumberOf(choice.Id)) == OrderRejection.None;
         }
 
         if (order.Kind == UnitOrderKind.ListenAtGlade)
@@ -421,8 +449,10 @@ public sealed partial class Match
     /// <summary>Sides that are out go home from Glades.</summary>
     private void LeaveGlades(List<SideId> group)
     {
-        foreach (EntityId id in _gladeErrands.Where(errand => group.Contains(errand.Side)).Select(errand => errand.Unit).Concat(_surveys.Where(party => group.Contains(party.Side)).Select(party => party.Unit)).ToArray())
+        foreach (EntityId id in _gladeErrands.Where(errand => group.Contains(errand.Side)).Select(errand => errand.Unit).Concat(_surveys.Where(party => group.Contains(party.Side)).Select(party => party.Unit))
+            .Concat(_burdens.Where(burden => group.Contains(burden.Side) && !burden.Carrier.IsNone).Select(burden => burden.Carrier)).ToArray())
         {
+            DropBurden(id);
             DropGladeErrand(id);
             DropSurvey(id);
             if (_unitsById.TryGetValue(id, out UnitState? unit))

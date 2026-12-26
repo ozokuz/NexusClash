@@ -205,6 +205,11 @@ public sealed partial class Match
         {
             if (isLate)
             {
+                if (glade.Answers.Count == 0 && ContentOf(glade).Clock is GladeClockRecord clock)
+                {
+                    ApplyInGlade(glade, clock.AtEnd, winner: null);
+                }
+
                 EndGlade(glade);
             }
 

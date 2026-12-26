@@ -79,6 +79,32 @@ public sealed partial class HumanPlayerInput
         }
     }
 
+    /// <summary>Sends the selected fighters to answer <paramref name="glade"/> by force.</summary>
+    public void ForceGlade(EntityId glade, DefinitionId choice)
+    {
+        if (ActiveMatch is MatchController match)
+        {
+            EntityId[] units = [.. _selection.SelectedUnits.Select(unit => unit.Id)];
+            if (RefusalToGiveOrders() is string refusal || (units.Length == 0 && (refusal = "Select fighters to send first").Length > 0))
+            {
+                match.ReportRefusal(refusal);
+                return;
+            }
+
+            SetRetrainJob(null);
+            GiveGladeOrder(MatchOrder.ForceGlade(LocalSide, units, glade, choice));
+        }
+    }
+
+    /// <summary>One of the selected Workers brings <paramref name="burden"/> home.</summary>
+    public void CarryHome(EntityId burden)
+    {
+        if (WorkersForGlade() is List<Unit> workers)
+        {
+            GiveGladeOrder(MatchOrder.CarryBurden(LocalSide, IdsOf(workers), burden));
+        }
+    }
+
     /// <summary>Takes a right-click at <paramref name="point"/> as an Order to open the Cover there; false when there is none or nobody selected can.</summary>
     private bool TryRightClickGlade(Vector3 point)
     {

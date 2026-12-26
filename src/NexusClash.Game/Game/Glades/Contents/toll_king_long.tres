@@ -1,0 +1,250 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/trumpet.tres" id="trumpet"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/TollKing/toll_throne_prop.tscn" id="toll_throne_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/AskGoodsDefinition.cs" id="AskGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "king"
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="open_1_task"]
+script = ExtResource("task")
+Kind = 3
+Reach = 12.0
+
+[sub_resource type="Resource" id="open_1"]
+script = ExtResource("SendCreature")
+Unit = "king_subject"
+Count = 12
+Task = SubResource("open_1_task")
+
+[sub_resource type="Resource" id="recognise_price_0"]
+script = ExtResource("price")
+Good = "clothes"
+Amount = 5
+OtherwiseGood = "cloth"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="recognise_effect_0_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+SparesWinner = true
+
+[sub_resource type="Resource" id="recognise_effect_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("recognise_effect_0_task")
+
+[sub_resource type="Resource" id="recognise_effect_1_part_0_else_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="recognise_effect_1_part_0_else_1_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="recognise_effect_1_part_0_else_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("recognise_effect_1_part_0_else_1_task")
+
+[sub_resource type="Resource" id="recognise_effect_1_part_0"]
+script = ExtResource("AskGoods")
+Amount = 5
+Otherwise = [SubResource("recognise_effect_1_part_0_else_0"), SubResource("recognise_effect_1_part_0_else_1")]
+
+[sub_resource type="Resource" id="recognise_effect_1"]
+script = ExtResource("Repeat")
+On = 2
+Parts = [SubResource("recognise_effect_1_part_0")]
+
+[sub_resource type="Resource" id="recognise"]
+script = ExtResource("choice")
+Id = "recognise"
+DisplayName = "Recognise him"
+Description = "He guards this place against everybody but your Team. After each Storm he asks for {Effects.1.Parts.0.Amount} of whatever you have most of, and if you don't have it, that was all."
+Crew = 1
+Seconds = 20
+Price = [SubResource("recognise_price_0")]
+Effects = [SubResource("recognise_effect_0"), SubResource("recognise_effect_1")]
+
+[sub_resource type="Resource" id="feed_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 15
+OtherwiseGood = "meat"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="feed_effect_0_task"]
+script = ExtResource("task")
+Kind = 8
+
+[sub_resource type="Resource" id="feed_effect_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("feed_effect_0_task")
+
+[sub_resource type="Resource" id="feed_effect_1"]
+script = ExtResource("GivePeople")
+Count = 12
+
+[sub_resource type="Resource" id="feed_effect_2_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="feed_effect_2"]
+script = ExtResource("SendCreature")
+Unit = "king"
+Task = SubResource("feed_effect_2_task")
+
+[sub_resource type="Resource" id="feed"]
+script = ExtResource("choice")
+Id = "feed"
+DisplayName = "Feed his people"
+Description = "Through a second lane, behind him. All {Effects.1.Count} move to your colony, and the king stays and rules nobody."
+Crew = 2
+Seconds = 40
+Price = [SubResource("feed_price_0")]
+NeedsSecondLane = true
+Effects = [SubResource("feed_effect_0"), SubResource("feed_effect_1"), SubResource("feed_effect_2")]
+
+[sub_resource type="Resource" id="toll_effect_0"]
+script = ExtResource("OpenDeposit")
+Good = "crystal"
+Yield = 150
+Count = 2
+
+[sub_resource type="Resource" id="toll_effect_1_part_0_else_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="toll_effect_1_part_0_else_1_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="toll_effect_1_part_0_else_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("toll_effect_1_part_0_else_1_task")
+
+[sub_resource type="Resource" id="toll_effect_1_part_0"]
+script = ExtResource("AskGoods")
+Amount = 20
+Otherwise = [SubResource("toll_effect_1_part_0_else_0"), SubResource("toll_effect_1_part_0_else_1")]
+
+[sub_resource type="Resource" id="toll_effect_1"]
+script = ExtResource("Repeat")
+On = 2
+Parts = [SubResource("toll_effect_1_part_0")]
+
+[sub_resource type="Resource" id="toll"]
+script = ExtResource("choice")
+Id = "toll"
+DisplayName = "Pay the toll"
+Description = "He opens {Effects.0.Count} Crystal Deposits with {Effects.0.Yield} each. After each Storm he takes {Effects.1.Parts.0.Amount} of whatever you have most of, and if you don't have it, he declares war."
+Crew = 1
+Seconds = 15
+Effects = [SubResource("toll_effect_0"), SubResource("toll_effect_1")]
+
+[sub_resource type="Resource" id="gate_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="gate_effect_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 15, "planks": 15, "rations": 15, "medicine": 10, "tools": 5})
+
+[sub_resource type="Resource" id="gate_effect_2_task"]
+script = ExtResource("task")
+Kind = 6
+
+[sub_resource type="Resource" id="gate_effect_2"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("gate_effect_2_task")
+
+[sub_resource type="Resource" id="gate_effect_3"]
+script = ExtResource("TurnAwayPeople")
+People = "settlements"
+PeopleName = "settlement"
+
+[sub_resource type="Resource" id="gate"]
+script = ExtResource("choice")
+Id = "gate"
+DisplayName = "Take the store"
+Description = "{Effects.1.Goods.cloth} Cloth, {Effects.1.Goods.planks} Planks, {Effects.1.Goods.rations} Rations, {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.tools} Tools. He and his people run, and no settlement talks to you again."
+Crew = 0
+Seconds = 40
+Fighters = 6
+Effects = [SubResource("gate_effect_0"), SubResource("gate_effect_1"), SubResource("gate_effect_2"), SubResource("gate_effect_3")]
+
+[sub_resource type="Resource" id="clock_end_0_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("clock_end_0_task")
+
+[sub_resource type="Resource" id="clock_end_1"]
+script = ExtResource("ShutLanes")
+WeatherCycles = 1
+NeedsCreature = true
+
+[sub_resource type="Resource" id="clock_end_2_part_0_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="clock_end_2_part_0"]
+script = ExtResource("SendCreature")
+Unit = "king_subject"
+Count = 2
+Task = SubResource("clock_end_2_part_0_task")
+
+[sub_resource type="Resource" id="clock_end_2"]
+script = ExtResource("Repeat")
+On = 2
+Times = 3
+Parts = [SubResource("clock_end_2_part_0")]
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 240
+Leaves = PackedStringArray("gate")
+AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1"), SubResource("clock_end_2")]
+
+[resource]
+script = ExtResource("1")
+Id = "toll_king"
+DisplayName = "The King of Here"
+FootprintCells = Vector2i(2, 2)
+Danger = 2
+Description = "A king on a very high chair, twelve subjects, and a store. His kingdom is this Glade."
+Sign = ExtResource("trumpet")
+Prop = ExtResource("toll_throne_prop")
+ClockText = "He declares war: his people stand in your lane for {Clock.AtEnd.1.WeatherCycles} Weather cycle and attack whoever comes near. {Clock.AtEnd.2.Parts.0.Count} more join him after each of the next {Clock.AtEnd.2.Times} Storms."
+AtOpen = [SubResource("open_0"), SubResource("open_1")]
+Choices = [SubResource("recognise"), SubResource("feed"), SubResource("toll"), SubResource("gate")]
+Clock = SubResource("clock")

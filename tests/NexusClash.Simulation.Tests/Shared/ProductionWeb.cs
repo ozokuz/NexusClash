@@ -25,13 +25,12 @@ internal sealed class ProductionWeb
     /// <param name="raw">The Raw resources of the world.</param>
     /// <param name="bought">The Goods it buys.</param>
     /// <param name="isOpen">Which buildings and recipes count; all of them when null.</param>
-    /// <param name="found">Buildings that nobody places but that may stand in a Glade.</param>
-    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought, Func<DefinitionId, bool>? isOpen = null, IEnumerable<DefinitionId>? found = null)
+    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought, Func<DefinitionId, bool>? isOpen = null)
     {
         _definitions = definitions;
         _mode = mode;
         _isOpen = isOpen ?? (_ => true);
-        _buildings = [.. faction.Buildings.Union(mode.Buildings).Union(found ?? [])];
+        _buildings = [.. faction.Buildings.Union(mode.Buildings)];
         _raw = [.. raw];
         _goods = [.. _raw, .. bought];
         int before;
@@ -54,6 +53,10 @@ internal sealed class ProductionWeb
 
     /// <summary>The recipes that can run.</summary>
     public IEnumerable<DefinitionId> Runnable => Recipes.Where(CanRun).Select(recipe => recipe.Id);
+
+    /// <summary>The recipes that could run in <paramref name="buildings"/> that a Side is given, such as in a Glade, and so never pays for.</summary>
+    public IEnumerable<DefinitionId> RunnableIn(IEnumerable<DefinitionId> buildings) =>
+        buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.IsPartOf(_mode) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0).Select(recipe => recipe.Id);
 
     /// <summary>
     /// The buildings and recipes that need a Good nothing here makes. A recipe that takes another world's Raw

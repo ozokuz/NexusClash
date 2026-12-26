@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/still_air.tres" id="still_air"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Weaver/weaver_web_prop.tscn" id="weaver_web_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayWinnerDefinition.cs" id="PayWinner"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "weaver"
+From = 0
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="cut_effect_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="cut_effect_1"]
+script = ExtResource("PayWinner")
+Credits = 60
+
+[sub_resource type="Resource" id="cut"]
+script = ExtResource("choice")
+Id = "cut"
+DisplayName = "Cut two loose"
+Description = "One has an idea worth {Effects.0.Claims} Claim, the other pays you {Effects.1.Credits} Credits."
+Crew = 0
+Effects = [SubResource("cut_effect_0"), SubResource("cut_effect_1")]
+
+[sub_resource type="Resource" id="feed_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 10
+
+[sub_resource type="Resource" id="feed_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"medicine": 12})
+
+[sub_resource type="Resource" id="feed"]
+script = ExtResource("choice")
+Id = "feed"
+DisplayName = "Feed her"
+Description = "She lets one go, who knows where {Effects.0.Goods.medicine} Medicine lies."
+Crew = 0
+Price = [SubResource("feed_price_0")]
+Effects = [SubResource("feed_effect_0")]
+
+[sub_resource type="Resource" id="grab_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 20, "tools": 6})
+
+[sub_resource type="Resource" id="grab_effect_1_task"]
+script = ExtResource("task")
+Kind = 5
+At = 3
+Whose = 0
+Radius = 1.5
+Seconds = 60
+ComesBack = true
+
+[sub_resource type="Resource" id="grab_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("grab_effect_1_task")
+
+[sub_resource type="Resource" id="grab"]
+script = ExtResource("choice")
+Id = "grab"
+DisplayName = "Take the wagon"
+Description = "{Effects.0.Goods.cloth} Cloth and {Effects.0.Goods.tools} Tools. She wakes and follows you: one of your buildings stands still for {Effects.1.Task.Seconds} seconds."
+Crew = 0
+Effects = [SubResource("grab_effect_0"), SubResource("grab_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "weaver"
+DisplayName = "The Weaver Overhead"
+FootprintCells = Vector2i(6, 3)
+Danger = 2
+Description = "A web as wide as a house, a wagon that never arrived, and three cocoons with boots sticking out. The boots move."
+Sign = ExtResource("still_air")
+Prop = ExtResource("weaver_web_prop")
+AtOpen = [SubResource("open_0")]
+Choices = [SubResource("cut"), SubResource("feed"), SubResource("grab")]

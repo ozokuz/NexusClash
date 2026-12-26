@@ -328,6 +328,9 @@ public static class OrderRejectionText
             OrderRejection.NotCalled => "That Glade isn't called now",
             OrderRejection.NeedsBothCamps => "Both of you need a finished Camp in that Glade",
             OrderRejection.CannotBeShared => "That can't be shared",
+            OrderRejection.BurdenTaken => "Somebody else has it",
+            OrderRejection.NeedsSecondLane => "Cut a second lane into the Glade first",
+            OrderRejection.NeedsFighters => "Select fighters to send first",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

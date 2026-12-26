@@ -6,8 +6,6 @@ namespace NexusClash.Simulation.Events;
 /// <summary>What the Quiet Glades ask for (Match.QuietGlades.cs). Each effect says what it means.</summary>
 internal partial interface IEventHost
 {
-    void PlayCardFor(ContestResult result, PlayCardFor play);
-
     void ClearMiddle(ContestResult result);
 
     void Deliver(ContestResult result, DeliverGoods goods);

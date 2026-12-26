@@ -15,6 +15,15 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/unfinished_bridge_long.tres" id="unfinished_bridge_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/salt_crust.tres" id="salt_crust"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/old_wall.tres" id="old_wall"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_mother_long.tres" id="lamp_mother_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/weaver_long.tres" id="weaver_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/old_foundry_long.tres" id="old_foundry_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/penned_storm_long.tres" id="penned_storm_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/roll_call_long.tres" id="roll_call_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/mushroom_choir_long.tres" id="mushroom_choir_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/toll_king_long.tres" id="toll_king_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/answering_well_long.tres" id="answering_well_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/courier_ship_long.tres" id="courier_ship_long"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -60,6 +69,29 @@ Ring = 3
 Few = 1
 Many = 3
 
+[sub_resource type="Resource" id="places_2"]
+script = ExtResource("places")
+Use = "perilous_glade_near"
+Sharing = 1
+Sets = 1
+LeastSets = 1
+Cells = 14
+ClearCells = 2
+UnfairPerMille = 150
+LeastWayPerMille = 300
+MostWayPerMille = 700
+LeastSpacing = 20
+IsClosed = true
+
+[sub_resource type="Resource" id="set_2"]
+script = ExtResource("set")
+Danger = 2
+Places = SubResource("places_2")
+Ring = 3
+Few = 1
+Many = 2
+LeastOpenSeconds = 120
+
 [sub_resource type="Resource" id="answer"]
 script = ExtResource("answer")
 Building = "camp"
@@ -68,9 +100,9 @@ StandsSeconds = 60
 
 [resource]
 script = ExtResource("1")
-Sets = [SubResource("set_0"), SubResource("set_1")]
+Sets = [SubResource("set_2"), SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall")]
-Catalogue = [ExtResource("warm_stove_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long"), ExtResource("quiet_herd_long"), ExtResource("star_floor_long"), ExtResource("orchard_long"), ExtResource("unfinished_bridge_long")]
+Catalogue = [ExtResource("warm_stove_long"), ExtResource("lamp_mother_long"), ExtResource("weaver_long"), ExtResource("old_foundry_long"), ExtResource("penned_storm_long"), ExtResource("roll_call_long"), ExtResource("mushroom_choir_long"), ExtResource("toll_king_long"), ExtResource("answering_well_long"), ExtResource("courier_ship_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long"), ExtResource("quiet_herd_long"), ExtResource("star_floor_long"), ExtResource("orchard_long"), ExtResource("unfinished_bridge_long")]
 ListenSeconds = 30
 NameGood = "instruments"
 NameAmount = 5

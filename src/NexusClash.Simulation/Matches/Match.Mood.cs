@@ -156,6 +156,12 @@ public sealed partial class Match
             }
         }
 
+        int thanks = _gladeThanks.Count == 0 ? 0 : ThanksOf(side);
+        if (thanks > 0)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Thanks, thanks));
+        }
+
         int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
         bool isBest = (hasMore || hasAll) && missing == 0 && mood.LeftOutside == 0;
         if (isBest && !hasMore)
@@ -165,7 +171,7 @@ public sealed partial class Match
 
         causes.Sort((a, b) => a.Steps != b.Steps ? a.Steps.CompareTo(b.Steps) : a.Kind.CompareTo(b.Kind));
         int lost = rules.LossesPerStep > 0 ? losses / rules.LossesPerStep : 0;
-        return ((int)(isBest ? MoodStep.Best : MoodStep.Normal) - missing - lost, causes);
+        return (SimMath.Min((int)MoodStep.Best, (int)(isBest ? MoodStep.Best : MoodStep.Normal) - missing - lost + thanks), causes);
     }
 
     /// <summary>Counts comforts against what people expect; true when they have one more than that. A habit or an empty row that is missing isn't counted again as a comfort too few.</summary>

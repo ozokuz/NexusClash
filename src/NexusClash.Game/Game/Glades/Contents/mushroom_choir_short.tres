@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/tune.tres" id="tune"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/mushroom_choir_prop.tscn" id="mushroom_choir_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayWinnerDefinition.cs" id="PayWinner"]
+
+[sub_resource type="Resource" id="herbs_price_0"]
+script = ExtResource("price")
+Good = "clothes"
+Amount = 3
+OtherwiseGood = "fibre"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="herbs_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"herbs": 30})
+
+[sub_resource type="Resource" id="herbs"]
+script = ExtResource("choice")
+Id = "herbs"
+DisplayName = "Stuff your ears"
+Description = "{Effects.0.Goods.herbs} Herbs, half of what is there."
+Crew = 0
+Price = [SubResource("herbs_price_0")]
+Times = 2
+Effects = [SubResource("herbs_effect_0")]
+
+[sub_resource type="Resource" id="teach_price_0"]
+script = ExtResource("price")
+Good = "instruments"
+Amount = 3
+OtherwiseGood = "planks"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="teach_effect_0"]
+script = ExtResource("HoldUpBuildings")
+Whose = 3
+Count = 1
+Seconds = 90
+
+[sub_resource type="Resource" id="teach"]
+script = ExtResource("choice")
+Id = "teach"
+DisplayName = "Teach them a new song"
+Description = "They sing to your nearest rival: one of their buildings stands still for {Effects.0.Seconds} seconds."
+Crew = 0
+Price = [SubResource("teach_price_0")]
+Effects = [SubResource("teach_effect_0")]
+
+[sub_resource type="Resource" id="burn_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 10
+OtherwiseGood = "wood"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="burn_effect_0"]
+script = ExtResource("PayWinner")
+Credits = 150
+
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("choice")
+Id = "burn"
+DisplayName = "Burn it"
+Description = "It is safe for good, and whoever slept there pays you {Effects.0.Credits} Credits."
+Crew = 0
+Price = [SubResource("burn_price_0")]
+Effects = [SubResource("burn_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "mushroom_choir"
+DisplayName = "The Mushroom Choir"
+FootprintCells = Vector2i(4, 3)
+Danger = 2
+Description = "A ring of tall mushrooms that sing in four voices. Everybody who hears the second verse falls asleep."
+Sign = ExtResource("tune")
+Prop = ExtResource("mushroom_choir_prop")
+Choices = [SubResource("herbs"), SubResource("teach"), SubResource("burn")]

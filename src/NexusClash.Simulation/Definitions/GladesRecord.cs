@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 
@@ -58,6 +59,31 @@ public sealed record GladesRecord
     /// <summary>The card <paramref name="id"/> that a Choice plays; null when none does.</summary>
     public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards).FirstOrDefault(card => card.Id == id);
 
+    /// <summary>The least time it takes to get into a Glade as dangerous as <paramref name="danger"/>, in seconds.</summary>
+    public int LeastOpenSecondsOf(GladeDanger danger) => Sets.Where(set => set.Danger == danger).Select(set => set.LeastOpenSeconds).DefaultIfEmpty().Max();
+
+    /// <summary>
+    /// The same without what makes no sense in <paramref name="economy"/>, such as Claims where nobody needs any: that falls away from what a Choice brings and from what a clock does, then each Choice that brings
+    /// nothing any more, and then each Glade no crew can answer.
+    /// </summary>
+    internal GladesRecord For(EconomyRecord economy)
+    {
+        ValueList<EventEffect> Suited(ValueList<EventEffect> effects) => [.. effects.Where(effect => effect.WithParts().All(part => part.Suits(economy)))];
+        GladeRecord Trimmed(GladeRecord glade)
+        {
+            ValueList<GladeChoiceRecord> choices = [.. glade.Choices.Select(choice => (Was: choice, Now: choice with { Effects = Suited(choice.Effects) }))
+                .Where(each => each.Was.Effects.Count == 0 || each.Now.Effects.Count > 0).Select(each => each.Now)];
+            return glade with
+            {
+                Choices = choices,
+                AtOpen = Suited(glade.AtOpen),
+                Clock = glade.Clock is GladeClockRecord clock ? clock with { AtEnd = Suited(clock.AtEnd), Leaves = [.. clock.Leaves.Where(left => choices.Any(choice => choice.Id == left))] } : null,
+            };
+        }
+
+        return this with { Catalogue = [.. Catalogue.Select(Trimmed).Where(glade => glade.Choices.Any(choice => choice.IsPeaceful))] };
+    }
+
     /// <summary>The same with as many Glades as <paramref name="amount"/> says; null for none.</summary>
     public GladesRecord? With(GladeAmount amount) => amount switch
     {
@@ -91,6 +117,9 @@ public sealed record GladeSetRecord
 
     /// <summary>See <see cref="Few"/>.</summary>
     public int Many { get; init; }
+
+    /// <summary>How long it takes at least to get in by whatever way, in seconds: time for whoever lives beside it to see it and come.</summary>
+    public int LeastOpenSeconds { get; init; }
 
     internal GladeSetRecord? With(int sets) => sets < 1 ? null : this with { Places = Places with { Sets = sets, LeastSets = SimMath.Min(Places.LeastSets, sets) } };
 }

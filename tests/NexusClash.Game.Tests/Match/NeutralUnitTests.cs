@@ -70,7 +70,7 @@ public sealed class NeutralUnitTests
         AssertThat(input.Selection.CanTakeOrders).IsFalse();
         SelectionPanelView card = nav.Hud!.SelectionView;
         card.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
-        AssertThat(card.DetailsLabel.Text).IsEqual(StatusText.Goal(NeutralGoalKind.Stand));
+        AssertThat(card.DetailsLabel.Text).EndsWith(StatusText.Goal(NeutralGoalKind.Stand));
 
         input.Selection.ToggleUnit(own);
         AssertThat(input.Selection.SelectedUnits).ContainsExactly(own);

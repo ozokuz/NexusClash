@@ -33,26 +33,6 @@ public sealed partial class Match
 
     void IEventHost.KnowStorms(SideId side, int storms) => _stormReaders.Add(new StormReader(side, storms));
 
-    /// <summary>The card <paramref name="id"/> of a Choice, which is known like those of Map events from then on; null when none plays it.</summary>
-    private CardRecord? GladeCard(DefinitionId id)
-    {
-        CardRecord? card = GladeRules?.FindCard(id);
-        if (card != null)
-        {
-            _eventCards.Add(id, card);
-        }
-
-        return card;
-    }
-
-    void IEventHost.PlayCardFor(ContestResult result, PlayCardFor play)
-    {
-        foreach (SideId side in result.Winners)
-        {
-            PutInPlay(play.Card, new CardTarget(Side: side));
-        }
-    }
-
     void IEventHost.ClearMiddle(ContestResult result)
     {
         if (result.Glade is GladeState { HasCentre: true } glade)

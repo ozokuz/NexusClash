@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Roads;
@@ -11,6 +12,8 @@ namespace NexusClash.Simulation.Events.Effects;
 /// <param name="Gate">A building of the winner across the way, on the side away from its HQ; null for none.</param>
 public sealed record OpenWay(RoadKind Road, int Beyond, DefinitionId? Gate) : EventEffect
 {
+    internal override IEnumerable<DefinitionId> Buildings => Gate is DefinitionId gate ? [gate] : [];
+
     internal override void Apply(IEventHost host, ContestResult result)
     {
         if (result.Winners.Any())

@@ -8,7 +8,10 @@ public sealed record OpenGate(int Seconds) : GladeOpening
     internal override void Work(IGladeHost host, GladeState glade, GladeLane lane, int workers)
     {
         lane.Work += workers;
-        if (lane.Work >= Seconds * TickRate.TicksPerSecond)
+
+        // Only the first time warns whoever lives beside it; a Glade that was open before is no news to them.
+        int least = glade.IsOpen ? 0 : host.LeastTicksToOpen(glade) * host.MostAtLane;
+        if (lane.Work >= SimMath.Max(Seconds * TickRate.TicksPerSecond, least))
         {
             lane.Next = lane.Cells.Count;
             host.OpenGate(glade, lane.Side);

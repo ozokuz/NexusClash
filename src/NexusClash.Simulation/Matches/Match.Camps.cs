@@ -62,7 +62,8 @@ public sealed partial class Match
         }
 
         GladeCamp camp = glade.CampAt(order.Target)!;
-        rejection = !building!.IsOperational ? OrderRejection.NotOperational
+        rejection = !choice.IsPeaceful ? OrderRejection.InvalidOrder
+            : !building!.IsOperational ? OrderRejection.NotOperational
             : camp.Choice == choice.Id ? OrderRejection.AlreadySet
             : CheckChoice(glade, choice, issuer);
         if (rejection == OrderRejection.None)
@@ -77,6 +78,7 @@ public sealed partial class Match
     internal OrderRejection CheckChoice(GladeState glade, GladeChoiceRecord choice, SideId side) =>
         !CanStillChoose(glade, choice.Id) ? OrderRejection.ChoiceGone
         : choice.TalksTo is DefinitionId people && _gladeGrudges.Exists(grudge => grudge.Side == side && grudge.People == people) ? OrderRejection.TheyWontTalk
+        : choice.NeedsSecondLane && !HasSecondLane(glade) ? OrderRejection.NeedsSecondLane
         : OrderRejection.None;
 
     /// <summary>Sets what <paramref name="camp"/> is for. A partner goes on alone, and what the new Choice doesn't need can be fetched again.</summary>
@@ -158,15 +160,40 @@ public sealed partial class Match
 
             int crew = CrewAt(camp) + (partner == null ? 0 : CrewAt(partner));
             int least = SimMath.Max(1, choice.Crew);
+            if (crew < least && choice.KeepsCrew && camp.Work > 0)
+            {
+                Fill(camp, partner, 0);
+                SizeTraysOf(camp, partner);
+            }
+
             if (crew < least)
             {
                 Sink(camp, partner);
                 continue;
             }
 
+            if (choice.MostCrew > 0 && crew > choice.MostCrew)
+            {
+                HurtCrewOf(camp, choice.MostCrew);
+                crew = choice.MostCrew;
+            }
+
+            if (choice.NeedsStillness && camp.Work > 0 && glade.ClockEndsAt != null && IsAnybodyMovingIn(glade))
+            {
+                Fill(camp, partner, 0);
+                glade.ClockEndsAt = _tick;
+                return;
+            }
+
+            if (!IsRightWeather(choice))
+            {
+                camp.LeftAt = _tick;
+                continue;
+            }
+
             GoOnFromOther(glade, camp, partner);
             int total = WorkOf(choice);
-            int next = SimMath.Min(total, camp.Work + (WorkPerTick * SimMath.Min(crew, SimMath.Max(least, GladeRules!.Camp!.MostAtWork)) / least));
+            int next = SimMath.Min(total, camp.Work + (WorkPerTick * SimMath.Min(crew, choice.KeepsCrew ? least : SimMath.Max(least, GladeRules!.Camp!.MostAtWork)) / least));
             Fill(camp, partner, TryPayUpTo(choice, camp, partner, next, total, out bool hasPaid) ? next : camp.Work);
             if (hasPaid)
             {
@@ -174,7 +201,7 @@ public sealed partial class Match
                 SizeTraysOf(camp, partner);
             }
 
-            if (camp.Work >= total)
+            if (camp.Work >= total && !choice.HoldsToClock)
             {
                 AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner == null ? null : _buildingsById[partner.Building].Side);
                 if (!glade.IsOver)
@@ -291,7 +318,12 @@ public sealed partial class Match
     {
         foreach (GladeCamp camp in glade.Camps)
         {
-            BuildingState building = _buildingsById[camp.Building];
+            if (!_buildingsById.TryGetValue(camp.Building, out BuildingState? building) || !building.IsAlive)
+            {
+                // The answer took it as well.
+                continue;
+            }
+
             ChooseAt(glade, camp, null);
             foreach (UnitState unit in UnitsInsideOf(building.Id))
             {

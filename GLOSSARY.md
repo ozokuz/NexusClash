@@ -1246,6 +1246,18 @@ _Avoid_: Option, reward
 The one Worker with a loaded cart that a **Side** sends to a called **Glade** in **Short Economy**. It can't be attacked. The first to arrive opens the Glade, and they choose in the order they came, with what is on the cart.
 _Avoid_: Expedition, scout
 
+**Clock**:
+How long an open **Perilous** **Glade** waits for an answer, and what happens then. The card says both from the start. It is about whoever lives nearest, no matter who opened the Glade.
+_Avoid_: Timer, countdown, trap
+
+**Creature**:
+A **Neutral** **Unit** that belongs to a **Glade**, such as the Lamp Mother. It does one thing at a time, which its tooltip tells in two sentences, and walks, is seen and is hit like any other Unit.
+_Avoid_: Monster, boss, mob
+
+**Burden**:
+One large thing out of a **Glade** that a single **Unit** carries home slowly, such as an egg or an engine. It is no **Good** until it is home. When its carrier falls or is sent elsewhere it lies there, and anybody may pick it up.
+_Avoid_: Loot, treasure, item
+
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.
 _Avoid_: Terrace, tier, layer

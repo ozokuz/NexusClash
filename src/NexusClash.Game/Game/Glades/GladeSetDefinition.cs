@@ -23,6 +23,9 @@ public sealed partial class GladeSetDefinition : Resource
     /// <summary>The same with many.</summary>
     [Export] public int Many { get; set; }
 
+    /// <summary>How long it takes at least to get in by whatever way, in seconds.</summary>
+    [Export] public int LeastOpenSeconds { get; set; }
+
     public GladeSetRecord ToRecord() => new()
     {
         Danger = Danger,
@@ -30,5 +33,6 @@ public sealed partial class GladeSetDefinition : Resource
         Ring = Ring,
         Few = Few,
         Many = Many,
+        LeastOpenSeconds = LeastOpenSeconds,
     };
 }

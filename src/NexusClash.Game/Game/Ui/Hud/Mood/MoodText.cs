@@ -32,6 +32,7 @@ public static class MoodText
             MoodCauseKind.LeftOutside => cause.Amount == 1 ? "The last Storm caught somebody outside" : $"The last Storm caught {cause.Amount} {(config.MoodOf(side) is { Comforts.Length: 0 } ? config.PeopleOf(side) : "people")} outside",
             MoodCauseKind.NeedMissing when config.NeedOf(side, cause.Wants) is { MissingText.Length: > 0 } need => Filled(need.MissingText, cause.Amount, cause.OutOf),
             MoodCauseKind.NeedMissing => $"{(good.Length > 0 ? good : cause.Wants)} for only {cause.Amount} of {cause.OutOf}",
+            MoodCauseKind.Thanks => "People are glad of what you did in a Glade",
             MoodCauseKind.Guest => $"{(cause.Good is DefinitionId guest ? config.FindGuest(guest)?.GuestName : null) ?? "Somebody"} complains on the steps of the HQ until you finish one more home",
             MoodCauseKind.Baths => $"Hot baths for {cause.Amount} of {cause.OutOf} people, which count as a comfort",
             MoodCauseKind.AllCaredFor => $"{config.PeopleOf(side)} have all they need",

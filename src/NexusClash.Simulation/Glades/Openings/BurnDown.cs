@@ -13,7 +13,7 @@ public sealed record BurnDown(int LightSeconds, int BurnSeconds, int LeavesPerMi
     internal override void Work(IGladeHost host, GladeState glade, GladeLane lane, int workers)
     {
         lane.Work++;
-        if (lane.Work < LightSeconds * TickRate.TicksPerSecond || lane.Front is not int front)
+        if (lane.Work < SimMath.Max(LightSeconds * TickRate.TicksPerSecond, host.LeastTicksToOpen(glade)) || lane.Front is not int front)
         {
             return;
         }

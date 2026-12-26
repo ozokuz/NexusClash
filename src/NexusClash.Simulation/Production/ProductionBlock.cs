@@ -41,4 +41,7 @@ public enum ProductionBlock
 
     /// <summary>Everybody inside rests after a long shift; a running cycle keeps its progress.</summary>
     CrewResting = 48,
+
+    /// <summary>Something out of a Glade stands in its door or keeps its crew. It keeps its progress.</summary>
+    HeldUp = 113,
 }
