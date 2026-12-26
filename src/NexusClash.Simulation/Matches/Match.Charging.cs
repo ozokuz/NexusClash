@@ -61,7 +61,10 @@ public sealed partial class Match
 
     /// <summary>True for a Unit that goes to charge as soon as its hands are free, so nobody gives it a new load.</summary>
     private bool IsAboutToCharge(UnitState unit) => unit.Battery is { AutoCharge: true, GoesOn: false, Trouble: ChargeTrouble.None or ChargeTrouble.TooFar } battery
-        && battery.Charge <= ShareOf(battery, Mode.Batteries!.LowPerMille);
+        && battery.Charge <= LowOf(unit, battery, Mode.Batteries!);
+
+    /// <summary>How little charge sends <paramref name="unit"/> to a station: one that is slow, as it is hurt or its Side in a bad mood, goes sooner.</summary>
+    private int LowOf(UnitState unit, BatteryState battery, BatteriesRecord rules) => (int)(ShareOf(battery, rules.LowPerMille) / WalkShareOf(unit));
 
     private static int ShareOf(BatteryState battery, int perMille) => (int)((long)battery.Full * perMille / 1000);
 
@@ -91,7 +94,7 @@ public sealed partial class Match
 
     private void LookAfterBattery(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        if (battery.Charge > ShareOf(battery, rules.LowPerMille))
+        if (battery.Charge > LowOf(unit, battery, rules))
         {
             battery.Trouble = ChargeTrouble.None;
             battery.HasWarned = false;
@@ -161,7 +164,7 @@ public sealed partial class Match
         const float darkSeconds = 100000f;
         const float farSeconds = 10000f;
         (found, point, path) = (null, unit.Position, null);
-        float speed = unit.Speed * OffRoadSpeedOf(unit.Side);
+        float speed = unit.Speed * OffRoadSpeedOf(unit.Side) * WalkShareOf(unit);
         float left = battery.SecondsLeft / (unit.Gathering is { HasCargo: true } ? rules.LoadFactor : 1);
         _chargers.Clear();
         foreach (BuildingState building in _buildings)

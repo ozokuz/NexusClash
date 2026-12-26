@@ -53,6 +53,9 @@ public static class TickEventCodec
         UnitsSeized = 86,
         UnitsGoOn = 87,
         EnemySighted = 88,
+        OfferMade = 92,
+        OfferEnded = 93,
+        DealEnded = 94,
         AirLow = 96,
         OutOfAir = 97,
         NetworkBurnedOut = 98,
@@ -153,6 +156,21 @@ public static class TickEventCodec
             case PeopleJoined joined:
                 writer.Write(joined.From);
                 writer.Write(joined.Count);
+                break;
+            case OfferMade made:
+                writer.Write(made.Offer);
+                writer.Write(made.From);
+                break;
+            case OfferEnded ended:
+                writer.Write(ended.Offer);
+                writer.Write(ended.Other);
+                writer.Write((byte)ended.End);
+                break;
+            case DealEnded over:
+                writer.Write(over.Deal);
+                writer.Write(over.Other);
+                writer.Write((byte)over.End);
+                writer.Write(over.By);
                 break;
             case StormPassed passed:
                 writer.Write(passed.Number);
@@ -307,6 +325,9 @@ public static class TickEventCodec
             Kind.UnitsSeized => new UnitsSeized(tick, side, position, reader.ReadInt32()),
             Kind.UnitsGoOn => new UnitsGoOn(tick, side, position, reader.ReadInt32()),
             Kind.PeopleJoined => new PeopleJoined(tick, side, position, reader.ReadSide(), reader.ReadInt32()),
+            Kind.OfferMade => new OfferMade(tick, side, position, reader.ReadEntityId(), reader.ReadOptionalSide()),
+            Kind.OfferEnded => new OfferEnded(tick, side, position, reader.ReadEntityId(), reader.ReadSide(), reader.ReadEnum<Offers.OfferEnd>()),
+            Kind.DealEnded => new DealEnded(tick, side, position, reader.ReadEntityId(), reader.ReadSide(), reader.ReadEnum<Offers.DealEnd>(), reader.ReadOptionalSide()),
             Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
             Kind.EnemySighted => new EnemySighted(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
@@ -360,6 +381,9 @@ public static class TickEventCodec
         PeopleJoined => Kind.PeopleJoined,
         UnitsSeized => Kind.UnitsSeized,
         UnitsGoOn => Kind.UnitsGoOn,
+        OfferMade => Kind.OfferMade,
+        OfferEnded => Kind.OfferEnded,
+        DealEnded => Kind.DealEnded,
         TierUpgradeBegan => Kind.TierUpgradeBegan,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,

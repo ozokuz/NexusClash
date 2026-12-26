@@ -45,6 +45,25 @@ public sealed partial class Match
     /// <summary>True where <paramref name="side"/>'s people can breathe; everywhere in a world with air.</summary>
     internal bool HasAirAt(Vector3 place, SideId side) => Environment.Air is not AirRecord air || IsCovered(air.Kind, place, side);
 
+    /// <summary>True where <paramref name="unit"/> can breathe: in the air of its Team, and of whoever lets it through for a deal or as a guest.</summary>
+    private bool HasAirFor(UnitState unit, Vector3 place)
+    {
+        if (HasAirAt(place, unit.Side))
+        {
+            return true;
+        }
+
+        for (int i = 0; HasDealings && i < _sides.Count; i++)
+        {
+            if (!AreAllies(unit.Side, _sides[i]) && HasSafePassage(unit, _sides[i]) && HasAirAt(place, _sides[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void FillTank(UnitState unit)
     {
         if (unit.Air is AirState air)
@@ -64,7 +83,7 @@ public sealed partial class Match
         }
 
         AirRecord rules = Environment.Air!;
-        if (HasAirAt(unit.Position, unit.Side))
+        if (HasAirFor(unit, unit.Position))
         {
             air.Left += SimMath.Max(1, air.Full / SimMath.Max(1, TicksIn(rules.FillSeconds)));
             air.Breathe(unit.Position);
@@ -110,7 +129,7 @@ public sealed partial class Match
             case AirPhase.Filling when air.Left >= air.Full:
                 air.Leave();
                 break;
-            case AirPhase.Filling when !HasAirAt(unit.Position, unit.Side):
+            case AirPhase.Filling when !HasAirFor(unit, unit.Position):
                 air.Phase = AirPhase.GoingBack;
                 break;
         }
@@ -126,7 +145,7 @@ public sealed partial class Match
         }
 
         int spare = Environment.Air!.SpareSeconds;
-        if (HasAirAt(unit.Position, unit.Side) || air.SecondsLeft > SecondsToWalk(unit, air.WayBack) + spare || HeadsForAir(unit, air)
+        if (HasAirFor(unit, unit.Position) || air.SecondsLeft > SecondsToWalk(unit, air.WayBack) + spare || HeadsForAir(unit, air)
             || (air.Trouble != AirTrouble.None && (_tick + unit.Id.Value) % TickRate.TicksPerSecond != 0) || _airLooksLeft <= 0)
         {
             return;
@@ -170,7 +189,7 @@ public sealed partial class Match
 
     private void TickGoingBack(UnitState unit, AirState air)
     {
-        if (HasAirAt(unit.Position, unit.Side))
+        if (HasAirFor(unit, unit.Position))
         {
             air.Phase = AirPhase.Filling;
             air.Source = EntityId.None;
@@ -178,7 +197,7 @@ public sealed partial class Match
             return;
         }
 
-        if (_buildingsById.TryGetValue(air.Source, out BuildingState? source) && AirReachOf(source, unit.Side) > 0f)
+        if (_buildingsById.TryGetValue(air.Source, out BuildingState? source) && AirReachFor(unit, source) > 0f)
         {
             if (!TryKeepWalkingTo(unit, source))
             {
@@ -223,12 +242,12 @@ public sealed partial class Match
         air.Trouble = trouble;
     }
 
-    private float SecondsToWalk(UnitState unit, float metres) => metres / SimMath.Max(0.1f, unit.Speed * OffRoadPaceOf(unit) * HurtPaceOf(unit));
+    private float SecondsToWalk(UnitState unit, float metres) => metres / SimMath.Max(0.1f, unit.Speed * OffRoadPaceOf(unit) * WalkShareOf(unit));
 
     /// <summary>True for one that is on its way to somewhere it can breathe, or into a building, and gets there before its tank is empty: it needn't turn round for air.</summary>
     private bool HeadsForAir(UnitState unit, AirState air)
     {
-        if (!unit.Mover.IsMoving || !(!unit.Crewing.IsNone || unit.Refuge is { Building.IsNone: false } || IsOnWayToBed(unit) || HasAirAt(unit.Mover.Destination, unit.Side)))
+        if (!unit.Mover.IsMoving || !(!unit.Crewing.IsNone || unit.Refuge is { Building.IsNone: false } || IsOnWayToBed(unit) || HasAirFor(unit, unit.Mover.Destination)))
         {
             return false;
         }
@@ -264,6 +283,10 @@ public sealed partial class Match
         return reach;
     }
 
+    /// <summary><see cref="AirReachOf"/> for one Unit, which may also breathe where another Side lets it through.</summary>
+    private float AirReachFor(UnitState unit, BuildingState building) =>
+        AirReachOf(building, !AreAllies(unit.Side, building.Side) && HasSafePassage(unit, building.Side) ? building.Side : unit.Side);
+
     /// <summary>Where <paramref name="unit"/> is back in air soonest, and how far it is there, to the edge of that air.</summary>
     private AirTrouble FindAir(UnitState unit, out BuildingState? source, out Vector3 point, out Vector3[]? path, out float metres)
     {
@@ -271,7 +294,7 @@ public sealed partial class Match
         _airSources.Clear();
         foreach (BuildingState building in _buildings)
         {
-            if (AirReachOf(building, unit.Side) is > 0f and float reach)
+            if (AirReachFor(unit, building) is > 0f and float reach)
             {
                 // It gives none to higher ground, so from up there all of the way counts.
                 reach = GroundHeightAt(unit.Position) > GroundHeightAt(building.Position) + 1f ? 0f : reach;

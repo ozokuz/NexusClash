@@ -44,6 +44,11 @@ public static class OrderCodec
         {
             writer.Write(order.Price.Hundredths);
         }
+
+        if (order.Kind.HasOffer())
+        {
+            Offers.OfferTerms.Walk(new PacketWritingWalker(writer), order.Offer ?? throw new System.ArgumentException("The order has no offer.", nameof(order)));
+        }
     }
 
     public static TaggedOrder Read(PacketReader reader)
@@ -67,6 +72,7 @@ public static class OrderCodec
             Definition = definition,
             Placement = placement,
             Price = kind.HasPrice() ? new Credits(reader.ReadInt64()) : default,
+            Offer = kind.HasOffer() ? Offers.OfferTerms.Walk(new PacketReadingWalker(reader), null) : null,
         });
     }
 }

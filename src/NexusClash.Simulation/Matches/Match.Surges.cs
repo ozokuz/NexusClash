@@ -66,6 +66,25 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True while a Storm is on that burns out something of <paramref name="side"/>'s, should its power stay on.</summary>
+    internal bool CanBurnOut(SideId side)
+    {
+        if (!IsOverloading || SurgeOf(StormNow) is not HazardRecord hazard)
+        {
+            return false;
+        }
+
+        foreach (PowerIsland island in PowerNetworkOf(side).Islands)
+        {
+            if (WeakestOf(side, island, hazard) != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>What of a running <paramref name="island"/> burns out first: the Pylon, Generator or Accumulator in the open with the fewest HP, never an HQ; null when it stands still or nothing is in the open.</summary>
     private BuildingState? WeakestOf(SideId side, PowerIsland island, HazardRecord hazard)
     {

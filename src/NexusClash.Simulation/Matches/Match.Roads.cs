@@ -73,7 +73,7 @@ public sealed partial class Match
     /// <summary>The way <paramref name="unit"/> walks: over roads where that is quicker.</summary>
     internal Vector3[] FindPath(UnitState unit, Vector3 from, Vector3 to)
     {
-        ushort closed = ClosedTo(unit.Side);
+        ushort closed = ClosedTo(unit);
         Vector3[] direct = FindPath(from, to, closed);
         if (_roads is not { Count: > 0 } roads || direct.Length == 0)
         {
@@ -83,7 +83,7 @@ public sealed partial class Match
         float offRoad = OffRoadSpeedOf(unit.Side);
         Vector3 end = direct[^1];
         float time = WalkTime(unit.Side, from, direct);
-        IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad, ShutCellsFor(unit.Side));
+        IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad, ShutCellsFor(closed));
         if (over.Count < 2)
         {
             return direct;

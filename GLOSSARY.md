@@ -1301,6 +1301,26 @@ _Avoid_: Alarm, siren, **Closing Bell** (that ends a Short Economy match)
 A bare pole that takes the strikes of Lightning meant for lower things around it, and takes no harm.
 _Avoid_: Pylon, antenna, conductor
 
+## Trade between Sides
+
+Terms of Long Combined. What Short Economy trades is under **Market**.
+
+**Offer**:
+This for that, so many times, from one **Side** to another, with yes or no as the only answers and a minute to give one. It can hold **Goods**, or places in a **Shelter** during an **Omen**. It says who bears it when Goods are lost on the way.
+_Avoid_: Bid, contract, treaty, proposal
+
+**Deal**:
+An **Offer** about **Goods** that got its yes. The **Carts** of one **Side** drive for it, round after round, until both have what was agreed or it is called off.
+_Avoid_: Trade route, **Contract** (that is a Short Economy job), alliance
+
+**Market Post**:
+The building of Long Combined where two **Sides** give **Goods** for Goods. The part of its owner waits on the counter until the **Carts** of the other bring theirs, and a flag shows who comes there. Goods can be given away without one.
+_Avoid_: Market (that is Short Economy's), shop, trading post
+
+**Lodging**:
+Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home.
+_Avoid_: **Guest** (that is a player who joined a **Host**), asylum, garrison
+
 ## Simulation
 
 Terms for how the game runs a match. They name code, so they keep their code spelling.

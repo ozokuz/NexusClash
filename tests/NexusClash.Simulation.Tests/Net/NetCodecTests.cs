@@ -8,6 +8,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
@@ -67,6 +68,9 @@ public sealed class NetCodecTests
             new GoodsStolen(12, SideId.Orange, Vector3.UnitZ, new EntityId(16), new DefinitionId("wood"), 8),
             new RobberyStarted(12, SideId.Orange, Vector3.UnitZ, new EntityId(16)),
             new AbilityBlast(12, SideId.Orange, Vector3.UnitZ, new EntityId(15), Vector3.One, 1.5f),
+            new OfferMade(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), null),
+            new OfferEnded(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), SideId.Cyan, OfferEnd.Lapsed),
+            new DealEnded(14, SideId.Orange, Vector3.UnitZ, new EntityId(18), SideId.Cyan, DealEnd.Robbed, SideId.Lime),
         ];
 
         using PacketWriter writer = new();
@@ -98,6 +102,8 @@ public sealed class NetCodecTests
             MatchOrder.Surrender(SideId.Magenta),
             MatchOrder.ChooseBillLine(SideId.Cyan, new EntityId(3), 2, new DefinitionId("metal")), // A kind past 255.
             MatchOrder.UpgradeHome(SideId.Cyan, new EntityId(9), UpgradeKind.Stove),
+            MatchOrder.MakeOffer(SideId.Cyan, new OfferTerms(SideId.Lime, [OfferItem.Of(new DefinitionId("coal"), 30), OfferItem.Places(4)], [OfferItem.Of(new DefinitionId("bread"), 40)], 5, OfferRisk.Receiver)),
+            MatchOrder.MuteOffers(SideId.Cyan, SideId.Lime, true),
         ];
 
         uint tag = 40;

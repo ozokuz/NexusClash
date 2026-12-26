@@ -61,6 +61,9 @@ public sealed partial class Match
     /// <summary>How fast a hurt <paramref name="unit"/> walks, as a share of its pace.</summary>
     private float HurtPaceOf(UnitState unit) => unit.Hurt == null ? 1f : Mode.Hurt!.WalkSpeed;
 
+    /// <summary>How fast <paramref name="unit"/> gets on without a load, as a share of its pace and never more than all of it: what a way back has to be reckoned with.</summary>
+    private float WalkShareOf(UnitState unit) => SimMath.Clamp(HurtPaceOf(unit) * MoodSpeedOf(unit), 0.1f, 1f);
+
     /// <summary>The Orders a hurt Unit takes: where to go, whom to fight and how to stay alive, but no work.</summary>
     private static bool IsForTheHurt(MatchOrderKind kind) => kind is MatchOrderKind.Move or MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm
         or MatchOrderKind.SetAutoRearm or MatchOrderKind.CastAbility or MatchOrderKind.TakeShelter or MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn;
@@ -97,7 +100,7 @@ public sealed partial class Match
     private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits
         && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || care.ForRobots == (unit.Battery != null))
         && BedsIn(building) > 0
-        && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building) : BedsIn(building)) > BedsTakenIn(building.Id);
+        && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
 
     private void TickHurt()
     {

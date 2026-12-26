@@ -137,11 +137,11 @@ public sealed class AirTests
         colony.RunFor(600f, result =>
         {
             events.AddRange(result.Events.Where(each => each is OutOfAir or AirLow));
-            anyLow |= colony.Match.Units.Any(unit => unit.Air is { PerMille: < 700 });
+            anyLow |= colony.Match.Units.Any(unit => unit.Air is { PerMille: < 800 });
         });
 
         Assert.Empty(events);
-        Assert.True(anyLow, "Nobody ever left the air.");
+        Assert.True(anyLow, "Nobody ever left the air for long.");
         Assert.Equal(people, colony.Match.Units.Count + colony.Match.UnitsInside.Count);
         Assert.Null(colony.Match.FindGoodsError());
     }

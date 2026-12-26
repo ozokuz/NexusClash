@@ -1,0 +1,147 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Data;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Ui.Hud.Trade;
+
+/// <summary>The words for offers, deals and guests. A new kind of thing to offer adds its line to <see cref="Of(OfferItem, MatchGoods, int)"/>.</summary>
+public static class OffersText
+{
+    private const string NoPost = "Goods for Goods needs a Market Post of one of you. Without it you can only give something away";
+
+    /// <summary>"30 Wood", or for more than one round "30 Wood, 5 times (150)".</summary>
+    public static string Of(OfferItem item, MatchGoods goods, int times = 1)
+    {
+        string text = item.Kind == OfferItemKind.Shelter ? $"{item.Amount} {(item.Amount == 1 ? "place" : "places")} in a Shelter until the Storm is over"
+            : $"{item.Amount} {(item.Good is { } good ? goods.GetDisplayName(good) : string.Empty)}";
+        return times > 1 ? $"{text}, {times} times ({item.Amount * times})" : text;
+    }
+
+    /// <summary>All of one side of an offer; "nothing" when that is what it is.</summary>
+    public static string Of(IEnumerable<OfferItem> items, MatchGoods goods, int times = 1)
+    {
+        string text = string.Join(" and ", items.Select(item => Of(item, goods, times)));
+        return text.Length > 0 ? text : "nothing";
+    }
+
+    /// <summary>"30 Wood for 40 Bread, 5 times", what the reader gives first.</summary>
+    public static string Short(GoodAmount gives, GoodAmount? gets, int times, MatchGoods goods) =>
+        $"{gives.Amount} {goods.GetDisplayName(gives.Good)}{(gets is GoodAmount back ? $" for {back.Amount} {goods.GetDisplayName(back.Good)}" : " for nothing")}{(times > 1 ? $", {times} times" : string.Empty)}";
+
+    /// <summary>Whose Carts drive, and where to; empty for an offer without Goods.</summary>
+    /// <param name="driver">Whose Carts drive; null when nobody has a Market Post for it.</param>
+    public static string Drives(OfferTerms terms, SideId? driver, SideId reader, SideId other)
+    {
+        bool isTrade = OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null;
+        return OfferTerms.GoodOf(terms.Gives) == null && OfferTerms.GoodOf(terms.Asks) == null ? string.Empty
+            : driver is not SideId by ? NoPost
+            : (by == reader, isTrade) switch
+            {
+                (true, true) => $"Your Carts drive to {SideNames.Of(other)}'s Market Post and back",
+                (true, false) => $"Your Carts bring it to {SideNames.Of(other)}'s nearest Depot",
+                (false, true) => $"{SideNames.Of(other)}'s Carts come to your Market Post",
+                (false, false) => $"{SideNames.Of(other)}'s Carts bring it to your nearest Depot",
+            };
+    }
+
+    /// <summary>Who bears it when a Cart is raided.</summary>
+    public static string Risk(OfferRisk risk) => risk == OfferRisk.Sender
+        ? "Goods lost on the way: whoever sent them sends them again"
+        : "Goods lost on the way: whoever was to get them goes without";
+
+    /// <summary>How far a deal is, with what it waits for.</summary>
+    public static string State(DealView deal, MatchGoods goods)
+    {
+        string host = deal.IsDriver ? $"{SideNames.Of(deal.Other)} sets" : "You set";
+        string carts = deal.IsDriver ? "Your Carts" : $"{SideNames.Of(deal.Other)}'s Carts";
+        string owed = deal.Owed > 0 && deal.Fetches is GoodAmount again ? $"{host} out {deal.Owed} {goods.GetDisplayName(again.Good)} again" : string.Empty;
+        string state = deal.Stage switch
+        {
+            DealStage.SetsOut when deal.Fetches is GoodAmount part => $"{host} out {part.Amount} {goods.GetDisplayName(part.Good)} first",
+            DealStage.Brings => $"{carts} bring {goods.GetDisplayName(deal.Brings.Good)}: {deal.Brought}/{deal.Brings.Amount} there{OnTheWay(deal)}",
+            DealStage.Fetches when owed.Length > 0 => owed,
+            DealStage.Fetches => $"{carts} take home what is left{OnTheWay(deal)}",
+            DealStage.IsOff => $"Off: {Why(deal.End ?? DealEnd.CalledOff)}. {carts} fetch what is theirs{(deal.Waiting > 0 ? $", {deal.Waiting} still there" : string.Empty)}",
+            _ => string.Empty,
+        };
+        return deal.Times > 1 && deal.Stage != DealStage.IsOff ? $"{deal.Rounds}/{deal.Times} done. {state}" : state;
+    }
+
+    private static string OnTheWay(DealView deal) => deal.OnCarts > 0 ? $", {deal.OnCarts} on Carts" : string.Empty;
+
+    /// <summary>Why a deal ended, for a list where nobody has to be named.</summary>
+    private static string Why(DealEnd end) => end switch
+    {
+        DealEnd.GoodsMissing => "Goods were missing",
+        DealEnd.NoCartCame => "no Cart got through",
+        DealEnd.PlaceLost => "the Market Post is gone",
+        DealEnd.SideOut => "a Side is out of the match",
+        DealEnd.Robbed => "one robbed the other",
+        DealEnd.PostRobbed => "the Market Post was robbed",
+        _ => "called off",
+    };
+
+    public static string Of(LodgingView lodging) => lodging.IsHost
+        ? $"{Places(lodging.Places)} kept for people of {SideNames.Of(lodging.Other)}, {lodging.Used} taken"
+        : $"{Places(lodging.Places)} for your people with {SideNames.Of(lodging.Other)}, {lodging.Used} taken. Ring your bell and the nearest go there";
+
+    private static string Places(int places) => places == 1 ? "1 place" : $"{places} places";
+
+    /// <summary>What there is to know of another Side before one trades with it.</summary>
+    public static string Of(PartnerView partner)
+    {
+        List<string> parts = [partner.HasMarketPost ? "Has a Market Post" : "Has no Market Post"];
+        parts.Add(partner.Kept == 0 ? "no deals kept so far" : $"{partner.Kept} {(partner.Kept == 1 ? "deal" : "deals")} kept");
+        if (partner.Broken > 0)
+        {
+            parts.Add($"{partner.Broken} broken by it");
+        }
+
+        return string.Join(", ", parts) + (partner.HasRobbed ? ". It robbed you lately" : string.Empty);
+    }
+
+    /// <summary>What became of an offer or a deal, for the Side the news are for; empty when it knows already.</summary>
+    public static string News(TickEvent news) => news switch
+    {
+        OfferEnded ended => Ended(SideNames.Of(ended.Other), ended.End),
+        DealEnded ended => Ended(ended),
+        _ => string.Empty,
+    };
+
+    private static string Ended(string other, OfferEnd end) => end switch
+    {
+        OfferEnd.Accepted => $"{other} said yes to your offer",
+        OfferEnd.Refused => $"{other} said no to your offer",
+        OfferEnd.Lapsed => $"The offer between you and {other} is over: nobody answered in time",
+        OfferEnd.CannotBeKept => $"The offer between you and {other} is off: it can't be kept any more",
+        OfferEnd.StormBegan => $"The offer between you and {other} is off: the Storm is here",
+        OfferEnd.Muted => $"{other} takes no offers from you any more",
+        _ => string.Empty,
+    };
+
+    private static string Ended(DealEnded ended)
+    {
+        string other = SideNames.Of(ended.Other);
+        string by = ended.By == ended.Side ? "you" : ended.By is SideId side ? SideNames.Of(side) : "somebody";
+        return ended.End == DealEnd.Kept ? $"The deal with {other} is done"
+            : $"The deal with {other} is off: " + ended.End switch
+            {
+                DealEnd.CalledOff => $"{by} called it off",
+                DealEnd.GoodsMissing => $"{by} didn't have the Goods in time",
+                DealEnd.NoCartCame => "no Cart got through in time",
+                DealEnd.PlaceLost => "the building it needs is gone",
+                DealEnd.SideOut => "a Side is out of the match",
+                DealEnd.Robbed => $"{by} robbed the other",
+                DealEnd.PostRobbed => $"{by} robbed the Market Post",
+                _ => "it can't be kept",
+            };
+    }
+}

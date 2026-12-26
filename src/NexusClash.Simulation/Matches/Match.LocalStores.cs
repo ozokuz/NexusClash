@@ -38,7 +38,7 @@ public sealed partial class Match
     /// <summary>How much more of <paramref name="good"/> haulers, Carts and gatherers may bring to <paramref name="depot"/> (<see cref="LocalStores.RoomsToBring"/>).</summary>
     internal int RoomToBring(EntityId depot, DefinitionId good, bool gathered = false) => _stores?.RoomToBring(depot, good, Mode.Stores!, CartLines, gathered) ?? 0;
 
-    private IReadOnlyList<Carts.CartLine> CartLines => _fleet?.Lines ?? [];
+    private IReadOnlyList<Carts.CartLine> CartLines => _fleet == null ? [] : _offers is { Deals.Count: > 0 } ? [.. _fleet.Lines, .. DealsAsLines()] : _fleet.Lines;
 
     /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode, which are what buildings cost in its world.</summary>
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
@@ -72,7 +72,8 @@ public sealed partial class Match
         LocalStoresRecord rules = Mode.Stores!;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
         bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
-        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
+        bool isMarketPost = record.IsMarketPost && _offers != null;
+        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
         {
             return;
@@ -93,6 +94,8 @@ public sealed partial class Match
             stores.LimitFood(at.Larder, building.Side);
         }
 
+        at.Counter = isMarketPost ? stores.NewStore(StoreRole.Counter) : null;
+        at.Guests = isMarketPost ? stores.NewStore(StoreRole.Guests) : null;
         at.IsStation = record.StationGood != null;
         at.InTray = hasInTray ? stores.NewStore(StoreRole.InTray) : null;
         at.OutTray = hasOutTray ? stores.NewStore(StoreRole.OutTray) : null;
@@ -133,6 +136,7 @@ public sealed partial class Match
 
         DropFirstCall(building);
         TakeCartsFrom(building.Id);
+        ForgetGuestGoodsAt(building.Id);
         GoodAmounts held = stores.Close(building.Id);
         if (building.IsUnderConstruction && !building.IsDestroyed)
         {

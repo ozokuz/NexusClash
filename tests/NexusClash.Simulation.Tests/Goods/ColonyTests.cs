@@ -71,7 +71,11 @@ public sealed class ColonyTests
 
             Assert.True(played.CanPlace(TestColonies.Depot) && played.CanPlace(TestColonies.Sawmill));
             Assert.True(match.Goods.CanAfford(SideId.Cyan, GoodsContext.SideWide, cost), $"{faction.Id} has {TestMatches.GoodsOf(match, SideId.Cyan)} for {cost}.");
-            Assert.Equal(TestMatches.GoodsOf(match, SideId.Cyan), TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot));
+            // All of it lies in the HQ, but for what a first Air Post holds.
+            GoodAmounts elsewhere = [.. match.Buildings.Where(building => building.Side == SideId.Cyan && match.Definitions.GetBuilding(building.Definition).AirSupply != null)
+                .SelectMany(post => TestColonies.In(match, post.Id, StoreRole.InTray))];
+            Assert.All(TestMatches.GoodsOf(match, SideId.Cyan), good =>
+                Assert.Equal(good.Amount, TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot)[good.Good] + elsewhere[good.Good]));
         });
     }
 

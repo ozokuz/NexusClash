@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
@@ -5,6 +6,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.World;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Buildings;
@@ -25,6 +27,9 @@ public sealed partial class Building
 
     /// <summary>The shelf of a Commons; null for every other building.</summary>
     [Export] private Commons.CommonsVisuals? _commons;
+
+    /// <summary>The flags, the counter and the lamp of a Market Post; null for every other building.</summary>
+    [Export] private MarketPost.MarketPostVisuals? _marketPost;
 
     /// <summary>What it was made as a home; null for one that shows no such upgrade.</summary>
     [Export] private House.HomeVisuals? _home;
@@ -105,6 +110,12 @@ public sealed partial class Building
         {
             _granary.Show(stores, Definition?.FoodRoom ?? 0);
             return;
+        }
+
+        if (_marketPost != null && view.IsUnderConstruction != true)
+        {
+            _marketPost.Show(view.Guests, stores, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            stores = [.. stores.Where(store => store.Role is not (StoreRole.Counter or StoreRole.Guests))];
         }
 
         if (stores.Count > 0 || GoodsPallets != null)

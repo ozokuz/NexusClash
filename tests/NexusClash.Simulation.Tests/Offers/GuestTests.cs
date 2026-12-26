@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Offers;
+
+/// <summary>People of one Side in the Shelter of another: Cyan's four Workers have no room at home, and Orange has a Shelter in the middle.</summary>
+public sealed class GuestTests
+{
+    private const SideId Cyan = SideId.Cyan;
+    private const SideId Orange = SideId.Orange;
+
+    [Fact]
+    public void GuestsTakeRealPlacesAreLeftInPeaceAndGoHomeAtTheAllClear()
+    {
+        (Match match, EntityId shelter) = Begin();
+        int free = PlacesIn(match, shelter);
+        Assert.Equal(OrderRejection.OnlyInOmen, Ask(match, 4).Rejection);
+        match.StageWeather(WeatherPhase.Omen);
+        Assert.Equal(OrderRejection.TooFewPlaces, Answer(match, Ask(match, free + 1).Created).Rejection);
+        Agree(match, 4);
+        Assert.Equal((4, free - 4), (PlacesIn(match, shelter, Cyan), PlacesIn(match, shelter)));
+
+        EntityId guard = TestCaster.Shooter(match, Orange, match.GetBuilding(shelter).Position + new Vector3(-4f, 0f, 2f));
+        TestWeather.RingAndWait(match);
+
+        Assert.Equal(4, match.UnitsInsideOf(shelter).Count(unit => unit.Side == Cyan));
+        Assert.Equal(4, OffersOf(match, Cyan).Lodgings.Single().Used);
+        Assert.Equal(OrderRejection.HasGuests, TestMatches.Order(match, Orange, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Orange, shelter)).Rejection);
+        TestMatches.Order(match, Orange, MatchOrder.ForBuilding(MatchOrderKind.ReleaseCrew, Orange, shelter));
+        Assert.Equal(4, match.UnitsInsideOf(shelter).Count(unit => unit.Side == Cyan));
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 5f);
+        Assert.Equal(OrderRejection.HasGuests, TestMatches.Order(match, Orange, MatchOrder.EndDeal(Orange, OffersOf(match, Orange).Lodgings.Single().Id)).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => TestWeather.Outside(match).Length == 4, 10f), "They never came out.");
+
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+        Assert.All(TestWeather.Outside(match), unit => Assert.Equal(unit.MaxHp, unit.Hp));
+        Assert.All(TestWeather.Outside(match), unit => Assert.True(unit.Position.X < match.GetUnit(guard).Position.X - 7f, $"One is still at {unit.Position}."));
+        Assert.Equal(1, OffersOf(match, Cyan).Partners.Single().Kept);
+    }
+
+    /// <summary>A Storm goes on when the Shelter breaks: its guests are outside, and nobody shoots at them on the way to another place.</summary>
+    [Fact]
+    public void WhenTheHostLosesTheShelterItsGuestsAreOut()
+    {
+        (Match match, EntityId shelter) = Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 4);
+        TestCaster.Shooter(match, Orange, match.GetBuilding(shelter).Position + new Vector3(6f, 0f, 6f));
+        TestWeather.RingAndWait(match);
+        match.StageWeather(WeatherPhase.Storm);
+
+        match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+        List<DealEnded> heard = [];
+        for (int i = 0; i < TickRate.TicksPerSecond; i++)
+        {
+            TickResult tick = match.Step();
+            heard.AddRange(tick.Events.OfType<DealEnded>());
+            Assert.DoesNotContain(tick.Events.OfType<ShotFired>(), shot => shot.Side == Orange);
+        }
+
+        Assert.Equal([(Orange, DealEnd.PlaceLost), (Cyan, DealEnd.PlaceLost)], heard.Select(ended => (ended.Side, ended.End)));
+    }
+
+    /// <summary>A Host can't call people in to have them shot: also those who are only on their way are left in peace when it sends them off. But a guest who fights its Host is a guest no more.</summary>
+    [Fact]
+    public void WhoeverIsSentAwayIsLeftInPeaceUntilItFights()
+    {
+        (Match match, EntityId shelter) = Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 4);
+        EntityId fighter = TestCaster.Shooter(match, Cyan, new Vector3(-12f, 0f, 2f));
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.TakeShelter(Cyan, [fighter], shelter)).Succeeded);
+        TestMatches.RunTicks(match, 1);
+        match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+        match.Submit(Orange, MatchOrder.EndDeal(Orange, OffersOf(match, Orange).Lodgings.Single().Id));
+        TestMatches.RunTicks(match, 1);
+        Assert.False(match.IsHostile(match.GetUnit(fighter), Orange));
+
+        BuildingState hq = match.Buildings.First(building => building.Side == Orange);
+        TestMatches.Order(match, Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, Cyan, [fighter], hq.Id));
+        Assert.True(TestMatches.RunUntil(match, () => hq.Hp < hq.MaxHp, 30f));
+        TestMatches.Order(match, Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, Cyan, [fighter], new Vector3(-12f, 0f, 2f), 0f, 0.5f));
+        TestMatches.RunTicks(match, 1);
+        Assert.True(match.IsHostile(match.GetUnit(fighter), Orange));
+    }
+
+    /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>
+    [Fact]
+    public void TheStormEndsAnOfferOfPlaces()
+    {
+        (Match match, _) = Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Ask(match, 2);
+        match.StageWeather(WeatherPhase.Storm);
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+
+        Assert.Empty(OffersOf(match, Orange).Open);
+    }
+
+    private static (Match, EntityId Shelter) Begin()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: "modes.long_combined.Weather.HqPlaces=0");
+        match.AddBuilding(Orange, match.FactionOf(Orange).Hq, new Vector3(22f, 0f, -14f));
+        return (match, match.AddBuilding(Orange, TestWeather.Shelter, Vector3.Zero));
+    }
+
+    private static int PlacesIn(Match match, EntityId shelter, SideId side = Orange) => match.FreeShelterIn(match.GetBuilding(shelter), side);
+
+    private static OrderOutcome Ask(Match match, int places) =>
+        TestMatches.Order(match, Cyan, MatchOrder.MakeOffer(Cyan, new OfferTerms(Orange, [], [OfferItem.Places(places)], 1, OfferRisk.Sender)));
+
+    private static OrderOutcome Answer(Match match, EntityId offer) => TestMatches.Order(match, Orange, MatchOrder.AnswerOffer(Orange, offer, true));
+
+    private static void Agree(Match match, int places)
+    {
+        foreach (OfferCardView open in OffersOf(match, Cyan).Open)
+        {
+            TestMatches.Order(match, Cyan, MatchOrder.WithdrawOffer(Cyan, open.Id));
+        }
+
+        OrderOutcome yes = Answer(match, Ask(match, places).Created);
+        Assert.True(yes.Succeeded, $"No places: {yes.Rejection}.");
+    }
+
+    private static OffersView OffersOf(Match match, SideId side) => TestTiers.SideAsSeenBy(match, side, side).Offers!;
+}

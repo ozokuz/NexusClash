@@ -33,7 +33,10 @@ public static partial class Observer
         foreach (CartState cart in fleet.Carts)
         {
             bool team = IsTeam(match, viewer, cart.Side);
-            if (!team && !match.Fog.IsVisibleTo(viewer!.Value, cart.Id))
+            // Whoever waits for its Goods sees where a Cart on a deal is, wherever that is.
+            EntityId deal = DealOf(match, cart, viewer);
+            bool seen = team || match.Fog.IsVisibleTo(viewer!.Value, cart.Id);
+            if (!seen && deal.IsNone)
             {
                 continue;
             }
@@ -42,7 +45,8 @@ public static partial class Observer
             float seconds = cart.Waited * TickRate.TickSeconds;
             carts.Add(new CartView(cart.Id, cart.Side, cart.Position, cart.Yaw, cart.Hp, fleet.Rules.MaxHp, cart.Load, cart.IsBroken, waits)
             {
-                Puller = team || cart.IsHarnessed ? cart.Puller : EntityId.None,
+                Puller = team || (seen && cart.IsHarnessed) ? cart.Puller : EntityId.None,
+                Deal = deal,
                 Detail = team ? new CartDetail(cart.Line, cart.Activity, cart.Goal, cart.WaitsAt, seconds) : null,
             });
             if (team && waits && cart.WaitsAt >= 0)

@@ -52,7 +52,7 @@ public sealed partial class Match
             return false;
         }
 
-        return (unit.Side != SideId.Neutral && side != SideId.Neutral)
+        return (unit.Side != SideId.Neutral && side != SideId.Neutral && !HasSafePassage(unit, side))
             || (unit.Weapon is WeaponState weapon
                 && ((weapon.Target.IsLive && IsOnTeamOf(weapon.Target.Id, side)) || (weapon.Charge != null && IsOnTeamOf(weapon.Charge.Target, side))));
     }

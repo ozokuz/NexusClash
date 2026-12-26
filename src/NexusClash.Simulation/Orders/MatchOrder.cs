@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Orders;
@@ -47,6 +48,13 @@ public sealed record MatchOrder(
 
     /// <summary>The price an Order of a kind that <see cref="MatchOrderKinds.HasPrice"/> names; 0 for any other.</summary>
     public Credits Price { get; init; }
+
+    /// <summary>What a MakeOffer order offers; null for any other.</summary>
+    public OfferTerms? Offer { get; init; }
+
+    /// <summary>The Side a MuteOffers order is about, and whether it is muted from now on.</summary>
+    public SideId OffersFrom => (SideId)(Value & ((1 << HolderShift) - 1));
+    public bool IsMuting => Value >> HolderShift != 0;
 
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
@@ -394,6 +402,22 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="side"/> switches all its power on or off.</summary>
     public static MatchOrder SwitchPower(SideId side, bool on) => new(MatchOrderKind.SwitchPower, side, Array.Empty<EntityId>(), Value: on ? 1 : 0);
+
+    /// <summary><paramref name="side"/> makes an offer to another.</summary>
+    public static MatchOrder MakeOffer(SideId side, OfferTerms offer) => new(MatchOrderKind.MakeOffer, side, Array.Empty<EntityId>()) { Offer = offer };
+
+    /// <summary><paramref name="side"/> says yes or no to <paramref name="offer"/>.</summary>
+    public static MatchOrder AnswerOffer(SideId side, EntityId offer, bool isYes) => ForBuilding(isYes ? MatchOrderKind.AcceptOffer : MatchOrderKind.RefuseOffer, side, offer);
+
+    /// <summary><paramref name="side"/> takes back its <paramref name="offer"/>.</summary>
+    public static MatchOrder WithdrawOffer(SideId side, EntityId offer) => ForBuilding(MatchOrderKind.WithdrawOffer, side, offer);
+
+    /// <summary><paramref name="side"/> calls <paramref name="deal"/>, or a lodging, off.</summary>
+    public static MatchOrder EndDeal(SideId side, EntityId deal) => ForBuilding(MatchOrderKind.EndDeal, side, deal);
+
+    /// <summary><paramref name="side"/> takes no offers from <paramref name="other"/> any more, or does again.</summary>
+    public static MatchOrder MuteOffers(SideId side, SideId other, bool isMuted) =>
+        new(MatchOrderKind.MuteOffers, side, Array.Empty<EntityId>(), Value: (int)other | (isMuted ? 1 << HolderShift : 0));
 
     /// <summary><paramref name="units"/> go into <paramref name="building"/> until the Storm is over.</summary>
     public static MatchOrder TakeShelter(SideId side, IReadOnlyList<EntityId> units, EntityId building) => new(MatchOrderKind.TakeShelter, side, units, building);

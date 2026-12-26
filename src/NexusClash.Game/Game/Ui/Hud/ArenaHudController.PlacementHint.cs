@@ -13,7 +13,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPlacementHint()
     {
-        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood })
+        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood, _offerCard })
         {
             panel.ItemRectChanged += PlaceUnderStockpileBar;
             panel.VisibilityChanged += PlaceUnderStockpileBar;
@@ -46,6 +46,13 @@ public sealed partial class ArenaHudController
             belowHint += _mood.Size.Y + HintGap;
         }
 
+        if (_offerCard.Visible)
+        {
+            _offerCard.OffsetTop = _offerCard.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
+            belowHint += _offerCard.Size.Y + HintGap;
+        }
+
+        PlaceTrade();
         // What the deals panel and the effects show can be clicked, so nothing hangs over it.
         float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + MarketGap : 0f;
         _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);

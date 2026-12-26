@@ -22,7 +22,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Every Good <paramref name="side"/> can get at its Tier, from now on for as long as it likes: gathered at a Station it has or may build, or made in a building it has or may
-    /// build from such Goods. What another Side would sell joins here (#185).
+    /// build from such Goods. What another Side has isn't in reach: nobody has to trade, and what an offer brought is in store by then.
     /// </summary>
     internal HashSet<DefinitionId> GoodsInReachOf(SideId side)
     {
