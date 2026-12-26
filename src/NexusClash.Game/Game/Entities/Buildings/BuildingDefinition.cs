@@ -175,6 +175,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public ChargingDefinition? Charging { get; set; }
     /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null without any.</summary>
     [Export] public CareDefinition? Care { get; set; }
+    /// <summary>What its crew learns there in a minute, in a Match mode with research; 0 for a building nobody studies in.</summary>
+    [Export] public float KnowledgePerMinute { get; set; }
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
     [Export] public WatchDefinition? Watch { get; set; }
     /// <summary>The gate in it; null when there is no way through.</summary>
@@ -265,6 +267,7 @@ public sealed partial class BuildingDefinition : Resource
         Charging = Charging?.ToRecord(),
         Care = Care?.ToRecord(),
         Watch = Watch?.ToRecord(),
+        Study = KnowledgePerMinute > 0f ? new StudyRecord(KnowledgePerMinute) : null,
         Gate = Gate?.ToRecord(),
     };
 }

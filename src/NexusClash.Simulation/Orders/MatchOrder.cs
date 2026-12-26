@@ -432,6 +432,23 @@ public sealed record MatchOrder(
     /// <summary>Road Gate <paramref name="gate"/> stays open for everybody, or is shut for enemies while somebody is in it.</summary>
     public static MatchOrder HoldGate(SideId side, EntityId gate, bool open) => ForBuilding(MatchOrderKind.HoldGate, side, gate, open ? 1 : 0);
 
+    /// <summary><paramref name="building"/> studies <paramref name="technology"/> from now on.</summary>
+    public static MatchOrder Study(SideId side, EntityId building, DefinitionId technology) =>
+        new(MatchOrderKind.Study, side, Array.Empty<EntityId>(), building, Definition: technology);
+
+    /// <summary><paramref name="technology"/> comes last in the queue of <paramref name="side"/>.</summary>
+    public static MatchOrder QueueStudy(SideId side, DefinitionId technology) => new(MatchOrderKind.QueueStudy, side, Array.Empty<EntityId>(), Definition: technology);
+
+    /// <summary><paramref name="technology"/> leaves the queue of <paramref name="side"/>.</summary>
+    public static MatchOrder UnqueueStudy(SideId side, DefinitionId technology) => new(MatchOrderKind.UnqueueStudy, side, Array.Empty<EntityId>(), Definition: technology);
+
+    /// <summary><paramref name="technology"/> goes to <paramref name="place"/> in the queue of <paramref name="side"/>, 0 for the front.</summary>
+    public static MatchOrder MoveStudy(SideId side, DefinitionId technology, int place) =>
+        new(MatchOrderKind.MoveStudy, side, Array.Empty<EntityId>(), Value: place, Definition: technology);
+
+    /// <summary><paramref name="building"/> stops with what it studies.</summary>
+    public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

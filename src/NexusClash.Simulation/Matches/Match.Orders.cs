@@ -201,6 +201,8 @@ public sealed partial class Match
                 or MatchOrderKind.SetKeep or MatchOrderKind.SetRightOfWay or MatchOrderKind.SetCartQueue or MatchOrderKind.PullCart => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.UpgradeHome or MatchOrderKind.CancelHomeUpgrade => SubmitHomeOrder(issuer, order, tag),
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
+            MatchOrderKind.Study or MatchOrderKind.QueueStudy or MatchOrderKind.UnqueueStudy or MatchOrderKind.MoveStudy or MatchOrderKind.StopStudy
+                => OrderOutcome.Of(tag, order.Kind, SubmitResearchOrder(issuer, order)),
             MatchOrderKind.SetShelf => OrderOutcome.Of(tag, order.Kind, SetShelf(issuer, order)),
             MatchOrderKind.LockCommons => OrderOutcome.Of(tag, order.Kind, LockCommons(issuer, order)),
             MatchOrderKind.AnswerWish => OrderOutcome.Of(tag, order.Kind, AnswerWish(issuer, order)),

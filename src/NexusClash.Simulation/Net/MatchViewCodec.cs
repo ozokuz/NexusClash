@@ -213,6 +213,7 @@ public static partial class MatchViewCodec
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
         WriteTier(writer, side.Tier);
+        WriteResearch(writer, side.Research);
         WriteFood(writer, side.Food);
         WriteMood(writer, side.Mood);
         WriteShelter(writer, side.Shelter);
@@ -240,6 +241,7 @@ public static partial class MatchViewCodec
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
             Tier = ReadTier(reader),
+            Research = ReadResearch(reader),
             Food = ReadFood(reader),
             Mood = ReadMood(reader),
             Shelter = ReadShelter(reader),
@@ -574,26 +576,5 @@ public static partial class MatchViewCodec
             ReadGoods(reader),
             ReadOptionalDefinition(reader),
             ReadOptionalFloat(reader));
-    }
-
-    private static void WriteGoods(PacketWriter writer, GoodAmounts goods)
-    {
-        writer.WriteCount(goods.Count);
-        foreach (GoodAmount amount in goods)
-        {
-            writer.Write(amount.Good);
-            writer.Write(amount.Amount);
-        }
-    }
-
-    private static GoodAmounts ReadGoods(PacketReader reader)
-    {
-        var goods = new GoodAmount[reader.ReadCount()];
-        for (int i = 0; i < goods.Length; i++)
-        {
-            goods[i] = new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32());
-        }
-
-        return [.. goods];
     }
 }

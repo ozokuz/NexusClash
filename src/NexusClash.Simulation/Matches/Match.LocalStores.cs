@@ -74,7 +74,7 @@ public sealed partial class Match
 
         LocalStoresRecord rules = stores.Rules;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool isMarketPost = record.IsMarketPost && _offers != null;
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
@@ -129,7 +129,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary><paramref name="building"/> leaves the match, and its Goods lie where it stood: all of them when it was taken down, a part when it was destroyed, and none of the waste that burns. Those of a site that is called off were paid for, and come back as its refund says.</summary>
+    /// <summary><paramref name="building"/> leaves the match, and with it what was begun there; its Goods lie where it stood: all of them when it was taken down, a part when it was destroyed, and none of the waste that burns. Those of a site that is called off were paid for, and come back as its refund says.</summary>
     private void CloseStores(BuildingState building)
     {
         if (_stores is not LocalStores stores)
@@ -137,6 +137,7 @@ public sealed partial class Match
             return;
         }
 
+        LeaveStudies(building, isTaken: false);
         DropFirstCall(building);
         TakeCartsFrom(building.Id);
         ForgetGuestGoodsAt(building.Id);
@@ -184,6 +185,7 @@ public sealed partial class Match
             limits.AddRange(CartYardNeeds(building.Id, batches));
             limits.AddRange(ShelfNeedsOf(building, batches));
             limits.AddRange(CareKeptAt(building, batches));
+            limits.AddRange(GoodsStudiedAt(building));
             if (record.AirSupply is AirSupplyRecord air && Environment.Air != null)
             {
                 limits.Add(new GoodAmount(air.Good, air.Batch * batches));

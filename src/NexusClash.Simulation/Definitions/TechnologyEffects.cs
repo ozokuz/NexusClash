@@ -1,0 +1,21 @@
+using System.Linq;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// The Side may build or make each of <paramref name="Content"/>: buildings, Units, recipes, kinds of road and ways to improve a building, as a Tier names them (<see cref="TierRecord.Opens"/>).
+/// Where the mode has research nobody may without it, whatever the Tiers say (<see cref="BuildRights"/>).
+/// </summary>
+public sealed record OpenContent(ValueList<DefinitionId> Content) : CardEffect
+{
+    /// <summary>Of use to a Faction that can place one of them, or that has the building where it is made. A match without any of them names none.</summary>
+    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction => Content.Any(id => IsFor(faction, id, match.Definitions)));
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide, owner);
+
+    private static bool IsFor(FactionRecord faction, DefinitionId id, MatchDefinitions definitions) =>
+        definitions.HasBuilding(id) ? faction.CanPlace(id)
+        : definitions.TryGetRecipe(id, out FactoryRecipeRecord? recipe) ? faction.CanPlace(recipe.Factory)
+        : !definitions.HasUnit(id) || definitions.Buildings.Any(building => (faction.CanPlace(building.Id) || faction.Hq == building.Id)
+            && (building.Produces.Contains(id) || building.Retrains.Any(change => change.To == id)));
+}

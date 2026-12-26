@@ -26,6 +26,7 @@ public sealed partial class MatchController
     public string? LockTextOf(SideId side, DefinitionId id, bool isBuilding = false) => MayMake(side, id, isBuilding) switch
     {
         { Lock: LockReason.NeedsTier, Tier: int tier } => $"Needs {Config.TierNameOf(side, tier)}",
+        { Lock: LockReason.NeedsTechnology, Technology: DefinitionId technology } => $"Needs {Config.TechnologyNameOf(technology)}",
         { Lock: LockReason.NotInFaction } => "Your Faction cannot build that",
         _ => null,
     };

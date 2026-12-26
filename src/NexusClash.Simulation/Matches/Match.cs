@@ -63,6 +63,7 @@ public sealed partial class Match
         }
 
         _tiers = CreateTiers();
+        _research = CreateResearch();
         _weather = CreateWeather();
         _moods = CreateMoods();
         _cover = CreateCover();
@@ -319,6 +320,7 @@ public sealed partial class Match
             WalkEconomy(walker);
             WalkPower(walker);
             WalkTiers(walker);
+            WalkResearch(walker);
             WalkWorkshops(walker);
             WalkMeals(walker);
             WalkBatteries(walker);
@@ -357,6 +359,7 @@ public sealed partial class Match
         WalkEconomy(walker);
         WalkPower(walker);
         WalkTiers(walker);
+        WalkResearch(walker);
         WalkWorkshops(walker);
         WalkMeals(walker);
         WalkBatteries(walker);

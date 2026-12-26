@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Factions.Rules;
 using NexusClash.Match;
+using NexusClash.Research;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 
@@ -91,6 +92,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What differs for it at a Tier, where a Match mode has them.</summary>
     [Export] public FactionTierDefinition[] Tiers { get; set; } = [];
 
+    /// <summary>What only it can learn, one for each of its places in the tree (<see cref="FactionPlace"/>).</summary>
+    [Export] public TechnologyDefinition[] Technologies { get; set; } = [];
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
@@ -116,6 +120,7 @@ public sealed partial class FactionDefinition : Resource
         Needs = [.. Array.ConvertAll(Needs, need => need.ToRecord())],
         Mood = Mood?.ToRecord(),
         Tiers = [.. Array.ConvertAll(Tiers, tier => tier.ToRecord())],
+        Technologies = [.. Array.ConvertAll(Technologies, technology => technology.ToRecord())],
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

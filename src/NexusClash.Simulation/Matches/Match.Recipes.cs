@@ -42,9 +42,9 @@ public sealed partial class Match
             return OrderRejection.RecipeNeedsDeposit;
         }
 
-        if (!MayMake(building.Side, named).IsAllowed)
+        if (MayMake(building.Side, named, place: building.Position) is { IsAllowed: false } locked)
         {
-            return OrderRejection.NeedsTier;
+            return OrderRejections.Of(locked);
         }
 
         bool usedNone = PowerUseOf(building).Amount == 0;

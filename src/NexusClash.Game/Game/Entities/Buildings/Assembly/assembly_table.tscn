@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Assembly/assembly_table.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Assembly/assembly_law.glb" id="3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(5, 0.9, 5)
+
+[node name="AssemblyTable" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(5, 5)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Law" parent="OperationalVisuals" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+visible = false
+
+[node name="SeatPoint1" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, 0.658216, 0.39, 1.58907)
+
+[node name="SeatPoint2" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, 1.58907, 0.39, 0.658216)
+
+[node name="SeatPoint3" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, 1.58907, 0.39, -0.658216)
+
+[node name="SeatPoint4" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, 0.658216, 0.39, -1.58907)
+
+[node name="SeatPoint5" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, -0.658216, 0.39, -1.58907)
+
+[node name="SeatPoint6" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, -1.58907, 0.39, -0.658216)
+
+[node name="SeatPoint7" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, -1.58907, 0.39, 0.658216)
+
+[node name="SeatPoint8" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, -0.658216, 0.39, 1.58907)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(5.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(5.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -2.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 5.5, 2.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 5.5, -2.7, 0.06, 0)

@@ -1,15 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>How far a Side has come, as far as that decides what it may build. Research adds to it.</summary>
+/// <summary>How far a Side has come, as far as that decides what it may build.</summary>
 /// <param name="Tier">The number of its Tier, 0 for the first and in a Match mode without Tiers.</param>
-public readonly record struct SideProgress(int Tier);
+/// <param name="Known">The technologies it knows, by their numbers in the <see cref="ResearchTree"/> of its Faction; empty in a Match mode without research.</param>
+public readonly record struct SideProgress(int Tier, TechnologySet Known = default);
 
-/// <summary>Why a Side may not build or make something. Research adds a reason.</summary>
+/// <summary>Why a Side may not build or make something.</summary>
 public enum LockReason : byte
 {
     None = 0,
@@ -19,12 +21,16 @@ public enum LockReason : byte
 
     /// <summary>It is for a higher Tier, <see cref="Permission.Tier"/>.</summary>
     NeedsTier = 2,
+
+    /// <summary>A technology opens it, <see cref="Permission.Technology"/>.</summary>
+    NeedsTechnology = 3,
 }
 
 /// <summary>Whether a Side may build or make something, and what it lacks when not.</summary>
 /// <param name="Lock">Why not; none when it may.</param>
 /// <param name="Tier">The number of the Tier that opens it.</param>
-public readonly record struct Permission(LockReason Lock, int Tier = 0)
+/// <param name="Technology">The technology that opens it; null for any other lock.</param>
+public readonly record struct Permission(LockReason Lock, int Tier = 0, DefinitionId? Technology = null)
 {
     public bool IsAllowed => Lock == LockReason.None;
 }
@@ -54,6 +60,9 @@ public sealed class BuildRights
 
     private readonly FactionRecord _faction;
     private readonly Dictionary<DefinitionId, int> _opensAt = [];
+
+    /// <summary>What technologies open, with those of the Faction's tree that do; none of them when a Swap took away the only one.</summary>
+    private readonly Dictionary<DefinitionId, TechnologySet> _openedBy = [];
 
     internal BuildRights(MatchDefinitions definitions, MatchModeRecord mode, FactionRecord faction)
     {
@@ -85,7 +94,19 @@ public sealed class BuildRights
         }
 
         Tiers = [.. tiers];
+        Research = mode.Research is ResearchRecord research ? new ResearchTree(research, faction) : null;
+        for (int number = 0; number < (Research?.Technologies.Count ?? 0); number++)
+        {
+            foreach (DefinitionId id in Research![number].Effects.OfType<OpenContent>().SelectMany(open => open.Content))
+            {
+                TechnologySet others = _openedBy.GetValueOrDefault(id);
+                _openedBy[id] = Research.All.Contains(number) ? others.With(number) : others;
+            }
+        }
     }
+
+    /// <summary>What the Faction can learn; null in a Match mode without research.</summary>
+    public ResearchTree? Research { get; }
 
     /// <summary>The Tiers as they are for the Faction, each with all needs that count at it; empty in a Match mode without any.</summary>
     public ValueList<TierRecord> Tiers { get; }
@@ -98,7 +119,12 @@ public sealed class BuildRights
     public Permission Of(DefinitionId id, SideProgress progress, bool isBuilding = false) =>
         isBuilding && !_faction.CanPlace(id) ? new Permission(LockReason.NotInFaction)
         : _opensAt.TryGetValue(id, out int tier) && tier > progress.Tier ? new Permission(LockReason.NeedsTier, tier)
+        : _openedBy.TryGetValue(id, out TechnologySet openers) && openers.And(progress.Known).IsEmpty ? LockedBy(openers)
         : new Permission(LockReason.None);
+
+    private Permission LockedBy(TechnologySet openers) => openers.IsEmpty
+        ? new Permission(LockReason.NotInFaction)
+        : new Permission(LockReason.NeedsTechnology, Technology: Research![System.Numerics.BitOperations.TrailingZeroCount(openers.Bits)].Id);
 
     /// <summary>What a Tier names to open roads of <paramref name="kind"/>.</summary>
     public static DefinitionId IdOf(RoadKind kind) => kind switch

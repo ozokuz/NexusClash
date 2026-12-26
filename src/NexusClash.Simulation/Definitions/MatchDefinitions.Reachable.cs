@@ -71,6 +71,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
             || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
             || (GetBuilding(id).Care != null && chosen.Hurt == null)
+            || (GetBuilding(id).Study != null && chosen.Research == null)
             || IsUselessIn(world, GetBuilding(id), someoneBreathes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
@@ -85,6 +86,7 @@ public sealed partial class MatchDefinitions
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
             AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
             AddBills(reach.Goods, chosen.Tiers, GetFaction(id));
+            AddGoods(reach.Goods, [.. GoodsStudied(chosen.Research, GetFaction(id))]);
             AddOpeningFood(reach.Goods, chosen.People, GetFaction(id));
             UpkeepRecord? eaten = hasEconomy ? GetFaction(id).Upkeep : chosen.Supply != null ? GetFaction(id).Food : null;
             AddGood(reach.Goods, eaten?.Good);
@@ -140,6 +142,9 @@ public sealed partial class MatchDefinitions
         bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
             || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
         chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
+        chosen = chosen with { Research = chosen.Research is ResearchRecord research ? research with { Technologies = TrimTechnologies(research.Technologies, IsHeld) } : null };
+        FactionRecord WithTechnologies(FactionRecord faction) =>
+            faction with { Technologies = chosen.Research == null ? [] : TrimTechnologies(faction.Technologies, IsHeld) };
         FactionRecord WithTiers(FactionRecord faction) =>
             chosen.Tiers == null ? faction : faction with { Tiers = [.. faction.Tiers.Select(tier => tier with { Opens = [.. tier.Opens.Where(IsHeld)] })] };
 
@@ -150,7 +155,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers).Select(WithTechnologies)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
@@ -169,6 +174,7 @@ public sealed partial class MatchDefinitions
         Carts = null,
         Power = null,
         Tiers = null,
+        Research = null,
         Workshops = null,
         People = null,
         Batteries = null,

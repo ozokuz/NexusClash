@@ -111,6 +111,20 @@ public sealed record AuctionOpened(long Tick, SideId Side, Vector3 Position, Lot
 public sealed record AuctionClosed(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent, Economy.Credits Paid, Economy.Credits Share)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/> has learned a technology of <paramref name="Branch"/> and <paramref name="Tier"/>. Everybody hears that; only the Side hears where and which, unless everybody is to know.</summary>
+/// <param name="Technology">Which; null for whoever isn't told.</param>
+/// <param name="IsAnnounced">True for one that everybody hears of by name (<see cref="ResearchTree.Announced"/>).</param>
+public sealed record TechnologyFinished(long Tick, SideId Side, Vector3 Position, DefinitionId? Technology, ResearchBranch Branch, int Tier, bool IsAnnounced)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> begins to study <paramref name="Technology"/>, one that everybody hears of. Only the Side hears where.</summary>
+public sealed record StudyBegan(long Tick, SideId Side, Vector3 Position, DefinitionId Technology)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> lost a building, and with it all the Knowledge it had there of <paramref name="Count"/> technologies it hasn't finished. Only its own Team is told.</summary>
+public sealed record StudiesLost(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>The Bill on <paramref name="Side"/>'s main HQ <paramref name="Hq"/> is paid: it is closed until tick <paramref name="EndsAt"/> and has Tier number <paramref name="Tier"/> then. Everybody hears it and sees where.</summary>
 public sealed record TierUpgradeBegan(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier, long EndsAt)
     : TickEvent(Tick, Side, Position);
