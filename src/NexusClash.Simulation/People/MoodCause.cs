@@ -65,5 +65,5 @@ public enum MoodCauseKind : byte
     Guest = 15,
 
     /// <summary>People are glad of what was done in a Glade.</summary>
-    Thanks = 16,
+    Thanks = 17,
 }

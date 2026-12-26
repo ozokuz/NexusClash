@@ -29,7 +29,7 @@ public sealed partial class ArenaHudController
         _eventCard.ItemRectChanged += PlaceGladeCard;
         _eventCard.VisibilityChanged += PlaceGladeCard;
         _gladeCard.VisibilityChanged += PlaceEventCard;
-        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel })
+        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard })
         {
             panel.ItemRectChanged += PlaceGladeCard;
             panel.VisibilityChanged += PlaceGladeCard;
@@ -57,8 +57,9 @@ public sealed partial class ArenaHudController
     private void PlaceGladeCard()
     {
         bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
-        _gladeCard.CustomMinimumSize = new Vector2(isAtSide ? WideGladeCardWidth : GladeCardWidth, 0f);
+        _gladeCard.CustomMinimumSize = new Vector2(isAtSide && !_offerCard.Visible ? WideGladeCardWidth : GladeCardWidth, 0f);
         _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : _gladeCard.GetViewportRect().Size.Y - EffectsGap;
+        _gladeCard.Fit();
         _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
         if (isAtSide)
         {

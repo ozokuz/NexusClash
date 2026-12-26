@@ -119,7 +119,8 @@ public sealed partial class GladeCard : PanelContainer
         }
     }
 
-    private void Fit()
+    /// <summary>Makes it as small as its texts allow, and no taller than its place.</summary>
+    public void Fit()
     {
         float needed = _choices.GetCombinedMinimumSize().Y;
         float room = Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
