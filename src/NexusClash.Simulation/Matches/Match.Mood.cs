@@ -204,7 +204,7 @@ public sealed partial class Match
             }
         }
 
-        if (BathsOf(side) is (> 0 and int places, int bathers) && places * 100 >= bathers * rules.ReachedPercent)
+        if (BathsOf(side) is ( > 0 and int places, int bathers) && places * 100 >= bathers * rules.ReachedPercent)
         {
             had += HalvesPerComfort;
             causes.Add(new MoodCause(MoodCauseKind.Baths, 0, null, places, bathers));
