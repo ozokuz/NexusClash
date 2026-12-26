@@ -452,6 +452,12 @@ public sealed record MatchOrder(
     /// <summary><paramref name="building"/> shares one crew with <paramref name="partner"/>, or with none has its own again.</summary>
     public static MatchOrder ShareCrew(SideId side, EntityId building, EntityId partner) => ForBuilding(MatchOrderKind.ShareCrew, side, building, partner.Value);
 
+    /// <summary>Locks the wheel <paramref name="building"/>, or lets it turn.</summary>
+    public static MatchOrder LockDrive(SideId side, EntityId building, bool isLocked) => ForBuilding(MatchOrderKind.LockDrive, side, building, isLocked ? 1 : 0);
+
+    /// <summary>Sets the pressure of <paramref name="building"/> to the red, or back to the green.</summary>
+    public static MatchOrder SetPressure(SideId side, EntityId building, bool isRed) => ForBuilding(MatchOrderKind.SetPressure, side, building, isRed ? 1 : 0);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

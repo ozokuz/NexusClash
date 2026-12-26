@@ -1099,6 +1099,44 @@
       },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
       "KnowHow": { "Pit": { "Props": "planks", "FallsInAfterSeconds": 60 } }
+    },
+    {
+      "Id": "great_wheel",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 260,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Power": {
+        "Makes": 1,
+        "Drive": {
+          "MaxDriven": 3,
+          "Spots": [{ "Kind": "Water", "Beside": "water" }, { "Kind": "Steam", "Beside": "gas" }, { "Kind": "Wind" }],
+          "SpotReachCells": 2,
+          "Runaway": { "EverySeconds": 5, "Damage": 15, "Radius": 1 }
+        }
+      }
+    },
+    {
+      "Id": "boiler_house",
+      "Buildable": true,
+      "Cost": { "stone": 20, "metal": 15 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": {
+        "Makes": 1,
+        "Drive": {
+          "ReachCells": 4,
+          "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
+        }
+      }
     }
   ],
   "Recipes": [
@@ -2113,6 +2151,60 @@
       "CycleSeconds": 20,
       "OnDeposit": "crystal",
       "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_coal",
+      "Factory": "boiler_house",
+      "Inputs": { "coal": 1 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_gas",
+      "Factory": "boiler_house",
+      "Inputs": { "gas": 1 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_sulphur",
+      "Factory": "boiler_house",
+      "Inputs": { "sulphur": 1 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_wood",
+      "Factory": "boiler_house",
+      "Inputs": { "wood": 2 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_sawdust",
+      "Factory": "boiler_house",
+      "Inputs": { "sawdust": 3 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_manure",
+      "Factory": "boiler_house",
+      "Inputs": { "manure": 4 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
     }
   ],
   "Modes": [
@@ -2822,6 +2914,22 @@
           { "Id": "swing_crews", "Knowledge": 20, "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }] },
           { "Id": "second_seam", "Knowledge": 20, "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }] },
           {
+            "Id": "wind_and_water",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["swing_crews"],
+            "Effects": [{ "$type": "OpenContent", "Content": ["great_wheel"] }]
+          },
+          {
+            "Id": "boiler_houses",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["swing_crews"],
+            "Effects": [{ "$type": "OpenContent", "Content": ["boiler_house"] }]
+          },
+          {
             "Id": "waystations",
             "Branch": "Logistics",
             "Knowledge": 20,
@@ -3018,6 +3126,8 @@
         "market_post",
         "study_hall",
         "waystation",
+        "boiler_house",
+        "great_wheel",
         "deep_pit"
       ],
       "DepositGrowth": {

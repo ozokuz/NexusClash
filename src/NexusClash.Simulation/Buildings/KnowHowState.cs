@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Power;
 
 namespace NexusClash.Simulation.Buildings;
 
@@ -10,6 +11,13 @@ public sealed class KnowHowState
     private int _ticksIdle;
     private bool _hadProps;
     private int _ticksWithoutProps;
+    private int _drivenPercent;
+    private bool _isLocked;
+    private int _ticksWild;
+    private bool _wantsRed;
+    private int _pressureTicks;
+    private int _ticksInRed;
+    private int _ticksToBurst;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -28,6 +36,30 @@ public sealed class KnowHowState
     /// <summary>For how long nothing has held the roof of a pit up, in ticks.</summary>
     internal int TicksWithoutProps { get => _ticksWithoutProps; set => _ticksWithoutProps = value; }
 
+    /// <summary>How fast the drive beside it makes it go, in percent; 0 while none drives it.</summary>
+    internal int DrivenPercent { get => _drivenPercent; set => _drivenPercent = value; }
+
+    /// <summary>True for a drive that its player has locked: it drives nothing and no Storm turns it.</summary>
+    internal bool IsLocked { get => _isLocked; set => _isLocked = value; }
+
+    /// <summary>For how long a drive has run wild, in ticks.</summary>
+    internal int TicksWild { get => _ticksWild; set => _ticksWild = value; }
+
+    /// <summary>True when its player wants the pressure in the red.</summary>
+    internal bool WantsRed { get => _wantsRed; set => _wantsRed = value; }
+
+    /// <summary>The pressure, as the ticks it takes to rise there.</summary>
+    internal int PressureTicks { get => _pressureTicks; set => _pressureTicks = value; }
+
+    /// <summary>For how long it has been in the red since the last time that could have cracked it, in ticks.</summary>
+    internal int TicksInRed { get => _ticksInRed; set => _ticksInRed = value; }
+
+    /// <summary>How long a cracked one still holds, in ticks; 0 for one without a crack.</summary>
+    internal int TicksToBurst { get => _ticksToBurst; set => _ticksToBurst = value; }
+
+    /// <summary>What turns a drive, looked up once. No part of the state.</summary>
+    internal DriveSpot? Spot { get; set; }
+
     internal void Tie(EntityId partner, bool rests)
     {
         _partner = partner.Value;
@@ -42,5 +74,12 @@ public sealed class KnowHowState
         walker.Walk(ref _ticksIdle);
         walker.Walk(ref _hadProps);
         walker.Walk(ref _ticksWithoutProps);
+        walker.Walk(ref _drivenPercent);
+        walker.Walk(ref _isLocked);
+        walker.Walk(ref _ticksWild);
+        walker.Walk(ref _wantsRed);
+        walker.Walk(ref _pressureTicks);
+        walker.Walk(ref _ticksInRed);
+        walker.Walk(ref _ticksToBurst);
     }
 }

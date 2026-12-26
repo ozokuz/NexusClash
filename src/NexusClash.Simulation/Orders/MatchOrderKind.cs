@@ -341,6 +341,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Building Target shares one crew with the building in Value, or with 0 has its own again.</summary>
     ShareCrew = 408,
+
+    /// <summary>The wheel of building Target is locked with Value 1 and turns with 0.</summary>
+    LockDrive = 409,
+
+    /// <summary>The pressure of building Target goes into the red with Value 1 and into the green with 0.</summary>
+    SetPressure = 410,
 }
 
 /// <summary>

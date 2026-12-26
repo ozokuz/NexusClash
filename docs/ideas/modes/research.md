@@ -238,9 +238,9 @@ The river works for free and has never asked for a day off.
 - **Tier:** II
 - **Needs:** Swing Crews
 - **Instead of:** Boiler Houses
-- **Does:** adds the **Great Wheel**, built on a shore, a windy ridge or a steam vent. It drives up to three buildings that touch it, without Pylons, fuel or a crew.
+- **Does:** adds the **Great Wheel**, built beside a Water Deposit, at the top edge of a Cliff or beside a Gas Deposit. It drives the first three buildings that touch it, without Pylons, fuel or a crew. When it stops, they hang on their Pylons again.
 - **Breakthrough:** keep three buildings running for five minutes while your Generators give nothing.
-- **The choice:** the good spots are few, and rarely inside your walls. In a Storm the wheel must be locked by hand, or it runs wild and breaks itself and its neighbours.
+- **The choice:** the good spots are few, and rarely inside your walls. In a Storm the wheel must be locked by your order, and drives nothing until you let it go. Unlocked it runs wild and breaks itself and its neighbours bit by bit.
 
 ### Boiler Houses
 
@@ -251,9 +251,9 @@ It is perfectly safe while the needle is in the green part. There is also a red 
 - **Tier:** II
 - **Needs:** Swing Crews
 - **Instead of:** Wind and Water
-- **Does:** adds the **Boiler House**. It drives every building within a short circle, without Pylons, on anything that burns. You set its pressure. In the red, everything around it works twice as fast.
+- **Does:** adds the **Boiler House**. It drives every building within a short circle, without Pylons, on anything that burns. You set its pressure, green or red, and the needle takes its time. In the red, everything it drives works twice as fast, and it burns twice the fuel.
 - **Breakthrough:** lose a building to fire or to an explosion.
-- **The choice:** every minute in the red may crack it, and a crack is a blast in the middle of your own industry. Don't take it if you can't haul Coal every minute, or if you know yourself.
+- **The choice:** every minute in the red may crack it. A crack can't be mended: you have eight seconds to get away from the blast in the middle of your own industry. Don't take it if you can't haul Coal every minute, or if you know yourself.
 
 ### Blasting Powder
 

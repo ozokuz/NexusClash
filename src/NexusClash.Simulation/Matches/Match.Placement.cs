@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
@@ -183,6 +184,13 @@ public sealed partial class Match
         if (record.KnowHow?.Pit != null && !StandsOnUsedUp(record.Id, position, footprint))
         {
             return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
+        if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
+            drive, terrain, new NavFootprint(position, footprint),
+            _deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(deposit => (deposit.Good, deposit.Position)), Settings.DepositFootprint) == DriveSpot.None)
+        {
+            return PlacementRejection.NeedsDriveSpot;
         }
 
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))

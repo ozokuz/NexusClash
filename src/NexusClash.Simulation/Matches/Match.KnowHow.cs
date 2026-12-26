@@ -9,7 +9,7 @@ public sealed partial class Match
     private bool? _hasKnowHow;
 
     /// <summary>True where some building may work in such a way: research opens one, or a Faction has one without it.</summary>
-    private bool HasKnowHow => _hasKnowHow ??= Mode.Research != null || Definitions.Buildings.Any(building => building.KnowHow != null);
+    private bool HasKnowHow => _hasKnowHow ??= Mode.Research != null || Definitions.Buildings.Any(building => building.KnowHow != null || building.Power?.Drive != null);
 
     private void WalkKnowHow(IStateWalker walker)
     {

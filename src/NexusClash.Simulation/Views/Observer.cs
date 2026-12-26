@@ -320,6 +320,13 @@ public static partial class Observer
                     }
 
                     break;
+                case DriveInDanger danger:
+                    if (isTeam(danger.Side) || Saw(danger.Building))
+                    {
+                        visible.Add(danger);
+                    }
+
+                    break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))
                     {

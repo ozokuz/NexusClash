@@ -9,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -238,6 +239,13 @@ public static class PlacementPreview
         if (record.KnowHow?.Pit != null && DepositSites.RecipeAt(view, definitions, settings, record.Id, position, placement) == null)
         {
             return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
+        if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
+            drive, terrain, new NavFootprint(position, footprint),
+            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position)), settings.DepositFootprint) == DriveSpot.None)
+        {
+            return PlacementRejection.NeedsDriveSpot;
         }
 
         if (settings.Map != null)

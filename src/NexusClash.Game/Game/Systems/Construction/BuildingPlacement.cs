@@ -300,6 +300,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsTechnology => "You need to study something first for that",
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.NeedsUsedUpDeposit => "Needs a used-up Deposit under all of it, where no pit has fallen in",
+        PlacementRejection.NeedsDriveSpot => "Nothing turns it here: put it beside Water or Gas, or at the top of a Cliff",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

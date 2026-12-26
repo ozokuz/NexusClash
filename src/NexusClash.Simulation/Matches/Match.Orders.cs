@@ -204,6 +204,7 @@ public sealed partial class Match
             MatchOrderKind.Study or MatchOrderKind.QueueStudy or MatchOrderKind.UnqueueStudy or MatchOrderKind.MoveStudy or MatchOrderKind.StopStudy
                 => OrderOutcome.Of(tag, order.Kind, SubmitResearchOrder(issuer, order)),
             MatchOrderKind.ShareCrew => OrderOutcome.Of(tag, order.Kind, ShareCrew(issuer, order)),
+            MatchOrderKind.LockDrive or MatchOrderKind.SetPressure => OrderOutcome.Of(tag, order.Kind, SetDrive(issuer, order)),
             MatchOrderKind.SetShelf => OrderOutcome.Of(tag, order.Kind, SetShelf(issuer, order)),
             MatchOrderKind.LockCommons => OrderOutcome.Of(tag, order.Kind, LockCommons(issuer, order)),
             MatchOrderKind.AnswerWish => OrderOutcome.Of(tag, order.Kind, AnswerWish(issuer, order)),

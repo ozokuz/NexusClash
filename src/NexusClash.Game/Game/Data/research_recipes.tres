@@ -69,6 +69,66 @@ CycleSeconds = 20.0
 OnDeposit = "crystal"
 Modes = PackedStringArray("long_combined")
 
+[sub_resource type="Resource" id="boiler_coal"]
+script = ExtResource("2")
+Id = "boiler_coal"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"coal": 1})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_gas"]
+script = ExtResource("2")
+Id = "boiler_gas"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"gas": 1})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_sulphur"]
+script = ExtResource("2")
+Id = "boiler_sulphur"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"sulphur": 1})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_wood"]
+script = ExtResource("2")
+Id = "boiler_wood"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"wood": 2})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_sawdust"]
+script = ExtResource("2")
+Id = "boiler_sawdust"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"sawdust": 3})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_manure"]
+script = ExtResource("2")
+Id = "boiler_manure"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"manure": 4})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("deep_pit_ore"), SubResource("deep_pit_stone"), SubResource("deep_pit_coal"), SubResource("deep_pit_clay"), SubResource("deep_pit_salt"), SubResource("deep_pit_crystal")])
+Recipes = Array[Resource]([SubResource("deep_pit_ore"), SubResource("deep_pit_stone"), SubResource("deep_pit_coal"), SubResource("deep_pit_clay"), SubResource("deep_pit_salt"), SubResource("deep_pit_crystal"), SubResource("boiler_coal"), SubResource("boiler_gas"), SubResource("boiler_sulphur"), SubResource("boiler_wood"), SubResource("boiler_sawdust"), SubResource("boiler_manure")])

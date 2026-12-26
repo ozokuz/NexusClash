@@ -98,7 +98,7 @@ public sealed partial class TierNotice : Node
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
-            TechnologyFinished or StudyBegan or StudiesLost or PitFellIn => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
+            TechnologyFinished or StudyBegan or StudiesLost or PitFellIn or DriveInDanger => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -109,7 +109,7 @@ public sealed partial class TierNotice : Node
 
         if (news is not StormPassed)
         {
-            NexusClashAudio.PlayCue(this, news is TierUpgradeBegan or TierReached && !IsMine(side) ? AudioCue.RivalTier : news is TierReached ? AudioCue.TierGrown : news is TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
+            NexusClashAudio.PlayCue(this, news is TierUpgradeBegan or TierReached && !IsMine(side) ? AudioCue.RivalTier : news is TierReached ? AudioCue.TierGrown : news is TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
         }
 
         // Of a rival's news only that it happened is known.

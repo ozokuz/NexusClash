@@ -74,6 +74,8 @@ public sealed class NetCodecTests
             new TechnologyFinished(15, SideId.Orange, default, null, ResearchBranch.Survival, 2, false),
             new StudyBegan(15, SideId.Orange, default, new DefinitionId("great_dome")),
             new StudiesLost(16, SideId.Orange, Vector3.UnitZ, 2),
+            new PitFellIn(16, SideId.Orange, Vector3.UnitZ, new EntityId(19)),
+            new DriveInDanger(16, SideId.Orange, Vector3.UnitZ, new EntityId(20), HasCracked: true),
         ];
 
         using PacketWriter writer = new();

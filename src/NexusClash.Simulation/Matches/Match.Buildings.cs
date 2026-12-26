@@ -325,6 +325,7 @@ public sealed partial class Match
         else
         {
             TickPit(building);
+            TickDrive(building);
         }
     }
 
