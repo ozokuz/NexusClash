@@ -16,6 +16,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
+using NexusClash.World.Carts;
 using NexusClash.World.Stakes;
 using NexusClash.World.Traders;
 using NexusClash.Simulation.Orders;
@@ -407,6 +408,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake && TryRightClickStake(stake))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<CartVisual>(hitNode) is CartVisual cart && TryRightClickCart(cart))
         {
             return;
         }

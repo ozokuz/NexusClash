@@ -13,6 +13,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Ui.Screens;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.Minimap;
@@ -32,11 +33,6 @@ public sealed partial class MinimapView : Control
 
     /// <summary>The theme type holding the minimap's terrain and marker colours.</summary>
     public const string ThemeType = "Minimap";
-
-    /// <summary>The dot texture's side in pixels: about twice what the largest marker covers.</summary>
-    private const int DotPixels = 16;
-
-    private static ImageTexture? _dot;
 
     [Export] private TextureRect _terrainImage = null!;
 
@@ -426,7 +422,7 @@ public sealed partial class MinimapView : Control
                 tint.A = 160f / 255f;
             }
 
-            DrawDot(pt, 2.6f, tint);
+            UiDot.Draw(this, pt, 2.6f, tint);
         }
 
         // What is neutral and the other Teams first, so the local Team draws on top.
@@ -471,7 +467,7 @@ public sealed partial class MinimapView : Control
                 tint.A = 160f / 255f;
             }
 
-            DrawDot(NormToLocal(WorldToNormalizedMapPoint(deposit.Position.ToGodot()), size), 2.6f, tint);
+            UiDot.Draw(this, NormToLocal(WorldToNormalizedMapPoint(deposit.Position.ToGodot()), size), 2.6f, tint);
         }
 
         SideId localSide = _match!.LocalSide;
@@ -495,37 +491,10 @@ public sealed partial class MinimapView : Control
             {
                 if (_match.AreAllies(unit.Side, localSide) == allies && DrawsFromView(view, unit.Id))
                 {
-                    DrawDot(NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, ColourOf(unit.Side));
+                    UiDot.Draw(this, NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, ColourOf(unit.Side));
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// A round marker, drawn from one shared texture: the engine makes new GPU buffers for every circle it draws, which for the
-    /// markers of a large match took 5 ms a frame.
-    /// </summary>
-    private void DrawDot(Vector2 at, float radius, Color tint)
-    {
-        _dot ??= MakeDot();
-        DrawTextureRect(_dot, new Rect2(at - new Vector2(radius, radius), new Vector2(radius, radius) * 2f), false, tint);
-    }
-
-    private static ImageTexture MakeDot()
-    {
-        using var image = Image.CreateEmpty(DotPixels, DotPixels, false, Image.Format.Rgba8);
-        const float half = DotPixels * 0.5f;
-        Vector2 middle = new(half, half);
-        for (int y = 0; y < DotPixels; y++)
-        {
-            for (int x = 0; x < DotPixels; x++)
-            {
-                float inside = half - middle.DistanceTo(new Vector2(x + 0.5f, y + 0.5f));
-                image.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp(inside, 0f, 1f)));
-            }
-        }
-
-        return ImageTexture.CreateFromImage(image);
     }
 
     private void DrawSide(Vector2 size, SideId side, Color tint)
@@ -556,7 +525,7 @@ public sealed partial class MinimapView : Control
 
             Vector3 pos = unit.IsInsideTree() ? unit.GlobalPosition : unit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
-            DrawDot(pt, 2.4f, tint);
+            UiDot.Draw(this, pt, 2.4f, tint);
         }
     }
 

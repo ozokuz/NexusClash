@@ -35,6 +35,13 @@ public sealed partial class CartsDefinition : Resource
     [Export] public float CycleSeconds { get; set; }
     [Export] public float CrossingMemorySeconds { get; set; }
 
+    [ExportGroup("Tools")]
+    /// <summary>How the build bar shows the tool that draws lines.</summary>
+    [Export] public RoadToolDefinition? LineTool { get; set; }
+
+    /// <summary>How the build bar shows the tool for right-of-way signs.</summary>
+    [Export] public RoadToolDefinition? SignTool { get; set; }
+
     public CartsRecord ToRecord() => new()
     {
         Capacity = Capacity,

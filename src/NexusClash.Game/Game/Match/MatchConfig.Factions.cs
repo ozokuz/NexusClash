@@ -69,7 +69,7 @@ public sealed partial class MatchConfig
     public BuildMenu BuildMenuOf(SideId side)
     {
         BuildPageDefinition[] pages = FindMode(PlayedMode)?.BuildPages ?? [];
-        IReadOnlyList<DefinitionId> tools = Roads == null ? [] : RoadTools.All;
+        IReadOnlyList<DefinitionId> tools = RoadTools.Of(this);
         return BuildMenu.Of([.. BuildableBy(side), .. tools], [.. pages.Select(page => page.Title)], id => Array.FindIndex(pages, page => RoadTools.IsTool(id)
             ? page.Groups.Contains(BuildGroup.Logistics)
             : page.Holds(Buildings.Find(id)!)));
@@ -77,6 +77,9 @@ public sealed partial class MatchConfig
 
     /// <summary>The roads of the Match mode played; null in one without any.</summary>
     public RoadsDefinition? Roads => FindMode(PlayedMode)?.Roads;
+
+    /// <summary>The Carts of the Match mode played; null in one without any.</summary>
+    public CartsDefinition? Carts => FindMode(PlayedMode)?.Carts;
 
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and

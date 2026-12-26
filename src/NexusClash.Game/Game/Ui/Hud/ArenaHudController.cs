@@ -110,6 +110,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForPlacementHint();
         MakeRoomForHints();
         MakeRoomForAlarms();
+        ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -207,6 +208,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);
+        _flow.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -436,9 +438,13 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         if (_placementHint != null)
         {
-            if (_placementController is { IsDrawingRoad: true })
+            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
             {
-                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config?.Roads)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
+            }
+            else if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
             }
             else if (isPlacing)
             {
@@ -461,6 +467,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindBuyouts(null);
         BindHints(null);
         BindReasons(null);
+        _flow.Bind(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;
