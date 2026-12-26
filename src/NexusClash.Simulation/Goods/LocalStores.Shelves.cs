@@ -24,7 +24,7 @@ public sealed partial class LocalStores
         List<BuildingStores> posts = _buildings.FindAll(each => each.OnShelf != null);
         foreach (BuildingStores post in posts)
         {
-            post.Shelf ??= _shelfOf(post.Building);
+            post.Shelf ??= _recordOf(post.Building)?.Shelf;
         }
 
         _hasPosts = posts.Count > 0;

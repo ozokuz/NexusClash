@@ -10,8 +10,6 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Posts by the road (<see cref="ShelfRecord"/>): what lies on their shelves, and how an army takes one. How Goods get there and on is in <see cref="LocalStores"/>.</summary>
 public sealed partial class Match
 {
-    private ShelfRecord? ShelfOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? post) ? ShelfOf(post) : null;
-
     private ShelfRecord? ShelfOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Shelf;
 
     /// <summary>True for a post that stands: whoever could have it doesn't shoot it down on the way.</summary>

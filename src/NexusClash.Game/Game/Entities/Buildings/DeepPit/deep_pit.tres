@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/deep_pit.png" id="picture"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/DeepPit/deep_pit.tscn" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
@@ -27,5 +28,6 @@ BuildGroup = 7
 Places = 2
 SharedCrew = ExtResource("crew")
 KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
 Scene = ExtResource("3")
 Covers = [ExtResource("air")]

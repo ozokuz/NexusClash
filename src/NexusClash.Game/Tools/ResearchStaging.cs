@@ -1,9 +1,11 @@
 using System.Linq;
 using Godot;
+using NexusClash.Entities.Buildings.GreatWheel;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Power;
 using NexusClash.World;
 using static NexusClash.Tools.LogisticsStaging;
 
@@ -112,12 +114,11 @@ internal static class ResearchStaging
     private static void StageWorks(ArenaBuildResult arena, Node3D container, Vector3 spot, float yaw)
     {
         Vector3 At(float x, float z) => spot + new Vector3(x, 0f, z);
-        string[] wheels = ["water", "wind", "steam"];
+        DriveSpot[] wheels = [DriveSpot.Water, DriveSpot.Wind, DriveSpot.Steam];
         for (int i = 0; i < wheels.Length; i++)
         {
-            Add(container, Buildings + $"GreatWheel/great_wheel_{wheels[i]}.tscn", At(-13f + 4.2f * i, -7f), yaw, SideId.Cyan);
-            Node3D locked = Add(container, Buildings + $"GreatWheel/great_wheel_{wheels[i]}.tscn", At(0.5f + 4.2f * i, -7f), yaw, SideId.Orange);
-            Part<Node3D>(locked, "Lock").Visible = true;
+            Part<WheelVisuals>(Add(container, Buildings + "GreatWheel/great_wheel.tscn", At(-13f + 4.2f * i, -7f), yaw, SideId.Cyan), "WheelVisuals").ShowAs(wheels[i], isLocked: false, runsWild: false);
+            Part<WheelVisuals>(Add(container, Buildings + "GreatWheel/great_wheel.tscn", At(0.5f + 4.2f * i, -7f), yaw, SideId.Orange), "WheelVisuals").ShowAs(wheels[i], isLocked: true, runsWild: false);
         }
 
         for (int i = 0; i < 2; i++)

@@ -3,6 +3,12 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/rough_tracks.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have a loaded Cart destroyed, or the road under one torn up"
+Kind = 10
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -16,4 +22,5 @@ Description = "You can draw Tracks over open ground for your Carts: free and the
 Icon = ExtResource("2")
 Branch = 1
 Knowledge = 20
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

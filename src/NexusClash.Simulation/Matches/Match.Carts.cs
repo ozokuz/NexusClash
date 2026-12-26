@@ -107,7 +107,8 @@ public sealed partial class Match
         }
 
         LookForFlatUnits(fleet);
-        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick), IsStormOn || MudNow != null ? WaitsOutStorm : null);
+        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick),
+            IsStormOn || MudNow != null ? WaitsOutStorm : null, CartLimits(fleet));
         PushFlatUnits(fleet);
         foreach (CartState cart in fleet.Carts)
         {
@@ -412,6 +413,7 @@ public sealed partial class Match
     private void LoseCart(CartFleet fleet, CartState cart, SideId? by = null)
     {
         NoteLostOnTheWay(cart, cart.Amount, by);
+        NoteCartLost(cart, by);
         fleet.Stores.Cancel(cart.Id);
         if (cart.Load is GoodAmount load)
         {

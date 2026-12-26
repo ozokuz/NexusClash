@@ -70,6 +70,9 @@ public sealed partial class MatchDefinitions
 
     public BuildingRecord GetBuilding(DefinitionId id) => Get(_buildingsById, id, "building");
 
+    /// <summary>How far a kind of building shares what it holds (<see cref="SharingRecord"/>); 0 for one that doesn't.</summary>
+    public float SharesWithin(DefinitionId building) => GetBuilding(building).Sharing?.Reach ?? 0f;
+
     public FactionRecord GetFaction(DefinitionId id) => Get(_factionsById, id, "Faction");
 
     /// <summary>True when <paramref name="id"/> names one of the match's Factions.</summary>

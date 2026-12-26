@@ -5,13 +5,19 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoilerHouse/boiler_gauge.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoilerHouse/boiler_needle.glb" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoilerHouse/boiler_crack.glb" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BoilerHouse/BoilerVisuals.cs" id="visuals"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/steam.tscn" id="steam"]
+[ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="factory"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(3, 2.2, 3)
 
-[node name="BoilerHouse" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+[node name="BoilerHouse" node_paths=PackedStringArray("_automaticFactory", "_sideMaterialSlots", "_powerLamp", "_smokePoint") instance=ExtResource("1")]
 _footprintSize = Vector2(3, 3)
+_automaticFactory = NodePath("AutomaticFactory")
 _sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_powerLamp = NodePath("OperationalVisuals/Model/Lamp")
+_smokePoint = NodePath("OperationalVisuals/SmokePoint")
 
 [node name="HitBody" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
@@ -31,6 +37,7 @@ transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
 [node name="Needle" type="Node3D" parent="OperationalVisuals/Front"]
+rotation_degrees = Vector3(0, 0, 126)
 
 [node name="Model" parent="OperationalVisuals/Front/Needle" instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -42,6 +49,7 @@ transform = Transform3D(-1, 0, 0, 0, 0.819152, 0.573576, 0, 0.573576, -0.819152,
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
 [node name="Needle" type="Node3D" parent="OperationalVisuals/Back"]
+rotation_degrees = Vector3(0, 0, 126)
 
 [node name="Model" parent="OperationalVisuals/Back/Needle" instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -55,8 +63,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.8)
 [node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.15, -0.95)
 
-[node name="SteamPoint" type="Marker3D" parent="OperationalVisuals"]
+[node name="Steam" parent="OperationalVisuals" instance=ExtResource("steam")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.4, -0.1)
+
+[node name="BoilerVisuals" type="Node" parent="." node_paths=PackedStringArray("_needles", "_crack", "_steam")]
+script = ExtResource("visuals")
+_needles = [NodePath("../OperationalVisuals/Front/Needle"), NodePath("../OperationalVisuals/Back/Needle")]
+_crack = NodePath("../OperationalVisuals/Crack")
+_steam = NodePath("../OperationalVisuals/Steam")
+
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
+script = ExtResource("factory")
+_building = NodePath("..")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)

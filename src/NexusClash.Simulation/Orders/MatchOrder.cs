@@ -487,6 +487,9 @@ public sealed record MatchOrder(
     /// <summary><paramref name="units"/> walk along with the convoy of <paramref name="lineOrCart"/> and fight whoever comes near.</summary>
     public static MatchOrder EscortConvoy(SideId side, IReadOnlyList<EntityId> units, EntityId lineOrCart) => new(MatchOrderKind.EscortConvoy, side, units, lineOrCart);
 
+    /// <summary>Everybody who carries, pulls or has nothing to do serves <paramref name="building"/> alone for a while.</summary>
+    public static MatchOrder Rush(SideId side, EntityId building) => ForBuilding(MatchOrderKind.Rush, side, building);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

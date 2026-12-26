@@ -62,5 +62,21 @@ public sealed class HearsayTests
         Assert.Equal((50, 2), (NoteOf(match, First).Price, NoteOf(match, First).HeardFrom));
     }
 
+    /// <summary>A way of working opens no building, so it shows only while somebody works so.</summary>
+    [Fact]
+    public void ASharedCrewInSightTeachesHowToShareOneAsLongAsItIsShared()
+    {
+        Match match = Begin([Technology(First, Granary) with { Knowledge = 100, Effects = [new ShareCrews(8, 3)] }], fogOfWar: true);
+        match.StageTechnologies(SideId.Orange, First);
+        EntityId[] mills = [.. new[] { 20f, 26f }.Select(z => match.AddBuilding(SideId.Orange, TestColonies.Sawmill, new Vector3(24f, 0f, z)))];
+        Scout(match);
+        Run(match, 6);
+        Assert.Equal(100, NoteOf(match, First).Price);
+
+        TestMatches.Order(match, SideId.Orange, MatchOrder.ShareCrew(SideId.Orange, mills[0], mills[1]));
+        Run(match, 6);
+        Assert.Equal(75, NoteOf(match, First).Price);
+    }
+
     private static EntityId Scout(Match match) => match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(20f, 0f, 24f));
 }

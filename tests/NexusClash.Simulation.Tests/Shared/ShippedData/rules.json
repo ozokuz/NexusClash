@@ -1,7 +1,7 @@
 {
   "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill", "combhold"],
   "Goods": [
-    { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
+    { "Id": "stone", "DepositYield": 200, "IsHeavy": true, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
     { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
     { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable", "Price": 9, "NormalShelf": 40 },
@@ -25,11 +25,11 @@
     { "Id": "bread", "HoardWeight": 3 },
     { "Id": "medicine", "HoardWeight": 4, "Price": 52, "NormalShelf": 20 },
     { "Id": "parts", "HoardWeight": 4, "Price": 42, "NormalShelf": 24 },
-    { "Id": "steel", "HoardWeight": 8 },
+    { "Id": "steel", "IsHeavy": true, "HoardWeight": 8 },
     { "Id": "instruments", "HoardWeight": 8, "Price": 80, "NormalShelf": 16 },
     { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
-    { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
-    { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
+    { "Id": "engines", "IsHeavy": true, "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
+    { "Id": "nexus_cores", "IsHeavy": true, "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
     { "Id": "slag", "IsWaste": true },
     { "Id": "sawdust", "IsWaste": true },
     { "Id": "manure", "IsWaste": true },
@@ -1153,6 +1153,20 @@
           "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
         }
       }
+    },
+    {
+      "Id": "common_store",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "planks": 40, "stone": 40 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 500,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "DepotRoom": 400,
+      "Sharing": { "Reach": 12 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "observatory",
@@ -3125,6 +3139,18 @@
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadedCart",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
           },
           {
@@ -3134,7 +3160,84 @@
             "Knowledge": 45,
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
+            "ForkPartner": "every_hand_carries",
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadToRobbers",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
+          },
+          {
+            "Id": "every_hand_carries",
+            "Branch": "Logistics",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["waystations"],
+            "ForkPartner": "convoys",
+            "Breakthrough": [
+              {
+                "Kind": "BringLoad",
+                "Amount": 10,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 60,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
+          },
+          {
+            "Id": "common_store",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["waystations"],
+            "Breakthrough": [
+              {
+                "Kind": "HoldGoods",
+                "Amount": 10,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
+          },
+          {
+            "Id": "rush_order",
+            "Branch": "Logistics",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "BuildQuickly",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Within",
+                "Seconds": 180,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3339,6 +3442,7 @@
         "market_post",
         "study_hall",
         "waystation",
+        "common_store",
         "boiler_house",
         "great_wheel",
         "deep_pit",

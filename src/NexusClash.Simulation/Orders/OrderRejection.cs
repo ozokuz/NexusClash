@@ -758,6 +758,9 @@ public enum OrderRejection : ushort
     /// <summary>So many Carts can't drive as one convoy.</summary>
     ConvoyTooLong = 714,
 
+    /// <summary>The Side has had its Rush Order in this Weather cycle.</summary>
+    AlreadyRushed = 715,
+
     /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself.</summary>
     NeedsUsedUpDeposit = 716,
 

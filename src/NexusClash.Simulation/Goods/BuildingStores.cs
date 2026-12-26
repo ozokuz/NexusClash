@@ -72,6 +72,9 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? OnShelf { get; set; }
     public Definitions.ShelfRecord? Shelf { get; set; }
 
+    /// <summary>How it shares what its <see cref="Depot"/> holds; null for all but a Common Store. Read off its record when the circles are drawn, so not walked.</summary>
+    public Definitions.SharingRecord? Sharing { get; set; }
+
     /// <summary>Where people eat; null for one that doesn't feed anybody.</summary>
     public GoodsStore? Table => Depot ?? Larder ?? OnShelf;
 

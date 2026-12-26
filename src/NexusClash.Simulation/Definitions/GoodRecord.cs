@@ -23,6 +23,9 @@ public sealed record GoodRecord
     /// <summary>True for what a recipe leaves over that nobody asked for: Depots keep only some of it, and it can be dumped on a heap.</summary>
     public bool IsWaste { get; init; }
 
+    /// <summary>True for what takes both hands or a Cart: nobody takes it along on the way to something else.</summary>
+    public bool IsHeavy { get; init; }
+
     /// <summary>How much one of it adds to the Hoard of a Side whose Faction has one (<see cref="HoardRecord"/>).</summary>
     public int HoardWeight { get; init; } = 1;
 

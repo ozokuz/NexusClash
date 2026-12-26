@@ -271,6 +271,7 @@ public sealed partial class Match
         }
 
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
+        building.KnowHow.PlacedAt = _tick;
         _buildings.Add(building);
         ForgetBuildingIndex();
         _buildingsById.Add(building.Id, building);

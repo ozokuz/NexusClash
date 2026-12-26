@@ -18,7 +18,9 @@ public sealed partial class Match
     private const int TrackGoneTicks = 60;
 
     /// <summary>True for a Cart on a Track while the ground is soft: no cover helps it.</summary>
-    internal bool IsBogged(CartState cart) => (IsStormOn || MudNow != null) && _roads is { HasTracks: true } roads && cart.IsOnRoad && roads.At(cart.Position).Kind == RoadKind.Track;
+    internal bool IsBogged(CartState cart) => (IsStormOn || MudNow != null) && IsOnTrack(cart);
+
+    private bool IsOnTrack(CartState cart) => _roads is { HasTracks: true } roads && cart.IsOnRoad && roads.At(cart.Position).Kind == RoadKind.Track;
 
     /// <summary>True when roads of <paramref name="kind"/> lie there as soon as <paramref name="side"/> has drawn them.</summary>
     private bool LaysAtOnce(SideId side, RoadKind kind) => LaysAtOnce(side) || Mode.Roads!.Of(kind).DigSeconds <= 0f;

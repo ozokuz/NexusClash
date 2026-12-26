@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/boiler_house.png" id="picture"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoilerHouse/boiler_house.tscn" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/DriveDefinition.cs" id="5"]
@@ -35,4 +36,5 @@ Power = SubResource("power")
 IsAutomaticFactory = true
 HasChimney = true
 IsMetal = true
+PreviewIcon = ExtResource("picture")
 Scene = ExtResource("3")

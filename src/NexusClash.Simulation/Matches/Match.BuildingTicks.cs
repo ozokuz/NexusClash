@@ -104,6 +104,7 @@ public sealed partial class Match
                 FinishStores(building);
                 ReleaseBuildersOf(building.Id);
                 NoteFinished(building.Side);
+                NoteBuilt(building);
                 _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
             }
         }

@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="BuildingDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/great_wheel_water.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/great_wheel.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/great_wheel.tscn" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/DriveDefinition.cs" id="5"]
 
@@ -34,4 +35,5 @@ SightRange = 6.0
 FootprintCells = Vector2i(3, 3)
 BuildGroup = 7
 Power = SubResource("power")
+PreviewIcon = ExtResource("picture")
 Scene = ExtResource("3")

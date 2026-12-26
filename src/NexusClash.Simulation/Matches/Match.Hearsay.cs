@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Research;
@@ -17,10 +18,27 @@ public sealed partial class Match
     /// What anybody who sees <paramref name="building"/> sees that its Side has learned. Here belongs whatever a technology changes that shows on a building. What a Side does with an
     /// effect that opens nothing is asked with <see cref="ResearchTree.With{T}"/>, only while it does it there.
     /// </summary>
-    private static TechnologySet ShownBy(BuildingState building, ResearchTree tree) => tree.OpenersOf(building.Definition);
+    private TechnologySet ShownBy(BuildingState building, ResearchTree tree)
+    {
+        TechnologySet shown = tree.OpenersOf(building.Definition);
+        shown = building.KnowHow.PartnerOrNull != null ? shown.Or(tree.With<ShareCrews>()) : shown;
+        return SecondsOfRush(building) != null ? shown.Or(tree.With<RushOrders>()) : shown;
+    }
 
-    /// <summary>The same for a Unit.</summary>
-    private static TechnologySet ShownBy(UnitState unit, ResearchTree tree) => tree.OpenersOf(unit.Definition);
+    /// <summary>The same for a Unit, and for the Cart it pulls.</summary>
+    private TechnologySet ShownBy(UnitState unit, ResearchTree tree)
+    {
+        TechnologySet shown = tree.OpenersOf(unit.Definition);
+        shown = CarriesAlong(unit) ? shown.Or(tree.With<CarryAlong>()) : shown;
+        if (_fleet?.CartOf(unit.Id) is not CartState cart)
+        {
+            return shown;
+        }
+
+        // Anybody may drive on a Track, so it says something only of a Side that can draw one.
+        shown = IsOnTrack(cart) ? shown.Or(tree.OpenersOf(BuildRights.Track).And(ResearchOf(unit.Side)!.Known)) : shown;
+        return _fleet.LineOf(cart.Line) is { IsConvoy: true } ? shown.Or(tree.OpenersOf(BuildRights.Convoy)) : shown;
+    }
 
     /// <summary>What <paramref name="viewer"/> can still learn by looking.</summary>
     private TechnologySet OpenToHearsay(SideId viewer, SideResearch research, HearsayRecord rules)

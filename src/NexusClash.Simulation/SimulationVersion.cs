@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 133;
+    public const int Current = 135;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -131,5 +131,7 @@ public static class SimulationVersion
         "131: guests share a building's fate when it loses its places, a Tier waits for guests to leave, a building stays manned while its only Worker eats, places paid for with Goods are one deal, a Storm that couldn't harm anybody opens no Tier, a Side without Workers gets one newcomer without a meal in store, beds of rivals don't count, buildings give shade, who walks out is drawn, and a Hero's repair outlasts a Walkout (#131)",
         "132: a Match mode may have research: the crew of a Study Hall turns time and Goods into Knowledge of one technology after another, which changes numbers the rules use or opens what a Side may build (#188)",
         "133: Breakthroughs, Hearsay and what is two Tiers old make technologies cheaper, and a fork closes its other way (#189)",
+        "134: ten technologies of Industry and Logistics: crews shared by two workshops, pits over used-up Deposits, wheels and boilers that drive what is beside them, Waystations, Tracks, convoys, Workers who carry along, a Common Store and the Rush Order (#190)",
+        "135: papers and samples are Goods that teach: a Great Study Hall, an Observatory, a Field Laboratory that two carry to strange places, a Testing Range and an Archive Vault, papers that are copied, traded and stolen, and rivals who know a technology by name once they saw it used (#191)",
     ];
 }

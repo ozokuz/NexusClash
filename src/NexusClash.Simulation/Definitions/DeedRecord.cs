@@ -184,7 +184,7 @@ public sealed record DeedRecord(DeedKind Kind, int Amount = 1)
 
     public DeedSpan Span { get; init; }
 
-    /// <summary>For <see cref="DeedSpan.Within"/> and <see cref="DeedSpan.Held"/>.</summary>
+    /// <summary>For <see cref="DeedSpan.Within"/> and <see cref="DeedSpan.Held"/>, and how long <see cref="DeedKind.BuildQuickly"/> may take.</summary>
     public int Seconds { get; init; }
 
     /// <summary>All of it has to come from one: one building, one Unit, one rival, as the <see cref="Kind"/> says.</summary>

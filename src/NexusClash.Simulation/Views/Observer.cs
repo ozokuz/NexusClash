@@ -454,6 +454,20 @@ public static partial class Observer
             Known(unit.Weapon?.RearmStation ?? EntityId.None));
     }
 
+    /// <summary><paramref name="id"/> when the viewer sees that Deposit or its Team found it; otherwise none.</summary>
+    private static EntityId KnownDeposit(Match match, EntityId id, SideId? viewer)
+    {
+        if (id.IsNone || !match.TryGetDeposit(id, out _))
+        {
+            return EntityId.None;
+        }
+
+        FogOfWar fog = match.Fog;
+        return viewer is not SideId side || !fog.Enabled || fog.IsDepositVisible(side, id) || fog.TeamOf(side).HasDiscoveredDeposit(id)
+            ? id
+            : EntityId.None;
+    }
+
     /// <summary>What <paramref name="unit"/> is doing and on what, naming only what the viewer may know.</summary>
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
@@ -461,6 +475,11 @@ public static partial class Observer
         if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit) ?? LaboratoryActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
+        }
+
+        if (match.CarriesAlong(unit))
+        {
+            return new UnitActivity(UnitActivityKind.CarryingAlong, Subject(match.EndOfHaul(unit.Id)), match.GoodHauledBy(unit.Id));
         }
 
         if (unit.NeedTrip is NeedTrip trip)

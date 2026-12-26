@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/World/Carts/CartVisual.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Carts/cart.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Carts/cart_broken.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/convoy_pennant.tscn" id="4"]
 
 [sub_resource type="BoxShape3D" id="hit"]
 size = Vector3(0.6, 0.7, 1)
@@ -13,11 +14,12 @@ roughness = 0.85
 [sub_resource type="StandardMaterial3D" id="dark_lamp"]
 albedo_color = Color(0.1, 0.11, 0.13, 1)
 
-[node name="CartVisual" type="Node3D" node_paths=PackedStringArray("_whole", "_broken", "_brokenSign")]
+[node name="CartVisual" type="Node3D" node_paths=PackedStringArray("_whole", "_broken", "_brokenSign", "_pennant")]
 script = ExtResource("1")
 _whole = NodePath("Whole")
 _broken = NodePath("Broken")
 _brokenSign = NodePath("BrokenSign")
+_pennant = NodePath("Pennant")
 _tint = SubResource("tint")
 _darkLamp = SubResource("dark_lamp")
 
@@ -25,6 +27,10 @@ _darkLamp = SubResource("dark_lamp")
 
 [node name="Broken" parent="." instance=ExtResource("3")]
 visible = false
+
+[node name="Pennant" parent="." instance=ExtResource("4")]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.185, 0.42, -0.4)
 
 [node name="BrokenSign" type="Label3D" parent="."]
 visible = false

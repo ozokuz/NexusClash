@@ -114,6 +114,10 @@ public sealed partial class BuildingDefinition : Resource
 
     /// <summary>The shelf of a post by the road; null for all but one.</summary>
     [Export] public ShelfDefinition? Shelf { get; set; }
+
+    /// <summary>How a Depot shares what it holds with all that stands close around it; null for all but a Common Store.</summary>
+    [Export] public SharingDefinition? Sharing { get; set; }
+
     /// <summary>How many kinds of comfort have a row on its shelf at once, in a Match mode with people; 0 for all but a Commons.</summary>
     [Export] public int ShelfRows { get; set; }
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
@@ -260,6 +264,7 @@ public sealed partial class BuildingDefinition : Resource
         HeapRoom = HeapRoom,
         FoodRoom = FoodRoom,
         Shelf = Shelf?.ToRecord(),
+        Sharing = Sharing?.ToRecord(),
         ShelfRows = ShelfRows,
         ShelfBatch = ShelfBatch,
         CareBatch = CareBatch,

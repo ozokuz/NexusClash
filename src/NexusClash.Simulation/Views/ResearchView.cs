@@ -30,6 +30,9 @@ public sealed record ResearchView(ValueList<int> Totals, TechnologySet Heard)
 /// <param name="Studies">What it has begun.</param>
 public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known, ValueList<int> Queue, ValueList<StudyView> Studies)
 {
+    /// <summary>True when it has used its Rush Order in this Weather cycle.</summary>
+    public bool HasRushed { get; init; }
+
     /// <summary>Those it has its Breakthrough for.</summary>
     public TechnologySet Broken { get; init; }
 

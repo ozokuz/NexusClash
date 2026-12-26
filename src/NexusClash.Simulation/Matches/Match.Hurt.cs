@@ -153,6 +153,12 @@ public sealed partial class Match
             return;
         }
 
+        if (!ConvoyOf(unit).IsNone && unit.Weapon is not { Target.IsLive: true })
+        {
+            // Its way ends nowhere, so it doesn't get there first. It goes back to the convoy once it is well.
+            LeaveWork(unit, hurt);
+        }
+
         QueuedOrder? job = JobOf(unit);
         if ((hurt.IsNew || job != null) && !IsAwayForItself(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
         {
@@ -196,7 +202,7 @@ public sealed partial class Match
     private bool IsBusyWithLoad(UnitState unit) => _fleet?.CartOf(unit.Id) is { IsHarnessed: true } cart
         && (cart.IsOnRoad || (cart.Load != null && cart.Activity is (CartActivity.Driving or CartActivity.InQueue or CartActivity.Loading)));
 
-    /// <summary>A hurt Worker lets go of what it does, a place in a crew too, and remembers it.</summary>
+    /// <summary>A hurt Worker, or a fighter with a convoy, lets go of what it does, a place in a crew too, and remembers it.</summary>
     private void LeaveWork(UnitState unit, HurtState hurt)
     {
         if (unit.NeedTrip is { Crew.IsNone: false } trip)
@@ -217,7 +223,7 @@ public sealed partial class Match
     /// <summary>Whoever has a new Order from its player doesn't go back to what it did before.</summary>
     private void ForgetWorkOfTheHurt(MatchOrder order, OrderOutcome outcome)
     {
-        if (Mode.Hurt == null || !outcome.Applied || order.Kind is not (MatchOrderKind.Move or MatchOrderKind.Attack or MatchOrderKind.AttackMove))
+        if (Mode.Hurt == null || !outcome.Applied || order.Kind is not (MatchOrderKind.Move or MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.EscortConvoy))
         {
             return;
         }

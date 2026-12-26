@@ -21,7 +21,7 @@ public sealed partial class LocalStores : ILogistics
     private readonly bool _hasFronts;
     private readonly bool _hasOffers;
     private readonly bool _hasShelves;
-    private readonly Func<EntityId, ShelfRecord?> _shelfOf;
+    private readonly Func<EntityId, BuildingRecord?> _recordOf;
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
@@ -32,7 +32,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, bool hasResearch, Func<EntityId, ShelfRecord?> shelfOf)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, bool hasResearch, Func<EntityId, BuildingRecord?> recordOf)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
@@ -48,7 +48,7 @@ public sealed partial class LocalStores : ILogistics
         _hasFronts = hasFronts;
         _hasOffers = hasOffers;
         _hasShelves = hasShelves;
-        _shelfOf = shelfOf;
+        _recordOf = recordOf;
         _usable = new int[_sides.Length][];
         for (int i = 0; i < _usable.Length; i++)
         {
@@ -367,6 +367,18 @@ public sealed partial class LocalStores : ILogistics
                 }
             }
         }
+    }
+
+    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites.</summary>
+    internal int KindsHeldBy(SideId side)
+    {
+        int kinds = 0;
+        foreach (int amount in _usable[IndexOf(side)])
+        {
+            kinds += amount > 0 ? 1 : 0;
+        }
+
+        return kinds;
     }
 
     /// <summary>The one way the amounts in a store change.</summary>
