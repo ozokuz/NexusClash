@@ -81,6 +81,9 @@ public sealed partial class MatchConfig
     /// <summary>The Carts of the Match mode played; null in one without any.</summary>
     public CartsDefinition? Carts => FindMode(PlayedMode)?.Carts;
 
+    /// <summary>The offers between Sides of the Match mode played; null in one without any.</summary>
+    public OffersDefinition? Offers => FindMode(PlayedMode)?.Offers;
+
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and
     /// those its HQ and buildings make, bring, house as a Hero or Retrain.

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Trade/TradeDealRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="TradeDealRow" type="HBoxContainer" node_paths=PackedStringArray("_what", "_state", "_button")]
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1")
+_what = NodePath("Lines/What")
+_state = NodePath("Lines/State")
+_button = NodePath("End")
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="What" type="Label" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+autowrap_mode = 3
+
+[node name="State" type="Label" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="End" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(76, 26)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="End/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Call off"
+
+[editable path="End"]
