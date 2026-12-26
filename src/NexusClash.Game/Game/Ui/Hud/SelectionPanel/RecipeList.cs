@@ -39,7 +39,7 @@ public sealed partial class RecipeList : VBoxContainer
         }
 
         MatchModeRecord mode = match.Definitions.ModeOrDefault(match.Config.Mode);
-        ValueList<FactoryRecipeRecord> recipes = match.LastView is MatchView view ? [.. known.Select(recipe => SideCards.RecipeFor(view, mode.Economy, building.Side, recipe))] : known;
+        ValueList<FactoryRecipeRecord> recipes = match.LastView is MatchView view ? [.. known.Select(recipe => SideCards.RecipeFor(view, mode, building.Side, match.Definitions.AsUpgraded(recipe, building.WorkingUpgrade, mode)))] : known;
         _building = building;
         _match = match;
         if (!recipes.SequenceEqual(_recipes))
@@ -49,11 +49,10 @@ public sealed partial class RecipeList : VBoxContainer
         }
 
         DefinitionId? active = building.Detail?.AutomaticFactory?.Recipe;
-        UpgradeKind upgrade = building.WorkingUpgrade;
         for (int i = 0; i < _cards.Count; i++)
         {
             bool isActive = recipes[i].Id == active;
-            _cards[i].Show(match.Definitions.AsUpgraded(recipes[i], upgrade, mode), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods, match.LockTextOf(building.Side, recipes[i].Id));
+            _cards[i].Show(recipes[i], isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods, match.LockTextOf(building.Side, recipes[i].Id));
         }
 
         UiKit.SetActive(this, true);

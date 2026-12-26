@@ -17,6 +17,8 @@
 script = ExtResource("price")
 Good = "tools"
 Amount = 3
+OtherwiseGood = "planks"
+OtherwiseAmount = 6
 
 [sub_resource type="Resource" id="people_effect_0"]
 script = ExtResource("GivePeople")

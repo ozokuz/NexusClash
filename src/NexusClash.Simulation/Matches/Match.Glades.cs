@@ -45,10 +45,10 @@ public sealed partial class Match
 
     /// <summary>Puts a closed Glade with <paramref name="content"/> on the cells nearest <paramref name="position"/>, for a match without a Map.</summary>
     /// <param name="cells">How many cells it is wide, with its Cover.</param>
-    public EntityId AddGlade(Vector3 position, DefinitionId content, DefinitionId cover, int cells = 14, int ring = 2)
+    public EntityId AddGlade(Vector3 position, DefinitionId content, DefinitionId cover, int cells = 14, int ring = 2, GladeDanger? danger = null)
     {
         Vector3 spot = BuildGrid.SnapFootprint(position, new Vector2(cells * BuildGrid.CellSize));
-        GladeState glade = PlantGlade(new CoverScreen(spot, cells, ring), cover, GladeRules!.Get(content).Danger, [.. _sides], content);
+        GladeState glade = PlantGlade(new CoverScreen(spot, cells, ring), cover, danger ?? GladeRules!.Get(content).Danger, [.. _sides], content);
         PlanGladeCalls();
         Pathfinder.ApplyChanges();
         return glade.Id;
@@ -83,7 +83,7 @@ public sealed partial class Match
 
     private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
     {
-        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };
+        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set, Gate = GateIn(cover, screen) };
         _glades.Add(glade);
         _screens.Add(screen);
         PushCover(_glades.Count - 1);
@@ -122,7 +122,10 @@ public sealed partial class Match
             }
 
             ReservedPlace[][] sets = [.. map.Reserved.Where(place => place.Use == kind.Places.Use).GroupBy(place => place.Set).Select(set => set.ToArray())];
-            if (deck.IsEmpty || covers.Length == 0 || sets.Length == 0)
+
+            // What people walk over at once gives nobody beside it time to come.
+            GladeCoverRecord[] fitting = [.. covers.Where(cover => kind.LeastOpenSeconds == 0 || !cover.CarriesPeople)];
+            if (deck.IsEmpty || fitting.Length == 0 || sets.Length == 0)
             {
                 continue;
             }
@@ -136,7 +139,7 @@ public sealed partial class Match
 
             for (int i = 0; i < sets.Length; i++)
             {
-                DefinitionId cover = looks.Pick(covers).Id;
+                DefinitionId cover = looks.Pick(fitting).Id;
                 foreach (ReservedPlace place in sets[i])
                 {
                     int cells = (int)SimMath.Round(place.Size.X / BuildGrid.CellSize);
@@ -167,21 +170,29 @@ public sealed partial class Match
             if (glade.IsOpen && !glade.IsOver)
             {
                 TickCamps(glade);
+            }
+
+            if (!glade.IsOver)
+            {
+                // The clock of one that was woken runs before anybody opens it.
                 TickGladeClock(glade);
             }
 
             if ((_tick + i) % TickRate.TicksPerSecond == 0)
             {
+                OpenByWalkingIn(glade);
                 LookIntoGlade(glade);
             }
         }
 
         TellGladeNews();
+        TickQuietGlades();
     }
 
+    /// <summary>Starts the clock of <paramref name="glade"/>, which only ever runs once: of one that was woken it runs already when somebody opens it.</summary>
     private void StartGladeClock(GladeState glade)
     {
-        if (GladeRules!.Survey == null && ContentOf(glade).Clock is GladeClockRecord clock)
+        if (GladeRules!.Survey == null && glade is { IsOver: false, ClockEndsAt: null, HasClockRun: false } && ContentOf(glade).Clock is GladeClockRecord clock)
         {
             glade.ClockEndsAt = _tick + TicksOf(clock.Seconds) + (clock.WeatherCycles * (Mode.Weather == null ? 0 : CycleTicks));
         }
@@ -305,6 +316,7 @@ public sealed partial class Match
         WalkList<GladeNews>(walker, _gladeNews, news => GladeNews.Walk(walker, news));
         WalkList<GladeGuest>(walker, _gladeGuests, guest => GladeGuest.Walk(walker, guest));
         WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
+        WalkQuietGlades(walker);
         WalkPerils(walker);
     }
 
@@ -320,6 +332,6 @@ public sealed partial class Match
         walker.Walk(ref ring);
         walker.Walk(ref cover);
         walker.Walk(ref danger);
-        return walker.IsReading ? new GladeState(EntityId.None, new CoverScreen(position, cells, ring), cover, (GladeDanger)danger, [.. _sides], default, SideIds.All.Count) : glade!;
+        return walker.IsReading ? new GladeState(EntityId.None, new CoverScreen(position, cells, ring), cover, (GladeDanger)danger, [.. _sides], default, SideIds.All.Count) { Gate = GateIn(cover, new CoverScreen(position, cells, ring)) } : glade!;
     }
 }

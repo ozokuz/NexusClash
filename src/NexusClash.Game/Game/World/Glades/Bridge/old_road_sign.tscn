@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/WayTurn.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/paved_straight.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/paved_end.glb" id="3"]
+
+[node name="OldRoadSign" type="Node3D" node_paths=PackedStringArray("_ends")]
+script = ExtResource("1")
+_ends = [NodePath("Front"), NodePath("Back")]
+
+[node name="Front" type="Node3D" parent="."]
+position = Vector3(0, 0.03, 6)
+
+[node name="Slab0" parent="Front" instance=ExtResource("2")]
+position = Vector3(0, 0, -0.30)
+rotation_degrees = Vector3(1, 93, 0)
+
+[node name="Slab1" parent="Front" instance=ExtResource("2")]
+position = Vector3(0.08, 0, 0.70)
+rotation_degrees = Vector3(-2, 84, 0)
+
+[node name="Slab2" parent="Front" instance=ExtResource("2")]
+position = Vector3(-0.1, 0, 1.70)
+rotation_degrees = Vector3(1.5, 98, 0)
+
+[node name="Slab3" parent="Front" instance=ExtResource("2")]
+position = Vector3(0.1, 0, 2.70)
+rotation_degrees = Vector3(0, 85, 0)
+
+[node name="Slab4" parent="Front" instance=ExtResource("3")]
+position = Vector3(-0.15, 0, 3.70)
+rotation_degrees = Vector3(3, 104, 0)
+
+[node name="Back" type="Node3D" parent="."]
+position = Vector3(0, 0.03, -6)
+
+[node name="Slab0" parent="Back" instance=ExtResource("2")]
+position = Vector3(0, 0, 0.30)
+rotation_degrees = Vector3(1, 93, 0)
+
+[node name="Slab1" parent="Back" instance=ExtResource("2")]
+position = Vector3(0.08, 0, -0.70)
+rotation_degrees = Vector3(-2, 84, 0)
+
+[node name="Slab2" parent="Back" instance=ExtResource("2")]
+position = Vector3(-0.1, 0, -1.70)
+rotation_degrees = Vector3(1.5, 98, 0)
+
+[node name="Slab3" parent="Back" instance=ExtResource("2")]
+position = Vector3(0.1, 0, -2.70)
+rotation_degrees = Vector3(0, 85, 0)
+
+[node name="Slab4" parent="Back" instance=ExtResource("3")]
+position = Vector3(-0.15, 0, -3.70)
+rotation_degrees = Vector3(3, 104, 0)

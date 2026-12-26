@@ -52,7 +52,7 @@ public sealed partial class Match
         MoveShelves();
     }
 
-    /// <summary>Tells the Market what the cards in play add up to. It follows from them alone, so a Keyframe needs only the cards. A mode without a Market has none to tell.</summary>
+    /// <summary>Tells the Market what the cards in play add up to. It follows from them alone, so a Keyframe needs only the cards. A mode can have cards and no Market.</summary>
     private void MoveShelves()
     {
         foreach (GoodRecord good in _market?.Goods ?? [])

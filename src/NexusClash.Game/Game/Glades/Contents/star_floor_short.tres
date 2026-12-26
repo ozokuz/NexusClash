@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/light_rings.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/StarFloor/star_floor_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfGladesDefinition.cs" id="TellOfGlades"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/HearNewsEarlyDefinition.cs" id="HearNewsEarly"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="read_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 8
+
+[sub_resource type="Resource" id="read_effect_0"]
+script = ExtResource("TellOfGlades")
+Count = 3
+
+[sub_resource type="Resource" id="read"]
+script = ExtResource("choice")
+Id = "read"
+DisplayName = "Read the floor"
+Description = "You learn exactly what is inside the next {Effects.0.Count} Glades, before anybody else."
+Crew = 0
+Price = [SubResource("read_price_0")]
+Effects = [SubResource("read_effect_0")]
+
+[sub_resource type="Resource" id="mend_price_0"]
+script = ExtResource("price")
+Good = "instruments"
+Amount = 3
+OtherwiseGood = "glass"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="mend_effect_0_card_0"]
+script = ExtResource("HearNewsEarly")
+Seconds = 40
+
+[sub_resource type="Resource" id="mend_effect_0_card"]
+script = ExtResource("card")
+Id = "star_reading"
+DisplayName = "A mended instrument"
+Description = "You hear every forecast {Effects.0.Seconds} seconds before everybody else."
+StatusText = "Reads the sky"
+Target = 4
+Seconds = 300
+Effects = [SubResource("mend_effect_0_card_0")]
+
+[sub_resource type="Resource" id="mend_effect_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("mend_effect_0_card")
+
+[sub_resource type="Resource" id="mend"]
+script = ExtResource("choice")
+Id = "mend"
+DisplayName = "Mend the instrument"
+Description = "For {Effects.0.Card.Seconds:minutes} minutes you hear every forecast {Effects.0.Card.Effects.0.Seconds} seconds before everybody else."
+Crew = 0
+Price = [SubResource("mend_price_0")]
+Effects = [SubResource("mend_effect_0")]
+
+[sub_resource type="Resource" id="brass_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 2
+
+[sub_resource type="Resource" id="brass_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"parts": 8})
+
+[sub_resource type="Resource" id="brass"]
+script = ExtResource("choice")
+Id = "brass"
+DisplayName = "Pull up the brass"
+Description = "{Effects.0.Goods.parts} Parts."
+Crew = 0
+Price = [SubResource("brass_price_0")]
+Effects = [SubResource("brass_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "star_floor"
+DisplayName = "The Star Floor"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "A round stone floor with a sky of brass set into it. The instrument in the middle is bent, and still turns."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("read"), SubResource("mend"), SubResource("brass")]

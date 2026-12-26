@@ -220,6 +220,10 @@ public sealed record RobotFlat(long Tick, SideId Side, Vector3 Position, EntityI
 public sealed record AirLow(long Tick, SideId Side, Vector3 Position, EntityId Unit, Units.AirTrouble Trouble)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>Somebody whom <paramref name="Side"/> met in a Glade brought <paramref name="Amount"/> of <paramref name="Good"/> to its HQ. Only its Team learns of it.</summary>
+public sealed record GladeGoodsBrought(long Tick, SideId Side, Vector3 Position, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>The tank of <paramref name="Side"/>'s <paramref name="Unit"/> is empty: it loses HP from now on until it breathes again. Only its Team learns of it.</summary>
 public sealed record OutOfAir(long Tick, SideId Side, Vector3 Position, EntityId Unit)
     : TickEvent(Tick, Side, Position);

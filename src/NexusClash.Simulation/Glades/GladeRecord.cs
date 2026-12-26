@@ -31,6 +31,9 @@ public sealed record GladeRecord
     /// <summary>What happens some time after it was opened, unless somebody answers before; null for one that waits for ever.</summary>
     public GladeClockRecord? Clock { get; init; }
 
+    /// <summary>True when what is inside shows the way to the nearest Perilous Glade.</summary>
+    public bool PointsToPeril { get; init; }
+
     /// <summary>What happens as soon as it is open.</summary>
     public ValueList<EventEffect> AtOpen { get; init; } = [];
 

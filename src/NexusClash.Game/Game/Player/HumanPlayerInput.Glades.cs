@@ -61,6 +61,15 @@ public sealed partial class HumanPlayerInput
         }
     }
 
+    /// <summary>Sends one of the selected Workers to shut the gate in the Cover of <paramref name="glade"/>.</summary>
+    public void ShutGladeGate(EntityId glade)
+    {
+        if (WorkersForGlade() is List<Unit> workers)
+        {
+            GiveGladeOrder(MatchOrder.ShutGladeGate(LocalSide, IdsOf(workers), glade));
+        }
+    }
+
     /// <summary>Sends the first of the selected Workers to the called <paramref name="glade"/> with <paramref name="amount"/> of <paramref name="good"/> on its cart.</summary>
     public void SendSurvey(EntityId glade, DefinitionId good, int amount)
     {

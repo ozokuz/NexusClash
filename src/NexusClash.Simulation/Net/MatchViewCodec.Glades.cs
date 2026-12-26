@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 
@@ -69,6 +70,7 @@ public static partial class MatchViewCodec
                 writer.Write(answer.Side);
                 writer.Write(answer.Partner);
             });
+            writer.Write(content.PointsTo);
             writer.Write(content.SecondsLeft ?? -1f);
             writer.Write(content.HasClockRun);
             writer.Write(content.HasCentre);
@@ -78,6 +80,7 @@ public static partial class MatchViewCodec
 
         WriteAll(writer, glade.Gone, writer.Write);
         writer.Write(glade.IsOpen);
+        writer.Write((byte)glade.Gate);
         WriteAll(writer, glade.Lanes, lane =>
         {
             writer.Write(lane.Side);
@@ -110,6 +113,14 @@ public static partial class MatchViewCodec
             writer.Write(call.SecondsToCall);
             writer.Write(call.SecondsLeft);
             writer.Write(call.OpenedPerMille);
+            writer.Write(call.Way != null);
+            if (call.Way is SurveyWayView way)
+            {
+                writer.Write(way.Side);
+                writer.Write(way.PerMille);
+                writer.Write(way.Toll);
+            }
+
             WriteAll(writer, call.Parties, party =>
             {
                 writer.Write(party.Side);
@@ -137,27 +148,27 @@ public static partial class MatchViewCodec
             reader.ReadBool());
         return glade with
         {
+            Gate = reader.ReadEnum<GladeGate>(),
             Lanes = ReadAll(reader, () => new GladeLaneView(reader.ReadSide(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadInt32(), reader.ReadBool())),
             Camps = ReadAll(reader, () => new GladeCampView(
                 reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide())),
             ShutSeconds = reader.ReadSingle(),
             Forces = ReadAll(reader, () => new GladeForceView(reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32())),
             Call = reader.ReadBool()
-                ? new GladeCallView(reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32(), ReadAll(reader, () => new SurveyPartyView(
+                ? new GladeCallView(reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32(), reader.ReadBool() ? new SurveyWayView(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32()) : null, ReadAll(reader, () => new SurveyPartyView(
                     reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool(), Known(reader.ReadSingle()))))
                 : null,
         };
     }
 
-    private static GladeContentView ReadGladeContent(PacketReader reader) => new(
-        reader.ReadDefinitionId(),
-        ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32())),
-        ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide())),
-        Known(reader.ReadSingle()),
-        reader.ReadBool(),
-        reader.ReadBool(),
-        reader.ReadInt32(),
-        reader.ReadBool());
+    private static GladeContentView ReadGladeContent(PacketReader reader)
+    {
+        DefinitionId id = reader.ReadDefinitionId();
+        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()));
+        ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide()));
+        EntityId pointsTo = reader.ReadEntityId();
+        return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo };
+    }
 
     private static float? Known(float seconds) => seconds < 0f ? null : seconds;
 

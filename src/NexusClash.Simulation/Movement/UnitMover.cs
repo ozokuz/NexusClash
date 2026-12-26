@@ -221,7 +221,7 @@ public sealed partial class UnitMover
         float pace = match.PaceOf(_owner);
         _agent.MaxSpeed = pace;
         _agent.Priority = _avoidancePriority;
-        _agent.Team = match.TeamOf(_owner.Side).Index;
+        _agent.Team = match.TeamOf(match.WalksFor(_owner)).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
         _agent.IsRooted = _owner.Conditions.IsStunned || _owner.Hero is { IsStripping: true };

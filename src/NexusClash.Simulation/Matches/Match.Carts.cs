@@ -360,7 +360,7 @@ public sealed partial class Match
             (puller, pullerYaw) = (CartPath.PullerBeside(cart.Position, cart.Yaw), cart.Yaw);
         }
 
-        if (cart.IsHarnessed)
+        if (cart.IsHarnessed && !cart.Puller.IsNone)
         {
             Units.UnitState unit = _unitsById[cart.Puller];
             unit.Position = puller with { Y = GroundHeightAt(puller) };
@@ -419,6 +419,7 @@ public sealed partial class Match
         }
 
         fleet.Remove(cart);
+        _cartBeasts.RemoveAll(beast => beast.Cart == cart.Id);
         _tickEvents.Add(new EntityDestroyed(_tick, cart.Side, cart.Position, cart.Id));
     }
 

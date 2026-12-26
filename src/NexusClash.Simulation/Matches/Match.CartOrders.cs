@@ -244,6 +244,11 @@ public sealed partial class Match
             return OrderRejection.NotOwned;
         }
 
+        if (HasBeast(cart.Id))
+        {
+            return OrderRejection.AlreadySet;
+        }
+
         UnitState? nearest = null;
         foreach (UnitState unit in units)
         {

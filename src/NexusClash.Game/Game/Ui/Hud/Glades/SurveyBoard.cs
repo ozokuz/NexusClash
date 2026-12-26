@@ -66,9 +66,15 @@ public sealed partial class SurveyBoard : VBoxContainer
             lines.Add($"The first there opens it: {call.OpenedPerMille / 10} %");
         }
 
+        bool canSend = input != null && side != null && call.SecondsLeft > 0f && call.Parties.All(party => party.Side != side) && glade.Content is not { IsOver: true };
+        if (canSend && call.Way is SurveyWayView way)
+        {
+            lines.Add(GladeText.Of(way, side));
+        }
+
         UiKit.SetActive(_parties, lines.Count > 0);
         UiKit.SetText(_parties, string.Join('\n', lines));
-        UiKit.SetActive(_sendRow, input != null && side != null && call.SecondsLeft > 0f && call.Parties.All(party => party.Side != side) && glade.Content is not { IsOver: true });
+        UiKit.SetActive(_sendRow, canSend);
         UiKit.SetText(_amountLabel, _amount.ToString());
     }
 

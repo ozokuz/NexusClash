@@ -162,5 +162,6 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="side"/> knows where <paramref name="unit"/> is: it sees it, or it is a Hero where everyone knows that of them, or somebody a Map event sent out.</summary>
     internal bool KnowsWhere(SideId side, UnitState unit) => Fog.IsVisibleTo(side, unit.Id) || (unit.Hero != null && HeroRules?.AreSeenByAll == true) || (_eventWalkers.Count > 0 && unit.Side == SideId.Neutral && _eventWalkers.Contains(unit.Id))
-        || (_long is { LeftWalkers.Count: > 0 } && unit.Side == SideId.Neutral && _long.LeftWalkers.Contains(unit.Id));
+        || (_long is { LeftWalkers.Count: > 0 } && unit.Side == SideId.Neutral && _long.LeftWalkers.Contains(unit.Id))
+        || (_herd.Count > 0 && _herd.Exists(animal => animal.Unit == unit.Id));
 }

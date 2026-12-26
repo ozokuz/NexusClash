@@ -10,6 +10,10 @@ namespace NexusClash.World.Glades;
 public sealed partial class CoverField : Node3D
 {
     private const string Rest = "Rest";
+
+    /// <summary>One cell in so many looks like this, in a Cover that has it.</summary>
+    private const string Spire = "Spire";
+    private const int CellsToSpire = 9;
     private static readonly string[] _variants = ["A", "B", "C"];
 
     private readonly List<(string Variant, Transform3D Offset, MultiMesh Cells)> _parts = [];
@@ -22,7 +26,7 @@ public sealed partial class CoverField : Node3D
     {
         ArgumentNullException.ThrowIfNull(look);
         Node scene = look.Instantiate();
-        foreach (string variant in _variants.Append(Rest))
+        foreach (string variant in _variants.Append(Rest).Append(Spire))
         {
             if (scene.GetNodeOrNull<Node3D>(variant) is not Node3D root)
             {
@@ -41,15 +45,17 @@ public sealed partial class CoverField : Node3D
     }
 
     /// <summary>Draws <paramref name="screen"/>, with what is left of the cells in <paramref name="gone"/>.</summary>
-    public void Show(CoverScreen screen, IReadOnlyCollection<int> gone)
+    /// <param name="others">Cells on which something else stands, such as a gate.</param>
+    public void Show(CoverScreen screen, IReadOnlyCollection<int> gone, IReadOnlyCollection<int> others)
     {
         ArgumentNullException.ThrowIfNull(screen);
         ArgumentNullException.ThrowIfNull(gone);
-        int[] standing = [.. Enumerable.Range(0, screen.Count).Where(cell => screen[cell])];
+        int[] standing = [.. Enumerable.Range(0, screen.Count).Where(cell => screen[cell] && !others.Contains(cell))];
+        bool hasSpires = _parts.Exists(part => part.Variant == Spire);
         Standing = standing.Length;
         foreach ((string variant, Transform3D offset, MultiMesh cells) in _parts)
         {
-            int[] drawn = [.. variant == Rest ? gone : standing.Where(cell => _variants[MixOf(screen, cell) % _variants.Length] == variant)];
+            int[] drawn = [.. variant == Rest ? gone.Except(others) : standing.Where(cell => LookOf(screen, cell, hasSpires) == variant)];
             cells.InstanceCount = drawn.Length;
             for (int i = 0; i < drawn.Length; i++)
             {
@@ -57,6 +63,9 @@ public sealed partial class CoverField : Node3D
             }
         }
     }
+
+    private static string LookOf(CoverScreen screen, int cell, bool hasSpires) =>
+        hasSpires && MixOf(screen, cell) / 128 % CellsToSpire == 0 ? Spire : _variants[MixOf(screen, cell) % _variants.Length];
 
     /// <summary>Turned and sized a little otherwise than its neighbours, and always the same for one cell.</summary>
     private Transform3D PlaceOf(CoverScreen screen, int cell)

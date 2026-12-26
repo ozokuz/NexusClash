@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/salt_crust.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "salt_crust"
+DisplayName = "Salt crust"
+Environments = PackedStringArray("mineral_planet")
+CarriesPeople = true
+Look = ExtResource("2")
+MapColor = Color(0.86, 0.83, 0.76, 1)

@@ -94,8 +94,9 @@ QUIET_GLADES: tuple[Model, ...] = (
     *props(
         "glades",
         f"{GLADES}/QuietHerd",
-        {"mosshorn": 3.9, "mosshorn_legs_a": 2, "mosshorn_legs_b": 2, "herd_fence": 1.1},
+        {"mosshorn_legs_a": 2, "mosshorn_legs_b": 2, "herd_fence": 1.1},
     ),
+    *people("glades", f"{GLADES}/QuietHerd", "mosshorn"),
     *props(
         "glades",
         f"{GLADES}/StarFloor",

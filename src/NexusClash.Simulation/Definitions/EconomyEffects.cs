@@ -20,12 +20,15 @@ public enum LoweredCost
 
     /// <summary>What its Debt takes off its Worth, which is never less than the Debt itself.</summary>
     DebtInWorth = 5,
+
+    /// <summary>What it buys on the Market. A card may also raise this one.</summary>
+    Purchases = 6,
 }
 
 /// <summary>Passive: the Hero's own Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>; at a building only within <paramref name="Radius"/> of the Hero, unless that is 0.</summary>
 public sealed record LowerCost(LoweredCost Cost, int PerMille, float Radius) : AbilityEffect
 {
-    internal override void RequireSane(string owner) => Require(PerMille is >= 0 and < 1000 && Radius >= 0f, owner, "lowers nothing");
+    internal override void RequireSane(string owner) => Require(PerMille is >= 0 and < 1000 && Radius >= 0f && Cost != LoweredCost.Purchases, owner, "lowers nothing, or what no Hero can");
 }
 
 /// <summary>Cast on a building that is closed to be made Bigger, or that changes to another recipe: it is ready <paramref name="Seconds"/> sooner.</summary>

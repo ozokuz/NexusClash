@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -65,6 +66,22 @@ public sealed class ShippedGladesTests
             Assert.Contains(TestPerils.Inside(match).Answers, answer => answer.Choice == choice.Id);
             Check(match, () => TestPerils.Closed(id, fogOfWar: true), choice.Id);
         }
+    }
+
+    /// <summary>A hunt can wake a Glade that nobody opens before its clock runs out.</summary>
+    [Theory]
+    [MemberData(nameof(Long))]
+    public void AClockRunsOutInAShutGladeAsWell(string id)
+    {
+        if (GladesOf(TestColonies.Mode).Get(new DefinitionId(id)).Clock == null)
+        {
+            return;
+        }
+
+        Match match = TestPerils.Closed(id, fogOfWar: true);
+        ((IEventHost)match).WakeGlade(new ContestResult([]), match.Glades[0].Danger);
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].HasClockRun, 700f));
+        Check(match, () => TestPerils.Closed(id, fogOfWar: true), new DefinitionId("nobody"));
     }
 
     [Theory]

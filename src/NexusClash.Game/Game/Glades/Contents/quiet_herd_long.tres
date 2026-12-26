@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/birds.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/quiet_herd_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LeadHomeDefinition.cs" id="LeadHome"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HarnessBeastsDefinition.cs" id="HarnessBeasts"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/WakeGladeDefinition.cs" id="WakeGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+
+[sub_resource type="Resource" id="lead_price_0"]
+script = ExtResource("price")
+Good = "salt"
+Amount = 10
+OtherwiseGood = "grain"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="lead_effect_0_home_0"]
+script = ExtResource("HarnessBeasts")
+Count = 1
+LoadPerMille = 2000
+
+[sub_resource type="Resource" id="lead_effect_0"]
+script = ExtResource("LeadHome")
+Unit = "mosshorn"
+Count = 4
+HomeReach = 7.0
+SecondsApart = 4.0
+AtHome = [SubResource("lead_effect_0_home_0")]
+
+[sub_resource type="Resource" id="lead"]
+script = ExtResource("choice")
+Id = "lead"
+DisplayName = "Lead them home"
+Description = "{Effects.0.Count} Mosshorns walk to your HQ, very slowly. Each one that arrives pulls a Cart of yours: {Effects.0.AtHome.0.LoadPerMille:change} more on it, and no Worker for it any more."
+Crew = 1
+Seconds = 60
+Price = [SubResource("lead_price_0")]
+Effects = [SubResource("lead_effect_0")]
+
+[sub_resource type="Resource" id="fence_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 15
+
+[sub_resource type="Resource" id="fence_effect_0"]
+script = ExtResource("SettleInGlade")
+Building = "herd_pen"
+
+[sub_resource type="Resource" id="fence"]
+script = ExtResource("choice")
+Id = "fence"
+DisplayName = "Fence them in"
+Description = "The Glade becomes a pen that turns Grain into a lot of Fibre."
+Crew = 3
+Seconds = 60
+Price = [SubResource("fence_price_0")]
+Effects = [SubResource("fence_effect_0")]
+
+[sub_resource type="Resource" id="hunt_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"meat": 80})
+
+[sub_resource type="Resource" id="hunt_effect_1"]
+script = ExtResource("WakeGlade")
+Danger = 2
+
+[sub_resource type="Resource" id="hunt_effect_2"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="hunt"]
+script = ExtResource("choice")
+Id = "hunt"
+DisplayName = "Hunt"
+Description = "{Effects.0.Goods.meat} Meat. The noise starts the clock of the nearest Perilous Glade, opened or not."
+Crew = 4
+Seconds = 30
+Effects = [SubResource("hunt_effect_0"), SubResource("hunt_effect_1"), SubResource("hunt_effect_2")]
+
+[sub_resource type="Resource" id="clock_effect_0"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+WeatherCycles = 1
+AtEnd = [SubResource("clock_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "quiet_herd"
+DisplayName = "The Quiet Herd"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "Animals the size of houses. They have stood still for so long that each has moss, mushrooms and two small trees."
+ClockText = "After {Clock.WeatherCycles} Weather cycle the herd has wandered off."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("lead"), SubResource("fence"), SubResource("hunt")]
+Clock = SubResource("clock")

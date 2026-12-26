@@ -32,7 +32,7 @@ Goods = Dictionary[String, int]({"wood": 30})
 [sub_resource type="Resource" id="send_planks"]
 script = ExtResource("choice")
 Id = "send_planks"
-DisplayName = "Send Planks down"
+DisplayName = "Ask for Wood"
 Description = "{Effects.0.Goods.wood} Wood come up."
 Crew = 1
 Seconds = 10
@@ -44,6 +44,8 @@ Effects = [SubResource("send_planks_effect_0")]
 script = ExtResource("price")
 Good = "metal"
 Amount = 10
+OtherwiseGood = "glass"
+OtherwiseAmount = 10
 
 [sub_resource type="Resource" id="send_metal_effect_0"]
 script = ExtResource("GiveGoods")
@@ -52,7 +54,7 @@ Goods = Dictionary[String, int]({"ore": 30})
 [sub_resource type="Resource" id="send_metal"]
 script = ExtResource("choice")
 Id = "send_metal"
-DisplayName = "Send Metal down"
+DisplayName = "Ask for Ore"
 Description = "{Effects.0.Goods.ore} Ore come up."
 Crew = 1
 Seconds = 10
@@ -64,6 +66,8 @@ Effects = [SubResource("send_metal_effect_0")]
 script = ExtResource("price")
 Good = "bricks"
 Amount = 10
+OtherwiseGood = "glass"
+OtherwiseAmount = 10
 
 [sub_resource type="Resource" id="send_bricks_effect_0"]
 script = ExtResource("GiveGoods")
@@ -72,7 +76,7 @@ Goods = Dictionary[String, int]({"clay": 30})
 [sub_resource type="Resource" id="send_bricks"]
 script = ExtResource("choice")
 Id = "send_bricks"
-DisplayName = "Send Bricks down"
+DisplayName = "Ask for Clay"
 Description = "{Effects.0.Goods.clay} Clay come up."
 Crew = 1
 Seconds = 10

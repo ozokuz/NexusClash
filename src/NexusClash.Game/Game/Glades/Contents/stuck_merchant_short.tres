@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/wheel_tracks.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/StuckMerchant/stuck_merchant_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/LowerSideCostDefinition.cs" id="LowerSideCost"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
+
+[sub_resource type="Resource" id="dig_out_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 10
+OtherwiseGood = "stone"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="dig_out_effect_0_card_0"]
+script = ExtResource("LowerSideCost")
+Cost = 6
+PerMille = 750
+
+[sub_resource type="Resource" id="dig_out_effect_0_card"]
+script = ExtResource("card")
+Id = "good_word"
+DisplayName = "A good word"
+Description = "You pay {Effects.0.PerMille:change} less for everything you buy."
+StatusText = "A good word"
+Target = 4
+Seconds = 180
+Effects = [SubResource("dig_out_effect_0_card_0")]
+
+[sub_resource type="Resource" id="dig_out_effect_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("dig_out_effect_0_card")
+
+[sub_resource type="Resource" id="dig_out_effect_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="dig_out"]
+script = ExtResource("choice")
+Id = "dig_out"
+DisplayName = "Dig out the wagon"
+Description = "You pay {Effects.0.Card.Effects.0.PerMille:change} less for everything you buy for {Effects.0.Card.Seconds:minutes} minutes."
+Crew = 0
+TalksTo = "merchants"
+Price = [SubResource("dig_out_price_0")]
+Effects = [SubResource("dig_out_effect_0"), SubResource("dig_out_effect_1")]
+
+[sub_resource type="Resource" id="buy_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 15
+
+[sub_resource type="Resource" id="buy_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"parts": 3, "tools": 3, "glass": 5})
+
+[sub_resource type="Resource" id="buy"]
+script = ExtResource("choice")
+Id = "buy"
+DisplayName = "Buy the lot"
+Description = "{Effects.0.Goods.parts} Parts, {Effects.0.Goods.tools} Tools and {Effects.0.Goods.glass} Glass. Everybody sees it."
+Crew = 0
+TalksTo = "merchants"
+Price = [SubResource("buy_price_0")]
+Effects = [SubResource("buy_effect_0")]
+
+[sub_resource type="Resource" id="unload_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 1
+
+[sub_resource type="Resource" id="unload_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"parts": 3, "tools": 3, "glass": 5})
+
+[sub_resource type="Resource" id="unload_effect_1_card_0"]
+script = ExtResource("LowerSideCost")
+Cost = 6
+PerMille = 1250
+
+[sub_resource type="Resource" id="unload_effect_1_card"]
+script = ExtResource("card")
+Id = "bad_word"
+DisplayName = "A bad word"
+Description = "You pay {Effects.0.PerMille:change} more for everything you buy."
+StatusText = "A bad word"
+Target = 4
+Seconds = 180
+Effects = [SubResource("unload_effect_1_card_0")]
+
+[sub_resource type="Resource" id="unload_effect_1"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("unload_effect_1_card")
+
+[sub_resource type="Resource" id="unload_effect_2"]
+script = ExtResource("TurnAwayPeople")
+People = "merchants"
+PeopleName = "merchant"
+
+[sub_resource type="Resource" id="unload"]
+script = ExtResource("choice")
+Id = "unload"
+DisplayName = "Unload the wagon"
+Description = "The same Goods for almost nothing. For {Effects.1.Card.Seconds:minutes} minutes you pay {Effects.1.Card.Effects.0.PerMille:change} more for everything you buy, and no merchant talks to you again."
+Crew = 0
+Price = [SubResource("unload_price_0")]
+Effects = [SubResource("unload_effect_0"), SubResource("unload_effect_1"), SubResource("unload_effect_2")]
+
+[resource]
+script = ExtResource("1")
+Id = "stuck_merchant"
+DisplayName = "The Stuck Merchant"
+FootprintCells = Vector2i(4, 3)
+Danger = 1
+Description = "A covered wagon, down to its axles in mud. The merchant writes down who walks past without helping."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("dig_out"), SubResource("buy"), SubResource("unload")]
