@@ -27,7 +27,6 @@ internal static class PeopleStaging
     private const int MapSeed = 4242;
     private const int HouseholdPage = 5;
     private static readonly DefinitionId _house = new("house");
-    private static readonly DefinitionId _rations = new("rations");
 
     /// <summary>Has the next match scene play Long Combined with the Elarans.</summary>
     public static void ChooseMatch(string shotId)

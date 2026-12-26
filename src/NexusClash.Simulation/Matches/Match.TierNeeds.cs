@@ -15,7 +15,7 @@ public sealed partial class Match
         TierNeedKind.Beds => Definitions.HasHousing(FactionOf(side)) && Mode.People != null ? BedsOf(side) : null,
         TierNeedKind.Meals => FoodOf(side)?.Meals,
         TierNeedKind.UpgradedHouses when Mode.People is { HomeUpgrades.Count: > 0 } && Definitions.HasHousing(FactionOf(side)) =>
-            CountHomes(side) is (> 0 and int all, int upgraded) ? upgraded * 100 / all : 0,
+            CountHomes(side) is ( > 0 and int all, int upgraded) ? upgraded * 100 / all : 0,
         _ => null,
     };
 
