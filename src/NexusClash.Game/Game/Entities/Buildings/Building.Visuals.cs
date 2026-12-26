@@ -72,7 +72,7 @@ public sealed partial class Building
             return;
         }
 
-        PowerVisuals ??= BuildingPowerVisuals.Create(_operationalVisuals, _footprintSize);
+        PowerVisuals ??= BuildingPowerVisuals.Create(_operationalVisuals, _footprintSize, _powerLamp, _wirePoint, _smokePoint);
         BuildingPowerDefinition? own = Definition?.Power;
         bool standsStill = own != null || power.Detail?.NeedsPower == true || (power.Detail == null && Config?.FactionOf(Side).Power?.StandsStillWithout == true);
         PowerVisuals.Show(power, own is { Stores: > 0 }, standsStill, isWired: standsStill || power.Look != PowerLook.Dark || power.Detail?.Island != null);
