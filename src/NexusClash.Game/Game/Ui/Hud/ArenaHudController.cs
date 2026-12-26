@@ -237,6 +237,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _shownGoods = null;
         _stockpileBar?.Bind(_playerSide, GoodsMatch());
+        _power.Bind(GoodsMatch(), _playerSide?.Side);
         RefreshGoods();
         RefreshBuildMenuVisuals();
     }
@@ -248,6 +249,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public void BindSpectating(MatchController match)
     {
         _stockpileBar.Panel.Visible = false;
+        _power.Bind(null, null);
         _buildBar.Panel.Visible = false;
         _spectatorPanel.Bind(match);
     }

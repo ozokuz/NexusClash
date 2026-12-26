@@ -913,6 +913,33 @@ The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tar
 The **Humans**, **Goblins**, **Orcs**, **Kobolds**, **Crows** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine**, **Smithy**, **Fence's Stall** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
+**Power**:
+What machines and **Turrets** use in a **Match mode** that has it. It is made in **Generators**, carried by **Pylons** and used the moment it is made. It is no **Good**: nobody carries it, and what isn't used is lost unless an **Accumulator** stores it. A **Clanker** building without it stands still; for a **Crew** it stands in for half of the people.
+_Avoid_: Electricity, energy
+
+**Generator**:
+A building that burns fuel from its **In-tray** and makes **Power** while its fire burns, whether anybody uses it or not. Its smoke shows through the **Fog of war**, roughly where it is.
+
+**Cold start**:
+What a **Generator** needs after its fire went out: two **Workers** who turn its wheel for a while. A new one lights by itself with its first fuel.
+
+**Pylon**:
+Carries **Power** to the next Pylon and feeds the buildings near it. The **Clanker HQ** does the same work.
+
+**Island**:
+The **Pylons** of one **Side** that hang together, with all they feed. Each Island lives from what it makes and stores itself.
+_Avoid_: Grid, subnet
+
+**Circuit**:
+Which of three a building gets its **Power** by: Vital, then Work, then Rest. What is short goes to the first ones.
+
+**Brownout**:
+Too little **Power** for a **Circuit**, so that everything on it slows down alike.
+_Avoid_: Blackout (that is no power at all: the building is dark)
+
+**Accumulator**:
+Stores **Power** when there is too much and gives it back when there is too little. The fuller it is, the harder it goes up when it is destroyed.
+
 **Evacuate**:
 What the **Units** inside a building do when it is close to destruction, or is about to be **Deconstructed** or **Demolished**: they all come out next to it. Nobody can go in again until it has recovered.
 

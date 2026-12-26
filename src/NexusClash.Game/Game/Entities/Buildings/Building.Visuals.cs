@@ -17,6 +17,12 @@ public sealed partial class Building
     /// <summary>The Goods that lie here; null where Goods lie in a Stockpile.</summary>
     public GoodsPallets? GoodsPallets { get; private set; }
 
+    /// <summary>Its lamps, its smoke and its shade; null where it has no part in a network.</summary>
+    public BuildingPowerVisuals? PowerVisuals { get; private set; }
+
+    /// <summary>Where wires reach it.</summary>
+    public Vector3 WirePoint => PowerVisuals?.WirePoint ?? GlobalPosition;
+
     /// <summary>Applies the owning side's material to all authored side material slots and the construction core.</summary>
     public void ApplySideMaterials(SideId ownerSide)
     {
@@ -55,6 +61,21 @@ public sealed partial class Building
             GoodsPallets ??= GoodsPallets.Create(this);
             GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
         }
+    }
+
+    /// <summary>Shows lamps, fire and jars once it has a part in a network; a Match mode without power never makes any.</summary>
+    private void ShowPower(BuildingPowerView? power)
+    {
+        if (power == null || _operationalVisuals == null)
+        {
+            // While it is made anew after a Replay went back, its meshes are hidden and the lamps with them.
+            return;
+        }
+
+        PowerVisuals ??= BuildingPowerVisuals.Create(_operationalVisuals, _footprintSize);
+        BuildingPowerDefinition? own = Definition?.Power;
+        bool standsStill = own != null || power.Detail?.NeedsPower == true || (power.Detail == null && Config?.FactionOf(Side).Power?.StandsStillWithout == true);
+        PowerVisuals.Show(power, own is { Stores: > 0 }, standsStill, isWired: standsStill || power.Look != PowerLook.Dark || power.Detail?.Island != null);
     }
 
     private void ShowBigger(BiggerView? bigger)

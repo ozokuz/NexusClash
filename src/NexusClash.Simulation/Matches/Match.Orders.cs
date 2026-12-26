@@ -178,6 +178,8 @@ public sealed partial class Match
             MatchOrderKind.SetTraySize => SubmitSetTraySize(issuer, order, tag),
             MatchOrderKind.SetHaulers => SubmitSetHaulers(issuer, order, tag),
             MatchOrderKind.SetFirstCall => SubmitSetFirstCall(issuer, order, tag),
+            MatchOrderKind.SetCircuit => SubmitSetCircuit(issuer, order, tag),
+            MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
             >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),

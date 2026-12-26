@@ -7,7 +7,7 @@ using NexusClash.Simulation.Roads;
 namespace NexusClash.Simulation.Carts;
 
 /// <summary>
-/// Who stands where on the roads (ADR 0026). Every cell has two files, one for each direction, of two half cells each; a crossing is one place
+/// Who stands where on the roads (ADR 0027). Every cell has two files, one for each direction, of two half cells each; a crossing is one place
 /// for all of it. A Cart holds the three half cells it stands on. It goes on by taking the next one, and into a crossing only by taking the
 /// crossing and three free half cells behind it at once, so nobody ever stands still on one. Whoever stood too long gets off the road
 /// and has the first claim on the place it needs. That is why no ring of Carts can lock itself.

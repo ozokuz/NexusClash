@@ -703,6 +703,76 @@
       "DepotRoom": 200
     },
     {
+      "Id": "generator",
+      "Buildable": true,
+      "Cost": { "stone": 20, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 250,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 2,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": { "Makes": 50 }
+    },
+    {
+      "Id": "generator_large",
+      "Buildable": true,
+      "Cost": { "engines": 2, "stone": 20, "metal": 10 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": { "Makes": 250 }
+    },
+    {
+      "Id": "pylon",
+      "Buildable": true,
+      "Cost": { "planks": 4, "metal": 1 },
+      "ConstructionSeconds": 5,
+      "MaxHp": 80,
+      "SightRange": 5,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "Power": { "WireReach": 8, "FeedReach": 4 }
+    },
+    {
+      "Id": "pylon_high",
+      "Buildable": true,
+      "Cost": { "parts": 2 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "WireReach": 16, "FeedReach": 8, "StandsOnCliffs": true }
+    },
+    {
+      "Id": "accumulator",
+      "Buildable": true,
+      "Cost": { "metal": 10, "crystal": 5, "bricks": 10 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 12000 }
+    },
+    {
+      "Id": "clanker_accumulator",
+      "Buildable": true,
+      "Cost": { "metal": 10, "crystal": 5 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 12000 }
+    },
+    {
       "Id": "cart_yard",
       "Buildable": true,
       "Cost": { "planks": 20, "stone": 10, "tools": 4 },
@@ -1099,6 +1169,36 @@
       "Inputs": { "petrified_wood": 3 },
       "CycleSeconds": 9,
       "Modes": ["short_economy", "long_combined"]
+    },
+    { "Id": "generator_coal", "Factory": "generator", "Inputs": { "coal": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_gas", "Factory": "generator", "Inputs": { "gas": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_sulphur", "Factory": "generator", "Inputs": { "sulphur": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_wood", "Factory": "generator", "Inputs": { "wood": 2 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_sawdust", "Factory": "generator", "Inputs": { "sawdust": 3 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_manure", "Factory": "generator", "Inputs": { "manure": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_large_coal", "Factory": "generator_large", "Inputs": { "coal": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_large_gas", "Factory": "generator_large", "Inputs": { "gas": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_sulphur",
+      "Factory": "generator_large",
+      "Inputs": { "sulphur": 4 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    { "Id": "generator_large_wood", "Factory": "generator_large", "Inputs": { "wood": 8 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_sawdust",
+      "Factory": "generator_large",
+      "Inputs": { "sawdust": 12 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "generator_large_manure",
+      "Factory": "generator_large",
+      "Inputs": { "manure": 16 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
     },
     {
       "Id": "farm",
@@ -1652,11 +1752,20 @@
         "RepairPrice": { "planks": 2 },
         "RepairSeconds": 10
       },
+      "Power": {
+        "Machines": { "Amount": 10 },
+        "Turrets": { "Amount": 2, "Circuit": "Vital" },
+        "WheelWorkers": 2,
+        "WheelSeconds": 30,
+        "SmokeCells": 6,
+        "BurstRadius": 2,
+        "BurstDamage": 120,
+        "Accumulator": "accumulator"
+      },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,
       "Buildings": [
         "depot",
-        "cart_yard",
         "stone_station",
         "clay_station",
         "coal_station",
@@ -1690,7 +1799,13 @@
         "hothouse",
         "still",
         "fizz_works",
-        "jeweller"
+        "jeweller",
+        "generator",
+        "generator_large",
+        "pylon",
+        "pylon_high",
+        "accumulator",
+        "cart_yard"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

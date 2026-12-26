@@ -79,6 +79,7 @@ public static partial class Observer
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
                 MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
+                Power = mine ? PowerTotalsOf(match, each) : null,
             });
         }
 
@@ -147,6 +148,7 @@ public static partial class Observer
                     BiggerOf(building))
                 {
                     Stores = StoresOf(match, building, team),
+                    Power = PowerOf(match, building, team),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -210,6 +212,7 @@ public static partial class Observer
             Piles = PilesFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
+            Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -365,6 +368,13 @@ public static partial class Observer
                     }
 
                     break;
+                case AccumulatorBurst burst:
+                    if (isTeam(burst.Side) || Saw(burst.Building))
+                    {
+                        visible.Add(burst);
+                    }
+
+                    break;
                 case AbilityBlast blast:
                     if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
                     {
@@ -478,19 +488,19 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if (StakeActivityOf(match, unit) is UnitActivity atStake)
+        if ((StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
-            return atStake;
-        }
-
-        if (match.Fleet?.CartOf(unit.Id) is Carts.CartState cart)
-        {
-            return new UnitActivity(cart.IsHarnessed ? UnitActivityKind.PullingCart : UnitActivityKind.MovingToCart);
+            return atPost;
         }
 
         if (match.RoadWorkOf(unit.Id) != null)
         {
             return new UnitActivity(UnitActivityKind.WorkingOnRoad);
+        }
+
+        if (match.WheelOf(unit.Id) is { IsNone: false } generator)
+        {
+            return new UnitActivity(UnitActivityKind.StartingGenerator, Subject(generator));
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)

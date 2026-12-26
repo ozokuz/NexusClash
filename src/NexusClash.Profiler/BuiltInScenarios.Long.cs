@@ -35,6 +35,7 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_no_carts", "4 Sides of 80 Units", MatchFormat.FreeForAllFour, full with { Carts = 0 });
         yield return Long("long_4_half", "4 Sides of 40 Units and 15 Carts", MatchFormat.FreeForAllFour, full with { Units = 40 });
         yield return Long("long_4_roads", "4 Sides of 80 Units and 15 Carts, with a net of roads in every Capital", MatchFormat.FreeForAllFour, full with { HasRoads = true });
+        yield return Long("long_4_power", "4 Sides of 80 Units and 15 Carts, with Generators, Pylons and an Accumulator in every Capital", MatchFormat.FreeForAllFour, full with { HasPower = true });
         yield return Long("long_4_battle", "4 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllFour, full with { IsBattle = true });
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
         yield return Long("long_3", "3 Sides of 80 Units and 15 Carts", MatchFormat.FreeForAllThree, full);

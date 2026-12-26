@@ -15,5 +15,6 @@ public enum SimulationProfileSection
     StateHashing = 9,
     Observe = 10,
     Hauling = 11,
-    Carts = 12,
+    Power = 12,
+    Carts = 13,
 }

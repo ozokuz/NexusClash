@@ -67,9 +67,13 @@ public sealed class LineStandstillTests
         Assert.True(given.Succeeded, $"{why.Helps[0].Kind} was refused: {given.Rejection}.");
     }
 
+    /// <summary>A Sawmill of the Clankers beside <paramref name="depot"/>, with power of its own, so only Goods can be what it lacks.</summary>
     private static EntityId CrewedMill(Match match, EntityId depot)
     {
         EntityId mill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, match.GetBuilding(depot).Position + new Vector3(0f, 0f, 8f));
+        Vector3 at = match.GetBuilding(mill).Position;
+        TestPower.Add(match, TestPower.Pylon, at.X - 3.5f, at.Z + 3f);
+        TestPower.AddGenerator(match, at.X, at.Z + 5f);
         EntityId[] crew = [.. Enumerable.Range(0, 2).Select(i => TestColonies.WorkerBeside(match, mill, new Vector3(3f, 0f, i)))];
         TestOrders.For(match, MatchOrderKind.Crew, crew, mill);
         Assert.True(TestMatches.RunUntil(match, () => match.WorkSpeedOf(match.GetBuilding(mill)) > 0f, 20f));

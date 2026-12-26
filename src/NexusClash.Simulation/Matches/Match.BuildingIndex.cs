@@ -42,6 +42,7 @@ public sealed partial class Match
             _dropOffs = null;
             _chimneys = null;
             _overDeposits.Clear();
+            _powerNetworks.Clear();
         }
     }
 }

@@ -38,6 +38,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The Carts that drive on them; null for a mode without any.</summary>
     [Export] public CartsDefinition? Carts { get; set; }
 
+    /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
+    [Export] public PowerDefinition? Power { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -76,6 +79,7 @@ public sealed partial class MatchModeDefinition : Resource
         Stores = Stores?.ToRecord(),
         Roads = Roads?.ToRecord(),
         Carts = Carts?.ToRecord(),
+        Power = Power?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

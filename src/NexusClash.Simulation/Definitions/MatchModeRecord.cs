@@ -27,6 +27,9 @@ public sealed record MatchModeRecord
     /// <summary>The Carts that drive on them between Depots; null in a mode without any.</summary>
     public CartsRecord? Carts { get; init; }
 
+    /// <summary>Who uses power and how it is spread; null in a mode without any, where nothing needs it.</summary>
+    public PowerRecord? Power { get; init; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 

@@ -95,6 +95,9 @@ public sealed class AutomaticFactoryState
         SetBlock(ProductionBlock.None, default);
     }
 
+    /// <summary>Takes <paramref name="recipe"/> from the next cycle on; the running one goes on to its end.</summary>
+    internal void GoOnWith(DefinitionId recipe) => _recipe = recipe;
+
     /// <summary>Closes it: the cycle it was on is lost with what went into it.</summary>
     internal void Close()
     {

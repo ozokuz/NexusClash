@@ -1,8 +1,15 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hq/hq.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hq.png" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+Makes = 40
+WireReach = 8
+FeedReach = 8
 
 [resource]
 script = ExtResource("1")
@@ -22,5 +29,6 @@ IsAutomaticFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0
+Power = SubResource("power")
 PreviewIcon = ExtResource("3")
 Scene = ExtResource("2")

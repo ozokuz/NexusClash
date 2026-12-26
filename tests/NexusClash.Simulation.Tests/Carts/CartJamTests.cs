@@ -11,7 +11,7 @@ using Xunit;
 
 namespace NexusClash.Simulation.Tests.Carts;
 
-/// <summary>A ring of crossings with more Carts than it holds: it may be slow, but it never locks (ADR 0026).</summary>
+/// <summary>A ring of crossings with more Carts than it holds: it may be slow, but it never locks (ADR 0027).</summary>
 public sealed class CartJamTests
 {
     private const int Carts = 72;

@@ -29,4 +29,10 @@ public enum ProductionBlock
 
     /// <summary>What it made before still lies in its Out-tray, which has no room for another batch.</summary>
     OutTrayFull = 40,
+
+    /// <summary>It does nothing without power, and gets none.</summary>
+    NoPower = 44,
+
+    /// <summary>The fire of a Generator went out: Workers have to turn its wheel first.</summary>
+    FireOut = 45,
 }

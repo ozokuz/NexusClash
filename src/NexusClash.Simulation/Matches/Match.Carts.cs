@@ -12,7 +12,7 @@ using NexusClash.Simulation.Roads;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Carts in a Match mode that has them (<see cref="CartsRecord"/>, ADR 0026): each tick every Cart does the next thing it has to
+/// Carts in a Match mode that has them (<see cref="CartsRecord"/>, ADR 0027): each tick every Cart does the next thing it has to
 /// (Match.CartTrips.cs), the traffic moves them all on, and those that stood too long get off the road. They run after the Units have moved,
 /// for all Sides at once, as they share the roads. Who pulls them is in Match.CartPullers.cs, the Orders about them in Match.CartOrders.cs.
 /// </summary>

@@ -43,6 +43,7 @@ public static class StatusText
             UnitActivityKind.PullingCart => "Pulling a Cart",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
+            UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
@@ -250,6 +251,14 @@ public static class StatusText
     /// <summary>How long a recipe's cycle takes: "every 6s", "every 6.5s".</summary>
     public static string CycleTime(float seconds) => $"every {seconds:0.#}s";
 
+    /// <summary>"1 Wood + 2 Ore → 3 Metal", or "2 Coal" for a fire, which makes no Goods.</summary>
+    private static string Recipe(FactoryRecipeRecord recipe, MatchGoods goods) =>
+        recipe.Outputs.IsEmpty ? goods.Format(recipe.Inputs) : $"{goods.Format(recipe.Inputs)} → {goods.Format(recipe.Outputs)}";
+
+    /// <summary>What a factory does in a cycle of <paramref name="recipe"/>: "Producing 2 Metal", or "Burning 2 Coal".</summary>
+    public static string Working(FactoryRecipeRecord recipe, MatchGoods goods) =>
+        recipe.Outputs.IsEmpty ? $"Burning {goods.Format(recipe.Inputs)}" : $"Producing {goods.Format(recipe.Outputs)}";
+
     /// <summary>What a factory gets ready for: "Switching to 1 Wood + 2 Ore → 3 Metal (12s left)"; empty when it isn't switching.</summary>
     public static string Switching(RecipeSwitchView? switching, MatchDefinitions? definitions, MatchGoods goods)
     {
@@ -259,12 +268,12 @@ public static class StatusText
         }
 
         string to = definitions != null && definitions.TryGetRecipe(switching.Recipe, out FactoryRecipeRecord? recipe)
-            ? $"Switching to {goods.Format(recipe.Inputs)} → {goods.Format(recipe.Outputs)}"
+            ? $"Switching to {Recipe(recipe, goods)}"
             : "Switching recipe";
         return $"{to} ({Mathf.CeilToInt(switching.SecondsLeft)}s left)";
     }
 
-    /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "Waiting: …", "Idle".</summary>
+    /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "No power", "Waiting: …", "Idle".</summary>
     public static string AutomaticFactory(FactoryView factory, FactoryRecipeRecord? recipe, MatchGoods goods)
     {
         int pct = Mathf.RoundToInt(factory.Progress * 100f);
@@ -288,9 +297,15 @@ public static class StatusText
             return factory.IsProducing ? $"No crew ({pct}%)" : "No crew";
         }
 
+        if (factory.Block is ProductionBlock.NoPower or ProductionBlock.FireOut)
+        {
+            string why = factory.Block == ProductionBlock.NoPower ? "No power" : "The fire is out";
+            return factory.IsProducing ? $"{why} ({pct}%)" : why;
+        }
+
         if (factory.IsProducing && recipe is { } producing)
         {
-            return $"Producing {goods.Format(producing.Outputs)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
+            return $"{Working(producing, goods)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
         }
 
         string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);

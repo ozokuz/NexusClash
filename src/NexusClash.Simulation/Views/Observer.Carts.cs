@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
@@ -77,6 +78,10 @@ public static partial class Observer
 
         return new CartsView([.. carts], [.. lines], [.. crossings.Values]);
     }
+
+    /// <summary>What a Worker with a Cart is doing; null when it has none.</summary>
+    private static UnitActivity? CartActivityOf(Match match, UnitState unit) => match.Fleet?.CartOf(unit.Id) is not CartState cart ? null
+        : new UnitActivity(cart.IsHarnessed ? UnitActivityKind.PullingCart : UnitActivityKind.MovingToCart);
 
     private static CartYardView? CartYardOf(Match match, BuildingState building)
     {

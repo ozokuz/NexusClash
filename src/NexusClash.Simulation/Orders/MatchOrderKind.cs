@@ -179,6 +179,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>What the Carts of a line bring there. What is on them already goes to the nearest Depot with room.</summary>
     SetLineGood = 193,
+
+    /// <summary>The Side puts a building on one of the three circuits of its network.</summary>
+    SetCircuit = 205,
+
+    /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
+    StartGenerator = 206,
 }
 
 /// <summary>

@@ -15,6 +15,7 @@ public sealed partial class Explosions : Node3D
     [Export] private MatchController? _matchController;
     [Export] private PackedScene _explosionScene = null!;
     [Export] private PackedScene _shotBurstScene = null!;
+    [Export] private PackedScene _accumulatorBurstScene = null!;
     /// <summary>How far an explosion is drawn when the viewer no longer has the building, in metres.</summary>
     [Export] private float _unknownReach = 4f;
 
@@ -33,6 +34,7 @@ public sealed partial class Explosions : Node3D
             _matchController.ExplosionSeen += Show;
             _matchController.ShotBurstSeen += ShowShotBurst;
             _matchController.AbilityBlastSeen += ShowBlast;
+            _matchController.AccumulatorBurstSeen += ShowAccumulatorBurst;
             _matchController.EffectsCleared += Clear;
         }
     }
@@ -44,6 +46,7 @@ public sealed partial class Explosions : Node3D
             _matchController.ExplosionSeen -= Show;
             _matchController.ShotBurstSeen -= ShowShotBurst;
             _matchController.AbilityBlastSeen -= ShowBlast;
+            _matchController.AccumulatorBurstSeen -= ShowAccumulatorBurst;
             _matchController.EffectsCleared -= Clear;
         }
     }
@@ -54,6 +57,14 @@ public sealed partial class Explosions : Node3D
             ? crank.BlastRadius + (Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f)
             : _unknownReach;
         Begin(_explosionScene, exploded.Position.ToGodot(), reach);
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    /// <summary>What was stored in it goes off at once.</summary>
+    private void ShowAccumulatorBurst(AccumulatorBurst burst)
+    {
+        float edge = _matchController!.TryGetBuilding(burst.Building, out Building? building) ? Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f : 1f;
+        Begin(_accumulatorBurstScene, burst.Position.ToGodot(), burst.Radius + edge);
         NexusClashAudio.PlayCue(this, AudioCue.Hit);
     }
 

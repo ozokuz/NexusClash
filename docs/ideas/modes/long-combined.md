@@ -209,7 +209,7 @@ Two files pass each other without trouble. A crossing is different: it lets **on
 - **You decide:** how to fix it. *Spread:* move the crossing apart into two; *Right of way:* put up a sign, and Carts on that road go first, while the others give way for up to ten seconds; *Bypass:* a second road for the one Good that doesn't need to come through the centre; *Better loads:* fewer, fuller Carts.
 - **Goes wrong:** a Cart breaks down, or is attacked, on the crossing itself. Everything behind it stands. A Worker needs ten seconds to push it aside, if there is a Worker, and if they can get past the Carts.
 
-A Cart never enters a crossing unless there is a free place behind it. So a ring of roads can get slow, but it can't lock itself for ever. If a Cart has waited for a full minute, it looks for another way, and turns around for it if it must. When there is none, it pulls over, lets the others by, and then goes first ([ADR 0026](../../adr/0026-carts-hold-places-on-the-road.md)).
+A Cart never enters a crossing unless there is a free place behind it. So a ring of roads can get slow, but it can't lock itself for ever. If a Cart has waited for a full minute, it looks for another way, and turns around for it if it must. When there is none, it pulls over, lets the others by, and then goes first ([ADR 0027](../../adr/0027-carts-hold-places-on-the-road.md)).
 
 - **Cost to build:** medium. Carts follow the road from cell to cell and keep a place in the queue. They don't use the free walking and avoidance that other Units have.
 
@@ -228,21 +228,21 @@ The Bots use the same chain to find their own mistakes. If a Bot has a jam, it r
 
 Power is a network, not a Good. It is made in Generators, goes through Pylons and is used the moment it is made. You can't carry it, but you can cut it.
 
-The Clankers need it from the first minute. Everyone else meets it at Settlement, and could live without it. They won't.
+The Clankers need it from the first minute. Everyone else meets it at Settlement, and could live without it. They won't. The Clanker HQ has a small dynamo that burns nothing and never stops. It makes enough for the first four machines near it, and it feeds and carries like a Pylon.
 
 ### Generators and fuel
 
 ![A small Generator with its firebox, flywheel and coal bunker, and the Pylon that takes the power away](art/long-combined/power.webp)
 
-A Generator burns what you bring it. Its fuels are in the table in [Production chains](production-chains.md#fuel). It makes a fixed amount of power while it burns, whether anybody uses it or not. A small one costs 20 Stone and 10 Metal. A large one needs 2 Engines and makes as much as five.
+A Generator burns what you bring it. Its fuels are in the table in [Production chains](production-chains.md#fuel). It makes a fixed amount of power while it burns, whether anybody uses it or not. A small one costs 20 Stone and 10 Metal. A large one needs 2 Engines and makes as much as five, for the fuel of four. A new one lights with its first fuel.
 
-- **You see:** smoke. A Generator that is running can be seen as a thin column through the Fog of war, on ground a rival has explored. They don't see what stands there. They see that someone is warm.
+- **You see:** smoke. A Generator that is running can be seen as a thin column through the Fog of war, on ground a rival has explored. They don't see what stands there. They see that someone is warm, and only roughly where.
 - **You decide:** *One big plant:* one Coal line, one crew, one very good target; *Many small ones:* each near its users, and each with its own Cart to wait for. You can also shut one down by hand to save fuel or to look poor.
 - **Goes wrong:** the fuel comes on a road that is lit, guarded and paved with the power of this same Generator. When it goes out, it needs a **cold start**: two Workers turn the wheel for 30 seconds. If all of your Workers are Robots with flat batteries, that is a longer story.
 
 ### Pylons and islands
 
-A Pylon reaches the next one within eight cells and feeds all buildings within four. It costs 4 Planks and 1 Metal. High Pylons, from Town, cost 2 Parts, reach twice as far and stand on Cliffs without complaint.
+A Pylon reaches the next one within eight cells and feeds all buildings within four, counted from edge to edge. Each building hangs on the nearest Pylon. It costs 4 Planks and 1 Metal. High Pylons, from Town, cost 2 Parts, reach twice as far and stand on Cliffs without complaint.
 
 - **You see:** real wires. A dead piece of network hangs dark, and its Pylon lamps are off.
 - **You decide:** whether to close the ring. A single row of Pylons is cheap, and one broken Pylon turns off everything behind it. A ring costs a third more and survives one hole.
@@ -253,12 +253,12 @@ A Pylon reaches the next one within eight cells and feeds all buildings within f
 When the network is short of power, something must go off. You decide beforehand, and not during the fight. Each building is on one of three circuits: **Vital**, **Work** or **Rest**.
 
 - **You see:** the lights go out street by street: first Rest, then Work, and Vital last. The bar at the top of the screen shows made, used and stored power as three simple columns.
-- **You decide:** who is Vital. Charging Stations, Turrets, warmth, the Infirmary: everybody has a good reason. If you put everything on Vital, then in a shortage everything there runs at half speed together. That is called a brownout. It is your own fault, and it is very fair.
+- **You decide:** who is Vital. Charging Stations, Turrets, warmth, the Infirmary: everybody has a good reason. If you put everything on Vital, then in a shortage everything there slows down together. That is called a brownout. It is your own fault, and it is very fair.
 - **Goes wrong:** Rest means the lamps in the Houses and the Commons. Nobody dies from it. After one evening in the dark, morale falls a step, and that is Tuesday's problem.
 
 ### Power for the living
 
-A Clanker building without power stands still. A living crew can always work by hand. For them, **power replaces hands**: a powered building needs half its crew for the same speed.
+A Clanker building without power stands still. A living crew can always work by hand. For them, **power replaces hands**: a powered building needs half its crew for the same speed. With a full crew it takes no power at all. Fields and pens have no machines, so power does nothing for them.
 
 - **You see:** two people at the machine instead of four, and a humming box on the wall.
 - **You decide:** what to do with those free. With Generators at Town you can bring twenty people from machines to fields, walls or the front. You are now burning Coal instead of Bread.

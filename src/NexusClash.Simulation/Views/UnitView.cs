@@ -174,6 +174,9 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a Cart to pull it.</summary>
     MovingToCart = 131,
+
+    /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
+    StartingGenerator = 180,
 }
 
 /// <summary>

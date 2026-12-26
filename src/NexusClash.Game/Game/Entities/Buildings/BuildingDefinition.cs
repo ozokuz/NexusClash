@@ -126,6 +126,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The shots it stands with, after which it leaves; 0 when it fires the Side's Goods.</summary>
     [Export] public int Magazine { get; set; }
 
+    /// <summary>Its part in a power network, where the Match mode has those; null when it only uses power, if that.</summary>
+    [Export] public BuildingPowerDefinition? Power { get; set; }
+
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
 
@@ -192,5 +195,6 @@ public sealed partial class BuildingDefinition : Resource
         WeaponBlast = WeaponBlastRadius > 0f ? new BlastRecord(WeaponBlastRadius) : null,
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
+        Power = Power?.ToRecord(),
     };
 }

@@ -405,4 +405,12 @@ public enum OrderRejection : ushort
 
     /// <summary>None of the Units can pull a Cart.</summary>
     CannotPull = 447,
+
+    // Power.
+
+    /// <summary>Power does nothing for the building, so it is on no circuit.</summary>
+    UsesNoPower = 460,
+
+    /// <summary>The building is no Generator, or its fire didn't go out.</summary>
+    NeedsNoColdStart = 461,
 }

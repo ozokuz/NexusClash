@@ -454,6 +454,7 @@ public sealed partial class Match
         _buildingsById.Add(building.Id, building);
         ChooseFirstRecipe(building);
         OpenStores(building);
+        OpenPower(building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
         {
             _startingHqs[(int)side] = building.Id;
