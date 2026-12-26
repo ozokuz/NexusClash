@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tiers;
+using NexusClash.Simulation.Weather;
+
+namespace NexusClash.Simulation.Tests.Colonies;
+
+/// <summary>
+/// A player of Long Combined in code: it follows a <see cref="ColonyPlan"/> from an Outpost to a Capital and gives nothing but Orders, once a second. It fights nobody. It writes down when it
+/// reached each Tier and what it waited for until then.
+/// </summary>
+internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrderSource
+{
+    private const float BellSeconds = 50f;
+    private const int MostSites = 3;
+
+    private readonly Dictionary<string, int> _waited = [];
+    private readonly List<string> _refused = [];
+    private Match _match = null!;
+    private IOrderSink _sink = null!;
+
+    /// <summary>The tick of each Tier it reached.</summary>
+    public List<(int Tier, long Tick, string Waited)> Reached { get; } = [];
+
+    /// <summary>What it was told no to, the last ones.</summary>
+    public IEnumerable<string> Refused => _refused.TakeLast(20).Distinct();
+
+    public string WaitsFor => Waiting();
+
+    private int Tier => _match.TierStateOf(side)!.Tier;
+
+    private int PlanTier => Math.Min(Tier, plan.Builds.Length - 1);
+
+    private BuildingState Hq => _match.GetBuilding(_match.TierStateOf(side)!.Hq);
+
+    public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
+    {
+        if (phase != MatchOrderPhase.BetweenTicks || match.Tick % TickRate.TicksPerSecond != (int)side || match.TierStateOf(side) is not { Hq.IsNone: false })
+        {
+            return;
+        }
+
+        (_match, _sink) = (match, sink);
+        NoteTier();
+        MindWeather();
+        SendPeople();
+        if (match.Weather!.Phase != WeatherPhase.Storm && !match.IsBellOn(side))
+        {
+            Build();
+            LayWays();
+        }
+
+        if (match.Tick / TickRate.TicksPerSecond % 5 == 0)
+        {
+            MindHomes();
+            MindTier();
+        }
+
+        _waited[Waiting()] = _waited.GetValueOrDefault(Waiting()) + 1;
+    }
+
+    /// <summary>How the colony is, in a line.</summary>
+    public string State()
+    {
+        string goods = string.Join(" ", _match.Stores!.Goods.Select(good => (good, Stock(good))).Where(each => each.Item2 > 0).Select(each => $"{each.good} {each.Item2}"));
+        string sites = string.Join(" ", Own().Where(building => building.IsUnderConstruction).Select(site => site.Definition));
+        string jobs = string.Join(" ", _jobs.Values.CountBy(job => job.Name).Select(job => $"{job.Key}:{job.Value}"));
+        string stopped = string.Join("; ", Own().Select(building => (building, Why: _match.WhyStopped(building))).Where(each => each.Why != null)
+            .Select(each => $"{each.building.Definition} {string.Join("<", each.Why!.Steps.Select(step => $"{step.Kind} {step.Good}"))}"));
+        return $"{_match.Tick / TickRate.TicksPerSecond / 60f:0.0} min {side} Tier {Tier}, {People().Count()} people, mood {_match.MoodOf(side)?.Step}, waits for {Waiting()}. Goods {goods}. Sites {sites}. Jobs {jobs}. Carts "
+            + $"{string.Join(" ", _match.Fleet!.Carts.Where(cart => cart.Side == side).CountBy(cart => cart.Activity).Select(each => $"{each.Key}:{each.Value}"))} for {_match.Fleet.Lines.Count(line => line.Side == side)} lines. Stopped: {stopped}";
+    }
+
+    private void Submit(MatchOrder order)
+    {
+        OrderOutcome outcome = _sink.Submit(side, order);
+        if (!outcome.Applied)
+        {
+            _refused.Add($"{order.Kind} {order.Definition} {outcome.Rejection}");
+        }
+    }
+
+    private void NoteTier()
+    {
+        if (Reached.Count < Tier)
+        {
+            string waited = string.Join(", ", _waited.OrderByDescending(each => each.Value).Where(each => each.Value >= 15).Select(each => $"{each.Value / 60f:0.0} {each.Key}"));
+            Reached.Add((Tier, _match.Tick, waited));
+            _waited.Clear();
+        }
+    }
+
+    /// <summary>Rings the bell late in the Omen, and has the power off for as long as a Storm would burn something out.</summary>
+    private void MindWeather()
+    {
+        if (_match.SecondsToStorm is > 0f and <= BellSeconds && _match.PhaseFor(side) != WeatherPhase.Calm && !_match.IsBellOn(side))
+        {
+            Submit(MatchOrder.Bell(side, rings: true));
+        }
+
+        bool isOff = _match.IsSwitchedOff(side);
+        if (_match.IsOverloading ? !isOff && _match.CanBurnOut(side) : isOff)
+        {
+            Submit(MatchOrder.SwitchPower(side, on: isOff));
+        }
+    }
+
+    /// <summary>A stove for every second House, and Bread on the shelf once there is some.</summary>
+    private void MindHomes()
+    {
+        if (Tier == 0)
+        {
+            return;
+        }
+
+        List<BuildingState> homes = [.. Standing().Where(building => _match.HousingOf(building) > 0 && building.Id != Hq.Id && _match.Mode.People != null && _match.Definitions.HasHousing(_match.FactionOf(side)))];
+        int upgraded = homes.Count(home => home.Works.Upgrade == UpgradeKind.Stove || home.Works.Planned == UpgradeKind.Stove);
+        if (Stock("metal") >= 5 && Stock("stone") >= 15 && homes.Count(home => home.Works.Planned != UpgradeKind.None) < 2 && upgraded * 100 < homes.Count * 60
+            && homes.Find(home => home.Works is { Upgrade: UpgradeKind.None, Planned: UpgradeKind.None }) is BuildingState next)
+        {
+            Submit(MatchOrder.UpgradeHome(side, next.Id, UpgradeKind.Stove));
+        }
+
+        if (Standing("commons").FirstOrDefault() is BuildingState commons && _match.CommonsOf(commons) is { } shelf && !_hasShelf && Stock("bread") >= 25)
+        {
+            _hasShelf = true;
+            _ = shelf;
+            Submit(MatchOrder.SetShelf(side, commons.Id, new DefinitionId("bread"), isOn: true));
+        }
+    }
+
+    private bool _hasShelf;
+
+    /// <summary>Puts the Bill on the HQ once all that is planned for the Tier stands, each line with what there is most of.</summary>
+    private void MindTier()
+    {
+        if (_match.TierStateOf(side) is not { IsUpgrading: false } state || _match.NextTierOf(side) is not TierRecord next || NextBuild() != null)
+        {
+            return;
+        }
+
+        for (int line = 0; line < next.Bill.Count; line++)
+        {
+            GoodAmount best = next.Bill[line].Choices.MaxBy(choice => Stock(choice.Good) - choice.Amount)!;
+            if (next.Bill[line].ChoiceOf(best.Good) != state.ChoiceOf(line))
+            {
+                Submit(MatchOrder.ChooseBillLine(side, state.Hq, line, best.Good));
+            }
+        }
+
+        Submit(MatchOrder.StartUpgrade(side, state.Hq));
+    }
+
+    /// <summary>What stands between it and the next Tier now, the first thing.</summary>
+    private string Waiting()
+    {
+        SideTier state = _match.TierStateOf(side)!;
+        if (_match.NextTierOf(side) is not TierRecord next)
+        {
+            return "nothing";
+        }
+
+        if (state.IsClosed)
+        {
+            return "the HQ to open";
+        }
+
+        if (!state.IsUpgrading)
+        {
+            BuildingState? site = Own().FirstOrDefault(building => building.IsUnderConstruction);
+            return site != null ? $"building {site.Definition}" : $"a place for {NextBuild()?.Building}";
+        }
+
+        GoodsStore? bill = _match.Stores!.At(state.Hq)?.Bill;
+        GoodAmounts held = bill == null ? [] : _match.Stores.HeldIn(bill);
+        GoodAmount[] lacking = [.. next.Bill.Select((line, i) => line.Choices[state.ChoiceOf(i)]).Where(due => held[due.Good] < due.Amount)];
+        if (lacking.Length > 0)
+        {
+            return $"the Bill: {string.Join(" and ", lacking.Select(due => due.Good))}";
+        }
+
+        return $"needs: {string.Join(" and ", next.Needs.Where(need => !_match.IsMet(side, need)).Select(need => need.Kind))}";
+    }
+
+    private int Stock(string good) => Stock(new DefinitionId(good));
+
+    /// <summary>How much of a Good lies in the HQ. What waits in an outer Depot helps nobody there.</summary>
+    private int Stock(DefinitionId good) => _match.Stores!.HeldIn(_match.Stores.At(Hq.Id)!.Depot!)[good];
+
+    private IEnumerable<BuildingState> Own() => _match.Buildings.Where(building => building.Side == side && building.IsAlive);
+
+    private IEnumerable<BuildingState> Standing() => Own().Where(building => !building.IsUnderConstruction);
+
+    private IEnumerable<BuildingState> Standing(string definition) => Standing().Where(building => building.Definition == new DefinitionId(definition));
+
+    private static float Distance(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+}
