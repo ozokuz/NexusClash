@@ -25,6 +25,9 @@ internal sealed record LargeLongMatchSize
     /// <summary>True when Dirt and Paved roads with a Rail-bed among them run through every Capital, about a thousand cells each.</summary>
     public bool HasRoads { get; init; }
 
+    /// <summary>True when every Capital has Generators with fuel for the whole measurement, a net of Pylons and an Accumulator.</summary>
+    public bool HasPower { get; init; }
+
     /// <summary>True when every fighter attacks towards the middle of the Map; else they stand by their HQ.</summary>
     public bool IsBattle { get; init; }
 }
@@ -73,6 +76,7 @@ internal static class LargeLongMatch
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .WithStep(match => BuildCapital(match, side, size.Units / 2))
+                .WithStep(match => AddPower(match, side, size.HasPower))
                 .WithUnits(side, StageScenarios.CombatRobot, (size.Units / 2) - Gatherers)
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
                 .WithStep(match => AddHaulers(match, side, size.Units / 2)))
@@ -107,6 +111,27 @@ internal static class LargeLongMatch
             }
 
             ScenarioStaging.AddNearHq(match, side, capital[i], finished: true, reach: 70f);
+        }
+    }
+
+    /// <summary>More than its machines want, from Pylons wherever between the buildings there is room.</summary>
+    private static void AddPower(Match match, SideId side, bool isWanted)
+    {
+        if (!isWanted)
+        {
+            return;
+        }
+
+        FactionRecord faction = match.FactionOf(side);
+        string[] parts = [.. Enumerable.Repeat("pylon", 24), .. Enumerable.Repeat("pylon_high", 4), .. Enumerable.Repeat("generator", 6), "accumulator", "clanker_accumulator"];
+        foreach (DefinitionId part in parts.Select(part => new DefinitionId(part)).Where(faction.CanPlace))
+        {
+            ScenarioStaging.AddNearHq(match, side, part, finished: true, reach: 70f);
+        }
+
+        foreach (BuildingState generator in match.Buildings.Where(building => building.Side == side && match.Definitions.IsGenerator(building.Definition)))
+        {
+            match.StageGoods(generator.Id, StoreRole.InTray, match.ActiveRecipeOf(generator)!.Inputs.Times(50));
         }
     }
 
