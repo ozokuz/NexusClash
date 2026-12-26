@@ -124,7 +124,11 @@ class BusinessTests(unittest.TestCase):
 class PatentTests(unittest.TestCase):
     def test_a_patent_is_judged_by_the_same_match_without_it(self) -> None:
         def match(patent: str | None, worths: list[int]) -> dict[str, Any]:
-            sides = [{"faction": "a", "worths": worths}, {"faction": "b", "worths": [0] * 8}]
+            paid = [0] * 7 + ([30, 20, 900] if patent else [10, 0, 0])
+            sides = [
+                {"faction": "a", "worths": worths, "dividends": paid},
+                {"faction": "b", "worths": [0] * 8, "dividends": []},
+            ]
             return {
                 "variant": "now",
                 "seed": 1,
@@ -144,7 +148,7 @@ class PatentTests(unittest.TestCase):
         played = [match(None, [100] * 10), match("post", [900] * 6 + [300, 400, 500, 9999])]
         self.assertEqual(300, patent_matches.gain_of(played[1], played[0]))
         report = patent_matches.format_patent_report(played, 200)
-        self.assertRegex(report, r"post +all +1 +300 +0 +1 +0 +NO")
+        self.assertRegex(report, r"post +all +1 +300 +0 +1 +0 +50 +10 +0 +0 +NO")
 
 
 if __name__ == "__main__":

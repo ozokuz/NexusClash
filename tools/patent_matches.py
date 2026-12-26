@@ -29,16 +29,27 @@ def plan_patent_jobs(jobs: list[Match], patents: list[str]) -> list[Match]:
     ]
 
 
+def _compared(match: Match, without: Match) -> slice:
+    """The minutes from when the Side got the Patent until somebody was bought out in either match.
+    What a buyout brings would drown everything else."""
+    bought = [m["buyoutSeconds"] // 60 for m in (match, without) if m["buyoutSeconds"] >= 0]
+    return slice(GIVEN_AT_MINUTE + 1, int(min(bought)) + 1 if bought else None)
+
+
 def gain_of(match: Match, without: Match) -> float:
     """How much more the Side with the Patent was worth than in the same match without it, on
-    average over the minutes from when it got it until somebody was bought out in either of them, or
-    it ended. What a buyout brings would drown everything else."""
+    average over the minutes the two are compared for."""
     seat = match["patentSeat"]
     pairs = zip(match["sides"][seat]["worths"], without["sides"][seat]["worths"], strict=False)
-    bought = [m["buyoutSeconds"] // 60 for m in (match, without) if m["buyoutSeconds"] >= 0]
-    last = int(min(bought)) + 1 if bought else None
-    gains = [mine - before for mine, before in list(pairs)[GIVEN_AT_MINUTE + 1 : last]]
+    gains = [mine - before for mine, before in list(pairs)[_compared(match, without)]]
     return mean(gains) if gains else 0.0
+
+
+def _bills(match: Match, seat: int, minutes: slice) -> tuple[int, bool]:
+    """What the Side paid in dividends in those minutes, a part of its sales, and whether its Worth
+    fell below nothing."""
+    side = match["sides"][seat]
+    return sum(side["dividends"][minutes]), any(worth < 0 for worth in side["worths"][minutes])
 
 
 def format_patent_report(matches: list[Match], price: int) -> str:
@@ -67,11 +78,15 @@ def format_patent_report(matches: list[Match], price: int) -> str:
             "+-",
             "Won",
             "Without",
+            "Dividends",
+            "Without",
+            "Broke",
+            "Without",
             "Worth it",
         ]
         parts.append(
             f"[{variant}] worth it: gains more than {price} on average\n"
-            + render_table(headers, rows, right_align=set(range(2, 7)))
+            + render_table(headers, rows, right_align=set(range(2, 11)))
         )
     return "\n\n".join(parts)
 
@@ -85,6 +100,13 @@ def _row(patent: str, faction: str, played: list[Match], plain: dict[Any, Match]
     error = stdev(gains) / len(gains) ** 0.5 if len(gains) > 1 else 0.0
     won = sum(match["patentSeat"] in winners(match) for match in played)
     without = sum(match["patentSeat"] in winners(plain[_key(match)]) for match in played)
+    bills = []
+    for match in played:
+        before = plain[_key(match)]
+        minutes = _compared(match, before)
+        seat = match["patentSeat"]
+        bills.append((*_bills(match, seat, minutes), *_bills(before, seat, minutes)))
+    paid, broke, paid_without, broke_without = zip(*bills, strict=True)
     return [
         patent,
         faction,
@@ -93,4 +115,8 @@ def _row(patent: str, faction: str, played: list[Match], plain: dict[Any, Match]
         f"{error:.0f}",
         str(won),
         str(without),
+        f"{mean(paid):.0f}",
+        f"{mean(paid_without):.0f}",
+        str(sum(broke)),
+        str(sum(broke_without)),
     ]
