@@ -31,3 +31,12 @@ public sealed record MakeAlone : RuinRecord
 {
     internal override bool IsSane => true;
 }
+
+/// <summary>
+/// All buildings within <paramref name="Cells"/> cells share what lies in them and in it, whoever's they are: every <paramref name="EverySeconds"/> seconds what one lacks comes out of the others, and what is left over goes down into it.
+/// After each Storm <paramref name="GonePerMille"/> thousandths of what lies in it are gone.
+/// </summary>
+public sealed record ShareGoods(int Cells, int EverySeconds, int GonePerMille) : RuinRecord
+{
+    internal override bool IsSane => Cells >= 1 && EverySeconds >= 1 && GonePerMille is >= 0 and <= 1000;
+}

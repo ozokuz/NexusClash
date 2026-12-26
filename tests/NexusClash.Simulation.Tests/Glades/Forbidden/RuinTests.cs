@@ -19,6 +19,7 @@ public sealed class RuinTests
 {
     private const SideId Cyan = SideId.Cyan;
     private const SideId Orange = SideId.Orange;
+    private static readonly DefinitionId _salt = new("salt");
 
     /// <summary>No Storm comes near the Nail, for whoever stands there, but every Storm is longer; and when it falls, all of them hit those who stand there.</summary>
     [Fact]
@@ -63,6 +64,28 @@ public sealed class RuinTests
         TestMatches.RunTicks(match, 2);
         Assert.Equal(ProductionBlock.MadeInMould, ours.AutomaticFactory!.Block);
         Assert.NotEqual(ProductionBlock.MadeInMould, theirs.AutomaticFactory!.Block);
+    }
+
+    /// <summary>What a rival's Station has ready feeds our workshop beside it, what nobody lacks goes down, and after a Storm one in ten of that is gone. No Goods appear or vanish otherwise.</summary>
+    [Fact]
+    public void TheDeepCellarSharesWithEverybodyInItsCircle()
+    {
+        Match match = TestPerils.Closed("deep_cellar");
+        EntityId cellar = match.AddBuilding(Cyan, new("deep_cellar"), new Vector3(-10f, 0f, 24f));
+        EntityId mill = match.AddBuilding(Cyan, new("sawmill"), new Vector3(-20f, 0f, 24f));
+        EntityId far = match.AddBuilding(Cyan, new("sawmill"), new Vector3(-10f, 0f, -24f));
+        EntityId theirs = match.AddBuilding(Orange, new("weaver"), new Vector3(0f, 0f, 24f));
+        match.StageGoods(theirs, StoreRole.OutTray, [new GoodAmount(ShippedGoods.Wood, 60)]);
+        TestMatches.RunTicks(match, 4 * TickRate.TicksPerSecond);
+        Assert.True(TestColonies.In(match, mill, StoreRole.InTray)[ShippedGoods.Wood] > 0);
+        Assert.Equal(0, TestColonies.In(match, far, StoreRole.InTray)[ShippedGoods.Wood]);
+        Assert.Equal(0, TestColonies.In(match, theirs, StoreRole.OutTray).Total);
+
+        match.StageGoods(cellar, StoreRole.Depot, [new GoodAmount(_salt, 50)]);
+        match.StageWeather(WeatherPhase.Storm, 1f);
+        Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
+        Assert.Equal(45, TestColonies.In(match, cellar, StoreRole.Depot)[_salt]);
+        Assert.Null(match.FindGoodsError());
     }
 
     private static UnitState Worker(Match match, Vector3 at, SideId side = Orange) => match.GetUnit(match.SpawnUnit(side, TestColonies.WorkerOf(match), at));

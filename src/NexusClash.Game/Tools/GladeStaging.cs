@@ -56,6 +56,7 @@ internal static class GladeStaging
         ("hud_glade_shoulder", "old_shoulder", "thicket", true, null),
         ("hud_glade_nail", "nail", "thicket", true, null),
         ("hud_glade_mould", "mould", "thicket", true, null),
+        ("hud_glade_cellar", "deep_cellar", "thicket", true, null),
         ("hud_glade_court", "empty_court", "thicket", true, null),
     ];
 

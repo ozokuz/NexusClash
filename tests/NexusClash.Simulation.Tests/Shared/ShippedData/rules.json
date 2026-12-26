@@ -1244,6 +1244,15 @@
       "DepthCells": 3,
       "IsAutomaticFactory": true,
       "Ruin": { "$type": "MakeAlone" }
+    },
+    {
+      "Id": "deep_cellar",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "DepotRoom": 150,
+      "Ruin": { "$type": "ShareGoods", "Cells": 15, "EverySeconds": 3, "GonePerMille": 100 }
     }
   ],
   "Recipes": [
@@ -4413,7 +4422,8 @@
         "nail",
         "mould_steel",
         "mould_clothes",
-        "mould_engines"
+        "mould_engines",
+        "deep_cellar"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6347,6 +6357,28 @@
                 "Seconds": 120,
                 "Price": [{ "Good": "tools", "Amount": 5 }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines" }]
+              }
+            ]
+          },
+          {
+            "Id": "deep_cellar",
+            "Danger": "Forbidden",
+            "Sign": "small_bones",
+            "WidthCells": 3,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "keep",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "planks", "Amount": 20 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "deep_cellar" }]
+              },
+              {
+                "Id": "empty",
+                "Crew": 4,
+                "Seconds": 60,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "brandy": 20, "rations": 40 } }, { "$type": "ClearMiddle" }]
               }
             ]
           }

@@ -168,6 +168,7 @@ public sealed partial class Match
 
         weather.Number++;
         _longerStormTicks = 0;
+        RobCellars();
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
     }
 
