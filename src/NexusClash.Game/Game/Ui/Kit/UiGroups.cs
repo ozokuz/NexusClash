@@ -26,7 +26,9 @@ public static class UiGroups
             return null;
         }
 
-        foreach (Node node in context.GetTree().GetNodesInGroup(group))
+        Godot.Collections.Array<Node> nodes = context.GetTree().GetNodesInGroup(group);
+        using var freed = (Godot.Collections.Array)nodes;
+        foreach (Node node in nodes)
         {
             if (node is T match && GodotObject.IsInstanceValid(match) && !match.IsQueuedForDeletion())
             {
