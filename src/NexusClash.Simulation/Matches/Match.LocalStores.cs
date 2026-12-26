@@ -67,12 +67,19 @@ public sealed partial class Match
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
         bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null));
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
-        if (depotRoom <= 0 && !hasInTray && !hasOutTray)
+        if (depotRoom <= 0 && record.HeapRoom <= 0 && !hasInTray && !hasOutTray)
         {
             return;
         }
 
         BuildingStores at = stores.Open(building.Id, building.Side, building.Position);
+        if (record.HeapRoom > 0)
+        {
+            at.Heap = stores.NewStore(StoreRole.Heap);
+            at.Heap.Room = record.HeapRoom;
+            stores.LimitWaste(at.Heap, record.HeapRoom);
+        }
+
         at.IsStation = record.StationGood != null;
         at.InTray = hasInTray ? stores.NewStore(StoreRole.InTray) : null;
         at.OutTray = hasOutTray ? stores.NewStore(StoreRole.OutTray) : null;
@@ -80,6 +87,7 @@ public sealed partial class Match
         {
             at.Depot = stores.NewStore(StoreRole.Depot);
             at.Depot.Room = depotRoom;
+            stores.LimitWaste(at.Depot, (int)(depotRoom * rules.WasteShare));
             at.Haulers = record.IsHq ? rules.HqHaulers : rules.DepotHaulers;
         }
 
@@ -136,7 +144,7 @@ public sealed partial class Match
         FactoryRecipeRecord? recipe = ActiveRecipeOf(building);
         if (at.InTray is GoodsStore inTray)
         {
-            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches)];
+            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches * TimesOf(building)), .. ToolsKeptAt(building)];
             if (record.WeaponGood is DefinitionId shot)
             {
                 limits.Add(new GoodAmount(shot, Mode.Stores.TurretBatch * batches));
@@ -153,7 +161,7 @@ public sealed partial class Match
 
         if (at.OutTray is GoodsStore outTray)
         {
-            List<GoodAmount> limits = [.. (recipe?.Outputs ?? []).Times(batches)];
+            List<GoodAmount> limits = [.. OutputsOf(building, recipe).Times(batches)];
             if (record.StationGood is DefinitionId gathered)
             {
                 limits.Add(new GoodAmount(gathered, Mode.Stores.StationBatch * batches));
@@ -171,7 +179,7 @@ public sealed partial class Match
             return true;
         }
 
-        foreach (GoodAmount output in recipe.Outputs)
+        foreach (GoodAmount output in OutputsOf(building, recipe))
         {
             if (tray.RoomFor(_stores.IndexOf(output.Good)) < output.Amount)
             {
@@ -286,7 +294,7 @@ public sealed partial class Match
         int[] coming = new int[count];
         foreach (BuildingStores at in stores.Buildings)
         {
-            foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Site })
+            foreach (GoodsStore? store in at.All)
             {
                 for (int good = 0; store != null && good < count; good++)
                 {

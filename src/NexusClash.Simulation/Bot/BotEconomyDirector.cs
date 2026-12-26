@@ -28,6 +28,11 @@ internal sealed partial class BotEconomyDirector
     {
         IsOpeningComplete = false;
         _isSavingForHero = false;
+        if (HeapDue(w) is BuildingRecord heap && _placement.TryPlaceNearHq(w, heap.Id, w.Hq))
+        {
+            return;
+        }
+
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
             if (!w.Roster.Faction.CanPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building))

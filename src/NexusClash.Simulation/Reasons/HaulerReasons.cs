@@ -25,7 +25,7 @@ internal static class HaulerReasons
     ];
 
     private static Answer? DepotFull(ReasonSearch search, Question question) =>
-        search.Stores.At(question.At)?.Depot is GoodsStore store && store.RoomFor(0) <= 0
+        search.Stores.At(question.At)?.Depot is GoodsStore store && store.FreeRoom <= 0 && !(question.Good is DefinitionId good && search.Stores.HasHeapFor(question.At, search.Stores.IndexOf(good)))
             ? new Answer(new ReasonStep(ReasonKind.DepotFull, question.At) { Amount = store.TotalHeld(), OutOf = store.Room })
             : null;
 

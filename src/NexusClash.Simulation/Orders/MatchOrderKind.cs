@@ -185,6 +185,15 @@ public enum MatchOrderKind : byte
 
     /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
     StartGenerator = 206,
+
+    /// <summary>The crew of a building works a long shift (Value 1), or no longer does (0).</summary>
+    SetLongShift = 236,
+
+    /// <summary>A factory keeps Tools in its In-tray and works faster with them (Value 1), or no longer does (0).</summary>
+    SetTools = 237,
+
+    /// <summary>A factory is made Cleaner, in place of <see cref="MakeBigger"/>.</summary>
+    MakeCleaner = 238,
 }
 
 /// <summary>

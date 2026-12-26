@@ -12,7 +12,7 @@ public sealed partial class Match
     {
         GoodsContext at = new(building.Id, building.Position);
         RefundShare(building.Side, at, PaidFor(building), fraction);
-        RefundShare(building.Side, at, PaidToEnlarge(building), fraction);
+        RefundShare(building.Side, at, PaidToUpgrade(building), fraction);
         if (building.IsUnderConstruction)
         {
             // Once it is finished its Hero is there for good, and that was the price.

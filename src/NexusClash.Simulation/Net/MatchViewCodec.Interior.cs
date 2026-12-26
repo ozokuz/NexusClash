@@ -39,6 +39,7 @@ public static partial class MatchViewCodec
             WriteOptionalDefinition(writer, unit.Job);
             writer.Write(unit.Progress);
             writer.Write(unit.RemainingSeconds);
+            writer.Write(unit.RestSeconds);
         }
     }
 
@@ -61,6 +62,7 @@ public static partial class MatchViewCodec
                 reader.ReadInt32(),
                 reader.ReadInt32(),
                 ReadOptionalDefinition(reader),
+                reader.ReadSingle(),
                 reader.ReadSingle(),
                 reader.ReadSingle());
         }

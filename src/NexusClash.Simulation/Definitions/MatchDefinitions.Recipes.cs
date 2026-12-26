@@ -86,6 +86,16 @@ public sealed partial class MatchDefinitions
                 RequireGood(deposit, owner);
             }
 
+            if (recipe.Fuel is DefinitionId fuel && recipe.Inputs[fuel] <= 0)
+            {
+                throw new ArgumentException($"{owner} burns \"{fuel}\", which it doesn't take.");
+            }
+
+            if (recipe is not { BlastRadius: >= 0f, BlastDamage: >= 0 })
+            {
+                throw new ArgumentException($"{owner} blows up less than not at all.");
+            }
+
             foreach (DefinitionId mode in recipe.Modes)
             {
                 if (!_modesById.ContainsKey(mode))

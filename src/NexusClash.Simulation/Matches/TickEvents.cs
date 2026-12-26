@@ -122,3 +122,7 @@ public sealed record BuildingExploded(long Tick, SideId Side, Vector3 Position, 
 /// <summary><paramref name="Side"/>'s Accumulator <paramref name="Building"/> was destroyed with power in it, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
 public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
     : TickEvent(Tick, Side, Position);
+
+/// <summary>What lay in <paramref name="Side"/>'s <paramref name="Building"/> went up in flames when it was destroyed, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
+public sealed record BuildingBurned(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
+    : TickEvent(Tick, Side, Position);

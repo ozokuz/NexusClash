@@ -32,7 +32,7 @@ public static class ReasonText
         [ReasonKind.NobodyBuilds] = told => $"Nobody builds the {told.At}",
         [ReasonKind.Broken] = told => $"The {told.At} is broken until it is back at full HP",
         [ReasonKind.SwitchesRecipe] = told => $"The {told.At} switches its recipe for {told.Amount} s more",
-        [ReasonKind.Closed] = told => $"The {told.At} is closed while it is made Bigger",
+        [ReasonKind.Closed] = told => $"The {told.At} is closed while it is upgraded",
         [ReasonKind.Paused] = told => $"The {told.At} is paused",
         [ReasonKind.NoCrew] = told => told.Amount > 0 ? $"The crew of the {told.At} is on its way" : $"Nobody works in the {told.At}",
         [ReasonKind.Rests] = told => $"The {told.At} rests for a while",
@@ -76,6 +76,9 @@ public static class ReasonText
         [ReasonKind.NoGenerator] = _ => "You have no Generator that runs",
         [ReasonKind.NeedsColdStart] = told => $"The {told.At} is out: {told.Amount} of {told.Step.OutOf} Workers sent to its wheel",
         [ReasonKind.Brownout] = told => $"The {told.At} gets {told.Amount}% of its power, like all on the {PowerText.NameOf((PowerCircuit)told.Step.OutOf)} circuit",
+        [ReasonKind.WasteUnwanted] = told => $"The {told.At} takes no more waste ({told.Amount} of {told.Step.OutOf}): use the {told.Good}, or mark a Waste heap near it",
+        [ReasonKind.CrewRests] = told => $"The crew of the {told.At} rests for {told.Amount} s more after a long shift",
+        [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 
     private static readonly Dictionary<MatchOrderKind, string> _helps = new()

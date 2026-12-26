@@ -367,9 +367,17 @@
       "Outputs": { "metal": 3 },
       "Inputs": { "ore": 2 },
       "CycleSeconds": 6,
-      "OnDeposit": "gas"
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
     },
-    { "Id": "smithy", "Factory": "smithy", "Outputs": { "metal": 3 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    {
+      "Id": "smithy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "wood": 2, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    },
     { "Id": "fences_stall", "Factory": "fences_stall", "Outputs": { "shinies": 3 }, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
   ]
 }

@@ -29,6 +29,7 @@ public static class TickEventCodec
         SideBoughtOut = 17,
         BatchSpoiled = 18,
         AccumulatorBurst = 50,
+        BuildingBurned = 59,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -121,6 +122,10 @@ public static class TickEventCodec
             case BuildingExploded exploded:
                 writer.Write(exploded.Building);
                 break;
+            case BuildingBurned burned:
+                writer.Write(burned.Building);
+                writer.Write(burned.Radius);
+                break;
             case AccumulatorBurst burst:
                 writer.Write(burst.Building);
                 writer.Write(burst.Radius);
@@ -173,6 +178,7 @@ public static class TickEventCodec
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
+            Kind.BuildingBurned => new BuildingBurned(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
             Kind.AccumulatorBurst => new AccumulatorBurst(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
@@ -197,6 +203,7 @@ public static class TickEventCodec
         UnitProduced => Kind.UnitProduced,
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
+        BuildingBurned => Kind.BuildingBurned,
         AccumulatorBurst => Kind.AccumulatorBurst,
         GoodsStolen => Kind.GoodsStolen,
         FinalCallStarted => Kind.FinalCallStarted,
