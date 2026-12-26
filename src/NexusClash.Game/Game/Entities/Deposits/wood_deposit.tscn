@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/deposit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_growth.tscn" id="2"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_box"]
 size = Vector3(1, 1, 1)
@@ -16,6 +17,7 @@ resource_name = "WoodCanopy"
 albedo_color = Color(0.227450980, 0.494117647, 0.274509804, 1)
 
 [node name="WoodDeposit" instance=ExtResource("1")]
+_growth = ExtResource("2")
 
 [node name="Trunk" type="MeshInstance3D" parent="Visuals/Prop"]
 position = Vector3(0, 0.4725, 0)

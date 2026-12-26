@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Units;
@@ -19,6 +20,40 @@ public sealed partial class Match
         return Mode.DepositGrowth == null || (kind == DepositKind.Renewable && Environment.IsLifeless(good)) ? DepositKind.Finite : kind;
     }
 
+    /// <summary>True where Deposits that come back are young at first (<see cref="DepositGrowthRecord.GrownShare"/>).</summary>
+    internal bool DepositsGrowUp => Mode.DepositGrowth is { GrownShare: > 0f };
+
+    /// <summary>A finished building that was only the work of planting makes way for what it planted, which starts as small as one that comes back.</summary>
+    private void TakeRoot(BuildingState planting)
+    {
+        if (planting.IsUnderConstruction || !planting.IsAlive || Definitions.GetBuilding(planting.Definition).Plants is not PlantingRecord plants)
+        {
+            return;
+        }
+
+        Remove(planting);
+        DepositState deposit = CreateDeposit(plants.Good, planting.Position, (int)(DepositYieldOf(plants.Good) * plants.YieldShare));
+        if (Mode.DepositGrowth is DepositGrowthRecord growth)
+        {
+            deposit.Return(growth, DepositsGrowUp ? DepositYouth.Planted : DepositYouth.None);
+        }
+    }
+
+    private void WalkYouth(IStateWalker walker)
+    {
+        if (!DepositsGrowUp)
+        {
+            return;
+        }
+
+        foreach (DepositState deposit in _deposits)
+        {
+            int youth = (int)deposit.Youth;
+            walker.Walk(ref youth);
+            deposit.Youth = (DepositYouth)youth;
+        }
+    }
+
     /// <summary>In entity-id order, lets every Deposit grow and those that can come back. Their footprints join the tick's navmesh batch.</summary>
     private void TickDeposits()
     {
@@ -31,7 +66,7 @@ public sealed partial class Match
         {
             if (deposit.Tick(growth, TickRate.TickSeconds) && IsPlaceFree(deposit))
             {
-                deposit.Return(growth);
+                deposit.Return(growth, Definitions.GetGood(deposit.Good).GrowsUp && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
                 Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
             }
         }

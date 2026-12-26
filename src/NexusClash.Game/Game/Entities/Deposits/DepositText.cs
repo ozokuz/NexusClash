@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Deposits;
@@ -14,6 +17,7 @@ public static class DepositText
     {
         string text = deposit.Kind switch
         {
+            _ when deposit.IsYoung && !deposit.IsDepleted => $"{(deposit.Youth == DepositYouth.Planted ? "Planted" : "Young")} {good.ToLowerInvariant()} {deposit.Yield}/{deposit.MaxYield}, too small to give a lee",
             DepositKind.Steady => $"{good}, never runs out",
             DepositKind.Renewable when deposit.WillReturn => $"{good}, emptied: grows back in time",
             DepositKind.Renewable when growth != null && deposit.Yield < deposit.MaxYield * growth.HealthyShare => $"{good} {deposit.Yield}/{deposit.MaxYield}, growing slowly",
@@ -22,5 +26,12 @@ public static class DepositText
             _ => $"{good} {deposit.Yield}/{deposit.MaxYield}",
         };
         return deposit.IsVisible ? text : $"{text} (last seen)";
+    }
+
+    /// <summary>"Without it the Storm gets to your Sawmill and 2 more": who would lose their cover with it.</summary>
+    public static string Spares(IReadOnlyList<string> buildings)
+    {
+        ArgumentNullException.ThrowIfNull(buildings);
+        return $"Without it the Storm gets to {buildings[0]}{(buildings.Count > 1 ? $" and {buildings.Count - 1} more" : string.Empty)}";
     }
 }

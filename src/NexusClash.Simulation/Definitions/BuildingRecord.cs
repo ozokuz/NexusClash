@@ -140,6 +140,12 @@ public sealed record BuildingRecord
     /// <summary>The places it has for people in a Storm; null when it has none. It counts only where the Match mode has a Weather cycle (<see cref="WeatherRecord"/>).</summary>
     public ShelterRecord? Shelter { get; init; }
 
+    /// <summary>The cover it gives, in a world with cover of that kind (<see cref="EnvironmentRecord.Covers"/>).</summary>
+    public ValueList<CoverRecord> Covers { get; init; } = [];
+
+    /// <summary>What grows in its place as soon as it is finished; null for one that stays. It has the footprint of a Deposit.</summary>
+    public PlantingRecord? Plants { get; init; }
+
     /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
     public ExposureRecord? Exposure { get; init; }
 

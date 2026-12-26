@@ -20,6 +20,7 @@ public sealed class DepositState
     // What has grown but isn't Yield yet; for a Steady Deposit, what it is ready to give.
     private float _growth;
     private float _secondsUntilReturn;
+    private DepositYouth _youth;
 
     internal DepositState()
     {
@@ -46,6 +47,15 @@ public sealed class DepositState
     public bool IsDepleted => _remainingYield <= 0;
 
     public DepositKind Kind => _kind;
+
+    /// <summary>Whether it still has to grow up. The match walks it, only where Deposits do.</summary>
+    public DepositYouth Youth { get => _youth; internal set => _youth = value; }
+
+    /// <summary>True for one that is not grown yet: it gives no cover.</summary>
+    public bool IsYoung => _youth is DepositYouth.Regrown or DepositYouth.Planted;
+
+    /// <summary>True for one that Workers take only when they are told to: it is young, or somebody planted it to have it stand there.</summary>
+    internal bool IsLeftAlone => _youth != DepositYouth.None;
 
     /// <summary>False while a Steady Deposit has given all it can for now.</summary>
     internal bool HasSomethingReady => _kind == DepositKind.Steady ? _growth >= 1f : !IsDepleted;
@@ -76,6 +86,11 @@ public sealed class DepositState
             _secondsUntilReturn = growth.ReturnSeconds;
         }
 
+        if (IsDepleted)
+        {
+            _youth = DepositYouth.None;
+        }
+
         return extracted;
     }
 
@@ -101,7 +116,12 @@ public sealed class DepositState
     }
 
     /// <summary>Puts an empty Deposit back, small.</summary>
-    internal void Return(DepositGrowthRecord growth) => _remainingYield = SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
+    /// <param name="youth">None for one that is grown from the start.</param>
+    internal void Return(DepositGrowthRecord growth, DepositYouth youth = DepositYouth.None)
+    {
+        _youth = youth;
+        _remainingYield = SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
+    }
 
     private void Grow(DepositGrowthRecord growth, float seconds)
     {
@@ -110,6 +130,10 @@ public sealed class DepositState
         int grown = (int)SimMath.Floor(_growth);
         _remainingYield = SimMath.Min(_maxYield, _remainingYield + grown);
         _growth = _remainingYield == _maxYield ? 0f : _growth - grown;
+        if (IsYoung && _remainingYield >= _maxYield * growth.GrownShare)
+        {
+            _youth = _youth == DepositYouth.Planted ? DepositYouth.PlantedAndGrown : DepositYouth.None;
+        }
     }
 
     /// <summary>Visits every field, for the keyframe and the state hash alike.</summary>

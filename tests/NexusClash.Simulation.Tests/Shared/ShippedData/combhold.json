@@ -346,7 +346,8 @@
       "DepthCells": 4,
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "bee_worker", "Seconds": 75, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } }
+      "Arrivals": { "Unit": "bee_worker", "Seconds": 75, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } },
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "queen_cell",

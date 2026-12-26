@@ -55,6 +55,7 @@ public static partial class MatchViewCodec
             writer.Write(deposit.Yield);
             writer.Write(deposit.IsVisible);
             writer.Write((byte)deposit.Kind);
+            writer.Write((byte)deposit.Youth);
         }
 
         WriteOutcome(writer, view.Outcome);
@@ -113,7 +114,8 @@ public static partial class MatchViewCodec
                 reader.ReadInt32(),
                 reader.ReadInt32(),
                 reader.ReadBool(),
-                reader.ReadEnum<DepositKind>());
+                reader.ReadEnum<DepositKind>())
+            { Youth = reader.ReadEnum<DepositYouth>() };
         }
 
         MatchOutcome outcome = ReadOutcome(reader);

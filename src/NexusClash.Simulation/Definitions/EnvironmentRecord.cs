@@ -28,6 +28,9 @@ public sealed record EnvironmentRecord
     /// <summary>What its Storms do in a Match mode with a Weather cycle (<see cref="WeatherRecord"/>); null when it has none.</summary>
     public StormRecord? Storm { get; init; }
 
+    /// <summary>The kinds of cover that count in it; empty in a world where nothing does.</summary>
+    public ValueList<CoverKindRecord> Covers { get; init; } = [];
+
     /// <summary>The most Elevation levels its Maps may have above the base; 0 allows only Flat ones.</summary>
     public int MaxElevationLevels { get; init; }
 

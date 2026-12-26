@@ -15,7 +15,7 @@ namespace NexusClash.World.Storm;
 
 /// <summary>
 /// Shows the Weather cycle on the Map, authored in storm_weather.tscn: the light, the air and a steady sound for the Omen and the Storm, a mark over what
-/// the next strikes will hit, and the strikes. What a phase looks like is the world's own data (<see cref="StormDefinition"/>). None of it depends on the graphics quality.
+/// the next strikes will hit, and the strikes. The air blows with the wind of the Storm. What a phase looks like is the world's own data (<see cref="StormDefinition"/>). None of it depends on the graphics quality.
 /// </summary>
 public sealed partial class StormWeather : Node3D
 {
@@ -53,6 +53,7 @@ public sealed partial class StormWeather : Node3D
     private ShockLook? _look;
     private float _flashLeft;
     private bool _isKnown;
+    private float _windYaw;
 
     /// <summary>The phase it shows, as the viewer knows it.</summary>
     public WeatherPhase Phase => _phase;
@@ -124,6 +125,7 @@ public sealed partial class StormWeather : Node3D
             return;
         }
 
+        _windYaw = weather.WindYaw ?? _windYaw;
         if (!_isKnown || weather.Phase != _phase)
         {
             bool isNews = _isKnown && _matchController is { EffectsSuppressed: false };
@@ -158,7 +160,9 @@ public sealed partial class StormWeather : Node3D
         _look = look;
         if (look?.Weather is PackedScene scene)
         {
+            // Air blows along +Z as it is authored; this Storm has a wind of its own.
             Node3D air = scene.Instantiate<Node3D>();
+            air.Rotation = new Vector3(0f, _windYaw, 0f);
             AddChild(air);
             _airs.Add((air, [.. air.FindChildren("*", nameof(GpuParticles3D), owned: false).OfType<GpuParticles3D>()], 0f));
         }

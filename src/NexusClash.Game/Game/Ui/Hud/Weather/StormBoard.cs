@@ -15,12 +15,14 @@ using NexusClash.World.Environments;
 namespace NexusClash.Ui.Hud.Weather;
 
 /// <summary>
-/// What the player needs to get everybody inside, authored in storm_board.tscn: the name and the clock of the Storm, how many places are free and how many people are outside in big numbers,
+/// What the player needs to get everybody inside, authored in storm_board.tscn: the name, the clock and the wind of the Storm, how many places are free and how many people are outside in big numbers, with those in the lee,
 /// who is farthest from a place when there are too few, and the bell. It stands in the middle of the screen from the Omen until the Storm is over.
 /// </summary>
 public sealed partial class StormBoard : PanelContainer
 {
     [Export] private Label _title = null!;
+    [Export] private WindSign _wind = null!;
+    [Export] private Label _outsideText = null!;
     [Export] private Label _places = null!;
     [Export] private Label _outside = null!;
     [Export] private Control _noPlaceRow = null!;
@@ -37,15 +39,25 @@ public sealed partial class StormBoard : PanelContainer
     public string Title => _title.Text;
     public string Places => _places.Text;
     public string Outside => _outside.Text;
+    public string OutsideText => _outsideText.Text;
+    public WindSign Wind => _wind;
     public string NoPlaceText => _noPlaceRow.Visible ? _noPlaceText.Text : string.Empty;
     public UiButton BellButton => _bellButton;
 
-    public override void _Ready() => UiKit.AddTooltip(_bellButton, () => new TooltipContent
+    public override void _Ready()
     {
-        Title = _isBellOn ? "All-clear" : "Ring the bell",
-        Body = _isBellOn ? "Everybody the bell called in comes out and goes back to what they did. It sounds by itself once the Storm is over."
-            : "Everybody who isn't in a crew goes to the nearest free place: a Shelter, your HQ or another building with places. Crews stay in their building. An Order you give somebody afterwards goes before the bell.",
-    });
+        UiKit.AddTooltip(_wind, () => new TooltipContent
+        {
+            Title = "The wind of this Storm",
+            Body = "What stands behind high ground, a hall or three grown trees has its lee: people there aren't hurt, Carts go on and Lightning strikes elsewhere. The Omen marks that ground.",
+        });
+        UiKit.AddTooltip(_bellButton, () => new TooltipContent
+        {
+            Title = _isBellOn ? "All-clear" : "Ring the bell",
+            Body = _isBellOn ? "Everybody the bell called in comes out and goes back to what they did. It sounds by itself once the Storm is over."
+                : "Everybody who isn't in a crew goes to the nearest free place: a Shelter, your HQ or another building with places. Crews stay in their building. An Order you give somebody afterwards goes before the bell.",
+        });
+    }
 
     /// <summary>Hides the board.</summary>
     public void Clear()
@@ -63,8 +75,11 @@ public sealed partial class StormBoard : PanelContainer
         int inside = view.Buildings.Where(building => building.Side == player).Sum(building => building.Detail?.Interior?.Units.Count(unit => unit.IsSheltering) ?? 0);
         UiKit.SetText(_places, $"{Mathf.Max(0, shelter.Places - inside)}");
         UiKit.SetText(_outside, $"{shelter.Outside}");
+        _wind.Show(weather.WindYaw);
+        int inTheLee = match.Cover is { IsKnown: true } cover ? view.Units.Count(unit => unit.Side == player && cover.IsCovered(unit.Position)) : 0;
+        UiKit.SetText(_outsideText, WeatherText.OutsideOf(inTheLee));
         bool isTooFew = !shelter.Farthest.IsNone;
-        _outside.AddThemeColorOverride("font_color", shelter.Outside > 0 && (isTooFew || weather.Phase == WeatherPhase.Storm) ? _alarm : _calm);
+        _outside.AddThemeColorOverride("font_color", shelter.Outside > inTheLee && (isTooFew || weather.Phase == WeatherPhase.Storm) ? _alarm : _calm);
         UiKit.SetActive(_noPlaceRow, isTooFew);
         if (isTooFew)
         {

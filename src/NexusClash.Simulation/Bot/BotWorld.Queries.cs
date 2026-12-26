@@ -22,7 +22,7 @@ internal sealed partial class BotWorld
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (!deposit.IsLeftAlone && Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
             {
                 count++;
             }
@@ -99,7 +99,7 @@ internal sealed partial class BotWorld
         Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
-            if (!Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
+            if (d.IsLeftAlone || !Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
             {
                 continue;
             }

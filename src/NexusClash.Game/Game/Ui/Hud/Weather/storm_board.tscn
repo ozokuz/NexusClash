@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/Weather/StormBoard.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Weather/WindSign.cs" id="3"]
 
-[node name="StormBoard" type="PanelContainer" node_paths=PackedStringArray("_title", "_places", "_outside", "_noPlaceRow", "_noPlaceText", "_bellButton")]
+[node name="StormBoard" type="PanelContainer" node_paths=PackedStringArray("_title", "_wind", "_outsideText", "_places", "_outside", "_noPlaceRow", "_noPlaceText", "_bellButton")]
 visible = false
 custom_minimum_size = Vector2(300, 0)
 anchor_left = 0.5
@@ -14,6 +15,8 @@ grow_horizontal = 2
 theme_type_variation = &"HudPanel"
 script = ExtResource("1")
 _title = NodePath("Margin/Lines/Head/Title")
+_wind = NodePath("Margin/Lines/Head/Wind")
+_outsideText = NodePath("Margin/Lines/Numbers/Outside/Text")
 _places = NodePath("Margin/Lines/Numbers/Inside/Number")
 _outside = NodePath("Margin/Lines/Numbers/Outside/Number")
 _noPlaceRow = NodePath("Margin/Lines/NoPlace")
@@ -39,6 +42,13 @@ theme_override_constants/separation = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
+
+[node name="Wind" type="Control" parent="Margin/Lines/Head"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("3")
+_colour = Color(0.72, 1, 0.94, 1)
 
 [node name="Title" type="Label" parent="Margin/Lines/Head"]
 layout_mode = 2
