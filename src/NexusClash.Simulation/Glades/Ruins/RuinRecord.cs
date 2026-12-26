@@ -1,7 +1,7 @@
 using System;
 using NexusClash.Simulation.Definitions;
 
-namespace NexusClash.Simulation.Glades;
+namespace NexusClash.Simulation.Glades.Ruins;
 
 /// <summary>What makes a building a Ruin: it was in a Glade, so nobody builds one, and where it stands it changes a rule. Each kind is a record of its own; what it does is in Match.Ruins.cs and the files beside it.</summary>
 public abstract record RuinRecord

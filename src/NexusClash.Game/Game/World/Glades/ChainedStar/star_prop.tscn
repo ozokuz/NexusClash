@@ -4,9 +4,12 @@
 [ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/chained_star.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/star_cold.tscn" id="3"]
 
-[node name="ChainedStarProp" type="Node3D" node_paths=PackedStringArray("_model", "_cold", "_light")]
+[node name="ChainedStarProp" type="Node3D" node_paths=PackedStringArray("_star", "_rings", "_holding", "_broken", "_cold", "_light")]
 script = ExtResource("1")
-_model = NodePath("Model")
+_star = NodePath("Model/Star")
+_rings = NodePath("Model/Rings")
+_holding = [NodePath("Model/Anchor1/Chain"), NodePath("Model/Anchor2/Chain"), NodePath("Model/Anchor3/Chain"), NodePath("Model/Anchor4/Chain")]
+_broken = [NodePath("Model/Anchor1/Loose"), NodePath("Model/Anchor2/Loose"), NodePath("Model/Anchor3/Loose"), NodePath("Model/Anchor4/Loose")]
 _cold = NodePath("Cold")
 _light = NodePath("Light")
 _coldChoice = "put_out"

@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 
 namespace NexusClash.Simulation.Matches;
 

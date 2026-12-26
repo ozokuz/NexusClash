@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.Glades.Relics;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 
 namespace NexusClash.Glades;
 

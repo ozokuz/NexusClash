@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 
 namespace NexusClash.Glades.Relics;
 

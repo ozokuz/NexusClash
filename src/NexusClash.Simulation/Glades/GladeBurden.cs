@@ -1,5 +1,6 @@
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 

@@ -46,9 +46,9 @@ public sealed partial class LostColonyProp : GladeProp
     /// <summary>Only what one sees of it: the rest is a building of the match.</summary>
     private static Node3D? LookOf(BuildingDefinition hq)
     {
-        Node? building = hq.Scene?.Instantiate();
-        Node3D? look = building?.GetNodeOrNull<Node3D>("OperationalVisuals");
-        building?.RemoveChild(look);
+        var building = hq.Scene?.Instantiate() as Building;
+        Node3D? look = building?.OperationalVisuals;
+        look?.GetParent().RemoveChild(look);
         building?.QueueFree();
         return look;
     }

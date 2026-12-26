@@ -2,7 +2,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
-namespace NexusClash.Simulation.Glades;
+namespace NexusClash.Simulation.Glades.Relics;
 
 /// <summary>
 /// Once in a Weather cycle its owner stops everything within <paramref name="Cells"/> cells of a place for <paramref name="Seconds"/> seconds, friend and rival: nobody there moves or works, nothing takes damage and no clock of a Glade runs.
