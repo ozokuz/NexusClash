@@ -12,6 +12,11 @@ namespace NexusClash.Ui.Hud;
 /// <summary>Glades in the HUD: the card of one below that of a Map event, and what is heard and marked on the Minimap when one is called, opened or answered.</summary>
 public sealed partial class ArenaHudController
 {
+    private const float GladeCardWidth = 430f;
+
+    /// <summary>With nothing beside it, so that its texts are shorter and it stays above the Minimap.</summary>
+    private const float WideGladeCardWidth = 540f;
+
     [Export] private GladeCard _gladeCard = null!;
 
     private MatchController? _gladesOf;
@@ -52,6 +57,8 @@ public sealed partial class ArenaHudController
     private void PlaceGladeCard()
     {
         bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
+        _gladeCard.CustomMinimumSize = new Vector2(isAtSide ? WideGladeCardWidth : GladeCardWidth, 0f);
+        _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : _gladeCard.GetViewportRect().Size.Y - EffectsGap;
         _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
         if (isAtSide)
         {

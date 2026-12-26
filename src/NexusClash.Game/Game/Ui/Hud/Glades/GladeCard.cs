@@ -35,6 +35,7 @@ public sealed partial class GladeCard : PanelContainer
     [Export] private UiButton _listen = null!;
     [Export] private UiButton _name = null!;
     [Export] private Label _campHint = null!;
+    [Export] private ScrollContainer _scroll = null!;
     [Export] private Container _choices = null!;
     [Export] private SurveyBoard _survey = null!;
     [Export] private GladeBurdens _burdens = null!;
@@ -69,6 +70,9 @@ public sealed partial class GladeCard : PanelContainer
             }
         }
     }
+
+    /// <summary>How far down it may reach on the screen. What doesn't fit of the Choices is scrolled to.</summary>
+    public float Lowest { get; set; } = float.MaxValue;
 
     public string Title => _title.Text;
     public string Clock => _clock.Text;
@@ -108,6 +112,21 @@ public sealed partial class GladeCard : PanelContainer
         {
             Refresh();
         }
+
+        if (Visible)
+        {
+            Fit();
+        }
+    }
+
+    private void Fit()
+    {
+        float needed = _choices.GetCombinedMinimumSize().Y;
+        float room = Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(needed, room)));
+        UiKit.SetActive(_scroll, needed > 0f);
+        ResetSize();
     }
 
     /// <summary>Redraws everything from the newest view now.</summary>

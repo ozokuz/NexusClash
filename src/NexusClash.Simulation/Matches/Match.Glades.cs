@@ -54,6 +54,9 @@ public sealed partial class Match
         return glade.Id;
     }
 
+    /// <summary>The Glades that are as dangerous as <paramref name="danger"/>, whether anybody knows it or not: only for the Host, tools and tests.</summary>
+    public IReadOnlyList<EntityId> GladesWith(GladeDanger danger) => [.. _glades.Where(glade => glade.Danger == danger).Select(glade => glade.Id)];
+
     /// <summary>Puts <paramref name="content"/> into a Glade nobody has opened, whatever was drawn for it, for a test or a screenshot.</summary>
     public void StageGlade(EntityId glade, DefinitionId content)
     {

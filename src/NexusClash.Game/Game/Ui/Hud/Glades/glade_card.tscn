@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/survey_board.tscn" id="survey"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Glades/GladeBurdens.cs" id="burdens"]
 
-[node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_after", "_tools", "_width", "_listen", "_name", "_campHint", "_choices", "_survey", "_burdens")]
+[node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_after", "_tools", "_width", "_listen", "_name", "_campHint", "_scroll", "_choices", "_survey", "_burdens")]
 visible = false
 custom_minimum_size = Vector2(430, 0)
 offset_left = 393.0
@@ -27,7 +27,8 @@ _width = NodePath("Margin/Content/Tools/Width")
 _listen = NodePath("Margin/Content/Tools/Listen")
 _name = NodePath("Margin/Content/Tools/Name")
 _campHint = NodePath("Margin/Content/CampHint")
-_choices = NodePath("Margin/Content/Choices")
+_scroll = NodePath("Margin/Content/Scroll")
+_choices = NodePath("Margin/Content/Scroll/Choices")
 _survey = NodePath("Margin/Content/Survey")
 _burdens = NodePath("Margin/Content/Burdens")
 _toolScene = ExtResource("tool")
@@ -152,8 +153,13 @@ mouse_filter = 2
 theme_type_variation = &"SmallBoldAmberLabel"
 autowrap_mode = 3
 
-[node name="Choices" type="VBoxContainer" parent="Margin/Content"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/Content"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Choices" type="VBoxContainer" parent="Margin/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 5
 

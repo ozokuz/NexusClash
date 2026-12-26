@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.App;
@@ -106,7 +107,8 @@ internal static class GladeStaging
     public static GladeView NearestTo(MatchController match, SideId side, GladeDanger danger = GladeDanger.Quiet)
     {
         Vector3 hq = match.GetHq(side)!.GlobalPosition;
-        return match.LastView!.Glades!.All.Where(glade => glade.Danger == danger).MinBy(glade => glade.Position.ToGodot().DistanceSquaredTo(hq))!;
+        IReadOnlyList<EntityId> which = match.Simulation!.GladesWith(danger);
+        return match.LastView!.Glades!.All.Where(glade => which.Contains(glade.Id)).MinBy(glade => glade.Position.ToGodot().DistanceSquaredTo(hq))!;
     }
 
     public static GladeView Find(MatchController match, GladeView glade) => match.LastView!.Glades!.Find(glade.Id)!;
@@ -148,8 +150,9 @@ internal static class GladeStaging
     /// <summary>Waits for the first call of Short Economy, and sends a party of each Side; with <paramref name="isTurn"/> until that of Cyan can choose.</summary>
     public static GladeView StageCall(MatchController match, bool isTurn)
     {
-        RunUntil(match, () => match.LastView!.Glades!.All.Any(each => each is { Call: not null, Danger: GladeDanger.Quiet }), 900);
-        GladeView glade = match.LastView!.Glades!.All.First(each => each is { Call: not null, Danger: GladeDanger.Quiet });
+        IReadOnlyList<EntityId> quiet = match.Simulation!.GladesWith(GladeDanger.Quiet);
+        RunUntil(match, () => match.LastView!.Glades!.All.Any(each => each.Call != null && quiet.Contains(each.Id)), 900);
+        GladeView glade = match.LastView!.Glades!.All.First(each => each.Call != null && quiet.Contains(each.Id));
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
             MatchStaging.SetGoods(match, side, [new GoodAmount(new DefinitionId("planks"), 60), new GoodAmount(new DefinitionId("tools"), 20)]);

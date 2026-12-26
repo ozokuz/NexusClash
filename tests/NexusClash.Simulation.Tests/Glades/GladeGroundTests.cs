@@ -55,7 +55,7 @@ public sealed class GladeGroundTests
         EnvironmentRecord played = world.PlayedIn(mode.Id);
         (string Preset, MapSettings Map, int Seed)[] cases =
             [.. from preset in TestMapSettings.BuiltIn from seed in Enumerable.Range(firstSeed, seeds) select (preset.Name, world.Fit(preset.Map, mode.Id), seed)];
-        (int Glades, string Line)[] found = [.. ParallelWork.Run(cases, c =>
+        (int Glades, bool HasPerilous, string Line)[] found = [.. ParallelWork.Run(cases, c =>
         {
             long start = Stopwatch.GetTimestamp();
             MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode));
@@ -65,7 +65,7 @@ public sealed class GladeGroundTests
             {
                 // A seed that makes no Map makes none without Glades either.
                 Assert.Null(MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode with { Glades = null })).Map);
-                return (0, $"{c.Preset}, seed {c.Seed}: {made.FailureReason}");
+                return (0, false, $"{c.Preset}, seed {c.Seed}: {made.FailureReason}");
             }
 
             Match match = new(
@@ -95,11 +95,11 @@ public sealed class GladeGroundTests
                 Assert.Single(hands);
             }
 
-            return (match.Glades.Count, $"{c.Preset}, seed {c.Seed}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
+            return (match.Glades.Count, match.Glades.Any(glade => glade.Danger == GladeDanger.Perilous), $"{c.Preset}, seed {c.Seed}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
         })];
         MapGenerationRules RulesOf(MatchModeRecord which) => which.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format };
         Assert.True(found.Any(each => each.Glades > 0), $"{modeId}, {worldId}, {format}: no Map has a Glade.");
-        TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}, {format}: {found.Average(each => each.Glades):F1} Glades a Map\n{string.Join("\n", found.Select(each => each.Line))}");
+        TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}, {format}: {found.Average(each => each.Glades):F1} Glades a Map, {found.Count(each => each.HasPerilous)} of {found.Length} with Perilous ones\n{string.Join("\n", found.Select(each => each.Line))}");
     }
 
     /// <summary>The shortest way to the edge of a Glade of <paramref name="set"/>, for those it is for, as a share of the longest. The Pathfinder is the judge: it measures quite unlike the generator.</summary>

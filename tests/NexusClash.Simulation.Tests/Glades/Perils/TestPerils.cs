@@ -18,7 +18,7 @@ internal static class TestPerils
     public static readonly DefinitionId Guard = new("guard");
 
     /// <summary>Two minutes at every edge would only make these tests slow.</summary>
-    private const string OpensSoon = "modes.long_combined.Glades.Sets.2.LeastOpenSeconds=0";
+    private const string OpensSoon = "modes.long_combined.Glades.Sets.0.LeastOpenSeconds=0";
 
     /// <summary>A Glade with <paramref name="content"/> inside that Cyan has just cut open.</summary>
     public static Match Opened(string content, bool fogOfWar = false, params string[] changes)

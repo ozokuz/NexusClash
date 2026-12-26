@@ -66,7 +66,7 @@ script = ExtResource("places")
 Use = "perilous_glade_near"
 Sharing = 1
 Sets = 1
-LeastSets = 0
+LeastSets = 1
 Cells = 14
 ClearCells = 2
 UnfairPerMille = 150
@@ -92,7 +92,7 @@ StandsSeconds = 60
 
 [resource]
 script = ExtResource("1")
-Sets = [SubResource("set_0"), SubResource("set_1"), SubResource("set_2")]
+Sets = [SubResource("set_2"), SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall")]
 Catalogue = [ExtResource("warm_stove_long"), ExtResource("lamp_mother_long"), ExtResource("weaver_long"), ExtResource("old_foundry_long"), ExtResource("penned_storm_long"), ExtResource("roll_call_long"), ExtResource("mushroom_choir_long"), ExtResource("toll_king_long"), ExtResource("answering_well_long"), ExtResource("courier_ship_long")]
 ListenSeconds = 30
