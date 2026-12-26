@@ -26,10 +26,14 @@ internal static class TestCarts
     public static (Match Match, EntityId West, EntityId East, EntityId Cart) TwoDepots(bool fogOfWar = false)
     {
         Match match = TestRoads.BeginAtOnce(fogOfWar);
-        EntityId west = AddDepot(match, new Vector3(-10f, 0f, 14f), Wood, 100);
-        EntityId east = AddDepot(match, new Vector3(18f, 0f, 14f), Ore, 100);
+        EntityId west = AddDepot(match, new Vector3(-10f, 0f, 14f), Wood, 0);
+        EntityId east = AddDepot(match, new Vector3(18f, 0f, 14f), Ore, 0);
         TestMatches.RunTicks(match, 1);
         TestRoads.Lay(match, RoadKind.Dirt, new Vector3(-7.5f, 0f, 14.5f), new Vector3(15.5f, 0f, 14.5f));
+
+        // Only now, as they would pay for the road.
+        match.StageGoods(west, StoreRole.Depot, [new GoodAmount(Wood, 100)]);
+        match.StageGoods(east, StoreRole.Depot, [new GoodAmount(Ore, 100)]);
         EntityId cart = match.AddCart(SideId.Cyan, west);
         TestColonies.WorkerBeside(match, west, new Vector3(0f, 0f, 3f));
         return (match, west, east, cart);
