@@ -30,7 +30,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>
-    /// These definitions with the costs of buildings, Units and Retraining as <paramref name="played"/> has them: where no
+    /// These definitions with the costs of buildings, Units, Retraining and a Hero's return as <paramref name="played"/> has them: where no
     /// Wood grows, a House stands on Petrified Wood.
     /// </summary>
     public MatchDefinitions WithCostsIn(EnvironmentRecord played)
@@ -45,6 +45,7 @@ public sealed partial class MatchDefinitions
             [.. Buildings.Select(building => building with
             {
                 Cost = CostSwap.In(building.Cost, swaps),
+                HeroHome = building.HeroHome is HeroHomeRecord home ? home with { ReviveCost = CostSwap.In(home.ReviveCost, swaps) } : null,
                 Retrains = [.. building.Retrains.Select(change => change with { Cost = CostSwap.In(change.Cost, swaps) })],
             })],
             Recipes,

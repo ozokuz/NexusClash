@@ -99,7 +99,7 @@ public sealed class ColonyTests
         HashSet<DefinitionId> elsewhere = [.. match.Definitions.Buildings.Select(building => building.StationGood).OfType<DefinitionId>()];
         elsewhere.ExceptWith(match.Environment.RawResources.Select(raw => raw.Good));
 
-        Assert.All(match.Definitions.Buildings, building => Assert.DoesNotContain(building.Cost, cost => elsewhere.Contains(cost.Good)));
+        Assert.All(match.Definitions.Buildings, building => Assert.DoesNotContain([.. building.Cost, .. building.HeroHome?.ReviveCost ?? []], cost => elsewhere.Contains(cost.Good)));
         Assert.All(match.Definitions.Units, unit => Assert.DoesNotContain(unit.BuildCost, cost => elsewhere.Contains(cost.Good)));
     }
 
