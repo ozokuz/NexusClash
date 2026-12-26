@@ -76,7 +76,7 @@ public sealed partial class Match
     internal float? SecondsToStorm => _weather == null ? null : IsStormOn ? 0f : SecondsToStormOrEnd;
 
     internal bool IsVaneAtWork(BuildingState building) =>
-        _weather != null && Definitions.GetBuilding(building.Definition).ForecastSeconds > 0 && building.IsOperational && CrewSpeedOf(building) > 0f;
+        _weather != null && Definitions.GetBuilding(building.Definition).ForecastSeconds > 0 && IsManned(building);
 
     /// <summary>
     /// Puts the clock <paramref name="secondsLeft"/> before the end of a phase of Storm number <paramref name="number"/>, 0 for all of the phase:
@@ -151,8 +151,9 @@ public sealed partial class Match
             SideWeather own = weather.Sides[(int)side];
             if (!IsOutOfPlay(side) && UnitCountOf(side) > 0)
             {
-                own.SafeStorms += own.Caught.Count == 0 ? 1 : 0;
-                _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count));
+                bool couldHarm = CanStormHarm(side);
+                own.SafeStorms += couldHarm && own.Caught.Count == 0 ? 1 : 0;
+                _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count, couldHarm));
             }
 
             SoundAllClear(side, own);
@@ -185,15 +186,11 @@ public sealed partial class Match
         }
 
         _weather.Walk(walker);
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                bool isCalled = unit.Refuge != null;
-                walker.Walk(ref isCalled);
-                unit.Refuge = isCalled ? unit.Refuge ?? new RefugeState() : null;
-                unit.Refuge?.Walk(walker);
-            }
+            bool isCalled = unit.Refuge != null;
+            walker.Walk(ref isCalled);
+            unit.Refuge = isCalled ? RefugeState.Walk(walker, unit.Refuge) : null;
         }
     }
 }

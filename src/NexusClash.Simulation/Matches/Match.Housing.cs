@@ -13,6 +13,20 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    private (SideId Side, Newcomers Found)? _newcomers;
+    private bool _countsOnce;
+
+    /// <summary>The half places left under the Unit cap, whether they come as far as food goes, and how fast people come: 0 when nobody does.</summary>
+    internal readonly record struct Newcomers(int FreeHalfPlaces, bool HasFood, float Speed);
+
+    /// <summary>Ends the time in which <see cref="NewcomersOf"/> counts everybody once.</summary>
+    internal readonly ref struct CountScope(Match match)
+    {
+        public void Dispose() => (match._countsOnce, match._newcomers) = (false, null);
+    }
+
+    private readonly record struct NewcomerMark(int Units, int Inside, bool IsAlive, bool IsSite, bool IsOperational, bool IsClosed, UpgradeKind Upgrade, bool Builds);
+
     /// <summary>
     /// The most Units <paramref name="side"/> may have now: the Housing of its finished buildings added
     /// up, at most its Faction's <see cref="FactionRecord.UnitCap"/>, or that of its Tier in a Match mode with those. A Faction without Housing has that cap always.
@@ -56,9 +70,8 @@ public sealed partial class Match
             || !building.IsOperational
             || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
-            || !HasRoomFor(building.Side, record.Unit)
-            || !HasFood(building.Side)
-            || ArrivalSpeedOf(building.Side) is not (> 0f and float speed))
+            || NewcomersOf(building.Side) is not { HasFood: true, Speed: > 0f and float speed } newcomers
+            || newcomers.FreeHalfPlaces < Definitions.GetUnit(record.Unit).HalfPlaces)
         {
             return;
         }
@@ -74,6 +87,45 @@ public sealed partial class Match
     }
 
     /// <summary>
+    /// Has <see cref="NewcomersOf"/> count everybody once for all homes of a Side, for as long as the scope lasts. Nothing may change meanwhile but what
+    /// <see cref="ForgetNewcomers"/> is told of.
+    /// </summary>
+    internal CountScope CountNewcomersOnce()
+    {
+        (_countsOnce, _newcomers) = (true, null);
+        return new CountScope(this);
+    }
+
+    /// <summary>What <paramref name="side"/> has for newcomers now.</summary>
+    internal Newcomers NewcomersOf(SideId side)
+    {
+        if (_newcomers is (SideId of, Newcomers known) && of == side)
+        {
+            return known;
+        }
+
+        Newcomers found = new((UnitCapOf(side) * UnitRecord.WholePlace) - HalfPlacesUsedBy(side), HasFoodForNewcomers(side), ArrivalSpeedOf(side));
+        if (_countsOnce)
+        {
+            _newcomers = (side, found);
+        }
+
+        return found;
+    }
+
+    /// <summary>What of the match and <paramref name="building"/> changes <see cref="NewcomersOf"/> while that building ticks: who is there, how many have a bed, what is being built.</summary>
+    private NewcomerMark MarkOf(BuildingState building) =>
+        new(_units.Count, _unitsInside.Count, building.IsAlive, building.IsUnderConstruction, building.IsOperational, building.Works.IsClosed, building.Works.Upgrade, building.ProductionBuilding?.HasActiveBuild == true);
+
+    private void ForgetNewcomers(BuildingState building, NewcomerMark before)
+    {
+        if (_newcomers != null && MarkOf(building) != before)
+        {
+            _newcomers = null;
+        }
+    }
+
+    /// <summary>
     /// How fast newcomers come to <paramref name="side"/>, as its mood has it. A Side with fewer Workers than a match begins with gets some at the usual speed however
     /// low its mood is: with too few to stock a shelf or grant a wish it could never lift that again.
     /// </summary>
@@ -84,18 +136,18 @@ public sealed partial class Match
             return 1f;
         }
 
-        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood![MoodStep.Normal].ArrivalSpeed : step.ArrivalSpeed;
+        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood!.FewWorkersArrivalSpeed : step.ArrivalSpeed;
     }
+
+    /// <summary>Nobody comes to an empty table but to a Side with next to no Workers left, or it could never fill that again.</summary>
+    private bool HasFoodForNewcomers(SideId side) => HasFood(side) || CountWorkers(side) < Mode.People!.WorkersWithoutMeal;
 
     private int CountWorkers(SideId side)
     {
         int count = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
-            }
+            count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
         }
 
         return count;

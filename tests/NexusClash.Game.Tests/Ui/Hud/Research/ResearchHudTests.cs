@@ -146,7 +146,7 @@ public sealed class ResearchHudTests
 
         _match.Simulation!.StageKnowledge(hall.Id, 1000f);
         _match.RunTicks(2 * TickRate.TicksPerSecond);
-        AssertThat(_nav.Hud!.TierNotice.Button.Text).IsEqual("You know Waystations now");
+        AssertThat(_nav.Hud!.NewsNotice.Button.Text).IsEqual("You know Waystations now");
         AssertThat(visuals.IsRinging).IsTrue();
         AssertThat(CardOf(_waystation).LockText).IsEmpty();
     }

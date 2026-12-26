@@ -59,6 +59,20 @@ internal sealed class OfferBook(int sideCount)
         return null;
     }
 
+    /// <summary>Lodging <paramref name="id"/> while it lasts; null for none.</summary>
+    public LodgingState? LodgingOf(EntityId id)
+    {
+        foreach (LodgingState lodging in Lodgings)
+        {
+            if (lodging.Id == id && !lodging.IsOver)
+            {
+                return lodging;
+            }
+        }
+
+        return null;
+    }
+
     public void Walk(IStateWalker walker)
     {
         Match.WalkList(walker, Cards, card => OfferCard.Walk(walker, card));

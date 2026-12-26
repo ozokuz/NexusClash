@@ -211,6 +211,15 @@ public sealed class BotTuningValues
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; set; }
 
+    /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
+    public int FoodWarnings { get; set; }
+
+    /// <summary>With what is used on its Units in store for less than this share of them, the Bot has more made.</summary>
+    public float CareLowShare { get; set; }
+
+    /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
+    public float CareHqShare { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -303,6 +312,15 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float StormShelterSeconds { get; set; }
     [Export] public int OfferStockFactor { get; set; }
 
+    /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
+    [Export] public int FoodWarnings { get; set; }
+
+    /// <summary>With what is used on its Units in store for less than this share of them, the Bot has more made.</summary>
+    [Export] public float CareLowShare { get; set; }
+
+    /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
+    [Export] public float CareHqShare { get; set; }
+
     public BotTuningValues ToValues()
     {
         return new BotTuningValues
@@ -387,6 +405,9 @@ public sealed partial class BotTuningDefinition : Resource
             StormBellSeconds = StormBellSeconds,
             StormShelterSeconds = StormShelterSeconds,
             OfferStockFactor = OfferStockFactor,
+            FoodWarnings = FoodWarnings,
+            CareLowShare = CareLowShare,
+            CareHqShare = CareHqShare,
         };
     }
 
@@ -472,5 +493,8 @@ public sealed partial class BotTuningDefinition : Resource
         StormBellSeconds = StormBellSeconds,
         StormShelterSeconds = StormShelterSeconds,
         OfferStockFactor = OfferStockFactor,
+        FoodWarnings = FoodWarnings,
+        CareLowShare = CareLowShare,
+        CareHqShare = CareHqShare,
     };
 }

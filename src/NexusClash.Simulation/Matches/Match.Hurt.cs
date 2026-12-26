@@ -46,12 +46,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True for one that lies in its bed, and so isn't in the crew of the building it is in.</summary>
-    internal static bool IsPatient(UnitState unit) => unit.Hurt is { Bed.IsNone: false } hurt && hurt.Bed == unit.Inside;
-
-    /// <summary>True for one of those that <paramref name="building"/> is there for who are inside it: neither a patient nor somebody the bell called in.</summary>
-    private static bool IsOfCrew(UnitState unit) => unit.Refuge == null && !IsPatient(unit);
-
     /// <summary>True for somebody on the way to a bed.</summary>
     private static bool IsOnWayToBed(UnitState unit) => unit is { Inside.IsNone: true, Hurt.Bed.IsNone: false };
 
@@ -79,22 +73,10 @@ public sealed partial class Match
         : 0;
 
     /// <summary>How many beds of <paramref name="building"/> somebody has, or is on the way to.</summary>
-    internal int BedsTakenIn(EntityId building)
-    {
-        int taken = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
-        {
-            foreach (UnitState unit in units)
-            {
-                taken += unit is { IsAlive: true, Hurt: HurtState hurt } && hurt.Bed == building ? 1 : 0;
-            }
-        }
+    internal int BedsTakenIn(EntityId building) => _places.BedsOf(building);
 
-        return taken;
-    }
-
-    /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
-    private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits
+    /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest: one of its own Side or of an ally. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
+    private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits && AreAllies(building.Side, unit.Side)
         && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || care.ForRobots == (unit.Battery != null))
         && BedsIn(building) > 0
         && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
@@ -108,14 +90,11 @@ public sealed partial class Match
 
         // Whoever goes in or comes out changes the lists.
         _hurt.Clear();
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit is { IsAlive: true, Hurt: not null })
             {
-                if (unit is { IsAlive: true, Hurt: not null })
-                {
-                    _hurt.Add(unit);
-                }
+                _hurt.Add(unit);
             }
         }
 
@@ -142,10 +121,10 @@ public sealed partial class Match
     private void TickHurtInside(UnitState unit, HurtState hurt)
     {
         BuildingState building = _buildingsById[unit.Inside];
-        bool isPatient = IsPatient(unit);
+        bool isPatient = unit.IsPatient;
         if (isPatient && !building.IsOperational)
         {
-            hurt.Bed = EntityId.None;
+            unit.TakeBed(EntityId.None);
             LeaveBuilding(unit, building);
             return;
         }
@@ -220,12 +199,12 @@ public sealed partial class Match
     /// <summary>A hurt Worker lets go of what it does, a place in a crew too, and remembers it.</summary>
     private void LeaveWork(UnitState unit, HurtState hurt)
     {
-        if (unit.Meal is { Crew.IsNone: false } trip)
+        if (unit.NeedTrip is { Crew.IsNone: false } trip)
         {
-            EndMealTrip(unit, trip);
+            EndNeedTrip(unit, trip);
         }
 
-        if (hurt.Work is null or { Orders.Count: 0, Served.IsNone: true })
+        if (hurt.Work is null or { IsNothing: true })
         {
             hurt.Work = RememberWork(unit);
         }
@@ -277,9 +256,9 @@ public sealed partial class Match
         {
             if (TryPlanWalkTo(unit, _beds[i].Building, out Vector3 point, out Vector3[]? path))
             {
-                hurt.Work ??= unit.Gathering == null ? new RefugeState([new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance)], 0f) : null;
+                hurt.Work ??= unit.Gathering == null ? new InterruptedWork([new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance)]) : null;
                 ClearOrders(unit);
-                hurt.Bed = _beds[i].Building.Id;
+                unit.TakeBed(_beds[i].Building.Id);
                 unit.RepathCooldown = 0f;
                 WalkPlanned(unit, point, path);
                 return true;
@@ -297,7 +276,7 @@ public sealed partial class Match
         if (!_buildingsById.TryGetValue(hurt.Bed, out BuildingState? building) || building.Side != unit.Side || !building.IsOperational || building.IsClosedToUnits
             || (!IsAtBuilding(unit, building) && !TryKeepWalkingTo(unit, building)))
         {
-            hurt.Bed = EntityId.None;
+            unit.TakeBed(EntityId.None);
             unit.Mover.Stop(this);
         }
         else if (IsAtBuilding(unit, building))
@@ -310,16 +289,15 @@ public sealed partial class Match
     private void GetWell(UnitState unit, HurtState hurt)
     {
         unit.Heal(unit.MaxHp);
-        if (IsPatient(unit))
+        if (unit.IsPatient)
         {
             LeaveBuilding(unit, _buildingsById[unit.Inside]);
         }
 
         unit.Hurt = null;
-        if (unit.Refuge == null && unit.Inside.IsNone && hurt.Work is RefugeState work && unit.Queue.Count == 0 && !HasCurrentOrder(unit))
+        if (unit.Refuge == null && unit.Inside.IsNone && hurt.Work is InterruptedWork work && unit.Queue.Count == 0 && !HasCurrentOrder(unit))
         {
-            unit.Refuge = work;
-            GoBackToWork(unit);
+            TakeUp(unit, work);
         }
     }
 
@@ -331,7 +309,7 @@ public sealed partial class Match
             UnitState? first = null;
             foreach (UnitState unit in _hurt)
             {
-                if (IsPatient(unit) && unit.Hurt is { IsOver: false } && CareFor(unit, _buildingsById[unit.Inside]) is { Remedy: GoodAmount } && HasRemedy(unit)
+                if (unit.IsPatient && unit.Hurt is { IsOver: false } && CareFor(unit, _buildingsById[unit.Inside]) is { Remedy: GoodAmount } && HasRemedy(unit)
                     && (first == null || (GoesFirst(unit) && !GoesFirst(first))))
                 {
                     first = unit;
@@ -384,15 +362,12 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                bool isHurt = unit.Hurt != null;
-                walker.Walk(ref isHurt);
-                unit.Hurt = isHurt ? unit.Hurt ?? new HurtState() : null;
-                unit.Hurt?.Walk(walker);
-            }
+            bool isHurt = unit.Hurt != null;
+            walker.Walk(ref isHurt);
+            unit.Hurt = isHurt ? unit.Hurt ?? new HurtState() : null;
+            unit.Hurt?.Walk(walker);
         }
 
         foreach (BuildingState building in _buildings)

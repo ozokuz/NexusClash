@@ -12,6 +12,9 @@ public sealed record MoodRecord
     /// <summary>What each step does, in the order of <see cref="MoodStep"/>: the worst first.</summary>
     public ValueList<MoodStepRecord> Steps { get; init; } = [];
 
+    /// <summary>How fast newcomers arrive at a Side with fewer Workers than a match begins with when its step brings nobody.</summary>
+    public float FewWorkersArrivalSpeed { get; init; } = 1f;
+
     /// <summary>Which needs of its Tier a Side has to go on meeting: each it doesn't costs a step.</summary>
     public ValueList<TierNeedKind> Expects { get; init; } = [];
 
@@ -33,7 +36,7 @@ public sealed record MoodRecord
     /// <summary>What share of its Units a comfort has to reach to count for the Side, in percent.</summary>
     public int ReachedPercent { get; init; }
 
-    /// <summary>What share of its homes has to have a stove to count as a comfort, or an upper floor to want one more, in percent; 0 when neither matters.</summary>
+    /// <summary>What share of its homes has to have an upgrade for its comforts to count (<see cref="HomeUpgradeRecord.ComfortsGiven"/>), in percent; 0 when neither matters.</summary>
     public int HomesPercent { get; init; }
 
     /// <summary>How far from the edge of a Commons homes use what is on its shelf, in metres.</summary>
@@ -41,6 +44,12 @@ public sealed record MoodRecord
 
     /// <summary>The food that takes a comfort away when people had nothing else for a whole cycle; null for none.</summary>
     public DefinitionId? DullFood { get; init; }
+
+    /// <summary>How many comforts it takes away.</summary>
+    public int DullFoodCost { get; init; }
+
+    /// <summary>What the only luxury is worth once people had no other for a whole cycle, in half comforts; a comfort is two.</summary>
+    public int OldLuxuryHalves { get; init; }
 
     /// <summary>How long those who walked out wait for their wish, in seconds.</summary>
     public int WishSeconds { get; init; }
@@ -85,6 +94,15 @@ public enum MoodStep : byte
 /// <summary>What one step of a mood does. Another effect is another part here and one rule in the match.</summary>
 public sealed record MoodStepRecord
 {
+    /// <summary>True for one that comes only when it was due for a whole cycle, and with those who leave their work or stop for it. Until then the Side is at the step above.</summary>
+    public bool AfterWholeCycle { get; init; }
+
+    /// <summary>True when a cycle that ends at it counts as one in which nobody grumbled.</summary>
+    public bool IsContent { get; init; }
+
+    /// <summary>True when those who leave another Side for good come to one at this step.</summary>
+    public bool TakesLeavers { get; init; }
+
     /// <summary>How fast newcomers arrive; 0 when nobody comes.</summary>
     public float ArrivalSpeed { get; init; } = 1f;
 
@@ -94,7 +112,7 @@ public sealed record MoodStepRecord
     /// <summary>With how many seconds to spare those with work go inside after the bell, in place of at once; 0 for at once.</summary>
     public int LastCallSeconds { get; init; }
 
-    /// <summary>How many of its Units leave their work, stand at the HQ and name a wish, in percent; 0 when nobody does.</summary>
+    /// <summary>How many of its Units leave their work after a whole cycle at this step, stand at the HQ and name a wish, in percent; 0 when nobody does.</summary>
     public int WalkoutPercent { get; init; }
 
     /// <summary>What it multiplies the speed by at which its Units work and walk.</summary>
@@ -102,10 +120,13 @@ public sealed record MoodStepRecord
 
     /// <summary>How many of its Units stop where they are after a whole cycle at this step, until the Side is off it, in percent; 0 when none do.</summary>
     public int SeizePercent { get; init; }
+
+    /// <summary>True when some leave their work or stop after a whole cycle at it.</summary>
+    public bool StopsPeople => WalkoutPercent > 0 || SeizePercent > 0;
 }
 
 /// <summary>A Good that is a comfort where people live near a Commons that has it.</summary>
 /// <param name="PeoplePerGood">For how many people one of it does for a cycle.</param>
-/// <param name="IsLuxury">True when it counts half once people had no other luxury for a whole cycle.</param>
+/// <param name="IsLuxury">True when it counts less (<see cref="MoodRecord.OldLuxuryHalves"/>) once people had no other luxury for a whole cycle.</param>
 /// <param name="GoesFlat">True when what is left of it at the end of a cycle is lost.</param>
 public sealed record ComfortRecord(DefinitionId Good, int PeoplePerGood, bool IsLuxury = false, bool GoesFlat = false);

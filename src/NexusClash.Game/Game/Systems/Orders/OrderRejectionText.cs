@@ -308,6 +308,7 @@ public static class OrderRejectionText
             OrderRejection.NotAStudyBuilding => "Nobody can study there",
             OrderRejection.QueueUnchanged => "That changes nothing in the queue",
             OrderRejection.DealIsOver => "That deal is over",
+            OrderRejection.PaysForPlaces => "It is binding: the places are kept until the Storm is over, and the Goods for them are owed",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

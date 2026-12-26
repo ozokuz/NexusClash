@@ -104,23 +104,28 @@ public static partial class Observer
         }
 
         int outside = 0;
-        int withoutPlace = 0;
-        EntityId farthest = EntityId.None;
-        float longest = -1f;
+        List<UnitState> withoutPlace = [];
         foreach (UnitState unit in match.Units)
         {
-            if (unit.Side != side || !unit.IsAlive)
+            if (unit.Side == side && unit.IsAlive)
             {
-                continue;
+                outside++;
+                if (unit.Refuge is not { Building.IsNone: false })
+                {
+                    withoutPlace.Add(unit);
+                }
             }
+        }
 
-            outside++;
-            if (unit.Refuge is { Building.IsNone: false })
-            {
-                continue;
-            }
+        return new SideShelterView(places, free, outside, own.IsBellOn) { Farthest = withoutPlace.Count > free ? FarthestFrom(shelters, withoutPlace) : EntityId.None, HasVane = match.ForecastSecondsOf(side) > 0 };
+    }
 
-            withoutPlace++;
+    private static EntityId FarthestFrom(List<BuildingState> shelters, List<UnitState> units)
+    {
+        EntityId farthest = EntityId.None;
+        float longest = -1f;
+        foreach (UnitState unit in units)
+        {
             float nearest = float.MaxValue;
             foreach (BuildingState shelter in shelters)
             {
@@ -130,6 +135,6 @@ public static partial class Observer
             (farthest, longest) = nearest > longest ? (unit.Id, nearest) : (farthest, longest);
         }
 
-        return new SideShelterView(places, free, outside, own.IsBellOn) { Farthest = withoutPlace > free ? farthest : EntityId.None, HasVane = match.ForecastSecondsOf(side) > 0 };
+        return farthest;
     }
 }

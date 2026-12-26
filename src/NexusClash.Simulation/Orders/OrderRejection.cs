@@ -709,6 +709,9 @@ public enum OrderRejection : ushort
     /// <summary>The Side has no such deal running.</summary>
     DealIsOver = 683,
 
+    /// <summary>The deal is about places in a Shelter for Goods. A host that was paid can't call it off, and once the Storm is on nobody can.</summary>
+    PaysForPlaces = 684,
+
     // Worlds without air.
 
     /// <summary>No Storm of this world overloads power networks, so there is no reason to switch them off.</summary>
