@@ -8,7 +8,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>A Bot cooks nothing yet (#133), but gathers what grows wild before its people go hungry.</summary>
-public class BotFoodTests
+public sealed class BotFoodTests
 {
     [Fact]
     public void ABotWithoutFoodLivesOnWhatGrowsWild()

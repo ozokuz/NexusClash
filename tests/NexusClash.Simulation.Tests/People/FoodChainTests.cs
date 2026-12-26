@@ -10,7 +10,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>Food on its way from the ground to the table.</summary>
-public class FoodChainTests
+public sealed class FoodChainTests
 {
     private static readonly DefinitionId _bread = new("bread");
     private const int MealSeconds = 60;
