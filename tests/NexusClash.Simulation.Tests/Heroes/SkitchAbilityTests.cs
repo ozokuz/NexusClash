@@ -253,10 +253,10 @@ public sealed class SkitchAbilityTests
         GoodAmounts full = ShippedDefinitions.Retrain(ShippedCinderhoard.DrillCave, ShippedCinderhoard.Worker, ShippedCinderhoard.Spearling).Cost;
         skitch.Position = new Vector3(-_audit.Radius, 0f, 0f);
 
-        // 6 Wood less a fifth is 4.8, and 3 Metal less a fifth is 2.4: both are rounded up.
+        // 6 Wood less a fifth is 4.8, and 3 Metal less a fifth is 2.4: each goes to the nearest whole number.
         Assert.Equal((6, 3), (full[ShippedGoods.Wood], full[ShippedGoods.Metal]));
         GoodAmounts near = PaidForASpearling(match, cave);
-        Assert.Equal((5, 3), (near[ShippedGoods.Wood], near[ShippedGoods.Metal]));
+        Assert.Equal((5, 2), (near[ShippedGoods.Wood], near[ShippedGoods.Metal]));
 
         skitch.Position = new Vector3(-_audit.Radius - 4f, 0f, 0f);
         Assert.Equal(full.ToString(), PaidForASpearling(match, cave).ToString());

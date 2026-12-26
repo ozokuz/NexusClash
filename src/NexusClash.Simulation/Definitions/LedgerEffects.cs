@@ -54,7 +54,7 @@ public sealed record SpendForArmour(float Radius, float ArmourPerHoard, int MaxA
     internal int ArmourEach(int hoard, int units) => units == 0 ? 0 : SimMath.Min(MaxArmour, (int)SimMath.Floor(hoard * ArmourPerHoard / units));
 }
 
-/// <summary>Passive: Retraining in the Side's own buildings within the radius costs <paramref name="Discount"/> less, a share of each Good; what is left to pay is rounded up.</summary>
+/// <summary>Passive: Retraining in the Side's own buildings within the radius costs <paramref name="Discount"/> less, a share of each Good; what is left to pay is rounded to the nearest whole number, but is never nothing.</summary>
 public sealed record CheaperRetraining(float Radius, float Discount) : AbilityEffect
 {
     internal override void RequireSane(string owner) => Require(Discount is > 0f and < 1f, owner, "does nothing, or gives Retraining away");
@@ -70,8 +70,8 @@ public sealed record CheaperRetraining(float Radius, float Discount) : AbilityEf
         List<GoodAmount> cost = [];
         foreach (GoodAmount amount in full)
         {
-            // A hair of slack, so 5 less a fifth is 4 and not 5.
-            cost.Add(amount with { Amount = (int)SimMath.Ceiling((amount.Amount * (1f - discount)) - 1e-3f) });
+            int rounded = (int)SimMath.Floor((amount.Amount * (1f - discount)) + 0.5f);
+            cost.Add(amount with { Amount = SimMath.Max(SimMath.Min(1, amount.Amount), rounded) });
         }
 
         return [.. cost];

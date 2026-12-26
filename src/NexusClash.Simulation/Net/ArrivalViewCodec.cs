@@ -25,6 +25,7 @@ internal static class ArrivalViewCodec
             writer.Write(paid.Cost.Good);
             writer.Write(paid.Cost.Amount);
             writer.Write(paid.TimeCut);
+            writer.Write(paid.LeastTimeLeft);
             writer.Write(paid.IsOn);
             writer.Write(paid.IsPaid);
         }
@@ -35,6 +36,6 @@ internal static class ArrivalViewCodec
         : null;
 
     private static PaidArrivalView? ReadPaid(PacketReader reader) => reader.ReadBool()
-        ? new PaidArrivalView(new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32()), reader.ReadSingle(), reader.ReadBool(), reader.ReadBool())
+        ? new PaidArrivalView(new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32()), reader.ReadSingle(), reader.ReadSingle(), reader.ReadBool(), reader.ReadBool())
         : null;
 }

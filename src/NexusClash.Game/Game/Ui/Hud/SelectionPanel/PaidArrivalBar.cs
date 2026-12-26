@@ -59,8 +59,11 @@ public sealed partial class PaidArrivalBar : HBoxContainer
     {
         Title = Paid is { IsOn: true } ? "Stop paying" : "Pay for arrivals",
         Body = Paid is not PaidArrivalView paid ? string.Empty
-            : $"While this is on, it takes {PriceText(paid)} once for each new arrival, which cuts the time left by {Mathf.RoundToInt(paid.TimeCut * 100f)}%.",
+            : $"While this is on, it takes {PriceText(paid)} once for each new arrival, which cuts the time left by {Mathf.RoundToInt(paid.TimeCut * 100f)}%.{LateText(paid)}",
     };
+
+    private static string LateText(PaidArrivalView paid) =>
+        paid.LeastTimeLeft > 0f ? $" It takes nothing once less than {Mathf.RoundToInt(paid.LeastTimeLeft * 100f)}% of the time is left." : string.Empty;
 
     private string PriceText(PaidArrivalView paid) => $"{paid.Cost.Amount} {(_match?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(paid.Cost.Good)}";
 

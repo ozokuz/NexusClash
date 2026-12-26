@@ -10,6 +10,7 @@ script = ExtResource("4")
 Good = "honey"
 Amount = 4
 TimeCut = 0.5
+LeastTimeLeft = 0.25
 
 [resource]
 script = ExtResource("1")

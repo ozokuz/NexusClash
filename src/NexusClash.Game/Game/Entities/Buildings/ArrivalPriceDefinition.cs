@@ -16,5 +16,8 @@ public sealed partial class ArrivalPriceDefinition : Resource
     /// <summary>The share of the time left that goes.</summary>
     [Export(PropertyHint.Range, "0,1,0.05")] public float TimeCut { get; set; }
 
-    public ArrivalPriceRecord ToRecord() => new(new GoodAmount(new DefinitionId(Good), Amount), TimeCut);
+    /// <summary>It takes nothing once less than this share of the whole countdown is left.</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")] public float LeastTimeLeft { get; set; }
+
+    public ArrivalPriceRecord ToRecord() => new(new GoodAmount(new DefinitionId(Good), Amount), TimeCut, LeastTimeLeft);
 }

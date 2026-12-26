@@ -17,8 +17,8 @@ public sealed class KeepersDefinitionTests
         AssertRefused(rule => rule with { Fitting = [.. rule.Fitting, new(TestKeepers.Den, TestKeepers.Press)] });
         AssertRefused(rule => rule with { Fitting = [new(TestKeepers.Den, new DefinitionId("nothing"))] });
         AssertRefused(rule => rule with { MostCounted = 0 });
-        AssertRefused(TestKeepers.Den, den => den with { Arrivals = den.Arrivals! with { Price = new(new GoodAmount(new("nothing"), 4), 0.5f) } });
-        AssertRefused(TestKeepers.Den, den => den with { Arrivals = den.Arrivals! with { Price = new(new GoodAmount(TestKeepers.Honey, 4), 1.5f) } });
+        AssertRefused(TestKeepers.Den, den => den with { Arrivals = den.Arrivals! with { Price = new(new GoodAmount(new("nothing"), 4), 0.5f, 0f) } });
+        AssertRefused(TestKeepers.Den, den => den with { Arrivals = den.Arrivals! with { Price = new(new GoodAmount(TestKeepers.Honey, 4), 1.5f, 0f) } });
         AssertRefused(TestKeepers.Press, press => press with { StationGood = null });
         Assert.Throws<ArgumentException>(() => _valid.With(units:
         [

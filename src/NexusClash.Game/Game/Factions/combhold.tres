@@ -55,7 +55,7 @@ script = ExtResource("6")
 Share = 0.08
 FittingShare = 0.16
 MostCounted = 6
-LeastDamageTaken = 0.04
+LeastDamageTaken = 0.5
 Fitting = Array[Resource]([SubResource("fits_honey_press_hex_hive"), SubResource("fits_honey_press_royal_yard"), SubResource("fits_wax_smelter_bee_ore_station"), SubResource("fits_wax_smelter_bee_wood_station"), SubResource("fits_royal_yard_bee_hq"), SubResource("fits_royal_yard_wax_smelter"), SubResource("fits_sting_post_hex_hive"), SubResource("fits_sting_post_honey_press")])
 
 [sub_resource type="Resource" id="more_hives"]

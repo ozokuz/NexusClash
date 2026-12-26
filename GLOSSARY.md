@@ -521,7 +521,7 @@ The room for **Units** in a **Side**'s **HQs** and **Houses** or **Hovels**, whi
 _Avoid_: Shelter (that is protection from hazards), population, supply
 
 **Paid arrival**:
-An arrival of a new **Unit** that its building brings sooner by taking some of a **Good**: once per countdown, it cuts the time left. The building pays by itself whenever its **Side** can, until its player turns that off.
+An arrival of a new **Unit** that its building brings sooner by taking some of a **Good**: once per countdown, it cuts the time left. The building pays by itself whenever its **Side** can and the new Unit isn't nearly there, until its player turns that off.
 _Avoid_: Bribe, rush, boost, buying Units
 
 **Barracks**:

@@ -355,11 +355,11 @@ public sealed class AmberlynAbilityTests
         TestHeroes.MustCast(match, queen.Id, Decree, target: press);
 
         NeighbourBonus bonus = BonusOf(match, press);
-        Assert.Equal(1f - _neighbours.LeastDamageTaken, bonus.Share, 4); // 64% and 32% more: right at the edge.
+        Assert.Equal(1f - _neighbours.LeastDamageTaken, bonus.Share, 4); // 64% and 32% more, but no more than the most.
         Assert.Equal(_neighbours.LeastDamageTaken, NeighbourBonus.Of(_neighbours, ShippedDefinitions.Building(ShippedCombhold.HoneyPress), 6, 6, 2).DamageTakenFactor, 4);
         int hp = built.Hp;
         TestDamage.Deal(match, press, 20);
-        Assert.InRange(hp - built.Hp, 15, 20); // Every hit of 1 still takes 1; it heals a little meanwhile.
+        Assert.InRange(hp - built.Hp, 5, 20); // Hurt all the same; it heals a little meanwhile.
     }
 
     [Fact]

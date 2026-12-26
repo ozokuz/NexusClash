@@ -162,7 +162,7 @@ A kept Oath pays its **Glory** at once. One not kept in time is broken, Nobody F
 
 ## The Hoard
 
-The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and Crystal weigh 3 each and other Goods 1. Every 40 make a level, up to 6, and for each level all its Units deal 5% more damage and take 4% less. Embers in a Magazine, cargo and Goods already paid don't count. The level follows the Stockpile at once, so a price also says what paying it does to the level; for a Retraining it counts every selected Unit the Stockpile can pay for. Every player sees the level, and treasure piles up around the Side's starting HQ with it. Only the Side itself and Spectators see how much is in it.
+The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and Crystal weigh 3 each and other Goods 1. Every 160 make a level, up to 6, and for each level all its Units deal 5% more damage and take 4% less. Embers in a Magazine, cargo and Goods already paid don't count. The level follows the Stockpile at once, so a price also says what paying it does to the level; for a Retraining it counts every selected Unit the Stockpile can pay for. Every player sees the level, and treasure piles up around the Side's starting HQ with it. Only the Side itself and Spectators see how much is in it.
 
 ## Stealing and Shinies
 
@@ -174,7 +174,7 @@ A stolen Good that no Blackquill building or Unit uses, such as Ammo, Mana, Scra
 
 ## Neighbours and Honey
 
-Finished Combhold buildings of one Side that share at least one cell edge are **Neighbours**. Each gives the other 8%, or 16% when the two kinds **Fit**, for up to six of them, the best counting first. A building that makes Goods, Retrains or shoots works that much faster; any other, such as an HQ, a Hex Hive or a Station, takes that much less damage instead, but always at least 4% of it. The placement preview shows what a spot would give, and the selection panel what a building gets.
+Finished Combhold buildings of one Side that share at least one cell edge are **Neighbours**. Each gives the other 8%, or 16% when the two kinds **Fit**, for up to six of them, the best counting first. A building that makes Goods, Retrains or shoots works that much faster; any other, such as an HQ, a Hex Hive or a Station, takes that much less damage instead, but always at least half of it. The placement preview shows what a spot would give, and the selection panel what a building gets.
 
 | Building | Fits |
 | --- | --- |
@@ -183,7 +183,7 @@ Finished Combhold buildings of one Side that share at least one cell edge are **
 | Royal Yard | HQ, Wax Smelter |
 | Sting Post | Hex Hive, Honey Press |
 
-A Honey Press gathers **Honey** around any Deposit near it without using the Deposit up. A Worker brings it 5 Honey at a time, half a usual load, and takes as long to collect it. Honey pays for Stingers, Drone Guards, Hex Hives, Sting Posts and their shots, and for new Workers: an HQ or Hex Hive takes 4 Honey once per countdown, if the Stockpile has it, and halves the time left. That is on from the start, and the player turns it off for each building in the selection panel.
+A Honey Press gathers **Honey** around any Deposit near it without using the Deposit up. A Worker brings it 5 Honey at a time, half a usual load, and takes as long to collect it. Honey pays for Stingers, Drone Guards, Hex Hives, Sting Posts and their shots, and for new Workers: an HQ or Hex Hive takes 4 Honey once per countdown, if the Stockpile has it, and halves the time left, but takes nothing once less than a quarter of the countdown is left. That is on from the start, and the player turns it off for each building in the selection panel.
 
 ## Production
 
@@ -394,7 +394,7 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 | Skitch the Taxman | Late Fees | Combat, Passive | Each hit in a row on the same enemy does 2 more damage, up to 8 more. Starts again after 4 s without a hit, or on another target | |
 | | Trapwork | Combat 1, a point within 7 m | A trap enemies can't see, ready after 2 s. The first enemy Unit within 1.2 m sets it off: 25 damage and a 1.5 s stun. A Side has three at most; one more replaces the oldest | 12 s |
 | | For the Hoard! | Combat 2, a choice | Spends a quarter, half or all of every Good. His Side's kobolds within 10 m, himself included, share out 1.5 armour for each 1 of Hoard spent, up to 40 each, for 12 s | 60 s |
-| | Audit | Support, Passive | Retraining in his Side's buildings within 10 m costs 20% less, rounded up | |
+| | Audit | Support, Passive | Retraining in his Side's buildings within 10 m costs 20% less, rounded to the nearest whole number | |
 | | Tax Season | Support | Each finished building of his Side adds 2 Wood or 2 Ore, whichever it has less of | 75 s |
 | Captain Jackdaw Finch | Riposte | Combat, Passive | After 5 s without fighting, the first hit on him does nothing. If the attacker is within 2 m, he strikes back at once with 1.5× his damage | |
 | | Grapple | Combat 1, a building in sight or a Cliff edge within 12 m | He swings there over Cliffs and buildings and lands beside it. Enemy Units within 1 m of his way take 20 damage and are pushed 1 m | 16 s |

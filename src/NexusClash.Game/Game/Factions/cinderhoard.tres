@@ -31,7 +31,7 @@ Text = "{amount}/{goal} Hoard"
 
 [sub_resource type="Resource" id="hoard"]
 script = ExtResource("6")
-WeightPerLevel = 40
+WeightPerLevel = 160
 MaxLevel = 6
 DamagePerLevel = 0.05
 ProtectionPerLevel = 0.04

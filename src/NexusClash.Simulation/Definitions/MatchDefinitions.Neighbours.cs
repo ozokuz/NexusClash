@@ -58,9 +58,9 @@ public sealed partial class MatchDefinitions
 
         string owner = $"the arrivals of building \"{building.Id}\"";
         RequireGood(price.Cost.Good, owner);
-        if (price.Cost.Amount <= 0 || price.TimeCut is not (> 0f and <= 1f))
+        if (price.Cost.Amount <= 0 || price.TimeCut is not (> 0f and <= 1f) || price.LeastTimeLeft is not (>= 0f and < 1f))
         {
-            throw new ArgumentException($"{owner} take no Goods, or save no time or more than there is.");
+            throw new ArgumentException($"{owner} take no Goods, save no time or more than there is, or are never paid for.");
         }
     }
 

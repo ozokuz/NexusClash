@@ -86,7 +86,7 @@ Discount = 0.2
 script = ExtResource("ability")
 Id = "audit"
 DisplayName = "Audit"
-Description = "Retraining in your buildings near him costs {Effect.Discount:share} less, rounded up."
+Description = "Retraining in your buildings near him costs {Effect.Discount:share} less, rounded to the nearest whole number."
 Icon = ExtResource("audit_icon")
 Effect = SubResource("audit_effect")
 

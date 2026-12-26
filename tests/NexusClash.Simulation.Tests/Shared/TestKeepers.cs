@@ -43,7 +43,7 @@ internal static class TestKeepers
     {
         BuildingRecord plain = definitions.GetBuilding(TestMatches.Station) with { StationGood = null, SightRange = 8f, Cost = Goods(wood: 10) };
         UnitRecord worker = definitions.GetUnit(TestMatches.Worker);
-        ArrivalPriceRecord price = new(new GoodAmount(Honey, Price), 0.5f);
+        ArrivalPriceRecord price = new(new GoodAmount(Honey, Price), 0.5f, LeastTimeLeft: 0.25f);
         return definitions.With(
             goods: [.. definitions.Goods, new GoodRecord { Id = Honey }],
             units:

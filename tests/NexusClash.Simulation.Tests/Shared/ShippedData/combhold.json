@@ -22,7 +22,7 @@
       "Share": 0.08,
       "FittingShare": 0.16,
       "MostCounted": 6,
-      "LeastDamageTaken": 0.04,
+      "LeastDamageTaken": 0.5,
       "Fitting": [
         { "One": "honey_press", "Other": "hex_hive" },
         { "One": "honey_press", "Other": "royal_yard" },
@@ -257,7 +257,11 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "Housing": 4,
-      "Arrivals": { "Unit": "bee_worker", "Seconds": 105, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } }
+      "Arrivals": {
+        "Unit": "bee_worker",
+        "Seconds": 105,
+        "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5, "LeastTimeLeft": 0.25 }
+      }
     },
     {
       "Id": "royal_yard",
@@ -315,7 +319,11 @@
       "DepthCells": 4,
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "bee_worker", "Seconds": 75, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } }
+      "Arrivals": {
+        "Unit": "bee_worker",
+        "Seconds": 75,
+        "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5, "LeastTimeLeft": 0.25 }
+      }
     },
     {
       "Id": "queen_cell",

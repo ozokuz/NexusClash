@@ -14,4 +14,5 @@ public sealed record ArrivalRecord(DefinitionId Unit, float Seconds)
 /// <paramref name="TimeCut"/> of the time left goes. It does so by itself, unless its player turned that off.
 /// </summary>
 /// <param name="TimeCut">The share of the time left that goes, above 0 and at most 1.</param>
-public sealed record ArrivalPriceRecord(GoodAmount Cost, float TimeCut);
+/// <param name="LeastTimeLeft">It takes nothing once less than this share of the whole countdown is left, as that would save next to no time; from 0 to below 1.</param>
+public sealed record ArrivalPriceRecord(GoodAmount Cost, float TimeCut, float LeastTimeLeft);

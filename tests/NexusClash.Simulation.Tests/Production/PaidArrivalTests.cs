@@ -10,7 +10,7 @@ using Xunit;
 
 namespace NexusClash.Simulation.Tests.Production;
 
-/// <summary>Paid arrivals: a Den brings a Keeper every 6 s, and for 4 Honey the time left halves, once in each countdown.</summary>
+/// <summary>Paid arrivals: a Den brings a Keeper every 6 s, and for 4 Honey the time left halves, once in each countdown and not in its last quarter.</summary>
 public sealed class PaidArrivalTests
 {
     [Fact]
@@ -38,6 +38,20 @@ public sealed class PaidArrivalTests
         // 4 of the 6 s are left.
         Assert.True(Set(match, den, true).Succeeded);
         AssertNextArrivalAfter(match, 2f);
+        Assert.Equal(16, HoneyOf(match));
+    }
+
+    [Fact]
+    public void NothingIsTakenForAnArrivalThatIsNearlyThere()
+    {
+        Match match = WithDen(honey: 0, out _);
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        TestMatches.SetGoods(match, SideId.Cyan, TestKeepers.Goods(honey: 20));
+
+        // 1 of the 6 s is left; the next countdown is paid for again.
+        AssertNextArrivalAfter(match, 1f);
+        Assert.Equal(20, HoneyOf(match));
+        AssertNextArrivalAfter(match, 3f);
         Assert.Equal(16, HoneyOf(match));
     }
 
@@ -80,7 +94,7 @@ public sealed class PaidArrivalTests
         TestKeepers.Put(match, TestKeepers.Press, 13, 10);
         TestMatches.RunTicks(match, 1);
 
-        PaidArrivalView paid = new(new GoodAmount(TestKeepers.Honey, 4), 0.5f, IsOn: true, IsPaid: true);
+        PaidArrivalView paid = new(new GoodAmount(TestKeepers.Honey, 4), 0.5f, LeastTimeLeft: 0.25f, IsOn: true, IsPaid: true);
         foreach (Viewer viewer in new[] { Viewer.Of(SideId.Cyan), Viewer.Of(ally), Viewer.Spectator })
         {
             Assert.Equal(paid, PaidOf(match, den, viewer));

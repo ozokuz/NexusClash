@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 74;
+    public const int Current = 75;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -72,5 +72,6 @@ public static class SimulationVersion
         "72: nothing can hit Dame Vexarra while she flies, and a Bot's Skitch collects taxes once enough buildings pay them (#89)",
         "73: Bots keep hunting a thief whose first hunters died; Workers arrive more slowly at the Blackquill's HQ, Hookblades strike harder but less often, and their Bot builds its Boarding School last (#117)",
         "74: a building that a landing Hero destroys explodes in the same tick, not the next (#108)",
+        "75: a Hoard level takes 160 Goods, Audit rounds to the nearest Good, Neighbours save a building at most half of all damage, and nothing is paid for an arrival that is nearly there (#89)",
     ];
 }
