@@ -88,7 +88,7 @@ public sealed partial class Match
 
         LocalStores stores = _stores!;
         bool isPaused = IsStormOn || IsBellOn(deal.Driver) || IsBellOn(deal.Host) || (_buildingsById.TryGetValue(deal.Place, out BuildingState? place) && place.IsShut);
-        if (!isPaused && !IsOpenForGoods(deal.Place) && !TryFindOtherPlace(deal))
+        if (!isPaused && !IsOpenForDeals(deal.Place) && !TryFindOtherPlace(deal))
         {
             CallOff(book, deal, DealEnd.PlaceLost, deal.Host);
             return;

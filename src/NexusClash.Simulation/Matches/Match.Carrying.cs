@@ -457,6 +457,9 @@ public sealed partial class Match
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.IsShut
         && (!state.Conditions.IsBroken || _stores?.At(building)?.Depot == null);
 
+    /// <summary>True for one that Goods of a deal can go to: a broken one is open only for what mends it.</summary>
+    private bool IsOpenForDeals(EntityId building) => IsOpenForGoods(building) && _buildingsById[building].IsOperational;
+
     /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one, and leaves a Depot the room it keeps for other Goods. A hauler passes over those that haulers found no way to.</summary>
     private EntityId NearestTakerOf(LocalStores stores, UnitState unit, DefinitionId good, EntityId from = default)
     {
