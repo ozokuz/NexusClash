@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Links/TrenchVisual.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BuriedPipe/trench_straight.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BuriedPipe/trench_turn.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BuriedPipe/trench_end.glb" id="4"]
+
+[node name="TrenchVisual" type="Node3D"]
+script = ExtResource("1")
+_straight = ExtResource("2")
+_turn = ExtResource("3")
+_end = ExtResource("4")

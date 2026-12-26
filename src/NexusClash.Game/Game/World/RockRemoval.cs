@@ -43,7 +43,10 @@ public sealed partial class RockRemoval : Node
             {
                 bool stands = !view.GoneRocks.Contains(number);
                 rock.Visible = stands;
-                rock.GetNode<CollisionShape3D>("HitBody/Shape").Disabled = !stands;
+                foreach (CollisionShape3D shape in rock.GetChildren().OfType<StaticBody3D>().SelectMany(body => body.GetChildren().OfType<CollisionShape3D>()))
+                {
+                    shape.Disabled = !stands;
+                }
             }
         }
 

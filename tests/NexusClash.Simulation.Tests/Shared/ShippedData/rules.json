@@ -1665,42 +1665,6 @@
       "Modes": ["long_combined"]
     },
     {
-      "Id": "everburning_furnace_coal",
-      "Factory": "everburning_furnace",
-      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
-      "Inputs": { "ore": 4, "stone": 2, "coal": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "coal",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "everburning_furnace_gas",
-      "Factory": "everburning_furnace",
-      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
-      "Inputs": { "ore": 4, "stone": 2, "gas": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "gas",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "everburning_furnace_sulphur",
-      "Factory": "everburning_furnace",
-      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
-      "Inputs": { "ore": 4, "stone": 2, "sulphur": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "sulphur",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "everburning_furnace_wood",
-      "Factory": "everburning_furnace",
-      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
-      "Inputs": { "ore": 4, "stone": 2, "wood": 2 },
-      "CycleSeconds": 6,
-      "Fuel": "wood",
-      "Modes": ["long_combined"]
-    },
-    {
       "Id": "smelter_vent",
       "Factory": "smelter",
       "Outputs": { "metal": 2, "slag": 1 },
@@ -2343,6 +2307,42 @@
       "CycleSeconds": 30,
       "BlastRadius": 4.5,
       "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_coal",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_gas",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_sulphur",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_wood",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
       "Modes": ["long_combined"]
     }
   ],

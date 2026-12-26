@@ -137,7 +137,7 @@ public sealed partial class Match
     /// <summary>Where a balloon is: over its line while it flies, at its mast else.</summary>
     internal Vector3 PlaceOf(GoodsLink link)
     {
-        Vector3 at = Vector3.Lerp(_buildingsById[link.A].Position, _buildingsById[link.B].Position, ShareOf(link));
+        var at = Vector3.Lerp(_buildingsById[link.A].Position, _buildingsById[link.B].Position, ShareOf(link));
         return link.IsMoving ? at with { Y = at.Y + BalloonHeight } : at;
     }
 
@@ -326,10 +326,10 @@ public sealed partial class Match
         _stores?.Join(link.A, link.B, isJoined: false);
     }
 
-    /// <summary>Once a second, an end that is nothing without the other goes when that has: the foot of a hoist with its crane and the other way round, and a dead pipe.</summary>
+    /// <summary>Once a second, an end that is nothing without the other goes when that has: the foot of a hoist with its crane and the other way round, and a dead pipe. Where Goods lie nowhere in particular there are no links, and an end is a building like any other.</summary>
     private void TickLinkEnd(BuildingState building, LinkRecord rule)
     {
-        if ((_tick + building.Id.Value) % TickRate.TicksPerSecond == 0 && building.IsAlive && rule.Kind == LinkKind.Hoist && LinkAt(building.Id) == null)
+        if ((_tick + building.Id.Value) % TickRate.TicksPerSecond == 0 && building.IsAlive && rule.Kind == LinkKind.Hoist && _stores != null && LinkAt(building.Id) == null)
         {
             Remove(building);
         }

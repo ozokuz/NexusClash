@@ -36,7 +36,8 @@ internal static class ResearchScreenStaging
         _staged?.Dispose();
         _staged = shotId is HallShot or ShippedShot ? null : new StagedTechnologies(withOwn: shotId == FactionTreeShot);
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed, Factions = [new("elarans"), new("clankers")] };
-        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
+        // With rocks and Cliffs, or what is for those isn't in the tree.
+        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ObstacleDensity = 70, ElevationLevels = 1, ElevationCoverage = 40 } });
     }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)

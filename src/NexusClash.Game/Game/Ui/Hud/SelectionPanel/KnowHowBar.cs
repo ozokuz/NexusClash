@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
@@ -16,7 +17,7 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
 /// What research lets the player do with a building, authored in know_how_bar.tscn: whom it shares a crew with, what lies on its shelf, the lock of a wheel, the pressure of a boiler, the
-/// bell for a Rush Order, and the name of the Master's. Whoever sees a building reads how it works; only its player has the controls.
+/// bell for a Rush Order, the name of the Master's, where a balloon flies to and what a pipe is for. Whoever sees a building reads how it works; only its player has the controls.
 /// </summary>
 public sealed partial class KnowHowBar : VBoxContainer
 {
@@ -24,6 +25,7 @@ public sealed partial class KnowHowBar : VBoxContainer
 
     [Export] private Label _status = null!;
     [Export] private Control _crewRow = null!;
+    [Export] private Label _crewTitle = null!;
     [Export] private OptionButton _partner = null!;
     [Export] private MenuButton _shelf = null!;
     [Export] private Control _buttons = null!;
@@ -53,13 +55,15 @@ public sealed partial class KnowHowBar : VBoxContainer
     {
         UiKit.AddTooltip(_partner, () => new TooltipContent
         {
-            Title = "Share a crew",
-            Body = "One crew serves both and walks to where there are Goods to work on. Only one of the two works at a time.",
+            Title = LinkRule == null ? "Share a crew" : "Where the balloon flies",
+            Body = LinkRule == null ? "One crew serves both and walks to where there are Goods to work on. Only one of the two works at a time."
+                : "One balloon goes to and fro between two Masts. A Mast that is joined to another one leaves that when you pick it.",
         });
         UiKit.AddTooltip(_shelf, () => new TooltipContent
         {
-            Title = "Goods on the shelf",
-            Body = "Haulers fill it with the Goods you pick, and take away what you no longer want there.",
+            Title = LinkRule?.Kind == LinkKind.Pipe ? "What flows through it" : "Goods on the shelf",
+            Body = LinkRule?.Kind == LinkKind.Pipe ? "One Good for as long as the pipe lies: it can't be changed later." : LinkRule != null
+                ? "Haulers bring the Goods you pick, and they go over to where there are fewer. Both ends hold the same ones." : "Haulers fill it with the Goods you pick, and take away what you no longer want there.",
         });
         UiKit.AddTooltip(_lockButton, () => new TooltipContent
         {
@@ -92,18 +96,36 @@ public sealed partial class KnowHowBar : VBoxContainer
     public void Refresh(BuildingView building, MatchController? match, bool controls)
     {
         (_building, _match) = (building, match);
-        string status = building.IsRemembered ? string.Empty : KnowHowText.Of(building, match);
+        string status = building.IsRemembered ? string.Empty : string.Join("\n", new[] { KnowHowText.Of(building, match), LinkText.Of(building, match) }.Where(text => text.Length > 0));
         UiKit.SetActive(_status, status.Length > 0);
         UiKit.SetText(_status, status);
         BuildingRecord? record = controls && !building.IsRemembered ? match?.Definitions?.GetBuilding(building.Definition) : null;
         bool isFinished = building.IsUnderConstruction != true;
 
-        FindPartners(record != null && isFinished ? Rule<ShareCrews>() : null);
+        if (record != null && isFinished && LinkRule is { Kind: LinkKind.Balloon } balloon)
+        {
+            FindMasts(balloon);
+        }
+        else
+        {
+            FindPartners(record != null && isFinished ? Rule<ShareCrews>() : null);
+        }
+
         UiKit.SetActive(_crewRow, _partners.Count > 0);
         ShowPartners();
         ShelfRecord? shelf = isFinished ? record?.Shelf : null;
-        UiKit.SetActive(_shelf, shelf != null);
-        ShowShelf(shelf);
+        LinkDetail? pipe = record != null && LinkRule?.Kind == LinkKind.Pipe ? LinkEnds.At(match, building)?.Detail : null;
+        bool isChoice = pipe is { Good: null, Choices.Count: > 0 };
+        UiKit.SetActive(_shelf, shelf != null || isChoice);
+        if (isChoice)
+        {
+            ListGoods(pipe!.Choices);
+            _shelf.Text = "Pick what flows through it";
+        }
+        else
+        {
+            ShowShelf(shelf);
+        }
 
         DriveRecord? drive = isFinished ? record?.Power?.Drive : null;
         UiKit.SetActive(_lockButton, drive?.Runaway != null);
@@ -144,6 +166,9 @@ public sealed partial class KnowHowBar : VBoxContainer
     /// <summary>Connected to the sign of the Master's.</summary>
     public void OnMasterPressed() => Give(building => MatchOrder.NameMaster(building.Side, building.Id, !IsMasters));
 
+    /// <summary>How what goes between it and another end works; null for a building that is no end of a link.</summary>
+    private LinkRecord? LinkRule => _building is BuildingView building ? _match?.Definitions?.GetBuilding(building.Definition).KnowHow?.Link : null;
+
     private bool IsMasters => _building?.KnowHow?.MasterPercent != null;
     private bool IsLocked => _building?.KnowHow?.IsLocked == true;
     private bool WantsRed => _building?.KnowHow?.Pressure?.WantsRed == true;
@@ -169,23 +194,43 @@ public sealed partial class KnowHowBar : VBoxContainer
                 .OrderBy(each => Gap(here, each)).ThenBy(each => each.Id.Value).Select(each => each.Id));
         }
 
-        if (!found.SequenceEqual(_partners) && !_partner.GetPopup().Visible)
+        Offer(found, "Crew", "Its own crew", "With");
+    }
+
+    /// <summary>The Masts of its player that a balloon could fly to from here, the nearest first.</summary>
+    private void FindMasts(LinkRecord rule)
+    {
+        BuildingView here = _building!;
+        Offer([.. _match!.LastView!.Buildings
+            .Where(each => each.Id != here.Id && each.Side == here.Side && each.Definition == here.Definition && each.IsUnderConstruction != true && Apart(here, each) <= rule.Longest)
+            .OrderBy(each => Apart(here, each)).ThenBy(each => each.Id.Value).Select(each => each.Id)], "Flies", "Nowhere", "To");
+
+        static float Apart(BuildingView a, BuildingView b) => new Vector2(a.Position.X - b.Position.X, a.Position.Z - b.Position.Z).Length();
+    }
+
+    private void Offer(List<EntityId> found, string title, string none, string with)
+    {
+        if ((!found.SequenceEqual(_partners) || _crewTitle.Text != title) && !_partner.GetPopup().Visible)
         {
+            _crewTitle.Text = title;
             _partners.Clear();
             _partners.AddRange(found);
             _partner.Clear();
-            _partner.AddItem("Its own crew");
+            _partner.AddItem(none);
             foreach (EntityId id in _partners)
             {
                 _match!.LastView!.TryGetBuilding(id, out BuildingView each);
-                _partner.AddItem($"With the {_match.Config.Buildings.GetDisplayName(each.Definition)}, {LineRow.Whereabouts(_building!, each)}");
+                _partner.AddItem($"{with} the {_match.Config.Buildings.GetDisplayName(each.Definition)}, {LineRow.Whereabouts(_building!, each)}");
             }
         }
     }
 
     private void ShowPartners()
     {
-        int chosen = _building?.KnowHow is { Partner.IsNone: false } now ? _partners.IndexOf(now.Partner) + 1 : 0;
+        EntityId now = _building == null ? EntityId.None
+            : LinkRule == null ? _building.KnowHow?.Partner ?? EntityId.None
+            : LinkEnds.At(_match, _building)?.Detail is LinkDetail link ? (link.A == _building.Id ? link.B : link.A) : EntityId.None;
+        int chosen = now.IsNone ? 0 : _partners.IndexOf(now) + 1;
         if (_partner.ItemCount > 0 && _partner.Selected != chosen && !_partner.GetPopup().Visible)
         {
             _partner.Selected = chosen;
@@ -199,20 +244,8 @@ public sealed partial class KnowHowBar : VBoxContainer
             return;
         }
 
+        ListGoods(_match.Config.Goods.All);
         PopupMenu menu = _shelf.GetPopup();
-        MatchGoods goods = _match.Config.Goods;
-        if (!_goods.SequenceEqual(goods.All))
-        {
-            _goods.Clear();
-            _goods.AddRange(goods.All);
-            menu.Clear();
-            foreach (DefinitionId good in _goods)
-            {
-                menu.AddIconCheckItem(goods.GetIcon(good), goods.GetDisplayName(good));
-                menu.SetItemIconMaxWidth(menu.ItemCount - 1, IconWidth);
-            }
-        }
-
         int chosen = 0;
         for (int i = 0; i < _goods.Count; i++)
         {
@@ -222,6 +255,25 @@ public sealed partial class KnowHowBar : VBoxContainer
         }
 
         _shelf.Text = chosen == 0 ? "Pick Goods for its shelf" : $"Goods on its shelf: {chosen} of {shelf.Goods}";
+    }
+
+    private void ListGoods(IReadOnlyList<DefinitionId> offered)
+    {
+        if (_goods.SequenceEqual(offered))
+        {
+            return;
+        }
+
+        PopupMenu menu = _shelf.GetPopup();
+        MatchGoods goods = _match!.Config.Goods;
+        _goods.Clear();
+        _goods.AddRange(offered);
+        menu.Clear();
+        foreach (DefinitionId good in _goods)
+        {
+            menu.AddIconCheckItem(goods.GetIcon(good), goods.GetDisplayName(good));
+            menu.SetItemIconMaxWidth(menu.ItemCount - 1, IconWidth);
+        }
     }
 
     private bool MakesThings(BuildingView building) => !building.IsRemembered && building.IsUnderConstruction != true && _match?.Definitions?.GetBuilding(building.Definition) is { } record

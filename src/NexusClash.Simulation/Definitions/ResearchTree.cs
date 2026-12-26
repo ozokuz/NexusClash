@@ -113,7 +113,6 @@ public sealed class ResearchTree
     /// <summary>What a Side needs to know before <paramref name="number"/>, with Swaps in place of what they replace. One that isn't <paramref name="shown"/> to it asks for nothing, or what needs it could never be reached.</summary>
     public TechnologySet NeedsOf(int number, TechnologySet shown) => _needs[number].And(shown);
 
-    /// <summary>Those that could do something for a Side with what is in <paramref name="match"/>, whose only Faction is its own. No other is ever shown to it.</summary>
     /// <summary>All that <paramref name="known"/> do, in the order of the tree.</summary>
     public IEnumerable<CardEffect> EffectsOf(TechnologySet known)
     {
@@ -126,6 +125,7 @@ public sealed class ResearchTree
         }
     }
 
+    /// <summary>Those that could do something for a Side with what is in <paramref name="match"/>, whose only Faction is its own. No other is ever shown to it.</summary>
     internal TechnologySet UsefulIn(MatchFacts match)
     {
         TechnologySet useful = default;

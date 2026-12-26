@@ -133,7 +133,13 @@ public sealed partial class Building
 
         if (stores.Count > 0 || GoodsPallets != null)
         {
-            GoodsPallets ??= GoodsPallets.Create(this);
+            if (GoodsPallets == null)
+            {
+                GoodsPallets = GoodsPallets.Create(this);
+                // Before the front of a crane there is only air.
+                GoodsPallets.RotationDegrees = Definition?.KnowHow?.Link is { Foot.Length: > 0 } ? new Vector3(0f, 180f, 0f) : Vector3.Zero;
+            }
+
             if (!GoodsPallets.IsShowing(stores))
             {
                 GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);

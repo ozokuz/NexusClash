@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
@@ -50,7 +51,7 @@ public sealed class ResearchHudTests
     public async Task AWholeTreeWithAFactionsOwnFitsTheScreenWithoutCuttingAName()
     {
         _staged = new StagedTechnologies(withOwn: true);
-        Begin();
+        Begin(withRocksAndCliffs: true);
         Screen.Open();
         await Frames();
 
@@ -129,7 +130,7 @@ public sealed class ResearchHudTests
     public void AForkAsksBeforeItClosesTheOtherWay()
     {
         _staged = new StagedTechnologies();
-        Begin();
+        Begin(withRocksAndCliffs: true);
         AddHall();
         MatchStaging.SetTier(_match, SideId.Cyan, 2);
         _match.RunTicks(1);
@@ -237,9 +238,12 @@ public sealed class ResearchHudTests
 
     private string QueueText => Screen.NowText.Split("Next: ").Last();
 
-    private void Begin()
+    /// <summary>With <paramref name="withRocksAndCliffs"/> the whole tree is shown: what is for those isn't in it on a Map without any.</summary>
+    private void Begin(bool withRocksAndCliffs = false)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [_elarans, _clankers] }, new DefinitionId("long_combined")));
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [_elarans, _clankers] }, new DefinitionId("long_combined"));
+        MapSettings map = settings.Fit(settings.Map);
+        SceneRoutes.UseMatchSettings(settings with { Map = withRocksAndCliffs ? map with { ObstacleDensity = 70, ElevationLevels = 1, ElevationCoverage = 40 } : map });
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);

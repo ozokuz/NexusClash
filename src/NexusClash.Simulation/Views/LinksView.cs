@@ -23,6 +23,7 @@ public sealed record LinkView(EntityId Id, SideId Side, LinkKind Kind, Vector3 F
     public LinkDetail? Detail { get; init; }
 }
 
+/// <summary>What the Team of a link knows of it besides: which buildings it joins, what a pipe is for, and what it brought.</summary>
 /// <param name="Good">What a pipe is for; null for one that nobody chose a Good for, and for what carries anything.</param>
 /// <param name="ToA">What came to the older end in the last whole cycle, or since the start in the first.</param>
 public sealed record LinkDetail(EntityId A, EntityId B, DefinitionId? Good, int ToA, int ToB)

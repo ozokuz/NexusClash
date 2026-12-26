@@ -31,7 +31,7 @@ public static partial class Observer
             bool flies = link is { Kind: LinkKind.Balloon, IsMoving: true };
             Vector3? inAir = flies ? match.PlaceOf(link) : null;
             // Of a rival's balloon only the heading shows, not where it comes from.
-            Vector3 heading = Vector3.Normalize(link.IsAtB ? from - to : to - from);
+            var heading = Vector3.Normalize(link.IsAtB ? from - to : to - from);
             (Vector3 From, Vector3 To) ends = isTeam || !flies ? (from, to) : (inAir!.Value - heading, inAir.Value + heading);
             LinkRecord rule = match.LinkRuleOf(link);
             links.Add(new LinkView(link.Id, link.Side, link.Kind, ends.From, ends.To, isTeam || !flies ? match.ShareOf(link) : 0.5f, link.Load, Shown(trouble, isTeam), SecondsLeft(match, link, trouble))

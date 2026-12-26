@@ -19,6 +19,15 @@ public sealed class EverburningFurnaceTests
     private static readonly DefinitionId _furnace = new("everburning_furnace");
     private static readonly DefinitionId _coal = new("coal");
 
+    /// <summary>A Faction that smelts in a building of its own gets it all the same: it is no other Smelter.</summary>
+    [Fact]
+    public void AFactionWithItsOwnSmelterMayBuildIt()
+    {
+        Match match = TestColonies.Begin(ShippedElarans.Id);
+        Assert.False(match.FactionOf(SideId.Cyan).CanPlace(new DefinitionId("metal_factory")));
+        Assert.True(match.FactionOf(SideId.Cyan).CanPlace(new DefinitionId("everburning_furnace")));
+    }
+
     /// <summary>One batch makes all three. Without Ore the fire waits as long as there is fuel; without fuel it cracks, unless some comes in time.</summary>
     [Fact]
     public void WithoutFuelItCracksAndIsLost()

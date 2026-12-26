@@ -1375,6 +1375,22 @@ _Avoid_: Quality, masterpiece, expert
 A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
 _Avoid_: Depot, outpost, relay
 
+**Link**:
+What brings **Goods** from one end to the other without a road and without anybody who walks: a **Hoist**, a **Balloon** or a **Pipe**. The two ends of a Hoist or a Balloon have **shelves** with the same Goods, and a load goes from the fuller one to the emptier one.
+_Avoid_: Line (that is a route for **Carts**), connection, conveyor
+
+**Hoist**:
+A crane at the edge of a Cliff with a landing at its foot, which is built and falls with it. It lifts and lowers **Goods** between two **Elevation levels**.
+_Avoid_: Lift, elevator, crane
+
+**Balloon**:
+What flies between two **Masts** with a few **Goods** below it. It stays down from the **Omen** to the end of the **Storm**. In the air anyone with a ranged weapon can shoot it down, and its load falls to the ground there.
+_Avoid_: Airship, blimp, zeppelin
+
+**Pipe**:
+A **Link** under the ground between two buildings, for one **Good** that flows, for ever. Its trench is open for all to see while it is dug; after that rivals see only its two ends.
+_Avoid_: Tunnel, conduit
+
 **Track**:
 A way for **Carts** over open ground that costs nothing and is there at once. It is the slowest kind of **Road**, grows over when nobody uses it, and holds every Cart on it fast from a **Storm** until the ground is dry.
 _Avoid_: Dirt road, path, trail

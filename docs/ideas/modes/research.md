@@ -372,9 +372,9 @@ Forty steps to the left there is a perfectly good Ramp. Nobody has the time.
 - **Tier:** II
 - **Needs:** Rough Tracks
 - **Instead of:** None
-- **Does:** adds a crane at the edge of a Cliff. It lifts and lowers Goods between two Elevation levels, straight up. Units still walk around.
+- **Does:** adds a crane at the edge of a Cliff. It lifts and lowers up to three Goods you choose between two Elevation levels, straight up, from where there is more to where there is less. It comes with a landing at the foot of the Cliff, and both have a shelf that haulers serve on their own level. Units still walk around.
 - **Breakthrough:** build on two Elevation levels and join them with a road.
-- **The choice:** the crane stands at the edge, where it can be seen and shot from below. On a flat Map, spend your Knowledge on something else. There is no shame in it.
+- **The choice:** the crane stands at the edge, where it can be seen and shot from below. With either end, both are gone. On a flat Map, spend your Knowledge on something else. There is no shame in it.
 
 ### Cargo Balloons
 
@@ -385,9 +385,9 @@ Roads are a habit.
 - **Tier:** III
 - **Needs:** Cliff Hoists
 - **Instead of:** Buried Pipes
-- **Does:** build two **Masts** anywhere, and a balloon carries any Goods between them in a straight line, over Cliffs, water and enemies. Moving a Mast is cheap, so the line can follow your army.
-- **Breakthrough:** deliver Goods to a place that no road reaches.
-- **The choice:** it carries little at a time, and stays on the ground from Omen to the end of the Storm. Anything that shoots can bring it down, and the crate lands at the feet of whoever shot it.
+- **Does:** build two **Masts** up to 70 metres apart, and a balloon carries up to three Goods you choose between them in a straight line, over Cliffs, water and enemies. A Mast is cheap, and you can tie a balloon to another one at any time, so the line can follow your army.
+- **Breakthrough:** bring 40 Goods to Depots, Granaries or Waystations that no road reaches.
+- **The choice:** it carries little at a time, and stays on the ground from Omen to the end of the Storm. Anything that shoots can bring it down, and the crate lands right below it, for whoever is there first. The next balloon takes a minute to sew.
 
 ### Buried Pipes
 
@@ -398,9 +398,9 @@ You can't rob what you can't find.
 - **Tier:** III
 - **Needs:** Blasting Powder
 - **Instead of:** Cargo Balloons
-- **Does:** lets you lay a pipe under the ground between two buildings. It moves one Good that flows: Water, Gas, Mana or Grain. No Storm, robber or traffic can touch it, and rivals can't see it.
+- **Does:** lets you lay a pipe under the ground between two buildings. It moves one Good that flows: Water, Gas, Mana or Grain. Between two stores it evens out what they have. No Storm, robber or traffic can touch it, and rivals can't see it.
 - **Breakthrough:** have one building use 30 of the same Good that flows, all of it carried in by hand.
-- **The choice:** one Good, one line, for ever. The trench is open and visible while you dig, for minutes. If the building at one end falls, the line is dead. It does nothing for Ore or Steel.
+- **The choice:** one Good, one line, for ever. The trench is open and visible while you dig, four seconds for each metre. Rivals who find one of the ends know what to break. If the building at one end falls, the line is dead. It does nothing for Ore or Steel.
 
 ### Common Store
 

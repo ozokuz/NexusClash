@@ -51,7 +51,7 @@ public static partial class MatchViewCodec
 
     private static ValueList<LinkView> ReadLinks(PacketReader reader)
     {
-        LinkView[] links = new LinkView[reader.ReadCount()];
+        var links = new LinkView[reader.ReadCount()];
         for (int i = 0; i < links.Length; i++)
         {
             LinkView link = new(
@@ -79,7 +79,7 @@ public static partial class MatchViewCodec
     private static LinkDetail ReadLinkDetail(PacketReader reader)
     {
         LinkDetail detail = new(reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadOptionalDefinitionId(), (int)reader.ReadCompact(), (int)reader.ReadCompact());
-        DefinitionId[] choices = new DefinitionId[reader.ReadCount()];
+        var choices = new DefinitionId[reader.ReadCount()];
         for (int i = 0; i < choices.Length; i++)
         {
             choices[i] = reader.ReadDefinitionId();
