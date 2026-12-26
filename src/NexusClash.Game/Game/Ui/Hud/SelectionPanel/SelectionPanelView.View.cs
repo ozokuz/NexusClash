@@ -220,7 +220,7 @@ public sealed partial class SelectionPanelView
         string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : "Operational";
         if (definition is { IsTurret: true })
         {
-            string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
+            string weapon = $"Damage {_match?.Definitions?.GetBuilding(building.Definition).WeaponDamage ?? definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
             string status = detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config, hasTray: building.Stores.Count > 0)}\n{weapon}" : weapon;
             UiKit.SetText(_detailsText, WithLine(status, housing));
         }
@@ -282,17 +282,18 @@ public sealed partial class SelectionPanelView
         DefinitionId? weaponGood = _match?.Definitions?.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
         string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood), _match?.Config);
-        if (combat && !string.IsNullOrEmpty(stop))
+        if (detail.CanRearm && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
         }
 
-        if (combat)
+        if (detail.CanRearm)
         {
             activity = $"{activity}\n{(detail.AutoRearm ? "Auto-rearm on" : "Auto-rearm off")}";
         }
 
         UiKit.SetText(_detailsText, activity);
+        AddDetailsLine(SupplyText.Of(detail));
         AddDetailsLine(OnFootText(unit));
         AddDetailsLine(ScentText(unit));
         AddDetailsLine(InformantsText(unit));
@@ -326,6 +327,7 @@ public sealed partial class SelectionPanelView
         int total = units.Count;
         UiKit.SetText(_titleText, total == 1 ? "1 Unit" : $"{total} Units");
         UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
+        AddDetailsLine(SupplyText.Of(units));
         foreach (UnitCountTile group in _groups.Values)
         {
             SetGroup(group, units.Count(unit => unit.Definition == group.Type));

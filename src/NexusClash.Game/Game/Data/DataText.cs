@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Godot;
@@ -13,10 +14,14 @@ namespace NexusClash.Data;
 public static partial class DataText
 {
     /// <summary>The <paramref name="text"/> with its numbers; a name that <paramref name="source"/> doesn't have stays as written.</summary>
-    public static string Fill(string text, GodotObject source) => Placeholder().Replace(text, match =>
+    /// <param name="text">The authored text.</param>
+    /// <param name="source">The Resource it describes.</param>
+    /// <param name="asPlayed">What a number, by the last part of its name, comes to in the match on screen; null for the numbers as authored. Shares and factors stay as they are.</param>
+    public static string Fill(string text, GodotObject source, Func<string, double, double>? asPlayed = null) => Placeholder().Replace(text, match =>
     {
         Variant value = source;
-        foreach (string step in match.Groups["path"].Value.Split('.'))
+        string[] steps = match.Groups["path"].Value.Split('.');
+        foreach (string step in steps)
         {
             value = Step(value, step);
         }
@@ -32,7 +37,7 @@ public static partial class DataText
             "%" => Percent(Mathf.Abs(number - 1.0)),
             "share" => Percent(number),
             "permille" => Percent(number / 1000.0),
-            _ => number.ToString("0.##", CultureInfo.InvariantCulture),
+            _ => (asPlayed?.Invoke(steps[^1], number) ?? number).ToString("0.##", CultureInfo.InvariantCulture),
         };
     });
 

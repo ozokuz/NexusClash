@@ -157,10 +157,15 @@ public sealed partial class MatchConfig
 
     /// <summary>
     /// The name of the building where <paramref name="side"/>'s Units whose weapon fires
-    /// <paramref name="weaponGood"/> Rearm; null when its Faction has none.
+    /// <paramref name="weaponGood"/> Rearm; null when its Faction has none. Where Units fill Packs any building with the Good does, so it names no single one.
     /// </summary>
     public string? GetRearmBuildingName(SideId side, DefinitionId? weaponGood)
     {
+        if (FindMode(PlayedMode)?.Supply != null && (weaponGood ?? FactionOf(side).Food?.Good) is { } needed)
+        {
+            return $"{Goods.GetDisplayName(needed)} store";
+        }
+
         if (weaponGood is not { } good)
         {
             return null;
