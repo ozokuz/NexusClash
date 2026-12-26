@@ -290,6 +290,11 @@ public sealed partial class Match
             List<UnitState> waiting = [];
             foreach (UnitState unit in _units)
             {
+                if (unit.Side == side && unit.NeedTrip is { Crew.IsNone: false } trip && Flees(unit))
+                {
+                    EndNeedTrip(unit, trip); // It has a place inside with its crew.
+                }
+
                 if (unit.Side == side && unit.IsAlive && unit.Air is not { IsAway: true } && !IsOnWayToBed(unit) && MindsStorm(unit)
                     && (unit.Refuge is { Building.IsNone: true } || Flees(unit) || (own.IsBellOn && (own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))))
                 {
