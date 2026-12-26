@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
@@ -95,6 +96,13 @@ public static partial class MatchViewCodec
 
             writer.Write(card.UsesLeft);
             writer.Write(card.Hidden);
+            writer.WriteOptional(card.Named);
+            writer.Write(card.SecondsToNaming);
+            writer.WriteCount(card.Chosen.Count);
+            foreach (EntityId building in card.Chosen)
+            {
+                writer.Write(building);
+            }
             writer.Write(card.IsAfter);
         }
     }
@@ -113,11 +121,25 @@ public static partial class MatchViewCodec
             {
                 UsesLeft = reader.ReadInt32(),
                 Hidden = reader.ReadInt32(),
+                Named = reader.ReadOptionalDefinitionId(),
+                SecondsToNaming = reader.ReadSingle(),
+                Chosen = ReadEntityIds(reader),
                 IsAfter = reader.ReadBool(),
             };
         }
 
         return [.. cards];
+    }
+
+    private static ValueList<EntityId> ReadEntityIds(PacketReader reader)
+    {
+        var ids = new EntityId[reader.ReadCount()];
+        for (int i = 0; i < ids.Length; i++)
+        {
+            ids[i] = reader.ReadEntityId();
+        }
+
+        return [.. ids];
     }
 
     private static void WriteGround(PacketWriter writer, Vector3? ground)

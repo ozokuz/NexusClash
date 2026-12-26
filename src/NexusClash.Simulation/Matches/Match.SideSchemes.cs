@@ -12,8 +12,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>The card that stops all work in <paramref name="building"/> now; null when none does.</summary>
-    internal CardInPlay? StopOn(BuildingState building) => CardOn<StopWork>(building);
+    /// <summary>The card that stops all work in <paramref name="building"/> now; null when none does, and for one that runs without the people such a card stops.</summary>
+    internal CardInPlay? StopOn(BuildingState building) => CardOn<StopWork>(building) is CardInPlay stop && !RunsByItself(building) ? stop : null;
 
     /// <summary>How fast <paramref name="building"/> works under the cards on it, on its Side and on the whole world, as a share of its own speed. Several are multiplied.</summary>
     private float CardFactorOf(BuildingState building)

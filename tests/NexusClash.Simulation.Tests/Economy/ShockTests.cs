@@ -174,6 +174,24 @@ public sealed class ShockTests
         Assert.Equal([typeof(ShockAnnounced), typeof(ForecastRead)], TestDeals.Seen(match, SideId.Cyan).Market!.Ticker.Select(news => news.GetType()));
     }
 
+    /// <summary>A card that lets a Side hear the news early does so for the forecast too, and tells nobody else.</summary>
+    [Fact]
+    public void AHeadStartOnTheNewsIsOneOnTheForecastToo()
+    {
+        const int HeadStart = 6;
+        Match match = TestShocks.OnFlatGround(patents: TestPatents.Patents(TestPatents.Card(TestPatents.First, new HearNewsEarly(HeadStart))) with { Lots = [new LotRecord(1000, LotKind.Patent)] });
+        match.GivePatent(TestPatents.First, SideId.Cyan);
+        TestShocks.RunTo(match, AnnouncedAt - HeadStart - 1);
+        Assert.Null(ForecastOf(match, SideId.Cyan));
+
+        TestShocks.RunTo(match, AnnouncedAt - HeadStart + 1);
+        Assert.Equal(TestShocks.Notice + HeadStart - 1, ForecastOf(match, SideId.Cyan)!.HitsInSeconds, 0.1f);
+        Assert.Null(ForecastOf(match, SideId.Orange));
+
+        TestShocks.RunTo(match, AnnouncedAt + 1);
+        Assert.NotNull(ForecastOf(match, SideId.Orange));
+    }
+
     /// <summary>The Bell rings after 300 s. The last shock before it would be at 280 s; those at 220 s and before leave the prices a minute to come back.</summary>
     [Fact]
     public void NoShockComesSoLateThatItIsStillFeltAtTheClosingBell()

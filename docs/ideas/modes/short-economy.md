@@ -606,9 +606,9 @@ Goods travel by pipe. Please don't post the cat.
 
 Every building has hinges now.
 
-- **Does:** you can move a whole building with its Claim in 20 seconds. It keeps its size and its recipe, and you pay nothing.
+- **Does:** you can move a whole building with its Claim in 20 seconds. It keeps its size and its recipe, and you pay nothing. Everybody sees that it is folded, but not where it goes. Only buildings that use a Claim have hinges, and the new place may not overlap the old one.
 - **Worth it when:** Deposits run out early, or a shock will close one part of the Map.
-- **Rival's answer:** fill the good spots with stakes. A folded building that finds no place unfolds where it was, 20 seconds later.
+- **Rival's answer:** fill the good spots with stakes. A folded building that finds no place unfolds where it was, 20 seconds later. It waits up to 20 seconds more for people who stand in the way.
 
 ### Deep Drill
 
@@ -626,7 +626,7 @@ There is always a little more, if you are rude to the ground.
 
 You know it one minute before the others do.
 
-- **Does:** you see every Trader, forecast, contract and Map event 60 seconds early.
+- **Does:** you see every Trader, forecast and Map event, and the next contract, 60 seconds early. With a Weather Vane you see a forecast earlier by both.
 - **Worth it when:** you have free hands and free Credits. It gives you no Goods. It gives you a head start.
 - **Rival's answer:** watch their Workers. If four of them leave for an empty landing, follow with five.
 
@@ -636,7 +636,7 @@ You know it one minute before the others do.
 
 The recipe says Coal. It doesn't say it has to be Coal.
 
-- **Does:** once a minute you name one Raw resource that may replace any other Raw resource in all your recipes.
+- **Does:** once a minute you name one Raw resource. It replaces any other Raw resource that a recipe of yours is short of, piece for piece.
 - **Worth it when:** somebody tries to empty shelves. It is the best answer to a corner, and makes your contracts nearly safe.
 - **Rival's answer:** attack the second step. It doesn't work for Metal, Glass, Planks or anything that was made.
 
@@ -656,7 +656,7 @@ The Debt is written down twice, once on each side, and so it is gone.
 
 The Exchange gets your paperwork half a minute late.
 
-- **Does:** when you sell, the price moves 30 seconds later. You can sell 20 at the top price.
+- **Does:** when you sell what you made, the price moves 30 seconds later. You can sell 20 at the top price. What you bought, or got from somebody, sells as always.
 - **Worth it when:** you make large lots of something dear, such as Instruments or Engines.
 - **Rival's answer:** the ticker still shows the sale. When "unknown sells 20 Instruments" and the price doesn't move, sell yours at once. In half a minute it falls for everybody.
 
@@ -666,7 +666,7 @@ The Exchange gets your paperwork half a minute late.
 
 What is yours is ours, as far as the bricks are concerned.
 
-- **Does:** rivals' buildings count as good neighbours for you, and their chimneys no longer bother you.
+- **Does:** rivals' buildings count as good neighbours for you, and their chimneys no longer bother you. Your own still do.
 - **Worth it when:** the Map is crowded and two rivals have already built what you need.
 - **Rival's answer:** switch recipe. It takes them 40 seconds, and you built a whole block around that wall.
 
@@ -676,7 +676,7 @@ What is yours is ours, as far as the bricks are concerned.
 
 You put your name on a Good, and now it is a brand.
 
-- **Does:** choose one Good, once. When a rival sells it on the Market, you get a tenth of the money.
+- **Does:** choose one Good, once. When a rival sells it on the Market, a tenth of what it gets goes to you. Everybody sees the name.
 - **Worth it when:** everybody makes the same thing. You don't have to make any yourself.
 - **Rival's answer:** contracts, the Trader and trades over the fence aren't the Market, and pay you nothing.
 
@@ -686,7 +686,7 @@ You put your name on a Good, and now it is a brand.
 
 Page nine, second paragraph, small letters.
 
-- **Does:** taking a Share that **you** hold costs three times the price instead of twice. This includes your Shares in others.
+- **Does:** taking a Share that **you** hold costs three times the price instead of twice. This includes your Shares in others, but not one that a gentleman holds for you, or everybody would know whose he is.
 - **Worth it when:** you are worth buying, or you hold three Shares in the leader and want to keep them.
 - **Rival's answer:** six open Shares are outside the clause. Buy those first, quickly, and never let it come to the owner's four.
 
@@ -696,7 +696,7 @@ Page nine, second paragraph, small letters.
 
 It winds itself up. Nobody asks where the first turn comes from.
 
-- **Does:** three buildings of your choice need no Crew. They can't go on Strike, and nobody can hire their people away.
+- **Does:** three factories of your choice need no Crew, and you can choose others at any time. They can't go on Strike, and nobody can hire their people away.
 - **Worth it when:** you want your Workers at a landing or a Glade, not at a machine. For Clankers it does nearly nothing, but they may bid so that you don't get it.
 - **Rival's answer:** ask what the free Workers are doing. That is where the next race will be lost.
 

@@ -1602,7 +1602,16 @@
                 { "$type": "LowerSideCost", "Cost": "DebtInWorth", "PerMille": 500 }
               ]
             },
-            { "Id": "deep_drill", "Target": "OwnSide", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 333 }] }
+            { "Id": "deep_drill", "Target": "OwnSide", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 333 }] },
+            { "Id": "pneumatic_post", "Target": "OwnSide", "Effects": [{ "$type": "LowerSideCost", "Cost": "Freight", "PerMille": 0 }] },
+            { "Id": "folding_walls", "Target": "OwnSide", "Effects": [{ "$type": "FoldBuildings", "Seconds": 20 }] },
+            { "Id": "fast_telegraph", "Target": "OwnSide", "Effects": [{ "$type": "HearNewsEarly", "Seconds": 60 }] },
+            { "Id": "good_enough", "Target": "OwnSide", "Effects": [{ "$type": "ReplaceRawGoods", "EverySeconds": 60 }] },
+            { "Id": "delayed_ledger", "Target": "OwnSide", "Effects": [{ "$type": "DelaySales", "Seconds": 30 }] },
+            { "Id": "party_wall", "Target": "OwnSide", "Effects": [{ "$type": "WelcomeRivalNeighbours" }] },
+            { "Id": "makers_mark", "Target": "OwnSide", "Effects": [{ "$type": "BrandGood", "PerMille": 100 }] },
+            { "Id": "golden_clause", "Target": "OwnSide", "Effects": [{ "$type": "RaiseHeldSharePrice", "PerMille": 1500 }] },
+            { "Id": "self_winding_engine", "Target": "OwnSide", "Effects": [{ "$type": "RunWithoutCrew", "Buildings": 3 }] }
           ],
           "Lots": [
             { "AtSeconds": 300, "Kind": "Patent" },

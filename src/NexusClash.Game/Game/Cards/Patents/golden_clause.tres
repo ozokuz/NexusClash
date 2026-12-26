@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/golden_clause.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/RaiseHeldSharePriceDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+PerMille = 1500
+
+[resource]
+script = ExtResource("1")
+Id = "golden_clause"
+DisplayName = "Golden Clause"
+Description = "Taking a Share that you hold, your own or another's, costs {Effects.0.PerMille:change} more than it would."
+StatusText = "Golden Clause: its Shares cost more to take"
+Icon = ExtResource("2")
+Target = 4
+Effects = [SubResource("effect_1")]

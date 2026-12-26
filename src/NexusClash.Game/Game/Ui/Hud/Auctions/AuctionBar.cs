@@ -18,7 +18,7 @@ namespace NexusClash.Ui.Hud.Auctions;
 
 /// <summary>
 /// The Auction House in the deals panel, authored in auction_bar.tscn: the lot under the hammer or the next one, and who owns which Patent. An auction takes no more room than its
-/// announcement did, takes no focus and stops nothing, so it never covers what the player is doing on the Map. Only a Patent the player opens adds a line.
+/// announcement did, takes no focus and stops nothing, so it never covers what the player is doing on the Map. Only a Patent the player opens adds a line, and one that asks for a Good the Goods to pick from.
 /// </summary>
 public sealed partial class AuctionBar : VBoxContainer
 {
@@ -29,6 +29,7 @@ public sealed partial class AuctionBar : VBoxContainer
     [Export] private Label _noPatents = null!;
     [Export] private Container _patents = null!;
     [Export] private LicenceRow _licence = null!;
+    [Export] private NamingBar _naming = null!;
     [Export] private Texture2D _claimIcon = null!;
     [Export] private PackedScene _patentScene = null!;
 
@@ -45,6 +46,7 @@ public sealed partial class AuctionBar : VBoxContainer
     public string TimeText => _timeText.Text;
     public UiButton BidButton => _bidButton;
     public LicenceRow Licence => _licence;
+    public NamingBar Naming => _naming;
 
     /// <summary>The Patents somebody owns, in the order they were sold.</summary>
     public IReadOnlyList<PatentButton> PatentButtons => [.. _patentButtons.Where(button => button.Visible)];
@@ -127,11 +129,12 @@ public sealed partial class AuctionBar : VBoxContainer
             {
                 PatentView patent = house.Patents[i];
                 bool waits = patent.Offer is LicenceOffer offer && offer.To == match.ControlledSeat;
-                _patentButtons[i].ShowPatent(patent, AuctionText.Licence(patent, match.ControlledSeat, rules.LicenceSeconds), waits || patent.Patent == _opened, () => Open(patent.Patent));
+                _patentButtons[i].ShowPatent(patent, AuctionText.Licence(patent, match.ControlledSeat, rules.LicenceSeconds) + AuctionText.Named(patent, view, match.ControlledSeat, match.Config.Goods), waits || patent.Patent == _opened, () => Open(patent.Patent));
             }
         }
 
         _licence.Refresh(match, view, rules, house.Patents.FirstOrDefault(patent => patent.Patent == _opened));
+        _naming.Refresh(match, view, _opened);
     }
 
     /// <summary>Opens the line of <paramref name="patent"/>, or closes it again.</summary>

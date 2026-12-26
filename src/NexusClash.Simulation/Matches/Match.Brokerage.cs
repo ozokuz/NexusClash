@@ -86,6 +86,7 @@ public sealed partial class Match
         }
 
         _market.Lend(good, rules.LoanAmount);
+        NoteArrival(desk.Side, good, rules.LoanAmount, made: false);
         Goods.Deposit(desk.Side, GoodsContext.SideWide, good, rules.LoanAmount);
         desk.Loan = new Loan(good, rules.LoanAmount, deposit, _tick + ((long)rules.ReturnSeconds * TickRate.TicksPerSecond));
         _ticker!.Add(new GoodBorrowed(_tick, desk.Side, good, rules.LoanAmount, desk.Loan.DueAt));
@@ -117,6 +118,7 @@ public sealed partial class Match
         SideBooks books = BooksOf(desk.Side)!;
         int stored = SimMath.Min(loan.Amount, Goods.Available(desk.Side, GoodsContext.SideWide, loan.Good));
         int missing = loan.Amount - stored;
+        _sales?.Note(desk.Side, loan.Good, Goods.Available(desk.Side, GoodsContext.SideWide, loan.Good), -stored);
         Goods.TryCharge(desk.Side, GoodsContext.SideWide, loan.Good, stored);
         books.Owe(_market!.Take(loan.Good, missing));
         _market.TakeBack(loan.Good, loan.Amount);

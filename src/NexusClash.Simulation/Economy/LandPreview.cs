@@ -42,7 +42,8 @@ public static class LandPreview
 
         WalkingGround ground = GroundOf(settings, SolidsOf(view, settings).Append(building));
         int[] ways = ground.DistancesFrom(StoresOf(view, definitions, side));
-        Credits usual = freight.CostOf(ground.WayFrom(ways, building));
+        Credits full = freight.CostOf(ground.WayFrom(ways, building));
+        Credits usual = new(full.Hundredths * SideCards.CostPerMilleOf(view, definitions.ModeOrDefault(settings.Mode).Economy, side, LoweredCost.Freight) / 1000);
         Credits all = usual;
         foreach (CardView card in view.Cards)
         {

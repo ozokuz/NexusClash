@@ -26,6 +26,26 @@ public sealed partial class Match
             ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, perMille)
             : null;
 
+    /// <summary>
+    /// What <paramref name="buyer"/> pays for a Share of <paramref name="side"/> that <paramref name="holder"/> has, null for an open one: more when a card of the holder's makes it dearer.
+    /// Who takes one from a gentleman, which <see cref="SideId.Neutral"/> stands for, pays what any held one costs, or the price would tell whose it is.
+    /// </summary>
+    public Credits? SharePriceOf(SideId side, SideId? holder, SideId? buyer = null) => SharePricesOf(side, buyer) is not SharePrices prices ? null
+        : holder is not SideId from ? prices.Open
+        : prices.HeldAt(HeldShareRaiseOf(from));
+
+    /// <summary>What a Share <paramref name="holder"/> has costs whoever takes it, in thousandths of what any held one does. Those of several cards are multiplied.</summary>
+    private int HeldShareRaiseOf(SideId holder)
+    {
+        int perMille = 1000;
+        foreach (RaiseHeldSharePrice raise in EffectsFor<RaiseHeldSharePrice>(holder))
+        {
+            perMille = perMille * raise.PerMille / 1000;
+        }
+
+        return perMille;
+    }
+
     /// <summary>What a Share that somebody holds costs now, as a share of the plain price, in thousandths: less late in the match. 0 in a mode without Shares.</summary>
     public int HeldSharePricePerMille => Mode.Economy?.Shares is ShareRecord rules ? HeldPriceAt(rules, _tick) : 0;
 
@@ -103,8 +123,7 @@ public sealed partial class Match
             return OrderRejection.ShareWait;
         }
 
-        SharePrices prices = SharePricesOf(shares.Side, buyer)!.Value;
-        Credits price = holder == null ? prices.Open : prices.Held;
+        Credits price = SharePriceOf(shares.Side, isFromDisguised ? SideId.Neutral : holder, buyer)!.Value;
         if (price > most)
         {
             return OrderRejection.PriceChanged;

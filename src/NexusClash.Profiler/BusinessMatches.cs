@@ -22,13 +22,17 @@ internal static class BusinessMatches
 {
     private const int TicksPerMinute = 60 * TickRate.TicksPerSecond;
 
+    /// <summary>When a job's Patent is given: when the first auction is. Bots don't bid, so nobody else has any.</summary>
+    private const int PatentTick = 5 * TicksPerMinute;
+
     /// <summary>One Side of a match that ended. <paramref name="Worths"/> and <paramref name="Workers"/> have a number for each minute.</summary>
     /// <param name="Holdings">How many Shares of each Seat it holds.</param>
+    /// <param name="Dividends">What it owed rivals for the Shares they hold at each settlement, in Credits: a part of what it sold, so more sales cost more.</param>
     /// <param name="LostTo">The Seat that bought it out; null when none did.</param>
     /// <param name="LongestIdleStake">How long a stake of its own stood at most, in seconds.</param>
     /// <param name="LongestStuck">How long it was at most at its Debt limit with something to sell, in seconds.</param>
     internal sealed record SideReport(
-        string Faction, string? Character, int[] Worths, int[] Workers, int[] Holdings, int? LostTo, float LongestIdleStake, float LongestStuck,
+        string Faction, string? Character, int[] Worths, int[] Workers, int[] Dividends, int[] Holdings, int? LostTo, float LongestIdleStake, float LongestStuck,
         Dictionary<string, int> Buildings, Dictionary<string, int> Orders, Dictionary<string, int> Refused)
     {
         public DealingsTally.SideDealings? Dealings { get; init; }
@@ -36,7 +40,8 @@ internal static class BusinessMatches
 
     /// <param name="Moved">For each Good, how many a trade put on its Shelf and how many one took off, near enough.</param>
     internal sealed record Result(
-        string Variant, int Seed, string Mode, bool Teams, int? WinningSeat, long Seconds, string End, float BuyoutSeconds, Dictionary<string, int[]> Moved, double BotMicroseconds, SideReport[] Sides)
+        string Variant, int Seed, string Mode, bool Teams, int? WinningSeat, long Seconds, string End, float BuyoutSeconds, Dictionary<string, int[]> Moved, double BotMicroseconds, SideReport[] Sides,
+        string? Patent, int PatentSeat)
     {
         public DealingsTally.Decision? Decision { get; init; }
     }
@@ -55,6 +60,11 @@ internal static class BusinessMatches
         long last = (match.ClosingBellTick ?? 60 * TicksPerMinute) + TicksPerMinute;
         while (match.Tick < last && !match.Outcome.IsOver)
         {
+            if (match.Tick == PatentTick && job.Patent is { } patent)
+            {
+                match.GivePatent(new DefinitionId(patent), sides[job.PatentSeat]);
+            }
+
             runner.Step();
             NoteTrades(match.Market, shelves, moved);
             dealings.Note(match);
@@ -79,7 +89,7 @@ internal static class BusinessMatches
         float firstBuyout = match.Buyouts.Count > 0 ? (float)TickRate.SecondsOf(match.Buyouts[0].Tick) : -1f;
         return new Result(
             job.Variant, job.Seed, job.Mode!, job.Teams, winner, match.Tick / TickRate.TicksPerSecond, outcome.EndReason.ToString(), firstBuyout, moved,
-            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })]) { Decision = dealings.Decide(match) };
+            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat) { Decision = dealings.Decide(match) };
     }
 
     /// <summary>
@@ -148,6 +158,7 @@ internal static class BusinessMatches
     {
         private readonly List<int> _worths = [];
         private readonly List<int> _workers = [];
+        private readonly List<int> _dividends = [];
         private readonly Dictionary<string, int> _orders = [];
         private readonly Dictionary<string, int> _refused = [];
         private readonly Dictionary<EntityId, long> _stakes = [];
@@ -180,6 +191,12 @@ internal static class BusinessMatches
                 NoteDebt(match);
             }
 
+            if (match.Tick % TicksPerMinute == TicksPerMinute - 1)
+            {
+                int perMille = match.Mode.Economy!.Shares is { } shares && match.SharesOf(side) is { } own ? shares.DividendPerMille * own.Holders.Count(holder => holder is SideId by && by != side) : 0;
+                _dividends.Add((int)(match.BooksOf(side)!.Sales.Hundredths * perMille / 100_000));
+            }
+
             if (match.Tick % TicksPerMinute == 0)
             {
                 _worths.Add((int)((match.WorthOf(side)?.Worth.Hundredths ?? 0) / 100));
@@ -199,7 +216,7 @@ internal static class BusinessMatches
         {
             Buyout[] lost = [.. match.Buyouts.Where(buyout => buyout.Side == side)];
             return new SideReport(
-                match.FactionOf(side).Id.Value, character, [.. _worths], [.. _workers], [.. sides.Select(of => match.SharesOf(of)?.HeldBy(side) ?? 0)],
+                match.FactionOf(side).Id.Value, character, [.. _worths], [.. _workers], [.. _dividends], [.. sides.Select(of => match.SharesOf(of)?.HeldBy(side) ?? 0)],
                 lost.Length > 0 ? Array.IndexOf(sides, lost[0].Buyer) : null, (float)TickRate.SecondsOf(_longestStake), _longestStuck,
                 match.Buildings.Where(building => building.IsAlive && building.Side == side).GroupBy(building => building.Definition.Value).ToDictionary(group => group.Key, group => group.Count()),
                 _orders, _refused);

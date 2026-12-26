@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
@@ -31,6 +32,70 @@ public static class SideCards
 
         return recipe;
     }
+
+    /// <summary>What <paramref name="holder"/> has a Share for costs whoever takes it, null for an open one, at <paramref name="prices"/>. A gentleman's costs what any held one does.</summary>
+    public static Credits SharePriceFrom(MatchView view, EconomyRecord? economy, SharePrices prices, SideId? holder)
+    {
+        if (holder is not SideId from)
+        {
+            return prices.Open;
+        }
+
+        int perMille = 1000;
+        foreach (CardRecord card in WorkingFor(view, economy, from))
+        {
+            perMille = card.EffectOf<RaiseHeldSharePrice>() is RaiseHeldSharePrice raise ? perMille * raise.PerMille / 1000 : perMille;
+        }
+
+        return prices.HeldAt(perMille);
+    }
+
+    /// <summary>
+    /// What <paramref name="side"/> gets for selling <paramref name="amount"/> of <paramref name="good"/> with <paramref name="pricedShelf"/> of them on the Shelf, after the fee and what rivals with a brand take.
+    /// A card that delays its sales has those bring more that it made itself.
+    /// </summary>
+    public static Credits EarnedBy(MatchView view, EconomyRecord economy, SideId side, GoodRecord good, int pricedShelf, int amount)
+    {
+        System.ArgumentNullException.ThrowIfNull(good);
+        System.ArgumentNullException.ThrowIfNull(economy);
+        int atOnce = Has<DelaySales>(view, economy, side) ? SimMath.Min(amount, view.SideOf(side)?.Books?.Bought[good.Id] ?? 0) : amount;
+        Credits earned = MarketPrices.EarnedLateBy(good, pricedShelf, atOnce, amount - atOnce, economy.SaleFeePerMille);
+        return earned - BrandShareOf(view, economy, side, good.Id, earned);
+    }
+
+    /// <summary>What rivals with a brand get of the <paramref name="earned"/> that <paramref name="seller"/> gets for <paramref name="good"/> on the Market.</summary>
+    public static Credits BrandShareOf(MatchView view, EconomyRecord economy, SideId seller, DefinitionId good, Credits earned)
+    {
+        long taken = 0;
+        foreach (CardView card in view.Cards)
+        {
+            if (card.Named == good && card.Target.Side is SideId owner && view.SideOf(owner)?.Team != view.SideOf(seller)?.Team && economy.FindCard(card.Card)?.EffectOf<BrandGood>() is BrandGood brand)
+            {
+                taken += SimMath.Min(earned.Hundredths - taken, earned.Hundredths * brand.PerMille / 1000);
+            }
+        }
+
+        return new Credits(taken);
+    }
+
+    /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/> by its cards alone, in thousandths of the usual. A Hero of its own may lower it further.</summary>
+    public static int CostPerMilleOf(MatchView view, EconomyRecord? economy, SideId side, LoweredCost cost)
+    {
+        int perMille = 1000;
+        foreach (CardRecord card in WorkingFor(view, economy, side))
+        {
+            foreach (CardEffect effect in card.Effects)
+            {
+                perMille = effect is LowerSideCost lower && lower.Cost == cost ? perMille * lower.PerMille / 1000 : perMille;
+            }
+        }
+
+        return perMille;
+    }
+
+    /// <summary>True while a card with an effect of type <typeparamref name="T"/> works for <paramref name="side"/>.</summary>
+    public static bool Has<T>(MatchView view, EconomyRecord? economy, SideId side)
+        where T : CardEffect => WorkingFor(view, economy, side).Any(card => card.EffectOf<T>() != null);
 
     private static SideId OwnerOf(MatchView view, SideId side) => view.SideOf(side)?.Owner ?? side;
 }

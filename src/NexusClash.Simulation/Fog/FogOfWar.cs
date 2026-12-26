@@ -229,6 +229,18 @@ public sealed partial class FogOfWar
         }
     }
 
+    /// <summary>Has every other Team forget <paramref name="building"/>, which moved, until it sees it again.</summary>
+    internal void ForgetWhere(BuildingState building)
+    {
+        foreach (TeamFog team in _teams)
+        {
+            if (team.Team != _match.TeamOf(building.Side))
+            {
+                team.MutableDiscoveredBuildings.Remove(building.Id);
+            }
+        }
+    }
+
     internal void Walk(IStateWalker walker)
     {
         foreach (TeamFog team in _teams)

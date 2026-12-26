@@ -56,7 +56,8 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger
+                    or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -119,7 +120,7 @@ public static class OrderRejectionText
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger => "Building not operational",
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding => "Building not operational",
             OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.CannotCrank => "That building can't be Cranked",
@@ -206,6 +207,13 @@ public static class OrderRejectionText
             OrderRejection.LicenceGone => "That licence isn't there any more",
             OrderRejection.NoForecast => "There is no forecast to go by",
             OrderRejection.AlreadyRead => "You have read it already",
+            OrderRejection.NoSuchPatent => "None of your Patents lets you do that",
+            OrderRejection.AlreadyNamed => "The Good is named, for good",
+            OrderRejection.NamingWait => "Wait before you name another one",
+            OrderRejection.NotARawResource => "Name a Raw resource",
+            OrderRejection.NoMoreBuildings => "That Patent runs no more factories: choose another one out first",
+            OrderRejection.RunsByItself => "Nobody works there: it runs by itself",
+            OrderRejection.CannotFold => "That building can't be folded",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
@@ -223,7 +231,8 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger
+            or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

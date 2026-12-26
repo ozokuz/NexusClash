@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -40,6 +41,13 @@ public static class AuctionText
         string who = sold.Side == reader ? "You have" : $"{SideNames.Of(sold.Side)} has";
         string share = sharesIt && sold.Share > default(Credits) ? $" You get {CreditsText.Whole(sold.Share)}." : string.Empty;
         return $"{who} {Lot(sold.Lot, sold.Patent)} now, for {CreditsText.Whole(sold.Paid)} Credits.{share}";
+    }
+
+    /// <summary>", for Glass" after what <see cref="Licence"/> says, when whoever the Patent works for named a Good for it; empty otherwise. A licensee reads of its own.</summary>
+    public static string Named(PatentView patent, MatchView view, SideId? reader, MatchGoods goods)
+    {
+        SideId whose = patent.Licensee is SideId licensee && licensee == reader ? licensee : patent.Owner;
+        return view.Cards.FirstOrDefault(card => card.Card == patent.Patent && card.Target.Side == whose)?.Named is DefinitionId named ? $", for {goods.GetDisplayName(named)}" : string.Empty;
     }
 
     /// <summary>What there is to say of <paramref name="patent"/> beside its name: whose it is, and what its licence costs whom.</summary>

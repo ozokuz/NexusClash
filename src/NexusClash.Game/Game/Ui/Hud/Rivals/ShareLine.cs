@@ -27,6 +27,8 @@ public sealed partial class ShareLine : HBoxContainer
     private const int Usual = 1000;
 
     private readonly List<ShareBox> _boxes = [];
+    private MatchView? _view;
+    private EconomyRecord? _economy;
     private SideView? _side;
     private SideView? _player;
     private ShareRecord? _rules;
@@ -56,8 +58,9 @@ public sealed partial class ShareLine : HBoxContainer
     }
 
     /// <summary>Shows the Shares of <paramref name="side"/> to <paramref name="player"/>, null for a Spectator. Nobody can trade in them for <paramref name="closedFor"/> more seconds.</summary>
-    public void ShowSide(SideView side, SideView? player, EconomyRecord? economy, int closedFor)
+    public void ShowSide(MatchView view, SideView side, SideView? player, EconomyRecord? economy, int closedFor)
     {
+        (_view, _economy) = (view, economy);
         _closedFor = closedFor;
         (_side, _player, _rules) = (side, player, economy?.Shares);
         _settlementSeconds = economy?.SettlementSeconds ?? 0;
@@ -87,7 +90,7 @@ public sealed partial class ShareLine : HBoxContainer
         bool isOwn = holder != null && holder == _player?.Side;
         string name = SideNames.Of(side.Side);
         string who = holder is SideId held ? isOwn ? "you" : SideNames.OfHolder(held) : "nobody";
-        Credits price = holder == null ? shares.Prices.Open : shares.Prices.Held;
+        Credits price = SideCards.SharePriceFrom(_view!, _economy, shares.Prices, holder);
         string body = holder == null ? $"Open. It costs {CreditsText.Exact(price)} Credits."
             : isOwn ? $"Held by you. It sells for {CreditsText.Exact(shares.Prices.Sale)} Credits."
             : $"Held by {who}. Taking it costs {CreditsText.Exact(price)} Credits. {SchemesText.Sentence(who)} gets {CreditsText.Exact(new Credits(price.Hundredths * rules.HolderPerMille / 1000))} of them and can't refuse.";

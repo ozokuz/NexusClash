@@ -85,6 +85,9 @@ public sealed partial class MatchDefinitions
     /// <summary>True when <paramref name="id"/> names one of the match's Unit definitions.</summary>
     public bool HasUnit(DefinitionId id) => _unitsById.ContainsKey(id);
 
+    /// <summary>True when <paramref name="id"/> names one of the match's Goods.</summary>
+    public bool HasGood(DefinitionId id) => _goodsById.ContainsKey(id);
+
     /// <summary>True when <paramref name="id"/> names one of the match's building definitions.</summary>
     public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
 

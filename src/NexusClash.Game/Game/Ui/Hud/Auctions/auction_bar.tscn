@@ -3,10 +3,11 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Auctions/AuctionBar.cs" id="bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/licence_row.tscn" id="licence"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/naming_bar.tscn" id="naming"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/patent_button.tscn" id="patent"]
 [ext_resource type="Texture2D" path="res://Game/Cards/Icons/claim.svg" id="claim"]
 
-[node name="AuctionBar" type="VBoxContainer" node_paths=PackedStringArray("_icon", "_lotText", "_timeText", "_bidButton", "_noPatents", "_patents", "_licence")]
+[node name="AuctionBar" type="VBoxContainer" node_paths=PackedStringArray("_icon", "_lotText", "_timeText", "_bidButton", "_noPatents", "_patents", "_licence", "_naming")]
 visible = false
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -18,6 +19,7 @@ _bidButton = NodePath("LotRow/Bid")
 _noPatents = NodePath("PatentRow/None")
 _patents = NodePath("PatentRow/Patents")
 _licence = NodePath("Licence")
+_naming = NodePath("Naming")
 _claimIcon = ExtResource("claim")
 _patentScene = ExtResource("patent")
 
@@ -93,6 +95,9 @@ mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="Licence" parent="." instance=ExtResource("licence")]
+layout_mode = 2
+
+[node name="Naming" parent="." instance=ExtResource("naming")]
 layout_mode = 2
 
 [connection signal="pressed" from="LotRow/Bid" to="." method="OnBidPressed"]
