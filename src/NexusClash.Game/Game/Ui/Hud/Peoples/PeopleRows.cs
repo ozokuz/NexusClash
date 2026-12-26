@@ -122,8 +122,10 @@ public sealed partial record PeopleRows(PeopleView View, NeutralPeopleDefinition
         else if (Input != null)
         {
             bool waits = stage.Last == Match.LocalSide;
-            yield return new PeopleRow(new EventRowText("Free", "They would come to a town that invites them", Button: Asking("Invite", "Click free ground in your town.", "have them move in there")
-                with { Why = waits ? "They were with you just now. Others may ask first until the next cycle." : string.Empty }));
+            yield return new PeopleRow(new EventRowText("Free", "They would come to a town that invites them", Button: Asking("Invite", "Click free ground in your town.", "have them move in there") with
+            {
+                Why = waits ? "They were with you just now. Others may ask first until the next cycle." : string.Empty,
+            }));
         }
     }
 
@@ -180,7 +182,7 @@ public sealed partial record PeopleRows(PeopleView View, NeutralPeopleDefinition
         string why = $"Whoever has {rule.Renown} Renown or more, and more than every rival, for {(rule.Cycles == 1 ? "one whole Weather cycle" : $"{rule.Cycles} whole Weather cycles")} wins the match. It comes from flags and from Map events.";
         for (int i = 0; i < open.Renown.Count; i++)
         {
-            SideId side = (SideId)i;
+            var side = (SideId)i;
             int winsIn = i < open.WinsIn.Count ? open.WinsIn[i] : 0;
             yield return new PeopleRow(new EventRowText(i == 0 ? "Renown" : string.Empty, winsIn > 0 ? $"{SideNames.Of(side)} wins {PeopleText.WinsAt(winsIn)}" : SideNames.Of(side), $"{open.Renown[i]}/{rule.Renown}", Side: side, IsStrong: winsIn > 0), why);
         }

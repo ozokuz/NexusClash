@@ -39,7 +39,7 @@ public sealed partial class DryRiver : Node3D
         Vector3 aside = new(along.Z, 0f, -along.X);
         Basis turn = new(aside, Vector3.Up, along);
         List<Transform3D> all = [];
-        List<Transform3D>[] beds = new List<Transform3D>[_beds.Length];
+        var beds = new List<Transform3D>[_beds.Length];
         for (int i = 0; i < beds.Length; i++)
         {
             beds[i] = [];

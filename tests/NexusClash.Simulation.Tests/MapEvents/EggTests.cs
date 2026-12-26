@@ -21,27 +21,27 @@ public sealed class EggTests
 {
     private const SideId Cyan = SideId.Cyan;
     private const SideId Orange = SideId.Orange;
-    private static readonly DefinitionId Meat = TestLongEvents.Planks;
-    private static readonly DefinitionId Steel = TestColonies.Stone;
+    private static readonly DefinitionId _meat = TestLongEvents.Planks;
+    private static readonly DefinitionId _steel = TestColonies.Stone;
 
     private static MapEventRecord Card(string id, ContestRules contest, int seconds = 60) => TestLongEvents.Of(contest, seconds) with { Id = new(id), Kind = MapEventKind.Chain, StaysOpen = contest is LieInCrater };
 
     private static MapEventsRecord Events { get; } = TestLongEvents.With(
         [
             .. Enumerable.Range(0, 9).Select(i => TestLongEvents.Barge with { Id = new($"barge_{i}"), StaySeconds = 10 }),
-            Card("crater", new LieInCrater(3, 6f, 8f, new GoodAmount(Steel, 12))),
-            Card("lured", new LureChild(Meat, 4, 2)),
-            Card("back", new BuyBack(new GoodAmount(Meat, 8), 20, 2)),
+            Card("crater", new LieInCrater(3, 6f, 8f, new GoodAmount(_steel, 12))),
+            Card("lured", new LureChild(_meat, 4, 2)),
+            Card("back", new BuyBack(new GoodAmount(_meat, 8), 20, 2)),
             Card("near", new KeepAway(6f, 1)),
-            Card("thankful", new LieRoundTown(TestLongEvents.Rover, 8f, new GoodAmount(Steel, 40), 3, 2), 600) with { Opens = WeatherPhase.Omen, Ends = EventEnding.WithStorm },
-            Card("owners", new VisitOwners(TestLongEvents.Rover, 8f, 2, new GoodAmount(Meat, 4), 2), 120),
-            Card("home", new TakeHome(TestLongEvents.Rover, 3, new GoodAmount(Steel, 10), 2, 1)),
+            Card("thankful", new LieRoundTown(TestLongEvents.Rover, 8f, new GoodAmount(_steel, 40), 3, 2), 600) with { Opens = WeatherPhase.Omen, Ends = EventEnding.WithStorm },
+            Card("owners", new VisitOwners(TestLongEvents.Rover, 8f, 2, new GoodAmount(_meat, 4), 2), 120),
+            Card("home", new TakeHome(TestLongEvents.Rover, 3, new GoodAmount(_steel, 10), 2, 1)),
         ]) with
     {
         DeckSize = 8,
         Stories =
         [
-            new EggStoryRules(new("egg"), new("crater"), 1, 1, TestLongEvents.Rover, TestLongEvents.Rover, new GoodAmount(Meat, 5), new EggCards(new("lured"), new("back"), new("near")),
+            new EggStoryRules(new("egg"), new("crater"), 1, 1, TestLongEvents.Rover, TestLongEvents.Rover, new GoodAmount(_meat, 5), new EggCards(new("lured"), new("back"), new("near")),
                 new EggCards(new("thankful"), new("owners"), new("home")), 5, 1),
         ],
     };
@@ -83,8 +83,8 @@ public sealed class EggTests
     private static void Bring(Match match, SideId side, int amount)
     {
         Vector3 beside = TestLongEvents.Middle + new Vector3(side == Cyan ? -10f : 10f, 0f, 0f);
-        TestLongEvents.Depot(match, side, beside, new GoodAmount(Meat, amount));
-        Assert.Equal(OrderRejection.None, TestLongEvents.Deliver(match, side, Meat, TestLongEvents.Units(match, side, 2, beside + new Vector3(0f, 0f, 3f))));
+        TestLongEvents.Depot(match, side, beside, new GoodAmount(_meat, amount));
+        Assert.Equal(OrderRejection.None, TestLongEvents.Deliver(match, side, _meat, TestLongEvents.Units(match, side, 2, beside + new Vector3(0f, 0f, 3f))));
     }
 
     private static int HeldBy(Match match, SideId side, DefinitionId good) => match.Goods.Available(side, GoodsContext.SideWide, good);
@@ -106,11 +106,11 @@ public sealed class EggTests
     {
         Match match = Begin();
         HaulHome(match, Orange);
-        TestLongEvents.Depot(match, Orange, new Vector3(38f, 0f, 12f), new GoodAmount(Meat, 200));
+        TestLongEvents.Depot(match, Orange, new Vector3(38f, 0f, 12f), new GoodAmount(_meat, 200));
         Reach(match, "lured");
-        int before = HeldBy(match, Orange, Meat);
+        int before = HeldBy(match, Orange, _meat);
         TestPeoples.EndCycle(match);
-        Assert.Equal(5, before - HeldBy(match, Orange, Meat));
+        Assert.Equal(5, before - HeldBy(match, Orange, _meat));
         Close(match);
         Assert.Equal(new StoryNote(new("lured"), StoryDeed.ChildStayed, Orange), Told(match).Notes[^1]);
 
@@ -125,7 +125,7 @@ public sealed class EggTests
         Close(match);
         Assert.Equal(StoryDeed.MotherThankful, LastDeed(match));
         Assert.Equal(3, match.RenownOf(Orange));
-        Assert.Equal(40, TestLongEvents.OnGround(match)[Steel]);
+        Assert.Equal(40, TestLongEvents.OnGround(match)[_steel]);
         Assert.True(Told(match).Unit.IsNone);
     }
 
@@ -164,7 +164,7 @@ public sealed class EggTests
         TestLongEvents.Run(match, 3f);
         Assert.Equal(OrderRejection.None, TestLongEvents.Choose(match, Cyan, LieInCrater.Sell));
         TestLongEvents.Run(match, 1f);
-        Assert.Equal(12, TestLongEvents.OnGround(match)[Steel]);
+        Assert.Equal(12, TestLongEvents.OnGround(match)[_steel]);
 
         // It costs 8 at first and 4 later.
         Reach(match, "back");
