@@ -168,6 +168,9 @@ public enum UnitActivityKind
 
     /// <summary>Laying or tearing up a road, or on its way to it.</summary>
     WorkingOnRoad = 120,
+
+    /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
+    StartingGenerator = 180,
 }
 
 /// <summary>

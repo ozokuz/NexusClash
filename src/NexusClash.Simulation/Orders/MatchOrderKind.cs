@@ -152,6 +152,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>Workers lay and tear up the roads their Side has planned, from the named cell on.</summary>
     WorkOnRoads = 174,
+
+    /// <summary>The Side puts a building on one of the three circuits of its network.</summary>
+    SetCircuit = 205,
+
+    /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
+    StartGenerator = 206,
 }
 
 /// <summary>

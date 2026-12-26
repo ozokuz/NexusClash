@@ -52,6 +52,9 @@ public sealed record FactionRecord
     /// <summary>How its Units treat roads in a Match mode that has them; null when they walk anywhere and lay roads themselves.</summary>
     public FactionRoadsRecord? Roads { get; init; }
 
+    /// <summary>What power means for it in a Match mode that has it; null when its buildings only work faster for it.</summary>
+    public FactionPowerRecord? Power { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

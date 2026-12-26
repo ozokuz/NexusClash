@@ -119,11 +119,11 @@ public sealed partial class Match
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
-            queue.SetBlock(ProductionBlock.Resting, default);
+            queue.SetBlock(StandsWithoutPower(building) ? ProductionBlock.NoPower : ProductionBlock.Resting, default);
             return;
         }
 
-        if (queue.Block == ProductionBlock.Resting)
+        if (queue.Block is ProductionBlock.Resting or ProductionBlock.NoPower)
         {
             queue.SetBlock(ProductionBlock.None, default);
         }
@@ -179,9 +179,15 @@ public sealed partial class Match
     /// <summary>Runs an automatic factory's cycle, or lets its field rest while none runs.</summary>
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
     {
-        if (!RunAutomaticFactory(building, cycle, seconds) && Definitions.GetBuilding(building.Definition).Field is FieldRecord field)
+        bool ran = RunAutomaticFactory(building, cycle, seconds);
+        if (!ran && Definitions.GetBuilding(building.Definition).Field is FieldRecord field)
         {
             cycle.Rest(field, seconds);
+        }
+
+        if (IsGenerator(building))
+        {
+            building.Power.Tend(burns: ran && cycle.IsProducing);
         }
     }
 
@@ -209,6 +215,11 @@ public sealed partial class Match
         if (speed <= 0f)
         {
             cycle.SetBlock(StandstillOf(building), default);
+            return false;
+        }
+
+        if (building.Power.IsCold && !TryColdStart(building, cycle, recipe))
+        {
             return false;
         }
 
@@ -250,12 +261,12 @@ public sealed partial class Match
     }
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
-    private static ProductionBlock StandstillOf(BuildingState building) =>
-        building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
+    private ProductionBlock StandstillOf(BuildingState building) =>
+        building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
-        if (!IsOpen(building) || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
+        if (!IsOpen(building) || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching || building.Power.IsCold
             || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
             return false;

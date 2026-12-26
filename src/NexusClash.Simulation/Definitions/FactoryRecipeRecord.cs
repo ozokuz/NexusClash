@@ -11,7 +11,7 @@ public sealed record FactoryRecipeRecord
     /// <summary>The building that can run this recipe. One may have several.</summary>
     public required DefinitionId Factory { get; init; }
 
-    /// <summary>What a cycle makes: what the recipe is for first, then its by-products. Never empty in a match.</summary>
+    /// <summary>What a cycle makes: what the recipe is for first, then its by-products. Empty only for a Generator, whose fire makes power (<see cref="BuildingPowerRecord.Makes"/>).</summary>
     public GoodAmounts Outputs { get; init; } = [];
 
     public GoodAmounts Inputs { get; init; } = [];
@@ -33,8 +33,8 @@ public sealed record FactoryRecipeRecord
         return Modes.Count == 0 || Modes.Contains(mode.Id);
     }
 
-    /// <summary>The Good the recipe is for, as against its by-products.</summary>
-    public DefinitionId MainGood => Outputs[0].Good;
+    /// <summary>The Good the recipe is for, as against its by-products; for a Generator its fuel.</summary>
+    public DefinitionId MainGood => Outputs.IsEmpty ? Inputs[0].Good : Outputs[0].Good;
 
     /// <summary>The same recipe with <paramref name="times"/> its input and output, as a Bigger building runs it.</summary>
     public FactoryRecipeRecord Times(int times) => times == 1 ? this : this with { Inputs = Inputs.Times(times), Outputs = Outputs.Times(times) };

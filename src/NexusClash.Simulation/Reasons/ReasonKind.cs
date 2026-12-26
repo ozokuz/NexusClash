@@ -98,4 +98,28 @@ public enum ReasonKind : ushort
 
     /// <summary>No road joins it with <see cref="ReasonStep.Other"/>, and its Side carries on roads only.</summary>
     NoRoad = 40,
+
+    /// <summary>It does nothing without power and gets none: the next step says why.</summary>
+    NoPower = 60,
+
+    /// <summary>It stands near no Pylon that works.</summary>
+    NoPylonNear = 61,
+
+    /// <summary>There is too little power, and none is left for its circuit, <see cref="ReasonStep.Amount"/> (<see cref="Power.PowerCircuit"/>).</summary>
+    CircuitIsOff = 62,
+
+    /// <summary>The Generator that should feed it doesn't run: the next step says why.</summary>
+    GeneratorStopped = 63,
+
+    /// <summary>Its part of the network has no Generator, and hangs on none of those that run, such as <see cref="ReasonStep.Other"/>.</summary>
+    CutFromGenerator = 64,
+
+    /// <summary>The Side has no Generator that feeds it.</summary>
+    NoGenerator = 65,
+
+    /// <summary>The fire of the Generator went out: <see cref="ReasonStep.OutOf"/> Workers have to turn its wheel, and <see cref="ReasonStep.Amount"/> are there or on their way.</summary>
+    NeedsColdStart = 66,
+
+    /// <summary>It works at <see cref="ReasonStep.Amount"/> percent, as there is too little power for its circuit, <see cref="ReasonStep.OutOf"/>.</summary>
+    Brownout = 67,
 }

@@ -61,6 +61,11 @@ public sealed partial class MatchDefinitions
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
+        if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
+        {
+            chosen = chosen with { Power = power with { Accumulator = null } };
+        }
+
         FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };
         foreach (DefinitionId id in played)
         {
@@ -103,6 +108,7 @@ public sealed partial class MatchDefinitions
         Buildings = [],
         OpeningGoods = [],
         Roads = null,
+        Power = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

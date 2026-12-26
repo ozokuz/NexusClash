@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Production;
 
 namespace NexusClash.Simulation.Buildings;
@@ -133,6 +134,9 @@ public sealed class BuildingState
 
     /// <summary>What it keeps for the rules of a mode with an economy.</summary>
     public WorksState Works { get; } = new();
+
+    /// <summary>What it keeps for the rules of a mode with power.</summary>
+    public PowerState Power { get; } = new();
 
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();

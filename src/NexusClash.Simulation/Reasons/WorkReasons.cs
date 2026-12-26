@@ -21,6 +21,7 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, Broken),
         new(QuestionKind.StandsStill, NotReady),
         new(QuestionKind.StandsStill, Paused),
+        .. PowerReasons.Rules,
         new(QuestionKind.StandsStill, NoCrew),
         new(QuestionKind.StandsStill, OutTrayFull),
         new(QuestionKind.StandsStill, UnitCapReached),
@@ -119,7 +120,7 @@ internal static class WorkReasons
     }
 
     /// <summary>A crew has something to do in a factory with a recipe, in a Turret and in a Production building with something in its queue.</summary>
-    private static bool HasWork(ReasonSearch search, BuildingState building) =>
+    internal static bool HasWork(ReasonSearch search, BuildingState building) =>
         building.AutomaticFactory != null ? search.Match.ActiveRecipeOf(building) != null
             : building.ProductionBuilding is ProductionBuildingState queue ? queue.HasActiveBuild || queue.Waiting.Count > 0
             : building.Turret != null;

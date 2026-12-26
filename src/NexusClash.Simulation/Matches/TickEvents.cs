@@ -118,3 +118,7 @@ public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, Enti
 /// <summary><paramref name="Side"/>'s Cranked <paramref name="Building"/> reached 0 HP and exploded at <paramref name="Position"/>; what the blast hit has <see cref="EntityDamaged"/> events of its own.</summary>
 public sealed record BuildingExploded(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s Accumulator <paramref name="Building"/> was destroyed with power in it, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
+public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
+    : TickEvent(Tick, Side, Position);

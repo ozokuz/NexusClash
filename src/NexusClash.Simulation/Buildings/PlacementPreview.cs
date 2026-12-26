@@ -156,7 +156,7 @@ public static class PlacementPreview
                 return PlacementRejection.NearRamp;
             }
 
-            if (!terrain.IsLevelArea(position, halfX, halfZ))
+            if (record.Power is not { StandsOnCliffs: true } && !terrain.IsLevelArea(position, halfX, halfZ))
             {
                 return PlacementRejection.UnbuildableGround;
             }

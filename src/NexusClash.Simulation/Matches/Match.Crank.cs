@@ -73,7 +73,7 @@ public sealed partial class Match
         return any ? OrderRejection.None : OrderRejection.NothingToAffect;
     }
 
-    /// <summary>Notes that <paramref name="building"/>, just destroyed, will explode if it is Cranked or rigged.</summary>
+    /// <summary>Notes that <paramref name="building"/>, just destroyed, will explode if it is Cranked, rigged or full of power.</summary>
     private void NoteExplosion(BuildingState building)
     {
         RiggedBuildings? rigged = null;
@@ -83,10 +83,17 @@ public sealed partial class Match
             TryGetOwnHeroNear(building, out hero, out rigged, static effect => effect.Radius);
         }
 
-        if (rigged != null || building.RunsCranked)
+        if (rigged != null || building.RunsCranked || BurstOf(building) > 0)
         {
             _explosions.Enqueue(new Explosion(building, building.RunsCranked ? CrankOf(building) : null, rigged, hero?.Id ?? EntityId.None));
         }
+    }
+
+    /// <summary>What an Accumulator does to everything round it when it is destroyed: as much as it has in it.</summary>
+    private int BurstOf(BuildingState building)
+    {
+        int room = Mode.Power == null || building.IsDemolished ? 0 : Definitions.GetBuilding(building.Definition).Power?.Stores * TickRate.TicksPerSecond ?? 0;
+        return room > 0 ? (int)((long)Mode.Power!.BurstDamage * building.Power.Charge / room) : 0;
     }
 
     private void ResolveExplosions()
@@ -99,6 +106,14 @@ public sealed partial class Match
                 List<EntityId> hit = NearEdgeOf(building, crank.BlastRadius, sparesOwnTeam: explosion.Rigged != null);
                 _tickEvents.Add(new BuildingExploded(_tick, building.Side, building.Position, building.Id));
                 HurtAll(hit, crank.BlastDamage, building.Id, building.Side);
+            }
+
+            if (BurstOf(building) is > 0 and int burst)
+            {
+                float radius = Mode.Power!.BurstRadius;
+                List<EntityId> hit = NearEdgeOf(building, radius, sparesOwnTeam: false);
+                _tickEvents.Add(new AccumulatorBurst(_tick, building.Side, building.Position, building.Id, radius));
+                HurtAll(hit, burst, building.Id, building.Side);
             }
 
             if (explosion.Rigged is RiggedBuildings rigged)
@@ -151,6 +166,6 @@ public sealed partial class Match
         return SimMath.Sqrt((x * x) + (z * z));
     }
 
-    /// <summary>A destroyed building about to explode: by its Crank, by what the Hero <paramref name="Hero"/> of its Side rigs, or both.</summary>
+    /// <summary>A destroyed building about to explode: by its Crank, by what the Hero <paramref name="Hero"/> of its Side rigs, by the power in it, or by several of them.</summary>
     private sealed record Explosion(BuildingState Building, CrankRecord? Crank, RiggedBuildings? Rigged, EntityId Hero);
 }

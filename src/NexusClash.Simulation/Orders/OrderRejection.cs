@@ -379,4 +379,12 @@ public enum OrderRejection : ushort
 
     /// <summary>A building can't be placed on Rail-bed.</summary>
     OnRailBed = 427,
+
+    // Power.
+
+    /// <summary>Power does nothing for the building, so it is on no circuit.</summary>
+    UsesNoPower = 460,
+
+    /// <summary>The building is no Generator, or its fire didn't go out.</summary>
+    NeedsNoColdStart = 461,
 }

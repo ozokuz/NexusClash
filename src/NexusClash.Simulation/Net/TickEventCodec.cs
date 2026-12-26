@@ -28,6 +28,7 @@ public static class TickEventCodec
         FinalCallStopped = 16,
         SideBoughtOut = 17,
         BatchSpoiled = 18,
+        AccumulatorBurst = 50,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -120,6 +121,10 @@ public static class TickEventCodec
             case BuildingExploded exploded:
                 writer.Write(exploded.Building);
                 break;
+            case AccumulatorBurst burst:
+                writer.Write(burst.Building);
+                writer.Write(burst.Radius);
+                break;
             case GoodsStolen stolen:
                 writer.Write(stolen.From);
                 writer.Write(stolen.Good);
@@ -168,6 +173,7 @@ public static class TickEventCodec
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
+            Kind.AccumulatorBurst => new AccumulatorBurst(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
@@ -191,6 +197,7 @@ public static class TickEventCodec
         UnitProduced => Kind.UnitProduced,
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
+        AccumulatorBurst => Kind.AccumulatorBurst,
         GoodsStolen => Kind.GoodsStolen,
         FinalCallStarted => Kind.FinalCallStarted,
         FinalCallStopped => Kind.FinalCallStopped,
