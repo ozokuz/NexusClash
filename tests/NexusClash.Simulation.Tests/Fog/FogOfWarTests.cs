@@ -292,8 +292,7 @@ public sealed class FogOfWarTests
     [Fact]
     public void WhileNothingMovesATeamSeesTheSameAsWhenEverySourceIsAsked()
     {
-        LargeLongMatchSize size = new() { HasPower = true, HasResearch = true };
-        Match match = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, size).Build().Match;
+        Match match = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize()).Build().Match;
         TestMatches.RunTicks(match, 2);
         EntityId[] targets = [.. match.Units.Select(unit => unit.Id), .. match.Buildings.Select(building => building.Id)];
 

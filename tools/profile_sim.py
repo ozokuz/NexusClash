@@ -162,7 +162,7 @@ def format_report(report: dict[str, Any]) -> str:
 
 
 def format_slow_ticks(slow_ticks: list[dict[str, Any]]) -> list[str]:
-    """One line per longest tick: what it spent its time on, the garbage collections in it, and the wait for .NET to compile."""
+    """One line per longest tick: its sections, its garbage collections and .NET's compiling."""
     lines = ["Longest ticks:"] if slow_ticks else []
     for slow in slow_ticks:
         largest = sorted(slow["sectionMs"].items(), key=lambda item: item[1], reverse=True)[:4]
