@@ -87,8 +87,9 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private DtNavMeshQuery _query = null!;
     private PolygonSearch _search = null!;
 
-    /// <summary>Made when first asked for, as most changes of the navmesh pass without a group move.</summary>
-    private NavIslands? _islands;
+    /// <summary>By what is closed. Made when first asked for, as most changes of the navmesh pass without a group move.</summary>
+    private readonly Dictionary<ushort, NavIslands> _islands = [];
+    private readonly Dictionary<ushort, DtQueryDefaultFilter> _filters = [];
 
     public DotRecastPathfinder(MapTerrain terrain)
     {
@@ -228,20 +229,20 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>Optional profiler hook (null by default) for navmesh rebuilds and path queries.</summary>
     public ISimulationProfiler? Profiler { get; set; }
 
-    public NavPath FindPath(Vector3 from, Vector3 to)
+    public NavPath FindPath(Vector3 from, Vector3 to, ushort closed = 0)
     {
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
         {
-            if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start)
-                || !TryFindNearestPoly(to, _defaultSearchExtents, out long endRef, out RcVec3f end))
+            if (!TryFindNearestPoly(from, _defaultSearchExtents, closed, out long startRef, out RcVec3f start)
+                || !TryFindNearestPoly(to, _defaultSearchExtents, closed, out long endRef, out RcVec3f end))
             {
                 return NavPath.None;
             }
 
             long[] polys = _pathPolys;
-            int polyCount = _search.FindPath(startRef, endRef, start, end, polys);
+            int polyCount = _search.FindPath(startRef, endRef, start, end, polys, closed);
             bool complete = polys[polyCount - 1] == endRef;
             if (!complete)
             {
@@ -270,15 +271,24 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         }
     }
 
-    public int IslandAt(Vector3 point)
+    public int IslandAt(Vector3 point, ushort closed = 0)
     {
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
         {
-            return TryFindNearestPoly(point, _defaultSearchExtents, out long polyRef, out _)
-                ? (_islands ??= new NavIslands(NavMesh)).IslandOf(polyRef)
-                : 0;
+            if (!TryFindNearestPoly(point, _defaultSearchExtents, closed, out long polyRef, out _))
+            {
+                return 0;
+            }
+
+            if (!_islands.TryGetValue(closed, out NavIslands? islands))
+            {
+                islands = new NavIslands(NavMesh, closed);
+                _islands.Add(closed, islands);
+            }
+
+            return islands.IslandOf(polyRef);
         }
         finally
         {
@@ -286,13 +296,13 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         }
     }
 
-    public bool IsStraightWalkable(Vector3 from, Vector3 to)
+    public bool IsStraightWalkable(Vector3 from, Vector3 to, ushort closed = 0)
     {
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
         {
-            if (!TryFindNearestPoly(from, _defaultSearchExtents, out long startRef, out RcVec3f start))
+            if (!TryFindNearestPoly(from, _defaultSearchExtents, closed, out long startRef, out RcVec3f start))
             {
                 return false;
             }
@@ -305,7 +315,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
                 return true;
             }
 
-            if (GetsStraightThere(startRef, start, end))
+            if (GetsStraightThere(startRef, start, end, closed))
             {
                 return true;
             }
@@ -318,8 +328,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             foreach (Vector2 nudge in (ReadOnlySpan<Vector2>)[side, -side])
             {
                 Vector3 beside = new(start.X + nudge.X, start.Y, start.Z + nudge.Y);
-                if (TryFindNearestPoly(beside, _defaultSearchExtents, out long besideRef, out RcVec3f besideStart)
-                    && GetsStraightThere(besideRef, besideStart, end))
+                if (TryFindNearestPoly(beside, _defaultSearchExtents, closed, out long besideRef, out RcVec3f besideStart)
+                    && GetsStraightThere(besideRef, besideStart, end, closed))
                 {
                     return true;
                 }
@@ -334,7 +344,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     }
 
     /// <summary>True when a ray from <paramref name="start"/> to <paramref name="end"/> meets no edge of the navmesh more than a few centimetres short of the end.</summary>
-    private bool GetsStraightThere(long startRef, RcVec3f start, RcVec3f end)
+    private bool GetsStraightThere(long startRef, RcVec3f start, RcVec3f end, ushort closed)
     {
         float length = SimMath.Length(new Vector2(end.X - start.X, end.Z - start.Z));
         if (length <= StraightWalkTolerance)
@@ -345,19 +355,19 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         // Detour keeps walking the ray when the polygon buffer fills, so a short buffer only costs the
         // list of polygons crossed, which this check doesn't need.
         Span<long> crossed = stackalloc long[RaycastPolys];
-        DtStatus status = _query.Raycast(startRef, start, end, _filter, out float t, out _, crossed, out _, RaycastPolys);
+        DtStatus status = _query.Raycast(startRef, start, end, FilterFor(closed), out float t, out _, crossed, out _, RaycastPolys);
 
         // t is float.MaxValue when the ray ends inside the navmesh; otherwise the share of the way it got.
         return !status.Failed() && (t == float.MaxValue || t * length >= length - StraightWalkTolerance);
     }
 
-    public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null)
+    public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null, ushort closed = 0)
     {
         ISimulationProfiler? profiler = Profiler;
         profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
         try
         {
-            bool found = TryFindNearestPoly(point, halfExtents ?? _defaultSearchExtents, out _, out RcVec3f snapped);
+            bool found = TryFindNearestPoly(point, halfExtents ?? _defaultSearchExtents, closed, out _, out RcVec3f snapped);
             nearest = found ? ToNumerics(snapped) : point;
             return found;
         }
@@ -381,21 +391,49 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _geometry.ClearConvexVolumes();
         foreach (NavFootprint footprint in _footprints.Values)
         {
-            Vector2[] corners = footprint.Corners();
-            float[] verts = new float[corners.Length * 3];
-            for (int i = 0; i < corners.Length; i++)
+            foreach (NavFootprint solid in footprint.Parts())
             {
-                verts[i * 3] = corners[i].X;
-                verts[i * 3 + 1] = footprint.Center.Y;
-                verts[i * 3 + 2] = corners[i].Y;
+                AddVolume(solid, RcRecast.RC_NULL_AREA);
             }
 
-            _geometry.AddConvexVolume(
-                verts,
-                footprint.Center.Y - FootprintDepth,
-                footprint.Center.Y + FootprintRise,
-                new RcAreaModification(RcRecast.RC_NULL_AREA));
+            if (footprint is { PassWidth: > 0f, Keeper: > 0 })
+            {
+                // Ground of its own kind, so that it gets polygons of its own.
+                AddVolume(footprint.Pass(), footprint.Keeper);
+            }
         }
+    }
+
+    private void AddVolume(NavFootprint footprint, int area)
+    {
+        Vector2[] corners = footprint.Corners();
+        float[] verts = new float[corners.Length * 3];
+        for (int i = 0; i < corners.Length; i++)
+        {
+            verts[i * 3] = corners[i].X;
+            verts[i * 3 + 1] = footprint.Center.Y;
+            verts[i * 3 + 2] = corners[i].Y;
+        }
+
+        _geometry.AddConvexVolume(verts, footprint.Center.Y - FootprintDepth, footprint.Center.Y + FootprintRise, new RcAreaModification(area));
+    }
+
+    /// <summary>What Detour may walk for whoever <paramref name="closed"/> keeps out.</summary>
+    private DtQueryDefaultFilter FilterFor(ushort closed)
+    {
+        if (closed == 0)
+        {
+            return _filter;
+        }
+
+        if (!_filters.TryGetValue(closed, out DtQueryDefaultFilter? filter))
+        {
+            filter = new DtQueryDefaultFilter();
+            filter.SetExcludeFlags(closed);
+            _filters.Add(closed, filter);
+        }
+
+        return filter;
     }
 
     /// <summary>
@@ -434,8 +472,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
         for (int i = 0; i < mesh.npolys; i++)
         {
-            // Detour's default filter only walks polygons with a flag set.
-            mesh.flags[i] = WalkFlag;
+            // Detour's default filter only walks polygons with a flag set. A shut way has that of whoever keeps it.
+            mesh.flags[i] = mesh.areas[i] == RcRecast.RC_WALKABLE_AREA ? WalkFlag : 1 << mesh.areas[i];
         }
 
         RcPolyMeshDetail detail = result.MeshDetail;
@@ -497,7 +535,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
 
         _query = new DtNavMeshQuery(navMesh);
         _search = new PolygonSearch(navMesh);
-        _islands = null;
+        _islands.Clear();
     }
 
     /// <summary>
@@ -505,12 +543,12 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// or next to it, so a narrow box, as high as the asked one, is searched first: it holds few polygons, and every one that is nearer than
     /// what it finds. Its answer stands when that is over the polygon or nearer than the box is wide; then it is also what the whole box gives.
     /// </summary>
-    private bool TryFindNearestPoly(Vector3 point, Vector3 halfExtents, out long polyRef, out RcVec3f nearest)
+    private bool TryFindNearestPoly(Vector3 point, Vector3 halfExtents, ushort closed, out long polyRef, out RcVec3f nearest)
     {
         if (halfExtents.X > NearSearch && halfExtents.Z > NearSearch)
         {
             Vector3 narrow = new(NearSearch, halfExtents.Y, NearSearch);
-            DtStatus near = _query.FindNearestPoly(ToRecast(point), ToRecast(narrow), _filter, out polyRef, out nearest, out bool isOver);
+            DtStatus near = _query.FindNearestPoly(ToRecast(point), ToRecast(narrow), FilterFor(closed), out polyRef, out nearest, out bool isOver);
             if (near.Succeeded() && polyRef != 0)
             {
                 Vector3 away = ToNumerics(nearest) - point;
@@ -521,7 +559,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             }
         }
 
-        DtStatus status = _query.FindNearestPoly(ToRecast(point), ToRecast(halfExtents), _filter, out polyRef, out nearest, out _);
+        DtStatus status = _query.FindNearestPoly(ToRecast(point), ToRecast(halfExtents), FilterFor(closed), out polyRef, out nearest, out _);
         return status.Succeeded() && polyRef != 0;
     }
 

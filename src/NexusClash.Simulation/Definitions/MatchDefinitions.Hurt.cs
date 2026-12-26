@@ -41,7 +41,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"building \"{building.Id}\" keeps watch without seeing anything.");
         }
 
-        if (building.Gate is { } gate && (gate is not { PassWidth: > 0f, CartSeconds: >= 0f } || gate.PassWidth >= building.WidthCells || building.WidthCells % 2 == 0))
+        if (building.Gate is { } gate && (gate is not { PassWidth: > 0f, CartSeconds: >= 0f } || gate.PassWidth >= building.WidthCells || building.WidthCells % 2 == 0 || building.WidthCells <= building.DepthCells))
         {
             throw new ArgumentException($"building \"{building.Id}\" has a gate that leaves nothing standing beside it, or no road through its middle.");
         }

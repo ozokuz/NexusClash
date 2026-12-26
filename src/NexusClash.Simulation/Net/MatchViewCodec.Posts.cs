@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
@@ -26,6 +27,27 @@ public static partial class MatchViewCodec
     {
         byte flags = reader.ReadByte();
         return flags == 0 ? null : new PostView((flags & Manned) != 0, (flags & Lit) != 0, (flags & Shut) != 0, (flags & Watching) != 0 ? reader.ReadSingle() : 0f);
+    }
+
+    private static void WriteBeams(PacketWriter writer, ValueList<BrokenBeamView> beams)
+    {
+        writer.WriteCount(beams.Count);
+        foreach (BrokenBeamView beam in beams)
+        {
+            writer.Write(beam.Position);
+            writer.Write(beam.IsRoadAlongX);
+        }
+    }
+
+    private static ValueList<BrokenBeamView> ReadBeams(PacketReader reader)
+    {
+        var beams = new BrokenBeamView[reader.ReadCount()];
+        for (int i = 0; i < beams.Length; i++)
+        {
+            beams[i] = new BrokenBeamView(reader.ReadVector3(), reader.ReadBool());
+        }
+
+        return [.. beams];
     }
 
     private static void WriteCare(PacketWriter writer, CareView? care)

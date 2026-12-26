@@ -56,9 +56,9 @@ internal sealed class PolygonSearch
 
     /// <summary>
     /// Writes the polygons from <paramref name="startRef"/> to <paramref name="endRef"/> into <paramref name="path"/> and returns how many: when there is
-    /// no way, those to the polygon nearest <paramref name="end"/>; when there are too many, the first of them.
+    /// no way, those to the polygon nearest <paramref name="end"/>; when there are too many, the first of them. Polygons with a flag of <paramref name="closed"/> are none.
     /// </summary>
-    public int FindPath(long startRef, long endRef, RcVec3f start, RcVec3f end, Span<long> path)
+    public int FindPath(long startRef, long endRef, RcVec3f start, RcVec3f end, Span<long> path, ushort closed = 0)
     {
         if (startRef == endRef)
         {
@@ -101,7 +101,7 @@ internal sealed class PolygonSearch
             for (int i = poly.firstLink; i != DtDetour.DT_NULL_LINK; i = tile.links[i].next)
             {
                 DtLink link = tile.links[i];
-                if (link.refs == 0 || link.refs == cameFrom)
+                if (link.refs == 0 || link.refs == cameFrom || (closed != 0 && IsClosed(link.refs, closed)))
                 {
                     continue;
                 }
@@ -145,6 +145,12 @@ internal sealed class PolygonSearch
         }
 
         return WriteWayTo(nearest, path);
+    }
+
+    private bool IsClosed(long polyRef, ushort closed)
+    {
+        DtDetour.DecodePolyId(polyRef, out _, out int tile, out int poly);
+        return (_tiles[tile].data.polys[poly].flags & closed) != 0;
     }
 
     private int WriteWayTo(int last, Span<long> path)

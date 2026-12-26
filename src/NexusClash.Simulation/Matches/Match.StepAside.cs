@@ -223,7 +223,7 @@ public sealed partial class Match
             _stepAsideCandidates.Sort(static (a, b) => b.ClearOfPaths.CompareTo(a.ClearOfPaths));
             foreach ((_, Vector3 candidate) in _stepAsideCandidates)
             {
-                Vector3[] found = FindPath(unit.Position, candidate);
+                Vector3[] found = FindPath(unit.Position, candidate, ClosedTo(unit.Side));
                 if (found.Length > 0 && UnitMover.FlatDistance(found[^1], candidate) <= StepAsideOnNavMesh
                     && PathLength(unit.Position, found) <= ring * rules.StepAsideDetour
                     && IsPathClearOfMovingTeammates(unit, found))

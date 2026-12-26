@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -12,7 +14,33 @@ public static partial class Observer
     {
         BuildingRecord record = match.Definitions.GetBuilding(building.Definition);
         return building.IsUnderConstruction || (record.Watch == null && record.Gate == null && (record.Care == null || match.Mode.Hurt == null)) ? null
-            : new PostView(match.IsManned(building), match.IsLampLit(building), WatchRange: match.WatchRangeOf(building) ?? 0f);
+            : new PostView(match.IsManned(building), match.IsLampLit(building), building.Post.Keeper > 0, WatchRange: match.WatchRangeOf(building) ?? 0f);
+    }
+
+    private static ValueList<BrokenBeamView> BrokenBeamsFor(Match match, SideId? viewer)
+    {
+        if (match.BrokenBeams.Count == 0)
+        {
+            return [];
+        }
+
+        List<BrokenBeamView> beams = [];
+        foreach ((int cell, bool alongX) in match.BrokenBeams)
+        {
+            Vector3 place = match.Roads!.CenterOf(cell);
+            if (viewer is not SideId side || match.Fog.IsVisible(side, place))
+            {
+                beams.Add(new BrokenBeamView(place with { Y = match.GroundHeightAt(place) }, alongX));
+            }
+        }
+
+        return [.. beams];
+    }
+
+    private static bool? PostSwitchOf(Match match, BuildingState building)
+    {
+        BuildingRecord record = match.Definitions.GetBuilding(building.Definition);
+        return record.Gate != null ? building.Post.IsHeldOpen : match.HasUseForLamp(record) ? building.Post.IsLampOn : null;
     }
 
     private static CareView? CareOf(Match match, BuildingState building)

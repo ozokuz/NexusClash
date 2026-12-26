@@ -7,6 +7,10 @@ namespace NexusClash.Simulation.Views;
 /// <param name="WatchRange">How far those on watch see from there now, in metres; 0 when nobody is.</param>
 public sealed record PostView(bool IsManned, bool IsLampLit = false, bool IsShut = false, float WatchRange = 0f);
 
+/// <summary>The beam of a broken Road Gate on the ground: no road is there until somebody lays it again.</summary>
+/// <param name="IsRoadAlongX">True when the road it cut runs along X, and so the beam lies along Z.</param>
+public sealed record BrokenBeamView(System.Numerics.Vector3 Position, bool IsRoadAlongX);
+
 /// <summary>What its Team knows of the beds in a building.</summary>
 /// <param name="Beds">How many hurt it has room for; 0 for an HQ, where there is always some.</param>
 /// <param name="Taken">How many are in one or on the way to it.</param>

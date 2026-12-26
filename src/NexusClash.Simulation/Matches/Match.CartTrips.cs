@@ -281,7 +281,7 @@ public sealed partial class Match
         }
 
         _waysLeft--;
-        IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(cart) : CartWay(cart.At, cart.Goal);
+        IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(cart) : CartWay(cart.Side, cart.At, cart.Goal);
         if (way == null)
         {
             cart.Activity = CartActivity.NoRoad;
@@ -308,7 +308,7 @@ public sealed partial class Match
             List<int> near = _roads.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
             if (near.Count > 0)
             {
-                return _roads.TryFindRoute(near, doors, _way) ? _way : null;
+                return _roads.TryFindRoute(near, doors, _way, shut: ShutCellsFor(cart.Side)) ? _way : null;
             }
         }
 

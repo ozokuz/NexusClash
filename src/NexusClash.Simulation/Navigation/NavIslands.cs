@@ -14,7 +14,8 @@ internal sealed class NavIslands
     private readonly int[]? _islandOf;
     private readonly int[] _firstPoly;
 
-    public NavIslands(DtNavMesh navMesh)
+    /// <param name="closed">Polygons with one of these flags belong to no island.</param>
+    public NavIslands(DtNavMesh navMesh, ushort closed = 0)
     {
         var tiles = new DtMeshTile[navMesh.GetMaxTiles()];
         _firstPoly = new int[tiles.Length];
@@ -34,7 +35,7 @@ internal sealed class NavIslands
             for (int poly = 0; poly < (tile.data?.header.polyCount ?? 0); poly++)
             {
                 long first = navMesh.GetPolyRefBase(tile) | (long)poly;
-                if (islandOf[IndexOf(first)] != 0)
+                if (islandOf[IndexOf(first)] != 0 || (tile.data!.polys[poly].flags & closed) != 0)
                 {
                     continue;
                 }
@@ -43,7 +44,7 @@ internal sealed class NavIslands
                 reached.Push(first);
                 while (reached.TryPop(out long from))
                 {
-                    if (!TrySpread(tiles, from, islands, islandOf, reached))
+                    if (!TrySpread(tiles, from, islands, islandOf, reached, closed))
                     {
                         return;
                     }
@@ -58,7 +59,7 @@ internal sealed class NavIslands
     public int IslandOf(long polyRef) => _islandOf?[IndexOf(polyRef)] ?? 0;
 
     /// <summary>Puts every neighbour of <paramref name="from"/> on its island; false when one has no link back.</summary>
-    private bool TrySpread(DtMeshTile[] tiles, long from, int island, int[] islandOf, Stack<long> reached)
+    private bool TrySpread(DtMeshTile[] tiles, long from, int island, int[] islandOf, Stack<long> reached, ushort closed)
     {
         DtDetour.DecodePolyId(from, out _, out int tileIndex, out int poly);
         DtMeshTile tile = tiles[tileIndex];
@@ -75,7 +76,7 @@ internal sealed class NavIslands
                 return false;
             }
 
-            if (islandOf[IndexOf(to)] == 0)
+            if (islandOf[IndexOf(to)] == 0 && (closed == 0 || (PolyOf(tiles, to).flags & closed) == 0))
             {
                 islandOf[IndexOf(to)] = island;
                 reached.Push(to);
@@ -83,6 +84,12 @@ internal sealed class NavIslands
         }
 
         return true;
+    }
+
+    private static DtPoly PolyOf(DtMeshTile[] tiles, long polyRef)
+    {
+        DtDetour.DecodePolyId(polyRef, out _, out int tile, out int poly);
+        return tiles[tile].data.polys[poly];
     }
 
     private static bool HasLink(DtMeshTile[] tiles, long from, long to)

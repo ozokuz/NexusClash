@@ -107,15 +107,24 @@ public sealed partial class Match
         return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
-    /// <summary>What each watch keeps, in entity-id order. Nothing in a mode without such buildings.</summary>
+    /// <summary>What each watch and gate keeps, in entity-id order, and where broken beams lie. Nothing in a mode without such buildings and roads.</summary>
     private void WalkPosts(IStateWalker walker)
     {
         foreach (BuildingState building in _buildings)
         {
-            if (Definitions.GetBuilding(building.Definition).Watch != null)
+            BuildingRecord record = Definitions.GetBuilding(building.Definition);
+            if (record.Watch != null)
             {
                 building.Post.WalkWatch(walker);
             }
+
+            if (record.Gate is GateRecord gate)
+            {
+                building.Post.PassWidth = gate.PassWidth;
+                building.Post.WalkGate(walker);
+            }
         }
+
+        WalkBrokenBeams(walker);
     }
 }

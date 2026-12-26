@@ -96,6 +96,7 @@ public static partial class Observer
             Home = building.Side != SideId.Neutral && match.Definitions.CanUpgradeHome(building.Definition, match.Mode) ? new HomeView(match.HousingOf(building), building.Works.Planned) : null,
             Charging = ChargingOf(match, building),
             Care = CareOf(match, building),
+            PostSwitch = PostSwitchOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
     }

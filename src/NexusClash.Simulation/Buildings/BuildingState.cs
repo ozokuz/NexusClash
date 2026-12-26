@@ -61,6 +61,7 @@ public sealed class BuildingState
         _placement = placement;
         _position = position;
         _footprint = BuildGrid.FootprintOf(record, placement.Rotation);
+        Post.PassWidth = record.Gate?.PassWidth ?? 0f;
         _maxHp = SimMath.Max(1, record.MaxHp);
         _hp = _maxHp;
         _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
@@ -165,7 +166,7 @@ public sealed class BuildingState
     public ArrivalState? Arrivals { get; private set; }
 
     /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
-    public NavFootprint NavFootprint => new(_position, _footprint);
+    public NavFootprint NavFootprint => new(_position, _footprint, PassWidth: Post.PassWidth, Keeper: Post.Keeper);
 
     /// <summary>How fast construction goes with <paramref name="activeBuilders"/> at work: 0 with none, then towards the rules' maximum.</summary>
     public static float ConstructionSpeedMultiplier(int activeBuilders, MatchRulesRecord rules)

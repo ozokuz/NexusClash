@@ -323,6 +323,7 @@ public sealed partial class Match
             WalkWeather(walker);
             WalkYouth(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
+            FindShutGates();
             Fog.Walk(walker);
             WalkOutcome(walker);
             WalkPendingOrders(walker);

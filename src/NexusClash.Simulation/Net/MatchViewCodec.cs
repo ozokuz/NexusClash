@@ -74,6 +74,7 @@ public static partial class MatchViewCodec
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
+        WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
     }
 
@@ -136,6 +137,7 @@ public static partial class MatchViewCodec
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
+            BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
         };
     }
@@ -450,6 +452,7 @@ public static partial class MatchViewCodec
             WriteWorkshop(writer, detail.Workshop);
             WriteCharging(writer, detail.Charging);
             WriteCare(writer, detail.Care);
+            WriteOptionalBool(writer, detail.PostSwitch);
         }
     }
 
@@ -489,7 +492,7 @@ public static partial class MatchViewCodec
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
-            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader), Care = ReadCare(reader) };
+            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader), Care = ReadCare(reader), PostSwitch = ReadOptionalBool(reader) };
         }
 
         return new BuildingView(

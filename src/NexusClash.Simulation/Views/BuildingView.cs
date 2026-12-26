@@ -138,6 +138,9 @@ public sealed record BuildingDetail(
     /// <summary>Its beds for the hurt; null without any.</summary>
     public CareView? Care { get; init; }
 
+    /// <summary>What its player set on a building with a watch or a gate: the lamp is to be lit, or the gate stays open. Null where there is nothing to set.</summary>
+    public bool? PostSwitch { get; init; }
+
     /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
     public CartYardView? CartYard { get; init; }
 
