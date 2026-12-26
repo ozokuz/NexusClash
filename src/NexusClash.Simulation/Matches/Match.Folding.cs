@@ -155,6 +155,8 @@ public sealed partial class Match
                 FollowStation(unit, job);
             }
         }
+
+        FollowCharger(building);
     }
 
     /// <summary>Has a Worker whose Station moved bring its cargo there, or look for a Deposit near it.</summary>

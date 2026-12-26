@@ -30,6 +30,13 @@ public sealed class LineStandstillTests
 
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart).IsOnRoad, 20f));
         Assert.Equal((ReasonKind.CartComes, StandstillWeight.Passing), (Why(match, mill)!.Cause.Kind, Why(match, mill)!.Weight));
+
+        EntityId flat = TestBatteries.Robot(match, TestCarts.CartOf(match, cart).Position.X + 5f, 14.5f);
+        TestBatteries.Drain(match, flat);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart).Waited > 2 * TickRate.TicksPerSecond, 20f));
+        Help(match, mill, ReasonKind.RobotInTheWay);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart).Waited == 0, 20f));
+
         TestCarts.CartOf(match, cart).BreakIn = 0f;
         TestMatches.RunTicks(match, 5);
         Assert.Equal(ReasonKind.CartBroken, Why(match, mill)!.Cause.Kind);

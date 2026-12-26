@@ -36,8 +36,14 @@ public sealed record UnitRecord
     /// <summary>Its weapon; null when it can't attack.</summary>
     public WeaponRecord? Weapon { get; init; }
 
+    /// <summary>What it carries to eat, which <see cref="MatchDefinitions.PlayedIn"/> gives every fighter in a Match mode with supply; null otherwise.</summary>
+    public PackRecord? Pack { get; init; }
+
     /// <summary>What it does for the Units near it; null when nothing.</summary>
     public AuraRecord? Aura { get; init; }
+
+    /// <summary>Its battery, in a Match mode that has them; null for one that never gets tired.</summary>
+    public BatteryRecord? Battery { get; init; }
 
     /// <summary>How it fights better near its Side's buildings; null when it doesn't.</summary>
     public HomeGroundRecord? HomeGround { get; init; }

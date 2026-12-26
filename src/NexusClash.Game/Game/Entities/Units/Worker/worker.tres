@@ -1,8 +1,14 @@
-[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/worker.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Units/Worker/worker.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Units/BatteryDefinition.cs" id="battery"]
+
+[sub_resource type="Resource" id="battery"]
+script = ExtResource("battery")
+WorkSeconds = 480
+IdleSeconds = 720
 
 [resource]
 script = ExtResource("1")
@@ -23,6 +29,7 @@ WeaponDamage = 5
 AttackInterval = 1.0
 AttackRange = 1.25
 MagazineCapacity = 0
+Battery = SubResource("battery")
 InteractionReach = 1.25
 Radius = 0.25
 Icon = ExtResource("2")

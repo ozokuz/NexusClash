@@ -83,7 +83,22 @@ public sealed record UnitDetail(
 
     /// <summary>The HQ or Depot it hauls for; none when it doesn't.</summary>
     public EntityId HaulsFor { get; init; }
+
+    /// <summary>Its battery; null for a Unit without one.</summary>
+    public BatteryView? Battery { get; init; }
+
+    /// <summary>What it has left to live on away from home; null for one that needs nothing.</summary>
+    public SupplyView? Supply { get; init; }
+
+    /// <summary>True when it can fill its Magazine or its Pack at a building, so Rearm and Auto-rearm are for it.</summary>
+    public bool CanRearm { get; init; }
 }
+
+/// <summary>For how long a Unit goes on as it is without coming home.</summary>
+/// <param name="SecondsLeft">Until the first thing that runs out with time does; 0 once it has.</param>
+/// <param name="Meals">How many meals are in its Pack, the one it lives on not counted.</param>
+/// <param name="IsHungry">True when it has eaten the last: it attacks slowly and doesn't recover.</param>
+public sealed record SupplyView(int SecondsLeft, int Meals, bool IsHungry);
 
 /// <summary>
 /// What a Unit's Order works on, by id, so a view can find the views of them: its Station,
@@ -174,6 +189,30 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a Cart to pull it.</summary>
     MovingToCart = 131,
+
+    /// <summary>On its way to a building to charge its battery.</summary>
+    MovingToCharge = 160,
+
+    /// <summary>Beside that building, until a pad is free or the power is back.</summary>
+    WaitingToCharge = 161,
+
+    Charging = 162,
+
+    /// <summary>Its battery is empty.</summary>
+    Flat = 163,
+
+    /// <summary>On its way to a Robot to give it charge, push it aside or carry it off.</summary>
+    MovingToRobot = 164,
+
+    PushingRobot = 165,
+
+    /// <summary>Beside a flat Robot of an enemy, until a second one comes to carry it off with.</summary>
+    WaitingToCarryRobot = 166,
+
+    CarryingRobot = 167,
+
+    /// <summary>On its way to a building to fill its Pack.</summary>
+    FetchingSupply = 150,
 
     /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
     StartingGenerator = 180,

@@ -156,8 +156,23 @@ def format_report(report: dict[str, Any]) -> str:
                 ["(unaccounted/overhead)", "", "", f"{unaccounted:.1f}%", "", ""]
             )
         lines.append(render_table(section_headers, section_rows, right_align={1, 2, 3, 4, 5}))
+        lines.extend(format_slow_ticks(scenario.get("slowestTicks", [])))
 
     return "\n".join(lines)
+
+
+def format_slow_ticks(slow_ticks: list[dict[str, Any]]) -> list[str]:
+    """One line per longest tick: what it spent its time on, and the garbage collections in it."""
+    lines = ["Longest ticks:"] if slow_ticks else []
+    for slow in slow_ticks:
+        largest = sorted(slow["sectionMs"].items(), key=lambda item: item[1], reverse=True)[:4]
+        sections = "  ".join(f"{name}={ms:.1f}" for name, ms in largest if ms >= 0.1)
+        lines.append(
+            f"  tick {slow['tick']}: {slow['ms']:.1f}ms  {sections}  "
+            f"alloc={format_bytes(slow['allocatedBytes'])}  "
+            f"gc={slow['collections']} ({slow['collectionPauseMs']:.1f}ms)"
+        )
+    return lines
 
 
 def format_comparison(baseline: dict[str, Any], current: dict[str, Any]) -> str:

@@ -63,7 +63,7 @@ internal sealed partial class BotCombatDirector
             }
 
             // It ran empty with nowhere to Rearm and stopped: Rearm it by Order once one stands.
-            if (!combat.IsLoaded)
+            if (!combat.CanStrike)
             {
                 if (combat.Order == CombatOrder.Idle && w.CanRearm(attacker))
                 {

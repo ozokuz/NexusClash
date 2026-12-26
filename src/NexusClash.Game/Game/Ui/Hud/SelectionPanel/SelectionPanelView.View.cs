@@ -57,6 +57,7 @@ public sealed partial class SelectionPanelView
 
             Show();
             RefreshAutoRearmButton(null);
+            _batteryBar.Clear();
             RefreshRetrainButtons(null);
             RefreshAbilities(null);
             ShowBuilding(building, view);
@@ -66,6 +67,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
                 AddDetailsLine(StatusText.Folded(building.Folding));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
+                AddDetailsLine(BatteryText.Of(building.Detail?.Charging));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
                 AddDetailsLine(NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
@@ -128,6 +130,7 @@ public sealed partial class SelectionPanelView
 
         Show();
         RefreshAutoRearmButton(_selectedViews);
+        _batteryBar.Refresh(_selectedViews, _match, _side != null);
         if (_selectedViews.Count == 1)
         {
             ShowUnit(_selectedViews[0]);
@@ -228,7 +231,7 @@ public sealed partial class SelectionPanelView
         string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : "Operational";
         if (definition is { IsTurret: true })
         {
-            string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
+            string weapon = $"Damage {_match?.Definitions?.GetBuilding(building.Definition).WeaponDamage ?? definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
             string status = detail?.Turret is TurretView turret ? $"{StatusText.Turret(turret, _match?.Definitions?.GetBuilding(building.Definition).WeaponGood, _match?.Config, hasTray: building.Stores.Count > 0)}\n{weapon}" : weapon;
             UiKit.SetText(_detailsText, WithLine(status, housing));
         }
@@ -290,17 +293,18 @@ public sealed partial class SelectionPanelView
         DefinitionId? weaponGood = _match?.Definitions?.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
         string activity = StatusText.Activity(detail.Activity, weaponGood, _match?.Config);
         string stop = StatusText.Stop(detail.Stop, weaponGood, _match?.Config?.GetRearmBuildingName(unit.Side, weaponGood), _match?.Config);
-        if (combat && !string.IsNullOrEmpty(stop))
+        if (detail.CanRearm && !string.IsNullOrEmpty(stop))
         {
             activity = $"{activity}  •  {stop}";
         }
 
-        if (combat)
+        if (detail.CanRearm)
         {
             activity = $"{activity}\n{(detail.AutoRearm ? "Auto-rearm on" : "Auto-rearm off")}";
         }
 
         UiKit.SetText(_detailsText, activity);
+        AddDetailsLine(SupplyText.Of(detail));
         AddDetailsLine(OnFootText(unit));
         AddDetailsLine(ScentText(unit));
         AddDetailsLine(InformantsText(unit));
@@ -334,6 +338,7 @@ public sealed partial class SelectionPanelView
         int total = units.Count;
         UiKit.SetText(_titleText, total == 1 ? "1 Unit" : $"{total} Units");
         UiKit.SetText(_detailsText, _side != null ? "Right-click to order" : "Click a group to select only those");
+        AddDetailsLine(SupplyText.Of(units));
         foreach (UnitCountTile group in _groups.Values)
         {
             SetGroup(group, units.Count(unit => unit.Definition == group.Type));

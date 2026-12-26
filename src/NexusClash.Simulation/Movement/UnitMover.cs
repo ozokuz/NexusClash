@@ -136,6 +136,9 @@ public sealed partial class UnitMover
         return FlatDistance(_destination, position) <= _stoppingDistance + ArrivalTolerance;
     }
 
+    /// <summary>How far from the navmesh the Unit may stand and still find a way from there, for a destination that may lie <paramref name="sampleRadius"/> off it.</summary>
+    internal float StartSampleRadius(float sampleRadius) => SimMath.Max(sampleRadius, 3f);
+
     internal bool TryValidateDestination(Match match, Vector3 target, out Vector3 sampled, [NotNullWhen(true)] out Vector3[]? path, float maxSampleDistance = -1f)
     {
         sampled = target;
@@ -150,7 +153,7 @@ public sealed partial class UnitMover
         target.Y = match.GroundHeightAt(target);
         float sampleRadius = maxSampleDistance > 0f ? maxSampleDistance : SampleRadius;
         if (!match.TrySampleNavMesh(target, sampleRadius, out Vector3 snappedTarget)
-            || !match.TrySampleNavMesh(_owner.Position, SimMath.Max(sampleRadius, 3f), out Vector3 snappedStart))
+            || !match.TrySampleNavMesh(_owner.Position, StartSampleRadius(sampleRadius), out Vector3 snappedStart))
         {
             return false;
         }

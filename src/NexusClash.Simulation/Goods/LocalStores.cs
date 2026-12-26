@@ -18,6 +18,7 @@ public sealed partial class LocalStores : ILogistics
     private readonly DefinitionId[] _goods;
     private readonly bool[] _isWaste;
     private readonly float _depotReach;
+    private readonly bool _hasFronts;
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
@@ -28,7 +29,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
@@ -40,6 +41,7 @@ public sealed partial class LocalStores : ILogistics
         }
 
         _depotReach = rules.DepotReach;
+        _hasFronts = hasFronts;
         _usable = new int[_sides.Length][];
         for (int i = 0; i < _usable.Length; i++)
         {
@@ -301,7 +303,7 @@ public sealed partial class LocalStores : ILogistics
 
         foreach (BuildingStores stores in _buildings)
         {
-            stores.Walk(walker, _goods.Length);
+            stores.Walk(walker, _goods.Length, _hasFronts);
         }
 
         WalkHauls(walker);

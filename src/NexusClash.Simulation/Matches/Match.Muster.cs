@@ -68,6 +68,7 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
+        HandInMeals(unit);
         unit.Become(Definitions.GetUnit(to));
     }
 

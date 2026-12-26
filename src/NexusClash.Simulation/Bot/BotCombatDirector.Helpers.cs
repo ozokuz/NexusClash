@@ -87,7 +87,7 @@ internal sealed partial class BotCombatDirector
 
             bool needsSending = unit.Weapon is not WeaponState weapon
                 ? NeedsSending(unit, ground, tolerance)
-                : weapon.IsLoaded && !BotWorld.IsRearming(weapon)
+                : weapon.CanStrike && !BotWorld.IsRearming(weapon)
                     && BotWorld.HorizontalDistance(weapon.Order == CombatOrder.AttackMoving ? weapon.AttackMovePoint : unit.Position, ground) > tolerance;
             if (needsSending)
             {

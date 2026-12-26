@@ -1,9 +1,15 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hq/hq.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hq.png" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ChargingDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="charging"]
+script = ExtResource("5")
+Pads = 2
+Seconds = 40.0
 
 [sub_resource type="Resource" id="power"]
 script = ExtResource("4")
@@ -30,5 +36,6 @@ WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0
 Power = SubResource("power")
+Charging = SubResource("charging")
 PreviewIcon = ExtResource("3")
 Scene = ExtResource("2")

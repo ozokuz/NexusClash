@@ -15,6 +15,7 @@
 script = ExtResource("power")
 StandsStillWithout = true
 Accumulator = "clanker_accumulator"
+ChargingStation = "charging_station"
 
 [sub_resource type="Resource" id="dirt_price"]
 script = ExtResource("road_price")
@@ -98,6 +99,7 @@ OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "am
 UnitCap = 24
 UpkeepGood = "wood"
 UnitsPerUpkeepGood = 2
+UpkeepIsFood = false
 Roads = SubResource("roads")
 Power = SubResource("power")
 BotPlan = SubResource("bot_plan")

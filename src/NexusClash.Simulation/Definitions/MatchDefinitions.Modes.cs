@@ -60,6 +60,8 @@ public sealed partial class MatchDefinitions
             ValidateCarts(mode);
             ValidatePower(mode);
             ValidateWorkshops(mode);
+            ValidateBatteries(mode);
+            ValidateSupply(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);

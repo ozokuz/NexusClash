@@ -86,6 +86,9 @@ public sealed record BuildingRecord
     /// <summary>How many Goods it holds as a Depot, whatever they are; 0 for all but a Depot. It counts only where the Match mode has trays (<see cref="LocalStoresRecord"/>).</summary>
     public int DepotRoom { get; init; }
 
+    /// <summary>True for a Depot that is at the front from the start: its haulers fill it with what fighters need before anything else.</summary>
+    public bool IsFrontDepot { get; init; }
+
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell. A mark is there at once and costs no work.</summary>
     public int HeapRoom { get; init; }
 
@@ -130,6 +133,9 @@ public sealed record BuildingRecord
 
     /// <summary>What it does in a power network where the Match mode has those (<see cref="PowerRecord"/>); null when it only uses power, if that.</summary>
     public BuildingPowerRecord? Power { get; init; }
+
+    /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
+    public ChargingRecord? Charging { get; init; }
 
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);

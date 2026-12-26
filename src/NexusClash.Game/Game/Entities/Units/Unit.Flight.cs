@@ -21,6 +21,9 @@ public sealed partial class Unit
     public float DrawnSize => _model?.Scale.X ?? 1f;
     public bool IsDrawnFlying => _isDrawnFlying;
 
+    /// <summary>The HP it starts with in this match.</summary>
+    private int _playedHp;
+
     private void ShowSizeAndFlight(UnitView view)
     {
         if (_model == null || Definition == null)
@@ -32,7 +35,7 @@ public sealed partial class Unit
         {
             if (ability.Effect is HoardHealthDefinition growth)
             {
-                _model.Scale = Vector3.One * growth.DrawnSize(view.MaxHp - Definition.MaxHp);
+                _model.Scale = Vector3.One * growth.DrawnSize(view.MaxHp - _playedHp);
             }
         }
 

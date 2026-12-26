@@ -113,7 +113,9 @@ public sealed partial class Match
             TickCart(fleet, cart);
         }
 
+        LookForFlatUnits(fleet);
         fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick));
+        PushFlatUnits(fleet);
         foreach (CartState cart in fleet.Carts)
         {
             cart.IsHelped = false;

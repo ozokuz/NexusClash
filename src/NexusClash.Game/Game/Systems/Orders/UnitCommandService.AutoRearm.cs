@@ -26,7 +26,7 @@ public static partial class UnitCommandService
     {
         foreach (Unit unit in units)
         {
-            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.HasMagazine && unit.ShownDetail is not { AutoRearm: true })
+            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.CanRearm && unit.ShownDetail is not { AutoRearm: true })
             {
                 return true;
             }

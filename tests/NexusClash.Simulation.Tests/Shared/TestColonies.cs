@@ -46,12 +46,12 @@ internal static class TestColonies
     }
 
     /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>.</summary>
-    public static Match BeginOnMap(DefinitionId world, DefinitionId faction)
+    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, float depositYield = 1f)
     {
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world);
         MapGenerationRules rules = played.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped());
         GeneratedMap map = TestMaps.Generate(played.Fit(TestMapSettings.Default, Mode), 4242, rules).Map!;
-        return new Match(SettingsOf(played, faction) with { Map = map }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
+        return new Match(SettingsOf(played, faction) with { Map = map, DepositYieldMultiplier = depositYield }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
     }
 
     private static MatchStartSettings SettingsOf(EnvironmentRecord world, DefinitionId faction) => new(MatchFormat.OneVsOne, 7)
@@ -91,6 +91,15 @@ internal static class TestColonies
     /// <summary>What lies in the <paramref name="role"/> store of <paramref name="building"/>; nothing when it has none.</summary>
     public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>
         match.Stores!.At(building)?[role] is GoodsStore store ? match.Stores.HeldIn(store) : [];
+
+    /// <summary>Uses up everything in the Depot or the Out-tray of <paramref name="building"/>, or all of <paramref name="only"/>.</summary>
+    public static void Empty(Match match, EntityId building, DefinitionId? only = null)
+    {
+        foreach (GoodAmount held in new[] { StoreRole.Depot, StoreRole.OutTray }.SelectMany(role => In(match, building, role)).Where(held => only == null || held.Good == only))
+        {
+            match.Stores!.Note(GoodsFlow.Used, [held with { Amount = match.Stores.TakeSupply(building, held.Good, held.Amount) }]);
+        }
+    }
 
     public static OrderOutcome Carry(Match match, EntityId[] workers, EntityId to, EntityId from = default, DefinitionId? good = null) =>
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Carry(SideId.Cyan, workers, to, from, good));

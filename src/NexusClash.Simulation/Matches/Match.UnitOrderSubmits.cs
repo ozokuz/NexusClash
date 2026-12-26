@@ -121,7 +121,7 @@ public sealed partial class Match
         int alreadyFull = 0;
         foreach (UnitState unit in units)
         {
-            if (unit.Weapon is { HasMagazine: true, IsMagazineFull: true })
+            if (CanRearm(unit) && IsSupplied(unit))
             {
                 alreadyFull++;
             }
@@ -133,7 +133,7 @@ public sealed partial class Match
 
         OrderOutcome outcome = tally.Outcome();
         return outcome.Accepted == 0 && outcome.Refused == 0 && alreadyFull > 0
-            ? OrderOutcome.Refuse(tag, order.Kind, OrderRejection.MagazineFull, alreadyFull)
+            ? OrderOutcome.Refuse(tag, order.Kind, Mode.Supply != null ? OrderRejection.PackFull : OrderRejection.MagazineFull, alreadyFull)
             : outcome;
     }
 

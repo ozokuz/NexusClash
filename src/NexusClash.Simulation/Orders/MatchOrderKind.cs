@@ -210,6 +210,9 @@ public enum MatchOrderKind : byte
     /// <summary>The Side takes a line away. Its Carts bring in what is on them and are free.</summary>
     RemoveLine = 188,
 
+    /// <summary>A Depot of the Side is at the front (Value 1), so its haulers fill it with what fighters need first, or no longer is (0).</summary>
+    SetFront = 221,
+
     /// <summary>How much of a Good an HQ or a Depot keeps: Carts take only what is over that.</summary>
     SetKeep = 189,
 
@@ -230,6 +233,24 @@ public enum MatchOrderKind : byte
 
     /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
     StartGenerator = 206,
+
+    /// <summary>Whether the Units go to charge by themselves when their battery is low, in Value.</summary>
+    SetAutoCharge = 229,
+
+    /// <summary>The Units go to charge now, at a building of their Side or where it is done soonest without one.</summary>
+    GoCharge = 230,
+
+    /// <summary>The Units go on until their job is done, however low their battery is.</summary>
+    GoOn = 231,
+
+    /// <summary>The nearest of the Units with enough charge gives a Unit of its Team a little.</summary>
+    GiveCharge = 232,
+
+    /// <summary>The nearest of the Units pushes a flat one off the road.</summary>
+    PushAside = 233,
+
+    /// <summary>Two of the Units carry a flat one of an enemy home.</summary>
+    CarryOff = 234,
 
     /// <summary>The crew of a building works a long shift (Value 1), or no longer does (0).</summary>
     SetLongShift = 236,

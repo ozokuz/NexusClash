@@ -17,6 +17,7 @@ using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Profiler;
@@ -77,6 +78,12 @@ public static partial class BuiltInScenarios
             DefaultTicks: 900,
             DefaultSeed: 303,
             Run: (ticks, warmup, seed) => RunEconomyWorkers(ticks, warmup, seed)),
+        new ProfileScenario(
+            "assault",
+            "1v1 late-game assault of the scenario catalogue: a Bot's army breaks into a base",
+            DefaultTicks: 1800,
+            DefaultSeed: StageScenarios.DefaultSeed,
+            Run: (ticks, warmup, seed) => ExecuteMeasured("assault", "1v1 late-game assault", seed, ticks, warmup, 0, 0, StageScenarios.LateGameAssault(seed: seed).Build().Runner, onTick: null)),
         .. LongMatches(),
     ];
 

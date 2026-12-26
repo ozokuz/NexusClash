@@ -101,6 +101,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int StockpileRoom { get; set; }
     /// <summary>How many Goods it holds as a Depot, whatever they are, in a Match mode where Goods lie in trays and Depots; 0 for all but a Depot.</summary>
     [Export] public int DepotRoom { get; set; }
+    /// <summary>On for a Depot that is at the front from the start, in a Match mode where fighters have Packs.</summary>
+    [Export] public bool FrontDepot { get; set; }
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell.</summary>
     [Export] public int HeapRoom { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
@@ -134,6 +136,9 @@ public sealed partial class BuildingDefinition : Resource
 
     /// <summary>Its part in a power network, where the Match mode has those; null when it only uses power, if that.</summary>
     [Export] public BuildingPowerDefinition? Power { get; set; }
+
+    /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
+    [Export] public ChargingDefinition? Charging { get; set; }
 
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
@@ -190,6 +195,7 @@ public sealed partial class BuildingDefinition : Resource
         Housing = Housing,
         StockpileRoom = StockpileRoom,
         DepotRoom = DepotRoom,
+        IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
@@ -205,5 +211,6 @@ public sealed partial class BuildingDefinition : Resource
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
         Power = Power?.ToRecord(),
+        Charging = Charging?.ToRecord(),
     };
 }

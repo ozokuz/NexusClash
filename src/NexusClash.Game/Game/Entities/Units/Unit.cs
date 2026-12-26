@@ -12,6 +12,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.World;
 
 namespace NexusClash.Entities.Units;
 
@@ -53,6 +54,9 @@ public sealed partial class Unit : SideEntity
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Definition is { HasMagazine: true };
 
+    /// <summary>True when it can Rearm: it has a Magazine to fill, or in a mode with Packs one with food.</summary>
+    public bool CanRearm => ShownDetail?.CanRearm ?? HasMagazine;
+
     /// <summary>The match config this view was set up with (<see cref="ConfigureUnit"/>); null before.</summary>
     public MatchConfig? Config { get; private set; }
     /// <summary>Whether this node shows a LAN Guest's view of a Host Unit rather than a Unit of a local match.</summary>
@@ -65,6 +69,9 @@ public sealed partial class Unit : SideEntity
 
     /// <summary>What it carries from store to store; null on one that never did.</summary>
     public CarriedLoad? CarriedLoad { get; private set; }
+
+    /// <summary>What is left in its battery; null for a Unit that never had little left.</summary>
+    public WorldBatteryBar? BatteryBar { get; private set; }
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatUnitLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
@@ -116,12 +123,14 @@ public sealed partial class Unit : SideEntity
     {
         Definition = definition;
         Config = config;
-        _moveSpeed = definition.Speed;
+        PaceRecord? pace = config?.Pace?.ToRecord();
+        _moveSpeed = definition.Speed * (pace?.Speed ?? 1f);
+        _playedHp = pace?.HpOf(definition.MaxHp) ?? definition.MaxHp;
         _magazineCapacity = Mathf.Max(0, definition.MagazineCapacity);
         _destructionNotified = false;
 
         ApplySideMaterial(ownerSide);
-        InitializeEntity(ownerSide, definition.DisplayName, definition.MaxHp, definition.SightRange);
+        InitializeEntity(ownerSide, definition.DisplayName, _playedHp, definition.SightRange);
         Combat?.Configure();
     }
 
@@ -180,6 +189,16 @@ public sealed partial class Unit : SideEntity
         {
             CarriedLoad ??= CarriedLoad.Create(_visuals ?? this);
             CarriedLoad.Show(good, Config?.Goods ?? MatchGoods.Shipped);
+        }
+    }
+
+    /// <summary>Shows what is left in its battery once that is little. A Unit without one, or whose battery the viewer may not know, has no node for it.</summary>
+    private void ShowBattery(BatteryView? battery)
+    {
+        if (BatteryBar != null || WorldBatteryBar.IsWorthShowing(battery))
+        {
+            BatteryBar ??= WorldBatteryBar.Create(_healthBarAnchor ?? this, HealthBarWidth);
+            BatteryBar.Show(battery);
         }
     }
 

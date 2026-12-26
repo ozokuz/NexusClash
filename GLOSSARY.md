@@ -255,6 +255,10 @@ A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** e
 A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there.
 _Avoid_: Warehouse (that adds room to a Stockpile), storage, storehouse
 
+**Front**:
+What a **Depot** is set to near a fight: its **Haulers** bring what fighters fire first, then what they eat, then everything else, and may take it from another Depot nearby. A **Front Depot** is a small, cheap one that is set to it from the start. An **HQ** can't be.
+_Avoid_: Forward base, supply base
+
 **Depot circle**:
 The ground a **Depot** or an **HQ** serves. A building stands in the circle of the nearest one that reaches it, and in no other. A building in none has a grey hook over its door, and nobody hauls for it.
 _Avoid_: Range, radius, district, zone
@@ -698,11 +702,22 @@ _Avoid_: Build order, wish list
 The limited supply of **Ammo**, **Mana**, **Scrap** or **Embers** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. Some weapons take from it with each hit. A **Guard**, **Stabber** or **Spearling** has none.
 
 **Rearm**:
-The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**.
+The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**. Where there is no Stockpile it happens at any building of its **Side** with the Good in a tray, also in a **Depot**, and fills the **Pack** too.
 _Avoid_: Resupply, reload (as the order or state name)
 
 **Auto-rearm**:
-A **Combat unit**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the Unit stops and waits.
+A **Combat unit**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the Unit stops and waits. In Long Combined it is on from the start, and a fighter goes for food too when it is **Hungry**.
+
+**Pack**:
+The meals a fighter carries in a **Match mode** without a **Stockpile**, besides its **Magazine**. It eats one every few minutes and fills the Pack where it **Rearms**, or beside any building of its **Side** that has the food in a tray. What it eats depends on its **Faction**; Clankers eat nothing, so their Packs hold none. Those who have no weapon have no Pack.
+_Avoid_: Rations (that is a Good), backpack, supplies
+
+**Hungry**:
+Said of a fighter whose **Pack** is empty and whose last meal is over. It attacks at half speed and recovers no HP. It never dies of it.
+_Avoid_: Starving
+
+**Stick**:
+What a fighter hits with whose **Magazine** is empty, in a **Match mode** with **Packs**: much weaker, and only as far as it reaches.
 
 **Idle**:
 A **Unit** with nothing to do: no **Order**, an empty **Order queue**, and not fighting, gathering, building, rearming or recovering health at an **HQ**.
@@ -1049,6 +1064,18 @@ A building that burns fuel from its **In-tray** and makes **Power** while its fi
 
 **Cold start**:
 What a **Generator** needs after its fire went out: two **Workers** who turn its wheel for a while. A new one lights by itself with its first fuel.
+
+**Battery**:
+What a **Clanker Unit** works on in a **Match mode** with batteries. It empties with work, twice as fast with a load, and more slowly at rest. With a fifth left the Unit goes to charge by itself and comes back to its job, unless its **Auto-charge** is off or it was told to *Go on*: then it finishes its job whatever is left.
+_Avoid_: fuel, energy, charge (that is what is in it)
+
+**Charging Station**:
+A **Clanker** building with two pads where **Batteries** are filled with **Power**. Others wait beside it, off the road. The Clanker **HQ** has two slower pads of its own. Its **charge reach** is how far away a Unit can turn low and still get there.
+_Avoid_: charger, dock
+
+**Flat**:
+A **Unit** whose **Battery** is empty. It stands where it stopped and everybody sees it. Another gives it a little charge, anybody pushes it off the road, and two enemies carry it home for **Goods**. On a road it blocks **Carts** until it was pushed aside.
+_Avoid_: dead, disabled, empty
 
 **Pylon**:
 Carries **Power** to the next Pylon and feeds the buildings near it. The **Clanker HQ** does the same work.
