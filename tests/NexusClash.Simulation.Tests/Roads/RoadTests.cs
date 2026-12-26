@@ -50,17 +50,18 @@ public sealed class RoadTests
         Match match = TestColonies.Begin();
         EntityId[] workers = TestColonies.WorkersOf(match);
         GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
+        RoadPriceRecord price = match.Mode.Roads!.Paved.Prices.First(price => price.Goods[TestColonies.Stone] > 0);
 
         Assert.True(TestRoads.Place(match, RoadKind.Paved, new(-14.5f, 0f, 0.5f), new(-9.5f, 0f, 4.5f), workers).Succeeded);
-        Assert.Equal(before[TestColonies.Stone] - 10, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+        Assert.Equal(before[TestColonies.Stone] - price.For(10)[TestColonies.Stone], TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
         Assert.True(TestMatches.RunUntil(match, () => TestRoads.LaidOf(match, RoadKind.Paved) >= 4, 30f));
         int laid = TestRoads.LaidOf(match, RoadKind.Paved);
         int inWork = match.Roads!.PlansOf(SideId.Cyan).Count;
         Assert.Equal(10, laid + inWork);
         Assert.True(TestRoads.TearUp(match, new(-14.5f, 0f, 0.5f), new(-9.5f, 0f, 4.5f), workers).Succeeded);
-        Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+        Assert.Equal(before[TestColonies.Stone] - price.For(laid)[TestColonies.Stone], TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
         Assert.True(TestMatches.RunUntil(match, () => match.Roads.Count == 0 && workers.All(match.IsUnitIdle), 40f));
-        Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+        Assert.Equal(before[TestColonies.Stone] - price.For(laid)[TestColonies.Stone], TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
     }
 
     /// <summary>One price is for four cells: who takes them back one at a time gets all of it, and no more.</summary>

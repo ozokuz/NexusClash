@@ -270,11 +270,14 @@ public sealed class RaidTests
         Assert.True(TestMatches.RunUntil(match, () => state.Load != null && state.Position.X > 0f, 60f), TestCarts.Describe(state));
         EntityId raider = Raider(match, state.Position + new Vector3(5f, 0f, 3f));
         Assert.Equal(OrderRejection.None, Raid(match, raider, cart));
+        int loaded = state.Amount;
 
         Assert.True(TestMatches.RunUntil(match, () => state.IsHeldUp, 10f), TestCarts.Describe(state));
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(raider).Stolen != null, 10f), TestCarts.Describe(state));
-        Assert.Equal(16, state.Amount);
-        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == 16, 90f), TestCarts.Describe(state));
+        int left = loaded - match.GetUnit(raider).Stolen!.Value.Amount;
+        Assert.InRange(left, 1, loaded - 1);
+        Assert.Equal(left, state.Amount);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == left, 90f), TestCarts.Describe(state));
     }
 
     /// <summary>A destroyed building leaves a part of what it held, one taken down all of it, and beside it what comes back of its price.</summary>

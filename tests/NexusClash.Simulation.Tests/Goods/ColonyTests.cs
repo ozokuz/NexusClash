@@ -231,8 +231,9 @@ public sealed class ColonyTests
         TestMatches.RunTicks(match, 60 * TickRate.TicksPerSecond);
 
         LocalStoresRecord rules = match.Mode.Stores!;
-        Assert.Equal(4 * rules.LeanBatches, lean[TestColonies.Planks]);
-        Assert.Equal(4 * rules.NormalBatches, TestColonies.In(match, mill, StoreRole.OutTray)[TestColonies.Planks]);
+        int batch = match.ActiveRecipeOf(match.GetBuilding(mill))!.Outputs[TestColonies.Planks];
+        Assert.Equal(batch * rules.LeanBatches, lean[TestColonies.Planks]);
+        Assert.Equal(batch * rules.NormalBatches, TestColonies.In(match, mill, StoreRole.OutTray)[TestColonies.Planks]);
     }
 
     [Fact]

@@ -76,7 +76,8 @@ public sealed class WorkshopBarTests
         Select(heap);
         WasteHeapVisuals visuals = heap.GetNode<WasteHeapVisuals>("HeapVisuals");
         AssertThat(visuals.Fill).IsEqual(0f);
-        MatchStaging.AddGoods(_match, heap.Id, StoreRole.Heap, [new GoodAmount(_sawdust, 20)]);
+        int room = _match.Simulation!.Definitions.GetBuilding(new DefinitionId("waste_heap")).HeapRoom;
+        MatchStaging.AddGoods(_match, heap.Id, StoreRole.Heap, [new GoodAmount(_sawdust, room / 2)]);
         _match.RunTicks(1);
         AssertThat(visuals.Fill).IsEqual(0.5f);
 
