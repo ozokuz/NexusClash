@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
@@ -13,8 +14,12 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 public sealed partial class SettlementBar : VBoxContainer
 {
     [Export] private Label _status = null!;
-    [Export] private Control _buttonGrid = null!;
+    [Export] private GridContainer _buttonGrid = null!;
     [Export] private UiButton[] _buttons = [];
+
+    /// <summary>The most letters on a button that still fit when two or three stand side by side. A longer one gets a row of its own.</summary>
+    [Export] private int _lettersOfTwo = 20;
+    [Export] private int _lettersOfThree = 14;
 
     /// <summary>True for the bar of what Sides do about each other (<see cref="StatecraftActions"/>), which offers something at buildings of rivals too.</summary>
     [Export] private bool _isOfStatecraft;
@@ -61,6 +66,8 @@ public sealed partial class SettlementBar : VBoxContainer
             }
         }
 
+        int letters = _actions.Select(action => action.Text.Length).DefaultIfEmpty().Max();
+        _buttonGrid.Columns = letters <= _lettersOfThree ? 3 : letters <= _lettersOfTwo ? 2 : 1;
         UiKit.SetActive(_buttonGrid, _actions.Count > 0);
         UiKit.SetActive(this, status.Length > 0 || _actions.Count > 0);
     }

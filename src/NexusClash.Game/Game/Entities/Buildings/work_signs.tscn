@@ -46,7 +46,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 visible = false
 
 [node name="Colony" parent="." instance=ExtResource("10")]
-transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+transform = Transform3D(1.273, 0, -1.273, 0, 1.8, 0, 1.273, 0, 1.273, 0, 0, 0)
 visible = false
 
 [node name="Master" parent="." instance=ExtResource("9")]
