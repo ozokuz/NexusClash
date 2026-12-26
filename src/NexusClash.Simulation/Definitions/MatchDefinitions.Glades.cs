@@ -44,7 +44,7 @@ public sealed partial class MatchDefinitions
         foreach (GladeSetRecord set in glades.Sets)
         {
             // Room for a Camp beside what stands in the middle.
-            RequireSane(set.Places.IsSound && Enum.IsDefined(set.Danger) && set.Ring >= 1 && set.Few >= 0 && set.Many >= 0 && set.Places.Cells - (2 * set.Ring) >= 4, owner);
+            RequireSane(set.Places.IsSound && Enum.IsDefined(set.Danger) && set.Ring >= 1 && set.Few >= 0 && set.Many >= 0 && set.LeastOpenSeconds >= 0 && set.Places.Cells - (2 * set.Ring) >= 4, owner);
         }
 
         HashSet<DefinitionId> named = [];

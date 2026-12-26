@@ -32,13 +32,13 @@ public static class GladeText
     }
 
     /// <summary>What the white stones at its edge say.</summary>
-    public static string Stones(GladeDanger? danger) => danger switch
+    public static string Stones(GladeDanger? danger, int leastOpenSeconds = 0) => (danger switch
     {
         GladeDanger.Quiet => "One white stone: quiet. Nothing in there fights",
-        GladeDanger.Perilous => "Two white stones: perilous. Something in there guards it",
+        GladeDanger.Perilous => "Two white stones: perilous. Something begins once it is open",
         GladeDanger.Forbidden => "Three white stones: forbidden. Bring an army, or stay away",
         _ => "Go to its edge to see the white stones, which tell how dangerous it is",
-    };
+    }) + (leastOpenSeconds > 0 ? $". No way in takes less than {leastOpenSeconds} seconds" : string.Empty);
 
     /// <summary>When it is called, or how long its clock still runs; empty without either.</summary>
     public static string Clock(GladeView glade)

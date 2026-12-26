@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Simulation.Definitions;
 
@@ -10,6 +11,10 @@ public sealed partial class GladesDefinition : Resource
 {
     /// <summary>The matched sets of places, in the order the Map looks for them.</summary>
     [Export] public GladeSetDefinition[] Sets { get; set; } = [];
+
+    /// <summary>The least time it takes to get into a Glade as dangerous as <paramref name="danger"/>, in seconds.</summary>
+    public int LeastOpenSecondsOf(GladeDanger danger) => Sets.Where(set => set.Danger == danger).Select(set => set.LeastOpenSeconds).DefaultIfEmpty().Max();
+
     [Export] public GladeCoverDefinition[] Covers { get; set; } = [];
 
     /// <summary>What can be inside.</summary>

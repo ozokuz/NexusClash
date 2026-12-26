@@ -6,7 +6,7 @@ public sealed record BlastLane(int FuseSeconds) : GladeOpening
     internal override void Work(IGladeHost host, GladeState glade, GladeLane lane, int workers)
     {
         lane.Work++;
-        if (lane.Work < FuseSeconds * TickRate.TicksPerSecond || lane.Front is not int front)
+        if (lane.Work < SimMath.Max(FuseSeconds * TickRate.TicksPerSecond, host.LeastTicksToOpen(glade)) || lane.Front is not int front)
         {
             return;
         }

@@ -55,6 +55,9 @@ public sealed record GladesRecord
 
     public GladeCoverRecord GetCover(DefinitionId id) => Covers.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Glade Cover \"{id}\".", nameof(id));
 
+    /// <summary>The least time it takes to get into a Glade as dangerous as <paramref name="danger"/>, in seconds.</summary>
+    public int LeastOpenSecondsOf(GladeDanger danger) => Sets.Where(set => set.Danger == danger).Select(set => set.LeastOpenSeconds).DefaultIfEmpty().Max();
+
     /// <summary>The same with as many Glades as <paramref name="amount"/> says; null for none.</summary>
     public GladesRecord? With(GladeAmount amount) => amount switch
     {
@@ -88,6 +91,9 @@ public sealed record GladeSetRecord
 
     /// <summary>See <see cref="Few"/>.</summary>
     public int Many { get; init; }
+
+    /// <summary>How long it takes at least to get in by whatever way, in seconds: time for whoever lives beside it to see it and come.</summary>
+    public int LeastOpenSeconds { get; init; }
 
     internal GladeSetRecord? With(int sets) => sets < 1 ? null : this with { Places = Places with { Sets = sets, LeastSets = SimMath.Min(Places.LeastSets, sets) } };
 }

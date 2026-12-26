@@ -2538,6 +2538,24 @@
             "Ring": 2,
             "Few": 1,
             "Many": 5
+          },
+          {
+            "Danger": "Perilous",
+            "Places": {
+              "Use": "perilous_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 1,
+              "Cells": 10,
+              "ClearCells": 2,
+              "UnfairPerMille": 150,
+              "LeastWayPerMille": 250,
+              "MostWayPerMille": 800,
+              "LeastSpacing": 14,
+              "IsClosed": true
+            },
+            "Ring": 2,
+            "Few": 1,
+            "Many": 2
           }
         ],
         "Covers": [
@@ -3581,6 +3599,25 @@
             "Ring": 3,
             "Few": 1,
             "Many": 3
+          },
+          {
+            "Danger": "Perilous",
+            "Places": {
+              "Use": "perilous_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 1,
+              "Cells": 14,
+              "ClearCells": 2,
+              "UnfairPerMille": 150,
+              "LeastWayPerMille": 300,
+              "MostWayPerMille": 700,
+              "LeastSpacing": 20,
+              "IsClosed": true
+            },
+            "Ring": 3,
+            "Few": 1,
+            "Many": 2,
+            "LeastOpenSeconds": 120
           }
         ],
         "Covers": [

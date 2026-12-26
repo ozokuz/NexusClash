@@ -140,7 +140,7 @@ public sealed partial class GladeCard : PanelContainer
         GladeDefinition? inside = glade.Content is GladeContentView known ? match.Config.FindGlade(known.Id) : null;
         UiKit.SetText(_title, GladeText.Title(glade, match.Config));
         UiKit.SetText(_clock, GladeText.Clock(glade));
-        Say(_stones, inside == null ? GladeText.Stones(glade.Danger) : string.Empty);
+        Say(_stones, inside == null ? GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
         GladeSignDefinition? sign = inside == null && glade.Sign is DefinitionId heard ? match.Config.FindGladeSign(heard) : null;
         Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
         Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);

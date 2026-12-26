@@ -48,7 +48,7 @@ internal static class TestGlades
     public static void CutIn(Match match, SideId side, EntityId[] workers)
     {
         Assert.Equal(OrderRejection.None, Open(match, side, workers));
-        Assert.True(TestMatches.RunUntil(match, () => Seen(match).Lanes.Count == 0, 90f), "The lane was never done.");
+        Assert.True(TestMatches.RunUntil(match, () => Seen(match).Lanes.Count == 0, 160f), "The lane was never done.");
         Assert.True(Seen(match).IsOpen);
     }
 

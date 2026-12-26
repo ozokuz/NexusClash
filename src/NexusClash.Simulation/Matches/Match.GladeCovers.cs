@@ -278,6 +278,10 @@ public sealed partial class Match : IGladeHost
         return false;
     }
 
+    int IGladeHost.MostAtLane => GladeRules!.MostAtLane;
+
+    int IGladeHost.LeastTicksToOpen(GladeState glade) => (int)TicksOf(GladeRules!.LeastOpenSecondsOf(glade.Danger));
+
     void IGladeHost.Clear(GladeState glade, int cell)
     {
         glade.Screen.Set(cell, false);
