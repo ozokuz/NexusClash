@@ -6,7 +6,8 @@ blender -b --factory-startup --python-exit-code 1 \\
 
 The models of a Faction are the functions in roster_<faction>.py. roster_deposits.py is no Faction:
 it holds the Deposits, which are all of deposits.blend, and roster_mineral.py the Obstacles of the
-Mineral Planet. Sizes there are the sizes in the
+Mineral Planet. roster_glades.py, roster_events.py and roster_peoples.py read the pictures of
+docs/ideas/modes/art through pictures.py. Sizes there are the sizes in the
 game, in metres, unless @model gives a height to scale to. Every build prints each model's size and
 triangles and puts two pictures of it in renders/: one like the cards, one from the game's camera.
 With names, only those models are built again.
