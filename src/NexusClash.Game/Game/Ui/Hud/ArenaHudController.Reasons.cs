@@ -31,6 +31,11 @@ public sealed partial class ArenaHudController
                 ReasonPlaces.JumpTo(this, building.GlobalPosition);
             }
         };
+        _alarms.DealPicked += other =>
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _trade.OpenFor(other);
+        };
         foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel, _power })
         {
             panel.ItemRectChanged += PlaceAlarms;

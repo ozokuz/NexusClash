@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
@@ -94,6 +95,27 @@ public sealed class GuestTests
         TestMatches.Order(match, Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, Cyan, [fighter], new Vector3(-12f, 0f, 2f), 0f, 0.5f));
         TestMatches.RunTicks(match, 1);
         Assert.True(match.IsHostile(match.GetUnit(fighter), Orange));
+    }
+
+    /// <summary>A Side sees its own people inside, and nobody else there, and calls out whom it wants.</summary>
+    [Fact]
+    public void AGuestCallsItsPeopleOutOneByOne()
+    {
+        (Match match, EntityId shelter) = Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 4);
+        TestWeather.RingAndWait(match);
+        LodgerView[] inside = [.. OffersOf(match, Cyan).Lodgings.Single().Lodgers];
+        Assert.Equal(match.UnitsInsideOf(shelter).Where(unit => unit.Side == Cyan).Select(unit => unit.Id), inside.Select(lodger => lodger.Unit.Id));
+        Assert.Empty(OffersOf(match, Orange).Lodgings.Single().Lodgers);
+        PacketWriter writer = new();
+        MatchViewCodec.Write(writer, Observer.Observe(match, Viewer.Of(Cyan)));
+        Assert.Equal(inside, MatchViewCodec.Read(new PacketReader(writer.ToArray())).SideOf(Cyan)!.Offers!.Lodgings.Single().Lodgers);
+
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [inside[0].Unit.Id])).Succeeded);
+
+        Assert.Equal(3, OffersOf(match, Cyan).Lodgings.Single().Lodgers.Count);
+        Assert.False(match.IsHostile(match.GetUnit(inside[0].Unit.Id), Orange));
     }
 
     /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>

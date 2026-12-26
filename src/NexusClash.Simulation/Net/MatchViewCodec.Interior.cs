@@ -33,19 +33,41 @@ public static partial class MatchViewCodec
         writer.WriteCount(interior.Units.Count);
         foreach (InsideUnitView unit in interior.Units)
         {
-            writer.Write(unit.Id);
-            writer.Write(unit.Definition);
-            writer.Write(unit.Hp);
-            writer.Write(unit.MaxHp);
-            WriteOptionalDefinition(writer, unit.Job);
-            writer.Write(unit.Progress);
-            writer.Write(unit.RemainingSeconds);
-            writer.Write(unit.RestSeconds);
-            writer.Write(unit.IsHungry);
-            writer.Write(unit.IsSheltering);
-            WriteOptional(writer, unit.HurtSeconds);
+            WriteInside(writer, unit);
         }
     }
+
+    private static void WriteInside(PacketWriter writer, InsideUnitView unit)
+    {
+        writer.Write(unit.Id);
+        writer.Write(unit.Definition);
+        writer.Write(unit.Hp);
+        writer.Write(unit.MaxHp);
+        WriteOptionalDefinition(writer, unit.Job);
+        writer.Write(unit.Progress);
+        writer.Write(unit.RemainingSeconds);
+        writer.Write(unit.RestSeconds);
+        writer.Write(unit.IsHungry);
+        writer.Write(unit.IsSheltering);
+        WriteOptional(writer, unit.HurtSeconds);
+        writer.Write(unit.IsGuest);
+    }
+
+    private static InsideUnitView ReadInside(PacketReader reader) => new(
+        reader.ReadEntityId(),
+        reader.ReadDefinitionId(),
+        reader.ReadInt32(),
+        reader.ReadInt32(),
+        ReadOptionalDefinition(reader),
+        reader.ReadSingle(),
+        reader.ReadSingle(),
+        reader.ReadSingle(),
+        reader.ReadBool(),
+        reader.ReadBool(),
+        ReadOptionalFloat(reader))
+    {
+        IsGuest = reader.ReadBool(),
+    };
 
     private static InteriorView? ReadInterior(PacketReader reader)
     {
@@ -61,18 +83,7 @@ public static partial class MatchViewCodec
         var units = new InsideUnitView[reader.ReadCount()];
         for (int i = 0; i < units.Length; i++)
         {
-            units[i] = new InsideUnitView(
-                reader.ReadEntityId(),
-                reader.ReadDefinitionId(),
-                reader.ReadInt32(),
-                reader.ReadInt32(),
-                ReadOptionalDefinition(reader),
-                reader.ReadSingle(),
-                reader.ReadSingle(),
-                reader.ReadSingle(),
-                reader.ReadBool(),
-                reader.ReadBool(),
-                ReadOptionalFloat(reader));
+            units[i] = ReadInside(reader);
         }
 
         return new InteriorView(places, closed, [.. units], crewSpeed) { ShelterPlaces = shelter };

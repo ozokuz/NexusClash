@@ -15,7 +15,7 @@ using NexusClash.World;
 namespace NexusClash.Tools;
 
 /// <summary>
-/// Stages trade between Sides for the parity screenshot set: the card of an offer beside the trade panel while a deal runs, the Market Post it runs at, and an offer of places in the Omen.
+/// Stages trade between Sides for the parity screenshot set: the card of an offer beside the trade panel while a deal runs, the Market Post it runs at, and an offer of places in the Omen, and what a Spectator reads of it all.
 /// </summary>
 internal static class TradeStaging
 {
@@ -23,11 +23,22 @@ internal static class TradeStaging
     public const string OfferShot = "hud_long_trade_offer";
     public const string PostShot = "hud_long_trade_post";
     public const string ShelterShot = "hud_long_trade_shelter";
+    public const string SpectatorShot = "hud_long_trade_spectator";
 
     private static readonly DefinitionId _depot = new("depot");
     private static readonly DefinitionId _planks = new("planks");
     private static readonly DefinitionId _bricks = new("bricks");
     private static readonly DefinitionId _steel = new("steel");
+
+    /// <summary>The match of the Carts; nobody holds a Seat in it for the shot of a Spectator.</summary>
+    public static void ChooseMatch(string shotId)
+    {
+        CartStaging.ChooseMatch();
+        if (shotId == SpectatorShot)
+        {
+            SceneRoutes.UseMatchSettings(SceneRoutes.CurrentMatchSettings with { Seats = MatchSeats.BotVsBot });
+        }
+    }
 
     /// <summary>
     /// Two neighbours on open ground with a road between, which both may use: Cyan with a Market Post, 60 Planks and 40 Steel, and beside it a Depot of Orange with 90 Bricks, 90 Steel and
@@ -35,9 +46,9 @@ internal static class TradeStaging
     /// </summary>
     public static (EntityId Post, EntityId Depot) StageNeighbours(MatchController match)
     {
-        Vector3 At(float x, float z) => InwardFrom(match.PlayerHq!.GlobalPosition, x, z);
+        Vector3 At(float x, float z) => InwardFrom(match.GetHq(SideId.Cyan)!.GlobalPosition, x, z);
         MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
-        MatchStaging.AddGoods(match, match.PlayerHq!.Id, StoreRole.Depot, [new GoodAmount(_planks, 60), new GoodAmount(_steel, 40)]);
+        MatchStaging.AddGoods(match, match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot, [new GoodAmount(_planks, 60), new GoodAmount(_steel, 40)]);
         EntityId post = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("market_post"), At(9f, 4f));
         EntityId theirs = MatchStaging.AddFinished(match, SideId.Orange, _depot, At(18f, 0f));
         MatchStaging.AddGoods(match, theirs, StoreRole.Depot, [new GoodAmount(_bricks, 90), new GoodAmount(_steel, 90)]);
@@ -58,7 +69,7 @@ internal static class TradeStaging
     {
         MatchController match = arena.MatchController;
         (EntityId post, _) = StageNeighbours(match);
-        Vector3 At(float x, float z) => InwardFrom(arena.PlayerHq.GlobalPosition, x, z);
+        Vector3 At(float x, float z) => InwardFrom(match.GetHq(SideId.Cyan)!.GlobalPosition, x, z);
 
         if (shotId == ShelterShot)
         {
@@ -95,7 +106,11 @@ internal static class TradeStaging
     /// <summary>Opens the trade panel beside the card, with something put together.</summary>
     public static void Settle(NavSceneRoot nav, string shotId)
     {
-        if (shotId == OfferShot)
+        if (shotId == SpectatorShot)
+        {
+            nav.Hud!.Trade.Toggle();
+        }
+        else if (shotId == OfferShot)
         {
             nav.Hud!.Trade.Toggle();
             nav.Hud.Trade.Gives.Choose(_steel, 10);

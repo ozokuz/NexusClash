@@ -30,10 +30,7 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
         List<InsideUnitView> inside = [];
         foreach (UnitState unit in match.UnitsInsideOf(building.Id))
         {
-            inside.Add(new InsideUnitView(
-                unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
-                unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f,
-                TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, Match.IsPatient(unit) ? match.SecondsInBedOf(unit) : null));
+            inside.Add(InsideUnitView.Of(match, unit) with { IsGuest = unit.Side != building.Side });
         }
 
         return new InteriorView(places, building.IsClosedToUnits, [.. inside], crew != null ? match.WorkSpeedOf(building) : null) { ShelterPlaces = shelter };
@@ -45,4 +42,13 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
 /// Retrains the <see cref="Job"/> it takes, how far it is (0 to 1) and the seconds left. After a long shift it owes <see cref="RestSeconds"/> of rest; a hungry one works slower.
 /// One that is only <see cref="IsSheltering"/> from a Storm takes none of the places of the crew, and neither does one that lies there hurt, for <see cref="HurtSeconds"/> more.
 /// </summary>
-public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f, bool IsHungry = false, bool IsSheltering = false, float? HurtSeconds = null);
+public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f, bool IsHungry = false, bool IsSheltering = false, float? HurtSeconds = null)
+{
+    /// <summary>True for one of another Side, who has a place there and goes when its own Side calls.</summary>
+    public bool IsGuest { get; init; }
+
+    internal static InsideUnitView Of(Match match, UnitState unit) => new(
+        unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
+        unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f,
+        TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, Match.IsPatient(unit) ? match.SecondsInBedOf(unit) : null);
+}

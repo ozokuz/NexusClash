@@ -13,6 +13,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Ui.World;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud;
@@ -83,9 +84,14 @@ public sealed class PeopleHudTests
         Begin(_elarans);
         AssertThat(_nav.Hud!.StockpileBar.MoodWord).IsNotEmpty();
         AssertThat(_nav.Hud.Mood.Visible).IsFalse();
+        MoodSigns signs = _nav.GetNode<MoodSigns>("MatchSystems/MoodSigns");
+        signs.Refresh();
+        AssertThat(signs.CountShown(isBest: false) + signs.CountShown(isBest: true)).IsEqual(0);
         MatchStaging.SetTier(_match, SideId.Cyan, 3);
         MatchStaging.AddGoods(_match, _match.PlayerHq!.Id, StoreRole.Depot, [new GoodAmount(_bread, 60)]);
         _match.RunTicks(12 * TickRate.TicksPerSecond);
+        signs.Refresh();
+        AssertThat(signs.CountShown(isBest: false)).IsGreater(0); // They grumble before they walk out.
         MatchStaging.SetWeather(_match, WeatherPhase.Storm, 0.05f);
         _match.RunTicks(3);
 

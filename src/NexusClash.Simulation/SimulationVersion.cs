@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 128;
+    public const int Current = 129;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -126,5 +126,6 @@ public static class SimulationVersion
         "126: a Faction may want other things than food, such as charge, a dry place and Goods used on its Units at Charging Stations, with a mood of its own from them that slows its Units and stops some; rain harms those who want a dry place more and stops them for seconds, and Tiers count all of it (#183)",
         "127: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
         "128: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
+        "129: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew (#187)",
     ];
 }
