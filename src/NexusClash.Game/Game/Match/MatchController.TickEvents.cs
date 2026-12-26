@@ -35,6 +35,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer saw an Accumulator burst, while the views still hold it.</summary>
     public event Action<AccumulatorBurst>? AccumulatorBurstSeen;
 
+    /// <summary>Raised when the local viewer saw a destroyed building go up with what lay in it, while the views still hold it.</summary>
+    public event Action<BuildingBurned>? BurningSeen;
+
     /// <summary>Raised when the local viewer saw a shot burst: where it landed and how far around it hurts.</summary>
     public event Action<Vector3, float>? ShotBurstSeen;
 
@@ -154,6 +157,9 @@ public sealed partial class MatchController
                 break;
             case AccumulatorBurst burst:
                 AccumulatorBurstSeen?.Invoke(burst);
+                break;
+            case BuildingBurned burned:
+                BurningSeen?.Invoke(burned);
                 break;
             case GoodsStolen stolen:
                 GoodsStolenSeen?.Invoke(stolen);

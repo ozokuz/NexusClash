@@ -45,7 +45,6 @@ mesh = ExtResource("2")
 
 [node name="Load" parent="OperationalVisuals" instance=ExtResource("3")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
-visible = false
 
 [node name="Goods" parent="OperationalVisuals/Load" index="0"]
 material_override = SubResource("tint")

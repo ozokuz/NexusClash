@@ -60,6 +60,7 @@ public static class StatusText
             UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
             UnitActivityKind.CarryingStolenGoods => cargo == null ? "Carrying stolen Goods home" : subject != null ? $"Carrying stolen {cargo} to {subject}" : $"Carrying stolen {cargo}: nowhere to bring it",
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
+            UnitActivityKind.Resting => "Rests after a long shift",
             _ => "Idle",
         };
     }
@@ -293,6 +294,11 @@ public static class StatusText
         if (factory.Block == ProductionBlock.NoCrew)
         {
             return factory.IsProducing ? $"No crew ({pct}%)" : "No crew";
+        }
+
+        if (factory.Block == ProductionBlock.CrewResting)
+        {
+            return factory.IsProducing ? $"The crew rests ({pct}%)" : "The crew rests";
         }
 
         if (factory.Block is ProductionBlock.NoPower or ProductionBlock.FireOut)

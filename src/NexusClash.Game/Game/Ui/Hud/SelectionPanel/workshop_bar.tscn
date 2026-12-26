@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/WorkshopBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="WorkshopBar" type="VBoxContainer" node_paths=PackedStringArray("_longShiftButton", "_toolsButton", "_biggerButton", "_cleanerButton", "_status")]
+visible = false
+theme_override_constants/separation = 4
+script = ExtResource("1")
+_longShiftButton = NodePath("Buttons/LongShiftButton")
+_toolsButton = NodePath("Buttons/ToolsButton")
+_biggerButton = NodePath("Buttons/BiggerButton")
+_cleanerButton = NodePath("Buttons/CleanerButton")
+_status = NodePath("Status")
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LongShiftButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Buttons/LongShiftButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Long shift"
+
+[node name="ToolsButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Buttons/ToolsButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Tools"
+
+[node name="BiggerButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Buttons/BiggerButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Bigger"
+
+[node name="CleanerButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Buttons/CleanerButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Cleaner"
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[connection signal="pressed" from="Buttons/LongShiftButton" to="." method="OnLongShiftPressed"]
+[connection signal="pressed" from="Buttons/ToolsButton" to="." method="OnToolsPressed"]
+[connection signal="pressed" from="Buttons/BiggerButton" to="." method="OnUpgradePressed" binds= [1]]
+[connection signal="pressed" from="Buttons/CleanerButton" to="." method="OnUpgradePressed" binds= [2]]
+
+[editable path="Buttons/LongShiftButton"]
+[editable path="Buttons/ToolsButton"]
+[editable path="Buttons/BiggerButton"]
+[editable path="Buttons/CleanerButton"]
