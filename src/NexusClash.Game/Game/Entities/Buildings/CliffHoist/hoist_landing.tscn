@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/hoist_landing.glb" id="1"]
+
+[node name="HoistLanding" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]

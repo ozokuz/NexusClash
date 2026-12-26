@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome_glass.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome_glass_broken.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome_gate.glb" id="5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(2.4, 0.7, 2.4)
+
+[node name="GreatDome" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(11, 11)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/GateFront/LeafLeft/Model/SideColor"), NodePath("OperationalVisuals/GateFront/Right/LeafRight/Model/SideColor"), NodePath("OperationalVisuals/GateRight/LeafLeft/Model/SideColor"), NodePath("OperationalVisuals/GateRight/Right/LeafRight/Model/SideColor"), NodePath("OperationalVisuals/GateBack/LeafLeft/Model/SideColor"), NodePath("OperationalVisuals/GateBack/Right/LeafRight/Model/SideColor"), NodePath("OperationalVisuals/GateLeft/LeafLeft/Model/SideColor"), NodePath("OperationalVisuals/GateLeft/Right/LeafRight/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Glass" parent="OperationalVisuals" instance=ExtResource("3")]
+
+[node name="GlassBroken" parent="OperationalVisuals" instance=ExtResource("4")]
+visible = false
+
+[node name="GateFront" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 5.15)
+
+[node name="LeafLeft" type="Node3D" parent="OperationalVisuals/GateFront"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0, 0)
+
+[node name="Model" parent="OperationalVisuals/GateFront/LeafLeft" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Right" type="Node3D" parent="OperationalVisuals/GateFront"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.57, 0, 0)
+
+[node name="LeafRight" type="Node3D" parent="OperationalVisuals/GateFront/Right"]
+
+[node name="Model" parent="OperationalVisuals/GateFront/Right/LeafRight" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="GateRight" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.15, 0.5, 0)
+
+[node name="LeafLeft" type="Node3D" parent="OperationalVisuals/GateRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0, 0)
+
+[node name="Model" parent="OperationalVisuals/GateRight/LeafLeft" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Right" type="Node3D" parent="OperationalVisuals/GateRight"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.57, 0, 0)
+
+[node name="LeafRight" type="Node3D" parent="OperationalVisuals/GateRight/Right"]
+
+[node name="Model" parent="OperationalVisuals/GateRight/Right/LeafRight" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="GateBack" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.5, -5.15)
+
+[node name="LeafLeft" type="Node3D" parent="OperationalVisuals/GateBack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0, 0)
+
+[node name="Model" parent="OperationalVisuals/GateBack/LeafLeft" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Right" type="Node3D" parent="OperationalVisuals/GateBack"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.57, 0, 0)
+
+[node name="LeafRight" type="Node3D" parent="OperationalVisuals/GateBack/Right"]
+
+[node name="Model" parent="OperationalVisuals/GateBack/Right/LeafRight" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="GateLeft" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.15, 0.5, 0)
+
+[node name="LeafLeft" type="Node3D" parent="OperationalVisuals/GateLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0, 0)
+
+[node name="Model" parent="OperationalVisuals/GateLeft/LeafLeft" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Right" type="Node3D" parent="OperationalVisuals/GateLeft"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.57, 0, 0)
+
+[node name="LeafRight" type="Node3D" parent="OperationalVisuals/GateLeft/Right"]
+
+[node name="Model" parent="OperationalVisuals/GateLeft/Right/LeafRight" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(11.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 5.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(11.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -5.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 11.5, 5.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 11.5, -5.7, 0.06, 0)

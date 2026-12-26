@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/cliff_hoist.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/hoist_jib.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/hoist_rope.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/hoist_platform.glb" id="5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(2, 2.4, 2)
+
+[node name="CliffHoist" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(2, 2)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/Jib/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Jib" parent="OperationalVisuals" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.1)
+
+[node name="Rope" type="Node3D" parent="OperationalVisuals/Jib"]
+transform = Transform3D(1, 0, 0, 0, 2.05, 0, 0, 0, 1, 0, 2.42, 1.75)
+
+[node name="Model" parent="OperationalVisuals/Jib/Rope" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+
+[node name="Platform" type="Node3D" parent="OperationalVisuals/Jib"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 1.75)
+
+[node name="Model" parent="OperationalVisuals/Jib/Platform" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+
+[node name="LoadPoint" type="Marker3D" parent="OperationalVisuals/Jib/Platform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.3)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.2)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -1.2)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 2.5, 1.2, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 2.5, -1.2, 0.06, 0)
