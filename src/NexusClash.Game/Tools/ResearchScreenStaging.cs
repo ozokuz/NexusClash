@@ -21,6 +21,7 @@ internal static class ResearchScreenStaging
     public const string ShotPrefix = "hud_long_research";
     public const string TreeShot = "hud_long_research_tree";
     public const string FactionTreeShot = "hud_long_research_tree_faction";
+    public const string ForkShot = "hud_long_research_fork";
     public const string RivalShot = "hud_long_research_rival";
     public const string HallShot = "hud_long_research_hall";
     public const string ShippedShot = "hud_long_research_shipped";
@@ -77,6 +78,12 @@ internal static class ResearchScreenStaging
             MatchStaging.AddGoods(match, hall, StoreRole.InTray, [new GoodAmount(new DefinitionId("planks"), 1)]);
         }
 
+        // Two of the four that each Breakthrough of the staged tree takes.
+        foreach (EntityId lost in Enumerable.Range(0, 2).Select(i => MatchStaging.SpawnUnit(match, SideId.Cyan, worker, at + new Vector3(i, 0f, inward.Z * 5f))).ToArray())
+        {
+            Give(match, MatchOrder.DebugDestroy(SideId.Cyan, lost));
+        }
+
         match.RunTicks(2 * TickRate.TicksPerSecond);
         if (shotId == HallShot && match.TryGetBuilding(hall, out Building? building))
         {
@@ -97,6 +104,12 @@ internal static class ResearchScreenStaging
         if (shotId == RivalShot)
         {
             nav.Hud.Research.ShowSide(SideId.Orange);
+        }
+        else if (shotId == ForkShot)
+        {
+            // The question before the way of the pipes closes.
+            nav.Hud.Research.PickTechnology(new DefinitionId("cargo_balloons"));
+            nav.Hud.Research.HandleKey(Key.Space);
         }
         else if (shotId != ShippedShot)
         {

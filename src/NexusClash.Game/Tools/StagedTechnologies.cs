@@ -28,6 +28,8 @@ public sealed class StagedTechnologies : IDisposable
     private const string LongText = "Lets you found a second base at an empty Deposit far from home, with its own stock, its own people and an Outpost as its HQ. It can't grow to a higher Tier, and Carts "
         + "between the two pass through land that isn't yours. While it stands, both of you are open to attack, and you have only one army for it.";
 
+    private const string DeedText = "Have one building hit by the Storm {Amount} times and still standing when it ends";
+
     private static readonly int[] _knowledge = [20, 45, 100, 200];
     private static readonly string[] _samples = ["planks", "tools", "glass", "instruments"];
 
@@ -111,6 +113,7 @@ public sealed class StagedTechnologies : IDisposable
         Goods = new Godot.Collections.Dictionary<string, int> { [_samples[row.Tier]] = 4 },
         Needs = row.Needs.Split(',', StringSplitOptions.RemoveEmptyEntries),
         ForkPartner = row.ForkPartner,
+        Breakthrough = [new DeedDefinition { Text = DeedText, Kind = DeedKind.LoseUnit, Amount = 4 }],
         Effects = [new DigEmptyDepositsDefinition { SpeedPerMille = 250 }],
         Place = place,
     };

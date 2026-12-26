@@ -9,6 +9,9 @@ namespace NexusClash.Ui.Hud.Research;
 /// <summary>How far a Side is with a technology.</summary>
 public enum TechnologyState
 {
+    /// <summary>It went the other way at a fork, and never learns it.</summary>
+    Closed,
+
     /// <summary>Its Tier is too low for it.</summary>
     NeedsTier,
 
@@ -27,12 +30,16 @@ public enum TechnologyState
 
 /// <summary>What the research screen says of one technology of one Side.</summary>
 /// <param name="Knowledge">What the Side has of it.</param>
-/// <param name="Price">What it takes.</param>
+/// <param name="Note">What it takes, and how near it is to being cheaper.</param>
+/// <param name="Goal">How much of the deed is enough for its Breakthrough; 0 when there is none to be had, or the Side has it already.</param>
+/// <param name="IsBroken">Whether the Side has its Breakthrough.</param>
 /// <param name="Place">Where it stands in the queue, from 1; 0 for one that doesn't.</param>
 /// <param name="PerMinute">The Knowledge it gets in a minute now.</param>
 /// <param name="Building">Where it is studied, or was last; none when it lies nowhere.</param>
-public readonly record struct TechnologyStatus(TechnologyState State, float Knowledge, int Price, int Place, float PerMinute, EntityId Building)
+public readonly record struct TechnologyStatus(TechnologyState State, float Knowledge, TechnologyNoteView Note, int Goal, bool IsBroken, int Place, float PerMinute, EntityId Building)
 {
+    public int Price => Note.Price;
+
     /// <summary>What a Side that notes <paramref name="notes"/> and has reached <paramref name="tier"/> has of technology <paramref name="number"/>.</summary>
     public static TechnologyStatus Of(ResearchTree tree, ResearchNotesView notes, int tier, int number)
     {
@@ -44,11 +51,15 @@ public readonly record struct TechnologyStatus(TechnologyState State, float Know
 
         TechnologyState state = notes.Known.Contains(number) ? TechnologyState.Known
             : study is { IsOpen: true } ? TechnologyState.Studied
+            : notes.OutOfReach.Contains(number) ? TechnologyState.Closed
             : tree[number].Tier > tier ? TechnologyState.NeedsTier
             : !tree.NeedsOf(number, notes.Shown).Except(notes.Known).IsEmpty ? TechnologyState.NeedsOther
             : study != null ? TechnologyState.Begun
             : TechnologyState.Open;
-        return new TechnologyStatus(state, study?.Knowledge ?? 0f, tree[number].Knowledge, PlaceIn(notes.Queue, number), study?.PerMinute ?? 0f, study?.Building ?? EntityId.None);
+        TechnologyNoteView note = notes.Of(tree, number);
+        bool isBroken = notes.Broken.Contains(number);
+        int goal = note.Deed is int deed && !isBroken && state is not (TechnologyState.Known or TechnologyState.Closed) ? tree[number].Breakthrough[deed].Goal : 0;
+        return new TechnologyStatus(state, study?.Knowledge ?? 0f, note, goal, isBroken, PlaceIn(notes.Queue, number), study?.PerMinute ?? 0f, study?.Building ?? EntityId.None);
     }
 
     private static int PlaceIn(ValueList<int> queue, int number)

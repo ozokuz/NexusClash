@@ -150,6 +150,7 @@ public static partial class ParityShotStaging
         PostStaging.GateBrokenShot,
         ResearchScreenStaging.TreeShot,
         ResearchScreenStaging.FactionTreeShot,
+        ResearchScreenStaging.ForkShot,
         ResearchScreenStaging.RivalShot,
         ResearchScreenStaging.HallShot,
         ResearchScreenStaging.ShippedShot,

@@ -305,6 +305,8 @@ public static class OrderRejectionText
             OrderRejection.UnknownTechnology => "There is nothing like that to learn here",
             OrderRejection.TechnologyKnown => "You know that already",
             OrderRejection.NeedsOtherTechnology => "It needs another technology first",
+            OrderRejection.OtherWayTaken => "You went the other way at that fork",
+            OrderRejection.OtherWayQueued => "The other way at that fork is in your queue",
             OrderRejection.NotAStudyBuilding => "Nobody can study there",
             OrderRejection.QueueUnchanged => "That changes nothing in the queue",
             OrderRejection.DealIsOver => "That deal is over",
