@@ -17,12 +17,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How many Units look for the way back in one tick, and at how many buildings with air each looks.</summary>
+    /// <summary>How many Units look for the way back in one tick.</summary>
     private const int AirLooksPerTick = 4;
-    private const int AirSourcesTried = 3;
-
-    /// <summary>From what share of its tank on, in percent, the way to a job and back uses it up: such a job is given up, as it would never get anywhere.</summary>
-    private const int TooFarPercent = 90;
 
     /// <summary>How near its place, in metres, somebody who turned back counts as still there.</summary>
     private const float NoWayAtAll = 6f;
@@ -85,6 +81,14 @@ public sealed partial class Match
             return;
         }
 
+        if (!air.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null })
+        {
+            // Whoever put it down for the bell or a bed as well has it served again already.
+            EntityId served = air.Served;
+            air.Served = EntityId.None;
+            Serve(unit, served);
+        }
+
         AirRecord rules = Environment.Air!;
         if (HasAirFor(unit, unit.Position))
         {
@@ -93,8 +97,7 @@ public sealed partial class Match
             return;
         }
 
-        air.WayBack += UnitMover.FlatDistance(air.From, unit.Position);
-        air.From = unit.Position;
+        NoteWayBack(unit, air);
         air.Left--;
         if (!air.IsEmpty)
         {
@@ -112,6 +115,47 @@ public sealed partial class Match
             DealDamage(unit.Id, SimMath.Max(1, (int)((long)unit.MaxHp * rules.HarmPerMinute / 6000L)), EntityId.None);
         }
     }
+
+    /// <summary>
+    /// Keeps how far <paramref name="unit"/> is from air. That counts only for as long as there is air where it leads to: when a post ran dry or
+    /// somebody broke it, all that is known is that it is farther.
+    /// </summary>
+    private void NoteWayBack(UnitState unit, AirState air)
+    {
+        if (air.WayBack == 0f)
+        {
+            air.Near = HasAirFor(unit, air.From) ? NearestAirTo(unit) : EntityId.None;
+            air.WayBack = air.Near.IsNone ? AirState.Unknown : air.WayBack;
+        }
+        else if (!air.Near.IsNone && (_tick + unit.Id.Value) % TickRate.TicksPerSecond == 0 && !GivesAirTo(unit, air.Near))
+        {
+            (air.Near, air.WayBack) = (EntityId.None, AirState.Unknown);
+        }
+
+        air.WayBack += UnitMover.FlatDistance(air.From, unit.Position);
+        air.From = unit.Position;
+    }
+
+    private bool GivesAirTo(UnitState unit, EntityId source) => _buildingsById.TryGetValue(source, out BuildingState? building) && AirReachFor(unit, building) > 0f;
+
+    /// <summary>The building whose air begins nearest to <paramref name="unit"/>, whatever the way; none without any.</summary>
+    private EntityId NearestAirTo(UnitState unit)
+    {
+        EntityId nearest = EntityId.None;
+        float closest = float.PositiveInfinity;
+        foreach (BuildingState building in _buildings)
+        {
+            if (AirReachFor(unit, building) is > 0f and float reach && DistanceToEdge(building, unit.Position) - reach is float metres && metres < closest)
+            {
+                (nearest, closest) = (building.Id, metres);
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary><paramref name="unit"/> found the way to the air of <paramref name="source"/>.</summary>
+    private static void Learn(AirState air, BuildingState source, float metres) => (air.Near, air.WayBack) = (source.Id, SimMath.Max(BuildGrid.CellSize, metres));
 
     /// <summary>One tick of a Unit with a tank that is free to act: it goes back in time, and stays where it can breathe until it is full.</summary>
     private void TickWayBack(UnitState unit)
@@ -146,6 +190,7 @@ public sealed partial class Match
             bool isIdle = IsUnitIdle(unit.Id);
             air.Holds = air.Holds && isIdle && !HasAirFor(unit, unit.Position);
             air.GoesOn = !isIdle || air.Holds;
+            WarnWhoGoesOn(unit, air);
             return;
         }
 
@@ -165,14 +210,15 @@ public sealed partial class Match
         }
 
         // It knew only how far it had come. The way may be shorter than that, and then there is time left.
-        air.WayBack = metres;
+        Learn(air, source, metres);
         float seconds = SecondsToWalk(unit, metres);
         if (air.SecondsLeft > seconds + spare + 1f)
         {
+            Report(unit, air, AirTrouble.None);
             return;
         }
 
-        bool isTooFar = HasCurrentOrder(unit) && ((2f * seconds) + spare) * 100f >= Environment.Air.TankSeconds * TooFarPercent;
+        bool isTooFar = HasCurrentOrder(unit) && ((2f * seconds) + spare) * 100f >= Environment.Air.TankSeconds * Environment.Air.TooFarPercent;
         Report(unit, air, seconds > air.SecondsLeft ? AirTrouble.TooLate : isTooFar ? AirTrouble.JobTooFar : AirTrouble.None);
         if (_fleet?.CartOf(unit.Id) is { IsHarnessed: true, IsOnRoad: true } cart)
         {
@@ -190,6 +236,30 @@ public sealed partial class Match
         air.Source = source.Id;
         unit.RepathCooldown = 0f;
         WalkPlanned(unit, point, path);
+    }
+
+    /// <summary>The Side of <paramref name="unit"/>, which was told to go on, hears when it won't get back in time any more: that is its first warning, the empty tank the second.</summary>
+    private void WarnWhoGoesOn(UnitState unit, AirState air)
+    {
+        if (!air.GoesOn || air.Trouble is AirTrouble.TooLate or AirTrouble.NoSource or AirTrouble.NoWay || _airLooksLeft <= 0
+            || HasAirFor(unit, unit.Position) || air.SecondsLeft > SecondsToWalk(unit, air.WayBack))
+        {
+            return;
+        }
+
+        _airLooksLeft--;
+        AirTrouble trouble = FindAir(unit, out BuildingState? source, out _, out _, out float metres);
+        if (source == null)
+        {
+            Report(unit, air, trouble);
+            return;
+        }
+
+        Learn(air, source, metres);
+        if (air.SecondsLeft < SecondsToWalk(unit, metres))
+        {
+            Report(unit, air, AirTrouble.TooLate);
+        }
     }
 
     private void TickGoingBack(UnitState unit, AirState air)
@@ -229,7 +299,7 @@ public sealed partial class Match
             return;
         }
 
-        air.WayBack = metres;
+        Learn(air, other, metres);
         air.Source = other.Id;
         Report(unit, air, SecondsToWalk(unit, metres) > air.SecondsLeft ? AirTrouble.TooLate : air.Trouble);
         unit.RepathCooldown = 0f;
@@ -268,7 +338,7 @@ public sealed partial class Match
         return SecondsToWalk(unit, metres) + 1f <= air.SecondsLeft;
     }
 
-    /// <summary>How far from its edge <paramref name="building"/> gives <paramref name="side"/>'s people air now, in metres; 0 when it gives none.</summary>
+    /// <summary>How far from its edge <paramref name="building"/> gives <paramref name="side"/>'s people air now, in metres; 0 when it gives none, or not enough by itself.</summary>
     private float AirReachOf(BuildingState building, SideId side)
     {
         float reach = 0f;
@@ -279,7 +349,7 @@ public sealed partial class Match
 
         foreach (CoverRecord cover in Definitions.GetBuilding(building.Definition).Covers)
         {
-            if (cover.Kind == Environment.Air!.Kind && (!cover.IsForTeam || TeamOf(building.Side) == TeamOf(side)) && (!cover.NeedsWork || GivesCoverByWork(building)))
+            if (cover.Kind == Environment.Air!.Kind && cover.Share >= Simulation.Cover.CoverMap.Full && (!cover.IsForTeam || TeamOf(building.Side) == TeamOf(side)) && (!cover.NeedsWork || GivesCoverByWork(building)))
             {
                 reach = SimMath.Max(reach, cover.Reach);
             }
@@ -313,7 +383,7 @@ public sealed partial class Match
         }
 
         _airSources.Sort(static (a, b) => a.Metres != b.Metres ? a.Metres.CompareTo(b.Metres) : a.Building.Id.CompareTo(b.Building.Id));
-        for (int i = 0; i < _airSources.Count && i < AirSourcesTried && _airSources[i].Metres < metres; i++)
+        for (int i = 0; i < _airSources.Count && i < Environment.Air!.SourcesTried && _airSources[i].Metres < metres; i++)
         {
             (_, float reach, BuildingState building) = _airSources[i];
             if (!TryPlanWalkTo(unit, building, out Vector3 to, out Vector3[]? way))

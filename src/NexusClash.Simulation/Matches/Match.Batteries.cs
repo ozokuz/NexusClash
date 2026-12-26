@@ -127,6 +127,11 @@ public sealed partial class Match
         {
             battery.Served = served;
         }
+
+        if (unit.Air is AirState air)
+        {
+            air.Served = served;
+        }
     }
 
     /// <summary><see cref="CurrentOrderOf"/>, and what else a Unit with a battery can be at.</summary>

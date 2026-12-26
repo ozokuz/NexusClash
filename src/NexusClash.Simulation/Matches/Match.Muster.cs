@@ -75,9 +75,9 @@ public sealed partial class Match
     /// <summary>What <paramref name="unit"/> is doing now, as an Order it can be given again; null when it is Idle.</summary>
     private QueuedOrder? CurrentOrderOf(UnitState unit)
     {
-        if (IsHauler(unit.Id) || IsOnWayToBed(unit))
+        if (IsHauler(unit.Id) || IsOnWayToBed(unit) || unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true })
         {
-            // Its Depot takes it or another one when it is back. A walk to a bed is none, and what came before it is remembered apart.
+            // Its Depot takes it or another one when it is back. A walk to a bed, for air or to charge is none, and what came before it is remembered apart.
             return null;
         }
 

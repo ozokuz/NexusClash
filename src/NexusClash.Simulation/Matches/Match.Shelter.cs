@@ -278,10 +278,10 @@ public sealed partial class Match
         return new RefugeState(orders, unit.Builder?.RepairHpPerSecond ?? 0f) { Served = ServedBy(unit) };
     }
 
-    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge; none when it does neither.</summary>
+    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge or for air; none when it does neither.</summary>
     private EntityId ServedBy(UnitState unit) => _fleet?.CartOf(unit.Id) is Carts.CartState cart ? cart.Id
         : IsHauler(unit.Id) ? _stores!.DepotOfHauler(unit.Id)
-        : unit.Refuge?.Served ?? unit.Battery?.Served ?? EntityId.None;
+        : unit.Refuge?.Served ?? unit.Battery?.Served ?? unit.Air?.Served ?? EntityId.None;
 
     /// <summary>
     /// <paramref name="unit"/> pulls the Cart or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of

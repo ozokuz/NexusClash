@@ -48,11 +48,12 @@ public sealed class AirTests
     {
         Match match = Begin();
         (EntityId builder, _) = SendBuilder(match);
-        match.StageAir(builder, seconds: 3f);
         Assert.True(TestOrders.For(match, MatchOrderKind.GoOn, [builder]).Succeeded);
+        match.StageAir(builder, seconds: 3f);
 
         List<TickEvent> events = [];
         Assert.True(TestMatches.RunUntil(match, () => events.OfType<OutOfAir>().Any(), 5f, events), "It turned back, or nobody heard of it.");
+        Assert.Equal(AirTrouble.TooLate, Assert.Single(events.OfType<AirLow>()).Trouble);
         Assert.False(match.GetUnit(builder).IsDamaged);
         TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
         Assert.True(match.GetUnit(builder).IsDamaged);
@@ -79,6 +80,50 @@ public sealed class AirTests
         Assert.True(match.GetUnit(worker).Air is { IsAway: false, GoesOn: true });
         TestOrders.Move(match, [worker], match.GetUnit(worker).Position + new Vector3(1f, 0f, 0f));
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(worker).Air!.Phase == AirPhase.GoingBack, 5f));
+    }
+
+    /// <summary>The post one stands by breaks. How far the next air is it has to find out, and it does so while there is time.</summary>
+    [Fact]
+    public void SomebodyWhosePostBreaksLeavesInTimeForTheNextAir()
+    {
+        Match match = Begin();
+        EntityId post = match.AddBuilding(SideId.Cyan, _airPost, _farAway);
+        match.StageGoods(post, StoreRole.InTray, [new GoodAmount(_ice, 1)]);
+        EntityId worker = match.SpawnUnit(SideId.Cyan, match.FactionOf(SideId.Cyan).OpeningUnits[0].Unit, _farAway + new Vector3(4f, 0f, 0f));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, post));
+        TestMatches.RunTicks(match, 3);
+        match.StageAir(worker, seconds: 30f);
+
+        List<TickEvent> events = [];
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(worker).Air!.Phase == AirPhase.Filling, 40f, events));
+        Assert.DoesNotContain(events, each => each is OutOfAir or AirLow);
+    }
+
+    /// <summary>To haul is no Order, and a Depot takes only who is near. One who went for air knows for whom it hauled, also when the bell rang on its way.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHaulerWhoWentForAirHaulsForItsDepotAgain(bool bellRings)
+    {
+        // A Depot without air of its own, so that it is far to some.
+        Match match = TestColonies.Begin(world: TestColonies.MineralPlanet, changes: "buildings.depot.Covers.1.Share=50");
+        EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, _farAway);
+        match.Stores!.At(depot)!.Haulers = 1;
+        EntityId hauler = TestColonies.WorkerBeside(match, depot, new Vector3(4f, 0f, 0f));
+        Assert.True(TestMatches.RunUntil(match, () => match.IsHauler(hauler), 5f));
+        match.StageAir(hauler, seconds: 20f);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(hauler).Air!.Phase == AirPhase.GoingBack, 20f));
+        if (bellRings)
+        {
+            match.StageWeather(NexusClash.Simulation.Weather.WeatherPhase.Omen);
+            TestWeather.RingAndWait(match);
+            Assert.False(match.IsHauler(hauler));
+            TestWeather.AllClear(match);
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () => match.IsHauler(hauler), 60f), $"It is {match.GetUnit(hauler).Air!.Phase}.");
+        Assert.Equal([hauler], match.Stores.HaulersOf(depot));
     }
 
     [Fact]

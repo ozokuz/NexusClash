@@ -44,24 +44,26 @@ public sealed partial class Match
             return;
         }
 
+        // All of them at once: what burns out in one network must not change which others there are.
+        List<BuildingState> burning = [];
         foreach (SideId side in _sides)
         {
-            if (IsSwitchedOff(side))
-            {
-                continue;
-            }
-
-            foreach (PowerIsland island in PowerNetworkOf(side).Islands)
+            foreach (PowerIsland island in IsSwitchedOff(side) ? [] : PowerNetworkOf(side).Islands)
             {
                 if (WeakestOf(side, island, hazard) is BuildingState weakest)
                 {
-                    _tickEvents.Add(new NetworkBurnedOut(_tick, side, weakest.Position, weakest.Id));
-                    DealDamage(weakest.Id, SimMath.Max(1, (int)((long)weakest.MaxHp * surge.Harm * StormStrength / 10_000L)), EntityId.None);
-                    if (weakest.IsAlive)
-                    {
-                        weakest.Conditions.Break();
-                    }
+                    burning.Add(weakest);
                 }
+            }
+        }
+
+        foreach (BuildingState weakest in burning)
+        {
+            _tickEvents.Add(new NetworkBurnedOut(_tick, weakest.Side, weakest.Position, weakest.Id));
+            DealDamage(weakest.Id, SimMath.Max(1, (int)((long)weakest.MaxHp * surge.Harm * StormStrength / 10_000L)), EntityId.None);
+            if (weakest.IsAlive)
+            {
+                weakest.Conditions.Break();
             }
         }
     }

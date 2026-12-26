@@ -11,6 +11,8 @@ public sealed class AirState
     private int _left;
     private float _wayBack;
     private Vector3 _from;
+    private int _near;
+    private int _served;
     private int _phase;
     private int _source;
     private bool _goesOn;
@@ -38,8 +40,17 @@ public sealed class AirState
     /// <summary>What is left in thousandths, rounded up so that only an empty tank has 0.</summary>
     public int PerMille => (int)((((long)_left * 1000) + _full - 1) / _full);
 
-    /// <summary>At most how far it is to where it can breathe, in metres: as far as it went since it last knew.</summary>
+    /// <summary>At most how far it is to where it can breathe, in metres: as far as it went since it last knew. <see cref="Unknown"/> when that is no more.</summary>
     internal float WayBack { get => _wayBack; set => _wayBack = value; }
+
+    /// <summary>A <see cref="WayBack"/> that nothing is known of, so that it looks for one at once.</summary>
+    internal const float Unknown = float.MaxValue;
+
+    /// <summary>The building <see cref="WayBack"/> leads to the air of; none while it breathes, or when it knows of none.</summary>
+    internal EntityId Near { get => new(_near); set => _near = value.Value; }
+
+    /// <summary>The Cart it pulled or the HQ or Depot it hauled for when it left for air, which it goes back to; none for one that did neither.</summary>
+    internal EntityId Served { get => new(_served); set => _served = value.Value; }
 
     /// <summary>Where it stood a tick ago.</summary>
     internal Vector3 From { get => _from; set => _from = value; }
@@ -68,6 +79,7 @@ public sealed class AirState
     internal void Breathe(Vector3 place)
     {
         _wayBack = 0f;
+        _near = 0;
         _from = place;
         _trouble = 0;
         _emptyTicks = 0;
@@ -84,6 +96,8 @@ public sealed class AirState
         walker.Walk(ref _left);
         walker.Walk(ref _wayBack);
         walker.Walk(ref _from);
+        walker.Walk(ref _near);
+        walker.Walk(ref _served);
         walker.Walk(ref _phase);
         walker.Walk(ref _source);
         walker.Walk(ref _goesOn);
