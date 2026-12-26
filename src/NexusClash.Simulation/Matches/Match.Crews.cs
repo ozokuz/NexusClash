@@ -54,7 +54,7 @@ public sealed partial class Match
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit))
+            if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit) && !StartsLate(unit))
             {
                 speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) / CrewTimesOf(building);
             }

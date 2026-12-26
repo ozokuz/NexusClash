@@ -110,7 +110,7 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
 - **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, half of what lay on its bill falls as crates, like that of any other store, and the rest is lost. If you dismantle it, all of it lies there as crates. Raiders can rob the HQ's own store, also while it is closed, but not the bill.
-- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses and safe Storms are counted. A need that the match doesn't count yet is met: comforts and the rest come with their own tickets. The panel already lists them.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses, safe Storms, comforts and the mood after the last Storm are counted. What only the Clankers need (charge, a dry place and Maintenance) isn't yet, and counts as met. The panel lists all of them.
 - **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
 - **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
 
@@ -313,7 +313,7 @@ People arrive for free while there is Housing, as in Short Combat. A plain House
 - **You see:** a second floor, or a chimney with smoke. You can read a rival's plan from their roofs.
 - **You decide:** *Upper floor:* sleeps eight. More hands for the same ground, and these people need one comfort more than others to be content; *Stove:* still four. It counts as a comfort, and the family stays at home in a Storm, so it needs no place in a Shelter.
 - **As built:** the Goods are a bill that haulers bring to the House: 20 Planks for the upper floor, 10 Stone and 5 Metal for the stove. Then it takes 30 seconds. People live on in it meanwhile, and you can call it off and get the Goods back. Every living Faction can upgrade its own homes, but only the Elaran House shows it on its roof so far. The panel says it for all of them.
-- **As built:** a House with a stove has four places in a Storm for whoever is near, not only for its own family. The comforts of both upgrades come with their own ticket.
+- **As built:** a House with a stove has four places in a Storm for whoever is near, not only for its own family. If half of your Houses have a stove, that is one comfort for everybody. If half of them have an upper floor, everybody expects one more.
 - **Goes wrong:** a colony of upper floors looks wonderful for twenty minutes. Then comes the Capital, which expects two comforts, and yours expects three.
 
 ### Comforts and habits
@@ -322,6 +322,10 @@ Comforts are Bread, Clothes, Brandy, Fizz, Jewels, and Goods of other Factions s
 
 - **You see:** the shelf in the Commons, one row for each kind. An empty row is worse than no row.
 - **You decide:** when to begin. If your people have had a comfort for two whole Weather cycles, it becomes a **habit**. Until then you can stop it, and nobody will mind. After that, they expect it for the rest of the match, and each missing habit costs one step of morale.
+- **As built:** one Bread or Fizz does for two people for a cycle, one Clothes, Brandy or Honey for four and one Jewels for eight. The more people live near, the faster the shelf goes. Homes within 15 metres of a Commons use it, and a comfort counts for your Side while it reaches half of all your people.
+- **As built:** Brandy, Fizz, Jewels and Honey are luxuries. If people have had only one of them for a cycle, it counts half from then on, so change it now and then. Fizz left over after a Storm has gone flat. Fizz needs Gas, so nobody makes it in the Forest World.
+- **As built:** a row that ran out costs a step like a missing habit, even if it was no habit yet. Take the row off the shelf and nobody minds, as long as it is none.
+- **As built:** nobody has comforts on a long shift, or while they rest after one. A whole cycle of nothing but Paste takes one comfort away, unless there is a luxury.
 - **Goes wrong:** you win a crate of Fizz at an event and share it out for two cycles, because why not. Now you are a Side that needs Fizz. The only one who makes Fizz has noticed.
 
 ### Morale
@@ -337,6 +341,12 @@ One word for the whole Side, not a percentage: **Proud**, **Steady**, **Grumblin
 
 - **You see:** how people stand. Proud people talk on corners. Grumbling ones look at the HQ while they walk past it.
 - **You decide:** in a Walkout, whether to pay. Their wish is small and exact: *20 Bread, here, before the Omen.* If you deliver, they go back, and you are Grumbling. If you wait, they pack. Each leaver becomes a free arrival at a living rival who is Proud, if there is one with a bed.
+- **As built:** the word stands on the bar with your Goods. The mood follows at once, except for a Walkout, which needs a whole cycle at its worst. "Hungry" is one in ten of your people. Late crews start 30 seconds after the Storm. How people stand doesn't show the mood yet, except for those who walked out.
+- **As built:** a colony with fewer Workers than a match begins with gets new ones at the usual speed, however low its mood is. Otherwise a raid that kills nearly everybody in a Town would be the end: nobody left to stock the shelf, so nobody would ever come.
+- **As built:** a Settlement expects nothing yet, so one comfort there makes people Proud. A Town with all that it expects is Steady.
+- **As built:** a wish is a Good you have enough of or can make at your Tier: first a habit they miss, then another comfort, then food. You answer in the panel, and haulers bring it to your HQ like a bill. They wait six minutes, take no orders, and after a minute they go on to the Commons. If the HQ is closed for its next Tier, it takes nothing until it opens.
+- **As built:** who leaves goes to the rival with the most room of those who are Proud, never to an ally, and arrives there as one of that Faction's own Workers. That rival is told from whom they came. You are only told how many found a new home. With no such rival they are gone.
+- **As built:** in the Omen Proud people go on working only if there is room inside for everybody, as nobody wants to be late for the last place.
 - **Goes wrong:** losses in war. Every five Units killed or left outside in one cycle cost a step. People don't hate war. They hate the list on the door of the HQ.
 
 ### Those who don't eat
@@ -453,6 +463,7 @@ A room with long tables, a stove and somebody who plays the same song. It is whe
 - **Does:** has a shelf for up to five kinds of comfort. Everyone who lives in its circle uses them. In a Walkout, this is where the people stand after they have been to the HQ.
 - **Costs:** 20 Bricks, 10 Glass, 10 Planks.
 - **Choice:** what to put on the shelf, and *for whom to see*. The kinds on it are public. Three full rows make your people Proud and your rivals think. You can lock the door and hide the shelf, but comforts behind a locked door don't count for [Prosperity](#prosperity).
+- **As built:** the shelf is the building's In-tray, so *Lean* and *Hoard* say how much lies there to be robbed. Whoever sees an open Commons sees its rows and what is in them. Behind a locked door a rival sees only that it is locked.
 - **Raided:** all the habits are missing at once. One raid on a Commons with four kinds can take a Capital from Proud to Walkout in ten minutes, without one person being hurt.
 
 ### Infirmary

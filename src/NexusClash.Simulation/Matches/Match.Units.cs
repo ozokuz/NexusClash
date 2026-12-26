@@ -218,6 +218,7 @@ public sealed partial class Match
             TickWatches();
             TickShifts();
             TickMeals();
+            TickMood();
             TickEconomy();
         }
 

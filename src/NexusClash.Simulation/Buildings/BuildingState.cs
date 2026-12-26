@@ -307,6 +307,9 @@ public sealed class BuildingState
         }
     }
 
+    /// <summary>Its shelf; null for anything but a Commons. The match walks it only in a mode with people.</summary>
+    internal People.CommonsState? Commons { get; set; }
+
     /// <summary>True while it asks its haulers for something to mend with. The match walks it only in a mode with supply, as what it has paid for.</summary>
     internal bool AsksToMend { get; set; }
 

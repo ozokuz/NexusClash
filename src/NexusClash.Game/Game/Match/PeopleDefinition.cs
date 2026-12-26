@@ -45,6 +45,9 @@ public sealed partial class PeopleDefinition : Resource
     /// <summary>What a home can be made, once.</summary>
     [Export] public HomeUpgradeDefinition[] HomeUpgrades { get; set; } = [];
 
+    /// <summary>The mood of living people, for each Faction that eats and has none of its own; null when nobody has one.</summary>
+    [Export] public MoodDefinition? Mood { get; set; }
+
     public PeopleRecord ToRecord() => new()
     {
         MealSeconds = MealSeconds,
@@ -59,5 +62,6 @@ public sealed partial class PeopleDefinition : Resource
         RawFood = AuthoredGoods.ToAmounts(RawFood),
         OpeningFood = AuthoredGoods.ToAmounts(OpeningFood),
         HomeUpgrades = [.. Array.ConvertAll(HomeUpgrades, upgrade => upgrade.ToRecord())],
+        Mood = Mood?.ToRecord(),
     };
 }

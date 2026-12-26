@@ -95,6 +95,12 @@ public sealed record BuildingRecord
     /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
     public int FoodRoom { get; init; }
 
+    /// <summary>How many kinds of comfort have a row on its shelf at once; 0 for all but a Commons. It counts only where the Match mode has people (<see cref="PeopleRecord"/>).</summary>
+    public int ShelfRows { get; init; }
+
+    /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
+    public int ShelfBatch { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 

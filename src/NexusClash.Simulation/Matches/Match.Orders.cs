@@ -50,7 +50,8 @@ public sealed partial class Match
         OrderRejection rejection = ValidateIssuer(issuer, order);
         OrderOutcome outcome = rejection != OrderRejection.None
             ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count)
-            : ApplyToThoseInside(order.Side, order, tag);
+            : ForThoseAtWork(order) is MatchOrder left ? ApplyToThoseInside(order.Side, left, tag)
+            : OrderOutcome.Refuse(tag, order.Kind, OrderRejection.WalkedOut, order.Units.Count);
         _orderOutcomes.Add(outcome);
         if (outcome.Applied)
         {
@@ -199,6 +200,9 @@ public sealed partial class Match
             >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.UpgradeHome or MatchOrderKind.CancelHomeUpgrade => SubmitHomeOrder(issuer, order, tag),
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
+            MatchOrderKind.SetShelf => OrderOutcome.Of(tag, order.Kind, SetShelf(issuer, order)),
+            MatchOrderKind.LockCommons => OrderOutcome.Of(tag, order.Kind, LockCommons(issuer, order)),
+            MatchOrderKind.AnswerWish => OrderOutcome.Of(tag, order.Kind, AnswerWish(issuer, order)),
             MatchOrderKind.TakeShelter => SubmitTakeShelter(issuer, order, tag),
             MatchOrderKind.SetTreatFirst => SubmitTreatFirst(issuer, order, tag),
             MatchOrderKind.HoldGate => SubmitHoldGate(issuer, order, tag),

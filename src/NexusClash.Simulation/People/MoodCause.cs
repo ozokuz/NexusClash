@@ -1,0 +1,53 @@
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Simulation.People;
+
+/// <summary>One thing that moves the mood of a Side, or is about to.</summary>
+/// <param name="Steps">How many steps it is worth: more than 0 lifts the mood, less lowers it, and 0 only tells of something.</param>
+/// <param name="Good">The Good it is about, where it is about one.</param>
+/// <param name="Amount">How many, as the kind says.</param>
+/// <param name="OutOf">Of how many.</param>
+/// <param name="Need">For <see cref="MoodCauseKind.NeedNotMet"/> which need of the Tier.</param>
+public readonly record struct MoodCause(MoodCauseKind Kind, int Steps, DefinitionId? Good = null, int Amount = 0, int OutOf = 0, TierNeedKind Need = TierNeedKind.None);
+
+/// <summary>What can move a mood. Sent over LAN: append only, and give each its words in the game's MoodText.</summary>
+public enum MoodCauseKind : byte
+{
+    None = 0,
+
+    /// <summary>People have <see cref="MoodCause.Amount"/> comforts, more than the <see cref="MoodCause.OutOf"/> they expect.</summary>
+    MoreComforts = 1,
+
+    /// <summary>People expect <see cref="MoodCause.OutOf"/> comforts and have <see cref="MoodCause.Amount"/>.</summary>
+    TooFewComforts = 2,
+
+    /// <summary>They are used to the Good, and don't get it.</summary>
+    HabitMissing = 3,
+
+    /// <summary>The shelf had the Good and ran out of it: worse than a shelf without such a row.</summary>
+    EmptyRow = 4,
+
+    /// <summary><see cref="MoodCause.Amount"/> of <see cref="MoodCause.OutOf"/> are hungry; each whole cycle of that costs one step more.</summary>
+    Hungry = 5,
+
+    /// <summary>A need of the Tier isn't met: <see cref="MoodCause.Amount"/> of <see cref="MoodCause.OutOf"/>.</summary>
+    NeedNotMet = 6,
+
+    /// <summary><see cref="MoodCause.Amount"/> were killed or left outside within a cycle; each <see cref="MoodCause.OutOf"/> of them cost a step.</summary>
+    Losses = 7,
+
+    /// <summary>The last Storm caught <see cref="MoodCause.Amount"/> in the open: nobody can be at the best step after that.</summary>
+    LeftOutside = 8,
+
+    /// <summary>So many homes have an upper floor that people expect one comfort more.</summary>
+    UpperFloors = 9,
+
+    /// <summary>So many homes have a stove that it counts as a comfort.</summary>
+    Stoves = 10,
+
+    /// <summary>The Good is the only luxury for more than a cycle: it counts half.</summary>
+    OldLuxury = 11,
+
+    /// <summary>There was nothing to eat but the Good for a whole cycle: that takes a comfort away.</summary>
+    DullFood = 12,
+}

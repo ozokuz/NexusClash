@@ -20,19 +20,16 @@ public sealed partial class Match
         {
             case MatchOrderKind.StartUpgrade:
                 state.IsUpgrading = true;
-                _stores!.SetBill(state.Hq, DueFor(issuer));
+                SizeHqBill(issuer);
                 break;
             case MatchOrderKind.CancelUpgrade:
                 DropFirstCall(_buildingsById[state.Hq]);
                 CancelUpgradeOf(state);
+                SizeHqBill(issuer);
                 break;
             default:
                 state.Choose(order.Value, choice);
-                if (state.IsUpgrading)
-                {
-                    _stores!.SetBill(state.Hq, DueFor(issuer));
-                }
-
+                SizeHqBill(issuer);
                 break;
         }
 

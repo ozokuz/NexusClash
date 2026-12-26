@@ -61,6 +61,9 @@ public sealed record FactionRecord
     /// <summary>What each of its Units wants in a match of a mode with people (<see cref="PeopleRecord"/>), the most urgent first; worked out for each match, and empty when they want nothing.</summary>
     public ValueList<NeedRecord> Needs { get; init; } = [];
 
+    /// <summary>The mood its Sides have in a Match mode with people; null for the one living people share (<see cref="PeopleRecord.Mood"/>) if its Units eat, and in a match for a Faction without any.</summary>
+    public MoodRecord? Mood { get; init; }
+
     /// <summary>What Tiers are for it where that differs from the Match mode's (<see cref="TiersRecord"/>); empty when nothing does.</summary>
     public ValueList<FactionTierRecord> Tiers { get; init; } = [];
 

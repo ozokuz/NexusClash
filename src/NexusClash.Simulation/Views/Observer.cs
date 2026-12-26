@@ -85,6 +85,7 @@ public static partial class Observer
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
                 Food = mine ? match.FoodOf(each) : null,
+                Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
             });
         }
@@ -156,6 +157,7 @@ public static partial class Observer
                 {
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
+                    Commons = CommonsViewOf(match, building, team),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
                 });
@@ -286,7 +288,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or EnemySighted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -503,6 +505,11 @@ public static partial class Observer
         if (!unit.Crewing.IsNone)
         {
             return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
+        if (unit is { Protest: People.ProtestState protest, Refuge: null })
+        {
+            return new UnitActivity(protest.TicksThere > 0 ? UnitActivityKind.Protesting : UnitActivityKind.GoingToProtest, Subject(protest.At));
         }
 
         if (unit.Refuge is Weather.RefugeState refuge)

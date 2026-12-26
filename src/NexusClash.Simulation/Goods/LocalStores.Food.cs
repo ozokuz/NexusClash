@@ -55,12 +55,12 @@ public sealed partial class LocalStores
         return false;
     }
 
-    /// <summary>Somebody eats one meal at <paramref name="at"/>, the best it has; false without any.</summary>
-    internal bool TryEat(BuildingStores at)
+    /// <summary>Somebody eats one meal at <paramref name="at"/>, the best it has; which Good that was, null without any.</summary>
+    internal DefinitionId? TryEat(BuildingStores at)
     {
         if (at.Table is not GoodsStore table)
         {
-            return false;
+            return null;
         }
 
         foreach ((int good, int amount) in _meals[IndexOf(at.Side)])
@@ -69,10 +69,42 @@ public sealed partial class LocalStores
             {
                 Change(at, table, good, held: -amount);
                 Ledger.Note(GoodsFlow.Eaten, good, amount);
-                return true;
+                return _goods[good];
             }
         }
 
-        return false;
+        return null;
+    }
+
+    /// <summary>One of <paramref name="good"/> in the In-tray of <paramref name="building"/> is used up in the way <paramref name="flow"/> says; false without any.</summary>
+    internal bool TryUse(EntityId building, DefinitionId good, GoodsFlow flow)
+    {
+        int index = IndexOf(good);
+        if (At(building) is not { InTray: GoodsStore tray } at || tray.Usable(index) <= 0)
+        {
+            return false;
+        }
+
+        Change(at, tray, index, held: -1);
+        Ledger.Note(flow, index, 1);
+        return true;
+    }
+
+    /// <summary>Whatever <paramref name="side"/> has of <paramref name="good"/> in its stores went flat, but for what somebody is on the way to fetch.</summary>
+    internal void PourAway(SideId side, DefinitionId good)
+    {
+        int index = IndexOf(good);
+        foreach (BuildingStores at in _buildings)
+        {
+            foreach (GoodsStore store in at.Side == side ? at.All : [])
+            {
+                int left = store.Usable(index);
+                if (left > 0 && !store.IsSpokenFor)
+                {
+                    Change(at, store, index, held: -left);
+                    Ledger.Note(GoodsFlow.WentFlat, index, left);
+                }
+            }
+        }
     }
 }

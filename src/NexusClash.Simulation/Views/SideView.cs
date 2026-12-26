@@ -55,6 +55,9 @@ public sealed record SideView(
     /// <summary>What its people have to eat; null when hidden, and for a Side whose people don't eat.</summary>
     public FoodState? Food { get; init; }
 
+    /// <summary>How its people feel and why; null when hidden, and for a Side without a mood.</summary>
+    public MoodView? Mood { get; init; }
+
     /// <summary>How it is prepared for a Storm; null when hidden, and in a match without a Weather cycle.</summary>
     public SideShelterView? Shelter { get; init; }
 

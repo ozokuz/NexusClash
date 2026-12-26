@@ -349,7 +349,7 @@ public sealed partial class Building : SideEntity
             _smoke.Emitting = view.Conditions.HasFlag(BuildingConditionFlags.Smokes);
         }
 
-        ShowGoods(view.Stores);
+        ShowGoods(view);
         ShowPower(view.Power);
         _turretBehavior?.SyncView();
         if (view.Detail is BuildingDetail detail)

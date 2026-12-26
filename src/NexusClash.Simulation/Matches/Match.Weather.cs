@@ -126,7 +126,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Storm is over, and with it the cycle: every Side hears how it fared, and everyone goes back to what they did. What a Side makes of a
-    /// whole cycle (<see cref="SideWeather.Lost"/>, comforts, a mood) is counted here, before the next one starts from nothing.
+    /// whole cycle is counted in <see cref="EndMoodCycle"/>, before the next one starts from nothing.
     /// </summary>
     private void EndCycle(WeatherState weather)
     {
@@ -140,8 +140,8 @@ public sealed partial class Match
             }
 
             SoundAllClear(side, own);
+            EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();
-            own.Lost = 0;
         }
 
         weather.Number++;

@@ -158,6 +158,13 @@ public sealed partial class Match
             return;
         }
 
+        if (unit.Protest != null)
+        {
+            // It doesn't leave the others for a bed.
+            RestInTheOpen(unit, hurt, rules);
+            return;
+        }
+
         if (hurt.IsNew && !IsBusyWithBattery(unit) && !IsBusyWithLoad(unit) && JobOf(unit) is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
         {
             // It still gets to where it was sent, and drops the work it was to do there. A Cart it pulls it doesn't leave on the road, nor before the load is where it belongs.
@@ -178,7 +185,13 @@ public sealed partial class Match
             return;
         }
 
-        if (IsStormOn)
+        RestInTheOpen(unit, hurt, rules);
+    }
+
+    /// <summary>A tick of rest without a bed. In a Storm it takes cover from it.</summary>
+    private void RestInTheOpen(UnitState unit, HurtState hurt, HurtRecord rules)
+    {
+        if (unit.Mover.IsMoving || (IsStormOn && !IsSafeFromStorm(unit.Position, unit.Side)))
         {
             return;
         }

@@ -351,8 +351,9 @@ public sealed partial class Match
             }
         }
 
-        if (_stores!.TryEat(table))
+        if (_stores!.TryEat(table) is DefinitionId eaten)
         {
+            NoteMeal(unit.Side, eaten);
             if (IsFed(unit))
             {
                 unit.Pack!.Eat();
@@ -371,6 +372,7 @@ public sealed partial class Match
             if (choice.Good == deposit.Good && Extract(deposit, choice.Amount) is > 0 and int picked)
             {
                 NoteGathered(choice.Good, picked);
+                NoteMeal(unit.Side, choice.Good);
                 _stores!.Note(GoodsFlow.Eaten, [new GoodAmount(choice.Good, picked)]);
                 unit.TicksToMeal = TicksIn(Mode.People!.MealSeconds) * picked / choice.Amount;
             }

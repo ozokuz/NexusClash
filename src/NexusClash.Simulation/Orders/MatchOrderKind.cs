@@ -285,6 +285,15 @@ public enum MatchOrderKind : ushort
     /// <summary>These Units go into building Target until the Storm is over. The nearest get its free places.</summary>
     TakeShelter = 322,
 
+    /// <summary>A Commons gets a row for the comfort in Definition on its shelf (Value 1), or loses it (0). Haulers bring what a row takes.</summary>
+    SetShelf = 340,
+
+    /// <summary>A Commons locks its door, so that no rival sees the shelf (Value 1), or opens it again (0).</summary>
+    LockCommons = 341,
+
+    /// <summary>The Side has what those who walked out ask for brought to its main HQ (Value 1), or no longer does (0).</summary>
+    AnswerWish = 342,
+
     /// <summary>In building Target the remedy goes to fighters first, or with Value 1 to Workers.</summary>
     SetTreatFirst = 360,
 
