@@ -52,6 +52,11 @@ public static partial class MatchViewCodec
             writer.Write(stopped.Radius);
             writer.Write(stopped.SecondsLeft);
         });
+        WriteAll(writer, glades.Stars, star =>
+        {
+            writer.Write(star.Position);
+            writer.Write((byte)star.Kind);
+        });
     }
 
     private static GladesView? ReadGlades(PacketReader reader) => reader.ReadBool()
@@ -69,6 +74,7 @@ public static partial class MatchViewCodec
             ChairSeconds = Known(reader.ReadSingle()),
             TruceSeconds = reader.ReadSingle(),
             StoppedTimes = ReadAll(reader, () => new StoppedTimeView(reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle())),
+            Stars = ReadAll(reader, () => new StarView(reader.ReadVector3(), reader.ReadEnum<StarKind>())),
         }
         : null;
 

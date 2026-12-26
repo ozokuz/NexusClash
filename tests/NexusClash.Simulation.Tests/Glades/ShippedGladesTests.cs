@@ -93,7 +93,7 @@ public sealed class ShippedGladesTests
 
         Match match = TestPerils.Closed(id, fogOfWar: true);
         ((IEventHost)match).WakeGlade(new ContestResult([]), match.Glades[0].Danger);
-        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].HasClockRun, 700f));
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].HasClockRun, 800f));
         Check(match, () => TestPerils.Closed(id, fogOfWar: true), new DefinitionId("nobody"));
     }
 

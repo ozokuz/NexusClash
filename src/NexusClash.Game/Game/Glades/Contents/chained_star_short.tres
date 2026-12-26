@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/light_under_cover.tres" id="light_under_cover"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/star_prop.tscn" id="star_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PassStarOnDefinition.cs" id="PassStarOn"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="Card"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/lights_on.svg" id="lights_on"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/WaiveInputsDefinition.cs" id="WaiveInputs"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/LowerSideCostDefinition.cs" id="LowerSideCost"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "water"
+Amount = 15
+
+[sub_resource type="Resource" id="choices_0_effects_0_card_effects_0"]
+script = ExtResource("WaiveInputs")
+Making = "metal"
+Goods = PackedStringArray("coal", "gas", "sulphur")
+
+[sub_resource type="Resource" id="choices_0_effects_0_card_effects_1"]
+script = ExtResource("WaiveInputs")
+Making = "engines"
+Goods = PackedStringArray("coal", "gas", "sulphur")
+
+[sub_resource type="Resource" id="choices_0_effects_0_card_effects_2"]
+script = ExtResource("LowerSideCost")
+Cost = 4
+PerMille = 0
+
+[sub_resource type="Resource" id="choices_0_effects_0_card"]
+script = ExtResource("Card")
+Id = "star_at_home"
+DisplayName = "A star at home"
+Description = "Metal and Engines need no fuel, and no chimney slows anybody down."
+StatusText = "Has the star: works without fuel"
+Icon = ExtResource("lights_on")
+Target = 4
+Seconds = 180
+Effects = [SubResource("choices_0_effects_0_card_effects_0"), SubResource("choices_0_effects_0_card_effects_1"), SubResource("choices_0_effects_0_card_effects_2")]
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("PassStarOn")
+Card = SubResource("choices_0_effects_0_card")
+Hands = 3
+Price = 240
+FallsPerMille = 600
+Fine = 500
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "take"
+DisplayName = "Take it home"
+Description = "You need no fuel for {Effects.0.Card.Seconds} seconds. Then the rival with most Credits must buy it for {Effects.0.Price}, and so on, each time for less. {Effects.0.Hands} Sides have it in all, and the last one pays {Effects.0.Fine} Credits for the damage."
+Crew = 0
+Price = [SubResource("choices_0_price_0")]
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "ice"
+Amount = 15
+OtherwiseGood = "water"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"parts": 6})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "put_out"
+DisplayName = "Put it out"
+Description = "Nobody has it then. You find {Effects.1.Goods.parts} Parts in the chains."
+Crew = 0
+Price = [SubResource("choices_1_price_0")]
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "chained_star"
+DisplayName = "The Chained Star"
+Description = "A very small star on four chains. One has let go. It goes to whoever takes it now, as it is."
+Danger = 3
+Sign = ExtResource("light_under_cover")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("star_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1")]

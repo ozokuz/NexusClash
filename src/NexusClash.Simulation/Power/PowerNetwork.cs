@@ -18,12 +18,20 @@ internal sealed class PowerNetwork
 
     /// <param name="buildings">Every live building of the Side.</param>
     /// <param name="useOf">What a building uses; an amount of 0 for one that uses nothing.</param>
-    public PowerNetwork(IEnumerable<BuildingState> buildings, MatchDefinitions definitions, Func<BuildingState, PowerUseRecord> useOf)
+    /// <param name="relic">What makes power in one of those buildings beside whatever that is; null for nothing.</param>
+    public PowerNetwork(IEnumerable<BuildingState> buildings, MatchDefinitions definitions, Func<BuildingState, PowerUseRecord> useOf, RelicSource? relic = null)
     {
+        Relic = relic;
         List<(PowerGround Ground, BuildingState Building, BuildingPowerRecord? Power)> placed = [];
         foreach (BuildingState building in buildings)
         {
             BuildingPowerRecord? power = definitions.GetBuilding(building.Definition).Power;
+            if (building.Id == relic?.Building)
+            {
+                int reach = relic.Value.Reach;
+                power = (power ?? new BuildingPowerRecord()) with { WireReach = SimMath.Max(power?.WireReach ?? 0, reach), FeedReach = SimMath.Max(power?.FeedReach ?? 0, reach) };
+            }
+
             if (power != null || useOf(building).Amount > 0)
             {
                 placed.Add((PowerGround.Of(building.Position, building.Footprint), building, power));
@@ -62,6 +70,11 @@ internal sealed class PowerNetwork
                 _byBuilding.Add(building.Id, island);
             }
 
+            if (island != null && building.Id == relic?.Building)
+            {
+                island.FromRelic = relic.Value.Makes;
+            }
+
             if (useOf(building) is { Amount: > 0 })
             {
                 (island?.Users ?? CutOff).Add(building);
@@ -78,6 +91,9 @@ internal sealed class PowerNetwork
             }
         }
     }
+
+    /// <summary>What made power in it when it was worked out.</summary>
+    public RelicSource? Relic { get; }
 
     /// <summary>The parts that hang together.</summary>
     public List<PowerIsland> Islands { get; } = [];
@@ -117,9 +133,15 @@ internal sealed class PowerIsland
 
     public List<BuildingState> Users { get; } = [];
 
+    /// <summary>What a Relic makes for it.</summary>
+    public int FromRelic { get; set; }
+
     /// <summary>What views last showed of it, and at which tick (<see cref="Match.ShownBalanceOf"/>): many buildings show the same island. Nothing in play reads it.</summary>
     public (long At, PowerBalance Balance)? Shown { get; set; }
 }
+
+/// <summary>A Relic that makes power in <paramref name="Building"/>, which feeds and carries it as far as <paramref name="Reach"/> cells.</summary>
+internal readonly record struct RelicSource(EntityId Building, int Makes, int Reach);
 
 /// <summary>What each circuit gets of what it wants, in thousandths.</summary>
 internal readonly record struct PowerShares(int Vital, int Work, int Rest);

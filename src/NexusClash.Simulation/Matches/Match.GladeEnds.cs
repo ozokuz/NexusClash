@@ -209,6 +209,8 @@ public sealed partial class Match
     {
         switch (play.Card.Target)
         {
+            case CardTargetKind.Good when _market?.Trades(play.Good!.Value) == false:
+                break;
             case CardTargetKind.Good:
                 PutInPlay(play.Card, new CardTarget(Good: play.Good));
                 break;

@@ -86,5 +86,7 @@ public sealed partial class Match
         WalkList<StormChange>(walker, _stormChanges, change => StormChange.Walk(walker, change));
         WalkCourt(walker);
         WalkList<StoppedTime>(walker, _stoppedTimes, stopped => StoppedTime.Walk(walker, stopped));
+        WalkList<LooseStar>(walker, _looseStars, star => LooseStar.Walk(walker, star));
+        WalkList<PassedStar>(walker, _passedStars, star => PassedStar.Walk(walker, star));
     }
 }

@@ -29,5 +29,15 @@ internal partial interface IEventHost
 
     bool HasFreePatent();
 
+    void GrowCovers(ContestResult result);
+
+    void ThinCovers(ContestResult result, int cells, int within);
+
+    void LoosenStar(ContestResult result, int damage, int cells, int seconds);
+
+    void EndStorm(ContestResult result);
+
+    void PassStarOn(ContestResult result, Effects.PassStarOn star);
+
     void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
 }

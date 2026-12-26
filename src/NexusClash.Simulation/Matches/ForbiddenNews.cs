@@ -26,6 +26,21 @@ public enum ForbiddenNewsKind
 
     /// <summary>The Side froze the price of the Good for so many seconds.</summary>
     PriceFrozen = 6,
+
+    /// <summary>The Cover of Glades is only so many cells thick because of the Side, or gone.</summary>
+    CoversThinned = 7,
+
+    /// <summary>A star drifts to the building that is the thing, of the Side.</summary>
+    StarLoose = 8,
+
+    /// <summary>The Side ended the Storm.</summary>
+    StormEnded = 9,
+
+    /// <summary>The Side had to buy the star from the other for so many Credits.</summary>
+    StarPassed = 10,
+
+    /// <summary>The Side had the star last and paid so many Credits for the damage.</summary>
+    StarPaid = 11,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

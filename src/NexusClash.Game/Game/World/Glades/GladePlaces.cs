@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
@@ -30,6 +31,12 @@ public sealed partial class GladePlaces : Node3D
     [Export] private PackedScene _stoppedTimeScene = null!;
 
     private readonly List<Node3D> _stoppedTimes = [];
+
+    /// <summary>A star that drifts, and the fire where a lantern broke.</summary>
+    [Export] private PackedScene _starScene = null!;
+    [Export] private PackedScene _fireScene = null!;
+
+    private readonly List<(StarKind Kind, Node3D Node)> _stars = [];
 
     public IReadOnlyDictionary<EntityId, GladePlace> Places => _places;
 
@@ -85,6 +92,11 @@ public sealed partial class GladePlaces : Node3D
             ShowStoppedTimes(glades.StoppedTimes);
         }
 
+        if (glades.Stars.Count > 0 || _stars.Count > 0)
+        {
+            ShowStars([.. glades.Stars.Where(star => star.Kind is StarKind.Adrift or StarKind.Fire)]);
+        }
+
         if (!glades.Guests.Equals(_shownGuests))
         {
             ShowGuests(glades.Guests);
@@ -134,6 +146,33 @@ public sealed partial class GladePlaces : Node3D
 
             _stoppedTimes[i].GlobalPosition = stopped[i].Position.ToGodot();
             _stoppedTimes[i].Scale = new Vector3(stopped[i].Radius, 1f, stopped[i].Radius);
+        }
+    }
+
+    private void ShowStars(StarView[] stars)
+    {
+        for (int i = 0; i < stars.Length; i++)
+        {
+            if (i < _stars.Count && _stars[i].Kind != stars[i].Kind)
+            {
+                _stars[i].Node.QueueFree();
+                _stars.RemoveAt(i);
+            }
+
+            if (i >= _stars.Count || _stars[i].Kind != stars[i].Kind)
+            {
+                Node3D star = (stars[i].Kind == StarKind.Adrift ? _starScene : _fireScene).Instantiate<Node3D>();
+                AddChild(star);
+                _stars.Insert(i, (stars[i].Kind, star));
+            }
+
+            _stars[i].Node.GlobalPosition = stars[i].Position.ToGodot();
+        }
+
+        while (_stars.Count > stars.Length)
+        {
+            _stars[^1].Node.QueueFree();
+            _stars.RemoveAt(_stars.Count - 1);
         }
     }
 

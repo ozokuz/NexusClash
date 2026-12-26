@@ -31,6 +31,7 @@ public static partial class Observer
             ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
             TruceSeconds = match.TruceSeconds,
             StoppedTimes = [.. match.StoppedTimes.Select(stopped => new StoppedTimeView(stopped.Position, stopped.Radius, SecondsUntil(match, stopped.Until)))],
+            Stars = [.. match.StarsInSight().Select(star => new StarView(star.Position, star.Kind))],
         };
 
     /// <summary>Whoever sits on the steps of an HQ tells what was inside a Glade, so only its Team knows, and who sees that HQ now.</summary>

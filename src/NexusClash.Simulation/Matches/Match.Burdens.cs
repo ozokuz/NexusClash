@@ -187,6 +187,11 @@ public sealed partial class Match
     {
         if (_burdens.Count > 0 && BurdenOf(unit) is GladeBurden burden)
         {
+            if (burden.IsHeld && !_unitsById[unit].IsAlive)
+            {
+                BreakLantern(burden, _unitsById[unit].Position);
+            }
+
             SetBurden(burden.IsThere ? burden with { Carrier = EntityId.None, LiftAt = 0 } : burden with { Carrier = EntityId.None, IsHeld = false, To = EntityId.None, Position = burden.IsHeld ? _unitsById[unit].Position : burden.Position });
         }
     }
@@ -201,7 +206,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when <paramref name="side"/> may know where <paramref name="burden"/> is: its Team has it, or sees the place. Where only carts go everybody knows.</summary>
-    internal bool KnowsOfBurden(SideId side, GladeBurden burden) => GladeRules!.Survey != null || AreAllies(side, burden.Side) || Fog.CellAt(side, burden.Position) == Simulation.Fog.VisibilityState.Visible;
+    internal bool KnowsOfBurden(SideId side, GladeBurden burden) => GladeRules!.Survey != null || RelicOf(burden)?.PowerOf<ShineForAll>() != null || AreAllies(side, burden.Side) || Fog.CellAt(side, burden.Position) == Simulation.Fog.VisibilityState.Visible;
 
     /// <summary>Uses what lies at the issuer's own building for the Goods it gives.</summary>
     private OrderOutcome SubmitUseBurden(SideId issuer, MatchOrder order, OrderTag tag)
