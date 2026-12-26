@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Events;
 
@@ -21,8 +22,17 @@ public abstract record ContestRules
     /// <summary>The neutral Units it sends out, so that the match has them.</summary>
     internal virtual IEnumerable<DefinitionId> Walkers => [];
 
+    /// <summary>The Goods it gives, so that the match has them.</summary>
+    internal virtual IEnumerable<GoodAmount> Goods => [];
+
+    /// <summary>False when it asks for something that nobody has in a match with these <paramref name="goods"/>: then the event doesn't come there.</summary>
+    internal virtual bool CanBeMet(IReadOnlySet<DefinitionId> goods) => true;
+
     /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Claims: then the event isn't in its deck.</summary>
     internal virtual bool Suits(EconomyRecord economy) => true;
+
+    /// <summary>True for one that nobody can win alone, or not soon enough: it asks everybody for help, and takes promises, in its first phase.</summary>
+    public virtual bool AsksForHelp => false;
 
     internal abstract void RequireSane(string owner, MatchModeRecord mode);
 

@@ -53,6 +53,7 @@ public static partial class MatchViewCodec
                 writer.Write(share.Paid.Hundredths);
                 writer.Write(share.Goods);
                 writer.Write(share.Claims);
+                writer.Write(share.Renown);
             });
             writer.Write(last.Contest != null);
             if (last.Contest is ContestView ended)
@@ -67,6 +68,26 @@ public static partial class MatchViewCodec
         if (events.EventSeed is int seed)
         {
             writer.Write(seed);
+        }
+
+        writer.Write(events.Open != null);
+        if (events.Open is OpenCountryView open)
+        {
+            WriteAll(writer, open.Rings, ring =>
+            {
+                writer.Write(ring.Center);
+                writer.Write(ring.Radius);
+                writer.Write(ring.IsArena);
+                writer.Write(ring.SecondsLeft);
+            });
+            WriteAll(writer, open.Renown, writer.Write);
+            WriteAll(writer, open.Carts, carts =>
+            {
+                writer.Write(carts.Side);
+                writer.Write(carts.Event);
+                writer.Write(carts.Good);
+                writer.Write(carts.Count);
+            });
         }
     }
 
@@ -89,7 +110,7 @@ public static partial class MatchViewCodec
             ? new MapEventEnd(
                 reader.ReadDefinitionId(),
                 reader.ReadInt64(),
-                ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32())),
+                ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())),
                 reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
             : null;
         return new MapEventsView(deck, grounds, played, current, last)
@@ -99,6 +120,10 @@ public static partial class MatchViewCodec
             SpareClaims = reader.ReadInt32(),
             SpareClaimPrice = new Credits(reader.ReadInt64()),
             EventSeed = reader.ReadBool() ? reader.ReadInt32() : null,
+            Open = !reader.ReadBool() ? null : new OpenCountryView(
+                ReadAll(reader, () => new RingView(reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool(), reader.ReadSingle())),
+                ReadAll(reader, reader.ReadInt32),
+                ReadAll(reader, () => new EventCartsView(reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()))),
         };
     }
 

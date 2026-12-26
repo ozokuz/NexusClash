@@ -115,6 +115,13 @@ public sealed class DepositState
         }
     }
 
+    /// <summary>Gives it back <paramref name="yield"/>, up to what it held at first; an empty one is there again.</summary>
+    internal void Refill(int yield)
+    {
+        _remainingYield = SimMath.Min(_maxYield, _remainingYield + yield);
+        _secondsUntilReturn = _remainingYield > 0 ? 0f : _secondsUntilReturn;
+    }
+
     /// <summary>Puts an empty Deposit back, small.</summary>
     /// <param name="youth">None for one that is grown from the start.</param>
     internal void Return(DepositGrowthRecord growth, DepositYouth youth = DepositYouth.None)

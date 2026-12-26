@@ -211,6 +211,9 @@ public sealed class BotTuningValues
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; set; }
 
+    /// <summary>How many Workers the Bot sends to a Map event where it promised to help.</summary>
+    public int HelpWorkers { get; set; }
+
     /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
     public int FoodWarnings { get; set; }
 
@@ -311,6 +314,7 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float StormBellSeconds { get; set; }
     [Export] public float StormShelterSeconds { get; set; }
     [Export] public int OfferStockFactor { get; set; }
+    [Export] public int HelpWorkers { get; set; }
 
     /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
     [Export] public int FoodWarnings { get; set; }
@@ -405,6 +409,7 @@ public sealed partial class BotTuningDefinition : Resource
             StormBellSeconds = StormBellSeconds,
             StormShelterSeconds = StormShelterSeconds,
             OfferStockFactor = OfferStockFactor,
+            HelpWorkers = HelpWorkers,
             FoodWarnings = FoodWarnings,
             CareLowShare = CareLowShare,
             CareHqShare = CareHqShare,
@@ -493,6 +498,7 @@ public sealed partial class BotTuningDefinition : Resource
         StormBellSeconds = StormBellSeconds,
         StormShelterSeconds = StormShelterSeconds,
         OfferStockFactor = OfferStockFactor,
+        HelpWorkers = HelpWorkers,
         FoodWarnings = FoodWarnings,
         CareLowShare = CareLowShare,
         CareHqShare = CareHqShare,

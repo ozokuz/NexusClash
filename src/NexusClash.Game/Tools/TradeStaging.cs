@@ -42,7 +42,7 @@ internal static class TradeStaging
 
     /// <summary>
     /// Two neighbours on open ground with a road between, which both may use: Cyan with a Market Post, 60 Planks and 40 Steel, and beside it a Depot of Orange with 90 Bricks, 90 Steel and
-    /// three Carts. Takes twelve seconds of the match, for the Workers to finish the road.
+    /// three Carts. Takes twelve seconds of the match, for the Carts to get on their way.
     /// </summary>
     public static (EntityId Post, EntityId Depot) StageNeighbours(MatchController match)
     {
@@ -52,8 +52,8 @@ internal static class TradeStaging
         EntityId post = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("market_post"), At(9f, 4f));
         EntityId theirs = MatchStaging.AddFinished(match, SideId.Orange, _depot, At(18f, 0f));
         MatchStaging.AddGoods(match, theirs, StoreRole.Depot, [new GoodAmount(_bricks, 90), new GoodAmount(_steel, 90)]);
-        RoadStaging.Lay(match, RoadKind.Dirt, At(0f, 0f), At(18f, 0f));
-        RoadStaging.Lay(match, RoadKind.Dirt, At(9f, 0f), At(9f, 4f));
+        RoadStaging.LayFinished(match, RoadKind.Dirt, At(0f, 0f), At(18f, 0f));
+        RoadStaging.LayFinished(match, RoadKind.Dirt, At(9f, 0f), At(9f, 4f));
         for (int i = 0; i < 3; i++)
         {
             MatchStaging.AddCart(match, SideId.Orange, theirs);

@@ -114,9 +114,9 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.FetchFromEvent, unit.Position, open.Id, stopping) { Spot = fetch.Spot };
         }
 
-        if (_event is { } attended && PostOf(unit.Id) is { } post)
+        if (PostOf(unit.Id) is { } post)
         {
-            return new QueuedOrder(UnitOrderKind.AttendEvent, unit.Position, attended.Id, stopping) { Spot = post.Spot };
+            return new QueuedOrder(UnitOrderKind.AttendEvent, unit.Position, post.Event, stopping) { Spot = post.Spot };
         }
 
         if (_gladeErrands.Count > 0 && GladeErrandOf(unit.Id) is Glades.GladeErrand glade)

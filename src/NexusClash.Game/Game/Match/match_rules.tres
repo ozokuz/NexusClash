@@ -267,6 +267,7 @@ EatersPerGatherer = 5
 StormBellSeconds = 60.0
 StormShelterSeconds = 240.0
 OfferStockFactor = 2
+HelpWorkers = 4
 FoodWarnings = 2
 CareLowShare = 0.5
 CareHqShare = 0.25

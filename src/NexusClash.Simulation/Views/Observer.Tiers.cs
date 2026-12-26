@@ -20,6 +20,7 @@ public static partial class Observer
         {
             ClosedSeconds = state.TicksClosed * TickRate.TickSeconds,
             ClosedAt = state.IsClosed && match.TryGetBuilding(state.Hq, out BuildingState hq) ? hq.Position : null,
+            Learned = mine ? match.LearnedBy(side) : [],
             Upgrade = mine ? TierUpgradeOf(match, side, state) : null,
         };
     }

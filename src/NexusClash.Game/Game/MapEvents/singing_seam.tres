@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/CutSeamDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/singing_seam.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/SingingSeam/singing_seam.tscn" id="singing_seam"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="seam"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("singing_seam")
+Part = 0
+States = Array[int]([0, 1])
+Nodes = Dictionary[String, Array]({"Crystal1": Array[int]([0]), "Crystal2": Array[int]([0]), "Crystal3": Array[int]([0]), "Crystal4": Array[int]([0]), "Crystal5": Array[int]([0]), "Crystal6": Array[int]([0]), "Crystal7": Array[int]([0]), "Crystal8": Array[int]([0]), "Crack1": Array[int]([1]), "Crack2": Array[int]([1]), "Crack3": Array[int]([1]), "Crack4": Array[int]([1]), "Dust": Array[int]([1])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Good = "crystal"
+Pieces = 40
+CutSeconds = 10
+Heap = 5
+BreaksFrom = 25
+BreaksTo = 40
+QuietSeconds = 60
+Yield = 400
+PhaseTexts = PackedStringArray("it hums, and higher with each blow", "it broke, and all that is left is dust", "it settled, and is a Deposit now", "it sank")
+PartNames = PackedStringArray("The seam")
+StateTexts = PackedStringArray("hums", "dust", "settled", "sank")
+PointsText = "pieces"
+Does = "cut Crystal"
+Looks = [SubResource("seam")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "singing_seam"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Singing Seam"
+RumourText = "A seam of the purest Crystal is coming up. It hums, and everybody hears it."
+TaskText = "Every Worker there cuts one piece in {Contest.CutSeconds} seconds. At some number from {Contest.BreaksFrom} to {Contest.BreaksTo} it breaks, and nobody knows at which."
+PrizeText = "What you cut lies beside it, to be carried home. If everybody stays away for {Contest.QuietSeconds} seconds before it breaks, it settles into a rich Deposit of Crystal for the rest of the match."
+NobodyText = "It sinks again, and hums a bit more quietly."
+ScoreText = "pieces"
+Kind = 4
+RumourSeconds = 45
+StaySeconds = 360
+Places = Array[int]([0, 2])
+Environments = PackedStringArray("mineral_planet")
+RoughWorth = 500
+RoughWorkers = 3
+RoughCost = 0
+Contest = SubResource("contest")

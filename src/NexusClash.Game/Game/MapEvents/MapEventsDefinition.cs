@@ -34,6 +34,27 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>See <see cref="RestlessFirstSeconds"/>.</summary>
     [Export] public int RestlessEverySeconds { get; set; }
 
+    /// <summary>Where a Weather cycle runs, the number of the one with the first Call instead of all of these, and how many cycles from one to the next.</summary>
+    [Export] public int FirstCycle { get; set; }
+
+    /// <summary>See <see cref="FirstCycle"/>.</summary>
+    [Export] public int EveryCycles { get; set; } = 1;
+
+    /// <summary>The same two when events are rare.</summary>
+    [Export] public int RareFirstCycle { get; set; }
+
+    /// <summary>See <see cref="RareFirstCycle"/>.</summary>
+    [Export] public int RareEveryCycles { get; set; } = 1;
+
+    /// <summary>The same two in a restless match.</summary>
+    [Export] public int RestlessFirstCycle { get; set; }
+
+    /// <summary>See <see cref="RestlessFirstCycle"/>.</summary>
+    [Export] public int RestlessEveryCycles { get; set; } = 1;
+
+    /// <summary>What events need where Goods lie somewhere and people fight; null in a mode with Stockpiles.</summary>
+    [Export] public OpenCountryDefinition? Open { get; set; }
+
     /// <summary>The most cards in the deck of a match.</summary>
     [Export] public int DeckSize { get; set; } = 20;
 
@@ -56,9 +77,10 @@ public sealed partial class MapEventsDefinition : Resource
         Grounds = [.. Array.ConvertAll(Grounds, grounds => grounds.ToRecord())],
         LandingRoom = LandingRoom?.ToRecord(),
         ClosedRamp = ClosedRamp?.ToRecord(),
-        Times = new CallTimesRecord(FirstSeconds, EverySeconds),
-        RareTimes = new CallTimesRecord(RareFirstSeconds, RareEverySeconds),
-        RestlessTimes = new CallTimesRecord(RestlessFirstSeconds, RestlessEverySeconds),
+        Times = new CallTimesRecord(FirstSeconds, EverySeconds, FirstCycle, EveryCycles),
+        RareTimes = new CallTimesRecord(RareFirstSeconds, RareEverySeconds, RareFirstCycle, RareEveryCycles),
+        RestlessTimes = new CallTimesRecord(RestlessFirstSeconds, RestlessEverySeconds, RestlessFirstCycle, RestlessEveryCycles),
+        Open = Open?.ToRecord(),
         DeckSize = DeckSize,
         QuietSeconds = QuietSeconds,
         ClearBeforeBellSeconds = ClearBeforeBellSeconds,

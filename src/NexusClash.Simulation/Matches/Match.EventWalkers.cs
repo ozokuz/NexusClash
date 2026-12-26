@@ -29,7 +29,7 @@ public sealed partial class Match
     {
         TrySampleNavMesh(from, WalkerSampleDistance, out Vector3 place);
         EntityId walker = SpawnNeutral(definition, place, NeutralGoal.Stand());
-        _eventWalkers.Add(walker);
+        (_hosted != null && _hosted == _leftOpen && _long != null ? _long.LeftWalkers : _eventWalkers).Add(walker);
         return walker;
     }
 
@@ -53,11 +53,12 @@ public sealed partial class Match
         }
 
         _eventWalkers.Remove(walker);
+        _long?.LeftWalkers.Remove(walker);
     }
 
-    private void SendWalkersAway()
+    private void SendWalkersAway(List<EntityId> walkers)
     {
-        foreach (EntityId walker in _eventWalkers.ToArray())
+        foreach (EntityId walker in walkers.ToArray())
         {
             ((IEventHost)this).SendAway(walker);
         }

@@ -18,6 +18,9 @@ public sealed record SideTierView(int Tier)
     /// <summary>Where the closed HQ stands; null while it is open.</summary>
     public Vector3? ClosedAt { get; init; }
 
+    /// <summary>What it was taught before its Tier opens it (<see cref="SideProgress.Learned"/>); empty when hidden.</summary>
+    public ValueList<DefinitionId> Learned { get; init; } = [];
+
     /// <summary>What only the Side knows; null when hidden.</summary>
     public TierUpgradeView? Upgrade { get; init; }
 }

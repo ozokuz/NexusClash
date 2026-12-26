@@ -134,7 +134,7 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => !_isDelivering || _side == SideId.Neutral || host.TeamOf(side) != host.TeamOf(_side) ? 0
         : SimMath.Max(0, rules.Wants.Where(want => want.Good == good).Sum(want => want.Amount) - BroughtOf(good));
 
-    public void Take(SideId side, DefinitionId good, int amount)
+    public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {
         int index = _brought.FindIndex(each => each.Side == side && each.Good == good);
         if (index < 0)

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/LastInRingDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/champions_ring.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/ChampionsRing/champions_ring.tscn" id="champions_ring"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="bell"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "The bell"
+Text = "out, unhurt"
+Button = "Ring it"
+Hint = "Your Hero steps out of the ring and gets nothing. It cannot step in again."
+Value = 0
+Phase = 0
+
+[sub_resource type="Resource" id="ring"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("champions_ring")
+Part = -1
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Radius = 4.0
+RingSeconds = 180
+LeastSeconds = 60
+WinRenown = 2
+StayRenown = 1
+SilentSeconds = 60
+PhaseTexts = PackedStringArray("Heroes may step in", "")
+PartNames = PackedStringArray("In the ring")
+SaidTexts = PackedStringArray("", "in the ring", "thrown out", "left")
+Answers = [SubResource("bell")]
+Looks = [SubResource("ring")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "champions_ring"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Champions' Ring"
+RumourText = "Once in a while the Heroes settle something among themselves. The ring will be open for {Contest.RingSeconds:minutes} minutes."
+TaskText = "Walk your Hero into the rope and be the last one there. Those inside fight only each other. Everybody else can neither help nor harm them. Everybody sees where they are."
+PrizeText = "{Contest.WinRenown} Renown to whoever is alone in the ring at the end, and {Contest.StayRenown} to everybody else who did not leave. A beaten Hero is thrown out alive, and uses no abilities for {Contest.SilentSeconds} seconds."
+NobodyText = "The prize goes into the next ring, which is worth double."
+ScoreText = ""
+Kind = 2
+RumourSeconds = 60
+StaySeconds = 190
+Returns = 1
+Places = Array[int]([0, 2])
+RoughWorth = 300
+RoughWorkers = 0
+RoughCost = 0
+Contest = SubResource("contest")

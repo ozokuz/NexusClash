@@ -65,5 +65,5 @@ public sealed record SideView(
     public OffersView? Offers { get; init; }
 
     /// <summary>How far it has come, for the question what it may build and make (<see cref="BuildRights.Of"/>).</summary>
-    public SideProgress Progress => new(Tier?.Tier ?? 0);
+    public SideProgress Progress => new(Tier?.Tier ?? 0) { Learned = Tier?.Learned ?? [] };
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -21,8 +22,9 @@ public sealed partial class Match
             : EntityId.None;
     }
 
-    /// <summary>False while a challenge keeps <paramref name="unit"/> from attacking <paramref name="target"/>.</summary>
-    private bool MayAttack(UnitState unit, EntityId target) => OpponentOf(unit) is var opponent && (opponent.IsNone || opponent == target);
+    /// <summary>False while a challenge or the ring of a Map event keeps <paramref name="unit"/> from attacking <paramref name="target"/>.</summary>
+    private bool MayAttack(UnitState unit, EntityId target) =>
+        OpponentOf(unit) is var opponent && (opponent.IsNone || opponent == target) && MayHarm(unit.Id, null, _unitsById.GetValueOrDefault(target));
 
     private void Challenge(UnitState hero, UnitState unit, float seconds)
     {

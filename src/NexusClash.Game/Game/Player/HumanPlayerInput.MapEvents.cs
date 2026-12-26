@@ -23,7 +23,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>What a right-click at <paramref name="point"/> of <paramref name="place"/> does; empty without a selected Worker or anything to do there.</summary>
     public string EventHintFor(EventPlace place, Vector3 point)
     {
-        if (ActiveMatch is not { HasMatchEnded: false } match || place.WorkAt(point) is not EventWork work || SelectedWorkers(match).Count is not (> 0 and int workers))
+        if (ActiveMatch is not { HasMatchEnded: false } match || place.WorkAt(point) is not EventWork work || SelectedFor(work, match).Count is not (> 0 and int workers))
         {
             return string.Empty;
         }
@@ -45,10 +45,10 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        EntityId[] workers = [.. SelectedWorkers(match).Select(unit => unit.Id)];
+        EntityId[] workers = [.. SelectedFor(work, match).Select(unit => unit.Id)];
         if (workers.Length == 0)
         {
-            match.ReportRefusal("Select the Workers to send first");
+            match.ReportRefusal(work is AttendWork { TakesFighters: true } ? "Select the Units to send first" : "Select the Workers to send first");
             return;
         }
 
@@ -76,7 +76,7 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>The event that <paramref name="work"/> is done at: the open one, or one left open for what is brought there.</summary>
-    private static MapEventView? EventFor(EventWork work, MapEventsView events) => work is BringWork bring && events.LeftOpen?.Id == bring.At ? events.LeftOpen : events.Current;
+    private static MapEventView? EventFor(EventWork work, MapEventsView events) => events.LeftOpen?.Id == work.At ? events.LeftOpen : events.Current;
 
     /// <summary>What a right-click on <paramref name="unit"/>, a beast of the open event, does; empty for any other Unit.</summary>
     public string BeastHintFor(Unit unit) => ActiveMatch is { HasMatchEnded: false } match && SelectedWorkers(match).Count > 0 && BeastFeeding.WorkFor(match, unit.Id) != null
@@ -153,7 +153,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Takes a right-click at <paramref name="point"/> of <paramref name="place"/> as an Order to do what there is to do; false when nothing is or nobody selected can, so the click means the ground.</summary>
     private bool TryRightClickEvent(EventPlace place, Vector3 point)
     {
-        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || place.WorkAt(point) is not EventWork work || SelectedWorkers(match).Count == 0)
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || place.WorkAt(point) is not EventWork work || SelectedFor(work, match).Count == 0)
         {
             return false;
         }
@@ -161,6 +161,10 @@ public sealed partial class HumanPlayerInput
         DoAtEvent(work);
         return true;
     }
+
+    /// <summary>Those of the selected who can do <paramref name="work"/>.</summary>
+    private List<Unit> SelectedFor(EventWork work, MatchController match) => work is not AttendWork { TakesFighters: true } ? SelectedWorkers(match) : match.Definitions is not MatchDefinitions definitions ? []
+        : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && definitions.GetUnit(shown.Definition) is var record && (record.Gathering != null || record.Weapon != null))];
 
     private List<Unit> SelectedWorkers(MatchController match) => match.Definitions is not MatchDefinitions definitions ? []
         : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView { Detail.Hero: null } shown && definitions.GetUnit(shown.Definition).Gathering != null)];

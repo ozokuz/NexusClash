@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/StoneRing.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/white_stone_a.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/white_stone_b.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TruceFair/white_stone_c.glb" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.32, 0.33, 0.35, 1)
+
+[node name="StoneRing" type="Node3D"]
+script = ExtResource("1")
+_stones = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+_grey = SubResource("grey")

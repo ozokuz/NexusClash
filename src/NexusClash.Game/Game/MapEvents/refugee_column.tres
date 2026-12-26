@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/TakeInPeopleDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/refugee_column.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/People/refugee_a.tres" id="refugee_a"]
+[ext_resource type="Resource" path="res://Game/World/Events/People/refugee_b.tres" id="refugee_b"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Refugees/refugee_camp.tscn" id="refugee_camp"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="take10"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Take in 10"
+Text = "10 Clothes, 20 Rations"
+Button = "Promise"
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, 10 people bring 1 Renown. Broken, they cost {BrokenTimes} times that."
+Value = 10
+Phase = 0
+
+[sub_resource type="Resource" id="take20"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Take in 20"
+Text = "20 Clothes, 40 Rations"
+Button = "Promise"
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, 20 people bring 2 Renown. Broken, they cost {BrokenTimes} times that."
+Value = 20
+Phase = 0
+
+[sub_resource type="Resource" id="take40"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Take in 40"
+Text = "40 Clothes, 80 Rations"
+Button = "Promise"
+Hint = "Everybody sees the promise, and it cannot be taken back, only raised. Each person needs {ClothesEach} Clothes and {FoodEach} Rations here and a free bed at home before the Omen. Kept, 40 people bring 4 Renown. Broken, they cost {BrokenTimes} times that."
+Value = 40
+Phase = 0
+
+[sub_resource type="Resource" id="camp"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("refugee_camp")
+Part = -1
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Count = 60
+PeoplePerRenown = 10
+BrokenTimes = 2
+Clothes = "clothes"
+ClothesEach = 1
+Food = "rations"
+FoodEach = 2
+PerTrip = 5
+Gift = "parts"
+GiftEach = 1
+Folk = [ExtResource("refugee_a"), ExtResource("refugee_b")]
+FolkCount = 8
+CampRadius = 5.0
+PhaseTexts = PackedStringArray("they camp here until the Omen", "they went on")
+PartNames = PackedStringArray("In all", "Clothes", "Food")
+PointsText = "have all they need"
+TakesGoods = true
+Answers = [SubResource("take10"), SubResource("take20"), SubResource("take40")]
+Looks = [SubResource("camp")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "refugee_column"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Refugee Column"
+RumourText = "{Contest.Count} people come down the road with handcarts. They will ask everybody for a bed, Clothes and food."
+TaskText = "Say in public how many you take in. Bring {Contest.ClothesEach} Clothes and {Contest.FoodEach} Rations for each to the camp, and have a free bed for each at home when the Omen comes."
+PrizeText = "1 Renown for every {Contest.PeoplePerRenown} who arrive, {Contest.GiftEach} Parts from each as a present, and the next newcomers at your homes at once. A broken promise costs {Contest.BrokenTimes} times what a kept one gives."
+NobodyText = "They walk on into the Storm."
+ScoreText = "taken in"
+NobodyCameText = "Nobody took them in."
+Kind = 1
+RumourSeconds = 60
+StaySeconds = 460
+Ends = 1
+Places = Array[int]([0, 2])
+RoughWorth = 400
+RoughWorkers = 3
+RoughCost = 500
+Contest = SubResource("contest")

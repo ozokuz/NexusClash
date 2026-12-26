@@ -96,7 +96,7 @@ public sealed class WorksState
         walker.Walk(ref _batches);
         bool isEnlarged = IsEnlarged;
         walker.Walk(ref isEnlarged);
-        _upgrade = isEnlarged ? UpgradeKind.Bigger : UpgradeKind.None;
+        _upgrade = !walker.IsReading ? _upgrade : isEnlarged ? UpgradeKind.Bigger : UpgradeKind.None;
         walker.Walk(ref _ticksClosed);
     }
 

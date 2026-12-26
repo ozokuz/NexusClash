@@ -128,9 +128,28 @@ public sealed partial class Match
 
         if (StepTo(unit, home.NavFootprint, FinishFetch))
         {
-            ((IEventHost)this).GiveGoods(unit.Side, load.Good, load.Amount);
+            BringHome(unit, load, home);
             SetFetch(errand with { Load = null, Home = EntityId.None });
         }
+    }
+
+    /// <summary>Puts <paramref name="load"/> into the Stockpile, or into <paramref name="home"/> where Goods lie somewhere. What has no room there lies before it.</summary>
+    private void BringHome(UnitState unit, GoodAmount load, BuildingState home)
+    {
+        if (_stores is not LocalStores stores)
+        {
+            ((IEventHost)this).GiveGoods(unit.Side, load.Good, load.Amount);
+            return;
+        }
+
+        int fits = SimMath.Min(load.Amount, stores.RoomAt(home.Id, load.Good));
+        if (fits > 0)
+        {
+            NoteUsedFromHand(load with { Amount = fits });
+            Goods.Deposit(unit.Side, AtBuilding(home), load.Good, fits);
+        }
+
+        GiveBack(unit.Side, load with { Amount = load.Amount - fits }, unit.Position);
     }
 
     private BuildingState? NearestHomeOf(UnitState unit)
@@ -157,6 +176,12 @@ public sealed partial class Match
             _fetchErrands.Remove(errand);
             if (errand.Load is GoodAmount load && _unitsById.TryGetValue(unit, out UnitState? carrier))
             {
+                if (_stores != null)
+                {
+                    GiveBack(errand.Side, load, carrier.Position);
+                    return;
+                }
+
                 DropPile(load.Good, carrier.Position, load.Amount, PutDownSeconds);
             }
         }

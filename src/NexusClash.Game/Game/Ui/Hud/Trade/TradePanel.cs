@@ -175,8 +175,9 @@ public sealed partial class TradePanel : PanelContainer
         _muteButton.ThemeTypeVariation = partner.IsMuted ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
 
         bool hasPlaces = _match!.LastView!.Weather is { Phase: WeatherPhase.Omen };
-        _gives.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods);
-        _asks.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods);
+        MapEventView? asker = OffersText.AskerOf(_match);
+        _gives.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods, asker);
+        _asks.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods, asker);
         OfferTerms terms = Terms(partner.Side);
         UiKit.SetText(_timesLabel, terms.Times == 1 ? "Once" : $"{terms.Times} times");
         _riskButton.Text = _risk == OfferRisk.Sender ? "Loss: whoever sends" : "Loss: whoever gets";
@@ -220,19 +221,22 @@ public sealed partial class TradePanel : PanelContainer
     /// <summary>Connected in trade_panel.tscn.</summary>
     public void OnClosePressed() => Close();
 
-    /// <summary>What is put together. Places are given once, so then the count doesn't matter.</summary>
+    /// <summary>What is put together. Places and help are given once, so then the count doesn't matter.</summary>
     private OfferTerms Terms(SideId to)
     {
         ValueList<OfferItem> gives = _gives.Items;
         ValueList<OfferItem> asks = _asks.Items;
-        return new OfferTerms(to, gives, asks, OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0 ? 1 : _times, _risk);
+        return new OfferTerms(to, gives, asks, OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0 || IsHelp(gives, asks) ? 1 : _times, _risk);
     }
+
+    private static bool IsHelp(ValueList<OfferItem> gives, ValueList<OfferItem> asks) => (OfferTerms.HelpIn(gives) ?? OfferTerms.HelpIn(asks)) != null;
 
     private string PlanOf(OfferTerms terms, PartnerView partner, OffersView offers)
     {
         SideId side = Side!.Value;
         return terms.Gives.Count + terms.Asks.Count == 0 ? "Pick what you give and what you want for it"
             : OffersText.Drives(terms, offers.DriverOf(side, terms), side, partner.Side) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
+            : IsHelp(terms.Gives, terms.Asks) ? OffersText.Promise(_match!)
             : "The places are kept from the yes on, until the Storm is over";
     }
 
@@ -276,7 +280,7 @@ public sealed partial class TradePanel : PanelContainer
         foreach (OfferCardView card in offers.Open.Where(card => card.From == side))
         {
             RowAt(count++).ShowRow(
-                ColourOf(card.Terms.To), $"Offered {SideNames.Of(card.Terms.To)}: {OffersText.Of(card.Terms.Gives, goods)} for {OffersText.Of(card.Terms.Asks, goods)}{(card.Terms.Times > 1 ? $", {card.Terms.Times} times" : string.Empty)}",
+                ColourOf(card.Terms.To), $"Offered {SideNames.Of(card.Terms.To)}: {OffersText.Of(card.Terms.Gives, goods, view: _match.LastView)} for {OffersText.Of(card.Terms.Asks, goods, view: _match.LastView)}{(card.Terms.Times > 1 ? $", {card.Terms.Times} times" : string.Empty)}",
                 $"Waits for an answer, {ShockText.Clock(card.SecondsLeft)}", Action("Take back"), () => Give(MatchOrder.WithdrawOffer(side, card.Id)));
         }
 

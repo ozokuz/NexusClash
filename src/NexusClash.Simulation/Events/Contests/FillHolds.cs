@@ -88,7 +88,7 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Of(good) is Hold hold ? rules.Room - hold.Count : 0;
 
-    public void Take(SideId side, DefinitionId good, int amount)
+    public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {
         List<CratesOf> crates = Of(good)?.Crates ?? throw new ArgumentException($"No hold takes \"{good}\".", nameof(good));
         if (crates.Count > 0 && crates[^1].Side == side)

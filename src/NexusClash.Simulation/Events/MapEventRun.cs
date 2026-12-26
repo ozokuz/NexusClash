@@ -46,6 +46,9 @@ internal sealed class MapEventRun
     /// <summary>The first tick in which it is over at the latest.</summary>
     public long CloseAt => _closeAt;
 
+    /// <summary>Has its Call and its Close come at other times than planned.</summary>
+    public void Move(long callAt, long closeAt) => (_callAt, _closeAt) = (callAt, closeAt);
+
     public MatchRandom Random { get; } = new(0);
 
     public Contest? Contest { get; set; }

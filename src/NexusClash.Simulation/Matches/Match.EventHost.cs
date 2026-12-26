@@ -13,11 +13,11 @@ public sealed partial class Match : IEventHost
     /// <summary>What each Side got or gave by the effects of the event that is closing. Empty between ticks.</summary>
     private readonly Dictionary<SideId, EventGain> _eventGains = [];
 
-    private readonly record struct EventGain(Credits Paid, int Goods, int Claims);
+    private readonly record struct EventGain(Credits Paid, int Goods, int Claims, int Renown);
 
     long IEventHost.Tick => _tick;
 
-    MatchRandom IEventHost.Random => _event?.Random ?? EventRandom;
+    MatchRandom IEventHost.Random => (_hosted ?? _event)?.Random ?? EventRandom;
 
     IReadOnlyList<SideId> IEventHost.Sides => _sides;
 
@@ -83,9 +83,9 @@ public sealed partial class Match : IEventHost
         NoteGain(side, paid: credits);
     }
 
-    private void NoteGain(SideId side, Credits paid = default, int goods = 0, int claims = 0)
+    private void NoteGain(SideId side, Credits paid = default, int goods = 0, int claims = 0, int renown = 0)
     {
         EventGain gain = _eventGains.GetValueOrDefault(side);
-        _eventGains[side] = new EventGain(gain.Paid + paid, gain.Goods + goods, gain.Claims + claims);
+        _eventGains[side] = new EventGain(gain.Paid + paid, gain.Goods + goods, gain.Claims + claims, gain.Renown + renown);
     }
 }

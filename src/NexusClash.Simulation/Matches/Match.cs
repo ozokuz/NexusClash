@@ -74,6 +74,7 @@ public sealed partial class Match
         _offRoadSpeeds = [.. Factions.Select(faction => faction.Roads?.OffRoadSpeed ?? 1f)];
         Control = new SideControl(_sides);
         OpenEconomy();
+        _long = Mode.Events?.Open != null ? new Events.LongEventState(_sides.Count) : null;
         OpenMapEvents();
         HoldGladeCards();
         if (settings.Map != null)

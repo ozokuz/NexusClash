@@ -34,6 +34,11 @@ public sealed partial class ArenaHudController
     /// <summary>What a click at <paramref name="pointer"/> would do, or else what the Deposit there holds.</summary>
     private static string HintAt(HumanPlayerInput input, Vector2 pointer)
     {
+        if (input.AimedAnswer is EventAnswer answer)
+        {
+            return $"Left-click a place: {answer.Text}";
+        }
+
         if (input.AimedScheme != null)
         {
             return input.SchemeHintAt(pointer);

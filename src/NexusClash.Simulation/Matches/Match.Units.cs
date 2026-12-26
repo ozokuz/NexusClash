@@ -81,7 +81,7 @@ public sealed partial class Match
     /// <summary>Deals <paramref name="amount"/> damage to Unit <paramref name="id"/> at once. True when the hit killed it.</summary>
     private bool DamageUnit(EntityId id, int amount)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(amount))
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(IsSparedInArena(unit, amount) ? unit.Hp - 1 : amount))
         {
             return false;
         }

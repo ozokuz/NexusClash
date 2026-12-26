@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/EatRoadsDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/road_eater.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/RoadEater/road_eater.tscn" id="road_eater"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/RoadEater/war_drum.tscn" id="war_drum"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/RoadEater/road_crack.tscn" id="road_crack"]
+
+[sub_resource type="Resource" id="worm"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("road_eater")
+Part = 0
+States = Array[int]([1, 2])
+Nodes = Dictionary[String, Array]({"Worm": Array[int]([1]), "Ore": Array[int]([2])})
+
+[sub_resource type="Resource" id="drum1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("war_drum")
+Part = 1
+
+[sub_resource type="Resource" id="drum2"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("war_drum")
+Part = 2
+
+[sub_resource type="Resource" id="drum3"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("war_drum")
+Part = 3
+
+[sub_resource type="Resource" id="cracks"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("road_crack")
+Part = -3
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+WarnSeconds = 75
+EverySeconds = 600
+Cells = 12
+MostMeals = 3
+Drums = 3
+DrumsApart = 9.0
+Crew = 4
+BeatSeconds = 60
+DrumRenown = 1
+Ore = "ore"
+OreCount = 3
+PhaseTexts = PackedStringArray("it creeps to the busiest road", "it is gone for good", "it is full, and went away")
+PartNames = PackedStringArray("The hole", "Drum")
+StateTexts = PackedStringArray("", "now", "")
+PointsText = "s at a drum"
+SaidTexts = PackedStringArray("", "will help", "broke its word")
+Does = "beat the drum"
+Looks = [SubResource("worm"), SubResource("drum1"), SubResource("drum2"), SubResource("drum3"), SubResource("cracks")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "road_eater"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Road Eater"
+RumourText = "Something under the ground likes the taste of traffic. The cracks go where most Carts drive."
+TaskText = "It comes up {Contest.WarnSeconds} seconds after the Call and every {Contest.EverySeconds:minutes} minutes from then on, eats {Contest.Cells} cells of the busiest road and every Cart there. Beat all {Contest.Drums} drums at once for {Contest.BeatSeconds} seconds, {Contest.Crew} people of one Team at each and two Teams at least."
+PrizeText = "It leaves for good. {Contest.DrumRenown} Renown for each drum, to whoever beats it, and its last hole is full of Ore for anybody."
+NobodyText = "It comes back for more, {Contest.MostMeals} times in all. It touches no building."
+ScoreText = "s at a drum"
+Kind = 3
+RumourSeconds = 60
+StaySeconds = 300
+StaysOpen = true
+Places = Array[int]([0, 2])
+MostPlaces = 3
+LeastPlaces = 1
+RoughWorth = 300
+RoughWorkers = 8
+RoughCost = 0
+Contest = SubResource("contest")

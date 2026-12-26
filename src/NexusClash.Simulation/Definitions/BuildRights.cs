@@ -7,7 +7,11 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>How far a Side has come, as far as that decides what it may build. Research adds to it.</summary>
 /// <param name="Tier">The number of its Tier, 0 for the first and in a Match mode without Tiers.</param>
-public readonly record struct SideProgress(int Tier);
+public readonly record struct SideProgress(int Tier)
+{
+    /// <summary>What it was taught before its Tier opens it.</summary>
+    public ValueList<DefinitionId> Learned { get; init; } = [];
+}
 
 /// <summary>Why a Side may not build or make something. Research adds a reason.</summary>
 public enum LockReason : byte
@@ -97,7 +101,7 @@ public sealed class BuildRights
     /// <param name="isBuilding">True when it is a building to be placed, which the Faction has to have.</param>
     public Permission Of(DefinitionId id, SideProgress progress, bool isBuilding = false) =>
         isBuilding && !_faction.CanPlace(id) ? new Permission(LockReason.NotInFaction)
-        : _opensAt.TryGetValue(id, out int tier) && tier > progress.Tier ? new Permission(LockReason.NeedsTier, tier)
+        : _opensAt.TryGetValue(id, out int tier) && tier > progress.Tier && progress.Learned?.Contains(id) != true ? new Permission(LockReason.NeedsTier, tier)
         : new Permission(LockReason.None);
 
     /// <summary>What a Tier names to open roads of <paramref name="kind"/>.</summary>

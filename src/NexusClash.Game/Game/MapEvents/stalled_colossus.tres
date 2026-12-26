@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/DriveHulkDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/stalled_colossus.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Colossus/colossus_stalled.tscn" id="colossus_stalled"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Colossus/colossus.tscn" id="colossus"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Colossus/colossus_wreck.tscn" id="colossus_wreck"]
+
+[sub_resource type="Resource" id="go"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Its way"
+Text = "over everything but an HQ"
+Button = "Add a place"
+Hint = "Then click where it goes next, {MostLegs} places at most. Everybody sees the way at once, and it can not be changed. The last place sends it off."
+Value = 0
+Phase = 1
+NeedsPlace = true
+
+[sub_resource type="Resource" id="off"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Set out"
+Text = "with the way as it is"
+Button = "Go"
+Hint = "It walks from place to place in straight lines and stamps on every building it comes near, yours too. It falls at the last one and leaves its Metal there."
+Value = 1
+Phase = 1
+
+[sub_resource type="Resource" id="stalled"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("colossus_stalled")
+Part = 0
+States = Array[int]([0, 1])
+
+[sub_resource type="Resource" id="walks"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("colossus")
+Part = 0
+States = Array[int]([2])
+
+[sub_resource type="Resource" id="wreck"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("colossus_wreck")
+Part = 0
+States = Array[int]([3])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Fuels = PackedStringArray("coal", "gas")
+Fuel = 40
+PerTrip = 5
+DrawSeconds = 45
+MostLegs = 3
+WalkSeconds = 300
+Speed = 1.5
+Tread = 2.0
+Stamp = 120
+Wreck = Dictionary[String, int]({"metal": 120})
+LeastHelp = 10
+HelpRenown = 1
+PhaseTexts = PackedStringArray("its boiler is cold", "fired: its driver says where it goes", "it walks")
+PartNames = PackedStringArray("Colossus", "Coal", "Gas")
+StateTexts = PackedStringArray("")
+PointsText = "fuel"
+SaidTexts = PackedStringArray("", "will help", "broke its word")
+TakesGoods = true
+Answers = [SubResource("go"), SubResource("off")]
+Looks = [SubResource("stalled"), SubResource("walks"), SubResource("wreck")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "stalled_colossus"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Stalled Colossus"
+RumourText = "The old machine in the middle of the Map has opened its valve. {Contest.Fuel} Coal or Gas would fire it, once."
+TaskText = "Bring Coal or Gas to its boiler, {Contest.Fuel} in all. Whoever brought most drives it, and names up to {Contest.MostLegs} places. It walks there in straight lines and stamps on every building in its way, whosever it is, but on no HQ."
+PrizeText = "To the driver, one walk. Where it falls lies {Contest.Wreck.metal} Metal, for anybody. Whoever brought {Contest.LeastHelp} or more and does not drive gets {Contest.HelpRenown} Renown."
+NobodyText = "It cools down again, and waits for another day."
+ScoreText = "fuel"
+Kind = 2
+RumourSeconds = 60
+StaySeconds = 340
+Returns = 3
+StaysOpen = true
+Use = "colossus"
+Places = Array[int]([0])
+RoughWorth = 600
+RoughWorkers = 4
+RoughCost = 320
+Contest = SubResource("contest")

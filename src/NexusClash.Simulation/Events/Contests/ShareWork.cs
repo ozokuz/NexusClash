@@ -75,7 +75,7 @@ internal sealed class ShareWorkContest(ShareWork rules) : Contest, ITakesDeliver
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => rules.Needs.Where(need => need.Good == good).Sum(need => need.Amount) - Come(good);
 
-    public void Take(SideId side, DefinitionId good, int amount)
+    public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {
         int index = _gifts.FindIndex(gift => gift.Side == side && gift.Good == good);
         if (index < 0)

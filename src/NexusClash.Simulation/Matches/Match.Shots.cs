@@ -127,7 +127,7 @@ public sealed partial class Match
             }
 
             float distance = UnitEdgeDistance(candidate, from);
-            if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id))
+            if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id) || !MayHarm(EntityId.None, from, candidate))
             {
                 continue;
             }
@@ -223,6 +223,16 @@ public sealed partial class Match
         if ((Mode.IsCombatOff || IsTruce) && !source.IsNone && (by ?? SideOf(source)) is SideId from && SideOf(target) != from)
         {
             return false;
+        }
+
+        if (!source.IsNone && !MayHarm(source, null, _unitsById.GetValueOrDefault(target)))
+        {
+            return false;
+        }
+
+        if (!source.IsNone && SideOf(source) != SideOf(target))
+        {
+            NoteAttack(source);
         }
 
         amount = DamageWithBonuses(amount, source, target, by);

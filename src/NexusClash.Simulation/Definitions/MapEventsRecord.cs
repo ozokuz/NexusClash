@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -19,7 +20,25 @@ public enum MapEventKind
 }
 
 /// <summary>When the Calls of a match come, in seconds of match time: the first, and how long from one to the next. One that would come too close to something else comes later.</summary>
-public sealed record CallTimesRecord(int FirstSeconds, int EverySeconds);
+/// <param name="FirstCycle">Where a Weather cycle runs, the number of the one with the first Call instead; 0 to go by the seconds there too.</param>
+/// <param name="EveryCycles">How many cycles from one to the next there.</param>
+public sealed record CallTimesRecord(int FirstSeconds, int EverySeconds, int FirstCycle = 0, int EveryCycles = 1);
+
+/// <summary>What ends a Map event besides its own time, where a Weather cycle runs. Resources hold the numbers: append only.</summary>
+public enum EventEnding
+{
+    /// <summary>Nothing: it goes on through a Storm.</summary>
+    InTime = 0,
+
+    /// <summary>The Omen begins.</summary>
+    WithCalm = 1,
+
+    /// <summary>The Storm breaks.</summary>
+    WithOmen = 2,
+
+    /// <summary>The Storm is over.</summary>
+    WithStorm = 3,
+}
 
 /// <summary>
 /// The Map events of a Match mode: its deck, how often a card is drawn, and the places the Map keeps free for them. A mode without it has no events, and holds and walks nothing of them.
@@ -62,6 +81,9 @@ public sealed record MapEventsRecord
     /// <summary>True when nobody hears of an event before its Call. A Host says so.</summary>
     public bool IsCallOnly { get; init; }
 
+    /// <summary>What events need where Goods lie somewhere and people fight; null in a mode with Stockpiles, which holds and walks none of it.</summary>
+    public OpenCountryRecord? Open { get; init; }
+
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
@@ -99,6 +121,15 @@ public sealed record MapEventRecord
 
     /// <summary>How long after its Call it closes at the latest, in seconds.</summary>
     public int StaySeconds { get; init; }
+
+    /// <summary>In which phase of the Weather its Call comes, where a cycle runs.</summary>
+    public WeatherPhase Opens { get; init; }
+
+    /// <summary>What ends it there before its time is up.</summary>
+    public EventEnding Ends { get; init; }
+
+    /// <summary>How many times it comes again after a Close with nobody there. It may be worth more each time.</summary>
+    public int Returns { get; init; }
 
     /// <summary>For whom its places are fair: the first of these a Map has is used. None for an event that is nowhere in particular.</summary>
     public ValueList<PlaceSharing> Places { get; init; } = [];

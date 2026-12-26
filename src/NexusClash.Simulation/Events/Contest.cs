@@ -30,6 +30,14 @@ internal abstract class Contest
     /// <summary>True once nothing can change it any more, so that the event closes early.</summary>
     public virtual bool IsDecided => false;
 
+    /// <summary>Whether it goes on after the Close of an event that may (<see cref="MapEventRecord.StaysOpen"/>).</summary>
+    public virtual bool GoesOn => !IsDecided;
+
+    /// <summary>The event closes: the last it can do before its <see cref="Result"/>. It isn't called again for one that goes on.</summary>
+    public virtual void Close(IEventHost host)
+    {
+    }
+
     /// <summary>How it stands: what the event brings once it closes.</summary>
     public abstract ContestResult Result(IEventHost host);
 
@@ -43,6 +51,9 @@ internal abstract class Contest
 
     /// <summary>How much of <paramref name="good"/> it holds of <paramref name="side"/>'s: that counts towards the Side's Worth until the event is over, so that nobody is cheaper to buy out meanwhile.</summary>
     public virtual int HeldOf(SideId side, DefinitionId good) => 0;
+
+    /// <summary>The Renown it gave <paramref name="side"/> while it was open, for what everybody hears at the Close.</summary>
+    public virtual int RenownOf(SideId side) => 0;
 
     public abstract void Walk(IStateWalker walker);
 }
@@ -62,7 +73,7 @@ internal interface ITakesDeliveries
     int RoomFor(IEventHost host, SideId side, DefinitionId good);
 
     /// <summary>Takes <paramref name="amount"/>, which is no more than <see cref="RoomFor"/>.</summary>
-    void Take(SideId side, DefinitionId good, int amount);
+    void Take(IEventHost host, SideId side, DefinitionId good, int amount);
 }
 
 /// <summary>A contest Workers carry something home from (Match.EventFetches.cs).</summary>
@@ -78,6 +89,9 @@ internal interface IHandsOut
 /// <summary>A contest that has spots where Workers are sent to stay (Match.EventPosts.cs).</summary>
 internal interface IHasSpots
 {
+    /// <summary>True when anybody who can fight or work may go there, Heroes too, and not only Workers.</summary>
+    bool TakesFighters => false;
+
     /// <summary>Whether <paramref name="side"/> may send somebody to <paramref name="spot"/> now, or why not.</summary>
     OrderRejection MayGoTo(IEventHost host, SideId side, int spot);
 
@@ -99,6 +113,35 @@ internal interface ITakesBids
 
     /// <summary>Takes the bid, which it said yes to, in place of an earlier one.</summary>
     void Bid(IEventHost host, SideId side, Credits price);
+}
+
+/// <summary>A contest at which Sides say something: they pull a lever, make a promise, draw a way, buy something (Match.EventChoices.cs).</summary>
+internal interface ITakesChoices
+{
+    /// <summary>Whether <paramref name="side"/> may give answer <paramref name="choice"/> now, or why not.</summary>
+    /// <param name="point">The place it is about, for answers that are about one.</param>
+    OrderRejection MayChoose(IEventHost host, SideId side, int choice, Vector3 point);
+
+    /// <summary>Takes the answer, which it said yes to.</summary>
+    void Choose(IEventHost host, SideId side, int choice, Vector3 point);
+}
+
+/// <summary>A contest that nobody can win alone, or not soon enough, and that asks everybody for help (Match.EventHelp.cs).</summary>
+internal interface IAsksForHelp
+{
+    /// <summary>True as long as help can still change something.</summary>
+    bool NeedsHelp { get; }
+
+    bool HasPromised(SideId side);
+
+    /// <summary>Everybody hears that <paramref name="side"/> will help.</summary>
+    void Promise(SideId side);
+
+    /// <summary>Where somebody of <paramref name="side"/> would help most, for a contest with spots; null when it needs nobody there.</summary>
+    int? SpotFor(IEventHost host, SideId side) => null;
+
+    /// <summary>Takes <paramref name="cost"/> Renown from each Side that promised and gave no help, and forgets the promises.</summary>
+    void Settle(IEventHost host, int cost);
 }
 
 /// <summary>How a Side did. Partners share their <paramref name="Rank"/>, as a Team comes first together.</summary>

@@ -73,14 +73,15 @@ public sealed partial class EventDeckPanel : PanelContainer
                 Button: input == null ? null : new EventRowButton("Buy one", $"You get a Claim for {price}. Whoever pays first has it.", input.BuySpareClaim)));
         }
 
+        int left = events.Deck.Count(card => !events.Played.Contains(card));
+        string note = left == 0 ? events.Open != null ? "Every card was played. One that nobody answered may still come again." : "Every card was played. No more events come." : left == 1 ? "One card is still to come." : $"{left} of {events.Deck.Count} still to come, in an order nobody knows.";
+        UiKit.SetText(_note, $"{note} {MapEventText.Renown(events)}".Trim());
         if (events.Played.Count == _shownPlayed)
         {
             return;
         }
 
         _shownPlayed = events.Played.Count;
-        int left = events.Deck.Count - events.Played.Count;
-        UiKit.SetText(_note, left == 0 ? "Every card was played. No more events come." : left == 1 ? "One card is still to come." : $"{left} of {events.Deck.Count} still to come, in an order nobody knows.");
         DeckCardRow.List(_list, events.Deck.Select(MatchConfig.FindMapEvent).OfType<MapEventDefinition>(), each => events.Played.Contains(new DefinitionId(each.Id)));
     }
 

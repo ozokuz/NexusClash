@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/EscortWagonsDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/paymasters_wagon.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/Paymaster/pay_wagon.tres" id="pay_wagon"]
+[ext_resource type="Resource" path="res://Game/World/Events/People/pay_guard.tres" id="pay_guard"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LeavePresentsDefinition.cs" id="LeavePresentsDefinition"]
+
+[sub_resource type="Resource" id="presents"]
+script = ExtResource("LeavePresentsDefinition")
+Presents = Dictionary[String, int]({"rations": 5})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Wagon = ExtResource("pay_wagon")
+Guard = ExtResource("pay_guard")
+Count = 3
+GapSeconds = 45
+Guards = 2
+Near = 10.0
+EscortRenown = 1
+Tip = Dictionary[String, int]({"rations": 6, "parts": 1})
+RobberRenown = 2
+Chests = Dictionary[String, int]({"metal": 6, "parts": 3, "clothes": 2})
+PhaseTexts = PackedStringArray("")
+PartNames = PackedStringArray("Wagon")
+StateTexts = PackedStringArray("waits at the edge", "on the road", "left with an escort", "left alone", "robbed")
+PointsText = "wagons"
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "paymasters_wagon"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Paymaster's Wagon"
+RumourText = "{Contest.Count} iron wagons with the wages of an army will cross the Map. The line on the ground at the Call is their road."
+TaskText = "Walk with them, or rob them. Whoever has somebody within {Contest.Near} metres of a wagon when it leaves the Map has escorted it. Each has {Contest.Guards} guards."
+PrizeText = "{Contest.EscortRenown} Renown to every escort of a wagon, and a tip on the ground. A robbed wagon leaves its chests on the road, and costs the robber {Contest.RobberRenown} Renown."
+NobodyText = "They arrive safely, and leave a small present before every HQ."
+Unanswered = [SubResource("presents")]
+ScoreText = "wagons"
+Kind = 2
+RumourSeconds = 45
+StaySeconds = 330
+Ends = 0
+Places = Array[int]([0, 2])
+RoughWorth = 500
+RoughWorkers = 4
+RoughCost = 60
+Contest = SubResource("contest")

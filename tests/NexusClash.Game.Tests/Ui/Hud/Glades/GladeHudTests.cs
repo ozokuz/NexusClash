@@ -158,7 +158,8 @@ public sealed class GladeHudTests
     [TestCase]
     public void TheCardOfAPerilousGladeUsesWhatWasCarriedHome()
     {
-        Begin("long_combined");
+        // A Map whose Glade lies near enough: from 44 m away she catches those who carry her eggs.
+        Begin("long_combined", mapSeed: 4247);
         EntityId eggs = OpenPerilous("lamp_mother", out EntityId[] crew);
         GladeStaging.Choose(_match, SideId.Cyan, GladeStaging.StageCamp(_match, SideId.Cyan, GladeStaging.NearestTo(_match, SideId.Cyan, GladeDanger.Perilous), crew), new DefinitionId("take_eggs"));
         _nav.PlayerInput.PickGlade(eggs);
@@ -204,9 +205,9 @@ public sealed class GladeHudTests
 
     private Unit[] Workers(EntityId[] ids) => [.. ids.Select(id => _match.GetUnits(SideId.Cyan).Single(unit => unit.Id == id)).Where(unit => unit.Type == UnitIds.Worker)];
 
-    private void Begin(string mode)
+    private void Begin(string mode, int mapSeed = 4242)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId(mode)));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = mapSeed }, new DefinitionId(mode)));
         _nav = UiTestHelper.CreateMatchScene(out _host, eventSeed: 5);
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);

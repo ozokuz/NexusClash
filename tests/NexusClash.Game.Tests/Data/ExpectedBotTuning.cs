@@ -88,6 +88,7 @@ internal static class ExpectedBotTuning
         StormBellSeconds = v.StormBellSeconds,
         StormShelterSeconds = v.StormShelterSeconds,
         OfferStockFactor = v.OfferStockFactor,
+        HelpWorkers = v.HelpWorkers,
         FoodWarnings = v.FoodWarnings,
         CareLowShare = v.CareLowShare,
         CareHqShare = v.CareHqShare,

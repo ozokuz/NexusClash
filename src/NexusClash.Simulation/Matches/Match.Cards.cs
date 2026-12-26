@@ -16,7 +16,7 @@ public sealed partial class Match
     private readonly List<CardInPlay> _cards = new();
 
     /// <summary>True in a match that has any kind of card. What a card can start is only kept and walked then, so that the hashes of other modes don't know of it.</summary>
-    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks || EventRules != null;
+    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks || EventRules is { Open: null };
 
     /// <summary>The cards that work or are about to, in the order they were played.</summary>
     public IReadOnlyList<CardInPlay> CardsInPlay => _cards;
