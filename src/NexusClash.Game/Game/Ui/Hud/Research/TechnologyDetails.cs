@@ -71,14 +71,14 @@ public sealed partial class TechnologyDetails : HBoxContainer
         }
 
         var status = TechnologyStatus.Of(tree, notes, side.Progress.Tier, number);
-        string cheaper = ResearchText.CheaperBy(status, technology, authored, side.Progress.Tier, config);
-        cheaper += notes.Kept.Contains(number) && status.State != TechnologyState.Known ? $"{(cheaper.Length > 0 ? "\n" : string.Empty)}Your Archive Vault keeps a copy: these notes are safe" : string.Empty;
+        string cheaper = ResearchText.CheaperBy(status, technology, authored, side.Progress.Tier, isPlayer, config);
+        cheaper += notes.Kept.Contains(number) && status.State != TechnologyState.Known ? $"{(cheaper.Length > 0 ? "\n" : string.Empty)}{(isPlayer ? "Your" : "The")} Archive Vault keeps a copy: these notes are safe" : string.Empty;
         UiKit.SetText(_cheaper, cheaper);
         UiKit.SetActive(_cheaper, cheaper.Length > 0);
         UiKit.SetText(_knowledge, status.Price < technology.Knowledge ? $"{status.Price} Knowledge, not {technology.Knowledge}" : $"{status.Price} Knowledge");
         _knowledge.ThemeTypeVariation = (status.Price < technology.Knowledge ? UiTextStyle.SmallBoldGood : UiTextStyle.SmallBold).Variation;
         bool mayStudy = status.State is TechnologyState.Open or TechnologyState.Begun or TechnologyState.Studied;
-        UiKit.SetText(_state, isPlayer && mayStudy && hall == null ? "Build a Study Hall to study it" : ResearchText.Of(status, technology, notes, tree, side.Side, config));
+        UiKit.SetText(_state, isPlayer && mayStudy && hall == null ? "Build a Study Hall to study it" : ResearchText.Of(status, technology, notes, tree, side.Side, isPlayer, config));
         _state.ThemeTypeVariation = (status.State switch
         {
             TechnologyState.Known => UiTextStyle.SmallBoldGood,

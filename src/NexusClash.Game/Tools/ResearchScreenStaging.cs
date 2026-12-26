@@ -13,8 +13,8 @@ using NexusClash.World;
 namespace NexusClash.Tools;
 
 /// <summary>
-/// Stages research for the parity screenshot set: the tree of a Town in the middle of a match with 42 technologies, the same with those of its Faction, what is known of a rival, and a Study Hall
-/// at work with the technologies that ship.
+/// Stages research for the parity screenshot set: the tree of a Town in the middle of a match with 42 technologies, the same with those of its Faction, what is known of a rival, a Study Hall
+/// at work with the technologies that ship, and what a Spectator reads of one that went its own way at a fork.
 /// </summary>
 internal static class ResearchScreenStaging
 {
@@ -25,6 +25,7 @@ internal static class ResearchScreenStaging
     public const string RivalShot = "hud_long_research_rival";
     public const string HallShot = "hud_long_research_hall";
     public const string ShippedShot = "hud_long_research_shipped";
+    public const string SpectatorShot = "hud_long_research_spectator";
 
     private const int MapSeed = 4242;
 
@@ -37,6 +38,7 @@ internal static class ResearchScreenStaging
         _staged = shotId is HallShot or ShippedShot ? null : new StagedTechnologies(withOwn: shotId == FactionTreeShot);
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed, Factions = [new("elarans"), new("clankers")] };
         // With rocks and Cliffs, or what is for those isn't in the tree.
+        settings = shotId == SpectatorShot ? settings with { Seats = MatchSeats.BotVsBot } : settings;
         SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ObstacleDensity = 70, ElevationLevels = 1, ElevationCoverage = 40 } });
     }
 
@@ -111,6 +113,11 @@ internal static class ResearchScreenStaging
             // The question before the way of the pipes closes.
             nav.Hud.Research.PickTechnology(new DefinitionId("cargo_balloons"));
             nav.Hud.Research.HandleKey(Key.Space);
+        }
+        else if (shotId == SpectatorShot)
+        {
+            nav.Hud.Research.ShowSide(SideId.Orange);
+            nav.Hud.Research.PickTechnology(new DefinitionId("wind_and_water"));
         }
         else if (shotId != ShippedShot)
         {

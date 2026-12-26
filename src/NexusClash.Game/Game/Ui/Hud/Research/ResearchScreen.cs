@@ -27,7 +27,11 @@ public sealed partial class ResearchScreen : PanelContainer
     [Export] private UiButton _hallButton = null!;
     [Export] private Label _keys = null!;
 
+    /// <summary>What the keys do for whoever only reads this tree; the scene has what they do for its player.</summary>
+    private const string ReadersKeys = "Arrows: pick    Tab: next Side    Esc: close";
+
     private readonly List<UiButton> _tabs = [];
+    private string _playersKeys = string.Empty;
     private MatchController? _match;
     private MatchView? _shown;
     private bool _isOpen;
@@ -64,6 +68,7 @@ public sealed partial class ResearchScreen : PanelContainer
 
     public override void _Ready()
     {
+        _playersKeys = _keys.Text;
         _board.Picked += number => Pick(number);
         _board.Resized += ShowAgain;
         UiKit.AddTooltip(_details.QueueButton, new TooltipContent
@@ -171,7 +176,7 @@ public sealed partial class ResearchScreen : PanelContainer
         UiKit.SetActive(_hallButton, halls.Length > 1);
         _hallButton.Text = $"Hall {Array.FindIndex(halls, each => each.Id == hall?.Id) + 1} of {halls.Length}";
         UiKit.SetText(_now, NowOf(tree, side.Research.Notes));
-        UiKit.SetActive(_keys, isPlayer);
+        UiKit.SetText(_keys, isPlayer ? _playersKeys : ReadersKeys);
     }
 
     /// <summary>Connected in research_screen.tscn.</summary>
