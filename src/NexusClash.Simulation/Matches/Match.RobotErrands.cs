@@ -188,7 +188,7 @@ public sealed partial class Match
         if (wasFlat)
         {
             to.StandUp();
-            to.Place = Vector3.Zero;
+            to.Place = null;
             PutOnGround(robot);
         }
     }

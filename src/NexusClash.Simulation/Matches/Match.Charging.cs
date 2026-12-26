@@ -316,10 +316,10 @@ public sealed partial class Match
             }
         }
 
-        if (!unit.Mover.IsMoving && unit.RepathCooldown <= 0f && UnitMover.FlatDistance(unit.Position, battery.Place) > 0.6f)
+        if (!unit.Mover.IsMoving && unit.RepathCooldown <= 0f && battery.Place is Vector3 place && UnitMover.FlatDistance(unit.Position, place) > 0.6f)
         {
             unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-            if (!unit.Mover.TryMoveTo(this, battery.Place, 0.2f, 0.5f))
+            if (!unit.Mover.TryMoveTo(this, place, 0.2f, 0.5f))
             {
                 battery.Place = unit.Position;
             }
@@ -333,16 +333,16 @@ public sealed partial class Match
         Vector3 place = station.Position + new Vector3((float)SimMath.Cos(station.Yaw) * along, 0f, -(float)SimMath.Sin(station.Yaw) * along);
         battery.Phase = ChargePhase.PullingIn;
         battery.Pad = pad;
-        battery.Place = charging.PadSpacing > 0f ? place with { Y = GroundHeightAt(place) } : Vector3.Zero;
+        battery.Place = charging.PadSpacing > 0f ? place with { Y = GroundHeightAt(place) } : null;
         unit.RepathCooldown = 0f;
         unit.Mover.Stop(this);
     }
 
     private void TickPullingIn(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        if (battery.IsOnPad)
+        if (battery is { IsOnPad: true, Place: Vector3 middle })
         {
-            battery.Phase = SlideTo(unit, battery.Place, rules) ? ChargePhase.Charging : ChargePhase.PullingIn;
+            battery.Phase = SlideTo(unit, middle, rules) ? ChargePhase.Charging : ChargePhase.PullingIn;
             return;
         }
 
@@ -354,7 +354,7 @@ public sealed partial class Match
         if (IsAtBuilding(unit, station))
         {
             unit.Mover.Stop(this);
-            battery.IsOnPad = battery.Place != Vector3.Zero;
+            battery.IsOnPad = battery.Place != null;
             battery.Phase = battery.IsOnPad ? ChargePhase.PullingIn : ChargePhase.Charging;
         }
         else if (!TryKeepWalkingTo(unit, station))
@@ -401,7 +401,7 @@ public sealed partial class Match
 
     private void TickPullingOut(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
-        if (SlideTo(unit, battery.Place, rules))
+        if (battery.Place is not Vector3 beside || SlideTo(unit, beside, rules))
         {
             battery.Leave();
         }

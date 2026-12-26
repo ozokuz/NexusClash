@@ -62,9 +62,9 @@ public sealed partial class Match
                 GoFlat(unit, battery);
             }
         }
-        else if (battery.IsSliding)
+        else if (battery is { IsSliding: true, Place: Vector3 aside })
         {
-            battery.Place = SlideTo(unit, battery.Place, rules) ? Vector3.Zero : battery.Place;
+            battery.Place = SlideTo(unit, aside, rules) ? null : aside;
         }
         else if (battery is { IsAside: false, Carrier.IsNone: true })
         {
@@ -175,7 +175,7 @@ public sealed partial class Match
     private void PushAside(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
         battery.IsAside = true;
-        battery.Place = TryFindGroundOffRoad(unit, unit.Position, 1, rules.PushCells, out Vector3 place) ? place : Vector3.Zero;
+        battery.Place = TryFindGroundOffRoad(unit, unit.Position, 1, rules.PushCells, out Vector3 place) ? place : null;
     }
 
     /// <summary>
@@ -233,7 +233,7 @@ public sealed partial class Match
         foreach (UnitState other in _units)
         {
             if (other != unit && other.IsAlive
-                && (UnitMover.FlatDistance(other.Position, middle) < 0.8f || (other.Battery is { Phase: ChargePhase.Waiting } waiting && UnitMover.FlatDistance(waiting.Place, middle) < 0.8f)))
+                && (UnitMover.FlatDistance(other.Position, middle) < 0.8f || (other.Battery is { Phase: ChargePhase.Waiting, Place: Vector3 taken } && UnitMover.FlatDistance(taken, middle) < 0.8f)))
             {
                 return false;
             }
