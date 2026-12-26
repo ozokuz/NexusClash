@@ -63,10 +63,8 @@ public readonly record struct RoadCell(byte Code)
 /// <summary>Which way roads lead from cell to cell. Everything here follows from the roads and the ground alone, so a view works it out as the match does.</summary>
 public static class RoadLinks
 {
-    private static readonly RoadSides[] _sides = [RoadSides.North, RoadSides.East, RoadSides.South, RoadSides.West];
-
     /// <summary>The four sides in a fixed order.</summary>
-    public static System.ReadOnlySpan<RoadSides> Sides => _sides;
+    public static System.ReadOnlySpan<RoadSides> Sides => [RoadSides.North, RoadSides.East, RoadSides.South, RoadSides.West];
 
     public static RoadSides Opposite(RoadSides side) => side switch
     {
@@ -89,7 +87,7 @@ public static class RoadLinks
             return links;
         }
 
-        foreach (RoadSides side in _sides)
+        foreach (RoadSides side in Sides)
         {
             int next = cells.Next(cell, side);
             if (next >= 0 && codes[next] != 0 && Joins(codes, cells, cell, side) && Joins(codes, cells, next, Opposite(side)))
@@ -110,7 +108,7 @@ public static class RoadLinks
     private static RoadSides Beside(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell, bool isRail)
     {
         RoadSides found = RoadSides.None;
-        foreach (RoadSides side in _sides)
+        foreach (RoadSides side in Sides)
         {
             int next = cells.Next(cell, side);
             if (next >= 0 && codes[next] != 0 && IsRailTowards(new RoadCell(codes[next]), side) == isRail)

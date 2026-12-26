@@ -21,7 +21,7 @@ namespace NexusClash.Tests.Systems.Construction;
 
 /// <summary>Drawing roads in a match scene of Long Combined, as the mouse does it.</summary>
 [TestSuite]
-public class RoadDrawingTests
+public sealed class RoadDrawingTests
 {
     private static readonly DefinitionId _longCombined = new("long_combined");
 

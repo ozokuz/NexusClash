@@ -35,7 +35,7 @@ public sealed partial class RoadViews : Node3D
     public RoadLayer Drawn => _drawn;
 
     /// <summary>The road views of <paramref name="match"/>, if it has a scene.</summary>
-    public static RoadViews? FindFor(MatchController? match) => match?.GetParent()?.GetNodeOrNull<RoadViews>("Roads");
+    public static RoadViews? FindFor(MatchController? match) => match?.GetNodeOrNull<RoadViews>("%Roads");
 
     public override void _EnterTree()
     {

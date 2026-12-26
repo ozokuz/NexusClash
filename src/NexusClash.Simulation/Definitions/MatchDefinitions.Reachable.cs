@@ -61,15 +61,11 @@ public sealed partial class MatchDefinitions
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
-        FactionRecord Offered(FactionRecord faction) => faction with
-        {
-            Buildings = [.. faction.Buildings.Except(withoutWork)],
-            Roads = chosen.Roads == null ? null : faction.Roads,
-        };
-
+        FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };
         foreach (DefinitionId id in played)
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
+            AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
         }
@@ -127,7 +123,6 @@ public sealed partial class MatchDefinitions
         public void AddFaction(FactionRecord faction)
         {
             AddGoods(Goods, faction.OpeningGoods);
-            AddGoods(Goods, faction.Roads?.DirtPrice?.Goods ?? []);
             AddGood(Goods, faction.Wreckage?.Good);
             AddGood(Goods, faction.Oaths?.Good);
             AddGood(Goods, faction.UnusedGoodsBecome);

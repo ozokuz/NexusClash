@@ -5,7 +5,7 @@ namespace NexusClash.Match;
 
 /// <summary>How the build bar shows something one does with roads.</summary>
 [GlobalClass]
-public partial class RoadToolDefinition : Resource
+public abstract partial class RoadToolDefinition : Resource
 {
     [Export] public string DisplayName { get; set; } = string.Empty;
 
