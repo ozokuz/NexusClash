@@ -20,9 +20,6 @@ public sealed partial class Match
     /// <summary>How many Units look for the way back in one tick.</summary>
     private const int AirLooksPerTick = 4;
 
-    /// <summary>How near its place, in metres, somebody who turned back counts as still there.</summary>
-    private const float NoWayAtAll = 6f;
-
     private readonly List<(float Metres, float Reach, BuildingState Building)> _airSources = [];
 
     /// <summary>How many Units may still look for a way back in this tick. Set anew before each one, so not walked.</summary>
@@ -81,12 +78,10 @@ public sealed partial class Match
             return;
         }
 
-        if (!air.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null })
+        if (!unit.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null })
         {
             // Whoever put it down for the bell or a bed as well has it served again already.
-            EntityId served = air.Served;
-            air.Served = EntityId.None;
-            Serve(unit, served);
+            ServeAgain(unit);
         }
 
         AirRecord rules = Environment.Air!;
@@ -139,20 +134,8 @@ public sealed partial class Match
     private bool GivesAirTo(UnitState unit, EntityId source) => _buildingsById.TryGetValue(source, out BuildingState? building) && AirReachFor(unit, building) > 0f;
 
     /// <summary>The building whose air begins nearest to <paramref name="unit"/>, whatever the way; none without any.</summary>
-    private EntityId NearestAirTo(UnitState unit)
-    {
-        EntityId nearest = EntityId.None;
-        float closest = float.PositiveInfinity;
-        foreach (BuildingState building in _buildings)
-        {
-            if (AirReachFor(unit, building) is > 0f and float reach && DistanceToEdge(building, unit.Position) - reach is float metres && metres < closest)
-            {
-                (nearest, closest) = (building.Id, metres);
-            }
-        }
-
-        return nearest;
-    }
+    private EntityId NearestAirTo(UnitState unit) =>
+        NearestOf(_buildings, building => AirReachFor(unit, building) is > 0f and float reach ? DistanceToEdge(building, unit.Position) - reach : null)?.Id ?? EntityId.None;
 
     /// <summary><paramref name="unit"/> found the way to the air of <paramref name="source"/>.</summary>
     private static void Learn(AirState air, BuildingState source, float metres) => (air.Near, air.WayBack) = (source.Id, SimMath.Max(BuildGrid.CellSize, metres));
@@ -416,7 +399,7 @@ public sealed partial class Match
     private OrderRejection GoOn(UnitState unit, AirState air)
     {
         StopGettingAir(unit);
-        if (unit.Queue is { Count: 1 } && unit.Queue.Entries[0] is { Kind: UnitOrderKind.Move } back && UnitMover.FlatDistance(back.Point, unit.Position) < NoWayAtAll)
+        if (unit.Queue is { Count: 1 } && unit.Queue.Entries[0] is { Kind: UnitOrderKind.Move } back && UnitMover.FlatDistance(back.Point, unit.Position) < Environment.Air!.ThereMetres)
         {
             // All it had to do was to stand there.
             unit.Queue.Clear();
@@ -431,15 +414,12 @@ public sealed partial class Match
     {
         int all = 0;
         int without = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit.IsAlive && unit.Air is AirState air)
             {
-                if (unit.Side == side && unit.IsAlive && unit.Air is AirState air)
-                {
-                    all++;
-                    without += air.Trouble is AirTrouble.NoSource or AirTrouble.NoWay or AirTrouble.TooLate ? 1 : 0;
-                }
+                all++;
+                without += air.Trouble is AirTrouble.NoSource or AirTrouble.NoWay or AirTrouble.TooLate ? 1 : 0;
             }
         }
 
@@ -454,17 +434,18 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (walker.IsReading)
             {
-                if (walker.IsReading)
-                {
-                    // Whether it has one follows from whose it is.
-                    unit.Air = NewTankOf(unit);
-                }
+                // Whether it has one follows from whose it is.
+                unit.Air = NewTankOf(unit);
+            }
 
-                unit.Air?.Walk(walker);
+            if (unit.Air is AirState air)
+            {
+                air.Walk(walker);
+                unit.WalkServed(walker);
             }
         }
 

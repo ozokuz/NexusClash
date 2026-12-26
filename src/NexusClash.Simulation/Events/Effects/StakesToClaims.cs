@@ -36,5 +36,7 @@ public sealed record StakesToClaims(int ClaimCredits, int SalePrice) : EventEffe
         }
     }
 
+    internal override bool Suits(EconomyRecord economy) => economy.Land != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Economy?.Land != null && ClaimCredits >= 0 && SalePrice >= 1, owner);
 }

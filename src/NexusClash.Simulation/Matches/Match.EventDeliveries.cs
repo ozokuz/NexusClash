@@ -86,7 +86,13 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in units)
         {
-            tally.Add(SendWithGoods(unit, order.Definition!.Value));
+            OrderRejection refused = SendWithGoods(unit, order.Definition!.Value);
+            if (refused == OrderRejection.None)
+            {
+                unit.Queue.Clear();
+            }
+
+            tally.Add(refused);
         }
 
         return tally.Outcome();
@@ -111,7 +117,6 @@ public sealed partial class Match
         }
 
         ClearOrders(unit);
-        unit.Queue.Clear();
         _deliveryErrands.Add(new DeliveryErrand(unit.Id, unit.Side, good, source.Id, 0));
         _deliveryErrands.Sort((a, b) => a.Unit.CompareTo(b.Unit));
         WalkPlanned(unit, point, path);

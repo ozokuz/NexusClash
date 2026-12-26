@@ -66,15 +66,13 @@ public sealed record MapEventsRecord
     public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed)
     {
         MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format))];
-        var random = MatchRandom.ForMapEvent(eventSeed, 0);
-        for (int i = deck.Length - 1; i > 0; i--)
-        {
-            int other = random.Next(0, i + 1);
-            (deck[i], deck[other]) = (deck[other], deck[i]);
-        }
-
+        MatchRandom.ForMapEvent(eventSeed, 0).Shuffle(deck);
         return [.. deck.Take(DeckSize)];
     }
+
+    /// <summary>The same without the events that make no sense in <paramref name="economy"/>.</summary>
+    internal MapEventsRecord For(EconomyRecord economy) =>
+        this with { Catalogue = [.. Catalogue.Where(each => each.Contest.Suits(economy) && each.Rewards.Concat(each.Unanswered).All(effect => effect.Suits(economy)))] };
 
     /// <summary>The event <paramref name="id"/>. Throws when the mode has none.</summary>
     public MapEventRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Map event \"{id}\".", nameof(id));

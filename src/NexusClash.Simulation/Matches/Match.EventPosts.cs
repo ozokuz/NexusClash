@@ -51,7 +51,13 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in units)
         {
-            tally.Add(SendToSpot(unit, (IHasSpots)_event!.Contest!, order.Value));
+            OrderRejection refused = SendToSpot(unit, (IHasSpots)_event!.Contest!, order.Value);
+            if (refused == OrderRejection.None)
+            {
+                unit.Queue.Clear();
+            }
+
+            tally.Add(refused);
         }
 
         return tally.Outcome();
@@ -75,7 +81,6 @@ public sealed partial class Match
         }
 
         ClearOrders(unit);
-        unit.Queue.Clear();
         _eventPosts.Add(new EventPost(unit.Id, unit.Side, spot, place, false));
         _eventPosts.Sort((a, b) => a.Unit.CompareTo(b.Unit));
         WalkPlanned(unit, point, path);

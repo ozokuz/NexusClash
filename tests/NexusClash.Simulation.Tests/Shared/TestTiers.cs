@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -12,11 +13,13 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// <summary>What a player of a <see cref="TestColonies"/> match does to grow the HQ, and what comes of it.</summary>
 internal static class TestTiers
 {
-    public static readonly DefinitionId Tools = new("tools");
+    private static readonly ValueList<BillLineRecord> _settlementBill = ShippedDefinitions.Create().ModeOrDefault(TestColonies.Mode).Tiers!.Steps[LongTiers.Settlement].Bill;
 
     /// <summary>Everything the Bill of a Settlement asks for, each choice of it.</summary>
-    public static readonly GoodAmounts SettlementGoods =
-        [new(TestColonies.Planks, 40), new(TestColonies.Stone, 40), new(Tools, 10), new(ShippedGoods.Metal, 20)];
+    public static readonly GoodAmounts SettlementGoods = [.. _settlementBill.SelectMany(line => line.Choices)];
+
+    /// <summary>The line of that Bill with a choice: Planks, or Metal.</summary>
+    public static readonly (GoodAmount Planks, GoodAmount Metal) FirstLine = (_settlementBill[0].Choices[0], _settlementBill[0].Choices[1]);
 
     /// <summary>
     /// A colony at <paramref name="tier"/> with exactly <paramref name="goods"/> in its HQ, meals for everybody in a Granary aside unless it isn't

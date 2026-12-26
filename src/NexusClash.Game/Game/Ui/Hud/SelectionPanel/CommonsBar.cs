@@ -116,7 +116,7 @@ public sealed partial class CommonsBar : VBoxContainer
         string name = _match.Config.Goods.GetDisplayName(_comforts[index]);
         ComfortView had = mood.Comforts[index];
         bool isOn = commons.Rows.Contains(_comforts[index]);
-        string kind = comfort.IsLuxury ? " A luxury: the same one alone counts half from its second cycle on." : string.Empty;
+        string kind = comfort.IsLuxury ? $" A luxury: the same one alone counts {rules.OldLuxuryHalves * 50}% from its second cycle on." : string.Empty;
         string flat = comfort.GoesFlat ? " What is left of it after a Storm has gone flat." : string.Empty;
         return new TooltipContent
         {

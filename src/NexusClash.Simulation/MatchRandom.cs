@@ -78,6 +78,17 @@ public sealed class MatchRandom
         return (int)(minInclusive + (long)(NextUInt64() % (ulong)((long)maxExclusive - minInclusive)));
     }
 
+    /// <summary>Puts <paramref name="items"/> in an order of chance, each as likely as another.</summary>
+    public void Shuffle<T>(IList<T> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        for (int i = items.Count - 1; i > 0; i--)
+        {
+            int j = Next(0, i + 1);
+            (items[i], items[j]) = (items[j], items[i]);
+        }
+    }
+
     /// <summary>One of <paramref name="items"/>, each as likely as another.</summary>
     public T Pick<T>(IReadOnlyList<T> items)
     {

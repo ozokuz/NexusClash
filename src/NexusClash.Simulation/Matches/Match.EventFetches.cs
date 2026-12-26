@@ -46,7 +46,13 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in units)
         {
-            tally.Add(SendToFetch(unit, order.Value));
+            OrderRejection refused = SendToFetch(unit, order.Value);
+            if (refused == OrderRejection.None)
+            {
+                unit.Queue.Clear();
+            }
+
+            tally.Add(refused);
         }
 
         return tally.Outcome();
@@ -73,7 +79,6 @@ public sealed partial class Match
         }
 
         ClearOrders(unit);
-        unit.Queue.Clear();
         _fetchErrands.Add(new FetchErrand(unit.Id, unit.Side, spot, ground.Footprint, null, EntityId.None));
         _fetchErrands.Sort((a, b) => a.Unit.CompareTo(b.Unit));
         WalkPlanned(unit, point, path);

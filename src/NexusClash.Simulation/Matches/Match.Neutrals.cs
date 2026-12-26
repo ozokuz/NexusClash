@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Matches;
 /// it has no Goods, Hero or HQ: its weapons never run out, its buildings only stand and shoot, and it takes no Orders.
 /// Each Unit follows its <see cref="NeutralGoal"/> instead, in its own slot after the last Side's, and attacks only for that.
 /// It shares what it sees among all that is neutral, as a Team does. Nobody attacks by itself what is neutral until that attacks
-/// their Team (<see cref="IsHostile(UnitState, SideId)"/>); an Attack Order on it is always allowed. Random choices of neutral things draw from <see cref="EventRandom"/>.
+/// their Team (<see cref="IsHostile(UnitState, SideId)"/>); an Attack Order on it is always allowed. Random choices of neutral things, and of who walks out or seizes, draw from <see cref="EventRandom"/>.
 /// </summary>
 public sealed partial class Match
 {

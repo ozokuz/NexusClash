@@ -23,11 +23,19 @@ public static partial class Observer
         foreach (QueuedOrder order in unit.Queue.Entries)
         {
             Vector3 point = TryLocate(match, order.Target, viewer, out Vector3 at) ? at : order.Point;
-            queued.Add(new RoutePoint((MatchOrderKind)order.Kind, point));
+            queued.Add(new RoutePoint(KindOf(order.Kind), point));
         }
 
         return new RouteView(CurrentOf(match, unit, destination, viewer), destination, [.. unit.Mover.RemainingPath], [.. queued]);
     }
+
+    private static MatchOrderKind KindOf(UnitOrderKind kind) => kind switch
+    {
+        UnitOrderKind.DeliverToEvent => MatchOrderKind.DeliverToEvent,
+        UnitOrderKind.AttendEvent => MatchOrderKind.AttendEvent,
+        UnitOrderKind.FetchFromEvent => MatchOrderKind.FetchFromEvent,
+        _ => (MatchOrderKind)kind,
+    };
 
     /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
     private static RoutePoint? CurrentOf(Match match, UnitState unit, Vector3? destination, SideId? viewer)

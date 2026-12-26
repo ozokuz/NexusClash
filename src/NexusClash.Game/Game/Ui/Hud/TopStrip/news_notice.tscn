@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
-[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/TierNotice.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/NewsNotice.cs" id="2"]
 
-[node name="TierNotice" instance=ExtResource("1")]
+[node name="NewsNotice" instance=ExtResource("1")]
 visible = false
 custom_minimum_size = Vector2(0, 36)
 anchor_left = 0.5
@@ -14,7 +14,7 @@ grow_horizontal = 2
 focus_mode = 0
 theme_type_variation = &"HudButton"
 
-[node name="TierNoticeLogic" type="Node" parent="." node_paths=PackedStringArray("_button")]
+[node name="NewsNoticeLogic" type="Node" parent="." node_paths=PackedStringArray("_button")]
 process_mode = 3
 script = ExtResource("2")
 _button = NodePath("..")

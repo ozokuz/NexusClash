@@ -19,6 +19,8 @@ public sealed record PlantStakes(ValueList<int> Claims, int LeadSeconds, int Wai
 
     internal override Contest Create() => new PlantStakesContest(this);
 
+    internal override bool Suits(EconomyRecord economy) => economy.Land != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) =>
         Require(mode.Economy?.Land != null && Claims.Count > 0 && Claims.All(each => each >= 1) && LeadSeconds >= 0 && WaitSeconds >= 0 && LongestLegSeconds >= 1, owner);
 }
