@@ -28,6 +28,12 @@ internal partial interface IEventHost
     /// <summary>Gives <paramref name="side"/> <paramref name="renown"/>, or takes some with a number below 0.</summary>
     void GiveRenown(SideId side, int renown);
 
+    /// <summary>How many more people <paramref name="side"/> has a bed for now.</summary>
+    int FreeBedsOf(SideId side);
+
+    /// <summary>The next one to come to each home of <paramref name="side"/> comes at once, when there is room.</summary>
+    void HurryArrivals(SideId side);
+
     /// <summary>How often the event that asks closed with nobody there so far.</summary>
     int TimesUnanswered { get; }
 

@@ -41,9 +41,15 @@ public abstract partial class FieldContestDefinition : ContestDefinition
 
     public string StateText(int state) => Filled(StateTexts, state);
 
+    /// <summary>What a player reads of <paramref name="part"/>, number <paramref name="number"/>.</summary>
+    public virtual string PartText(FieldPart part, int number, MatchController match) => StateText(part.State);
+
+    /// <summary>True when the Good of part <paramref name="number"/> is brought there.</summary>
+    public virtual bool TakesAt(int number) => TakesGoods;
+
     public string PhaseText(int phase) => Filled(PhaseTexts, phase);
 
-    public string SaidText(int said) => Filled(SaidTexts, said);
+    public virtual string SaidText(int said) => Filled(SaidTexts, said);
 
     private string Filled(string[] texts, int number) => number >= 0 && number < texts.Length ? DataText.Fill(texts[number], this) : string.Empty;
 

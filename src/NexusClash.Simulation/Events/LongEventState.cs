@@ -22,6 +22,9 @@ internal readonly record struct PeaceRing(EntityId Event, Vector3 Center, float 
 /// <summary>How many Carts <paramref name="Side"/> wants to bring <paramref name="Good"/> to <paramref name="Event"/>.</summary>
 internal readonly record struct EventCarts(SideId Side, EntityId Event, DefinitionId Good, int Count);
 
+/// <summary>What a Side learned at an event: something a Tier would have opened to it.</summary>
+internal readonly record struct LearnedIdea(SideId Side, DefinitionId Idea);
+
 /// <summary>
 /// What Map events leave in a match with open country (<see cref="OpenCountryRecord"/>), beyond the contest that is on. Null in every other match, which walks none of it.
 /// </summary>
@@ -45,6 +48,9 @@ internal sealed class LongEventState(int sides)
     public List<EntityId> Beaten { get; } = [];
 
     public List<EntityId> Barred { get; } = [];
+
+    /// <summary>What Sides were taught, in that order.</summary>
+    public List<LearnedIdea> Learned { get; } = [];
 
     /// <summary>When each Unit last attacked, as long as that matters.</summary>
     public SortedDictionary<int, long> LastAttacks { get; } = [];
@@ -116,6 +122,13 @@ internal sealed class LongEventState(int sides)
         WalkIds(walker, Dry);
         WalkIds(walker, Beaten);
         WalkIds(walker, Barred);
+        Match.WalkList<LearnedIdea>(walker, Learned, learned =>
+        {
+            (SideId side, DefinitionId idea) = learned;
+            walker.Walk(ref side);
+            walker.Walk(ref idea);
+            return new LearnedIdea(side, idea);
+        });
     }
 
     private delegate void WalkOne<T>(ref T value);

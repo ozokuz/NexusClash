@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Units;
@@ -24,6 +26,19 @@ public sealed partial class Match
         }
 
         return near;
+    }
+
+    int IEventHost.FreeBedsOf(SideId side) => SimMath.Max(0, ((UnitCapOf(side) * UnitRecord.WholePlace) - HalfPlacesUsedBy(side)) / UnitRecord.WholePlace);
+
+    void IEventHost.HurryArrivals(SideId side)
+    {
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building.IsOperational && Definitions.GetBuilding(building.Definition).Arrivals is ArrivalRecord record)
+            {
+                building.Arrivals?.Hurry(record.Seconds);
+            }
+        }
     }
 
     EntityId? IEventHost.AttackerOf(EntityId walker) => _unitsById.TryGetValue(walker, out UnitState? unit) && unit.Neutral?.Attacker is { IsNone: false } attacker ? attacker : null;

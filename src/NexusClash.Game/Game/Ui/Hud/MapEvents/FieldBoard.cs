@@ -33,7 +33,7 @@ public sealed partial class FieldBoard : RowsBoard
             yield return OfPart(mapEvent, view, i, words, match, input);
         }
 
-        foreach (EventRowText row in input == null ? [] : AnswersOf(mapEvent, view, words, match, input).Concat(words.TakesGoods ? CartsOf(mapEvent, rules, view, match, input) : []))
+        foreach (EventRowText row in input == null ? [] : AnswersOf(mapEvent, view, words, match, input).Concat(words.TakesGoods ? CartsOf(mapEvent, words, view, match, input) : []))
         {
             yield return row;
         }
@@ -49,11 +49,11 @@ public sealed partial class FieldBoard : RowsBoard
     private static EventRowText OfPart(MapEventView mapEvent, FieldView view, int number, FieldContestDefinition words, MatchController match, HumanPlayerInput? input)
     {
         FieldPart part = view.Parts[number];
-        string text = words.StateText(part.State);
+        string text = words.PartText(part, number, match);
         string value = part.Most > 0 ? $"{part.Count}/{part.Most}" : part.Count > 0 ? $"{part.Count}" : string.Empty;
         bool isDone = part.Most > 0 && part.Count >= part.Most;
         EventRowButton? button = null;
-        if (input != null && words.TakesGoods && part.Good is DefinitionId wanted && !isDone)
+        if (input != null && words.TakesAt(number) && part.Good is DefinitionId wanted && !isDone)
         {
             string name = match.Config.Goods.GetDisplayName(wanted);
             button = new EventRowButton("Bring", $"The selected Workers carry {name} there from your nearest building that has some, trip after trip.", () => input.DoAtEvent(new BringWork(wanted, mapEvent.Id)));
@@ -71,10 +71,10 @@ public sealed partial class FieldBoard : RowsBoard
             answer.Button, DataText.Fill(answer.Hint, words), () => input.AnswerAtEvent(mapEvent.Id, answer))));
 
     /// <summary>A row for each Good that a road could bring: one more Cart with each press, and none any more after the last.</summary>
-    private static IEnumerable<EventRowText> CartsOf(MapEventView mapEvent, MapEventRecord rules, FieldView view, MatchController match, HumanPlayerInput input)
+    private static IEnumerable<EventRowText> CartsOf(MapEventView mapEvent, FieldContestDefinition words, FieldView view, MatchController match, HumanPlayerInput input)
     {
         int most = match.Definitions?.ModeOrDefault(match.Config.Mode).Events?.Open?.MostCarts ?? 0;
-        foreach (DefinitionId good in view.Parts.Where(part => part.Good != null && (part.Most == 0 || part.Count < part.Most)).Select(part => part.Good!.Value).Distinct())
+        foreach (DefinitionId good in view.Parts.Where((part, number) => part.Good != null && words.TakesAt(number) && (part.Most == 0 || part.Count < part.Most)).Select(part => part.Good!.Value).Distinct())
         {
             EventCartsView own = match.LastView!.Events!.Open!.Carts.FirstOrDefault(carts => carts.Side == match.LocalSide && carts.Event == mapEvent.Id && carts.Good == good);
             int more = own.Count < most ? own.Count + 1 : 0;

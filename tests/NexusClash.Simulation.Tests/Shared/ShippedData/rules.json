@@ -108,7 +108,9 @@
       "Weapon": { "Damage": 9, "Interval": 1, "Range": 1.25 },
       "InteractionReach": 1.25,
       "Height": 1.1
-    }
+    },
+    { "Id": "refugee_a", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
+    { "Id": "refugee_b", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 }
   ],
   "Buildings": [
     {
@@ -4277,7 +4279,7 @@
             "RumourSeconds": 60,
             "StaySeconds": 460,
             "Opens": "Omen",
-            "Ends": "WithOmen",
+            "Ends": "WithStorm",
             "Places": ["Everyone", "OnePerPair"],
             "StaysOpen": true,
             "Contest": {
@@ -4312,6 +4314,50 @@
               "SilentSeconds": 60
             },
             "RoughWorth": 300
+          },
+          {
+            "Id": "refugee_column",
+            "Kind": "Goods",
+            "RumourSeconds": 60,
+            "StaySeconds": 460,
+            "Ends": "WithCalm",
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "TakeInPeople",
+              "Count": 60,
+              "PeoplePerRenown": 10,
+              "BrokenTimes": 2,
+              "Clothes": { "Good": "clothes", "Amount": 1 },
+              "Food": { "Good": "rations", "Amount": 2 },
+              "PerTrip": 5,
+              "Gift": { "Good": "parts", "Amount": 1 },
+              "Folk": ["refugee_a", "refugee_b"],
+              "FolkCount": 8,
+              "CampRadius": 5
+            },
+            "RoughWorth": 400,
+            "RoughWorkers": 3,
+            "RoughCost": 500
+          },
+          {
+            "Id": "question_machine",
+            "Kind": "Goods",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Returns": 1,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "FeedMachine",
+              "Food": { "Good": "instruments", "Amount": 3 },
+              "PerTrip": 3,
+              "AnswerSeconds": 30,
+              "Jam": { "Good": "stone", "Amount": 20 },
+              "JamSeconds": 180,
+              "JamRenown": 1
+            },
+            "RoughWorth": 400,
+            "RoughWorkers": 2,
+            "RoughCost": 240
           }
         ]
       },
