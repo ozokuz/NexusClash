@@ -9,6 +9,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.People;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Glades;
@@ -123,5 +124,24 @@ public sealed class QuietGladeTests
         Assert.Null(match.Glades[1].ClockEndsAt);
         TestGlades.Answer(match, new("hunt"));
         Assert.Equal((true, false), (match.Glades[1].ClockEndsAt > match.Tick, match.Glades[1].IsOpen));
+    }
+
+    /// <summary>Whoever reads the floor can still do the next thing there. Whoever mends the instrument knows two Storms ahead in the Calm, one of them on, and nobody else does.</summary>
+    [Fact]
+    public void AStarFloorTellsOfStormsAndLeavesTheRestToAReader()
+    {
+        Match match = TestGlades.BeginWith(new("star_floor"));
+        EntityId camp = TestGlades.Answer(match, new("read"));
+        Assert.False(match.Glades[0].IsOver);
+        Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Cyan, camp, new("mend")));
+
+        ((IEventHost)match).KnowStorms(Cyan, 2);
+        match.StageWeather(WeatherPhase.Calm, number: 3);
+        Assert.Equal([3, 4], Observed(Cyan));
+        match.StageWeather(WeatherPhase.Storm, number: 3);
+        Assert.Equal([4, 5], Observed(Cyan));
+        Assert.Empty(Observed(SideId.Orange));
+
+        int[] Observed(SideId side) => [.. TestDeals.Seen(match, side).Weather!.Coming.Select(storm => storm.Number)];
     }
 }

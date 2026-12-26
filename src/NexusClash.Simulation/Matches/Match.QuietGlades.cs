@@ -6,6 +6,7 @@ using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -14,6 +15,23 @@ public sealed partial class Match
 {
     /// <summary>Who is brought what again and again, in the order it came to that.</summary>
     private readonly List<GladeDelivery> _gladeDeliveries = [];
+
+    /// <summary>Who knows Storms ahead, in the order they learnt how.</summary>
+    private readonly List<StormReader> _stormReaders = [];
+
+    /// <summary>How many of the next Storms <paramref name="side"/> knows, whatever the phase.</summary>
+    internal int StormsKnownTo(SideId side)
+    {
+        int most = 0;
+        foreach (StormReader reader in _stormReaders)
+        {
+            most = reader.Side == side ? SimMath.Max(most, reader.Storms) : most;
+        }
+
+        return most;
+    }
+
+    void IEventHost.KnowStorms(SideId side, int storms) => _stormReaders.Add(new StormReader(side, storms));
 
     /// <summary>The card <paramref name="id"/> of a Choice, which is known like those of Map events from then on; null when none plays it.</summary>
     private CardRecord? GladeCard(DefinitionId id)
@@ -110,6 +128,7 @@ public sealed partial class Match
     private void WalkQuietGlades(IStateWalker walker)
     {
         WalkList<GladeDelivery>(walker, _gladeDeliveries, delivery => GladeDelivery.Walk(walker, delivery));
+        WalkList<StormReader>(walker, _stormReaders, reader => StormReader.Walk(walker, reader));
         WalkHerds(walker);
     }
 }

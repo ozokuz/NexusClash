@@ -12,6 +12,8 @@ internal partial interface IEventHost
 
     void Deliver(ContestResult result, DeliverGoods goods);
 
+    void KnowStorms(SideId side, int storms);
+
     void LeadHome(ContestResult result, LeadHome lead);
 
     void HarnessBeasts(SideId side, HarnessBeasts beasts);

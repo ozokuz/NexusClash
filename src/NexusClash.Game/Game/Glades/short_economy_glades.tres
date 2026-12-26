@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/kettle_spring_short.tres" id="kettle_spring_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/stuck_merchant_short.tres" id="stuck_merchant_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/quiet_herd_short.tres" id="quiet_herd_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/star_floor_short.tres" id="star_floor_short"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -72,5 +73,5 @@ ClearBeforeBellSeconds = 60
 script = ExtResource("1")
 Sets = [SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall")]
-Catalogue = [ExtResource("warm_stove_short"), ExtResource("kettle_spring_short"), ExtResource("stuck_merchant_short"), ExtResource("quiet_herd_short")]
+Catalogue = [ExtResource("warm_stove_short"), ExtResource("kettle_spring_short"), ExtResource("stuck_merchant_short"), ExtResource("quiet_herd_short"), ExtResource("star_floor_short")]
 Survey = SubResource("answer")

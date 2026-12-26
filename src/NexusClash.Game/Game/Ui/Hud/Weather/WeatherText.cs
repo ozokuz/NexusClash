@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -16,6 +17,8 @@ namespace NexusClash.Ui.Hud.Weather;
 /// <summary>The words for the Weather cycle.</summary>
 public static class WeatherText
 {
+    private static readonly string[] _winds = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"];
+
     /// <summary>"Calm", "Omen" or "Storm".</summary>
     public static string Phase(WeatherPhase phase) => phase.ToString();
 
@@ -47,6 +50,7 @@ public static class WeatherText
             lines.Add("Each Storm is stronger than the one before. A Weather Vane tells how strong the next one is, and when it comes.");
         }
 
+        lines.AddRange(weather.Coming.Select(coming => $"Storm {coming.Number}: {storm?.NameOf(coming.Number) ?? "Storm"}, strength {coming.Strength}%, wind to the {Compass(coming.WindYaw)}."));
         if (weather.IsMuddy)
         {
             lines.Add(storm?.Hazards.FirstOrDefault(hazard => hazard.MudText.Length > 0)?.MudText ?? "Dirt roads are slow.");
@@ -61,6 +65,9 @@ public static class WeatherText
 
         return string.Join("\n", lines);
     }
+
+    /// <summary>"north-east": where a wind with <paramref name="yaw"/> blows to on a Map with north on top.</summary>
+    public static string Compass(float yaw) => _winds[Mathf.PosMod(Mathf.RoundToInt(yaw / Mathf.Tau * _winds.Length), _winds.Length)];
 
     /// <summary>True when the player's Units want a dry place, or for a Spectator those of any Side.</summary>
     private static bool IsWetHarmful(MatchController match) => match.ControlledSeat is SideId seat
