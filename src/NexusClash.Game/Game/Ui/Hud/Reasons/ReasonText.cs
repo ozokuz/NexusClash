@@ -5,8 +5,10 @@ using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.SelectionPanel;
 
 namespace NexusClash.Ui.Hud.Reasons;
 
@@ -57,6 +59,14 @@ public static class ReasonText
         [ReasonKind.WaitsForLoad] = told => $"Haulers wait there for a whole load of {told.Good}",
         [ReasonKind.NoRoad] = told => $"No road joins the {told.At} and the {told.Other}",
         [ReasonKind.HaulerComes] = told => $"A hauler of the {told.At} takes it next",
+        [ReasonKind.NoPower] = told => $"The {told.At} has no power",
+        [ReasonKind.NoPylonNear] = told => $"No Pylon near enough to the {told.At}",
+        [ReasonKind.CircuitIsOff] = told => $"The {PowerText.NameOf((PowerCircuit)told.Amount)} circuit is off: the circuits before it take all the power",
+        [ReasonKind.GeneratorStopped] = told => $"The {told.At} makes no power",
+        [ReasonKind.CutFromGenerator] = told => $"No wires lead from the {told.Other} to the {told.At}",
+        [ReasonKind.NoGenerator] = _ => "You have no Generator that runs",
+        [ReasonKind.NeedsColdStart] = told => $"The fire of the {told.At} is out: {told.Amount} of {told.Step.OutOf} Workers come to turn its wheel",
+        [ReasonKind.Brownout] = told => $"The {told.At} gets {told.Amount}% of its power, like all on the {PowerText.NameOf((PowerCircuit)told.Step.OutOf)} circuit",
     };
 
     private static readonly Dictionary<MatchOrderKind, string> _helps = new()
@@ -70,6 +80,8 @@ public static class ReasonText
         [MatchOrderKind.Carry] = "Carry some over",
         [MatchOrderKind.PauseAutomaticFactory] = "Resume",
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
+        [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
+        [MatchOrderKind.StartGenerator] = "Send Workers to the wheel",
     };
 
     public static bool HasTextFor(ReasonKind kind) => _texts.ContainsKey(kind);

@@ -126,11 +126,11 @@ public sealed partial class UiCostRow : HBoxContainer
         }
     }
 
-    /// <summary>Shows <paramref name="inputs"/>, an arrow and <paramref name="outputs"/> in their own order. See <see cref="SetCost"/> for the rest.</summary>
+    /// <summary>Shows <paramref name="inputs"/>, an arrow and <paramref name="outputs"/> in their own order; a fire has no outputs and gets no arrow. See <see cref="SetCost"/> for the rest.</summary>
     public void SetRecipe(GoodAmounts inputs, GoodAmounts outputs, GoodAmounts? available = null, MatchGoods? goods = null)
     {
         SetCost(inputs, available, goods);
-        UiKit.SetActive(_arrow, true);
+        UiKit.SetActive(_arrow, !outputs.IsEmpty);
         for (int i = 0; i < outputs.Count; i++)
         {
             if (i > _byProducts.Count)

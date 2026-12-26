@@ -443,6 +443,11 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
+            if (!altHeld && !shiftHeld && TryRightClickColdGenerator(hitBuilding))
+            {
+                return;
+            }
+
             if (TryRightClickCarry(hitBuilding, altHeld, shiftHeld))
             {
                 return;

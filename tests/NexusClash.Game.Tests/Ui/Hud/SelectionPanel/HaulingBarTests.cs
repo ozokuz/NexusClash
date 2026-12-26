@@ -85,6 +85,13 @@ public sealed class HaulingBarTests
         // While it stands still, the sign for that says it all. The hook warns while it still works from what it has.
         AssertThat(far.HaulingIcons!.IsHookShown).IsFalse();
         MatchStaging.AddGoods(_match, far.Id, StoreRole.InTray, [new GoodAmount(new DefinitionId("wood"), 12)]);
+
+        // Clankers' machines need power, which the HQ's own doesn't carry this far.
+        DefinitionId generator = new("generator");
+        Vector3 aside = new(0f, 0f, far.GlobalPosition.Z < 0f ? 1f : -1f);
+        MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("pylon"), far.GlobalPosition + (aside * 5f));
+        MatchStaging.AddGoods(
+            _match, MatchStaging.AddFinished(_match, SideId.Cyan, generator, far.GlobalPosition + (aside * 8f)), StoreRole.InTray, _match.Definitions!.RecipesOf(generator)[0].Inputs.Times(3));
         _match.Submit(MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, [.. _match.GetUnits(SideId.Cyan).Take(2).Select(unit => unit.Id)], far.Id));
         for (int second = 0; second < 40 && far.ShownDetail?.Standstill != null; second++)
         {

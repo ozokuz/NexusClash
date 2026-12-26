@@ -58,7 +58,7 @@ public static class OrderRejectionText
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
-                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => BuildingGone,
+                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -195,6 +195,8 @@ public static class OrderRejectionText
             OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
             OrderRejection.NotADepot => "Only an HQ or a Depot has haulers",
+            OrderRejection.UsesNoPower => "That building uses no power",
+            OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

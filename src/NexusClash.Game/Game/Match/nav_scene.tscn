@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
 script = ExtResource("1")
@@ -84,6 +85,11 @@ _matchController = NodePath("../MatchController")
 [node name="Roads" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("roads")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
+
+[node name="Power" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_playerInput") instance=ExtResource("power")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+_playerInput = NodePath("../HumanPlayerInput")
 
 [node name="SelectedDepotCircle" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_playerInput") instance=ExtResource("depot_circle")]
 _matchController = NodePath("../MatchController")

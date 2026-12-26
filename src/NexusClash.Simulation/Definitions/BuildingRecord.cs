@@ -62,6 +62,9 @@ public sealed record BuildingRecord
     public ValueList<DefinitionId> Produces { get; init; } = [];
     public bool IsProductionBuilding => Produces.Count > 0;
 
+    /// <summary>True when machines run in it, which power can drive. A field or a pen needs hands and time.</summary>
+    public bool HasMachines => (IsAutomaticFactory && Field == null) || IsProductionBuilding;
+
     /// <summary>How many Units fit inside at once; 0 when none can go in.</summary>
     public int Places { get; init; }
 

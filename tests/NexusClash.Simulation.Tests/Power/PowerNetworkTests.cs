@@ -9,6 +9,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Power;
@@ -52,6 +53,33 @@ public sealed class PowerNetworkTests
         TestMatches.RunTicks(match, 1);
         Assert.Equal(built + 1, match.PowerNetworksBuilt);
         Assert.Equal(0, TestPower.ShareOf(match, factory));
+    }
+
+    /// <summary>The preview of a Pylon shows what the match then does, counting what is still being built.</summary>
+    [Fact]
+    public void WhatAPylonWillReachIsWhatItFeedsOnceItStands()
+    {
+        Match match = TestPower.Begin();
+        EntityId west = TestPower.Add(match, TestPower.Pylon, 8f, 0f);
+        TestPower.AddGenerator(match, 6f, -5f);
+        EntityId near = TestPower.AddFactory(match, 10f, 3f);
+        EntityId alone = TestPower.AddFactory(match, 18f, 3f);
+        TestPower.AddFactory(match, 24f, 3f);
+        EntityId site = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, new Vector3(18f, 0f, -3f), underConstruction: true);
+        PowerForecast before = Forecast(withSites: true);
+        BuildingRecord record = match.Definitions.GetBuilding(TestPower.Pylon);
+        PylonReach shown = before.ReachFrom(new Vector3(15.5f, 0f, 0.5f), BuildGrid.FootprintOf(record, BuildRotation.Deg0), record.Power!);
+        Assert.Equal([west], shown.Joined.Select(each => each.Id));
+        Assert.Equal([alone, site], shown.Fed.Select(each => each.Id));
+        Assert.Equal(west, before.PylonFor(match.GetBuilding(near).Position, match.GetBuilding(near).Footprint)?.Id);
+
+        EntityId east = TestPower.Add(match, TestPower.Pylon, 15.5f, 0.5f);
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal([alone], Forecast(withSites: false).ReachOf(east).Fed.Select(each => each.Id));
+        Assert.Equal(PowerState.Full, TestPower.ShareOf(match, alone));
+
+        PowerForecast Forecast(bool withSites) =>
+            new(Observer.Observe(match, Viewer.Of(SideId.Cyan)), SideId.Cyan, match.FactionOf(SideId.Cyan), match.Definitions, withSites);
     }
 
     /// <summary>Two rows of Pylons with an Accumulator too many for an even split, so that every rounding goes by something.</summary>

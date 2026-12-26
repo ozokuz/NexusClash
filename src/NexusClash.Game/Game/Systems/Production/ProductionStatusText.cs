@@ -19,6 +19,8 @@ public static class ProductionStatusText
         ProductionBlock.Switching => "Switching recipe",
         ProductionBlock.Closed => "Closed",
         ProductionBlock.OutTrayFull => "Out-tray is full",
+        ProductionBlock.NoPower => "No power",
+        ProductionBlock.FireOut => "Workers have to turn its wheel",
         _ => string.Empty,
     };
 

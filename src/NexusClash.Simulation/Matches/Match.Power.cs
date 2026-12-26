@@ -174,9 +174,8 @@ public sealed partial class Match
             return own;
         }
 
-        // Fields and pens need hands and time, not a machine.
         PowerUseRecord use = building.Turret != null ? power.Turrets
-            : (building.AutomaticFactory != null && record.Field == null) || building.ProductionBuilding != null ? power.Machines
+            : record.HasMachines ? power.Machines
             : _usesNoPower;
         return CrewOf(building) != null || NeedsPower(building) ? use : _usesNoPower;
     }
