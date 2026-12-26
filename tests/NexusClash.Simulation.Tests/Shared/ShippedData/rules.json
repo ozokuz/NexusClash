@@ -3448,6 +3448,71 @@
               }
             ],
             "Effects": [{ "$type": "ArmWorkers", "Seconds": 120, "CycleSeconds": 600 }]
+          },
+          {
+            "Id": "read_the_edge",
+            "Branch": "Exploration",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "OpenGlade",
+                "Amount": 2,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "ReadClosedGlades" }]
+          },
+          {
+            "Id": "careful_hands",
+            "Branch": "Exploration",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["read_the_edge"],
+            "ForkPartner": "crowbars",
+            "Breakthrough": [
+              {
+                "Kind": "AnswerGladeUnharmed",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              { "$type": "AddGladeWay", "TimePercent": 200, "Choices": 2, "RewardPercent": 100, "IsFree": false, "Wakes": false }
+            ]
+          },
+          {
+            "Id": "crowbars",
+            "Branch": "Exploration",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["read_the_edge"],
+            "ForkPartner": "careful_hands",
+            "Breakthrough": [
+              {
+                "Kind": "CarryFromRivalsGlade",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
           }
         ],
         "AnnouncedFromTier": 3,

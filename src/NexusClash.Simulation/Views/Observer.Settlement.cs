@@ -45,6 +45,6 @@ public static partial class Observer
         view = match.PromisedAt(building.Id) is var (good, _) ? view with { Promised = good } : view;
         view = match.SecondsOfLevy(building.Side) is int levy && match.IsHq(building) ? view with { LevySeconds = levy } : view;
         view = building.KnowHow.Posted > 0 ? view with { Posted = building.KnowHow.Posted } : view;
-        return team && match.Definitions.GetBuilding(building.Definition).KnowHow?.Border != null ? view with { IsAlarmed = match.IsBorderCrossed(building.Side) } : view;
+        return team && match.Definitions.GetBuilding(building.Definition).KnowHow?.Border != null && match.IsBorderCrossed(building.Side) ? view with { IsAlarmed = true } : view;
     }
 }

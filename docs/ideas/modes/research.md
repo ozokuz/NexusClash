@@ -551,6 +551,7 @@ The birds have stopped. That is a kind of information.
 - **Instead of:** None
 - **Does:** a Worker who listens at the edge of a closed Glade no longer gets just a hint. They learn exactly what is inside, with every Choice it offers and what each one costs, before anybody cuts a single tree.
 - **Breakthrough:** open two Glades.
+- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** the reader stands alone in the wild, and rivals who see them know there is something to read. It saves you from hauling the wrong Goods to the wrong Glade. Bold players open Glades anyway and save the Knowledge.
 
 ### Field Camps
@@ -577,6 +578,7 @@ Put it back exactly where it was. No, exactly.
 - **Instead of:** Crowbars
 - **Does:** adds a slow way to deal with any Glade. The crew works twice as long, but the Glade stays asleep and its clock doesn't start. At the end you may take *two* of its Choices instead of one.
 - **Breakthrough:** answer a Perilous Glade before its clock runs out, with nobody hurt.
+- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** you still pay for both Choices, and a careful crew can't defend itself or leave halfway without losing the work. It is the right tool on a big Map. If rivals live next door, they will arrive while you are still brushing.
 
 ### Crowbars
@@ -590,6 +592,7 @@ Every lock is a suggestion.
 - **Instead of:** Careful Hands
 - **Does:** adds a fast way to deal with any Glade. Break in and finish one Choice within seconds, without paying the Goods it asks for. You get half of the reward, and everything that lives there wakes up. You then leave, quickly.
 - **Breakthrough:** carry something out of a Glade while a rival has a Camp in it.
+- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** what you woke stays awake and goes for the *nearest* colony. That may be a rival's, which is either bad luck or a plan. Half is all you will ever get out of a Glade, and strange creatures no longer trust you.
 
 ### Sounding Line
