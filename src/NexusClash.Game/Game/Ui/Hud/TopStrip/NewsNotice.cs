@@ -16,7 +16,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, what everybody learns, and everybody who drove people out of a
-/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before.
+/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before, but how a Storm went stays beside the Breakthrough that came of it.
 /// </summary>
 public sealed partial class NewsNotice : Node
 {
@@ -31,6 +31,8 @@ public sealed partial class NewsNotice : Node
     private bool _hasPlace;
     private float _top;
     private float _remainingSeconds;
+    private StormPassed? _storm;
+    private string _stormText = string.Empty;
 
     public UiButton Button => _button;
     public bool IsVisible => _button.Visible;
@@ -99,6 +101,7 @@ public sealed partial class NewsNotice : Node
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
             TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or RockBlownUp => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
+            LeverPulled pulled => (pulled.Side, pulled.Position, $"{(IsMine(pulled.Side) ? "Your" : $"{SideNames.Of(pulled.Side)}'s")} Weather Engine {WeatherText.Pulled(pulled.Lever, _match)}"),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -111,6 +114,13 @@ public sealed partial class NewsNotice : Node
         {
             NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
+
+        if (news is BreakthroughMade && IsVisible && _storm is { } storm && news.Tick - storm.Tick <= TickRate.TicksPerSecond)
+        {
+            text = $"{_stormText}  •  {text}";
+        }
+
+        (_storm, _stormText) = (news as StormPassed, text);
 
         // Of a rival's news only that it happened is known.
         _hasPlace = at != default;
@@ -130,6 +140,7 @@ public sealed partial class NewsNotice : Node
         TestHeard => AudioCue.TestBang,
         TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
         GroundStruck => AudioCue.GroundStrike,
+        LeverPulled => AudioCue.Omen,
         BorderCrossed { IsArmed: true } => AudioCue.Alert,
         _ => AudioCue.Bell,
     };

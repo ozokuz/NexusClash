@@ -34,7 +34,7 @@ public sealed class RushOrderTests
 
         // One in each cycle, however short it was.
         Assert.Equal(OrderRejection.AlreadyRushed, Rush(match, other));
-        match.Weather!.Number++;
+        match.Weather!.Expect(match.Weather.Number + 1);
         Assert.Equal(OrderRejection.None, Rush(match, other));
         Assert.Null(match.FindGoodsError());
     }

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/stormweed_field.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormweedField/stormweed_field.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+CropGood = "stormweed"
+CropYield = 30
+CropKeepsSeconds = 90
+
+[resource]
+script = ExtResource("1")
+Id = "stormweed_field"
+DisplayName = "Stormweed Field"
+Description = "Grows only in a Storm, on any ground, but not where the Storm doesn't get to it. A whole Storm gives {KnowHow.CropYield} Stormweed, which rots after {KnowHow.CropKeepsSeconds} s if nobody brings it in. You may have {MaxPerSide}."
+Buildable = true
+MaxPerSide = 6
+Cost = Dictionary[String, int]({"planks": 4})
+ConstructionSeconds = 10.0
+MaxHp = 120
+SightRange = 4.0
+FootprintCells = Vector2i(3, 3)
+BuildGroup = 9
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

@@ -408,7 +408,7 @@ public sealed partial class Match
         List<(UnitState Unit, RefugeState? Refuge, EntityId Building)> called = [];
         foreach (EntityId id in order.Units)
         {
-            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !inside.IsOfCrew && !IsShutIn(inside))
+            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !inside.IsOfCrew && !IsShutIn(inside) && inside.Hurt is null or { IsWounded: false, NeedsRemedy: false })
             {
                 called.Add((inside, inside.Refuge, inside.Inside));
                 LeaveBuilding(inside, _buildingsById[inside.Inside]);

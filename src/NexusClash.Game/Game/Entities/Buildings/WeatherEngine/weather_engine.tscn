@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherEngine/lever_now.glb" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherEngine/lever_back.glb" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherEngine/lever_worse.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherEngine/weather_engine_cloud.glb" id="7"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/WeatherEngine/WeatherEngineVisuals.cs" id="visuals"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(5, 3.4, 5)
@@ -49,8 +51,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 [node name="CloudPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -0.3)
 
+[node name="Cloud" parent="OperationalVisuals/CloudPoint" instance=ExtResource("7")]
+visible = false
+
 [node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.8)
+
+[node name="WeatherEngineVisuals" type="Node" parent="." node_paths=PackedStringArray("_fan", "_cloud", "_now", "_back", "_worse")]
+script = ExtResource("visuals")
+_fan = NodePath("../OperationalVisuals/Fan")
+_cloud = NodePath("../OperationalVisuals/CloudPoint/Cloud")
+_now = NodePath("../OperationalVisuals/LeverNow")
+_back = NodePath("../OperationalVisuals/LeverBack")
+_worse = NodePath("../OperationalVisuals/LeverWorse")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(5.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.7)

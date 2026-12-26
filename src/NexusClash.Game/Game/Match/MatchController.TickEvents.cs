@@ -216,7 +216,7 @@ public sealed partial class MatchController
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
                 break;
-            case TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained:
+            case TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or LeverPulled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained:
                 ResearchNews?.Invoke(tickEvent);
                 break;
             case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn:

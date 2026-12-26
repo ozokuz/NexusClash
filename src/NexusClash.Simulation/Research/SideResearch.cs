@@ -10,6 +10,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
 {
     private ulong _known;
     private ulong _heard;
+    private bool _isHarmedByStorm;
 
     /// <summary>Seat by Seat.</summary>
     private readonly ulong[] _seen = new ulong[SideIds.All.Count];
@@ -50,6 +51,9 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     /// <summary>What it knows of masters; null while it doesn't.</summary>
     public MasterWorks? Masters { get; private set; }
+
+    /// <summary>True once the Storm that is on has damaged a building of its own.</summary>
+    public bool IsHarmedByStorm { get => _isHarmedByStorm; set => _isHarmedByStorm = value; }
 
     /// <summary>What was last worked out of what the match shows it, and from which facts. No part of the state: it follows from the match.</summary>
     public (int Facts, TechnologySet Shown)? Shown { get; set; }
@@ -107,6 +111,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
     {
         walker.Walk(ref _known);
         walker.Walk(ref _heard);
+        walker.Walk(ref _isHarmedByStorm);
         for (int seat = 0; seat < _seen.Length; seat++)
         {
             walker.Walk(ref _seen[seat]);

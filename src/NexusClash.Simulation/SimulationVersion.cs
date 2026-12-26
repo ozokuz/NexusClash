@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 137;
+    public const int Current = 138;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -135,5 +135,6 @@ public static class SimulationVersion
         "135: ten technologies of Survival, Exploration and Statecraft: rations, cellars, catchers and Lee Walls for the Storm, camps, buried Deposits, contracts between Sides, a border, fighters with a post, and a levy of Workers (#190)",
         "136: papers and samples are Goods that teach: a Great Study Hall, an Observatory, a Field Laboratory that two carry to strange places, a Testing Range and an Archive Vault, papers that are copied, traded and stolen, and rivals who know a technology by name once they saw it used (#191)",
         "137: seven technologies of Industry and Logistics: charges that blow up rocks, buildings after patterns whose faults stop the whole type, a Master's workshop, a furnace that may never go cold, and hoists, balloons and pipes that carry Goods without a road (#192)",
+        "138: a Weather Engine brings the next Storm on, holds it back or makes it worse in one half of the Map, and a Great Dome on posts keeps every Storm off what stands under it, and stormweed grows only in a Storm, is ripe when it ends and rots soon after, and Units at zero health lie wounded until a Worker has carried them to a bed (#192)",
     ];
 }

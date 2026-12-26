@@ -223,6 +223,12 @@ public enum UnitActivityKind
     /// <summary>Emptying a catcher in a Storm, or on its way to it.</summary>
     EmptyingCatcher = 223,
 
+    /// <summary>On its way to somebody wounded, or beside one and without a free bed to carry it to.</summary>
+    FetchingWounded = 220,
+
+    /// <summary>Carries somebody wounded to a bed.</summary>
+    CarryingWounded = 224,
+
     /// <summary>Stands about after a long shift, as long as that was.</summary>
     Resting = 170,
 

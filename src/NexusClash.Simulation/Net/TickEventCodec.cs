@@ -72,6 +72,7 @@ public static class TickEventCodec
         TestHeard = 111,
         KnowledgeGained = 112,
         RockBlownUp = 114,
+        LeverPulled = 115,
         NetworkBurnedOut = 98,
     }
 
@@ -222,6 +223,10 @@ public static class TickEventCodec
                 break;
             case LevyCalled levy:
                 writer.Write(levy.Count);
+                break;
+            case LeverPulled pulled:
+                writer.Write(pulled.Engine);
+                writer.Write((byte)pulled.Lever);
                 break;
             case BorderCrossed crossed:
                 writer.Write((byte)crossed.By);
@@ -416,6 +421,7 @@ public static class TickEventCodec
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
             Kind.LevyCalled => new LevyCalled(tick, side, position, reader.ReadInt32()),
             Kind.BorderCrossed => new BorderCrossed(tick, side, position, reader.ReadSide(), reader.ReadBool(), reader.ReadBool()),
+            Kind.LeverPulled => new LeverPulled(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<Weather.WeatherLever>()),
             Kind.GroundStruck => new GroundStruck(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.KnowledgeGained => new KnowledgeGained(tick, side, position, reader.ReadEnum<KnowledgeSource>(), reader.ReadBool() ? reader.ReadDefinitionId() : null, reader.ReadInt32()),
             Kind.TestHeard => new TestHeard(tick, side, position, reader.ReadEntityId(), reader.ReadBool() ? reader.ReadDefinitionId() : null),
@@ -487,6 +493,7 @@ public static class TickEventCodec
         GroundStruck => Kind.GroundStruck,
         KnowledgeGained => Kind.KnowledgeGained,
         TestHeard => Kind.TestHeard,
+        LeverPulled => Kind.LeverPulled,
         PitFellIn => Kind.PitFellIn,
         RockBlownUp => Kind.RockBlownUp,
         DriveInDanger => Kind.DriveInDanger,

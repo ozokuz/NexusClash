@@ -65,6 +65,9 @@ public sealed record MatchView(
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 
+    /// <summary>Those who lie wounded or are carried, as far as the viewer sees them; its own Team's always.</summary>
+    public ValueList<WoundedView> Wounded { get; init; } = [];
+
     /// <summary>The border of each Side that has marked one, in Seat order.</summary>
     public ValueList<BorderView> Borders { get; init; } = [];
 

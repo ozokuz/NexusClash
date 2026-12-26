@@ -15,6 +15,9 @@ public sealed record KnowHowRecord
     public FurnaceRecord? Furnace { get; init; }
     public RockChargeRecord? RockCharge { get; init; }
     public LinkRecord? Link { get; init; }
+    public WeatherEngineRecord? Engine { get; init; }
+    public RoofRecord? Roof { get; init; }
+    public CropRecord? Crop { get; init; }
 
     /// <summary>How many fighters can have a post there (<see cref="PostFighters"/>); 0 for any other building.</summary>
     public int PostPlaces { get; init; }
@@ -55,6 +58,29 @@ public sealed record RockChargeRecord(float Reach, float LargestRock, GoodAmount
 /// <param name="Reach">How far apart two of them can stand with a line between them, in metres.</param>
 /// <param name="QuietSeconds">For how long after a warning the same rival causes no other.</param>
 public sealed record BorderRecord(float Reach, int QuietSeconds);
+
+/// <summary>
+/// A machine that meddles with the next Storm, for everybody (<see cref="Weather.WeatherLever"/>). A Side pulls one lever for each Storm, before it breaks, and the machine needs all its power for that.
+/// </summary>
+/// <param name="DelaySeconds">How much later a Storm comes that is held back.</param>
+/// <param name="WorsePercent">How much stronger it is in the half of the Map that somebody chose.</param>
+public sealed record WeatherEngineRecord(int DelaySeconds, int WorsePercent);
+
+/// <summary>
+/// A roof of glass on posts: it stands over whatever is there, so people, roads and other buildings have the ground under it, and no other roof does. What it covers is its
+/// <see cref="BuildingRecord.Covers"/>; that takes work, so it lasts while the building has all its power and its glass is whole.
+/// </summary>
+/// <param name="WholeFromPercent">How many of its HP it needs for whole glass, in percent. Below that it covers nothing until somebody mends it.</param>
+public sealed record RoofRecord(int WholeFromPercent);
+
+/// <summary>
+/// A field of something that grows only while a Storm is on, and only where the Storm gets to it. All of it is ripe when the Storm is over: it lies in the building's Out-tray, where
+/// anybody can fetch it, and rots there. It comes up again by itself with the next Storm.
+/// </summary>
+/// <param name="Good">What it bears.</param>
+/// <param name="Yield">How much of it after a whole Storm; after part of one it is less.</param>
+/// <param name="KeepsSeconds">How long the ripe crop lies there before it rots. What reached a store by then keeps.</param>
+public sealed record CropRecord(DefinitionId Good, int Yield, int KeepsSeconds);
 
 /// <summary>
 /// A catcher keeps some of what a Storm brings: the power of Lightning and Flares, or a Good out of rain. It keeps no more than fits, and only as long as the Storm lasts. Before that somebody

@@ -178,7 +178,7 @@ public sealed partial class Match
     {
         foreach (BuildingState building in _buildings)
         {
-            if (building is { IsAlive: true, IsUnderConstruction: true } && IsOnFootprint(unit, SiteArea.Of(building, 0f)))
+            if (building is { IsAlive: true, IsUnderConstruction: true, IsSolid: true } && IsOnFootprint(unit, SiteArea.Of(building, 0f)))
             {
                 return true;
             }

@@ -260,17 +260,28 @@ public sealed partial class Match
     {
         DealDamage(building.Id, SimMath.Max(1, harm), EntityId.None);
         NoteDeed(building.Side, DeedKind.HaveBuildingDamaged, of: ByStorm, what: building.Id.Value);
+        if (ResearchOf(building.Side) is SideResearch research)
+        {
+            research.IsHarmedByStorm = true;
+        }
+
         NoteDeed(building.Side, building.IsAlive ? DeedKind.HaveBuildingHitByStorm : DeedKind.LoseBuildingToStorm, what: building.Id.Value);
     }
 
-    /// <summary>The Storm that is on ends for <paramref name="side"/>.</summary>
-    private void EndStormOfDeeds(SideId side)
+    /// <summary>The Storm that is on ends for <paramref name="side"/>, of whose people it caught so many in the open.</summary>
+    private void EndStormOfDeeds(SideId side, int caught)
     {
         if (ResearchOf(side) is not SideResearch research)
         {
             return;
         }
 
+        if (caught == 0 && !research.IsHarmedByStorm && !IsOutOfPlay(side) && UnitCountOf(side) > 0)
+        {
+            NoteDeed(side, DeedKind.PassStormUnharmed);
+        }
+
+        research.IsHarmedByStorm = false;
         for (int number = 0; number < research.Deeds.Length; number++)
         {
             if (research.CounterOf(number) is DeedCounter counter)

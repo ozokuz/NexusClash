@@ -61,7 +61,7 @@ public sealed partial class Match
         {
             _tickEvents.Add(new NetworkBurnedOut(_tick, weakest.Side, weakest.Position, weakest.Id));
             AddStrangePlace(StrangePlaceKind.BurntNetwork, weakest.Position);
-            HarmByStorm(weakest, (int)((long)weakest.MaxHp * surge.Harm * StormStrength / 10_000L));
+            HarmByStorm(weakest, (int)((long)weakest.MaxHp * surge.Harm * StormStrengthAt(weakest.Position) / 10_000L));
             if (weakest.IsAlive)
             {
                 weakest.Conditions.Break();

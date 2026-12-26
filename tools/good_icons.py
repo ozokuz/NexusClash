@@ -519,6 +519,21 @@ def sample() -> list[Shape]:
     ]
 
 
+def stormweed() -> list[Shape]:
+    # Dark blades with a pod that glows, under a drop of rain.
+    dark, light, pod = hex_color("#3d3566"), hex_color("#7d6fc4"), hex_color("#c9f06a")
+    s: list[Shape] = []
+    for tip, foot in ((2.4, 8.4), (17.6, 11.6), (6.2, 9.2), (14.0, 10.8)):
+        color = dark if tip in (2.4, 17.6) else light
+        top = 9.4 if tip in (2.4, 17.6) else 4.6
+        s.append(polygon(color, tip, top, foot + 1.7, 14.0, foot + 0.9, 19.2, foot - 0.9, 19.2))
+    s += line(light, 1.4, 10.0, 19.0, 10.0, 7.6)
+    s += [Ellipse(10.0, 6.4, 3.0, 3.6, pod), Ellipse(9.2, 5.2, 1.0, 1.3, hex_color("#f3ffd0"))]
+    s.append(Ellipse(4.6, 13.4, 1.7, 2.0, pod))
+    s.append(Ellipse(15.6, 13.8, 1.7, 2.0, pod))
+    return s
+
+
 GOOD_SHAPES: dict[str, Callable[[], list[Shape]]] = {
     good.__name__: good
     for good in (
@@ -560,5 +575,6 @@ GOOD_SHAPES: dict[str, Callable[[], list[Shape]]] = {
         maintenance_kits,
         paper,
         sample,
+        stormweed,
     )
 }

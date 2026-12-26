@@ -31,6 +31,10 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/cliff_hoists.tres" id="cliff_hoists"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/cargo_balloons.tres" id="cargo_balloons"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/buried_pipes.tres" id="buried_pipes"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/stretcher_teams.tres" id="stretcher_teams"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/storm_harvest.tres" id="storm_harvest"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/weather_engine.tres" id="weather_engine"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/great_dome.tres" id="great_dome"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 [ext_resource type="Script" path="res://Game/Research/SampleDefinition.cs" id="sample"]
 
@@ -48,7 +52,7 @@ Room = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("blasting_powder"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("standard_patterns"), ExtResource("rough_tracks"), ExtResource("cliff_hoists"), ExtResource("cargo_balloons"), ExtResource("buried_pipes"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("ration_cards"), ExtResource("common_store"), ExtResource("everburning_furnace"), ExtResource("rush_order"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts"), ExtResource("master_works"), ExtResource("border_stones"), ExtResource("standing_army"), ExtResource("citizen_levy"), ExtResource("read_the_edge"), ExtResource("careful_hands"), ExtResource("crowbars")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("blasting_powder"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("standard_patterns"), ExtResource("rough_tracks"), ExtResource("cliff_hoists"), ExtResource("cargo_balloons"), ExtResource("buried_pipes"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("ration_cards"), ExtResource("common_store"), ExtResource("everburning_furnace"), ExtResource("rush_order"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts"), ExtResource("master_works"), ExtResource("border_stones"), ExtResource("standing_army"), ExtResource("citizen_levy"), ExtResource("read_the_edge"), ExtResource("careful_hands"), ExtResource("crowbars"), ExtResource("stretcher_teams"), ExtResource("storm_harvest"), ExtResource("weather_engine"), ExtResource("great_dome")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

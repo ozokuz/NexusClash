@@ -33,6 +33,9 @@ public sealed class KnowHowState
     private int _digs;
     private int _posted;
     private bool _wasAttacked;
+    private int _secondsGrown;
+    private int _ticksRipe;
+    private bool _isRotten;
     private bool _isCopy;
     private int _faultAt;
     private bool _isMasters;
@@ -152,6 +155,15 @@ public sealed class KnowHowState
     /// <summary>Whether a master worked there in the last tick, by which its trays are sized.</summary>
     internal bool MastersNow { get => _mastersNow; set => _mastersNow = value; }
 
+    /// <summary>For how many seconds of the Storm that is on a field has grown.</summary>
+    internal int SecondsGrown { get => _secondsGrown; set => _secondsGrown = value; }
+
+    /// <summary>For how long what lies ripe in a field still keeps, in ticks.</summary>
+    internal int TicksRipe { get => _ticksRipe; set => _ticksRipe = value; }
+
+    /// <summary>True for a field in which something rotted, until the next Storm.</summary>
+    internal bool IsRotten { get => _isRotten; set => _isRotten = value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -189,6 +201,9 @@ public sealed class KnowHowState
         walker.Walk(ref _digs);
         walker.Walk(ref _posted);
         walker.Walk(ref _wasAttacked);
+        walker.Walk(ref _secondsGrown);
+        walker.Walk(ref _ticksRipe);
+        walker.Walk(ref _isRotten);
         walker.Walk(ref _isCopy);
         walker.Walk(ref _faultAt);
         walker.Walk(ref _isMasters);

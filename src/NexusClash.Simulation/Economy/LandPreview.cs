@@ -40,7 +40,7 @@ public static class LandPreview
             return null;
         }
 
-        WalkingGround ground = GroundOf(settings, SolidsOf(view, settings).Append(building));
+        WalkingGround ground = GroundOf(settings, SolidsOf(view, definitions, settings).Append(building));
         int[] ways = ground.DistancesFrom(StoresOf(view, definitions, side));
         Credits full = freight.CostOf(ground.WayFrom(ways, building));
         Credits usual = new(full.Hundredths * SideCards.CostPerMilleOf(view, definitions.ModeOrDefault(settings.Mode).Economy, side, LoweredCost.Freight) / 1000);
@@ -64,7 +64,7 @@ public static class LandPreview
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
-        WalkingGround ground = GroundOf(settings, SolidsOf(view, settings));
+        WalkingGround ground = GroundOf(settings, SolidsOf(view, definitions, settings));
         int own = 0;
         int others = 0;
         foreach (IGrouping<SideId, BuildingView> each in view.Buildings.Where(building => building.Side != SideId.Neutral).GroupBy(building => building.Side))
@@ -116,8 +116,8 @@ public static class LandPreview
             }
         }
 
-        if (definitions.ModeOrDefault(settings.Mode).Economy != null && purpose != PlacementPurpose.Cell
-            && !GroundOf(settings, SolidsOf(view, settings)).KeepsWaysOpen(place, [.. view.Buildings.Where(each => definitions.GetBuilding(each.Definition).IsHq).Select(FootprintOf)]))
+        if (definitions.ModeOrDefault(settings.Mode).Economy != null && purpose != PlacementPurpose.Cell && !Match.IsRoof(record)
+            && !GroundOf(settings, SolidsOf(view, definitions, settings)).KeepsWaysOpen(place, [.. view.Buildings.Where(each => definitions.GetBuilding(each.Definition).IsHq).Select(FootprintOf)]))
         {
             return PlacementRejection.ClosesLastWay;
         }
@@ -139,9 +139,9 @@ public static class LandPreview
     private static WalkingGround GroundOf(MatchStartSettings settings, IEnumerable<NavFootprint> solids) =>
         new(new GroundCorners(BuildGrid.For(settings), settings.Map?.Terrain), solids);
 
-    private static IEnumerable<NavFootprint> SolidsOf(MatchView view, MatchStartSettings settings)
+    private static IEnumerable<NavFootprint> SolidsOf(MatchView view, MatchDefinitions definitions, MatchStartSettings settings)
     {
-        IEnumerable<NavFootprint> solids = view.Buildings.Select(FootprintOf)
+        IEnumerable<NavFootprint> solids = view.Buildings.Where(building => !Match.IsRoof(definitions.GetBuilding(building.Definition))).Select(FootprintOf)
             .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, settings.DepositFootprint)));
         return view.Market?.Exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }

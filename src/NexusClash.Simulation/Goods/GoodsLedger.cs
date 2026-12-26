@@ -55,6 +55,12 @@ internal enum GoodsFlow
 
     /// <summary>What a Testing Range has tried until it broke.</summary>
     Tested = 16,
+
+    /// <summary>It grew in a field.</summary>
+    Grown = 17,
+
+    /// <summary>It was ripe, and nobody brought it in before it rotted.</summary>
+    Rotted = 18,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>
@@ -84,7 +90,7 @@ internal sealed class GoodsLedger(int goodCount, int firstPaper, bool hasResearc
         long expected = 0;
         for (int flow = 0; flow < _flows; flow++)
         {
-            expected += (GoodsFlow)flow is GoodsFlow.Deposited or GoodsFlow.Gathered or GoodsFlow.Written or GoodsFlow.Found ? _amounts[flow, good] : -_amounts[flow, good];
+            expected += (GoodsFlow)flow is GoodsFlow.Deposited or GoodsFlow.Gathered or GoodsFlow.Written or GoodsFlow.Found or GoodsFlow.Grown ? _amounts[flow, good] : -_amounts[flow, good];
         }
 
         return expected;

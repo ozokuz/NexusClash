@@ -210,6 +210,8 @@ public sealed partial class Match
             MatchOrderKind.NameMaster => OrderOutcome.Of(tag, order.Kind, NameMaster(issuer, order)),
             MatchOrderKind.Rush => OrderOutcome.Of(tag, order.Kind, StartRush(issuer, order)),
             MatchOrderKind.EmptyCatcher => SubmitEmptyCatcher(issuer, order, tag),
+            MatchOrderKind.FetchWounded => SubmitFetchWounded(issuer, order, tag),
+            MatchOrderKind.PullLever => OrderOutcome.Of(tag, order.Kind, PullLever(issuer, order)),
             MatchOrderKind.CallLevy => OrderOutcome.Of(tag, order.Kind, CallLevy(issuer)),
             MatchOrderKind.TakePost or MatchOrderKind.LeavePost => SubmitPostOrder(issuer, order, tag),
             MatchOrderKind.DigUp => OrderOutcome.Of(tag, order.Kind, DigUp(issuer, order)),
