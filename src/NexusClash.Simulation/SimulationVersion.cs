@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 134;
+    public const int Current = 135;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -132,5 +132,6 @@ public static class SimulationVersion
         "132: a Match mode may have research: the crew of a Study Hall turns time and Goods into Knowledge of one technology after another, which changes numbers the rules use or opens what a Side may build (#188)",
         "133: Breakthroughs, Hearsay and what is two Tiers old make technologies cheaper, and a fork closes its other way (#189)",
         "134: ten technologies of Industry and Logistics: crews shared by two workshops, pits over used-up Deposits, wheels and boilers that drive what is beside them, Waystations, Tracks, convoys, Workers who carry along, a Common Store and the Rush Order (#190)",
+        "135: ten technologies of Survival, Exploration and Statecraft: rations, cellars, catchers and Lee Walls for the Storm, camps, buried Deposits, contracts between Sides, a border, fighters with a post, and a levy of Workers (#190)",
     ];
 }

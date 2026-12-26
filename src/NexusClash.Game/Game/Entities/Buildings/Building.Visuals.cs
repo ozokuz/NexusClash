@@ -52,6 +52,9 @@ public sealed partial class Building
     /// <summary>The signs before it; null while it never had any.</summary>
     public WorkSigns? WorkSigns { get; private set; }
 
+    /// <summary>The hatch of the cellar under it; null while it never had one.</summary>
+    public StormCellar.CellarVisuals? Cellar { get; private set; }
+
     /// <summary>Its lamps, its smoke and its shade; null where it has no part in a network.</summary>
     public BuildingPowerVisuals? PowerVisuals { get; private set; }
 
@@ -155,10 +158,16 @@ public sealed partial class Building
 
     private void ShowSigns(KnowHowView? shown)
     {
-        if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null })
+        if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null } or { HasSign: true })
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
-            WorkSigns.Show(shown);
+            WorkSigns.Show(shown, shown?.Promised == null ? null : MatchController.FindFor(this)?.Config.Goods);
+        }
+
+        if (Cellar != null || shown is { CellarPlaces: > 0 })
+        {
+            Cellar ??= StormCellar.CellarVisuals.Create(this, _footprintSize);
+            Cellar.Show(shown);
         }
     }
 

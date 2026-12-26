@@ -22,7 +22,7 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
         CrewRecord? crew = match.CrewOf(building);
         int places = record.Crew != null && crew == null ? 0 : match.PlacesOf(building);
         int shelter = match.ShelterPlacesOf(building);
-        if (match.BedsIn(building) == 0 && ((places <= 0 && shelter <= 0) || (record.Crew != null && crew == null)))
+        if (match.BedsIn(building) == 0 && !building.KnowHow.HasCellar && ((places <= 0 && shelter <= 0) || (record.Crew != null && crew == null)))
         {
             return null;
         }

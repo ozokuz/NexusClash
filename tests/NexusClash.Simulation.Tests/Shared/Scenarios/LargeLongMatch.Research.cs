@@ -56,6 +56,7 @@ internal static partial class LargeLongMatch
         }
 
         ShareACrew(match, side);
+        AddSettlement(match, side, isEven);
         if (isEven)
         {
             foreach (CartLine line in match.Fleet!.Lines.Where(line => match.GetBuilding(line.From).Side == side))

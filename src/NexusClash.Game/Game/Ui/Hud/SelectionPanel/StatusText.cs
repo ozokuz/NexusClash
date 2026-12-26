@@ -43,6 +43,7 @@ public static class StatusText
             UnitActivityKind.PullingCart => "Pulling a Cart",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
+            UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
@@ -176,6 +177,7 @@ public static class StatusText
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
             (UnitConditionFlags.Seized, "Seized: standing still"),
+            (UnitConditionFlags.Posted, "Has a post: eats for two and can't Retrain"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;

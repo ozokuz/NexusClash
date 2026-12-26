@@ -1,6 +1,8 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -31,6 +33,18 @@ public sealed partial class Match
         {
             TickPost(building, shelf);
         }
+
+        if (record.KnowHow?.Catcher is CatcherRecord catcher)
+        {
+            TickCatcher(building, catcher);
+        }
+
+        if (record.KnowHow?.Sounder is SounderRecord sounder)
+        {
+            TickSounder(building, sounder);
+        }
+
+        TickCellar(building);
     }
 
     private void WalkKnowHow(IStateWalker walker)
@@ -44,6 +58,15 @@ public sealed partial class Match
         {
             building.KnowHow.Walk(walker);
         }
+
+        foreach (UnitState unit in EveryUnit())
+        {
+            unit.WalkPost(walker);
+        }
+
+        WalkCustoms(walker);
+        SideWeather.WalkIds(walker, _sentOut);
+        SideWeather.WalkIds(walker, _dugOpen);
 
         foreach (RushState rush in _rushes)
         {

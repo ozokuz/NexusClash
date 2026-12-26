@@ -4,7 +4,7 @@ using NexusClash.Simulation.Power;
 namespace NexusClash.Simulation.Views;
 
 /// <summary>What everyone who sees a building sees of the ways of working that research opened. A building without any of them has none.</summary>
-public sealed record KnowHowView
+public sealed partial record KnowHowView
 {
     /// <summary>The building it shares one crew with; none when it has its own. The same sign hangs at both.</summary>
     public EntityId Partner { get; init; }

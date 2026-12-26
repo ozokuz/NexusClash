@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -156,8 +157,9 @@ public sealed partial class Match
                 _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count, couldHarm));
             }
 
+            NoteDeed(side, DeedKind.StayInTheOpen, EveryUnit().Count(unit => unit.IsAlive && own.Caught.Contains(unit.Id)));
             EndStormOfDeeds(side);
-            SoundAllClear(side, own);
+            SoundAllClear(side, own, isStormOver: true);
             EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();
         }

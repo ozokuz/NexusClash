@@ -64,7 +64,7 @@ public enum DeedKind
     /// <summary>Those who eat found nothing to eat.</summary>
     RunOutOfFood = 18,
 
-    /// <summary>A Side that lives on power had none anywhere.</summary>
+    /// <summary>The battery of one of its Units ran flat (different: the Unit).</summary>
     RunOutOfPower = 19,
 
     /// <summary>It lost a Unit, however that happened.</summary>
@@ -88,7 +88,7 @@ public enum DeedKind
     /// <summary>It emptied something that catches what a Storm brings.</summary>
     EmptyCatcher = 26,
 
-    /// <summary>A Unit is in the open, every second (one of: the Unit).</summary>
+    /// <summary>A Storm ended that had caught Units in the open: how many of them still live.</summary>
     StayInTheOpen = 27,
 
     /// <summary>It found a Deposit that lies nearer to an enemy's first HQ than to its own.</summary>

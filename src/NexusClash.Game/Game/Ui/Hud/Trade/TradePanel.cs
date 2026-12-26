@@ -35,6 +35,7 @@ public sealed partial class TradePanel : PanelContainer
     [Export] private TradeItemRow _asks = null!;
     [Export] private Label _timesLabel = null!;
     [Export] private UiButton _riskButton = null!;
+    [Export] private UiButton _promiseButton = null!;
     [Export] private Label _plan = null!;
     [Export] private UiButton _offerButton = null!;
     [Export] private Container _rowsRoot = null!;
@@ -49,6 +50,7 @@ public sealed partial class TradePanel : PanelContainer
     private SideId? _partner;
     private OfferRisk _risk = OfferRisk.Sender;
     private int _times = 1;
+    private bool _isPromise;
     private bool _isOpen;
     private SideId[] _tabs = [];
 
@@ -60,6 +62,7 @@ public sealed partial class TradePanel : PanelContainer
     public TradeItemRow Asks => _asks;
     public UiButton OfferButton => _offerButton;
     public UiButton MuteButton => _muteButton;
+    public UiButton PromiseButton => _promiseButton;
     public string PlanText => _plan.Text;
     public string AboutText => _about.Text;
     public IReadOnlyList<UiButton> Tabs => [.. _partners.Where(tab => tab.Visible)];
@@ -90,6 +93,12 @@ public sealed partial class TradePanel : PanelContainer
             Title = "Who bears a loss",
             Body = "Carts can be raided on the way. Click to say who bears that: whoever sends the Goods, and sends them again, or whoever was to get them. The other reads it before it says yes.",
         });
+        UiKit.AddTooltip(_promiseButton, () => new TooltipContent
+        {
+            Title = "Promise it before the Storm",
+            Body = $"You get {Offers?.AdvancePercent ?? 0}% of what you ask for at once, and needn't have your Goods yet. They have to be there before the next Storm breaks. If they aren't, that Side pays you nothing in advance until you have kept as many deals with it as you broke.",
+            Warning = Partner is { Distrusts: true } ? "It pays you nothing in advance: you broke your word" : null,
+        });
         UiKit.AddTooltip(_muteButton, () => Partner is { IsMuted: true }
             ? new TooltipContent { Title = "Hear its offers again", Body = "It can make you offers again." }
             : new TooltipContent { Title = "Take no offers from it", Body = "It can't make you any offers. Yours still reach it, and deals that run go on." });
@@ -97,7 +106,7 @@ public sealed partial class TradePanel : PanelContainer
 
     public void Bind(MatchController? match)
     {
-        (_match, _partner, _isOpen, _times) = (match, null, false, 1);
+        (_match, _partner, _isOpen, _times, _isPromise) = (match, null, false, 1, false);
         Refresh();
     }
 
@@ -180,6 +189,10 @@ public sealed partial class TradePanel : PanelContainer
         OfferTerms terms = Terms(partner.Side);
         UiKit.SetText(_timesLabel, terms.Times == 1 ? "Once" : $"{terms.Times} times");
         _riskButton.Text = _risk == OfferRisk.Sender ? "Loss: whoever sends" : "Loss: whoever gets";
+        UiKit.SetActive(_promiseButton, offers.AdvancePercent > 0);
+        _promiseButton.Text = "Half now, the Goods before the Storm";
+        _promiseButton.ThemeTypeVariation = _isPromise ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        _promiseButton.Interactable = !partner.Distrusts;
         UiKit.SetText(_plan, PlanOf(terms, partner, offers));
         _offerButton.Interactable = terms.Gives.Count + terms.Asks.Count > 0;
         _offerButton.Text = $"Offer it to {SideNames.Of(partner.Side)}";
@@ -196,6 +209,13 @@ public sealed partial class TradePanel : PanelContainer
     public void OnRiskPressed()
     {
         _risk = _risk == OfferRisk.Sender ? OfferRisk.Receiver : OfferRisk.Sender;
+        Refresh();
+    }
+
+    /// <summary>Connected in trade_panel.tscn.</summary>
+    public void OnPromisePressed()
+    {
+        _isPromise = !_isPromise;
         Refresh();
     }
 
@@ -220,12 +240,13 @@ public sealed partial class TradePanel : PanelContainer
     /// <summary>Connected in trade_panel.tscn.</summary>
     public void OnClosePressed() => Close();
 
-    /// <summary>What is put together. Places are given once, so then the count doesn't matter.</summary>
+    /// <summary>What is put together. Places are given once and a promise is for one time, so then the count doesn't matter.</summary>
     private OfferTerms Terms(SideId to)
     {
         ValueList<OfferItem> gives = _gives.Items;
         ValueList<OfferItem> asks = _asks.Items;
-        return new OfferTerms(to, gives, asks, OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0 ? 1 : _times, _risk);
+        bool isPromise = _isPromise && Offers is { AdvancePercent: > 0 } && Partner is { Distrusts: false } && OfferTerms.GoodOf(gives) != null && OfferTerms.GoodOf(asks) != null;
+        return new OfferTerms(to, gives, asks, isPromise || OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0 ? 1 : _times, _risk) { IsPromise = isPromise };
     }
 
     private string PlanOf(OfferTerms terms, PartnerView partner, OffersView offers)

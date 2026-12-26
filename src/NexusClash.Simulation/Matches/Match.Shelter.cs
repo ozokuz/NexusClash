@@ -22,11 +22,13 @@ public sealed partial class Match
 
     /// <summary>How many people <paramref name="building"/> keeps safe in a Storm besides its crew; 0 where there is no Weather cycle.</summary>
     internal int ShelterPlacesOf(BuildingState building) =>
-        _weather == null || building.Side == SideId.Neutral ? 0
-            : Definitions.GetBuilding(building.Definition) is { Shelter: ShelterRecord shelter } ? (building.Works.IsBigger ? SimMath.Max(shelter.Places, shelter.BiggerPlaces) : shelter.Places)
-            : HomeUpgradeOf(building) is { ShelterPlaces: > 0 } home ? home.ShelterPlaces
-            : IsHq(building) ? Mode.Weather!.HqPlaces
-            : 0;
+        _weather == null || building.Side == SideId.Neutral ? 0 : PlacesUpstairs(building) + (building.KnowHow.HasCellar ? building.KnowHow.CellarPlaces : 0);
+
+    private int PlacesUpstairs(BuildingState building) =>
+        Definitions.GetBuilding(building.Definition) is { Shelter: ShelterRecord shelter } ? (building.Works.IsBigger ? SimMath.Max(shelter.Places, shelter.BiggerPlaces) : shelter.Places)
+        : HomeUpgradeOf(building) is { ShelterPlaces: > 0 } home ? home.ShelterPlaces
+        : IsHq(building) ? Mode.Weather!.HqPlaces
+        : 0;
 
     /// <summary>
     /// How many more people of <paramref name="side"/> could go into <paramref name="building"/> now: nobody into one that is closed, burning down or not
@@ -104,7 +106,7 @@ public sealed partial class Match
         }
         else
         {
-            SoundAllClear(side, own!);
+            SoundAllClear(side, own!, isStormOver: false);
         }
 
         return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1);
@@ -335,8 +337,8 @@ public sealed partial class Match
         return called;
     }
 
-    /// <summary>The bell is off: everyone comes out and goes back to what they did. The hurt stay behind where there are beds for them.</summary>
-    private void SoundAllClear(SideId side, SideWeather own)
+    /// <summary>The bell is off: everyone comes out and goes back to what they did, but for those under a hatch that opens only when the Storm is over. The hurt stay behind where there are beds for them.</summary>
+    private void SoundAllClear(SideId side, SideWeather own, bool isStormOver)
     {
         own.IsBellOn = false;
         own.WithoutPlace.Clear();
@@ -344,7 +346,7 @@ public sealed partial class Match
         NoteGuestsLeave(side);
         foreach (UnitState unit in new List<UnitState>(_unitsInside))
         {
-            if (unit.Side == side && unit.IsAlive && unit.Refuge != null)
+            if (unit.Side == side && unit.IsAlive && unit.Refuge != null && (isStormOver || !IsShutIn(unit)))
             {
                 if (unit.Hurt is HurtState hurt && HasBedFor(unit, _buildingsById[unit.Inside]))
                 {
@@ -392,15 +394,21 @@ public sealed partial class Match
     /// </summary>
     private OrderOutcome ApplyToThoseInside(SideId side, MatchOrder order, OrderTag tag)
     {
+        order = order is { Kind: MatchOrderKind.EmptyCatcher, Units.Count: 0 } ? WithNearestHand(side, order) : order;
         if (order.Units.Count == 0 || order.Kind == MatchOrderKind.ReleaseCrew || (Mode.Hurt == null && WeatherOf(side) == null))
         {
             return ValidateAndApply(side, order, tag);
         }
 
+        if (order.Units.All(id => _unitsInside.Find(unit => unit.Id == id) is UnitState inside && inside.Side == side && IsShutIn(inside)))
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.HatchShut, order.Units.Count);
+        }
+
         List<(UnitState Unit, RefugeState? Refuge, EntityId Building)> called = [];
         foreach (EntityId id in order.Units)
         {
-            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !inside.IsOfCrew)
+            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !inside.IsOfCrew && !IsShutIn(inside))
             {
                 called.Add((inside, inside.Refuge, inside.Inside));
                 LeaveBuilding(inside, _buildingsById[inside.Inside]);

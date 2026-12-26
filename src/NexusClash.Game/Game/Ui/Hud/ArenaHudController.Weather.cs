@@ -7,7 +7,7 @@ using NexusClash.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>The Weather in the HUD: the ring and the board, the sound of the bell and of the all-clear, and the places on the Minimap where a Shelter was broken open and where a Watchtower saw enemies.</summary>
+/// <summary>The Weather in the HUD: the ring and the board, the sound of the bell and of the all-clear, and the places on the Minimap where a Shelter was broken open where a Watchtower saw enemies and where somebody strikes the ground.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private WeatherPanel _weather = null!;
@@ -22,6 +22,7 @@ public sealed partial class ArenaHudController
         {
             _weatherOf.WeatherNews -= HearWeather;
             _weatherOf.EnemySightedSeen -= MarkSighting;
+            _weatherOf.ResearchNews -= MarkStrike;
         }
 
         _weatherOf = match;
@@ -30,11 +31,21 @@ public sealed partial class ArenaHudController
         {
             match.WeatherNews += HearWeather;
             match.EnemySightedSeen += MarkSighting;
+            match.ResearchNews += MarkStrike;
         }
     }
 
     /// <summary>The arrow says which way they go.</summary>
     private void MarkSighting(EnemySighted sighted) => _minimapView.Ping(sighted.Position.ToGodot(), Vector3.Back.Rotated(Vector3.Up, sighted.Yaw));
+
+    /// <summary>Everybody hears where somebody strikes the ground, more or less, and a Side where its border is crossed.</summary>
+    private void MarkStrike(TickEvent news)
+    {
+        if (news is GroundStruck or BorderCrossed)
+        {
+            _minimapView.Ping(news.Position.ToGodot());
+        }
+    }
 
     private void HearWeather(TickEvent news)
     {

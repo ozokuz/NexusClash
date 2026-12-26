@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormCatchers/storm_pole.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormCatchers/storm_pole_full.glb" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/StormCatchers/CatcherVisuals.cs" id="visuals"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(2, 3, 2)
@@ -30,6 +31,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.25)
 
 [node name="StrikePoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+
+[node name="CatcherVisuals" type="Node" parent="." node_paths=PackedStringArray("_full")]
+script = ExtResource("visuals")
+_full = NodePath("../OperationalVisuals/Full")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.2)

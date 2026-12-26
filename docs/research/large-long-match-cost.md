@@ -421,3 +421,7 @@ four Waystations, a Common Store, convoys or Workers who carry along, and one Ru
 
 So it costs 0.25 of its budget of 0.3, and less than half of that is the rules: the rest is that more buildings see and are walked around. The
 view of the match, which isn't part of a tick, takes 0.91 instead of 0.74.
+
+The rest of #190, Survival, Exploration and Statecraft, adds 38 more buildings (cellars, catchers, walls, camps, Sounding Lines and Border
+Stones) and fighters at posts to `long_4_research`; it isn't measured on the laptop yet. The scenario leaves the Citizen Levy out: while it lasts,
+two minutes a Weather cycle, all Workers at home are fighters.

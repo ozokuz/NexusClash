@@ -359,6 +359,27 @@ public enum MatchOrderKind : ushort
 
     /// <summary>For a while everybody who carries, pulls or has nothing to do serves building Target alone.</summary>
     Rush = 414,
+
+    /// <summary>The Side gives its people the rations of step Value.</summary>
+    ChooseRations = 415,
+
+    /// <summary>People dig a cellar under building Target.</summary>
+    DigCellar = 416,
+
+    /// <summary>Units go to catcher Target and empty it by hand; without any the nearest Worker with nothing to do goes (<see cref="Definitions.CatcherRecord"/>).</summary>
+    EmptyCatcher = 417,
+
+    /// <summary>The crew of building Target digs the buried Deposit open that it heard in square Value (<see cref="Matches.BuriedDeposit.Cell"/>).</summary>
+    DigUp = 418,
+
+    /// <summary>The Side calls its Workers to arms for a while.</summary>
+    CallLevy = 419,
+
+    /// <summary>Fighters have a post at building Target from now on; without any named the nearest with nothing to do has it.</summary>
+    TakePost = 420,
+
+    /// <summary>Fighters have no post any more: those named, or else the last one that got one at building Target.</summary>
+    LeavePost = 421,
 }
 
 /// <summary>

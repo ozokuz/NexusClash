@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BorderStone/border_stone.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BorderStone/BorderVisuals.cs" id="visuals"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/dark_lamp.tres" id="dark"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(1, 1.4, 1)
@@ -32,3 +34,8 @@ transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 1.5, 0.7, 0.06, 0)
 
 [node name="West" parent="SelectionOutline" index="3"]
 transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 1.5, -0.7, 0.06, 0)
+
+[node name="BorderVisuals" type="Node" parent="." node_paths=PackedStringArray("_model")]
+script = ExtResource("visuals")
+_model = NodePath("../OperationalVisuals/Model")
+_dark = ExtResource("dark")

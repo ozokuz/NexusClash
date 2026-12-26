@@ -97,6 +97,9 @@ public enum UnitConditionFlags : ulong
 
     /// <summary>It stopped for lack of care, not for its battery, and goes on once its Side does better.</summary>
     Seized = 1ul << 33,
+
+    /// <summary>It has a post at a building and comes back to it.</summary>
+    Posted = 1ul << 41,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>

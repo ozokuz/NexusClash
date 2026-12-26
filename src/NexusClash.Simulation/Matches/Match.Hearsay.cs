@@ -20,7 +20,7 @@ public sealed partial class Match
     /// </summary>
     private TechnologySet ShownBy(BuildingState building, ResearchTree tree)
     {
-        TechnologySet shown = tree.OpenersOf(building.Definition);
+        TechnologySet shown = tree.OpenersOf(building.Definition).Or(CustomsShownBy(building, tree));
         shown = building.KnowHow.PartnerOrNull != null ? shown.Or(tree.With<ShareCrews>()) : shown;
         return SecondsOfRush(building) != null ? shown.Or(tree.With<RushOrders>()) : shown;
     }

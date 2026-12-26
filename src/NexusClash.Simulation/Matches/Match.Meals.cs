@@ -49,7 +49,7 @@ public sealed partial class Match
             }
         }
 
-        return new FoodState(meals, eaters, (int)((long)meals * Mode.People!.MealSeconds / SimMath.Max(1, rate)), hungry);
+        return new FoodState(meals, eaters, (int)((long)meals * Mode.People!.MealSeconds * 1000 / RationsOf(side).UsePerMille / SimMath.Max(1, rate)), hungry);
     }
 
     /// <summary>True when <paramref name="side"/> has a meal in store, with <paramref name="isOpen"/> one that somebody could eat now; and for one that doesn't eat.</summary>
@@ -104,6 +104,7 @@ public sealed partial class Match
         foreach (UnitState unit in _unitsInside)
         {
             int ticks = IsOverworked(unit) && _buildingsById[unit.Inside].Works.HasWorked ? 2 : 1;
+            ticks = RationedTicks(unit.Side, ticks);
             if (FedBy(unit) is not (PackState pack, UpkeepRecord food))
             {
                 unit.TicksToMeal -= ticks;
@@ -116,7 +117,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _units)
         {
-            unit.TicksToMeal -= IsFed(unit) ? 0 : 1;
+            unit.TicksToMeal -= IsFed(unit) ? 0 : RationedTicks(unit.Side, 1);
         }
 
         foreach (SideId side in _sides)
@@ -136,7 +137,7 @@ public sealed partial class Match
         bool isInside = !unit.Inside.IsNone;
         bool canLeave = !IsBellOn(unit.Side) && (isInside ? !IsStormOn && CanLeaveCrew(unit) : CanLeaveWork(unit));
         BuildingStores? table = NearestTable(unit);
-        bool isServed = table != null && Movement.UnitMover.FlatDistance(table.Position, unit.Position) <= Mode.Stores!.DepotReach;
+        bool isServed = table != null && (isInside && EatsFromCellar(unit) || Movement.UnitMover.FlatDistance(table.Position, unit.Position) <= Mode.Stores!.DepotReach);
         if (table != null && ((isServed && (isInside || !canLeave)) || (!isInside && IsAtBuilding(unit, _buildingsById[table.Building]))))
         {
             EatFrom(unit, table);

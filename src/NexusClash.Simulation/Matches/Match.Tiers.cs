@@ -78,7 +78,7 @@ public sealed partial class Match
             return;
         }
 
-        if (hq.IsStanding && PromisedWishOf(side) == null && _stores!.IsBillPaid(hq.Id) && NextTierOf(side) is TierRecord next && MeetsNeeds(side, next))
+        if (hq.IsStanding && !IsHatchShut(hq) && PromisedWishOf(side) == null && _stores!.IsBillPaid(hq.Id) && NextTierOf(side) is TierRecord next && MeetsNeeds(side, next))
         {
             _stores.UseBill(hq.Id);
             DropFirstCall(hq);

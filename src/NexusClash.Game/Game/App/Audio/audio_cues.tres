@@ -36,6 +36,7 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/dust_breaks.wav" id="dust_breaks"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/tier_grown.wav" id="tier_grown"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/rival_tier.wav" id="rival_tier"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/ground_strike.wav" id="ground_strike"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -90,3 +91,4 @@ FlareBreaks = ExtResource("flare_breaks")
 DustBreaks = ExtResource("dust_breaks")
 TierGrown = ExtResource("tier_grown")
 RivalTier = ExtResource("rival_tier")
+GroundStrike = ExtResource("ground_strike")

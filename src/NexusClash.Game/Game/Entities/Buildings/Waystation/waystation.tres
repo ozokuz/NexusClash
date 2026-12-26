@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Waystation/waystation.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ShelfDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="know"]
 
 [sub_resource type="Resource" id="shelf"]
 script = ExtResource("4")
@@ -13,6 +14,10 @@ RoomPerGood = 16
 Reach = 7.0
 LinkReach = 16.0
 TakenAfterSeconds = 8
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("know")
+PostPlaces = 4
 
 [resource]
 script = ExtResource("1")
@@ -27,6 +32,7 @@ SightRange = 6.0
 FootprintCells = Vector2i(2, 2)
 Shelf = SubResource("shelf")
 BuildGroup = 7
+KnowHow = SubResource("know_how")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
 Covers = [ExtResource("air")]

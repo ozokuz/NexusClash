@@ -44,6 +44,7 @@ public sealed partial class Match
     {
         if (weather.Phase != WeatherPhase.Storm)
         {
+            _sentOut.Clear();
             return;
         }
 
@@ -76,7 +77,7 @@ public sealed partial class Match
             }
 
             SideWeather side = weather.Sides[(int)unit.Side];
-            if (!side.Caught.Contains(unit.Id))
+            if (!side.Caught.Contains(unit.Id) && !_sentOut.Contains(unit.Id))
             {
                 side.Caught.Add(unit.Id);
                 Hurt(unit, HurtCause.Storm);
@@ -176,6 +177,17 @@ public sealed partial class Match
             return (EntityId.None, down);
         }
 
+        // One with room takes it. A full one still draws it, and it hits what else stands there.
+        if (CatcherDrawing(down) is BuildingState catcher)
+        {
+            if (HasRoomToCatch(catcher))
+            {
+                return (catcher.Id, catcher.Position);
+            }
+
+            down = catcher.Position;
+        }
+
         List<Tall> near = TallThingsNear(down, strikes.Reach);
         near.Sort((a, b) => a.IsMetal != b.IsMetal ? b.IsMetal.CompareTo(a.IsMetal)
             : a.Height != b.Height ? b.Height.CompareTo(a.Height)
@@ -209,6 +221,7 @@ public sealed partial class Match
         {
             float distance = UnitMover.FlatDistance(building.Position, place);
             if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
+                && !(IsCatcher(building.Id) && !HasRoomToCatch(building))
                 && (exposure.IsGrounded || !IsCovered(coveredBy, building)))
             {
                 found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
@@ -239,7 +252,11 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
-        if (building != null && !isGrounded)
+        if (building != null && HasRoomToCatch(building))
+        {
+            Catch(building, CatcherOf(building)!.PerStrike * StormStrength / 100);
+        }
+        else if (building != null && !isGrounded)
         {
             HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L));
             if (building.IsAlive)

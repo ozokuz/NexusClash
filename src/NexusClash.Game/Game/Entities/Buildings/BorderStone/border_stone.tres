@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/border_stone.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BorderStone/border_stone.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+BorderReach = 40.0
+BorderQuietSeconds = 20
+
+[resource]
+script = ExtResource("1")
+Id = "border_stone"
+DisplayName = "Border Stone"
+Description = "A line runs from each stone to the next you placed, up to {KnowHow.BorderReach} m away. Everybody knows it, and nobody is kept out. You are told when a rival crosses it where you can see that."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 3})
+ConstructionSeconds = 6.0
+MaxHp = 150
+SightRange = 6.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 7
+MaxPerSide = 6
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

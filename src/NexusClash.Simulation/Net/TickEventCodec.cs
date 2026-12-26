@@ -66,6 +66,9 @@ public static class TickEventCodec
         PitFellIn = 105,
         DriveInDanger = 106,
         PostTaken = 107,
+        GroundStruck = 108,
+        BorderCrossed = 109,
+        LevyCalled = 110,
         NetworkBurnedOut = 98,
     }
 
@@ -213,6 +216,19 @@ public static class TickEventCodec
             case HearsayGained heard:
                 writer.Write(heard.Technology);
                 writer.Write((byte)heard.From);
+                break;
+            case LevyCalled levy:
+                writer.Write(levy.Count);
+                break;
+            case BorderCrossed crossed:
+                writer.Write((byte)crossed.By);
+                writer.Write(crossed.IsArmed);
+                writer.Write(crossed.IsFirst);
+                break;
+            case GroundStruck struck:
+                writer.Write(struck.Building);
+                writer.Write(struck.Strike);
+                writer.Write(struck.Within);
                 break;
             case PitFellIn fell:
                 writer.Write(fell.Pit);
@@ -375,6 +391,9 @@ public static class TickEventCodec
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
+            Kind.LevyCalled => new LevyCalled(tick, side, position, reader.ReadInt32()),
+            Kind.BorderCrossed => new BorderCrossed(tick, side, position, reader.ReadSide(), reader.ReadBool(), reader.ReadBool()),
+            Kind.GroundStruck => new GroundStruck(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
@@ -437,6 +456,9 @@ public static class TickEventCodec
         StudiesLost => Kind.StudiesLost,
         BreakthroughMade => Kind.BreakthroughMade,
         HearsayGained => Kind.HearsayGained,
+        LevyCalled => Kind.LevyCalled,
+        BorderCrossed => Kind.BorderCrossed,
+        GroundStruck => Kind.GroundStruck,
         PitFellIn => Kind.PitFellIn,
         DriveInDanger => Kind.DriveInDanger,
         PostTaken => Kind.PostTaken,

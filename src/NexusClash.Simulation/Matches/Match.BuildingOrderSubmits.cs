@@ -105,6 +105,11 @@ public sealed partial class Match
             return rejection;
         }
 
+        if (kind != MatchOrderKind.CancelDeconstruct && IsHatchShut(state!) && CountInside(building) > 0)
+        {
+            return OrderRejection.HatchShut;
+        }
+
         return kind switch
         {
             MatchOrderKind.Deconstruct => CanDeconstruct(state!),

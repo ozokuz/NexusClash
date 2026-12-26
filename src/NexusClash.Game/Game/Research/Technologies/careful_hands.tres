@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/careful_hands.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/AddGladeWayDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Answer a Perilous Glade in time, with nobody hurt"
+Kind = 38
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+TimePercent = 200
+Choices = 2
+
+[resource]
+script = ExtResource("1")
+Id = "careful_hands"
+ForkPartner = "crowbars"
+DisplayName = "Careful Hands"
+Description = "Crews can deal with a Glade slowly: twice the time, but it stays asleep, its clock doesn't start, and you may take two of its Choices."
+Icon = ExtResource("2")
+Branch = 3
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("read_the_edge")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

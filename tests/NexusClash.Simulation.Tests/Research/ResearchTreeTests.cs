@@ -42,6 +42,24 @@ public sealed class ResearchTreeTests
         Assert.Equal(OrderRejection.None, Queue(match, Second));
     }
 
+    /// <summary>What is about Glades is in the tree that ships, but nobody sees it before a Map has any.</summary>
+    [Fact]
+    public void WhatIsAboutGladesIsHiddenWhereThereAreNone()
+    {
+        Match match = TestColonies.Begin();
+        ResearchTree tree = match.ResearchOf(SideId.Cyan)!.Tree;
+        TechnologySet glades = default;
+        for (int number = 0; number < tree.Technologies.Count; number++)
+        {
+            glades = tree.Technologies[number].Effects.Any(effect => effect is ReadClosedGlades or AddGladeWay) ? glades.With(number) : glades;
+        }
+
+        Assert.Equal(3, glades.Count);
+        Assert.True(NotesOf(match).Shown.And(glades).IsEmpty);
+        MatchFacts facts = new(match.Definitions, match.Mode, [match.FactionOf(SideId.Cyan)], true, true, false, 2, HasGlades: true);
+        Assert.Equal(glades, tree.UsefulIn(facts).And(glades));
+    }
+
     /// <summary>Where the mode has no research, nothing is locked by it.</summary>
     [Fact]
     public void TheTreeLocksWhatItOpensOnlyWhereThereIsResearch()

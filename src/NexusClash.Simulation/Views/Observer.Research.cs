@@ -53,9 +53,11 @@ public static partial class Observer
         return new ResearchNotesView(shown, research.Known, [.. research.Queue], [.. research.Studies.Select(study => StudyViewOf(match, study))])
         {
             HasRushed = match.HasRushed(side),
+            HasLevied = match.HasLevied(side),
             Broken = research.Broken.And(shown),
             OutOfReach = match.OutOfReachOf(side),
             Notes = [.. notes],
+            Rations = match.RationStepOf(side),
         };
     }
 

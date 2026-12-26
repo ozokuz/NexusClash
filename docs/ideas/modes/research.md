@@ -441,8 +441,8 @@ Fair, simple and deeply unpopular.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** gives you a switch with three settings. **Short** makes food last twice as long, and morale falls a step. **Normal** changes nothing. **Feast** eats double, and morale rises a step until the next Omen. You can only switch in Calm.
-- **Breakthrough:** run out of food completely. If you don't eat, run out of power or upkeep.
+- **Does:** gives you a switch with three settings. **Short** makes food last twice as long, and morale falls a step. **Normal** changes nothing. **Feast** eats double, and morale rises a step until the next Omen. You can only switch in Calm. Robots have their share on the pads: Short takes half the power and fills batteries only halfway, Feast takes double and fills them twice as fast. The setting hangs at every door where people eat or charge, for rivals to read. A Faction that neither eats nor charges has nothing to share out and never sees it.
+- **Breakthrough:** run out of food completely. If you don't eat, have three batteries run flat within two minutes.
 - **The choice:** you promise a setting for the whole Storm before you know how it goes. If your kitchen is always full, take something else. Nobody's kitchen is always full.
 
 ### Storm Cellars
@@ -454,9 +454,9 @@ It is dark, it is damp, and it is the best room in the house.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you dig a cellar under any building for some Stone. A crew that stays inside in a Storm normally just waits. With a cellar it goes on working, and four neighbours can hide there too.
+- **Does:** lets you dig a cellar under any building that people work or live in or keep Goods in, for some Stone from close by. A crew goes on working through a Storm anyway, but nobody carries it a meal from far away. With a cellar its food is below before the Storm comes, and four neighbours can hide there too. For robots these are dry places.
 - **Breakthrough:** lose two Units in one Storm.
-- **The choice:** the hatch opens only when the Storm is over. If the building is destroyed before that, nobody Evacuates. A good trade in peace. Under attack, it is a box.
+- **The choice:** the hatch opens only when the Storm is over. Until then nobody gets out, neither for an Order nor for the all-clear, and you can't take the building down. If it is destroyed before that, nobody Evacuates. The Stone doesn't come back either. A good trade in peace. Under attack, it is a box.
 
 ### Storm Catchers
 
@@ -467,9 +467,9 @@ Free power from the sky, delivered all at once and to the wrong address.
 - **Tier:** II
 - **Needs:** Storm Cellars
 - **Instead of:** Lee Walls
-- **Does:** adds poles, basins and nets that catch what the Storm brings: power from lightning, Water from rain, Crystal dust from the Mineral Planet's winds. A full catcher must be emptied by hand *during* the Storm.
+- **Does:** adds poles and basins that catch what the Storm brings: power from Lightning or from the Mineral Planet's Flares, and Water from rain. A full catcher holds no more and must be emptied by hand *during* the Storm: what is left in it when the Storm ends is lost. Whoever is sent out for it loses health like anybody in the open, but doesn't get Hurt by the Storm on that way. Each Storm is stronger than the one before, and so brings more. Nets for Crystal dust wait until a world has such winds.
 - **Breakthrough:** have a building of yours hit by the Storm and still standing when it ends.
-- **The choice:** you will want bad weather, and you will send people out in it. Each catcher also draws the Storm toward itself, so place it well away from the Houses. A colony that hides can't use this.
+- **The choice:** you will want bad weather, and you will send people out in it. A pole also draws Lightning toward itself, and a full one still does, but then it hits what stands beside it. So place it well away from the Houses. A colony that hides can't use this.
 
 ### Lee Walls
 
@@ -480,9 +480,9 @@ The wind comes from the west. So we put a wall in the west. It took a committee.
 - **Tier:** II
 - **Needs:** Storm Cellars
 - **Instead of:** Storm Catchers
-- **Does:** adds tall slanted walls. The Omen now shows which side the Storm comes from, and the strip behind a wall is calm. Work, hauling and markets go on there as if nothing were happening.
+- **Does:** adds tall slanted walls. The strip behind a wall, sixteen metres deep, is calm. Work, hauling and markets go on there as if nothing were happening. Everybody sees in the Omen which way the wind will blow, with or without walls. On the Mineral Planet the strip is the shade from the Flares, and always on the same side.
 - **Breakthrough:** lose a building to a Storm.
-- **The choice:** the walls are long, use much Stone, and cover one side only. The Storm sometimes turns, and the Omen tells you just in time to regret it. They are in the way of your own roads. Against a Flood they work as a dam. Against a Quake they are only tall.
+- **The choice:** the walls are long, use much Stone, and cover one side only. Each Storm has a wind of its own, and the Omen tells you just in time to regret it. They are in the way of your own roads. Against a Flood they work as a dam. Against a Quake they are only tall.
 
 ### Stretcher Teams
 
@@ -551,6 +551,7 @@ The birds have stopped. That is a kind of information.
 - **Instead of:** None
 - **Does:** a Worker who listens at the edge of a closed Glade no longer gets just a hint. They learn exactly what is inside, with every Choice it offers and what each one costs, before anybody cuts a single tree.
 - **Breakthrough:** open two Glades.
+- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** the reader stands alone in the wild, and rivals who see them know there is something to read. It saves you from hauling the wrong Goods to the wrong Glade. Bold players open Glades anyway and save the Knowledge.
 
 ### Field Camps
@@ -562,8 +563,8 @@ There is a trick to sleeping in a Storm. It is to be very tired.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** a crew can pitch its Camp anywhere outside, not only in a Glade. The Camp now also shelters eight Units through a Storm and holds a little food, so a trip can last longer than one Calm.
-- **Breakthrough:** have a Unit spend a whole Storm in the open and live.
+- **Does:** a crew can pitch its Camp anywhere outside, not only in a Glade. The Camp shelters eight Units through a Storm and holds a little food, which people carry there, so a trip can last longer than one Calm. Packed up, it gives back all it cost. Factions that eat nothing have it for its tent alone.
+- **Breakthrough:** have three Units caught in the open by one Storm and alive at its end. (Whoever a Storm catches is Hurt and walks home, so nobody stays out for all of it.)
 - **The choice:** eight Workers in a tent for ten minutes are eight Workers not at home. If you plan to stay behind your walls, this is a very heavy bag.
 
 ### Careful Hands
@@ -577,6 +578,7 @@ Put it back exactly where it was. No, exactly.
 - **Instead of:** Crowbars
 - **Does:** adds a slow way to deal with any Glade. The crew works twice as long, but the Glade stays asleep and its clock doesn't start. At the end you may take *two* of its Choices instead of one.
 - **Breakthrough:** answer a Perilous Glade before its clock runs out, with nobody hurt.
+- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** you still pay for both Choices, and a careful crew can't defend itself or leave halfway without losing the work. It is the right tool on a big Map. If rivals live next door, they will arrive while you are still brushing.
 
 ### Crowbars
@@ -590,6 +592,7 @@ Every lock is a suggestion.
 - **Instead of:** Careful Hands
 - **Does:** adds a fast way to deal with any Glade. Break in and finish one Choice within seconds, without paying the Goods it asks for. You get half of the reward, and everything that lives there wakes up. You then leave, quickly.
 - **Breakthrough:** carry something out of a Glade while a rival has a Camp in it.
+- **Waits for:** Glades (#134). The tree has it already, but nobody is shown it before a Map has them.
 - **The choice:** what you woke stays awake and goes for the *nearest* colony. That may be a rival's, which is either bad luck or a plan. Half is all you will ever get out of a Glade, and strange creatures no longer trust you.
 
 ### Sounding Line
@@ -601,9 +604,9 @@ Hit the ground. Listen. Hit it again, in case it was lying.
 - **Tier:** II
 - **Needs:** Field Camps
 - **Instead of:** None
-- **Does:** adds a small drill that Workers set up anywhere. It finds what lies under a wide circle: buried Deposits, their size, and hollow places. A buried Deposit can then be dug open.
-- **Breakthrough:** discover six different Deposits outside your half of the Map.
-- **The choice:** each strike is a thump on every rival's Minimap. They don't know what you found, only where you were happy. Rich Maps don't need it. Late in a match, every Map is a poor one.
+- **Does:** adds a small drill that Workers set up anywhere. Its crew strikes three times, each time heard farther, and finds the buried Deposits under a wide circle and their size. The crew can then dig one open, and it is a Deposit like any other, for everybody who finds it. The drill packs up again for all it cost. (Hollow places come with the ruins that lie in them.)
+- **Breakthrough:** discover six different Deposits that lie nearer to an enemy than to you.
+- **The choice:** each strike is a thump on every rival's Minimap. They don't know whose it is or what you found, only about where you were happy. Rich Maps don't need it. Late in a match, every Map is a poor one.
 
 ### Tame Guardians
 
@@ -657,9 +660,9 @@ A handshake is a contract nobody can find later.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** Traders offer contracts. You promise a number of some Good before the next Storm, and get half the pay *now*, in Credits or in Goods you can't make.
-- **Breakthrough:** sell three different Goods to Traders.
-- **The choice:** break a contract and you lose Renown, and the next Trader wants a deposit. It is the best way to get Goods for an early Tier, and the best way to be short of Bread at the worst time.
+- **Does:** you can offer other Sides Goods that you don't have yet. You promise them before the next Storm, and get half the pay *now*, in Goods you can't make. The other half follows when yours are there. (Traders offer the same once they come here, #134.)
+- **Breakthrough:** trade three different Goods away for something.
+- **The choice:** what you were paid stays yours, but break a promise and your word is worth less: that Side pays you nothing in advance until you have kept as many deals with it as you broke. It is the best way to get Goods for an early Tier, and the best way to be short of Bread at the worst time.
 
 ### Border Stones
 
@@ -670,9 +673,9 @@ Everything on this side is ours. We have a rock that says so.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you place six stones. The line between them is your border, drawn on everyone's Map. You are warned when anybody crosses it. An armed rival who crosses first, without a war between you, loses Renown with all neutral settlements.
+- **Does:** lets you place six stones. A line runs from each to the next you placed, up to 40 m away. That is your border, drawn on everyone's Map. You are warned when a rival crosses it where you can see that. Of any two Sides, the one whose fighters cross a border of the other first is remembered for it, and both can see that. (Losing Renown with all neutral settlements for it waits for #134.) A line nearer to a rival's HQ than to yours means nothing to that rival.
 - **Breakthrough:** have an enemy fighter come within sight of your HQ.
-- **The choice:** the line also shows what you care about. And it binds you: your own fighters pay the same price for crossing someone else's. If you mean to attack early, don't write the law yourself.
+- **The choice:** the line also shows what you care about. And it binds you: your own fighters are remembered in the same way for crossing someone else's. If you mean to attack early, don't write the law yourself.
 
 ### Standing Army
 
@@ -683,9 +686,9 @@ Two hundred meals a day, so that nothing happens.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Citizen Levy
-- **Does:** fighters can be given a **post**: a gate, a Waystation, a ruin or a convoy. They live there, get food and Ammo or Mana by hauling, and Rearm on the spot instead of walking home.
-- **Breakthrough:** hold one place far from your HQ against two attacks.
-- **The choice:** a fighter with a post can't Retrain, and eats like two people even when it is quiet. You can hold land with this. You can't afford much else.
+- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts yet.
+- **Breakthrough:** hold one building outside the circle of your HQ against two attacks.
+- **The choice:** a fighter with a post can't Retrain, and eats like two people even when it is quiet. A robot uses its battery twice as fast. You can hold land with this. You can't afford much else.
 
 ### Citizen Levy
 
@@ -696,7 +699,7 @@ When the bell rings, the baker is a soldier. Not a good one.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Standing Army
-- **Does:** ring the bell once per Weather cycle. All Workers inside your colony become basic fighters for two minutes, right where they stand. Then they go back to work.
+- **Does:** ring the bell at your HQ once per Weather cycle. Everybody hears it. All Workers inside the circles of your HQs and Depots become basic fighters for two minutes, right where they stand, crews included. Then they go back to the work they had. They fight as what a Worker of your Faction Retrains to first, or as the first fighter it builds when its Workers can't Retrain. Whoever is hurt stays hurt. Whoever dies stays dead.
 - **Breakthrough:** have an enemy destroy one of your buildings.
 - **The choice:** everything stops: furnaces, hauling, study. A clever rival sends three Units to make you ring it, and comes for real a minute later. It defends a home and can't conquer one. If you want Conquest, look at the other side of this fork.
 

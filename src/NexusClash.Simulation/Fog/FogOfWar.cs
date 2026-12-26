@@ -290,6 +290,11 @@ public sealed partial class FogOfWar
 
             if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))
             {
+                if (!team.HasDiscoveredDeposit(deposit.Id))
+                {
+                    _match.NoteFind(viewer, deposit);
+                }
+
                 team.NoteDeposit(deposit);
             }
             else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))

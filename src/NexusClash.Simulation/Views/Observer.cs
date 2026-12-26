@@ -164,7 +164,7 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
-                    KnowHow = KnowHowOf(match, building),
+                    KnowHow = KnowHowOf(match, building, team),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -226,6 +226,7 @@ public static partial class Observer
         {
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
+            Borders = BordersFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
@@ -293,7 +294,7 @@ public static partial class Observer
                     }
 
                     break;
-                case StudiesLost or CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
+                case StudiesLost or CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted or BorderCrossed:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -334,6 +335,9 @@ public static partial class Observer
                         visible.Add(danger);
                     }
 
+                    break;
+                case GroundStruck struck:
+                    visible.Add(isTeam(struck.Side) ? struck : FromAfar(struck));
                     break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))
@@ -489,7 +493,7 @@ public static partial class Observer
 
         if (match.WheelOf(unit.Id) is { IsNone: false } generator)
         {
-            return new UnitActivity(UnitActivityKind.StartingGenerator, Subject(generator));
+            return new UnitActivity(match.IsCatcher(generator) ? UnitActivityKind.EmptyingCatcher : UnitActivityKind.StartingGenerator, Subject(generator));
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)

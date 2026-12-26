@@ -51,4 +51,7 @@ public enum DealEnd
 
     /// <summary>Somebody else robbed the Market Post, which stops every deal there.</summary>
     PostRobbed = 8,
+
+    /// <summary>The Storm broke before one of the two had kept its part of what one promised before it.</summary>
+    Late = 9,
 }
