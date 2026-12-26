@@ -234,7 +234,7 @@ public sealed partial class LocalStores
 
         // With more trays than hands, the one farthest away would never be cleared, and people would starve beside their food.
         JobRank ClearingRank(int good) =>
-            now.LivesBy(_goods[good]) && HeldToLiveBy(circle, good) < Rules.RoomPerGood / 2 ? JobRank.ToLiveBy : JobRank.FullTray;
+            now.LivesBy(_goods[good]) && HeldToLiveBy(circle, good) * 100 < Rules.RoomPerGood * Rules.ToLiveByPercent ? JobRank.ToLiveBy : JobRank.FullTray;
     }
 
     /// <summary>How much of <paramref name="good"/> the Depot and the Granaries of <paramref name="circle"/> hold, with what is on its way there.</summary>

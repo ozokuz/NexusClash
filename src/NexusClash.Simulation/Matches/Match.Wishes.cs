@@ -147,19 +147,19 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// How much one of <paramref name="good"/> is worth to <paramref name="side"/> now, to compare with another: its price, twice that for what its people miss, and three times for
-    /// what they walked out for. For whoever weighs an exchange of Goods (#185, #134).
+    /// How much one of <paramref name="good"/> is worth to <paramref name="side"/> now, to compare with another: its price, and more than that for what its people miss and
+    /// for what they walked out for (<see cref="OffersRecord"/>). For whoever weighs an exchange of Goods (#185, #134).
     /// </summary>
     internal int ValueTo(SideId side, DefinitionId good)
     {
         int price = SimMath.Max(1, Definitions.GetGood(good).Price);
         if (WishOf(side)?.Good == good)
         {
-            return price * 3;
+            return price * Mode.Offers!.BotWishFactor;
         }
 
         bool isMissed = MoodOf(side) is SideMood mood && FactionOf(side).Mood!.ComfortOf(good) is >= 0 and int comfort && !mood.Comforts[comfort].IsHad && (int)mood.Step < FactionOf(side).Mood!.Steps.Count - 1;
         bool isFood = FactionOf(side).NeedFor(NeedKind.Food)?.Choices.Any(meal => meal.Good == good) == true && FoodOf(side)?.Seconds < Mode.People!.LowFoodSeconds;
-        return isMissed || isFood ? price * 2 : price;
+        return isMissed || isFood ? price * Mode.Offers!.BotMissedFactor : price;
     }
 }

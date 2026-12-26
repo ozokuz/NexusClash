@@ -25,4 +25,4 @@ ArrivingUnit = "crow_worker"
 ArrivalSeconds = 50.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee"), ExtResource("shade"), ExtResource("air")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]

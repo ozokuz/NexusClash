@@ -87,8 +87,8 @@ internal sealed partial class BotEconomyDirector
         return nearest;
     }
 
-    /// <summary>True when what there is lasts for less than two warnings (<see cref="PeopleRecord.LowFoodSeconds"/>): it takes a while until more comes in.</summary>
-    private static bool IsShortOfFood(BotWorld w) => w.Match.FoodOf(w.Side) is FoodState food && food.Seconds < w.Match.Mode.People!.LowFoodSeconds * 2;
+    /// <summary>True when what there is lasts for less than a few warnings (<see cref="BotTuningRecord.FoodWarnings"/>): it takes a while until more comes in.</summary>
+    private static bool IsShortOfFood(BotWorld w) => w.Match.FoodOf(w.Side) is FoodState food && food.Seconds < w.Match.Mode.People!.LowFoodSeconds * w.Tuning.FoodWarnings;
 
     /// <summary>What its people can eat as it is gathered, with the Station for it.</summary>
     private static IEnumerable<(DefinitionId Good, BuildingRecord Station)> WildFood(BotWorld w)

@@ -33,4 +33,4 @@ ArrivalSeconds = 75.0
 ArrivalPrice = SubResource("honey_for_arrivals")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee"), ExtResource("shade"), ExtResource("air")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]

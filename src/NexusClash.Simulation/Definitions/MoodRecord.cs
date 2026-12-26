@@ -36,7 +36,7 @@ public sealed record MoodRecord
     /// <summary>What share of its Units a comfort has to reach to count for the Side, in percent.</summary>
     public int ReachedPercent { get; init; }
 
-    /// <summary>What share of its homes has to have a stove to count as a comfort, or an upper floor to want one more, in percent; 0 when neither matters.</summary>
+    /// <summary>What share of its homes has to have an upgrade for its comforts to count (<see cref="HomeUpgradeRecord.ComfortsGiven"/>), in percent; 0 when neither matters.</summary>
     public int HomesPercent { get; init; }
 
     /// <summary>How far from the edge of a Commons homes use what is on its shelf, in metres.</summary>
@@ -44,6 +44,12 @@ public sealed record MoodRecord
 
     /// <summary>The food that takes a comfort away when people had nothing else for a whole cycle; null for none.</summary>
     public DefinitionId? DullFood { get; init; }
+
+    /// <summary>How many comforts it takes away.</summary>
+    public int DullFoodCost { get; init; }
+
+    /// <summary>What the only luxury is worth once people had no other for a whole cycle, in half comforts; a comfort is two.</summary>
+    public int OldLuxuryHalves { get; init; }
 
     /// <summary>How long those who walked out wait for their wish, in seconds.</summary>
     public int WishSeconds { get; init; }
@@ -121,6 +127,6 @@ public sealed record MoodStepRecord
 
 /// <summary>A Good that is a comfort where people live near a Commons that has it.</summary>
 /// <param name="PeoplePerGood">For how many people one of it does for a cycle.</param>
-/// <param name="IsLuxury">True when it counts half once people had no other luxury for a whole cycle.</param>
+/// <param name="IsLuxury">True when it counts less (<see cref="MoodRecord.OldLuxuryHalves"/>) once people had no other luxury for a whole cycle.</param>
 /// <param name="GoesFlat">True when what is left of it at the end of a cycle is lost.</param>
 public sealed record ComfortRecord(DefinitionId Good, int PeoplePerGood, bool IsLuxury = false, bool GoesFlat = false);

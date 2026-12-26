@@ -22,4 +22,4 @@ DepotRoom = 200
 BuildGroup = 5
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee"), ExtResource("shade"), ExtResource("air")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]

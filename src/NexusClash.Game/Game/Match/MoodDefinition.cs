@@ -43,6 +43,12 @@ public sealed partial class MoodDefinition : Resource
     /// <summary>The id of the food that takes a comfort away after a cycle of nothing else; empty for none.</summary>
     [Export] public string DullFood { get; set; } = string.Empty;
 
+    /// <summary>How many comforts it takes away.</summary>
+    [Export] public int DullFoodCost { get; set; }
+
+    /// <summary>What the only luxury is worth once people had no other for a whole cycle, in half comforts; a comfort is two.</summary>
+    [Export] public int OldLuxuryHalves { get; set; }
+
     /// <summary>How long those who walked out wait for their wish, in seconds.</summary>
     [Export] public int WishSeconds { get; set; }
 
@@ -66,6 +72,8 @@ public sealed partial class MoodDefinition : Resource
         HomesPercent = HomesPercent,
         CommonsReach = CommonsReach,
         DullFood = Systems.Goods.AuthoredGoods.ToOptionalId(DullFood),
+        DullFoodCost = DullFoodCost,
+        OldLuxuryHalves = OldLuxuryHalves,
         WishSeconds = WishSeconds,
         AtHqSeconds = AtHqSeconds,
     };

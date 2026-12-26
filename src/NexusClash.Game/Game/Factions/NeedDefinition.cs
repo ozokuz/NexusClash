@@ -29,6 +29,9 @@ public sealed partial class NeedDefinition : Resource
     /// <summary>How long after that a Unit counts as going without, in seconds.</summary>
     [Export] public int GraceSeconds { get; set; }
 
+    /// <summary>With how much of that time left a Unit takes the next one where it happens to be, in percent.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int EarlyPercent { get; set; }
+
     /// <summary>From what share of its Units that go without the mood is a step lower, in percent; 0 for from the first one on.</summary>
     [Export(PropertyHint.Range, "0,100,1")] public int MissingPercent { get; set; }
 
@@ -44,6 +47,7 @@ public sealed partial class NeedDefinition : Resource
         FromTier = AuthoredGoods.ToOptionalId(FromTier),
         Seconds = Seconds,
         GraceSeconds = GraceSeconds,
+        EarlyPercent = EarlyPercent,
         MissingPercent = MissingPercent,
         AddsUp = AddsUp,
         IsTakenForGranted = IsTakenForGranted,

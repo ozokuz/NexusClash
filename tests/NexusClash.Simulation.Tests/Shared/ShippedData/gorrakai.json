@@ -34,7 +34,16 @@
     },
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
     "Needs": [
-      { "Kind": "Air", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false, "IsTakenForGranted": true }
+      {
+        "Kind": "Air",
+        "Choices": [],
+        "Seconds": 0,
+        "GraceSeconds": 0,
+        "EarlyPercent": 0,
+        "MissingPercent": 0,
+        "AddsUp": false,
+        "IsTakenForGranted": true
+      }
     ],
     "Tiers": [
       { "Tier": "outpost" },
@@ -372,8 +381,8 @@
       "Arrivals": { "Unit": "orc_worker", "Seconds": 50 },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
-        { "Kind": "shade", "Share": 100, "Reach": 5 },
-        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true },
+        { "Kind": "shade", "Share": 100, "Reach": 5 }
       ]
     },
     {

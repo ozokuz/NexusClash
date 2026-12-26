@@ -175,22 +175,30 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.OldLuxury, 0, rules.Comforts[only].Good));
         }
 
-        (int homes, int stoves, int floors) = CountUpgrades(side);
-        if (rules.HomesPercent > 0 && homes > 0 && stoves * 100 >= homes * rules.HomesPercent)
+        foreach (HomeUpgradeRecord upgrade in rules.HomesPercent > 0 ? Mode.People!.HomeUpgrades : [])
         {
-            had += HalvesPerComfort;
-            causes.Add(new MoodCause(MoodCauseKind.Stoves, 0, null, stoves, homes));
-        }
+            (int homes, int made) = CountHomesMade(side, upgrade.Kind);
+            if (homes == 0 || made * 100 < homes * rules.HomesPercent)
+            {
+                continue;
+            }
 
-        if (rules.HomesPercent > 0 && homes > 0 && floors * 100 >= homes * rules.HomesPercent)
-        {
-            expected += HalvesPerComfort;
-            causes.Add(new MoodCause(MoodCauseKind.UpperFloors, 0, null, floors, homes));
+            had += upgrade.ComfortsGiven * HalvesPerComfort;
+            expected += upgrade.ComfortsExpected * HalvesPerComfort;
+            if (upgrade.ComfortsGiven > 0)
+            {
+                causes.Add(new MoodCause(MoodCauseKind.Stoves, 0, null, made, homes));
+            }
+
+            if (upgrade.ComfortsExpected > 0)
+            {
+                causes.Add(new MoodCause(MoodCauseKind.UpperFloors, 0, null, made, homes));
+            }
         }
 
         if (mood.IsDull)
         {
-            had -= HalvesPerComfort;
+            had -= rules.DullFoodCost * HalvesPerComfort;
             causes.Add(new MoodCause(MoodCauseKind.DullFood, 0, rules.DullFood));
         }
 
@@ -220,11 +228,11 @@ public sealed partial class Match
         return hasMore;
     }
 
-    /// <summary>How much the comforts that <paramref name="counts"/> are worth together: two each, and one for a luxury that has been the only one for longer than a cycle.</summary>
+    /// <summary>How much the comforts that <paramref name="counts"/> are worth together: two each, and less for a luxury that has been the only one for longer than a cycle.</summary>
     private static int CountHalves(SideMood mood, MoodRecord rules, System.Func<ComfortState, bool> counts)
     {
         int only = SoleLuxury(mood, rules, counts);
-        return (mood.Comforts.Count(counts) * HalvesPerComfort) - (only >= 0 && only == mood.SoleLuxury ? 1 : 0);
+        return (mood.Comforts.Count(counts) * HalvesPerComfort) - (only >= 0 && only == mood.SoleLuxury ? HalvesPerComfort - rules.OldLuxuryHalves : 0);
     }
 
     /// <summary>The luxury among the comforts that <paramref name="counts"/> when it is the only one; -1 for none or several.</summary>
@@ -262,21 +270,20 @@ public sealed partial class Match
         return count;
     }
 
-    private (int Homes, int Stoves, int Floors) CountUpgrades(SideId side)
+    /// <summary>How many homes <paramref name="side"/> has that can be made something, and how many of them are made <paramref name="kind"/>.</summary>
+    private (int Homes, int Made) CountHomesMade(SideId side, UpgradeKind kind)
     {
-        (int homes, int stoves, int floors) = (0, 0, 0);
+        (int homes, int made) = (0, 0);
         foreach (BuildingState building in _buildings)
         {
             if (building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && Definitions.CanUpgradeHome(building.Definition, Mode))
             {
                 homes++;
-                UpgradeKind? kind = HomeUpgradeOf(building)?.Kind;
-                stoves += kind == UpgradeKind.Stove ? 1 : 0;
-                floors += kind == UpgradeKind.UpperFloor ? 1 : 0;
+                made += HomeUpgradeOf(building)?.Kind == kind ? 1 : 0;
             }
         }
 
-        return (homes, stoves, floors);
+        return (homes, made);
     }
 
     /// <summary>

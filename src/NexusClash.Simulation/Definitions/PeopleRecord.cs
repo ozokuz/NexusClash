@@ -83,4 +83,8 @@ public sealed record HomeUpgradeRecord
 
     /// <summary>How many of those who live there stay inside in a Storm, in place of going to a Shelter.</summary>
     public int ShelterPlaces { get; init; }
+
+    /// <summary>How many comforts a Side has more, and how many its people expect more, once a big enough share of its homes is made this (<see cref="MoodRecord.HomesPercent"/>).</summary>
+    public int ComfortsGiven { get; init; }
+    public int ComfortsExpected { get; init; }
 }

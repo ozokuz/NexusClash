@@ -73,7 +73,7 @@ public sealed partial class MatchDefinitions
         foreach (HomeUpgradeRecord upgrade in people.HomeUpgrades)
         {
             RequireGoods(upgrade.Cost, owner);
-            if (upgrade.Kind is not (UpgradeKind.UpperFloor or UpgradeKind.Stove) || upgrade is not { Seconds: >= 1, Housing: >= 0, ShelterPlaces: >= 0 }
+            if (upgrade.Kind is not (UpgradeKind.UpperFloor or UpgradeKind.Stove) || upgrade is not { Seconds: >= 1, Housing: >= 0, ShelterPlaces: >= 0, ComfortsGiven: >= 0, ComfortsExpected: >= 0 }
                 || upgrade.Cost.IsEmpty || people.HomeUpgradeOf(upgrade.Kind) != upgrade)
             {
                 throw new ArgumentException($"{owner} have a home upgrade that is none, costs nothing, takes no time or is there twice.");
@@ -87,7 +87,7 @@ public sealed partial class MatchDefinitions
         {
             string owner = $"Need \"{need.Kind}\" of Faction \"{faction.Id}\"";
             RequireGoods([.. need.Choices], owner);
-            if (faction.NeedFor(need.Kind) != need || need.Kind == NeedKind.None || !Enum.IsDefined(need.Kind) || need is not { Seconds: >= 0, GraceSeconds: >= 0, MissingPercent: >= 0 and <= 100 }
+            if (faction.NeedFor(need.Kind) != need || need.Kind == NeedKind.None || !Enum.IsDefined(need.Kind) || need is not { Seconds: >= 0, GraceSeconds: >= 0, EarlyPercent: >= 0 and <= 100, MissingPercent: >= 0 and <= 100 }
                 || need.Choices.Any(choice => choice.Amount <= 0) || (need.Kind == NeedKind.Care && (need.Choices.Count == 0 || need.Seconds == 0))
                 || (need.FromTier is DefinitionId tier && mode.Tiers?.Steps.Any(step => step.Id == tier) == false))
             {
@@ -104,7 +104,7 @@ public sealed partial class MatchDefinitions
         }
 
         if (mode.Weather == null || mood.Steps.Count != (int)MoodStep.Best + 1 || mood is not
-            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, FewWorkersArrivalSpeed: >= 0f, WishSeconds: >= 0, AtHqSeconds: >= 0 }
+            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, FewWorkersArrivalSpeed: >= 0f, OldLuxuryHalves: >= 0 and <= 2, DullFoodCost: >= 0, WishSeconds: >= 0, AtHqSeconds: >= 0 }
             || new[] { mood.HungryPercent, mood.ReachedPercent, mood.HomesPercent }.Any(percent => percent is < 0 or > 100)
             || mood.Steps.Any(step => step is not { ArrivalSpeed: >= 0f, LateStartSeconds: >= 0, LastCallSeconds: >= 0, WalkoutPercent: >= 0 and <= 100, WorkSpeed: > 0f, SeizePercent: >= 0 and <= 100 })
             || mood.Steps[^1].AfterWholeCycle

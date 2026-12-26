@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="walkout"]
 script = ExtResource("step")
 DisplayName = "Walkout"
-Description = "One in five leaves work, stands at the HQ and asks for one thing. Nobody new arrives unless hardly anybody is left."
+Description = "{WalkoutPercent}% leave work, stand at the HQ and ask for one thing. Nobody new arrives unless hardly anybody is left."
 AfterWholeCycle = true
 ArrivalSpeed = 0.0
 LateStartSeconds = 30
@@ -89,5 +89,7 @@ ReachedPercent = 50
 HomesPercent = 50
 CommonsReach = 15.0
 DullFood = "paste"
+DullFoodCost = 1
+OldLuxuryHalves = 1
 WishSeconds = 360
 AtHqSeconds = 60

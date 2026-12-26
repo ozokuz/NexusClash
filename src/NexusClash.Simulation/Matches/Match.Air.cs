@@ -20,9 +20,6 @@ public sealed partial class Match
     /// <summary>How many Units look for the way back in one tick.</summary>
     private const int AirLooksPerTick = 4;
 
-    /// <summary>How near its place, in metres, somebody who turned back counts as still there.</summary>
-    private const float NoWayAtAll = 6f;
-
     private readonly List<(float Metres, float Reach, BuildingState Building)> _airSources = [];
 
     /// <summary>How many Units may still look for a way back in this tick. Set anew before each one, so not walked.</summary>
@@ -416,7 +413,7 @@ public sealed partial class Match
     private OrderRejection GoOn(UnitState unit, AirState air)
     {
         StopGettingAir(unit);
-        if (unit.Queue is { Count: 1 } && unit.Queue.Entries[0] is { Kind: UnitOrderKind.Move } back && UnitMover.FlatDistance(back.Point, unit.Position) < NoWayAtAll)
+        if (unit.Queue is { Count: 1 } && unit.Queue.Entries[0] is { Kind: UnitOrderKind.Move } back && UnitMover.FlatDistance(back.Point, unit.Position) < Environment.Air!.ThereMetres)
         {
             // All it had to do was to stand there.
             unit.Queue.Clear();

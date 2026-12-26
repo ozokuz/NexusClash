@@ -84,7 +84,7 @@ public sealed partial class Match
             }
 
             int look = SimMath.Max(1, TicksIn(Mode.People!.LookSeconds));
-            int half = TicksIn(need.Seconds) / 2;
+            int early = TicksIn(need.Seconds) * need.EarlyPercent / 100;
 
             // Whoever sets off changes the lists.
             List<UnitState> due = [];
@@ -102,7 +102,7 @@ public sealed partial class Match
                     all++;
                     away += unit.Meal != null ? 1 : 0;
                     unit.TicksOfCare--;
-                    if (unit.TicksOfCare <= half && unit.Meal == null && !unit.IsFlat && (_tick + unit.Id.Value) % look == 0)
+                    if (unit.TicksOfCare <= early && unit.Meal == null && !unit.IsFlat && (_tick + unit.Id.Value) % look == 0)
                     {
                         due.Add(unit);
                     }

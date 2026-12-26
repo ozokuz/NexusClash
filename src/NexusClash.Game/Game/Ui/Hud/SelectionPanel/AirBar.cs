@@ -16,9 +16,6 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// </summary>
 public sealed partial class AirBar : VBoxContainer
 {
-    /// <summary>From how few seconds on the bar is red.</summary>
-    private const int LowSeconds = 20;
-
     [Export] private UiBarRow _bar = null!;
     [Export] private Label _trouble = null!;
     [Export] private Control _buttons = null!;
@@ -50,7 +47,7 @@ public sealed partial class AirBar : VBoxContainer
         }
 
         AirView lowest = _units.Select(unit => unit.Detail!.Air!).MinBy(air => air.SecondsLeft)!;
-        _bar.Set(lowest.PerMille / 1000f, AirText.Left(lowest), lowest.Trouble != AirTrouble.None || lowest.SecondsLeft <= LowSeconds ? UiStyles.BarFillPaused : UiStyles.BarFillGreen);
+        _bar.Set(lowest.PerMille / 1000f, AirText.Left(lowest), lowest.Trouble != AirTrouble.None || lowest.SecondsLeft <= match?.Config.PlayedEnvironment.AirIn(match.Config.PlayedMode)?.LowSeconds ? UiStyles.BarFillPaused : UiStyles.BarFillGreen);
         AirView? stuck = _units.Select(unit => unit.Detail!.Air!).FirstOrDefault(air => air.IsEmpty) ?? _units.Select(unit => unit.Detail!.Air!).FirstOrDefault(air => air.Trouble != AirTrouble.None);
         string trouble = stuck == null ? string.Empty : AirText.Of(stuck);
         UiKit.SetActive(_trouble, trouble.Length > 0);
