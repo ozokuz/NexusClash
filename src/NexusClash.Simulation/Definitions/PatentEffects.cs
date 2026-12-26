@@ -7,6 +7,8 @@ public sealed record WelcomeRivalNeighbours : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsAutomaticFactory == true;
 
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Economy?.Neighbourhood != null;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide, owner);
 }
 
@@ -17,6 +19,8 @@ public sealed record RaiseHeldSharePrice(int PerMille) : CardEffect
     private const int Most = 10_000;
 
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Economy?.Shares != null;
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1000 and <= Most, owner);
 }
@@ -59,6 +63,8 @@ public sealed record ReplaceRawGoods(int EverySeconds) : CardEffect
         return definitions.GetGood(good).DepositYield > 0;
     }
 
+    internal override bool IsOfUse(MatchFacts match) => match.Definitions.Recipes.Any(recipe => IsOfUse(recipe, match.Definitions));
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && EverySeconds >= 1, owner);
 }
 
@@ -71,6 +77,9 @@ public sealed record RunWithoutCrew(int Buildings) : CardEffect
     /// <summary>True for a building that somebody works in: a factory of either kind.</summary>
     public static bool MayRun(BuildingRecord building) => building != null && (building.IsAutomaticFactory || building.Produces.Count > 0);
 
+    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction =>
+        faction.Buildings.Any(id => match.Definitions.GetBuilding(id) is { } building && MayRun(building) && match.Definitions.CrewOf(faction, id) != null));
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Buildings >= 1, owner);
 }
 
@@ -79,6 +88,8 @@ public sealed record HearNewsEarly(int Seconds) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
 
+    internal override bool IsOfUse(MatchFacts match) => match.HasShocks || match.Mode.Economy?.Contracts != null || (match.Mode.Economy?.Traders != null && match.HasLandings);
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds >= 1, owner);
 }
 
@@ -86,6 +97,8 @@ public sealed record HearNewsEarly(int Seconds) : CardEffect
 public sealed record FoldBuildings(int Seconds) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Economy?.Land != null;
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds >= 1, owner);
 }

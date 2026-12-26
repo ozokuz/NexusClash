@@ -62,6 +62,7 @@ public sealed partial class MatchDefinitions
             ValidateSchemes(mode);
             ValidatePatents(mode);
             ValidateShockRules(mode);
+            RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
         }
     }

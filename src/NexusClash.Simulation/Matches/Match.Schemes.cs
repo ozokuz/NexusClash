@@ -131,8 +131,6 @@ public sealed partial class Match
             {
                 books.WalkHeldBack(walker);
             }
-
-            WalkCardEffects(walker);
         }
     }
 

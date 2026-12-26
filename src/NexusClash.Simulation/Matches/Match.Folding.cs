@@ -173,7 +173,7 @@ public sealed partial class Match
 
     private void WalkFolds(IStateWalker walker)
     {
-        if (PatentRules != null)
+        if (HasCards)
         {
             WalkList<BuildingFold>(walker, _folds, fold => BuildingFold.Walk(walker, fold));
         }

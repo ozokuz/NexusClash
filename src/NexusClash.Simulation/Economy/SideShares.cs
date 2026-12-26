@@ -95,8 +95,8 @@ public sealed class SideShares
     /// <summary>What part of the plain price the next Share <paramref name="seller"/> sells brings, in thousandths: it sells the best one first.</summary>
     internal int BoughtPerMilleOf(SideId? seller) => seller != null && FindShare(seller, null, isBest: true) is >= 0 and int index ? _boughtPerMille[index] : All;
 
-    /// <summary>What only Schemes change, for a Match mode with them.</summary>
-    internal void WalkSchemes(IStateWalker walker)
+    /// <summary>What only cards change, for a match that has any.</summary>
+    internal void WalkCardEffects(IStateWalker walker)
     {
         for (int i = 0; i < Total; i++)
         {

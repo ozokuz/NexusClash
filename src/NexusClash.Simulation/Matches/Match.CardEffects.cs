@@ -111,7 +111,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What <see cref="WalkSchemes"/> can't tell from the cards.</summary>
+    /// <summary>What cards have started that can't be told from them.</summary>
     private void WalkCardEffects(IStateWalker walker)
     {
         for (int i = 0; i < _openBooksUntil.Length; i++)
@@ -121,7 +121,7 @@ public sealed partial class Match
 
         foreach (SideShares shares in _shares)
         {
-            shares.WalkSchemes(walker);
+            shares.WalkCardEffects(walker);
         }
     }
 }

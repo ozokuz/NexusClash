@@ -220,6 +220,18 @@ public sealed class PatentTests
 
         Assert.Null(match.AuctionHouse!.Upcoming[0].Patent);
         Assert.Equal(LotKind.Claim, TestPatents.RunToAuction(match).Kind);
+
+        // One that never was a Patent's is of use unless it says otherwise.
+        Assert.True(match.IsOfUse(TestPatents.Card(new("test_patent_new"), new ChangeSpeed(1200))));
+    }
+
+    /// <summary>A card is found by its id alone, whatever kind it is.</summary>
+    [Fact]
+    public void TwoCardsOfDifferentKindsCantHaveOneId()
+    {
+        CardRecord patent = TestPatents.Card(TestSchemes.Stop, _freeOre);
+
+        Assert.Throws<System.ArgumentException>(() => TestLand.Definitions(economy: TestSchemes.Economy with { Patents = TestPatents.Patents(patent) }));
     }
 
     /// <summary>Goods are named by id, so a misspelt one would make a Patent that does nothing, and nothing else would tell.</summary>

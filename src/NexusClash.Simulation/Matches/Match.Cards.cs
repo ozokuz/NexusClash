@@ -174,6 +174,7 @@ public sealed partial class Match
         if (HasCards)
         {
             WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
+            WalkCardEffects(walker);
             if (walker.IsReading)
             {
                 MoveShelves();

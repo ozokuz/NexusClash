@@ -44,6 +44,8 @@ public sealed record CloseShareTrade : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.IsHq;
 
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Economy?.Shares != null;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target is CardTargetKind.AnySide or CardTargetKind.RivalSide or CardTargetKind.OwnSide, owner);
 }
 

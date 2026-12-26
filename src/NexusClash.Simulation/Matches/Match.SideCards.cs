@@ -102,41 +102,12 @@ public sealed partial class Match
         return best / 1000f;
     }
 
-    /// <summary>Whether <paramref name="card"/> does anything for anybody with the rules, the Map and the Factions of this match. Every effect a card on a Side can have has a line here.</summary>
+    /// <summary>Whether <paramref name="card"/> does anything for anybody with the rules, the Map and the Factions of this match.</summary>
     internal bool IsOfUse(CardRecord card)
     {
-        foreach (CardEffect effect in card.Effects)
-        {
-            bool isOfUse = effect switch
-            {
-                WaiveInputs waived => Definitions.Recipes.Any(waived.Changes),
-                DigEmptyDeposits => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady),
-                LowerSideCost lower => lower.Cost switch
-                {
-                    LoweredCost.Interest => Mode.Economy?.Debt != null,
-                    LoweredCost.DebtInWorth => Mode.Economy is { Debt: not null, Worth: not null },
-                    LoweredCost.Freight => Mode is { Logistics: LogisticsKind.FreightedStockpile, Economy.Freight: not null },
-                    LoweredCost.ContractPenalty => ContractRules != null,
-                    LoweredCost.Smoke => NeighbourhoodRules != null,
-                    _ => true,
-                },
-                WelcomeRivalNeighbours => NeighbourhoodRules != null,
-                DelaySales or BrandGood => _market != null,
-                ReplaceRawGoods => Definitions.Recipes.Any(recipe => ReplaceRawGoods.IsOfUse(recipe, Definitions)),
-                HearNewsEarly => HasShocks || ContractRules != null || (TraderRules != null && _landings.Count > 0),
-                RunWithoutCrew => MatchFormats.Sides(Settings.Format).Any(side => FactionOf(side) is FactionRecord faction
-                    && faction.Buildings.Any(id => Definitions.GetBuilding(id) is { } building && RunWithoutCrew.MayRun(building) && Definitions.CrewOf(faction, id) != null)),
-                FoldBuildings => LandRules != null,
-                RaiseHeldSharePrice => Mode.Economy?.Shares != null,
-                _ => false,
-            };
-            if (isOfUse)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        MatchFacts facts = new(
+            Definitions, Mode, [.. MatchFormats.Sides(Settings.Format).Select(FactionOf)], _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks);
+        return card.Effects.Any(effect => effect.IsOfUse(facts));
     }
 
     /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
