@@ -128,8 +128,7 @@ internal static partial class RunningColony
 
         ground.AddLiving(near, far, trade, isLiving, hasPower: isTown && !isLiving);
 
-        // Robots who haul all day wear out faster than their kits come, so a town of theirs has fewer.
-        foreach ((EntityId depot, int haulers) in new[] { (hq, !isTown ? 4 : isLiving ? match.Mode.Stores!.MaxHaulers : 6), (near, 2), (far, 2) })
+        foreach ((EntityId depot, int haulers) in new[] { (hq, isTown ? 6 : 4), (near, 2), (far, 2) })
         {
             match.Stores!.At(depot)!.Haulers = haulers;
             ground.Spawn(depot, haulers);
