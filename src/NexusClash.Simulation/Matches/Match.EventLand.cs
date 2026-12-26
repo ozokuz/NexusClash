@@ -61,11 +61,19 @@ public sealed partial class Match
         int count = 0;
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.Good == good && UnitMover.FlatDistance(deposit.Position, at) <= radius)
+            if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit)))
             {
-                deposit.Refill(deposit.MaxYield * perMille / 1000);
-                count++;
+                continue;
             }
+
+            bool wasGone = deposit.IsDepleted;
+            deposit.Refill(deposit.MaxYield * perMille / 1000);
+            if (wasGone)
+            {
+                Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
+            }
+
+            count++;
         }
 
         return count;
@@ -219,7 +227,7 @@ public sealed partial class Match
     {
         if (_depositsById.TryGetValue(deposit, out DepositState? stripped))
         {
-            stripped.Extract(stripped.RemainingYield, Mode.DepositGrowth);
+            Extract(stripped, stripped.RemainingYield);
         }
     }
 

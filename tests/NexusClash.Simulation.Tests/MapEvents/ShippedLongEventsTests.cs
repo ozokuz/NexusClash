@@ -45,7 +45,7 @@ public sealed class ShippedLongEventsTests
         }
 
         TestKeyframes.AssertPlaysOn(match, () => Create(id), each => TestMatches.RunTicks(each, 5 * TickRate.TicksPerSecond));
-        match.StageWeather(WeatherPhase.Omen, 2f, match.Weather.Number);
+        match.StageWeather(WeatherPhase.Omen, 2f, match.Weather!.Number);
         Assert.True(TestMatches.RunUntil(match, () => match.LastEvent != null, 500f), "It never closed.");
         TestLongEvents.Run(match, 3f);
         Assert.False(match.Outcome.IsOver);

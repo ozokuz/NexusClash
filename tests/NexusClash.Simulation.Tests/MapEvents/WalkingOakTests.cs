@@ -25,12 +25,13 @@ public sealed class WalkingOakTests
     {
         Match match = Open();
         DepositState cut = match.Deposits.First(deposit => deposit.Good == _wood);
-        cut.Extract(100, null);
+        match.ExtractFromDeposit(cut.Id, 100);
         Bring(match, SideId.Orange);
         Assert.True(TestMatches.RunUntil(match, () => Seen(match).Parts[0].Count == 1, 60f), "It never rested.");
         Assert.InRange(Vector3.Distance(Seen(match).Parts[0].Place, TestLongEvents.HomeOf(SideId.Orange)), 6f, 14f);
         // Half of it, and what grew meanwhile.
         Assert.InRange(cut.RemainingYield, 50, 75);
+        Assert.Contains(cut.Id, match.Pathfinder.Footprints.Select(each => each.Key));
 
         // It stands in the Storm, and has nobody who calls it in the next Calm: it roots where it is.
         TestLongEvents.Run(match, 5f);
