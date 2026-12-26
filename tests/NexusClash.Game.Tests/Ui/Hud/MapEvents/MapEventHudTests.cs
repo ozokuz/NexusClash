@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -13,6 +14,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.MapEvents;
 using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Result;
@@ -86,6 +88,22 @@ public sealed class MapEventHudTests
         AssertThat(place.Prop).IsNull();
         _nav.Hud.EventsButton.InvokeClick();
         AssertThat(_nav.Hud.EventDeck.Cards.Count(card => card.IsOver)).IsEqual(Events.Played.Count);
+    }
+
+    /// <summary>The Idle finder makes room for the button, which only comes once the match has a deck.</summary>
+    [TestCase]
+    public async Task TheEventsButtonAndTheIdleFinderStandBesideEachOther()
+    {
+        Play(1);
+        var tree = (SceneTree)Engine.GetMainLoop();
+        for (int frame = 0; frame < 3; frame++)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        }
+
+        ArenaHudController hud = _nav.Hud!;
+        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.Market.Panel.Visible).IsTrue();
+        AssertThat(((Control)hud.HudRoot.FindChild("IdleFinder", true, false)).GetGlobalRect().Intersects(hud.EventsButton.GetGlobalRect())).IsFalse();
     }
 
     [TestCase]
