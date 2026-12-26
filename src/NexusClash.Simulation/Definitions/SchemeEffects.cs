@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -34,12 +36,16 @@ public sealed record TollFreight(int ExtraPerMille, float Width) : CardEffect
 /// <summary>As it begins it takes one of the Schemes its Side holds and tells everybody which. When there is none, whoever played it pays that Side <paramref name="NoneCredits"/>.</summary>
 public sealed record TakeHeldScheme(int NoneCredits) : CardEffect
 {
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.IsHq;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.RivalSide && NoneCredits >= 0, owner);
 }
 
 /// <summary>Nobody buys or sells Shares of the card's Side, and a Final Call on it stands still.</summary>
 public sealed record CloseShareTrade : CardEffect
 {
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.IsHq;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target is CardTargetKind.AnySide or CardTargetKind.RivalSide or CardTargetKind.OwnSide, owner);
 }
 
@@ -48,6 +54,8 @@ public sealed record CloseShareTrade : CardEffect
 /// </summary>
 public sealed record InsureClosings(int Credits) : CardEffect
 {
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.IsHq;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Credits > 0, owner);
 }
 
@@ -56,6 +64,10 @@ public sealed record InsureClosings(int Credits) : CardEffect
 /// <param name="AfterPerMille">In its aftermath (<see cref="CardRecord.AfterSeconds"/>).</param>
 public sealed record ChangeSpeed(int PerMille, int AfterPerMille = 1000) : CardEffect
 {
+    internal override bool ShowsAfter => AfterPerMille != 1000;
+
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.StationGood != null || definitions.RecipesOf(building.Id).Any();
+
     internal override void RequireSane(string owner, CardTargetKind target) =>
         Require(target is CardTargetKind.OwnBuilding or CardTargetKind.OwnSide && PerMille is >= 1 and <= 10_000 && AfterPerMille is >= 0 and <= 10_000, owner);
 }

@@ -8,6 +8,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Buyouts;
+using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Rivals;
@@ -73,7 +74,7 @@ public sealed partial class RivalsPanelView : Node
             SideId? player = match!.ControlledSeat;
             bool isOwn = sides[i].Side == player;
             _rows[i].ShowSide(sides[i], match.Config.CharacterNameOf(sides[i].Side), isOwn, open: sides[i].Side == _open);
-            _rows[i].Shares.ShowSide(sides[i], player is SideId own ? _shown!.SideOf(own) : null, EconomyOf(match));
+            _rows[i].Shares.ShowSide(sides[i], player is SideId own ? _shown!.SideOf(own) : null, EconomyOf(match), SchemesText.SharesClosedFor(_shown!, sides[i].Side));
             _rows[i].ShowBuyouts(sides[i], _shown!, player, isOwn ? match.LocalSide : null);
             ShowSends(_rows[i], sides[i], match);
             _rows[i].ShowBooks(sides[i], match, isOwn);

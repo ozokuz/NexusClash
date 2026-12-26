@@ -16,13 +16,14 @@ public static partial class Observer
     private static PocketView? PocketViewOf(Match match, SideId side) =>
         match.BackMarket is BackMarket market && !match.IsBranch(side) ? new PocketView([.. market.PocketOf(side).Select(held => held.Scheme)], match.SchemePricePerMilleOf(side)) : null;
 
-    /// <summary>The cards <paramref name="side"/>'s Team or <paramref name="seat"/> may know of. The aftermath of one is only a price.</summary>
+    /// <summary>The cards <paramref name="side"/>'s Team or <paramref name="seat"/> may know of. The aftermath of one is left out, unless it says that it matters (<see cref="CardEffect.ShowsAfter"/>).</summary>
     private static ValueList<CardView> CardsOf(Match match, SideId? side, SideId? seat) =>
     [
-        .. match.CardsInPlay.Where(card => match.Tick < card.EndsAt && MaySee(match, card, side, seat)).Select(card => new CardView(
-            card.Id, card.Card, card.Target, SecondsUntil(match, card.StartsAt), card.EndsAt == long.MaxValue ? null : SecondsUntil(match, card.EndsAt))
+        .. match.CardsInPlay.Where(card => (match.Tick < card.EndsAt || match.CardRecordOf(card.Card).Effects.Any(effect => effect.ShowsAfter)) && MaySee(match, card, side, seat)).Select(card => new CardView(
+            card.Id, card.Card, card.Target, SecondsUntil(match, card.StartsAt), card.EndsAt == long.MaxValue ? null : SecondsUntil(match, match.Tick < card.EndsAt ? card.EndsAt : card.GoneAt))
         {
             UsesLeft = card.UsesLeft,
+            IsAfter = card.EndsAt <= match.Tick,
             Hidden = side == null && card.Target.Good is DefinitionId good ? match.Market!.HiddenOf(good) : 0,
         }),
     ];

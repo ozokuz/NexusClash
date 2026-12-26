@@ -95,6 +95,7 @@ public static partial class MatchViewCodec
 
             writer.Write(card.UsesLeft);
             writer.Write(card.Hidden);
+            writer.Write(card.IsAfter);
         }
     }
 
@@ -112,6 +113,7 @@ public static partial class MatchViewCodec
             {
                 UsesLeft = reader.ReadInt32(),
                 Hidden = reader.ReadInt32(),
+                IsAfter = reader.ReadBool(),
             };
         }
 

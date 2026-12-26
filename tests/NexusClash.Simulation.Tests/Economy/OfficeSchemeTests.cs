@@ -160,6 +160,7 @@ public sealed class OfficeSchemeTests
 
         TestLand.RunSeconds(match, TestLateSchemes.Seconds);
         Assert.Equal(ProductionBlock.Stopped, match.GetBuilding(factory).AutomaticFactory!.Block);
+        Assert.True(TestDeals.Seen(match, SideId.Cyan).Cards.Single().IsAfter);
         Assert.Equal(OrderRejection.AlreadySet, TestLateSchemes.PlayAt(match, SideId.Cyan, TestLateSchemes.Overtime, factory));
 
         TestLand.RunSeconds(match, TestLateSchemes.RestSeconds);

@@ -288,6 +288,7 @@ public static class PlacementRejectionText
         PlacementRejection.Staked => "Already staked",
         PlacementRejection.TooEarlyForHero => "Heroes come later in the match",
         PlacementRejection.NotEnoughCredits => "Not enough Credits",
+        PlacementRejection.PlaceHeld => "This Claim is in dispute: have a Worker stand at it and read the stake",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

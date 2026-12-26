@@ -88,14 +88,14 @@ public sealed record BatchSpoiled(long Tick, SideId Side, Vector3 Position, Enti
 public sealed record CardStarted(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Card)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>
-/// <paramref name="Sender"/> was exposed: it played <paramref name="Scheme"/> on <paramref name="Side"/>, or that found out about one that was on nobody more than others, and pays it <paramref name="Paid"/>. Everybody hears it, so it names no place.
-/// </summary>
-/// <param name="WasCaught">True when a guard caught it and it did nothing.</param>
 /// <summary><see cref="TickEvent.Side"/> was insured with <paramref name="Card"/> and got <paramref name="Paid"/> as somebody else closed its <paramref name="Building"/>. Only its Team is told.</summary>
 public sealed record ClosingInsured(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Card, Economy.Credits Paid)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// <paramref name="Sender"/> was exposed: it played <paramref name="Scheme"/> on <paramref name="Side"/>, or that found out about one that was on nobody more than others, and pays it <paramref name="Paid"/>. Everybody hears it, so it names no place.
+/// </summary>
+/// <param name="WasCaught">True when a guard caught it and it did nothing.</param>
 public sealed record SchemeExposed(long Tick, SideId Side, Vector3 Position, SideId Sender, DefinitionId Scheme, Economy.Credits Paid, bool WasCaught)
     : TickEvent(Tick, Side, Position);
 

@@ -1,6 +1,7 @@
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Hud.Schemes;
@@ -39,6 +40,8 @@ public static class TickerText
             PatentLicensed licence => $"{who} let{(isReader ? string.Empty : "s")} {(licence.Licensee == reader ? "you" : SideNames.Of(licence.Licensee))} use {MatchConfig.GetCardDisplayName(licence.Patent)}",
             ShockAnnounced shock => $"forecast: {MatchConfig.GetShockDisplayName(shock.Shock)}",
             ForecastRead read => $"{who} pay{(isReader ? string.Empty : "s")} to read how hard {MatchConfig.GetShockDisplayName(read.Shock)} will be",
+            PocketSearched { Found: DefinitionId found } => $"an Inspector takes a {MatchConfig.GetCardDisplayName(found)} from {who}",
+            PocketSearched => $"an Inspector finds nothing on {who}",
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
     }
