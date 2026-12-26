@@ -9,6 +9,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -68,7 +69,12 @@ internal static class PeopleStaging
         if (shotId == HungryShot)
         {
             MatchStaging.SetGoods(match, SideId.Cyan, []);
-            match.RunTicks(rules.MealSeconds * 2 * TickRate.TicksPerSecond);
+            for (int minute = 0; minute < rules.MealSeconds / 30; minute++)
+            {
+                // No Storm comes meanwhile, which would leave its bolts in the picture.
+                MatchStaging.SetWeather(match, WeatherPhase.Calm);
+                match.RunTicks(60 * TickRate.TicksPerSecond);
+            }
         }
 
         match.RunTicks(1);
