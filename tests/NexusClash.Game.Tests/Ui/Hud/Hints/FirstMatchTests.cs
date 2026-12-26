@@ -211,7 +211,6 @@ public sealed class FirstMatchTests
 
             string title = hints.Title;
             AssertThat(hints.Text).NotContains("{");
-            GD.Print(hints.Text);
             hints.CloseButton.InvokeClick();
             return title;
         }
