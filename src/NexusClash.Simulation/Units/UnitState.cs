@@ -36,6 +36,7 @@ public sealed class UnitState
     private int _crewing;
     private bool _hasAura;
     private int _served;
+    private int _post;
     private RefugeState? _refuge;
     private HurtState? _hurt;
     private NeedTrip? _needTrip;
@@ -187,6 +188,9 @@ public sealed class UnitState
 
     /// <summary>Its tank in a world without air; null for one that needs none, and in every other world. The match gives it one, and walks it, only there.</summary>
     public AirState? Air { get; internal set; }
+
+    /// <summary>The building it has a post at and comes back to (<see cref="Definitions.PostFighters"/>); none for most.</summary>
+    public EntityId Post { get => new(_post); internal set => _post = value.Value; }
 
     /// <summary>
     /// The Cart it pulled or the HQ or Depot it hauled for when it left that to charge or for air, or went flat; none for one that did neither. Its Orders wait in its
@@ -508,6 +512,13 @@ public sealed class UnitState
             Neutral = walker.IsReading ? new NeutralState() : Neutral;
             Neutral!.Walk(walker);
         }
+    }
+
+    /// <summary>What it keeps in a match with research: its post, and what it served before it was called to arms.</summary>
+    internal void WalkPost(IStateWalker walker)
+    {
+        walker.Walk(ref _post);
+        walker.Walk(ref _served);
     }
 
     internal void WalkServed(IStateWalker walker) => walker.Walk(ref _served);

@@ -35,6 +35,30 @@ public sealed class DeepPitTests
         TestColonies.Construct(match, _pit, over, TestColonies.WorkersOf(match));
     }
 
+    /// <summary>Nobody finds a used-up Deposit by ordering pits: one that was empty before the Side came by isn't on its Map, and is as good as none.</summary>
+    [Fact]
+    public void AnOrderForAPitTellsNothingOfADepositThatIsNotOnTheMap()
+    {
+        Match match = TestColonies.Begin(fogOfWar: true);
+        match.StageTechnologies(SideId.Cyan, [new("second_seam")]);
+        match.ExtractFromDeposit(match.AddDeposit(_ore, new Vector3(24f, 0f, 24f), 10), 10);
+        Vector3 unseen = match.Deposits.Single().Position;
+        match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), unseen + new Vector3(5f, 0f, 0f));
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal(PlacementRejection.NeedsUsedUpDeposit, PreviewAt(match, unseen));
+        Assert.Equal(OrderRejection.NeedsUsedUpDeposit, TestMatches.Place(match, SideId.Cyan, _pit, unseen).Rejection);
+
+        EntityId watched = match.AddDeposit(_ore, _place, 10);
+        Vector3 seen = match.Deposits.Single(deposit => deposit.Id == watched).Position;
+        match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), seen + new Vector3(5f, 0f, 0f));
+        TestMatches.RunTicks(match, 1);
+        match.ExtractFromDeposit(watched, 10);
+        TestMatches.RunTicks(match, 1);
+
+        Assert.Equal(PlacementRejection.None, PreviewAt(match, seen));
+        Assert.True(TestMatches.Place(match, SideId.Cyan, _pit, seen).Succeeded);
+    }
+
     /// <summary>It gives the Good of the Deposit for as long as Planks come. Without any it stands for a minute, and what comes in that minute saves it.</summary>
     [Fact]
     public void WithoutPlanksAPitFallsInForGood()

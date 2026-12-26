@@ -43,6 +43,8 @@ public sealed partial class Match
     private bool CanHappen(SideId side, DeedRecord deed) => deed.Kind switch
     {
         DeedKind.StandWithoutGoods or DeedKind.LoseUnit => true,
+        DeedKind.RunOutOfFood => Eats(side),
+        DeedKind.RunOutOfPower => Mode.Batteries != null && FactionOf(side).NeedFor(NeedKind.Charge) != null,
         DeedKind.CarryFar => _stores != null,
         DeedKind.JoinLevels => _roads != null && HoistSites.HasAny(Map?.Terrain),
         DeedKind.UseWhatWasCarried => _stores != null && Definitions.Buildings.Any(building => FactionOf(side).CanPlace(building.Id)
@@ -55,8 +57,13 @@ public sealed partial class Match
         DeedKind.OwnOfOneType => CanPlaceAny(side, building => building.IsAutomaticFactory && (building.MaxPerSide == 0 || building.MaxPerSide >= deed.Amount)),
         DeedKind.LoseToFire => CanPlaceAny(side, building => building.Crank != null) || Mode.Workshops?.BurningWaste != null || Mode.Power != null,
         DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => StormsHitBuildings(),
-        DeedKind.LoseBuildingToEnemy => HasEnemies(side),
         DeedKind.HaveBuildingDamaged => HasEnemies(side) || StormsHitBuildings(),
+        DeedKind.StayInTheOpen => _weather != null && CanStormHarm(side),
+        DeedKind.FindFarDeposit => Fog.Enabled && Environment.RawResources.Count > 0 && _sides.Any(other => !AreAllies(side, other)),
+        DeedKind.TradeGood => _offers != null && _sides.Count > 1,
+        DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,
+        DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
+        DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq => HasEnemies(side),
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };

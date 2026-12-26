@@ -41,11 +41,13 @@ public sealed partial class GoodDefinition : Resource
     [Export] public bool IsWaste { get; set; }
     /// <summary>On for what takes both hands or a Cart: nobody takes it along on the way to something else.</summary>
     [Export] public bool IsHeavy { get; set; }
+    /// <summary>On for the one Good that says what papers are like. A match has one such for each technology instead of it.</summary>
+    [Export] public bool IsPaper { get; set; }
     /// <summary>What a Pile of it looks like, a scene with a Pile at its root; null for the plain heap in its <see cref="BarColor"/>.</summary>
     [Export] public PackedScene? PileScene { get; set; }
 
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);
 
-    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositHeight = DepositHeight, DepositKind = DepositKind, GrowsUp = GrowsUp, Covers = CoverDefinition.ToRecords(Covers), HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf, IsWaste = IsWaste, IsHeavy = IsHeavy };
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositHeight = DepositHeight, DepositKind = DepositKind, GrowsUp = GrowsUp, Covers = CoverDefinition.ToRecords(Covers), HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf, IsWaste = IsWaste, IsHeavy = IsHeavy, IsPaper = IsPaper };
 }

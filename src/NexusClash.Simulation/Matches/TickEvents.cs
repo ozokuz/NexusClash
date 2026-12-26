@@ -133,12 +133,64 @@ public sealed record BreakthroughMade(long Tick, SideId Side, Vector3 Position, 
 public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, DefinitionId Technology, SideId From)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/> has something new to learn from, or has learned from it. Nobody but the Side is told.</summary>
+/// <param name="Source">What it was.</param>
+/// <param name="Technology">What that is about; null for what is about none.</param>
+/// <param name="Amount">How many, or how much Knowledge it gave.</param>
+public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, KnowledgeSource Source, DefinitionId? Technology, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> tests something so loudly that everybody hears where.</summary>
+/// <param name="Good">What it tests, which only who sees it is told.</param>
+public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityId Range, DefinitionId? Good)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What a <see cref="KnowledgeGained"/> tells of. On the wire: append only.</summary>
+public enum KnowledgeSource : byte
+{
+    /// <summary>A copy of a paper is finished and lies in the Out-tray.</summary>
+    PaperCopied = 0,
+
+    /// <summary>A paper of somebody else was read, which is worth as much as Hearsay from one Side.</summary>
+    PaperRead = 1,
+
+    /// <summary>An expedition has found samples. They lie where it stands.</summary>
+    SamplesFound = 2,
+
+    /// <summary>An Observatory has watched an Omen.</summary>
+    Omen = 3,
+
+    /// <summary>An Observatory has watched a Storm.</summary>
+    Storm = 4,
+
+    /// <summary>A building where people studied is lost, and what was begun there goes on from the copies in the Archive Vault.</summary>
+    SavedByCopy = 5,
+}
+
 /// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in; when it <paramref name="WentCold"/>, it was a furnace without fuel, and cracked. Its own Team is told, and who sees it.</summary>
 public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit, bool WentCold = false)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Side"/> blew up the rock that stood at <paramref name="Position"/>. The whole Map hears it.</summary>
 public sealed record RockBlownUp(long Tick, SideId Side, Vector3 Position)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// The crew of <paramref name="Side"/>'s <paramref name="Building"/> struck the ground for the time number <paramref name="Strike"/>. Everybody hears it, but only its own Team hears whose it is and
+/// exactly where: for others the place is good to <paramref name="Within"/> metres.
+/// </summary>
+public sealed record GroundStruck(long Tick, SideId Side, Vector3 Position, EntityId Building, int Strike, float Within)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> called <paramref name="Count"/> of its Workers to arms. Everybody hears that bell.</summary>
+public sealed record LevyCalled(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// <paramref name="Side"/> saw somebody of <paramref name="By"/> cross its border. With <paramref name="IsFirst"/> those were fighters, and the first of either to cross a border of the other.
+/// Only its own Team is told.
+/// </summary>
+public sealed record BorderCrossed(long Tick, SideId Side, Vector3 Position, SideId By, bool IsArmed, bool IsFirst)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Side"/>'s <paramref name="Building"/>, which drives others, runs wild in a Storm or has cracked and is about to blow up. Its own Team is told, and who sees it.</summary>

@@ -101,7 +101,7 @@ public sealed partial class Match
         {
             // One that is being built or taken apart gives nothing and takes nothing.
             stored += store.IsOperational ? store.Power.Charge : 0;
-            room += store.IsOperational ? holds : 0;
+            room += store.IsOperational ? RoomOf(store, holds) : 0;
         }
 
         long vital = 0;
@@ -147,7 +147,7 @@ public sealed partial class Match
     }
 
     /// <summary>Puts <paramref name="surplus"/> into the Accumulators of <paramref name="island"/>, or takes what is missing out of them, in even parts as far as they can.</summary>
-    private static void Store(PowerIsland island, long surplus)
+    private void Store(PowerIsland island, long surplus)
     {
         long left = SimMath.Abs((int)SimMath.Clamp(surplus, -int.MaxValue, int.MaxValue));
         while (left > 0)
@@ -172,7 +172,7 @@ public sealed partial class Match
             }
         }
 
-        int AbleTo(BuildingState store, int holds) => !store.IsOperational ? 0 : surplus > 0 ? holds - store.Power.Charge : store.Power.Charge;
+        int AbleTo(BuildingState store, int holds) => !store.IsOperational ? 0 : surplus > 0 ? RoomOf(store, holds) - store.Power.Charge : store.Power.Charge;
     }
 
     /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns, an HQ also while it is closed for a new Tier, a drive unless it is locked.</summary>
@@ -197,7 +197,7 @@ public sealed partial class Match
         }
 
         PowerUseRecord use = building.Turret != null ? power.Turrets
-            : record.HasMachines || (record.Study != null && CrewOf(building) == null) ? power.Machines
+            : record.HasMachines || (record.IsForLearning && record.Archive == null && CrewOf(building) == null) || GreatNow(building) != null ? power.Machines
             : _usesNoPower;
         if (ActiveRecipeOf(building) is { NeedsPower: true } && use.Amount == 0)
         {
@@ -226,7 +226,7 @@ public sealed partial class Match
         if (IsCharger(building))
         {
             // For each pad somebody stands on.
-            return amount * CountChargingAt(building).Charging;
+            return amount * CountChargingAt(building).Charging * RationsOf(building.Side).UsePerMille / 1000;
         }
 
         if (CrewOf(building) is not CrewRecord crew)
@@ -243,7 +243,7 @@ public sealed partial class Match
     {
         { AutomaticFactory: AutomaticFactoryState cycle } => cycle is { IsPaused: false, IsSwitching: false } && (cycle.IsProducing || IsReady(cycle.Block)) && ActiveRecipeOf(building) != null,
         { ProductionBuilding: ProductionBuildingState queue } => !queue.IsPaused && (queue.HasActiveBuild || (queue.Waiting.Count > 0 && IsReady(queue.Block))),
-        _ => !IsStudyBuilding(building) || StudyAt(building) != null,
+        _ => !IsLearningBuilding(building) || IsLearningAt(building),
     };
 
     private static bool IsReady(ProductionBlock block) => block is ProductionBlock.None or ProductionBlock.NoPower;
@@ -263,7 +263,8 @@ public sealed partial class Match
         }
 
         float share = building.Power.Share / (float)PowerState.Full;
-        return CrewOf(building) is CrewRecord crew
+        return GreatNow(building) != null ? hands * share
+            : CrewOf(building) is CrewRecord crew
             ? NeedsPower(building) ? SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * power.HandsPerWorker)) * share
             : SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * (1f + ((power.HandsPerWorker - 1f) * share))))
             : NeedsPower(building) ? hands * share
@@ -280,7 +281,7 @@ public sealed partial class Match
         }
 
         // Twice the crew at half the speed each comes to the same.
-        return crew.EmptySpeed + (best * Definitions.GetBuilding(building.Definition).Places);
+        return crew.EmptySpeed + (best * (GreatNow(building)?.Places ?? Definitions.GetBuilding(building.Definition).Places));
     }
 
     /// <summary>Puts a new building on the circuit the Match mode names for it.</summary>
@@ -321,10 +322,10 @@ public sealed partial class Match
     internal bool SmokesFar(BuildingState building) =>
         building.Power.IsLit || (building.AutomaticFactory is { IsProducing: true } && ActiveRecipeOf(building) is { SmokesFar: true });
 
-    /// <summary>What the buildings keep about power, in entity-id order, then the Workers at the wheels. Nothing at all in a mode without power.</summary>
+    /// <summary>What the buildings keep about power, in entity-id order, then the Workers at the wheels. Nothing at all in a mode without power or any other work by hand.</summary>
     private void WalkPower(IStateWalker walker)
     {
-        if (Mode.Power == null)
+        if (Mode.Power == null && !HasKnowHow)
         {
             return;
         }

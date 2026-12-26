@@ -196,6 +196,7 @@ public sealed partial class Match
             if (!matchEnded)
             {
                 TickRush(side);
+                TickLevy(side);
                 TickHaulers(side);
                 TickCommonStores(side);
                 TickTier(side);
@@ -419,6 +420,7 @@ public sealed partial class Match
         _avoidance.Resolve(dt);
         _movingUnits.Clear();
         _movingUnits.AddRange(_units);
+        RememberPlaces();
         foreach (UnitState unit in _movingUnits)
         {
             if (unit.IsAlive && unit.Forced.IsLeap)
@@ -431,11 +433,14 @@ public sealed partial class Match
             }
         }
 
+        WatchBorders();
         MoveCarried();
+        TickLaboratoriesOnTheWay();
         TickCarts();
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         TickDeposits();
+        TickPosts();
         TickRoads();
         TickGates();
         ApplyBuildingRemovals();

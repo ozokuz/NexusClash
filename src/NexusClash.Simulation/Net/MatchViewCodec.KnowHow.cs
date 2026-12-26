@@ -20,6 +20,7 @@ public static partial class MatchViewCodec
     private const byte HasFault = 2;
     private const byte IsMasters = 4;
     private const byte HasMaster = 8;
+    private const byte HasSettlement = 16;
 
     // With the kind of spot.
     private const byte IsLocked = 64;
@@ -33,15 +34,15 @@ public static partial class MatchViewCodec
             return;
         }
 
-        int more = (view.IsCopy ? IsCopy : 0) | (view.FaultAt.IsNone ? 0 : HasFault) | (view.MasterPercent != null ? IsMasters : 0) | (view.HasMaster ? HasMaster : 0);
-        writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
+        int more = (view.IsCopy ? IsCopy : 0) | (view.FaultAt.IsNone ? 0 : HasFault) | (view.MasterPercent != null ? IsMasters : 0) | (view.HasMaster ? HasMaster : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0);
+        writer.Write((byte)((view.IsTied ? Tied : 0) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
             | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0) | (more != 0 ? HasMore : 0)));
         if (more != 0)
         {
             WriteMoreKnowHow(writer, view, (byte)more);
         }
 
-        if (!view.Partner.IsNone)
+        if (view.IsTied)
         {
             writer.Write(view.Partner);
         }
@@ -85,18 +86,24 @@ public static partial class MatchViewCodec
         {
             writer.Write((byte)percent);
         }
+
+        if ((more & HasSettlement) != 0)
+        {
+            WriteSettlement(writer, view);
+        }
     }
 
     private static KnowHowView ReadMoreKnowHow(PacketReader reader)
     {
         byte more = reader.ReadByte();
-        return new KnowHowView
+        var view = new KnowHowView
         {
             IsCopy = (more & IsCopy) != 0,
             FaultAt = (more & HasFault) != 0 ? reader.ReadEntityId() : default,
             MasterPercent = (more & IsMasters) != 0 ? reader.ReadByte() : null,
             HasMaster = (more & HasMaster) != 0,
         };
+        return (more & HasSettlement) != 0 ? ReadSettlement(reader, view) : view;
     }
 
     private static bool IsWheel(KnowHowView view) => view.Spot != DriveSpot.None || view.IsLocked || view.RunsWild;
@@ -112,6 +119,7 @@ public static partial class MatchViewCodec
         KnowHowView view = (flags & HasMore) != 0 ? ReadMoreKnowHow(reader) : new KnowHowView();
         view = view with
         {
+            IsTied = (flags & Tied) != 0,
             Partner = (flags & Tied) != 0 ? reader.ReadEntityId() : default,
             RestsForPartner = (flags & RestsForPartner) != 0,
             SecondsToFallIn = (flags & Shakes) != 0 ? reader.ReadUInt16() : null,

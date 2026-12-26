@@ -78,6 +78,8 @@ public sealed partial class SelectionPanelView : Node
     [Export] private MarketPostBar _marketPostBar = null!;
     [Export] private StudyBar _studyBar = null!;
     [Export] private KnowHowBar _knowHowBar = null!;
+    [Export] private SettlementBar _settlementBar = null!;
+    [Export] private LearningBar _learningBar = null!;
     [Export] private BatteryBar _batteryBar = null!;
     [Export] private AirBar _airBar = null!;
     [Export] private ReasonBar _reasonBar = null!;
@@ -124,6 +126,8 @@ public sealed partial class SelectionPanelView : Node
     public MarketPostBar MarketPostBar => _marketPostBar;
     public StudyBar StudyBar => _studyBar;
     public KnowHowBar KnowHowBar => _knowHowBar;
+    public SettlementBar SettlementBar => _settlementBar;
+    public LearningBar LearningBar => _learningBar;
     public BatteryBar BatteryBar => _batteryBar;
     public AirBar AirBar => _airBar;
     public ReasonBar ReasonBar => _reasonBar;

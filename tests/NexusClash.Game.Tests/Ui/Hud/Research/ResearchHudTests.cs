@@ -168,8 +168,8 @@ public sealed class ResearchHudTests
         Begin();
         Lose(2);
         Screen.Open();
-        Screen.PickTechnology(new DefinitionId("ration_cards"));
-        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Ration Cards");
+        Screen.PickTechnology(new DefinitionId("stretcher_teams"));
+        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Stretcher Teams");
         AssertThat(card.DeedShare).IsEqual(0.5f);
         AssertThat(Screen.Details.CheaperText).EndsWith("(2 of 4)");
 

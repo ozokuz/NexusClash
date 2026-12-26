@@ -3,6 +3,7 @@ using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Research;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.Environments;
 
@@ -184,6 +185,18 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public CareDefinition? Care { get; set; }
     /// <summary>What its crew learns there in a minute, in a Match mode with research; 0 for a building nobody studies in.</summary>
     [Export] public float KnowledgePerMinute { get; set; }
+    /// <summary>What it can be made in place; null when it stays as it is.</summary>
+    [Export] public GreatStudyDefinition? GreatStudy { get; set; }
+    /// <summary>What can be tested there. With those, all that its crew learns comes from tests.</summary>
+    [Export] public TestDefinition[] Tests { get; set; } = [];
+    /// <summary>What its crew learns from the Weather; null for any but an Observatory.</summary>
+    [Export] public SkyDefinition? Sky { get; set; }
+    /// <summary>How much Knowledge it keeps besides its copies; 0 for any but an Archive Vault.</summary>
+    [Export] public int ArchiveKnowledge { get; set; }
+    /// <summary>How it gets to strange places; null for any but a Field Laboratory.</summary>
+    [Export] public ExpeditionDefinition? Expedition { get; set; }
+    /// <summary>On when it stands only on High ground, on a Map that has some.</summary>
+    [Export] public bool NeedsHighGround { get; set; }
     /// <summary>What makes it work in a way of its own, such as a pit under an empty Deposit; null for most buildings.</summary>
     [Export] public KnowHowDefinition? KnowHow { get; set; }
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
@@ -279,7 +292,13 @@ public sealed partial class BuildingDefinition : Resource
         Care = Care?.ToRecord(),
         KnowHow = KnowHow?.ToRecord(),
         Watch = Watch?.ToRecord(),
-        Study = KnowledgePerMinute > 0f ? new StudyRecord(KnowledgePerMinute) : null,
+        Study = KnowledgePerMinute > 0f || Tests.Length > 0
+            ? new StudyRecord(KnowledgePerMinute) { Greater = GreatStudy?.ToRecord(), Tests = [.. System.Array.ConvertAll(Tests, test => test.ToRecord())] }
+            : null,
+        Sky = Sky?.ToRecord(),
+        Archive = ArchiveKnowledge > 0 ? new ArchiveRecord(ArchiveKnowledge) : null,
+        Expedition = Expedition?.ToRecord(),
+        NeedsHighGround = NeedsHighGround,
         Gate = Gate?.ToRecord(),
     };
 }

@@ -449,6 +449,25 @@ public sealed record MatchOrder(
     /// <summary><paramref name="building"/> stops with what it studies.</summary>
     public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
 
+    /// <summary>Those who study in <paramref name="building"/> copy the paper on <paramref name="technology"/>, or with null stop copying.</summary>
+    public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>
+        new(MatchOrderKind.CopyPaper, side, Array.Empty<EntityId>(), building, Definition: technology);
+
+    /// <summary>The dome of <paramref name="building"/> opens, or shuts.</summary>
+    public static MatchOrder SetDome(SideId side, EntityId building, bool isOpen) => ForBuilding(MatchOrderKind.SetDome, side, building, isOpen ? 1 : 0);
+
+    /// <summary><paramref name="building"/> tests <paramref name="good"/> from now on.</summary>
+    public static MatchOrder SetTest(SideId side, EntityId building, DefinitionId good) =>
+        new(MatchOrderKind.SetTest, side, Array.Empty<EntityId>(), building, Definition: good);
+
+    /// <summary>The crew of <paramref name="building"/> takes it to <paramref name="placement"/>.</summary>
+    public static MatchOrder MoveLaboratory(SideId side, EntityId building, BuildPlacement placement) =>
+        new(MatchOrderKind.MoveLaboratory, side, Array.Empty<EntityId>(), building, Placement: placement);
+
+    /// <summary><paramref name="building"/> stops with <paramref name="technology"/>, and goes on with whatever else it studies.</summary>
+    public static MatchOrder StopStudy(SideId side, EntityId building, DefinitionId technology) =>
+        new(MatchOrderKind.StopStudy, side, Array.Empty<EntityId>(), building, Definition: technology);
+
     /// <summary><paramref name="building"/> shares one crew with <paramref name="partner"/>, or with none has its own again.</summary>
     public static MatchOrder ShareCrew(SideId side, EntityId building, EntityId partner) => ForBuilding(MatchOrderKind.ShareCrew, side, building, partner.Value);
 
@@ -470,6 +489,20 @@ public sealed record MatchOrder(
 
     /// <summary>Everybody who carries, pulls or has nothing to do serves <paramref name="building"/> alone for a while.</summary>
     public static MatchOrder Rush(SideId side, EntityId building) => ForBuilding(MatchOrderKind.Rush, side, building);
+
+    /// <summary><paramref name="side"/> gives its people the rations of <paramref name="step"/> (<see cref="SetRations.Steps"/>).</summary>
+    public static MatchOrder ChooseRations(SideId side, int step) => new(MatchOrderKind.ChooseRations, side, Array.Empty<EntityId>(), Value: step);
+
+    /// <summary>People of <paramref name="side"/> dig a cellar under <paramref name="building"/>.</summary>
+    public static MatchOrder DigCellar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.DigCellar, side, building);
+
+    /// <summary>Sends the nearest Worker with nothing to do to empty a catcher.</summary>
+    public static MatchOrder EmptyCatcher(SideId side, EntityId catcher) => ForBuilding(MatchOrderKind.EmptyCatcher, side, catcher);
+
+    /// <summary>The crew of <paramref name="building"/> digs open what it heard in square <paramref name="cell"/>.</summary>
+    public static MatchOrder CallLevy(SideId side) => new(MatchOrderKind.CallLevy, side, Array.Empty<EntityId>());
+
+    public static MatchOrder DigUp(SideId side, EntityId building, int cell) => ForBuilding(MatchOrderKind.DigUp, side, building, cell);
 
     /// <summary>Names <paramref name="building"/> the Master's of its type, in place of any other, or takes the name away.</summary>
     public static MatchOrder NameMaster(SideId side, EntityId building, bool isNamed) => ForBuilding(MatchOrderKind.NameMaster, side, building, isNamed ? 1 : 0);

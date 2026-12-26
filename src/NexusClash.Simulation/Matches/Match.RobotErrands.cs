@@ -42,7 +42,9 @@ public sealed partial class Match
         && _unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery is BatteryState battery && battery.Carrier != unit.Id;
 
     /// <summary>How much slower <paramref name="unit"/> goes because of what it carries off.</summary>
-    private float CarryPaceOf(UnitState unit) => Mode.Batteries is BatteriesRecord rules && _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? rules.CarrySpeed : 1f;
+    private float CarryPaceOf(UnitState unit) => Mode.Batteries is BatteriesRecord rules && _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? rules.CarrySpeed
+        : _laboratoriesOnTheWay.Count > 0 && LaboratoryOf(unit.Id) is { } carried ? Definitions.GetBuilding(carried.Laboratory).Expedition!.CarrySpeed
+        : 1f;
 
     private void SendOnErrand(UnitState unit, RobotErrandKind kind, UnitState robot)
     {

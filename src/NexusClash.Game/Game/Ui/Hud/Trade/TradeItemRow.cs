@@ -40,21 +40,28 @@ public sealed partial class TradeItemRow : HBoxContainer
 
     private bool IsPlaces => _choice.Selected > _goods.Count;
 
+    /// <summary>True for places and for papers, of which nobody needs five.</summary>
+    private bool IsOneByOne => IsPlaces || (_choice.Selected > 0 && MatchDefinitions.TechnologyOn(_goods[_choice.Selected - 1]) != null);
+
     public override void _Ready() => UiKit.SetText(_caption, _captionText);
 
-    /// <summary>Lists <paramref name="goods"/>, and places in a Shelter while anybody may offer those. Keeps what is chosen.</summary>
+    /// <summary>Lists <paramref name="offered"/>, and places in a Shelter while anybody may offer those. Keeps what is chosen.</summary>
+    /// <param name="goods">What they are called and look like.</param>
+    /// <param name="offered">What there is to choose from.</param>
+    /// <param name="hasPlaces">Whether places are.</param>
     /// <param name="most">The most of a Good in one round.</param>
-    public void Bind(MatchGoods goods, bool hasPlaces, int most)
+    public void Bind(MatchGoods goods, IReadOnlyList<DefinitionId> offered, bool hasPlaces, int most)
     {
         _most = most;
-        if (_goods.SequenceEqual(goods.All) && _hasPlaces == hasPlaces && _choice.ItemCount > 0)
+        if (_goods.SequenceEqual(offered) && _hasPlaces == hasPlaces && _choice.ItemCount > 0)
         {
             return;
         }
 
-        int chosen = _choice.Selected > goods.All.Count && !hasPlaces ? 0 : Mathf.Max(0, _choice.Selected);
+        // A paper comes and goes with the last of it.
+        int chosen = _choice.Selected <= 0 ? 0 : IsPlaces ? (hasPlaces ? offered.Count + 1 : 0) : offered.ToList().IndexOf(_goods[_choice.Selected - 1]) + 1;
         _goods.Clear();
-        _goods.AddRange(goods.All);
+        _goods.AddRange(offered);
         _hasPlaces = hasPlaces;
         _choice.Clear();
         _choice.AddItem("Nothing");
@@ -85,7 +92,7 @@ public sealed partial class TradeItemRow : HBoxContainer
     /// <summary>Connected to the list in trade_item_row.tscn.</summary>
     public void OnChosen(int index)
     {
-        _amount = IsPlaces ? 1 : Mathf.Max(FirstAmount, _amount);
+        _amount = IsOneByOne ? 1 : Mathf.Max(FirstAmount, _amount);
         ShowAmount();
         Changed?.Invoke();
     }
@@ -93,8 +100,8 @@ public sealed partial class TradeItemRow : HBoxContainer
     /// <summary>Connected to the buttons round the amount, bound to -1 and 1.</summary>
     public void OnAmountPressed(int by)
     {
-        int step = IsPlaces ? 1 : (by > 0 ? _amount < 50 : _amount <= 50) ? 5 : 25;
-        _amount = Mathf.Clamp(_amount + (by * step), IsPlaces ? 1 : 5, IsPlaces ? byte.MaxValue : _most);
+        int step = IsOneByOne ? 1 : (by > 0 ? _amount < 50 : _amount <= 50) ? 5 : 25;
+        _amount = Mathf.Clamp(_amount + (by * step), IsOneByOne ? 1 : 5, IsPlaces ? byte.MaxValue : _most);
         ShowAmount();
         Changed?.Invoke();
     }

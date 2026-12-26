@@ -34,6 +34,9 @@ public sealed record EnvironmentRecord
     /// <summary>What its air is like in the Match mode it is played in (<see cref="EnvironmentModeRecord.Air"/>); null where everybody breathes everywhere.</summary>
     public AirRecord? Air { get; init; }
 
+    /// <summary>Where a Field Laboratory finds samples here, in a Match mode with research (<see cref="ResearchRecord.Samples"/>); empty when nothing is strange.</summary>
+    public ValueList<StrangePlaceRecord> StrangePlaces { get; init; } = [];
+
     /// <summary>The kinds of cover that count in it; empty in a world where nothing does.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
 

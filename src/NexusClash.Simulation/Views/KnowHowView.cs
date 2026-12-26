@@ -4,9 +4,12 @@ using NexusClash.Simulation.Power;
 namespace NexusClash.Simulation.Views;
 
 /// <summary>What everyone who sees a building sees of the ways of working that research opened. A building without any of them has none.</summary>
-public sealed record KnowHowView
+public sealed partial record KnowHowView
 {
-    /// <summary>The building it shares one crew with; none when it has its own. The same sign hangs at both.</summary>
+    /// <summary>True when it shares one crew with another building: the same sign hangs at both.</summary>
+    public bool IsTied { get; init; }
+
+    /// <summary>Which building that is; none for a viewer of another Team who doesn't see that one too.</summary>
     public EntityId Partner { get; init; }
 
     /// <summary>True while that crew is over there.</summary>
@@ -49,6 +52,6 @@ public sealed record KnowHowView
 /// <summary>The gauge of a boiler.</summary>
 /// <param name="Percent">Where the needle stands.</param>
 /// <param name="IsRed">True while that is in the red.</param>
-/// <param name="WantsRed">True when its player wants it there.</param>
+/// <param name="WantsRed">True when its player wants it there. Another Team sees only what the needle does.</param>
 /// <param name="HasCracked">True once it is about to blow up.</param>
 public sealed record PressureView(int Percent, bool IsRed, bool WantsRed, bool HasCracked);

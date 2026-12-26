@@ -56,7 +56,7 @@ public static partial class Observer
 
         if (match.WheelOf(unit.Id) is { IsNone: false } wheel && match.TryGetBuilding(wheel, out BuildingState generator))
         {
-            return new RoutePoint(MatchOrderKind.StartGenerator, generator.Position);
+            return new RoutePoint(match.IsCatcher(wheel) ? MatchOrderKind.EmptyCatcher : MatchOrderKind.StartGenerator, generator.Position);
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race && match.RacePlaceOf(race.Place) is Events.RacePlace place)

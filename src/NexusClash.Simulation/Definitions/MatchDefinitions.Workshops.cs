@@ -25,6 +25,11 @@ public sealed partial class MatchDefinitions
             return mode.Weather != null && record.Shelter.BiggerPlaces > 0;
         }
 
+        if (record.Study != null)
+        {
+            return mode.Research != null && record.Study.Greater != null;
+        }
+
         return mode.Economy != null ? mode.Bigger != null && record.CanBeBigger : mode.Bigger != null && record.HasMachines && IsWorkshop(building);
     }
 

@@ -22,7 +22,17 @@ public sealed class KnowHowState
     private int _ticksToBurst;
     private int _ticksTaken;
     private int _takenBy;
+    private int _cellarPlaces;
+    private int _ticksDigging;
+    private int _caught;
+    private int _caughtRest;
+    private int _ticksEmptied;
     private long _placedAt;
+    private int _strikes;
+    private int _workDone;
+    private int _digs;
+    private int _posted;
+    private bool _wasAttacked;
     private bool _isCopy;
     private int _faultAt;
     private bool _isMasters;
@@ -76,8 +86,43 @@ public sealed class KnowHowState
 
     internal SideId TakenBy { get => (SideId)_takenBy; set => _takenBy = (int)value; }
 
+    /// <summary>How many places the cellar under it has, from the moment somebody began to dig it; 0 for none.</summary>
+    internal int CellarPlaces => _cellarPlaces;
+
+    /// <summary>For how long people still dig, in ticks.</summary>
+    internal int TicksDigging { get => _ticksDigging; set => _ticksDigging = value; }
+
+    /// <summary>True once its cellar is dug.</summary>
+    internal bool HasCellar => _cellarPlaces > 0 && _ticksDigging == 0;
+
+    internal void BeginCellar(int places, int ticks) => (_cellarPlaces, _ticksDigging) = (places, ticks);
+
+    /// <summary>What a catcher holds until somebody empties it (<see cref="Definitions.CatcherRecord.Room"/>).</summary>
+    internal int Caught { get => _caught; set => _caught = value; }
+
+    /// <summary>What has come of the next piece, in parts of a full Storm's minute.</summary>
+    internal int CaughtRest { get => _caughtRest; set => _caughtRest = value; }
+
+    /// <summary>For how long somebody has been emptying it, in ticks.</summary>
+    internal int TicksEmptied { get => _ticksEmptied; set => _ticksEmptied = value; }
+
     /// <summary>The tick it was placed at.</summary>
     internal long PlacedAt { get => _placedAt; set => _placedAt = value; }
+
+    /// <summary>How often its crew has struck the ground.</summary>
+    internal int Strikes { get => _strikes; set => _strikes = value; }
+
+    /// <summary>What the crew has done of the next strike or of what it digs, in thousandths of a tick of a full crew.</summary>
+    internal int WorkDone { get => _workDone; set => _workDone = value; }
+
+    /// <summary>The square of the Map with the Deposit that its crew digs open; null while it digs none.</summary>
+    internal int? Digs { get => _digs == 0 ? null : _digs - 1; set => _digs = value + 1 ?? 0; }
+
+    /// <summary>How many fighters have a post there.</summary>
+    internal int Posted { get => _posted; set => _posted = value; }
+
+    /// <summary>True from a hit by an enemy until that attack is over.</summary>
+    internal bool WasAttacked { get => _wasAttacked; set => _wasAttacked = value; }
 
     /// <summary>What it costs its Side, where that isn't what its record says; null else. What comes back of it is a share of this.</summary>
     internal GoodAmounts? Bill
@@ -133,7 +178,17 @@ public sealed class KnowHowState
         walker.Walk(ref _ticksToBurst);
         walker.Walk(ref _ticksTaken);
         walker.Walk(ref _takenBy);
+        walker.Walk(ref _cellarPlaces);
+        walker.Walk(ref _ticksDigging);
+        walker.Walk(ref _caught);
+        walker.Walk(ref _caughtRest);
+        walker.Walk(ref _ticksEmptied);
         walker.Walk(ref _placedAt);
+        walker.Walk(ref _strikes);
+        walker.Walk(ref _workDone);
+        walker.Walk(ref _digs);
+        walker.Walk(ref _posted);
+        walker.Walk(ref _wasAttacked);
         walker.Walk(ref _isCopy);
         walker.Walk(ref _faultAt);
         walker.Walk(ref _isMasters);

@@ -52,6 +52,9 @@ public sealed partial class Building
     /// <summary>The signs before it; null while it never had any.</summary>
     public WorkSigns? WorkSigns { get; private set; }
 
+    /// <summary>The hatch of the cellar under it; null while it never had one.</summary>
+    public StormCellar.CellarVisuals? Cellar { get; private set; }
+
     /// <summary>Its lamps, its smoke and its shade; null where it has no part in a network.</summary>
     public BuildingPowerVisuals? PowerVisuals { get; private set; }
 
@@ -161,10 +164,16 @@ public sealed partial class Building
 
     private void ShowSigns(KnowHowView? shown)
     {
-        if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null } or { MasterPercent: not null } || (shown is { IsCopy: true } && _isUnderConstruction))
+        if (WorkSigns != null || shown is { IsTied: true } or { RushSeconds: not null } or { HasSign: true } or { MasterPercent: not null } || (shown is { IsCopy: true } && _isUnderConstruction))
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
-            WorkSigns.Show(shown, _isUnderConstruction, (_sidePalette ?? SidePaletteResource.Default).Of(Side).BuildingMaterial);
+            WorkSigns.Show(shown, shown?.Promised == null ? null : MatchController.FindFor(this)?.Config.Goods, _isUnderConstruction, (_sidePalette ?? SidePaletteResource.Default).Of(Side).BuildingMaterial);
+        }
+
+        if (Cellar != null || shown is { CellarPlaces: > 0 })
+        {
+            Cellar ??= StormCellar.CellarVisuals.Create(this, _footprintSize);
+            Cellar.Show(shown);
         }
     }
 
@@ -196,7 +205,7 @@ public sealed partial class Building
         if (upgrade != null || isFolded)
         {
             _upgradeVisuals ??= UpgradeVisuals.Create(this, _footprintSize);
-            if (Definition?.Shelter != null)
+            if (Definition?.Shelter != null || Definition?.GreatStudy != null)
             {
                 // It has a model of its own for when it is Bigger.
                 _upgradeVisuals.ShowScaffold(isFolded || upgrade is { IsClosed: true });

@@ -20,7 +20,7 @@ public sealed partial class Match
     /// </summary>
     private TechnologySet ShownBy(BuildingState building, ResearchTree tree)
     {
-        TechnologySet shown = tree.OpenersOf(building.Definition);
+        TechnologySet shown = tree.OpenersOf(building.Definition).Or(CustomsShownBy(building, tree));
         shown = building.KnowHow.PartnerOrNull != null ? shown.Or(tree.With<ShareCrews>()) : shown;
         shown = building.KnowHow.IsCopy ? shown.Or(tree.With<StandardPatterns>()) : shown;
         shown = building.KnowHow.IsMasters ? shown.Or(tree.With<MasterWorks>()) : shown;
@@ -54,15 +54,13 @@ public sealed partial class Match
         return open;
     }
 
-    /// <summary>Once a second <paramref name="viewer"/> looks at what others have. What it no longer sees starts anew.</summary>
+    /// <summary>
+    /// Once a second <paramref name="viewer"/> looks at what others have. One glance tells it by name what they know; to learn anything it has to watch, and what it no longer sees starts anew.
+    /// </summary>
     private void TickHearsay(SideId viewer, SideResearch research)
     {
-        if (Mode.Research!.Hearsay is not HearsayRecord rules || OpenToHearsay(viewer, research, rules) is not { IsEmpty: false } open)
-        {
-            research.Clocks.Clear();
-            return;
-        }
-
+        HearsayRecord? rules = Mode.Research!.Hearsay;
+        TechnologySet open = rules == null ? default : OpenToHearsay(viewer, research, rules);
         List<HearsayClock> watched = [];
         using (FogOfWar.StillScope still = Fog.WhileNothingMoves())
         {
@@ -86,7 +84,7 @@ public sealed partial class Match
         research.Clocks.Clear();
         foreach (HearsayClock clock in watched)
         {
-            if (clock.Seconds < rules.Seconds)
+            if (clock.Seconds < rules!.Seconds)
             {
                 research.Clocks.Add(clock);
             }
@@ -100,6 +98,12 @@ public sealed partial class Match
         // Everybody's technologies have the same numbers in every tree of the match.
         void Watch(EntityId entity, SideId from, TechnologySet shown)
         {
+            TechnologySet unseen = shown.Except(research.SeenOf(from));
+            if (!unseen.IsEmpty && Fog.IsVisibleTo(viewer, entity))
+            {
+                research.See(from, unseen);
+            }
+
             shown = shown.And(open);
             for (int number = 0; !shown.IsEmpty; number++)
             {

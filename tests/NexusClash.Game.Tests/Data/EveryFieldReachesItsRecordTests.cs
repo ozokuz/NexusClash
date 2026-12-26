@@ -21,7 +21,7 @@ namespace NexusClash.Tests.Data;
 public sealed class EveryFieldReachesItsRecordTests
 {
     /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> and <see cref="EnvironmentRecord.PlayedIn"/> work it out from the Match mode.</summary>
-    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.Air, EnvironmentRecord.CostSwaps, UnitRecord.Pack, WeaponRecord.Stick";
+    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.Air, EnvironmentRecord.CostSwaps, GoodRecord.PaperOn, UnitRecord.Pack, WeaponRecord.Stick";
 
     [TestCase]
     [RequireGodotRuntime]

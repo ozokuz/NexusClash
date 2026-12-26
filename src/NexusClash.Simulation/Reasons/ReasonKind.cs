@@ -201,6 +201,9 @@ public enum ReasonKind : ushort
     /// <summary>A pit that nothing holds up, or a furnace that goes cold: without <see cref="ReasonStep.Good"/> it is lost in <see cref="ReasonStep.Amount"/> seconds.</summary>
     FallsIn = 103,
 
+    /// <summary>People could look for samples there, but no strange place is near that nobody has been to.</summary>
+    NoStrangePlace = 106,
+
     /// <summary><see cref="ReasonStep.Other"/> is badly damaged, and it was built after the same pattern. It may be this one itself.</summary>
     FaultyPattern = 107,
 

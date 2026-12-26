@@ -14,25 +14,16 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private void Muster(UnitState unit, TemporaryJob job)
-    {
-        List<QueuedOrder> orders = [];
-        if (CurrentOrderOf(unit) is QueuedOrder current)
-        {
-            orders.Add(current);
-        }
+    private void Muster(UnitState unit, TemporaryJob job) => Muster(unit, job.To, job.Seconds, RememberWork(unit));
 
-        orders.AddRange(unit.Queue.Entries);
+    /// <summary>Makes <paramref name="unit"/> a <paramref name="to"/> for so many <paramref name="seconds"/>, and gives it back <paramref name="work"/> then.</summary>
+    private void Muster(UnitState unit, DefinitionId to, float seconds, InterruptedWork work)
+    {
         GatheringState? carrier = unit.Gathering is { HasCargo: true } gathering ? gathering : null;
-        MusterState muster = new(
-            unit.Definition,
-            job.Seconds,
-            orders,
-            carrier?.CargoType,
-            carrier?.CargoAmount ?? 0,
-            unit.Builder?.RepairHpPerSecond ?? 0f);
-        ChangeJob(unit, job.To);
+        MusterState muster = new(unit.Definition, seconds, work.Orders, carrier?.CargoType, carrier?.CargoAmount ?? 0, work.RepairHpPerSecond);
+        ChangeJob(unit, to);
         unit.Muster = muster;
+        unit.Served = work.Served;
     }
 
     private void TickMuster(UnitState unit)
@@ -52,15 +43,9 @@ public sealed partial class Match
 
         KeepStolen(unit);
 
-        // Its Order queue starts them in turn, skipping what no longer applies. A repair isn't a queued Order: a Hero called it.
-        List<QueuedOrder> orders = [.. muster.Orders];
-        if (muster.RepairHpPerSecond > 0f && orders.Count > 0)
-        {
-            Build(unit.Id, orders[0].Target, muster.RepairHpPerSecond);
-            orders.RemoveAt(0);
-        }
-
-        unit.Queue.Restore(orders);
+        EntityId served = unit.Served;
+        unit.Served = EntityId.None;
+        TakeUp(unit, new InterruptedWork(muster.Orders, served, muster.RepairHpPerSecond));
     }
 
     private void ChangeJob(UnitState unit, DefinitionId to)

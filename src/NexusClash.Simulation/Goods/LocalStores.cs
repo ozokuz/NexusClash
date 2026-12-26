@@ -17,6 +17,7 @@ public sealed partial class LocalStores : ILogistics
     private readonly SideId[] _sides;
     private readonly DefinitionId[] _goods;
     private readonly bool[] _isWaste;
+    private readonly int _firstPaper;
     private readonly bool _hasFronts;
     private readonly bool _hasOffers;
     private readonly bool _hasShelves;
@@ -31,7 +32,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, Func<EntityId, BuildingRecord?> recordOf)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, bool hasResearch, Func<EntityId, BuildingRecord?> recordOf)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
@@ -40,6 +41,7 @@ public sealed partial class LocalStores : ILogistics
         {
             _goods[i] = goods[i].Id;
             _isWaste[i] = goods[i].IsWaste;
+            _firstPaper = goods[i].PaperOn == null ? i + 1 : _firstPaper;
         }
 
         Rules = rules;
@@ -57,7 +59,7 @@ public sealed partial class LocalStores : ILogistics
         _firstCalls = new EntityId[_sides.Length];
         _meals = new (int, int)[_sides.Length][];
         Array.Fill(_meals, []);
-        Ledger = new GoodsLedger(_goods.Length);
+        Ledger = new GoodsLedger(_goods.Length, _firstPaper, hasResearch);
     }
 
     /// <summary>How much fits where in this Match mode, and how haulers work.</summary>
@@ -83,7 +85,7 @@ public sealed partial class LocalStores : ILogistics
             return known;
         }
 
-        var amounts = new GoodAmount[_goods.Length];
+        var amounts = new GoodAmount[Ledger.InPlay];
         for (int good = 0; good < amounts.Length; good++)
         {
             amounts[good] = new GoodAmount(_goods[good], isSideWide ? _usable[index][good] : UsableAt(side, context, good));
@@ -162,9 +164,15 @@ public sealed partial class LocalStores : ILogistics
     {
         if (amount > 0)
         {
-            Ledger.Note(GoodsFlow.Deposited, IndexOf(good), amount);
-            PutAway(side, context, good, amount);
+            Bring(side, context, good, amount, GoodsFlow.Deposited);
         }
+    }
+
+    /// <summary>Puts new Goods into a store as <see cref="PutAway"/> does; <paramref name="flow"/> says where they come from.</summary>
+    internal void Bring(SideId side, GoodsContext context, DefinitionId good, int amount, GoodsFlow flow)
+    {
+        Ledger.Note(flow, IndexOf(good), amount);
+        PutAway(side, context, good, amount);
     }
 
     /// <summary>Puts new Goods into <paramref name="store"/> itself, however full it is: how a test or a screenshot stages one.</summary>
@@ -234,7 +242,7 @@ public sealed partial class LocalStores : ILogistics
         return stores;
     }
 
-    internal GoodsStore NewStore(StoreRole role) => new(role, _goods.Length);
+    internal GoodsStore NewStore(StoreRole role) => new(role, _goods.Length, _firstPaper);
 
     /// <summary>Says how much of each Good fits into <paramref name="store"/>: nothing of what <paramref name="limits"/> doesn't list. What it has too much of stays until it is used or carried off.</summary>
     internal void SetLimits(GoodsStore store, GoodAmounts limits)
@@ -248,7 +256,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>Lets waste, and of a heap nothing else, into <paramref name="store"/> up to <paramref name="limit"/>.</summary>
     internal void LimitWaste(GoodsStore store, int limit)
     {
-        for (int good = 0; good < _goods.Length; good++)
+        for (int good = 0; good < Ledger.InPlay; good++)
         {
             store.SetLimit(good, _isWaste[good] ? limit : 0);
         }
@@ -270,7 +278,7 @@ public sealed partial class LocalStores : ILogistics
         List<GoodAmount> held = [];
         foreach (GoodsStore store in stores.All)
         {
-            for (int good = 0; good < _goods.Length; good++)
+            for (int good = 0; good < Ledger.InPlay; good++)
             {
                 held.Add(new GoodAmount(_goods[good], store.Held(good)));
                 Change(stores, store, good, held: -store.Held(good));
@@ -314,7 +322,7 @@ public sealed partial class LocalStores : ILogistics
 
         foreach (BuildingStores stores in _buildings)
         {
-            stores.Walk(walker, _goods.Length, _hasFronts, _hasOffers, _hasShelves);
+            stores.Walk(walker, _goods.Length, _firstPaper, _hasFronts, _hasOffers, _hasShelves);
         }
 
         WalkHauls(walker);
@@ -353,7 +361,7 @@ public sealed partial class LocalStores : ILogistics
             _buildingsById.Add(stores.Building, stores);
             foreach (GoodsStore store in stores.All)
             {
-                for (int good = 0; !store.IsSpokenFor && !stores.IsShut && good < _goods.Length; good++)
+                for (int good = 0; !store.IsSpokenFor && !stores.IsShut && good < Ledger.InPlay; good++)
                 {
                     _usable[IndexOf(stores.Side)][good] += store.Usable(good);
                 }
@@ -361,13 +369,13 @@ public sealed partial class LocalStores : ILogistics
         }
     }
 
-    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites.</summary>
+    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites. Papers don't count: a Side writes as many kinds as it knows technologies.</summary>
     internal int KindsHeldBy(SideId side)
     {
         int kinds = 0;
-        foreach (int amount in _usable[IndexOf(side)])
+        for (int good = 0; good < _firstPaper; good++)
         {
-            kinds += amount > 0 ? 1 : 0;
+            kinds += _usable[IndexOf(side)][good] > 0 ? 1 : 0;
         }
 
         return kinds;

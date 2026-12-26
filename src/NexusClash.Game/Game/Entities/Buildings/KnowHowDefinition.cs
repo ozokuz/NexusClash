@@ -13,6 +13,22 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>How long a pit stands without any.</summary>
     [Export] public int FallsInAfterSeconds { get; set; }
 
+    /// <summary>What a catcher keeps of a Storm; null for any other building.</summary>
+    [Export] public CatcherDefinition? Catcher { get; set; }
+
+    /// <summary>How its crew hears what lies under the ground; null for any other building.</summary>
+    [Export] public SounderDefinition? Sounder { get; set; }
+
+    /// <summary>For a stone that marks a border, how far apart two can stand with a line between them, in metres, and for how long after a warning the same rival causes no other; 0 for any other building.</summary>
+    [Export] public float BorderReach { get; set; }
+    [Export] public int BorderQuietSeconds { get; set; }
+
+    /// <summary>How many fighters can have a post there; 0 for any other building.</summary>
+    [Export] public int PostPlaces { get; set; }
+
+    /// <summary>On for what gives back all it cost when it is taken apart.</summary>
+    [Export] public bool PacksUp { get; set; }
+
     /// <summary>For a charge that blows up rocks; null for any other building.</summary>
     [Export] public RockChargeDefinition? RockCharge { get; set; }
 
@@ -28,5 +44,10 @@ public sealed partial class KnowHowDefinition : Resource
         Link = Link?.ToRecord(),
         Furnace = CracksAfterSeconds > 0 ? new FurnaceRecord(CracksAfterSeconds) : null,
         Pit = PitProps.Length > 0 ? new PitRecord(new DefinitionId(PitProps), FallsInAfterSeconds) : null,
+        Catcher = Catcher?.ToRecord(),
+        Sounder = Sounder?.ToRecord(),
+        Border = BorderReach > 0f ? new BorderRecord(BorderReach, BorderQuietSeconds) : null,
+        PostPlaces = PostPlaces,
+        PacksUp = PacksUp,
     };
 }

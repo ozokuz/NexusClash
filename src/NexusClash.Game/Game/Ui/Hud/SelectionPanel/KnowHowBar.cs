@@ -244,7 +244,7 @@ public sealed partial class KnowHowBar : VBoxContainer
             return;
         }
 
-        ListGoods(_match.Config.Goods.All);
+        ListGoods(_match.Config.Goods.ButPapers);
         PopupMenu menu = _shelf.GetPopup();
         int chosen = 0;
         for (int i = 0; i < _goods.Count; i++)

@@ -37,9 +37,10 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="side"/> has had its Rush Order in this Weather cycle.</summary>
     internal bool HasRushed(SideId side) =>
-        RushOf(side) is { Cycle: > 0 } rush && EffectsFor<RushOrders>(side).FirstOrDefault() is RushOrders rule && rush.Cycle == CycleNow(rule);
+        RushOf(side) is { Cycle: > 0 } rush && EffectsFor<RushOrders>(side).FirstOrDefault() is RushOrders rule && rush.Cycle == CycleNow(rule.CycleSeconds);
 
-    private int CycleNow(RushOrders rule) => _weather?.Number ?? 1 + (int)(_tick / TicksOf(rule.CycleSeconds));
+    /// <summary>The number of the Weather cycle that is on, from 1; where no Storm comes one lasts <paramref name="seconds"/>.</summary>
+    private int CycleNow(int seconds) => _weather?.Number ?? 1 + (int)(_tick / TicksOf(seconds));
 
     private OrderRejection StartRush(SideId issuer, MatchOrder order)
     {
@@ -64,7 +65,7 @@ public sealed partial class Match
             return OrderRejection.TakesNoGoods;
         }
 
-        (rush.Target, rush.TicksLeft, rush.Cycle) = (building!.Id, (int)TicksOf(rule.Seconds), CycleNow(rule));
+        (rush.Target, rush.TicksLeft, rush.Cycle) = (building!.Id, (int)TicksOf(rule.Seconds), CycleNow(rule.CycleSeconds));
         foreach (Haul haul in _stores.Hauls.ToArray())
         {
             // They turn round at once, and look for their next trip in the next tick.

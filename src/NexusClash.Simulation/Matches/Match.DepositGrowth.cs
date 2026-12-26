@@ -64,7 +64,7 @@ public sealed partial class Match
 
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.Tick(growth, TickRate.TickSeconds) && IsPlaceFree(deposit))
+            if (deposit.Tick(growth, TickRate.TickSeconds) && IsPlaceFree(deposit.Position))
             {
                 deposit.Return(growth, Definitions.GetGood(deposit.Good).GrowsUp && DepositsGrowUp ? DepositYouth.Regrown : DepositYouth.None);
                 Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));
@@ -73,32 +73,32 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// True when nothing is in the place of the empty <paramref name="deposit"/>, with the room around it that placement
+    /// True when nothing is in the place of the empty Deposit at <paramref name="position"/>, or of one that is still buried, with the room around it that placement
     /// leaves around a Deposit: no building or Construction site, no road, no stake, no Unit of any Side and no Hero standing as a wall. In a mode with
     /// Claims it must also leave a way between the HQs, as every building there must.
     /// </summary>
-    private bool IsPlaceFree(DepositState deposit)
+    private bool IsPlaceFree(Vector3 position)
     {
         Vector2 half = Settings.DepositFootprint * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (HasRoadOn(FootprintOf(deposit)) || OverlapsBuilding(deposit.Position, half.X + padding, half.Y + padding, _ => true)
-            || _stakes.Exists(stake => stake.Overlaps(deposit.Position, half.X + padding, half.Y + padding)))
+        if (HasRoadOn(new NavFootprint(position, Settings.DepositFootprint)) || OverlapsBuilding(position, half.X + padding, half.Y + padding, _ => true)
+            || _stakes.Exists(stake => stake.Overlaps(position, half.X + padding, half.Y + padding)))
         {
             return false;
         }
 
-        SiteArea area = new(deposit.Position, half.X, half.Y, Definitions.Rules.PlacementUnitClearancePadding);
+        SiteArea area = new(position, half.X, half.Y, Definitions.Rules.PlacementUnitClearancePadding);
         foreach (UnitState unit in _units)
         {
             if (unit.IsAlive
                 && (area.DistanceTo(unit.Position) <= unit.Radius + area.Padding
-                    || (unit.Hero is { IsWall: true, Wall: NavFootprint wall } && Overlaps(wall, deposit.Position, half.X, half.Y))))
+                    || (unit.Hero is { IsWall: true, Wall: NavFootprint wall } && Overlaps(wall, position, half.X, half.Y))))
             {
                 return false;
             }
         }
 
         // Searching the ways takes a while, so one that waits for a way looks once a second.
-        return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && KeepsWaysOpen(FootprintOf(deposit), AllSolids(), _ => true));
+        return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && KeepsWaysOpen(new NavFootprint(position, Settings.DepositFootprint), AllSolids(), _ => true));
     }
 }

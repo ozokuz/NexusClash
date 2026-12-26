@@ -119,14 +119,15 @@ public sealed partial class Match
     }
 
     /// <summary>Finds places for the Team's idle Units on the new ground; false when anybody else stands there, or one has nowhere to go.</summary>
-    private bool TryClearPlace(BuildingState building, BuildPlacement placement)
+    private bool TryClearPlace(BuildingState building, BuildPlacement placement) => TryClearPlace(building.Side, Definitions.GetBuilding(building.Definition), placement);
+
+    private bool TryClearPlace(SideId side, BuildingRecord record, BuildPlacement placement)
     {
-        BuildingRecord record = Definitions.GetBuilding(building.Definition);
         Vector2 half = BuildGrid.FootprintOf(record, placement.Rotation) * 0.5f;
         SiteArea area = new(GroundCenterOf(record, placement), half.X, half.Y, Definitions.Rules.PlacementUnitClearancePadding);
-        return SortUnitsOnSite(building.Side, area)
+        return SortUnitsOnSite(side, area)
             && !_units.Exists(unit => unit.IsAlive && IsOnFootprint(unit, area) && !_unitsToStepOff.Contains(unit))
-            && TryFindStepOffPlaces(building.Side, area);
+            && TryFindStepOffPlaces(side, area);
     }
 
     /// <summary>Stands <paramref name="building"/> at <paramref name="placement"/>, with everything in it: its Goods, its lines, its part in the power network and its people.</summary>

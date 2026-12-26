@@ -11,6 +11,12 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Heard">Those everybody has heard by name that it studies or knows (<see cref="ResearchTree.Announced"/>).</param>
 public sealed record ResearchView(ValueList<int> Totals, TechnologySet Heard)
 {
+    /// <summary>What the viewer has seen it use, and so knows by name. Empty for its own research and for a Spectator, who read all of it.</summary>
+    public TechnologySet Seen { get; init; }
+
+    /// <summary>All that a viewer who doesn't read its notes knows by name.</summary>
+    public TechnologySet Named => Heard.Or(Seen);
+
     /// <summary>What only the Side knows; null when hidden.</summary>
     public ResearchNotesView? Notes { get; init; }
 
@@ -27,17 +33,36 @@ public sealed record ResearchView(ValueList<int> Totals, TechnologySet Heard)
 /// <param name="Studies">What it has begun.</param>
 public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known, ValueList<int> Queue, ValueList<StudyView> Studies)
 {
-    /// <summary>True when it has used its Rush Order in this Weather cycle.</summary>
-    public bool HasRushed { get; init; }
-
     /// <summary>Those it has its Breakthrough for.</summary>
     public TechnologySet Broken { get; init; }
 
     /// <summary>Those it can never learn, as it went the other way at a fork.</summary>
     public TechnologySet OutOfReach { get; init; }
 
+    /// <summary>True when it has used its Rush Order in this Weather cycle.</summary>
+    public bool HasRushed { get; init; }
+
+    /// <summary>True when it has called its Workers to arms in this Weather cycle.</summary>
+    public bool HasLevied { get; init; }
+
+    /// <summary>The number of the step of its rations (<see cref="SetRations.Steps"/>); null when it has no choice.</summary>
+    public int? Rations { get; init; }
+
     /// <summary>What there is to say of single technologies. One that costs what the tree says, whose first deed counts and that nothing has happened for isn't listed (<see cref="Of"/>).</summary>
     public ValueList<TechnologyNoteView> Notes { get; init; } = [];
+
+    /// <summary>Those it has ever copied a paper on.</summary>
+    public TechnologySet Written { get; init; }
+
+    /// <summary>Those a paper would make cheaper for it.</summary>
+    public TechnologySet Readable { get; init; }
+
+    /// <summary>Those with a copy of its notes in its Archive Vault.</summary>
+    public TechnologySet Kept { get; init; }
+
+    /// <summary>The Knowledge its Archive Vault keeps for whatever comes next, and the most it does; both 0 without one.</summary>
+    public int Banked { get; init; }
+    public int BankRoom { get; init; }
 
     /// <summary>What the Side knows of technology <paramref name="number"/> of its <paramref name="tree"/>.</summary>
     public TechnologyNoteView Of(ResearchTree tree, int number)

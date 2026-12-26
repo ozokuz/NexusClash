@@ -5,6 +5,19 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StudyHall/study_hall.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+[ext_resource type="Script" path="res://Game/Research/GreatStudyDefinition.cs" id="GreatStudyDefinition"]
+
+[sub_resource type="Resource" id="great"]
+script = ExtResource("GreatStudyDefinition")
+DisplayName = "Great Study Hall"
+Description = "Room for {Places} people and {Desks} technologies at a time, who learn {KnowledgePerMinute} Knowledge a minute together. It works only with power. Without comforts they read old newspapers, and only one technology goes on, slowly."
+Cost = Dictionary[String, int]({"stone": 40, "metal": 10, "glass": 6})
+Seconds = 40
+KnowledgePerMinute = 5.0
+Places = 5
+Desks = 2
+ComfortSeconds = 120
+DullPerMille = 400
 
 [resource]
 script = ExtResource("1")
@@ -21,6 +34,7 @@ BuildGroup = 7
 Places = 2
 SharedCrew = ExtResource("crew")
 KnowledgePerMinute = 2.0
+GreatStudy = SubResource("great")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
 Covers = [ExtResource("air")]

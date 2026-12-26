@@ -15,6 +15,9 @@ public sealed record OffersView(ValueList<OfferCardView> Open, ValueList<DealVie
     /// <summary>True while its Side has a Market Post that is open.</summary>
     public bool HasMarketPost { get; init; }
 
+    /// <summary>How much of what its Side asks for its promise it gets at once, in percent; 0 while it can't promise anything.</summary>
+    public int AdvancePercent { get; init; }
+
     /// <summary>Whose Carts would drive if <paramref name="side"/>, which this is the view of, made an offer on <paramref name="terms"/>; null when nobody's would. The match asks the same rule.</summary>
     public SideId? DriverOf(SideId side, OfferTerms terms) =>
         terms.DriverFrom(side, who => who == side ? HasMarketPost : System.Linq.Enumerable.Any(Partners, partner => partner.Side == who && partner.HasMarketPost));
@@ -48,7 +51,11 @@ public sealed record OffersView(ValueList<OfferCardView> Open, ValueList<DealVie
 /// <summary>An open offer.</summary>
 /// <param name="From">Who made it; null for an event.</param>
 /// <param name="Driver">Whose Carts bring the Goods; null when there are none, or nobody has a Market Post.</param>
-public sealed record OfferCardView(EntityId Id, SideId? From, OfferTerms Terms, float SecondsLeft, SideId? Driver);
+public sealed record OfferCardView(EntityId Id, SideId? From, OfferTerms Terms, float SecondsLeft, SideId? Driver)
+{
+    /// <summary>For a promise, how much of what it asks for has to be paid at once; 0 for any other offer.</summary>
+    public int Advance { get; init; }
+}
 
 /// <summary>What a deal waits for. Sent over LAN: append only.</summary>
 public enum DealStage
@@ -87,6 +94,12 @@ public sealed record DealView(
 
     /// <summary>True while the viewer can call it off.</summary>
     public bool CanCallOff { get; init; }
+
+    /// <summary>Who promised its Goods before the next Storm breaks; null when nobody did.</summary>
+    public SideId? PromisedBy { get; init; }
+
+    /// <summary>With such a promise, how much of the pay follows once the Goods are there, while the first part is still to change hands. Until then the deal is about that part alone.</summary>
+    public int Rest { get; init; }
 }
 
 /// <summary>Places in a Shelter one Side keeps for another.</summary>
@@ -110,4 +123,14 @@ public sealed record LodgerView(EntityId Building, InsideUnitView Unit);
 /// <param name="Kept">How many deals the two kept.</param>
 /// <param name="Broken">How many of them the other broke.</param>
 /// <param name="HasRobbed">True when it robbed a deal of the viewer's lately.</param>
-public sealed record PartnerView(SideId Side, bool HasMarketPost, bool IsMuted, int Kept, int Broken, bool HasRobbed);
+public sealed record PartnerView(SideId Side, bool HasMarketPost, bool IsMuted, int Kept, int Broken, bool HasRobbed)
+{
+    /// <summary>True when it pays the viewer nothing in advance, as that broke more deals with it than it kept.</summary>
+    public bool Distrusts { get; init; }
+
+    /// <summary>True when its fighters were the first of the two to cross a border of the other.</summary>
+    public bool HasCrossed { get; init; }
+
+    /// <summary>True when those of the viewer were.</summary>
+    public bool WasCrossed { get; init; }
+}

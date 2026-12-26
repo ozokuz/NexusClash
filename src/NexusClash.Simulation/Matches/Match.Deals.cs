@@ -28,7 +28,13 @@ public sealed partial class Match
 
         (GoodAmount? brings, GoodAmount? fetches) = driver == from ? (gives, asks) : (asks, gives);
         SideId host = driver == from ? terms.To : from;
-        book.Deals.Add(new DealState(AllocateId(), driver, host, place, brings!.Value, fetches, terms.Times, terms.Risk, rules.PatienceSeconds * TickRate.TicksPerSecond) { Lodging = lodging });
+        DealState deal = new(AllocateId(), driver, host, place, brings!.Value, fetches, terms.Times, terms.Risk, rules.PatienceSeconds * TickRate.TicksPerSecond) { Lodging = lodging };
+        if (terms.IsPromise)
+        {
+            deal.Promise(from, AdvanceOf(from, asks!.Value));
+        }
+
+        book.Deals.Add(deal);
         SizeCounter(book, place);
     }
 
@@ -86,6 +92,12 @@ public sealed partial class Match
             return;
         }
 
+        if (IsStormOn && deal is { PromisedBy: not null, TakesMore: true })
+        {
+            CallOff(book, deal, DealEnd.Late, LateIn(book, deal));
+            return;
+        }
+
         LocalStores stores = _stores!;
         bool isPaused = IsStormOn || IsBellOn(deal.Driver) || IsBellOn(deal.Host) || (_buildingsById.TryGetValue(deal.Place, out BuildingState? place) && place.IsShut);
         if (!isPaused && !IsOpenForGoods(deal.Place) && !TryFindOtherPlace(deal))
@@ -104,14 +116,18 @@ public sealed partial class Match
                 Progress(book, deal);
             }
 
-            if (deal is { TakesMore: true, IsSetOut: false } && FreeOnCounter(book, deal.Place, part.Good) >= part.Amount)
+            if (deal is { TakesMore: true, IsSetOut: false, Rest: 0 } && FreeOnCounter(book, deal.Place, part.Good) >= part.Amount)
             {
                 deal.IsSetOut = true;
                 Progress(book, deal);
             }
         }
 
-        if (deal.IsReady && deal.Brought + deal.Forgiven >= deal.Brings.Amount)
+        if (deal.Rest > 0)
+        {
+            PayAdvance(book, deal);
+        }
+        else if (deal.IsReady && deal.Brought + deal.Forgiven >= deal.Brings.Amount)
         {
             ChangeHands(deal);
             Progress(book, deal);
@@ -123,7 +139,8 @@ public sealed partial class Match
             return;
         }
 
-        deal.Patience -= isPaused ? 0 : OfferLookTicks;
+        // Once the first part is paid, a promise has until the Storm.
+        deal.Patience -= isPaused || deal is { PromisedBy: not null, Rest: 0, TakesMore: true } ? 0 : OfferLookTicks;
         if (deal.Patience <= 0)
         {
             RunOutOfPatience(book, deal);
@@ -138,6 +155,8 @@ public sealed partial class Match
             _stores!.HandOver(deal.Place, StoreRole.Guests, StoreRole.OutTray, deal.Brings.Good, deal.Brought);
             _stores.HandOver(deal.Place, StoreRole.Counter, StoreRole.Guests, part.Good, part.Amount);
             deal.Bought += part.Amount;
+            NoteTraded(deal.Driver, deal.Brings.Good);
+            NoteTraded(deal.Host, part.Good);
         }
 
         deal.Brought = 0;
@@ -168,6 +187,12 @@ public sealed partial class Match
     /// <summary>Nothing happened for <paramref name="deal"/> for too long. When all has changed hands already, what still lies there stays the Driver's.</summary>
     private void RunOutOfPatience(OfferBook book, DealState deal)
     {
+        if (deal.Rest > 0)
+        {
+            CallOff(book, deal, DealEnd.GoodsMissing, deal.OtherThan(deal.PromisedBy!.Value));
+            return;
+        }
+
         bool hostLacks = deal.Fetches != null && (deal.Owed > 0 || deal is { TakesMore: true, IsSetOut: false });
         if (!hostLacks && !deal.TakesMore)
         {

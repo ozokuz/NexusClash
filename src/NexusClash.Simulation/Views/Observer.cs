@@ -85,7 +85,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
-                Research = ResearchViewOf(match, each, mine),
+                Research = ResearchViewOf(match, each, mine, side),
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
@@ -164,7 +164,8 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
-                    KnowHow = KnowHowOf(match, building, team),
+                    KnowHow = KnowHowOf(match, building, team, side),
+                    Learning = LearningOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -226,6 +227,7 @@ public static partial class Observer
         {
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
+            Borders = BordersFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Links = LinksFor(match, side),
@@ -233,6 +235,8 @@ public static partial class Observer
             BrokenBeams = BrokenBeamsFor(match, side),
             GoneRocks = match.GoneRocks,
             Weather = WeatherViewOf(match, side),
+            StrangePlaces = StrangePlacesFor(match, side),
+            CarriedBuildings = CarriedBuildingsFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -295,20 +299,24 @@ public static partial class Observer
                     }
 
                     break;
-                case StudiesLost or CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
+                case StudiesLost or CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted or BorderCrossed:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained:
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained:
                     // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
                         visible.Add(tickEvent);
                     }
 
+                    break;
+                case TestHeard heard:
+                    // Everybody hears where it is; what it is, who sees the building.
+                    visible.Add(isTeam(heard.Side) || Saw(heard.Range) ? heard : heard with { Range = EntityId.None, Good = null });
                     break;
                 case TechnologyFinished finished:
                     visible.Add(finished.Side == viewer.Side ? finished : AsRivalsHear(finished));
@@ -336,6 +344,9 @@ public static partial class Observer
                         visible.Add(danger);
                     }
 
+                    break;
+                case GroundStruck struck:
+                    visible.Add(isTeam(struck.Side) ? struck : FromAfar(struck));
                     break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))
@@ -467,7 +478,7 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit) ?? LaboratoryActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
         }
@@ -491,7 +502,7 @@ public static partial class Observer
 
         if (match.WheelOf(unit.Id) is { IsNone: false } generator)
         {
-            return new UnitActivity(UnitActivityKind.StartingGenerator, Subject(generator));
+            return new UnitActivity(match.IsCatcher(generator) ? UnitActivityKind.EmptyingCatcher : UnitActivityKind.StartingGenerator, Subject(generator));
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)

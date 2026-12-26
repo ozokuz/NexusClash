@@ -22,6 +22,7 @@ public sealed partial class Match
     private (int Credits, int Seconds)? TermsOf(BuildingState building, UpgradeKind upgrade) => upgrade switch
     {
         UpgradeKind.Bigger when Definitions.GetBuilding(building.Definition).Shelter is ShelterRecord shelter && Definitions.CanBeBigger(building.Definition, Mode) => (0, shelter.BiggerSeconds),
+        UpgradeKind.Bigger when GreaterOf(building) is GreatStudyRecord greater => (0, greater.Seconds),
         UpgradeKind.Bigger when Mode.Bigger is BiggerRecord bigger && Definitions.CanBeBigger(building.Definition, Mode) => (bigger.Credits, bigger.Seconds),
         UpgradeKind.Cleaner when Mode.Workshops?.Cleaner is CleanerRecord cleaner && Definitions.CanBeCleaner(building.Definition, Mode) => (0, cleaner.Seconds),
         _ => null,
@@ -40,7 +41,7 @@ public sealed partial class Match
         }
 
         ShelterRecord? shelter = Definitions.GetBuilding(building.Definition).Shelter;
-        if (shelter == null && MayMake(building.Side, BuildRights.IdOf(upgrade), place: building.Position) is { IsAllowed: false } locked)
+        if (shelter == null && MayMake(building.Side, GreaterOf(building) != null ? BuildRights.GreatStudyHall : BuildRights.IdOf(upgrade), place: building.Position) is { IsAllowed: false } locked)
         {
             return OrderRejections.Of(locked);
         }
@@ -98,16 +99,16 @@ public sealed partial class Match
     internal int TimesOf(BuildingState building) => building.Works.IsBigger ? Mode.Bigger?.Times ?? 1 : 1;
 
     /// <summary>How many <paramref name="building"/> has room for inside.</summary>
-    internal int PlacesOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Places * CrewTimesOf(building);
+    internal int PlacesOf(BuildingState building) => GreatNow(building) is GreatStudyRecord great && CrewOf(building) != null ? great.Places : Definitions.GetBuilding(building.Definition).Places * CrewTimesOf(building);
 
-    private int CrewTimesOf(BuildingState building) => building.Works.IsBigger ? Mode.Bigger?.CrewTimes ?? 1 : 1;
+    private int CrewTimesOf(BuildingState building) => building.Works.IsBigger && GreaterOf(building) == null ? Mode.Bigger?.CrewTimes ?? 1 : 1;
 
     private int PowerTimesOf(BuildingState building) => building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 } rules ? rules.PowerTimes : 1;
 
     /// <summary>True when what <paramref name="building"/> runs on can't be done by hand: its recipe says so, or its second machine does.</summary>
     private bool HasMachinesOnPower(BuildingState building) => HasPoweredUpgrade(building) || ActiveRecipeOf(building) is { NeedsPower: true };
 
-    private bool HasPoweredUpgrade(BuildingState building) => building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 } && Definitions.GetBuilding(building.Definition).Shelter == null;
+    private bool HasPoweredUpgrade(BuildingState building) => GreatNow(building) != null || building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 } && Definitions.GetBuilding(building.Definition).Shelter == null;
 
     /// <summary>What <paramref name="recipe"/> makes in <paramref name="building"/> a batch: a Bigger one more of it, a Cleaner one no waste.</summary>
     internal GoodAmounts OutputsOf(BuildingState building, FactoryRecipeRecord? recipe) =>
@@ -120,6 +121,7 @@ public sealed partial class Match
         return upgrade switch
         {
             UpgradeKind.Bigger when record.Shelter is ShelterRecord shelter => shelter.BiggerCost,
+            UpgradeKind.Bigger when record.Study?.Greater is GreatStudyRecord greater => greater.Cost,
             UpgradeKind.Bigger => Mode.Bigger?.GoodsFor(record) ?? default,
             UpgradeKind.Cleaner => Mode.Workshops?.Cleaner?.GoodsFor(record) ?? default,
             _ => Mode.People?.HomeUpgradeOf(upgrade)?.Cost ?? default,

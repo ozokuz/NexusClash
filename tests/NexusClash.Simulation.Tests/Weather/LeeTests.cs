@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Cover;
 using NexusClash.Simulation.Definitions;
@@ -42,6 +43,22 @@ public sealed class LeeTests
         TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
         Assert.True(match.GetUnit(behind).Hp < safe.MaxHp);
         Assert.InRange(match.Cover.CellsCast - cast, 1, 150);
+    }
+
+    /// <summary>The strip is long behind a wall that stands across the wind, and there is none before it.</summary>
+    [Fact]
+    public void ALeeWallCoversALongStripBehindItAndNothingBeforeIt()
+    {
+        Match match = TestColonies.Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Vector3 wind = WindOf(match);
+        BuildRotation across = System.MathF.Abs(wind.X) > System.MathF.Abs(wind.Z) ? BuildRotation.Deg90 : BuildRotation.Deg0;
+        EntityId wall = match.AddBuilding(SideId.Cyan, new DefinitionId("lee_wall"), _place, across);
+        TestMatches.RunTicks(match, 1);
+        Vector3 at = match.GetBuilding(wall).Position;
+
+        Assert.True(match.IsCovered(_lee, at + (wind * 12f), SideId.Orange));
+        Assert.False(match.IsCovered(_lee, at - (wind * 3f), SideId.Cyan));
     }
 
     [Fact]

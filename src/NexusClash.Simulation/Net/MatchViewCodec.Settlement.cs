@@ -1,0 +1,135 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>The second half of a <see cref="KnowHowView"/>, sent only where a building has any of it.</summary>
+public static partial class MatchViewCodec
+{
+    private const ushort HasRations = 1;
+    private const ushort HasCellar = 2;
+    private const ushort HatchShut = 4;
+    private const ushort IsACatcher = 8;
+    private const ushort Listens = 16;
+    private const ushort HasPromise = 32;
+    private const ushort IsAlarmed = 64;
+    private const ushort HasLevy = 128;
+    private const ushort HasPosts = 256;
+
+    private static ushort SettlementFlagsOf(KnowHowView view) => (ushort)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
+        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0)
+        | (view.LevySeconds != null ? HasLevy : 0) | (view.Posted > 0 ? HasPosts : 0));
+
+    private static void WriteSettlement(PacketWriter writer, KnowHowView view)
+    {
+        writer.Write(SettlementFlagsOf(view));
+        if (view.Rations is int rations)
+        {
+            writer.Write((byte)rations);
+        }
+
+        if (view.CellarPlaces > 0)
+        {
+            writer.Write((byte)view.CellarPlaces);
+            writer.Write((ushort)view.DiggingSeconds);
+        }
+
+        if (view.CaughtPercent is int full)
+        {
+            writer.Write((byte)full);
+            writer.Write((ushort)view.Caught);
+        }
+
+        if (view.Promised is DefinitionId promised)
+        {
+            writer.Write(promised);
+        }
+
+        if (view.LevySeconds is int levy)
+        {
+            writer.Write((ushort)levy);
+        }
+
+        if (view.Posted > 0)
+        {
+            writer.Write((byte)view.Posted);
+        }
+
+        if (view.Sounding is SoundingView sounding)
+        {
+            writer.Write((byte)sounding.Strikes);
+            writer.Write((byte)sounding.Percent);
+            writer.Write(sounding.Digs ?? -1);
+            writer.WriteCount(sounding.Heard.Count);
+            foreach (BuriedDeposit buried in sounding.Heard)
+            {
+                writer.Write(buried.Cell);
+                writer.Write(buried.Good);
+                writer.Write(buried.Position);
+                writer.Write(buried.Yield);
+            }
+        }
+    }
+
+    private static KnowHowView ReadSettlement(PacketReader reader, KnowHowView view)
+    {
+        ushort flags = reader.ReadUInt16();
+        view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0, IsAlarmed = (flags & IsAlarmed) != 0 };
+        view = (flags & HasCellar) != 0 ? view with { CellarPlaces = reader.ReadByte(), DiggingSeconds = reader.ReadUInt16() } : view;
+        view = (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
+        view = (flags & HasPromise) != 0 ? view with { Promised = reader.ReadDefinitionId() } : view;
+        view = (flags & HasLevy) != 0 ? view with { LevySeconds = reader.ReadUInt16() } : view;
+        view = (flags & HasPosts) != 0 ? view with { Posted = reader.ReadByte() } : view;
+        return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
+    }
+
+    private static void WriteBorders(PacketWriter writer, ValueList<BorderView> borders)
+    {
+        writer.WriteCount(borders.Count);
+        foreach (BorderView border in borders)
+        {
+            writer.Write(border.Side);
+            writer.Write(border.IsCrossed);
+            writer.WriteCount(border.Stretches.Count);
+            foreach (BorderStretch stretch in border.Stretches)
+            {
+                writer.Write(stretch.From);
+                writer.Write(stretch.To);
+            }
+        }
+    }
+
+    private static ValueList<BorderView> ReadBorders(PacketReader reader)
+    {
+        var borders = new BorderView[reader.ReadCount()];
+        for (int i = 0; i < borders.Length; i++)
+        {
+            SideId side = reader.ReadSide();
+            bool isCrossed = reader.ReadBool();
+            var stretches = new BorderStretch[reader.ReadCount()];
+            for (int j = 0; j < stretches.Length; j++)
+            {
+                stretches[j] = new BorderStretch(reader.ReadVector3(), reader.ReadVector3());
+            }
+
+            borders[i] = new BorderView(side, [.. stretches], isCrossed);
+        }
+
+        return [.. borders];
+    }
+
+    private static SoundingView ReadSounding(PacketReader reader)
+    {
+        int strikes = reader.ReadByte();
+        int percent = reader.ReadByte();
+        int digs = reader.ReadInt32();
+        var heard = new BuriedDeposit[reader.ReadCount()];
+        for (int i = 0; i < heard.Length; i++)
+        {
+            heard[i] = new BuriedDeposit(reader.ReadInt32(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadInt32());
+        }
+
+        return new SoundingView(strikes, percent, digs < 0 ? null : digs, [.. heard]);
+    }
+}

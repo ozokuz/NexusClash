@@ -91,6 +91,7 @@ public static class ReasonText
         [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",
         [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
         [ReasonKind.NothingToStudy] = told => $"The {told.At} has nothing to study: pick a technology",
+        [ReasonKind.NoStrangePlace] = told => $"No strange place near the {told.At} is left to look at: have its crew carry it to one",
         [ReasonKind.FaultyPattern] = told => told.Step.Other == told.Step.At ? $"The {told.At} is badly damaged, and that stops every building of its pattern: repair it"
             : $"Another {told.Other} is badly damaged, and a fault in one is a fault in all: repair it",
         [ReasonKind.CrewNextDoor] = told => $"The crew it shares with the {told.Other} works there",

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FieldCamp/field_camp.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FieldCamp/field_camp_fire.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FieldCamp/field_camp_flaps.glb" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/FieldCamp/CampVisuals.cs" id="visuals"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(3, 1.4, 3)
@@ -41,6 +42,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0, 0.95)
 
 [node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.8, 0.85)
+
+[node name="CampVisuals" type="Node" parent="." node_paths=PackedStringArray("_fire", "_flaps")]
+script = ExtResource("visuals")
+_fire = NodePath("../OperationalVisuals/Fire")
+_flaps = NodePath("../OperationalVisuals/Flaps")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)

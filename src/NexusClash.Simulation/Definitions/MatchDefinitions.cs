@@ -144,6 +144,7 @@ public sealed partial class MatchDefinitions
     private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building, bool isCombatOff)
     {
         AddGood(used, building.StationGood);
+        AddGood(used, building.KnowHow?.Catcher?.Good);
         AddGood(used, building.DeliveryGood);
         AddGood(used, building.RearmGood);
         AddGood(used, building.WeaponGood);
@@ -322,9 +323,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, Study: null })
+        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, IsForLearning: false } && building.KnowHow?.Sounder == null)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate or study, that needs one.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate, study or ground to listen to, that needs one.");
         }
 
         HashSet<DefinitionId> members = [];

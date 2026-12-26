@@ -9,12 +9,18 @@ namespace NexusClash.Simulation.Definitions;
 public sealed record KnowHowRecord
 {
     public PitRecord? Pit { get; init; }
-
+    public CatcherRecord? Catcher { get; init; }
+    public SounderRecord? Sounder { get; init; }
+    public BorderRecord? Border { get; init; }
     public FurnaceRecord? Furnace { get; init; }
-
     public RockChargeRecord? RockCharge { get; init; }
-
     public LinkRecord? Link { get; init; }
+
+    /// <summary>How many fighters can have a post there (<see cref="PostFighters"/>); 0 for any other building.</summary>
+    public int PostPlaces { get; init; }
+
+    /// <summary>True for a tent and the like: whoever takes it apart gets back all it cost.</summary>
+    public bool PacksUp { get; init; }
 }
 
 /// <summary>
@@ -41,3 +47,53 @@ public sealed record FurnaceRecord(int CracksAfterSeconds);
 /// <param name="Powders">What it is made of: one of these, the first that the Side has enough of (<see cref="Buildings.BuildBill"/>). A match has those whose Good it has.</param>
 /// <param name="Leaves">What the pile is made of. It is left out of a match without that Good.</param>
 public sealed record RockChargeRecord(float Reach, float LargestRock, GoodAmounts Powders, GoodAmount Leaves);
+
+/// <summary>
+/// Buildings of this kind mark a border: a line runs from each to the next of its Side, in the order they were placed, and everybody knows of it. A Side is told when a rival crosses its line
+/// where it can see that.
+/// </summary>
+/// <param name="Reach">How far apart two of them can stand with a line between them, in metres.</param>
+/// <param name="QuietSeconds">For how long after a warning the same rival causes no other.</param>
+public sealed record BorderRecord(float Reach, int QuietSeconds);
+
+/// <summary>
+/// A catcher keeps some of what a Storm brings: the power of Lightning and Flares, or a Good out of rain. It keeps no more than fits, and only as long as the Storm lasts. Before that somebody
+/// has to empty it by hand, into the building's store of power or its Out-tray.
+/// </summary>
+public sealed record CatcherRecord
+{
+    /// <summary>What it keeps of the rain; null for one that keeps power.</summary>
+    public DefinitionId? Good { get; init; }
+
+    /// <summary>How much fits in it until somebody empties it: pieces of its Good, or power for one second.</summary>
+    public int Room { get; init; }
+
+    /// <summary>What one strike brings in a full Storm.</summary>
+    public int PerStrike { get; init; }
+
+    /// <summary>What a minute of a full Storm brings that overloads power networks (<see cref="HazardRecord.Surge"/>).</summary>
+    public int PerSurgeMinute { get; init; }
+
+    /// <summary>What a minute of full rain brings (<see cref="HazardRecord.WetHarmPerMinute"/>).</summary>
+    public int PerRainMinute { get; init; }
+
+    /// <summary>From how far it draws strikes, in metres. A full one draws them too, but they hit what stands around it.</summary>
+    public float DrawsFrom { get; init; }
+
+    /// <summary>How long somebody takes to empty it.</summary>
+    public int EmptySeconds { get; init; }
+
+    /// <summary>True where the Storms of a world bring anything it keeps.</summary>
+    public bool CatchesIn(StormRecord? storm)
+    {
+        foreach (HazardRecord hazard in storm?.Hazards ?? [])
+        {
+            if ((PerStrike > 0 && hazard.Strikes != null) || (PerSurgeMinute > 0 && hazard.Surge != null) || (PerRainMinute > 0 && hazard.WetHarmPerMinute > 0))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

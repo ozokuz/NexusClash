@@ -116,7 +116,7 @@ public sealed partial class LocalStores
         int most = 0;
         foreach (Leg leg in circle.Legs)
         {
-            for (int good = 0; good < _goods.Length; good++)
+            for (int good = 0; good < Ledger.InPlay; good++)
             {
                 Consider(leg.A, leg.B, good);
                 Consider(leg.B, leg.A, good);
