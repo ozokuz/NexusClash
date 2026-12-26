@@ -67,6 +67,14 @@ public static class StatusText
             UnitActivityKind.WaitingForPlace => "Looks for a place inside",
             UnitActivityKind.GoingToProtest => subject != null ? $"Walked out, on the way to the {subject}" : "Walked out",
             UnitActivityKind.Protesting => "Walked out, and waits for what they asked for",
+            UnitActivityKind.MovingToCharge => subject != null ? $"Going to charge at {subject}" : "Going to charge",
+            UnitActivityKind.WaitingToCharge => subject != null ? $"Waiting to charge at {subject}" : "Waiting to charge",
+            UnitActivityKind.Charging => "Charging",
+            UnitActivityKind.Flat => "Flat: stands here until another gives it some charge",
+            UnitActivityKind.MovingToRobot => "Going to a Robot",
+            UnitActivityKind.PushingRobot => "Pushing a Robot out of the way",
+            UnitActivityKind.WaitingToCarryRobot => "Waiting for a second one to carry the Robot",
+            UnitActivityKind.CarryingRobot => "Carrying a Robot home",
             UnitActivityKind.Resting => "Rests after a long shift",
             UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
             UnitActivityKind.Eating => "Having a meal",
@@ -157,6 +165,7 @@ public static class StatusText
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
+            (UnitConditionFlags.Flat, "Flat battery"),
         ];
         UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];

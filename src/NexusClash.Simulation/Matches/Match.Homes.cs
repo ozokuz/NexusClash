@@ -49,7 +49,7 @@ public sealed partial class Match
             return OrderRejection.NeedsTier;
         }
 
-        if (!home.IsOperational)
+        if (!home.IsOperational || home.Works.IsClosed)
         {
             return OrderRejection.NotOperational;
         }
@@ -75,7 +75,7 @@ public sealed partial class Match
     /// <summary>Starts to build once everything is there; from then on it goes as any other upgrade (<see cref="TickUpgrade"/>).</summary>
     private void TickHomeUpgrade(BuildingState home)
     {
-        if (home.Works.Planned is not UpgradeKind.None and UpgradeKind kind && home.IsOperational && _stores!.IsBillPaid(home.Id))
+        if (home.Works.Planned is not UpgradeKind.None and UpgradeKind kind && home is { IsOperational: true, Works.IsClosed: false } && _stores!.IsBillPaid(home.Id))
         {
             _stores.UseBill(home.Id);
             EndHomeBill(home);

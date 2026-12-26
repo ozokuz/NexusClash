@@ -15,7 +15,7 @@ public static partial class Observer
     /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops, HQ alerts, produced Units and cards that begin to work are only
+    /// leaving sight never looks like a destruction. Combat stops, HQ alerts, batteries, produced Units and cards that begin to work are only
     /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
     /// so an ability's blast shows only to its own Team here.
     /// </summary>

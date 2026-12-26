@@ -152,6 +152,9 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool IsMetal { get; set; }
     /// <summary>On when Lightning does it no harm. Unused without a <see cref="Height"/>.</summary>
     [Export] public bool IsGrounded { get; set; }
+    /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
+    [Export] public ChargingDefinition? Charging { get; set; }
+
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
 
@@ -228,5 +231,6 @@ public sealed partial class BuildingDefinition : Resource
         Power = Power?.ToRecord(),
         Shelter = Shelter?.ToRecord(),
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
+        Charging = Charging?.ToRecord(),
     };
 }

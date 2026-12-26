@@ -17,18 +17,19 @@ public sealed partial class ArenaHudController
         }
     }
 
-    /// <summary>What the building would get where the preview stands: from the Deposit under it, from its neighbours, from haulers and from Pylons. For a road, how long it is and what it costs.</summary>
+    /// <summary>What the building would get where the preview stands: from the Deposit under it, from its neighbours, from haulers and from Pylons, and whether Robots there can charge. For a road, how long it is and what it costs.</summary>
     private string PlacementSpotText()
     {
         if (_placementController is { IsDrawingRoad: true })
         {
-            return _placementController.RoadText;
+            return string.Join(" · ", new[] { _placementController.RoadText, _placementController.ChargeHint }.Where(part => part.Length > 0));
         }
 
         string neighbours = _placementController?.NeighbourText ?? string.Empty;
         string deposit = GoodsMatch() is { Config: { } config } match ? DepositSiteText.Of(_placementController?.SiteRecipe, match.Definitions, config.Goods) : string.Empty;
         string hauling = _placementController?.HaulingText ?? string.Empty;
         string power = _placementController?.PowerHint ?? string.Empty;
-        return string.Join(" · ", new[] { deposit, neighbours, hauling, power }.Where(part => part.Length > 0));
+        string charge = _placementController?.ChargeHint ?? string.Empty;
+        return string.Join(" · ", new[] { deposit, neighbours, hauling, power, charge }.Where(part => part.Length > 0));
     }
 }

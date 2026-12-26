@@ -79,6 +79,9 @@ internal static class CartColony
         }
     }
 
+    /// <summary>Joins two buildings by the shortest Dirt road there can be, along roads that are there already.</summary>
+    public static void Join(Match match, EntityId from, EntityId to) => Join(match, [], from, to, []);
+
     /// <summary>Lays a Dirt road between two buildings round what stands in the way. It begins at one of <paramref name="starts"/>, or beside the first building without any, and follows roads that are there. Its cells go into <paramref name="laid"/>.</summary>
     private static void Join(Match match, List<int> starts, EntityId from, EntityId to, List<int> laid)
     {

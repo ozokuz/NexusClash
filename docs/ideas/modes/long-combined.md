@@ -53,7 +53,7 @@ It is Short Combat with the same Units, Heroes and Orders, about a fifth slower.
 Units walk at about four fifths of their Short Combat speed and have about a quarter more health. So a fight lasts long enough for someone who was busy with a Bakery to notice it and come.
 
 - **How it works:** fighters carry a **Pack**: a full Magazine and two meals, enough for ten minutes. An empty Pack doesn't kill anyone. A hungry fighter doesn't recover health and hits at half speed. An empty Magazine is just a person with a stick.
-- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building don't get hungry. Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
+- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building get hungry too, and eat what is brought from a store nearby, or one of the crew goes for it (see Food). Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
 - **You decide:** how long to stay. A fight that you could win in minute eleven isn't worth starting in minute nine. Turning around in time is a skill in this mode, and running away works, because a retreating army isn't much slower than its hunters.
 - **A rival's answer:** wait. Give up a Watchtower, then another, and let the clock in their Packs do the work.
 
@@ -279,11 +279,11 @@ A Clanker building without power stands still. A living crew can always work by 
 
 ### Batteries
 
-Each Robot has a battery for about eight minutes of work, or twelve of standing around. Driving with a load costs double. At a fifth, it leaves for the nearest Charging Station by itself, unless you turn that off, exactly like Auto-rearm.
+Each Robot has a battery for about eight minutes of work, or twelve of standing around. Driving with a load costs double. At a fifth, it leaves for the nearest Charging Station by itself, unless you turn that off, exactly like Auto-rearm. One with a load brings it in first, as long as a tenth is left. The dynamo of the HQ has two pads at its wall, a little slower than a station, so a new colony is never stranded, and a Bot gets by without a station. Who waits for a pad uses nothing.
 
-- **You see:** a thin bar over a Robot only when it is under a half. The ground shows how far each Charging Station reaches when you place a building or a road.
+- **You see:** a thin bar over a Robot only when it is under a half. A sign when it won't get to a station in time, and why. The ground shows how far each Charging Station and the HQ reach when you place a building or a road.
 - **You decide:** the last trip. *Go on* gives an Order that ignores the battery. The Robot finishes the job and stops where it stands.
-- **Goes wrong:** a **flat** Robot isn't destroyed. It stands there, in the way, and everyone can see it. A friend can give it a tenth of their own battery. An enemy can carry it off with two people, and get Metal and Parts for it at home. A road with three flat Robots on it is a jam, and it is also a shop.
+- **Goes wrong:** a **flat** Robot isn't destroyed. It stands there, in the way, and everyone can see it. A friend with enough can give it a tenth of their own battery, and then it goes on with what it did. Anybody can push it off the road in ten seconds, and a Cart that wants to pass does that by itself. An enemy can carry it off with two people, and get Metal and Parts for it at home. A road with three flat Robots on it is a jam, and it is also a shop.
 
 For a Clanker army the battery is the Pack. A siege needs a row of Pylons to the front, or a Charging Station with an Accumulator that is filled at home. Both can be seen from far away. An army of Robots is never lost in one big battle. It is lost because someone found the plug.
 
@@ -417,7 +417,7 @@ Tall jars in a shed. They hum, and one is always a little louder.
 
 A roof, two pads and a cable. For a Clanker it is lunch, bed and a place to meet people.
 
-- **Does:** charges two Robots at a time, in about thirty seconds each. The roof keeps four more dry. With Maintenance Kits in its tray it repairs them as well.
+- **Does:** charges two Robots at a time, in about thirty seconds each. Those who wait stand beside it, off the road, the longest waiting first. The roof keeps four more dry. With Maintenance Kits in its tray it repairs them as well.
 - **Costs:** 10 Metal, 5 Stone and a place on the network.
 - **Choice:** the queue. If you put it at the centre, then forty Robots arrive in the same minute, and so does your whole traffic. Three small ones at the edges cost more Pylons and never have a line.
 - **Raided:** nothing happens for five minutes. Then all Robots who counted on it stop, one after the other, each a little farther away.

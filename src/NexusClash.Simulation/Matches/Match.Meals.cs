@@ -246,7 +246,7 @@ public sealed partial class Match
     /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
     private bool CanLeaveWork(UnitState unit) =>
         unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
-        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
+        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsBusyWithBattery(unit) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
         && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
 
     /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
@@ -338,15 +338,20 @@ public sealed partial class Match
 
     /// <summary>
     /// <paramref name="unit"/> has a meal from <paramref name="table"/>. One that ate late is due again a little sooner, so that it eats as often as anybody.
-    /// A fighter eats what its Pack may hold, and fills that when it came for it.
+    /// A fighter fills its Pack when it came for that, and eats at the table what no Pack holds, such as Bread, when there is nothing else.
     /// </summary>
     private void EatFrom(UnitState unit, BuildingStores table)
     {
         if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.Meal != null)
         {
             FillPack(unit, weapon, table.Building);
+            if (!unit.Pack!.IsHungry)
+            {
+                return;
+            }
         }
-        else if (_stores!.TryEat(table) is DefinitionId eaten)
+
+        if (_stores!.TryEat(table) is DefinitionId eaten)
         {
             NoteMeal(unit.Side, eaten);
             if (IsFed(unit))

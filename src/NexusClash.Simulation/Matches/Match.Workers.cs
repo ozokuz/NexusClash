@@ -205,6 +205,8 @@ public sealed partial class Match
         _roads?.EndJob(unit.Id);
         LetCartGo(unit);
         DropWheelJob(unit.Id);
+        DropRobotErrand(unit);
+        StopCharging(unit);
         LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;

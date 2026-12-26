@@ -200,7 +200,7 @@ public sealed partial class Match
         HashSet<EntityId> sent = [];
         foreach ((_, UnitState unit, int shelter) in ways)
         {
-            if (shelters[shelter].Free > 0 && !sent.Contains(unit.Id) && TrySendInside(unit, shelters[shelter].Building))
+            if (shelters[shelter].Free > 0 && !unit.IsFlat && !sent.Contains(unit.Id) && TrySendInside(unit, shelters[shelter].Building))
             {
                 shelters[shelter] = shelters[shelter] with { Free = shelters[shelter].Free - 1 };
                 sent.Add(unit.Id);

@@ -82,6 +82,9 @@ public static class ReasonText
         [ReasonKind.BillLacks] = told => $"The Bill on the {told.At} still wants {told.Amount} {told.Good}",
         [ReasonKind.NoFood] = told => told.Amount > 0 ? $"The food lasts only {told.Amount} s more" : "Nobody has anything to eat: people work slower, and no new ones come",
         [ReasonKind.WaitsOutStorm] = _ => "Nobody carries it until the Storm has passed",
+        [ReasonKind.RobotInTheWay] = _ => "A flat Robot lies in the way of a Cart",
+        [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",
+        [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 
@@ -101,6 +104,7 @@ public static class ReasonText
         [MatchOrderKind.PauseAutomaticFactory] = "Resume",
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
         [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
+        [MatchOrderKind.PushAside] = "Push it aside",
         [MatchOrderKind.StartGenerator] = "Send Workers to the wheel",
     };
 

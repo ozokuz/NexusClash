@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/settlement.tscn" id="look_settlement"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/town.tscn" id="look_town"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/capital.tscn" id="look_capital"]
+[ext_resource type="Script" path="res://Game/Match/BatteriesDefinition.cs" id="batteries"]
 [ext_resource type="Script" path="res://Game/Match/SupplyDefinition.cs" id="supply"]
 [ext_resource type="Script" path="res://Game/Match/PaceDefinition.cs" id="pace"]
 
@@ -119,6 +120,18 @@ RawFood = Dictionary[String, int]({"berries": 2, "meat": 2})
 OpeningFood = Dictionary[String, int]({"rations": 40})
 HomeUpgrades = Array[Resource]([SubResource("upper_floor"), SubResource("stove")])
 Mood = ExtResource("living_mood")
+
+[sub_resource type="Resource" id="batteries"]
+script = ExtResource("batteries")
+LowPerMille = 200
+UrgentPerMille = 100
+LoadFactor = 2
+GiftPerMille = 100
+LookSeconds = 5.0
+PushSeconds = 10.0
+CarrySpeed = 0.5
+Prize = Dictionary[String, int]({"metal": 2, "parts": 1})
+DetourFactor = 1.5
 
 [sub_resource type="Resource" id="power"]
 script = ExtResource("power")
@@ -452,6 +465,7 @@ Weather = SubResource("weather")
 OpeningWorkers = 8
 Workshops = SubResource("workshops")
 People = SubResource("people")
+Batteries = SubResource("batteries")
 Supply = SubResource("supply")
 Pace = SubResource("pace")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})

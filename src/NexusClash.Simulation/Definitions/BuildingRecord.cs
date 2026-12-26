@@ -149,6 +149,9 @@ public sealed record BuildingRecord
     /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
     public ExposureRecord? Exposure { get; init; }
 
+    /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
+    public ChargingRecord? Charging { get; init; }
+
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);
 

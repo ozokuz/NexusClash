@@ -68,45 +68,28 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The first offset slot around <paramref name="anchor"/> that Unit <paramref name="unit"/> can
+    /// The first offset slot around <paramref name="anchor"/> that <paramref name="unit"/> can
     /// reach and that keeps clear of every claimed one; else the anchor itself when reachable.
     /// </summary>
     private bool TryFindDistinctReachableSlot(
-        EntityId unit,
+        GroupWalk walk,
+        UnitState unit,
         Vector3 anchor,
         IReadOnlyList<Vector3> offsets,
         IReadOnlyList<Vector3> claimed,
-        out Vector3 destination,
-        out Vector3[]? path)
+        out Vector3 destination)
     {
-        destination = anchor;
-        path = null;
-        if (!_unitsById.TryGetValue(unit, out UnitState? state))
-        {
-            return false;
-        }
-
-        float sampleRadius = state.Mover.SampleRadius;
         float minSeparationSquared = Definitions.Rules.OrderPointSeparation * Definitions.Rules.OrderPointSeparation;
         foreach (Vector3 offset in offsets)
         {
-            if (state.Mover.TryValidateDestination(this, anchor + offset, out Vector3 sampled, out Vector3[]? found, sampleRadius)
-                && IsDistinctFromAll(sampled, claimed, minSeparationSquared))
+            if (walk.PlaceFor(unit, anchor + offset) is Vector3 place && IsDistinctFromAll(place, claimed, minSeparationSquared)
+                && walk.CanReach(unit, anchor + offset, out destination))
             {
-                destination = sampled;
-                path = found;
                 return true;
             }
         }
 
-        if (state.Mover.TryValidateDestination(this, anchor, out Vector3 fallback, out Vector3[]? fallbackPath, sampleRadius))
-        {
-            destination = fallback;
-            path = fallbackPath;
-            return true;
-        }
-
-        return false;
+        return walk.CanReach(unit, anchor, out destination);
     }
 
     private bool TryFindInteractionPoint(UnitState unit, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)

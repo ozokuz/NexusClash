@@ -36,7 +36,11 @@ public sealed partial class Match
     /// For how many seconds <paramref name="unit"/> goes on as it is without coming home; null for one that needs nothing. Shots don't count: they last until
     /// there is a fight. Whatever else runs out with time belongs in here, the least of them counts.
     /// </summary>
-    internal int? SecondsOfSupplyOf(UnitState unit) => IsFed(unit) ? unit.Pack!.TicksOfFood / TickRate.TicksPerSecond : null;
+    internal int? SecondsOfSupplyOf(UnitState unit)
+    {
+        int? food = IsFed(unit) ? unit.Pack!.TicksOfFood / TickRate.TicksPerSecond : null;
+        return Mode.Batteries == null || unit.Battery is not BatteryState battery ? food : SimMath.Min(food ?? int.MaxValue, (int)battery.SecondsLeft);
+    }
 
     /// <summary>Leaves <paramref name="unit"/> with <paramref name="seconds"/> of its meal and no more in its Pack; the rest is used up. Staging and tests.</summary>
     public void SetFed(EntityId unit, float seconds)

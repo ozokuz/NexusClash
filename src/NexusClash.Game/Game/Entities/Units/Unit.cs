@@ -12,6 +12,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.World;
 
 namespace NexusClash.Entities.Units;
 
@@ -68,6 +69,9 @@ public sealed partial class Unit : SideEntity
 
     /// <summary>What it carries from store to store; null on one that never did.</summary>
     public CarriedLoad? CarriedLoad { get; private set; }
+
+    /// <summary>What is left in its battery; null for a Unit that never had little left.</summary>
+    public WorldBatteryBar? BatteryBar { get; private set; }
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatUnitLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
@@ -185,6 +189,16 @@ public sealed partial class Unit : SideEntity
         {
             CarriedLoad ??= CarriedLoad.Create(_visuals ?? this);
             CarriedLoad.Show(good, Config?.Goods ?? MatchGoods.Shipped);
+        }
+    }
+
+    /// <summary>Shows what is left in its battery once that is little. A Unit without one, or whose battery the viewer may not know, has no node for it.</summary>
+    private void ShowBattery(BatteryView? battery)
+    {
+        if (BatteryBar != null || WorldBatteryBar.IsWorthShowing(battery))
+        {
+            BatteryBar ??= WorldBatteryBar.Create(_healthBarAnchor ?? this, HealthBarWidth);
+            BatteryBar.Show(battery);
         }
     }
 

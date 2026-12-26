@@ -15,7 +15,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>People of a Long Combined colony eat, go without and recover.</summary>
-public class MealTests
+public sealed class MealTests
 {
     private static readonly DefinitionId _rations = new("rations");
     private static readonly DefinitionId _berries = new("berries");
@@ -177,6 +177,39 @@ public class MealTests
         Assert.InRange(match.Stores!.Ledger[GoodsFlow.Eaten, match.Stores.IndexOf(_rations)], 4, 5);
         Assert.InRange(hungry, 0, 60 * TickRate.TicksPerSecond);
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>No Pack holds Bread, so a fighter of a crew eats it at the table.</summary>
+    [Fact]
+    public void AFighterOfACrewGoesForBreadWhenThereIsNothingElse()
+    {
+        Match match = Begin([new(new DefinitionId("bread"), 100)], changes: $"modes.long_combined.Supply.MealSeconds={MealSeconds}");
+        EntityId mage = match.SpawnUnit(SideId.Cyan, ShippedElarans.Mage, new Vector3(14f, 0f, 4f));
+        EntityId tower = match.AddBuilding(SideId.Cyan, ShippedElarans.ArcaneTower, new Vector3(14f, 0f, 0f));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [mage], tower).Succeeded);
+        match.SetFed(mage, 10f);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Any(unit => unit.Id == mage && match.IsHungry(unit)), 30f));
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Any(unit => unit.Id == mage && !match.IsHungry(unit)), 60f));
+        Assert.Null(match.FindGoodsError());
+    }
+
+    [Fact]
+    public void OneOfACrewWhoIsOutForAMealKeepsItsPlaceUntilTheCrewIsLetGo()
+    {
+        Match match = Begin(Rations(100));
+        EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(14f, 0f, 0f));
+        EntityId[] crew = TestColonies.Crew(match, sawmill);
+        EntityId away = default;
+        Assert.True(TestMatches.RunUntil(match, () => (away = match.Units.FirstOrDefault(unit => crew.Contains(unit.Id) && unit.Meal != null)?.Id ?? default) != default, MealSeconds * 2f));
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [away], sawmill).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.Units.Any(unit => crew.Contains(unit.Id) && unit.Meal != null), MealSeconds * 2f));
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.ReleaseCrew(SideId.Cyan, sawmill, [])).Succeeded);
+        TestMatches.RunTicks(match, 30 * TickRate.TicksPerSecond);
+
+        Assert.Empty(match.UnitsInsideOf(sawmill));
+        Assert.All(crew, id => Assert.True(match.GetUnit(id).Crewing.IsNone));
     }
 
     [Fact]

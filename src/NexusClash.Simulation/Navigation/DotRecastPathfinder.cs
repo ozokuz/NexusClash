@@ -85,6 +85,10 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private readonly long[] _pathPolys = new long[MaxPathPolys];
     private readonly DtStraightPath[] _pathCorners = new DtStraightPath[MaxCorners];
     private DtNavMeshQuery _query = null!;
+    private PolygonSearch _search = null!;
+
+    /// <summary>Made when first asked for, as most changes of the navmesh pass without a group move.</summary>
+    private NavIslands? _islands;
 
     public DotRecastPathfinder(MapTerrain terrain)
     {
@@ -218,6 +222,9 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>The tiles the last <see cref="ApplyChanges"/> or <see cref="Restore"/> voxelised again, row-major.</summary>
     public IReadOnlyList<NavTile> LastRebuiltTiles => _lastRebuiltTiles;
 
+    /// <summary>The navmesh as it stands, for tests to ask Detour itself.</summary>
+    internal DtNavMesh NavMesh => _query.GetAttachedNavMesh();
+
     /// <summary>Optional profiler hook (null by default) for navmesh rebuilds and path queries.</summary>
     public ISimulationProfiler? Profiler { get; set; }
 
@@ -234,12 +241,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             }
 
             long[] polys = _pathPolys;
-            DtStatus status = _query.FindPath(startRef, endRef, start, end, _filter, polys, out int polyCount, MaxPathPolys);
-            if (status.Failed() || polyCount == 0)
-            {
-                return NavPath.None;
-            }
-
+            int polyCount = _search.FindPath(startRef, endRef, start, end, polys);
             bool complete = polys[polyCount - 1] == endRef;
             if (!complete)
             {
@@ -248,7 +250,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             }
 
             DtStraightPath[] straight = _pathCorners;
-            status = _query.FindStraightPath(start, end, polys, polyCount, straight, out int cornerCount, MaxCorners, 0);
+            DtStatus status = _query.FindStraightPath(start, end, polys, polyCount, straight, out int cornerCount, MaxCorners, 0);
             if (status.Failed() || cornerCount == 0)
             {
                 return NavPath.None;
@@ -261,6 +263,22 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             }
 
             return new NavPath(corners, complete);
+        }
+        finally
+        {
+            profiler?.EndSection(SimulationProfileSection.NavPathQuery);
+        }
+    }
+
+    public int IslandAt(Vector3 point)
+    {
+        ISimulationProfiler? profiler = Profiler;
+        profiler?.BeginSection(SimulationProfileSection.NavPathQuery);
+        try
+        {
+            return TryFindNearestPoly(point, _defaultSearchExtents, out long polyRef, out _)
+                ? (_islands ??= new NavIslands(NavMesh)).IslandOf(polyRef)
+                : 0;
         }
         finally
         {
@@ -478,6 +496,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         }
 
         _query = new DtNavMeshQuery(navMesh);
+        _search = new PolygonSearch(navMesh);
+        _islands = null;
     }
 
     /// <summary>

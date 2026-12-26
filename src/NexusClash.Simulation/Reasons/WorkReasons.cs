@@ -29,6 +29,7 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, UnitCapReached),
         new(QuestionKind.StandsStill, LacksGood),
         new(QuestionKind.StandsStill, NobodyGathers),
+        .. BatteryReasons.Rules,
         new(QuestionKind.NobodyComes, NobodyIdle),
     ];
 
@@ -121,11 +122,11 @@ internal static class WorkReasons
             : new Answer(step) { Helps = [MatchOrder.ForUnits(MatchOrderKind.Crew, search.Side, [member], building.Id)] };
     }
 
-    /// <summary>A crew has something to do in a factory with a recipe, in a Turret and in a Production building with something in its queue.</summary>
+    /// <summary>A crew has something to do in a factory with a recipe, in a Turret and in a Production building with something in its queue; a Charging Station is to be ready at any time.</summary>
     internal static bool HasWork(ReasonSearch search, BuildingState building) =>
         building.AutomaticFactory != null ? search.Match.ActiveRecipeOf(building) != null
             : building.ProductionBuilding is ProductionBuildingState queue ? queue.HasActiveBuild || queue.Waiting.Count > 0
-            : building.Turret != null;
+            : building.Turret != null || search.Match.IsCharger(building);
 
     private static Answer? OutTrayFull(ReasonSearch search, Question question)
     {

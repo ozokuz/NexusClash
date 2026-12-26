@@ -14,5 +14,13 @@ public sealed partial class FactionPowerDefinition : Resource
     /// <summary>The id of the Accumulator its Sides place instead of everyone's; empty when they place that.</summary>
     [Export] public string Accumulator { get; set; } = string.Empty;
 
-    public FactionPowerRecord ToRecord() => new() { StandsStillWithout = StandsStillWithout, Accumulator = AuthoredGoods.ToOptionalId(Accumulator) };
+    /// <summary>The id of the Charging Station its Sides may place in a Match mode with batteries; empty for a Faction without any.</summary>
+    [Export] public string ChargingStation { get; set; } = string.Empty;
+
+    public FactionPowerRecord ToRecord() => new()
+    {
+        StandsStillWithout = StandsStillWithout,
+        Accumulator = AuthoredGoods.ToOptionalId(Accumulator),
+        ChargingStation = AuthoredGoods.ToOptionalId(ChargingStation),
+    };
 }
