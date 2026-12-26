@@ -17,7 +17,7 @@ internal static partial class RunningColony
     /// The small colony with a Cart Yard and four guards. Every two minutes Orange robs a Depot, cuts a road, attacks a Cart or attacks a Station,
     /// one after the other, and somebody on Cyan's side puts right what is broken.
     /// </summary>
-    public static ScenarioBuilder Raided(DefinitionId world) => Begin(world, Elarans, Clankers)
+    public static ScenarioBuilder Raided(DefinitionId world) => Begin(world, Elarans, Clankers).WithoutFogOfWar()
         .WithStep(match => Settle(match, SideId.Cyan, world, isTown: false, isRaided: true))
         .WithStep(match => AddHq(match, SideId.Orange))
         .WithDriver(() => new Household())

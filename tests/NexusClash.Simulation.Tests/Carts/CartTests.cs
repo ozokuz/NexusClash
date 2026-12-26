@@ -168,6 +168,7 @@ public sealed class CartTests
         (Match match, EntityId west, _, EntityId cart) = TestCarts.TwoDepots();
         match.AddBuilding(SideId.Cyan, new DefinitionId("toolmaker"), new Vector3(-10f, 0f, 20f));
         EntityId yard = match.AddBuilding(SideId.Cyan, TestCarts.CartYard, new Vector3(-10f, 0f, 6f));
+        TestRoads.Lay(match, Simulation.Roads.RoadKind.Dirt, new Vector3(-7.5f, 0f, 6.5f), new Vector3(-7.5f, 0f, 20.5f));
         match.StageGoods(west, StoreRole.Depot, match.Mode.Carts!.RepairPrice);
         TestCarts.CartOf(match, cart).IsBroken = true;
         TestMatches.RunTicks(match, 1);
