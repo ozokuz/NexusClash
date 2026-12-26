@@ -35,7 +35,7 @@ public sealed partial class MatchDefinitions
         {
             if (!named.Add(hazard.Id) || hazard is not { HarmPerMinute: >= 0, LivingHarmPerMinute: >= 0, WatchPercent: >= 0 and <= 100, SightPercent: > 0 and <= 100, Surge: null or { EverySeconds: > 0, Harm: >= 0 } }
                 || hazard.Mud is not (null or { Road: not RoadKind.None, CartSpeed: > 0f and <= 1f, DrySeconds: >= 0 })
-                || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0 }))
+                || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0, FireReach: >= 0f, FirePercent: >= 0 and <= 100 }))
             {
                 throw new ArgumentException($"{owner} has Hazard \"{hazard.Id}\" twice, or with a number that makes no sense.");
             }

@@ -2991,7 +2991,15 @@
           {
             "Id": "lightning",
             "CoveredBy": "lee",
-            "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 }
+            "Strikes": {
+              "EverySeconds": 4,
+              "Reach": 12,
+              "LoneRadius": 8,
+              "BuildingHarm": 60,
+              "DepositHarm": 50,
+              "FireReach": 3,
+              "FirePercent": 25
+            }
           }
         ]
       },

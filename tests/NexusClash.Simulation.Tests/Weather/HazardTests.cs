@@ -82,14 +82,18 @@ public sealed class HazardTests
     }
 
     [Fact]
-    public void AStrikeBurnsALoneTree()
+    public void AStrikeBurnsATreeAndTheFireGoesFromEachToThoseBesideIt()
     {
-        Match match = TestColonies.Begin(changes: "environments.forest_world.Storm.Hazards.lightning.Strikes.Reach=200");
-        EntityId tree = match.AddDeposit(TestCarts.Wood, new Vector3(10f, 0f, 10f), 100);
+        const string strikes = "environments.forest_world.Storm.Hazards.lightning.Strikes.";
+        Match match = TestColonies.Begin(changes: [strikes + "Reach=200", strikes + "FirePercent=100"]);
+        EntityId[] trees = [.. new[] { 10f, 12f, 14f, 30f }.Select(x => match.AddDeposit(TestCarts.Wood, new Vector3(x, 0f, 10f), 100))];
+        EntityId ore = match.AddDeposit(TestCarts.Ore, new Vector3(12f, 0f, 12f), 100);
         match.StageWeather(WeatherPhase.Storm);
 
-        Assert.Equal(tree, NextStrike(match).Target);
-        Assert.True(match.GetDeposit(tree).RemainingYield < 100);
+        EntityId hit = NextStrike(match).Target;
+        Assert.Contains(hit, trees);
+        Assert.Equal(hit == trees[3] ? [hit] : trees[..3], trees.Where(tree => match.GetDeposit(tree).RemainingYield < 100));
+        Assert.Equal(100, match.GetDeposit(ore).RemainingYield);
     }
 
     /// <summary>

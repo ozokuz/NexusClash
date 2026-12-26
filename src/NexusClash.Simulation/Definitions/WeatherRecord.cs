@@ -124,6 +124,12 @@ public sealed record StrikesRecord
 
     /// <summary>What burns of the Deposit it hits in a full Storm, in percent of its full Yield.</summary>
     public int DepositHarm { get; init; }
+
+    /// <summary>How far fire goes from a burning Deposit to the next one that stands tall, in metres.</summary>
+    public float FireReach { get; init; }
+
+    /// <summary>How often fire goes over to each of those, in percent. It goes on from there in the same way.</summary>
+    public int FirePercent { get; init; }
 }
 
 /// <summary>How a building stands in the open, for what strikes out of the sky.</summary>

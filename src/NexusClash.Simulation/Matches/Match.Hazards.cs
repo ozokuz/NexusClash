@@ -218,7 +218,7 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits)
         {
             float distance = UnitMover.FlatDistance(deposit.Position, place);
-            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
+            if (distance <= radius && IsTall(deposit, out float height))
             {
                 found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
             }
@@ -250,7 +250,35 @@ public sealed partial class Match
         }
         else if (_depositsById.TryGetValue(target, out DepositState? deposit))
         {
+            Burn(strikes, deposit);
+        }
+    }
+
+    /// <summary>Burns a part of <paramref name="struck"/>, and of each tall Deposit the fire goes over to from one that burns.</summary>
+    private void Burn(StrikesRecord strikes, DepositState struck)
+    {
+        List<DepositState> burning = [struck];
+        for (int i = 0; i < burning.Count; i++)
+        {
+            foreach (DepositState next in _deposits)
+            {
+                if (!burning.Contains(next) && IsTall(next, out _) && UnitMover.FlatDistance(next.Position, burning[i].Position) <= strikes.FireReach && EventRandom.Next(0, 100) < strikes.FirePercent)
+                {
+                    burning.Add(next);
+                }
+            }
+        }
+
+        foreach (DepositState deposit in burning)
+        {
             Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrength / 10_000L));
         }
+    }
+
+    /// <summary>True for a grown Deposit of a Good that reaches up, which a strike or a fire finds.</summary>
+    private bool IsTall(DepositState deposit, out float height)
+    {
+        height = Definitions.GetGood(deposit.Good).DepositHeight;
+        return height > 0f && !deposit.IsDepleted && !deposit.IsYoung;
     }
 }
