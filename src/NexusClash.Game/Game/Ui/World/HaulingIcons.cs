@@ -20,9 +20,10 @@ public sealed partial class HaulingIcons : Node3D
     public bool IsFlagShown => Visible && _flag.Visible;
 
     /// <summary>Shows what <paramref name="view"/> says of the haulers of a building of <paramref name="footprint"/>.</summary>
-    public void ShowFor(BuildingView view, Vector2 footprint)
+    /// <param name="isStopSignShown">True while something else over it says why it stands still: then the hook stays away.</param>
+    public void ShowFor(BuildingView view, Vector2 footprint, bool isStopSignShown)
     {
-        bool isHooked = !view.IsRemembered && view.Detail?.Hauling?.State == HaulingState.InNoCircle;
+        bool isHooked = !isStopSignShown && !view.IsRemembered && view.Detail?.Hauling?.State == HaulingState.InNoCircle;
         bool isFirst = !view.IsRemembered && view.Detail?.HasFirstCall == true;
         Visible = isHooked || isFirst;
         if (Visible)

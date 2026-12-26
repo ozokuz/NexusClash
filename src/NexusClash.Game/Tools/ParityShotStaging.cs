@@ -103,6 +103,7 @@ public static class ParityShotStaging
         LongStoresStaging.SiteShot,
         LongStoresStaging.HaulersShot,
         LongStoresStaging.PlacingShot,
+        LongStoresStaging.StoppedShot,
         RoadStaging.ForestShot,
         RoadStaging.MineralShot,
         RoadStaging.RampShot,

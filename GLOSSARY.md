@@ -267,6 +267,18 @@ _Avoid_: Porter, carrier (that is whoever has a **Haul**), logistics worker
 The flag on the one building of a Side that **Haulers** fill before any other, in a **Match mode** without a **Stockpile**.
 _Avoid_: Priority, favourite
 
+**Reason**:
+Why a building stands still, told as a chain in a **Match mode** without a **Stockpile**: each step names what is behind the one before it, and the last one is the **Cause**. A sign over the building shows the first step.
+_Avoid_: Status, error, block, warning
+
+**Cause**:
+The last step of the chain of **Reasons**: where something can be done. Many buildings may stand still for one Cause.
+_Avoid_: Root cause, bottleneck
+
+**Alarm**:
+A **Cause** that stops buildings of a Side until somebody does something about it. The list on the side shows at most five, the one that stops the most buildings first.
+_Avoid_: Alert (that is an attack on an **HQ**), notification
+
 **In-tray**:
 The small store a building works from, in a **Match mode** without a **Stockpile**. It takes only what the building uses: the inputs of its recipe, the cost of the **Units** it is about to make, or a **Turret**'s **Goods** to fire.
 _Avoid_: Input, input buffer, inventory

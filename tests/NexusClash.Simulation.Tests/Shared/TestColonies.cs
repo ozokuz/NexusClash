@@ -28,12 +28,13 @@ internal static class TestColonies
     /// in the west, with four Workers beside it and its opening Goods in it. Nobody hauls by itself
     /// unless <paramref name="haulers"/> says how many do; null leaves the number a new HQ has.
     /// </summary>
-    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0)
+    /// <param name="changes">Numbers to change, as <see cref="DefinitionOverrides"/> reads them.</param>
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, params string[] changes)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
         EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
         MatchStartSettings settings = SettingsOf(world, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
-        Match match = new(settings, DefinitionsOf(world, seat), TestMaps.FlatPathfinder(64, 64));
+        Match match = new(settings, DefinitionOverrides.With(DefinitionsOf(world, seat), changes), TestMaps.FlatPathfinder(64, 64));
         EntityId hq = match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
         match.Stores!.At(hq)!.Haulers = haulers ?? match.Stores.At(hq)!.Haulers;
         for (int i = 0; i < 4; i++)

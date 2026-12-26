@@ -50,6 +50,7 @@ public static partial class MatchViewCodec
         }
 
         writer.Write(detail.HasFirstCall);
+        WriteStandstill(writer, detail.Standstill);
     }
 
     private static void WriteLoad(PacketWriter writer, GoodAmount? load)
@@ -80,5 +81,6 @@ public static partial class MatchViewCodec
         Haulers = reader.ReadBool() ? new HaulersView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null,
         Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
         HasFirstCall = reader.ReadBool(),
+        Standstill = ReadStandstill(reader),
     };
 }

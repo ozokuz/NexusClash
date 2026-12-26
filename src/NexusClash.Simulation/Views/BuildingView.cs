@@ -5,6 +5,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Reasons;
 
 namespace NexusClash.Simulation.Views;
 
@@ -108,6 +109,9 @@ public sealed record BuildingDetail(
 
     /// <summary>True for the one building of its Side that gets every Good first.</summary>
     public bool HasFirstCall { get; init; }
+
+    /// <summary>Why it stands still, down to what can be done about it; null while it works or has nothing to do, and in a mode with a Stockpile.</summary>
+    public Standstill? Standstill { get; init; }
 }
 
 /// <summary>The haulers of an HQ or a Depot.</summary>

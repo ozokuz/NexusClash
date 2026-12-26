@@ -43,6 +43,9 @@ public sealed class BuildingState
     private bool _isCranked;
     private float _wear;
 
+    /// <summary>What a view last said about why it stands still, and at which tick (<see cref="Match.ShownReasonOf"/>). Only views read it, so it is in no Keyframe.</summary>
+    internal (long At, Reasons.Standstill? Reason)? ShownReason { get; set; }
+
     internal BuildingState()
     {
     }
