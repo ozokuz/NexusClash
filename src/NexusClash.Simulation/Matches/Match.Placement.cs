@@ -180,6 +180,11 @@ public sealed partial class Match
             return onDeposit;
         }
 
+        if (record.KnowHow?.Pit != null && !StandsOnUsedUp(record.Id, position, footprint))
+        {
+            return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
         {
             return PlacementRejection.BlockedByObstacle;

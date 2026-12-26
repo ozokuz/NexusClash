@@ -1075,6 +1075,30 @@
       "DepthCells": 2,
       "DepotRoom": 40,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+    },
+    {
+      "Id": "deep_pit",
+      "Buildable": true,
+      "Cost": { "planks": 12, "stone": 6 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 220,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "Pit": { "Props": "planks", "FallsInAfterSeconds": 60 } }
     }
   ],
   "Recipes": [
@@ -2035,6 +2059,60 @@
       "Inputs": { "brandy": 1, "herbs": 1 },
       "CycleSeconds": 6,
       "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_ore",
+      "Factory": "deep_pit",
+      "Outputs": { "ore": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "ore",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_stone",
+      "Factory": "deep_pit",
+      "Outputs": { "stone": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "stone",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_coal",
+      "Factory": "deep_pit",
+      "Outputs": { "coal": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_clay",
+      "Factory": "deep_pit",
+      "Outputs": { "clay": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "clay",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_salt",
+      "Factory": "deep_pit",
+      "Outputs": { "salt": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "salt",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_crystal",
+      "Factory": "deep_pit",
+      "Outputs": { "crystal": 2 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "crystal",
+      "Modes": ["long_combined"]
     }
   ],
   "Modes": [
@@ -2742,17 +2820,11 @@
       "Research": {
         "Technologies": [
           { "Id": "swing_crews", "Knowledge": 20, "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }] },
-          {
-            "Id": "second_seam",
-            "Knowledge": 20,
-            "Goods": { "planks": 2 },
-            "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 250 }]
-          },
+          { "Id": "second_seam", "Knowledge": 20, "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }] },
           {
             "Id": "waystations",
             "Branch": "Logistics",
             "Knowledge": 20,
-            "Goods": { "planks": 2 },
             "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
           }
         ],
@@ -2945,7 +3017,8 @@
         "air_post",
         "market_post",
         "study_hall",
-        "waystation"
+        "waystation",
+        "deep_pit"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

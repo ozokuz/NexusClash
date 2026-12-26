@@ -235,6 +235,11 @@ public static class PlacementPreview
             }
         }
 
+        if (record.KnowHow?.Pit != null && DepositSites.RecipeAt(view, definitions, settings, record.Id, position, placement) == null)
+        {
+            return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
         if (settings.Map != null)
         {
             float reachX = halfX + rules.PlacementObstacleClearancePadding;

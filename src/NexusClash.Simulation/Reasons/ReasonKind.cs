@@ -197,4 +197,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The crew it shares with <see cref="ReasonStep.Other"/> works there.</summary>
     CrewNextDoor = 102,
+
+    /// <summary>Nothing holds its roof up: without <see cref="ReasonStep.Good"/> it falls in in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    FallsIn = 103,
 }

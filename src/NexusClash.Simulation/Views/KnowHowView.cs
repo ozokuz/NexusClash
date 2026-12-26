@@ -10,4 +10,7 @@ public sealed record KnowHowView
 
     /// <summary>True while that crew is over there.</summary>
     public bool RestsForPartner { get; init; }
+
+    /// <summary>How long until a pit falls in that nothing holds up; null while something does, and for any other building.</summary>
+    public int? SecondsToFallIn { get; init; }
 }

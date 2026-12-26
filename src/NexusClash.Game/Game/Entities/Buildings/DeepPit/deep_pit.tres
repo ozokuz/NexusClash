@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/DeepPit/deep_pit.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+PitProps = "planks"
+FallsInAfterSeconds = 60
+
+[resource]
+script = ExtResource("1")
+Id = "deep_pit"
+DisplayName = "Deep Pit"
+Description = "Stands over a used-up Deposit and digs a slow, endless trickle out of the ground under it. Planks hold the roof up: {KnowHow.FallsInAfterSeconds} s without any, and it falls in for good."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 12, "stone": 6})
+ConstructionSeconds = 15.0
+MaxHp = 220
+SightRange = 6.0
+FootprintCells = Vector2i(3, 3)
+IsAutomaticFactory = true
+BuildGroup = 1
+Places = 2
+SharedCrew = ExtResource("crew")
+KnowHow = SubResource("know_how")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

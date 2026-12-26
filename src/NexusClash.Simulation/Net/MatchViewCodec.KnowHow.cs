@@ -7,6 +7,7 @@ public static partial class MatchViewCodec
 {
     private const byte Tied = 1;
     private const byte RestsForPartner = 2;
+    private const byte Shakes = 4;
 
     private static void WriteKnowHow(PacketWriter writer, KnowHowView? view)
     {
@@ -16,10 +17,15 @@ public static partial class MatchViewCodec
             return;
         }
 
-        writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0)));
+        writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)));
         if (!view.Partner.IsNone)
         {
             writer.Write(view.Partner);
+        }
+
+        if (view.SecondsToFallIn is int left)
+        {
+            writer.Write((ushort)left);
         }
     }
 
@@ -30,6 +36,7 @@ public static partial class MatchViewCodec
         {
             Partner = (flags & Tied) != 0 ? reader.ReadEntityId() : default,
             RestsForPartner = (flags & RestsForPartner) != 0,
+            SecondsToFallIn = (flags & Shakes) != 0 ? reader.ReadUInt16() : null,
         };
     }
 }

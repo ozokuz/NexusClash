@@ -1,0 +1,20 @@
+using Godot;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Entities.Buildings;
+
+/// <summary>Editor-authored form of what makes a building work in a way of its own; <see cref="KnowHowRecord"/> has the rules in full.</summary>
+[GlobalClass]
+public sealed partial class KnowHowDefinition : Resource
+{
+    /// <summary>For a pit, the id of the Good that holds its roof up; empty for any other building.</summary>
+    [Export] public string PitProps { get; set; } = string.Empty;
+
+    /// <summary>How long a pit stands without any.</summary>
+    [Export] public int FallsInAfterSeconds { get; set; }
+
+    public KnowHowRecord ToRecord() => new()
+    {
+        Pit = PitProps.Length > 0 ? new PitRecord(new DefinitionId(PitProps), FallsInAfterSeconds) : null,
+    };
+}

@@ -177,6 +177,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public CareDefinition? Care { get; set; }
     /// <summary>What its crew learns there in a minute, in a Match mode with research; 0 for a building nobody studies in.</summary>
     [Export] public float KnowledgePerMinute { get; set; }
+    /// <summary>What makes it work in a way of its own, such as a pit under an empty Deposit; null for most buildings.</summary>
+    [Export] public KnowHowDefinition? KnowHow { get; set; }
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
     [Export] public WatchDefinition? Watch { get; set; }
     /// <summary>The gate in it; null when there is no way through.</summary>
@@ -266,6 +268,7 @@ public sealed partial class BuildingDefinition : Resource
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
         Charging = Charging?.ToRecord(),
         Care = Care?.ToRecord(),
+        KnowHow = KnowHow?.ToRecord(),
         Watch = Watch?.ToRecord(),
         Study = KnowledgePerMinute > 0f ? new StudyRecord(KnowledgePerMinute) : null,
         Gate = Gate?.ToRecord(),

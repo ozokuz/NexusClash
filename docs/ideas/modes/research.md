@@ -225,9 +225,9 @@ The Deposit is empty. Have you looked under it?
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you build a **Deep Pit** on a used-up Deposit of Ore, Stone, Coal, Clay, Salt or Crystal. It gives a slow trickle that never ends, as long as Planks arrive to hold the roof up.
+- **Does:** lets you build a **Deep Pit** on a used-up Deposit of Ore, Stone, Coal, Clay, Salt or Crystal. With a crew it gives a slow trickle of that Good that never ends, as long as Planks arrive to hold the roof up. Nothing happens to a new pit before its first Planks.
 - **Breakthrough:** empty a Deposit to the last piece.
-- **The choice:** if the Planks stop, the pit shakes for a minute and then falls in for good. Players who like to move to new Deposits don't need it. Players who are surrounded do.
+- **The choice:** if the Planks stop, the pit shakes for a minute and then falls in for good. Everybody gets out and the Goods in it lie around, but nobody can dig there again. Players who like to move to new Deposits don't need it. Players who are surrounded do.
 
 ### Wind and Water
 

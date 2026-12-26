@@ -10,14 +10,10 @@ public static partial class Observer
 
     private static KnowHowView? KnowHowOf(Match match, BuildingState building)
     {
-        if (match.Mode.Research == null)
-        {
-            return null;
-        }
-
         KnowHowState state = building.KnowHow;
         KnowHowView view = _noKnowHow;
         view = state.PartnerOrNull is EntityId partner ? view with { Partner = partner, RestsForPartner = state.RestsForPartner } : view;
+        view = match.SecondsToFallIn(building) is int left ? view with { SecondsToFallIn = left } : view;
         return ReferenceEquals(view, _noKnowHow) ? null : view;
     }
 }

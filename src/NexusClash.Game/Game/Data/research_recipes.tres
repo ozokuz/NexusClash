@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="RecipeCatalogResource" format=3]
+
+[ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="deep_pit_ore"]
+script = ExtResource("2")
+Id = "deep_pit_ore"
+Factory = "deep_pit"
+OutputGood = "ore"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "ore"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_stone"]
+script = ExtResource("2")
+Id = "deep_pit_stone"
+Factory = "deep_pit"
+OutputGood = "stone"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "stone"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_coal"]
+script = ExtResource("2")
+Id = "deep_pit_coal"
+Factory = "deep_pit"
+OutputGood = "coal"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "coal"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_clay"]
+script = ExtResource("2")
+Id = "deep_pit_clay"
+Factory = "deep_pit"
+OutputGood = "clay"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "clay"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_salt"]
+script = ExtResource("2")
+Id = "deep_pit_salt"
+Factory = "deep_pit"
+OutputGood = "salt"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "salt"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_crystal"]
+script = ExtResource("2")
+Id = "deep_pit_crystal"
+Factory = "deep_pit"
+OutputGood = "crystal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "crystal"
+Modes = PackedStringArray("long_combined")
+
+[resource]
+script = ExtResource("1")
+Recipes = Array[Resource]([SubResource("deep_pit_ore"), SubResource("deep_pit_stone"), SubResource("deep_pit_coal"), SubResource("deep_pit_clay"), SubResource("deep_pit_salt"), SubResource("deep_pit_crystal")])

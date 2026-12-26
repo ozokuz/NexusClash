@@ -48,6 +48,7 @@ public static class ResearchText
         TechnologyFinished { Technology: DefinitionId named } finished => $"{SideNames.Of(finished.Side)} has learned {config.TechnologyNameOf(named)}",
         TechnologyFinished finished => $"{SideNames.Of(finished.Side)} has learned something: {finished.Branch}, {config.TierNameOf(finished.Side, finished.Tier)}",
         StudyBegan began when !isMine => $"{SideNames.Of(began.Side)} has begun to study {config.TechnologyNameOf(began.Technology)}",
+        PitFellIn when isMine => "Your Deep Pit has fallen in. Nobody can dig there again",
         StudiesLost lost => $"{(isMine ? "You" : SideNames.Of(lost.Side))} lost all notes on {(lost.Count == 1 ? "a technology" : $"{lost.Count} technologies")} with that building",
         _ => string.Empty,
     };

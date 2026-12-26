@@ -61,4 +61,7 @@ public enum PlacementRejection
 
     /// <summary>A technology the Side doesn't know opens it. The number is that of <see cref="Orders.OrderRejection.NeedsTechnology"/>.</summary>
     NeedsTechnology = 705,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself. The number is that of <see cref="Orders.OrderRejection.NeedsUsedUpDeposit"/>.</summary>
+    NeedsUsedUpDeposit = 716,
 }

@@ -61,6 +61,7 @@ public static class TickEventCodec
         TechnologyFinished = 100,
         StudyBegan = 101,
         StudiesLost = 102,
+        PitFellIn = 105,
         NetworkBurnedOut = 98,
     }
 
@@ -200,6 +201,9 @@ public static class TickEventCodec
                 break;
             case StudiesLost lost:
                 writer.Write(lost.Count);
+                break;
+            case PitFellIn fell:
+                writer.Write(fell.Pit);
                 break;
             case TierReached reached:
                 writer.Write(reached.Hq);
@@ -349,6 +353,7 @@ public static class TickEventCodec
             Kind.TechnologyFinished => new TechnologyFinished(tick, side, position, reader.ReadOptionalDefinitionId(), reader.ReadEnum<Definitions.ResearchBranch>(), reader.ReadInt32(), reader.ReadBool()),
             Kind.StudyBegan => new StudyBegan(tick, side, position, reader.ReadDefinitionId()),
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
+            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -406,6 +411,7 @@ public static class TickEventCodec
         TechnologyFinished => Kind.TechnologyFinished,
         StudyBegan => Kind.StudyBegan,
         StudiesLost => Kind.StudiesLost,
+        PitFellIn => Kind.PitFellIn,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,
         UnitProduced => Kind.UnitProduced,

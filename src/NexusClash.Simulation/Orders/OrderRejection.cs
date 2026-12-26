@@ -736,4 +736,7 @@ public enum OrderRejection : ushort
 
     /// <summary>One crew can't serve both buildings: they are too far apart, one makes nothing, or only one takes people.</summary>
     CannotShareCrew = 710,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself.</summary>
+    NeedsUsedUpDeposit = 716,
 }

@@ -92,6 +92,7 @@ public static class ReasonText
         [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
         [ReasonKind.NothingToStudy] = told => $"The {told.At} has nothing to study: pick a technology",
         [ReasonKind.CrewNextDoor] = told => $"The crew it shares with the {told.Other} works there",
+        [ReasonKind.FallsIn] = told => $"Nothing holds the roof of the {told.At} up: without {told.Good} it falls in in {told.Amount} s",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 

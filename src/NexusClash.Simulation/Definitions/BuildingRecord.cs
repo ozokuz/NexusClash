@@ -170,6 +170,9 @@ public sealed record BuildingRecord
     /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
     public ChargingRecord? Charging { get; init; }
 
+    /// <summary>What makes it work in a way of its own; null for most buildings.</summary>
+    public KnowHowRecord? KnowHow { get; init; }
+
     /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null when it has none.</summary>
     public CareRecord? Care { get; init; }
 
