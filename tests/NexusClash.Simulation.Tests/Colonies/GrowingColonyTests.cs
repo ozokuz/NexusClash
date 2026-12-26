@@ -35,10 +35,14 @@ public sealed class GrowingColonyTests(ITestOutputHelper output)
     [InlineData("mineral_planet", "clankers", LongTiers.Town)]
     public void AColonyGrowsToTheNextTier(string world, string faction, int from) => Assert.Equal(from + 1, Grow(world, faction, from, from + 1));
 
+    /// <summary>The other world doesn't have every recipe: there a change says nothing.</summary>
+    private static MatchDefinitions Changed(MatchDefinitions shipped, string change) =>
+        change.StartsWith("recipes.", System.StringComparison.Ordinal) && !shipped.TryGetRecipe(new DefinitionId(change.Split('.')[1]), out _) ? shipped : DefinitionOverrides.With(shipped, [change]);
+
     private int Grow(string world, string faction, int from, int to)
     {
         ColonyPlayer player = new(SideId.Cyan, ColonyPlan.Of(new DefinitionId(faction), new DefinitionId(world)));
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(Seed).WithChangedDefinitions(shipped => DefinitionOverrides.With(shipped, Changes))
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(Seed).WithChangedDefinitions(shipped => Changes.Aggregate(shipped, Changed))
             .WithMapSettings(TestMapSettings.Standard(MapShape.Square, 96, 96) with { ElevationLevels = 0 })
             .InMode(LargeLongMatch.Mode).InWorld(new DefinitionId(world)).WithFactions(new DefinitionId(faction), new DefinitionId(faction == "elarans" ? "clankers" : "elarans"))
             .WithoutFogOfWar().WithDriver(() => player);

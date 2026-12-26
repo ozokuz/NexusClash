@@ -77,9 +77,9 @@ internal sealed partial class ColonyPlayer
             return;
         }
 
-        if (LacksPylon() is Vector3 pole)
+        if (LacksPylon() is var (pole, joins))
         {
-            _ = Place(_match.Definitions.GetBuilding(new DefinitionId("pylon")), pole, _ => true);
+            _ = Place(_match.Definitions.GetBuilding(new DefinitionId("pylon")), pole, joins);
             return;
         }
 
@@ -154,19 +154,38 @@ internal sealed partial class ColonyPlayer
         return Place(record, record.Shelter != null ? Vector3.Lerp(Hq.Position, HomeGround, 0.6f) : Hq.Position, InReach(Hq.Position)) || PlaceInYard(record);
     }
 
-    /// <summary>Where the next Pylon goes on the way from the net to a workshop without power; null when all have it.</summary>
-    private Vector3? LacksPylon()
+    /// <summary>Where the next Pylon goes on the way from the net of the HQ to a building without power; null when the net reaches all, or once the one that isn't there yet stands.</summary>
+    private (Vector3 Near, Func<Vector3, bool> Suits)? LacksPylon()
     {
+        const float wire = 7.8f;
         DefinitionId pylon = new("pylon");
-        if (Own().Any(building => building.IsUnderConstruction && building.Definition == pylon)
-            || Standing().FirstOrDefault(building => building.Definition != pylon && _match.WhyStopped(building)?.Steps.Any(step => step.Kind == ReasonKind.NoPylonNear && step.At == building.Id) == true) is not BuildingState dark)
+        if (Tier == 0 || Own().Any(building => (building.IsUnderConstruction || building.Conditions.IsBroken) && building.Definition == pylon))
         {
             return null;
         }
 
-        BuildingState from = Standing().Where(building => building.Definition == pylon || building.Id == Hq.Id || building.Definition == new DefinitionId("generator")).MinBy(building => Distance(building.Position, dark.Position))!;
-        float far = Distance(from.Position, dark.Position);
-        return from.Position + ((dark.Position - from.Position) * (Math.Min(6.5f, far * 0.6f) / far));
+        // Every Pylon that hangs together with the HQ.
+        List<BuildingState> net = [Hq];
+        List<BuildingState> loose = [.. Standing("pylon")];
+        for (int i = 0; i < net.Count; i++)
+        {
+            net.AddRange(loose.Where(each => Distance(each.Position, net[i].Position) <= wire));
+            loose.RemoveAll(net.Contains);
+        }
+
+        bool isGeneratorOff(BuildingState building) => building.Definition == new DefinitionId("generator") && !net.Any(from => IsFed(from, building));
+        BuildingState? dark = Standing().FirstOrDefault(building => building.Definition != pylon && (isGeneratorOff(building)
+            || (_match.WhyStopped(building)?.Steps.Any(step => step.Kind is ReasonKind.NoPylonNear or ReasonKind.CutFromGenerator && step.At == building.Id) == true && !net.Any(from => IsFed(from, building)))));
+        if (dark == null)
+        {
+            return null;
+        }
+
+        BuildingState nearest = net.MinBy(building => Distance(building.Position, dark.Position))!;
+        float far = Distance(nearest.Position, dark.Position);
+        return (nearest.Position + ((dark.Position - nearest.Position) * (Math.Min(6.5f, far * 0.6f) / far)), at => Distance(at, nearest.Position) < wire && Distance(at, dark.Position) < far - 0.5f);
+
+        bool IsFed(BuildingState from, BuildingState building) => Distance(from.Position, building.Position) <= (from.Id == Hq.Id ? 7.8f : 3.8f) + (building.Footprint.X * 0.5f);
     }
 
     /// <summary>The one kind of waste that lies on a heap, and how much; null for an empty one.</summary>
@@ -317,7 +336,8 @@ internal sealed partial class ColonyPlayer
             return false;
         }
 
-        if (Own().Any(building => Math.Abs(building.Position.X - at.X) < half.X + (building.Footprint.X * 0.5f) + 0.9f && Math.Abs(building.Position.Z - at.Z) < half.Y + (building.Footprint.Y * 0.5f) + 0.9f))
+        float margin = record.WidthCells == 1 ? 0f : 0.9f;
+        if (Own().Any(building => Math.Abs(building.Position.X - at.X) < half.X + (building.Footprint.X * 0.5f) + margin && Math.Abs(building.Position.Z - at.Z) < half.Y + (building.Footprint.Y * 0.5f) + margin))
         {
             return false;
         }
@@ -364,6 +384,14 @@ internal sealed partial class ColonyPlayer
         if (Array.Find(lines, line => !ways.Contains((line.From, line.To, line.Good))) is CartLine needless)
         {
             Submit(MatchOrder.ForBuilding(MatchOrderKind.RemoveLine, side, needless.Id));
+        }
+
+        // What workshops elsewhere lack comes before what only fills the HQ.
+        ways = [.. ways.OrderBy(way => way.To == Hq.Id ? Stock(way.Good) : -1)];
+        if (lines.Length >= plan.Lines[PlanTier] && ways.Any(way => way.To != Hq.Id && !lines.Any(line => line.From == way.From && line.To == way.To && line.Good == way.Good))
+            && lines.Where(line => line.To == Hq.Id && Stock(line.Good) >= 25).MaxBy(line => Stock(line.Good)) is CartLine idle)
+        {
+            Submit(MatchOrder.ForBuilding(MatchOrderKind.RemoveLine, side, idle.Id));
         }
 
         foreach ((EntityId from, EntityId to, DefinitionId good) in ways)

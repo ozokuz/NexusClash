@@ -60,7 +60,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("engine_works", 3, 5, "engines"), new("glassworks", 2, 40, "glass"), new("instrument_maker", 2, 12, "instruments"), new(Free, 14), new("clay", 2, 60), new("brickworks", 2, 40, "bricks"),
             ],
         ],
-        [1, 14, 20]);
+        [1, 16, 24]);
 
     private static readonly ColonyPlan ClankersInTheForest = new(
         [
@@ -80,7 +80,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
             [new(Free, 6), new("wood", 2, 100), new("ore", 3, 80), new("coal", 2, 80), new("crystal", 2, 40), new("stone", 2, 80), new("clay", 2, 60), new(Free, 12), new("wood", 3, 120)],
             [new(Free, 8), new("wood", 3, 100), new("ore", 4, 100), new("coal", 4, 100), new("crystal", 3, 60), new("stone", 2, 80), new(Free, 18), new("clay", 1, 40)],
         ],
-        [1, 14, 20]);
+        [1, 16, 24]);
 
     private static readonly ColonyPlan ElaransOnThePlanet = new(
         [
@@ -111,7 +111,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("engine_works", 3, 5, "engines"), new("glassworks", 2, 40, "glass"), new("instrument_maker", 2, 12, "instruments"), new(Free, 14), new("brickworks", 2, 40, "bricks"),
             ],
         ],
-        [1, 14, 20]);
+        [1, 16, 24]);
 
     private static readonly ColonyPlan ClankersOnThePlanet = new(
         [
@@ -131,5 +131,5 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
             [new(Free, 6), new("petrified_wood", 3, 100), new("ore", 4, 80), new("gas", 3, 80), new("crystal", 2, 40), new("stone", 2, 80), new(Free, 12)],
             [new(Free, 8), new("petrified_wood", 3, 100), new("ore", 5, 100), new("gas", 5, 100), new("crystal", 3, 60), new("stone", 2, 80), new(Free, 18)],
         ],
-        [1, 14, 20]);
+        [1, 16, 24]);
 }
