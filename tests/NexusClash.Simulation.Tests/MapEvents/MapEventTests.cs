@@ -127,6 +127,25 @@ public sealed class MapEventTests
         Assert.Equal(40 - TestMapEvents.Room, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Wood));
     }
 
+    /// <summary>Or a Medal would pay for buying, carrying a few steps and selling in a circle.</summary>
+    [Fact]
+    public void WhatWasBoughtAndComesBackIsStillBought()
+    {
+        Match match = TestMapEvents.OnFlatGround();
+        EntityId[] cyan = TestMapEvents.Workers(match, SideId.Cyan, 1);
+        TestMapEvents.RunTo(match, TestMapEvents.FirstCall + 1);
+        TestMatches.SetGoods(match, SideId.Cyan, []);
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal(OrderRejection.None, TestEconomy.Buy(match, ShippedGoods.Wood, TestMapEvents.PerTrip, SideId.Cyan));
+        TestMapEvents.Deliver(match, SideId.Cyan, ShippedGoods.Wood, cyan);
+        Assert.True(TestMatches.RunUntil(match, () => match.DeliveryOf(cyan[0])?.Load > 0, 10f));
+        TestMatches.RunTicks(match, 2);
+        TestMatches.Order(match, SideId.Cyan, SendAway(SideId.Cyan, cyan));
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal(TestMapEvents.PerTrip, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Wood));
+        Assert.Equal(TestMapEvents.PerTrip, match.BoughtOf(SideId.Cyan, ShippedGoods.Wood));
+    }
+
     /// <summary>Maren makes a Guard of it for a while: its load is back in the Stockpile meanwhile, and afterwards it brings more.</summary>
     [Fact]
     public void AWorkerThatIsCalledAwayGoesOnDeliveringAfterwards()

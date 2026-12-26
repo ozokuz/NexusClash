@@ -62,8 +62,9 @@ public sealed class TenderTests
         TestMapEvents.RunTo(match, TestMapEvents.FirstCall + OfferSeconds + 2);
         Credits before = TestLand.CreditsOf(match, SideId.Orange);
         TestMapEvents.Deliver(match, SideId.Orange, ShippedGoods.Wood, orange);
-        TestKeyframes.AssertPlaysOn(match, Create, each => TestMapEvents.RunTo(each, TestMapEvents.FirstCall + TestMapEvents.Stay + 1));
+        TestKeyframes.AssertPlaysOn(match, Create, each => TestMapEvents.RunTo(each, TestMapEvents.FirstCall + OfferSeconds + DeliverSeconds + 1));
 
+        // Its time is up before the event would have to close.
         Assert.NotNull(match.LastEvent);
         Assert.Equal(before - Credits.Of(50), TestLand.CreditsOf(match, SideId.Orange));
         Assert.Equal(40, match.Goods.Available(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood));

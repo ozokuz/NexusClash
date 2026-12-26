@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Events;
 /// A Worker that carries things home from spot <paramref name="Spot"/> of a Map event, at the ground <paramref name="At"/>, trip after trip. With a <paramref name="Load"/> it is on its way to <paramref name="Home"/>, a building
 /// of its Side, and goes on even once the event is over.
 /// </summary>
-internal readonly record struct FetchErrand(EntityId Unit, SideId Side, int Spot, NavFootprint At, GoodAmount? Load, EntityId Home)
+internal readonly record struct FetchErrand(EntityId Unit, SideId Side, int Spot, NavFootprint At, GoodAmount? Load, EntityId Home) : IEventErrand
 {
     public static FetchErrand Walk(IStateWalker walker, FetchErrand errand)
     {
