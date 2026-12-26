@@ -25,15 +25,18 @@ public static class MapGenerator
     /// Stages after the outline, in order. <see cref="MapElevation"/> raises Elevation levels and
     /// Ramps, and <see cref="ReachableGround"/> cuts out any pocket a Unit can't walk to, before
     /// <see cref="HqPlacement"/>; Obstacles go after it so they can keep clear of the
-    /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>.
+    /// HQs and Ramps and refresh the HQ distance fields before <see cref="ClusterPlacement"/>. Places that are kept free
+    /// for something are taken before both and measured again after them.
     /// </summary>
     private static readonly ImmutableArray<Stage> _stages =
     [
         MapElevation.TryRaise,
         ReachableGround.TryTrim,
         HqPlacement.TryPlace,
+        PlaceReservation.TryPlace,
         ObstaclePlacement.TryPlace,
-        ClusterPlacement.TryPlace
+        ClusterPlacement.TryPlace,
+        PlaceReservation.TryKeep
     ];
 
     public static MapGenerationResult Generate(MapSettings settings, int seed, MapGenerationRules rules)
@@ -57,7 +60,7 @@ public static class MapGenerator
         for (int attempt = 0; attempt < budget; attempt++)
         {
             MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
-            GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, out lastFailure);
+            GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, attempt * 2 >= budget, out lastFailure);
             if (map != null)
             {
                 return MapGenerationResult.Success(map, attempt + 1);
@@ -73,9 +76,10 @@ public static class MapGenerator
         int attempt,
         MapGenerationRules rules,
         MapRandom random,
+        bool isLastResort,
         out MapFailure failure)
     {
-        MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
+        MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random)) { IsLastResort = isLastResort };
         foreach (Stage stage in _stages)
         {
             if (!stage(draft, random, out failure))
@@ -101,7 +105,8 @@ public static class MapGenerator
             draft.Clusters,
             fairness,
             draft.Obstacles,
-            draft.Sides.Skip(2).Select(draft.HqPosition).ToArray());
+            draft.Sides.Skip(2).Select(draft.HqPosition).ToArray(),
+            [.. draft.Reserved]);
     }
 
     private static bool AreSettingsInRange(MapSettings settings, MapGenerationRules rules, out MapFailure failure)

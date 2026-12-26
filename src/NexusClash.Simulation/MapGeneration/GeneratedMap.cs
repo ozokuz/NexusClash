@@ -21,7 +21,8 @@ public sealed class GeneratedMap
         IReadOnlyList<GeneratedCluster> clusters,
         FairnessReport? fairness = null,
         IReadOnlyList<GeneratedObstacle>? obstacles = null,
-        IReadOnlyList<Vector3>? extraHqs = null)
+        IReadOnlyList<Vector3>? extraHqs = null,
+        IReadOnlyList<ReservedPlace>? reserved = null)
     {
         Settings = settings;
         Seed = seed;
@@ -32,6 +33,7 @@ public sealed class GeneratedMap
         Clusters = clusters;
         Obstacles = obstacles ?? System.Array.Empty<GeneratedObstacle>();
         ExtraHqs = extraHqs ?? System.Array.Empty<Vector3>();
+        Reserved = reserved ?? System.Array.Empty<ReservedPlace>();
         Fairness = fairness;
         Fingerprint = MapFingerprint.Compute(this);
     }
@@ -56,10 +58,13 @@ public sealed class GeneratedMap
     public IReadOnlyList<GeneratedCluster> Clusters { get; }
     public IReadOnlyList<GeneratedObstacle> Obstacles { get; }
 
+    /// <summary>The places the Map keeps free, set by set (<see cref="MapGenerationRules.Reserved"/>).</summary>
+    public IReadOnlyList<ReservedPlace> Reserved { get; }
+
     /// <summary>The fairness measurements the Map passed, or null for an authored map.</summary>
     public FairnessReport? Fairness { get; }
 
-    /// <summary>A hex hash of the settings, terrain, Obstacles, HQs and Clusters.</summary>
+    /// <summary>A hex hash of the settings, terrain, Obstacles, HQs, Clusters and the places kept free.</summary>
     public string Fingerprint { get; }
 
     /// <summary>Width (X) and Depth (Z) of the Map's bounds in metres, centred on the origin.</summary>

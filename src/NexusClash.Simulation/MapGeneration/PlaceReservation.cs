@@ -1,0 +1,332 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Simulation.MapGeneration;
+
+/// <summary>
+/// Keeps places of a Map free that are fair for whoever they are for (<see cref="PlaceSetRules"/>). It runs twice: <see cref="TryPlace"/> takes the places while there is only the ground and the HQs, so that Obstacles
+/// and Clusters go round them, and <see cref="TryKeep"/> measures the ways again once those stand, and drops each set that isn't fair any more. It draws nothing at random, so a Map without any is as it always was.
+/// </summary>
+internal static class PlaceReservation
+{
+    private const int PerMille = 1000;
+
+    /// <summary>Two Teams are neighbours unless a third is nearer to both than this share of the way between them, in thousandths.</summary>
+    private const int BetweenPerMille = 800;
+
+    /// <summary>By how much a place for some has to be further from anyone else, in thousandths of the way it is for them.</summary>
+    private const int NearerPerMille = 1200;
+
+    /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre.</summary>
+    private const int WayStep = 20;
+
+    /// <summary>A place that could be used: how far those it is for have to it, how unlike that is for them, and how far everybody else has.</summary>
+    private readonly record struct Candidate(Vector3 Spot, int Way, int Unfair, int Others);
+
+    public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
+    {
+        failure = MapFailure.None;
+        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        {
+            Ways ways = new(draft, draft.HqFields);
+            for (int found = 0; found < rules.Sets; found++)
+            {
+                if (FindSet(draft, ways, rules, found == 0) is not List<ReservedPlace> set)
+                {
+                    break;
+                }
+
+                draft.Reserve(set);
+            }
+        }
+
+        return true;
+    }
+
+    public static bool TryKeep(MapDraft draft, MapRandom random, out MapFailure failure)
+    {
+        failure = MapFailure.None;
+        if (draft.Rules.Reserved.Count == 0)
+        {
+            return true;
+        }
+
+        Ways ways = new(draft, [.. draft.Sides.Select(side => GroundDistanceField.From(draft.Terrain, draft.HqCell(side), MapFairness.SolidFootprints(draft, side)))]);
+        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        {
+            IGrouping<int, ReservedPlace>[] sets = [.. draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set)];
+            int kept = 0;
+            foreach (IGrouping<int, ReservedPlace> set in sets)
+            {
+                if (ways.UnfairnessOf(set) <= rules.UnfairPerMille)
+                {
+                    kept++;
+                }
+                else
+                {
+                    draft.Release(set.Key);
+                }
+            }
+
+            if (kept < rules.LeastSets && !draft.IsLastResort && SlotsFor(draft, ways, rules.Sharing).Count > 0)
+            {
+                failure = $"There is no fair place left for \"{rules.Use}\".";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>The next set of <paramref name="rules"/>; null when no more fits. The first is the fairest there is, each later one of those shared by everyone is as far from the others as it can be.</summary>
+    private static List<ReservedPlace>? FindSet(MapDraft draft, Ways ways, PlaceSetRules rules, bool isFirst)
+    {
+        List<SideId[]> slots = SlotsFor(draft, ways, rules.Sharing);
+        if (slots.Count == 0)
+        {
+            return null;
+        }
+
+        List<Vector3> open = OpenSpots(draft, rules);
+        int least = ways.BetweenRivals * rules.LeastWayPerMille / PerMille;
+        int most = ways.BetweenRivals * rules.MostWayPerMille / PerMille;
+        List<Candidate>[] candidates = [.. slots.Select(slot => ways.Judge(open, slot, rules, least, most))];
+        if (candidates.Any(list => list.Count == 0))
+        {
+            return null;
+        }
+
+        Vector3[]? best = null;
+        if (rules.Sharing == PlaceSharing.Everyone)
+        {
+            Candidate chosen = candidates[0][0];
+            float furthest = -1f;
+            foreach (Candidate each in candidates[0])
+            {
+                float away = isFirst ? 0f : draft.Reserved.Where(place => place.Use == rules.Use).Min(place => FlatDistanceSquared(place.Position, each.Spot));
+                if (away > furthest || (away == furthest && each.Unfair < chosen.Unfair))
+                {
+                    chosen = each;
+                    furthest = away;
+                }
+            }
+
+            best = [chosen.Spot];
+        }
+        else
+        {
+            int fairest = rules.UnfairPerMille + 1;
+            for (int way = least; way <= most; way += WayStep)
+            {
+                if (PickMatching(candidates, way, rules.LeastSpacing) is Candidate[] set && Unlike(set) is int unfair && unfair < fairest)
+                {
+                    best = [.. set.Select(each => each.Spot)];
+                    fairest = unfair;
+                }
+            }
+        }
+
+        int number = draft.NextReservedSet;
+        return best == null ? null
+            : [.. best.Select((spot, i) => new ReservedPlace(rules.Use, number, rules.Sharing, [.. slots[i]], draft.Terrain.OnGround(spot), new Vector2(rules.Cells * MapTerrain.CellSize)))];
+    }
+
+    /// <summary>One candidate of each list whose way is about <paramref name="way"/> and which everybody else is about as far from, in the lists' order; null when two would be too near each other.</summary>
+    private static Candidate[]? PickMatching(List<Candidate>[] candidates, int way, int spacing)
+    {
+        // As far from everybody else as the worst placed of them can have it.
+        int others = candidates.Min(list => list.Where(each => SimMath.Abs(each.Way - way) <= WayStep).Select(each => each.Others).DefaultIfEmpty(0).Max());
+        var set = new Candidate[candidates.Length];
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            int nearest = int.MaxValue;
+            foreach (Candidate each in candidates[i])
+            {
+                int off = (2 * SimMath.Abs(each.Way - way)) + SimMath.Abs(each.Others - others);
+                if (off < nearest && !set.Take(i).Any(other => FlatDistanceSquared(other.Spot, each.Spot) < spacing * spacing))
+                {
+                    set[i] = each;
+                    nearest = off;
+                }
+            }
+
+            if (nearest == int.MaxValue)
+            {
+                return null;
+            }
+        }
+
+        return set;
+    }
+
+    /// <summary>How unlike the places of a set are to those they are for, in thousandths: by the ways to them, by how far everybody else has, and by how unlike each is in itself.</summary>
+    private static int Unlike(IReadOnlyCollection<Candidate> set) => SimMath.Max(
+        set.Max(each => each.Unfair),
+        SimMath.Max(Unlike(set.Min(each => each.Way), set.Max(each => each.Way)), Unlike(set.Min(each => each.Others), set.Max(each => each.Others))));
+
+    private static int Unlike(int shortest, int longest) => (int)((long)(longest - shortest) * PerMille / SimMath.Max(1, longest));
+
+    /// <summary>The Sides each place of a set is for; none when the match has no such sets.</summary>
+    private static List<SideId[]> SlotsFor(MapDraft draft, Ways ways, PlaceSharing sharing) => sharing switch
+    {
+        PlaceSharing.OnePerSide => [.. draft.Sides.Select(side => new[] { side })],
+        PlaceSharing.OnePerPair => ways.Neighbours(),
+        _ => [[.. draft.Sides]],
+    };
+
+    private static List<Vector3> OpenSpots(MapDraft draft, PlaceSetRules rules)
+    {
+        MapTerrain terrain = draft.Terrain;
+        BuildGrid grid = new(terrain.CellsX, terrain.CellsZ, terrain.Origin);
+        Vector2 size = new(rules.Cells * MapTerrain.CellSize);
+        float reach = (size.X * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+        NavFootprint[] blocked = [.. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)), .. draft.Reserved.Select(place => place.Footprint)];
+        List<Vector3> spots = [];
+
+        // Every other cell is near enough, and a quarter of the work.
+        for (int z = 0; z < terrain.CellsZ; z += 2)
+        {
+            for (int x = 0; x < terrain.CellsX; x += 2)
+            {
+                Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
+                if (OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, blocked)
+                    && !draft.Reserved.Any(place => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing))
+                {
+                    spots.Add(spot);
+                }
+            }
+        }
+
+        return spots;
+    }
+
+    private static float FlatDistanceSquared(Vector3 a, Vector3 b) => SimMath.LengthSquared(new Vector2(a.X - b.X, a.Z - b.Z));
+
+    /// <summary>The ways by ground from every HQ, in tenths of a metre.</summary>
+    private sealed class Ways
+    {
+        private readonly MapDraft _draft;
+        private readonly IReadOnlyList<GroundDistanceField> _fields;
+
+        public Ways(MapDraft draft, IReadOnlyList<GroundDistanceField> fields)
+        {
+            _draft = draft;
+            _fields = fields;
+            BetweenRivals = int.MaxValue;
+            foreach (SideId side in draft.Sides)
+            {
+                foreach (SideId rival in MatchFormats.EnemiesOf(draft.Rules.Format, side))
+                {
+                    BetweenRivals = SimMath.Min(BetweenRivals, Between(side, rival));
+                }
+            }
+        }
+
+        /// <summary>The shortest way between the HQs of two Teams. It is measured without what stands on the Map, as an HQ is in its own way.</summary>
+        public int BetweenRivals { get; }
+
+        public List<Candidate> Judge(List<Vector3> spots, SideId[] slot, PlaceSetRules rules, int least, int most)
+        {
+            List<Candidate> judged = [];
+            foreach (Vector3 spot in spots)
+            {
+                if (Judge(spot, slot) is Candidate each && each.Way >= least && each.Way <= most && each.Unfair <= rules.UnfairPerMille
+                    && (long)each.Way * NearerPerMille <= (long)each.Others * PerMille)
+                {
+                    judged.Add(each);
+                }
+            }
+
+            return judged;
+        }
+
+        /// <summary>By how much the ways of one set are unlike each other, in thousandths; more than any rule allows when somebody has no way to a place, or one lies nearer to somebody it isn't for.</summary>
+        public int UnfairnessOf(IEnumerable<ReservedPlace> set)
+        {
+            List<Candidate> judged = [];
+            foreach (ReservedPlace place in set)
+            {
+                if (Judge(place.Position, [.. place.For]) is not Candidate each || each.Others <= each.Way)
+                {
+                    return PerMille;
+                }
+
+                judged.Add(each);
+            }
+
+            return Unlike(judged);
+        }
+
+        /// <summary>Each two Teams that have no third between them, as all their Sides; none with two Teams, or when that would give one Team more neighbours than another.</summary>
+        public List<SideId[]> Neighbours()
+        {
+            SideId[][] teams = [.. _draft.Sides.GroupBy(side => MatchFormats.TeamOf(_draft.Rules.Format, side)).Select(team => team.ToArray())];
+            if (teams.Length < 3)
+            {
+                return [];
+            }
+
+            List<SideId[]> pairs = [];
+            int[] counts = new int[teams.Length];
+            for (int a = 0; a < teams.Length; a++)
+            {
+                for (int b = a + 1; b < teams.Length; b++)
+                {
+                    long way = Between(teams[a], teams[b]);
+                    if (!teams.Where((_, c) => c != a && c != b).Any(third => SimMath.Max(Between(teams[a], third), Between(teams[b], third)) < way * BetweenPerMille / PerMille))
+                    {
+                        pairs.Add([.. teams[a], .. teams[b]]);
+                        counts[a]++;
+                        counts[b]++;
+                    }
+                }
+            }
+
+            return counts.Distinct().Count() == 1 ? pairs : [];
+        }
+
+        private Candidate? Judge(Vector3 spot, SideId[] slot)
+        {
+            if (!_draft.Terrain.TryWorldToCell(spot, out int x, out int z))
+            {
+                return null;
+            }
+
+            int cell = _draft.Terrain.Index(x, z);
+            int shortest = int.MaxValue;
+            int longest = 0;
+            int others = int.MaxValue;
+            foreach (IGrouping<TeamId, SideId> team in _draft.Sides.GroupBy(side => MatchFormats.TeamOf(_draft.Rules.Format, side)))
+            {
+                // Of partners the nearer one counts, but in a place for one Side only its own way does.
+                SideId[] concerned = [.. team.Where(slot.Contains)];
+                int way = (concerned.Length > 0 ? concerned : [.. team]).Min(side => _fields[(int)side].CostAt(cell));
+                if (way == GroundDistanceField.Unreachable)
+                {
+                    return null;
+                }
+
+                if (concerned.Length > 0)
+                {
+                    shortest = SimMath.Min(shortest, way);
+                    longest = SimMath.Max(longest, way);
+                }
+                else
+                {
+                    others = SimMath.Min(others, way);
+                }
+            }
+
+            return new Candidate(spot, longest, Unlike(shortest, longest), others == int.MaxValue ? int.MaxValue / 2 : others);
+        }
+
+        private int Between(SideId[] team, SideId[] other) => team.Min(side => other.Min(rival => Between(side, rival)));
+
+        private int Between(SideId side, SideId rival) => _draft.HqFields[(int)side].CostAt(_draft.HqCell(rival));
+    }
+}
