@@ -10,6 +10,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Power;
@@ -56,9 +57,14 @@ public sealed class ColdStartTests
         Assert.True(match.IsUnitIdle(one) && match.IsUnitIdle(two));
     }
 
-    /// <summary>The Generator stands far from the HQ, which takes only haulers who are near: without a way back it would lose them with every cold start.</summary>
-    [Fact]
-    public void WhoHauledForAnHqGoesBackToItFromTheWheel()
+    /// <summary>The Generator stands far from the HQ, which takes only haulers who are near: without a way back it would lose them with every cold start, whatever comes between.</summary>
+    /// <param name="perMille">The charge both Robots have left at the wheel: with little they charge when it has turned, with next to none before.</param>
+    [Theory]
+    [InlineData(1000, false)]
+    [InlineData(1000, true)]
+    [InlineData(180, false)]
+    [InlineData(80, false)]
+    public void WhoHauledForAnHqGoesBackToItFromTheWheel(int perMille, bool ringsBell)
     {
         Match match = TestPower.Begin();
         EntityId hq = match.StartingHqOf(SideId.Cyan);
@@ -73,9 +79,22 @@ public sealed class ColdStartTests
 
         Assert.True(TestOrders.For(match, MatchOrderKind.StartGenerator, haulers, generator).Succeeded);
         Assert.All(haulers, each => Assert.False(match.IsHauler(each)));
-        Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(generator).Power.IsLit, 90f));
-        TestMatches.RunTicks(match, 2);
-        Assert.All(haulers, each => Assert.Equal(hq, match.Stores.DepotOfHauler(each)));
+        if (ringsBell)
+        {
+            // The Storm is so near that nobody stays at work, and they are still on their way.
+            match.StageWeather(WeatherPhase.Omen, secondsLeft: 3f);
+            Assert.True(TestWeather.Ring(match).Succeeded);
+            Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, hq, haulers), 20f));
+            TestWeather.AllClear(match);
+        }
+        else
+        {
+            Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(generator).Power.WheelTicks > 0, 30f));
+            Assert.All(haulers, each => TestBatteries.SetCharge(match, each, perMille));
+            Assert.True(perMille < 100 || TestMatches.RunUntil(match, () => match.GetBuilding(generator).Power.IsLit, 90f));
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () => haulers.All(each => match.Stores.DepotOfHauler(each) == hq), perMille == 1000 ? 1f : 120f), "They forgot for whom they hauled.");
     }
 
     /// <summary>Shut down by hand it saves its fuel, and is cold for it. The Order the reason offers starts it again.</summary>

@@ -32,9 +32,16 @@ public sealed partial class Match
     /// <summary>
     /// <paramref name="unit"/> pulls the Cart or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of
     /// their own as well, but a Depot only close by, and a Cart takes whoever is nearest: a Shelter or a Charging Station far off would leave an HQ without haulers.
+    /// One that has to charge first does it afterwards.
     /// </summary>
     private void Serve(UnitState unit, EntityId served)
     {
+        if (IsAboutToCharge(unit))
+        {
+            unit.Served = served;
+            return;
+        }
+
         if (!IsUnitIdle(unit.Id) || !CanPull(unit))
         {
             return;
