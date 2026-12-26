@@ -73,6 +73,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private WorkshopBar _workshopBar = null!;
     [Export] private TierBar _tierBar = null!;
     [Export] private HomeBar _homeBar = null!;
+    [Export] private BatteryBar _batteryBar = null!;
     [Export] private ReasonBar _reasonBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
@@ -109,6 +110,7 @@ public sealed partial class SelectionPanelView : Node
     public WorkshopBar WorkshopBar => _workshopBar;
     public TierBar TierBar => _tierBar;
     public HomeBar HomeBar => _homeBar;
+    public BatteryBar BatteryBar => _batteryBar;
     public ReasonBar ReasonBar => _reasonBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 

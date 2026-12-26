@@ -1081,6 +1081,18 @@ A building that burns fuel from its **In-tray** and makes **Power** while its fi
 **Cold start**:
 What a **Generator** needs after its fire went out: two **Workers** who turn its wheel for a while. A new one lights by itself with its first fuel.
 
+**Battery**:
+What a **Clanker Unit** works on in a **Match mode** with batteries. It empties with work, twice as fast with a load, and more slowly at rest. With a fifth left the Unit goes to charge by itself and comes back to its job, unless its **Auto-charge** is off or it was told to *Go on*: then it finishes its job whatever is left.
+_Avoid_: fuel, energy, charge (that is what is in it)
+
+**Charging Station**:
+A **Clanker** building with two pads where **Batteries** are filled with **Power**. Others wait beside it, off the road. The Clanker **HQ** has two slower pads of its own. Its **charge reach** is how far away a Unit can turn low and still get there.
+_Avoid_: charger, dock
+
+**Flat**:
+A **Unit** whose **Battery** is empty. It stands where it stopped and everybody sees it. Another gives it a little charge, anybody pushes it off the road, and two enemies carry it home for **Goods**. On a road it blocks **Carts** until it was pushed aside.
+_Avoid_: dead, disabled, empty
+
 **Pylon**:
 Carries **Power** to the next Pylon and feeds the buildings near it. The **Clanker HQ** does the same work.
 

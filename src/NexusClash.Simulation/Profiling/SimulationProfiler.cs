@@ -12,17 +12,23 @@ public sealed class SimulationProfiler : ISimulationProfiler
 {
     private const int SectionCount = (int)SimulationProfileSection.Carts + 1;
 
+    private const int SlowTickCount = 8;
+
     private readonly List<long> _tickDurations;
     private readonly List<long> _tickAllocations;
     private readonly long[] _sectionStopwatchTicks = new long[SectionCount];
     private readonly long[] _sectionAllocatedBytes = new long[SectionCount];
     private readonly long[] _sectionCalls = new long[SectionCount];
+    private readonly long[] _sectionsAtTickStart = new long[SectionCount];
+    private readonly List<SlowTick> _slowTicks = new(SlowTickCount + 1);
 
     private SectionFrame[] _stack = new SectionFrame[16];
     private int _stackDepth;
     private bool _inTick;
     private long _tickStartTimestamp;
     private long _tickStartAllocatedBytes;
+    private int _tickStartCollections;
+    private double _tickStartPauseMs;
     private long _totalTickStopwatchTicks;
     private long _totalTickAllocatedBytes;
     private long _outsideTickStopwatchTicks;
@@ -48,6 +54,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
         Array.Clear(_sectionStopwatchTicks);
         Array.Clear(_sectionAllocatedBytes);
         Array.Clear(_sectionCalls);
+        _slowTicks.Clear();
         _stackDepth = 0;
         _inTick = false;
         _totalTickStopwatchTicks = 0;
@@ -60,6 +67,9 @@ public sealed class SimulationProfiler : ISimulationProfiler
     public void BeginTick(long tick)
     {
         _inTick = true;
+        _sectionStopwatchTicks.CopyTo(_sectionsAtTickStart, 0);
+        _tickStartCollections = GC.CollectionCount(0);
+        _tickStartPauseMs = GC.GetTotalPauseDuration().TotalMilliseconds;
         _tickStartAllocatedBytes = GC.GetAllocatedBytesForCurrentThread();
         _tickStartTimestamp = Stopwatch.GetTimestamp();
     }
@@ -81,6 +91,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
         _totalTickStopwatchTicks += elapsed;
         _totalTickAllocatedBytes += allocated;
         _inTick = false;
+        NoteSlowTick(tick, elapsed, allocated);
     }
 
     /// <inheritdoc />
@@ -179,7 +190,33 @@ public sealed class SimulationProfiler : ISimulationProfiler
             _totalTickAllocatedBytes,
             totalMeasuredAllocatedBytes,
             allocatedPerTick,
-            sections);
+            sections,
+            [.. _slowTicks]);
+    }
+
+    /// <summary>Keeps the longest ticks, with what each spent its time on: a mean hides them.</summary>
+    private void NoteSlowTick(long tick, long elapsed, long allocated)
+    {
+        double msPerStopwatchTick = 1000.0 / Stopwatch.Frequency;
+        double ms = elapsed * msPerStopwatchTick;
+        if (_slowTicks.Count == SlowTickCount && ms <= _slowTicks[^1].Ms)
+        {
+            return;
+        }
+
+        double[] sections = new double[SectionCount];
+        for (int i = 0; i < SectionCount; i++)
+        {
+            sections[i] = (_sectionStopwatchTicks[i] - _sectionsAtTickStart[i]) * msPerStopwatchTick;
+        }
+
+        int at = _slowTicks.FindIndex(slow => slow.Ms < ms);
+        double pauseMs = GC.GetTotalPauseDuration().TotalMilliseconds - _tickStartPauseMs;
+        _slowTicks.Insert(at < 0 ? _slowTicks.Count : at, new SlowTick(tick, ms, sections, allocated, GC.CollectionCount(0) - _tickStartCollections, pauseMs));
+        if (_slowTicks.Count > SlowTickCount)
+        {
+            _slowTicks.RemoveAt(SlowTickCount);
+        }
     }
 
     private void Accumulate(SimulationProfileSection section, long elapsedTicks, long allocatedBytes, bool outsideTick)

@@ -94,6 +94,7 @@ public static partial class Observer
             Workshop = WorkshopOf(match, building),
             CartYard = CartYardOf(match, building),
             Home = building.Side != SideId.Neutral && match.Definitions.CanUpgradeHome(building.Definition, match.Mode) ? new HomeView(match.HousingOf(building), building.Works.Planned) : null,
+            Charging = ChargingOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
     }

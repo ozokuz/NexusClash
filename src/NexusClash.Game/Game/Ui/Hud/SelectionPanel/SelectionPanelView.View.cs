@@ -59,6 +59,7 @@ public sealed partial class SelectionPanelView
 
             Show();
             RefreshAutoRearmButton(null);
+            _batteryBar.Clear();
             RefreshRetrainButtons(null);
             RefreshAbilities(null);
             ShowBuilding(building, view);
@@ -68,6 +69,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
                 AddDetailsLine(StatusText.Folded(building.Folding));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
+                AddDetailsLine(BatteryText.Of(building.Detail?.Charging));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
                 AddDetailsLine(NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
@@ -135,6 +137,7 @@ public sealed partial class SelectionPanelView
 
         Show();
         RefreshAutoRearmButton(_selectedViews);
+        _batteryBar.Refresh(_selectedViews, _match, _side != null);
         if (_selectedViews.Count == 1)
         {
             ShowUnit(_selectedViews[0]);

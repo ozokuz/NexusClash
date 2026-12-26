@@ -103,6 +103,7 @@ public static partial class Observer
             | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
             | When(team && match.HomeGroundOf(unit) != null, UnitConditionFlags.OnHomeGround)
             | When(!match.Mode.IsCombatOff && unit.Hero is { IsFighting: false } && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<Riposte>() != null, UnitConditionFlags.OnGuard)
+            | When(unit.IsFlat, UnitConditionFlags.Flat)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When(team && match.IsHungry(unit) && !match.IsOutOfMeals(unit), UnitConditionFlags.Hungry)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);

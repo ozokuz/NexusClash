@@ -108,6 +108,15 @@ public sealed class UnitState
         Gathering = record.Gathering != null ? new GatheringState() : null;
         Builder = record.CanBuild ? new BuilderState() : null;
         Stealing = record.Stealing != null ? new StealingState() : null;
+        if (record.Battery is not BatteryRecord battery || _side == SideId.Neutral)
+        {
+            Battery = null;
+        }
+        else if (Battery == null || !Battery.IsOf(battery))
+        {
+            Battery = new BatteryState(battery);
+        }
+
         _hasAura = record.Aura != null;
         Escort = _hasAura && record.Weapon == null ? new EscortState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
@@ -165,6 +174,12 @@ public sealed class UnitState
     /// <summary>Its Order to steal; null when it can't.</summary>
     public StealingState? Stealing { get; private set; }
 
+    /// <summary>Its battery; null for a Unit without one, and in a Match mode that has none. It keeps it through a change of job. The match walks it only in a mode that has them.</summary>
+    public BatteryState? Battery { get; internal set; }
+
+    /// <summary>True for one whose battery is empty: it stands where it stopped and does nothing.</summary>
+    public bool IsFlat => Battery is { IsFlat: true };
+
     /// <summary>What it stole and carries; null when nothing. It keeps it through a change of job.</summary>
     public StolenGoods? Stolen { get; internal set; }
 
@@ -189,8 +204,8 @@ public sealed class UnitState
     /// <summary>What moves it against its own way now.</summary>
     public ForcedMove Forced { get; } = new();
 
-    /// <summary>False while it is stunned or in the middle of a leap: it can't walk, attack, work or cast.</summary>
-    public bool CanAct => !Conditions.IsStunned && !Forced.IsLeap;
+    /// <summary>False while it is stunned, flat or in the middle of a leap: it can't walk, attack, work or cast.</summary>
+    public bool CanAct => !Conditions.IsStunned && !Forced.IsLeap && !IsFlat;
 
     /// <summary>False while something pushes or drags it too: its gathering, building and the like wait.</summary>
     internal bool CanWork => CanAct && !Forced.IsActive;
@@ -231,11 +246,11 @@ public sealed class UnitState
     /// <summary>True when it strengthens the Units near it.</summary>
     public bool HasAura => _hasAura;
 
-    /// <summary>True when it fights by itself or helps those who do: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
-    public bool DrawsFire => PicksTargets || _hasAura;
+    /// <summary>True when it fights by itself or helps those who do: enemies fire at it by themselves, and an Attack-move fights it first. A flat one is no danger to anybody.</summary>
+    public bool DrawsFire => (PicksTargets || _hasAura) && !IsFlat;
 
     /// <summary>True when fighting is its main job; false for a Hero.</summary>
-    public bool IsCombatUnit => Hero == null && DrawsFire;
+    public bool IsCombatUnit => Hero == null && (PicksTargets || _hasAura);
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };

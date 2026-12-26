@@ -15,4 +15,7 @@ public enum UnitOrderKind : byte
     GatherPile = 27,
     Steal = 30,
     Carry = 160,
+
+    /// <summary>Goes on with the roads near the point. Nobody queues it: a Unit that has to charge remembers it.</summary>
+    WorkOnRoads = 174,
 }

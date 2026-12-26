@@ -53,6 +53,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer hears that a batch of Goods was worth nothing: its own Side's, or as a Spectator anyone's.</summary>
     public event Action<BatchSpoiled>? BatchSpoiledSeen;
 
+    /// <summary>Raised when the local viewer hears that one of its Robots goes flat before it can charge, or is flat; as a Spectator anyone's.</summary>
+    public event Action<TickEvent>? BatteryNews;
+
     /// <summary>Raised when a Final Call started or stopped or a Side was bought out, which everybody hears.</summary>
     public event Action<TickEvent>? BuyoutNews;
 
@@ -178,6 +181,9 @@ public sealed partial class MatchController
                 break;
             case RobberyStarted robbery:
                 RobberyStartedSeen?.Invoke(robbery);
+                break;
+            case BatteryLow or RobotFlat:
+                BatteryNews?.Invoke(tickEvent);
                 break;
             case BatchSpoiled spoiled:
                 BatchSpoiledSeen?.Invoke(spoiled);

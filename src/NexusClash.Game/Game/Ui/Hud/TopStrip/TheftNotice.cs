@@ -8,6 +8,8 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Units;
+using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
 
@@ -15,8 +17,8 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells the player what was stolen from their Stockpile and at which building or Unit, or which building made a batch that was worth
-/// nothing, or that somebody is robbing them right now, authored in theft_notice.tscn. A click takes the camera there. More of the same from the same one adds up while the
-/// notice shows; anything else replaces it.
+/// nothing, that somebody is robbing them right now, or which Robot goes flat, authored in theft_notice.tscn. A click takes the camera there.
+/// More of the same from the same one adds up while the notice shows; anything else replaces it, but no Robot a theft.
 /// </summary>
 public sealed partial class TheftNotice : Node
 {
@@ -45,6 +47,7 @@ public sealed partial class TheftNotice : Node
             _match.GoodsStolenSeen -= ShowTheft;
             _match.RobberyStartedSeen -= ShowRobbery;
             _match.BatchSpoiledSeen -= ShowSpoiled;
+            _match.BatteryNews -= ShowBattery;
             _match.EffectsCleared -= Hide;
         }
 
@@ -55,6 +58,7 @@ public sealed partial class TheftNotice : Node
             _match.GoodsStolenSeen += ShowTheft;
             _match.RobberyStartedSeen += ShowRobbery;
             _match.BatchSpoiledSeen += ShowSpoiled;
+            _match.BatteryNews += ShowBattery;
             _match.EffectsCleared += Hide;
         }
     }
@@ -92,6 +96,25 @@ public sealed partial class TheftNotice : Node
 
     private void ShowSpoiled(BatchSpoiled batch) => Show(new Loss(batch.Side, batch.Position, batch.Building, batch.Good, batch.Amount, LossKind.Spoiled));
 
+    /// <summary>A Robot can wait, and has a sign over it: it never takes the place of a theft.</summary>
+    private void ShowBattery(TickEvent news)
+    {
+        if (IsVisible && _shown is { IsBattery: false })
+        {
+            return;
+        }
+
+        switch (news)
+        {
+            case BatteryLow low:
+                Show(new Loss(low.Side, low.Position, low.Unit, default, 1, LossKind.LowBattery) { Trouble = low.Trouble });
+                break;
+            case RobotFlat flat:
+                Show(new Loss(flat.Side, flat.Position, flat.Unit, default, 1, LossKind.Flat));
+                break;
+        }
+    }
+
     private void Show(Loss loss)
     {
         // A Spectator hears of every loss, but none is theirs.
@@ -104,7 +127,7 @@ public sealed partial class TheftNotice : Node
         {
             NexusClashAudio.PlayCue(this, AudioCue.Alert);
         }
-        else if (_shown is { } last && last.From == loss.From && last.Good == loss.Good && last.Kind == loss.Kind)
+        else if (_shown is { } last && last.Kind == loss.Kind && last.Trouble == loss.Trouble && last.Good == loss.Good && (last.From == loss.From || loss.IsBattery))
         {
             loss = loss with { Amount = last.Amount + loss.Amount };
         }
@@ -115,10 +138,14 @@ public sealed partial class TheftNotice : Node
             : _match.TryGetUnit(loss.From, out Unit? unit) ? unit.DisplayName
             : _match.LastView?.TryGetCart(loss.From, out _) == true ? "Cart"
             : "Stockpile";
-        string goods = loss.Kind == LossKind.Underway ? string.Empty : $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
+        string goods = loss.Kind == LossKind.Underway || loss.IsBattery ? string.Empty : $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
         _button.Text = loss.Kind switch
         {
             LossKind.Underway => $"Your {robbed} is being robbed",
+            LossKind.LowBattery when loss.Amount > 1 => $"{loss.Amount} of your Robots go flat: {BatteryText.Why(loss.Trouble)}",
+            LossKind.LowBattery => $"Your {robbed} goes flat: {BatteryText.Why(loss.Trouble)}",
+            LossKind.Flat when loss.Amount > 1 => $"{loss.Amount} of your Robots are flat: others can give them some charge",
+            LossKind.Flat => $"Your {robbed} is flat: another can give it some charge",
             LossKind.Spoiled => $"Counterfeit: {goods} from your {robbed} came to nothing",
             _ => $"{goods} stolen from your {robbed}",
         };
@@ -142,13 +169,20 @@ public sealed partial class TheftNotice : Node
         }
     }
 
-    /// <summary>Goods the player lost or never got, and the building or Unit they were at.</summary>
-    private readonly record struct Loss(SideId Side, System.Numerics.Vector3 Position, EntityId From, DefinitionId Good, int Amount, LossKind Kind);
+    /// <summary>Goods the player lost or never got and the building or Unit they were at, or the Robot that is of no use.</summary>
+    private readonly record struct Loss(SideId Side, System.Numerics.Vector3 Position, EntityId From, DefinitionId Good, int Amount, LossKind Kind)
+    {
+        public ChargeTrouble Trouble { get; init; }
+
+        public bool IsBattery => Kind is LossKind.LowBattery or LossKind.Flat;
+    }
 
     private enum LossKind
     {
         Stolen,
         Spoiled,
         Underway,
+        LowBattery,
+        Flat,
     }
 }

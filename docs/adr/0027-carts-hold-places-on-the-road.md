@@ -14,6 +14,8 @@ Carts bring Goods along **Lines** between Depots, sixty of them on narrow roads 
 
 **A Cart that can't drive is pushed aside.** When it breaks or loses its Worker, its puller or that of the Cart behind it pushes it onto the verge in 10 s.
 
+**A flat Robot is pushed aside, once.** A Robot whose battery is empty (#175) stands where it stopped, and no Cart drives into its cell. The puller of the first Cart behind it pushes it off in 10 s, or anybody the player sends. What was pushed adds up and never goes down, two Carts are no quicker than one, and from then on that Robot blocks no road until it has been charged again, even if there was no free ground to push it to.
+
 **A sign wears off.** A sign gives one direction right of way over a Crossing. Whoever has given way for 10 s takes its turn like anybody else, or one busy road would shut out the other for good.
 
 ## Why it can't lock
@@ -21,10 +23,11 @@ Carts bring Goods along **Lines** between Depots, sixty of them on narrow roads 
 Suppose from some moment on no Cart ever takes another place, while somebody could pull each of them.
 
 1. A Cart that can't drive leaves the road after the time it takes to push it. Without anybody to pull or push, it stands until a Worker is free: this is the one thing that needs the player.
+   A flat Robot is the same with less: it needs nobody, as the Cart that wants to pass brings its own puller. There are finitely many Robots, and none goes flat a second time without being charged between, which takes minutes. So each holds a Cart up for at most 10 s per battery.
 2. Every other Cart on the road wants to go on, so it waits, and pulls over once twice its patience has passed. So in the end no Cart is on the road.
 3. Then every place is free, and the longest waiting urgent Cart asks first. No older claim is in its way, so it takes its places and drives. That contradicts the assumption.
 
-So something always moves. Every trip also ends: a route has no loops, a Cart changes it for another way at most once per trip, pulling over keeps the rest of the route, and each time the oldest waits, only Carts that are on the road already come before it. The argument needs nothing about how the roads lie. `CartJamTests` plays it on a ring of crossings with more Carts than it holds, while Carts break, lose their Workers and signs change: six minutes for three patiences, and an hour as a Soak test. An early version claimed places without the rule about older claims and without step 2 for Carts further back. It locked in the fourth minute, when two urgent Carts each claimed what the other's way out needed.
+So something always moves. Every trip also ends: a route has no loops, a Cart changes it for another way at most once per trip, pulling over keeps the rest of the route, and each time the oldest waits, only Carts that are on the road already come before it. The argument needs nothing about how the roads lie. `CartJamTests` plays it on a ring of crossings with more Carts than it holds, while Carts break, lose their Workers, Robots go flat on the road and signs change: six minutes for three patiences, and an hour as a Soak test. An early version claimed places without the rule about older claims and without step 2 for Carts further back. It locked in the fourth minute, when two urgent Carts each claimed what the other's way out needed.
 
 **Goods on a Cart are a haul** (ADR 0024): reserved at both ends from when it is loaded until it is put down. When the line, the Depot or the road goes away, the Cart keeps its load and brings it to the nearest Depot of its Side that can be reached and has room. Only a destroyed Cart loses Goods, and the books say so.
 
@@ -41,4 +44,5 @@ So something always moves. Every trip also ends: a route has no loops, a Cart ch
 - Carts in a jam stand beside the road for a while. Up to nine places on the verge are looked for; after that they stand in each other.
 - A sign is worth at most ten seconds per Cart to those along it.
 - People on foot don't step aside for Carts, and Carts don't stop for people: they overlap.
-- What must stop Carts later (Robots on the road, gates, raiders) makes a Cart unable to drive or holds places itself. It may not hold them for ever, or the proof no longer stands.
+- People and Robots with charge don't stop Carts. Only a flat one does: it stands still, so it has to be a thing players see and can clear.
+- What must stop Carts later (gates, raiders) makes a Cart unable to drive or holds places itself. It may not hold them for ever, or the proof no longer stands.

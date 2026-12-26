@@ -150,6 +150,15 @@ public enum ReasonKind : ushort
     /// <summary>It works at <see cref="ReasonStep.Amount"/> percent, as there is too little power for its circuit, <see cref="ReasonStep.OutOf"/>.</summary>
     Brownout = 67,
 
+    /// <summary>A flat Robot lies on the road at <see cref="ReasonStep.Place"/>, and Carts wait behind it.</summary>
+    RobotInTheWay = 70,
+
+    /// <summary>Nobody comes, as <see cref="ReasonStep.Amount"/> of its <see cref="ReasonStep.OutOf"/> Workers are flat.</summary>
+    RobotsFlat = 71,
+
+    /// <summary>Nobody comes now, as <see cref="ReasonStep.Amount"/> of its <see cref="ReasonStep.OutOf"/> Workers charge or wait for it.</summary>
+    RobotsCharge = 72,
+
     /// <summary>The Depot keeps no more waste: it has <see cref="ReasonStep.Amount"/>, and lets in <see cref="ReasonStep.OutOf"/>. Nobody uses the Good fast enough, and no heap has room for it.</summary>
     WasteUnwanted = 80,
 
