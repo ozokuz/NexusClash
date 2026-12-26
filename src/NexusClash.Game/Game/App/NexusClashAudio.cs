@@ -173,6 +173,8 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.Alert => AlertMinInterval,
             AudioCue.Sale => 0.25f,
             AudioCue.ShareBought => 1f,
+            AudioCue.Trick => 0.5f,
+            AudioCue.Outbid => 0.5f,
             _ => 0f
         };
     }

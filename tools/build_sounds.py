@@ -1,4 +1,5 @@
-"""Makes the sound effects of the economy: a sale, a Share bought, the bell and a buyout.
+"""Makes the sound effects of the economy: a sale, a Share bought, the bell, a buyout, Schemes,
+auctions and forecasts.
 
 Each is a few struck notes, added up from decaying sine waves, so every run writes the same files.
 Usage: uv run tools/build_sounds.py
@@ -65,6 +66,42 @@ SOUNDS = {
             Note(0.34, 293.7, 0.4, BELL, 0.6),
             Note(0.38, 440.0, 0.4, BELL, 0.5),
             Note(0.42, 587.3, 0.45, BELL, 0.5),
+        ),
+    ),
+    # Three sneaking steps down, the last one off key.
+    "trick": Sound(
+        0.9,
+        0.65,
+        (
+            Note(0.0, 392.0, 0.08, WOOD),
+            Note(0.14, 370.0, 0.08, WOOD),
+            Note(0.28, 277.2, 0.22, WOOD, 1.2),
+        ),
+    ),
+    # The same steps back up, into the light.
+    "exposed": Sound(
+        1.1,
+        0.6,
+        (
+            Note(0.0, 392.0, 0.08, WOOD),
+            Note(0.12, 493.9, 0.08, WOOD),
+            Note(0.24, 784.0, 0.3, COIN, 0.8),
+        ),
+    ),
+    # Two knocks of a gavel.
+    "gavel": Sound(
+        0.5, 0.75, (Note(0.0, 180.0, 0.05, WOOD, 1.0), Note(0.18, 165.0, 0.07, WOOD, 1.3))
+    ),
+    # A knock and a higher answer.
+    "outbid": Sound(0.5, 0.6, (Note(0.0, 220.0, 0.05, WOOD), Note(0.1, 587.3, 0.1, WOOD, 0.8))),
+    # A soft barometer chime, slowly falling.
+    "forecast": Sound(
+        1.8,
+        0.55,
+        (
+            Note(0.0, 880.0, 0.3, BELL, 0.7),
+            Note(0.3, 698.5, 0.35, BELL, 0.7),
+            Note(0.6, 523.3, 0.45, BELL, 0.8),
         ),
     ),
 }
