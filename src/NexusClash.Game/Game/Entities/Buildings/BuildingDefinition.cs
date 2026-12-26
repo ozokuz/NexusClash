@@ -118,6 +118,9 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int CareBatch { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
+
+    /// <summary>True for a Market Post, where Sides trade Goods with each other.</summary>
+    [Export] public bool IsMarketPost { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
     [Export] public bool IsBrokersOffice { get; set; }
     /// <summary>How much earlier than everybody its Side gets the forecast of a shock while it has its crew, in seconds; 0 for any but a Weather Vane.</summary>
@@ -237,6 +240,7 @@ public sealed partial class BuildingDefinition : Resource
         ShelfBatch = ShelfBatch,
         CareBatch = CareBatch,
         IsCartYard = IsCartYard,
+        IsMarketPost = IsMarketPost,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,

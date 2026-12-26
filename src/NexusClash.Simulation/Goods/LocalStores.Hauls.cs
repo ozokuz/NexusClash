@@ -34,17 +34,19 @@ public sealed partial class LocalStores
     /// Reserves up to <paramref name="most"/> of <paramref name="good"/> for <paramref name="carrier"/> at <paramref name="from"/> and at
     /// <paramref name="to"/>, in place of what it had reserved; returns how much, 0 when one of the two has none. From none it has the Goods in hand already.
     /// <paramref name="fromGround"/> says that <paramref name="from"/> is a crate, of which the caller knows how much there is (<see cref="PromisedOf"/>).
+    /// <paramref name="outOf"/> and <paramref name="into"/> name one store there, for the Goods of a deal, which nobody else may touch.
     /// </summary>
-    internal int Reserve(EntityId carrier, DefinitionId good, EntityId from, EntityId to, int most, bool gathered = false, bool fromGround = false)
+    internal int Reserve(EntityId carrier, DefinitionId good, EntityId from, EntityId to, int most, bool gathered = false, bool fromGround = false,
+        StoreRole? outOf = null, StoreRole? into = null)
     {
         Cancel(carrier);
         int index = IndexOf(good);
-        if (ReceivingStore(to, index, gathered) is not GoodsStore receiver)
+        if ((into is StoreRole place ? At(to)?[place] : ReceivingStore(to, index, gathered)) is not GoodsStore receiver)
         {
             return 0;
         }
 
-        GoodsStore? source = from.IsNone || fromGround ? null : FetchStore(from, index);
+        GoodsStore? source = from.IsNone || fromGround ? null : outOf is StoreRole shelf ? At(from)?[shelf] : FetchStore(from, index);
         int amount = SimMath.Min(most, receiver.RoomFor(index));
         amount = from.IsNone || fromGround ? amount : SimMath.Min(amount, source?.Fetchable(index) ?? 0);
         if (amount <= 0)
@@ -132,7 +134,7 @@ public sealed partial class LocalStores
         BuildingStores? stores = At(building);
         return gathered && stores is { IsStation: true, OutTray: GoodsStore tray } && tray.LimitOf(good) > 0 ? tray
             : stores?.Bill is GoodsStore bill && bill.RoomFor(good) > 0 ? bill
-            : stores?.Site ?? stores?.Table ?? stores?.Heap ?? stores?.InTray;
+            : stores?.Site ?? stores?.Table ?? stores?.Heap ?? stores?.Counter ?? stores?.InTray;
     }
 
     private void WalkHauls(IStateWalker walker)

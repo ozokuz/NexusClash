@@ -47,6 +47,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Its Weather cycle; null for a mode without one.</summary>
     [Export] public WeatherDefinition? Weather { get; set; }
 
+    /// <summary>Offers between Sides; null for a mode without any.</summary>
+    [Export] public OffersDefinition? Offers { get; set; }
+
     /// <summary>How many Workers each Side starts with; 0 to leave that to its Faction.</summary>
     [Export] public int OpeningWorkers { get; set; }
 
@@ -109,6 +112,7 @@ public sealed partial class MatchModeDefinition : Resource
         Power = Power?.ToRecord(),
         Tiers = Tiers?.ToRecord(),
         Weather = Weather?.ToRecord(),
+        Offers = Offers?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
         People = People?.ToRecord(),

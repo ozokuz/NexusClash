@@ -163,8 +163,14 @@ public sealed partial class Match
 
         return IsHq(building) && !HasAnotherStandingHq(building) ? OrderRejection.HqNeedsAnotherHq
             : HoldsWaste(building) ? OrderRejection.HeapNotEmpty
-            : OrderRejection.None;
+            : KeptForGuests(building);
     }
+
+    /// <summary>Why <paramref name="building"/> has to stand until guests are done with it; none when nobody else's Goods or people are its business.</summary>
+    internal OrderRejection KeptForGuests(BuildingState building) =>
+        HoldsGuestGoods(building.Id) ? OrderRejection.HoldsGuestGoods
+            : HasRoomsForGuests(building.Id) ? OrderRejection.HasGuests
+            : OrderRejection.None;
 
     private OrderRejection CanDemolish(BuildingState building)
     {
@@ -175,7 +181,7 @@ public sealed partial class Match
 
         return building.UnderAttackRemaining > 0f ? OrderRejection.UnderAttack
             : HoldsWaste(building) ? OrderRejection.HeapNotEmpty
-            : OrderRejection.None;
+            : KeptForGuests(building);
     }
 
     /// <summary>True when <paramref name="hq"/>'s Side has another live, finished HQ that is not being Deconstructed.</summary>

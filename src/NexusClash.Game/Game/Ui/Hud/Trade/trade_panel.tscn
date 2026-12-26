@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Trade/TradePanel.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_partner.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_deal_row.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_item_row.tscn" id="5"]
+
+[node name="TradePanel" type="PanelContainer" node_paths=PackedStringArray("_scroll", "_content", "_partnersRoot", "_about", "_muteButton", "_gives", "_asks", "_timesLabel", "_riskButton", "_plan", "_offerButton", "_rowsRoot")]
+visible = false
+custom_minimum_size = Vector2(370, 0)
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -384.0
+offset_top = 188.0
+offset_right = -384.0
+offset_bottom = 188.0
+theme_type_variation = &"HudPanel"
+script = ExtResource("1")
+_scroll = NodePath("Margin/Lines/Scroll")
+_content = NodePath("Margin/Lines/Scroll/Content")
+_partnersRoot = NodePath("Margin/Lines/Scroll/Content/Partners")
+_partnerScene = ExtResource("2")
+_about = NodePath("Margin/Lines/Scroll/Content/About/Text")
+_muteButton = NodePath("Margin/Lines/Scroll/Content/About/Mute")
+_gives = NodePath("Margin/Lines/Scroll/Content/Gives")
+_asks = NodePath("Margin/Lines/Scroll/Content/Asks")
+_timesLabel = NodePath("Margin/Lines/Scroll/Content/Terms/Times")
+_riskButton = NodePath("Margin/Lines/Scroll/Content/Terms/Risk")
+_plan = NodePath("Margin/Lines/Scroll/Content/Plan")
+_offerButton = NodePath("Margin/Lines/Scroll/Content/Offer")
+_rowsRoot = NodePath("Margin/Lines/Scroll/Content/Rows")
+_rowScene = ExtResource("3")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Lines" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Head" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/Lines/Head"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+text = "Trade"
+size_flags_horizontal = 3
+
+[node name="Close" parent="Margin/Lines/Head" instance=ExtResource("4")]
+custom_minimum_size = Vector2(60, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Head/Close/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Close"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Lines"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Margin/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Partners" type="HBoxContainer" parent="Margin/Lines/Scroll/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="About" type="HBoxContainer" parent="Margin/Lines/Scroll/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="Label" parent="Margin/Lines/Scroll/Content/About"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+size_flags_horizontal = 3
+
+[node name="Mute" parent="Margin/Lines/Scroll/Content/About" instance=ExtResource("4")]
+custom_minimum_size = Vector2(76, 26)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Scroll/Content/About/Mute/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Mute"
+
+[node name="Gives" parent="Margin/Lines/Scroll/Content" instance=ExtResource("5")]
+layout_mode = 2
+_captionText = "You give"
+
+[node name="Asks" parent="Margin/Lines/Scroll/Content" instance=ExtResource("5")]
+layout_mode = 2
+_captionText = "You get"
+
+[node name="Terms" type="HBoxContainer" parent="Margin/Lines/Scroll/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Fewer" parent="Margin/Lines/Scroll/Content/Terms" instance=ExtResource("4")]
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Scroll/Content/Terms/Fewer/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "−"
+
+[node name="Times" type="Label" parent="Margin/Lines/Scroll/Content/Terms"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+custom_minimum_size = Vector2(62, 0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="More" parent="Margin/Lines/Scroll/Content/Terms" instance=ExtResource("4")]
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Scroll/Content/Terms/More/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "+"
+
+[node name="Risk" parent="Margin/Lines/Scroll/Content/Terms" instance=ExtResource("4")]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Scroll/Content/Terms/Risk/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Loss: whoever sends"
+
+[node name="Plan" type="Label" parent="Margin/Lines/Scroll/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="Offer" parent="Margin/Lines/Scroll/Content" instance=ExtResource("4")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="Margin/Lines/Scroll/Content/Offer/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Offer it"
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Lines/Scroll/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[connection signal="pressed" from="Margin/Lines/Head/Close" to="." method="OnClosePressed"]
+[connection signal="pressed" from="Margin/Lines/Scroll/Content/About/Mute" to="." method="OnMutePressed"]
+[connection signal="pressed" from="Margin/Lines/Scroll/Content/Terms/Fewer" to="." method="OnTimesPressed" binds= [-1]]
+[connection signal="pressed" from="Margin/Lines/Scroll/Content/Terms/More" to="." method="OnTimesPressed" binds= [1]]
+[connection signal="pressed" from="Margin/Lines/Scroll/Content/Terms/Risk" to="." method="OnRiskPressed"]
+[connection signal="pressed" from="Margin/Lines/Scroll/Content/Offer" to="." method="OnOfferPressed"]
+
+[editable path="Margin/Lines/Head/Close"]
+[editable path="Margin/Lines/Scroll/Content/About/Mute"]
+[editable path="Margin/Lines/Scroll/Content/Terms/Fewer"]
+[editable path="Margin/Lines/Scroll/Content/Terms/More"]
+[editable path="Margin/Lines/Scroll/Content/Terms/Risk"]
+[editable path="Margin/Lines/Scroll/Content/Offer"]

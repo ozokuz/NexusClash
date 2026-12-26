@@ -1007,6 +1007,17 @@
         ]
       },
       "Gate": { "PassWidth": 1.5, "CartSeconds": 3 }
+    },
+    {
+      "Id": "market_post",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10, "glass": 5 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "IsMarketPost": true
     }
   ],
   "Recipes": [
@@ -2611,7 +2622,8 @@
               "upper_floor",
               "stove",
               "infirmary",
-              "service_bay"
+              "service_bay",
+              "market_post"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2722,6 +2734,17 @@
           "AtHqSeconds": 60
         }
       },
+      "Offers": {
+        "AnswerSeconds": 60,
+        "PatienceSeconds": 240,
+        "MostGoods": 200,
+        "MostTimes": 10,
+        "MostDeals": 4,
+        "MostCarts": 3,
+        "WayHomeSeconds": 90,
+        "GrudgeSeconds": 1800,
+        "BotGainPerMille": 1100
+      },
       "Batteries": {
         "LowPerMille": 200,
         "UrgentPerMille": 100,
@@ -2815,7 +2838,8 @@
         "infirmary",
         "service_bay",
         "watchtower",
-        "road_gate"
+        "road_gate",
+        "market_post"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

@@ -25,7 +25,7 @@ public sealed partial class Match
     private readonly List<ShutGate> _shutGates = [];
     private readonly List<ShutGate> _shutGatesNow = [];
 
-    /// <summary>The cells each Team's Units and Carts can't pass, by its index; made when first asked for.</summary>
+    /// <summary>The cells that are shut for who can't pass the ways of the Teams in the key (<see cref="ClosedTo(SideId)"/>); made when first asked for.</summary>
     private readonly Dictionary<int, HashSet<int>> _shutCells = [];
 
     /// <summary>Where the beam of a broken gate lies on the road, with whether that road goes along X. No road is there until somebody clears it away and lays it again.</summary>
@@ -39,27 +39,55 @@ public sealed partial class Match
     internal ushort ClosedTo(SideId side) =>
         _shutGates.Count == 0 || side == SideId.Neutral ? (ushort)0 : (ushort)~(1 | (1 << KeeperOf(side)));
 
-    /// <summary>The cells of roads that gates close to <paramref name="side"/>; null when there are none.</summary>
-    private HashSet<int>? ShutCellsFor(SideId side)
+    /// <summary>As <see cref="ClosedTo(SideId)"/>, but the gates of a partner open for its people who are on a deal or a lodging there.</summary>
+    internal ushort ClosedTo(UnitState unit)
     {
-        if (_shutGates.Count == 0 || side == SideId.Neutral)
+        ushort closed = ClosedTo(unit.Side);
+        if (closed == 0 || !HasDealings)
+        {
+            return closed;
+        }
+
+        foreach (ShutGate gate in _shutGates)
+        {
+            if ((closed & (1 << gate.Keeper)) != 0 && _buildingsById.TryGetValue(gate.Building, out BuildingState? building) && HasSafePassage(unit, building.Side))
+            {
+                closed = OpenedBy(closed, building.Side);
+            }
+        }
+
+        return closed;
+    }
+
+    /// <summary>As <see cref="ClosedTo(SideId)"/>, but the gates of the Team a Cart is on a deal with open for it.</summary>
+    private ushort ClosedTo(CartState cart)
+    {
+        ushort closed = ClosedTo(cart.Side);
+        return closed != 0 && SafeWith(cart) is SideId host ? OpenedBy(closed, host) : closed;
+    }
+
+    private ushort OpenedBy(ushort closed, SideId keeper) => (ushort)(closed & ~(1 << KeeperOf(keeper)));
+
+    /// <summary>The cells of roads that gates close to whoever is kept out of <paramref name="closed"/>; null when there are none.</summary>
+    private HashSet<int>? ShutCellsFor(ushort closed)
+    {
+        if (closed == 0)
         {
             return null;
         }
 
-        int own = KeeperOf(side);
-        if (!_shutCells.TryGetValue(own, out HashSet<int>? cells))
+        if (!_shutCells.TryGetValue(closed, out HashSet<int>? cells))
         {
             cells = [];
             foreach (ShutGate gate in _shutGates)
             {
-                if (gate.Keeper != own && gate.Cell >= 0)
+                if ((closed & (1 << gate.Keeper)) != 0 && gate.Cell >= 0)
                 {
                     cells.Add(gate.Cell);
                 }
             }
 
-            _shutCells.Add(own, cells);
+            _shutCells.Add(closed, cells);
         }
 
         return cells.Count > 0 ? cells : null;
@@ -163,7 +191,7 @@ public sealed partial class Match
     {
         foreach (CartState cart in _fleet?.Carts ?? [])
         {
-            if (ShutCellsFor(cart.Side) is not { } shut || cart.Route.FindIndex(SimMath.Min(LastCellOf(cart), cart.Route.Count), shut.Contains) < 0)
+            if (ShutCellsFor(ClosedTo(cart)) is not { } shut || cart.Route.FindIndex(SimMath.Min(LastCellOf(cart), cart.Route.Count), shut.Contains) < 0)
             {
                 continue;
             }

@@ -130,6 +130,7 @@ public sealed partial class Match
     /// </summary>
     private void EndCycle(WeatherState weather)
     {
+        EndLodgings();
         foreach (SideId side in _sides)
         {
             SideWeather own = weather.Sides[(int)side];

@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Offers;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud.Trade;
+
+/// <summary>One side of an offer the player puts together, authored in trade_item_row.tscn: a Good, or places in a Shelter while an Omen is on, and how much.</summary>
+public sealed partial class TradeItemRow : HBoxContainer
+{
+    private const int IconWidth = 18;
+    private const int FirstAmount = 10;
+
+    [Export] private Label _caption = null!;
+    [Export] private OptionButton _choice = null!;
+    [Export] private Label _amountLabel = null!;
+    [Export] private UiButton _fewerButton = null!;
+    [Export] private UiButton _moreButton = null!;
+    [Export] private string _captionText = string.Empty;
+
+    private readonly List<DefinitionId> _goods = [];
+    private bool _hasPlaces;
+    private int _amount = FirstAmount;
+    private int _most = FirstAmount;
+
+    /// <summary>Raised when the player chose something else.</summary>
+    public event Action? Changed;
+
+    public OptionButton Choice => _choice;
+    public UiButton MoreButton => _moreButton;
+    public string AmountText => _amountLabel.Text;
+
+    /// <summary>What is chosen; nothing for the first line of the list.</summary>
+    public ValueList<OfferItem> Items => _choice.Selected <= 0 ? [] : IsPlaces ? [OfferItem.Places(_amount)] : [OfferItem.Of(_goods[_choice.Selected - 1], _amount)];
+
+    private bool IsPlaces => _choice.Selected > _goods.Count;
+
+    public override void _Ready() => UiKit.SetText(_caption, _captionText);
+
+    /// <summary>Lists <paramref name="goods"/>, and places in a Shelter while anybody may offer those. Keeps what is chosen.</summary>
+    /// <param name="most">The most of a Good in one round.</param>
+    public void Bind(MatchGoods goods, bool hasPlaces, int most)
+    {
+        _most = most;
+        if (_goods.SequenceEqual(goods.All) && _hasPlaces == hasPlaces && _choice.ItemCount > 0)
+        {
+            return;
+        }
+
+        int chosen = _choice.Selected > goods.All.Count && !hasPlaces ? 0 : Mathf.Max(0, _choice.Selected);
+        _goods.Clear();
+        _goods.AddRange(goods.All);
+        _hasPlaces = hasPlaces;
+        _choice.Clear();
+        _choice.AddItem("Nothing");
+        foreach (DefinitionId good in _goods)
+        {
+            _choice.AddIconItem(goods.GetIcon(good), goods.GetDisplayName(good));
+            _choice.GetPopup().SetItemIconMaxWidth(_choice.ItemCount - 1, IconWidth);
+        }
+
+        if (hasPlaces)
+        {
+            _choice.AddItem("Places in a Shelter");
+        }
+
+        _choice.Selected = chosen;
+        ShowAmount();
+    }
+
+    /// <summary>Chooses <paramref name="amount"/> of <paramref name="good"/>, or places without one.</summary>
+    public void Choose(DefinitionId? good, int amount)
+    {
+        _choice.Selected = good is DefinitionId named ? _goods.IndexOf(named) + 1 : _goods.Count + 1;
+        _amount = amount;
+        ShowAmount();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Connected to the list in trade_item_row.tscn.</summary>
+    public void OnChosen(int index)
+    {
+        _amount = IsPlaces ? 1 : Mathf.Max(FirstAmount, _amount);
+        ShowAmount();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Connected to the buttons round the amount, bound to -1 and 1.</summary>
+    public void OnAmountPressed(int by)
+    {
+        int step = IsPlaces ? 1 : (by > 0 ? _amount < 50 : _amount <= 50) ? 5 : 25;
+        _amount = Mathf.Clamp(_amount + (by * step), IsPlaces ? 1 : 5, IsPlaces ? byte.MaxValue : _most);
+        ShowAmount();
+        Changed?.Invoke();
+    }
+
+    private void ShowAmount()
+    {
+        bool isAny = _choice.Selected > 0;
+        UiKit.SetText(_amountLabel, isAny ? _amount.ToString() : "–");
+        _fewerButton.Interactable = isAny;
+        _moreButton.Interactable = isAny;
+    }
+}

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 126;
+    public const int Current = 127;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -124,5 +124,6 @@ public static class SimulationVersion
         "124: people may have a mood of four steps, which follows from meals, beds, losses and the comforts on the shelf of a Commons, and sets how fast others arrive, when crews start and who walks out with a wish; Tiers count comforts and the mood (#182)",
         "125: a Match mode may have hurt people, who walk home slowly and rest in a bed, sooner in an Infirmary or Service Bay with its remedy; a Watchtower with somebody in it sees far and warns, and a Road Gate keeps enemies off a road (#184)",
         "126: a Faction may want other things than food, such as charge, a dry place and Goods used on its Units at Charging Stations, with a mood of its own from them that slows its Units and stops some; rain harms those who want a dry place more and stops them for seconds, and Tiers count all of it (#183)",
+        "127: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
     ];
 }

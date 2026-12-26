@@ -31,13 +31,26 @@ public sealed partial class Match
             : IsHq(building) ? Mode.Weather!.HqPlaces
             : 0;
 
-    /// <summary>How many more people could go into <paramref name="building"/> now: nobody into one that is closed, burning down or not finished.</summary>
-    internal int FreeShelterIn(BuildingState building)
+    /// <summary>
+    /// How many more people of <paramref name="side"/> could go into <paramref name="building"/> now: nobody into one that is closed, burning down or not
+    /// finished. Places kept for guests are free for those alone, and a guest finds no others.
+    /// </summary>
+    internal int FreeShelterIn(BuildingState building, SideId side)
     {
         int places = ShelterPlacesOf(building);
         if (places == 0 || !building.IsOperational || building.IsClosedToUnits)
         {
             return 0;
+        }
+
+        bool isGuest = building.Side != side;
+        int kept = 0;
+        foreach (SideId other in _offers is { Lodgings.Count: > 0 } ? _sides : [])
+        {
+            if (RoomsFor(other, building.Id) is > 0 and int rooms && (!isGuest || other == side))
+            {
+                kept += SimMath.Max(0, rooms - CountShelteredIn(building.Id, other));
+            }
         }
 
         foreach (List<UnitState> units in new[] { _units, _unitsInside })
@@ -48,15 +61,29 @@ public sealed partial class Match
             }
         }
 
-        return SimMath.Max(0, places);
+        return SimMath.Max(0, isGuest ? SimMath.Min(places, kept) : places - kept);
     }
 
-    /// <summary>The buildings the people of <paramref name="side"/> may shelter in, in entity-id order: its own. Another Side's that lets them in joins here (#185).</summary>
+    internal int CountShelteredIn(EntityId building, SideId side)
+    {
+        int count = 0;
+        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        {
+            foreach (UnitState unit in units)
+            {
+                count += unit.Side == side && unit.IsAlive && unit.Refuge?.Building == building ? 1 : 0;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>The buildings the people of <paramref name="side"/> may shelter in, in entity-id order: its own, and those of others with places kept for them.</summary>
     internal IEnumerable<BuildingState> SheltersFor(SideId side)
     {
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == side && building.IsAlive && ShelterPlacesOf(building) > 0)
+            if (building.IsAlive && (building.Side == side || RoomsFor(side, building.Id) > 0) && ShelterPlacesOf(building) > 0)
             {
                 yield return building;
             }
@@ -111,7 +138,9 @@ public sealed partial class Match
         BuildingState? building = null;
         if (rejection == OrderRejection.None)
         {
-            rejection = ValidateOwnBuilding(side, order.Target, out building);
+            rejection = RoomsFor(side, order.Target) > 0 && _buildingsById.TryGetValue(order.Target, out building) && building.IsAlive
+                ? OrderRejection.None
+                : ValidateOwnBuilding(side, order.Target, out building);
         }
 
         if (rejection == OrderRejection.None)
@@ -127,7 +156,7 @@ public sealed partial class Match
         }
 
         SortByDistance(units, building!);
-        int free = FreeShelterIn(building!);
+        int free = FreeShelterIn(building!, side);
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
         foreach (UnitState unit in units)
@@ -163,7 +192,7 @@ public sealed partial class Match
 
         own.Staying.Clear();
         // Nobody stays behind where that could cost them their place.
-        if (MoodStepOf(side) is { LastCallSeconds: > 0 } && SheltersFor(side).Sum(FreeShelterIn) >= called.Count)
+        if (MoodStepOf(side) is { LastCallSeconds: > 0 } && SheltersFor(side).Sum(building => FreeShelterIn(building, side)) >= called.Count)
         {
             own.Staying.AddRange(called.Where(unit => !IsUnitIdle(unit.Id)).Select(unit => unit.Id));
             called.RemoveAll(unit => own.Staying.Contains(unit.Id));
@@ -179,7 +208,7 @@ public sealed partial class Match
         List<(BuildingState Building, int Free)> shelters = [];
         foreach (BuildingState building in SheltersFor(side))
         {
-            if (FreeShelterIn(building) is > 0 and int free)
+            if (FreeShelterIn(building, side) is > 0 and int free)
             {
                 shelters.Add((building, free));
             }
@@ -219,12 +248,18 @@ public sealed partial class Match
 
     private bool TrySendInside(UnitState unit, BuildingState building)
     {
+        // A partner's gate opens only for who has a place there, so it has that before the way is looked for.
+        RefugeState refuge = unit.Refuge ?? unit.Hurt?.Work ?? RememberWork(unit);
+        (RefugeState? hadRefuge, EntityId hadBuilding) = (unit.Refuge, refuge.Building);
+        refuge.Building = building.Id;
+        unit.Refuge = refuge;
         if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
         {
+            refuge.Building = hadBuilding;
+            unit.Refuge = hadRefuge;
             return false;
         }
 
-        RefugeState refuge = unit.Refuge ?? unit.Hurt?.Work ?? RememberWork(unit);
         ClearOrders(unit);
         unit.Queue.Clear();
         refuge.Building = building.Id;
@@ -318,7 +353,7 @@ public sealed partial class Match
         }
 
         int spare = MoodStepOf(side)?.LastCallSeconds ?? 0;
-        List<BuildingState> shelters = [.. SheltersFor(side).Where(building => FreeShelterIn(building) > 0)];
+        List<BuildingState> shelters = [.. SheltersFor(side).Where(building => FreeShelterIn(building, side) > 0)];
         for (int i = own.Staying.Count - 1; i >= 0; i--)
         {
             if (!_unitsById.TryGetValue(own.Staying[i], out UnitState? unit) || !unit.Crewing.IsNone || unit.Refuge != null)
@@ -344,6 +379,7 @@ public sealed partial class Match
         own.IsBellOn = false;
         own.WithoutPlace.Clear();
         own.Staying.Clear();
+        NoteGuestsLeave(side);
         foreach (UnitState unit in new List<UnitState>(_unitsInside))
         {
             if (unit.Side == side && unit.IsAlive && unit.Refuge != null)

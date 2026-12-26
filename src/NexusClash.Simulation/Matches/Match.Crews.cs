@@ -157,7 +157,9 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
-            if (!IsPatient(unit) && (order.Units.Count == 0 || named.Remove(unit.Id)))
+            // Guests of another Side stay: they go when their own Side calls them (Match.Lodgings.cs).
+            bool isGuest = unit.Side != building.Side && unit.Refuge != null;
+            if (!isGuest && !IsPatient(unit) && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
                 LeaveBuilding(unit, building);
                 GoBackToWork(unit);

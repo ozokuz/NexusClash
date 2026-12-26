@@ -2,13 +2,18 @@
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MarketPost/market_post.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MarketPost/guest_flag.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Parcels/carried_load.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/MarketPost/MarketPostVisuals.cs" id="5"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/dark_lamp.tres" id="6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(4, 1.7, 3)
 
-[node name="MarketPost" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+[node name="MarketPost" node_paths=PackedStringArray("_sideMaterialSlots", "_marketPost") instance=ExtResource("1")]
 _footprintSize = Vector2(4, 3)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_marketPost = NodePath("MarketPostVisuals")
 
 [node name="HitBody" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
@@ -24,17 +29,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 [node name="GuestFlagPoint1" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 2.67, 1.22)
 
+[node name="Flag" parent="OperationalVisuals/GuestFlagPoint1" instance=ExtResource("3")]
+visible = false
+
 [node name="GuestFlagPoint2" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 2.21, 1.22)
+
+[node name="Flag" parent="OperationalVisuals/GuestFlagPoint2" instance=ExtResource("3")]
+visible = false
 
 [node name="GuestFlagPoint3" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 1.75, 1.22)
 
+[node name="Flag" parent="OperationalVisuals/GuestFlagPoint3" instance=ExtResource("3")]
+visible = false
+
 [node name="OurGoodsPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 0.66, 0.62)
 
+[node name="Load" parent="OperationalVisuals/OurGoodsPoint" instance=ExtResource("4")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
 [node name="TheirGoodsPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.66, 0.62)
+
+[node name="Load" parent="OperationalVisuals/TheirGoodsPoint" instance=ExtResource("4")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
 [node name="KeeperPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.08, 0.15)
@@ -44,6 +64,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0, 1.85)
 
 [node name="CartPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 2.2)
+
+[node name="MarketPostVisuals" type="Node" parent="." node_paths=PackedStringArray("_model", "_flags", "_ours", "_theirs")]
+script = ExtResource("5")
+_model = NodePath("../OperationalVisuals/Model")
+_darkLamp = ExtResource("6")
+_flags = [NodePath("../OperationalVisuals/GuestFlagPoint1/Flag"), NodePath("../OperationalVisuals/GuestFlagPoint2/Flag"), NodePath("../OperationalVisuals/GuestFlagPoint3/Flag")]
+_ours = NodePath("../OperationalVisuals/OurGoodsPoint/Load")
+_theirs = NodePath("../OperationalVisuals/TheirGoodsPoint/Load")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)

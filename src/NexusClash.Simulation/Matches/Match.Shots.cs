@@ -243,8 +243,10 @@ public sealed partial class Match
 
             NoteHurt(attacker, unit.Side, toHp);
             NoteAttacker(unit, source, attacker);
+            Carts.CartState? pulled = _fleet?.CartOf(target);
             if (DamageUnit(target, toHp))
             {
+                NotePullerKilled(attacker, pulled);
                 NoteDefeated(attacker, unit);
                 RewardDefeat(source, unit);
             }
