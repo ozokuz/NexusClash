@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Cards.Effects;
+using NexusClash.Cards.Props;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -145,7 +146,7 @@ public sealed class AuctionHudTests
         AssertThat(shown).ContainsExactly(BuildingIds.MetalFactory);
     }
 
-    /// <summary>The owner picks the new place as for a building to build, sees it fold and finds it there.</summary>
+    /// <summary>The owner picks the new place as for a building to build, sees it fold and finds it there, with the Watchman who guards it.</summary>
     [TestCase]
     public void ABuildingFoldsUpAndIsDrawnWhereItOpens()
     {
@@ -155,7 +156,11 @@ public sealed class AuctionHudTests
         MatchStaging.SetGoods(_match, _match.LocalSide, _match.Config.GetBuildingCost(type));
         Building building = LandStaging.Stake(_match, _match.LocalSide, type, hq + new Vector3(8f, 0f, 0f))!;
         MatchStaging.FinishConstruction(building);
+        DefinitionId watchman = new("watchman");
+        _match.Simulation!.GiveScheme(_match.LocalSide, watchman);
+        _match.Submit(MatchOrder.PlayScheme(_match.LocalSide, watchman, building.Id));
         _match.RunTicks(1);
+        CardProp guard = UiTestHelper.FindAllOfType<CardProps>(_nav).Single().Props.Values.Single();
         Select(building);
         CardBar bar = _nav.Hud!.SelectionView.CardBar;
         Vector3 before = building.GlobalPosition;
@@ -174,6 +179,7 @@ public sealed class AuctionHudTests
 
         _match.RunTicks((MatchConfig.FindCard(new DefinitionId("folding_walls"))!.Effects.OfType<FoldBuildingsDefinition>().Single().Seconds + 1) * TickRate.TicksPerSecond);
         AssertThat(building.GlobalPosition.DistanceTo(to)).IsLess(0.1f);
+        AssertThat(guard.GlobalPosition.DistanceTo(to)).IsLess(guard.GlobalPosition.DistanceTo(before));
         AssertThat(building.BiggerVisuals).IsNull();
         Select(building);
         AssertThat(bar.MoveButton.Visible).IsTrue();
