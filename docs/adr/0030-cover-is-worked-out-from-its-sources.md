@@ -16,9 +16,9 @@ Four rules of the planned worlds ask the same question: is this ground covered? 
 
 ## The next kinds
 
-- **Air (#186):** a kind with the direction *Fixed*, which *Around* doesn't use, and Air Posts with `Around`, `NeedsWork` and `IsForTeam`. `NeedsWork` asks `Match.GivesCoverByWork`, the place for more conditions such as Coal to burn. Such a kind is there in every mode of its world, so it has to be left out of the modes that play without air (`EnvironmentRecord.PlayedIn`).
+- **Air (#186, built):** a kind with the direction *Fixed*, which *Around* doesn't use, and Air Posts with `Around`, `NeedsWork` and `IsForTeam`. `NeedsWork` asks `Match.GivesCoverByWork`, which knows Air Posts without Ice and is the place for more conditions such as Coal to burn. A mode of a world can have kinds of its own (`EnvironmentModeRecord.Covers`), so air exists only where it is played. What a place lacks is counted per Unit in a tank (`AirState`), which is state; the cover still isn't. `KnownCover.ForAir` is a second map beside that of the Storm.
 - **Warmth (#135):** *Around*. A ring that shrinks in a Storm is the same source with another `Reach`; the map casts it again by itself.
-- **Shade (#135):** *Behind* with a *Fixed* yaw, and `GroundReach` for High ground.
+- **Shade (#186, built for Flares; more in #135):** *Behind* with a *Fixed* yaw, and `GroundReach` for High ground.
 - What tells a player needs its own look: `World/Cover/CoverGround` draws any cells, `LeeOverlay` decides which.
 
 ## Consequences

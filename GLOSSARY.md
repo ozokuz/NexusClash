@@ -1278,7 +1278,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Covered ground**:
-Ground that something keeps a danger off: the **Lee** in a **Storm**, and one day air, warmth and shade. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
+Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
 _Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
 
 **Lee**:
@@ -1300,6 +1300,26 @@ _Avoid_: Alarm, siren, **Closing Bell** (that ends a Short Economy match)
 **Lightning Rod**:
 A bare pole that takes the strikes of Lightning meant for lower things around it, and takes no harm.
 _Avoid_: Pylon, antenna, conductor
+
+**Tank**:
+The air a living **Unit** carries in a world without any, about two minutes of it. It fills inside a building and in the air around those of its **Team**. A Unit turns back in time by itself, fills it and takes its job up again, unless it was told to *Go on*. Its **Side** hears when one won't get back in time, and again when a tank is empty. Only then does the Unit lose HP, until it breathes or dies. **Robots** need none.
+_Avoid_: oxygen, suit, breath, **Battery** (that is a Robot's)
+
+**Air Post**:
+A small building that gives air around it for as long as it has Ice, and uses some only while somebody breathes there. Its lamp goes out with the last of it. Every **Side** whose people carry a **Tank** starts with one.
+_Avoid_: oxygen station, refill, beacon
+
+**Flare**:
+A **Storm** of the **Mineral Planet**. Its light burns whoever is in the open, the living most, and burns out the weakest building of every network that has **Power**. The shade of **High ground** is safe and always falls the same way.
+_Avoid_: solar storm, sunburst, *Flare warning* (that is a **Shock**)
+
+**Dust**:
+Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and **Carts** are slow on Dirt roads, but it harms nobody. A **Watchtower** sees through it while its lamp is lit.
+_Avoid_: sandstorm, fog, smoke
+
+**Main switch**:
+What turns off all **Power** of a **Side** at once, and on again. It exists only where a **Storm** burns out networks, which spares those that are off.
+_Avoid_: breaker, fuse, circuit (that is one of three a building hangs on)
 
 ## Trade between Sides
 

@@ -136,7 +136,7 @@ The hall has walls, a bell and an opinion about noise. The old tent is now the s
 - **Bill:** 40 Planks **or** 20 Metal, 40 Stone, 10 Tools.
 - **Needs:** all of the above, and one Storm in which nobody was left outside.
 - **Opens:** Cart Yard and more Carts, Paved roads, small Generators, Pylons and Accumulators for everyone, Bricks, Glass, farms and Bread, Medicine, Commons and Infirmary, Market Post, the second HQ, and Hero Homes.
-- **As built:** also the Hothouse, the Boar Pen, the Weaver, the Still and the Fizz Works. On the Mineral Planet nothing else gives Wood, so there the opening Wood has to last until Settlement. Clothes wait for Town, although the Weaver doesn't.
+- **As built:** also the Hothouse, the Boar Pen, the Weaver, the Still and the Fizz Works. On the Mineral Planet buildings, Bills and the opening Goods have Petrified Wood wherever they have Wood elsewhere, so every Tier can be paid there. The hothouse grows Fibre and Herbs there from Town on. Clothes wait for Town, although the Weaver doesn't.
 - **The choice:** Metal is quicker to find in one place, but it is also your first four fighters. Paying in Planks says that you feel safe. A rival who counts your Guards will know which one you did.
 - **Rivals see:** a bell and a mark. For the next 90 seconds your HQ helps nobody. Many first raids start exactly now.
 
