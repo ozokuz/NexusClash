@@ -22,7 +22,7 @@ We looked at three other ways:
 
 ## Consequences
 
-- A match has up to 64 more Goods, one for each technology (ADR 0035). Papers stand behind all others, and `LocalStores` leaves them out of its walks until somebody has written the first. Whoever adds a loop over all Goods in a hot path should do the same.
+- A match has one more Good for each technology that everybody can learn and for each that a Faction in it has for itself. Papers stand behind all others, and `LocalStores` leaves them out of its walks until somebody has written the first. Whoever adds a loop over all Goods in a hot path should do the same.
 - Two Sides may write papers on the same technology that can't be told apart. A Side therefore learns nothing from a paper on what it has written about itself, or it could teach itself.
 - What a Faction has for itself can be written down and stolen, but nobody else learns from it.
 - Lists of Goods for the player show one line for all papers, and the papers one by one where one of them is picked. An Offer steps in single pieces.
