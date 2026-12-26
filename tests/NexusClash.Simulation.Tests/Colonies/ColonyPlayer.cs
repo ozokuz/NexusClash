@@ -60,6 +60,7 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         if (match.Tick / TickRate.TicksPerSecond % 5 == 0)
         {
             MindHomes();
+            MindMachines();
             MindTier();
         }
 
@@ -112,13 +113,20 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         }
     }
 
+    private int? _noted;
+
     private void NoteTier()
     {
-        if (Reached.Count < Tier)
+        if (_noted is not int noted)
+        {
+            _noted = Tier;
+        }
+        else if (noted < Tier)
         {
             string waited = string.Join(", ", _waited.OrderByDescending(each => each.Value).Where(each => each.Value >= 15).Select(each => $"{each.Value / 60f:0.0} {each.Key}"));
             Reached.Add((Tier, _match.Tick, waited));
             _waited.Clear();
+            _noted = Tier;
         }
     }
 
@@ -162,6 +170,19 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
     }
 
     private bool _hasShelf;
+
+    /// <summary>Machines without a crew go on for as long as they get anything; it stops those whose Goods nobody needs more of, so that the others and the haulers get their turn.</summary>
+    private void MindMachines()
+    {
+        foreach (BuildingState machine in Standing().Where(building => building.AutomaticFactory != null && _match.CrewOf(building) == null))
+        {
+            GoodAmount[] makes = [.. _match.ActiveRecipeOf(machine)?.Outputs.Where(output => !_match.Definitions.GetGood(output.Good).IsWaste) ?? []];
+            if (makes.Length > 0 && makes.Min(output => Stock(output.Good)) is int stock && (machine.AutomaticFactory!.IsPaused ? stock < 25 : stock >= 40))
+            {
+                Submit(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, side, machine.Id, machine.AutomaticFactory.IsPaused ? 0 : 1));
+            }
+        }
+    }
 
     /// <summary>Puts the Bill on the HQ once all that is planned for the Tier stands, each line with what there is most of.</summary>
     private void MindTier()

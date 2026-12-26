@@ -41,7 +41,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("water_station"), new("farm", 1, At: "water"), new("bakery", 1, At: "water"), new("commons"), new("shelter", 3),
             ],
             [
-                new("crystal_station"), new("farm", 2, At: "water"), new("steelworks", 1, "steelworks_coal"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13), new("commons", 2),
+                new("crystal_station"), new("farm", 2, At: "water"), new("steelworks", 1, "steelworks_coal"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13),
             ],
         ],
         [
@@ -68,11 +68,11 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("wood_station"), new("ore_station"), new("robot_factory"), new("metal_factory", 1, "metal_factory_wood"), new("stone_station"), new("sawmill"), new("crystal_station"), new("shelter"), new("charging_station"), new("generator", 1, "generator_wood"), new("toolmaker"),
             ],
             [
-                new("cart_yard"), new("coal_station"), new("metal_factory", 1, "metal_factory_coal"), new("generator", 2, "generator_coal"), new("munitions_factory", 1, "maintenance_kits"), new("clay_station"), new("shelter", 2), new("brickworks"), new("generator", 3, "generator_coal"),
+                new("cart_yard"), new("coal_station"), new("metal_factory", 2, "metal_factory_coal"), new("generator", 2, "generator_coal"), new("munitions_factory", 1, "maintenance_kits"), new("clay_station"), new("shelter", 2), new("brickworks"), new("generator", 3, "generator_coal"),
                 new("glassworks", 1, "glassworks_coal"), new("charging_station", 2),
             ],
             [
-                new("generator", 4, "generator_coal"), new("steelworks", 1, "steelworks_coal"), new("parts_workshop"), new("charging_station", 4), new("shelter", 3), new("engine_works"), new("instrument_maker"), new("generator", 5, "generator_coal"), new("metal_factory", 2, "metal_factory_coal"),
+                new("generator", 4, "generator_coal"), new("steelworks", 1, "steelworks_coal"), new("parts_workshop"), new("charging_station", 4), new("shelter", 3), new("engine_works"), new("instrument_maker"), new("generator", 5, "generator_coal"),
             ],
         ],
         [
@@ -93,7 +93,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("farm", 1, At: "ice"), new("bakery", 1, At: "ice"), new("commons"), new("shelter", 3),
             ],
             [
-                new("crystal_station"), new("farm", 2, At: "ice"), new("steelworks", 1, "steelworks_gas"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13), new("commons", 2),
+                new("crystal_station"), new("farm", 2, At: "ice"), new("steelworks", 1, "steelworks_gas"), new("house", 11), new("parts_workshop"), new("instrument_maker"), new("engine_works"), new("shelter", 4), new("house", 13),
             ],
         ],
         [
@@ -119,11 +119,11 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
                 new("petrified_wood_station"), new("ore_station"), new("robot_factory"), new("gas_station"), new("metal_factory", 1, "metal_factory_gas"), new("stone_station"), new("stone_saw"), new("crystal_station"), new("shelter"), new("charging_station"), new("toolmaker"),
             ],
             [
-                new("generator", 1, "generator_gas"), new("cart_yard"), new("munitions_factory", 1, "maintenance_kits"), new("shelter", 2), new("brickworks", 1, "brickworks_slag_gas"), new("generator", 2, "generator_gas"),
+                new("generator", 1, "generator_gas"), new("cart_yard"), new("metal_factory", 2, "metal_factory_gas"), new("munitions_factory", 1, "maintenance_kits"), new("shelter", 2), new("brickworks", 1, "brickworks_slag_gas"), new("generator", 2, "generator_gas"),
                 new("glassworks", 1, "glassworks_gas"), new("charging_station", 2),
             ],
             [
-                new("generator", 3, "generator_gas"), new("steelworks", 1, "steelworks_gas"), new("parts_workshop"), new("charging_station", 4), new("shelter", 3), new("engine_works"), new("instrument_maker"), new("generator", 4, "generator_gas"), new("metal_factory", 2, "metal_factory_gas"),
+                new("generator", 3, "generator_gas"), new("steelworks", 1, "steelworks_gas"), new("parts_workshop"), new("charging_station", 4), new("shelter", 3), new("engine_works"), new("instrument_maker"), new("generator", 4, "generator_gas"),
             ],
         ],
         [
