@@ -51,6 +51,12 @@ public sealed partial class MatchDefinitions
                 }
             }
 
+            if (events.Open != null && each.Cards.Any())
+            {
+                // Match.HasCards: no mode with local stores keeps cards yet.
+                throw new ArgumentException($"{name} plays a card in open country.");
+            }
+
             each.Contest.RequireSane(name, mode);
             foreach (EventEffect effect in each.Rewards)
             {
