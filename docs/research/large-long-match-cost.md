@@ -425,3 +425,29 @@ view of the match, which isn't part of a tick, takes 0.91 instead of 0.74.
 The rest of #190, Survival, Exploration and Statecraft, adds 38 more buildings (cellars, catchers, walls, camps, Sounding Lines and Border
 Stones) and fighters at posts to `long_4_research`; it isn't measured on the laptop yet. The scenario leaves the Citizen Levy out: while it lasts,
 two minutes a Weather cycle, all Workers at home are fighters.
+
+### What it was made of, and what was made faster (#132)
+
+On the titan laptop all of #190 cost 0.72 ms a tick (2.62 to 3.34) and one tick took 14.7. The budget of 0.3 is for the rules
+on the same buildings and people, so `long_4_research_idle` has those of `long_4_research` on the same places, but nobody knows, studies or uses anything:
+the rules are `research` less `idle`, the stage `idle` less `power`. What works in a building without a technology (a wheel that turns, a Common Store that shares, borders)
+is in both. These are million instructions a tick, counted on the game's thread, as
+the machine was too busy for times; 32.8 of them took about 2.6 ms there. Play is the same: every state hash is what it was.
+
+| Part of a tick | `power` before | `research` before | `power` | `idle` | `research` |
+| --- | --- | --- | --- | --- | --- |
+| All of it | 32.8 | 41.7 | 17.2 | 19.2 | 20.6 |
+| Fog of war | 17.1 | 22.5 | 5.6 | 6.2 | 6.2 |
+| Movement | 5.3 | 5.9 | 4.1 | 4.4 | 4.7 |
+| Path queries | 1.0 | 2.5 | 0.8 | 0.9 | 2.3 |
+| Combat | 3.1 | 4.3 | 1.5 | 1.6 | 1.7 |
+| The view, outside the tick | 11.2 | 13.8 | 3.6 | 4.6 | 4.5 |
+
+- **The slow tick was .NET compiling.** A method that runs its loop more than about a thousand times in one call is compiled in the middle of
+  that call, on the game's thread. `FindLoadAlong` went over all pairs of stores and was large: 11 to 14 ms, once a process, at a tick that varies from run to
+  run. It now collects the stores near the way first. `profile_sim.py` shows `compile=` for each slow tick. Keep long loops in small methods.
+- **Fog and views** asked every sight source of a Team about every enemy and building not seen yet. While nothing moves they now ask those near
+  it (`SightIndex`). All of that growth was the stage.
+- **Combat** asked who is visible before who is in range. Fighters at posts look for enemies in every tick, so this part was the rules.
+- **Path queries** are what the rules still cost. Fighters posted at one building all go to the same place at its door, push each other aside, and are sent back.
+  Asking whether a place is free is cheaper now, but only another rule for where they stand would end it, and that changes play.

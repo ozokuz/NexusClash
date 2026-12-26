@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime;
 
 namespace NexusClash.Simulation.Profiling;
 
@@ -29,6 +30,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
     private long _tickStartAllocatedBytes;
     private int _tickStartCollections;
     private double _tickStartPauseMs;
+    private TimeSpan _tickStartCompileTime;
     private long _totalTickStopwatchTicks;
     private long _totalTickAllocatedBytes;
     private long _outsideTickStopwatchTicks;
@@ -70,6 +72,7 @@ public sealed class SimulationProfiler : ISimulationProfiler
         _sectionStopwatchTicks.CopyTo(_sectionsAtTickStart, 0);
         _tickStartCollections = GC.CollectionCount(0);
         _tickStartPauseMs = GC.GetTotalPauseDuration().TotalMilliseconds;
+        _tickStartCompileTime = JitInfo.GetCompilationTime(currentThread: true);
         _tickStartAllocatedBytes = GC.GetAllocatedBytesForCurrentThread();
         _tickStartTimestamp = Stopwatch.GetTimestamp();
     }
@@ -212,7 +215,8 @@ public sealed class SimulationProfiler : ISimulationProfiler
 
         int at = _slowTicks.FindIndex(slow => slow.Ms < ms);
         double pauseMs = GC.GetTotalPauseDuration().TotalMilliseconds - _tickStartPauseMs;
-        _slowTicks.Insert(at < 0 ? _slowTicks.Count : at, new SlowTick(tick, ms, sections, allocated, GC.CollectionCount(0) - _tickStartCollections, pauseMs));
+        double compileMs = (JitInfo.GetCompilationTime(currentThread: true) - _tickStartCompileTime).TotalMilliseconds;
+        _slowTicks.Insert(at < 0 ? _slowTicks.Count : at, new SlowTick(tick, ms, sections, allocated, GC.CollectionCount(0) - _tickStartCollections, pauseMs, compileMs));
         if (_slowTicks.Count > SlowTickCount)
         {
             _slowTicks.RemoveAt(SlowTickCount);
