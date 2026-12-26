@@ -40,6 +40,8 @@ public static class StatusText
             UnitActivityKind.WaitingToHaul => subject != null ? $"Hauls for the {subject}, nothing to carry now" : "Waiting for something to haul",
             UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
+            UnitActivityKind.PullingCart => "Pulling a Cart",
+            UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",

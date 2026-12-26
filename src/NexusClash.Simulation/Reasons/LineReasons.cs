@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Immutable;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Reasons;
+
+/// <summary>What keeps the Carts of a line from bringing a Good from one Depot's circle into another's, down to the crossing where they stand.</summary>
+internal static class LineReasons
+{
+    /// <summary>A Cart that stood for less says nothing about its road: it waits its turn.</summary>
+    private const int JamTicks = 10 * TickRate.TicksPerSecond;
+
+    /// <summary>How many Carts one behind the other it looks past for the crossing they wait for.</summary>
+    private const int LongestQueue = 100;
+
+    /// <summary>What a Cart with the Good on it says goes before what haulers have in hand or what lies elsewhere.</summary>
+    public static ImmutableArray<ReasonRule> UnderWay { get; } = [new(QuestionKind.Lacks, OnACart)];
+
+    public static ImmutableArray<ReasonRule> Rules { get; } = [new(QuestionKind.NotCarried, ByLine)];
+
+    private static Answer? OnACart(ReasonSearch search, Question question)
+    {
+        if (search.Match.Fleet is not CartFleet fleet || CircleReasons.DepotOf(search, question.At) is not BuildingStores depot || depot.Building == question.At)
+        {
+            return null;
+        }
+
+        BuildingStores taker = search.Stores.At(question.At)!;
+        int good = search.Stores.IndexOf(question.Good!.Value);
+        if ((taker.Site ?? taker.InTray)?.Coming(good) > 0 || depot.Depot!.Fetchable(good) > 0)
+        {
+            return null;
+        }
+
+        (int carts, Answer? trouble) = MostOf(search, fleet, cart => cart.Side == search.Side && cart.Load?.Good == question.Good && cart.Goal == depot.Building);
+        return carts == 0 ? null : trouble ?? Comes(depot.Building, question.Good);
+    }
+
+    /// <summary>
+    /// How many Carts <paramref name="isMeant"/> picks, and what holds most of them up; null while at least half of them get on.
+    /// In a jam there is always one that moves just now.
+    /// </summary>
+    private static (int Carts, Answer? Trouble) MostOf(ReasonSearch search, CartFleet fleet, Func<CartState, bool> isMeant)
+    {
+        (int carts, int held) = (0, 0);
+        Answer? first = null;
+        foreach (CartState cart in fleet.Carts)
+        {
+            if (isMeant(cart))
+            {
+                carts++;
+                Answer? trouble = TroubleOf(search, fleet, cart);
+                held += trouble == null ? 0 : 1;
+                first ??= trouble;
+            }
+        }
+
+        return (carts, held * 2 > carts ? first : null);
+    }
+
+    /// <summary>A line carries it between the two circles: why does none of its Carts bring any?</summary>
+    private static Answer? ByLine(ReasonSearch search, Question question)
+    {
+        if (search.Match.Fleet is not CartFleet fleet
+            || CircleReasons.DepotOf(search, question.From) is not BuildingStores from || CircleReasons.DepotOf(search, question.At) is not BuildingStores to
+            || from == to || LineBetween(search, fleet, from.Building, to.Building, question.Good!.Value) is not CartLine line)
+        {
+            return null;
+        }
+
+        ReasonStep ends = new(ReasonKind.CartComes, from.Building) { Other = to.Building, Good = question.Good };
+        int good = search.Stores.IndexOf(question.Good.Value);
+        int lies = search.Stores.FetchableAt(from.Building, question.Good.Value);
+        if (fleet.CountOn(line) == 0)
+        {
+            return new Answer(ends with { Kind = ReasonKind.LineWithoutCarts, Good = null }) { Helps = [MoreCarts(search, fleet, line)] };
+        }
+
+        if (search.Stores.RoomAt(to.Building, question.Good.Value) <= 0 && to.Depot is GoodsStore full)
+        {
+            return WorkshopReasons.WasteUnwanted(search, question with { At = to.Building })
+                ?? new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
+        }
+
+        return MostOf(search, fleet, cart => cart.Line == line.Id).Trouble
+            ?? (from.KeepOf(good) is > 0 and int keep && lies > 0 && lies <= keep
+                ? new Answer(ends with { Kind = ReasonKind.KeepReached, Amount = keep }) { Helps = [MatchOrder.SetKeep(search.Side, from.Building, question.Good.Value, 0)] }
+                : lies == 0 && from.Building != question.From
+                ? new Answer(ends with { Kind = ReasonKind.GoesByLine }, question with { At = from.Building })
+                : Comes(from.Building, question.Good));
+    }
+
+    private static Answer Comes(EntityId at, DefinitionId? good) => new(new ReasonStep(ReasonKind.CartComes, at) { Good = good }, Weight: StandstillWeight.Passing);
+
+    private static CartLine? LineBetween(ReasonSearch search, CartFleet fleet, EntityId from, EntityId to, DefinitionId good)
+    {
+        foreach (CartLine line in fleet.Lines)
+        {
+            if (line.Side == search.Side && line.EndFor(good) == to && line.OtherEnd(to) == from)
+            {
+                return line;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Asks for the line's first Cart, or has one made when none is free for it.</summary>
+    private static MatchOrder? MoreCarts(ReasonSearch search, CartFleet fleet, CartLine line)
+    {
+        if (line.Wanted == 0)
+        {
+            return MatchOrder.ForBuilding(MatchOrderKind.SetLineCarts, search.Side, line.Id, 1);
+        }
+
+        foreach ((EntityId id, CartYardState yard) in fleet.Yards)
+        {
+            if (yard.Wanted == 0 && search.BuildingAt(id) is BuildingState { IsUnderConstruction: false } building && building.Side == search.Side
+                && fleet.CountOf(search.Side, search.Match.OwnerOfBuilding) < fleet.Rules.MaxPerSide)
+            {
+                return MatchOrder.ForBuilding(MatchOrderKind.SetCartQueue, search.Side, id, 1);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>What holds <paramref name="cart"/> up; null while it does what it should.</summary>
+    private static Answer? TroubleOf(ReasonSearch search, CartFleet fleet, CartState cart)
+    {
+        if (!cart.CanDrive)
+        {
+            return WhyStuck(search, cart, isInTheWay: false);
+        }
+
+        if (cart.HasNoWay)
+        {
+            return new Answer(new ReasonStep(ReasonKind.CartFindsNoRoad, EntityId.None) { Place = cart.Position });
+        }
+
+        if (cart.Waited < JamTicks)
+        {
+            return null;
+        }
+
+        CartState first = cart;
+        for (int i = 0; i < LongestQueue && first.WaitsAt < 0 && fleet.Find(first.Behind) is CartState ahead; i++)
+        {
+            first = ahead;
+        }
+
+        return first.IsStuck ? WhyStuck(search, first, isInTheWay: true)
+            : fleet.Find(first.Behind) is { IsStuck: true } blocker ? WhyStuck(search, blocker, isInTheWay: true)
+            : first.WaitsAt >= 0 ? new Answer(NameOf(search, search.Match.Roads!.CenterOf(first.WaitsAt)))
+            : null;
+    }
+
+    /// <summary>A crossing has no name of its own: it is the one by the nearest building of the Side.</summary>
+    private static ReasonStep NameOf(ReasonSearch search, Vector3 crossing)
+    {
+        EntityId nearest = EntityId.None;
+        float closest = float.PositiveInfinity;
+        foreach (BuildingState building in search.Match.Buildings)
+        {
+            float distance = Movement.UnitMover.FlatDistance(building.Position, crossing);
+            if (building.Side == search.Side && building.IsAlive && distance < closest)
+            {
+                (nearest, closest) = (building.Id, distance);
+            }
+        }
+
+        return new ReasonStep(ReasonKind.CrossingJammed, EntityId.None) { Other = nearest, Place = crossing };
+    }
+
+    private static Answer? WhyStuck(ReasonSearch search, CartState cart, bool isInTheWay)
+    {
+        // One of an enemy's has nothing to say about why it stands there.
+        ReasonStep step = new(cart.IsBroken ? isInTheWay ? ReasonKind.CartInTheWay : ReasonKind.CartBroken : ReasonKind.CartWithoutPuller, EntityId.None) { Place = cart.Position };
+        if (cart.Side != search.Side)
+        {
+            return new Answer(step with { Kind = ReasonKind.CartInTheWay });
+        }
+
+        if (cart.IsBroken)
+        {
+            return new Answer(step, Weight: search.Match.YardToMendAt(cart) == null ? StandstillWeight.Stuck : StandstillWeight.Mild);
+        }
+
+        if (!cart.Puller.IsNone)
+        {
+            return null;
+        }
+
+        EntityId worker = search.NearestIdle(cart.Position, ReasonSearch.IsWorker);
+        return new Answer(step) { Helps = [worker.IsNone ? null : MatchOrder.ForUnits(MatchOrderKind.PullCart, search.Side, [worker], cart.Id)] };
+    }
+}

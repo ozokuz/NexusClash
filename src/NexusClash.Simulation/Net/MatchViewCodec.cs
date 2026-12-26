@@ -66,6 +66,7 @@ public static partial class MatchViewCodec
         WriteBuyouts(writer, view.Buyouts);
         WriteFences(writer, view.Fences);
         WriteRoads(writer, view.Roads);
+        WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
     }
 
@@ -120,6 +121,7 @@ public static partial class MatchViewCodec
             Buyouts = ReadBuyouts(reader),
             Fences = ReadFences(reader),
             Roads = ReadRoads(reader),
+            Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
         };
     }

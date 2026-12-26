@@ -64,6 +64,9 @@ public sealed record StoreView(StoreRole Role, GoodAmounts Held, GoodAmounts Lim
 {
     /// <summary>What somebody has reserved room for and brings; empty for another Team's building.</summary>
     public GoodAmounts Coming { get; init; } = [];
+
+    /// <summary>How much of each Good its Side has a Depot keep: Carts take only what is over it. Empty for another Team's building.</summary>
+    public GoodAmounts Keeps { get; init; } = [];
 }
 
 /// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
@@ -118,6 +121,9 @@ public sealed record BuildingDetail(
 
     /// <summary>Its shift and its Tools; null for one that has neither, and in a mode without them.</summary>
     public WorkshopView? Workshop { get; init; }
+
+    /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
+    public CartYardView? CartYard { get; init; }
 
     /// <summary>Why it stands still, down to what can be done about it; null while it works or has nothing to do, and in a mode with a Stockpile.</summary>
     public Standstill? Standstill { get; init; }

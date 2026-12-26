@@ -21,7 +21,7 @@ public sealed partial class BuildBarView
 
     private static TooltipContent RoadTooltip(DefinitionId tool, GoodAmounts? available, MatchController? match)
     {
-        if (match == null || RoadTools.ShownAs(tool, match.Config.Roads) is not RoadToolDefinition shown)
+        if (match == null || RoadTools.ShownAs(tool, match.Config) is not RoadToolDefinition shown)
         {
             return new TooltipContent();
         }

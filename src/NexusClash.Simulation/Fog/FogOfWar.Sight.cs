@@ -53,6 +53,10 @@ public sealed partial class FogOfWar
             center = unit.Position;
             body = unit;
         }
+        else if (_match.Fleet?.Find(target) is Carts.CartState cart)
+        {
+            return !Enabled || AreAllies(cart.Side, viewer) || IsVisible(viewer, cart.Position);
+        }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
             if (!Enabled || AreAllies(building.Side, viewer))

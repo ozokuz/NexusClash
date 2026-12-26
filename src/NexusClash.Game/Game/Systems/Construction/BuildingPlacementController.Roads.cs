@@ -65,7 +65,7 @@ public sealed partial class BuildingPlacementController
     private void BeginRoad(Simulation.Definitions.DefinitionId tool)
     {
         MatchController? match = ActiveMatch;
-        if (match?.Config.Roads == null || match.HasMatchEnded || match.IsSpectating)
+        if (match == null || !RoadTools.Of(match.Config).Contains(tool) || match.HasMatchEnded || match.IsSpectating)
         {
             return;
         }
@@ -88,11 +88,13 @@ public sealed partial class BuildingPlacementController
     {
         _isRoadTool = false;
         _roadStart = null;
+        PutCartToolDown();
         HideRoad();
     }
 
     private void HideRoad()
     {
+        HideLine();
         if (!_isRoadShown)
         {
             return;
@@ -105,7 +107,14 @@ public sealed partial class BuildingPlacementController
         RoadViews.FindFor(ActiveMatch)?.ShowDraft(null, []);
     }
 
-    private void StartRoad() => _roadStart = _hasGroundPoint ? _roadEnd : null;
+    private void StartRoad()
+    {
+        _roadStart = _hasGroundPoint ? _roadEnd : null;
+        if (RoadTools.IsForCarts(_activeBuildingType))
+        {
+            StartCartTool();
+        }
+    }
 
     private void TurnRoad()
     {
@@ -130,6 +139,14 @@ public sealed partial class BuildingPlacementController
         if (!_hasGroundPoint)
         {
             HideRoad();
+            return;
+        }
+
+        if (RoadTools.IsForCarts(_activeBuildingType))
+        {
+            _roadEnd = (x, z);
+            _isRoadShown = true;
+            MoveCartTool(match, view, views);
             return;
         }
 
@@ -189,6 +206,12 @@ public sealed partial class BuildingPlacementController
         _roadStart = null;
         if (from is not (int, int) start || ActiveMatch is not MatchController match || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
         {
+            return;
+        }
+
+        if (RoadTools.IsForCarts(_activeBuildingType))
+        {
+            FinishCartTool(match, screenPos);
             return;
         }
 

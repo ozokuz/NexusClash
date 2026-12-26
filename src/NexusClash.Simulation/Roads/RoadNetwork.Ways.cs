@@ -57,13 +57,13 @@ public sealed partial class RoadNetwork
     /// The quickest way for a Cart over roads and Rail-beds from any of <paramref name="from"/> to any of <paramref name="to"/>, cell by cell
     /// into <paramref name="route"/>; false when there is none. It goes straight on over crossings.
     /// </summary>
-    public bool TryFindRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route)
+    public bool TryFindRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route, int avoid = -1)
     {
         ArgumentNullException.ThrowIfNull(from);
         ArgumentNullException.ThrowIfNull(to);
         ArgumentNullException.ThrowIfNull(route);
         route.Clear();
-        return Count > 0 && _search.TryFindCartRoute(from, to, route);
+        return Count > 0 && _search.TryFindCartRoute(from, to, route, avoid);
     }
 
     /// <summary>

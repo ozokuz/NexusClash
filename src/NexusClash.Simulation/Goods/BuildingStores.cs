@@ -13,6 +13,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     private bool _isStation;
     private int _haulers;
     private long _unreachableUntil;
+    private int[]? _keeps;
 
     public EntityId Building => _building;
     public SideId Side => _side;
@@ -27,6 +28,11 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
 
     /// <summary>The tick from which haulers try it again after one found no way to it.</summary>
     public long UnreachableUntil { get => _unreachableUntil; set => _unreachableUntil = value; }
+
+    /// <summary>How much of a Good, by its position in the match's list, its Side wants to stay in the <see cref="Depot"/>: Carts take only what is over it.</summary>
+    public int KeepOf(int good) => _keeps?[good] ?? 0;
+
+    public void SetKeep(int good, int amount, int goodCount) => (_keeps ??= new int[goodCount])[good] = amount;
 
     public GoodsStore? InTray { get; set; }
     public GoodsStore? OutTray { get; set; }
@@ -61,11 +67,23 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         walker.Walk(ref _isStation);
         walker.Walk(ref _haulers);
         walker.Walk(ref _unreachableUntil);
+        WalkKeeps(walker, goodCount);
         InTray = Walk(walker, InTray, StoreRole.InTray, goodCount);
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
         Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
         Site = Walk(walker, Site, StoreRole.Site, goodCount);
         Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
+    }
+
+    private void WalkKeeps(IStateWalker walker, int goodCount)
+    {
+        bool keeps = _keeps != null;
+        walker.Walk(ref keeps);
+        _keeps = !keeps ? null : walker.IsReading ? new int[goodCount] : _keeps;
+        for (int good = 0; _keeps != null && good < goodCount; good++)
+        {
+            walker.Walk(ref _keeps[good]);
+        }
     }
 
     private static GoodsStore? Walk(IStateWalker walker, GoodsStore? store, StoreRole role, int goodCount)

@@ -220,6 +220,22 @@ public static class MatchStaging
         match.RedrawStaged();
     }
 
+    /// <summary>Draws a line for <paramref name="side"/> with room for <paramref name="carts"/> Carts, in a Match mode with Carts.</summary>
+    public static EntityId AddLine(MatchController match, SideId side, EntityId from, EntityId to, DefinitionId good, DefinitionId? back, int carts)
+    {
+        EntityId added = SimulationOf(match).AddLine(side, from, to, good, back, carts);
+        match.RedrawStaged();
+        return added;
+    }
+
+    /// <summary>Stands a Cart of <paramref name="side"/> in the yard of <paramref name="building"/>.</summary>
+    public static EntityId AddCart(MatchController match, SideId side, EntityId building)
+    {
+        EntityId added = SimulationOf(match).AddCart(side, building);
+        match.RedrawStaged();
+        return added;
+    }
+
     /// <summary>Gives each entity's owner a debug destroy order for it through the match's order path, and runs the one tick they apply in.</summary>
     private static bool DestroyByOwners(MatchController match, SimulationMatch simulation, IReadOnlyList<SideEntity> entities)
     {

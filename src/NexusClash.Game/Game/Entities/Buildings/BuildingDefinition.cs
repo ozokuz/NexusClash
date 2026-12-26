@@ -103,6 +103,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int DepotRoom { get; set; }
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell.</summary>
     [Export] public int HeapRoom { get; set; }
+    /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
+    [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
     [Export] public bool IsBrokersOffice { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
@@ -187,6 +189,7 @@ public sealed partial class BuildingDefinition : Resource
         StockpileRoom = StockpileRoom,
         DepotRoom = DepotRoom,
         HeapRoom = HeapRoom,
+        IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,

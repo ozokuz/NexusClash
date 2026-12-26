@@ -39,7 +39,8 @@ internal static class WorkshopReasons
         return new Answer(new ReasonStep(ReasonKind.CrewRests, building.Id) { Amount = (int)SimMath.Ceiling(TickRate.SecondsOf(least)) }, Weight: StandstillWeight.Mild);
     }
 
-    private static Answer? WasteUnwanted(ReasonSearch search, Question question) =>
+    /// <summary>The Depot takes no more waste, which is what somebody would bring there.</summary>
+    internal static Answer? WasteUnwanted(ReasonSearch search, Question question) =>
         search.Stores.At(question.At) is { Depot: not null } depot && question.Good is DefinitionId good && search.Match.Definitions.GetGood(good).IsWaste
             ? Refuses(search, depot, search.Stores.IndexOf(good), StandstillWeight.Stuck)
             : null;

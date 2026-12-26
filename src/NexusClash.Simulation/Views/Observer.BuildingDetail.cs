@@ -91,6 +91,7 @@ public static partial class Observer
             Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
             HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
             Workshop = WorkshopOf(match, building),
+            CartYard = CartYardOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
     }
@@ -112,7 +113,11 @@ public static partial class Observer
         {
             if (store != null)
             {
-                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0) { Coming = team ? stores.ComingTo(store) : [] });
+                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0)
+                {
+                    Coming = team ? stores.ComingTo(store) : [],
+                    Keeps = team && store.Role == StoreRole.Depot ? KeepsOf(stores, at) : [],
+                });
             }
         }
 

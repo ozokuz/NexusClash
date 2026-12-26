@@ -35,6 +35,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The roads one can build in it; null for a mode without any.</summary>
     [Export] public RoadsDefinition? Roads { get; set; }
 
+    /// <summary>The Carts that drive on them; null for a mode without any.</summary>
+    [Export] public CartsDefinition? Carts { get; set; }
+
     /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
     [Export] public PowerDefinition? Power { get; set; }
 
@@ -78,6 +81,7 @@ public sealed partial class MatchModeDefinition : Resource
         Logistics = Logistics,
         Stores = Stores?.ToRecord(),
         Roads = Roads?.ToRecord(),
+        Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
         Workshops = Workshops?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),

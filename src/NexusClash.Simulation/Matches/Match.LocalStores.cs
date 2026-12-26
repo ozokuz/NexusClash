@@ -58,9 +58,14 @@ public sealed partial class Match
             return;
         }
 
+        if (record.IsCartYard)
+        {
+            _fleet?.OpenYard(building.Id);
+        }
+
         LocalStoresRecord rules = Mode.Stores!;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0));
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null));
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && !hasInTray && !hasOutTray)
         {
@@ -112,6 +117,7 @@ public sealed partial class Match
         }
 
         DropFirstCall(building);
+        TakeCartsFrom(building.Id);
         GoodAmounts held = stores.Close(building.Id);
         if (building.IsDestroyed || building.IsUnderConstruction)
         {
@@ -149,6 +155,7 @@ public sealed partial class Match
                 limits.AddRange(Definitions.GetUnit(queue.Waiting[i]).BuildCost);
             }
 
+            limits.AddRange(CartYardNeeds(building.Id, batches));
             stores.SetLimits(inTray, [.. limits]);
         }
 
@@ -271,8 +278,8 @@ public sealed partial class Match
 
     /// <summary>
     /// The conservation check: what is wrong with the Goods of the match, or null when every one is accounted for. It counts what lies in
-    /// stores and what is in hands against the ledger, and what stores have reserved against the Hauls under way. Whatever else comes to
-    /// hold Goods between two stores (Carts, crates on the ground) has to be counted here too. Tests ask it after every tick.
+    /// stores, in hands and on Carts against the ledger, and what stores have reserved against the Hauls under way. Whatever else comes to
+    /// hold Goods between two stores (crates on the ground) has to be counted here too. Tests ask it after every tick.
     /// </summary>
     internal string? FindGoodsError()
     {
@@ -310,6 +317,14 @@ public sealed partial class Match
                 {
                     found[stores.IndexOf(carried.Good)] += carried.Amount;
                 }
+            }
+        }
+
+        foreach (Carts.CartState cart in _fleet?.Carts ?? [])
+        {
+            if (cart.Load is GoodAmount load)
+            {
+                found[stores.IndexOf(load.Good)] += load.Amount;
             }
         }
 

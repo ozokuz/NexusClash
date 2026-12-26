@@ -53,6 +53,9 @@ public sealed record MatchView(
     /// <summary>The roads the viewer's Team has seen, and what it has planned; null in a Match mode without roads.</summary>
     public RoadsView? Roads { get; init; }
 
+    /// <summary>The Carts the viewer sees, and its Team's lines; null in a Match mode without Carts.</summary>
+    public CartsView? Carts { get; init; }
+
     /// <summary>
     /// Roughly where smoke of a running Generator rises out of the Fog, on ground the viewer's Team has explored: not what stands there, how many, or whose.
     /// None for a spectator, and in a mode without power.
@@ -89,12 +92,18 @@ public sealed record MatchView(
         return pile != null;
     }
 
-    /// <summary>True when a Unit or building <paramref name="id"/> is in the view (seen or remembered).</summary>
-    public bool Contains(EntityId id) => TryGetUnit(id, out _) || TryGetBuilding(id, out _);
+    public bool TryGetCart(EntityId id, out CartView cart)
+    {
+        cart = (Carts == null ? null : Find(Carts.Carts, id, static c => c.Id))!;
+        return cart != null;
+    }
 
-    /// <summary>True when Unit or building <paramref name="id"/> is seen now (not only remembered).</summary>
+    /// <summary>True when a Unit, building or Cart <paramref name="id"/> is in the view (seen or remembered).</summary>
+    public bool Contains(EntityId id) => TryGetUnit(id, out _) || TryGetBuilding(id, out _) || TryGetCart(id, out _);
+
+    /// <summary>True when Unit, building or Cart <paramref name="id"/> is seen now (not only remembered).</summary>
     public bool Sees(EntityId id) =>
-        TryGetUnit(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
+        TryGetUnit(id, out _) || TryGetCart(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
 
     /// <summary>True while a cast of <paramref name="ability"/> sends what <paramref name="side"/> has out already to another point, whatever the cooldown (<see cref="DamageStorm.MoveSpeed"/>).</summary>
     public bool CanSendOn(SideId side, AbilityRecord ability) =>

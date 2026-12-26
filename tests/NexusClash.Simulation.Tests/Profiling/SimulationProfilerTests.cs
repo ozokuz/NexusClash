@@ -91,7 +91,7 @@ public sealed class SimulationProfilerTests
         double totalPercent = snapshot.Sections.Sum(section => section.PercentOfTotal);
         Assert.InRange(totalPercent, 0.0, 100.5);
 
-        // Only a mode where Goods lie in stores has haulers, and power too.
+        // Only a mode where Goods lie in stores has haulers, power and Carts.
         Match colony = TestColonies.Begin(haulers: null);
         SimulationProfiler colonyProfiler = new(ticks);
         colony.Profiler = colonyProfiler;
@@ -100,7 +100,7 @@ public sealed class SimulationProfilerTests
 
         foreach (SimulationProfileSection section in System.Enum.GetValues<SimulationProfileSection>())
         {
-            SimulationProfileSnapshot measured = section is SimulationProfileSection.Hauling or SimulationProfileSection.Power ? colonySnapshot : snapshot;
+            SimulationProfileSnapshot measured = section is SimulationProfileSection.Hauling or SimulationProfileSection.Power or SimulationProfileSection.Carts ? colonySnapshot : snapshot;
             SimulationSectionStats stats = measured.Sections.Single(s => s.Section == section);
             Assert.True(stats.CallCount > 0, $"Expected section {section} to be recorded.");
         }
