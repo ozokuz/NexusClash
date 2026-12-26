@@ -154,15 +154,8 @@ public sealed partial class Match
         {
             if (cart.Place == CartPlace.Road && cells.Any(cell => UnitMover.FlatDistance(cell, cart.Position) <= BuildGrid.CellSize))
             {
-                if (cart.Load is GoodAmount load)
-                {
-                    // What it swallows is gone, not spilled.
-                    NoteLostOnTheWay(cart, load.Amount, null);
-                    _stores!.Note(GoodsFlow.LostWithCart, [load]);
-                    cart.SetLoad(load.Good, 0);
-                }
-
-                LoseCart(_fleet!, cart);
+                // What it swallows is gone, not spilled.
+                SwallowCart(_fleet!, cart);
                 eaten++;
             }
         }

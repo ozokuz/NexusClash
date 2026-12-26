@@ -60,6 +60,7 @@ public static class TickEventCodec
         OutOfAir = 97,
         NetworkBurnedOut = 98,
         MapEventTurned = 120,
+        PeopleTurned = 144,
         GladeOpened = 122,
         GladeAnswered = 123,
         GladeBlasted = 124,
@@ -289,6 +290,10 @@ public static class TickEventCodec
                 writer.Write(closed.Paid.Hundredths);
                 writer.Write(closed.Share.Hundredths);
                 break;
+            case PeopleTurned people:
+                writer.Write(people.People);
+                writer.Write((int)people.News);
+                break;
             case MapEventTurned turned:
                 writer.Write(turned.Event);
                 writer.Write(turned.IsOver);
@@ -386,6 +391,7 @@ public static class TickEventCodec
             Kind.AuctionOpened => new AuctionOpened(tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId()),
             Kind.AuctionClosed => new AuctionClosed(
                 tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId(), new Economy.Credits(reader.ReadInt64()), new Economy.Credits(reader.ReadInt64())),
+            Kind.PeopleTurned => new PeopleTurned(tick, side, position, reader.ReadDefinitionId(), (PeopleNews)reader.ReadInt32()),
             Kind.MapEventTurned => new MapEventTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
@@ -450,6 +456,7 @@ public static class TickEventCodec
         AuctionOpened => Kind.AuctionOpened,
         AuctionClosed => Kind.AuctionClosed,
         MapEventTurned => Kind.MapEventTurned,
+        PeopleTurned => Kind.PeopleTurned,
         GladeOpened => Kind.GladeOpened,
         GladeAnswered => Kind.GladeAnswered,
         GladeBlasted => Kind.GladeBlasted,

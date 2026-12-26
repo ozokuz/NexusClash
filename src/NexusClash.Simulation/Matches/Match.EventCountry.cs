@@ -4,6 +4,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -13,8 +14,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>The event whose contest or effects run right now: what it asks of the match is about its own places and people. Null between those.</summary>
-    private MapEventRun? _hosted;
+    /// <summary>The event or people whose rules run right now: what it asks of the match is about its own places and people. Null between those.</summary>
+    private EventSite? _hosted;
 
     /// <summary>How many other events come before one that nobody answered comes again.</summary>
     private const int EventsBetweenReturns = 2;
@@ -23,16 +24,16 @@ public sealed partial class Match
     public int RenownOf(SideId side) => _long?.Renown[(int)side] ?? 0;
 
     /// <summary>What <paramref name="ask"/> says while the match answers for <paramref name="run"/>.</summary>
-    private T Hosted<T>(MapEventRun run, System.Func<T> ask)
+    private T Hosted<T>(EventSite run, System.Func<T> ask)
     {
-        MapEventRun? before = _hosted;
+        EventSite? before = _hosted;
         _hosted = run;
         T answer = ask();
         _hosted = before;
         return answer;
     }
 
-    private void Hosted(MapEventRun run, System.Action act) => Hosted(run, () =>
+    private void Hosted(EventSite run, System.Action act) => Hosted(run, () =>
     {
         act();
         return true;
@@ -44,7 +45,7 @@ public sealed partial class Match
     {
         if (_long != null)
         {
-            _long.Renown[(int)side] += renown;
+            AddRenown(side, renown);
             NoteGain(side, renown: renown);
         }
     }
@@ -128,6 +129,17 @@ public sealed partial class Match
             if (errand.Load is GoodAmount load)
             {
                 yield return load;
+            }
+        }
+
+        foreach (PeopleState people in _peoples)
+        {
+            foreach (Lighter lighter in people.Lighters)
+            {
+                if (lighter.Load is GoodAmount load)
+                {
+                    yield return load;
+                }
             }
         }
     }

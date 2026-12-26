@@ -276,3 +276,26 @@ public sealed record OfferEnded(long Tick, SideId Side, Vector3 Position, Entity
 /// <param name="By">Whose doing that was; null for nobody's.</param>
 public sealed record DealEnded(long Tick, SideId Side, Vector3 Position, EntityId Deal, SideId Other, Offers.DealEnd End, SideId? By)
     : TickEvent(Tick, Side, Position);
+
+/// <summary>What everybody hears of a neutral people. Sent and saved: append only.</summary>
+public enum PeopleNews
+{
+    /// <summary>The Side flies its flag from now on.</summary>
+    FlagRaised = 0,
+
+    /// <summary>The Side doesn't any more.</summary>
+    FlagLowered = 1,
+
+    /// <summary>It bears the Side a grudge.</summary>
+    Grudge = 2,
+
+    /// <summary>The Side attacked it.</summary>
+    Attacked = 3,
+
+    /// <summary>Its river came back.</summary>
+    RiverBack = 4,
+}
+
+/// <summary>Something happened between neutral people <paramref name="People"/> and a Side, or to that people alone.</summary>
+public sealed record PeopleTurned(long Tick, SideId Side, Vector3 Position, DefinitionId People, PeopleNews News)
+    : TickEvent(Tick, Side, Position);

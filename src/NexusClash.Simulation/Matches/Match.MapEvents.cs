@@ -126,6 +126,7 @@ public sealed partial class Match
 
         TickDeliveries();
         TickEventCountry();
+        TickPeoples();
         if (_event is not MapEventRun run || _tick < run.CallAt)
         {
             return;
@@ -224,6 +225,7 @@ public sealed partial class Match
     /// <summary>The Workers of each of <paramref name="group"/>, which was just bought or is out, stop what they do for the open event, and its contest hears of it.</summary>
     private void LeaveMapEvent(List<SideId> group)
     {
+        LeavePeoples(group);
         foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
         {
             if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
@@ -357,7 +359,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="record"/> can be held at <paramref name="ground"/>: at the place of its own, or at any that isn't kept for one event only. Grounds of a match without a Map are for all.</summary>
     private bool IsFor(MapEventRecord record, ReservedPlace ground) =>
-        Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use && !EventRules.Catalogue.Any(other => other.Use == ground.Use));
+        !IsOfPeople(ground) && (Settings.Map == null || (record.Use is DefinitionId use ? ground.Use == use : ground.Use != EventRules!.ClosedRamp?.Use && !EventRules.Catalogue.Any(other => other.Use == ground.Use)));
 
     /// <summary>False for a place that only made sense for a Side that is out.</summary>
     private bool IsAlive(ReservedPlace ground) => ground.Sharing == PlaceSharing.Everyone || ground.For.All(side => !IsOutOfPlay(side));
@@ -424,6 +426,7 @@ public sealed partial class Match
         WalkEventSales(walker);
         WalkList<FetchErrand>(walker, _fetchErrands, errand => FetchErrand.Walk(walker, errand));
         WalkLongEvents(walker);
+        WalkPeoples(walker);
     }
 
     private MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)

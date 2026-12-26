@@ -111,6 +111,21 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        if (chosen.Events is { Peoples: PeoplesRecord peoples } withPeoples)
+        {
+            peoples = peoples with { Catalogue = [.. peoples.Catalogue.Where(each => each.Wishes.All(wish => wish.CanBeMet(reach.Goods)))] };
+            chosen = chosen with { Events = withPeoples with { Peoples = peoples.Catalogue.Count > 0 ? peoples : null } };
+            foreach (NeutralPeopleRecord each in peoples.Catalogue)
+            {
+                AddGoods(reach.Goods, each.Crates);
+                reach.AddBuilding(each.Settlement);
+                foreach (DefinitionId unit in each.UnitsNeeded)
+                {
+                    reach.AddUnit(unit);
+                }
+            }
+        }
+
         foreach (CharterRecord charter in chosen.Economy?.Land?.Charters ?? [])
         {
             AddGoods(reach.Goods, charter.Goods);

@@ -32,6 +32,9 @@ public sealed record MapEventSettings
     /// <summary>True when nobody hears of an event before its Call.</summary>
     public bool IsCallOnly { get; init; }
 
+    /// <summary>True when no neutral peoples live on the Map. Map and match are then as in a mode without any.</summary>
+    public bool HasNoPeoples { get; init; }
+
     /// <summary>True when a match can be played with these; what comes over LAN or from a file may not be.</summary>
     public bool IsSound => Enum.IsDefined(Pace) && Enum.IsDefined(Prizes);
 
@@ -66,6 +69,7 @@ public sealed record MapEventSettings
                     _ => events.Times,
                 },
                 IsCallOnly = IsCallOnly,
+                Peoples = HasNoPeoples ? null : events.Peoples,
                 Catalogue = [.. System.Linq.Enumerable.Select(events.Catalogue, each => each.WithPrize(prize))],
             },
         };

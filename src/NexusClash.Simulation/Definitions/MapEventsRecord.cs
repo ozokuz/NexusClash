@@ -84,6 +84,9 @@ public sealed record MapEventsRecord
     /// <summary>What events need where Goods lie somewhere and people fight; null in a mode with Stockpiles, which holds and walks none of it.</summary>
     public OpenCountryRecord? Open { get; init; }
 
+    /// <summary>The neutral peoples, which are the way to Renown beside events; null where there are none, or where a Host left them out.</summary>
+    public PeoplesRecord? Peoples { get; init; }
+
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 

@@ -137,6 +137,7 @@ public sealed partial class Match
             case WeatherPhase.Omen:
                 weather.Turn(WeatherPhase.Storm, TicksOf(WeatherPhase.Storm));
                 weather.MudTicks = MudTicksOf(weather);
+                BringRiversBack();
                 break;
             default:
                 EndCycle(weather);
@@ -168,6 +169,7 @@ public sealed partial class Match
 
         weather.Number++;
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
+        JudgePeoples();
     }
 
     internal Vector3 HqPlaceOf(SideId side)

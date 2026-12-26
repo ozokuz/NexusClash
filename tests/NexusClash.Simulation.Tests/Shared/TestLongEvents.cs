@@ -50,6 +50,7 @@ internal static class TestLongEvents
         UnitRecord person = all.GetUnit(new("auditor"));
         all = all.With(
             units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],
+            buildings: [.. all.Buildings, new BuildingRecord { Id = TestPeoples.Hut, MaxHp = 200, SightRange = 0f, WidthCells = 3, DepthCells = 3 }],
             modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = null } : mode)]);
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Match match = new(
@@ -62,7 +63,7 @@ internal static class TestLongEvents
                 MapSize = new Vector2(96f, 96f),
                 EventSeed = eventSeed,
             },
-            all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played),
+            TestDamage.WithAttackers(all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played)),
             TestMaps.FlatPathfinder(96, 96));
         for (int i = 0; i < sides.Length; i++)
         {

@@ -65,6 +65,9 @@ public sealed record MatchView(
     /// <summary>The Map events; null in a match without any.</summary>
     public MapEventsView? Events { get; init; }
 
+    /// <summary>The neutral peoples, in a fixed order; empty in a match without any.</summary>
+    public ValueList<PeopleView> Peoples { get; init; } = [];
+
     /// <summary>The Glades; null in a match without any.</summary>
     public GladesView? Glades { get; init; }
 

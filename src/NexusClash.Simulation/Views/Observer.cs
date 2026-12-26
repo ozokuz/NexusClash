@@ -240,6 +240,7 @@ public static partial class Observer
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
             Events = MapEventsOf(match, seat),
+            Peoples = PeoplesOf(match, seat),
             Glades = GladesOf(match, side),
         };
     }
@@ -366,6 +367,10 @@ public static partial class Observer
                         visible.Add(tickEvent);
                     }
 
+                    break;
+                case PeopleTurned:
+                    // What peoples think of whom is public.
+                    visible.Add(tickEvent);
                     break;
                 case MapEventTurned:
                     // The Call and the Close are for everybody. A Rumour is no event: who may hear it is up to MapEventsOf.

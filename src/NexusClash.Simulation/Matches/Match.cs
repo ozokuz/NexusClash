@@ -83,6 +83,7 @@ public sealed partial class Match
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
             OpenGlades(settings.Map);
+            OpenPeoples(settings.Map);
             StandExchange(settings.Map);
             ChooseLandings(settings.Map);
             PlanGladeCalls();
@@ -99,6 +100,7 @@ public sealed partial class Match
             SpawnOpeningUnits();
             SpawnStartingCarts();
             BuildOpeningPosts();
+            SendOutFolk();
         }
 
         // A view taken before the first tick shows what each Team sees from the start.

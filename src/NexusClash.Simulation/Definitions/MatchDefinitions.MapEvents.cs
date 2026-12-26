@@ -29,6 +29,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} have a number that makes no sense.");
         }
 
+        ValidatePeoples(mode, events);
         HashSet<DefinitionId> named = [];
         foreach (MapEventRecord each in events.Catalogue)
         {
@@ -66,6 +67,43 @@ public sealed partial class MatchDefinitions
             foreach (EventEffect effect in each.Unanswered)
             {
                 effect.RequireSane(name, mode);
+            }
+        }
+    }
+
+    private void ValidatePeoples(MatchModeRecord mode, MapEventsRecord events)
+    {
+        if (events.Peoples is not PeoplesRecord peoples)
+        {
+            return;
+        }
+
+        RequireSane(peoples.IsSane && events.Open != null && events.Grounds.All(grounds => grounds.Use != peoples.Places.Use), $"The peoples of Match mode \"{mode.Id}\"");
+        HashSet<DefinitionId> named = [];
+        foreach (NeutralPeopleRecord each in peoples.Catalogue)
+        {
+            string name = $"People \"{each.Id}\"";
+            RequireSane(named.Add(each.Id) && each.Wishes.Count > 0 && each.FolkCount >= 0 && each.River is not { IsSane: false }, name);
+            RequireGoods(each.Crates, name);
+            RequireBuilding(each.Settlement, name);
+            foreach (DefinitionId unit in each.UnitsNeeded)
+            {
+                RequireSane(Units.Any(known => known.Id == unit && known.Hero == null), $"{name}, which sends out \"{unit}\",");
+            }
+
+            foreach (DefinitionId environment in each.Environments)
+            {
+                EnvironmentOrDefault(environment);
+            }
+
+            foreach (Peoples.PeopleWish wish in each.Wishes)
+            {
+                wish.RequireSane(name, mode, each);
+            }
+
+            foreach (Peoples.PeopleGift gift in each.Gifts)
+            {
+                gift.RequireSane(name, mode, each);
             }
         }
     }
