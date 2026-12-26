@@ -148,6 +148,14 @@ public sealed class MatchSetupModeTests
         setup.EconomyRows.SchemesRow.Toggle.InvokeClick();
         setup.EconomyRows.PatentsRow.Toggle.InvokeClick();
         setup.EconomyRows.ShocksRow.Toggle.InvokeClick();
+        setup.EconomyRows.EventsRow.Button.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(setup.IsConfirmOpen).IsTrue();
+        AssertThat(setup.MapEventsDialog.Deck.Select(card => card.NameLabel.Text)).Contains("The Long Barge");
+        setup.MapEventsDialog.PaceRow.Pick(1);
+        setup.MapEventsDialog.PrizesRow.Pick(2);
+        setup.MapEventsDialog.WarningRow.Pick(1);
+        setup.DismissConfirm();
+        AssertThat(setup.MapEventsDialog.IsOpen).IsFalse();
         EconomyRecord usual = MatchConfig.FindMode(shortEconomy)!.ToRecord().Economy!;
 
         CloseTitle();
@@ -162,7 +170,11 @@ public sealed class MatchSetupModeTests
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
         var config = MatchConfig.FromRules(rules);
         received.ApplyTo(config, rules);
-        EconomyRecord played = config.BuildMatchDefinitions().ModeOrDefault(shortEconomy).Economy!;
+        MatchModeRecord mode = config.BuildMatchDefinitions().ModeOrDefault(shortEconomy);
+        AssertThat(mode.Events!.Times).IsEqual(mode.Events.RareTimes);
+        AssertThat(mode.Events.IsCallOnly).IsTrue();
+        AssertThat(received.Economy.Events.Prizes).IsEqual(EventPrizes.Large);
+        EconomyRecord played = mode.Economy!;
         AssertThat(played.Buyouts!.ClosingBellSeconds).IsLess(usual.Buyouts!.ClosingBellSeconds);
         AssertThat(played.OpeningCredits).IsLess(usual.OpeningCredits);
         AssertThat(played.Land).IsNull();

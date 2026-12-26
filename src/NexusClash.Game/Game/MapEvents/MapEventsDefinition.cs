@@ -13,7 +13,6 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>What a Map keeps free for the first landing of Traders, before the grounds; null in a mode without Traders.</summary>
     [Export] public PlaceSetDefinition? LandingRoom { get; set; }
 
-
     /// <summary>When the first Call comes, in seconds.</summary>
     [Export] public int FirstSeconds { get; set; }
 

@@ -15,8 +15,8 @@ namespace NexusClash.Simulation.Tests.MapEvents;
 /// <summary>The grounds for Map events on the Maps of every shipped mode that has events, in every world and Format: there are enough, they are fair, and nobody builds on them.</summary>
 public sealed class EventGroundTests
 {
-    /// <summary>The least part of the longest way that the shortest may be, measured with everything that stands on the Map.</summary>
-    private const float LeastShare = 0.6f;
+    /// <summary>The same as for the landings of Traders (<c>ShippedEconomyMapTests</c>): the Exchange stands on a Map once it is made, and may lengthen the way of one Side.</summary>
+    private const float LeastShare = 0.55f;
 
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 

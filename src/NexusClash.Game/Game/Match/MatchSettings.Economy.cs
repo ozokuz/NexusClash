@@ -13,6 +13,9 @@ public sealed partial record MatchSettings
     private const string SchemesKey = "schemes";
     private const string PatentsKey = "patents";
     private const string ShocksKey = "shocks";
+    private const string EventPaceKey = "event_pace";
+    private const string EventPrizesKey = "event_prizes";
+    private const string EventCallOnlyKey = "event_call_only";
 
     /// <summary>What the Host picked for a mode with an economy. Another mode leaves it alone, so that going there and back loses nothing.</summary>
     public EconomySettings Economy { get; init; } = new();
@@ -32,6 +35,9 @@ public sealed partial record MatchSettings
         file.SetValue(section, SchemesKey, economy.HasSchemes);
         file.SetValue(section, PatentsKey, economy.HasPatents);
         file.SetValue(section, ShocksKey, economy.HasShocks);
+        file.SetValue(section, EventPaceKey, (int)economy.Events.Pace);
+        file.SetValue(section, EventPrizesKey, (int)economy.Events.Prizes);
+        file.SetValue(section, EventCallOnlyKey, economy.Events.IsCallOnly);
     }
 
     /// <summary>Reads what <see cref="WriteEconomy"/> saved; as in the mode where there is nothing, or a number no match can have.</summary>
@@ -46,6 +52,12 @@ public sealed partial record MatchSettings
             HasSchemes = ReadBool(file, section, SchemesKey, true),
             HasPatents = ReadBool(file, section, PatentsKey, true),
             HasShocks = ReadBool(file, section, ShocksKey, true),
+            Events = new MapEventSettings
+            {
+                Pace = (EventPace)(ReadOptional(file, section, EventPaceKey) ?? 0),
+                Prizes = (EventPrizes)(ReadOptional(file, section, EventPrizesKey) ?? 0),
+                IsCallOnly = ReadBool(file, section, EventCallOnlyKey, false),
+            },
         };
         return saved.IsSound ? saved : new EconomySettings();
     }

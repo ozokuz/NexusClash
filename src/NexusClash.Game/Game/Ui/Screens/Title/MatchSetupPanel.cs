@@ -111,8 +111,8 @@ public sealed partial class MatchSetupPanel : Panel
     public UiButton CancelButton => _cancelButton;
     /// <summary>The confirmation shown before an action that would drop the connected player or delete a preset.</summary>
     public ConfirmDialog Confirm => _confirmDialog;
-    /// <summary>True while the confirmation, the preset name dialog or the Faction picker is open.</summary>
-    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible || _factionPicker.IsOpen;
+    /// <summary>True while the confirmation, the preset name dialog, the Faction picker or the Map events are open.</summary>
+    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible || _factionPicker.IsOpen || _mapEventsDialog.IsOpen;
 
     public override void _Ready()
     {
@@ -123,6 +123,7 @@ public sealed partial class MatchSetupPanel : Panel
         _preview.Updated += RefreshMapStatus;
         _lanRoster.SeatChosen += OnGuestSeatChosen;
         ConnectPresetControls();
+        ConnectMapEvents();
     }
 
     /// <summary>
@@ -346,6 +347,7 @@ public sealed partial class MatchSetupPanel : Panel
         _confirmDialog.Visible = false;
         DismissPresetDialogs();
         CloseFactionPicker();
+        CloseMapEvents();
     }
 
     /// <summary>Closes the confirmation and carries out the confirmed action.</summary>
@@ -430,6 +432,7 @@ public sealed partial class MatchSetupPanel : Panel
         MatchModeDefinition? mode = MatchConfig.FindMode(Settings.Mode);
         _startingResourcesRow.Visible = mode is not { HidesStartingResources: true };
         _economyRows.Refresh(mode, Settings.Economy);
+        RefreshMapEvents(mode);
         _hiddenMapRow.Display(Settings.HiddenMap);
         _mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
@@ -466,6 +469,7 @@ public sealed partial class MatchSetupPanel : Panel
         _seedField.SetReadOnly(readOnly);
         _seedField.ClearHighlight();
         SetPresetControlsReadOnly(readOnly);
+        _mapEventsDialog.SetReadOnly(readOnly);
     }
 
     /// <summary>Shows why the Seats or Map can't be played, if they can't, and enables Start only when they can.</summary>
