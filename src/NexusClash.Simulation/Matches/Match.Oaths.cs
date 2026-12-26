@@ -266,6 +266,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> killed <paramref name="unit"/>.</summary>
     private void NoteDefeated(SideId? by, UnitState unit)
     {
+        NoteDeedBy(by, unit.Side, DeedKind.LoseUnitInFight);
         if (unit.IsCombatUnit && unit.Side != SideId.Neutral && Counting(by, OathTask.DefeatCombatUnits) is SideOaths state && !AreAllies(by!.Value, unit.Side))
         {
             state.Count++;

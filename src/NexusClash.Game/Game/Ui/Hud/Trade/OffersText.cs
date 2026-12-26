@@ -16,7 +16,7 @@ namespace NexusClash.Ui.Hud.Trade;
 /// <summary>The words for offers, deals and guests. A new kind of thing to offer adds its line to <see cref="Of(OfferItem, MatchGoods, int)"/>.</summary>
 public static class OffersText
 {
-    private const string NoPost = "Goods for Goods needs a Market Post of one of you. Without it you can only give something away";
+    private const string NoPost = "Goods for Goods needs a Market Post of one of you, or a rival's port that roads lead to. Without it you can only give something away";
 
     /// <summary>"30 Wood", or for more than one round "30 Wood, 5 times (150)".</summary>
     public static string Of(OfferItem item, MatchGoods goods, int times = 1)
@@ -40,10 +40,12 @@ public static class OffersText
 
     /// <summary>Whose Carts drive, and where to; empty for an offer without Goods.</summary>
     /// <param name="driver">Whose Carts drive; null when nobody has a Market Post for it.</param>
-    public static string Drives(OfferTerms terms, SideId? driver, SideId reader, SideId other)
+    /// <param name="port">Whose port both drive to; null for a trade without one.</param>
+    public static string Drives(OfferTerms terms, SideId? driver, SideId reader, SideId other, SideId? port = null)
     {
         bool isTrade = OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null;
         return OfferTerms.GoodOf(terms.Gives) == null && OfferTerms.GoodOf(terms.Asks) == null ? string.Empty
+            : isTrade && port is SideId host ? $"Your Carts and {SideNames.Of(other)}'s meet at {SideNames.Of(host)}'s port, where one piece in ten stays"
             : driver is not SideId by ? NoPost
             : (by == reader, isTrade) switch
             {
@@ -67,7 +69,7 @@ public static class OffersText
             { End: not null } => string.Empty,
             { IsDriver: false, Owed: > 0, Fetches: GoodAmount again } => $"set out {deal.Owed} {goods.GetDisplayName(again.Good)} again",
             { IsDriver: false, Stage: DealStage.SetsOut, Fetches: GoodAmount part } => $"set out {part.Amount} {goods.GetDisplayName(part.Good)}",
-            { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
+            { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } when deal.Brought < deal.Brings.Amount => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
             _ => string.Empty,
         };
         return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {(deal is { PromisedBy: not null, Rest: 0 } ? "before the Storm" : $"{ShockText.Clock(deal.SecondsLeft)} left")}";
@@ -82,6 +84,7 @@ public static class OffersText
         string owed = deal.Owed > 0 && deal.Fetches is GoodAmount again ? $"{host} out {deal.Owed} {goods.GetDisplayName(again.Good)} again" : string.Empty;
         string state = deal.Stage switch
         {
+            DealStage.Brings when deal.Port is SideId port => $"At {SideNames.Of(port)}'s port. {(deal.Brought < deal.Brings.Amount ? $"{carts} bring {goods.GetDisplayName(deal.Brings.Good)}: {deal.Brought}/{deal.Brings.Amount} there{OnTheWay(deal)}" : $"{SideNames.Of(deal.Other)}'s Carts aren't there yet")}",
             DealStage.SetsOut when deal.Fetches is GoodAmount part => $"{host} out {part.Amount} {goods.GetDisplayName(part.Good)} first",
             DealStage.Brings => $"{carts} bring {goods.GetDisplayName(deal.Brings.Good)}: {deal.Brought}/{deal.Brings.Amount} there{OnTheWay(deal)}",
             DealStage.Fetches when owed.Length > 0 => owed,

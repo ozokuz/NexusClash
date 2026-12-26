@@ -179,7 +179,7 @@ public sealed partial class Match
     /// </summary>
     private bool IsInBuildReach(UnitState worker, BuildingState site) =>
         IsWithinReach(worker, ClosestEdgePoint(site.Position, site.Footprint, worker.Position), InteractionReachOf(worker))
-        && !IsOnFootprint(worker, SiteArea.Of(site, 0f));
+        && !(site.IsSolid && IsOnFootprint(worker, SiteArea.Of(site, 0f)));
 
     /// <summary>The Good a Resource Station takes; false for any other building.</summary>
     internal bool TryGetStationGood(EntityId building, out DefinitionId good)

@@ -203,6 +203,11 @@ internal static class TestDamage
         }
 
         BuildingState building = match.GetBuilding(target);
+        if (match.Definitions.GetBuilding(building.Definition).KnowHow?.Roof != null)
+        {
+            return (building.Side, building.Position, 1.5f); // One stands under it.
+        }
+
         float half = MathF.Max(building.Footprint.X, building.Footprint.Y) * 0.5f;
         return (building.Side, building.Position, half + 1.5f);
     }

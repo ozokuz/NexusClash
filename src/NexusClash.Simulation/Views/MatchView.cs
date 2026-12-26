@@ -71,8 +71,20 @@ public sealed record MatchView(
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 
+    /// <summary>Those who lie wounded or are carried, as far as the viewer sees them; its own Team's always.</summary>
+    public ValueList<WoundedView> Wounded { get; init; } = [];
+
     /// <summary>The border of each Side that has marked one, in Seat order.</summary>
     public ValueList<BorderView> Borders { get; init; } = [];
+
+    /// <summary>The open ports the viewer's Team knows of, in the order they opened.</summary>
+    public ValueList<PortView> Ports { get; init; } = [];
+
+    /// <summary>What all vote on, and the law; null where nobody can call a vote.</summary>
+    public AssemblyView? Assembly { get; init; }
+
+    /// <summary>The ears the viewer's Side pays for, and those it has found in its own buildings, in the order they were bought.</summary>
+    public ValueList<EarView> Ears { get; init; } = [];
 
     /// <summary>The roads the viewer's Team has seen, and what it has planned; null in a Match mode without roads.</summary>
     public RoadsView? Roads { get; init; }

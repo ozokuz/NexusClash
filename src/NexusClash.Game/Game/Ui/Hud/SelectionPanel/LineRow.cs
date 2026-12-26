@@ -83,7 +83,7 @@ public sealed partial class LineRow : VBoxContainer
     private void ShowConvoy(LineView line, MatchController match)
     {
         ConvoyRecord? rules = match.Definitions?.ModeOrDefault(match.Config.Mode).Carts?.Convoy;
-        UiKit.SetActive(_convoyRow, rules != null && match.LockTextOf(line.Side, BuildRights.Convoy) == null);
+        UiKit.SetActive(_convoyRow, rules != null && match.LockTextOf(line.Side, BuildRights.Convoy, place: match.LastView?.TryGetBuilding(line.From, out BuildingView from) == true ? from.Position : null) == null);
         if (rules == null || !_convoyRow.Visible)
         {
             return;

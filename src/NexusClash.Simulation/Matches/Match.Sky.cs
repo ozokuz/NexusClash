@@ -86,10 +86,10 @@ public sealed partial class Match
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
             Hurt(unit, HurtCause.Storm);
-            unit.TakeDamage((int)((long)unit.MaxHp * sky.HitHarm * StormStrength / 10_000L));
+            unit.TakeDamage((int)((long)unit.MaxHp * sky.HitHarm * StormStrengthAt(building.Position) / 10_000L));
         }
 
-        HarmByStorm(building, (int)((long)building.MaxHp * sky.HitHarm * StormStrength / 10_000L));
+        HarmByStorm(building, (int)((long)building.MaxHp * sky.HitHarm * StormStrengthAt(building.Position) / 10_000L));
         if (building.IsAlive)
         {
             building.Conditions.Break();

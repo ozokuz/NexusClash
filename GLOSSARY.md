@@ -1444,7 +1444,7 @@ What Workers set beside a rock to blow it up for good. The rock leaves the Map, 
 _Avoid_: bomb, mine, dynamite
 
 **Standard Pattern**:
-How a **Side** builds more of a type that it has two of: for plain materials only, from a **kit** that one Worker puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
+How a **Side** builds more of a type that it has two of: for plain materials only, from a kit that one **Worker** puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
 _Avoid_: Blueprint, template, clone
 
 **Master's**:
@@ -1499,8 +1499,24 @@ _Avoid_: Diet, allowance
 Places for a **Storm** under a building that stands already. Whoever is in it gets meals from the stores of the Side, but nobody comes out before the Storm is over: the hatch is shut.
 _Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
 
+**Weather Engine**:
+A building with which a **Side** changes the next **Storm** for everybody: it brings the **Omen** on, holds the Storm back or makes it worse in one half of the **Map**.
+_Avoid_: Storm machine, weather control
+
+**Stormweed**:
+A plant that grows only while a **Storm** is on, out in the open, in a Stormweed Field. All of it is ripe when the Storm ends, lies in the field like **Goods** in an Out-tray, and rots there soon after. In a store it keeps. It is raw food, and fuel for a Generator.
+_Avoid_: Weed, storm crop, harvest (that is a Farm's)
+
+**Great Dome**:
+A roof of glass on posts over a piece of a colony. **Units**, roads and other buildings have the ground under it, and no **Storm** gets in while it has **Power** and its glass is whole.
+_Avoid_: Shield, bubble, **Shelter** (nobody goes into a dome)
+
+**Wounded**:
+A **Unit** at zero health that still lives for a minute where it fell, once its **Side** knows Stretcher Teams. Nobody can order it, shoot at it or see through its eyes. A **Worker** can carry it to a free bed, where Medicine makes it whole, or Parts if it is a Robot. It counts as lost only when its time is up. Heroes are never wounded.
+_Avoid_: Downed, unconscious, dead, hurt (that one still walks, and gets well by resting)
+
 **Catcher**:
-A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
+A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost. Lightning that a Storm Pole draws leaves no **Strange place**.
 _Avoid_: Collector, harvester, trap
 
 **Lee Wall**:
@@ -1524,12 +1540,28 @@ The line from each Border Stone of a **Side** to the next it placed. Everybody h
 _Avoid_: Frontier, wall, territory
 
 **Post**:
-The building that a fighter comes back to whenever it has nothing else to do, once a **Side** knows Standing Army: a **Road Gate**, a **Waystation** or a Front Depot. What it uses is brought there. Whoever has one eats for two and can't **Retrain**.
+The building that a fighter comes back to whenever it has nothing else to do, once a **Side** knows Standing Army: a **Road Gate**, a **Waystation** or a Front Depot. What it uses is brought there, and each stands at a spot of its own. Whoever has one eats for two and can't **Retrain**.
 _Avoid_: Garrison, station, guard duty
 
 **Levy**:
-All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Then they go back to the work they had.
+All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Those who shoot take their first shots from a store. Then they go back to the work they had, and what they didn't use goes back too.
 _Avoid_: Militia, draft, **Muster** (that is what a Hero does to a few)
+
+**Ear**:
+Somebody in a rival's building who tells a **Side** what lies, is made and is studied there, for as long as it pays. Whoever has the building searched finds the ear, and decides from then on what it hears.
+_Avoid_: Spy, agent, bug
+
+**Port**:
+A **Market Post** that its **Side** has opened for all, once it knows Free Port. Any two others can trade there, one piece in ten stays, and nobody does harm in its circle.
+_Avoid_: Harbour, neutral zone, market
+
+**Law**:
+What all **Sides** have voted for at an Assembly Table. It holds for everybody until the next **Storm**. Nobody is kept from breaking it, but everybody hears who did, and trusts them less.
+_Avoid_: Rule, decree, treaty
+
+**Colony**:
+A second **HQ** with a **Tier** and **Needs** of its own, once a **Side** knows Daughter Colony. What stands nearer to it than to the main HQ goes by its Tier, and one closed way of a **Fork** can be open there.
+_Avoid_: Outpost (that is a Tier), city, base
 
 **Hearsay**:
 What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. A **Paper** counts as one Side. Allies count, and what a Faction has for itself doesn't.

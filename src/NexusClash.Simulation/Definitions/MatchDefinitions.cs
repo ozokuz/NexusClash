@@ -146,6 +146,7 @@ public sealed partial class MatchDefinitions
     {
         AddGood(used, building.StationGood);
         AddGood(used, building.KnowHow?.Catcher?.Good);
+        AddGood(used, building.KnowHow?.Crop?.Good);
         AddGood(used, building.DeliveryGood);
         AddGood(used, building.RearmGood);
         AddGood(used, building.WeaponGood);

@@ -27,4 +27,7 @@ public enum BuildGroup
 
     /// <summary>What brings Goods on where no road or line does.</summary>
     Supply,
+
+    /// <summary>What keeps a Storm off, catches it or changes it.</summary>
+    Weather,
 }

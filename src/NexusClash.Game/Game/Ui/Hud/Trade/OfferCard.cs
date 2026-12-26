@@ -94,7 +94,7 @@ public sealed partial class OfferCard : PanelContainer
         int have = due is GoodAmount asked ? _match.LastView!.SideOf(side)?.Goods?[asked.Good] ?? 0 : 0;
         UiKit.SetText(_gives, OffersText.Of(card.Terms.Asks, goods, card.Terms.Times) + (card.Advance > 0 ? $", {card.Advance} of them at once" : string.Empty) + (due == null ? string.Empty : $". You have {have}"));
         _gives.ThemeTypeVariation = (due is GoodAmount part && have < (card.Advance > 0 ? card.Advance : part.Amount) ? UiTextStyle.SmallBoldBad : UiTextStyle.SmallBold).Variation;
-        string drives = card.From is SideId maker ? OffersText.Drives(card.Terms, card.Driver, side, maker) : string.Empty;
+        string drives = card.From is SideId maker ? OffersText.Drives(card.Terms, card.Driver, side, maker, card.Port) : string.Empty;
         UiKit.SetActive(_drives, drives.Length > 0);
         UiKit.SetText(_drives, drives);
         UiKit.SetActive(_risk, drives.Length > 0);

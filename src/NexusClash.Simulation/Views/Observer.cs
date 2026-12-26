@@ -228,6 +228,10 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Borders = BordersFor(match, side),
+            Ears = EarsFor(match, Mine),
+            Ports = PortsFor(match, side),
+            Assembly = AssemblyOf(match),
+            Wounded = WoundedFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Links = LinksFor(match, side),
@@ -308,7 +312,7 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained:
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained or EarNews:
                     // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
@@ -340,6 +344,13 @@ public static partial class Observer
                     }
 
                     break;
+                case CartTaken robbed:
+                    if (isTeam(robbed.Side) || isTeam(robbed.By) || Saw(robbed.Cart))
+                    {
+                        visible.Add(robbed);
+                    }
+
+                    break;
                 case DriveInDanger danger:
                     if (isTeam(danger.Side) || Saw(danger.Building))
                     {
@@ -349,6 +360,9 @@ public static partial class Observer
                     break;
                 case GroundStruck struck:
                     visible.Add(isTeam(struck.Side) ? struck : FromAfar(struck));
+                    break;
+                case LeverPulled pulled:
+                    visible.Add(isTeam(pulled.Side) || Saw(pulled.Engine) ? pulled : pulled with { Engine = EntityId.None });
                     break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))

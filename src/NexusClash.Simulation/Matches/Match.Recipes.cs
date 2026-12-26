@@ -19,7 +19,7 @@ public sealed partial class Match
     private void ChooseFirstRecipe(BuildingState building)
     {
         if (building.AutomaticFactory is AutomaticFactoryState cycle
-            && Definitions.FirstRecipeOf(building.Definition, Environment, recipe => CanRunAt(building, recipe) && MayMake(building.Side, recipe.Id).IsAllowed) is FactoryRecipeRecord first)
+            && Definitions.FirstRecipeOf(building.Definition, Environment, recipe => CanRunAt(building, recipe) && MayMake(building.Side, recipe.Id, place: building.Position).IsAllowed) is FactoryRecipeRecord first)
         {
             cycle.SwitchTo(first.Id, 0f);
         }

@@ -116,6 +116,11 @@ public sealed partial class Match
     /// <summary>The nearest visible enemy Unit that can be hit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
     private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
     {
+        if (IsInPort(from))
+        {
+            return null;
+        }
+
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
@@ -221,12 +226,17 @@ public sealed partial class Match
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
     /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
     /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. With combat off no Side's damage reaches another's, a Cranked building's explosion included.
-    /// False when the hit does nothing: because of that, because a Hero turned it away (<see cref="Riposte"/>), or because its target is in flight.
+    /// False when the hit does nothing: because of that, because a Hero turned it away (<see cref="Riposte"/>), because its target is in flight, or because one of them is in a port.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
     private bool DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
         if (Mode.IsCombatOff && !source.IsNone && (by ?? SideOf(source)) is SideId from && SideOf(target) != from)
+        {
+            return false;
+        }
+
+        if (IsKeptByPort(source, target))
         {
             return false;
         }
@@ -260,11 +270,19 @@ public sealed partial class Match
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
             Carts.CartState? pulled = _fleet?.CartOf(target);
-            if (DamageUnit(target, toHp))
+            if (DamageUnit(target, toHp, mayLieWounded: true))
             {
                 NotePullerKilled(attacker, pulled);
-                NoteDefeated(attacker, unit);
-                RewardDefeat(source, unit);
+                NoteHarmOnRoad(pulled == null ? null : attacker, unit.Side);
+                if (unit.IsWounded)
+                {
+                    unit.Hurt!.NoteDownedBy(attacker, source);
+                }
+                else
+                {
+                    NoteDefeated(attacker, unit);
+                    RewardDefeat(source, unit);
+                }
             }
             else if (!source.IsNone && toHp > 0)
             {

@@ -9,6 +9,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Ui.Hud.Shocks;
 using NexusClash.World.Environments;
 
@@ -50,7 +51,18 @@ public static class WeatherText
             lines.Add("Each Storm is stronger than the one before. A Weather Vane tells how strong the next one is, and when it comes.");
         }
 
+        if (weather.WorseHalves != MapHalves.None)
+        {
+            lines.Add($"A Weather Engine made it {weather.WorsePercent}% stronger in the {MinimapHalves.NamesOf(weather.WorseHalves, match)} of the Minimap.");
+        }
+
+        if (weather.IsHeldBack)
+        {
+            lines.Add("A Weather Engine held it back. Nobody can do that to it again.");
+        }
+
         lines.AddRange(weather.Coming.Select(coming => $"Storm {coming.Number}: {storm?.NameOf(coming.Number) ?? "Storm"}, strength {coming.Strength}%, wind to the {Compass(coming.WindYaw)}."));
+
         if (weather.IsMuddy)
         {
             lines.Add(storm?.Hazards.FirstOrDefault(hazard => hazard.MudText.Length > 0)?.MudText ?? "Dirt roads are slow.");
@@ -68,6 +80,14 @@ public static class WeatherText
 
     /// <summary>"north-east": where a wind with <paramref name="yaw"/> blows to on a Map with north on top.</summary>
     public static string Compass(float yaw) => _winds[Mathf.PosMod(Mathf.RoundToInt(yaw / Mathf.Tau * _winds.Length), _winds.Length)];
+
+    /// <summary>What a Weather Engine does: "holds the Storm back".</summary>
+    public static string Pulled(WeatherLever lever, MatchController match) => lever switch
+    {
+        WeatherLever.Now => "brings the Storm on: its Omen begins now",
+        WeatherLever.Back => "holds the Storm back",
+        _ => $"makes the Storm worse in the {MinimapHalves.NamesOf(lever.HalfOf(), match)} of the Minimap",
+    };
 
     /// <summary>True when the player's Units want a dry place, or for a Spectator those of any Side.</summary>
     private static bool IsWetHarmful(MatchController match) => match.ControlledSeat is SideId seat

@@ -9,8 +9,9 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/levy_pitchfork.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/pattern_kit.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Signs/master_sign.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/envoy_flag.tscn" id="10"]
 
-[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_rations", "_promise", "_post", "_levy", "_rationSteps", "_master", "_kit", "_kitSide")]
+[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_rations", "_promise", "_post", "_levy", "_colony", "_colonySide", "_rationSteps", "_master", "_kit", "_kitSide")]
 script = ExtResource("1")
 _swing = NodePath("Swing")
 _rush = NodePath("Rush")
@@ -18,6 +19,8 @@ _rations = NodePath("Rations")
 _promise = NodePath("Promise")
 _post = NodePath("Post")
 _levy = NodePath("Levy")
+_colony = NodePath("Colony")
+_colonySide = NodePath("Colony/Model/SideColor")
 _rationSteps = [NodePath("Rations/Short"), NodePath("Rations/Normal"), NodePath("Rations/Feast")]
 _master = NodePath("Master")
 _kit = NodePath("Kit")
@@ -40,6 +43,10 @@ visible = false
 
 [node name="Levy" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+visible = false
+
+[node name="Colony" parent="." instance=ExtResource("10")]
+transform = Transform3D(1.273, 0, -1.273, 0, 1.8, 0, 1.273, 0, 1.273, 0, 0, 0)
 visible = false
 
 [node name="Master" parent="." instance=ExtResource("9")]

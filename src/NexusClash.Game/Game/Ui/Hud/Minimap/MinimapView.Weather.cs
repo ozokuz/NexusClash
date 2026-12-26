@@ -1,10 +1,13 @@
+using System.Linq;
 using Godot;
 using NexusClash.App;
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Minimap;
 
-/// <summary>Where people were driven out of a Shelter into a Storm, which everybody sees for a while: a ring round the place, whether the viewer has ever been there or not.</summary>
+/// <summary>Where people were driven out of a Shelter into a Storm, which everybody sees for a while: a ring round the place, whether the viewer has ever been there or not. And where the next Storm is worse.</summary>
 public sealed partial class MinimapView
 {
     /// <summary>How long a ping shows, in seconds.</summary>
@@ -13,6 +16,8 @@ public sealed partial class MinimapView
     private const float PingRadius = 11f;
 
     private const float PingArrow = 20f;
+
+    private static readonly MapHalves[] _halves = [MapHalves.North, MapHalves.South, MapHalves.East, MapHalves.West];
 
     private Vector3 _pingAt;
     private Vector3? _pingHeading;
@@ -27,6 +32,17 @@ public sealed partial class MinimapView
         (_pingAt, _pingHeading) = (at, heading);
         _pingUntil = Time.GetTicksMsec() + (ulong)(PingSeconds * 1000f);
         QueueRedraw();
+    }
+
+    /// <summary>A shade over each half of the Map in which the next Storm is stronger than elsewhere.</summary>
+    private void DrawWorseHalves(Vector2 size, MatchView view)
+    {
+        foreach (MapHalves half in view.Weather is { WorseHalves: not MapHalves.None } weather ? _halves.Where(half => weather.WorseHalves.HasFlag(half)) : [])
+        {
+            Rect2 part = MinimapHalves.PartOf(half, UpHeadingDegrees);
+            Vector2 from = NormToLocal(part.Position, size);
+            DrawRect(new Rect2(from, NormToLocal(part.End, size) - from).Abs(), MapColor("worse_storm"));
+        }
     }
 
     private void DrawPing(Vector2 size)

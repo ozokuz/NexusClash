@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
@@ -38,11 +39,31 @@ public sealed class LevyTests
         Assert.NotNull(hurt.Gathering);
     }
 
+    /// <summary>Their shots are Goods like any others: they start without, take them from a store, and what is left goes back.</summary>
+    [Fact]
+    public void TheirShotsComeOutOfAStoreAndGoBackThere()
+    {
+        Match match = Begin("clankers");
+        DefinitionId shot = match.Definitions.GetUnit(match.BasicFighterOf(SideId.Cyan, match.GetUnit(TestColonies.WorkersOf(match)[0]).Definition)!.Value).Weapon!.Magazine!.Good;
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(shot, 40)]);
+        int before = match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, shot);
+        Assert.True(Call(match).Succeeded);
+        UnitState[] shooters = [.. match.Units.Where(unit => unit is { Side: SideId.Cyan, Muster: not null, Weapon.HasMagazine: true })];
+        Assert.NotEmpty(shooters);
+        Assert.All(shooters, unit => Assert.Equal(0, unit.Weapon!.Ammo));
+
+        Assert.True(TestMatches.RunUntil(match, () => shooters.Any(unit => unit.Weapon!.IsMagazineFull), 30f));
+        Assert.True(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, shot) < before);
+        TestMatches.RunTicks(match, (match.SecondsOfLevy(SideId.Cyan)!.Value + 1) * TickRate.TicksPerSecond);
+        Assert.Equal(before, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, shot));
+        Assert.Null(match.FindGoodsError());
+    }
+
     /// <summary>Whoever plays it, and whatever Faction comes, its Workers have something to fight as.</summary>
     [Fact]
     public void EveryFactionHasAFighterForItsWorkers()
     {
-        foreach (FactionRecord faction in Begin(null).Definitions.Factions)
+        foreach (FactionRecord faction in ShippedDefinitions.Create().Factions)
         {
             Match match = Begin(faction.Id.Value);
             foreach (EntityId worker in TestColonies.WorkersOf(match))

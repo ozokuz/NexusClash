@@ -268,7 +268,7 @@ public sealed partial class TradePanel : PanelContainer
     {
         SideId side = Side!.Value;
         return terms.Gives.Count + terms.Asks.Count == 0 ? "Pick what you give and what you want for it"
-            : OffersText.Drives(terms, offers.DriverOf(side, terms), side, partner.Side) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
+            : OffersText.Drives(terms, offers.DriverOf(side, terms), side, partner.Side, terms.IsPromise ? null : partner.Port) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
             : "The places are kept from the yes on, until the Storm is over";
     }
 

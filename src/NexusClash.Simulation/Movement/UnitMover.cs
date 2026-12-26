@@ -65,7 +65,7 @@ public sealed partial class UnitMover
 
     public float StoppingDistance => _stoppingDistance;
 
-    /// <summary>False once the Unit died: it no longer moves or takes moves.</summary>
+    /// <summary>False once the Unit fell: it no longer moves or takes moves.</summary>
     public bool NavigationEnabled => _navigationEnabled;
 
     /// <summary>True while moving along a path.</summary>
@@ -117,6 +117,9 @@ public sealed partial class UnitMover
         _navigationEnabled = false;
         Stop(match);
     }
+
+    /// <summary>The Unit didn't die after all: it can walk again once it is up.</summary>
+    internal void Enable() => _navigationEnabled = true;
 
     internal void ResetPriority(Match match)
     {

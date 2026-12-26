@@ -130,8 +130,8 @@ public sealed partial class Match
     /// <summary>True when it is hungry or has an empty Magazine: what it goes home for from anywhere.</summary>
     private bool NeedsSupply(UnitState unit) => IsOutOfMeals(unit) || unit.Weapon is { IsLoaded: false };
 
-    /// <summary>True for one that is Idle whether it recovers at an HQ or not, and that nothing keeps where it is.</summary>
-    private bool IsFreeToFetch(UnitState unit) => unit is { Muster: null, Neutral: null, Queue.Count: 0 } && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true })
+    /// <summary>True for one that is Idle whether it recovers at an HQ or not, and that nothing keeps where it is. Whoever is a fighter only for a while goes for shots alone, once it has none.</summary>
+    private bool IsFreeToFetch(UnitState unit) => unit is { Neutral: null, Queue.Count: 0 } and ({ Muster: null } or { Weapon.IsLoaded: false }) && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true })
         && IsStandingIdle(unit) && !HasCurrentOrder(unit);
 
     /// <summary>An Idle fighter goes to fill its Pack, and back to where it stood.</summary>

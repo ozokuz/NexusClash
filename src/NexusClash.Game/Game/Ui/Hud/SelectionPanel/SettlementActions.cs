@@ -8,6 +8,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Minimap;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -29,6 +30,7 @@ public static class SettlementActions
             AddFinds(actions, building, match);
             AddLevy(actions, building, match);
             AddPosts(actions, building, match);
+            AddLevers(actions, building, match);
         }
 
         return actions;
@@ -64,6 +66,28 @@ public static class SettlementActions
         {
             actions.Add(new BarAction("Relieve one", "One fighter less has its post here.", MatchOrder.ForUnits(MatchOrderKind.LeavePost, building.Side, [], building.Id)));
         }
+    }
+
+    private static void AddLevers(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        if (building.KnowHow?.Engine is not EngineView engine || match.LastView?.Weather is not WeatherView weather || match.Definitions?.GetBuilding(building.Definition).KnowHow?.Engine is not WeatherEngineRecord rule)
+        {
+            return;
+        }
+
+        string? closed = weather.Phase == WeatherPhase.Storm ? "The Storm is on" : engine.Pulled != null ? "One lever for each Storm: again after this one" : !engine.HasPower ? "It needs all its power" : null;
+        Add("Storm now", "Its Omen begins at once, all of it, for everybody.", WeatherLever.Now, weather.Phase == WeatherPhase.Omen ? "Only in the Calm" : null);
+        Add("Hold back", $"The Storm comes {KnowHowText.Clock(rule.DelaySeconds)} later for everybody. It works once for each Storm, whoever does it.", WeatherLever.Back, weather.IsHeldBack ? "It has been held back once" : null);
+        foreach ((WeatherLever lever, string name) in MinimapHalves.LeversFor(match))
+        {
+            Add($"Worse: {name}", $"The next Storm is {rule.WorsePercent}% stronger in the {name} half of your Minimap, for everybody there.", lever, null);
+        }
+
+        void Add(string text, string body, WeatherLever lever, string? warning) => actions.Add(new BarAction(text, $"{body} Everybody hears that it was you, and where this stands.", MatchOrder.PullLever(building.Side, building.Id, lever))
+        {
+            IsOn = engine.Pulled == lever,
+            Warning = closed ?? warning,
+        });
     }
 
     private static void AddCellar(List<BarAction> actions, BuildingView building, MatchController match)
@@ -102,7 +126,7 @@ public static class SettlementActions
     }
 
     /// <summary>"12 Stone and 4 Planks".</summary>
-    private static string Goods(GoodAmounts amounts, MatchController match) =>
+    internal static string Goods(GoodAmounts amounts, MatchController match) =>
         string.Join(" and ", amounts.Select(amount => $"{amount.Amount} {match.Config.Goods.GetDisplayName(amount.Good)}"));
 
     private static void AddRations(List<BarAction> actions, BuildingView building, MatchController match)

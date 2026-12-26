@@ -205,7 +205,7 @@ Survival is written for living Units. Those who don't eat read the same technolo
 | --- | --- | --- | --- |
 | Ration Cards | How much food each person gets | How full each battery is charged | How much upkeep is paid |
 | Stretcher Teams | Medicine heals the wounded | Parts repair the broken | Their own Good mends them |
-| Storm Harvest | A crop you can eat | A crop you burn in a Generator | A crop you sell |
+| Storm Harvest | A crop you can eat | A crop you burn in a Generator | A crop you trade to others |
 | Storm Cellars | A dry place | A dry place, which robots want even more | A dry place |
 
 ## Industry
@@ -301,7 +301,7 @@ She says it will be ready when it is ready.
 - **Instead of:** Standard Patterns
 - **Does:** name one workshop of each type as the **Master's**. It works at half speed, and one of its crew learns there for two minutes. Then every batch makes twice the pieces out of the same Goods.
 - **Breakthrough:** let one crew work in the same building for ten minutes without a break.
-- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them: when they die, or when the others work on without them for a minute. A new one starts from nothing. Where nobody works in a workshop, its machine learns instead.
+- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them: when they die, or when the others work on without them for a minute. A new one starts from nothing. Where nobody works in a workshop, its machine learns instead. Rivals can see whether a workshop is a Master's and whether the skill is there, but not how far it has come.
 
 ### Everburning Furnace
 
@@ -478,7 +478,7 @@ Free power from the sky, delivered all at once and to the wrong address.
 - **Instead of:** Lee Walls
 - **Does:** adds poles and basins that catch what the Storm brings: power from Lightning or from the Mineral Planet's Flares, and Water from rain. A full catcher holds no more and must be emptied by hand *during* the Storm: what is left in it when the Storm ends is lost. Whoever is sent out for it loses health like anybody in the open, but doesn't get Hurt by the Storm on that way. Each Storm is stronger than the one before, and so brings more. Nets for Crystal dust wait until a world has such winds.
 - **Breakthrough:** have a building of yours hit by the Storm and still standing when it ends.
-- **The choice:** you will want bad weather, and you will send people out in it. A pole also draws Lightning toward itself, and a full one still does, but then it hits what stands beside it. So place it well away from the Houses. A colony that hides can't use this.
+- **The choice:** you will want bad weather, and you will send people out in it. A pole also draws Lightning toward itself, and a full one still does, but then it hits what stands beside it. So place it well away from the Houses. What it draws leaves no scar for a Field Laboratory to study. A colony that hides can't use this.
 
 ### Lee Walls
 
@@ -502,8 +502,8 @@ Nobody is dead until we have looked properly.
 - **Tier:** III
 - **Needs:** Ration Cards, Field Camps
 - **Instead of:** None
-- **Does:** your Units don't die at zero health. They lie wounded for a short time, and a Worker can carry them to an Infirmary or a Camp. There they need Medicine and come back whole.
-- **Breakthrough:** lose ten Units in one fight.
+- **Does:** your Units don't die at zero health. They lie wounded for a minute, and a Worker can carry them, one at a time and slowly, to a free bed in an Infirmary, a Service Bay or a Field Camp, which has four for this. Time stands still for them on the way. There each needs one Medicine, or one Parts if it is a Robot, and comes back whole at once. Without it they lie there until some arrives. Only those who die for want of help count as lost. Heroes are left out.
+- **Breakthrough:** lose ten Units to enemies within a minute.
 - **The choice:** someone has to run into the fight with a stretcher and no weapon, and can fall there too. It costs Medicine that your sick people wanted. Skip it if your fighters are cheap. They know what you think of them anyway.
 
 ### Storm Harvest
@@ -515,8 +515,8 @@ It grows only when you can't go outside. The plant finds this funny.
 - **Tier:** III
 - **Needs:** Ration Cards, Storm Cellars
 - **Instead of:** None
-- **Does:** lets you sow **stormweed** on any bare ground, even on worlds without soil. It grows only during a Storm and gives a whole Weather cycle's worth of food or fuel at once. The crop is ripe when the Storm ends and rots within a minute or two.
-- **Breakthrough:** gather food or fuel from outside your colony while a Storm is on.
+- **Does:** lets you sow fields of **stormweed**, up to six, on any bare ground, even on worlds without soil. It grows only during a Storm and only where the Storm gets to it: not under a dome and not in the lee. A field gives food for about fifteen people for a whole Weather cycle at once, or fuel for a Generator. The crop is ripe when the Storm ends and rots in the field within a minute or two. What reached a store keeps, and the field comes up again by itself with the next Storm.
+- **Breakthrough:** gather five food or fuel in one Storm at a Deposit that no HQ of yours reaches. Those who do it are caught by the Storm, so send several.
 - **The choice:** for one minute you need every hand in the field, and every rival knows which minute. If your colony lives from it, one attack after the Storm starves you.
 
 ### Great Dome
@@ -528,9 +528,9 @@ Weather is now something that happens to other people.
 - **Tier:** IV
 - **Needs:** Lee Walls, Stretcher Teams
 - **Instead of:** None
-- **Does:** lets you raise one glass dome over a piece of your colony about ten cells wide. Under it there is never a Storm. People live and work there as in Calm, need no Shelter, and hardly remember what an Omen is.
-- **Breakthrough:** get through a Storm with no losses and no damage.
-- **The choice:** it eats power all the time and a mountain of Glass once. Roads through it need gates, and gates can be forced. If the glass breaks in a Storm, everyone inside is standing outside. Built for Prosperity, and hard to defend with a straight face.
+- **Does:** lets you raise one glass dome, eleven cells wide, over a piece of your colony. It stands on posts: put it over what you have, or build under it later. Roads and people go through as before, yours and everybody else's. Under it there is never a Storm. People live and work there as in Calm, need no Shelter, and hardly remember what an Omen is.
+- **Breakthrough:** get through a Storm with nobody caught outside and none of your buildings damaged.
+- **The choice:** it eats power all the time and a mountain of Glass once, and a Pylon outside the dome can still be struck. The gates shut out the rain and nobody else. Below half its health the glass is broken, and then everyone inside is standing outside until you mend it. Built for Prosperity, and hard to defend with a straight face.
 
 ### Weather Engine
 
@@ -541,8 +541,8 @@ It is not a weapon. It only does what the sky was going to do, later, and over t
 - **Tier:** IV
 - **Needs:** Storm Catchers, Storm Harvest
 - **Instead of:** None
-- **Does:** adds a machine with three levers, to be pulled once per Weather cycle: bring the Storm **now**, hold it **back** for two minutes, or make it **worse** in one half of the Map. The change is for everyone, and everyone gets the new Omen.
-- **Breakthrough:** empty five Storm Catchers in a single Storm.
+- **Does:** adds a machine with three levers. A Side has one and pulls one lever for each Storm, before it breaks: bring its Omen **now**, hold it **back** for two minutes, or make it half as strong again, **worse**, in one half of the Map. The change is for everyone, and a Storm always has a whole Omen: one that is held back in its Omen goes back to Calm, everybody comes out, and the Omen begins anew. A Storm can be held back once, whoever does it. The machine needs a lot of power all the time, and everybody hears who pulled what and sees on the Minimap where it stands and which half is worse.
+- **Breakthrough:** empty five different Storm Catchers in a single Storm.
 - **The choice:** you live under the same sky. It is worth a lot to those who eat Storms and nothing to those who fear them. The whole Map will also have a reason to visit you, and soon.
 
 ## Exploration
@@ -652,7 +652,7 @@ They grow up so fast. They also never write.
 - **Tier:** IV
 - **Needs:** Waking the Ruins, Waystations
 - **Instead of:** None
-- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. When it is founded, choose one closed side of a fork. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water.
+- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. Everything nearer to it than to your main HQ goes by its Tier. When it is founded, choose one closed side of a fork that opens something to build. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water. Its Needs count the beds, Meals and homes around it, for at least six people. The Unit cap stays that of your main HQ. If that one is lost, the colony takes over, with the higher of the two Tiers.
 - **Breakthrough:** keep ten Units more than half the Map away from your HQ for a whole Weather cycle.
 - **The choice:** it starts as an Outpost, and it needs everything an Outpost needs, late in the match. Rivals hear about it at once. This is the only way around a fork, and it is as expensive as it should be.
 
@@ -670,7 +670,7 @@ A handshake is a contract nobody can find later.
 - **Needs:** None
 - **Instead of:** None
 - **Does:** you can offer other Sides Goods that you don't have yet. You promise them before the next Storm, and get half the pay *now*, in Goods you can't make. The other half follows when yours are there. (Traders offer the same once they come here, #134.)
-- **Breakthrough:** trade three different Goods away for something.
+- **Breakthrough:** trade three different Goods away for something. All papers together count as one.
 - **The choice:** what you were paid stays yours, but break a promise and your word is worth less: that Side pays you nothing in advance until you have kept as many deals with it as you broke. It is the best way to get Goods for an early Tier, and the best way to be short of Bread at the worst time.
 
 ### Border Stones
@@ -695,7 +695,7 @@ Two hundred meals a day, so that nothing happens.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Citizen Levy
-- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts yet.
+- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do, each to a spot of its own. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts yet.
 - **Breakthrough:** hold one building outside the circle of your HQ against two attacks.
 - **The choice:** a fighter with a post can't Retrain, and eats like two people even when it is quiet. A robot uses its battery twice as fast. You can hold land with this. You can't afford much else.
 
@@ -708,7 +708,7 @@ When the bell rings, the baker is a soldier. Not a good one.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Standing Army
-- **Does:** ring the bell at your HQ once per Weather cycle. Everybody hears it. All Workers inside the circles of your HQs and Depots become basic fighters for two minutes, right where they stand, crews included. Then they go back to the work they had. They fight as what a Worker of your Faction Retrains to first, or as the first fighter it builds when its Workers can't Retrain. Whoever is hurt stays hurt. Whoever dies stays dead.
+- **Does:** ring the bell at your HQ once per Weather cycle. Everybody hears it. All Workers inside the circles of your HQs and Depots become basic fighters for two minutes, right where they stand, crews included. Then they go back to the work they had. They fight as what a Worker of your Faction Retrains to first, or as the first fighter it builds when its Workers can't Retrain. Those who shoot start with nothing loaded: they fetch shots from a store as other fighters do, and what they didn't use goes back there. Without any in store they can't shoot. Whoever is hurt stays hurt. Whoever dies stays dead.
 - **Breakthrough:** have an enemy destroy one of your buildings.
 - **The choice:** everything stops: furnaces, hauling, study. A clever rival sends three Units to make you ring it, and comes for real a minute later. It defends a home and can't conquer one. If you want Conquest, look at the other side of this fork.
 
@@ -721,9 +721,9 @@ He isn't a spy. He is a friend with expenses.
 - **Tier:** II
 - **Needs:** Standing Contracts
 - **Instead of:** None
-- **Does:** pay Credits to buy an **ear** in one rival building that you can see. You then see its inventory and what is being made or studied there, for as long as you pay. You can have three.
+- **Does:** pay in Goods (Planks) for an **ear** in one rival building that you can see. You then hear what lies there and what is being made or studied, for as long as you pay. You can have three.
 - **Breakthrough:** see the inside of a rival's colony at three different times.
-- **The choice:** the rival can pay for a search. If they find the ear, they don't have to tell you. From then on they decide what you hear. Never bet the match on one ear.
+- **The choice:** any rival can pay to have a building of theirs searched, whether they know this technology or not, and a search finds every ear in it. They don't have to tell you. From then on they decide what you hear: the truth, nothing, Goods that aren't there, or a study nobody is doing. Never bet the match on one ear.
 
 ### Envoys
 
@@ -747,7 +747,7 @@ Everyone is welcome. Please leave your war at the door.
 - **Tier:** III
 - **Needs:** Envoys
 - **Instead of:** Letters of Marque
-- **Does:** turns your Market Post into a port for all. Rivals can trade there with Traders and with each other, and you keep one crate in ten. Nobody can attack inside its small circle, not even you.
+- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
 - **Breakthrough:** trade with every other Side, or with four different Traders in a match without rivals who trade.
 - **The choice:** you are feeding your enemies and living from it. They can also look around while they shop. It only pays if somebody comes, so don't open a port that has nothing to sell.
 
@@ -760,7 +760,7 @@ It is not robbery if it is stamped.
 - **Tier:** III
 - **Needs:** Paid Ears
 - **Instead of:** Free Port
-- **Does:** your fighters can take a Cart instead of destroying it, and drive it home with everything on it. They can also empty a Waystation or a Trader's wagon.
+- **Does:** your fighters can take a Cart instead of destroying it, and drive it home with everything on it. One that is broken can't be taken. They also carry off twice as much from a Waystation at once. A Trader's wagon can be emptied once there are Traders.
 - **Breakthrough:** destroy three loaded Carts of one rival.
 - **The choice:** a captured Cart is slow, and its owner knows the way it went. Rob a Trader and none will visit you until two Storms have passed. A Side that lives on contracts should not even open this letter.
 
@@ -773,9 +773,9 @@ A long table, many speeches, and one very short law.
 - **Tier:** IV
 - **Needs:** Envoys, Paid Ears
 - **Instead of:** None
-- **Does:** once per Weather cycle, call all neutral settlements to a vote on one law that holds until the next Storm. Examples: no attacks on roads, no trade with one Side, every Side shares its food, all envoys go home. The settlements vote with the Side they like best.
-- **Breakthrough:** have more Renown than every other Side at the same time.
-- **The choice:** a law binds you too. Anyone may bring gifts before the vote, so you can call a meeting and lose it. A Side that breaks a law loses Renown and trade, but nobody stops its hand. If you are hated, don't invite people to a vote.
+- **Does:** you can build an Assembly Table. Once per Weather cycle, call all Sides to a vote there on one law that holds until the next Storm: no attacks on roads, no trade with one Side, everybody shares their food, six Carts each, or everybody digs on at empty Deposits. Every Side that isn't Defeated has one vote. It takes more yes than no: a tie is no law, and silence doesn't count. With neutral settlements on the Map, they vote as well, with the Side they like best, and "all envoys go home" is a law too.
+- **Breakthrough:** have more Renown than every other Side at the same time. Where there is no Renown, trade four different Goods away.
+- **The choice:** a law binds you too, and you can call a meeting and lose it. A Side that breaks a law is named to everybody, and it counts as a broken deal with every other Side, but nobody stops its hand. If you are hated, don't invite people to a vote.
 
 ## Discovery
 

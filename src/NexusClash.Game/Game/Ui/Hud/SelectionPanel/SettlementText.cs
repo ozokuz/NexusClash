@@ -4,6 +4,8 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Weather;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -44,6 +46,28 @@ public static class SettlementText
             {
                 lines.Add(sounding.Heard.Count == 0 ? "Nothing buried so far" : $"{sounding.Heard.Count} buried {(sounding.Heard.Count == 1 ? "Deposit" : "Deposits")} heard");
             }
+        }
+
+        if (now.Engine is EngineView engine)
+        {
+            lines.Add(engine.Pulled is WeatherLever lever ? $"It {WeatherText.Pulled(lever, match)}" : engine.HasPower ? "Ready: one lever for this Storm" : "It stands still: it needs all its power");
+        }
+
+        if (now.Roof is RoofView roof)
+        {
+            lines.Add(!roof.IsWhole ? "The glass is broken: whoever is under it stands outside. Mend it" : roof.HasPower ? "No Storm gets in here" : "It keeps no Storm off: it needs all its power");
+        }
+
+        if (now.Crop is CropView crop && match.Definitions?.GetBuilding(building.Definition).KnowHow?.Crop is CropRecord sort)
+        {
+            string plant = match.Config.Goods.GetDisplayName(sort.Good);
+            lines.Add(crop.Stage switch
+            {
+                CropStage.Growing => $"{plant} grows, {crop.Percent}%",
+                CropStage.Ripe => crop.SecondsLeft > 0 ? $"Ripe: bring the {plant} in, it rots in {KnowHowText.Clock(crop.SecondsLeft)}" : "The rest rots now",
+                CropStage.Rotten => $"The {plant} rotted. It comes up again with the next Storm",
+                _ => $"{plant} is sown: it grows in a Storm",
+            });
         }
 
         if (now.LevySeconds is int levy)

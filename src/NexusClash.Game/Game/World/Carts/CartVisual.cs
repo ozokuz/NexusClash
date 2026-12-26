@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
@@ -26,9 +27,13 @@ public sealed partial class CartVisual : Node3D
     /// <summary>Flies on a Cart of a line that sends convoys.</summary>
     [Export] private Node3D _pennant = null!;
     [Export] private Node3D _beast = null!;
+
+    /// <summary>Hangs on a Cart that somebody took, until it is home.</summary>
+    [Export] private Node3D _hook = null!;
     [Export] private StandardMaterial3D _tint = null!;
     [Export] private Material _darkLamp = null!;
 
+    private SideId? _shownSide;
     private ParcelKind? _shownLoad;
     private Color _shownColor;
     private Vector3 _from;
@@ -70,8 +75,10 @@ public sealed partial class CartVisual : Node3D
         _brokenSign.Visible = cart.IsBroken;
         _pennant.Visible = cart.IsInConvoy && !cart.IsBroken;
         _beast.Visible = cart.HasBeast;
-        if (isNew)
+        _hook.Visible = cart.IsTaken && !cart.IsBroken;
+        if (_shownSide != cart.Side)
         {
+            _shownSide = cart.Side;
             Material? colour = SidePaletteResource.Default.Of(cart.Side).BuildingMaterial;
             foreach (Node part in FindChildren("*SideColor*", nameof(MeshInstance3D), owned: false))
             {

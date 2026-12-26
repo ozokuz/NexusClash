@@ -11,4 +11,5 @@ namespace NexusClash.Simulation.Definitions;
 /// <param name="HasShocks">Whether its world has shocks and its mode plays them.</param>
 /// <param name="Sides">How many Sides play, whoever it is asked for.</param>
 /// <param name="HasGlades">Whether closed places lie on the Map that somebody can open.</param>
-internal sealed record MatchFacts(MatchDefinitions Definitions, MatchModeRecord Mode, IReadOnlyList<FactionRecord> Factions, GeneratedMap? Map, bool HasDepositsThatRunOut, bool HasLandings, bool HasShocks, int Sides, bool HasGlades);
+/// <param name="HasSettlements">Whether anybody lives on the Map who is of no Side.</param>
+internal sealed record MatchFacts(MatchDefinitions Definitions, MatchModeRecord Mode, IReadOnlyList<FactionRecord> Factions, GeneratedMap? Map, bool HasDepositsThatRunOut, bool HasLandings, bool HasShocks, int Sides, bool HasGlades, bool HasSettlements);

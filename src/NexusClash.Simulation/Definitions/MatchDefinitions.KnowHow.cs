@@ -44,6 +44,25 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} marks a border without any length.");
             }
 
+            if (building.KnowHow?.Engine is not (null or { DelaySeconds: > 0, WorsePercent: > 0 }) || (building.KnowHow?.Engine != null && building.Power?.Uses is not { Amount: > 0 }))
+            {
+                throw new ArgumentException($"{owner} does nothing to the Weather, or needs no power for it.");
+            }
+
+            if (building.KnowHow?.Roof is not (null or { WholeFromPercent: > 0 and <= 100 }))
+            {
+                throw new ArgumentException($"{owner} is a roof whose glass is never whole or never breaks.");
+            }
+
+            if (building.KnowHow?.Crop is CropRecord crop)
+            {
+                RequireGood(crop.Good, owner);
+                if (crop is not { Yield: > 0, KeepsSeconds: > 0 })
+                {
+                    throw new ArgumentException($"{owner} bears nothing, or nothing that keeps until somebody comes.");
+                }
+            }
+
             if (building.KnowHow?.Sounder is not (null or { Strikes: > 0, StrikeSeconds: > 0, ReachPerStrike: > 0f, DigSeconds: > 0, CellMetres: > 0, ChancePercent: > 0 and <= 100, YieldShare: > 0f, HeardWithin: > 0f }))
             {
                 throw new ArgumentException($"{owner} strikes the ground and hears nothing.");

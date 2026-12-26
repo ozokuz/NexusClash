@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome_glass.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome_glass_broken.glb" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatDome/great_dome_gate.glb" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/GreatDome/GreatDomeVisuals.cs" id="visuals"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/NearCameraFade.cs" id="fade"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(2.4, 0.7, 2.4)
@@ -96,6 +98,17 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.57, 0, 0)
 
 [node name="Model" parent="OperationalVisuals/GateLeft/Right/LeafRight" instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="GreatDomeVisuals" type="Node" parent="." node_paths=PackedStringArray("_glass", "_broken", "_leftLeaves", "_rightLeaves")]
+script = ExtResource("visuals")
+_glass = NodePath("../OperationalVisuals/Glass")
+_broken = NodePath("../OperationalVisuals/GlassBroken")
+_leftLeaves = [NodePath("../OperationalVisuals/GateFront/LeafLeft"), NodePath("../OperationalVisuals/GateRight/LeafLeft"), NodePath("../OperationalVisuals/GateBack/LeafLeft"), NodePath("../OperationalVisuals/GateLeft/LeafLeft")]
+_rightLeaves = [NodePath("../OperationalVisuals/GateFront/Right/LeafRight"), NodePath("../OperationalVisuals/GateRight/Right/LeafRight"), NodePath("../OperationalVisuals/GateBack/Right/LeafRight"), NodePath("../OperationalVisuals/GateLeft/Right/LeafRight")]
+
+[node name="NearCameraFade" type="Node" parent="." node_paths=PackedStringArray("_model")]
+script = ExtResource("fade")
+_model = NodePath("../OperationalVisuals")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(11.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 5.7)

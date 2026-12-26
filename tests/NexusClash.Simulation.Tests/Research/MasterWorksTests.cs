@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -6,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Research;
@@ -64,6 +66,21 @@ public sealed class MasterWorksTests
         Assert.Equal(OrderRejection.None, Name(match, second, true));
         Assert.False(state.IsMasters);
         Assert.Equal(OrderRejection.NoMastersPlace, Name(match, TestColonies.HqOf(match), true));
+    }
+
+    /// <summary>Everybody sees whose workshop it is, and only its own Side how far the skill has come.</summary>
+    [Fact]
+    public void ARivalIsNotToldHowFarTheSkillHasCome()
+    {
+        Match match = Begin();
+        EntityId mill = CrewedMill(match, 0f);
+        Name(match, mill, true);
+        match.StageGoods(mill, StoreRole.InTray, [new GoodAmount(_wood, 16)]);
+        TestResearch.Run(match, 7);
+        Assert.InRange(PercentFor(SideId.Cyan), 1, 99);
+        Assert.Equal(0, PercentFor(SideId.Orange));
+
+        int PercentFor(SideId viewer) => Observer.Observe(match, Viewer.Of(viewer)).Buildings.Single(building => building.Id == mill).KnowHow!.MasterPercent!.Value;
     }
 
     private static Match Begin()

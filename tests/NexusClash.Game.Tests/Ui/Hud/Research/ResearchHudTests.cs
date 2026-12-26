@@ -168,8 +168,8 @@ public sealed class ResearchHudTests
         Begin();
         Lose(2);
         Screen.Open();
-        Screen.PickTechnology(new DefinitionId("stretcher_teams"));
-        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Stretcher Teams");
+        Screen.PickTechnology(new DefinitionId("tame_guardians"));
+        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Tame Guardians");
         AssertThat(card.DeedShare).IsEqual(0.5f);
         AssertThat(Screen.Details.CheaperText).EndsWith("(2 of 4)");
 
@@ -236,13 +236,31 @@ public sealed class ResearchHudTests
         AssertThat(Screen.Board.Texts).Contains("2 known");
     }
 
+    [TestCase]
+    public void ASpectatorReadsTheNotesOfAllAndIsNotSpokenToAsTheirPlayer()
+    {
+        _staged = new StagedTechnologies();
+        Begin(seats: MatchSeats.BotVsBot);
+        _match.Simulation!.StageTechnologies(SideId.Orange, new DefinitionId("swing_crews"), new DefinitionId("boiler_houses"));
+        _match.RunTicks(1);
+        Screen.Open();
+        Press(Key.Tab);
+        Screen.PickTechnology(new DefinitionId("wind_and_water"));
+
+        AssertThat(Screen.ShownSide).IsEqual(SideId.Orange);
+        AssertThat(Screen.Tabs.Select(tab => tab.Text)).NotContains("You");
+        AssertThat(Screen.Details.StateText).IsEqual("Closed for good: Orange went for Boiler Houses");
+        AssertThat(Screen.Details.StudyButton.IsVisibleInTree()).IsFalse();
+    }
+
     private string QueueText => Screen.NowText.Split("Next: ").Last();
 
     /// <summary>With <paramref name="withRocksAndCliffs"/> the whole tree is shown: what is for those isn't in it on a Map without any.</summary>
-    private void Begin(bool withRocksAndCliffs = false)
+    private void Begin(bool withRocksAndCliffs = false, MatchSeats? seats = null)
     {
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [_elarans, _clankers] }, new DefinitionId("long_combined"));
         MapSettings map = settings.Fit(settings.Map);
+        settings = settings with { Seats = seats ?? settings.Seats };
         SceneRoutes.UseMatchSettings(settings with { Map = withRocksAndCliffs ? map with { ObstacleDensity = 70, ElevationLevels = 1, ElevationCoverage = 40 } : map });
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.MatchController;

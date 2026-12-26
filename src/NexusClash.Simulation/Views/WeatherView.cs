@@ -18,6 +18,17 @@ public sealed record WeatherView(WeatherPhase Phase, int Number, float SecondsLe
     /// <summary>The strength of that Storm in percent of a full one; 0 while the viewer doesn't know it.</summary>
     public int Strength { get; init; }
 
+    /// <summary>The halves of the Map in which somebody made that Storm stronger, and by how many percent of <see cref="Strength"/>; everybody knows that.</summary>
+    public MapHalves WorseHalves { get; init; }
+
+    public int WorsePercent { get; init; }
+
+    /// <summary>True once somebody has held that Storm back.</summary>
+    public bool IsHeldBack { get; init; }
+
+    /// <summary>The strength at <paramref name="place"/>; 0 while the viewer doesn't know it.</summary>
+    public int StrengthAt(Vector3 place) => WorseHalves.Contain(place) ? Strength * (100 + WorsePercent) / 100 : Strength;
+
     /// <summary>Where its wind blows to, as a yaw in radians; null while the viewer doesn't know it.</summary>
     public float? WindYaw { get; init; }
 

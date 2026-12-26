@@ -22,6 +22,12 @@ public sealed partial class Match
         GatheringState? carrier = unit.Gathering is { HasCargo: true } gathering ? gathering : null;
         MusterState muster = new(unit.Definition, seconds, work.Orders, carrier?.CargoType, carrier?.CargoAmount ?? 0, work.RepairHpPerSecond);
         ChangeJob(unit, to);
+        if (_stores != null && unit.Weapon is WeaponState weapon && WeaponGoodOf(unit) != null)
+        {
+            // Its shots come out of a store, like those of any other fighter.
+            weapon.Ammo = 0;
+        }
+
         unit.Muster = muster;
         unit.Served = work.Served;
     }
@@ -53,7 +59,11 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
-        HandInMeals(unit);
+        if (_stores != null)
+        {
+            HandInMagazine(unit, GoodsContext.At(unit.Position));
+        }
+
         unit.Become(Definitions.GetUnit(to));
     }
 

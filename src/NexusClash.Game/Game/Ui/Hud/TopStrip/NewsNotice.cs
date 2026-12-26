@@ -5,6 +5,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Mood;
 using NexusClash.Ui.Hud.Research;
 using NexusClash.Ui.Hud.Trade;
@@ -16,7 +17,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, what everybody learns, and everybody who drove people out of a
-/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before.
+/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before, but how a Storm went stays beside the Breakthrough that came of it.
 /// </summary>
 public sealed partial class NewsNotice : Node
 {
@@ -31,6 +32,8 @@ public sealed partial class NewsNotice : Node
     private bool _hasPlace;
     private float _top;
     private float _remainingSeconds;
+    private StormPassed? _storm;
+    private string _stormText = string.Empty;
 
     public UiButton Button => _button;
     public bool IsVisible => _button.Visible;
@@ -91,14 +94,15 @@ public sealed partial class NewsNotice : Node
         (SideId side, System.Numerics.Vector3 at, string text) = news switch
         {
             TierUpgradeBegan began => (began.Side, began.Position, IsMine(began.Side)
-                ? $"Your HQ is closed for {SecondsOf(began)}s, then it is a {config.TierNameOf(began.Side, began.Tier)}"
+                ? $"Your {HqOr(began.Hq)} is closed for {SecondsOf(began)}s, then it is a {config.TierNameOf(began.Side, began.Tier)}"
                 : $"The HQ of {SideNames.Of(began.Side)} is closed for {SecondsOf(began)}s while it grows to a {config.TierNameOf(began.Side, began.Tier)}"),
-            TierReached reached => (reached.Side, reached.Position, $"{(IsMine(reached.Side) ? "Your HQ" : $"The HQ of {SideNames.Of(reached.Side)}")} is a {config.TierNameOf(reached.Side, reached.Tier)} now"),
+            TierReached reached => (reached.Side, reached.Position, $"{(IsMine(reached.Side) ? $"Your {HqOr(reached.Hq)}" : $"The HQ of {SideNames.Of(reached.Side)}")} is a {config.TierNameOf(reached.Side, reached.Tier)} now"),
             TierTakenOver taken => (taken.Side, taken.Position, $"{(IsMine(taken.Side) ? "Your" : $"{SideNames.Of(taken.Side)}'s")} other HQ takes over, as a {config.TierNameOf(taken.Side, taken.Tier)}"),
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
-            TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or RockBlownUp => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
+            TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or RockBlownUp or EarNews or CartTaken or StatecraftNews => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
+            LeverPulled pulled => (pulled.Side, pulled.Position, $"{(IsMine(pulled.Side) ? "Your" : $"{SideNames.Of(pulled.Side)}'s")} Weather Engine {WeatherText.Pulled(pulled.Lever, _match)}"),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -111,6 +115,13 @@ public sealed partial class NewsNotice : Node
         {
             NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
+
+        if (news is BreakthroughMade && IsVisible && _storm is { } storm && news.Tick - storm.Tick <= TickRate.TicksPerSecond)
+        {
+            text = $"{_stormText}  •  {text}";
+        }
+
+        (_storm, _stormText) = (news as StormPassed, text);
 
         // Of a rival's news only that it happened is known.
         _hasPlace = at != default;
@@ -130,11 +141,15 @@ public sealed partial class NewsNotice : Node
         TestHeard => AudioCue.TestBang,
         TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
         GroundStruck => AudioCue.GroundStrike,
+        LeverPulled => AudioCue.Omen,
         BorderCrossed { IsArmed: true } => AudioCue.Alert,
         _ => AudioCue.Bell,
     };
 
     private bool IsMine(SideId side) => _match!.Controls(side);
+
+    /// <summary>What the player calls their own <paramref name="hq"/>.</summary>
+    private string HqOr(EntityId hq) => _match!.LastView?.TryGetBuilding(hq, out BuildingView building) == true && building.KnowHow is { IsColony: true } ? "colony" : "HQ";
 
     private static int SecondsOf(TierUpgradeBegan began) => Mathf.CeilToInt((began.EndsAt - began.Tick) / (float)TickRate.TicksPerSecond);
 

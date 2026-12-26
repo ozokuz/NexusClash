@@ -22,6 +22,7 @@ using NexusClash.World.Links;
 using NexusClash.World.Stakes;
 using NexusClash.World.MapEvents;
 using NexusClash.World.Traders;
+using NexusClash.World.Wounded;
 
 namespace NexusClash.Player;
 
@@ -266,58 +267,6 @@ public sealed partial class HumanPlayerInput : Node
         }
     }
 
-    private ProductionBuilding? GetSelectedPlayerProductionBuilding()
-    {
-        if (_selection.HasUnitSelection)
-        {
-            return null;
-        }
-
-        Building? building = _selection.SelectedBuilding;
-        if (building == null || !building.IsAlive || !building.IsOperational || building.Side != SelectableSide)
-        {
-            return null;
-        }
-
-        return building.ProductionBuilding;
-    }
-
-    /// <summary>Queues the Unit <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Unit.</summary>
-    private bool QueueUnitOnSelectedFactory(Key key, MatchController match)
-    {
-        var lan = LanSession.From(this);
-        if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
-        {
-            return false;
-        }
-
-        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.ProducedIn(match), out DefinitionId type))
-        {
-            return false;
-        }
-
-        return factory.EnqueueUnit(type, match);
-    }
-
-    private bool TogglePauseOnSelectedFactory(MatchController match)
-    {
-        var lan = LanSession.From(this);
-        if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
-        {
-            return false;
-        }
-
-        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null)
-        {
-            return false;
-        }
-
-        factory.TogglePaused(match);
-        return true;
-    }
-
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool shiftHeld)
     {
         if (pressed)
@@ -432,6 +381,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<BalloonVisual>(hitNode) is BalloonVisual balloon && TryRightClickBalloon(balloon))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<WoundedVisual>(hitNode) is WoundedVisual wounded && TryRightClickWounded(wounded))
         {
             return;
         }

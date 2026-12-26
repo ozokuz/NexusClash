@@ -89,6 +89,7 @@ public sealed partial class Match
             return;
         }
 
+        TickEars();
         LookForDeeds();
         if (_tick % TickRate.TicksPerSecond != 0)
         {
@@ -96,6 +97,7 @@ public sealed partial class Match
         }
 
         TickStrangePlaces();
+        TickAssembly();
         TickPapers();
         foreach (BuildingState building in _buildings)
         {
@@ -129,6 +131,10 @@ public sealed partial class Match
 
         SendIdleWorkersBack(side);
         SizeStudies(side);
+        if (research.Tree[technology].Effects.Any(effect => effect is RescueWounded))
+        {
+            OpenRemedies(side);
+        }
     }
 
     /// <summary>Whoever studies nothing in <paramref name="building"/> begins with the first of the queue that they may.</summary>

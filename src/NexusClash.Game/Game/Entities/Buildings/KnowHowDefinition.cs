@@ -19,6 +19,17 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>How its crew hears what lies under the ground; null for any other building.</summary>
     [Export] public SounderDefinition? Sounder { get; set; }
 
+    /// <summary>What a machine does to the next Storm; null for any other building.</summary>
+    [Export] public WeatherEngineDefinition? Engine { get; set; }
+
+    /// <summary>For a roof of glass on posts, how many of its HP it needs for whole glass, in percent; 0 for any other building.</summary>
+    [Export] public int GlassWholeFromPercent { get; set; }
+
+    /// <summary>For a field of what grows in a Storm, the id of the Good it bears, how much of that after a whole Storm, and how long it lies there before it rots; empty for any other building.</summary>
+    [Export] public string CropGood { get; set; } = string.Empty;
+    [Export] public int CropYield { get; set; }
+    [Export] public int CropKeepsSeconds { get; set; }
+
     /// <summary>For a stone that marks a border, how far apart two can stand with a line between them, in metres, and for how long after a warning the same rival causes no other; 0 for any other building.</summary>
     [Export] public float BorderReach { get; set; }
     [Export] public int BorderQuietSeconds { get; set; }
@@ -28,6 +39,9 @@ public sealed partial class KnowHowDefinition : Resource
 
     /// <summary>On for what gives back all it cost when it is taken apart.</summary>
     [Export] public bool PacksUp { get; set; }
+
+    /// <summary>On for a table where all Sides are called to a vote.</summary>
+    [Export] public bool HoldsAssembly { get; set; }
 
     /// <summary>For a charge that blows up rocks; null for any other building.</summary>
     [Export] public RockChargeDefinition? RockCharge { get; set; }
@@ -47,7 +61,11 @@ public sealed partial class KnowHowDefinition : Resource
         Catcher = Catcher?.ToRecord(),
         Sounder = Sounder?.ToRecord(),
         Border = BorderReach > 0f ? new BorderRecord(BorderReach, BorderQuietSeconds) : null,
+        Engine = Engine?.ToRecord(),
+        Roof = GlassWholeFromPercent > 0 ? new RoofRecord(GlassWholeFromPercent) : null,
+        Crop = CropGood.Length > 0 ? new CropRecord(new DefinitionId(CropGood), CropYield, CropKeepsSeconds) : null,
         PostPlaces = PostPlaces,
         PacksUp = PacksUp,
+        HoldsAssembly = HoldsAssembly,
     };
 }

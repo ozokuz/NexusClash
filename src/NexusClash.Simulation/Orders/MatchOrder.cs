@@ -21,7 +21,7 @@ namespace NexusClash.Simulation.Orders;
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
-public sealed record MatchOrder(
+public sealed partial record MatchOrder(
     MatchOrderKind Kind,
     SideId Side,
     IReadOnlyList<EntityId> Units,
@@ -41,6 +41,7 @@ public sealed record MatchOrder(
 
     private const int ChoiceShift = 8;
     private const int HolderShift = 8;
+    private const int StoryAmountShift = 16;
 
     /// <summary>Bits for one coordinate of a cell: no Map is 4096 cells wide.</summary>
     private const int RoadCellBits = 12;
@@ -55,6 +56,13 @@ public sealed record MatchOrder(
     /// <summary>The Side a MuteOffers order is about, and whether it is muted from now on.</summary>
     public SideId OffersFrom => (SideId)(Value & ((1 << HolderShift) - 1));
     public bool IsMuting => Value >> HolderShift != 0;
+
+    /// <summary>Whose ear a TellEar order is about, and what it is to say.</summary>
+    public SideId EarOwner => (SideId)(Value & ((1 << HolderShift) - 1));
+    public Statecraft.EarStory Story => new((Statecraft.EarStoryKind)((Value >> HolderShift) & byte.MaxValue), Definition, Value >> StoryAmountShift);
+
+    /// <summary>The Side that the law of a CallAssembly order is against; null for none.</summary>
+    public SideId? Named => Value > 0 ? (SideId)(Value - 1) : null;
 
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
@@ -432,40 +440,6 @@ public sealed record MatchOrder(
     /// <summary>Road Gate <paramref name="gate"/> stays open for everybody, or is shut for enemies while somebody is in it.</summary>
     public static MatchOrder HoldGate(SideId side, EntityId gate, bool open) => ForBuilding(MatchOrderKind.HoldGate, side, gate, open ? 1 : 0);
 
-    /// <summary><paramref name="units"/> bring <paramref name="good"/> to the open Map event <paramref name="mapEvent"/>.</summary>
-    public static MatchOrder DeliverToEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, DefinitionId good) =>
-        new(MatchOrderKind.DeliverToEvent, side, units, mapEvent, Definition: good);
-
-    /// <summary><paramref name="units"/> carry home what there is at <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/>, trip after trip.</summary>
-    public static MatchOrder FetchFromEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.FetchFromEvent, side, units, mapEvent, Value: spot);
-
-    /// <summary><paramref name="units"/> go to <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/> and stay there.</summary>
-    public static MatchOrder AttendEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.AttendEvent, side, units, mapEvent, Value: spot);
-
-    /// <summary><paramref name="side"/> offers <paramref name="price"/> at the open Map event <paramref name="mapEvent"/>.</summary>
-    public static MatchOrder BidAtEvent(SideId side, EntityId mapEvent, Credits price) => new(MatchOrderKind.BidAtEvent, side, Array.Empty<EntityId>(), mapEvent) { Price = price };
-
-    /// <summary><paramref name="side"/> buys a Claim that a Map event left on sale.</summary>
-    public static MatchOrder BuyClaim(SideId side) => new(MatchOrderKind.BuyClaim, side, Array.Empty<EntityId>());
-
-    /// <summary>Opens <paramref name="glade"/> from its edge nearest <paramref name="point"/>.</summary>
-    /// <param name="opening">By which way; null for the plain one.</param>
-    /// <param name="width">1 or 3 cells.</param>
-    public static MatchOrder OpenGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, Vector3 point, DefinitionId? opening = null, int width = 1) =>
-        new(MatchOrderKind.OpenGlade, side, units, glade, point, Value: width, Definition: opening);
-
-    /// <summary>Listens for the second sign of <paramref name="glade"/>, or names what is inside with what the mode asks for that.</summary>
-    public static MatchOrder ListenAtGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, bool names = false) =>
-        new(MatchOrderKind.ListenAtGlade, side, units, glade, Value: names ? 1 : 0);
-
-    /// <summary>Shuts the gate in the Cover of <paramref name="glade"/>.</summary>
-    public static MatchOrder ShutGladeGate(SideId side, IReadOnlyList<EntityId> units, EntityId glade) => new(MatchOrderKind.ShutGladeGate, side, units, glade);
-
-    /// <param name="at">The Camp, or the Glade a Survey party is at.</param>
-    public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice) => new(MatchOrderKind.ChooseInGlade, side, [], at, Definition: choice);
-
-    public static MatchOrder SendSurvey(SideId side, EntityId unit, EntityId glade, DefinitionId good, int amount) => new(MatchOrderKind.SendSurvey, side, [unit], glade, Value: amount, Definition: good);
-
     /// <summary><paramref name="building"/> studies <paramref name="technology"/> from now on.</summary>
     public static MatchOrder Study(SideId side, EntityId building, DefinitionId technology) =>
         new(MatchOrderKind.Study, side, Array.Empty<EntityId>(), building, Definition: technology);
@@ -482,6 +456,33 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="building"/> stops with what it studies.</summary>
     public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
+
+    /// <summary><paramref name="side"/> pays for an ear in <paramref name="building"/> of a rival.</summary>
+    public static MatchOrder BuyEar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyEar, side, building);
+
+    /// <summary><paramref name="side"/> pays no longer for its ear in <paramref name="building"/>.</summary>
+    public static MatchOrder EndEar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.EndEar, side, building);
+
+    /// <summary><paramref name="side"/> has its own <paramref name="building"/> looked through for ears.</summary>
+    public static MatchOrder SearchForEars(SideId side, EntityId building) => ForBuilding(MatchOrderKind.SearchForEars, side, building);
+
+    /// <summary><paramref name="side"/> opens its Market Post <paramref name="building"/> to all, or closes it to them.</summary>
+    public static MatchOrder SetPort(SideId side, EntityId building, bool opens) => ForBuilding(MatchOrderKind.SetPort, side, building, opens ? 1 : 0);
+
+    /// <summary><paramref name="side"/> calls all to a vote on <paramref name="law"/> at its <paramref name="building"/>, against <paramref name="named"/> if the law is against somebody.</summary>
+    public static MatchOrder CallAssembly(SideId side, EntityId building, DefinitionId law, SideId? named = null) =>
+        ForBuilding(MatchOrderKind.CallAssembly, side, building, named is SideId against ? (int)against + 1 : 0) with { Definition = law };
+
+    /// <summary><paramref name="side"/> votes on the law that is put to all.</summary>
+    public static MatchOrder Vote(SideId side, bool isYes) => new(MatchOrderKind.Vote, side, Array.Empty<EntityId>(), Value: isYes ? 1 : 0);
+
+    /// <summary>Makes <paramref name="hq"/>, a second one, a colony with a Tier of its own.</summary>
+    /// <param name="open">The closed way of a fork that is open there; null for none.</param>
+    public static MatchOrder FoundColony(SideId side, EntityId hq, DefinitionId? open = null) => ForBuilding(MatchOrderKind.FoundColony, side, hq) with { Definition = open };
+
+    /// <summary>The ear that <paramref name="owner"/> has in <paramref name="building"/> of <paramref name="side"/> tells <paramref name="story"/> from now on.</summary>
+    public static MatchOrder TellEar(SideId side, EntityId building, SideId owner, Statecraft.EarStory story) =>
+        ForBuilding(MatchOrderKind.TellEar, side, building, (int)owner | ((int)story.Kind << HolderShift) | (story.Amount << StoryAmountShift)) with { Definition = story.What };
 
     /// <summary>Those who study in <paramref name="building"/> copy the paper on <paramref name="technology"/>, or with null stop copying.</summary>
     public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>
@@ -533,22 +534,20 @@ public sealed record MatchOrder(
     /// <summary>Sends the nearest Worker with nothing to do to empty a catcher.</summary>
     public static MatchOrder EmptyCatcher(SideId side, EntityId catcher) => ForBuilding(MatchOrderKind.EmptyCatcher, side, catcher);
 
-    /// <summary>The crew of <paramref name="building"/> digs open what it heard in square <paramref name="cell"/>.</summary>
+    /// <summary>Pulls <paramref name="lever"/> of the machine <paramref name="engine"/>.</summary>
+    public static MatchOrder PullLever(SideId side, EntityId engine, Weather.WeatherLever lever) => ForBuilding(MatchOrderKind.PullLever, side, engine, (int)lever);
+
+    /// <summary>Sends <paramref name="units"/>, or whoever is nearest and has nothing to do, for <paramref name="wounded"/>; for all that lie wounded when that is none.</summary>
+    public static MatchOrder FetchWounded(SideId side, IReadOnlyList<EntityId> units, EntityId wounded) => new(MatchOrderKind.FetchWounded, side, units, wounded);
+
+    /// <summary><paramref name="side"/> calls its Workers to arms.</summary>
     public static MatchOrder CallLevy(SideId side) => new(MatchOrderKind.CallLevy, side, Array.Empty<EntityId>());
 
+    /// <summary>The crew of <paramref name="building"/> digs open what it heard in square <paramref name="cell"/>.</summary>
     public static MatchOrder DigUp(SideId side, EntityId building, int cell) => ForBuilding(MatchOrderKind.DigUp, side, building, cell);
 
     /// <summary>Names <paramref name="building"/> the Master's of its type, in place of any other, or takes the name away.</summary>
     public static MatchOrder NameMaster(SideId side, EntityId building, bool isNamed) => ForBuilding(MatchOrderKind.NameMaster, side, building, isNamed ? 1 : 0);
-
-    /// <summary>One of <paramref name="units"/> carries <paramref name="burden"/>, which came out of a Glade, to <paramref name="to"/>, or home when that is none.</summary>
-    public static MatchOrder CarryBurden(SideId side, IReadOnlyList<EntityId> units, EntityId burden, EntityId to = default) => new(MatchOrderKind.CarryBurden, side, units, burden, Value: to.Value);
-
-    /// <summary>Uses <paramref name="burden"/>, which lies at the Side's own building, for the Goods in it.</summary>
-    public static MatchOrder UseBurden(SideId side, EntityId burden) => new(MatchOrderKind.UseBurden, side, Array.Empty<EntityId>(), burden);
-
-    /// <summary>The fighters among <paramref name="units"/> answer <paramref name="glade"/> with <paramref name="choice"/>, which takes force.</summary>
-    public static MatchOrder ForceGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, DefinitionId choice) => new(MatchOrderKind.ForceGlade, side, units, glade, Definition: choice);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

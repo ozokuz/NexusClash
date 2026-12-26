@@ -295,8 +295,12 @@ public sealed partial class Match
         }
 
         NoteHqStands(building);
-        BuildOverRoads(building.NavFootprint);
-        Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+        if (building.IsSolid)
+        {
+            BuildOverRoads(building.NavFootprint);
+            Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+        }
+
         NoteCamp(building);
         OpenFootOf(building);
         return building;
@@ -380,6 +384,7 @@ public sealed partial class Match
             {
                 BuildingState building = new();
                 building.Walk(walker);
+                building.IsSolid = !IsRoof(Definitions.GetBuilding(building.Definition));
                 _buildings.Add(building);
                 _buildingsById.Add(building.Id, building);
             }

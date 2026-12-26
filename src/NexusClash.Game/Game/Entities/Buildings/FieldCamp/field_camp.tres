@@ -7,6 +7,14 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="5"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CareDefinition.cs" id="care"]
+
+[sub_resource type="Resource" id="care_1"]
+script = ExtResource("care")
+OnlyWounded = true
+Beds = 4
+RemedyKept = 4
+
 [sub_resource type="Resource" id="shelter"]
 script = ExtResource("4")
 Places = 8
@@ -19,7 +27,7 @@ PacksUp = true
 script = ExtResource("1")
 Id = "field_camp"
 DisplayName = "Field Camp"
-Description = "Goes anywhere outside. Keeps {Shelter.Places} people safe in a Storm and holds {FoodRoom} food for those who work out there. Take it apart and you get back all it cost."
+Description = "Goes anywhere outside. Keeps {Shelter.Places} people safe in a Storm and holds {FoodRoom} food for those who work out there. After Stretcher Teams it has {Care.Beds} beds for the wounded. Take it apart and you get back all it cost."
 Buildable = true
 Cost = Dictionary[String, int]({"planks": 8})
 ConstructionSeconds = 8.0
@@ -29,6 +37,7 @@ FootprintCells = Vector2i(3, 3)
 BuildGroup = 7
 FoodRoom = 24
 Shelter = SubResource("shelter")
+Care = SubResource("care_1")
 KnowHow = SubResource("know_how")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

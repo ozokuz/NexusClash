@@ -59,7 +59,7 @@ public sealed partial class Match
             return OrderRejection.JobNotTrainedHere;
         }
 
-        if (MayMake(issuer, to) is { IsAllowed: false } locked)
+        if (MayMake(issuer, to, place: building.Position) is { IsAllowed: false } locked)
         {
             return OrderRejections.Of(locked);
         }

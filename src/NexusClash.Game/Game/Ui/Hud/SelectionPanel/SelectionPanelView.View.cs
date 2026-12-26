@@ -59,6 +59,7 @@ public sealed partial class SelectionPanelView
                 _studyBar.Clear();
                 _knowHowBar.Clear();
                 _settlementBar.Clear();
+                _statecraftBar.Clear();
                 _learningBar.Clear();
                 _reasonBar.Clear();
                 Hide();
@@ -111,6 +112,7 @@ public sealed partial class SelectionPanelView
             _studyBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _knowHowBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _settlementBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
+            _statecraftBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _learningBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
@@ -142,6 +144,7 @@ public sealed partial class SelectionPanelView
         _studyBar.Clear();
         _knowHowBar.Clear();
         _settlementBar.Clear();
+        _statecraftBar.Clear();
         _learningBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();

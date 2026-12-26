@@ -78,22 +78,6 @@ public sealed partial class Match
         return unit;
     }
 
-    /// <summary>Deals <paramref name="amount"/> damage to Unit <paramref name="id"/> at once. True when the hit killed it.</summary>
-    private bool DamageUnit(EntityId id, int amount)
-    {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(amount))
-        {
-            return false;
-        }
-
-        unit.Mover.Disable(this);
-        DropWall(unit);
-        DropCargoOf(unit);
-        ClearWork(unit);
-        unit.Queue.Clear();
-        return true;
-    }
-
     /// <summary>
     /// Spawns every Side's opening Units, as its Faction lists them, on an arc round its starting HQ,
     /// facing its first enemy's HQ, each on the ground of the navmesh near its spot.

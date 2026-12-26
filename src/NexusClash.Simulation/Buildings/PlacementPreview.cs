@@ -56,7 +56,7 @@ public static class PlacementPreview
         }
 
         if (record.Buildable && purpose is not (PlacementPurpose.Move or PlacementPurpose.Carry) && view.SideOf(side) is SideView own
-            && definitions.RightsOf(own.Faction, settings.Mode).Of(definition, own.Progress, isBuilding: true) is { IsAllowed: false } locked)
+            && definitions.RightsOf(own.Faction, settings.Mode) is var rights && rights.Of(definition, view.ProgressAt(own, rights, position), isBuilding: true) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(RejectionOf(locked), position, placement);
         }
@@ -225,7 +225,8 @@ public static class PlacementPreview
             return PlacementRejection.InFogOfWar;
         }
 
-        foreach (UnitView unit in purpose == PlacementPurpose.Stake || isMove ? [] : view.Units)
+        bool isRoof = Match.IsRoof(partOf is DefinitionId whole ? definitions.GetBuilding(whole) : record);
+        foreach (UnitView unit in purpose == PlacementPurpose.Stake || isMove || isRoof ? [] : view.Units)
         {
             float r = definitions.GetUnit(unit.Definition).Radius + rules.PlacementUnitClearancePadding;
             float dx = unit.Position.X - SimMath.Clamp(unit.Position.X, position.X - halfX, position.X + halfX);
@@ -262,19 +263,19 @@ public static class PlacementPreview
 
         foreach (BuildingView building in view.Buildings)
         {
-            if (FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))
+            if (Match.IsRoof(definitions.GetBuilding(building.Definition)) == isRoof && FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))
             {
                 return PlacementRejection.BlockedByBuilding;
             }
         }
 
-        if (view.Roads is RoadsView roads
+        if (!isRoof && view.Roads is RoadsView roads
             && RoadGround.CellsUnder(grid, new NavFootprint(position, footprint)).Any(cell => new RoadCell(roads.Codes[cell]).Kind == RoadKind.RailBed))
         {
             return PlacementRejection.OnRailBed;
         }
 
-        foreach (DepositView deposit in view.Deposits)
+        foreach (DepositView deposit in isRoof ? [] : view.Deposits)
         {
             if (!deposit.IsDepleted
                 && DepositSites.Check(

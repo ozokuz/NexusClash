@@ -39,7 +39,7 @@ public static class KnowHowText
 
         if (now.MasterPercent is int skill)
         {
-            lines.Add(now.HasMaster ? "The Master's: slow, and twice the pieces" : skill >= 100 ? "The Master's: waits for its master" : $"The Master's: somebody learns, {skill}%");
+            lines.Add(now.HasMaster ? "The Master's: slow, and twice the pieces" : skill >= 100 ? "The Master's: waits for its master" : skill > 0 ? $"The Master's: somebody learns, {skill}%" : "The Master's: somebody learns");
         }
 
         if (now.SecondsToFallIn is int left)

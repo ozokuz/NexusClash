@@ -139,6 +139,7 @@ public sealed partial class LocalStores
         BuildingStores? stores = At(building);
         return gathered && stores is { IsStation: true, OutTray: GoodsStore tray } && tray.LimitOf(good) > 0 ? tray
             : stores?.Bill is GoodsStore bill && bill.RoomFor(good) > 0 ? bill
+            : stores is { Site: null, Larder: GoodsStore larder, InTray: GoodsStore needs } && larder.LimitOf(good) == 0 && needs.LimitOf(good) > 0 ? needs // A camp keeps food, and Medicine for the wounded.
             : stores?.Site ?? stores?.Table ?? stores?.Heap ?? stores?.Counter ?? stores?.InTray;
     }
 

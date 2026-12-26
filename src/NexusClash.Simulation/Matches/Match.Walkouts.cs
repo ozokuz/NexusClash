@@ -21,7 +21,7 @@ public sealed partial class Match
         List<UnitState> workers =
         [
             .. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive
-                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
+                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null or { IsWounded: false, NeedsRemedy: false } } && !IsAwayForItself(unit)),
         ];
         if (percent == 0 || workers.Count == 0)
         {

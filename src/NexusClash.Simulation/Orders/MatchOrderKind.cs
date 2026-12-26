@@ -434,6 +434,39 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The fighters give the answer in Definition in the Glade in Target, which takes force.</summary>
     ForceGlade = 477,
+
+    /// <summary>Machine Target does to the next Storm what lever Value says (<see cref="Weather.WeatherLever"/>).</summary>
+    PullLever = 434,
+
+    /// <summary>Workers carry the wounded Unit Target to a bed, and then those near it. Without any named the nearest with nothing to do goes; without Target one for each that nobody is after.</summary>
+    FetchWounded = 435,
+
+    /// <summary>The Side pays for an ear in rival building Target from now on.</summary>
+    BuyEar = 438,
+
+    /// <summary>The Side pays no longer for its ear in building Target.</summary>
+    EndEar = 439,
+
+    /// <summary>Building Target is looked through for the ears of others.</summary>
+    SearchForEars = 440,
+
+    /// <summary>The ear in building Target that the Side in Value has there says what Value and Definition name (<see cref="MatchOrder.Story"/>).</summary>
+    TellEar = 441,
+
+    /// <summary>Units take enemy Cart Target, and whoever has it first drives it home.</summary>
+    TakeCart = 442,
+
+    /// <summary>Market Post Target is a port for all from now on (Value 1), or no more (0).</summary>
+    SetPort = 443,
+
+    /// <summary>At Target the Side calls all to a vote on law Definition, against the Side in Value (as its number and one; 0 for none).</summary>
+    CallAssembly = 444,
+
+    /// <summary>The Side votes on what is open: Value 1 for yes, 0 for no.</summary>
+    Vote = 445,
+
+    /// <summary>Second HQ Target becomes a colony, where the closed technology Definition is open; null for none.</summary>
+    FoundColony = 446,
 }
 
 /// <summary>

@@ -30,6 +30,9 @@ public sealed record CartView(EntityId Id, SideId Side, Vector3 Position, float 
     /// <summary>True for one of a convoy: anyone sees its pennant.</summary>
     public bool IsInConvoy { get; init; }
 
+    /// <summary>True while somebody who took it from its owner drives it home: anyone sees the hook on it.</summary>
+    public bool IsTaken { get; init; }
+
     /// <summary>What it is about; null for another Team's.</summary>
     public CartDetail? Detail { get; init; }
 }

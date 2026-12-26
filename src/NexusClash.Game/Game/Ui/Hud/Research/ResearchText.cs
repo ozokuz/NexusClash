@@ -13,14 +13,14 @@ namespace NexusClash.Ui.Hud.Research;
 /// <summary>What the HUD says of research, in words.</summary>
 public static class ResearchText
 {
-    /// <summary>What is going on with a technology, for the panel below the tree.</summary>
-    public static string Of(TechnologyStatus status, TechnologyRecord technology, ResearchNotesView notes, ResearchTree tree, SideId side, MatchConfig config) => status.State switch
+    /// <summary>What is going on with a technology, for the panel below the tree. With <paramref name="isMine"/> it speaks to the player whose it is, else of <paramref name="side"/>.</summary>
+    public static string Of(TechnologyStatus status, TechnologyRecord technology, ResearchNotesView notes, ResearchTree tree, SideId side, bool isMine, MatchConfig config) => status.State switch
     {
         TechnologyState.Known => "Known",
         TechnologyState.Studied when status.Knowledge >= status.Price => "Studied to the end: it waits for its Goods",
         TechnologyState.Studied when status.PerMinute > 0f => $"Being studied, ready in about {Minutes((status.Price - status.Knowledge) / status.PerMinute)}",
         TechnologyState.Studied => "Nobody gets on with it now",
-        TechnologyState.Closed => ClosedText(tree, notes, status.Note.Technology, config),
+        TechnologyState.Closed => ClosedText(tree, notes, status.Note.Technology, isMine ? "you" : SideNames.Of(side), config),
         TechnologyState.NeedsTier => $"Needs {config.TierNameOf(side, technology.Tier)}",
         TechnologyState.NeedsOther => $"Needs {Names(tree, Numbers(tree.NeedsOf(tree.NumberOf(technology.Id) ?? 0, notes.Shown).Except(notes.Known)), config)}",
         _ when status.Place > 0 => $"{Ordinal(status.Place)} in the queue",
@@ -31,10 +31,10 @@ public static class ResearchText
     /// <summary>What a fork asks of whoever begins with <paramref name="number"/>, to follow what it needs; empty when there is none, or it is behind the Side.</summary>
     public static string ForkOf(ResearchTree tree, ResearchNotesView notes, int number, MatchConfig config) =>
         tree.OtherWayOf(number) is int other && notes.Shown.Contains(other) && !notes.OutOfReach.Contains(number) && !notes.OutOfReach.Contains(other)
-            ? $". A fork: you can have this or {config.TechnologyNameOf(tree[other].Id)}, never both" : string.Empty;
+            ? $". A fork: this or {config.TechnologyNameOf(tree[other].Id)}, never both" : string.Empty;
 
     /// <summary>What makes a technology cheaper or faster for its Side, or did: its Breakthrough, Hearsay, and that it is old.</summary>
-    public static string CheaperBy(TechnologyStatus status, TechnologyRecord technology, TechnologyDefinition? authored, int tier, MatchConfig config)
+    public static string CheaperBy(TechnologyStatus status, TechnologyRecord technology, TechnologyDefinition? authored, int tier, bool isMine, MatchConfig config)
     {
         if (status.State is TechnologyState.Known or TechnologyState.Closed || config.Research is not ResearchDefinition rules)
         {
@@ -44,7 +44,7 @@ public static class ResearchText
         List<string> lines = [];
         if (status.IsBroken)
         {
-            lines.Add("You have its Breakthrough");
+            lines.Add(isMine ? "You have its Breakthrough" : "Its Breakthrough is made");
         }
         else if (status is { Goal: > 0, Note.Deed: int deed })
         {
@@ -62,7 +62,7 @@ public static class ResearchText
 
         if (rules.OldAfterTiers > 0 && tier - technology.Tier >= rules.OldAfterTiers)
         {
-            lines.Add($"Old news to your colony: studied at {rules.OldSpeedPerMille / 1000f:0.#} times the pace");
+            lines.Add($"Old news to {(isMine ? "your" : "this")} colony: studied at {rules.OldSpeedPerMille / 1000f:0.#} times the pace");
         }
 
         return string.Join("\n", lines);
@@ -111,6 +111,9 @@ public static class ResearchText
         DriveInDanger when isMine => "The Storm turns your Great Wheel too fast. Lock it",
         DriveInDanger danger => $"{SideNames.Of(danger.Side)}'s Great Wheel runs wild",
         TestHeard heard when !isMine => heard.Good is DefinitionId good ? $"{SideNames.Of(heard.Side)} tests {config.Goods.GetDisplayName(good)}" : $"You hear {SideNames.Of(heard.Side)} testing something",
+        StatecraftNews about => SelectionPanel.StatecraftText.News(about, isMine, config),
+        CartTaken taken => $"{SideNames.Of(taken.By)} has taken {(isMine ? "one of your Carts" : $"a Cart of {SideNames.Of(taken.Side)}")}",
+        EarNews ear when isMine => SelectionPanel.StatecraftText.News(ear),
         KnowledgeGained gained when isMine => Gained(gained, config),
         StudiesLost lost => $"{(isMine ? "You" : SideNames.Of(lost.Side))} lost all notes on {(lost.Count == 1 ? "a technology" : $"{lost.Count} technologies")} with that building",
         _ => string.Empty,
@@ -150,9 +153,9 @@ public static class ResearchText
     }
 
     /// <summary>Why a technology is closed: by the other way at its own fork, or as it needs one that is.</summary>
-    private static string ClosedText(ResearchTree tree, ResearchNotesView notes, int number, MatchConfig config) =>
+    private static string ClosedText(ResearchTree tree, ResearchNotesView notes, int number, string who, MatchConfig config) =>
         tree.OtherWayOf(number) is int other && notes.Shown.Contains(other) && !notes.OutOfReach.Contains(other)
-            ? $"Closed for good: you went for {config.TechnologyNameOf(tree[other].Id)}"
+            ? $"Closed for good: {who} went for {config.TechnologyNameOf(tree[other].Id)}"
             : $"Closed for good: it needs {Names(tree, Numbers(tree.NeedsOf(number, notes.Shown).And(notes.OutOfReach)), config)}";
 
     /// <summary>Knowledge in whole points: one that lacks a bit isn't there yet.</summary>

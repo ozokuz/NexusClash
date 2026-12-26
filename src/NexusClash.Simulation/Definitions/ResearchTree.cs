@@ -104,6 +104,21 @@ public sealed class ResearchTree
     public TechnologySet ClosedBy(int number, TechnologySet shown) =>
         OtherWayOf(number) is int other && shown.Contains(other) ? OutOfReach(default(TechnologySet).With(other), shown).And(shown) : default;
 
+    /// <summary>The closed ways of forks, for a Side that knows <paramref name="known"/>, that a colony can have open: those that do nothing but open something to build or make.</summary>
+    public TechnologySet WaysForColony(TechnologySet known, TechnologySet shown)
+    {
+        TechnologySet ways = default;
+        for (int number = 0; number < Technologies.Count; number++)
+        {
+            if (shown.Contains(number) && !known.Contains(number) && OtherWayOf(number) is int other && known.Contains(other) && Technologies[number].Effects.All(effect => effect is OpenContent))
+            {
+                ways = ways.With(number);
+            }
+        }
+
+        return ways;
+    }
+
     /// <summary>What a Side needs to know before <paramref name="number"/>, with Swaps in place of what they replace. One that isn't <paramref name="shown"/> to it asks for nothing, or what needs it could never be reached.</summary>
     public TechnologySet NeedsOf(int number, TechnologySet shown) => _needs[number].And(shown);
 

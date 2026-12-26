@@ -10,6 +10,8 @@ internal sealed partial class SideResearch(ResearchTree tree)
 {
     private ulong _known;
     private ulong _heard;
+    private CardEffect[] _law = [];
+    private bool _isHarmedByStorm;
 
     /// <summary>Seat by Seat.</summary>
     private readonly ulong[] _seen = new ulong[SideIds.All.Count];
@@ -33,7 +35,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
     /// <summary>What it has begun, in the order it did.</summary>
     public List<Study> Studies { get; } = [];
 
-    /// <summary>All that its technologies do, in the order of the tree. Filled when one is finished, as rules ask for them all the time.</summary>
+    /// <summary>All that its technologies do, in the order of the tree, and what the law of the Assembly adds. Filled when one is finished, as rules ask for them all the time.</summary>
     public CardEffect[] Effects { get; private set; } = [];
 
     /// <summary>The fastest work at an empty Deposit among them, in thousandths; each Worker at one asks for it in every tick.</summary>
@@ -50,6 +52,9 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     /// <summary>What it knows of masters; null while it doesn't.</summary>
     public MasterWorks? Masters { get; private set; }
+
+    /// <summary>True once the Storm that is on has damaged a building of its own.</summary>
+    public bool IsHarmedByStorm { get => _isHarmedByStorm; set => _isHarmedByStorm = value; }
 
     /// <summary>What was last worked out of what the match shows it, and from which facts. No part of the state: it follows from the match.</summary>
     public (int Facts, TechnologySet Shown)? Shown { get; set; }
@@ -107,6 +112,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
     {
         walker.Walk(ref _known);
         walker.Walk(ref _heard);
+        walker.Walk(ref _isHarmedByStorm);
         for (int seat = 0; seat < _seen.Length; seat++)
         {
             walker.Walk(ref _seen[seat]);
@@ -147,9 +153,16 @@ internal sealed partial class SideResearch(ResearchTree tree)
         }
     }
 
+    /// <summary>It has <paramref name="law"/> too from now on, until it gets another. No part of its own state: it follows from the law in force.</summary>
+    public void LayOn(CardEffect[] law)
+    {
+        _law = law;
+        CollectEffects();
+    }
+
     private void CollectEffects()
     {
-        Effects = [.. tree.EffectsOf(Known)];
+        Effects = [.. tree.EffectsOf(Known), .. _law];
         Patterns = Effects.OfType<StandardPatterns>().FirstOrDefault();
         Along = Effects.OfType<CarryAlong>().FirstOrDefault();
         MostCarts = Effects.OfType<LimitCarts>().Select(limit => (int?)limit.Most).Min();

@@ -20,6 +20,12 @@ public sealed record SideTierView(int Tier)
 
     /// <summary>What only the Side knows; null when hidden.</summary>
     public TierUpgradeView? Upgrade { get; init; }
+
+    /// <summary>How far its colony has grown, told in the same way; null without one.</summary>
+    public SideTierView? Colony { get; init; }
+
+    /// <summary>For a colony, the technology that is open there and nowhere else; null for none, and when hidden.</summary>
+    public DefinitionId? OpenHere { get; init; }
 }
 
 /// <summary>A Side's way to its next Tier, as it knows it itself.</summary>

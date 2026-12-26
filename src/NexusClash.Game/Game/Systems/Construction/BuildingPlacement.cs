@@ -255,7 +255,7 @@ public static class BuildingPlacementService
         }
 
         GoodsContext at = GoodsContexts.At(position);
-        string message = (rejection is PlacementRejection.NeedsTier or PlacementRejection.NeedsTechnology ? controller.LockTextOf(side, type) : null) ?? PlacementRejectionText.Format(
+        string message = (rejection is PlacementRejection.NeedsTier or PlacementRejection.NeedsTechnology ? controller.LockTextOf(side, type, place: position.ToNumerics()) : null) ?? PlacementRejectionText.Format(
             rejection, type, controller.Config!, controller.GoodsAt(side, at), controller.BillFor(side, type));
         return new PlacementValidationResult(false, rejection, message, position, placement, unitsToMove);
     }

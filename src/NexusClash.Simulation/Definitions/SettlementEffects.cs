@@ -47,6 +47,23 @@ public sealed record DigCellars(int Places, GoodAmounts Cost, int Seconds) : Car
 }
 
 /// <summary>
+/// Units of the Side that fall don't die at once: they lie wounded for a while, and a Worker can carry them to a building with beds, where a remedy makes them whole (Match.Wounded.cs). Heroes
+/// come back in their own way. It means nothing where nobody gets hurt, or nobody fights.
+/// </summary>
+/// <param name="Seconds">How long one lives where it lies.</param>
+/// <param name="CarrySpeed">How fast a Worker walks with one, as a share of its pace.</param>
+/// <param name="Reach">How far a Worker who brought one goes for the next by itself, in metres.</param>
+/// <param name="Living">What makes one whole that eats. One that neither eats nor has a battery needs what its Faction looks after itself with (<see cref="NeedKind.Care"/>).</param>
+/// <param name="Robots">What repairs one with a battery.</param>
+public sealed record RescueWounded(int Seconds, float CarrySpeed, float Reach, GoodAmount Living, GoodAmount Robots) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => match.Mode is { Hurt: not null, IsCombatOff: false };
+
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && Seconds > 0 && CarrySpeed is > 0f and <= 1f && Reach > 0f && Living.Amount > 0 && Robots.Amount > 0, owner);
+}
+
+/// <summary>
 /// The Side may promise Goods in an offer (Match.Promises.cs), to be there before the next Storm breaks, and gets part of what it asks for them at once. It means nothing where nobody makes
 /// offers, or no Storm comes.
 /// </summary>

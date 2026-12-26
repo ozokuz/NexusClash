@@ -35,6 +35,11 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
+            if (!building.IsSolid)
+            {
+                continue;
+            }
+
             KeyValuePair<EntityId, NavFootprint> entry = new(building.Id, building.NavFootprint);
             if (building.IsAlive)
             {

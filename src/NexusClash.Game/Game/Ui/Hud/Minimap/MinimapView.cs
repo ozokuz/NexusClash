@@ -450,6 +450,7 @@ public sealed partial class MinimapView : Control
     /// </summary>
     private void DrawView(Vector2 size, MatchView view)
     {
+        DrawWorseHalves(size, view);
         DrawBorders(size, view);
         DrawScents(size, view);
         DrawClosedHqs(size, view);

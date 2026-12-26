@@ -165,7 +165,7 @@ public sealed partial class Match
         if (table != null)
         {
             // The nearest may be where it finds no way to.
-            at = NearestBuilding(unit, building => _stores!.At(building.Id) is BuildingStores other && FeedsPeople(other) && _stores.HasMeal(other), withWay: true, out point, out path)?.Id ?? EntityId.None;
+            at = NearestBuilding(unit, building => _stores!.At(building.Id) is BuildingStores other && FeedsPeople(other) && _stores.HasMeal(other), withWay: true, out point, out path, of: table.Side)?.Id ?? EntityId.None;
             if (at.IsNone)
             {
                 return false;
@@ -223,9 +223,12 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The place of its Side nearest to <paramref name="unit"/> that has a meal; the first of equally near ones, null when none has.</summary>
-    private BuildingStores? NearestTable(UnitState unit) => NearestOf(_stores!.Buildings, at =>
-        at.Side == unit.Side && _stores.HasMeal(at) && FeedsPeople(at) ? FlatDistanceSquared(at.Position, unit.Position) : null);
+    /// <summary>The place of its Side nearest to <paramref name="unit"/> that has a meal, or under a law that says so one of another Side; the first of equally near ones, null when none has.</summary>
+    private BuildingStores? NearestTable(UnitState unit) => NearestTable(unit, at => at.Side == unit.Side)
+        ?? (LearnedEffect<ShareTables>(unit.Side) == null ? null : NearestTable(unit, at => at.Side != SideId.Neutral && LearnedEffect<ShareTables>(at.Side) != null));
+
+    private BuildingStores? NearestTable(UnitState unit, System.Func<BuildingStores, bool> counts) => NearestOf(_stores!.Buildings, at =>
+        counts(at) && _stores.HasMeal(at) && FeedsPeople(at) ? FlatDistanceSquared(at.Position, unit.Position) : null);
 
     /// <summary>The nearest Deposit its Team found, not too far away, with something <paramref name="unit"/> eats; none without one.</summary>
     private EntityId NearestForage(UnitState unit)

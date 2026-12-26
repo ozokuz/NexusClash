@@ -181,7 +181,7 @@ public sealed partial class Match
     /// </summary>
     private HashSet<int> WallsThatShutIn(RoadNetwork roads, List<int> rising)
     {
-        List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive).Select(building => building.NavFootprint)];
+        List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive && building.IsSolid).Select(building => building.NavFootprint)];
         places.AddRange(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
         foreach (UnitState unit in _units)
         {

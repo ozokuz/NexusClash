@@ -39,7 +39,7 @@ public sealed partial record KnowHowView
     /// <summary>The badly damaged building of its type that stops them all, for its own Team; none for anybody else.</summary>
     public EntityId FaultAt { get; init; }
 
-    /// <summary>For the Master's of its type, how much of the skill is there, in percent; null for any other building.</summary>
+    /// <summary>For the Master's of its type, how much of the skill is there, in percent, which a rival isn't told (it reads 0 or 100); null for any other building.</summary>
     public int? MasterPercent { get; init; }
 
     /// <summary>True for one where a master is at work now.</summary>

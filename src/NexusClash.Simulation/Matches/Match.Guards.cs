@@ -11,13 +11,16 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Fighters with a post (<see cref="PostFighters"/>). One takes Orders like any other, but comes back to its post whenever it has nothing else to do. A post without a shelf or a Depot of its own
+/// Fighters with a post (<see cref="PostFighters"/>). One takes Orders like any other, but comes back to a free spot round its post whenever it has nothing else to do. A post without a shelf or a Depot of its own
 /// asks its haulers for what the fighters there use, and they fill their Packs out of its In-tray (Match.Supply.cs). They keep it until they are told otherwise, die or it falls.
 /// </summary>
 public sealed partial class Match
 {
     /// <summary>How often posts are looked after, in ticks.</summary>
     private const int PostLookTicks = 15;
+
+    /// <summary>The spots given out in one look, whose fighters haven't set off yet.</summary>
+    private readonly List<Vector3> _postSpots = [];
 
     internal int PostPlacesOf(BuildingState building) => Definitions.GetBuilding(building.Definition).KnowHow?.PostPlaces ?? 0;
 
@@ -126,6 +129,7 @@ public sealed partial class Match
         }
 
         bool isAny = false;
+        _postSpots.Clear();
         foreach (UnitState unit in EveryUnit())
         {
             if (unit.Post.IsNone)
@@ -139,8 +143,9 @@ public sealed partial class Match
                 unit.Post = EntityId.None;
             }
             else if (unit is { IsAlive: true, Inside.IsNone: true, Refuge: null, Hurt: null, Queue.Count: 0, CanAct: true } && IsStandingIdle(unit) && !HasCurrentOrder(unit) && LearnedEffect<PostFighters>(unit.Side) is PostFighters rule
-                && DistanceToEdge(post, unit.Position) > rule.Reach && TryPlanWalkTo(unit, post, out Vector3 point, out _))
+                && DistanceToEdge(post, unit.Position) > rule.Reach && TryFindPostSpot(unit, post, rule.Reach, out Vector3 point))
             {
+                _postSpots.Add(point);
                 unit.Queue.Append(new QueuedOrder(UnitOrderKind.AttackMove, point, EntityId.None, Definitions.Rules.CombatStoppingDistance));
             }
         }
@@ -149,6 +154,33 @@ public sealed partial class Match
         {
             CountPosts();
         }
+    }
+
+    /// <summary>
+    /// The nearest spot beside <paramref name="post"/> where nobody stands or is going, so that those with a post there don't push each other away. While all are taken, whoever is far off comes near
+    /// and waits there.
+    /// </summary>
+    private bool TryFindPostSpot(UnitState unit, BuildingState post, float reach, out Vector3 point)
+    {
+        float radius = RadiusOf(unit);
+        CollectNearbyUnits(unit, post.Position, radius + (post.Footprint.Length() / 2f), counts: null);
+        float angle = PreferredAngle(unit.Position, post.Position);
+        for (float standoff = radius + Definitions.Rules.StepAsideClearance; standoff < reach; standoff += (2f * radius) + Definitions.Rules.StepAsideClearance)
+        {
+            for (int i = 0; i < Definitions.Rules.StepAsideAngleSteps; i++)
+            {
+                Vector3 direction = Direction(angle, i, Definitions.Rules.StepAsideAngleSteps);
+                Vector3 beside = ProjectRayToBoxEdge(post.Position, post.Footprint.X / 2f, post.Footprint.Y / 2f, direction) + (direction * standoff);
+                if (IsFree(beside, radius, _postSpots) && IsBodyClear(beside, radius) && unit.Mover.TryValidateDestination(this, beside, out point, out _, StepAsideOnNavMesh)
+                    && UnitMover.FlatDistance(point, beside) <= StepAsideOnNavMesh)
+                {
+                    return true;
+                }
+            }
+        }
+
+        point = unit.Position;
+        return DistanceToEdge(post, unit.Position) > 2f * reach && TryPlanWalkTo(unit, post, out point, out _);
     }
 
     private void CountPosts()
@@ -205,6 +237,10 @@ public sealed partial class Match
     /// <summary>An enemy hit <paramref name="building"/>, which counts once that attack is over and it still stands.</summary>
     private static void NoteAttacked(BuildingState building) => building.KnowHow.WasAttacked = true;
 
+    /// <summary>True for a <paramref name="place"/> outside the circle of every HQ of <paramref name="side"/>.</summary>
+    private bool IsFarFromHome(SideId side, System.Numerics.Vector3 place) =>
+        !_buildings.Exists(hq => hq.Side == side && IsHq(hq) && UnitMover.FlatDistance(hq.Position, place) <= Mode.Stores!.DepotReach);
+
     /// <summary>Counts each building outside the circle of an HQ of <paramref name="side"/> that has just held out against an attack.</summary>
     private void LookForHeldPlaces(SideId side)
     {
@@ -216,7 +252,7 @@ public sealed partial class Match
             }
 
             building.KnowHow.WasAttacked = false;
-            if (building.IsAlive && !_buildings.Exists(hq => hq.Side == side && IsHq(hq) && UnitMover.FlatDistance(hq.Position, building.Position) <= Mode.Stores!.DepotReach))
+            if (building.IsAlive && IsFarFromHome(side, building.Position))
             {
                 NoteDeed(side, DeedKind.HoldFarPlace, of: building.Id.Value, what: building.Id.Value);
             }

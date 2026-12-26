@@ -144,7 +144,7 @@ public sealed partial class WorkshopBar : VBoxContainer
     private GreatStudyDefinition? Greater => _building is BuildingView building ? _match?.Config.Buildings.Find(building.Definition)?.GreatStudy : null;
 
     /// <summary>"Needs Town"; null once the Side may do it.</summary>
-    private string? LockTextOf(UpgradeKind upgrade) => Shelter == null && _building is BuildingView building ? _match?.LockTextOf(building.Side, Greater != null ? BuildRights.GreatStudyHall : BuildRights.IdOf(upgrade)) : null;
+    private string? LockTextOf(UpgradeKind upgrade) => Shelter == null && _building is BuildingView building ? _match?.LockTextOf(building.Side, Greater != null ? BuildRights.GreatStudyHall : BuildRights.IdOf(upgrade), place: building.Position) : null;
 
     private GoodAmounts CostOf(UpgradeKind upgrade)
     {
