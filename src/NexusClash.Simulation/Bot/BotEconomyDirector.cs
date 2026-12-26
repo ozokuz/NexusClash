@@ -34,6 +34,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        if (TryPlaceFoodStation(w))
+        {
+            return;
+        }
+
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
             if (!w.MayPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building))

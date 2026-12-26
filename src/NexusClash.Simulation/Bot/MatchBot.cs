@@ -197,6 +197,7 @@ public sealed class MatchBot : IOrderSource
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _economy.TickWorkers(w);
+        _economy.TickFood(w);
         _economy.TickCrews(w);
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));
