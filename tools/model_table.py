@@ -627,6 +627,64 @@ MODELS: tuple[Model, ...] = (
     prop("research_archive_door", "Entities/Buildings/ArchiveVault/archive_door", widest=2.8),
     prop("research_parcel_paper", "Entities/Parcels/parcel_paper", widest=0.36),
     prop("research_parcel_sample", "Entities/Parcels/parcel_sample", widest=0.36),
+    building("research_deep_pit", "Entities/Buildings/DeepPit/deep_pit", 3),
+    prop("research_deep_pit_fallen", "Entities/Buildings/DeepPit/deep_pit_fallen", widest=3),
+    *(
+        prop(f"research_deep_pit_{part}", f"Entities/Buildings/DeepPit/deep_pit_{part}")
+        for part in ("planks", "ore", "wheel", "cage")
+    ),
+    *(
+        building(
+            f"research_great_wheel_{kind}", f"Entities/Buildings/GreatWheel/great_wheel_{kind}", 3
+        )
+        for kind in ("water", "wind", "steam")
+    ),
+    *(
+        prop(f"research_wheel_{kind}", f"Entities/Buildings/GreatWheel/wheel_{kind}", widest=3.3)
+        for kind in ("water", "wind", "steam", "lock")
+    ),
+    building("research_boiler_house", "Entities/Buildings/BoilerHouse/boiler_house", 3),
+    *(
+        prop(f"research_boiler_{part}", f"Entities/Buildings/BoilerHouse/boiler_{part}")
+        for part in ("gauge", "needle", "crack")
+    ),
+    building("research_waystation", "Entities/Buildings/Waystation/waystation", 2),
+    building("research_cellar_hatch", "Entities/Buildings/StormCellar/cellar_hatch", 1),
+    prop("research_cellar_leaf", "Entities/Buildings/StormCellar/cellar_leaf", widest=1),
+    *(
+        building(f"research_storm_{kind}", f"Entities/Buildings/StormCatchers/storm_{kind}", 2)
+        for kind in ("pole", "basin", "net")
+    ),
+    *(
+        prop(f"research_storm_{kind}_full", f"Entities/Buildings/StormCatchers/storm_{kind}_full")
+        for kind in ("pole", "basin", "net")
+    ),
+    building("research_lee_wall", "Entities/Buildings/LeeWall/lee_wall", 4),
+    building("research_field_camp", "Entities/Buildings/FieldCamp/field_camp", 3),
+    prop("research_field_camp_fire", "Entities/Buildings/FieldCamp/field_camp_fire"),
+    prop("research_field_camp_flaps", "Entities/Buildings/FieldCamp/field_camp_flaps", widest=2.8),
+    building("research_border_stone", "Entities/Buildings/BorderStone/border_stone", 1),
+    building("research_sounding_line", "Entities/Buildings/SoundingLine/sounding_line", 2),
+    building("research_sounding_packed", "Entities/Buildings/SoundingLine/sounding_packed", 2),
+    building("research_buried_deposit", "Entities/Buildings/SoundingLine/buried_deposit", 2),
+    prop("research_sounding_reel", "Entities/Buildings/SoundingLine/sounding_reel"),
+    prop("research_sounding_weight", "Entities/Buildings/SoundingLine/sounding_weight"),
+    building("research_common_store", "Entities/Buildings/CommonStore/common_store", 5),
+    *(
+        prop(f"research_sign_{sign}", f"Entities/Signs/sign_{sign}")
+        for sign in (
+            "swing",
+            "rations",
+            "rations_short",
+            "rations_normal",
+            "rations_feast",
+            "contract",
+            "post",
+            "rush",
+        )
+    ),
+    building("research_convoy_pennant", "Entities/Signs/convoy_pennant", 1),
+    prop("research_levy_pitchfork", "Entities/Signs/levy_pitchfork"),
 )
 
 

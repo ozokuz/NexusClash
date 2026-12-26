@@ -29,6 +29,8 @@ COLORS.update({
     "paper": "d8cfb6", "ink": "4b4a50", "board": "2f3a35", "brass": "9a7a42",
     "book1": "7a4540", "book2": "486072", "book3": "66704a", "book4": "8f794f",
 })
+GLOW["lamp_dust"] = "b48cff"
+COLORS["poollight"] = "8fdcf2"
 BOOKS = ("book1", "book2", "book3", "book4")
 
 
@@ -551,3 +553,774 @@ def parcel_sample():
     ball("goods", (0, 0, 0.24), (0.075, 0.075, 0.07), sub=1)
     cone("glass", (0, 0, 0.27), 0.11, 0.09, 0.17, n=10)
     ball("brass", (0, 0, 0.365), 0.03, sub=1)
+
+
+# --- What the first technologies build ----------------------------------------------
+
+
+def hung(h):
+    """As @pinned, for what reaches further than half a metre below the point it turns on: that lies `h` up."""
+    def wrap(make):
+        @grounded
+        def made():
+            with at(0, 0, h):
+                make()
+
+        made.__name__ = make.__name__
+        return made
+
+    return wrap
+
+
+@research
+def deep_pit():
+    """A headframe over a shaft in what was a Deposit. 3 by 3; its hole is 0.7 behind the middle."""
+    rnd = random.Random(8)
+    cone("earth", (0, 0, 0.05), 1.42, 1.34, 0.1, n=12)
+    for k in range(13):
+        a = k * 2 * PI / 13
+        if abs(a - 1.5 * PI) > 0.5:
+            q = rnd.uniform(0.14, 0.26)
+            ball("sodrock" if k % 3 else "stone", (1.22 * math.cos(a), 1.22 * math.sin(a), 0.12), (q, q, q * 0.9), (k, k, k), sub=1)
+    # The shaft, timbered
+    box("black", (0, 0.25, 0.12), (0.98, 0.98, 0.06))
+    for s in (-1, 1):
+        box("timber", (0.55 * s, 0.25, 0.18), (0.16, 1.26, 0.18))
+        box("timber", (0, 0.25 + 0.55 * s, 0.2), (1.26, 0.16, 0.18))
+    # The headframe with its two back legs
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            limb("timber", (0.62 * sx, 0.25 + 0.62 * sy, 0.1), (0.3 * sx, 0.25 + 0.3 * sy, 2.35), 0.065, n=5)
+        limb("timberdark", (0.45 * sx, 1.3, 0.05), (0.26 * sx, 0.55, 2.3), 0.055, n=5)
+        limb("timberdark", (0.55 * sx, -0.29, 0.5), (0.43 * sx, 0.68, 1.45), 0.035, n=4)
+    for z, w in ((0.95, 0.98), (1.65, 0.8)):
+        for s in (-1, 1):
+            box("timberdark", (0, 0.25 + w / 2 * s, z), (w, 0.07, 0.08))
+            box("timberdark", (w / 2 * s, 0.25, z), (0.07, w, 0.08))
+    for s in (-1, 1):
+        box("timberdark", (0.17 * s, 0.25, 2.4), (0.09, 0.86, 0.12))
+    for s in (-1, 1):  # A roof in two halves, so that the wheel shows between them.
+        box("side_color", (0.42 * s, 0.25, 2.5), (0.5, 1.1, 0.06), (0, 0.5 * s, 0))
+        box("timberdark", (0, 0.25 + 0.36 * s, 2.5), (0.5, 0.07, 0.07))
+    limb("sack", (0, 0.25, 0.1), (0, 0.25, 2.4), 0.018, n=4)
+    # The winch and the lamp
+    box("timberdark", (0.95, -0.35, 0.3), (0.5, 0.6, 0.12))
+    limb("timber", (0.72, -0.35, 0.46), (1.18, -0.35, 0.46), 0.15, n=9)
+    for x in (0.7, 1.2):
+        limb("iron", (x - 0.02, -0.35, 0.46), (x + 0.02, -0.35, 0.46), 0.22, n=10)
+    limb("timberdark", (-1.05, -0.6, 0.08), (-1.05, -0.6, 1.3), 0.04, n=5)
+    limb("timberdark", (-1.05, -0.6, 1.25), (-0.75, -0.6, 1.25), 0.03, n=4)
+    ball("lamp", (-0.75, -0.6, 1.12), 0.1, sub=1)
+
+
+@research
+def deep_pit_planks():
+    """The Planks that hold the roof up, stacked beside the shaft. No Planks, no pit."""
+    for k in range(4):
+        for i in range(3):
+            box("woodlight" if (i + k) % 3 else "plank", ((i - 1) * 0.15, 0, 0.04 + k * 0.075), (0.135, 0.8, 0.06))
+
+
+@research
+def deep_pit_ore():
+    """A heap of what comes up."""
+    cone("goods", (0, 0, 0.12), 0.36, 0.14, 0.24, n=8)
+    for x, y, z, r in ((0.18, -0.12, 0.12, 0.11), (-0.16, 0.12, 0.14, 0.12), (0.04, 0.02, 0.26, 0.11), (-0.12, -0.2, 0.08, 0.09)):
+        ball("goods", (x, y, z), r, (x * 9, y * 9, 0), sub=1)
+
+
+@research
+@pinned
+def deep_pit_wheel():
+    """The wheel over the shaft. It turns about x."""
+    ring("iron", (0, 0, 0), 0.32, 0.045, (0, PI / 2, 0), 14)
+    for k in range(3):
+        a = k * PI / 3
+        limb("timber", (0, 0.31 * math.cos(a), 0.31 * math.sin(a)), (0, -0.31 * math.cos(a), -0.31 * math.sin(a)), 0.022, n=4)
+    limb("iron", (-0.2, 0, 0), (0.2, 0, 0), 0.045, n=7)
+
+
+@research
+@grounded
+def deep_pit_cage():
+    """The tub that rises from the shaft along its rope."""
+    cone("plank", (0, 0, 0.2), 0.2, 0.26, 0.4, n=9)
+    for z, r in ((0.08, 0.225), (0.33, 0.262)):
+        ring("iron", (0, 0, z), r, 0.02, n=9)
+    cone("goods", (0, 0, 0.42), 0.23, 0.1, 0.12, n=8)
+    for s in (-1, 1):
+        limb("iron", (0.25 * s, 0, 0.38), (0, 0, 0.72), 0.015, n=4)
+
+
+@research
+def deep_pit_fallen():
+    """What is left when the Planks stop: a crater with the headframe in it, which nobody owns. 3 by 3."""
+    rnd = random.Random(11)
+    cone("earth", (0, 0, 0.05), 1.42, 1.36, 0.1, n=12)
+    cone("earthdark", (0, 0.1, 0.105), 1.0, 1.0, 0.03, n=11)
+    cone("black", (0.05, 0.15, 0.125), 0.55, 0.55, 0.02, n=9)
+    for k in range(16):
+        a, r, q = k * 2 * PI / 16, rnd.uniform(0.8, 1.2), rnd.uniform(0.12, 0.28)
+        ball("sodrock" if k % 3 else "stone", (r * math.cos(a), 0.05 + r * math.sin(a), 0.12), (q, q, q * 0.8), (k, k, k), sub=1)
+    for a, b in (((-0.9, -0.5, 0.15), (0.3, 0.5, 0.75)), ((0.8, -0.6, 0.12), (-0.2, 0.4, 0.5)), ((0.95, 0.6, 0.2), (-0.1, 0.1, 0.9)), ((-0.6, 0.85, 0.1), (0.1, -0.2, 0.35))):
+        limb("timber", a, b, 0.06, n=5)
+    ring("iron", (0.35, -0.75, 0.14), 0.3, 0.04, (0.25, 0.1, 0), 12)
+
+
+# --- The Great Wheel ---
+
+
+def _gear_house(y=0.55, d=1.2):
+    """What the three Great Wheels share: a house of gears whose shafts reach the edges left, right and behind.
+    Its middle is at y, and it is d deep."""
+    box("stonedark", (0, 0.45, 0.07), (2.8, 1.9, 0.14))
+    box("stone", (0, y, 0.6), (1.5, d, 1.0))
+    box("stonelight", (0, y, 1.12), (1.62, d + 0.12, 0.09))
+    for s in (-1, 1):
+        limb("iron", (0.7 * s, y, 0.55), (1.44 * s, y, 0.55), 0.06, n=7)
+        limb("brass", (1.3 * s, y, 0.55), (1.42 * s, y, 0.55), 0.26, n=10)
+        for k in range(8):
+            a = k * PI / 4
+            box("brass", (1.36 * s, y + 0.29 * math.cos(a), 0.55 + 0.29 * math.sin(a)), (0.1, 0.09, 0.09), (a, 0, 0))
+        box("timber", (1.05 * s, y, 0.3), (0.14, 0.3, 0.36))
+    limb("iron", (0, y + d / 2 - 0.1, 0.55), (0, 1.44, 0.55), 0.06, n=7)
+    limb("brass", (0, 1.3, 0.55), (0, 1.42, 0.55), 0.26, n=10)
+    for k in range(8):
+        a = k * PI / 4
+        box("brass", (0.29 * math.cos(a), 1.36, 0.55 + 0.29 * math.sin(a)), (0.09, 0.1, 0.09), (0, -a, 0))
+    for s in (-1, 1):
+        lit(0.76 * s, y - 0.2, 0.75, 0.24, 0.3, s * PI / 2)
+
+
+@research
+def great_wheel_water():
+    """The Great Wheel on a shore: its front half stands in the Water. 3 by 3."""
+    _gear_house(0.9, 0.86)
+    roof("slate", 0, 0.9, 1.16, 1.5, 0.86, 0.5, 0.08, 0.12, ribs=1)
+    band(0, 0.9, 1.16, 0.86, 0.5, 0.12, 0.6)
+    # The two posts that carry the wheel
+    for s in (-1, 1):
+        for y in (-0.05, -1.05):
+            limb("timber", (0.62 * s, y, 0), (0.62 * s, -0.55, 0.92), 0.07, n=5)
+        box("timberdark", (0.62 * s, -0.55, 0.92), (0.16, 0.24, 0.2))
+        box("stonedark", (0.62 * s, -0.55, 0.05), (0.24, 1.3, 0.1))
+
+
+def _spokes(m, r, x, n, w=0.03):
+    for k in range(n):
+        a = k * PI / n
+        limb(m, (x, r * math.cos(a), r * math.sin(a)), (x, -r * math.cos(a), -r * math.sin(a)), w, n=4)
+
+
+@research
+@hung(1.0)
+def wheel_water():
+    """A wheel with twelve paddles. It turns about x, and dips a hand under the ground."""
+    for x in (-0.36, 0.36):
+        ring("timber", (x, 0, 0), 0.8, 0.05, (0, PI / 2, 0), 18)
+        _spokes("timberdark", 0.8, x, 4)
+    for k in range(12):
+        a = k * PI / 6
+        box("plank", (0, 0.84 * math.cos(a), 0.84 * math.sin(a)), (0.76, 0.28, 0.04), (a, 0, 0))
+    limb("iron", (-0.68, 0, 0), (0.68, 0, 0), 0.08, n=8)
+
+
+@research
+def great_wheel_wind():
+    """The Great Wheel on a windy ridge: a tower over the gears. 3 by 3."""
+    _gear_house()
+    cone("limewash", (0, 0.5, 2.0), 0.62, 0.42, 1.75, n=10)
+    for k in range(3):
+        a = -PI / 2 + k * 2 * PI / 3
+        lit(0.52 * math.cos(a), 0.5 + 0.52 * math.sin(a), 1.95, 0.2, 0.3, a + PI / 2)
+    cone("side_color", (0, 0.5, 3.12), 0.56, 0.05, 0.52, n=10)
+    cone("timberdark", (0, 0.5, 2.86), 0.56, 0.56, 0.06, n=10)
+    limb("iron", (0, 0.5, 2.6), (0, -0.3, 2.6), 0.06, n=7)
+    box("timberdark", (0, 0.05, 2.6), (0.2, 0.3, 0.2))
+
+
+@research
+@hung(1.75)
+def wheel_wind():
+    """Six sails that turn about y."""
+    limb("iron", (0, 0.1, 0), (0, -0.14, 0), 0.13, n=9)
+    ball("brass", (0, -0.16, 0), 0.09, sub=1)
+    for k in range(6):
+        with at(0, 0, 0, tilt=(0, k * PI / 3)):
+            limb("timber", (0, 0, 0), (0, 0, 1.6), 0.035, 0.02, n=4)
+            surface("canvas", [(0.02, 0, 0.35), (0.02, 0, 1.55), (0.5, 0.12, 1.4), (0.28, 0.07, 0.35)], [(0, 1, 2, 3), (3, 2, 1, 0)])
+            surface("side_color", [(0.02, -0.01, 1.2), (0.02, -0.01, 1.55), (0.5, 0.11, 1.4), (0.44, 0.095, 1.12)], [(0, 1, 2, 3), (3, 2, 1, 0)])
+    ring("timber", (0, 0, 0), 1.0, 0.02, (PI / 2, 0, 0), 18)
+
+
+@research
+def great_wheel_steam():
+    """The Great Wheel over a steam vent: a cowl round a wheel that lies flat. 3 by 3."""
+    _gear_house()
+    cone("sodrock", (0, -0.7, 0.14), 0.78, 0.62, 0.28, n=10)
+    cone("black", (0, -0.72, 0.285), 0.42, 0.42, 0.02, n=10)
+    for k in range(4):
+        a = k * PI / 2 + PI / 4
+        limb("iron", (0.6 * math.cos(a), -0.72 + 0.6 * math.sin(a), 0.1), (0.5 * math.cos(a), -0.72 + 0.5 * math.sin(a), 1.2), 0.05, n=5)
+    cone("copper", (0, -0.72, 0.72), 0.44, 0.62, 0.62, n=14)
+    cone("black", (0, -0.72, 1.035), 0.6, 0.6, 0.02, n=14)
+    ring("brass", (0, -0.72, 1.05), 0.64, 0.05, n=16)
+    limb("iron", (0, 0.4, 1.3), (0, 0.4, 1.62), 0.07, n=7)
+    box("iron", (0, -0.2, 1.62), (0.14, 1.3, 0.1))
+    box("side_color", (0, 0.55, 1.24), (1.5, 1.2, 0.16), top=0.8)
+
+
+@research
+@hung(0.3)
+def wheel_steam():
+    """Eight blades that lie flat over the vent and turn about the upright."""
+    cone("iron", (0, 0, 0), 0.14, 0.1, 0.24, n=9)
+    for k in range(8):
+        a = k * PI / 4
+        box("brass" if k % 4 else "limewash", (0.44 * math.cos(a), 0.44 * math.sin(a), 0), (0.64, 0.26, 0.035), (0.5, 0, a))
+    ring("iron", (0, 0, 0), 0.76, 0.03, n=18)
+
+
+@research
+def wheel_lock():
+    """The beam and chain that hold any Great Wheel through a Storm. It stands beside the wheel, 1.5 wide."""
+    for s in (-1, 1):
+        limb("timberdark", (0.72 * s, -0.14, 0), (0.72 * s, 0.05, 0.75), 0.05, n=5)
+        limb("timberdark", (0.72 * s, 0.24, 0), (0.72 * s, 0.05, 0.75), 0.05, n=5)
+    for i in range(7):
+        box("red" if i % 2 else "limewash", (-0.72 + i * 0.24, 0.05, 0.8), (0.24, 0.15, 0.15))
+    for k in range(5):
+        ring("iron", (0, -0.05, 0.68 - k * 0.12), 0.06, 0.02, (PI / 2 if k % 2 else 0, 0, PI / 2 if k % 2 else 0), 7)
+
+
+@research
+def boiler_house():
+    """A riveted boiler on a brick fire, with a gauge that the camera reads from both sides. 3 by 3."""
+    box("stonedark", (0, 0, 0.06), (2.85, 2.85, 0.12))
+    box("brick", (0, 0.1, 0.45), (2.3, 1.5, 0.7))
+    box("stonedark", (0, 0.1, 0.82), (2.4, 1.6, 0.07))
+    limb("grey", (-1.2, 0.1, 1.35), (0.75, 0.1, 1.35), 0.66, n=16)
+    ball("grey", (0.75, 0.1, 1.35), (0.3, 0.64, 0.64), sub=2)
+    for x in (-1.1, -0.45, 0.2, 0.7):
+        limb("iron", (x - 0.05, 0.1, 1.35), (x + 0.05, 0.1, 1.35), 0.69, n=16)
+        for k in range(10):
+            a = k * PI / 9
+            box("stonelight", (x, 0.1 + 0.69 * math.cos(a), 1.35 + 0.69 * math.sin(a)), (0.05, 0.05, 0.05), (a, 0, 0))
+    limb("side_color", (-0.92, 0.1, 1.35), (-0.62, 0.1, 1.35), 0.685, n=16)
+    limb("dark", (-1.22, 0.1, 1.35), (-1.2, 0.1, 1.35), 0.6, n=16)
+    # The chimney at the left end, and the valve
+    box("brick", (-1.0, 0.95, 1.5), (0.5, 0.5, 2.9), top=0.85)
+    box("stonedark", (-1.0, 0.95, 2.98), (0.56, 0.56, 0.14))
+    box("black", (-1.0, 0.95, 3.06), (0.3, 0.3, 0.03))
+    limb("brass", (0.55, 0.1, 1.95), (0.55, 0.1, 2.25), 0.07, n=7)
+    cone("brass", (0.55, 0.1, 2.3), 0.14, 0.1, 0.1, n=8)
+    # The fire doors, before and behind
+    for y, d in ((-0.68, -1), (0.87, 1)):
+        for x in ((-0.45, 0.45) if d < 0 else (0.2,)):
+            box("iron", (x, y, 0.42), (0.6, 0.08, 0.52))
+            box("lamp", (x, y + 0.04 * d, 0.42), (0.44, 0.04, 0.34))
+            for q in (-0.12, 0, 0.12):
+                box("iron", (x + q, y + 0.07 * d, 0.42), (0.03, 0.02, 0.36))
+    # Fuel, and the pulley whose belts reach out
+    for x, y, q in ((0.95, -1.1, 0.22), (1.15, -0.95, 0.18), (0.75, -1.2, 0.16), (1.0, -1.05, 0.2)):
+        ball("coal", (x, y, 0.2 + 0.4 * (q == 0.2)), q, (x * 5, y * 5, 0), sub=1)
+    limb("iron", (1.0, 0.1, 1.35), (1.3, 0.1, 1.35), 0.07, n=7)
+    limb("timber", (1.2, 0.1, 1.35), (1.38, 0.1, 1.35), 0.4, n=14)
+    # The post of the gauge
+    limb("iron", (-0.12, 0.1, 1.95), (-0.12, 0.1, 2.2), 0.09, n=7)
+
+
+@research
+@pinned
+def boiler_gauge():
+    """A dial with a green part and a red one. The needle is apart: it turns on the same pin."""
+    limb("brass", (0, 0.05, 0), (0, -0.05, 0), 0.5, n=20)
+    limb("limewash", (0, -0.05, 0), (0, -0.06, 0), 0.44, n=20)
+    for k in range(16):
+        a = -2.2 + 4.4 * (k + 0.5) / 16
+        m = "healgreen" if k < 9 else "gold" if k < 12 else "red"
+        box(m, (0.34 * math.sin(a), -0.065, 0.34 * math.cos(a)), (0.1, 0.02, 0.14), (0, a, 0))
+
+
+@research
+@pinned
+def boiler_needle():
+    """The needle, straight up. It turns 126 degrees to either side."""
+    box("black", (0, -0.085, 0.13), (0.045, 0.02, 0.44), top=0.4)
+    limb("black", (0, -0.05, 0), (0, -0.11, 0), 0.07, n=8)
+
+
+@research
+@grounded
+def boiler_crack():
+    """A crack over the boiler with fire in it, for the last minute before the blast."""
+    points = [(-0.35, -0.58, 1.02), (-0.2, -0.66, 1.25), (-0.38, -0.62, 1.5), (-0.12, -0.45, 1.75), (-0.25, -0.2, 1.97), (-0.02, 0.1, 2.03), (-0.2, 0.42, 1.94)]
+    path("lamp_storm", points, 0.045, n=4)
+    path("lamp_storm", [points[2], (-0.6, -0.55, 1.62), (-0.52, -0.4, 1.8)], 0.035, n=4)
+    path("lamp_storm", [points[4], (0.12, -0.12, 2.0)], 0.035, n=4)
+
+
+@research
+def waystation():
+    """Three shelves under half a roof, open to the camera, and a sign of how far it still is. 2 by 2."""
+    box("stonedark", (0, 0, 0.05), (1.8, 1.7, 0.1))
+    box("plank", (0, 0.05, 0.11), (1.66, 1.4, 0.04))
+    for x in (-0.76, 0.76):
+        limb("timber", (x, 0.66, 0.1), (x, 0.66, 1.6), 0.05, n=5)
+        limb("timber", (x, -0.02, 0.1), (x, -0.02, 1.3), 0.045, n=5)
+    box("side_color", (0, 0.42, 1.54), (1.8, 0.84, 0.07), (0.42, 0, 0))
+    for x in (-0.6, 0, 0.6):
+        box("timberdark", (x, 0.42, 1.59), (0.05, 0.86, 0.04), (0.42, 0, 0))
+    # Three bays, deep enough for a parcel at the front of each
+    box("timberdark", (0, 0.7, 0.55), (1.5, 0.05, 0.9))
+    for k in range(4):
+        box("timber", (-0.75 + k * 0.5, 0.12, 0.35), (0.05, 1.1, 0.5))
+    box("plank", (0, 0.12, 0.36), (1.5, 1.1, 0.05))
+    # The signpost
+    limb("timber", (0.5, -0.7, 0), (0.5, -0.7, 1.5), 0.045, n=5)
+    for z, q, d in ((1.36, 0.25, 1), (1.14, -0.5, -1)):
+        with at(0.5, -0.7, z, q):
+            box("limewash", (0.13 * d, -0.05, 0), (0.5, 0.05, 0.17))
+            box("limewash", (0.38 * d, -0.05, 0), (0.12, 0.05, 0.12), (0, PI / 4, 0))
+            for k in range(3):
+                box("ink", ((0.02 + 0.12 * k) * d, -0.08, 0), (0.06, 0.02, 0.07))
+    ball("lamp", (0.5, -0.7, 1.58), 0.09, sub=1)
+
+
+@research
+def cellar_hatch():
+    """The way down to a Storm Cellar, against the wall of any building, which is behind it. 1 by 1."""
+    box("stone", (0, 0, 0.12), (0.94, 0.94, 0.24))
+    prism("stonedark", (0, 0.24, 0.24), (0.94, 0.46, 0.2))
+    box("lamp", (0, -0.05, 0.245), (0.7, 0.7, 0.02))
+    for k in range(3):
+        box("stonelight", (0, 0.16 - k * 0.2, 0.25), (0.66, 0.06, 0.03))
+    for s in (-1, 1):
+        box("stonelight", (0.41 * s, -0.05, 0.28), (0.1, 0.84, 0.1))
+    box("side_color", (0, -0.44, 0.3), (0.94, 0.08, 0.1))
+
+
+@research
+@pinned
+def cellar_leaf():
+    """The left leaf of the hatch, shut, from its hinge along +x."""
+    box("timber", (0.18, 0, 0.02), (0.35, 0.72, 0.05))
+    for y in (-0.22, 0.22):
+        box("iron", (0.17, y, 0.05), (0.33, 0.06, 0.025))
+    ring("iron", (0.29, 0, 0.06), 0.05, 0.015, n=7)
+
+
+@research
+def storm_pole():
+    """A Storm Catcher for lightning: a tall pole between two jars. 2 by 2, 5.6 high."""
+    cone("concrete", (0, 0, 0.08), 0.92, 0.86, 0.16, n=10)
+    limb("dark", (0, 0, 0.1), (0, 0, 4.6), 0.1, 0.055, n=7)
+    for k in range(4):
+        a = k * PI / 2 + PI / 4
+        limb("iron", (0.74 * math.cos(a), 0.74 * math.sin(a), 0.12), (0.06 * math.cos(a), 0.06 * math.sin(a), 2.3), 0.025, n=4)
+    for z in (3.0, 3.25, 3.5, 3.75):
+        ring("copper", (0, 0, z), 0.22, 0.05, n=11)
+    box("side_color", (0, 0, 2.35), (0.3, 0.3, 0.5), top=0.8)
+    limb("copper", (0, 0, 4.5), (0, 0, 5.3), 0.05, 0.03, n=6)
+    for k in range(6):
+        a = k * PI / 3
+        limb("brass", (0, 0, 5.2), (0.36 * math.cos(a), 0.36 * math.sin(a), 5.5), 0.022, n=4)
+    for s in (-1, 1):
+        cone("iron", (0.52 * s, 0, 0.22), 0.27, 0.27, 0.14, n=10)
+        cone("glass", (0.52 * s, 0, 0.62), 0.24, 0.24, 0.68, n=10)
+        cone("iron", (0.52 * s, 0, 1.0), 0.26, 0.2, 0.1, n=10)
+        path("copper", [(0.52 * s, 0, 1.02), (0.42 * s, 0, 1.5), (0.08 * s, 0, 2.6)], 0.025, n=4)
+
+
+@research
+@grounded
+def storm_pole_full():
+    """What lightning leaves in the jars."""
+    for s in (-1, 1):
+        cone("lamp_blue", (0.52 * s, 0, 0.6), 0.18, 0.18, 0.56, n=9)
+    ring("lamp_blue", (0, 0, 2.75), 0.17, 0.05, n=10)
+
+
+@research
+def storm_basin():
+    """A Storm Catcher for rain: a wide funnel of boards over a tap. 2 by 2."""
+    n = 10
+    for k in range(4):
+        a = k * PI / 2 + PI / 4
+        box("stonedark", (0.6 * math.cos(a), 0.6 * math.sin(a), 0.06), (0.26, 0.26, 0.12), (0, 0, a))
+        limb("timber", (0.6 * math.cos(a), 0.6 * math.sin(a), 0.1), (0.64 * math.cos(a), 0.64 * math.sin(a), 0.72), 0.055, n=5)
+    lower = [(0.42 * math.cos(k * 2 * PI / n), 0.42 * math.sin(k * 2 * PI / n), 0.5) for k in range(n)]
+    upper = [(0.95 * math.cos(k * 2 * PI / n), 0.95 * math.sin(k * 2 * PI / n), 1.06) for k in range(n)]
+    inner = [(0.89 * math.cos(k * 2 * PI / n), 0.89 * math.sin(k * 2 * PI / n), 1.06) for k in range(n)]
+    floor = [(0.36 * math.cos(k * 2 * PI / n), 0.36 * math.sin(k * 2 * PI / n), 0.56) for k in range(n)]
+    for k in range(n):
+        q = (k + 1) % n
+        surface("side_color" if k % 5 == 2 else "plank" if k % 2 else "timber", [lower[k], lower[q], upper[q], upper[k]], [(0, 1, 2, 3)])
+        surface("timberdark", [floor[k], inner[k], inner[q], floor[q]], [(0, 1, 2, 3)])
+        limb("side_color" if k % 5 < 2 else "iron", upper[k], upper[q], 0.045, n=5)
+    surface("timberdark", lower, [tuple(reversed(range(n)))])
+    surface("dark", floor, [tuple(range(n))])
+    limb("copper", (0, 0, 0.52), (0, 0, 0.3), 0.07, n=7)
+    limb("copper", (0, 0, 0.32), (0, -0.3, 0.32), 0.05, n=6)
+    ring("red", (0, -0.2, 0.42), 0.07, 0.02, n=8)
+    cone("plank", (0, -0.42, 0.13), 0.13, 0.16, 0.24, n=8)
+
+
+@research
+@grounded
+def storm_basin_full():
+    """Water nearly to the rim."""
+    cone("water", (0, 0, 0.92), 0.76, 0.8, 0.04, n=10)
+    for x, y in ((0.3, 0.2), (-0.25, -0.3)):
+        ring("poollight", (x, y, 0.945), 0.15, 0.012, n=10)
+
+
+@research
+def storm_net():
+    """A Storm Catcher for the dust of the Mineral Planet: a net across the wind, over a trough. 2 by 2."""
+    box("iron", (0, 0.05, 0.1), (1.7, 0.7, 0.2))
+    box("dark", (0, 0.05, 0.205), (1.56, 0.56, 0.02))
+    for s in (-1, 1):
+        limb("timber", (0.86 * s, 0.05, 0), (0.86 * s, 0.05, 2.3), 0.055, n=5)
+        limb("timberdark", (0.86 * s, 0.82, 0), (0.86 * s, 0.05, 1.7), 0.035, n=4)
+        limb("sack", (0.86 * s, -0.86, 0.03), (0.86 * s, 0.05, 2.2), 0.014, n=3)
+        box("side_color", (0.86 * s, 0.05, 2.36), (0.17, 0.17, 0.3))
+    limb("timber", (-0.86, 0.05, 2.2), (0.86, 0.05, 2.2), 0.04, n=5)
+
+    def sag(x, z):
+        return 0.05 + 0.34 * math.cos(x * PI / 1.72) * math.sin((z - 0.25) / 1.95 * PI)
+
+    for k in range(8):
+        z = 0.27 + k * 0.27
+        path("sack", [(x, sag(x, z), z) for x in (-0.86, -0.43, 0, 0.43, 0.86)], 0.014, n=3)
+    for k in range(9):
+        x = -0.76 + k * 0.19
+        path("sack", [(x, sag(x, z), z) for z in (0.25, 0.9, 1.55, 2.2)], 0.014, n=3)
+
+
+@research
+@grounded
+def storm_net_full():
+    """Crystal dust, thick in the net and in the trough."""
+    rnd = random.Random(5)
+    for k in range(26):
+        x, z = rnd.uniform(-0.7, 0.7), rnd.uniform(0.35, 1.95)
+        y = 0.03 + 0.34 * math.cos(x * PI / 1.72) * math.sin((z - 0.25) / 1.95 * PI)
+        shard("lamp_dust" if k % 3 else "purple", (x, y, z), rnd.uniform(0.05, 0.09), rnd.uniform(0.14, 0.24), (rnd.uniform(-1, 1), k, 0))
+    for k in range(9):
+        shard("lamp_dust" if k % 2 else "purple", (-0.66 + k * 0.165, 0.05 + 0.1 * (-1) ** k, 0.24), 0.08, 0.26, (0.5 * (-1) ** k, 0.4, k))
+
+
+@research
+def lee_wall():
+    """A tall wall that leans into the wind, which comes from the front. 4 by 1; its ends are flush."""
+    for i in range(4):
+        x = -1.5 + i
+        box("stone" if i % 2 else "stonedark", (x, -0.02, 0.2), (1.0, 0.92, 0.4))
+        with at(x, -0.32, 0.36, tilt=(-0.22, 0)):
+            for k in range(6):
+                m = "stonedark" if (i * 3 + k * 2) % 7 == 0 else "stonelight" if (i + k * 3) % 8 == 3 else "stone"
+                box(m, (0, 0, 0.17 + k * 0.33), (1.0, 0.2, 0.325))
+            box("timber", (0, 0, 2.05), (1.0, 0.3, 0.12))
+            box("side_color", (0, -0.03, 2.16), (0.999, 0.26, 0.12))
+    # The buttresses behind it, where it is calm
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        surface("timberdark", [(x - 0.07, 0.46, 0.4), (x + 0.07, 0.46, 0.4), (x + 0.07, 0.2, 2.1), (x - 0.07, 0.2, 2.1)], [(0, 1, 2, 3)])
+        limb("timber", (x, 0.42, 0.35), (x, 0.08, 2.2), 0.07, n=5)
+        limb("timber", (x, 0.38, 0.75), (x, -0.16, 0.9), 0.045, n=4)
+        box("stonelight", (x, 0.38, 0.45), (0.3, 0.2, 0.12))
+
+
+@research
+def field_camp():
+    """A long tent for eight with a fire before it. 3 by 3."""
+    cone("dirt", (0, 0, 0.02), 1.46, 1.38, 0.04, n=12)
+    prism("canvas", (0, 0.45, 0.04), (2.5, 1.5, 1.35))
+    a = math.atan2(1.35, 0.75)
+    for s in (-1, 1):
+        for x in (-0.75, 0.75):
+            box("side_color", (x, 0.45 + 0.385 * s, 0.73), (0.3, 1.55, 0.03), (-s * a, 0, 0))
+        for x in (-1.2, 0, 1.2):
+            limb("sack", (x, 0.45 + 0.4 * s, 0.7), (x, 0.45 + 0.92 * s, 0.04), 0.012, n=3)
+    limb("timber", (-1.38, 0.45, 1.38), (1.38, 0.45, 1.38), 0.04, n=5)
+    for s in (-1, 1):
+        limb("timber", (1.3 * s, 0.45, 0), (1.3 * s, 0.45, 1.5), 0.045, n=5)
+        surface("black", [(1.257 * s, 0.45 - 0.4 * s, 0.05), (1.257 * s, 0.45 + 0.4 * s, 0.05), (1.257 * s, 0.45, 1.0)], [(0, 1, 2)])
+    # The fire, with a pot over it, and seats
+    for k in range(8):
+        q = k * PI / 4
+        ball("stone", (0.05 + 0.27 * math.cos(q), -0.85 + 0.27 * math.sin(q), 0.08), 0.085, (k, k, 0), sub=1)
+    for k in range(3):
+        q = k * 2 * PI / 3
+        limb("bark", (0.05 + 0.2 * math.cos(q), -0.85 + 0.2 * math.sin(q), 0.06), (0.05, -0.85, 0.22), 0.04, n=5)
+        limb("timberdark", (0.05 + 0.36 * math.cos(q), -0.85 + 0.36 * math.sin(q), 0.02), (0.05, -0.85, 0.86), 0.02, n=4)
+    cone("dark", (0.05, -0.85, 0.46), 0.1, 0.14, 0.16, n=8)
+    for x, y, r in ((-0.65, -0.9, 0.2), (0.72, -0.95, -0.3)):
+        with at(x, y, 0.13, r):
+            limb("bark", (0, -0.25, 0), (0, 0.25, 0), 0.11, n=7)
+    # The food
+    _crate(-1.0, -0.55, 0.03, 0.34)
+    _sack(1.05, -0.5, 0.03, 0.17)
+
+
+@research
+@grounded
+def field_camp_fire():
+    """The fire, a model of its own as it goes out."""
+    for x, y, h, r in ((0, 0, 0.36, 0.1), (0.08, 0.05, 0.24, 0.07), (-0.07, 0.04, 0.22, 0.07), (0.0, -0.08, 0.26, 0.07)):
+        cone("lamp", (x, y, 0.1 + h / 2), r, 0.0, h, (y, -x, 0), n=6)
+
+
+@research
+@grounded
+def field_camp_flaps():
+    """The flaps over both ends, tied shut for a Storm, with sacks along the edge."""
+    for s in (-1, 1):
+        surface("canvasdark", [(1.275 * s, -0.7 * s, 0.03), (1.275 * s, 0.7 * s, 0.03), (1.275 * s, 0, 1.3)], [(0, 1, 2)])
+        for k in range(4):
+            box("sack", (1.285 * s, 0, 0.2 + k * 0.24), (0.02, 0.2, 0.035))
+        for i in range(8):
+            ball("sack", (-1.05 + i * 0.3, 0.84 * s, 0.09), (0.17, 0.1, 0.09), sub=1)
+
+
+@research
+def border_stone():
+    """A carved stone that leans a little, with a rune that lights up when somebody crosses. 1 by 1."""
+    cone("earth", (0, 0, 0.03), 0.46, 0.38, 0.06, n=9)
+    for k in range(5):
+        a = k * 1.3
+        ball("stonedark", (0.34 * math.cos(a), 0.34 * math.sin(a), 0.07), 0.09, (k, k, 0), sub=1)
+    with at(0, 0, 0, tilt=(0.05, 0.04)):
+        box("stone", (0, 0, 0.66), (0.52, 0.34, 1.3), top=0.72)
+        prism("stonelight", (0, 0, 1.3), (0.375, 0.245, 0.16))
+        box("side_color", (0, 0, 0.98), (0.47, 0.33, 0.15), top=0.95)
+        for s in (-1, 1):
+            with at(0, 0, 0, 0 if s < 0 else PI):
+                box("lamp", (0, -0.165, 0.62), (0.05, 0.04, 0.4))
+                box("lamp", (0.08, -0.165, 0.72), (0.15, 0.04, 0.05), (0, 0.6, 0))
+                box("lamp", (-0.08, -0.17, 0.56), (0.15, 0.04, 0.05), (0, 0.6, 0))
+
+
+@research
+def sounding_line():
+    """Three legs over the spot, with a reel for the line. 2 by 2; the weight and the reel are apart."""
+    cone("earth", (0, 0, 0.02), 0.5, 0.42, 0.04, n=10)
+    cone("black", (0, 0, 0.045), 0.17, 0.17, 0.02, n=9)
+    ring("iron", (0, 0, 0.06), 0.2, 0.03, n=10)
+    for k in range(3):
+        a = k * 2 * PI / 3 + PI / 2
+        limb("timber", (0.84 * math.cos(a), 0.84 * math.sin(a), 0), (0.05 * math.cos(a), 0.05 * math.sin(a), 2.2), 0.05, 0.04, n=5)
+    cone("iron", (0, 0, 2.2), 0.13, 0.1, 0.16, n=8)
+    limb("sack", (0, 0, 0.05), (0, 0, 2.1), 0.018, n=4)
+    ring("brass", (0, 0, 2.06), 0.09, 0.025, (0, PI / 2, 0), 9)
+    box("side_color", (0.0, 0.0, 2.36), (0.03, 0.03, 0.3))
+    surface("side_color", [(0, 0, 2.5), (0, 0, 2.24), (0.42, 0, 2.36)], [(0, 1, 2), (2, 1, 0)])
+    # The listener's horn and the board of what lies below
+    limb("brass", (0.55, -0.55, 0.05), (0.55, -0.55, 0.45), 0.03, n=5)
+    cone("brass", (0.55, -0.55, 0.55), 0.04, 0.17, 0.22, n=10)
+    box("timber", (-0.6, -0.58, 0.24), (0.5, 0.34, 0.05), (0.35, 0, 0))
+    box("paper", (-0.6, -0.59, 0.27), (0.42, 0.27, 0.02), (0.35, 0, 0))
+    for x in (-0.78, -0.42):
+        box("timberdark", (x, -0.54, 0.1), (0.05, 0.22, 0.2))
+    box("timberdark", (0, 0.58, 0.62), (0.44, 0.06, 0.1))
+    for s in (-1, 1):
+        box("timberdark", (0.2 * s, 0.5, 0.68), (0.04, 0.2, 0.2))
+
+
+@research
+@hung(0.25)
+def sounding_reel():
+    """The reel, which turns about x."""
+    limb("sack", (-0.13, 0, 0), (0.13, 0, 0), 0.11, n=9)
+    for s in (-1, 1):
+        limb("timber", (0.13 * s, 0, 0), (0.15 * s, 0, 0), 0.18, n=10)
+    path("iron", [(0.15, 0, 0), (0.28, 0, 0), (0.28, 0, 0.18), (0.38, 0, 0.18)], 0.018, n=4)
+
+
+@research
+@grounded
+def sounding_weight():
+    """The weight, with its point on the ground. It rises along the line."""
+    cone("dark", (0, 0, 0.14), 0.02, 0.15, 0.28, n=8)
+    cone("dark", (0, 0, 0.4), 0.15, 0.13, 0.24, n=8)
+    ring("brass", (0, 0, 0.42), 0.145, 0.025, n=9)
+
+
+@research
+@pinned
+def sounding_packed():
+    """The three legs tied round the weight, on one shoulder. It lies along y."""
+    for x, z in ((-0.06, 0), (0.06, 0), (0, 0.09)):
+        limb("timber", (x, -0.62, z), (x, 0.62, z), 0.045, 0.035, n=5)
+    for y in (-0.36, 0.3):
+        limb("side_color", (0, y - 0.05, 0.03), (0, y + 0.05, 0.03), 0.125, n=8)
+    limb("dark", (0, -0.12, 0.03), (0, 0.18, 0.03), 0.15, n=8)
+
+
+@research
+def buried_deposit():
+    """A place the Sounding Line found: broken ground, a stake, and bits of the Good that lies below. 2 by 2."""
+    rnd = random.Random(3)
+    cone("earth", (0, 0, 0.03), 0.95, 0.85, 0.06, n=11)
+    cone("earthdark", (0.05, 0.05, 0.07), 0.5, 0.45, 0.03, n=9)
+    for k in range(9):
+        a, q = k * 2 * PI / 9, rnd.uniform(0.1, 0.2)
+        ball("earth" if k % 2 else "dirt", (0.72 * math.cos(a), 0.72 * math.sin(a), 0.06), (q * 1.3, q, q * 0.8), (0, 0, k), sub=1)
+    for k in range(7):
+        a, r = rnd.uniform(0, 2 * PI), rnd.uniform(0.05, 0.42)
+        ball("goods", (0.05 + r * math.cos(a), 0.05 + r * math.sin(a), 0.1), rnd.uniform(0.07, 0.13), (k, k, k), sub=1)
+    limb("timber", (0.6, 0.45, 0), (0.6, 0.45, 1.1), 0.035, n=5)
+    box("side_color", (0.8, 0.45, 0.95), (0.36, 0.03, 0.24))
+
+
+@research
+def common_store():
+    """One round roof for everything, with a door for each side of the colony. 5 by 5."""
+    cone("stonedark", (0, 0, 0.08), 2.42, 2.36, 0.16, n=16)
+    cone("brick", (0, 0, 0.75), 2.05, 2.0, 1.2, n=16)
+    cone("stonelight", (0, 0, 1.38), 2.1, 2.1, 0.1, n=16)
+    cone("slate", (0, 0, 1.86), 2.36, 0.95, 0.92, n=16)
+    cone("timberdark", (0, 0, 1.4), 2.38, 2.38, 0.06, n=16)
+    for k in range(16):
+        a = (k + 0.5) * PI / 8
+        limb("slatelight", (2.33 * math.cos(a), 2.33 * math.sin(a), 1.47), (0.95 * math.cos(a), 0.95 * math.sin(a), 2.34), 0.035, n=4)
+    # The upper ring, all windows, under a cap in the Side's colour
+    cone("timber", (0, 0, 2.5), 0.86, 0.86, 0.4, n=16)
+    for k in range(8):
+        a = k * PI / 4
+        lit(0.86 * math.cos(a), 0.86 * math.sin(a), 2.52, 0.34, 0.22, a + PI / 2)
+    cone("side_color", (0, 0, 2.98), 1.08, 0.16, 0.6, n=16)
+    ball("brass", (0, 0, 3.32), 0.13, sub=1)
+    # Eight doors under porches, four wide ones and four narrow
+    for k in range(8):
+        with at(0, 0, 0, k * PI / 4):
+            w = 0.95 if k % 2 == 0 else 0.6
+            box("stonelight", (0, -2.0, 0.68), (w + 0.24, 0.14, 1.1))
+            box("timberdark", (0, -2.07, 0.62), (w, 0.06, 0.96))
+            box("lamp", (0, -2.1, 0.96), (w * 0.8, 0.04, 0.2))
+            for q in (-1, 1):
+                box("iron", (0.25 * w * q, -2.1, 0.5), (0.05, 0.04, 0.6))
+            if k % 2 == 0:
+                box("side_color", (0, -2.2, 1.3), (w + 0.4, 0.46, 0.08), (0.35, 0, 0))
+                box("plank", (0, -2.22, 0.13), (w + 0.2, 0.36, 0.1))
+    for a, make in ((0.4, _crate), (2.7, _crate), (4.3, _crate)):
+        make(2.12 * math.cos(a), 2.12 * math.sin(a), 0.16, 0.3)
+    for a in (1.2, 3.55, 5.1):
+        _barrel(2.14 * math.cos(a), 2.14 * math.sin(a), 0.16, 0.14, 0.38)
+
+
+# --- Signs that a technology is at work ----------------------------------------------
+
+# Small things that stand beside, or on, what exists already. None is a building.
+
+
+def _sign(m, w, h, z=0.85):
+    """A post with a board that leans back; what is made inside `with _sign(...):` lies on its front."""
+    limb("timber", (0, 0.05, 0), (0, 0.05, z), 0.04, n=5)
+    box("timberdark", (0, 0, z), (w + 0.08, 0.05, h + 0.08), (-0.45, 0, 0))
+    box(m, (0, -0.022, z - 0.012), (w, 0.05, h), (-0.45, 0, 0))
+    return at(0, -0.03, z, tilt=(-0.45, 0))
+
+
+@research
+def sign_swing():
+    """Swing Crews: two arrows, for a building that shares its crew with another."""
+    with _sign("limewash", 0.6, 0.36):
+        for s in (-1, 1):
+            box("side_color", (0, -0.03, 0.08 * s), (0.34, 0.03, 0.06))
+            for q in (-1, 1):
+                box("side_color", (0.16 * s, -0.03, 0.08 * s + 0.045 * q), (0.17, 0.03, 0.055), (0, 0.75 * q * s, 0))
+
+
+@research
+def sign_rations():
+    """Ration Cards: the board beside a store. The loaves are apart: half of one is Short, three are a Feast."""
+    _sign("board", 0.72, 0.42)
+
+
+def _loaf(x, half=False):
+    with at(0, -0.03, 0.85, tilt=(-0.45, 0)):
+        if half:
+            limb("hay", (x + 0.02, -0.05, 0), (x - 0.08, -0.05, 0), 0.14, 0.07, n=8)
+            limb("bone", (x + 0.02, -0.05, 0), (x + 0.03, -0.05, 0), 0.12, n=8)
+        else:
+            ball("hay", (x, -0.05, 0), (0.12, 0.06, 0.16), sub=2)
+            for z in (-0.06, 0.03):
+                box("bone", (x, -0.115, z), (0.13, 0.03, 0.025), (0, 0.4, 0))
+
+
+@research
+@grounded
+def sign_rations_short():
+    _loaf(0, True)
+
+
+@research
+@grounded
+def sign_rations_normal():
+    _loaf(0)
+
+
+@research
+@grounded
+def sign_rations_feast():
+    for x in (-0.23, 0, 0.23):
+        _loaf(x)
+
+
+@research
+def sign_contract():
+    """Standing Contracts: a scroll with a seal, before a Market Post or an HQ. "goods" is what was promised."""
+    with _sign("paper", 0.4, 0.5, 0.95):
+        for z in (-0.26, 0.26):
+            limb("paper", (-0.23, -0.02, z), (0.23, -0.02, z), 0.05, n=7)
+        for k in range(3):
+            box("ink", (-0.02, -0.03, 0.14 - k * 0.09), (0.26 - 0.06 * (k == 2), 0.02, 0.03))
+        ball("red", (0.1, -0.04, -0.14), (0.06, 0.03, 0.06), sub=1)
+        box("goods", (-0.1, -0.05, -0.14), (0.12, 0.06, 0.12))
+
+
+@research
+def sign_post():
+    """Standing Army: the shield of a post, with a rack that food and Ammo are brought to."""
+    limb("timber", (0, 0.05, 0), (0, 0.05, 1.12), 0.045, n=5)
+    with at(0, 0, 1.15, tilt=(-0.4, 0)):
+        box("side_color", (0, 0, 0.05), (0.42, 0.06, 0.36))
+        surface("side_color", [(-0.21, -0.03, -0.13), (0.21, -0.03, -0.13), (0, -0.03, -0.38)], [(0, 1, 2), (2, 1, 0)])
+        for q in (-1, 1):
+            for z in (-0.06, 0.08):
+                box("limewash", (0.08 * q, -0.035, z), (0.2, 0.03, 0.06), (0, 0.65 * q, 0))
+    box("plank", (0, 0.12, 0.2), (0.8, 0.3, 0.05))
+    for x in (-0.35, 0.35):
+        box("timberdark", (x, 0.12, 0.1), (0.06, 0.26, 0.2))
+    _sack(-0.2, 0.12, 0.22, 0.1)
+    box("iron", (0.18, 0.12, 0.3), (0.26, 0.2, 0.15))
+
+
+@research
+def sign_rush():
+    """Rush Order: a red flag, a lamp and a stamp in the ground before the one that is served."""
+    limb("timberdark", (0, 0, 0), (0, 0, 2.3), 0.045, n=5)
+    surface("red", [(0.02, 0, 2.2), (0.02, 0, 1.6), (0.75, 0, 1.9)], [(0, 1, 2), (2, 1, 0)])
+    ball("lamp_storm", (0, 0, 2.4), 0.13, sub=2)
+    ring("side_color", (0, 0, 0.05), 0.4, 0.05, n=14)
+    for k in range(4):
+        a = k * PI / 2 + PI / 4
+        limb("timberdark", (0.3 * math.cos(a), 0.3 * math.sin(a), 0), (0, 0, 0.6), 0.025, n=4)
+
+
+@research
+def convoy_pennant():
+    """Convoys: the pennant of a Cart that travels in one, 0.75 high. It stands on the edge of the bed."""
+    limb("timberdark", (0, 0, 0), (0, 0, 0.75), 0.014, n=4)
+    surface("side_color", [(0, 0, 0.74), (0, 0, 0.5), (0, 0.4, 0.62)], [(0, 1, 2), (2, 1, 0)])
+
+
+@research
+@pinned
+def levy_pitchfork():
+    """Citizen Levy: what a Worker holds while the bell counts. It is held at its pin and points to -Y."""
+    limb("timber", (0, 0.45, -0.05), (0, -0.4, 0.05), 0.018, n=5)
+    box("steel", (0, -0.41, 0.052), (0.18, 0.025, 0.025))
+    for x in (-0.08, 0, 0.08):
+        limb("steel", (x, -0.41, 0.052), (x, -0.64, 0.09), 0.013, 0.005, n=4)
