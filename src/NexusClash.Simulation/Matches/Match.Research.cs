@@ -242,6 +242,7 @@ public sealed partial class Match
             if (research.KeptOf(study.Technology) is > 0f and float kept)
             {
                 study.Knowledge = SimMath.Min(study.Knowledge, kept);
+                research.PriceAnew(study.Technology, Mode.Research!);
                 saved++;
                 continue;
             }

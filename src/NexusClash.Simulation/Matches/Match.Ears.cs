@@ -46,6 +46,10 @@ public sealed partial class Match
 
     private EarState? EarIn(EntityId building, SideId owner) => _ears.Find(ear => ear.Building == building && ear.Owner == owner);
 
+    /// <summary>Puts an ear of <paramref name="owner"/> into <paramref name="building"/>, seen or not, for a stage of a match. It wants its pay from then on.</summary>
+    internal void StageEar(SideId owner, EntityId building) =>
+        _ears.Add(new EarState { Owner = owner, Building = building, PaidUntil = _tick + TicksOf(EarsOfMode!.EverySeconds) });
+
     private OrderRejection SubmitEarOrder(SideId issuer, MatchOrder order) => order.Kind switch
     {
         MatchOrderKind.BuyEar => BuyEar(issuer, order.Target),
@@ -127,6 +131,18 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
+    /// <summary><paramref name="building"/> has a new owner, who has found nobody in there yet and told nobody what to say.</summary>
+    private void ForgetEarsFoundIn(EntityId building)
+    {
+        foreach (EarState ear in _ears)
+        {
+            if (ear.Building == building)
+            {
+                (ear.IsFound, ear.Story) = (false, EarStory.Truth);
+            }
+        }
+    }
+
     private OrderRejection TellEar(SideId issuer, MatchOrder order)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out _);
@@ -144,7 +160,7 @@ public sealed partial class Match
         bool isSane = story.Kind switch
         {
             EarStoryKind.Truth or EarStoryKind.Nothing => story is { What: null, Amount: 0 },
-            EarStoryKind.Good => story.What is DefinitionId good && _stores!.Has(good) && story.Amount is > 0 and <= EarStory.MostGoods,
+            EarStoryKind.Good => story.What is DefinitionId good && _stores!.Has(good) && story.Amount > 0 && story.Amount <= EarsOfMode?.MostTold,
             EarStoryKind.Study => story.What is DefinitionId technology && ResearchOf(issuer)?.Tree.NumberOf(technology) != null && story.Amount == 0,
             _ => false,
         };
@@ -157,7 +173,7 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary>Once a second: whoever isn't paid leaves, and so does whoever has lost the building.</summary>
+    /// <summary>In every tick: whoever isn't paid leaves, and so does whoever has lost the building.</summary>
     private void TickEars()
     {
         for (int i = _ears.Count - 1; i >= 0; i--)

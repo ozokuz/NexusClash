@@ -853,4 +853,10 @@ public enum OrderRejection : ushort
 
     /// <summary>Nobody can drive that Cart away: it is broken.</summary>
     CannotTakeCart = 746,
+
+    /// <summary>The Side has done that once in this Weather cycle already (<see cref="MatchOrderKind.CallLevy"/>, <see cref="MatchOrderKind.CallAssembly"/>).</summary>
+    AlreadyThisCycle = 748,
+
+    /// <summary>No bed near enough is free for one of the wounded.</summary>
+    NoFreeBed = 749,
 }

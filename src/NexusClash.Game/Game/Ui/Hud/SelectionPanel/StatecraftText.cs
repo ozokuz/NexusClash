@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Cards.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -59,7 +60,7 @@ public static class StatecraftText
     }
 
     private static string PortAt(BuildingView building, MatchController match) => match.LastView?.Ports.Any(port => port.Building == building.Id) == true
-        ? "A free port: any two Sides trade here, one piece in ten stays, and nobody does harm in the circle" : string.Empty;
+        ? $"A free port: any two Sides trade here, {match.Config.TechnologyEffect<OpenPortsDefinition>()?.KeepsPercent ?? 0}% of it stays, and nobody does harm in the circle" : string.Empty;
 
     /// <summary>What an ear of the player's in <paramref name="building"/> says, and which ears they have found there; a line for each. Empty without any. A Spectator reads both, with the Sides named.</summary>
     private static string EarsAt(BuildingView building, MatchController match)

@@ -652,7 +652,7 @@ They grow up so fast. They also never write.
 - **Tier:** IV
 - **Needs:** Waking the Ruins, Waystations
 - **Instead of:** None
-- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. Everything nearer to it than to your main HQ goes by its Tier. When it is founded, choose one closed side of a fork that opens something to build. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water. Its Needs count the beds, Meals and homes around it, for at least six people. The Unit cap stays that of your main HQ. If that one is lost, the colony takes over, with the higher of the two Tiers.
+- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. Everything nearer to it than to your main HQ goes by its Tier. When it is founded, choose one closed side of a fork that opens something to build. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water. Its Needs count the beds, Meals and homes around it, for at least six people. The Unit cap stays that of your main HQ. If that one is lost, the colony takes over and keeps its Tier. Only if your main HQ was more than one Tier above it does the Side stand higher: one Tier below what it had, as after any lost main HQ.
 - **Breakthrough:** keep ten Units more than half the Map away from your HQ for a whole Weather cycle.
 - **The choice:** it starts as an Outpost, and it needs everything an Outpost needs, late in the match. Rivals hear about it at once. This is the only way around a fork, and it is as expensive as it should be.
 
@@ -747,7 +747,7 @@ Everyone is welcome. Please leave your war at the door.
 - **Tier:** III
 - **Needs:** Envoys
 - **Instead of:** Letters of Marque
-- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
+- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. They do that when neither has a Market Post the other can drive to, or when the offer says so. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
 - **Breakthrough:** trade with every other Side, or with four different Traders in a match without rivals who trade.
 - **The choice:** you are feeding your enemies and living from it. They can also look around while they shop. It only pays if somebody comes, so don't open a port that has nothing to sell.
 

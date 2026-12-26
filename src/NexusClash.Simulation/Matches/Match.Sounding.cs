@@ -17,9 +17,9 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>The squares of the Map whose Deposit is dug open.</summary>
-    private readonly List<EntityId> _dugOpen = [];
+    private readonly List<int> _dugOpen = [];
 
-    /// <summary>What lies under each square that somebody asked about. No part of the state.</summary>
+    /// <summary>What lies under each square that somebody asked about, a view too. No part of the state: it follows from the Map the match began on.</summary>
     private readonly Dictionary<(int Metres, int Cell), BuriedDeposit?> _buried = [];
 
     internal SounderRecord? SounderOf(BuildingState building) => Definitions.GetBuilding(building.Definition).KnowHow?.Sounder;
@@ -43,7 +43,7 @@ public sealed partial class Match
         {
             for (int x = left; x <= right; x++)
             {
-                if (BuriedIn(sounder, (z * columns) + x) is BuriedDeposit buried && UnitMover.FlatDistance(buried.Position, building.Position) <= reach && !_dugOpen.Contains(new EntityId(buried.Cell)))
+                if (BuriedIn(sounder, (z * columns) + x) is BuriedDeposit buried && UnitMover.FlatDistance(buried.Position, building.Position) <= reach && !_dugOpen.Contains(buried.Cell))
                 {
                     heard.Add(buried);
                 }
@@ -68,7 +68,7 @@ public sealed partial class Match
         return buried;
     }
 
-    /// <summary>Rolls what lies under square <paramref name="cell"/>: a Good that runs out in this world, away from what the Map began with. Only what never changes in a match may be asked here.</summary>
+    /// <summary>Rolls what lies under square <paramref name="cell"/>: a Good that runs out in this world, away from what the Map began with. Only what never changes in a match may be asked here, so the Map is the one it began on: nobody finds more under a rock that is gone.</summary>
     private BuriedDeposit? RollGround(SounderRecord sounder, int cell)
     {
         DefinitionId[] goods = [.. Environment.RawResources.Select(raw => raw.Good).Where(good => Definitions.HasGood(good) && DepositKindOf(good) == DepositKind.Finite)];
@@ -78,16 +78,17 @@ public sealed partial class Match
             return null;
         }
 
+        GeneratedMap? map = Settings.Map;
         DefinitionId good = goods[(int)(random.NextDouble() * goods.Length)];
-        Vector2 size = Map?.Size ?? Settings.MapSize;
+        Vector2 size = map?.Size ?? Settings.MapSize;
         int columns = ColumnsOf(sounder, size);
         Vector2 half = Settings.DepositFootprint * 0.5f;
         float x = Within(cell % columns, half.X, size.X, random.NextDouble());
         float z = Within(cell / columns, half.Y, size.Y, random.NextDouble());
         Vector3 at = BuildGrid.SnapFootprint(new Vector3(x, 0f, z), Settings.DepositFootprint);
-        at.Y = Map?.Terrain.HeightAt(at) ?? 0f;
-        bool isTaken = OverlapsStaticObstacle(at, half.X, half.Y) || !LiesLevel(at, half)
-            || (Map != null && Map.Clusters.Any(cluster => cluster.Deposits.Any(position => Overlaps(new NavFootprint(position, Settings.DepositFootprint), at, half.X, half.Y))));
+        at.Y = map?.Terrain.HeightAt(at) ?? 0f;
+        bool isTaken = OverlapsObstacleOf(map, at, half.X, half.Y) || !LiesLevel(at, half)
+            || (map != null && map.Clusters.Any(cluster => cluster.Deposits.Any(position => Overlaps(new NavFootprint(position, Settings.DepositFootprint), at, half.X, half.Y))));
         return isTaken ? null : new BuriedDeposit(cell, good, at, SimMath.Max(1, (int)(DepositYieldOf(good) * sounder.YieldShare)));
 
         float Within(int index, float margin, float length, double roll)
@@ -140,14 +141,14 @@ public sealed partial class Match
     /// <summary>Digs the Deposit of <paramref name="cell"/> open, which waits for as long as something is in its place.</summary>
     private void DigOpen(BuildingState building, SounderRecord sounder, int cell)
     {
-        if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(new EntityId(cell)))
+        if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(cell))
         {
             if (!IsPlaceFree(buried.Position))
             {
                 return;
             }
 
-            _dugOpen.Add(new EntityId(cell));
+            _dugOpen.Add(cell);
             Fog.TeamOf(building.Side).NoteDeposit(CreateDeposit(buried.Good, buried.Position, buried.Yield));
         }
 

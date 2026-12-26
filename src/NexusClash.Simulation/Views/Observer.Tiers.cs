@@ -9,17 +9,19 @@ namespace NexusClash.Simulation.Views;
 /// <summary>What a viewer knows of the Tiers of a Side.</summary>
 public static partial class Observer
 {
-    private static SideTierView? TierViewOf(Match match, SideId side, bool mine)
+    private static SideTierView? TierViewOf(Match match, SideId side, bool mine, SideId? viewer)
     {
         if (match.TierStateOf(side) is not SideTier state)
         {
             return null;
         }
 
+        SideTier? grown = match.ColonyOf(side)?.Growth;
+        bool knowsColony = mine || grown is not { IsClosed: true } || viewer is not SideId rival || match.Fog.HasDiscovered(rival, grown.Hq);
         return TierViewOf(match, state, mine ? state.Tier : state.Heard, mine ? TierUpgradeOf(match, side, state, null) : null) with
         {
             Colony = match.ColonyOf(side) is ColonyState colony
-                ? TierViewOf(match, colony.Growth, colony.Growth.Tier, mine ? TierUpgradeOf(match, side, colony.Growth, match.LifeAt(colony)) : null) with
+                ? (TierViewOf(match, colony.Growth, colony.Growth.Tier, mine ? TierUpgradeOf(match, side, colony.Growth, match.LifeAt(colony)) : null) is var seen && knowsColony ? seen : seen with { ClosedAt = null }) with
                 {
                     OpenHere = mine && colony.Open is int open ? match.RightsOf(side).Research![open].Id : null,
                 }

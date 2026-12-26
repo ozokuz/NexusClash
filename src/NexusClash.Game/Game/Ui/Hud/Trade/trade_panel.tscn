@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_item_row.tscn" id="5"]
 
-[node name="TradePanel" type="PanelContainer" node_paths=PackedStringArray("_scroll", "_content", "_partnersRoot", "_about", "_muteButton", "_gives", "_asks", "_timesLabel", "_riskButton", "_promiseButton", "_plan", "_offerButton", "_rowsRoot", "_makers")]
+[node name="TradePanel" type="PanelContainer" node_paths=PackedStringArray("_scroll", "_content", "_partnersRoot", "_about", "_muteButton", "_gives", "_asks", "_timesLabel", "_riskButton", "_promiseButton", "_portButton", "_plan", "_offerButton", "_rowsRoot", "_makers")]
 visible = false
 custom_minimum_size = Vector2(370, 0)
 anchor_left = 1.0
@@ -28,6 +28,7 @@ _asks = NodePath("Margin/Lines/Scroll/Content/Asks")
 _timesLabel = NodePath("Margin/Lines/Scroll/Content/Terms/Times")
 _riskButton = NodePath("Margin/Lines/Scroll/Content/Terms/Risk")
 _promiseButton = NodePath("Margin/Lines/Scroll/Content/Promise")
+_portButton = NodePath("Margin/Lines/Scroll/Content/Port")
 _plan = NodePath("Margin/Lines/Scroll/Content/Plan")
 _offerButton = NodePath("Margin/Lines/Scroll/Content/Offer")
 _rowsRoot = NodePath("Margin/Lines/Scroll/Content/Rows")
@@ -183,6 +184,19 @@ offset_right = 0.0
 theme_type_variation = &"ButtonLabelSmall"
 text = "Half now, the Goods before the Storm"
 
+[node name="Port" parent="Margin/Lines/Scroll/Content" instance=ExtResource("4")]
+visible = false
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Scroll/Content/Port/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Meet at a free port"
+
 [node name="Plan" type="Label" parent="Margin/Lines/Scroll/Content"]
 layout_mode = 2
 mouse_filter = 2
@@ -212,6 +226,7 @@ theme_override_constants/separation = 8
 [connection signal="pressed" from="Margin/Lines/Scroll/Content/Terms/More" to="." method="OnTimesPressed" binds= [1]]
 [connection signal="pressed" from="Margin/Lines/Scroll/Content/Terms/Risk" to="." method="OnRiskPressed"]
 [connection signal="pressed" from="Margin/Lines/Scroll/Content/Promise" to="." method="OnPromisePressed"]
+[connection signal="pressed" from="Margin/Lines/Scroll/Content/Port" to="." method="OnPortPressed"]
 [connection signal="pressed" from="Margin/Lines/Scroll/Content/Offer" to="." method="OnOfferPressed"]
 
 [editable path="Margin/Lines/Head/Close"]
@@ -220,4 +235,5 @@ theme_override_constants/separation = 8
 [editable path="Margin/Lines/Scroll/Content/Terms/More"]
 [editable path="Margin/Lines/Scroll/Content/Terms/Risk"]
 [editable path="Margin/Lines/Scroll/Content/Promise"]
+[editable path="Margin/Lines/Scroll/Content/Port"]
 [editable path="Margin/Lines/Scroll/Content/Offer"]

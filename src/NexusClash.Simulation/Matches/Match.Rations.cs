@@ -33,10 +33,20 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The first effect of type <typeparamref name="T"/> among what <paramref name="side"/> has learned; null without one. Cheap enough for every tick.</summary>
+    /// <summary>The first effect of type <typeparamref name="T"/> that works for <paramref name="side"/> now, of its cards or of what it has learned; null without one. Cheap enough for every tick.</summary>
     private T? LearnedEffect<T>(SideId side)
         where T : CardEffect
     {
+        if (_cards.Count > 0)
+        {
+            foreach (T effect in EffectsFor<T>(side))
+            {
+                return effect;
+            }
+
+            return null;
+        }
+
         foreach (CardEffect effect in LearnedBy(side))
         {
             if (effect is T found)

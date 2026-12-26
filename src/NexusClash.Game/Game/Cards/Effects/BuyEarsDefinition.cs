@@ -18,5 +18,8 @@ public sealed partial class BuyEarsDefinition : CardEffectDefinition
     /// <summary>What it costs everybody to have one of their buildings looked through, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> SearchCost { get; set; } = new();
 
-    public override CardEffect ToRecord() => new BuyEars(Most, AuthoredGoods.ToAmounts(Price), EverySeconds, AuthoredGoods.ToAmounts(SearchCost));
+    /// <summary>The most of one Good that an ear can be made to tell of.</summary>
+    [Export] public int MostTold { get; set; }
+
+    public override CardEffect ToRecord() => new BuyEars(Most, AuthoredGoods.ToAmounts(Price), EverySeconds, AuthoredGoods.ToAmounts(SearchCost), MostTold);
 }

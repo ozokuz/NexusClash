@@ -1155,7 +1155,14 @@
         "Makes": 1,
         "Drive": {
           "ReachCells": 4,
-          "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
+          "Pressure": {
+            "RiseSeconds": 40,
+            "RedPercent": 75,
+            "SpeedPercent": 200,
+            "CrackEverySeconds": 60,
+            "CracksPerMille": 120,
+            "CrackSeconds": 8
+          }
         }
       }
     },
@@ -1316,7 +1323,7 @@
         ]
       },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
-      "Expedition": { "Reach": 5, "Seconds": 120, "PackSeconds": 10, "CarrySpeed": 0.6 }
+      "Expedition": { "Reach": 5, "Seconds": 120, "PackSeconds": 10, "CarrySpeed": 0.6, "SetUpCells": 16 }
     },
     {
       "Id": "testing_range",
@@ -1360,7 +1367,7 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
-      "Archive": { "Knowledge": 100 }
+      "Archive": { "Knowledge": 150 }
     },
     {
       "Id": "powder_charge",
@@ -1434,7 +1441,18 @@
       "WidthCells": 2,
       "DepthCells": 2,
       "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16 },
-      "KnowHow": { "Link": { "Kind": "Balloon", "Load": 6, "TripSeconds": 4, "Speed": 4, "Longest": 70, "MaxHp": 40, "RefitSeconds": 60 } }
+      "KnowHow": {
+        "Link": {
+          "Kind": "Balloon",
+          "Load": 6,
+          "TripSeconds": 4,
+          "Speed": 4,
+          "Longest": 70,
+          "MaxHp": 40,
+          "RefitSeconds": 60,
+          "BalloonRadius": 0.8
+        }
+      }
     },
     {
       "Id": "pipe_end",
@@ -3349,6 +3367,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3367,6 +3386,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3387,6 +3407,7 @@
                 "Seconds": 30,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3408,6 +3429,7 @@
                 "Seconds": 300,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3429,6 +3451,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3448,6 +3471,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3469,6 +3493,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3496,6 +3521,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3517,6 +3543,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3539,6 +3566,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3561,6 +3589,7 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": ["water", "gas", "mana", "grain"]
               }
             ],
@@ -3583,6 +3612,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3605,6 +3635,7 @@
                 "Seconds": 60,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3624,6 +3655,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -3634,6 +3666,7 @@
                 "Seconds": 120,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3665,6 +3698,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3685,6 +3719,7 @@
                 "Seconds": 600,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3706,6 +3741,7 @@
                 "Seconds": 180,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3725,6 +3761,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3747,6 +3784,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3769,6 +3807,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3788,6 +3827,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3809,6 +3849,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3828,6 +3869,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3849,6 +3891,7 @@
                 "Seconds": 600,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -3859,6 +3902,7 @@
                 "Seconds": 600,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3878,6 +3922,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3900,6 +3945,7 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 60,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3922,6 +3968,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3941,6 +3988,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3963,6 +4011,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -3987,6 +4036,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4008,6 +4058,7 @@
                 "Seconds": 60,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4038,6 +4089,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": ["berries", "meat", "wood", "coal", "gas", "sulphur"]
               }
             ],
@@ -4059,6 +4111,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4080,6 +4133,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4101,6 +4155,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4122,6 +4177,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4143,6 +4199,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4164,10 +4221,20 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 300,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
-            "Effects": [{ "$type": "BuyEars", "Most": 3, "Price": { "planks": 3 }, "EverySeconds": 60, "SearchCost": { "planks": 6 } }]
+            "Effects": [
+              {
+                "$type": "BuyEars",
+                "Most": 3,
+                "Price": { "planks": 3 },
+                "EverySeconds": 60,
+                "SearchCost": { "planks": 6 },
+                "MostTold": 500
+              }
+            ]
           },
           {
             "Id": "letters_of_marque",
@@ -4186,6 +4253,7 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4208,6 +4276,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -4218,6 +4287,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -4228,6 +4298,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4249,6 +4320,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -4259,6 +4331,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4295,6 +4368,7 @@
                 "Seconds": 600,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 50,
                 "Goods": []
               }
             ],

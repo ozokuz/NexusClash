@@ -37,6 +37,7 @@ public sealed partial class TradePanel : PanelContainer
     [Export] private Label _timesLabel = null!;
     [Export] private UiButton _riskButton = null!;
     [Export] private UiButton _promiseButton = null!;
+    [Export] private UiButton _portButton = null!;
     [Export] private Label _plan = null!;
     [Export] private UiButton _offerButton = null!;
     [Export] private Container _rowsRoot = null!;
@@ -52,6 +53,7 @@ public sealed partial class TradePanel : PanelContainer
     private OfferRisk _risk = OfferRisk.Sender;
     private int _times = 1;
     private bool _isPromise;
+    private bool _isAtPort;
     private bool _isOpen;
     private SideId[] _tabs = [];
 
@@ -100,6 +102,11 @@ public sealed partial class TradePanel : PanelContainer
             Body = $"You get {Offers?.AdvancePercent ?? 0}% of what you ask for at once, and needn't have your Goods yet. They have to be there before the next Storm breaks. If they aren't, that Side pays you nothing in advance until you have kept as many deals with it as you broke.",
             Warning = Partner is { Distrusts: true } ? "It pays you nothing in advance: you broke your word" : null,
         });
+        UiKit.AddTooltip(_portButton, new TooltipContent
+        {
+            Title = "Meet at a free port",
+            Body = "Carts of both drive to the port of a third Side, where nobody can rob them. Part of the Goods stays there. Without this, one of you drives to the other's Market Post.",
+        });
         UiKit.AddTooltip(_muteButton, () => Partner is { IsMuted: true }
             ? new TooltipContent { Title = "Hear its offers again", Body = "It can make you offers again." }
             : new TooltipContent { Title = "Take no offers from it", Body = "It can't make you any offers. Yours still reach it, and deals that run go on." });
@@ -107,7 +114,7 @@ public sealed partial class TradePanel : PanelContainer
 
     public void Bind(MatchController? match)
     {
-        (_match, _partner, _isOpen, _times, _isPromise) = (match, null, false, 1, false);
+        (_match, _partner, _isOpen, _times, _isPromise, _isAtPort) = (match, null, false, 1, false, false);
         Refresh();
     }
 
@@ -196,6 +203,10 @@ public sealed partial class TradePanel : PanelContainer
         _promiseButton.Text = "Half now, the Goods before the Storm";
         _promiseButton.ThemeTypeVariation = _isPromise ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
         _promiseButton.Interactable = !partner.Distrusts;
+        UiKit.SetActive(_portButton, partner is { CommonPort: not null, Port: null });
+        _portButton.Text = partner.CommonPort is SideId host ? $"Meet at {SideNames.Of(host)}'s port" : string.Empty;
+        _portButton.ThemeTypeVariation = terms.Port != null ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        _portButton.Interactable = !terms.IsPromise;
         UiKit.SetText(_plan, PlanOf(terms, partner, offers));
         _offerButton.Interactable = terms.Gives.Count + terms.Asks.Count > 0;
         _offerButton.Text = $"Offer it to {SideNames.Of(partner.Side)}";
@@ -235,6 +246,13 @@ public sealed partial class TradePanel : PanelContainer
     }
 
     /// <summary>Connected in trade_panel.tscn.</summary>
+    public void OnPortPressed()
+    {
+        _isAtPort = !_isAtPort;
+        Refresh();
+    }
+
+    /// <summary>Connected in trade_panel.tscn.</summary>
     public void OnMutePressed()
     {
         if (Side is SideId side && Partner is PartnerView partner)
@@ -260,15 +278,17 @@ public sealed partial class TradePanel : PanelContainer
     {
         ValueList<OfferItem> gives = _gives.Items;
         ValueList<OfferItem> asks = _asks.Items;
-        bool isPromise = _isPromise && Offers is { AdvancePercent: > 0 } && Partner is { Distrusts: false } && OfferTerms.GoodOf(gives) != null && OfferTerms.GoodOf(asks) != null;
-        return new OfferTerms(to, gives, asks, isPromise || OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0 ? 1 : _times, _risk) { IsPromise = isPromise };
+        bool isTrade = OfferTerms.GoodOf(gives) != null && OfferTerms.GoodOf(asks) != null;
+        bool hasPlaces = OfferTerms.PlacesIn(gives) + OfferTerms.PlacesIn(asks) > 0;
+        bool isPromise = _isPromise && Offers is { AdvancePercent: > 0 } && Partner is { Distrusts: false } && isTrade;
+        return new OfferTerms(to, gives, asks, isPromise || hasPlaces ? 1 : _times, _risk) { IsPromise = isPromise, Port = _isAtPort && isTrade && !isPromise && !hasPlaces && Partner is { Port: null } ? Partner.CommonPort : null };
     }
 
     private string PlanOf(OfferTerms terms, PartnerView partner, OffersView offers)
     {
         SideId side = Side!.Value;
         return terms.Gives.Count + terms.Asks.Count == 0 ? "Pick what you give and what you want for it"
-            : OffersText.Drives(terms, offers.DriverOf(side, terms), side, partner.Side, terms.IsPromise ? null : partner.Port) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
+            : OffersText.Drives(terms, offers.DriverOf(side, terms), side, partner.Side, terms.IsPromise ? null : terms.Port ?? partner.Port) is { Length: > 0 } drives ? $"{drives}. It has {_match!.Config.Offers!.AnswerSeconds} seconds to answer"
             : "The places are kept from the yes on, until the Storm is over";
     }
 

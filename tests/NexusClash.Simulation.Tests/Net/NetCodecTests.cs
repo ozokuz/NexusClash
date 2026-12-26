@@ -116,7 +116,7 @@ public sealed class NetCodecTests
             MatchOrder.Surrender(SideId.Magenta),
             MatchOrder.ChooseBillLine(SideId.Cyan, new EntityId(3), 2, new DefinitionId("metal")), // A kind past 255.
             MatchOrder.UpgradeHome(SideId.Cyan, new EntityId(9), UpgradeKind.Stove),
-            MatchOrder.MakeOffer(SideId.Cyan, new OfferTerms(SideId.Lime, [OfferItem.Of(new DefinitionId("coal"), 30), OfferItem.Places(4)], [OfferItem.Of(new DefinitionId("bread"), 40)], 5, OfferRisk.Receiver)),
+            MatchOrder.MakeOffer(SideId.Cyan, new OfferTerms(SideId.Lime, [OfferItem.Of(new DefinitionId("coal"), 30), OfferItem.Places(4)], [OfferItem.Of(new DefinitionId("bread"), 40)], 5, OfferRisk.Receiver) { Port = SideId.Magenta }),
             MatchOrder.MuteOffers(SideId.Cyan, SideId.Lime, true),
             MatchOrder.Study(SideId.Cyan, new EntityId(9), new DefinitionId("waystations")),
             MatchOrder.MoveStudy(SideId.Cyan, new DefinitionId("waystations"), 3),

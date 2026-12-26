@@ -80,7 +80,7 @@ public sealed partial class Match
 
         if (HasCalledAssembly(issuer))
         {
-            return OrderRejection.AlreadyRushed;
+            return OrderRejection.AlreadyThisCycle;
         }
 
         Motion motion = new() { Law = law.Id, By = issuer, Named = order.Named, EndsAt = _tick + TicksOf(rule.VoteSeconds) };

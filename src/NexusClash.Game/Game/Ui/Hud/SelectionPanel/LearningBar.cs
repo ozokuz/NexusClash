@@ -141,7 +141,7 @@ public sealed partial class LearningBar : VBoxContainer
     /// <summary>What can be written down there: all its Side knows, and what lies there half studied. The match has the last word.</summary>
     private void ShowPapers(LearningDetail? own)
     {
-        bool isShown = own != null && Record is { Study.Tests.Count: 0 } && _match!.Config.Research?.CopySeconds > 0;
+        bool isShown = own != null && Record?.Study != null && _match!.Config.Research?.CopySeconds > 0;
         List<int> found = [];
         if (isShown && _match!.TreeOf(_building!.Side) is ResearchTree tree && _match.LastView?.SideOf(_building.Side)?.Research?.Notes is ResearchNotesView notes)
         {

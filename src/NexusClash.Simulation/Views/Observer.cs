@@ -84,7 +84,7 @@ public static partial class Observer
                 Pocket = readsBooks ? PocketViewOf(match, each) : null,
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
-                Tier = TierViewOf(match, each, mine),
+                Tier = TierViewOf(match, each, mine, side),
                 Research = ResearchViewOf(match, each, mine, side),
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
@@ -261,6 +261,7 @@ public static partial class Observer
         int epoch,
         System.Func<EntityId, bool> seesNow,
         System.Func<Vector3, bool> seesPlace,
+        System.Func<TickEvent, bool> knowsPlace,
         System.Func<SideId, bool> isTeam,
         System.Func<EntityId, SideId?> sideOf)
     {
@@ -327,6 +328,9 @@ public static partial class Observer
                     break;
                 case StudyBegan study:
                     visible.Add(study.Side == viewer.Side ? study : study with { Position = default });
+                    break;
+                case StatecraftNews or LevyCalled or TierUpgradeBegan or TierReached:
+                    visible.Add(isTeam(tickEvent.Side) || knowsPlace(tickEvent) ? tickEvent : WithoutPlace(tickEvent));
                     break;
                 case BuildingExploded exploded:
                     if (isTeam(exploded.Side) || Saw(exploded.Building))
