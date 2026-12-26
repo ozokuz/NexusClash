@@ -55,6 +55,13 @@ public sealed record HazardRecord
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP. The answer is to be inside.</summary>
     public int HarmPerMinute { get; init; }
 
+    /// <summary>What a minute takes off, on top of that, somebody who wants a dry place (<see cref="NeedKind.DryPlace"/>), in percent of its full HP.</summary>
+    public int WetHarmPerMinute { get; init; }
+
+    /// <summary>For how long at a time such a one stands still in the open, and how often, in seconds; 0 when it doesn't.</summary>
+    public int ShortSeconds { get; init; }
+    public int ShortEverySeconds { get; init; }
+
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }
 

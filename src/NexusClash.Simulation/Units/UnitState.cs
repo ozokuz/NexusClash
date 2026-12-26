@@ -178,8 +178,8 @@ public sealed class UnitState
     /// <summary>Its battery; null for a Unit without one, and in a Match mode that has none. It keeps it through a change of job. The match walks it only in a mode that has them.</summary>
     public BatteryState? Battery { get; internal set; }
 
-    /// <summary>True for one whose battery is empty: it stands where it stopped and does nothing.</summary>
-    public bool IsFlat => Battery is { IsFlat: true };
+    /// <summary>True for one whose battery is empty or that has seized: it stands where it stopped and does nothing.</summary>
+    public bool IsFlat => HasSeized || Battery is { IsFlat: true };
 
     /// <summary>What it stole and carries; null when nothing. It keeps it through a change of job.</summary>
     public StolenGoods? Stolen { get; internal set; }
@@ -240,6 +240,12 @@ public sealed class UnitState
 
     /// <summary>Its break for a meal; null while it takes none.</summary>
     public MealTrip? Meal { get; internal set; }
+
+    /// <summary>For how many ticks it is still looked after, where its Faction wants that (<see cref="NeedKind.Care"/>); negative once that is over. The match walks it only in a mode with people.</summary>
+    public int TicksOfCare { get; internal set; }
+
+    /// <summary>True for one that stopped because its Side was at the lowest step for too long. The match walks it only in a mode with people.</summary>
+    public bool HasSeized { get; internal set; }
 
     /// <summary>Its part in a Walkout, in which it takes no Orders; null for everyone else. The match walks it only in a mode with people.</summary>
     internal ProtestState? Protest { get; set; }

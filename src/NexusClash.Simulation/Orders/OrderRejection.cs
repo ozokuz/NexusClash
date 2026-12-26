@@ -639,4 +639,9 @@ public enum OrderRejection : ushort
 
     /// <summary>The building is no finished Commons.</summary>
     HasNoShelf = 644,
+
+    // Needs.
+
+    /// <summary>The Unit has seized: it takes no Orders until its Side is better off.</summary>
+    HasSeized = 650,
 }

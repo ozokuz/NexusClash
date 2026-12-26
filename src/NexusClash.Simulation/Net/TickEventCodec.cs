@@ -50,6 +50,8 @@ public static class TickEventCodec
         WishGranted = 83,
         PeopleLeft = 84,
         PeopleJoined = 85,
+        UnitsSeized = 86,
+        UnitsGoOn = 87,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -137,6 +139,12 @@ public static class TickEventCodec
             case PeopleLeft gone:
                 writer.Write(gone.Count);
                 writer.Write(gone.Joined);
+                break;
+            case UnitsSeized seized:
+                writer.Write(seized.Count);
+                break;
+            case UnitsGoOn go:
+                writer.Write(go.Count);
                 break;
             case PeopleJoined joined:
                 writer.Write(joined.From);
@@ -277,6 +285,8 @@ public static class TickEventCodec
             Kind.PeopleWalkedOut => new PeopleWalkedOut(tick, side, position, reader.ReadInt32(), reader.ReadOptionalDefinitionId(), reader.ReadInt32()),
             Kind.WishGranted => new WishGranted(tick, side, position, reader.ReadInt32()),
             Kind.PeopleLeft => new PeopleLeft(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
+            Kind.UnitsSeized => new UnitsSeized(tick, side, position, reader.ReadInt32()),
+            Kind.UnitsGoOn => new UnitsGoOn(tick, side, position, reader.ReadInt32()),
             Kind.PeopleJoined => new PeopleJoined(tick, side, position, reader.ReadSide(), reader.ReadInt32()),
             Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
@@ -324,6 +334,8 @@ public static class TickEventCodec
         WishGranted => Kind.WishGranted,
         PeopleLeft => Kind.PeopleLeft,
         PeopleJoined => Kind.PeopleJoined,
+        UnitsSeized => Kind.UnitsSeized,
+        UnitsGoOn => Kind.UnitsGoOn,
         TierUpgradeBegan => Kind.TierUpgradeBegan,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,

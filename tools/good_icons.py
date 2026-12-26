@@ -481,6 +481,19 @@ def jewels() -> list[Shape]:
     return s
 
 
+def maintenance_kits() -> list[Shape]:
+    case, dark = hex_color("#4f8f98"), hex_color("#2f5d66")
+    s: list[Shape] = [
+        RoundRect(6.2, 1.8, 7.6, 5.0, 1.4, STEEL_LIGHT),
+        RoundRect(8.0, 3.6, 4.0, 3.4, 0.4, hex_color("#1d2733")),
+        RoundRect(0.8, 5.4, 18.4, 13.0, 1.6, case),
+        RoundRect(0.8, 13.8, 18.4, 4.6, 1.6, dark),
+        RoundRect(0.8, 9.0, 18.4, 1.4, 0.0, dark),
+    ]
+    _gear(s, 10.0, 12.0, 3.6, hex_color("#f0c878"), dark)
+    return s
+
+
 GOOD_SHAPES: dict[str, Callable[[], list[Shape]]] = {
     good.__name__: good
     for good in (
@@ -519,5 +532,6 @@ GOOD_SHAPES: dict[str, Callable[[], list[Shape]]] = {
         brandy,
         fizz,
         jewels,
+        maintenance_kits,
     )
 }

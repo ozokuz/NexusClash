@@ -63,7 +63,7 @@ public sealed record BillLineRecord(ValueList<GoodAmount> Choices)
 /// <summary>Something a Tier wants, and how much or for how long, as <paramref name="Kind"/> counts it.</summary>
 public sealed record TierNeedRecord(TierNeedKind Kind, int Amount = 0);
 
-/// <summary>What a Tier may want of a Side. A kind no rule of the match looks at yet counts as met.</summary>
+/// <summary>What a Tier may want of a Side. A kind nobody of the Side wants, or its world doesn't have, counts as met and isn't shown.</summary>
 public enum TierNeedKind : byte
 {
     None = 0,

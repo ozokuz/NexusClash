@@ -151,7 +151,7 @@ public sealed partial class Match
     private bool StillApplies(RobotErrandKind kind, UnitState unit, UnitState robot) => robot.Battery is BatteryState battery && kind switch
     {
         RobotErrandKind.Give => battery.Charge < battery.Full && battery.Carrier.IsNone && unit.Battery is BatteryState own && CanGive(own),
-        RobotErrandKind.Push => battery is { IsFlat: true, IsAside: false, Carrier.IsNone: true } && IsOnRoad(robot),
+        RobotErrandKind.Push => robot.IsFlat && battery is { IsAside: false, Carrier.IsNone: true } && IsOnRoad(robot),
         _ => battery.IsFlat && !AreAllies(unit.Side, robot.Side),
     };
 
@@ -281,7 +281,7 @@ public sealed partial class Match
 
         return robot.Battery is not BatteryState battery ? OrderRejection.HasNoBattery
             : kind == RobotErrandKind.Give ? !AreAllies(issuer, robot.Side) ? OrderRejection.NotOwned : battery.Charge >= battery.Full ? OrderRejection.BatteryFull : OrderRejection.None
-            : !battery.IsFlat ? OrderRejection.NotFlat
+            : !(kind == RobotErrandKind.Push ? robot.IsFlat : battery.IsFlat) ? OrderRejection.NotFlat
             : kind == RobotErrandKind.Push ? battery.IsAside || !IsOnRoad(robot) ? OrderRejection.NotInTheWay : OrderRejection.None
             : AreAllies(issuer, robot.Side) ? OrderRejection.FriendlyTarget
             : OrderRejection.None;

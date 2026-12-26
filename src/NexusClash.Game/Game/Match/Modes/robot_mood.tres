@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="MoodDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Match/MoodDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/MoodStepDefinition.cs" id="step"]
+
+[sub_resource type="Resource" id="seized"]
+script = ExtResource("step")
+DisplayName = "Seized"
+Description = "One in five Robots stands still where it stopped, also on a road, until you are off this step. The others work and drive at {WorkSpeed:share} of their speed."
+WorkSpeed = 0.75
+SeizePercent = 20
+Squeaks = true
+
+[sub_resource type="Resource" id="worn"]
+script = ExtResource("step")
+DisplayName = "Worn"
+Description = "Robots work and drive at {WorkSpeed:share} of their speed, and squeak."
+WorkSpeed = 0.75
+Squeaks = true
+
+[sub_resource type="Resource" id="fair"]
+script = ExtResource("step")
+DisplayName = "Fair"
+Description = "All is as it should be."
+
+[sub_resource type="Resource" id="tuned"]
+script = ExtResource("step")
+DisplayName = "Tuned"
+Description = "Robots work and drive a tenth faster. After the bell they work on until the last {LastCallSeconds} seconds."
+WorkSpeed = 1.1
+LastCallSeconds = 10
+
+[resource]
+script = ExtResource("1")
+Steps = Array[Resource]([SubResource("seized"), SubResource("worn"), SubResource("fair"), SubResource("tuned")])
+LossesPerStep = 5
+WholePercent = 90

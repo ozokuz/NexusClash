@@ -34,8 +34,14 @@ internal sealed class SideMood
     private int _wishTicks;
     private bool _isPromised;
 
-    public SideMood(int comforts)
+    private readonly int[] _lackSamples;
+    private readonly int[] _lackCycles;
+    private bool _hasSeized;
+
+    public SideMood(int comforts, int needs)
     {
+        _lackSamples = new int[needs];
+        _lackCycles = new int[needs];
         _comforts = new ComfortState[comforts];
         for (int i = 0; i < comforts; i++)
         {
@@ -55,6 +61,24 @@ internal sealed class SideMood
 
     /// <summary>How many whole cycles in a row people have been hungry.</summary>
     public int HungryCycles { get => _hungryCycles; set => _hungryCycles = value; }
+
+    /// <summary>For how many whole cycles in a row need number <paramref name="need"/> of its Faction has been missing.</summary>
+    public int CyclesWithout(int need) => _lackCycles[need];
+
+    public void NoteWithout(int need) => _lackSamples[need]++;
+
+    /// <summary>The cycle is over: counts the needs that were missing in as many samples as <paramref name="isWhole"/> asks for.</summary>
+    public void EndCycleOfNeeds(System.Func<int, bool> isWhole)
+    {
+        for (int i = 0; i < _lackSamples.Length; i++)
+        {
+            _lackCycles[i] = isWhole(_lackSamples[i]) ? _lackCycles[i] + 1 : 0;
+            _lackSamples[i] = 0;
+        }
+    }
+
+    /// <summary>True while some of its Units stand still because of it.</summary>
+    public bool HasSeized { get => _hasSeized; set => _hasSeized = value; }
 
     /// <summary>How many of its Units it lost in this cycle, and lost or left outside in the last.</summary>
     public int Lost { get => _lost; set => _lost = value; }
@@ -142,6 +166,13 @@ internal sealed class SideMood
             comfort.Walk(walker);
         }
 
+        for (int i = 0; i < _lackSamples.Length; i++)
+        {
+            walker.Walk(ref _lackSamples[i]);
+            walker.Walk(ref _lackCycles[i]);
+        }
+
+        walker.Walk(ref _hasSeized);
         Causes = walker.IsReading ? null : Causes;
     }
 }

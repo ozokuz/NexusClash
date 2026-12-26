@@ -20,6 +20,24 @@
     "Upkeep": { "Good": "wood", "UnitsPerGood": 2, "IsFood": false },
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
     "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator", "ChargingStation": "charging_station" },
+    "Needs": [
+      { "Kind": "Charge", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false },
+      { "Kind": "DryPlace", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false },
+      {
+        "Kind": "Care",
+        "Choices": [{ "Good": "maintenance_kits", "Amount": 1 }],
+        "FromTier": "settlement",
+        "Seconds": 600,
+        "GraceSeconds": 120,
+        "MissingPercent": 10,
+        "AddsUp": true
+      }
+    ],
+    "Mood": {
+      "Steps": [{ "WorkSpeed": 0.75, "SeizePercent": 20 }, { "WorkSpeed": 0.75 }, {}, { "LastCallSeconds": 10, "WorkSpeed": 1.1 }],
+      "LossesPerStep": 5,
+      "WholePercent": 90
+    },
     "Tiers": [
       {
         "Tier": "outpost",
@@ -27,13 +45,9 @@
         "Needs": [{ "Kind": "Charge", "Amount": 0 }, { "Kind": "DryPlaces", "Amount": 0 }],
         "Opens": ["generator", "pylon", "clanker_accumulator"]
       },
-      {
-        "Tier": "settlement",
-        "UnitCap": 30,
-        "Needs": [{ "Kind": "StormsWithNobodyOutside", "Amount": 1 }, { "Kind": "Maintenance", "Amount": 100 }]
-      },
-      { "Tier": "town", "UnitCap": 45, "Needs": [{ "Kind": "Maintenance", "Amount": 100 }] },
-      { "Tier": "capital", "UnitCap": 60, "Needs": [{ "Kind": "Maintenance", "Amount": 100 }, { "Kind": "NoGrumbling", "Amount": 0 }] }
+      { "Tier": "settlement", "UnitCap": 30, "Needs": [{ "Kind": "StormsWithNobodyOutside", "Amount": 1 }], "Opens": ["maintenance_kits"] },
+      { "Tier": "town", "UnitCap": 45, "Needs": [{ "Kind": "Maintenance", "Amount": 90 }] },
+      { "Tier": "capital", "UnitCap": 60, "Needs": [{ "Kind": "Maintenance", "Amount": 90 }, { "Kind": "NoGrumbling", "Amount": 0 }] }
     ],
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],

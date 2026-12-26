@@ -60,7 +60,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!battery.IsFlat)
+        if (!unit.IsFlat)
         {
             battery.Charge -= DrainOf(unit, battery, rules);
             if (battery.IsFlat)
@@ -145,7 +145,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _units)
         {
-            if (unit is { IsAlive: true, Battery: { IsFlat: true, IsAside: false, Carrier.IsNone: true } } && BuildGrid.TryCellAt(unit.Position, out int x, out int z))
+            if (unit is { IsAlive: true, IsFlat: true, Battery: { IsAside: false, Carrier.IsNone: true } } && BuildGrid.TryCellAt(unit.Position, out int x, out int z))
             {
                 fleet.Traffic.AddFlat(_roads!.IndexOf(x, z), unit.Id);
             }
