@@ -27,7 +27,8 @@ public sealed partial class Match
     /// <summary>True for a Unit that carries something along on its way, or goes to fetch it.</summary>
     internal bool CarriesAlong(UnitState unit) => IsFreeForLoad(unit) && _stores?.HaulOf(unit.Id) != null;
 
-    private static bool IsFreeForLoad(UnitState unit) => unit.Gathering is { Phase: GatheringPhase.Idle or GatheringPhase.MovingToDeposit, Pile.IsNone: true };
+    /// <summary>What a robber has on its way home is a <see cref="Haul"/> too, but nothing in its hands.</summary>
+    private static bool IsFreeForLoad(UnitState unit) => unit.Stealing is not { IsUnderWay: true } && unit.Gathering is { Phase: GatheringPhase.Idle or GatheringPhase.MovingToDeposit, Pile.IsNone: true };
 
     /// <summary>One tick of that; false when <paramref name="unit"/> has nothing along and goes on with its Order.</summary>
     private bool TickAlong(UnitState unit)

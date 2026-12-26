@@ -64,7 +64,7 @@ public sealed partial class Match
         {
             foreach (BuildingState building in _buildings)
             {
-                if (building.IsStanding && ResearchOf(building.Side) is SideResearch theirs)
+                if (building.Side != viewer && building.IsStanding && ResearchOf(building.Side) is SideResearch theirs)
                 {
                     Watch(building.Id, building.Side, ShownBy(building, theirs.Tree));
                 }
@@ -72,7 +72,7 @@ public sealed partial class Match
 
             foreach (UnitState unit in _units)
             {
-                if (unit.IsAlive && ResearchOf(unit.Side) is SideResearch theirs)
+                if (unit.Side != viewer && unit.IsAlive && ResearchOf(unit.Side) is SideResearch theirs)
                 {
                     Watch(unit.Id, unit.Side, ShownBy(unit, theirs.Tree));
                 }
@@ -96,13 +96,13 @@ public sealed partial class Match
         // Everybody's technologies have the same numbers in every tree of the match.
         void Watch(EntityId entity, SideId from, TechnologySet shown)
         {
-            TechnologySet unseen = from == viewer ? default : shown.Except(research.SeenOf(from));
+            TechnologySet unseen = shown.Except(research.SeenOf(from));
             if (!unseen.IsEmpty && Fog.IsVisibleTo(viewer, entity))
             {
                 research.See(from, unseen);
             }
 
-            shown = from == viewer ? default : shown.And(open);
+            shown = shown.And(open);
             for (int number = 0; !shown.IsEmpty; number++)
             {
                 if (!shown.Contains(number))

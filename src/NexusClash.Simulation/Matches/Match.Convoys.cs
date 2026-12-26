@@ -132,6 +132,11 @@ public sealed partial class Match
             (cart.LeastRoadSpeed, cart.MostSpeed) = (isInConvoy ? rules.RoadSpeed : 0f, float.PositiveInfinity);
         }
 
+        if (fleet.Escorts.Count == 0)
+        {
+            return;
+        }
+
         foreach ((EntityId id, EntityId line) in new List<KeyValuePair<EntityId, EntityId>>(fleet.Escorts))
         {
             if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || fleet.LineOf(line) is not { IsConvoy: true })
