@@ -41,7 +41,7 @@ public sealed partial class Match : IGladeHost
         GladeState glade = _glades[index];
         CoverScreen screen = glade.Screen;
         int first = FirstCoverId - (index * CoverIds);
-        List<KeyValuePair<EntityId, NavFootprint>> found = [.. RectanglesOf(screen, cell => screen[cell]).Select(each => new KeyValuePair<EntityId, NavFootprint>(new EntityId(first - each.Cell), each.Ground))];
+        List<KeyValuePair<EntityId, NavFootprint>> found = [.. RectanglesOf(screen, cell => screen[cell] || IsShut(glade, cell)).Select(each => new KeyValuePair<EntityId, NavFootprint>(new EntityId(first - each.Cell), each.Ground))];
         if (CentreOf(glade) is NavFootprint centre)
         {
             found.Add(new(new EntityId(first - CoverIds + 1), centre));
@@ -214,6 +214,13 @@ public sealed partial class Match : IGladeHost
     {
         glade.Open(_tick, by);
         StartGladeClock(glade);
+        if (ContentOf(glade).AtOpen.Count > 0)
+        {
+            // Whoever comes in needs the way that has just come free.
+            Pathfinder.ApplyChanges();
+            ApplyInGlade(glade, ContentOf(glade).AtOpen, winner: null);
+        }
+
         _tickEvents.Add(new GladeOpened(_tick, by, glade.Position, glade.Id, IsLoud: GladeRules!.Survey != null));
     }
 
@@ -270,6 +277,10 @@ public sealed partial class Match : IGladeHost
 
         return false;
     }
+
+    int IGladeHost.MostAtLane => GladeRules!.MostAtLane;
+
+    int IGladeHost.LeastTicksToOpen(GladeState glade) => (int)TicksOf(GladeRules!.LeastOpenSecondsOf(glade.Danger));
 
     void IGladeHost.Clear(GladeState glade, int cell)
     {

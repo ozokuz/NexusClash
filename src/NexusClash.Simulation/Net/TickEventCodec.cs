@@ -64,6 +64,7 @@ public static class TickEventCodec
         GladeAnswered = 123,
         GladeBlasted = 124,
         GladeCalled = 125,
+        GladeAsked = 127,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -303,6 +304,12 @@ public static class TickEventCodec
             case GladeCalled called:
                 writer.Write(called.Glade);
                 break;
+            case GladeAsked asked:
+                writer.Write(asked.Glade);
+                writer.Write(asked.Good);
+                writer.Write(asked.Amount);
+                writer.Write(asked.IsPaid);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -377,6 +384,7 @@ public static class TickEventCodec
             Kind.MapEventTurned => new MapEventTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
+            Kind.GladeAsked => new GladeAsked(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
             Kind.GladeBlasted => new GladeBlasted(tick, side, position),
             Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
@@ -439,6 +447,7 @@ public static class TickEventCodec
         GladeOpened => Kind.GladeOpened,
         GladeAnswered => Kind.GladeAnswered,
         GladeBlasted => Kind.GladeBlasted,
+        GladeAsked => Kind.GladeAsked,
         GladeCalled => Kind.GladeCalled,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),

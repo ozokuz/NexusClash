@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/tracks.tres" id="tracks"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/mother_nest_prop.tscn" id="mother_nest_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutDefinition.cs" id="HandOut"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/mother_egg.tres" id="mother_egg"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 1
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "lamp_mother"
+From = 2
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="warm_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 10
+
+[sub_resource type="Resource" id="warm_effect_0_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 9.0
+Reach = 16.0
+SparesWinner = true
+
+[sub_resource type="Resource" id="warm_effect_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("warm_effect_0_task")
+
+[sub_resource type="Resource" id="warm"]
+script = ExtResource("choice")
+Id = "warm"
+DisplayName = "Keep the eggs warm"
+Description = "The crew stays until she is back. Then she lets you be, and guards this Glade against everybody else."
+Crew = 2
+Seconds = 10
+HoldsToClock = true
+Price = [SubResource("warm_price_0")]
+Effects = [SubResource("warm_effect_0")]
+
+[sub_resource type="Resource" id="take_eggs_effect_0"]
+script = ExtResource("HandOut")
+Burden = ExtResource("mother_egg")
+Count = 5
+
+[sub_resource type="Resource" id="take_eggs_effect_1_task"]
+script = ExtResource("task")
+Kind = 4
+Seconds = 20
+
+[sub_resource type="Resource" id="take_eggs_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("take_eggs_effect_1_task")
+
+[sub_resource type="Resource" id="take_eggs"]
+script = ExtResource("choice")
+Id = "take_eggs"
+DisplayName = "Take the eggs"
+Description = "{Effects.0.Count} eggs, one in each pair of arms and at half pace. Each is {Effects.0.Burden.Gives.meat} Meat at your HQ, or a tame Lampling per Weather cycle. She follows the eggs."
+Crew = 3
+Seconds = 20
+Effects = [SubResource("take_eggs_effect_0"), SubResource("take_eggs_effect_1")]
+
+[sub_resource type="Resource" id="leave_one_effect_0"]
+script = ExtResource("HandOut")
+Burden = ExtResource("mother_egg")
+Count = 1
+To = 3
+
+[sub_resource type="Resource" id="leave_one_effect_1_task"]
+script = ExtResource("task")
+Kind = 4
+Seconds = 20
+
+[sub_resource type="Resource" id="leave_one_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("leave_one_effect_1_task")
+
+[sub_resource type="Resource" id="leave_one"]
+script = ExtResource("choice")
+Id = "leave_one"
+DisplayName = "Leave one at a rival's gate"
+Description = "One of the crew carries an egg to the nearest rival's HQ. She looks for it there, and is not polite."
+Crew = 1
+Seconds = 15
+Effects = [SubResource("leave_one_effect_0"), SubResource("leave_one_effect_1")]
+
+[sub_resource type="Resource" id="face_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"meat": 120, "crystal": 20})
+
+[sub_resource type="Resource" id="face_effect_1"]
+script = ExtResource("SettleInGlade")
+Building = "mother_lamp"
+
+[sub_resource type="Resource" id="face"]
+script = ExtResource("choice")
+Id = "face"
+DisplayName = "Face her"
+Description = "Whoever beats her gets {Effects.0.Goods.meat} Meat and {Effects.0.Goods.crystal} Crystal, and her lamp, which lights a large area."
+Crew = 0
+BeatsCreatures = true
+Effects = [SubResource("face_effect_0"), SubResource("face_effect_1")]
+
+[sub_resource type="Resource" id="clock_end_0_task"]
+script = ExtResource("task")
+Kind = 0
+At = 1
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("clock_end_0_task")
+
+[sub_resource type="Resource" id="clock_end_1"]
+script = ExtResource("ShutLanes")
+WeatherCycles = 1
+NeedsCreature = true
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 210
+Leaves = PackedStringArray("face")
+AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "lamp_mother"
+DisplayName = "The Lamp Mother"
+FootprintCells = Vector2i(4, 4)
+Danger = 2
+Description = "A nest of whole trees with five warm eggs. She is out looking for food, and on her way back."
+Sign = ExtResource("tracks")
+Prop = ExtResource("mother_nest_prop")
+ClockText = "She comes home, stands in the lane you cut, and nobody gets in or out for {Clock.AtEnd.1.WeatherCycles} Weather cycle, unless somebody beats her. A lane from another side is free."
+AtOpen = [SubResource("open_0")]
+Choices = [SubResource("warm"), SubResource("take_eggs"), SubResource("leave_one"), SubResource("face")]
+Clock = SubResource("clock")

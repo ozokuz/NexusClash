@@ -38,10 +38,18 @@
 [ext_resource type="Resource" path="res://Game/Heroes/QueenAmberlyn/queen_amberlyn.tres" id="35"]
 [ext_resource type="Resource" path="res://Game/Heroes/MadamCorvina/madam_corvina.tres" id="corvina"]
 [ext_resource type="Resource" path="res://Game/Heroes/SirBumble/sir_bumble.tres" id="36"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/lamp_mother.tres" id="lamp_mother"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/lampling.tres" id="lampling"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/weaver.tres" id="weaver"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/storm_cloud.tres" id="storm_cloud"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/standing_dead.tres" id="standing_dead"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/sleeper.tres" id="sleeper"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/king.tres" id="king"]
+[ext_resource type="Resource" path="res://Game/Glades/Creatures/king_subject.tres" id="king_subject"]
 [ext_resource type="Resource" path="res://Game/World/Events/People/auditor.tres" id="auditor"]
 [ext_resource type="Resource" path="res://Game/World/Events/People/surveyor.tres" id="surveyor"]
 [ext_resource type="Resource" path="res://Game/World/Events/PackTrain/pack_beast.tres" id="pack_beast"]
 
 [resource]
 script = ExtResource("1")
-Units = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("7"), ExtResource("8"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("34"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("37"), ExtResource("corvina"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("35"), ExtResource("36"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("pack_beast")])
+Units = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("7"), ExtResource("8"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("34"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("37"), ExtResource("corvina"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("35"), ExtResource("36"), ExtResource("lamp_mother"), ExtResource("lampling"), ExtResource("weaver"), ExtResource("storm_cloud"), ExtResource("standing_dead"), ExtResource("sleeper"), ExtResource("king"), ExtResource("king_subject"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("pack_beast")])

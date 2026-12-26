@@ -463,6 +463,15 @@ public sealed record MatchOrder(
 
     public static MatchOrder SendSurvey(SideId side, EntityId unit, EntityId glade, DefinitionId good, int amount) => new(MatchOrderKind.SendSurvey, side, [unit], glade, Value: amount, Definition: good);
 
+    /// <summary>One of <paramref name="units"/> carries <paramref name="burden"/>, which came out of a Glade, to <paramref name="to"/>, or home when that is none.</summary>
+    public static MatchOrder CarryBurden(SideId side, IReadOnlyList<EntityId> units, EntityId burden, EntityId to = default) => new(MatchOrderKind.CarryBurden, side, units, burden, Value: to.Value);
+
+    /// <summary>Uses <paramref name="burden"/>, which lies at the Side's own building, for the Goods in it.</summary>
+    public static MatchOrder UseBurden(SideId side, EntityId burden) => new(MatchOrderKind.UseBurden, side, Array.Empty<EntityId>(), burden);
+
+    /// <summary>The fighters among <paramref name="units"/> answer <paramref name="glade"/> with <paramref name="choice"/>, which takes force.</summary>
+    public static MatchOrder ForceGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, DefinitionId choice) => new(MatchOrderKind.ForceGlade, side, units, glade, Definition: choice);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

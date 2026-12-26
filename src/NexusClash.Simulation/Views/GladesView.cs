@@ -13,6 +13,9 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Grudges">The kinds of people that don't talk to the viewer's Side any more; empty for a Spectator.</param>
 public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestView> Guests, ValueList<DefinitionId> Grudges)
 {
+    /// <summary>What was taken out of a Glade and lies or is carried where the viewer knows of it.</summary>
+    public ValueList<GladeBurdenView> Burdens { get; init; } = [];
+
     public GladeView? Find(EntityId id)
     {
         foreach (GladeView glade in All)
@@ -49,6 +52,12 @@ public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Rin
     /// <summary>Its call for Survey parties; null while it isn't called and in a mode without them.</summary>
     public GladeCallView? Call { get; init; }
 
+    /// <summary>How long nobody gets through its lanes at most; 0 while they are free.</summary>
+    public float ShutSeconds { get; init; }
+
+    /// <summary>The Sides that answer with force now, for whoever sees it.</summary>
+    public ValueList<GladeForceView> Forces { get; init; } = [];
+
     public Vector2 Size => new(Cells * BuildGrid.CellSize);
 
     /// <summary>The Cover as the viewer knows it.</summary>
@@ -78,6 +87,18 @@ public sealed record GladeContentView(
 /// <param name="Price">What it costs for a Side alone.</param>
 /// <param name="Blocked">Why the viewer's Side can't choose it whatever it brings; none when it can.</param>
 public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmount> Price, OrderRejection Blocked);
+
+/// <summary>An answer by force that is being given.</summary>
+/// <param name="FilledPerMille">How far it is.</param>
+/// <param name="Fighters">How many stand there.</param>
+public readonly record struct GladeForceView(SideId Side, DefinitionId Choice, int FilledPerMille, int Fighters);
+
+/// <summary>Something out of a Glade that takes both arms to carry.</summary>
+/// <param name="Side">Who has it or was the last to have it.</param>
+/// <param name="Carrier">Who carries it now; none while it lies somewhere.</param>
+/// <param name="At">The building it lies at; none when it lies anywhere else.</param>
+/// <param name="HatchSeconds">Until it hatches; null when it doesn't.</param>
+public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, EntityId Glade, SideId Side, EntityId Carrier, Vector3 Position, EntityId At, float? HatchSeconds);
 
 /// <summary>A lane somebody is opening.</summary>
 /// <param name="Cells">The cells left to take away, the next first.</param>

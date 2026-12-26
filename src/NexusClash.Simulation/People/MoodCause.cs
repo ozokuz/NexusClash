@@ -63,4 +63,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>Somebody from a Glade lives on the steps of the HQ and complains, until there is one more home.</summary>
     Guest = 15,
+
+    /// <summary>People are glad of what was done in a Glade.</summary>
+    Thanks = 17,
 }

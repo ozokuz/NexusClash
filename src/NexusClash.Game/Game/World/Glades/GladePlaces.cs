@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -10,6 +12,9 @@ namespace NexusClash.World.Glades;
 /// <summary>Draws the Glades of the Map as the viewer knows them: where they are is no secret. Guests from them sit at the HQ they came to.</summary>
 public sealed partial class GladePlaces : Node3D
 {
+    /// <summary>How high something rides on whoever carries it, in metres.</summary>
+    private const float CarryHeight = 0.9f;
+
     [Export] private MatchController? _matchController;
     [Export] private PackedScene _placeScene = null!;
 
@@ -18,9 +23,13 @@ public sealed partial class GladePlaces : Node3D
 
     private readonly Dictionary<EntityId, GladePlace> _places = [];
     private readonly List<Node3D> _guests = [];
+    private readonly Dictionary<EntityId, Node3D> _burdens = [];
     private ValueList<GladeGuestView> _shownGuests = [];
 
     public IReadOnlyDictionary<EntityId, GladePlace> Places => _places;
+
+    /// <summary>What was taken out of a Glade, where it lies or in the arms of whoever carries it.</summary>
+    public IReadOnlyDictionary<EntityId, Node3D> Burdens => _burdens;
 
     /// <summary>Who sits at an HQ now.</summary>
     public IReadOnlyList<Node3D> Guests => _guests;
@@ -61,9 +70,39 @@ public sealed partial class GladePlaces : Node3D
             place.Show(glade, _matchController!);
         }
 
+        if (glades.Burdens.Count > 0 || _burdens.Count > 0)
+        {
+            ShowBurdens(glades);
+        }
+
         if (!glades.Guests.Equals(_shownGuests))
         {
             ShowGuests(glades.Guests);
+        }
+    }
+
+    private void ShowBurdens(GladesView glades)
+    {
+        foreach (EntityId gone in _burdens.Keys.Where(id => glades.Burdens.All(burden => burden.Id != id)).ToArray())
+        {
+            _burdens[gone].QueueFree();
+            _burdens.Remove(gone);
+        }
+
+        foreach (GladeBurdenView burden in glades.Burdens)
+        {
+            if (!_burdens.TryGetValue(burden.Id, out Node3D? node) && _matchController!.Config.FindBurden(burden.Kind)?.Scene is PackedScene look)
+            {
+                node = look.Instantiate<Node3D>();
+                AddChild(node);
+                _burdens.Add(burden.Id, node);
+            }
+
+            if (node != null)
+            {
+                Vector3 at = _matchController!.TryGetUnit(burden.Carrier, out Unit? carrier) ? carrier.GlobalPosition + (Vector3.Up * CarryHeight) : burden.Position.ToGodot();
+                node.GlobalPosition = at;
+            }
         }
     }
 

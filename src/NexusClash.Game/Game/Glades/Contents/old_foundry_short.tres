@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/hum.tres" id="hum"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldFoundry/old_foundry_prop.tscn" id="old_foundry_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/self_winding_engine.svg" id="self_winding_engine"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ChangeSpeedDefinition.cs" id="ChangeSpeed"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/false_shortage.svg" id="false_shortage"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="MovePrice"]
+
+[sub_resource type="Resource" id="feed_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 15
+OtherwiseGood = "wood"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="feed_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 60})
+
+[sub_resource type="Resource" id="feed"]
+script = ExtResource("choice")
+Id = "feed"
+DisplayName = "Feed it well"
+Description = "{Effects.0.Goods.metal} Metal. Everybody can guess what you do next."
+Crew = 0
+Price = [SubResource("feed_price_0")]
+Effects = [SubResource("feed_effect_0")]
+
+[sub_resource type="Resource" id="valves_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 4
+OtherwiseGood = "planks"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="valves_effect_0_card_effect_0"]
+script = ExtResource("ChangeSpeed")
+PerMille = 1500
+
+[sub_resource type="Resource" id="valves_effect_0_card"]
+script = ExtResource("card")
+Id = "foundry_hands"
+DisplayName = "Foundry hands"
+Description = "Works {Effects.0.PerMille:change} faster."
+StatusText = "Foundry hands: works faster"
+Icon = ExtResource("self_winding_engine")
+Target = 1
+Effects = [SubResource("valves_effect_0_card_effect_0")]
+Seconds = 240
+
+[sub_resource type="Resource" id="valves_effect_0"]
+script = ExtResource("PlayCardFor")
+Whose = 0
+Card = SubResource("valves_effect_0_card")
+
+[sub_resource type="Resource" id="valves"]
+script = ExtResource("choice")
+Id = "valves"
+DisplayName = "Shut the valves"
+Description = "Its hands work for you: your nearest building that makes something is {Effects.0.Card.Effects.0.PerMille:change} faster for {Effects.0.Card.Seconds} seconds."
+Crew = 0
+Price = [SubResource("valves_price_0")]
+Effects = [SubResource("valves_effect_0")]
+
+[sub_resource type="Resource" id="door_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 20})
+
+[sub_resource type="Resource" id="door"]
+script = ExtResource("choice")
+Id = "door"
+DisplayName = "Break the door"
+Description = "It stops, and {Effects.0.Goods.metal} Metal is left on the pile."
+Crew = 0
+Effects = [SubResource("door_effect_0")]
+
+[sub_resource type="Resource" id="clock_end_0_card_effect_0"]
+script = ExtResource("MovePrice")
+PerMille = 1600
+
+[sub_resource type="Resource" id="clock_end_0_card"]
+script = ExtResource("card")
+Id = "foundry_blast"
+DisplayName = "The foundry burst"
+Description = "Metal costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("false_shortage")
+Target = 2
+Effects = [SubResource("clock_end_0_card_effect_0")]
+Seconds = 120
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("PlayCardFor")
+Good = "metal"
+Card = SubResource("clock_end_0_card")
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+AtEnd = [SubResource("clock_end_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "old_foundry"
+DisplayName = "Nobody Turned It Off"
+FootprintCells = Vector2i(4, 4)
+Danger = 2
+Description = "A foundry that makes plates for an order from long ago. The needle on its gauge went past red some years back."
+Sign = ExtResource("hum")
+Prop = ExtResource("old_foundry_prop")
+ClockText = "If nobody answers, it bursts, and Metal costs {Clock.AtEnd.0.Card.Effects.0.PerMille:change} more for {Clock.AtEnd.0.Card.Seconds} seconds."
+Choices = [SubResource("feed"), SubResource("valves"), SubResource("door")]
+Clock = SubResource("clock")

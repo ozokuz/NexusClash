@@ -321,6 +321,7 @@ public sealed partial class Match
             TickFetch(unit);
             TickGladeErrand(unit);
             TickSurveyParty(unit);
+            TickBurden(unit);
             TickRobotErrand(unit);
         }
 

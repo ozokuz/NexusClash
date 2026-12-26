@@ -40,6 +40,12 @@ public abstract record GladeOpening
 /// <summary>What openings may ask the match to do (Match.GladeCovers.cs).</summary>
 internal interface IGladeHost
 {
+    /// <summary>How many ticks it takes at least to get into <paramref name="glade"/>, whichever way.</summary>
+    int LeastTicksToOpen(GladeState glade);
+
+    /// <summary>How many Workers can work at one lane at once.</summary>
+    int MostAtLane { get; }
+
     /// <summary>Takes the Cover off <paramref name="cell"/>: one walks and sees through from the end of the tick on.</summary>
     void Clear(GladeState glade, int cell);
 

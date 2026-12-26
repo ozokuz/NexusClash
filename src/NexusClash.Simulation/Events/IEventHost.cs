@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Events;
 
 /// <summary>What contests and rewards may ask of the match and do to it (Match.EventHost.cs). Whatever a new one needs is added here, so that none of them reaches into the match by itself.</summary>
-internal interface IEventHost
+internal partial interface IEventHost
 {
     long Tick { get; }
 
@@ -121,4 +122,19 @@ internal interface IEventHost
 
     /// <summary><paramref name="people"/> never talk to <paramref name="side"/> again.</summary>
     void TurnAway(SideId side, DefinitionId people);
+
+    /// <summary>Sends <paramref name="count"/> neutral <paramref name="unit"/> that belong to the Glade of <paramref name="result"/> from <paramref name="from"/>, each with <paramref name="task"/>.</summary>
+    void SendCreatures(ContestResult result, DefinitionId unit, int count, GladePoint from, CreatureTask task);
+
+    /// <summary>Gives every creature of the Glade <paramref name="task"/> in place of what it does.</summary>
+    void DirectCreatures(ContestResult result, CreatureTask task);
+
+    /// <summary>Nobody gets through the lanes of the Glade for that long, or only as long as a creature of it lives.</summary>
+    void ShutLanes(ContestResult result, int seconds, int weatherCycles, bool needsCreature);
+
+    /// <summary>The winner's crew carries <paramref name="count"/> of <paramref name="burden"/> to the HQ of <paramref name="to"/>.</summary>
+    void HandOut(ContestResult result, BurdenRecord burden, int count, Whose to);
+
+    /// <summary>The <paramref name="count"/> buildings of <paramref name="whose"/> nearest the Glade stand still for a while.</summary>
+    void HoldUpBuildings(ContestResult result, Whose whose, int count, int seconds);
 }

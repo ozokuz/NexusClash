@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/trumpet.tres" id="trumpet"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/TollKing/toll_throne_prop.tscn" id="toll_throne_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "king"
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="open_1_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="open_1"]
+script = ExtResource("SendCreature")
+Unit = "king_subject"
+Count = 6
+Task = SubResource("open_1_task")
+
+[sub_resource type="Resource" id="recognise_price_0"]
+script = ExtResource("price")
+Good = "clothes"
+Amount = 3
+OtherwiseGood = "fibre"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="recognise_effect_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="recognise"]
+script = ExtResource("choice")
+Id = "recognise"
+DisplayName = "Recognise him"
+Description = "He sells you a building right: {Effects.0.Claims} Claim. He sells it again to the next who asks."
+Crew = 0
+Price = [SubResource("recognise_price_0")]
+Times = 2
+Effects = [SubResource("recognise_effect_0")]
+
+[sub_resource type="Resource" id="feed_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 15
+OtherwiseGood = "berries"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="feed_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"planks": 20, "cloth": 15})
+
+[sub_resource type="Resource" id="feed"]
+script = ExtResource("choice")
+Id = "feed"
+DisplayName = "Feed his people"
+Description = "They thank you with {Effects.0.Goods.planks} Planks and {Effects.0.Goods.cloth} Cloth."
+Crew = 0
+Price = [SubResource("feed_price_0")]
+Effects = [SubResource("feed_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "toll_king"
+DisplayName = "The King of Here"
+FootprintCells = Vector2i(2, 2)
+Danger = 2
+Description = "A king on a very high chair, twelve subjects, and a store. His kingdom is this Glade."
+Sign = ExtResource("trumpet")
+Prop = ExtResource("toll_throne_prop")
+AtOpen = [SubResource("open_0"), SubResource("open_1")]
+Choices = [SubResource("recognise"), SubResource("feed")]

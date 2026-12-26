@@ -35,8 +35,10 @@ public sealed partial class GladeCard : PanelContainer
     [Export] private UiButton _listen = null!;
     [Export] private UiButton _name = null!;
     [Export] private Label _campHint = null!;
+    [Export] private ScrollContainer _scroll = null!;
     [Export] private Container _choices = null!;
     [Export] private SurveyBoard _survey = null!;
+    [Export] private GladeBurdens _burdens = null!;
     [Export] private PackedScene _toolScene = null!;
     [Export] private PackedScene _choiceScene = null!;
 
@@ -69,6 +71,9 @@ public sealed partial class GladeCard : PanelContainer
         }
     }
 
+    /// <summary>How far down it may reach on the screen. What doesn't fit of the Choices is scrolled to.</summary>
+    public float Lowest { get; set; } = float.MaxValue;
+
     public string Title => _title.Text;
     public string Clock => _clock.Text;
     public string StonesText => _stones.Visible ? _stones.Text : string.Empty;
@@ -80,6 +85,7 @@ public sealed partial class GladeCard : PanelContainer
     public UiButton NameButton => _name;
     public UiButton WidthButton => _width;
     public SurveyBoard Survey => _survey;
+    public GladeBurdens Burdens => _burdens;
     public IEnumerable<GladeChoiceRow> Choices => _rows.Where(row => row.Visible);
 
     public void Bind(MatchController? match, HumanPlayerInput? input)
@@ -106,6 +112,22 @@ public sealed partial class GladeCard : PanelContainer
         {
             Refresh();
         }
+
+        if (Visible)
+        {
+            Fit();
+        }
+    }
+
+    /// <summary>Makes it as small as its texts allow, and no taller than its place.</summary>
+    public void Fit()
+    {
+        float needed = _choices.GetCombinedMinimumSize().Y;
+        float room = Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(needed, room)));
+        UiKit.SetActive(_scroll, needed > 0f);
+        ResetSize();
     }
 
     /// <summary>Redraws everything from the newest view now.</summary>
@@ -128,6 +150,7 @@ public sealed partial class GladeCard : PanelContainer
         EntityId selected = _input?.Selection.SelectedBuildingId ?? EntityId.None;
         return (picked.IsNone ? null : glades.Find(picked))
             ?? (selected.IsNone ? null : glades.All.FirstOrDefault(glade => glade.Camps.Any(camp => camp.Building == selected)))
+            ?? (selected.IsNone || glades.Burdens.All(burden => burden.At != selected) ? null : glades.Find(glades.Burdens.First(burden => burden.At == selected).Glade))
             ?? glades.All.FirstOrDefault(glade => glade.Call != null && glade.Content is not { IsOver: true });
     }
 
@@ -137,7 +160,7 @@ public sealed partial class GladeCard : PanelContainer
         GladeDefinition? inside = glade.Content is GladeContentView known ? match.Config.FindGlade(known.Id) : null;
         UiKit.SetText(_title, GladeText.Title(glade, match.Config));
         UiKit.SetText(_clock, GladeText.Clock(glade));
-        Say(_stones, inside == null ? GladeText.Stones(glade.Danger) : string.Empty);
+        Say(_stones, inside == null ? GladeText.Stones(glade.Danger, glade.Danger is { } danger ? rules.LeastOpenSecondsOf(danger) : 0) : string.Empty);
         GladeSignDefinition? sign = inside == null && glade.Sign is DefinitionId heard ? match.Config.FindGladeSign(heard) : null;
         Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
         Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);
@@ -148,6 +171,7 @@ public sealed partial class GladeCard : PanelContainer
             ? $"Build a {match.Config.Buildings.GetDisplayName(new DefinitionId(rules.Camp!.Building))} inside, with people and what a Choice costs, to answer" : string.Empty);
         ShowChoices(match, glade, inside);
         _survey.Show(glade, rules, match, side == null ? null : _input);
+        _burdens.Show(glade, inside, match, side == null ? null : _input);
     }
 
     private static string AfterText(GladeView glade, GladeDefinition? inside)
@@ -220,7 +244,7 @@ public sealed partial class GladeCard : PanelContainer
             UiKit.SetActive(_rows[i], i < choices.Length);
             if (i < choices.Length)
             {
-                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match, _hasRoom);
+                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match, _hasRoom, _input == null ? null : _input.ForceGlade);
             }
         }
     }

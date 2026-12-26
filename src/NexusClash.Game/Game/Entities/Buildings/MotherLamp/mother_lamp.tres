@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MotherLamp/mother_lamp.tscn" id="mother_lamp"]
+
+[resource]
+script = ExtResource("1")
+Id = "mother_lamp"
+DisplayName = "Mother's lamp"
+Description = "Lights a large area, day and night. Nobody makes another one."
+MaxHp = 200
+SightRange = 26.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 0
+Scene = ExtResource("mother_lamp")

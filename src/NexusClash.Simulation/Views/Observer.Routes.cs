@@ -90,7 +90,18 @@ public static partial class Observer
 
         if (match.GladeErrandOf(unit.Id) is Glades.GladeErrand errand && match.FindGlade(errand.Glade) is Glades.GladeState edge)
         {
-            return new RoutePoint(errand.Kind == Glades.GladeErrandKind.Open ? MatchOrderKind.OpenGlade : MatchOrderKind.ListenAtGlade, edge.Position);
+            return new RoutePoint(errand.Kind switch
+            {
+                Glades.GladeErrandKind.Open => MatchOrderKind.OpenGlade,
+                Glades.GladeErrandKind.Force => MatchOrderKind.ForceGlade,
+                Glades.GladeErrandKind.Called => MatchOrderKind.Move,
+                _ => MatchOrderKind.ListenAtGlade,
+            }, edge.Position);
+        }
+
+        if (match.Burdens.Count > 0 && match.BurdenOf(unit.Id) is Glades.GladeBurden burden)
+        {
+            return burden.IsHeld && match.TryGetBuilding(burden.To, out BuildingState home) ? new RoutePoint(MatchOrderKind.CarryBurden, home.Position) : new RoutePoint(MatchOrderKind.CarryBurden, burden.Position);
         }
 
         if (match.SurveyOf(unit.Id) is Glades.SurveyParty party && match.FindGlade(party.Glade) is Glades.GladeState called)

@@ -123,6 +123,11 @@ public sealed partial class MatchDefinitions
         }
 
 
+        foreach (DefinitionId unit in UnitsOfGlades(chosen.Glades))
+        {
+            reach.AddUnit(unit);
+        }
+
         // What is paid there instead, even where the Map has no Deposit of it: a Side starts with some.
         foreach (CostSwap swap in world?.CostSwaps ?? [])
         {

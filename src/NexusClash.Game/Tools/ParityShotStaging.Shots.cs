@@ -250,6 +250,7 @@ public static partial class ParityShotStaging
         ParityUiStaging.EventsSetupShot,
         .. MapEventStaging.Shots,
         .. GladeStaging.Shots,
+        .. PerilStaging.Shots,
         MineralPlanetStaging.SetupShot,
         MineralPlanetStaging.LongSetupShot,
         FactionPickerStaging.PickerShot,

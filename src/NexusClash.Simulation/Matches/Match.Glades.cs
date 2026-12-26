@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -53,6 +54,33 @@ public sealed partial class Match
         return glade.Id;
     }
 
+    /// <summary>The Glades that are as dangerous as <paramref name="danger"/>, whether anybody knows it or not: only for the Host, tools and tests.</summary>
+    public IReadOnlyList<EntityId> GladesWith(GladeDanger danger) => [.. _glades.Where(glade => glade.Danger == danger).Select(glade => glade.Id)];
+
+    /// <summary>Puts <paramref name="content"/> into a Glade nobody has opened, whatever was drawn for it, for a test or a screenshot.</summary>
+    public void StageGlade(EntityId glade, DefinitionId content)
+    {
+        GladeState closed = FindGlade(glade) is GladeState { IsOpen: false } found ? found : throw new System.InvalidOperationException($"No closed Glade {glade}.");
+        closed.Stage(GladeRules!.Get(content).Id);
+    }
+
+    /// <summary>Opens a closed Glade with <paramref name="content"/> in it from all sides, for a profiler that wants it awake.</summary>
+    internal void StageOpenGlade(EntityId glade, DefinitionId content)
+    {
+        StageGlade(glade, content);
+        GladeState closed = FindGlade(glade)!;
+        for (int cell = 0; cell < closed.Screen.Count; cell++)
+        {
+            if (closed.Screen[cell])
+            {
+                ((IGladeHost)this).Clear(closed, cell);
+            }
+        }
+
+        PushCover(_glades.IndexOf(closed));
+        OpenGlade(closed, SideId.Neutral);
+    }
+
     private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
     {
         GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };
@@ -62,17 +90,21 @@ public sealed partial class Match
         return glade;
     }
 
+    /// <summary>The cards that what is inside a Glade can play, with a Map or without one.</summary>
+    private void HoldGladeCards()
+    {
+        foreach (CardRecord card in GladeRules?.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards) ?? [])
+        {
+            _eventCards.Add(card.Id, card);
+        }
+    }
+
     /// <summary>Plants the Glades where the Map has room for them. Sides whose Glades are matched get the same hand, each in an order of its own.</summary>
     private void OpenGlades(GeneratedMap map)
     {
         if (GladeRules is not GladesRecord rules)
         {
             return;
-        }
-
-        foreach (CardRecord card in rules.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards))
-        {
-            _eventCards.Add(card.Id, card);
         }
 
         List<HashSet<DefinitionId>> made = MakeableBySide();
@@ -123,11 +155,15 @@ public sealed partial class Match
         }
 
         DropGladeErrandsOfDead();
+        TickBurdens();
+        TickLent();
+        _stalled.RemoveAll(held => held.Until <= _tick);
         for (int i = 0; i < _glades.Count; i++)
         {
             GladeState glade = _glades[i];
             TickLanes(glade);
             TickSurveyOf(glade);
+            TickPeril(glade);
             if (glade.IsOpen && !glade.IsOver)
             {
                 TickCamps(glade);
@@ -145,10 +181,26 @@ public sealed partial class Match
 
     private void StartGladeClock(GladeState glade)
     {
-        if (ContentOf(glade).Clock is GladeClockRecord clock)
+        if (GladeRules!.Survey == null && ContentOf(glade).Clock is GladeClockRecord clock)
         {
             glade.ClockEndsAt = _tick + TicksOf(clock.Seconds) + (clock.WeatherCycles * (Mode.Weather == null ? 0 : CycleTicks));
         }
+    }
+
+    /// <summary>When the clock of <paramref name="glade"/> runs out as far as anybody can tell: one that waits for a Storm goes by the Weather as it is now. Null without one.</summary>
+    internal long? ClockEndOf(GladeState glade) =>
+        glade.ClockEndsAt is long end && _weather != null && ContentOf(glade).Clock is { AtStorm: true } ? IsStormOn && _tick >= end ? _tick : NextStormAfter(end) : glade.ClockEndsAt;
+
+    /// <summary>The first tick of the first Storm that begins at or after <paramref name="tick"/>.</summary>
+    private long NextStormAfter(long tick)
+    {
+        long storm = _tick + _weather!.TicksLeft + (_weather.Phase switch
+        {
+            WeatherPhase.Calm => TicksOf(WeatherPhase.Omen),
+            WeatherPhase.Omen => 0,
+            _ => TicksOf(WeatherPhase.Calm) + TicksOf(WeatherPhase.Omen),
+        });
+        return storm >= tick ? storm : storm + ((tick - storm + CycleTicks - 1) / CycleTicks * CycleTicks);
     }
 
     private void TickGladeClock(GladeState glade)
@@ -159,12 +211,19 @@ public sealed partial class Match
         }
 
         GladeRecord content = ContentOf(glade);
+        if (content.Clock!.AtStorm && _weather != null && !IsStormOn)
+        {
+            return;
+        }
+
         glade.ClockEndsAt = null;
         glade.HasClockRun = true;
-        foreach (EventEffect effect in content.Clock!.AtEnd)
+        if (AnswerHeldToClock(glade))
         {
-            effect.Apply(this, new ContestResult([]) { Glade = glade });
+            return;
         }
+
+        ApplyInGlade(glade, content.Clock.AtEnd, winner: null);
 
         if (!content.Choices.Any(choice => CanStillChoose(glade, choice.Id)))
         {
@@ -176,7 +235,7 @@ public sealed partial class Match
 
     /// <summary>True while nobody gave <paramref name="choice"/> in <paramref name="glade"/> and its clock left it.</summary>
     internal bool CanStillChoose(GladeState glade, DefinitionId choice) =>
-        !glade.IsOver && !glade.Answers.Exists(answer => answer.Choice == choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+        !glade.IsOver && IsLeftToChoose(glade, choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
 
     /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
     private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner)
@@ -195,7 +254,7 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
-        if (glade.Answers.Count >= (GladeRules.Survey?.MostAnswers ?? 1) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
+        if ((GladeRules.Survey != null && glade.Answers.Count >= GladeRules.Survey.MostAnswers) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
         {
             EndGlade(glade);
         }
@@ -245,6 +304,7 @@ public sealed partial class Match
         WalkList<GladeNews>(walker, _gladeNews, news => GladeNews.Walk(walker, news));
         WalkList<GladeGuest>(walker, _gladeGuests, guest => GladeGuest.Walk(walker, guest));
         WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
+        WalkPerils(walker);
     }
 
     private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)

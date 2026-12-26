@@ -10,8 +10,10 @@ public sealed record CutLane(int SecondsPerCell, GoodAmount? Yield) : GladeOpeni
 
     internal override void Work(IGladeHost host, GladeState glade, GladeLane lane, int workers)
     {
+        // A Cover that has to last a while is as much harder to cut, so that not even a full crew is through sooner.
         lane.Work += workers;
-        if (lane.Work < SecondsPerCell * TickRate.TicksPerSecond || lane.Front is not int cell)
+        int least = ((host.LeastTicksToOpen(glade) * host.MostAtLane) + glade.Screen.Ring - 1) / glade.Screen.Ring;
+        if (lane.Work < SimMath.Max(SecondsPerCell * TickRate.TicksPerSecond, least) || lane.Front is not int cell)
         {
             return;
         }

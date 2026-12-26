@@ -74,7 +74,7 @@ public sealed record EconomySettings
             };
         }
 
-        return mode with { Economy = economy, Events = mode.Events?.For(economy) };
+        return mode with { Economy = economy, Events = mode.Events?.For(economy), Glades = mode.Glades?.For(economy) };
     }
 
     /// <summary>The <paramref name="prices"/> <paramref name="later"/> seconds later; those that would begin before the match do at its start, still one after the other.</summary>

@@ -214,6 +214,7 @@ public sealed partial class Match
         DropFetch(unit.Id);
         DropGladeErrand(unit.Id);
         DropSurvey(unit.Id);
+        DropBurden(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.NeedTrip = null;

@@ -14,6 +14,7 @@ using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Glades;
+using NexusClash.Ui.Kit;
 using NexusClash.World;
 using NexusClash.World.Glades;
 using static GdUnit4.Assertions;
@@ -72,7 +73,9 @@ public sealed class GladeHudTests
         _nav.PlayerInput.HandleRightClickTarget(place, there, false);
         PlayUntil(() => GladeStaging.Find(_match, glade).Lanes.Count == 2);
 
-        PlayUntil(() => GladeStaging.Find(_match, glade) is { IsOpen: true, Content: not null });
+        PlayUntil(() => GladeStaging.Find(_match, glade).IsOpen);
+        _match.Submit(TestUnits.Move(SideId.Cyan, [workers[1].Id], middle));
+        PlayUntil(() => GladeStaging.Find(_match, glade).Content != null);
         AssertThat(place.Cover.Standing).IsLess(standing);
         AssertThat(place.Prop).IsNotNull();
         AssertThat(place.LabelText).IsEqual(Card.Title);
@@ -131,6 +134,47 @@ public sealed class GladeHudTests
         AssertThat(Card.Choices.Count(row => row.NoteText == "Chosen by you")).IsEqual(1);
     }
 
+    [TestCase]
+    public void TheCardOfAPerilousGladeUsesWhatWasCarriedHome()
+    {
+        Begin("long_combined");
+        EntityId eggs = OpenPerilous("lamp_mother", out EntityId[] crew);
+        GladeStaging.Choose(_match, SideId.Cyan, GladeStaging.StageCamp(_match, SideId.Cyan, GladeStaging.NearestTo(_match, SideId.Cyan, GladeDanger.Perilous), crew), new DefinitionId("take_eggs"));
+        _nav.PlayerInput.PickGlade(eggs);
+        PlayUntil(() => Card.Burdens.Text.Length > 0);
+        PlayUntil(() => Card.Burdens.Buttons.Any(IsForUse));
+        int eggsLeft = _match.LastView!.Glades!.Burdens.Count;
+        Card.Burdens.Buttons.First(IsForUse).InvokeClick();
+        Play(1);
+        AssertThat(_match.LastView!.Glades!.Burdens.Count).IsLess(eggsLeft);
+
+        static bool IsForUse(UiButton button) => !button.Text.StartsWith("Carry", System.StringComparison.Ordinal);
+    }
+
+    [TestCase]
+    public void TheCardOfAPerilousGladeSendsFightersIn()
+    {
+        Begin("long_combined");
+        EntityId foundry = OpenPerilous("old_foundry", out EntityId[] crew);
+        Vector3 beside = _match.Simulation!.GetUnit(crew[0]).Position.ToGodot();
+        EntityId spawned = MatchStaging.SpawnUnit(_match, SideId.Cyan, UnitIds.CombatRobot, beside);
+        Unit fighter = _match.GetUnits(SideId.Cyan).Single(unit => unit.Id == spawned);
+        _nav.PlayerInput.PickGlade(foundry);
+        _nav.PlayerInput.Selection.SelectSingleUnit(fighter);
+        Play(1);
+        Card.Choices.Single(row => row.ChooseButton.Visible).ChooseButton.InvokeClick();
+        PlayUntil(() => Card.Choices.Any(row => row.Bars.Any()));
+    }
+
+    private EntityId OpenPerilous(string content, out EntityId[] crew)
+    {
+        GladeView glade = GladeStaging.NearestTo(_match, SideId.Cyan, GladeDanger.Perilous);
+        _match.Simulation!.StageGlade(glade.Id, new DefinitionId(content));
+        crew = GladeStaging.SpawnAtEdge(_match, SideId.Cyan, glade, 3);
+        GladeStaging.OpenUp(_match, SideId.Cyan, glade, crew);
+        return glade.Id;
+    }
+
     private static Vector3 CoverNearest(Vector3 from, GladeView glade)
     {
         CoverScreen screen = glade.Screen();
@@ -156,7 +200,7 @@ public sealed class GladeHudTests
 
     private void PlayUntil(System.Func<bool> isThere)
     {
-        for (int second = 0; second < 240 && !isThere(); second++)
+        for (int second = 0; second < 600 && !isThere(); second++)
         {
             Play(1);
         }

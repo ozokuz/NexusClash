@@ -38,7 +38,9 @@ public sealed class ProductionWebTests
         Assert.Empty(ForEveryMatch((faction, world, mode) =>
         {
             DefinitionId[] offered = [.. _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id).Recipes.Select(recipe => recipe.Id)];
-            DefinitionId[] runnable = [.. WebOf(_shipped, faction, world, mode).Runnable];
+            ProductionWeb web = WebOf(_shipped, faction, world, mode);
+            IEnumerable<DefinitionId> inGlades = (mode.Glades?.Catalogue ?? []).Where(glade => glade.Environments.Count == 0 || glade.Environments.Contains(world.Id)).SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Buildings);
+            DefinitionId[] runnable = [.. web.Runnable.Union(web.RunnableIn(inGlades))];
             return offered.Except(runnable).Select(id => $"{id} can't run").Concat(runnable.Except(offered).Select(id => $"{id} is missing"));
         }));
 

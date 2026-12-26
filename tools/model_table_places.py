@@ -27,7 +27,7 @@ def owned(faction: str, folder: str, widths: dict[str, float]) -> tuple[Model, .
 
 
 def people(faction: str, folder: str, *names: str) -> tuple[Model, ...]:
-    """Who belongs to no Side and is the size of a Unit."""
+    """Who belongs to no Side and is the size of a Unit in play, whatever a creature's gear is."""
     return tuple(
         Model(
             f"{faction}_{name}",
@@ -112,16 +112,18 @@ PERILOUS_GLADES: tuple[Model, ...] = (
     *props(
         "glades",
         f"{GLADES}/LampMother",
-        {"lamp_mother": 4.6, "lamp_mother_legs_a": 3, "lamp_mother_legs_b": 3}
+        {"lamp_mother_legs_a": 3, "lamp_mother_legs_b": 3}
         | {"mother_nest": 2.9, "mother_egg": 1, "mother_track": 1.6},
     ),
+    *people("glades", f"{GLADES}/LampMother", "lamp_mother"),
     *owned("glades", f"{GLADES}/LampMother", {"mother_lamp": 1.6}),
     *props(
         "glades",
         f"{GLADES}/Weaver",
-        {"weaver": 2.8, "weaver_legs_a": 3, "weaver_legs_b": 3}
+        {"weaver_legs_a": 3, "weaver_legs_b": 3}
         | {"web_trees": 6.4, "web_threads": 4.2, "cocoon": 1},
     ),
+    *people("glades", f"{GLADES}/Weaver", "weaver"),
     *props(
         "glades",
         f"{GLADES}/OldFoundry",
@@ -130,9 +132,9 @@ PERILOUS_GLADES: tuple[Model, ...] = (
     *props(
         "glades",
         f"{GLADES}/PennedStorm",
-        {"storm_floor": 3.6, "storm_mast": 1.4, "storm_cloud": 2, "storm_bolt": 1}
-        | {"storm_crystals": 2},
+        {"storm_floor": 3.6, "storm_mast": 1.4, "storm_bolt": 1, "storm_crystals": 2},
     ),
+    *people("glades", f"{GLADES}/PennedStorm", "storm_cloud"),
     *owned("glades", f"{GLADES}/PennedStorm", {"storm_ground": 1.6}),
     *props(
         "glades",

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormGround/storm_ground.tscn" id="storm_ground"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="power"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("power")
+Makes = 60
+
+[resource]
+script = ExtResource("1")
+Id = "storm_ground"
+DisplayName = "Grounded storm"
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 0
+Scene = ExtResource("storm_ground")
+Description = "A storm tied to the ground. Makes {Power.Makes} power and burns nothing."
+MaxHp = 200
+SightRange = 6.0
+IsMetal = true
+Power = SubResource("power")

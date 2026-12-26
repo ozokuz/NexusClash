@@ -30,7 +30,7 @@ internal static class ShippedDefinitions
     public static MatchDefinitions For(params IReadOnlyList<DefinitionId> factions) =>
         Create().ReachableBy(factions, TestMapRules.Shipped().RawResources.Select(resource => resource.Good));
 
-    public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Single(unit => unit.Id == id);
+    public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Concat(ShippedData.Rules.Units).Single(unit => unit.Id == id);
 
     public static BuildingRecord Building(DefinitionId id) => Buildings().Single(building => building.Id == id);
 

@@ -124,6 +124,11 @@ public sealed partial class Match
             return OrderOf(glade, unit.Position, stopping);
         }
 
+        if (_burdens.Count > 0 && BurdenOf(unit.Id) is Glades.GladeBurden burden)
+        {
+            return new QueuedOrder(UnitOrderKind.CarryBurden, unit.Position, burden.Id, stopping) { From = burden.To };
+        }
+
         if (_stores?.AskOf(unit.Id) is CarryAsk ask)
         {
             return new QueuedOrder(UnitOrderKind.Carry, unit.Position, ask.To, stopping, ask.Good) { From = ask.From };
