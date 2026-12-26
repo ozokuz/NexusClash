@@ -70,4 +70,13 @@ public enum PlacementRejection
 
     /// <summary>An Observatory goes only on High ground, on a Map that has some. The number is that of <see cref="Orders.OrderRejection.NeedsHighGround"/>.</summary>
     NeedsHighGround = 727,
+
+    /// <summary>A charge goes only beside a rock that it can blow up. The number is that of <see cref="Orders.OrderRejection.NeedsRock"/>.</summary>
+    NeedsRock = 733,
+
+    /// <summary>A hoist goes only where its front is at the edge of a Cliff, over level ground for its foot. The number is that of <see cref="Orders.OrderRejection.NeedsCliff"/>.</summary>
+    NeedsCliff = 735,
+
+    /// <summary>The end of a pipe goes only right beside a building of its Side that holds Goods. The number is that of <see cref="Orders.OrderRejection.CannotJoin"/>.</summary>
+    NeedsHost = 736,
 }

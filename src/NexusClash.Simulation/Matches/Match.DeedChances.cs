@@ -1,4 +1,5 @@
 using System.Linq;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Research;
 
@@ -45,10 +46,18 @@ public sealed partial class Match
         DeedKind.RunOutOfFood => Eats(side),
         DeedKind.RunOutOfPower => Mode.Batteries != null && FactionOf(side).NeedFor(NeedKind.Charge) != null,
         DeedKind.CarryFar => _stores != null,
+        DeedKind.JoinLevels => _roads != null && HoistSites.HasAny(Map?.Terrain),
+        DeedKind.UseWhatWasCarried => _stores != null && Definitions.Buildings.Any(building => FactionOf(side).CanPlace(building.Id)
+            && Definitions.RecipesOf(building.Id).Any(recipe => deed.Goods.Any(good => recipe.Inputs[good] > 0))),
+        DeedKind.SupplyWithoutRoad => _stores != null && _roads != null,
         DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))),
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),
+        DeedKind.KeepCrew => CanPlaceAny(side, building => building.IsAutomaticFactory && Definitions.CrewOf(FactionOf(side), building.Id) != null),
+        DeedKind.KeepWorking => CanPlaceAny(side, building => building.IsAutomaticFactory),
+        DeedKind.OwnOfOneType => CanPlaceAny(side, building => building.IsAutomaticFactory && (building.MaxPerSide == 0 || building.MaxPerSide >= deed.Amount)),
         DeedKind.LoseToFire => CanPlaceAny(side, building => building.Crank != null) || Mode.Workshops?.BurningWaste != null || Mode.Power != null,
-        DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null)),
+        DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => StormsHitBuildings(),
+        DeedKind.HaveBuildingDamaged => HasEnemies(side) || StormsHitBuildings(),
         DeedKind.StayInTheOpen => _weather != null && CanStormHarm(side),
         DeedKind.FindFarDeposit => Fog.Enabled && Environment.RawResources.Count > 0 && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.TradeGood => _offers != null && _sides.Count > 1,
@@ -59,6 +68,8 @@ public sealed partial class Match
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };
+
+    private bool StormsHitBuildings() => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null));
 
     private bool HasEnemies(SideId side) => !Mode.IsCombatOff && _sides.Any(other => !AreAllies(side, other));
 

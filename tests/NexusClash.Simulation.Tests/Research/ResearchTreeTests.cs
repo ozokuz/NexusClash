@@ -56,7 +56,7 @@ public sealed class ResearchTreeTests
 
         Assert.Equal(6, glades.Count);
         Assert.True(NotesOf(match).Shown.And(glades).IsEmpty);
-        MatchFacts facts = new(match.Definitions, match.Mode, [match.FactionOf(SideId.Cyan)], true, true, false, 2, HasGlades: true, HasSettlements: true);
+        MatchFacts facts = new(match.Definitions, match.Mode, [match.FactionOf(SideId.Cyan)], null, true, true, false, 2, HasGlades: true, HasSettlements: true);
         Assert.Equal(glades, tree.UsefulIn(facts).And(glades));
     }
 

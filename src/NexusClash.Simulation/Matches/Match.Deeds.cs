@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Research;
@@ -105,13 +106,27 @@ public sealed partial class Match
         return HqPlaceOf(side);
     }
 
-    /// <summary>Once a second: what every Side has or holds now, and what has ended since.</summary>
+    /// <summary>Once a second for each Side, each in a tick of its own: what it has or holds now, what has ended since, and what it sees others use.</summary>
     private void LookForDeeds()
     {
-        ForgetLoads();
+        if (_tick % TickRate.TicksPerSecond == 0)
+        {
+            ForgetLoads();
+        }
+
         foreach (SideId side in _sides)
         {
+            if ((_tick + (int)side) % TickRate.TicksPerSecond != 0)
+            {
+                continue;
+            }
+
             SideResearch research = ResearchOf(side)!;
+            if (research.Patterns is StandardPatterns patterns)
+            {
+                LookForFaults(side, patterns);
+            }
+
             LookAtBuildings(side, research);
             LookFromHq(side);
             LookForHeldPlaces(side);
@@ -120,6 +135,12 @@ public sealed partial class Match
             {
                 NoteDeed(side, DeedKind.HoldGoods, _stores?.KindsHeldBy(side) ?? 0);
             }
+
+            if (research.Wants(DeedKind.JoinLevels))
+            {
+                NoteDeed(side, DeedKind.JoinLevels, LevelsJoinedBy(side));
+            }
+
             for (int number = 0; number < research.Deeds.Length; number++)
             {
                 research.CounterOf(number)?.EndSecond(_tick);
@@ -134,12 +155,45 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>On how many levels of the ground <paramref name="side"/> has buildings that one road leads to. Only the lowest and highest of a kind are worth a look at the roads.</summary>
+    private int LevelsJoinedBy(SideId side)
+    {
+        List<(int Level, BuildingState Building)> own = [];
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building.IsStanding && _roads!.DoorsOf(building.NavFootprint).Count > 0)
+            {
+                own.Add((Map!.Terrain.LevelAt(building.Position), building));
+            }
+        }
+
+        int most = 0;
+        for (int i = 0; i < own.Count && own.Exists(other => other.Level != own[0].Level); i++)
+        {
+            HashSet<int> levels = [own[i].Level];
+            foreach ((int level, BuildingState other) in own)
+            {
+                if (!levels.Contains(level) && _roads!.Joins(own[i].Building.NavFootprint, other.NavFootprint))
+                {
+                    levels.Add(level);
+                }
+            }
+
+            most = SimMath.Max(most, levels.Count);
+        }
+
+        return most;
+    }
+
     /// <summary>What buildings of <paramref name="side"/> do now. Everything about them that is counted every second belongs in this one walk.</summary>
     private void LookAtBuildings(SideId side, SideResearch research)
     {
         bool looksForGoods = research.Wants(DeedKind.StandWithoutGoods);
         bool looksForPower = research.Wants(DeedKind.WorkWithoutGenerators);
-        if (!looksForGoods && !looksForPower)
+        bool looksForTypes = research.Wants(DeedKind.OwnOfOneType);
+        bool looksForCrews = research.Wants(DeedKind.KeepCrew);
+        bool looksForWork = research.Wants(DeedKind.KeepWorking);
+        if (!looksForGoods && !looksForPower && !looksForTypes && !looksForCrews && !looksForWork)
         {
             return;
         }
@@ -147,6 +201,8 @@ public sealed partial class Match
         int withoutGoods = 0;
         int withPower = 0;
         bool burns = false;
+        Dictionary<DefinitionId, int>? types = looksForTypes ? [] : null;
+        int most = 0;
         foreach (BuildingState building in _buildings)
         {
             if (building.Side != side || !building.IsOperational)
@@ -155,18 +211,56 @@ public sealed partial class Match
             }
 
             withoutGoods += building.AutomaticFactory?.Block == ProductionBlock.MissingGoods ? 1 : 0;
+            if (types != null && building.AutomaticFactory != null && !IsGenerator(building))
+            {
+                types[building.Definition] = types.GetValueOrDefault(building.Definition) + 1;
+                most = SimMath.Max(most, types[building.Definition]);
+            }
+
+            if (looksForWork && building.AutomaticFactory != null && building.Works.HasWorked)
+            {
+                NoteDeed(side, DeedKind.KeepWorking, of: building.Id.Value);
+            }
+
+            if (looksForCrews && building.AutomaticFactory != null && CrewOf(building) != null && WorkSpeedOf(building) > 0f && CrewMarkOf(building) is int crew and not 0)
+            {
+                NoteDeed(side, DeedKind.KeepCrew, of: crew);
+            }
+
             burns |= IsGenerator(building) && building.Power.IsLit;
             withPower += looksForPower && PowerWantedBy(building) > 0 && WorkSpeedOf(building) > 0f ? 1 : 0;
         }
 
         NoteDeed(side, DeedKind.StandWithoutGoods, withoutGoods);
+        NoteDeed(side, DeedKind.OwnOfOneType, most);
         NoteDeed(side, DeedKind.WorkWithoutGenerators, burns ? 0 : withPower);
     }
+
+    /// <summary>A number for these very people in this building, those out for a meal among them; 0 when nobody belongs there.</summary>
+    private int CrewMarkOf(BuildingState building)
+    {
+        int mark = 0;
+        foreach (UnitState unit in _unitsInside)
+        {
+            mark = unit.Inside == building.Id && unit.IsOfCrew ? unchecked(mark + (unit.Id.Value * 7919)) : mark;
+        }
+
+        foreach (UnitState unit in _units)
+        {
+            mark = unit.NeedTrip is NeedTrip trip && trip.Crew == building.Id ? unchecked(mark + (unit.Id.Value * 7919)) : mark;
+        }
+
+        return mark == 0 ? 0 : unchecked((mark * 31) + building.Id.Value);
+    }
+
+    /// <summary>Who did it when a Storm damages a building; a Side is its number plus one.</summary>
+    private const int ByStorm = -1;
 
     /// <summary>The Storm did <paramref name="harm"/> to <paramref name="building"/>, which may be the end of it.</summary>
     private void HarmByStorm(BuildingState building, int harm)
     {
         DealDamage(building.Id, SimMath.Max(1, harm), EntityId.None);
+        NoteDeed(building.Side, DeedKind.HaveBuildingDamaged, of: ByStorm, what: building.Id.Value);
         NoteDeed(building.Side, building.IsAlive ? DeedKind.HaveBuildingHitByStorm : DeedKind.LoseBuildingToStorm, what: building.Id.Value);
     }
 
@@ -197,8 +291,9 @@ public sealed partial class Match
         }
     }
 
-    private void NoteLoadBrought(UnitState carrier)
+    private void NoteLoadBrought(UnitState carrier, Haul haul)
     {
+        NoteSupplied(carrier.Side, haul.To, haul.Good, haul.Amount);
         NoteDeed(carrier.Side, DeedKind.BringLoad, what: carrier.Id.Value);
         if (_loadedAt.Remove(carrier.Id, out Vector3 from))
         {
@@ -206,6 +301,42 @@ public sealed partial class Match
             NoteDeed(carrier.Side, DeedKind.CarryFar, (int)(UnitMover.FlatDistance(from, carrier.Position) * 100f / SimMath.Max(size.X, size.Y)));
         }
     }
+
+    /// <summary>Goods came to <paramref name="to"/>, by hand or through the air: that is a deed when it is a place that keeps them, other than an HQ, and no road leads there.</summary>
+    private void NoteSupplied(SideId side, EntityId to, DefinitionId good, int amount)
+    {
+        if (WantsDeed(side, DeedKind.SupplyWithoutRoad) && _stores?.At(to) is BuildingStores { Site: null } at && (at.Depot ?? at.Larder ?? at.OnShelf) != null
+            && _buildingsById.TryGetValue(to, out BuildingState? place) && !IsHq(place) && _roads!.DoorsOf(place.NavFootprint).Count == 0)
+        {
+            NoteDeed(side, DeedKind.SupplyWithoutRoad, amount, of: to.Value, good: good);
+        }
+    }
+
+    /// <summary><paramref name="building"/> uses <paramref name="goods"/> up, which haulers brought it.</summary>
+    private void NoteUsedUp(BuildingState building, GoodAmounts goods)
+    {
+        if (building.Side == SideId.Neutral || !WantsDeed(building.Side, DeedKind.UseWhatWasCarried))
+        {
+            return;
+        }
+
+        foreach (GoodAmount used in goods)
+        {
+            NoteDeed(building.Side, DeedKind.UseWhatWasCarried, used.Amount, of: UseOf(building.Id, used.Good), good: used.Good);
+        }
+    }
+
+    /// <summary>A Cart or a pipe brought <paramref name="good"/> to <paramref name="to"/>: what that used of it before counts no more.</summary>
+    private void NoteBroughtOtherwise(SideId side, EntityId to, DefinitionId good)
+    {
+        if (WantsDeed(side, DeedKind.UseWhatWasCarried))
+        {
+            ResearchOf(side)!.ForgetDeedOf(DeedKind.UseWhatWasCarried, UseOf(to, good));
+        }
+    }
+
+    /// <summary>One number for a building and a Good it uses.</summary>
+    private int UseOf(EntityId building, DefinitionId good) => (building.Value * _stores!.Goods.Count) + _stores.IndexOf(good);
 
     /// <summary>Whoever is gone or has empty hands takes its next load anew.</summary>
     private void ForgetLoads()

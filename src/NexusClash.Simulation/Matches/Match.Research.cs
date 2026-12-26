@@ -32,11 +32,10 @@ public sealed partial class Match
             return default;
         }
 
-        MatchFacts facts = FactsFor([FactionOf(side)]);
-        int key = (facts.HasDepositsThatRunOut ? 1 : 0) | (facts.HasLandings ? 2 : 0) | (facts.HasShocks ? 4 : 0);
+        int key = (HasDepositsThatRunOut ? 1 : 0) | (_landings.Count > 0 ? 2 : 0) | (HasShocks ? 4 : 0);
         if (research.Shown is not { } shown || shown.Facts != key)
         {
-            research.Shown = shown = (key, research.Tree.UsefulIn(facts));
+            research.Shown = shown = (key, research.Tree.UsefulIn(FactsFor([FactionOf(side)])));
         }
 
         return shown.Shown;
@@ -85,13 +84,18 @@ public sealed partial class Match
     /// <summary>Once a second, everybody who studies gets a second further, and whoever has nothing to study takes the next of the queue.</summary>
     private void TickStudies()
     {
-        if (_research == null || _tick % TickRate.TicksPerSecond != 0)
+        if (_research == null)
         {
             return;
         }
 
         TickEars();
         LookForDeeds();
+        if (_tick % TickRate.TicksPerSecond != 0)
+        {
+            return;
+        }
+
         TickStrangePlaces();
         TickPapers();
         foreach (BuildingState building in _buildings)

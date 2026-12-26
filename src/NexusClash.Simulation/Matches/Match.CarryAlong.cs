@@ -21,9 +21,6 @@ public sealed partial class Match
     /// <summary>How often a Worker on its way looks for something to take along.</summary>
     private const int AlongLookTicks = 30;
 
-    /// <summary>The most Carts of each Side that may be on the road now, by Seat. Worked out anew each tick.</summary>
-    private readonly Dictionary<SideId, int> _cartLimits = [];
-
     /// <summary>True for a Unit that carries something along on its way, or goes to fetch it.</summary>
     internal bool CarriesAlong(UnitState unit) => IsFreeForLoad(unit) && _stores?.HaulOf(unit.Id) != null;
 
@@ -33,7 +30,7 @@ public sealed partial class Match
     /// <summary>One tick of that; false when <paramref name="unit"/> has nothing along and goes on with its Order.</summary>
     private bool TickAlong(UnitState unit)
     {
-        if (_stores is not LocalStores stores || !IsFreeForLoad(unit) || unit.Gathering is not GatheringState hands)
+        if (AlongRuleOf(unit.Side) is not CarryAlong rule || _stores is not LocalStores stores || !IsFreeForLoad(unit) || unit.Gathering is not GatheringState hands)
         {
             return false;
         }
@@ -45,7 +42,7 @@ public sealed partial class Match
         }
 
         if ((_tick + unit.Id.Value) % AlongLookTicks != 0 || hands.HasCargo || !unit.Mover.IsMoving || unit.Hurt != null || IsHauler(unit.Id)
-            || GoalOfWalk(unit) is not Vector3 goal || EffectsFor<CarryAlong>(unit.Side).FirstOrDefault() is not CarryAlong rule
+            || GoalOfWalk(unit) is not Vector3 goal
             || FindLoadAlong(stores, unit, goal, rule) is not Haul load)
         {
             return false;
@@ -57,6 +54,9 @@ public sealed partial class Match
         hands.UnloadTimer = 0f;
         return true;
     }
+
+    /// <summary>How the Workers of <paramref name="side"/> take loads along; null while they don't. Each of them asks in every tick, so what only cards could give is asked for only while one is in play.</summary>
+    private CarryAlong? AlongRuleOf(SideId side) => ResearchOf(side)?.Along ?? (_cards.Count == 0 ? null : EffectsFor<CarryAlong>(side).FirstOrDefault());
 
     /// <summary>Where <paramref name="unit"/> walks by an Order after which it would go on by itself: to a crew, a building site, a Deposit, a meal, or a shelter while there is still time. Null for any other walk.</summary>
     private Vector3? GoalOfWalk(UnitState unit)
@@ -161,18 +161,34 @@ public sealed partial class Match
     }
 
     /// <summary>Whether one more Cart may go onto the road, where a Side may only have so many there (<see cref="LimitCarts"/>); null where all may.</summary>
-    private System.Func<CartState, bool>? CartLimits(CartFleet fleet)
+    private System.Func<CartState, bool>? CartLimits()
     {
-        _cartLimits.Clear();
         foreach (SideId side in _sides)
         {
-            foreach (LimitCarts limit in EffectsFor<LimitCarts>(side))
+            if (MostCartsOf(side) != null)
             {
-                _cartLimits[side] = SimMath.Min(limit.Most, _cartLimits.GetValueOrDefault(side, int.MaxValue));
+                return MayJoinTraffic;
             }
         }
 
-        return _cartLimits.Count == 0 ? null
-            : cart => !_cartLimits.TryGetValue(cart.Side, out int most) || fleet.Carts.Count(other => other.Side == cart.Side && other.IsOnRoad) < most;
+        return null;
+    }
+
+    private int? MostCartsOf(SideId side) => _cards.Count == 0 ? ResearchOf(side)?.MostCarts : EffectsFor<LimitCarts>(side).Select(limit => (int?)limit.Most).Min();
+
+    private bool MayJoinTraffic(CartState cart)
+    {
+        if (MostCartsOf(cart.Side) is not int most)
+        {
+            return true;
+        }
+
+        int onRoad = 0;
+        foreach (CartState other in _fleet!.Carts)
+        {
+            onRoad += other.Side == cart.Side && other.IsOnRoad ? 1 : 0;
+        }
+
+        return onRoad < most;
     }
 }

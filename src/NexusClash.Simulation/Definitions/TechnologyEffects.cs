@@ -1,4 +1,6 @@
 using System.Linq;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -16,16 +18,19 @@ public sealed record ShareCrews(int ReachCells, int WaitSeconds) : CardEffect
 /// </summary>
 public sealed record OpenContent(ValueList<DefinitionId> Content) : CardEffect
 {
-    /// <summary>Of use to a Faction that can place one of them, or that has the building where it is made. A match without any of them names none.</summary>
-    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction => Content.Any(id => IsFor(faction, id, match.Definitions)));
+    /// <summary>Of use to a Faction that can place one of them, or that has the building where it is made, on a Map with a place for it. A match without any of them names none.</summary>
+    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction => Content.Any(id => IsFor(faction, id, match.Definitions, match.Map)));
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide, owner);
 
-    private static bool IsFor(FactionRecord faction, DefinitionId id, MatchDefinitions definitions) =>
-        definitions.HasBuilding(id) ? faction.CanPlace(id)
+    private static bool IsFor(FactionRecord faction, DefinitionId id, MatchDefinitions definitions, GeneratedMap? map) =>
+        definitions.HasBuilding(id) ? faction.CanPlace(id) && HasPlaceFor(definitions.GetBuilding(id).KnowHow, map)
         : definitions.TryGetRecipe(id, out FactoryRecipeRecord? recipe) ? faction.CanPlace(recipe.Factory)
         : !definitions.HasUnit(id) || definitions.Buildings.Any(building => (faction.CanPlace(building.Id) || faction.Hq == building.Id)
             && (building.Produces.Contains(id) || building.Retrains.Any(change => change.To == id)));
+
+    private static bool HasPlaceFor(KnowHowRecord? building, GeneratedMap? map) =>
+        (building?.RockCharge is not RockChargeRecord charge || Rocks.HasAny(charge, map)) && (building?.Link?.Foot == null || HoistSites.HasAny(map?.Terrain));
 }
 
 /// <summary>The Side's Workers take a load along on any walk that leads them past it (Match.CarryAlong.cs). Heavy Goods stay (<see cref="GoodRecord.IsHeavy"/>).</summary>
@@ -34,6 +39,30 @@ public sealed record OpenContent(ValueList<DefinitionId> Content) : CardEffect
 public sealed record CarryAlong(int Load, float DetourMetres) : CardEffect
 {
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Load > 0 && DetourMetres > 0f, owner);
+}
+
+/// <summary>
+/// Once the Side has <paramref name="Copies"/> finished buildings of a type, more of it cost only plain materials and come as a kit. From the first of those on, a fault in one of the type is a
+/// fault in all of it (Match.Patterns.cs).
+/// </summary>
+/// <param name="Materials">What copies are paid in (<see cref="Buildings.BuildBill"/>).</param>
+/// <param name="KitBuilders">As how many builders one alone counts at a kit.</param>
+/// <param name="FaultPerMille">Below how much of its HP a building has a fault, in thousandths.</param>
+public sealed record StandardPatterns(ValueList<DefinitionId> Materials, int Copies, int KitBuilders, int FaultPerMille) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && Materials.Count > 0 && Copies > 0 && KitBuilders > 0 && FaultPerMille is > 0 and < 1000, owner);
+}
+
+/// <summary>The Side may name one workshop of each type the Master's (Match.Masters.cs).</summary>
+/// <param name="SpeedPerMille">How fast it works from then on, in thousandths.</param>
+/// <param name="Times">How many pieces a master makes of what others make one of.</param>
+/// <param name="LearnSeconds">How long somebody works there until they are the master.</param>
+/// <param name="AwaySeconds">For how long others can work there without the master before the skill is gone.</param>
+public sealed record MasterWorks(int SpeedPerMille, int Times, int LearnSeconds, int AwaySeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && SpeedPerMille > 0 && Times > 1 && LearnSeconds >= 0 && AwaySeconds > 0, owner);
 }
 
 /// <summary>No more than <paramref name="Most"/> Carts of the Side may be on the road at once: the others wait in their yards.</summary>

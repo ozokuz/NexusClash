@@ -393,6 +393,9 @@ public enum MatchOrderKind : ushort
     /// <summary>The crew of Field Laboratory Target packs it, carries it to Placement and sets it up there.</summary>
     MoveLaboratory = 425,
 
+    /// <summary>The workshop Target is the Master's of its type with Value 1, and no longer with 0.</summary>
+    NameMaster = 430,
+
     /// <summary>The Side pays for an ear in rival building Target from now on.</summary>
     BuyEar = 438,
 

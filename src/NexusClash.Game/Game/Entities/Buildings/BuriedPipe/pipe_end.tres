@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/pipe_end.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BuriedPipe/pipe_end.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/LinkDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("5")
+Kind = 3
+Load = 2
+Longest = 70.0
+DigSecondsPerMetre = 4.0
+Goods = PackedStringArray("water", "gas", "mana", "grain")
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Link = SubResource("link")
+
+[resource]
+script = ExtResource("1")
+Id = "pipe_end"
+DisplayName = "Pipe End"
+Description = "Goes right beside a building. A pipe to the next one you place carries Water, Gas, Mana or Grain under the ground, one of them for ever: {KnowHow.Link.Load} a second, up to {KnowHow.Link.Longest} m. The trench is open and visible until it is dug."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 20, "parts": 3})
+ConstructionSeconds = 10.0
+MaxHp = 180
+SightRange = 5.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 8
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

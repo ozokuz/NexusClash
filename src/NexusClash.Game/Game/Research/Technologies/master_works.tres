@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/master_works.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MasterWorksDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Let one crew work in the same building for {Seconds} s without a break"
+Kind = 7
+Amount = 1
+Span = 2
+Seconds = 600
+IsOfOne = true
+
+[sub_resource type="Resource" id="deed_2"]
+script = ExtResource("deed")
+Text = "Keep one production building working for {Seconds} s without a pause"
+Kind = 8
+Amount = 1
+Span = 2
+Seconds = 600
+IsOfOne = true
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+SpeedPercent = 50
+Times = 2
+LearnSeconds = 120
+AwaySeconds = 60
+
+[resource]
+script = ExtResource("1")
+Id = "master_works"
+DisplayName = "Master Works"
+Description = "You can name one workshop of each type the Master's. It works at {Effects.0.SpeedPercent}% speed, and one of its crew learns there for {Effects.0.LearnSeconds} s: then each batch makes {Effects.0.Times} times the pieces out of the same Goods. The skill leaves with that Worker."
+Icon = ExtResource("2")
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("swing_crews", "standing_contracts")
+ForkPartner = "standard_patterns"
+Breakthrough = [SubResource("deed_1"), SubResource("deed_2")]
+Effects = [SubResource("effect_1")]

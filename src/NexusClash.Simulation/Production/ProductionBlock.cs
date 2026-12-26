@@ -44,4 +44,7 @@ public enum ProductionBlock
 
     /// <summary>The crew it shares with another building works there. It keeps its progress.</summary>
     CrewNextDoor = 102,
+
+    /// <summary>One of its type is badly damaged, and all of them were built after the same pattern. It keeps its progress.</summary>
+    FaultyPattern = 107,
 }

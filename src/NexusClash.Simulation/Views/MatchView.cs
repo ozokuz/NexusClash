@@ -77,11 +77,17 @@ public sealed record MatchView(
     /// <summary>The Carts the viewer sees, and its Team's lines; null in a Match mode without Carts.</summary>
     public CartsView? Carts { get; init; }
 
+    /// <summary>What moves Goods without a road, as far as the viewer sees it: hoists, balloons and pipes.</summary>
+    public ValueList<LinkView> Links { get; init; } = [];
+
     /// <summary>
     /// Roughly where smoke of a running Generator rises out of the Fog, on ground the viewer's Team has explored: not what stands there, how many, or whose.
     /// None for a spectator, and in a mode without power.
     /// </summary>
     public ValueList<System.Numerics.Vector3> Smokes { get; init; } = [];
+
+    /// <summary>The numbers of the Obstacles of the Map that were blown up, which everyone knows.</summary>
+    public ValueList<int> GoneRocks { get; init; } = [];
 
     /// <summary>The beams of broken gates that lie on the ground the viewer's Team sees now.</summary>
     public ValueList<BrokenBeamView> BrokenBeams { get; init; } = [];

@@ -62,7 +62,7 @@ public sealed partial class Match
         if (building.IsUnderConstruction)
         {
             GoodsStore site = stores.NewStore(StoreRole.Site);
-            stores.SetLimits(site, record.Cost);
+            stores.SetLimits(site, BillOf(building));
             stores.Open(building.Id, building.Side, building.Position).Site = site;
             return;
         }
@@ -123,6 +123,7 @@ public sealed partial class Match
             stores.Note(GoodsFlow.Used, stores.Close(building.Id));
             OpenStores(building);
             NoteHqStands(building);
+            FinishLinkEnd(building);
             if (stores.At(building.Id)?.InTray == null)
             {
                 DropFirstCall(building);
@@ -243,7 +244,7 @@ public sealed partial class Match
             return true;
         }
 
-        int due = Definitions.GetBuilding(site.Definition).Cost.Total;
+        int due = BillOf(site).Total;
         int held = brought.TotalHeld();
         float step = TickRate.TickSeconds * PaceOfBuilders(site) * Definitions.Rules.ConstructionMaxSpeedMultiplier;
         return held >= due || (site.ConstructionElapsed + step) * due < held * site.ConstructionDuration;
@@ -251,7 +252,7 @@ public sealed partial class Match
 
     /// <summary>What was paid for <paramref name="building"/> so far, which a refund counts from.</summary>
     private GoodAmounts PaidFor(BuildingState building) =>
-        _stores?.At(building.Id)?.Site is GoodsStore brought ? _stores.HeldIn(brought) : Definitions.GetBuilding(building.Definition).Cost;
+        _stores?.At(building.Id)?.Site is GoodsStore brought ? _stores.HeldIn(brought) : BillOf(building);
 
     private OrderOutcome SubmitSetTraySize(SideId issuer, MatchOrder order, OrderTag tag)
     {
@@ -375,6 +376,14 @@ public sealed partial class Match
         foreach (Carts.CartState cart in _fleet?.Carts ?? [])
         {
             if (cart.Load is GoodAmount load)
+            {
+                found[stores.IndexOf(load.Good)] += load.Amount;
+            }
+        }
+
+        foreach (Links.GoodsLink link in _links)
+        {
+            if (link.Load is GoodAmount load)
             {
                 found[stores.IndexOf(load.Good)] += load.Amount;
             }

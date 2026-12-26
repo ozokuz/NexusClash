@@ -49,7 +49,7 @@ public sealed partial class Match
         if (!building.IsDemolished)
         {
             DropBeam(building);
-            GoodAmounts cost = Definitions.GetBuilding(building.Definition).Cost;
+            GoodAmounts cost = BillOf(building);
             TryGetOwnHeroNear(building, out _, out RicherWrecks? richer, static effect => effect.Radius);
             LeaveWreck(building.Side, building.Position, rule =>
                 (int)SimMath.Floor(ShareOf(cost, rule.BuildingShare * building.ConstructionProgress) * (richer?.Good == rule.Good ? richer.Factor : 1f)));

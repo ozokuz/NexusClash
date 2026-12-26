@@ -198,9 +198,36 @@ public enum ReasonKind : ushort
     /// <summary>The crew it shares with <see cref="ReasonStep.Other"/> works there.</summary>
     CrewNextDoor = 102,
 
-    /// <summary>Nothing holds its roof up: without <see cref="ReasonStep.Good"/> it falls in in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    /// <summary>A pit that nothing holds up, or a furnace that goes cold: without <see cref="ReasonStep.Good"/> it is lost in <see cref="ReasonStep.Amount"/> seconds.</summary>
     FallsIn = 103,
 
     /// <summary>People could look for samples there, but no strange place is near that nobody has been to.</summary>
     NoStrangePlace = 106,
+
+    /// <summary><see cref="ReasonStep.Other"/> is badly damaged, and it was built after the same pattern. It may be this one itself.</summary>
+    FaultyPattern = 107,
+
+    /// <summary>What goes from it to <see cref="ReasonStep.Other"/> without a road brings the Good next: a hoist, a balloon or a pipe.</summary>
+    LinkBrings = 120,
+
+    /// <summary>The Good goes over that way, but it isn't at this end yet.</summary>
+    GoesByLink = 121,
+
+    /// <summary>Nobody chose the Good for the shelves that a hoist or a balloon serves.</summary>
+    LinkLacksGood = 122,
+
+    /// <summary>One of its ends isn't finished, or is closed.</summary>
+    LinkEndClosed = 123,
+
+    /// <summary>The balloon stays down until the Storm is over.</summary>
+    BalloonGrounded = 124,
+
+    /// <summary>The balloon was shot down, and the next one flies in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    BalloonShotDown = 125,
+
+    /// <summary>The trench of the pipe is open for <see cref="ReasonStep.Amount"/> more seconds.</summary>
+    PipeBeingDug = 126,
+
+    /// <summary>Several Goods could flow there, and nobody chose one.</summary>
+    PipeWithoutGood = 127,
 }
