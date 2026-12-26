@@ -41,6 +41,11 @@ internal sealed class LongEventState(int sides)
     /// <summary>Who stands in an arena.</summary>
     public List<EntityId> InArena { get; } = [];
 
+    /// <summary>The Heroes that were beaten in an arena, until its contest hears of it, and those for whom it is closed.</summary>
+    public List<EntityId> Beaten { get; } = [];
+
+    public List<EntityId> Barred { get; } = [];
+
     /// <summary>When each Unit last attacked, as long as that matters.</summary>
     public SortedDictionary<int, long> LastAttacks { get; } = [];
 
@@ -109,6 +114,8 @@ internal sealed class LongEventState(int sides)
             return new HeldUp(building, until);
         });
         WalkIds(walker, Dry);
+        WalkIds(walker, Beaten);
+        WalkIds(walker, Barred);
     }
 
     private delegate void WalkOne<T>(ref T value);

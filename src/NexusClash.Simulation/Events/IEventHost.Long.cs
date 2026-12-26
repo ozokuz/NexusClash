@@ -16,6 +16,12 @@ internal partial interface IEventHost
     /// <summary>Puts a ring round <paramref name="center"/> for the event that asks: white stones in which nobody fights, or an arena whose people fight only each other. It goes with the event, white stones a while later.</summary>
     void PutRing(Vector3 center, float radius, bool isArena);
 
+    /// <summary>The Heroes that came to the end of their health in an arena since this was asked last. They are alive, by a hair.</summary>
+    IReadOnlyList<EntityId> TakeBeaten();
+
+    /// <summary>Puts <paramref name="hero"/> down <paramref name="distance"/> metres from <paramref name="center"/>. The arena is closed to it from now on, and for <paramref name="silentSeconds"/> it can use no abilities.</summary>
+    void ThrowOut(EntityId hero, Vector3 center, float distance, int silentSeconds);
+
     /// <summary>Lays <paramref name="goods"/> on the ground at <paramref name="at"/>, where anybody may take them.</summary>
     void Lay(GoodAmounts goods, Vector3 at);
 

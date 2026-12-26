@@ -4294,6 +4294,24 @@
             },
             "RoughWorth": 350,
             "RoughWorkers": 6
+          },
+          {
+            "Id": "champions_ring",
+            "Kind": "Force",
+            "RumourSeconds": 60,
+            "StaySeconds": 190,
+            "Returns": 1,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "LastInRing",
+              "Radius": 4,
+              "RingSeconds": 180,
+              "LeastSeconds": 60,
+              "WinRenown": 2,
+              "StayRenown": 1,
+              "SilentSeconds": 60
+            },
+            "RoughWorth": 300
           }
         ]
       },
