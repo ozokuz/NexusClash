@@ -53,7 +53,7 @@ public enum AudioCue
     /// <summary>The HQ of another Side closes for its next Tier, or has grown to it.</summary>
     RivalTier = 27,
     /// <summary>A crew somewhere strikes the ground to hear what lies under it.</summary>
-    GroundStrike = 28,
+    GroundStrike = 30,
     /// <summary>Another Side tests a weapon or a machine somewhere: everybody hears it from afar.</summary>
-    TestBang = 29
+    TestBang = 31
 }
