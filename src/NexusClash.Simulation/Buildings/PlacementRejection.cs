@@ -49,4 +49,7 @@ public enum PlacementRejection
 
     /// <summary>It is for a higher Tier than the Side has. The number is that of <see cref="Orders.OrderRejection.NeedsTier"/>.</summary>
     NeedsTier = 600,
+
+    /// <summary>A Weather Vane needs High ground, or no trees close by. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGround"/>.</summary>
+    NeedsOpenGround = 623,
 }

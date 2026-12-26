@@ -80,6 +80,7 @@ public static class OrderRejections
         PlacementRejection.NotEnoughCredits => OrderRejection.NotEnoughCredits,
         PlacementRejection.OnRailBed => OrderRejection.OnRailBed,
         PlacementRejection.NeedsTier => OrderRejection.NeedsTier,
+        PlacementRejection.NeedsOpenGround => OrderRejection.NeedsOpenGround,
         _ => (OrderRejection)(70 + (int)rejection),
     };
 
@@ -92,6 +93,7 @@ public static class OrderRejections
         OrderRejection.NotEnoughCredits => PlacementRejection.NotEnoughCredits,
         OrderRejection.OnRailBed => PlacementRejection.OnRailBed,
         OrderRejection.NeedsTier => PlacementRejection.NeedsTier,
+        OrderRejection.NeedsOpenGround => PlacementRejection.NeedsOpenGround,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,
         OrderRejection.DepositNotCovered or OrderRejection.NeedsStake or OrderRejection.NoClaimFree or OrderRejection.Staked or OrderRejection.ClosesLastWay

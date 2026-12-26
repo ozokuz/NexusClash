@@ -57,6 +57,9 @@ public sealed partial class Match
     internal float SecondsToStormOrEnd => _weather is not WeatherState weather ? 0f
         : TickRate.SecondsOf(weather.TicksLeft) + (weather.Phase == WeatherPhase.Calm ? Mode.Weather!.OmenSeconds : 0);
 
+    /// <summary>The seconds until the Storm breaks, 0 while it is on; null where none ever comes.</summary>
+    internal float? SecondsToStorm => _weather == null ? null : IsStormOn ? 0f : SecondsToStormOrEnd;
+
     /// <summary>True while <paramref name="side"/> has a Weather Vane with its crew in it.</summary>
     internal bool HasWeatherVane(SideId side)
     {

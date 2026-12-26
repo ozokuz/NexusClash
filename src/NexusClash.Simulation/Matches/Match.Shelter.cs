@@ -58,6 +58,22 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True for somebody the bell sent inside, there already or on the way.</summary>
+    internal bool IsSheltering(EntityId unit) =>
+        (_unitsById.TryGetValue(unit, out UnitState? outside) ? outside : _unitsInside.Find(inside => inside.Id == unit)) is { Refuge: not null };
+
+    /// <summary>How many of <paramref name="side"/>'s people are in a building because of the bell.</summary>
+    internal int CountSheltered(SideId side)
+    {
+        int count = 0;
+        foreach (UnitState unit in _unitsInside)
+        {
+            count += unit.Side == side && unit.IsAlive && unit.Refuge != null ? 1 : 0;
+        }
+
+        return count;
+    }
+
     internal bool IsBellOn(SideId side) => WeatherOf(side) is { IsBellOn: true };
 
     private OrderOutcome SubmitBell(SideId side, MatchOrder order, OrderTag tag)

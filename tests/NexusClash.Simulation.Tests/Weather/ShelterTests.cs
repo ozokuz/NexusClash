@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -179,6 +180,23 @@ public sealed class ShelterTests
         Assert.Equal(own.Units, sent.Units);
 
         WeatherPhase PhaseSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Weather!.Phase;
+    }
+
+    /// <summary>Trees close by hide the sky from it; Stone doesn't. A Guest's own check says the same.</summary>
+    [Fact]
+    public void AWeatherVaneStandsAwayFromTrees()
+    {
+        Match match = TestColonies.Begin(tier: LongTiers.Outpost);
+        Vector3 spot = new(-10f, 0f, 10f);
+        match.AddDeposit(TestColonies.Stone, spot + new Vector3(0f, 0f, 5f), 100);
+        Assert.Equal((PlacementRejection.None, PlacementRejection.None), Checks());
+
+        match.AddDeposit(TestCarts.Wood, spot + new Vector3(5f, 0f, 0f), 100);
+        Assert.Equal((PlacementRejection.NeedsOpenGround, PlacementRejection.NeedsOpenGround), Checks());
+
+        (PlacementRejection Match, PlacementRejection Guest) Checks() =>
+            (match.CheckPlacement(SideId.Cyan, TestWeather.Vane, spot).Rejection,
+                PlacementPreview.Check(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestWeather.Vane, spot).Rejection);
     }
 
     [Fact]
