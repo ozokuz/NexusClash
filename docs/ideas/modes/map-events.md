@@ -84,7 +84,7 @@ If **Renown** is a Victory condition, peoples can't be turned off. Match setup s
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
-Built so far: the machine, all of these rows except *Kinds*, and The Long Barge ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md)).
+Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0041](../../adr/0041-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now.
 
 ## Short Economy events
 
@@ -109,10 +109,10 @@ A barge ties up at the jetty with three empty holds. Each hold wants one Good, a
 
 A sealed crate from a colony that no longer answers its letters. The auctioneer doesn't know what is in it and says so with great feeling.
 
-- **Announced:** the Rumour shows the crane. At the Call, a Worker of yours must be there for you to bid.
-- **On the Map:** three ways to examine it: **weigh** it, **smell** it, or **listen** to it. A Worker needs 40 seconds for one, and the time is enough for two.
-- **Win by:** one hidden bid in Credits. The highest wins. **Every other bidder still pays half of what they offered.**
-- **Reward:** the content, one of six from a list everybody can read. The best is 10 Engines. The worst is wet Rations, 60 of them.
+- **Announced:** the Rumour shows the crane. At the Call, a Worker of yours or of your partner must be there for you to bid.
+- **On the Map:** three ways to examine it: **weigh** it, **smell** it, or **listen** to it. A test takes 40 seconds, a Side does one at a time, and the time is enough for two.
+- **Win by:** one hidden bid in Credits. The highest wins, and of equal bids the earlier one. **Every other bidder still pays half of what they offered**, but not the winner's partner. A bid of 0 takes yours back.
+- **Reward:** the content, one of six from a list everybody can read. The best is 10 Engines. The worst is wet Rations, 20 of them. In between are 14 Instruments, 14 Clothes, 14 Medicine and 28 Glass.
 - **If nobody answers:** the crate is opened anyway and the content is sold on the market all at once. The price of that Good falls hard.
 - **The dilemma:** each test rules out half of the list. You can see which tests your rivals did, but not what they learned. If someone smelled it and walked away, was it the Rations, or do they want you to think of the Rations?
 
@@ -125,8 +125,9 @@ A surveyor crosses the Map on foot and gives land away. She has five stakes and 
 - **Announced:** the Rumour draws her whole route, with five marks on it. The marks further along are on richer ground.
 - **On the Map:** she walks at a Worker's pace. At each mark she plants a stake and waits 10 seconds.
 - **Win by:** having a Worker at the stake when she plants it. That Worker stays and holds it until she has finished the whole route.
-- **Reward:** each stake is a free Claim. If several Sides hold the same one, it is split evenly into small Claims, with the Yield split too.
-- **If nobody answers:** unclaimed stakes go to the market as Claims at the normal price.
+- **Reward:** the first three stakes are 1 free Claim each, the fourth 2 and the last 3. Several Sides that hold the same one share it. What can't be split is paid out at 100 Credits a Claim.
+- **The last stake is fair for everyone.** Few Maps for three or four alone have such a place. There she goes round the places between neighbours instead, and every stake is worth 2.
+- **If nobody answers:** unclaimed stakes are for sale at 120 Credits a Claim.
 - **The dilemma:** a Worker can hold only one stake. Take the poor first one for sure, or stand at the last one with everybody else and get a quarter of a mountain? Sending five Workers gets you all of it, if nobody notices that your sawmill is empty.
 
 ### The Tender
@@ -134,9 +135,9 @@ A surveyor crosses the Map on foot and gives land away. She has five stakes and 
 A town over the hills needs 20 Rations, 10 Clothes and 5 Instruments, and needs them soon. It has asked for offers. It will regret the cheapest one, as towns do.
 
 - **Announced:** the Rumour already names the Goods. Prices start to move at once, which tells you who is interested.
-- **On the Map:** a clerk at a folding table. The offers are public and go down for one minute.
+- **On the Map:** a clerk at a folding table. The offers are public and go down for one minute, each at least 3% below the last. The first may be at most half more than the Goods cost.
 - **Win by:** asking for the *least* money. The lowest offer gets the job, and then 4 minutes to deliver all of it to the table.
-- **Reward:** the price you asked for. If you are late, you pay the same sum as a fine.
+- **Reward:** the price you asked for. If you are late you have your Goods back, but pay half that sum as a fine. When the winner is bought or out, the job is off.
 - **If nobody answers:** the town buys at the market, and those three Goods stay expensive for 3 minutes.
 - **The dilemma:** you can win a job you can't do. Every rival knows exactly what you must buy now, and may buy all the Clothes first. Sometimes the best offer is the one that makes a rival go lower.
 
@@ -144,14 +145,15 @@ A town over the hills needs 20 Rations, 10 Clothes and 5 Instruments, and needs 
 
 ![Two Sides build a bridge toward a rich plateau, and a board shows who paid](art/map-events/half_a_bridge.webp)
 
-On the far side of a gorge lie six good Claims. On this side lies half a bridge, and a man with a list of who has paid.
+Above a closed Ramp lies good High ground. In front of it lies half a bridge, and a man with a list of who has paid.
 
-- **Announced:** the gorge and the half bridge are on the Map from the start. The Call says that work begins now.
+- **Where:** only on Maps with High ground, and only where a Ramp can be closed without shutting anybody in: no HQ lies above it, and another way up stays open. Of the ready-made Maps that is Highlands. Elsewhere it isn't in the deck.
+- **Announced:** the half bridge is on the Map from the start. The Call says that work begins now.
 - **On the Map:** it needs 40 Planks and 20 Metal. A board shows how much each Side gave. When it is full the bridge opens, for everyone.
 - **Win by:** paying in, together, in any shares.
-- **Reward:** for the rest of the match, every building on the far side pays a small toll, split between the builders by what they gave. The Claims themselves go to whoever gets there first with the Credits.
-- **If nobody answers:** the bridge stays half a bridge. The board stays open all match, so someone may finish it later.
-- **The dilemma:** every Plank you give is a Plank your rival didn't, and they are keeping their Credits for the Claims. But if you alone pay, you own the only road to half the land. Watch who stops at 39.
+- **Reward:** for the rest of the match, every building up there pays 20 Credits at each settlement, split between the builders by the normal price of what they gave. Builders pay too, and get their part back. The Claims themselves go to whoever gets there first with the Credits.
+- **If nobody answers:** the bridge stays half a bridge. The board stays open all match, beside later events, so someone may finish it later. Nobody gets back what they gave.
+- **The dilemma:** every Plank you give is a Plank your rival didn't, and they are keeping their Credits for the Claims. But if you alone pay, you own the short way to good land. Watch who stops at 39.
 - **Cost to build:** Medium. The Map has a passage that opens during the match. It is a Ramp with a door in it.
 
 ### The Auditor
@@ -162,23 +164,23 @@ An official with a very long tape counts one Good, once, in every Stockpile. No 
 
 - **Announced:** the Rumour says that the Auditor is coming. The Call names the Good and starts a clock of 2 minutes.
 - **On the Map:** the Auditor walks between the HQs with a pair of scales. Everyone's Stockpile of that Good is public until the count.
-- **Win by:** holding the least when the clock ends. You must have at least one building that makes or needs that Good. An empty shop isn't modest, it is empty.
+- **Win by:** holding the least when the clock ends. Partners count as one. You must have at least one building that makes or needs that Good. An empty shop isn't modest, it is empty.
 - **Reward:** the Side with the most loses a quarter of it, and the Side with the least gets it. The others are left in peace.
-- **If nobody answers:** the count happens anyway. It isn't an invitation.
+- **If nobody answers:** the count happens anyway. It isn't an invitation. Nobody pays when all hold the same, and several with the least share what they get.
 - **The dilemma:** sell before the count, and the price falls because everyone sells. Or hold on, pay the tax, and buy your rivals' panic at half price. The Auditor is really an event about the minute *after*.
 
 ### The Pact of Silence
 
 ![A bell in a frame, with one rope and one small bell for each Side](art/map-events/pact_bell.webp)
 
-A guild asks every Side to sell none of one Good for 3 minutes. If all of them manage it, the guild will be grateful in cash.
+A guild asks every Side to sell none of one Good for 3 minutes, after 15 seconds to stop your sell lines. If all of them manage it, the guild will be grateful in cash.
 
-- **Announced:** the Call names the Good, always one that at least two Sides are selling.
+- **Announced:** the Call names the Good, the one that most Teams sold in the last minutes.
 - **On the Map:** a great bell in a frame, with one rope for each Side. Sell even one, and your rope pulls. Everyone hears the bell, and everyone sees which rope moved.
 - **Win by:** keeping quiet, all of you.
-- **Reward:** 150 Credits to every Side. The Good's price rises all the while, because nobody is selling.
+- **Reward:** 150 Credits to every Side. The Good's price rises by 10% every 45 seconds, because nobody is selling. The first sale ends both.
 - **If nobody answers:** silence is an answer. This event pays out if nothing happens at all.
-- **The dilemma:** the price climbs, and the first to break the pact sells everything at the top. The second gets much less. The bell only says that it was you. It doesn't stop you. In 1v1 it is short and cruel, and people remember it in the next match.
+- **The dilemma:** the price climbs, and the first to break the pact sells everything at the top. The second gets much less. The bell only says that it was you. It doesn't stop you. A sale you were forced to make rings it too. In 1v1 it is short and cruel, and people remember it in the next match.
 
 ### The Runaway Pack Train
 
@@ -188,7 +190,7 @@ A caravan has lost its driver. Twelve animals with full loads wander over the Ma
 
 - **Announced:** the Rumour shows where the caravan stopped. At the Call the animals begin to spread.
 - **On the Map:** an animal follows the last Worker who fed it, slowly. It stops when it is hungry again, after about 40 seconds of walking.
-- **Win by:** leading animals to your HQ. Each meal costs 2 food, and any food will do. An animal always prefers a better meal: Rations before Berries before Grain.
+- **Win by:** leading animals to your HQ. Each meal costs 2 food, and any food will do. An animal always prefers a better meal: Rations before Paste before Berries before Grain.
 - **Reward:** the load, 8 of a Good that you only see when the crate is opened at home.
 - **If nobody answers:** after 4 minutes they find their own way to the edge of the Map and are gone.
 - **The dilemma:** a rival with Rations can wait near your HQ and call away an animal that you have fed for two minutes. Do you walk many animals on Grain, or two on Rations? Somebody will spend 20 Rations on 8 Planks, and be very proud.
@@ -199,8 +201,8 @@ A hall, a stage and a row of tables under white cloths. The judges want to see s
 
 - **Announced:** the Rumour gives everyone time to think, which is the trouble.
 - **On the Map:** each Side brings one crate with 5 of a single Good. A cloth covers it, but the Worker carrying it can be seen, and where they came from.
-- **Win by:** showing the *finest* Good that **nobody else brought**. If two Sides bring the same, both are out.
-- **Reward:** a medal. For the rest of the match, that Side sells this Good a fifth above the market price. All shown Goods stay with the judges.
+- **Win by:** showing the *finest* Good that **nobody else brought**: the one with the highest normal price. If two Sides bring the same, both are out, partners too. Of two that cost the same the one shown first wins. It ends early once everybody has shown something.
+- **Reward:** a medal. For the rest of the match, what that Side makes of this Good sells a fifth above the market price. The medal ends when the Side is bought. All shown Goods stay with the judges.
 - **If nobody answers:** the judges give the medal to themselves and leave.
 - **The dilemma:** Engines beat everything, unless your rival thinks so too. Is it a night for Rations? In 1v1 it is one round of a guessing game, with 5 Engines on the table.
 
@@ -208,14 +210,14 @@ A hall, a stage and a row of tables under white cloths. The judges want to see s
 
 ![Workers carry crates out of a burning warehouse while two others bring water](art/map-events/burning_warehouse.webp)
 
-An old warehouse is on fire. Sixty crates, one well, and a crowd with different ideas about what to do first.
+An old warehouse is on fire. Sixty crates and a crowd with different ideas about what to do first.
 
 - **Announced:** no Rumour. It is a fire. The Call comes with smoke.
-- **On the Map:** the fire starts at the back and eats one row of crates every 20 seconds. The rows at the back hold the finest Goods. A Worker carries out one crate per trip, and nobody gets hurt.
+- **On the Map:** the fire starts at the back and eats one row of crates every 20 seconds. The rows at the back hold the finest Goods. After 4 minutes at most it is over. A Worker carries out one crate per trip, and nobody gets hurt.
 - **Win by:** carrying. You keep what you bring out.
 - **Reward:** the crates. And every 5 Ice or Stone thrown on the fire buys 15 more seconds, for everyone.
 - **If nobody answers:** it burns down. The market loses that stock, and prices stay up for a while.
-- **The dilemma:** everybody wants the fire to go slower, and nobody wants to hold the bucket. The Side at the well has saved half the building and gets nothing for it. So the nearest rival should leave a crate behind for them, and won't.
+- **The dilemma:** everybody wants the fire to go slower, and nobody wants to hold the bucket. The Side with the buckets has saved half the building and gets nothing for it. So the nearest rival should leave a crate behind for them, and won't.
 
 ## Long Combined objectives
 

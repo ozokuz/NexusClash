@@ -130,6 +130,6 @@ public static class SimulationVersion
         "130: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew; a bad mood no longer sends Robots to charge early (#187)",
         "131: guests share a building's fate when it loses its places, a Tier waits for guests to leave, a building stays manned while its only Worker eats, places paid for with Goods are one deal, a Storm that couldn't harm anybody opens no Tier, a Side without Workers gets one newcomer without a meal in store, beds of rivals don't count, buildings give shade, who walks out is drawn, and a Hero's repair outlasts a Walkout (#131)",
         "132: a mode may have Map events, one at a time from a deck the Event seed shuffles, on grounds the Map keeps free; Workers bring Goods to one that takes them (#205)",
-        "133: a Map event may send out neutral people whom everybody sees, and keeps how its contest ended; the Auditor counts one Good and has whoever holds most pay whoever holds least (#211)",
+        "133: a Map event may send out neutral people whom everybody sees, and keeps how its contest ended; counts one Good and has whoever holds most pay whoever holds least, gives Claims to Workers who stand where stakes are planted, takes hidden bids, falling offers and Goods shown in secret, pays for selling none of a Good, sends out beasts that follow food, lets Workers carry crates out of a fire, and may keep a Ramp closed until everybody has given enough, who then share its toll (#211)",
     ];
 }

@@ -1202,6 +1202,26 @@ _Avoid_: Arena, objective point, capture point
 The **Map events** that can come in a match. Everyone can read it, before the match and during it, but not in which order they come.
 _Avoid_: Event list, pool
 
+**Contest**:
+What a **Map event** asks of the **Sides** and how it is decided: deliver, hold least, be there first, bid, choose in secret, keep quiet, lead animals, carry out, or give a share. Partners are ranked together.
+_Avoid_: Minigame, challenge, task
+
+**Surveyor's stake**:
+What the Surveyor plants at a **Map event**. The **Side** whose **Worker** was there and stays gets **Claims** for it. A plain **Stake** is one a **Side** plants on ground of its own.
+_Avoid_: Flag, marker
+
+**Medal**:
+What the Exhibition gives: for the rest of the match, what its owner makes of one **Good** sells for more. It ends when the **Side** is bought.
+_Avoid_: Buff, trophy
+
+**Closed Ramp**:
+A **Ramp** to **High ground** without an HQ that nobody can use until Half a Bridge is finished. Another way up is always open.
+_Avoid_: Gate, door, bridge (that is only the name of the event)
+
+**Toll**:
+What every finished building above an opened **Closed Ramp** pays at each settlement, to those who gave for it in proportion. A **Toll Gate** is a **Scheme** and something else.
+_Avoid_: Tax, rent
+
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.
 _Avoid_: Terrace, tier, layer
