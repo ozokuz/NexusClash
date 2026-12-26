@@ -338,15 +338,20 @@ public sealed partial class Match
 
     /// <summary>
     /// <paramref name="unit"/> has a meal from <paramref name="table"/>. One that ate late is due again a little sooner, so that it eats as often as anybody.
-    /// A fighter eats what its Pack may hold, and fills that when it came for it.
+    /// A fighter fills its Pack when it came for that, and eats at the table what no Pack holds, such as Bread, when there is nothing else.
     /// </summary>
     private void EatFrom(UnitState unit, BuildingStores table)
     {
         if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.Meal != null)
         {
             FillPack(unit, weapon, table.Building);
+            if (!unit.Pack!.IsHungry)
+            {
+                return;
+            }
         }
-        else if (_stores!.TryEat(table))
+
+        if (_stores!.TryEat(table))
         {
             if (IsFed(unit))
             {
