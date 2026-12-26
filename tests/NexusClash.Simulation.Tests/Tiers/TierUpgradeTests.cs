@@ -3,12 +3,14 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Tiers;
@@ -46,6 +48,27 @@ public sealed class TierUpgradeTests
         Assert.Equal(20, TestTiers.GoodsBesideMeals(match).Total);
 
         BuildingView HqSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Buildings.Single(building => building.Id == hq);
+    }
+
+    /// <summary>From its yes on a host keeps the places in its HQ, so that stays open for them through the Storm, with its Bill paid, and says what it waits for.</summary>
+    [Fact]
+    public void TheHqStaysOpenForItsGuestsUntilTheStormIsOver()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods);
+        EntityId hq = TestColonies.HqOf(match);
+        match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(22f, 0f, 0f));
+        match.StageWeather(WeatherPhase.Omen);
+        EntityId offer = TestMatches.Order(match, SideId.Orange, MatchOrder.MakeOffer(SideId.Orange, new OfferTerms(SideId.Cyan, [], [OfferItem.Places(2)], 1, OfferRisk.Sender))).Created;
+        Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.AnswerOffer(SideId.Cyan, offer, true)));
+        TestTiers.Start(match);
+        Assert.True(TestMatches.RunUntil(match, () => match.Stores!.IsBillPaid(hq), 80f), $"Only {TestTiers.Paid(match)} was brought.");
+
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 5f);
+        TestMatches.RunTicks(match, 4 * TickRate.TicksPerSecond);
+
+        Assert.False(TestTiers.IsClosed(match));
+        Assert.Equal([TierNeedKind.NoGuests], TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!.Needs.Where(need => !need.IsMet).Select(need => need.Kind));
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.IsClosed(match), 5f), "It waits on after the Storm.");
     }
 
     [Fact]

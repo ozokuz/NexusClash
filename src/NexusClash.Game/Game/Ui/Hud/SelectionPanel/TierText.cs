@@ -23,12 +23,13 @@ public static class TierText
             TierNeedKind.Comforts => "Comforts for a whole Weather cycle",
             TierNeedKind.UpgradedHouses => $"{need.Amount}% of the Houses upgraded",
             TierNeedKind.NoGrumbling => $"nobody {config.MoodOf(side)?.Steps[(int)MoodStep.Low].DisplayName ?? "unhappy"} after the last Storm",
+            TierNeedKind.NoGuests => "the guests of another Side gone, after the Storm",
             TierNeedKind.Charge => OwnWords(NeedKind.Charge),
             TierNeedKind.DryPlaces => OwnWords(NeedKind.DryPlace),
             TierNeedKind.Maintenance => OwnWords(NeedKind.Care),
             _ => need.Kind.ToString(),
         };
-        return !need.IsMet && need.Provided is int provided && need.Amount > 0 ? $"{text} ({provided} of {need.Amount})" : text;
+        return !need.IsMet && need.Provided is int provided && need.Amount > 0 && need.Kind is not (TierNeedKind.NoGrumbling or TierNeedKind.NoGuests) ? $"{text} ({provided} of {need.Amount})" : text;
 
         string OwnWords(NeedKind kind) => config.NeedOf(side, kind)?.TierText.Replace("{Amount}", $"{need.Amount}") ?? need.Kind.ToString();
     }
