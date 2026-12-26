@@ -86,14 +86,7 @@ public sealed class NeedTests
         ReasonStep why = match.WhyStopped(match.GetBuilding(TestColonies.HqOf(match)))!.Cause;
         Assert.Equal((ReasonKind.NobodyMakes, _kits), (why.Kind, why.Good));
 
-        List<TickEvent> events = [];
-        for (int i = 0; i < 4 && match.Units.All(unit => !unit.HasSeized); i++)
-        {
-            match.StageWeather(WeatherPhase.Calm);
-            TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
-            match.StageWeather(WeatherPhase.Storm, 0.05f);
-            events.AddRange(TestBatteries.Watch(match, 0.2f));
-        }
+        List<TickEvent> events = Seize(match);
 
         UnitState[] seized = [.. match.Units.Where(unit => unit.HasSeized)];
         Assert.Equal(2, seized.Length);
@@ -105,6 +98,47 @@ public sealed class NeedTests
         Assert.True(TestMatches.RunUntil(match, () => match.Units.All(unit => !unit.HasSeized), 60f), Causes(match));
         Assert.Equal(at, seized[0].Position);
         Assert.True(TestOrders.Move(match, [seized[0].Id], Vector3.Zero).Succeeded);
+    }
+
+    /// <summary>Who has seized can't hear the bell, so it calls them once they go on.</summary>
+    [Fact]
+    public void SomebodyStaysAtWorkInASmallColonyAndTheBellCallsThoseWhoGoOn()
+    {
+        Match match = Begin();
+        foreach (EntityId id in TestColonies.WorkersOf(match).Skip(1))
+        {
+            TestHeroes.Kill(match, id);
+        }
+
+        UnitState fighter = match.GetUnit(match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new Vector3(-10f, 0f, 4f)));
+        fighter.TicksOfCare = int.MaxValue; // So the Worker would be the first to stop.
+        Seize(match);
+        Assert.True(fighter.HasSeized, Causes(match));
+        UnitState worker = match.GetUnit(TestColonies.WorkersOf(match)[0]);
+        Assert.False(worker.HasSeized);
+
+        match.StageWeather(WeatherPhase.Omen, 60f);
+        Assert.True(TestWeather.Ring(match).Succeeded);
+        match.StageCare(SideId.Cyan, CareSeconds);
+        Assert.True(TestMatches.RunUntil(match, () => !fighter.HasSeized && fighter.Refuge != null, 10f), Causes(match));
+    }
+
+    [Fact]
+    public void WhenOthersAreLostNoMoreThanTheirShareStandsStill()
+    {
+        Match match = Begin(robots: 20);
+        Seize(match);
+        UnitState[] seized = [.. match.Units.Where(unit => unit.HasSeized)];
+        Assert.Equal(4, seized.Length);
+        foreach (UnitState other in match.Units.Where(unit => unit.Side == SideId.Cyan && !unit.HasSeized).ToArray())
+        {
+            TestHeroes.Kill(match, other.Id);
+        }
+
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+
+        Assert.Single(seized, unit => unit.HasSeized);
+        Assert.Equal(MoodStep.Worst, match.MoodStepIs());
     }
 
     [Fact]
@@ -190,6 +224,14 @@ public sealed class NeedTests
         Assert.True(match.Stores!.Ledger[GoodsFlow.UsedOnUnits, match.Stores.IndexOf(songs)] >= 2);
         Assert.Null(match.NeedOf(SideId.Cyan, NeedKind.Charge));
         Assert.Null(match.FoodOf(SideId.Cyan));
+
+        // One of a crew goes for its own too, and comes back.
+        match.StageGoods(commons, StoreRole.InTray, [new GoodAmount(songs, 8)]);
+        EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-6f, 0f, 9f));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [worker.Id], sawmill).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => worker.Inside == sawmill, 30f));
+        Assert.True(TestMatches.RunUntil(match, () => worker.Meal is { IsForCare: true } trip && trip.Crew == sawmill, 40f));
+        Assert.True(TestMatches.RunUntil(match, () => worker.Inside == sawmill && worker.TicksOfCare > 0, 40f));
     }
 
     /// <summary>It has the Goods but no building for the kits, no road and no kits. The factory that makes them makes Ammo, for itself, until then, and may not fill the HQ with it.</summary>
@@ -212,6 +254,21 @@ public sealed class NeedTests
         Match match = TestColonies.Begin(TestFactions.Clankers, haulers: haulers, tier: LongTiers.Settlement, changes: _short);
         More(match, robots - match.UnitCountOf(SideId.Cyan));
         return match;
+    }
+
+    /// <summary>Lets cycles go by until some have seized.</summary>
+    private static List<TickEvent> Seize(Match match)
+    {
+        List<TickEvent> events = [];
+        for (int i = 0; i < 6 && match.Units.All(unit => !unit.HasSeized); i++)
+        {
+            match.StageWeather(WeatherPhase.Calm);
+            TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+            match.StageWeather(WeatherPhase.Storm, 0.05f);
+            events.AddRange(TestBatteries.Watch(match, 0.2f));
+        }
+
+        return events;
     }
 
     private static void More(Match match, int count)

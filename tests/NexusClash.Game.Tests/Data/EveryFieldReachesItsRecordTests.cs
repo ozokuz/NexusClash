@@ -9,6 +9,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Simulation.Definitions;
 using static GdUnit4.Assertions;
 using GoodCounts = Godot.Collections.Dictionary<string, int>;
+using GoodSwaps = Godot.Collections.Dictionary<string, string>;
 
 namespace NexusClash.Tests.Data;
 
@@ -19,8 +20,8 @@ namespace NexusClash.Tests.Data;
 [TestSuite]
 public sealed class EveryFieldReachesItsRecordTests
 {
-    /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> works it out from the Match mode.</summary>
-    private const string SetByTheMode = "BuildingRecord.Credits, UnitRecord.Pack, WeaponRecord.Stick";
+    /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> and <see cref="EnvironmentRecord.PlayedIn"/> work it out from the Match mode.</summary>
+    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.CostSwaps, UnitRecord.Pack, WeaponRecord.Stick";
 
     [TestCase]
     [RequireGodotRuntime]
@@ -66,6 +67,7 @@ public sealed class EveryFieldReachesItsRecordTests
         Vector2I => new Vector2I(7, 7),
         Enum => Enum.GetValues(type).Cast<object>().Last(),
         GoodCounts => new GoodCounts { ["unusual"] = 7 },
+        GoodSwaps => new GoodSwaps { ["unusual"] = "other" },
         Array => OneOf(type.GetElementType()!, around),
         _ when type.IsAssignableTo(typeof(Resource)) && DefinitionOf(type) is { } definition && around.Count(outer => outer == definition) < 2 => Filled(definition, around),
         _ => null,

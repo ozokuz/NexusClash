@@ -66,7 +66,7 @@ public sealed partial class Match
     private static int ShareOf(BatteryState battery, int perMille) => (int)((long)battery.Full * perMille / 1000);
 
     /// <summary>True for one that would leave a load, a Cart on the road or a wheel others turn with it.</summary>
-    private bool HasHandsFull(UnitState unit) => unit.Gathering is { HasCargo: true } || unit.Stolen != null
+    private bool HasHandsFull(UnitState unit) => (unit.Gathering is { HasCargo: true } && !WaitsForRoom(unit)) || unit.Stolen != null
         || _fleet?.CartOf(unit.Id) is { IsHarnessed: true, IsOnRoad: true } || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone);
 
     /// <summary>One tick of a Unit that charges, or may have to.</summary>
@@ -154,13 +154,15 @@ public sealed partial class Match
 
     /// <summary>
     /// The station where <paramref name="unit"/> is charged soonest, by the way there and by how many are before it; <paramref name="only"/>
-    /// that one when it is given. One without power counts only when there is no other: at least nobody goes flat waiting beside it.
+    /// that one when it is given. One it can't get to before it is flat counts after all it can, however few wait there. One without power counts only when there is no other: at least nobody goes flat waiting beside it.
     /// </summary>
     private ChargeTrouble FindStation(UnitState unit, BatteryState battery, BatteriesRecord rules, EntityId only, out BuildingState? found, out Vector3 point, out Vector3[]? path)
     {
         const float darkSeconds = 100000f;
+        const float farSeconds = 10000f;
         (found, point, path) = (null, unit.Position, null);
         float speed = unit.Speed * OffRoadSpeedOf(unit.Side);
+        float left = battery.SecondsLeft / (unit.Gathering is { HasCargo: true } ? rules.LoadFactor : 1);
         _chargers.Clear();
         foreach (BuildingState building in _buildings)
         {
@@ -169,7 +171,8 @@ public sealed partial class Match
                 (int charging, int coming) = CountChargingAt(building);
                 ChargingRecord pads = ChargingOf(building)!;
                 float wait = (charging + coming) / pads.Pads * pads.Seconds;
-                _chargers.Add(((DistanceToEdge(building, unit.Position) / speed) + wait + (ChargeShareOf(building) == 0 ? darkSeconds : 0f), building));
+                float walk = DistanceToEdge(building, unit.Position) / speed;
+                _chargers.Add((walk + wait + (walk > left ? farSeconds : 0f) + (ChargeShareOf(building) == 0 ? darkSeconds : 0f), building));
             }
         }
 
@@ -179,21 +182,29 @@ public sealed partial class Match
         }
 
         _chargers.Sort(static (a, b) => a.Seconds != b.Seconds ? a.Seconds.CompareTo(b.Seconds) : a.Building.Id.CompareTo(b.Building.Id));
+        float shortest = float.PositiveInfinity;
         for (int i = 0; i < _chargers.Count && i < StationsTried; i++)
         {
             BuildingState building = _chargers[i].Building;
-            if (!TryPlanWalkTo(unit, building, out point, out path))
+            if (!TryPlanWalkTo(unit, building, out Vector3 beside, out Vector3[]? way))
             {
                 continue;
             }
 
-            found = building;
-            float seconds = path == null ? 0f : PathLength(unit.Position, path) / speed;
-            float left = battery.SecondsLeft / (unit.Gathering is { HasCargo: true } ? rules.LoadFactor : 1);
-            return seconds > left ? ChargeTrouble.TooFar : ChargeShareOf(building) == 0 ? ChargeTrouble.NoPower : ChargeTrouble.None;
+            float seconds = way == null ? 0f : PathLength(unit.Position, way) / speed;
+            if (seconds < shortest)
+            {
+                (found, point, path, shortest) = (building, beside, way, seconds);
+            }
+
+            if (seconds <= left)
+            {
+                (found, point, path) = (building, beside, way);
+                return ChargeShareOf(building) == 0 ? ChargeTrouble.NoPower : ChargeTrouble.None;
+            }
         }
 
-        return ChargeTrouble.NoWay;
+        return found == null ? ChargeTrouble.NoWay : ChargeTrouble.TooFar;
     }
 
     /// <summary>The station <paramref name="unit"/> goes to or stands at, while one can charge there. When it is gone, or has no power and another has, the Unit looks for another, once it is its turn; null until then too.</summary>

@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "waste_heap"
 DisplayName = "Waste heap"
-Description = "Marks a cell where haulers dump Slag, Sawdust or Manure, up to {HeapRoom} of one kind. Factories that want it take it from there. Sawdust burns when the heap is hit."
+Description = "Marks a cell where haulers dump Slag, Sawdust or Manure, up to {HeapRoom} of one kind. No more than {MaxEmpty} may lie empty. Factories that want it take it from there. Sawdust burns when the heap is hit."
 Buildable = true
 Cost = Dictionary[String, int]({})
 ConstructionSeconds = 0.0
@@ -17,6 +17,7 @@ SightRange = 3.0
 FootprintCells = Vector2i(1, 1)
 BuildGroup = 5
 MaxPerSide = 16
+MaxEmpty = 3
 HeapRoom = 40
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

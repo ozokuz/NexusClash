@@ -47,7 +47,7 @@ Three recipes leave something behind: **Slag** from Metal and Steel, **Sawdust**
 - **You see:** a heap that grows in front of the building.
 - **You decide:** what to do with it. *Use it:* build the Brickworks near the Smelter, or the Boar pen near the Farm; *Sell it:* a Trader sometimes pays for Slag, and never pays well; *Dump it:* mark a cell of the Build grid as a heap.
 - **Goes wrong:** heaps are not free. Slag blocks its cell until you use it. Sawdust burns if a fire comes near. Manure within five cells of a House takes a comfort away from it. A rival can set your Sawdust alight with one torch.
-- **As built:** a heap is one cell that costs nothing and is there at once, up to sixteen of them. It holds 40 of one kind of waste, and haulers fill it and take from it for the recipes that want it. A heap can't be removed while anything lies on it. A Depot takes waste too, but only up to half its room, so waste never pushes out the Goods you need. An HQ with 400 room meets its limit after ten minutes of a Sawmill and a Smelter that never stop. A heap of Sawdust that is destroyed burns what stands within two cells, harder the fuller it is. Nothing sells waste in this mode yet, and Manure doesn't bother Houses before they have comforts (#131). The Factions' own metal buildings leave Slag as well.
+- **As built:** a heap is one cell that costs nothing and is there at once, up to sixteen of them, of which three may lie empty: more would be free walls and lookouts. It holds 40 of one kind of waste, and haulers fill it and take from it for the recipes that want it. A heap can't be removed while anything lies on it. A Depot takes waste too, but only up to half its room, so waste never pushes out the Goods you need. An HQ with 400 room meets its limit after ten minutes of a Sawmill and a Smelter that never stop. A heap of Sawdust that is destroyed burns what stands within two cells, harder the fuller it is. Nothing sells waste in this mode yet, and Manure doesn't bother Houses before they have comforts (#131). The Factions' own metal buildings leave Slag as well.
 - **In Short Economy:** no waste. Life is simple when it is only about money.
 
 ### Alternative recipes
@@ -550,6 +550,7 @@ This was a forest once. It is still shaped like one. The Stone saw cuts it into 
 - **Used for:** Planks, and in place of raw Wood for Houses and Guards. It doesn't burn. People have tried.
 - **Bottleneck:** the saw, always. More Workers don't help. More saws do, and each one needs power.
 - **Choice:** *Cut it:* Planks for Carts and Tools, slowly; *Leave it standing:* a petrified forest blocks shots and can't be burned down, so it is the best free wall on the planet. You will want it for both.
+- **As built:** in Long Combined every building that would cost Wood costs the same amount of Petrified Wood here, and the opening Goods are swapped with it. There is no other Wood on the planet but a hothouse's, and a colony can't wait for that.
 - **Raided or sabotaged:** the noise gives the saw away through the Fog of war. A raider only has to stop the power, and nobody hears anything any more, which is how you find out.
 
 ### The hothouse

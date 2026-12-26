@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -87,6 +88,19 @@ public sealed class ColonyTests
 
             Assert.Equal(faction.Id == ShippedGorrakai.Id ? [ShippedGoods.Crystal] : [], raw.Where(good => !hands.Gathers(good)));
         });
+    }
+
+    /// <summary>Wood grows only in a hothouse on the Mineral Planet: whoever has used up its opening Goods has to be able to build all the same.</summary>
+    [Theory]
+    [MemberData(nameof(Worlds))]
+    public void NoBuildingCostsARawGoodTheWorldDoesntHave(string world)
+    {
+        Match match = TestColonies.BeginOnMap(new DefinitionId(world), ShippedElarans.Id);
+        HashSet<DefinitionId> elsewhere = [.. match.Definitions.Buildings.Select(building => building.StationGood).OfType<DefinitionId>()];
+        elsewhere.ExceptWith(match.Environment.RawResources.Select(raw => raw.Good));
+
+        Assert.All(match.Definitions.Buildings, building => Assert.DoesNotContain([.. building.Cost, .. building.HeroHome?.ReviveCost ?? []], cost => elsewhere.Contains(cost.Good)));
+        Assert.All(match.Definitions.Units, unit => Assert.DoesNotContain(unit.BuildCost, cost => elsewhere.Contains(cost.Good)));
     }
 
     [Fact]

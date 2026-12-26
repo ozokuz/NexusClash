@@ -42,6 +42,7 @@ internal static class StageScenarios
             () => BotDecisions().WithUnits(SideId.Cyan, CombatRobot, ArmySize)),
         new("SmallCartColony", 60f, () => CartColony.Small(DefaultSeed)),
         new("JammedCartColony", 120f, () => CartColony.Jammed(DefaultSeed)),
+        new("Town", 60f, () => RunningColony.Town(LargeLongMatch.Forest)),
     ];
 
     /// <summary>

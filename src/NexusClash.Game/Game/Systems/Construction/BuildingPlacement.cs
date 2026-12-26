@@ -272,6 +272,7 @@ public static class PlacementRejectionText
         PlacementRejection.MatchEnded => "Match has ended",
         PlacementRejection.BuildingLimitReached => LimitReached(type, config.Buildings),
         PlacementRejection.OtherHeroAlive => AnotherHeroAlive,
+        PlacementRejection.HeapsLieEmpty => $"{config.Buildings.Find(type)?.MaxEmpty ?? 0} of your heaps lie empty: use those first",
         PlacementRejection.InsufficientResources => Shortage(type, config, available),
         _ => OfGround(rejection) ?? "Can't build here",
     };

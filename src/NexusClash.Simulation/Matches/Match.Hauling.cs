@@ -111,13 +111,13 @@ public sealed partial class Match
         profiler?.BeginSection(SimulationProfileSection.Hauling);
         LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
         List<GroundPile> crates = CratesIn(circle);
-        Haul? trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
+        Haul? trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), CartLines, MendsWith, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
         if (trip is { IsFromGround: true } fetch && !TryPlanWalkTo(hauler, crates.Find(crate => crate.Id == fetch.From)!, out _, out _))
         {
             // One failed search a look is enough: the next look passes over this crate and tries another.
             NoteNoWayToCrate(hauler, circle.Depot, fetch.From);
             crates.Clear();
-            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
+            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), CartLines, MendsWith, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
         }
 
         profiler?.EndSection(SimulationProfileSection.Hauling);

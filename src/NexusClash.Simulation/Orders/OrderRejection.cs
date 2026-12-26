@@ -569,6 +569,9 @@ public enum OrderRejection : ushort
     /// <summary>Tools don't make the building faster.</summary>
     UsesNoTools = 504,
 
+    /// <summary>Too many heaps of the Side have nothing on them.</summary>
+    HeapsLieEmpty = 505,
+
     // Tiers.
 
     /// <summary>It is for a higher Tier than the Side has.</summary>

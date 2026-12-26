@@ -170,7 +170,7 @@ public sealed partial class Match
         {
             if (unit.Meal is MealTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
-                unit.Meal = new MealTrip(trip.At);
+                unit.Meal = new MealTrip(trip.At) { IsForCare = trip.IsForCare };
                 tally.Accept();
             }
         }

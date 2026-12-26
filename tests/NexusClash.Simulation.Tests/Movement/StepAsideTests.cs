@@ -1,8 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Movement;
@@ -69,6 +74,35 @@ public sealed class StepAsideTests
         }
 
         Assert.False(steppedAside, "the Idle Unit stepped aside for a teammate moving away from it");
+    }
+
+    /// <summary>One that waits beside its Station until there is room for its load stands in the only way of others: it makes room like an Idle one, and unloads later.</summary>
+    [Fact]
+    public void AWorkerThatWaitsWithAFullLoadMakesRoomForOthers()
+    {
+        Match match = TestColonies.Begin(changes: "modes.long_combined.Stores.HqRoom=1");
+        EntityId station = match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, 2.5f));
+        match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, -1.5f));
+        TestColonies.Empty(match, TestColonies.HqOf(match));
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(TestColonies.Stone, 1)]);
+        foreach (BuildingState full in match.Buildings.Where(building => building.Definition == new DefinitionId("wood_station")).ToArray())
+        {
+            match.StageGoods(full.Id, StoreRole.OutTray, match.Stores!.LimitsOf(match.Stores!.At(full.Id)!.OutTray!));
+        }
+
+        EntityId waits = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(0.5f, 0f, 0.5f));
+        GatheringState job = match.GetUnit(waits).Gathering!;
+        (job.Station, job.Phase, job.CargoType, job.CargoAmount) = (station, GatheringPhase.MovingToStation, new DefinitionId("wood"), 1);
+        match.Stores!.Note(GoodsFlow.Deposited, [new GoodAmount(new DefinitionId("wood"), 1)]);
+        TestMatches.RunTicks(match, 5);
+        Assert.False(match.GetUnit(waits).Mover.IsMoving);
+
+        EntityId[] others = [.. Enumerable.Range(0, 3).Select(i => match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(-6f - i, 0f, 0.5f)))];
+        TestOrders.Move(match, others, new Vector3(8f, 0f, 0.5f));
+        Assert.True(TestMatches.RunUntil(match, () => others.All(id => match.GetUnit(id).Position.X > 2f), 15f));
+
+        TestColonies.Empty(match, station);
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetUnit(waits).Gathering!.HasCargo, 15f));
     }
 
     /// <summary>Spawns an unarmed Combat robot, so Units of the two Sides walk past each other without fighting.</summary>

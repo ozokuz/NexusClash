@@ -82,10 +82,9 @@ internal static class LineReasons
             return new Answer(ends with { Kind = ReasonKind.LineWithoutCarts, Good = null }) { Helps = [MoreCarts(search, fleet, line)] };
         }
 
-        if (search.Stores.RoomAt(to.Building, question.Good.Value) <= 0 && to.Depot is GoodsStore full)
+        if (HaulerReasons.NoRoomFor(search, to.Building, question.Good.Value) is Answer noRoom)
         {
-            return WorkshopReasons.WasteUnwanted(search, question with { At = to.Building })
-                ?? new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
+            return WorkshopReasons.WasteUnwanted(search, question with { At = to.Building }) ?? noRoom;
         }
 
         return MostOf(search, fleet, cart => cart.Line == line.Id).Trouble

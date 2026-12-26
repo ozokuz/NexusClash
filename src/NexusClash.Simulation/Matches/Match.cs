@@ -43,13 +43,15 @@ public sealed partial class Match
         Settings = settings;
         Mode = definitions.ModeOrDefault(settings.Mode);
         definitions = definitions.PlayedIn(Mode);
+        Environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(Mode.Id);
+        definitions = definitions.WithCostsIn(Environment);
+        Mode = definitions.ModeOrDefault(Mode.Id);
         Definitions = definitions;
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
         EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
-        Environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(Mode.Id);
         _victoryRule = VictoryRules.Create(Mode.Victory);
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _scentWindowTicks = LongestScentWindow();

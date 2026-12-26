@@ -19,6 +19,7 @@ public sealed partial class ArenaHudController
     [Export] private Control _idleFinderRoot = null!;
 
     private Vector2 _idleFinderCorner;
+    private Vector2 _idleFinderSpot;
     private bool _isPlacingAroundMarket;
     private bool _mustPlaceAgain;
 
@@ -34,6 +35,7 @@ public sealed partial class ArenaHudController
     private void MakeRoomForMarket()
     {
         _idleFinderCorner = new Vector2(_idleFinderRoot.OffsetLeft, _idleFinderRoot.OffsetTop);
+        _idleFinderSpot = _idleFinderCorner;
         foreach (Control panel in new[] { _market.Panel, _ticker.Panel, _spectatorPanel.Panel })
         {
             panel.VisibilityChanged += PlaceAroundMarket;
@@ -68,7 +70,7 @@ public sealed partial class ArenaHudController
         _notice.Lift = _ticker.Panel.Visible ? _ticker.Panel.Size.Y + MarketGap : 0f;
         MoveTo(_idleFinderRoot, list.Visible
             ? new Vector2(_topLeftButtons.Position.X + _topLeftButtons.GetCombinedMinimumSize().X + MarketGap, _topLeftButtons.Position.Y)
-            : _idleFinderCorner);
+            : _idleFinderSpot);
 
         // The panel hangs from the middle of the screen. It moves right by what the list covers of it, and below the match timer if it reaches that.
         Control spectator = _spectatorPanel.Panel;

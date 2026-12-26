@@ -1,3 +1,5 @@
+using System.Linq;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
@@ -19,4 +21,21 @@ public sealed record EnvironmentModeRecord
 
     /// <summary>The kinds of cover that count in that mode, besides <see cref="EnvironmentRecord.Covers"/>.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
+
+    /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
+    public ValueList<CostSwap> CostSwaps { get; init; } = [];
+}
+
+/// <summary>In a cost, <paramref name="By"/> takes the place of as much <paramref name="Good"/>.</summary>
+public readonly record struct CostSwap(DefinitionId Good, DefinitionId By)
+{
+    /// <summary><paramref name="cost"/> with every one of <paramref name="swaps"/> made.</summary>
+    public static GoodAmounts In(GoodAmounts cost, ValueList<CostSwap> swaps) => [.. cost.Select(amount => In(amount, swaps))];
+
+    /// <summary>The same for <paramref name="choices"/> of which one is paid; of two that are the same Good then, the first stays.</summary>
+    public static ValueList<GoodAmount> InChoices(ValueList<GoodAmount> choices, ValueList<CostSwap> swaps) =>
+        [.. choices.Select(choice => In(choice, swaps)).DistinctBy(choice => choice.Good)];
+
+    private static GoodAmount In(GoodAmount amount, ValueList<CostSwap> swaps) =>
+        swaps.Where(swap => swap.Good == amount.Good).Select(swap => amount with { Good = swap.By }).FirstOrDefault(amount);
 }

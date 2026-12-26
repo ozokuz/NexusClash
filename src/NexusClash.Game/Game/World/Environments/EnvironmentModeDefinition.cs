@@ -27,6 +27,9 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>The kinds of cover that count in that mode besides those of the Environment.</summary>
     [Export] public CoverKindDefinition[] Covers { get; set; } = [];
 
+    /// <summary>By the id of a Good that buildings and Units cost elsewhere, the id of the one they cost here in its place.</summary>
+    [Export] public Godot.Collections.Dictionary<string, string> CostSwaps { get; set; } = [];
+
     public EnvironmentModeRecord ToRecord() => new()
     {
         Mode = new DefinitionId(Mode),
@@ -34,5 +37,6 @@ public sealed partial class EnvironmentModeDefinition : Resource
         ClusterSpacing = ClusterSpacing,
         Air = Air?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
+        CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],
     };
 }

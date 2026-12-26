@@ -21,6 +21,7 @@ public sealed partial class StandstillSign : Button
     [Export] private Texture2D _paused = null!;
 
     private ReasonStep? _shown;
+    private StandstillWeight? _shownWeight;
 
     public event Action<EntityId>? Picked;
 
@@ -29,14 +30,22 @@ public sealed partial class StandstillSign : Button
     /// <summary>Where on the ground its building stands.</summary>
     public Vector3 Ground { get; private set; }
 
-    /// <summary>True for a building that gets a sign: whatever else would say that it stands still stays away then.</summary>
-    public static bool IsFor(BuildingView building) => !building.IsRemembered && building.Detail?.Standstill is { Weight: not StandstillWeight.Passing };
+    /// <summary>
+    /// True for a building that gets a sign: whatever else would say that it stands still stays away then. One that an enemy Hero takes
+    /// apart gets none, as the icon that says so is more urgent.
+    /// </summary>
+    public static bool IsFor(BuildingView building) => !building.IsRemembered && !building.Conditions.HasFlag(BuildingConditionFlags.Stripped) && building.Detail?.Standstill is { Weight: not StandstillWeight.Passing };
 
     public void ShowFor(BuildingView building, Vector3 ground, MatchGoods goods)
     {
         Standstill why = building.Detail!.Standstill!;
         (Building, Ground) = (building.Id, ground);
-        ThemeTypeVariation = why.Weight == StandstillWeight.Stuck ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        if (_shownWeight != why.Weight)
+        {
+            _shownWeight = why.Weight;
+            ThemeTypeVariation = why.Weight == StandstillWeight.Stuck ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        }
+
         if (_shown == why.Steps[0])
         {
             return;

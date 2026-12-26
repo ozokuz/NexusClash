@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -50,7 +52,8 @@ public static class WeatherText
             lines.Add("Dirt roads are muddy.");
         }
 
-        lines.AddRange((storm?.Hazards ?? []).Select(hazard => $"{hazard.DisplayName}: {hazard.Description}"));
+        lines.AddRange((storm?.Hazards ?? []).Select(hazard =>
+            $"{hazard.DisplayName}: {hazard.Description}{(hazard.WetDescription.Length > 0 && IsWetHarmful(match) ? " " + hazard.WetDescription : string.Empty)}"));
         if (match.IsSpectating && match.LastView is MatchView view)
         {
             lines.AddRange(view.Sides.Where(side => side.Shelter != null).Select(side => $"{SideNames.Of(side.Side)}: {side.Shelter!.Places} places, {side.Shelter.Outside} outside{(side.Shelter.IsBellOn ? ", its bell is on" : string.Empty)}"));
@@ -58,6 +61,11 @@ public static class WeatherText
 
         return string.Join("\n", lines);
     }
+
+    /// <summary>True when the player's Units want a dry place, or for a Spectator those of any Side.</summary>
+    private static bool IsWetHarmful(MatchController match) => match.ControlledSeat is SideId seat
+        ? match.Config.NeedOf(seat, NeedKind.DryPlace) != null
+        : match.LastView?.Sides.Any(side => match.Config.NeedOf(side.Side, NeedKind.DryPlace) != null) == true;
 
     /// <summary>"people outside", or "outside, 4 in the lee".</summary>
     public static string OutsideOf(int inTheLee) => inTheLee <= 0 ? "people outside" : $"outside, {inTheLee} in the lee";

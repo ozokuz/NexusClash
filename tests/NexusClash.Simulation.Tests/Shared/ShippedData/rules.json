@@ -831,6 +831,7 @@
       "Id": "waste_heap",
       "Buildable": true,
       "MaxPerSide": 16,
+      "MaxEmpty": 3,
       "MaxHp": 60,
       "SightRange": 3,
       "WidthCells": 1,
@@ -2539,6 +2540,7 @@
         "TurretBatch": 4,
         "HqRoom": 400,
         "WasteShare": 0.5,
+        "RoomPerGood": 40,
         "DepotReach": 12,
         "HandLoad": 4,
         "MaxHaulers": 6,
@@ -3076,7 +3078,8 @@
             "HarmPerMinute": 150,
             "OpeningPost": "air_post"
           },
-          "Covers": [{ "Id": "air" }]
+          "Covers": [{ "Id": "air" }],
+          "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],
       "Storm": {

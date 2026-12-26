@@ -22,6 +22,9 @@ public sealed record EnvironmentRecord
     /// <summary>How far apart the centres of two Clusters stay on its Maps, in metres; 0 for the Map generator's own distance.</summary>
     public float ClusterSpacing { get; init; }
 
+    /// <summary>What buildings and Units cost in place of other Goods, in the Match mode it is played in (<see cref="EnvironmentModeRecord.CostSwaps"/>).</summary>
+    public ValueList<CostSwap> CostSwaps { get; init; } = [];
+
     /// <summary>What is different in some Match modes; the others are played as this record says.</summary>
     public ValueList<EnvironmentModeRecord> Modes { get; init; } = [];
 
@@ -45,7 +48,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, ClusterSpacing = played.ClusterSpacing, Air = played.Air, Covers = [.. Covers, .. played.Covers], Modes = [] }
+        ? this with { RawResources = played.RawResources, ClusterSpacing = played.ClusterSpacing, CostSwaps = played.CostSwaps, Air = played.Air, Covers = [.. Covers, .. played.Covers], Modes = [] }
         : this;
 
     /// <summary>How fast Workers gather <paramref name="good"/> from its Deposits here, as a share of their usual speed; 0 when they can't.</summary>

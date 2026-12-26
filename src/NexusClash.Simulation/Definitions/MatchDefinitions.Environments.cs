@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
@@ -27,6 +28,43 @@ public sealed partial class MatchDefinitions
             ? environment
             : throw new ArgumentException($"The match has no Environment \"{named}\".", nameof(id));
     }
+
+    /// <summary>
+    /// These definitions with the costs of buildings and what they grow into, Units, Retraining and a Hero's return, the Bills of Tiers, what homes
+    /// become and what is used on Units that need care as <paramref name="played"/> has them: where no Wood grows, a House stands on Petrified Wood.
+    /// </summary>
+    public MatchDefinitions WithCostsIn(EnvironmentRecord played)
+    {
+        ArgumentNullException.ThrowIfNull(played);
+        ValueList<CostSwap> swaps = played.CostSwaps;
+        return swaps.Count == 0 ? this : new MatchDefinitions(
+            Rules,
+            BotTuning,
+            Goods,
+            [.. Units.Select(unit => unit with { BuildCost = CostSwap.In(unit.BuildCost, swaps) })],
+            [.. Buildings.Select(building => building with
+            {
+                Cost = CostSwap.In(building.Cost, swaps),
+                HeroHome = building.HeroHome is HeroHomeRecord home ? home with { ReviveCost = CostSwap.In(home.ReviveCost, swaps) } : null,
+                Retrains = [.. building.Retrains.Select(change => change with { Cost = CostSwap.In(change.Cost, swaps) })],
+                Shelter = building.Shelter is ShelterRecord shelter ? shelter with { BiggerCost = CostSwap.In(shelter.BiggerCost, swaps) } : null,
+            })],
+            Recipes,
+            [.. Factions.Select(faction => faction with
+            {
+                Tiers = [.. faction.Tiers.Select(tier => tier with { Bill = tier.Bill is ValueList<BillLineRecord> bill ? WithChoicesIn(bill, swaps) : null })],
+                Needs = [.. faction.Needs.Select(need => need.Kind == NeedKind.Care ? need with { Choices = CostSwap.InChoices(need.Choices, swaps) } : need)],
+            })],
+            [.. Modes.Select(mode => mode with
+            {
+                Tiers = mode.Tiers is TiersRecord tiers ? tiers with { Steps = [.. tiers.Steps.Select(tier => tier with { Bill = WithChoicesIn(tier.Bill, swaps) })] } : null,
+                People = mode.People is PeopleRecord people ? people with { HomeUpgrades = [.. people.HomeUpgrades.Select(upgrade => upgrade with { Cost = CostSwap.In(upgrade.Cost, swaps) })] } : null,
+            })],
+            Environments);
+    }
+
+    private static ValueList<BillLineRecord> WithChoicesIn(ValueList<BillLineRecord> bill, ValueList<CostSwap> swaps) =>
+        [.. bill.Select(line => new BillLineRecord(CostSwap.InChoices(line.Choices, swaps)))];
 
     private void ValidateEnvironments()
     {

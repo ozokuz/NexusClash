@@ -274,11 +274,20 @@ public sealed partial class FogOfWar
         }
     }
 
-    /// <summary>Records what the Team sees now of Deposits and enemy buildings, and forgets the buildings it sees gone.</summary>
+    /// <summary>
+    /// Records what the Team sees now of Deposits and enemy buildings, and forgets the buildings it sees gone. It asks only for what
+    /// the memory does not hold as it is already: sight could change nothing about the rest, and most of a long match is known.
+    /// </summary>
     private void RememberSeen(TeamFog team, SideId viewer)
     {
         foreach (DepositState deposit in _match.Deposits)
         {
+            if (team.TryGetLastSeenYield(deposit.Id, out int seen) && team.HasDiscoveredDeposit(deposit.Id)
+                && seen == (deposit.IsDepleted ? 0 : deposit.RemainingYield) && team.LastSeenYouthOf(deposit.Id) == deposit.Youth)
+            {
+                continue;
+            }
+
             if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))
             {
                 team.NoteDeposit(deposit);
@@ -309,7 +318,9 @@ public sealed partial class FogOfWar
 
         foreach (BuildingState building in _match.Buildings)
         {
-            if (building.IsAlive && !AreAllies(building.Side, viewer) && IsVisibleTo(viewer, building.Id))
+            if (building.IsAlive && !AreAllies(building.Side, viewer)
+                && !(discovered.TryGetValue(building.Id, out RememberedBuilding? remembered) && IsAsRemembered(building, remembered))
+                && IsVisibleTo(viewer, building.Id))
             {
                 discovered[building.Id] = Remember(building);
             }
@@ -345,6 +356,15 @@ public sealed partial class FogOfWar
             team.MutableDiscoveredBuildings.Remove(building);
         }
     }
+
+    private bool IsAsRemembered(BuildingState building, RememberedBuilding remembered) =>
+        remembered.Side == building.Side
+        && remembered.Definition == building.Definition
+        && remembered.Position == building.Position
+        && remembered.Yaw == building.Yaw
+        && remembered.Footprint == building.Footprint
+        && remembered.MaxHp == building.MaxHp
+        && remembered.Tier == _match.TierShownAt(building);
 
     private RememberedBuilding Remember(BuildingState building) =>
         new(building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp) { Tier = _match.TierShownAt(building) };

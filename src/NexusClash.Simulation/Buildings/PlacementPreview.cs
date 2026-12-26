@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -137,6 +138,11 @@ public static class PlacementPreview
         if (!isMove && record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
+        }
+
+        if (!isMove && record.MaxEmpty > 0 && CountOwn(view, side, record.Id, building => building.StoreFor(StoreRole.Heap) is { Held.Count: 0 }) >= record.MaxEmpty)
+        {
+            return PlacementRejection.HeapsLieEmpty;
         }
 
         if (!isMove && CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
@@ -290,12 +296,12 @@ public static class PlacementPreview
         return definitions.ModeOrDefault(settings.Mode).Economy?.Heroes?.IsTooEarly(view.Tick) == true ? PlacementRejection.TooEarlyForHero : PlacementRejection.None;
     }
 
-    private static int CountOwn(MatchView view, SideId side, DefinitionId definition)
+    private static int CountOwn(MatchView view, SideId side, DefinitionId definition, Func<BuildingView, bool>? which = null)
     {
         int count = 0;
         foreach (BuildingView building in view.Buildings)
         {
-            if (building.Side == side && building.Definition == definition)
+            if (building.Side == side && building.Definition == definition && which?.Invoke(building) != false)
             {
                 count++;
             }

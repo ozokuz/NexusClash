@@ -61,7 +61,15 @@ internal sealed class ReasonSearch(Match match, SideId side, ImmutableArray<Reas
             next = answer.Next;
         }
 
-        return steps.Count == 0 ? null : new Standstill([.. steps], isUrgent ? StandstillWeight.Stuck : last.Weight, [.. HelpsOf(last)]);
+        if (steps.Count == 0)
+        {
+            return null;
+        }
+
+        // A site may be placed well ahead of time: one that nobody builds has its sign, but it is no alarm.
+        StandstillWeight weight = isUrgent ? StandstillWeight.Stuck
+            : steps[0].Kind == ReasonKind.NobodyBuilds ? (StandstillWeight)SimMath.Min((int)last.Weight, (int)StandstillWeight.Mild) : last.Weight;
+        return new Standstill([.. steps], weight, [.. HelpsOf(last)]);
     }
 
     /// <summary>The first answer any rule has; null when none does.</summary>
