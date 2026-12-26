@@ -14,9 +14,9 @@ internal sealed class Doubts
 {
     private readonly MarketOutlook _outlook;
     private readonly Delays<EntityId> _cards;
-    private readonly Delays<long> _news;
+    private readonly Delays<(long Tick, CardTarget Subject)> _news;
     private readonly HashSet<EntityId> _seen = [];
-    private readonly HashSet<(long Tick, TickerEntryKind Kind)> _heard = [];
+    private readonly HashSet<(long Tick, CardTarget Subject)> _heard = [];
     private readonly Dictionary<int, Move> _moves = [];
     private readonly Dictionary<int, double> _movedAt = [];
 
@@ -24,7 +24,7 @@ internal sealed class Doubts
     {
         _outlook = outlook;
         _cards = new Delays<EntityId>(random);
-        _news = new Delays<long>(random);
+        _news = new Delays<(long, CardTarget)>(random);
     }
 
     /// <summary>A price that isn't what it was: from when the Bot doubts it, and when it is over.</summary>
@@ -50,9 +50,9 @@ internal sealed class Doubts
 
         foreach (TickerEntry entry in desk.View.Market?.Ticker ?? [])
         {
-            if (_heard.Add((entry.Tick, entry.Kind)) && IsDoubtful(desk.View, entry) && desk.IndexOf(((TraderAnnounced)entry).Good) is >= 0 and int good && Lie(desk) is CardRecord lie && lie.EffectOf<MovePrice>() is MovePrice move)
+            if (entry.Subject is CardTarget subject && _heard.Add((entry.Tick, subject)) && IsDoubtful(desk.View, entry) && desk.IndexOf(((TraderAnnounced)entry).Good) is >= 0 and int good && Lie(desk) is CardRecord lie && lie.EffectOf<MovePrice>() is MovePrice move)
             {
-                Notice(good, move, _news.DueAt(entry.Tick, now, desk.Rules.DoubtLeastSeconds, desk.Rules.DoubtMostSeconds), now + lie.Seconds + lie.AfterSeconds, now);
+                Notice(good, move, _news.DueAt((entry.Tick, subject), now, desk.Rules.DoubtLeastSeconds, desk.Rules.DoubtMostSeconds), now + lie.Seconds + lie.AfterSeconds, now);
             }
         }
 

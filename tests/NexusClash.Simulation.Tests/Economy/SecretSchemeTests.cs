@@ -91,8 +91,8 @@ public sealed class SecretSchemeTests
         SideView seen = TestDeals.Seen(match, Third).SideOf(Victim)!;
         Assert.Equal((1000, 30), (seen.Shares!.PricePerMille, seen.Goods!.Value[ShippedGoods.Wood]));
         Assert.Null(seen.Books);
-        Assert.Equal(OrderRejection.NewsHolds, TestMatches.Order(match, Third, MatchOrder.LookIntoNews(Third, tick)).Rejection);
-        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Victim, MatchOrder.LookIntoNews(Victim, tick)).Rejection);
+        Assert.Equal(OrderRejection.NewsHolds, TestMatches.Order(match, Third, MatchOrder.LookIntoNews(Third, tick, new CardTarget(Side: Victim))).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Victim, MatchOrder.LookIntoNews(Victim, tick, new CardTarget(Side: Victim))).Rejection);
         TestLand.RunSeconds(match, TestMarketSchemes.OpenSeconds);
         Assert.Null(TestDeals.Seen(match, Third).SideOf(Victim)!.Goods);
 

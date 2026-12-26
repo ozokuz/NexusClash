@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 107;
+    public const int Current = 108;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -105,5 +105,6 @@ public static class SimulationVersion
         "105: Bots play and answer Schemes, look for Tells, doubt prices, prepare for shocks, and bid on Patents and use them, each with random delays of its own (#164)",
         "106: the Host may play Short Economy without Schemes, Patents or shocks, which Match settings over LAN and Replays carry (#165)",
         "107: what was bought or is sold while a card moves its price brings no more than it cost, and Bots no longer buy for that; a licence that is ended works for the time it was paid for; tolls and an empty Inspector show in Worth from the next settlement on; a Share bought during a rumour sells for that part of its price; a Watchman catches a Forged Claim on a site it touches, and a site keeps the Tell of its stake; a load pays one Toll Gate at most; the buyer of a building finds the Tell on it, and a Paid-up Policy covers no Strike announced before it (#129)",
+        "108: Goods bought at a price a card moved stay marked in a building when it is sold, looking into news names what it is about, and a Keyframe brings back an auction as it was (#129)",
     ];
 }

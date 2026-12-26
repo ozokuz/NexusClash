@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a NameGood or a DebugAddGoods order is about, the card a ChooseBuilding order is for, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a NameGood, a LookIntoNews or a DebugAddGoods order is about, the card a ChooseBuilding order is for, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding, SetStake or MoveBuilding order names; <see cref="Value"/> is
 /// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
@@ -56,6 +56,12 @@ public sealed record MatchOrder(
 
     /// <summary>Who a BuyShare order takes the Share from; null for the open pile.</summary>
     public SideId? ShareHolder => Value >> HolderShift is > 0 and int holder ? (SideId)(holder - 1) : null;
+
+    /// <summary>The tick of the news a LookIntoNews order is about.</summary>
+    public long NewsTick => Value >> HolderShift;
+
+    /// <summary>What that news is about.</summary>
+    public CardTarget NewsSubject => new(Side: (Value & ((1 << HolderShift) - 1)) is > 0 and int about ? (SideId)(about - 1) : null, Good: Definition);
 
     /// <summary>The partner a SendGoods or SendCredits order is for, or the rival an OfferLicence order is for.</summary>
     public SideId Receiver => (SideId)(Value & ((1 << HolderShift) - 1));
@@ -195,9 +201,9 @@ public sealed record MatchOrder(
     public static MatchOrder PlaySchemeOnGround(SideId side, DefinitionId scheme, Vector3 ground) =>
         new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Point: ground, Definition: scheme);
 
-    /// <summary><paramref name="side"/> looks into the news of tick <paramref name="tick"/>.</summary>
-    public static MatchOrder LookIntoNews(SideId side, long tick) =>
-        new(MatchOrderKind.LookIntoNews, side, Array.Empty<EntityId>(), Value: (int)tick);
+    /// <summary><paramref name="side"/> looks into the news of tick <paramref name="tick"/> about <paramref name="subject"/>, a Good or a Side (<see cref="TickerEntry.Subject"/>).</summary>
+    public static MatchOrder LookIntoNews(SideId side, long tick, CardTarget subject) =>
+        new(MatchOrderKind.LookIntoNews, side, Array.Empty<EntityId>(), Value: ((int)tick << HolderShift) | (subject.Side is SideId about ? (int)about + 1 : 0), Definition: subject.Good);
 
     /// <summary><paramref name="side"/> opens its Stockpile to everybody to end what a Scheme makes them believe.</summary>
     public static MatchOrder OpenBooks(SideId side) => new(MatchOrderKind.OpenBooks, side, Array.Empty<EntityId>());

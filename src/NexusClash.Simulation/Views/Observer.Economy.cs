@@ -62,7 +62,7 @@ public static partial class Observer
     {
         foreach (SchemeHit hit in match.SchemeHits)
         {
-            if (hit.StartsAt == news.Tick && match.TellPlaceOf(hit) == TellPlace.News)
+            if (news.Shown.Subject is CardTarget subject && match.IsBehind(hit, news.Tick, subject))
             {
                 return hit.Sender;
             }
