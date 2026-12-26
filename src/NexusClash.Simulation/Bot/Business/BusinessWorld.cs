@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Bot.Business;
 
@@ -12,12 +14,13 @@ namespace NexusClash.Simulation.Bot.Business;
 /// What one decision of a Bot in business sees and does: its purse, the bases it gives Orders for, the Market, and the Orders it
 /// gives, each checked by the match like a player's. It asks the match only for what its Side may know.
 /// </summary>
-internal sealed class BusinessWorld
+internal sealed class BusinessWorld : IDesk
 {
     private readonly List<OwnBase> _bases = [];
 
-    public BusinessWorld(Match match, SideId seat, IOrderSink sink, BusinessBotRecord rules, BotCharacterRecord character, MarketOutlook outlook, BotGroundPaths paths, Dictionary<EntityId, FactoryRecipeRecord> wanted)
+    public BusinessWorld(Match match, SideId seat, IOrderSink sink, BusinessBotRecord rules, BotCharacterRecord character, MarketOutlook outlook, BotGroundPaths paths, Dictionary<EntityId, FactoryRecipeRecord> wanted, Sight sight)
     {
+        Sight = sight;
         Match = match;
         Seat = seat;
         Sink = sink;
@@ -39,6 +42,9 @@ internal sealed class BusinessWorld
     }
 
     public Match Match { get; }
+
+    /// <summary>What the Bot has on its screen.</summary>
+    public Sight Sight { get; }
     public SideId Seat { get; }
     public IOrderSink Sink { get; }
     public BusinessBotRecord Rules { get; }
@@ -63,8 +69,8 @@ internal sealed class BusinessWorld
     /// <summary>How long until the Closing Bell, in seconds.</summary>
     public double SecondsLeft => Match.ClosingBellTick is long bell ? TickRate.SecondsOf(bell - Match.Tick) : double.PositiveInfinity;
 
-    /// <summary>Its Credits; below zero in Debt.</summary>
-    public double Cash => ToDouble(Books.Credits);
+    /// <summary>Its Credits without what it bid for a lot it leads; below zero in Debt.</summary>
+    public double Cash => ToDouble(Books.Credits - Match.BidOf(Seat));
 
     public double DebtLimit => ToDouble(Match.DebtLimitOf(Seat));
 
@@ -96,6 +102,54 @@ internal sealed class BusinessWorld
 
     /// <summary>How many more buildings that need a Claim <paramref name="side"/> has Claims for; no end of them in a match without Claims.</summary>
     public int FreeClaimsOf(SideId side) => Economy.Land == null ? int.MaxValue : Match.ClaimsOf(side) - Match.ClaimsInUseOf(side);
+
+    public WorkDirector? Work { get; set; }
+
+    public SideId? Target { get; set; }
+
+    MatchView IDesk.View => Sight.View!;
+
+    MatchDefinitions IDesk.Definitions => Match.Definitions;
+
+    ValueList<ShockRecord> IDesk.Shocks => Match.Environment.Shocks;
+
+    double IDesk.EarningsOfAll => Work!.Now.Value;
+
+    double IDesk.FreightOfAll => Work!.Now.Freight;
+
+    double IDesk.QuickPurse => InputPurse - PutAside;
+
+    int IDesk.GoodCount => Outlook.Count;
+
+    double IDesk.EarningsAt(EntityId building) => Sight.EarningsAt(building);
+
+    double IDesk.CrewlessGainAt(EntityId building) => Sight.CrewlessGainAt(building);
+
+    int IDesk.IndexOf(DefinitionId good) => Outlook.IndexOf(good);
+
+    GoodRecord IDesk.GoodAt(int index) => Outlook.Market.Goods[index];
+
+    double IDesk.PriceOf(int index) => ToDouble(Outlook.Market.PriceOf(Outlook.Market.Goods[index].Id));
+
+    double IDesk.SaleOf(int index, int amount) => Outlook.SaleOf(index, amount);
+
+    double IDesk.CostOf(int index, int amount) => Outlook.CostOf(index, amount);
+
+    int IDesk.ShelfOf(int index) => Outlook.Market.ShelfOf(Outlook.Market.Goods[index].Id);
+
+    double IDesk.PaceOf(int index) => Work!.Now.PaceOf(index);
+
+    int IDesk.StockOf(SideId side, int index) => _bases.Find(home => home.Side == side)?.StockOf(index) ?? 0;
+
+    int IDesk.SpareOf(int index) => SimMath.Max(0, Home.StockOf(index) - Home.KeepOf(index));
+
+    int IDesk.RoomFor(int index) => SimMath.Max(0, Home.Room - Home.StockOf(index));
+
+    CardRecord IDesk.CardOf(DefinitionId card) => Match.CardRecordOf(card);
+
+    (int Own, int Others) IDesk.FreightPassing(Vector3 place, float width) => LandPreview.FreightPassing(Sight.View!, Match.Definitions, Match.Settings, Seat, place, width);
+
+    bool IDesk.SendReader(Vector3 place, double seconds) => Work!.SendReader(this, place, seconds);
 
     public static double ToDouble(Credits credits) => credits.Hundredths / 100d;
 
@@ -243,12 +297,18 @@ internal sealed class BusinessWorld
         return rivals;
     }
 
-    /// <summary>How many Shares of <paramref name="of"/> the Team of <paramref name="holder"/> holds.</summary>
+    /// <summary>The ticker as this Seat reads it.</summary>
+    public IEnumerable<TickerEntry> News => Observer.NewsFor(Match, Seat);
+
+    /// <summary>The holder of each Share of <paramref name="of"/> as this Seat knows it: a gentleman is <see cref="SideId.Neutral"/>.</summary>
+    public SideId?[] KnownHoldersOf(SideShares of) => of.HoldersAs(side => Match.Control.MayOrder(Seat, side));
+
+    /// <summary>How many Shares of <paramref name="of"/> the Team of <paramref name="holder"/> holds, as far as this Seat knows.</summary>
     public int HeldByTeam(SideShares of, SideId holder)
     {
         ArgumentNullException.ThrowIfNull(of);
         int held = 0;
-        foreach (SideId? each in of.Holders)
+        foreach (SideId? each in KnownHoldersOf(of))
         {
             held += each is SideId side && Match.AreAllies(side, holder) ? 1 : 0;
         }

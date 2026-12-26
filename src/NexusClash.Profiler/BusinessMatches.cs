@@ -33,12 +33,18 @@ internal static class BusinessMatches
     /// <param name="LongestStuck">How long it was at most at its Debt limit with something to sell, in seconds.</param>
     internal sealed record SideReport(
         string Faction, string? Character, int[] Worths, int[] Workers, int[] Dividends, int[] Holdings, int? LostTo, float LongestIdleStake, float LongestStuck,
-        Dictionary<string, int> Buildings, Dictionary<string, int> Orders, Dictionary<string, int> Refused);
+        Dictionary<string, int> Buildings, Dictionary<string, int> Orders, Dictionary<string, int> Refused)
+    {
+        public DealingsTally.SideDealings? Dealings { get; init; }
+    }
 
     /// <param name="Moved">For each Good, how many a trade put on its Shelf and how many one took off, near enough.</param>
     internal sealed record Result(
         string Variant, int Seed, string Mode, bool Teams, int? WinningSeat, long Seconds, string End, float BuyoutSeconds, Dictionary<string, int[]> Moved, double BotMicroseconds, SideReport[] Sides,
-        string? Patent, int PatentSeat);
+        string? Patent, int PatentSeat)
+    {
+        public DealingsTally.Decision? Decision { get; init; }
+    }
 
     public static Result Play(BalanceMatches.Job job)
     {
@@ -46,7 +52,8 @@ internal static class BusinessMatches
         MatchFormat format = job.Format;
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Tally[] tallies = [.. sides.Select(side => new Tally(side))];
-        WatchedBots bots = new([.. sides.Select((side, seat) => new MatchBot(side, character: job.Characters is { } characters ? new DefinitionId(characters[seat]) : null))], tallies, job.Trace);
+        DealingsTally dealings = new(sides);
+        WatchedBots bots = new([.. sides.Select((side, seat) => new MatchBot(side, character: job.Characters is { } characters ? new DefinitionId(characters[seat]) : null))], tallies, dealings, job.Trace);
         MatchRunner runner = new(match, [bots], record: false);
         var moved = match.Market!.Goods.ToDictionary(good => good.Id.Value, _ => new int[2]);
         int[] shelves = [.. match.Market.Goods.Select(good => match.Market.ShelfOf(good.Id))];
@@ -60,6 +67,7 @@ internal static class BusinessMatches
 
             runner.Step();
             NoteTrades(match.Market, shelves, moved);
+            dealings.Note(match);
             foreach (Tally tally in tallies)
             {
                 tally.Note(match);
@@ -81,7 +89,10 @@ internal static class BusinessMatches
         float firstBuyout = match.Buyouts.Count > 0 ? (float)TickRate.SecondsOf(match.Buyouts[0].Tick) : -1f;
         return new Result(
             job.Variant, job.Seed, job.Mode!, job.Teams, winner, match.Tick / TickRate.TicksPerSecond, outcome.EndReason.ToString(), firstBuyout, moved,
-            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]))], job.Patent, job.PatentSeat);
+            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat)
+        {
+            Decision = dealings.Decide(match),
+        };
     }
 
     /// <summary>
@@ -105,7 +116,7 @@ internal static class BusinessMatches
     }
 
     /// <summary>All the Bots of a match, with a watch on how long they think and on what they order.</summary>
-    private sealed class WatchedBots(MatchBot[] bots, Tally[] tallies, bool trace) : IOrderSource, IOrderSink
+    private sealed class WatchedBots(MatchBot[] bots, Tally[] tallies, DealingsTally dealings, bool trace) : IOrderSource, IOrderSink
     {
         private Match? _match;
         private IOrderSink? _sink;
@@ -131,6 +142,11 @@ internal static class BusinessMatches
         {
             OrderOutcome outcome = _sink!.Submit(issuer, order);
             tallies[_seat].Count(order, outcome);
+            if (outcome.Rejection == OrderRejection.None)
+            {
+                dealings.Count(_match!, bots[_seat].Side, order);
+            }
+
             if (trace && order.Kind is not (MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearBuyLine))
             {
                 Console.Error.WriteLine($"{TickRate.SecondsOf(_match!.Tick):0.0} {issuer} {order.Kind} {order.Definition} {order.Target} {string.Join(',', order.Units)} {order.Value} -> {outcome.Rejection}");

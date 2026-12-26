@@ -103,6 +103,11 @@ class BusinessTests(unittest.TestCase):
             }
             for character in business_matches.CHARACTERS
         ]
+        for side in sides:
+            side["dealings"] = {"schemes": {}, "exposed": 0, "patents": [], "brokenByDividends": 0}
+        sides[0]["dealings"].update(
+            schemes={"strike": 3, "open_day": 1}, exposed=1, brokenByDividends=2
+        )
         played = {
             "variant": "now",
             "teams": True,
@@ -112,13 +117,15 @@ class BusinessTests(unittest.TestCase):
             "buyoutSeconds": 800.0,
             "moved": {"ore": [5, 0], "fizz": [0, 0]},
             "botMicroseconds": 50.0,
+            "decision": {"scheme": "strike", "patentsAhead": 0},
             "sides": sides,
         }
 
         self.assertEqual([2, 3], business_matches.winners(played))
-        self.assertIn(
-            "Goods never traded: fizz\n", business_matches.format_business_report([played])
-        )
+        report = business_matches.format_business_report([played])
+        self.assertIn("Goods never traded: fizz\n", report)
+        self.assertRegex(report, r"2v2 +1\.0 +25% +1/1 +0/1 +2 +1/4")
+        self.assertIn("Schemes played: strike 3, open_day 1", report)
 
 
 class PatentTests(unittest.TestCase):
