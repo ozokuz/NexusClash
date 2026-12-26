@@ -254,7 +254,7 @@ internal static partial class RunningColony
         private const int Stock = 20;
 
         /// <summary>What they eat and what mends them is used up without that.</summary>
-        private static readonly string[] LivedBy = ["rations", "paste", "water", "maintenance_kits"];
+        private static readonly string[] _livedBy = ["rations", "paste", "water", "maintenance_kits"];
 
         public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
         {
@@ -288,7 +288,7 @@ internal static partial class RunningColony
                 foreach (GoodAmount held in match.Stores!.HeldIn(match.Stores.At(hq.Id)!.Depot!))
                 {
                     GoodRecord good = match.Definitions.GetGood(held.Good);
-                    if (good is { DepositYield: 0, IsWaste: false } && !LivedBy.Contains(held.Good.Value) && held.Amount > Stock)
+                    if (good is { DepositYield: 0, IsWaste: false } && !_livedBy.Contains(held.Good.Value) && held.Amount > Stock)
                     {
                         match.Stores.Note(GoodsFlow.Used, [held with { Amount = match.Stores.TakeSupply(hq.Id, held.Good, held.Amount - Stock) }]);
                     }

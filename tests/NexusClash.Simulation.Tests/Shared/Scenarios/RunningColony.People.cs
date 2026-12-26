@@ -13,7 +13,7 @@ internal static partial class RunningColony
 {
     private const int Houses = 12;
 
-    private static readonly (float X, float Z)[] RodsAlongPylons = [(13.5f, -2f), (22.5f, -2f), (36.5f, -2f), (-13.5f, -2f), (-22.5f, -2f), (-36.5f, -2f)];
+    private static readonly (float X, float Z)[] _rodsAlongPylons = [(13.5f, -2f), (22.5f, -2f), (36.5f, -2f), (-13.5f, -2f), (-22.5f, -2f), (-36.5f, -2f)];
 
     private sealed partial class Ground
     {
@@ -27,7 +27,7 @@ internal static partial class RunningColony
             }
 
             // Lightning splits trees and breaks Generators and Pylons where no rod stands beside them.
-            foreach ((float x, float z) in trade.HasSawdust ? ((float, float)[])[(-Out - 6f, 15.5f), (3.5f, -9.5f), .. hasPower ? RodsAlongPylons : []] : [])
+            foreach ((float x, float z) in trade.HasSawdust ? ((float, float)[])[(-Out - 6f, 15.5f), (3.5f, -9.5f), .. hasPower ? _rodsAlongPylons : []] : [])
             {
                 Add("lightning_rod", x, z);
             }
