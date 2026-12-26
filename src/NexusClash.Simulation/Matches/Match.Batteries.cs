@@ -67,6 +67,12 @@ public sealed partial class Match
             {
                 GoFlat(unit, battery);
             }
+            else if (!battery.Served.IsNone && !battery.IsCharging && unit.Refuge == null && !IsAboutToCharge(unit))
+            {
+                EntityId served = battery.Served;
+                battery.Served = EntityId.None;
+                Serve(unit, served);
+            }
         }
         else if (battery.IsSliding)
         {
@@ -101,6 +107,7 @@ public sealed partial class Match
     /// </summary>
     private void RememberJob(UnitState unit, bool comesBack)
     {
+        EntityId served = ServedBy(unit);
         List<QueuedOrder> orders = [];
         if (unit.Battery is not { IsCharging: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
         {
@@ -122,6 +129,10 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Restore(orders);
         unit.Mover.Stop(this);
+        if (unit.Battery is BatteryState battery)
+        {
+            battery.Served = served;
+        }
     }
 
     /// <summary><see cref="CurrentOrderOf"/>, and what else a Unit with a battery can be at.</summary>

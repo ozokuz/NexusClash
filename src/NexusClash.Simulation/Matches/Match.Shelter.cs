@@ -268,7 +268,7 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>What <paramref name="unit"/> does now, for <see cref="GoBackToWork"/>. One who hauls or pulls a Cart is taken again by whoever needs one.</summary>
+    /// <summary>What <paramref name="unit"/> does now, for <see cref="GoBackToWork"/>. To haul for a Depot and to pull a Cart are no Orders, so that is remembered apart.</summary>
     private RefugeState RememberWork(UnitState unit)
     {
         List<QueuedOrder> orders = [];
@@ -278,7 +278,33 @@ public sealed partial class Match
         }
 
         orders.AddRange(unit.Queue.Entries);
-        return new RefugeState(orders, unit.Builder?.RepairHpPerSecond ?? 0f);
+        return new RefugeState(orders, unit.Builder?.RepairHpPerSecond ?? 0f) { Served = ServedBy(unit) };
+    }
+
+    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge; none when it does neither.</summary>
+    private EntityId ServedBy(UnitState unit) => _fleet?.CartOf(unit.Id) is Carts.CartState cart ? cart.Id
+        : IsHauler(unit.Id) ? _stores!.DepotOfHauler(unit.Id)
+        : unit.Refuge?.Served ?? unit.Battery?.Served ?? EntityId.None;
+
+    /// <summary>
+    /// <paramref name="unit"/> pulls the Cart or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of
+    /// their own as well, but a Depot only close by, and a Cart takes whoever is nearest: a Shelter or a Charging Station far off would leave an HQ without haulers.
+    /// </summary>
+    private void Serve(UnitState unit, EntityId served)
+    {
+        if (!IsUnitIdle(unit.Id) || !CanPull(unit))
+        {
+            return;
+        }
+
+        if (_fleet?.Find(served) is Carts.CartState { Puller.IsNone: true } cart && NeedsPuller(cart))
+        {
+            Harness(_fleet, cart, unit);
+        }
+        else if (_stores?.At(served) is { Depot: not null } depot && depot.Side == unit.Side && _stores.HaulersOf(served).Count < depot.Haulers)
+        {
+            _stores.SetHauler(unit.Id, served);
+        }
     }
 
     /// <summary>One tick of a Unit the bell called that isn't inside yet.</summary>
@@ -428,6 +454,7 @@ public sealed partial class Match
         }
 
         unit.Queue.Restore(orders);
+        Serve(unit, refuge.Served);
     }
 
     /// <summary>

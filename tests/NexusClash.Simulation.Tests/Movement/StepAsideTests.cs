@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using Xunit;
@@ -103,6 +104,27 @@ public sealed class StepAsideTests
 
         TestColonies.Empty(match, station);
         Assert.True(TestMatches.RunUntil(match, () => !match.GetUnit(waits).Gathering!.HasCargo, 15f));
+    }
+
+    /// <summary>Whoever walked out stands before a building for minutes, and would shut everybody else out of the only way past it.</summary>
+    [Fact]
+    public void WhoWalkedOutMakesRoomForOthers()
+    {
+        Match match = TestColonies.Begin();
+        EntityId at = match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, 2.5f));
+        match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, -1.5f));
+        EntityId angry = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(0.5f, 0f, 0.5f));
+        match.GetUnit(angry).Protest = new ProtestState([], EntityId.None) { At = at };
+        TestMatches.RunTicks(match, 5);
+        Assert.False(match.GetUnit(angry).Mover.IsMoving);
+
+        EntityId[] others = [.. Enumerable.Range(0, 3).Select(i => match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(-6f - i, 0f, 0.5f)))];
+        TestOrders.Move(match, others, new Vector3(8f, 0f, 0.5f));
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            Assert.False(match.GetUnit(angry).Mover is { IsMoving: true, IsSteppingAside: false }, "It went back into their way.");
+            return others.All(id => match.GetUnit(id).Position.X > 2f);
+        }, 15f));
     }
 
     /// <summary>Spawns an unarmed Combat robot, so Units of the two Sides walk past each other without fighting.</summary>

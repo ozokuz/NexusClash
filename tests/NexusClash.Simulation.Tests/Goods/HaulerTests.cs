@@ -80,6 +80,21 @@ public sealed class HaulerTests
         Assert.Equal(OrderRejection.AlreadySet, TestMatches.Order(match, SideId.Cyan, MatchOrder.SetFirstCall(SideId.Cyan, favoured, true)).Rejection);
     }
 
+    /// <summary>With more full trays than hands the farthest would never be cleared, and people would starve beside their food.</summary>
+    [Fact]
+    public void WhatPeopleLiveByIsFetchedFirstWhileTheHqHasLittleOfIt()
+    {
+        Match match = TestColonies.Begin(haulers: 1);
+        EntityId hq = TestColonies.HqOf(match);
+        TestColonies.Empty(match, hq, TestMoods.Rations);
+        Mill(match, new Vector3(9f, 0f, 0f), outTray: 16);
+        EntityId kitchen = match.AddBuilding(SideId.Cyan, new DefinitionId("cookhouse"), HqAt(match) + new Vector3(0f, 0f, 11f));
+        match.StageGoods(kitchen, StoreRole.OutTray, [new GoodAmount(TestMoods.Rations, 2)]);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.Stores!.Hauls.Count > 0, 2f));
+        Assert.Equal(TestMoods.Rations, Assert.Single(match.Stores!.Hauls).Good);
+    }
+
     [Fact]
     public void WhereCirclesOverlapTheNearestDepotServesAndOutsideAllNobodyDoes()
     {
