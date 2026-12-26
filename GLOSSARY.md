@@ -1176,7 +1176,31 @@ _Avoid_: Arena, level
 The number that, together with the **Match settings**, decides exactly which **Map** is generated. The same seed and settings always give the same Map.
 
 **Event seed**:
-The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match.
+The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match, everyone when it is over. A Host may type one in to have the same **Map events** again.
+
+**Map event**:
+Something that happens at a place of the **Map** and that every **Side** may answer, such as The Long Barge. It has a **Rumour**, a **Call** and a **Close**. One is on at a time, and none comes twice in a match.
+_Avoid_: Quest, objective, mission, random event
+
+**Rumour**:
+The first news of a **Map event**: what comes and where, but not the details. Everyone reads it except the **Team** that did best at the last one.
+_Avoid_: Forecast (that is of the **Weather** and of shocks), hint. A **Planted Rumour** is a **Scheme**.
+
+**Call**:
+The moment a **Map event** begins. Everyone hears it and reads what is wanted, what it brings, and what happens if nobody comes.
+_Avoid_: Start, spawn. A **Final Call** is something else.
+
+**Close**:
+The moment a **Map event** ends, because its time is up or nothing about it can change any more. Everyone reads who did what, and it pays.
+_Avoid_: Expiry, timeout
+
+**Event ground**:
+A paved place that the **Map** keeps free for **Map events**, as far for one **Side** as for the others. Everyone sees them from the start, and nobody can build there.
+_Avoid_: Arena, objective point, capture point
+
+**Deck**:
+The **Map events** that can come in a match. Everyone can read it, before the match and during it, but not in which order they come.
+_Avoid_: Event list, pool
 
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.

@@ -107,6 +107,10 @@ public sealed record SchemeExposed(long Tick, SideId Side, Vector3 Position, Sid
 public sealed record AuctionOpened(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The horn sounds: Map event <paramref name="Event"/> opens, or is over. It is nobody's, and everybody hears it.</summary>
+public sealed record MapEventTurned(long Tick, SideId Side, Vector3 Position, DefinitionId Event, bool IsOver)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/> paid <paramref name="Paid"/> for a Claim, or for <paramref name="Patent"/>, and each of its rivals got <paramref name="Share"/>. Everybody hears it.</summary>
 public sealed record AuctionClosed(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent, Economy.Credits Paid, Economy.Credits Share)
     : TickEvent(Tick, Side, Position);

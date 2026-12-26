@@ -72,6 +72,7 @@ public sealed partial class Match
         _offRoadSpeeds = [.. Factions.Select(faction => faction.Roads?.OffRoadSpeed ?? 1f)];
         Control = new SideControl(_sides);
         OpenEconomy();
+        OpenMapEvents();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -269,7 +270,7 @@ public sealed partial class Match
     /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order, or every store and load on its way), the roads and Carts of a mode that has them, the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
-    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one, the power of one that has that, the Tiers of one that has those, the rest that long shifts take, the meals, the batteries, the Weather and the moods of one that has them, which Deposits are young where they grow up,
+    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one, the power of one that has that, the Tiers of one that has those, the rest that long shifts take, the meals, the batteries, the Weather and the moods of one that has them, which Deposits are young where they grow up, the offers and the Map events of a mode that has them,
     /// then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
@@ -332,6 +333,7 @@ public sealed partial class Match
             WalkCare(walker);
             WalkYouth(walker);
             WalkOffers(walker);
+            WalkMapEvents(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             FindShutGates();
             Fog.Walk(walker);
@@ -370,6 +372,7 @@ public sealed partial class Match
         WalkCare(walker);
         WalkYouth(walker);
         WalkOffers(walker);
+        WalkMapEvents(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);

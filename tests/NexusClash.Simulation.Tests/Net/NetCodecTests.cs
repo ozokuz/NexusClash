@@ -71,6 +71,7 @@ public sealed class NetCodecTests
             new OfferMade(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), null),
             new OfferEnded(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), SideId.Cyan, OfferEnd.Lapsed),
             new DealEnded(14, SideId.Orange, Vector3.UnitZ, new EntityId(18), SideId.Cyan, DealEnd.Robbed, SideId.Lime),
+            new MapEventTurned(15, SideId.Neutral, Vector3.UnitZ, new DefinitionId("long_barge"), true),
         ];
 
         using PacketWriter writer = new();

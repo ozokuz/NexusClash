@@ -247,6 +247,8 @@ public static partial class ParityShotStaging
         "screen_lan_host",
         "screen_match_setup_four",
         ParityUiStaging.EconomySetupShot,
+        ParityUiStaging.EventsSetupShot,
+        .. MapEventStaging.Shots,
         MineralPlanetStaging.SetupShot,
         MineralPlanetStaging.LongSetupShot,
         FactionPickerStaging.PickerShot,

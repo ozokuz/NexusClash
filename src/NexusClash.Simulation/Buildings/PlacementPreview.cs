@@ -209,6 +209,11 @@ public static class PlacementPreview
             return PlacementRejection.BlockedByBuilding;
         }
 
+        if (view.Events is MapEventsView events && events.Grounds.Any(ground => FootprintsOverlap(position, halfX, halfZ, ground.Position, ground.Size)))
+        {
+            return PlacementRejection.BlockedByBuilding;
+        }
+
         foreach (BuildingView building in view.Buildings)
         {
             if (FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))

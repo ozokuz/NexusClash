@@ -1,0 +1,253 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Workers that bring Goods to an open Map event whose contest takes them (<see cref="ITakesDeliveries"/>). One goes to the building of its Side nearest the ground, takes a load out of the Stockpile there, carries it over
+/// and goes again, until the Good is no longer wanted, none is left or it gets another Order. A load that doesn't get there is back in the Stockpile, so no Goods are lost.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>The Workers that deliver, in Unit id order.</summary>
+    private readonly List<DeliveryErrand> _deliveryErrands = [];
+
+    /// <summary>What Worker <paramref name="unit"/> brings to the open event; null when it does something else.</summary>
+    internal DeliveryErrand? DeliveryOf(EntityId unit)
+    {
+        int index = _deliveryErrands.FindIndex(errand => errand.Unit == unit);
+        return index < 0 ? null : _deliveryErrands[index];
+    }
+
+    private bool IsDelivering(EntityId unit) => _deliveryErrands.Count > 0 && DeliveryOf(unit) != null;
+
+    /// <summary>The ground of the open event that <paramref name="side"/> goes to from <paramref name="from"/>: the nearest that is meant for it.</summary>
+    internal ReservedPlace? GroundOfEventFor(SideId side, Vector3 from)
+    {
+        ReservedPlace? nearest = null;
+        foreach (int index in _event?.Grounds ?? [])
+        {
+            ReservedPlace ground = _eventGrounds[index];
+            if (ground.For.Contains(side) && (nearest == null || SimMath.LengthSquared(ground.Position - from) < SimMath.LengthSquared(nearest.Position - from)))
+            {
+                nearest = ground;
+            }
+        }
+
+        return nearest;
+    }
+
+    private OrderOutcome SubmitDeliver(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
+        if (rejection == OrderRejection.None)
+        {
+            rejection = _event is not { Contest: ITakesDeliveries contest } || _event.Id != order.Target ? OrderRejection.EventNotOpen
+                : order.Definition is not DefinitionId good || !contest.Wants(good) ? OrderRejection.NotWantedThere
+                : contest.RoomFor(issuer, good) == 0 ? OrderRejection.EventHasEnough
+                : Goods.Available(issuer, GoodsContext.SideWide, good) == 0 && !units.Exists(unit => DeliveryOf(unit.Id)?.Good == good) ? OrderRejection.NotEnoughGoods
+                : OrderRejection.None;
+        }
+
+        if (rejection != OrderRejection.None)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+        }
+
+        UnitTally tally = new(tag, order.Kind);
+        foreach (UnitState unit in units)
+        {
+            tally.Add(SendWithGoods(unit, order.Definition!.Value));
+        }
+
+        return tally.Outcome();
+    }
+
+    private OrderRejection SendWithGoods(UnitState unit, DefinitionId good)
+    {
+        if (unit.Gathering == null || unit.Hero != null)
+        {
+            return OrderRejection.CannotDeliver;
+        }
+
+        // One that is sent again goes on with its load.
+        if (DeliveryOf(unit.Id)?.Good == good)
+        {
+            return OrderRejection.None;
+        }
+
+        if (SourceFor(unit) is not BuildingState source || !TryPlanWalkTo(unit, source, out Vector3 point, out Vector3[]? path))
+        {
+            return OrderRejection.DestinationUnreachable;
+        }
+
+        ClearOrders(unit);
+        unit.Queue.Clear();
+        _deliveryErrands.Add(new DeliveryErrand(unit.Id, unit.Side, good, source.Id, 0));
+        _deliveryErrands.Sort((a, b) => a.Unit.CompareTo(b.Unit));
+        WalkPlanned(unit, point, path);
+        return OrderRejection.None;
+    }
+
+    /// <summary>The finished building of its Side that lies nearest the ground <paramref name="unit"/> brings Goods to; null without one.</summary>
+    private BuildingState? SourceFor(UnitState unit)
+    {
+        BuildingState? nearest = null;
+        if (GroundOfEventFor(unit.Side, unit.Position) is ReservedPlace ground)
+        {
+            foreach (BuildingState building in _buildings)
+            {
+                if (building.Side == unit.Side && building.IsOperational && (nearest == null || DistanceToEdge(building, ground.Position) < DistanceToEdge(nearest, ground.Position)))
+                {
+                    nearest = building;
+                }
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>One tick of a Worker that delivers: it walks on, loads or unloads.</summary>
+    private void TickDelivery(UnitState unit)
+    {
+        if (_deliveryErrands.Count == 0 || DeliveryOf(unit.Id) is not DeliveryErrand errand)
+        {
+            return;
+        }
+
+        if (_event?.Contest is not ITakesDeliveries contest || contest.RoomFor(unit.Side, errand.Good) == 0 || GroundOfEventFor(unit.Side, unit.Position) is not ReservedPlace ground)
+        {
+            FinishDelivery(unit);
+            return;
+        }
+
+        if (errand.Load > 0)
+        {
+            if (!StepTo(unit, ground.Footprint))
+            {
+                return;
+            }
+
+            int taken = SimMath.Min(errand.Load, contest.RoomFor(unit.Side, errand.Good));
+            contest.Take(unit.Side, errand.Good, taken);
+            SetDelivery(errand with { Load = 0 });
+            Refund(errand with { Load = errand.Load - taken });
+            return;
+        }
+
+        if (!_buildingsById.TryGetValue(errand.Source, out BuildingState? source) || !source.IsOperational || source.Side != unit.Side)
+        {
+            source = SourceFor(unit);
+            if (source == null)
+            {
+                FinishDelivery(unit);
+                return;
+            }
+
+            SetDelivery(errand with { Source = source.Id });
+        }
+
+        if (!StepTo(unit, source.NavFootprint))
+        {
+            return;
+        }
+
+        int load = SimMath.Min(SimMath.Min(contest.PerTrip, contest.RoomFor(unit.Side, errand.Good)), Goods.Available(unit.Side, GoodsContext.SideWide, errand.Good));
+        if (load == 0 || !Goods.TryCharge(unit.Side, GoodsContext.SideWide, errand.Good, load))
+        {
+            FinishDelivery(unit);
+            return;
+        }
+
+        SetDelivery(errand with { Source = source.Id, Load = load });
+    }
+
+    /// <summary>True once <paramref name="unit"/> stands at <paramref name="ground"/>; until then it walks there, and gives up when there is no way.</summary>
+    private bool StepTo(UnitState unit, NavFootprint ground)
+    {
+        float reach = InteractionReachOf(unit);
+        if (IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), reach))
+        {
+            unit.Mover.Stop(this);
+            unit.RepathCooldown = 0f;
+            return true;
+        }
+
+        if (unit.Mover.IsMoving || unit.RepathCooldown > 0f)
+        {
+            return false;
+        }
+
+        unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
+        if (TryFindInteractionPoint(unit, ground.Center, ground.Size, reach, out Vector3 point, out Vector3[]? path))
+        {
+            WalkPlanned(unit, point, path);
+        }
+        else
+        {
+            FinishDelivery(unit);
+        }
+
+        return false;
+    }
+
+    private void SetDelivery(DeliveryErrand errand) => _deliveryErrands[_deliveryErrands.FindIndex(each => each.Unit == errand.Unit)] = errand;
+
+    private void Refund(DeliveryErrand errand)
+    {
+        if (errand.Load > 0)
+        {
+            Goods.Deposit(errand.Side, GoodsContext.SideWide, errand.Good, errand.Load);
+        }
+    }
+
+    /// <summary>Ends what <paramref name="unit"/> brings, as it does something else from now on.</summary>
+    private void DropDelivery(EntityId unit)
+    {
+        if (_deliveryErrands.Count > 0 && DeliveryOf(unit) is DeliveryErrand errand)
+        {
+            _deliveryErrands.Remove(errand);
+            Refund(errand);
+        }
+    }
+
+    /// <summary>Sends <paramref name="unit"/> home, as there is nothing more to bring.</summary>
+    private void FinishDelivery(UnitState unit)
+    {
+        DropDelivery(unit.Id);
+        unit.Mover.Stop(this);
+        if (unit.Queue.Count == 0)
+        {
+            SendHome(unit);
+        }
+    }
+
+    /// <summary>Drops the errands of those who are gone.</summary>
+    private void TickDeliveries()
+    {
+        for (int i = _deliveryErrands.Count - 1; i >= 0; i--)
+        {
+            if (!_unitsById.TryGetValue(_deliveryErrands[i].Unit, out UnitState? unit) || !unit.IsAlive)
+            {
+                DropDelivery(_deliveryErrands[i].Unit);
+            }
+        }
+    }
+
+    private void EndDeliveries()
+    {
+        TickDeliveries();
+        foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
+        {
+            FinishDelivery(_unitsById[errand.Unit]);
+        }
+    }
+}

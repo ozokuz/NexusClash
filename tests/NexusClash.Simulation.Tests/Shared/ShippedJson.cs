@@ -86,7 +86,7 @@ internal static class ShippedJson
     /// <summary>The effect of an ability or a card says which one it is.</summary>
     private static void NameEffects(JsonTypeInfo type)
     {
-        if (type.Type != typeof(AbilityEffect) && type.Type != typeof(CardEffect))
+        if (type.Type != typeof(AbilityEffect) && type.Type != typeof(CardEffect) && type.Type != typeof(Events.ContestRules) && type.Type != typeof(Events.EventEffect))
         {
             return;
         }

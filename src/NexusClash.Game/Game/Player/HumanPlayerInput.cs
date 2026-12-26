@@ -18,6 +18,7 @@ using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Carts;
 using NexusClash.World.Stakes;
+using NexusClash.World.MapEvents;
 using NexusClash.World.Traders;
 using NexusClash.Simulation.Orders;
 
@@ -430,6 +431,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing && TryRightClickLanding(landing))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<EventPlace>(hitNode) is EventPlace place && TryRightClickEvent(place, hitPoint))
         {
             return;
         }

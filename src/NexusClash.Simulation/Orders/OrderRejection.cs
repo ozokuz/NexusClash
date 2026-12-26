@@ -713,4 +713,18 @@ public enum OrderRejection : ushort
 
     /// <summary>No Storm of this world overloads power networks, so there is no reason to switch them off.</summary>
     NothingSurges = 685,
+
+    // Map events.
+
+    /// <summary>The Map event isn't open, or takes no Goods.</summary>
+    EventNotOpen = 750,
+
+    /// <summary>The Map event doesn't ask for that Good.</summary>
+    NotWantedThere = 751,
+
+    /// <summary>The Map event has as much of the Good as it takes.</summary>
+    EventHasEnough = 752,
+
+    /// <summary>The Unit is no Worker, and only those bring Goods to a Map event.</summary>
+    CannotDeliver = 753,
 }

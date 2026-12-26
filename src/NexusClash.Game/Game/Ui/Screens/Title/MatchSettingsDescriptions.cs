@@ -9,6 +9,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.MapEvents;
 using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
 
@@ -139,6 +140,33 @@ public static class MatchSettingsDescriptions
     public static TooltipContent Shocks => Tooltip(
         "Shocks",
         "Bad weather and other shocks make some Goods scarce for everybody for a while. A forecast names each before it comes.");
+
+    public static TooltipContent MapEvents => Tooltip(
+        "Map events",
+        "A few times in a match something happens on the Map that every Side can answer. Click to change them and to see the deck.");
+
+    public static TooltipContent EventPace(EventPace pace) => Tooltip(MapEventText.PaceName(pace), pace switch
+    {
+        Simulation.Definitions.EventPace.Off => "Nothing happens on the Map by itself.",
+        Simulation.Definitions.EventPace.Rare => "Map events come late and seldom.",
+        Simulation.Definitions.EventPace.Restless => "Map events come early, and the next is never far.",
+        _ => "Map events come every few minutes, with time to work between them.",
+    });
+
+    public static TooltipContent EventPrizes(EventPrizes prizes) => Tooltip(MapEventText.PrizesName(prizes), prizes switch
+    {
+        Simulation.Definitions.EventPrizes.Small => "Winning a Map event brings less than usual.",
+        Simulation.Definitions.EventPrizes.Large => "Winning a Map event brings more than usual.",
+        _ => "Winning a Map event brings what its card says.",
+    });
+
+    public static TooltipContent EventWarning(bool isCallOnly) => isCallOnly
+        ? Tooltip("Call only", "Nobody hears of a Map event before it starts.")
+        : Tooltip("Rumour and Call", "A Rumour names the place of each Map event before it starts. Whoever won the last one doesn't hear it.");
+
+    public static TooltipContent EventSeed => Tooltip(
+        "Event seed",
+        "Decides which Map events come, where and when. Everybody sees it when the match is over. Type one in to play the same events again on the same Map.");
 
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",

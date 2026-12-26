@@ -20,8 +20,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/economy_rows.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/map_events_dialog.tscn" id="22"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -72,6 +73,7 @@ _mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSectio
 _nameDialog = NodePath("PresetNameDialog")
 _lanRoster = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanRoster")
 _factionPicker = NodePath("FactionPicker")
+_mapEventsDialog = NodePath("MapEventsDialog")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -553,6 +555,9 @@ _clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/Ma
 _highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/HighGroundRow")
 
 [node name="FactionPicker" parent="." instance=ExtResource("19")]
+layout_mode = 1
+
+[node name="MapEventsDialog" parent="." instance=ExtResource("22")]
 layout_mode = 1
 
 [node name="PresetNameDialog" parent="." instance=ExtResource("15")]

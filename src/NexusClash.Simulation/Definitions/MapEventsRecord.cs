@@ -1,0 +1,116 @@
+using System;
+using System.Linq;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.MapGeneration;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>What sort of thing a Map event asks for: what the Rumour tells, and what a Host may leave out. Resources hold the numbers: append only.</summary>
+public enum MapEventKind
+{
+    Race = 0,
+    Goods = 1,
+    Force = 2,
+    Shared = 3,
+    World = 4,
+    People = 5,
+    Chain = 6,
+}
+
+/// <summary>When the Calls of a match come, in seconds of match time: the first, and how long from one to the next. One that would come too close to something else comes later.</summary>
+public sealed record CallTimesRecord(int FirstSeconds, int EverySeconds);
+
+/// <summary>
+/// The Map events of a Match mode: its deck, how often a card is drawn, and the places the Map keeps free for them. A mode without it has no events, and holds and walks nothing of them.
+/// </summary>
+public sealed record MapEventsRecord
+{
+    /// <summary>The places a Map keeps free for events (<see cref="MapGenerationRules.Reserved"/>).</summary>
+    public ValueList<PlaceSetRules> Grounds { get; init; } = [];
+
+    /// <summary>The place a Map keeps free for the first landing of Traders, before the <see cref="Grounds"/>, so that these don't take the last ground that is fair for everyone; null where none come.</summary>
+    public PlaceSetRules? LandingRoom { get; init; }
+
+    /// <summary>When Calls come usually, and in a match as it is played.</summary>
+    public required CallTimesRecord Times { get; init; }
+
+    /// <summary><see cref="Times"/> of a match with fewer events.</summary>
+    public required CallTimesRecord RareTimes { get; init; }
+
+    /// <summary><see cref="Times"/> of a match with more.</summary>
+    public required CallTimesRecord RestlessTimes { get; init; }
+
+    /// <summary>The most cards in the deck of a match.</summary>
+    public int DeckSize { get; init; }
+
+    /// <summary>How long a Rumour, a Call and a Close each keep from anything else that everybody is told or that happens to everybody, in seconds.</summary>
+    public int QuietSeconds { get; init; }
+
+    /// <summary>How long before the Closing Bell the last event is over at the latest, in seconds.</summary>
+    public int ClearBeforeBellSeconds { get; init; }
+
+    /// <summary>What the part of a prize that goes beyond the plain price is worth with small prizes, in thousandths.</summary>
+    public int SmallPrizePerMille { get; init; }
+
+    /// <summary>The same with large ones.</summary>
+    public int LargePrizePerMille { get; init; }
+
+    /// <summary>True when nobody hears of an event before its Call. A Host says so.</summary>
+    public bool IsCallOnly { get; init; }
+
+    /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
+    public ValueList<MapEventRecord> Catalogue { get; init; } = [];
+
+    /// <summary>The event <paramref name="id"/>. Throws when the mode has none.</summary>
+    public MapEventRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Map event \"{id}\".", nameof(id));
+}
+
+/// <summary>
+/// A Map event: when it is told of, where it is, what one does there, what that brings and what happens when nobody comes. It is put together from parts, so a new one is data wherever its parts exist; nothing
+/// compares its <see cref="Id"/>.
+/// </summary>
+public sealed record MapEventRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    public MapEventKind Kind { get; init; }
+
+    /// <summary>How long before its Call the Rumour goes round, in seconds.</summary>
+    public int RumourSeconds { get; init; }
+
+    /// <summary>How long after its Call it closes at the latest, in seconds.</summary>
+    public int StaySeconds { get; init; }
+
+    /// <summary>For whom its places are fair: the first of these a Map has is used. None for an event that is nowhere in particular.</summary>
+    public ValueList<PlaceSharing> Places { get; init; } = [];
+
+    /// <summary>What one does there, and who comes first.</summary>
+    public required ContestRules Contest { get; init; }
+
+    /// <summary>What happens when it closes and somebody took part.</summary>
+    public ValueList<EventEffect> Rewards { get; init; } = [];
+
+    /// <summary>What happens when it closes and nobody did.</summary>
+    public ValueList<EventEffect> Unanswered { get; init; } = [];
+
+    /// <summary>The worlds it happens in; empty for all.</summary>
+    public ValueList<DefinitionId> Environments { get; init; } = [];
+
+    /// <summary>The Formats it happens in; empty for all.</summary>
+    public ValueList<MatchFormat> Formats { get; init; } = [];
+
+    /// <summary>What winning it is worth, in Credits and very roughly: for Bots.</summary>
+    public int RoughWorth { get; init; }
+
+    /// <summary>How many Workers an answer takes, roughly: for Bots.</summary>
+    public int RoughWorkers { get; init; }
+
+    /// <summary>What an answer costs besides, in Credits and very roughly: for Bots.</summary>
+    public int RoughCost { get; init; }
+
+    /// <summary>True when it can happen in <paramref name="environment"/> and <paramref name="format"/>.</summary>
+    public bool Fits(DefinitionId environment, MatchFormat format) => (Environments.Count == 0 || Environments.Contains(environment)) && (Formats.Count == 0 || Formats.Contains(format));
+
+    /// <summary>The same with what its rewards bring beyond the plain price at <paramref name="perMille"/> thousandths.</summary>
+    internal MapEventRecord WithPrize(int perMille) => this with { Rewards = [.. Rewards.Select(reward => reward.WithPrize(perMille))] };
+}

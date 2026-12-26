@@ -59,6 +59,7 @@ public static class TickEventCodec
         AirLow = 96,
         OutOfAir = 97,
         NetworkBurnedOut = 98,
+        MapEventTurned = 120,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -281,6 +282,10 @@ public static class TickEventCodec
                 writer.Write(closed.Paid.Hundredths);
                 writer.Write(closed.Share.Hundredths);
                 break;
+            case MapEventTurned turned:
+                writer.Write(turned.Event);
+                writer.Write(turned.IsOver);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -352,6 +357,7 @@ public static class TickEventCodec
             Kind.AuctionOpened => new AuctionOpened(tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId()),
             Kind.AuctionClosed => new AuctionClosed(
                 tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId(), new Economy.Credits(reader.ReadInt64()), new Economy.Credits(reader.ReadInt64())),
+            Kind.MapEventTurned => new MapEventTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId(), reader.ReadBool()),
@@ -408,6 +414,7 @@ public static class TickEventCodec
         SchemeExposed => Kind.SchemeExposed,
         AuctionOpened => Kind.AuctionOpened,
         AuctionClosed => Kind.AuctionClosed,
+        MapEventTurned => Kind.MapEventTurned,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };

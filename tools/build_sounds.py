@@ -259,6 +259,24 @@ SOUNDS = {
         (Note(0.0, 196.0, 0.35, HORN), Note(0.4, 146.8, 0.7, HORN, 1.1)),
         (Gust(0.0, 0.05, 0.6, 150.0, 700.0, 0.25),),
     ),
+    # The Call of a Map event: a horn over the whole Map, rising.
+    "event_call": Sound(
+        2.6,
+        0.8,
+        (
+            Note(0.0, 146.8, 0.35, HORN),
+            Note(0.3, 196.0, 0.35, HORN),
+            Note(0.6, 293.7, 1.0, HORN, 1.2),
+        ),
+        (),
+    ),
+    # Its Close: the same horn, falling.
+    "event_over": Sound(
+        2.2,
+        0.7,
+        (Note(0.0, 293.7, 0.35, HORN), Note(0.35, 146.8, 0.9, HORN, 1.1)),
+        (),
+    ),
     "rain_loop": Sound(
         4.0,
         0.4,

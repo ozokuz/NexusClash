@@ -71,6 +71,7 @@ public static partial class MatchViewCodec
         WriteTells(writer, view.Tells);
         WriteAuctionHouse(writer, view.AuctionHouse);
         WriteShocks(writer, view.Shocks);
+        WriteMapEvents(writer, view.Events);
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
@@ -134,6 +135,7 @@ public static partial class MatchViewCodec
             Tells = ReadTells(reader),
             AuctionHouse = ReadAuctionHouse(reader),
             Shocks = ReadShocks(reader),
+            Events = ReadMapEvents(reader),
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
@@ -517,63 +519,6 @@ public static partial class MatchViewCodec
             Tier = tier < 0 ? null : tier,
             Post = post,
         };
-    }
-
-    private static void WriteFactory(PacketWriter writer, FactoryView? factory)
-    {
-        writer.Write(factory != null);
-        if (factory == null)
-        {
-            return;
-        }
-
-        writer.WriteCount(factory.Waiting.Count);
-        foreach (DefinitionId waiting in factory.Waiting)
-        {
-            writer.Write(waiting);
-        }
-
-        writer.Write(factory.Active.HasValue);
-        if (factory.Active is DefinitionId active)
-        {
-            writer.Write(active);
-        }
-
-        writer.Write(factory.IsProducing);
-        writer.Write(factory.Progress);
-        writer.Write(factory.RemainingSeconds);
-        writer.Write(factory.IsPaused);
-        writer.Write((byte)factory.Block);
-        WriteGoods(writer, factory.Missing);
-        WriteOptionalDefinition(writer, factory.Recipe);
-        WriteOptional(writer, factory.Tiredness);
-    }
-
-    private static FactoryView? ReadFactory(PacketReader reader)
-    {
-        if (!reader.ReadBool())
-        {
-            return null;
-        }
-
-        var waiting = new DefinitionId[reader.ReadCount()];
-        for (int i = 0; i < waiting.Length; i++)
-        {
-            waiting[i] = reader.ReadDefinitionId();
-        }
-
-        DefinitionId? active = reader.ReadBool() ? reader.ReadDefinitionId() : null;
-        return new FactoryView(
-            [.. waiting],
-            active,
-            reader.ReadBool(),
-            reader.ReadSingle(),
-            reader.ReadSingle(),
-            reader.ReadBool(),
-            reader.ReadEnum<ProductionBlock>(),
-            ReadGoods(reader),
-            ReadOptionalDefinition(reader),
-            ReadOptionalFloat(reader));
     }
 
     private static void WriteGoods(PacketWriter writer, GoodAmounts goods)

@@ -84,6 +84,8 @@ If **Renown** is a Victory condition, peoples can't be turned off. Match setup s
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
+Built so far: the machine, all of these rows except *Kinds*, and The Long Barge ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md)).
+
 ## Short Economy events
 
 There is no fighting here, so these are won by feet, nerve and arithmetic. Nothing can be attacked, and a Worker who is standing in the right place can't be pushed off it. A Worker carries 5 of a Good per trip, taken from your Stockpile at the nearest building of yours.

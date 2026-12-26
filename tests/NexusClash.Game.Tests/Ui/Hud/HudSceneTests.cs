@@ -42,7 +42,7 @@ public sealed class HudSceneTests
 
         AssertThat(panels).ContainsExactly(
             "FlowView", "StandstillSigns", "StockpileBar", "SpectatorPanel", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
-            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "MarketPanel", "Ticker", "DealsPanel", "EffectsList", "RivalsPanel", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "CursorMessage", "CursorHint", "NoticeLine", "HqAlertBanner", "TheftNotice", "TierNotice", "BuyoutNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
+            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "MarketPanel", "Ticker", "DealsPanel", "EffectsList", "RivalsPanel", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "EventCard", "EventDeckPanel", "CursorMessage", "CursorHint", "NoticeLine", "HqAlertBanner", "TheftNotice", "TierNotice", "BuyoutNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
     }
 
     [TestCase]

@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.MapEvents;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Ui.Kit;
+using NexusClash.Ui.MapEvents;
+
+namespace NexusClash.Ui.Screens.Title;
+
+/// <summary>
+/// What a Host chooses about the Map events of a match, over Match setup, authored in map_events_dialog.tscn: how often, how large the prizes, whether there are Rumours and the Event seed, above the cards that
+/// can come. A Guest reads all but the Event seed: only the Host's machine may know that, so it goes to <see cref="SceneRoutes.EventSeed"/> and never into the Match settings.
+/// </summary>
+public sealed partial class MapEventsDialog : Panel
+{
+    /// <summary>The choices in the order they are shown: from none to many.</summary>
+    private static readonly EventPace[] _paces = [EventPace.Off, EventPace.Rare, EventPace.Normal, EventPace.Restless];
+
+    private static readonly EventPrizes[] _prizes = [EventPrizes.Small, EventPrizes.Normal, EventPrizes.Large];
+
+    [Export] private MatchDropdownRow _paceRow = null!;
+    [Export] private MatchDropdownRow _prizesRow = null!;
+    [Export] private MatchDropdownRow _warningRow = null!;
+    [Export] private Control _seedRow = null!;
+    [Export] private LineEdit _seedEdit = null!;
+    [Export] private Label _seedProblem = null!;
+    [Export] private Label _deckNote = null!;
+    [Export] private Container _deck = null!;
+    [Export] private UiButton _closeButton = null!;
+
+    private MapEventSettings _settings = new();
+    private MapEventDefinition[] _shownDeck = [];
+
+    /// <summary>Raised with the settings as the Host changed them.</summary>
+    public event Action<MapEventSettings>? SettingsChosen;
+
+    public event Action? CloseRequested;
+
+    public bool IsOpen => Visible;
+    public MatchDropdownRow PaceRow => _paceRow;
+    public MatchDropdownRow PrizesRow => _prizesRow;
+    public MatchDropdownRow WarningRow => _warningRow;
+    public Control SeedRow => _seedRow;
+    public LineEdit SeedEdit => _seedEdit;
+    public UiButton CloseButton => _closeButton;
+
+    /// <summary>The cards it lists.</summary>
+    public IEnumerable<DeckCardRow> Deck => _deck.GetChildren().OfType<DeckCardRow>();
+
+    public override void _Ready()
+    {
+        _paceRow.SetItems([.. _paces.Select(MapEventText.PaceName)]);
+        _paceRow.SetDescriptions(index => MatchSettingsDescriptions.EventPace(_paces[index]));
+        _prizesRow.SetItems([.. _prizes.Select(MapEventText.PrizesName)]);
+        _prizesRow.SetDescriptions(index => MatchSettingsDescriptions.EventPrizes(_prizes[index]));
+        _warningRow.SetItems(["Rumour and Call", "Call only"]);
+        _warningRow.SetDescriptions(index => MatchSettingsDescriptions.EventWarning(isCallOnly: index == 1));
+        UiKit.AddTooltip(_seedEdit, MatchSettingsDescriptions.EventSeed);
+    }
+
+    public void Open()
+    {
+        _seedEdit.Text = SceneRoutes.EventSeed?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        _seedProblem.Visible = false;
+        Visible = true;
+        _closeButton.GrabFocus();
+    }
+
+    /// <summary>Shows <paramref name="settings"/>, and the cards of <paramref name="events"/> that fit the chosen world and Format.</summary>
+    public void Refresh(MapEventsDefinition events, MapEventSettings settings, DefinitionId environment, Simulation.MatchFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        ArgumentNullException.ThrowIfNull(settings);
+        _settings = settings;
+        _paceRow.Select(Array.IndexOf(_paces, settings.Pace));
+        _prizesRow.Select(Array.IndexOf(_prizes, settings.Prizes));
+        _warningRow.Select(settings.IsCallOnly ? 1 : 0);
+        MapEventDefinition[] cards = [.. events.Catalogue.Where(each => each.ToRecord().Fits(environment, format))];
+        _deckNote.Text = settings.Pace == EventPace.Off ? "Map events are off." : MapEventText.DeckNote(cards.Length, events.DeckSize);
+        if (!_shownDeck.SequenceEqual(cards))
+        {
+            _shownDeck = cards;
+            DeckCardRow.List(_deck, cards, _ => false);
+        }
+    }
+
+    /// <summary>The Guest's view: it can be read, but not changed, and has no Event seed.</summary>
+    public void SetReadOnly(bool readOnly)
+    {
+        _paceRow.SetReadOnly(readOnly);
+        _prizesRow.SetReadOnly(readOnly);
+        _warningRow.SetReadOnly(readOnly);
+        _seedRow.Visible = !readOnly;
+    }
+
+    private void OnPaceChosen(int index) => SettingsChosen?.Invoke(_settings with { Pace = _paces[index] });
+
+    private void OnPrizesChosen(int index) => SettingsChosen?.Invoke(_settings with { Prizes = _prizes[index] });
+
+    private void OnWarningChosen(int index) => SettingsChosen?.Invoke(_settings with { IsCallOnly = index == 1 });
+
+    private void OnSeedChanged(string text)
+    {
+        bool isSeed = int.TryParse(text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int seed);
+        SceneRoutes.EventSeed = isSeed ? seed : null;
+        _seedProblem.Visible = !isSeed && text.Trim().Length > 0;
+    }
+
+    private void OnClosePressed() => CloseRequested?.Invoke();
+}

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 130;
+    public const int Current = 131;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -128,5 +128,6 @@ public static class SimulationVersion
         "128: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
         "129: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
         "130: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew; a bad mood no longer sends Robots to charge early (#187)",
+        "131: a mode may have Map events, one at a time from a deck the Event seed shuffles, on grounds the Map keeps free; Workers bring Goods to one that takes them (#205)",
     ];
 }

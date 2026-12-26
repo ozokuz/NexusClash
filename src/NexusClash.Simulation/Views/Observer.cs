@@ -238,6 +238,7 @@ public static partial class Observer
             Tells = TellsOf(match, seat),
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
+            Events = MapEventsOf(match, seat),
         };
     }
 
@@ -472,6 +473,11 @@ public static partial class Observer
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)
         {
             return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
+        }
+
+        if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
+        {
+            return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
