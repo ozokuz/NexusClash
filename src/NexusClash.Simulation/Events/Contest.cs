@@ -107,6 +107,17 @@ internal interface ITakesBids
     void Bid(IEventHost host, SideId side, Credits price);
 }
 
+/// <summary>A contest at which Sides say something: they pull a lever, make a promise, draw a way, buy something (Match.EventChoices.cs).</summary>
+internal interface ITakesChoices
+{
+    /// <summary>Whether <paramref name="side"/> may give answer <paramref name="choice"/> now, or why not.</summary>
+    /// <param name="point">The place it is about, for answers that are about one.</param>
+    OrderRejection MayChoose(IEventHost host, SideId side, int choice, Vector3 point);
+
+    /// <summary>Takes the answer, which it said yes to.</summary>
+    void Choose(IEventHost host, SideId side, int choice, Vector3 point);
+}
+
 /// <summary>How a Side did. Partners share their <paramref name="Rank"/>, as a Team comes first together.</summary>
 /// <param name="Score">What it did by itself, in whatever the contest counts.</param>
 /// <param name="Rank">1 for the Team that did most; two that did as much have the same.</param>

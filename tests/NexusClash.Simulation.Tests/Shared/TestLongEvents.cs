@@ -125,6 +125,8 @@ internal static class TestLongEvents
 
     public static OrderRejection Deliver(Match match, SideId side, DefinitionId good, params EntityId[] units) => TestMatches.Order(match, side, MatchOrder.DeliverToEvent(side, units, IdOf(match), good)).Rejection;
 
+    public static OrderRejection Choose(Match match, SideId side, int choice, Vector3 point = default) => TestMatches.Order(match, side, MatchOrder.ChooseAtEvent(side, IdOf(match), choice, point)).Rejection;
+
     public static T Seen<T>(Match match, SideId? viewer)
         where T : ContestView => Assert.IsType<T>((TestMapEvents.Seen(match, viewer).Current ?? TestMapEvents.Seen(match, viewer).LeftOpen)!.Contest);
 

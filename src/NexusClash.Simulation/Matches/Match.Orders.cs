@@ -180,6 +180,7 @@ public sealed partial class Match
             MatchOrderKind.AttendEvent => SubmitAttend(issuer, order, tag),
             MatchOrderKind.CartsToEvent => OrderOutcome.Of(tag, order.Kind, SetEventCarts(issuer, order)),
             MatchOrderKind.FetchFromEvent => SubmitFetch(issuer, order, tag),
+            MatchOrderKind.ChooseAtEvent => OrderOutcome.Of(tag, order.Kind, ChooseAtEvent(issuer, order)),
             MatchOrderKind.BidAtEvent => OrderOutcome.Of(tag, order.Kind, BidAtEvent(issuer, order.Target, order.Price)),
             MatchOrderKind.BuyClaim => OrderOutcome.Of(tag, order.Kind, BuyClaim(issuer)),
             MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),

@@ -802,6 +802,9 @@ public enum OrderRejection : ushort
     /// <summary>No road leads to the ground of that event.</summary>
     NoRoadToEvent = 815,
 
+    /// <summary>That is no answer the Map event takes, or not now.</summary>
+    NotAChoiceThere = 816,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 }
