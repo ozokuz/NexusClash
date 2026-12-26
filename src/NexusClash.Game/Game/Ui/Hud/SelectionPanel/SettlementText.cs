@@ -36,6 +36,16 @@ public static class SettlementText
             lines.Add(full == 0 ? "Empty: it fills in a Storm" : full >= 100 ? $"Full: {what} to take out before the Storm ends" : $"{what} caught, {full}% full");
         }
 
+        if (now.Sounding is SoundingView sounding && match.Definitions?.GetBuilding(building.Definition).KnowHow?.Sounder is SounderRecord sounder)
+        {
+            lines.Add(sounding.Digs != null ? $"The crew digs a Deposit open, {sounding.Percent}%"
+                : sounding.Strikes < sounder.Strikes ? $"{sounding.Strikes} of {sounder.Strikes} strikes, the next is {sounding.Percent}% ready" : $"It has heard all there is within {sounder.Strikes * sounder.ReachPerStrike:0} m");
+            if (match.Controls(building.Side) && sounding.Strikes > 0)
+            {
+                lines.Add(sounding.Heard.Count == 0 ? "Nothing buried so far" : $"{sounding.Heard.Count} buried {(sounding.Heard.Count == 1 ? "Deposit" : "Deposits")} heard");
+            }
+        }
+
         return string.Join("\n", lines);
     }
 }

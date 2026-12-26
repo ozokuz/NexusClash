@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
@@ -9,9 +10,10 @@ public static partial class MatchViewCodec
     private const byte HasCellar = 2;
     private const byte HatchShut = 4;
     private const byte IsACatcher = 8;
+    private const byte Listens = 16;
 
     private static byte SettlementFlagsOf(KnowHowView view) => (byte)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
-        | (view.CaughtPercent != null ? IsACatcher : 0));
+        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -32,6 +34,21 @@ public static partial class MatchViewCodec
             writer.Write((byte)full);
             writer.Write((ushort)view.Caught);
         }
+
+        if (view.Sounding is SoundingView sounding)
+        {
+            writer.Write((byte)sounding.Strikes);
+            writer.Write((byte)sounding.Percent);
+            writer.Write(sounding.Digs ?? -1);
+            writer.WriteCount(sounding.Heard.Count);
+            foreach (BuriedDeposit buried in sounding.Heard)
+            {
+                writer.Write(buried.Cell);
+                writer.Write(buried.Good);
+                writer.Write(buried.Position);
+                writer.Write(buried.Yield);
+            }
+        }
     }
 
     private static KnowHowView ReadSettlement(PacketReader reader, KnowHowView view)
@@ -39,6 +56,21 @@ public static partial class MatchViewCodec
         byte flags = reader.ReadByte();
         view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0 };
         view = (flags & HasCellar) != 0 ? view with { CellarPlaces = reader.ReadByte(), DiggingSeconds = reader.ReadUInt16() } : view;
-        return (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
+        view = (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
+        return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
+    }
+
+    private static SoundingView ReadSounding(PacketReader reader)
+    {
+        int strikes = reader.ReadByte();
+        int percent = reader.ReadByte();
+        int digs = reader.ReadInt32();
+        var heard = new BuriedDeposit[reader.ReadCount()];
+        for (int i = 0; i < heard.Length; i++)
+        {
+            heard[i] = new BuriedDeposit(reader.ReadInt32(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadInt32());
+        }
+
+        return new SoundingView(strikes, percent, digs < 0 ? null : digs, [.. heard]);
     }
 }

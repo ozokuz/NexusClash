@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/sounding_line.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/SoundingLine/sounding_line.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/SounderDefinition.cs" id="5"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+
+[sub_resource type="Resource" id="sounder"]
+script = ExtResource("5")
+Strikes = 3
+StrikeSeconds = 20
+ReachPerStrike = 12.0
+DigSeconds = 45
+CellMetres = 16
+ChancePercent = 25
+YieldShare = 1.0
+HeardWithin = 16.0
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Sounder = SubResource("sounder")
+PacksUp = true
+
+[resource]
+script = ExtResource("1")
+Id = "sounding_line"
+DisplayName = "Sounding Line"
+Description = "Goes anywhere outside. Its crew strikes the ground {KnowHow.Sounder.Strikes} times and hears which Deposits lie under it, farther with each strike. Everybody else hears each strike too, and about where. The crew can then dig one open. Take it apart and you get back all it cost."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 6, "metal": 4})
+ConstructionSeconds = 10.0
+MaxHp = 120
+SightRange = 7.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 7
+Places = 2
+SharedCrew = ExtResource("crew")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

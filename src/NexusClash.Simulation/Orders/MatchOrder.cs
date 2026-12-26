@@ -480,6 +480,9 @@ public sealed record MatchOrder(
     /// <summary>Sends the nearest Worker with nothing to do to empty a catcher.</summary>
     public static MatchOrder EmptyCatcher(SideId side, EntityId catcher) => ForBuilding(MatchOrderKind.EmptyCatcher, side, catcher);
 
+    /// <summary>The crew of <paramref name="building"/> digs open what it heard in square <paramref name="cell"/>.</summary>
+    public static MatchOrder DigUp(SideId side, EntityId building, int cell) => ForBuilding(MatchOrderKind.DigUp, side, building, cell);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

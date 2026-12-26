@@ -26,6 +26,9 @@ public sealed class KnowHowState
     private int _caughtRest;
     private int _ticksEmptied;
     private long _placedAt;
+    private int _strikes;
+    private int _workDone;
+    private int _digs;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -93,6 +96,15 @@ public sealed class KnowHowState
     /// <summary>The tick it was placed at.</summary>
     internal long PlacedAt { get => _placedAt; set => _placedAt = value; }
 
+    /// <summary>How often its crew has struck the ground.</summary>
+    internal int Strikes { get => _strikes; set => _strikes = value; }
+
+    /// <summary>What the crew has done of the next strike or of what it digs, in thousandths of a tick of a full crew.</summary>
+    internal int WorkDone { get => _workDone; set => _workDone = value; }
+
+    /// <summary>The square of the Map with the Deposit that its crew digs open; null while it digs none.</summary>
+    internal int? Digs { get => _digs == 0 ? null : _digs - 1; set => _digs = value + 1 ?? 0; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -125,5 +137,8 @@ public sealed class KnowHowState
         walker.Walk(ref _caughtRest);
         walker.Walk(ref _ticksEmptied);
         walker.Walk(ref _placedAt);
+        walker.Walk(ref _strikes);
+        walker.Walk(ref _workDone);
+        walker.Walk(ref _digs);
     }
 }

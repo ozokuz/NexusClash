@@ -8,6 +8,7 @@ public sealed record KnowHowRecord
 {
     public PitRecord? Pit { get; init; }
     public CatcherRecord? Catcher { get; init; }
+    public SounderRecord? Sounder { get; init; }
 
     /// <summary>True for a tent and the like: whoever takes it apart gets back all it cost.</summary>
     public bool PacksUp { get; init; }

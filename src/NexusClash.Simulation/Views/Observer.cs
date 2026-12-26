@@ -164,7 +164,7 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
-                    KnowHow = KnowHowOf(match, building),
+                    KnowHow = KnowHowOf(match, building, team),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -334,6 +334,9 @@ public static partial class Observer
                         visible.Add(danger);
                     }
 
+                    break;
+                case GroundStruck struck:
+                    visible.Add(isTeam(struck.Side) ? struck : FromAfar(struck));
                     break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))

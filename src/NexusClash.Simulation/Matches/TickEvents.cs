@@ -137,6 +137,13 @@ public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, Def
 public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// The crew of <paramref name="Side"/>'s <paramref name="Building"/> struck the ground for the time number <paramref name="Strike"/>. Everybody hears it, but only its own Team hears whose it is and
+/// exactly where: for others the place is good to <paramref name="Within"/> metres.
+/// </summary>
+public sealed record GroundStruck(long Tick, SideId Side, Vector3 Position, EntityId Building, int Strike, float Within)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/>'s <paramref name="Building"/>, which drives others, runs wild in a Storm or has cracked and is about to blow up. Its own Team is told, and who sees it.</summary>
 public sealed record DriveInDanger(long Tick, SideId Side, Vector3 Position, EntityId Building, bool HasCracked)
     : TickEvent(Tick, Side, Position);

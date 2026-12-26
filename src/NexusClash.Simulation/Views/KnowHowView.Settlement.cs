@@ -1,3 +1,6 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
 namespace NexusClash.Simulation.Views;
 
 /// <summary>What people who live, fight and trade in new ways hang on a building for all to see.</summary>
@@ -21,6 +24,16 @@ public sealed partial record KnowHowView
     /// <summary>What is in it: pieces of its Good, or power for one second.</summary>
     public int Caught { get; init; }
 
+    /// <summary>What a crew does that strikes the ground and listens; null for any other building.</summary>
+    public SoundingView? Sounding { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
     public bool HasSign => Rations != null;
 }
+
+/// <summary>A crew that strikes the ground and listens (<see cref="SounderRecord"/>).</summary>
+/// <param name="Strikes">How often it has struck here.</param>
+/// <param name="Percent">What it has done of the next strike or of the digging.</param>
+/// <param name="Digs">The <see cref="BuriedDeposit.Cell"/> it digs open; null while it digs none, and for whoever isn't of its Team.</param>
+/// <param name="Heard">What it has heard under the ground, nearest first; empty for whoever isn't of its Team.</param>
+public sealed record SoundingView(int Strikes, int Percent, int? Digs, ValueList<BuriedDeposit> Heard);

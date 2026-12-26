@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -21,6 +22,24 @@ public sealed partial class Match
 
     /// <summary>Whether <paramref name="side"/> can still use a deed of <paramref name="kind"/>. Ask this first where finding out what to report costs something.</summary>
     private bool WantsDeed(SideId side, DeedKind kind) => ResearchOf(side) is SideResearch research && research.Wants(kind);
+
+    /// <summary>Where the first HQ of <paramref name="side"/> stood when the match began; without a Map only while it stands.</summary>
+    private System.Numerics.Vector3? StartOf(SideId side) =>
+        Map != null ? Map.GetHqPosition(side) : _buildingsById.TryGetValue(StartingHqOf(side), out BuildingState? hq) ? hq.Position : null;
+
+    /// <summary>The Team of <paramref name="viewer"/> sees <paramref name="deposit"/> for the first time, which counts for each of its Sides when it lies nearer to an enemy's first HQ than to their own.</summary>
+    internal void NoteFind(SideId viewer, DepositState deposit)
+    {
+        foreach (SideId side in _sides)
+        {
+            if (AreAllies(side, viewer) && WantsDeed(side, DeedKind.FindFarDeposit) && _sides.Any(other => !AreAllies(side, other) && FromStart(other) < FromStart(side)))
+            {
+                NoteDeed(side, DeedKind.FindFarDeposit, what: deposit.Id.Value);
+            }
+        }
+
+        float FromStart(SideId side) => StartOf(side) is System.Numerics.Vector3 start ? UnitMover.FlatDistance(start, deposit.Position) : float.MaxValue;
+    }
 
     /// <summary>
     /// Says that <paramref name="side"/> did something, or that it happened to it. A caller leaves out what a Side does to itself or its Team: <see cref="NoteDeedBy"/> asks that.

@@ -9,7 +9,7 @@ public static partial class Observer
 {
     private static readonly KnowHowView _noKnowHow = new();
 
-    private static KnowHowView? KnowHowOf(Match match, BuildingState building)
+    private static KnowHowView? KnowHowOf(Match match, BuildingState building, bool team)
     {
         KnowHowState state = building.KnowHow;
         KnowHowView view = _noKnowHow;
@@ -20,7 +20,7 @@ public static partial class Observer
         view = match.SecondsOfRush(building) is int rush ? view with { RushSeconds = rush } : view;
         view = match.PressurePercentOf(building) is int pressure
             ? view with { Pressure = new PressureView(pressure, match.IsInTheRed(building), state.WantsRed, state.TicksToBurst > 0) } : view;
-        view = SettlementOf(match, building, view);
+        view = SettlementOf(match, building, view, team);
         return ReferenceEquals(view, _noKnowHow) ? null : view;
     }
 }

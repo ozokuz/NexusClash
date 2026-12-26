@@ -781,4 +781,10 @@ public enum OrderRejection : ushort
 
     /// <summary>Nothing has been caught there that anybody could take out.</summary>
     NothingCaught = 722,
+
+    /// <summary>The crew hasn't heard anything there, or it is dug open already.</summary>
+    NothingBuried = 723,
+
+    /// <summary>A building stands on it.</summary>
+    BuiltOver = 724,
 }

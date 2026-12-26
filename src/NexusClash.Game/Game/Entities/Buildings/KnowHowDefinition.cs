@@ -16,6 +16,9 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>What a catcher keeps of a Storm; null for any other building.</summary>
     [Export] public CatcherDefinition? Catcher { get; set; }
 
+    /// <summary>How its crew hears what lies under the ground; null for any other building.</summary>
+    [Export] public SounderDefinition? Sounder { get; set; }
+
     /// <summary>On for what gives back all it cost when it is taken apart.</summary>
     [Export] public bool PacksUp { get; set; }
 
@@ -23,6 +26,7 @@ public sealed partial class KnowHowDefinition : Resource
     {
         Pit = PitProps.Length > 0 ? new PitRecord(new DefinitionId(PitProps), FallsInAfterSeconds) : null,
         Catcher = Catcher?.ToRecord(),
+        Sounder = Sounder?.ToRecord(),
         PacksUp = PacksUp,
     };
 }

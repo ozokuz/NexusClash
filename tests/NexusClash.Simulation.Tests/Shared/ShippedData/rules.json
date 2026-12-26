@@ -1202,6 +1202,40 @@
       "Shelter": { "Places": 8 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
       "KnowHow": { "PacksUp": true }
+    },
+    {
+      "Id": "sounding_line",
+      "Buildable": true,
+      "Cost": { "planks": 6, "metal": 4 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 120,
+      "SightRange": 7,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "KnowHow": {
+        "Sounder": {
+          "Strikes": 3,
+          "StrikeSeconds": 20,
+          "ReachPerStrike": 12,
+          "DigSeconds": 45,
+          "CellMetres": 16,
+          "ChancePercent": 25,
+          "YieldShare": 1,
+          "HeardWithin": 16
+        },
+        "PacksUp": true
+      }
     }
   ],
   "Recipes": [
@@ -3296,6 +3330,27 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["field_camp"] }]
+          },
+          {
+            "Id": "sounding_line",
+            "Branch": "Exploration",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["field_camps"],
+            "Breakthrough": [
+              {
+                "Kind": "FindFarDeposit",
+                "Amount": 6,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["sounding_line"] }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3505,7 +3560,8 @@
         "storm_pole",
         "storm_basin",
         "lee_wall",
-        "field_camp"
+        "field_camp",
+        "sounding_line"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

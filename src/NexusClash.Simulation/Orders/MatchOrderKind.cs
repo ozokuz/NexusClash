@@ -368,6 +368,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Units go to catcher Target and empty it by hand; without any the nearest Worker with nothing to do goes (<see cref="Definitions.CatcherRecord"/>).</summary>
     EmptyCatcher = 417,
+
+    /// <summary>The crew of building Target digs the buried Deposit open that it heard in square Value (<see cref="Matches.BuriedDeposit.Cell"/>).</summary>
+    DigUp = 418,
 }
 
 /// <summary>

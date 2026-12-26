@@ -3,10 +3,12 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Buildings.SoundingLine;
 using NexusClash.Entities.Buildings.StormCatchers;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
@@ -79,6 +81,28 @@ public sealed class SettlementHudTests
         Select(basin).ButtonOf(0).InvokeClick();
         _match.RunTicks(1);
         AssertThat(_match.LastView!.Units.Any(unit => unit.Detail?.Activity.Kind == UnitActivityKind.EmptyingCatcher)).IsTrue();
+    }
+
+    [TestCase]
+    public void ASoundingLineMarksWhatItHearsAndItsButtonDigsItOpen()
+    {
+        Begin("sounding_line");
+        Building line = Add("sounding_line");
+        SoundingVisuals visuals = line.GetNode<SoundingVisuals>("SoundingVisuals");
+        AssertThat(Select(line).Actions.Count).IsEqual(0);
+        _match.Submit(MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, [.. _match.GetUnits(SideId.Cyan).Take(2).Select(unit => unit.Id)], line.Id));
+        for (int i = 0; i < 130 && visuals.Markers.Count == 0; i++)
+        {
+            _match.RunTicks(TickRate.TicksPerSecond);
+        }
+
+        AssertThat(visuals.Markers.Count).IsGreater(0);
+        SettlementBar bar = Select(line);
+        AssertThat(bar.StatusText).Contains("heard");
+        bar.ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select(line).StatusText).Contains("digs");
+        AssertThat(Select(line).Actions[0].IsOn).IsTrue();
     }
 
     private Building Add(string building)

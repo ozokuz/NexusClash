@@ -252,6 +252,13 @@ SOUNDS = {
             Note(0.6, 880.0, 0.8, BELL, 0.9),
         ),
     ),
+    # A weight falls on the ground, far away, and the ground answers.
+    "ground_strike": Sound(
+        1.6,
+        0.8,
+        (Note(0.0, 55.0, 0.16, WOOD), Note(0.42, 41.2, 0.3, WOOD, 0.45)),
+        (Gust(0.0, 0.01, 0.12, 30.0, 220.0, 2.0),),
+    ),
     # Somebody else's grows: two notes of a horn, far away.
     "rival_tier": Sound(
         2.4,

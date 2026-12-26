@@ -1,4 +1,6 @@
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
@@ -6,8 +8,21 @@ namespace NexusClash.Simulation.Views;
 /// <summary>The second half of what can be seen of ways of working that research opened.</summary>
 public static partial class Observer
 {
-    private static KnowHowView SettlementOf(Match match, BuildingState building, KnowHowView view)
+    /// <summary>What everybody else hears of a strike: that there was one, and about where.</summary>
+    private static GroundStruck FromAfar(GroundStruck struck) => struck with
     {
+        Side = SideId.Neutral,
+        Building = EntityId.None,
+        Position = new Vector3((float)SimMath.Round(struck.Position.X / struck.Within) * struck.Within, 0f, (float)SimMath.Round(struck.Position.Z / struck.Within) * struck.Within),
+    };
+
+    /// <summary>What the crew of a sounder does; only its own Team, for which <paramref name="team"/> is true, learns what it has heard.</summary>
+    private static SoundingView? SoundingOf(Match match, BuildingState building, bool team) => match.SounderOf(building) is not SounderRecord sounder ? null
+        : new SoundingView(building.KnowHow.Strikes, match.SoundingPercentOf(building, sounder), team && building.KnowHow.Digs is int digs ? digs : null, team ? [.. match.HeardFrom(building)] : []);
+
+    private static KnowHowView SettlementOf(Match match, BuildingState building, KnowHowView view, bool team)
+    {
+        view = SoundingOf(match, building, team) is SoundingView sounding ? view with { Sounding = sounding } : view;
         view = match.ShowsRations(building) ? view with { Rations = match.RationStepOf(building.Side) } : view;
         view = building.KnowHow is { CellarPlaces: > 0 } cellar
             ? view with { CellarPlaces = cellar.CellarPlaces, DiggingSeconds = (int)SimMath.Ceiling(TickRate.SecondsOf(cellar.TicksDigging)), IsHatchShut = match.IsHatchShut(building) } : view;

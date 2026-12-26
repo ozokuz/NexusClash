@@ -601,9 +601,9 @@ Hit the ground. Listen. Hit it again, in case it was lying.
 - **Tier:** II
 - **Needs:** Field Camps
 - **Instead of:** None
-- **Does:** adds a small drill that Workers set up anywhere. It finds what lies under a wide circle: buried Deposits, their size, and hollow places. A buried Deposit can then be dug open.
-- **Breakthrough:** discover six different Deposits outside your half of the Map.
-- **The choice:** each strike is a thump on every rival's Minimap. They don't know what you found, only where you were happy. Rich Maps don't need it. Late in a match, every Map is a poor one.
+- **Does:** adds a small drill that Workers set up anywhere. Its crew strikes three times, each time heard farther, and finds the buried Deposits under a wide circle and their size. The crew can then dig one open, and it is a Deposit like any other, for everybody who finds it. The drill packs up again for all it cost. (Hollow places come with the ruins that lie in them.)
+- **Breakthrough:** discover six different Deposits that lie nearer to an enemy than to you.
+- **The choice:** each strike is a thump on every rival's Minimap. They don't know whose it is or what you found, only about where you were happy. Rich Maps don't need it. Late in a match, every Map is a poor one.
 
 ### Tame Guardians
 

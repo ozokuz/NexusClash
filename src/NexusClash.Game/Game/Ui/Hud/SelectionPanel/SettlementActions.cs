@@ -4,6 +4,7 @@ using NexusClash.Cards.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -14,6 +15,9 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>What the player of a building can do there with what research opened, each with its words.</summary>
 public static class SettlementActions
 {
+    /// <summary>So many buried Deposits have a button, the nearest ones.</summary>
+    private const int MostFinds = 6;
+
     public static IReadOnlyList<BarAction> Of(BuildingView building, MatchController match)
     {
         List<BarAction> actions = [];
@@ -22,6 +26,7 @@ public static class SettlementActions
             AddRations(actions, building, match);
             AddCellar(actions, building, match);
             AddCatcher(actions, building);
+            AddFinds(actions, building, match);
         }
 
         return actions;
@@ -43,6 +48,21 @@ public static class SettlementActions
         if (building.KnowHow?.CaughtPercent is > 0)
         {
             actions.Add(new BarAction("Empty it", "Sends the nearest Worker with nothing to do, out of a shelter too. You can also right-click it with Workers selected.", MatchOrder.EmptyCatcher(building.Side, building.Id)));
+        }
+    }
+
+    private static void AddFinds(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        if (building.KnowHow?.Sounding is not SoundingView sounding)
+        {
+            return;
+        }
+
+        foreach (BuriedDeposit buried in sounding.Heard.Take(MostFinds))
+        {
+            bool isDug = sounding.Digs == buried.Cell;
+            actions.Add(new BarAction($"{buried.Yield} {match.Config.Goods.GetDisplayName(buried.Good)}", isDug ? "The crew is digging it open." : "The crew digs it open. Then it is a Deposit like any other, for everybody who finds it.",
+                MatchOrder.DigUp(building.Side, building.Id, buried.Cell)) { IsOn = isDug });
         }
     }
 

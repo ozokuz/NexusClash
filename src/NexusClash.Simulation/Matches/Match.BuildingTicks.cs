@@ -153,6 +153,7 @@ public sealed partial class Match
             TickPost(building);
             TickCellar(building);
             TickCatcher(building);
+            TickSounder(building);
         }
     }
 }

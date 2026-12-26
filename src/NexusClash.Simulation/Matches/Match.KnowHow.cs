@@ -26,6 +26,7 @@ public sealed partial class Match
 
         WalkCustoms(walker);
         SideWeather.WalkIds(walker, _sentOut);
+        SideWeather.WalkIds(walker, _dugOpen);
 
         foreach (RushState rush in _rushes)
         {
