@@ -211,6 +211,26 @@ public sealed class GuestTests
         Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, TestColonies.HqOf(match), guest), 60f), "It never got to a bed of its own.");
     }
 
+    /// <summary>A few places are no way through for an army: once others come out, those who left before them are left in peace no longer.</summary>
+    [Fact]
+    public void NoMorePeopleAreLeftInPeaceThanHavePlaces()
+    {
+        (Match match, EntityId shelter) = Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 2);
+        EntityId[] people = TestColonies.WorkersOf(match);
+
+        foreach (EntityId[] pair in people.Chunk(2))
+        {
+            Assert.True(TestMatches.Order(match, Cyan, MatchOrder.TakeShelter(Cyan, pair, shelter)).Succeeded);
+            Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, shelter, pair), 40f), "They never came.");
+            Assert.True(TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [])).Succeeded);
+            Assert.All(pair, id => Assert.False(match.IsHostile(match.GetUnit(id), Orange)));
+        }
+
+        Assert.Equal(people[..2], people.Where(id => match.IsHostile(match.GetUnit(id), Orange)));
+    }
+
     /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>
     [Fact]
     public void TheStormEndsAnOfferOfPlaces()

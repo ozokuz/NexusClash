@@ -15,6 +15,7 @@ internal sealed class LodgingState
     private SideId _guest;
     private long _until;
     private bool _isPaid;
+    private int _promised;
     private readonly List<(EntityId Building, int Places)> _rooms = [];
     private readonly List<EntityId> _leaving = [];
 
@@ -26,6 +27,7 @@ internal sealed class LodgingState
     {
         (_id, _host, _guest) = (id, host, guest);
         _rooms.AddRange(rooms);
+        _promised = Places;
     }
 
     public EntityId Id => _id;
@@ -35,8 +37,22 @@ internal sealed class LodgingState
     /// <summary>Where the places are. A building the Host loses takes its places with it.</summary>
     public List<(EntityId Building, int Places)> Rooms => _rooms;
 
-    /// <summary>Who was inside when it ended, or had to come out before.</summary>
-    public List<EntityId> Leaving => _leaving;
+    /// <summary>Who was inside when it ended, or came out before, the last to do so at the end.</summary>
+    public IReadOnlyList<EntityId> Leaving => _leaving;
+
+    /// <summary><paramref name="unit"/> comes out and is left in peace. No more are than were promised a place, or a Side could walk an army through a few of them: whoever has been out longest gives way.</summary>
+    public void LetGo(EntityId unit)
+    {
+        _leaving.Remove(unit);
+        _leaving.Add(unit);
+        if (_leaving.Count > _promised)
+        {
+            _leaving.RemoveAt(0);
+        }
+    }
+
+    /// <summary><paramref name="unit"/> isn't left in peace any longer.</summary>
+    public void Forfeit(EntityId unit) => _leaving.Remove(unit);
 
     /// <summary>The tick until which those are left in peace; 0 while it lasts, and they are for all of that.</summary>
     public long Until { get => _until; set => _until = value; }
@@ -80,6 +96,7 @@ internal sealed class LodgingState
         _guest = DealState.WalkSide(walker, _guest);
         walker.Walk(ref _until);
         walker.Walk(ref _isPaid);
+        walker.Walk(ref _promised);
         Match.WalkList(walker, _rooms, room =>
         {
             EntityId building = CartState.WalkId(walker, room.Building);

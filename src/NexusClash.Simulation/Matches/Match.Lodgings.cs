@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
@@ -96,8 +97,7 @@ public sealed partial class Match
                 }
 
                 // Whoever is only on the way there is among the people of the Host as well.
-                lodging.Leaving.Remove(unit.Id);
-                lodging.Leaving.Add(unit.Id);
+                lodging.LetGo(unit.Id);
                 unit.Refuge = refuge with { Building = EntityId.None };
                 if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
                 {
@@ -122,7 +122,7 @@ public sealed partial class Match
         {
             if (lodging.Guest == unit.Side && !lodging.IsOver && lodging.PlacesIn(refuge.Building) > 0 && !lodging.Leaving.Contains(unit.Id))
             {
-                lodging.Leaving.Add(unit.Id);
+                lodging.LetGo(unit.Id);
             }
         }
 
@@ -138,7 +138,7 @@ public sealed partial class Match
             {
                 if (unit.Side == side && lodging.PlacesIn(unit.Inside) > 0 && !lodging.Leaving.Contains(unit.Id))
                 {
-                    lodging.Leaving.Add(unit.Id);
+                    lodging.LetGo(unit.Id);
                 }
             }
         }
@@ -155,8 +155,7 @@ public sealed partial class Match
             {
                 if (unit.Side == guest && (order.Units.Count == 0 || named.Remove(unit.Id)))
                 {
-                    lodging.Leaving.Remove(unit.Id);
-                    lodging.Leaving.Add(unit.Id);
+                    lodging.LetGo(unit.Id);
                     LeaveBuilding(unit, _buildingsById[order.Target]);
                     GoBackToWork(unit);
                     tally.Accept();
@@ -221,7 +220,7 @@ public sealed partial class Match
         {
             if (AreAllies(lodging.Host, victim))
             {
-                lodging.Leaving.Remove(id);
+                lodging.Forfeit(id);
             }
         }
     }
