@@ -66,7 +66,7 @@ public sealed partial class Match
         int count = 0;
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit)))
+            if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit.Position)))
             {
                 continue;
             }

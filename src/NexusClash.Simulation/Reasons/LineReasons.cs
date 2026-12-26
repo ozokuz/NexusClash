@@ -136,7 +136,7 @@ internal static class LineReasons
             return null;
         }
 
-        if (search.Match.IsStormOn ? search.Match.WaitsOutStorm(cart) : cart is { CanDrive: false, IsBroken: false } && search.Match.IsBellOn(search.Side))
+        if (search.Match.WaitsOutStorm(cart) || (!search.Match.IsStormOn && cart is { CanDrive: false, IsBroken: false } && search.Match.IsBellOn(search.Side)))
         {
             return new Answer(new ReasonStep(ReasonKind.WaitsOutStorm, EntityId.None) { Place = cart.Position }, Weight: StandstillWeight.Passing);
         }

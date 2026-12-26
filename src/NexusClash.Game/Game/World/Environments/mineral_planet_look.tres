@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_wide.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter_rock.tscn" id="shelter_rock"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/shelter_rock.png" id="picture_shelter_rock"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_vault_rock.tscn" id="archive_rock"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/archive_vault_rock.png" id="picture_archive_rock"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.42, 0.42, 0.5, 1)
@@ -51,8 +53,10 @@ Vector3(3, 3, 7): ExtResource("4"),
 Vector3(7, 3, 3): ExtResource("5")
 })
 BuildingScenes = Dictionary[String, PackedScene]({
+"archive_vault": ExtResource("archive_rock"),
 "shelter": ExtResource("shelter_rock")
 })
 BuildingPreviews = Dictionary[String, Texture2D]({
+"archive_vault": ExtResource("picture_archive_rock"),
 "shelter": ExtResource("picture_shelter_rock")
 })

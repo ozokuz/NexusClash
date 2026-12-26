@@ -382,7 +382,7 @@ _Avoid_: Takeover, merger, conquest
 
 **Branch**:
 A **Side** that was bought out and works for its owner. It keeps its **Faction**, people, buildings, **Stockpile** and **Lines**, uses its owner's **Credits** and **Claims**, and counts towards its owner's **Worth**. It takes **Orders** from its owner's **Seat**, but can't get new buildings or land, or make deals of its own on **Shares**, Contracts or Loans.
-_Avoid_: Colony, subsidiary, vassal, puppet
+_Avoid_: Colony, subsidiary, vassal, puppet. Never use the bare word for a part of the tree of **Technologies**: that is a **Branch of research**
 
 **Partner**:
 Another **Side** of the same **Team** in a **Match mode** with **Buyouts**. Partners send each other **Goods** and **Credits**, their **Shares** of a rival count together, and they can't buy each other out. The **Seat** of one that was bought gives **Orders** for the other from then on, together with the Seat it started with.
@@ -936,7 +936,7 @@ A **Good** that makes life nicer without anybody needing it, in Long Combined: B
 _Avoid_: Amenity, entertainment, happiness Good
 
 **Habit**:
-A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
+A **Comfort** people have had for two whole **Weather cycles** in a row. From then on it costs a step of **Morale** whenever it is missing, until people leave in a **Walkout** and take one missing Habit along.
 _Avoid_: Addiction, need
 
 **Need**:
@@ -953,7 +953,7 @@ How the people of a **Side** feel, as one of four steps. Those of living people 
 _Avoid_: Happiness, loyalty, satisfaction
 
 **Walkout**:
-The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
+The lowest step of **Morale**, after a whole cycle with too much missing. One in five, but never the last Worker, leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
 _Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
 
 **Seized**:
@@ -1412,6 +1412,204 @@ _Avoid_: sandstorm, fog, smoke
 **Main switch**:
 What turns off all **Power** of a **Side** at once, and on again. It exists only where a **Storm** burns out networks, which spares those that are off.
 _Avoid_: breaker, fuse, circuit (that is one of three a building hangs on)
+
+## Research
+
+**Technology**:
+Something a **Side** can learn once, in a **Match mode** with research. It lets the Side do something new, or changes a rule for it, for the rest of the match. It has a **Tier**, may need others first, and costs **Knowledge** and Goods. What a Side has learned is never lost. One that could do nothing for a Side in this match isn't shown to it.
+_Avoid_: Tech, upgrade (that is done to a building), perk, Patent (that is bought at an auction)
+
+**Knowledge**:
+What a **Side** has to learn for a **Technology**. The crew of a **Study Hall** makes it of its time, and it comes from the sky, from tests and from **Samples** as well. It goes straight into what is being studied. It can't be sold or moved to another technology, and only an **Archive Vault** saves some up. It lies in the building where that is studied, and is lost with it.
+_Avoid_: Science, research points, insight
+
+**Branch of research**:
+One of the five parts of the tree of **Technologies**: Industry, Logistics, Survival, Exploration and Statecraft. Always the whole name, or the name of the one that is meant: a **Branch** alone is a Side that was bought out.
+_Avoid_: Branch, field, discipline, category
+
+**Study Hall**:
+The first building to study in. It holds one **Technology** at a time. A Side has one queue for all its halls, and a hall that is done takes the first of it. Changing what a hall studies keeps the **Knowledge**. If the hall is destroyed or taken, all that lies there is lost.
+_Avoid_: Laboratory, university, school, library
+
+**Breakthrough**:
+What a **Side** gains by a deed that goes with a **Technology**, such as losing two Units in one **Storm**: it pays half of what is left to pay for it. Each Side can have one for each technology. The deed counts from the start of the match, long before the technology can be studied. Where this world, Map or Faction can't do it, another deed takes its place, or none is shown. What a Side does to itself or its **Team** never counts.
+_Avoid_: Eureka, achievement, quest, **Oath** (that is a promise to the public)
+
+**Shared crew**:
+One crew that serves two buildings close to each other, once a **Side** knows Swing Crews. One of them works and the other rests; the crew goes over when it has nothing left to work on. Buildings that need no crew share their power in the same way.
+_Avoid_: Shift, swing shift, tied buildings
+
+**Everburning Furnace**:
+A furnace that makes Metal, Glass and Steel in one batch for the fuel of a single Smelter. Once lit it may not go without fuel for a minute, or it cracks and is gone.
+_Avoid_: Blast furnace, eternal furnace
+
+**Deep Pit**:
+A building over a used-up **Deposit** that goes on giving a little of its **Good** for ever, as long as Planks hold its roof up. When they stop coming it falls in, and nobody can dig there again.
+_Avoid_: Mine, second Deposit
+
+**Drive**:
+A building that makes others close to it work without wires: the **Great Wheel**, which water, wind or steam turns, and the **Boiler House**, which burns something. A building on a drive takes nothing from its network.
+_Avoid_: Generator (that feeds a network), engine, belt
+
+**Powder Charge**:
+What Workers set beside a rock to blow it up for good. The rock leaves the Map, a passage and some Stone stay, and everybody hears it. Ridges and Cliffs are too big for it.
+_Avoid_: bomb, mine, dynamite
+
+**Standard Pattern**:
+How a **Side** builds more of a type that it has two of: for plain materials only, from a kit that one **Worker** puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
+_Avoid_: Blueprint, template, clone
+
+**Master's**:
+The one workshop of its type where a **Side** has a master: slow, but each batch makes twice the pieces out of the same **Goods**. The master is one **Worker** of its crew, who first has to learn there.
+_Avoid_: Quality, masterpiece, expert
+
+**Waystation**:
+A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
+_Avoid_: Depot, outpost, relay
+
+**Link**:
+What brings **Goods** from one end to the other without a road and without anybody who walks: a **Hoist**, a **Balloon** or a **Pipe**. The two ends of a Hoist or a Balloon have **shelves** with the same Goods, and a load goes from the fuller one to the emptier one.
+_Avoid_: Line (that is a route for **Carts**), connection, conveyor
+
+**Hoist**:
+A crane at the edge of a Cliff with a landing at its foot, which is built and falls with it. It lifts and lowers **Goods** between two **Elevation levels**.
+_Avoid_: Lift, elevator, crane
+
+**Balloon**:
+What flies between two **Masts** with a few **Goods** below it. It stays down from the **Omen** to the end of the **Storm**. In the air anyone with a ranged weapon can shoot it down, and its load falls to the ground there.
+_Avoid_: Airship, blimp, zeppelin
+
+**Pipe**:
+A **Link** under the ground between two buildings, for one **Good** that flows, for ever. Its trench is open for all to see while it is dug; after that rivals see only its two ends.
+_Avoid_: Tunnel, conduit
+
+**Track**:
+A way for **Carts** over open ground that costs nothing and is there at once. It is the slowest kind of **Road**, grows over when nobody uses it, and holds every Cart on it fast from a **Storm** until the ground is dry.
+_Avoid_: Dirt road, path, trail
+
+**Convoy**:
+A **Line** whose **Carts** wait for the clock, leave together and come back together. Fighters can be ordered to walk along.
+_Avoid_: Caravan, group, escort (those are the fighters)
+
+**Common Store**:
+A **Depot** without **Haulers** that shares its **Goods** with every building close around it, so that nobody carries anything between them. A **Side** can have one.
+_Avoid_: Stockpile (that serves a whole Side), warehouse
+
+**Rush Order**:
+Once in each **Weather cycle**, a **Side** has all its **Haulers**, **Carts** and idle **Workers** serve one building alone for two minutes.
+_Avoid_: Priority, boost, **First call**
+
+**Fork**:
+Two **Technologies** of which a **Side** can have only one. To begin with one closes the other for the rest of the match, with everything that needs it, even if the notes on the first are lost. A queue closes nothing until its turn comes. Everybody hears which way a Side has learned.
+_Avoid_: Branch, choice, exclusive technology
+
+**Rations**:
+How much a **Side** gives all its people: short, normal or a feast. It is chosen at the **HQ** in the **Calm**, once a Side knows Ration Cards. Robots get more or less charge instead.
+_Avoid_: Diet, allowance
+
+**Cellar**:
+Places for a **Storm** under a building that stands already. Whoever is in it gets meals from the stores of the Side, but nobody comes out before the Storm is over: the hatch is shut.
+_Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
+
+**Weather Engine**:
+A building with which a **Side** changes the next **Storm** for everybody: it brings the **Omen** on, holds the Storm back or makes it worse in one half of the **Map**.
+_Avoid_: Storm machine, weather control
+
+**Stormweed**:
+A plant that grows only while a **Storm** is on, out in the open, in a Stormweed Field. All of it is ripe when the Storm ends, lies in the field like **Goods** in an Out-tray, and rots there soon after. In a store it keeps. It is raw food, and fuel for a Generator.
+_Avoid_: Weed, storm crop, harvest (that is a Farm's)
+
+**Great Dome**:
+A roof of glass on posts over a piece of a colony. **Units**, roads and other buildings have the ground under it, and no **Storm** gets in while it has **Power** and its glass is whole.
+_Avoid_: Shield, bubble, **Shelter** (nobody goes into a dome)
+
+**Wounded**:
+A **Unit** at zero health that still lives for a minute where it fell, once its **Side** knows Stretcher Teams. Nobody can order it, shoot at it or see through its eyes. A **Worker** can carry it to a free bed, where Medicine makes it whole, or Parts if it is a Robot. It counts as lost only when its time is up. Heroes are never wounded.
+_Avoid_: Downed, unconscious, dead, hurt (that one still walks, and gets well by resting)
+
+**Catcher**:
+A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost. Lightning that a Storm Pole draws leaves no **Strange place**.
+_Avoid_: Collector, harvester, trap
+
+**Lee Wall**:
+A wall that keeps a **Storm** off what stands behind it. It has a **lee** as trees and high ground have.
+_Avoid_: Windbreak, fence, barrier
+
+**Field Camp**:
+A tent anywhere on the **Map** that shelters eight and holds a little food. Taken apart, it gives back all it cost.
+_Avoid_: Tent, outpost, base
+
+**Sounding Line**:
+A building whose crew strikes the ground and hears where a **buried Deposit** lies, farther away with each strike. Everybody hears the strikes. The crew can dig one of them open.
+_Avoid_: Drill, seismograph, radar
+
+**Promise**:
+An **Offer** of **Goods** that are due before the next **Storm**: half of the price is paid at once, and a Side that is late has broken its word. The technology for it is called Standing Contracts.
+_Avoid_: **Contract** (that is a Short Economy job), order, debt
+
+**Border**:
+The line from each Border Stone of a **Side** to the next it placed. Everybody has it on the **Map** and nobody is kept out. The Side is told who crosses it where it can see that, and of two Sides the one whose fighters cross first is remembered for it.
+_Avoid_: Frontier, wall, territory
+
+**Post**:
+The building that a fighter comes back to whenever it has nothing else to do, once a **Side** knows Standing Army: a **Road Gate**, a **Waystation** or a Front Depot. What it uses is brought there, and each stands at a spot of its own. Whoever has one eats for two and can't **Retrain**.
+_Avoid_: Garrison, station, guard duty
+
+**Levy**:
+All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Those who shoot take their first shots from a store. Then they go back to the work they had, and what they didn't use goes back too.
+_Avoid_: Militia, draft, **Muster** (that is what a Hero does to a few)
+
+**Ear**:
+Somebody in a rival's building who tells a **Side** what lies, is made and is studied there, for as long as it pays. Whoever has the building searched finds the ear, and decides from then on what it hears.
+_Avoid_: Spy, agent, bug
+
+**Port**:
+A **Market Post** that its **Side** has opened for all, once it knows Free Port. Any two others can trade there, one piece in ten stays, and nobody does harm in its circle.
+_Avoid_: Harbour, neutral zone, market
+
+**Law**:
+What all **Sides** have voted for at an Assembly Table. It holds for everybody until the next **Storm**. Nobody is kept from breaking it, but everybody hears who did, and trusts them less.
+_Avoid_: Rule, decree, treaty
+
+**Colony**:
+A second **HQ** with a **Tier** and **Needs** of its own, once a **Side** knows Daughter Colony. What stands nearer to it than to the main HQ goes by its Tier, and one closed way of a **Fork** can be open there.
+_Avoid_: Outpost (that is a Tier), city, base
+
+**Hearsay**:
+What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. A **Paper** counts as one Side. Allies count, and what a Faction has for itself doesn't.
+_Avoid_: Spying, leak, tech stealing
+
+**Paper**:
+A **Good** with all that is written down about one **Technology**. The crew of a study building copies it from what its **Side** knows, or from the notes that lie there. It is carried, kept, traded and stolen like any other Good. Whoever reads one at its own desks uses it up and has as much from it as from **Hearsay** of one more Side.
+_Avoid_: Blueprint, book, document, scroll; "paper" for the technology that is being studied
+
+**Sample**:
+A **Good** that an expedition finds at a **Strange place** and brings home. A study building uses it up for some **Knowledge**.
+_Avoid_: "sample" for the Goods that a technology costs (those are its Goods), specimen, artefact
+
+**Strange place**:
+A spot on the Map where a **Field Laboratory** finds **Samples**: once, and only for the first **Side** that looks. Each world has its own kinds, such as the scar of a lightning strike or a used-up **Deposit**. A Side knows of one once it has seen it.
+_Avoid_: Anomaly, point of interest, ruin
+
+**Great Study Hall**:
+A **Study Hall** that was made greater in place. Its crew studies two **Technologies** at once, with **Power** and as long as it has comforts.
+_Avoid_: University, academy
+
+**Observatory**:
+A building whose crew learns from each **Omen** and each **Storm** while its dome is open. A Storm may hit an open dome.
+_Avoid_: Telescope, weather station
+
+**Field Laboratory**:
+A tent beside a **Strange place** in which two people look for **Samples**. The same two pack it and carry it on.
+_Avoid_: Camp, expedition (that is the trip)
+
+**Testing Range**:
+A building that uses up **Ammo**, **Mana** or Engines for **Knowledge**. Everybody hears each test and sees where it was.
+_Avoid_: Proving ground, shooting range
+
+**Archive Vault**:
+A building that keeps a **Paper** on whatever its **Side** has begun, so that the notes go on from there when the building with them is lost. It also keeps some **Knowledge** while nobody has chosen what to study.
+_Avoid_: Library, archive, bank
 
 ## Trade between Sides
 

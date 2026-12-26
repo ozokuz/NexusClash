@@ -83,7 +83,7 @@ public sealed partial class BuildingPlacementController : Node
                 return MissingForRoad;
             }
 
-            return match.Config.Goods.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), match.LastView?.SideOf(localSide)?.Goods ?? default);
+            return match.Config.Goods.FormatMissing(match.BillFor(localSide, _activeBuildingType), match.LastView?.SideOf(localSide)?.Goods ?? default);
         }
     }
 
@@ -278,7 +278,7 @@ public sealed partial class BuildingPlacementController : Node
         _isPlacing = false;
         _hasGroundPoint = false;
         SetsStake = false;
-        _moving = null;
+        (_moving, IsCarried) = (null, false);
         PutRoadToolDown();
         ClearPreviewObject();
         CursorMessageHidden?.Invoke(true);
@@ -326,7 +326,7 @@ public sealed partial class BuildingPlacementController : Node
         SetsStake = !IsMoving && StakePlacement.IsNeeded(match, localSide, _activeBuildingType, groundPoint, _rotation);
         _lastValidation = BuildingPlacementService.ValidatePlacement(
             localSide, _activeBuildingType, groundPoint, match, _rotation,
-            IsMoving ? PlacementPurpose.Move : SetsStake ? PlacementPurpose.Stake : PlacementPurpose.Site);
+            IsCarried ? PlacementPurpose.Carry : IsMoving ? PlacementPurpose.Move : SetsStake ? PlacementPurpose.Stake : PlacementPurpose.Site);
         MarkUnitsToMove(match, _lastValidation.UnitsToMove);
 
         // Cost is checked last, so InsufficientResources means the spot itself is fine:

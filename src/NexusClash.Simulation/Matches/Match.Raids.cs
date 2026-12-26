@@ -34,6 +34,11 @@ public sealed partial class Match
     /// </summary>
     private OrderRejection ValidateRaidTarget(SideId issuer, EntityId target)
     {
+        if (IsAtPeace(target) && Fog.HasDiscovered(issuer, target))
+        {
+            return OrderRejection.InFreePort;
+        }
+
         if (_fleet?.Find(target) is CartState cart)
         {
             return AreAllies(cart.Side, issuer) ? OrderRejection.FriendlyTarget
@@ -110,7 +115,7 @@ public sealed partial class Match
     /// <summary>One tick of a raider that has nothing in its hands yet.</summary>
     private void TickRaid(UnitState unit, StealingState theft)
     {
-        if (!TryFindRaided(unit, theft.Building, out bool isThere, out bool isInReach))
+        if (!TryFindRaided(unit, theft.Building, out bool isThere, out bool isInReach) || (isInReach && isThere && IsRobberyKeptByPort(unit, theft.Building)))
         {
             EndStealing(unit, theft);
             return;
@@ -158,6 +163,15 @@ public sealed partial class Match
 
             unit.Mover.Stop(this);
             NoteRobbery(theft.Building);
+            if (_fleet?.Find(theft.Building) is Carts.CartState robbed)
+            {
+                NoteHarmOnRoad(unit.Side, robbed.Side);
+            }
+            else if (_buildingsById.TryGetValue(theft.Building, out BuildingState? post) && Definitions.GetBuilding(post.Definition).Shelf != null)
+            {
+                NoteHarmOnRoad(unit.Side, post.Side);
+            }
+
             theft.Phase = StealingPhase.Robbing;
             theft.Seconds = 0f;
         }
@@ -225,6 +239,9 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True when nobody robs <paramref name="target"/> now, for a port. A crate in its circle is still for whoever comes first.</summary>
+    private bool IsRobberyKeptByPort(UnitState unit, EntityId target) => IsKeptByPort(unit.Id, target) && !TryGetPile(target, out _);
+
     private bool TryKeepGoingTo(UnitState unit, EntityId target)
     {
         if (_buildingsById.TryGetValue(target, out BuildingState? building))
@@ -287,6 +304,7 @@ public sealed partial class Match
                 victim = cart.Side;
                 taken = load with { Amount = SimMath.Min(record.Amount, load.Amount) };
                 NoteLostOnTheWay(cart, taken.Value.Amount, unit.Side);
+                NoteDeedBy(unit.Side, cart.Side, DeedKind.LoseLoadToRobbers, what: cart.Id.Value);
                 _stores?.Shorten(cart.Id, taken.Value.Amount);
                 cart.SetLoad(load.Good, load.Amount - taken.Value.Amount);
                 _tickEvents.Add(new GoodsStolen(_tick, cart.Side, cart.Position, cart.Id, load.Good, taken.Value.Amount));
@@ -295,7 +313,7 @@ public sealed partial class Match
         else if (_buildingsById.TryGetValue(target, out BuildingState? building))
         {
             victim = building.Side;
-            taken = _stores?.Rob(target, record.Amount);
+            taken = _stores?.Rob(target, ArmfulAt(building, unit.Side, record.Amount));
             if (taken is GoodAmount stolen)
             {
                 _tickEvents.Add(new GoodsStolen(_tick, victim, building.Position, target, stolen.Good, stolen.Amount));
@@ -440,7 +458,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _units)
         {
-            if (unit is { IsAlive: true, Stealing: { Phase: StealingPhase.Robbing } theft } && fleet.Find(theft.Building) is CartState robbed)
+            if (unit is { IsAlive: true, Stealing: { Phase: StealingPhase.Robbing or StealingPhase.Taking } theft } && fleet.Find(theft.Building) is CartState robbed)
             {
                 robbed.IsHeldUp = true;
             }

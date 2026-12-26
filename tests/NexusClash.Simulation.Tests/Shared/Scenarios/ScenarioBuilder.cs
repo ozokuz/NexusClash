@@ -28,6 +28,7 @@ internal sealed class ScenarioBuilder
     private readonly List<Func<IOrderSource>> _drivers = new();
     private MapSettings _mapSettings;
     private MatchDefinitions? _definitions;
+    private Func<MatchDefinitions, MatchDefinitions>? _change;
     private DefinitionId? _mode;
     private DefinitionId? _world;
     private DefinitionId? _firstEvent;
@@ -67,6 +68,13 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder OnFlatGround(int width, int depth)
     {
         _flatGround = (width, depth);
+        return this;
+    }
+
+    /// <summary>Changes the definitions the match would otherwise be played by.</summary>
+    public ScenarioBuilder WithChangedDefinitions(Func<MatchDefinitions, MatchDefinitions> change)
+    {
+        _change = change;
         return this;
     }
 
@@ -210,6 +218,7 @@ internal sealed class ScenarioBuilder
             definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode, world);
         }
 
+        definitions = _change?.Invoke(definitions) ?? definitions;
         GeneratedMap? map = _flatGround != null ? null : TestMaps.Generate(mapSettings, Seed, mapRules).Map
             ?? throw new InvalidOperationException($"Seed {Seed} made no {Format} Map.");
         MatchStartSettings settings = new(Format, Seed)

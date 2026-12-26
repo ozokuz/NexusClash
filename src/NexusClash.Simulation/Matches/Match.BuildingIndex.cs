@@ -27,7 +27,7 @@ public sealed partial class Match
         if (!_overDeposits.TryGetValue(deposit.Id, out List<BuildingState>? over))
         {
             System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
-            over = _buildings.FindAll(building => PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint));
+            over = _buildings.FindAll(building => building.IsSolid && PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint));
             _overDeposits.Add(deposit.Id, over);
         }
 

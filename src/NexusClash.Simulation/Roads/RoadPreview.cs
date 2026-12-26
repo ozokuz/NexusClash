@@ -36,19 +36,22 @@ public static class RoadPreview
             return new RoadOffer([], [], OrderRejection.InvalidOrder);
         }
 
+        settings = settings.Without(view.GoneRocks);
         FactionRecord faction = definitions.GetFaction(own.Faction);
         byte[] codes = roads.WithPlansOf(side);
-        IEnumerable<NavFootprint> solids = view.Buildings.Select(building => new NavFootprint(building.Position, building.Footprint, PassWidth: definitions.GetBuilding(building.Definition).Gate?.PassWidth ?? 0f))
+        IEnumerable<NavFootprint> solids = view.Buildings.Where(building => !Match.IsRoof(definitions.GetBuilding(building.Definition))).Select(building => new NavFootprint(building.Position, building.Footprint, PassWidth: definitions.GetBuilding(building.Definition).Gate?.PassWidth ?? 0f))
             .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, settings.DepositFootprint)))
             .Concat(RoadGround.ObstaclesOf(settings.Map));
         VisibilityState least = faction.Roads is { LaysAtOnce: true } ? VisibilityState.Visible : VisibilityState.Explored;
-        RoadGround ground = new(BuildGrid.For(settings), cells, settings.Map?.Terrain, solids, codes, cell => view.Fog is not TeamFog fog || fog.Cells[cell] >= least);
+        var grid = BuildGrid.For(settings);
+        RoadGround ground = new(grid, cells, settings.Map?.Terrain, solids, codes, cell => view.Fog is not TeamFog fog || fog.Cells[cell] >= least);
         List<DraftCell> draft = ground.Draft(kind, line);
         OrderRejection refusal = RoadGround.RefusalOf(draft);
         (int paid, GoodAmounts cost) = RoadPrices.Choose(rules, faction, kind, draft, cell => new RoadCell(codes[cell]), GoodsToPay(view, side).Covers);
-        if (!definitions.RightsOf(own.Faction, settings.Mode).Of(BuildRights.IdOf(kind), own.Progress).IsAllowed)
+        BuildRights rights = definitions.RightsOf(own.Faction, settings.Mode);
+        if (rights.Of(BuildRights.IdOf(kind), draft.Count > 0 ? view.ProgressAt(own, rights, grid.CellCenter(draft[0].Cell % grid.CellsX, draft[0].Cell / grid.CellsX)) : own.Progress) is { IsAllowed: false } locked)
         {
-            return new RoadOffer(draft, cost, OrderRejection.NeedsTier);
+            return new RoadOffer(draft, cost, OrderRejections.Of(locked));
         }
 
         return new RoadOffer(draft, cost, refusal != OrderRejection.None ? refusal : paid == 0 ? OrderRejection.NotAffordable : OrderRejection.None);

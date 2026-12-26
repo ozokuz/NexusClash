@@ -8,6 +8,9 @@ public static class HaulingText
 {
     public const string InNoCircle = "In no Depot's circle: nobody hauls for it";
 
+    /// <summary>For a post with a shelf that nothing it could be filled from is close to.</summary>
+    public const string TooFarForShelf = "Too far from any HQ, Depot or Waystation: nobody would fill it";
+
     /// <summary>Why nobody hauls for a building whose HQ or Depot is called <paramref name="depot"/>; empty while somebody does.</summary>
     public static string Of(HaulingView? hauling, string depot) => hauling?.State switch
     {
@@ -15,6 +18,7 @@ public static class HaulingText
         HaulingState.NoHaulersWanted => $"Nobody hauls for it: the {depot} has 0 haulers",
         HaulingState.NoIdleWorkers => $"Nobody hauls for it: no Worker near the {depot} is idle",
         HaulingState.NoRoad => $"Nobody hauls for it: no road joins it to the {depot}",
+        HaulingState.Shares => $"Shares all that is in the {depot}: nothing is carried",
         HaulingState.NoWayThere => "Haulers find no way to it",
         _ => string.Empty,
     };

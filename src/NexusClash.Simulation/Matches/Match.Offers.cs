@@ -72,6 +72,11 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
+        if (terms.IsPromise && LearnedEffect<PromiseGoods>(from) == null)
+        {
+            return OrderRejection.NeedsTechnology;
+        }
+
         if (IsOutOfPlay(terms.To) || book.Of(terms.To, from).IsMuted)
         {
             return OrderRejection.TakesNoOffers;
@@ -135,6 +140,7 @@ public sealed partial class Match
 
         TakePromises(from, card.Terms);
         BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
+        NoteAgreed(from, side);
         EndOffer(book, card, OfferEnd.Accepted);
         return OrderRejection.None;
     }
@@ -192,10 +198,15 @@ public sealed partial class Match
 
     private bool IsTradePartner(SideId side, SideId other) => side != other && other != SideId.Neutral && Contains(_sides, other) && !IsBranch(other);
 
-    /// <summary>True for an offer that says something the rules know: one Good on each side at most, and no Good for itself; places on one side at most, and those only once.</summary>
+    /// <summary>True for an offer that says something the rules know: one Good on each side at most, and no Good for itself; places on one side at most, and those only once. A promise is one Good for more than one piece of another, once.</summary>
     private bool IsProperOffer(OffersRecord rules, SideId from, OfferTerms terms)
     {
         if (!IsTradePartner(from, terms.To) || terms.Times < 1 || terms.Times > rules.MostTimes || !Enum.IsDefined(terms.Risk) || terms.Gives.Count + terms.Asks.Count == 0)
+        {
+            return false;
+        }
+
+        if (terms.IsPromise && (terms.Times != 1 || _weather == null || terms.Gives.Count != 1 || terms.Asks.Count != 1 || OfferTerms.GoodOf(terms.Gives) == null || OfferTerms.GoodOf(terms.Asks) is not { Amount: > 1 }))
         {
             return false;
         }
@@ -263,14 +274,31 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        if (book.Deals.FindAll(deal => deal.End == null && deal.Has(side)).Count >= rules.MostDeals)
+        if (book.Deals.FindAll(deal => deal.End == null && (deal.IsAtPort ? deal.Driver == side : deal.Has(side))).Count >= rules.MostDeals)
         {
             return OrderRejection.TooManyDeals;
         }
 
-        if (OfferTerms.GoodOf(own) is GoodAmount due && Goods.Available(side, GoodsContext.SideWide, due.Good) < due.Amount)
+        if (terms.IsPromise && IsStormOn)
+        {
+            return OrderRejection.OnlyInTheCalm;
+        }
+
+        if (terms.IsPromise && Distrusts(terms.To, from))
+        {
+            return OrderRejection.WordIsBroken;
+        }
+
+        // What somebody promises it needn't have yet, and who pays for it only the first part.
+        if (OfferTerms.GoodOf(own) is GoodAmount due && !(terms.IsPromise && side == from)
+            && Goods.Available(side, GoodsContext.SideWide, due.Good) < (terms.IsPromise ? AdvanceOf(from, due) : due.Amount))
         {
             return OrderRejection.LacksOffered;
+        }
+
+        if (PortFor(from, terms) != null)
+        {
+            return HasCart(side) ? OrderRejection.None : OrderRejection.HasNoCart;
         }
 
         if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place))
@@ -297,7 +325,7 @@ public sealed partial class Match
         System.Numerics.Vector3 start = HqPlaceOf(driver);
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            if (at.Side != host || (forTrade ? at.Counter == null : at.Depot == null) || !IsOpenForGoods(at.Building))
+            if (at.Side != host || (forTrade ? at.Counter == null : at.Depot == null) || !IsOpenForDeals(at.Building))
             {
                 continue;
             }
@@ -336,7 +364,7 @@ public sealed partial class Match
     {
         foreach (BuildingStores at in _stores?.Buildings ?? [])
         {
-            if (at.Side == side && at.Counter != null && IsOpenForGoods(at.Building))
+            if (at.Side == side && at.Counter != null && IsOpenForDeals(at.Building))
             {
                 return true;
             }

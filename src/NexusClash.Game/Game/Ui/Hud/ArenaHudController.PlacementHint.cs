@@ -16,7 +16,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPlacementHint()
     {
-        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood, _offerCard })
+        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
         {
             panel.ItemRectChanged += PlaceUnderStockpileBar;
             panel.VisibilityChanged += PlaceUnderStockpileBar;
@@ -57,6 +57,12 @@ public sealed partial class ArenaHudController
         {
             _offerCard.OffsetTop = _offerCard.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
             belowHint += _offerCard.Size.Y + HintGap;
+        }
+
+        if (_assemblyCard.Visible)
+        {
+            _assemblyCard.OffsetTop = _assemblyCard.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
+            belowHint += _assemblyCard.Size.Y + HintGap;
         }
 
         PlaceTrade();

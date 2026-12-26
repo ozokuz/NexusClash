@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/storm_rain.tscn" id="rain"]
 [ext_resource type="Material" path="res://Game/World/Roads/omen_puddles.tres" id="puddles"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -178,7 +179,7 @@ DisplayName = "Rain"
 Description = "Wears down everyone in the open who isn't in the lee. Dirt roads turn to mud, where Carts go at half speed; Paved roads don't."
 HarmPerMinute = 40
 WetDescription = "Those who want a dry place take more harm from it, and stand still for a few seconds now and then."
-WetHarmPerMinute = 20
+WetHarmPerMinute = 10
 ShortSeconds = 3
 ShortEverySeconds = 15
 MudRoad = 1
@@ -199,6 +200,8 @@ StrikeReach = 12.0
 StrikeLoneRadius = 8.0
 StrikeBuildingHarm = 60
 StrikeDepositHarm = 50
+FireReach = 4.0
+FirePercent = 25
 
 [sub_resource type="Resource" id="omen_look"]
 script = ExtResource("look")
@@ -224,6 +227,42 @@ StepPercent = 10
 MostPercent = 150
 Hazards = Array[Resource]([SubResource("rain"), SubResource("lightning")])
 
+[sub_resource type="Resource" id="strange_scar"]
+script = ExtResource("strange")
+Kind = 1
+DisplayName = "Lightning scar"
+Description = "Lightning struck here, and the ground still hums."
+Samples = 4
+Most = 2
+Spacing = 12.0
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
 [resource]
 script = ExtResource("1")
 Id = "forest_world"
@@ -235,4 +274,5 @@ Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combine
 Shocks = [ExtResource("wet_week")]
 Storm = SubResource("storm")
 Covers = [SubResource("lee")]
+StrangePlaces = [SubResource("strange_scar"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far")]
 Look = ExtResource("3")

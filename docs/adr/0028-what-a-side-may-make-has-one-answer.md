@@ -16,3 +16,4 @@ What a **Side** may build or make depended on its **Faction** alone. With **Tier
 
 - An id opened by no Tier is open from the first one. A building left out of the lists by mistake is therefore available too early, not missing.
 - A mode without Tiers has one `BuildRights` that knows only the Faction, so Short Combat and Short Economy play as before.
+- The answer can depend on the place: around a colony (Daughter Colony, #193) its own Tier counts, and one technology more. A caller that knows where something starts passes the place; one that asks for the Side as a whole, such as the build bar, gets what is open anywhere.

@@ -77,12 +77,12 @@ public sealed class ShippedEnvironmentTests
                 new MatchStartSettings(c.Format, map.Seed) { Mode = c.Mode, Environment = c.World.Id, Map = map, FogOfWar = false },
                 _shipped.ReachableBy([], c.World.RawResources.Select(raw => raw.Good), c.Mode), new DotRecastPathfinder(map.Terrain));
             TestMatches.SetGoods(match, SideId.Cyan, GoodAmounts.Create([.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 5000))]));
-            // Two buildings may work the same Deposit, so none is placed for good.
+            // Two buildings may work the same Deposit, so none is placed for good. A pit goes only where a Deposit is used up, and none is yet.
             (DefinitionId Building, Vector3 At)[] sites =
             [
                 .. from deposit in match.Deposits
                    from recipe in match.Definitions.Recipes
-                   where recipe.OnDeposit == deposit.Good && match.FactionOf(SideId.Cyan).CanPlace(recipe.Factory)
+                   where recipe.OnDeposit == deposit.Good && match.Definitions.GetBuilding(recipe.Factory).KnowHow?.Pit == null && match.FactionOf(SideId.Cyan).CanPlace(recipe.Factory)
                    select (recipe.Factory, deposit.Position),
             ];
             foreach ((DefinitionId building, Vector3 at) in sites)

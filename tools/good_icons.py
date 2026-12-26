@@ -494,6 +494,46 @@ def maintenance_kits() -> list[Shape]:
     return s
 
 
+def paper() -> list[Shape]:
+    sheet, ink = hex_color("#f3e6c4"), hex_color("#8a7a58")
+    s: list[Shape] = [
+        polygon(hex_color("#cdb98a"), 4.6, 1.6, 17.6, 1.6, 17.6, 18.8, 4.6, 18.8),
+        polygon(sheet, 2.6, 0.8, 15.6, 0.8, 15.6, 17.4, 2.6, 17.4),
+    ]
+    for y, end in ((4.2, 13.4), (6.8, 12.0), (9.4, 13.4)):
+        s += line(ink, 1.1, 4.8, y, end, y)
+    s.append(polygon(hex_color("#a8323e"), 10.4, 14.0, 12.4, 14.0, 13.6, 19.6, 11.6, 18.2))
+    s.append(Ellipse(10.8, 13.4, 2.7, 2.7, hex_color("#d8505c")))
+    return s
+
+
+def sample() -> list[Shape]:
+    glass, wood = hex_color("#bfe9ee"), hex_color("#8a5a34")
+    return [
+        Ellipse(10.0, 8.6, 7.2, 7.8, glass),
+        RoundRect(2.8, 8.6, 14.4, 7.0, 0.0, glass),
+        polygon(hex_color("#3aa893"), 6.4, 15.6, 7.6, 7.6, 10.6, 4.4, 13.0, 8.8, 13.8, 15.6),
+        polygon(hex_color("#8ff0d8"), 7.6, 7.6, 10.6, 4.4, 9.8, 15.6, 6.4, 15.6),
+        RoundRect(1.2, 15.4, 17.6, 3.6, 1.0, wood),
+        Ellipse(10.0, 1.2, 1.3, 1.2, wood),
+    ]
+
+
+def stormweed() -> list[Shape]:
+    # Dark blades with a pod that glows, under a drop of rain.
+    dark, light, pod = hex_color("#3d3566"), hex_color("#7d6fc4"), hex_color("#c9f06a")
+    s: list[Shape] = []
+    for tip, foot in ((2.4, 8.4), (17.6, 11.6), (6.2, 9.2), (14.0, 10.8)):
+        color = dark if tip in (2.4, 17.6) else light
+        top = 9.4 if tip in (2.4, 17.6) else 4.6
+        s.append(polygon(color, tip, top, foot + 1.7, 14.0, foot + 0.9, 19.2, foot - 0.9, 19.2))
+    s += line(light, 1.4, 10.0, 19.0, 10.0, 7.6)
+    s += [Ellipse(10.0, 6.4, 3.0, 3.6, pod), Ellipse(9.2, 5.2, 1.0, 1.3, hex_color("#f3ffd0"))]
+    s.append(Ellipse(4.6, 13.4, 1.7, 2.0, pod))
+    s.append(Ellipse(15.6, 13.8, 1.7, 2.0, pod))
+    return s
+
+
 GOOD_SHAPES: dict[str, Callable[[], list[Shape]]] = {
     good.__name__: good
     for good in (
@@ -533,5 +573,8 @@ GOOD_SHAPES: dict[str, Callable[[], list[Shape]]] = {
         fizz,
         jewels,
         maintenance_kits,
+        paper,
+        sample,
+        stormweed,
     )
 }

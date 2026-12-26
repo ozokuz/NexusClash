@@ -5,12 +5,17 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/RoadGate/road_gate.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/GateDefinition.cs" id="gatedefinition"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="know"]
 
 [sub_resource type="Resource" id="gate"]
 script = ExtResource("gatedefinition")
 PassWidth = 1.5
 CartSeconds = 3.0
 ClearRoom = 0.5
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("know")
+PostPlaces = 4
 
 [resource]
 script = ExtResource("1")
@@ -27,5 +32,6 @@ BuildGroup = 5
 Places = 1
 SharedCrew = ExtResource("crew")
 Gate = SubResource("gate")
+KnowHow = SubResource("know_how")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

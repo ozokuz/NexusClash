@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>What <paramref name="side"/> has learned, in the order it did.</summary>
-    internal ValueList<DefinitionId> LearnedBy(SideId side) => _long is { Learned.Count: > 0 } ? [.. _long.Learned.Where(each => each.Side == side).Select(each => each.Idea)] : [];
+    internal ValueList<DefinitionId> TaughtTo(SideId side) => _long is { Learned.Count: > 0 } ? [.. _long.Learned.Where(each => each.Side == side).Select(each => each.Idea)] : [];
 
     IReadOnlyList<DefinitionId> IEventHost.IdeasToLearn
     {

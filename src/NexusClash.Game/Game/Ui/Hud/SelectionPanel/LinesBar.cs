@@ -49,15 +49,16 @@ public sealed partial class LinesBar : VBoxContainer
     /// <summary>Shows the Carts of <paramref name="building"/> when it is one the player <paramref name="controls"/>; hides without anything to say.</summary>
     public void Refresh(BuildingView building, MatchController? match, bool controls)
     {
-        if (!controls || match is not { LastView.Carts: CartsView carts } || building.Detail is not BuildingDetail detail || (detail.Haulers == null && detail.CartYard == null))
+        if (!controls || match is not { LastView.Carts: CartsView carts } || building.Detail is not BuildingDetail detail || (building.StoreFor(StoreRole.Depot) == null && detail.CartYard == null))
         {
             Clear();
             return;
         }
 
         (_building, _match) = (building, match);
-        UiKit.SetActive(_depot, detail.Haulers != null);
-        if (detail.Haulers != null)
+        bool isDepot = building.StoreFor(StoreRole.Depot) != null;
+        UiKit.SetActive(_depot, isDepot);
+        if (isDepot)
         {
             LineView[] lines = [.. carts.Lines.Where(line => line.Side == building.Side && (line.From == building.Id || line.To == building.Id))];
             float cycle = match.Config.Carts?.CycleSeconds ?? 0f;

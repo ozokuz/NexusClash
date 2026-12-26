@@ -43,6 +43,7 @@ internal static class StageScenarios
         new("SmallCartColony", 60f, () => CartColony.Small(DefaultSeed)),
         new("JammedCartColony", 120f, () => CartColony.Jammed(DefaultSeed)),
         new("Town", 60f, () => RunningColony.Town(LargeLongMatch.Forest)),
+        new("LargeResearchMatch", 60f, () => LargeLongMatch.Declare(MatchFormat.FreeForAllFour, DefaultSeed, new LargeLongMatchSize { HasPower = true, HasResearch = true })),
     ];
 
     /// <summary>

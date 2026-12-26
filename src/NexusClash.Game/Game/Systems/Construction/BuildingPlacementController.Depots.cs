@@ -45,17 +45,24 @@ public sealed partial class BuildingPlacementController
         }
 
         _drawnCircle = (view, at);
-        DepotForecast forecast = new(view, side, rules.DepotReach);
-        if (definitions.GetBuilding(_activeBuildingType).DepotRoom > 0)
+        DepotForecast forecast = new(view, side, rules.DepotReach, definitions.SharesWithin);
+        float shares = definitions.SharesWithin(_activeBuildingType);
+        if (definitions.GetBuilding(_activeBuildingType).Shelf is ShelfRecord shelf)
         {
-            IReadOnlyList<BuildingView> served = forecast.ServedFrom(at.ToNumerics());
+            IReadOnlyList<BuildingView> supplied = forecast.SuppliedFrom(at.ToNumerics(), shelf);
+            HaulingText = forecast.WouldFill(at.ToNumerics(), shelf) ? Ui.Hud.SelectionPanel.HaulingText.Serves(supplied.Count) : Ui.Hud.SelectionPanel.HaulingText.TooFarForShelf;
+            DrawCircle(at, shelf.Reach, [.. supplied.Select(building => building.Position.ToGodot())]);
+        }
+        else if (definitions.GetBuilding(_activeBuildingType).DepotRoom > 0)
+        {
+            IReadOnlyList<BuildingView> served = forecast.ServedFrom(at.ToNumerics(), shares);
             HaulingText = Ui.Hud.SelectionPanel.HaulingText.Serves(served.Count);
-            DrawCircle(at, [.. served.Select(building => building.Position.ToGodot())]);
+            DrawCircle(at, shares > 0f ? shares : rules.DepotReach, [.. served.Select(building => building.Position.ToGodot())]);
         }
         else if (forecast.Serving(at.ToNumerics()) is BuildingView depot)
         {
             HaulingText = string.Empty;
-            DrawCircle(depot.Position.ToGodot(), [at]);
+            DrawCircle(depot.Position.ToGodot(), definitions.SharesWithin(depot.Definition) is > 0f and float reach ? reach : rules.DepotReach, [at]);
         }
         else
         {
@@ -66,10 +73,10 @@ public sealed partial class BuildingPlacementController
             }
         }
 
-        void DrawCircle(Vector3 middle, IReadOnlyList<Vector3> ends)
+        void DrawCircle(Vector3 middle, float reach, IReadOnlyList<Vector3> ends)
         {
             _depotCircle ??= World.Depots.DepotCircle.Create(_previewObject);
-            _depotCircle.Show(middle, rules.DepotReach, ends, match.Map?.Terrain);
+            _depotCircle.Show(middle, reach, ends, match.Map?.Terrain);
         }
     }
 

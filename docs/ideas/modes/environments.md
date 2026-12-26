@@ -269,7 +269,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the light goes flat, and puddles show where water will stand.
 - **Protects:** a roof, the lee of trees, and Paved roads.
 - **Who enjoys it:** Tempestari, farmers, and anyone being chased by carts.
-- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; whoever it catches is hurt, walks slowly and has to rest in a bed. Robots lose more in the rain than others, and stand still for three seconds in every fifteen. Buildings don't short-circuit, though the text above says so: a machine that stops for three seconds now and then would look broken, with nothing to see or to do about it that a lee doesn't already do for Lightning. A living Side feels rain through its people, its Carts and its roads. Carts without cover wait out the Storm; in the lee they go on, up to its edge. Mud lies in the lee too, as the wind turns before it dries, so only Paved roads help against it. In the Omen puddles form on Dirt roads, leaves blow in the wind and the light goes flat.
+- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; whoever it catches is hurt, walks slowly and has to rest in a bed. Robots lose a quarter more in the rain than others, and stand still for three seconds in every fifteen. Buildings don't short-circuit, though the text above says so: a machine that stops for three seconds now and then would look broken, with nothing to see or to do about it that a lee doesn't already do for Lightning. A living Side feels rain through its people, its Carts and its roads. Carts without cover wait out the Storm; in the lee they go on, up to its edge. Mud lies in the lee too, as the wind turns before it dries, so only Paved roads help against it. In the Omen puddles form on Dirt roads, leaves blow in the wind and the light goes flat.
 
 ### Lightning
 
@@ -279,7 +279,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the targets of the first three strikes crackle a little.
 - **Protects:** something taller and cheaper nearby. A bare pole is the best lightning rod, and a lone tree is the second best.
 - **Who enjoys it:** Tempestari, whose Lightning Rods collect Charge from it, and everybody with an old tree next to a rival's Generator.
-- **As built:** a strike every four seconds comes down somewhere on the Map and looks for metal within twelve metres, then for trees. Something taller within eight metres takes it instead. A Pylon or a Generator that was hit is out of order until it has all its HP again. A tree loses half of its Yield and does not set others on fire. A building in the lee isn't struck, except a Lightning Rod, which still draws what is meant for lower things. Young trees aren't tall enough to be struck. The Lightning Rod is a building of its own for 2 Planks and 1 Metal: it takes no harm and needs nobody.
+- **As built:** a strike every four seconds comes down somewhere on the Map and looks for metal within twelve metres, then for trees. Something taller within eight metres takes it instead. A Pylon or a Generator that was hit is out of order until it has all its HP again. A tree loses half of its Yield, and in one case of four the fire goes over to each grown tree within four metres, which loses as much, and on from there. So a wood that you thin out burns less than a dense one. A building in the lee isn't struck, except a Lightning Rod, which still draws what is meant for lower things. Young trees aren't tall enough to be struck. The Lightning Rod is a building of its own for 2 Planks and 1 Metal: it takes no harm and needs nobody.
 
 ### Flood
 
@@ -385,7 +385,7 @@ Each world has one or two special Deposits that change your plan when you find t
 ![Standing and fallen stone tree trunks with crystal in the middle](art/environments/petrified_grove.webp)
 
 - **Found on:** Mineral Planet and The Restless Dunes.
-- **Gives:** Petrified Wood, cut into Planks at a third of the usual speed.
+- **Gives:** Petrified Wood, cut into Planks more slowly than Wood, and with a quarter lost.
 - **The catch:** every trunk has a little Crystal at its heart. Split it for the Crystal and the Planks are ruined. Early on you need Planks. Everyone splits them anyway.
 
 ### Keel Crystal

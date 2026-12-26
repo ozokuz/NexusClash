@@ -17,6 +17,9 @@
 [ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosions.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
+[ext_resource type="PackedScene" path="res://Game/World/Borders/borders.tscn" id="borders"]
+[ext_resource type="PackedScene" path="res://Game/World/Statecraft/ears.tscn" id="ears"]
+[ext_resource type="PackedScene" path="res://Game/World/Statecraft/ports.tscn" id="ports"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
 [ext_resource type="PackedScene" path="res://Game/World/MapEvents/event_places.tscn" id="event_places"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/glade_places.tscn" id="glade_places"]
@@ -24,9 +27,13 @@
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/broken_beams.tscn" id="broken_beams"]
+[ext_resource type="PackedScene" path="res://Game/World/Expeditions/strange_place_marks.tscn" id="strange_places"]
+[ext_resource type="PackedScene" path="res://Game/World/Expeditions/carried_buildings.tscn" id="carried_buildings"]
 [ext_resource type="PackedScene" path="res://Game/World/Landmarks/towers_in_fog.tscn" id="towers_in_fog"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/mood_signs.tscn" id="mood_signs"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
+[ext_resource type="PackedScene" path="res://Game/World/Links/link_views.tscn" id="links"]
+[ext_resource type="PackedScene" path="res://Game/World/Wounded/wounded_views.tscn" id="wounded"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 [ext_resource type="PackedScene" path="res://Game/World/Storm/storm_weather.tscn" id="storm"]
@@ -93,6 +100,15 @@ _matchController = NodePath("../MatchController")
 [node name="Piles" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("15")]
 _matchController = NodePath("../MatchController")
 
+[node name="Borders" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("borders")]
+_matchController = NodePath("../MatchController")
+
+[node name="Ears" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("ears")]
+_matchController = NodePath("../MatchController")
+
+[node name="Ports" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("ports")]
+_matchController = NodePath("../MatchController")
+
 [node name="ClaimStakes" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("stakes")]
 _matchController = NodePath("../MatchController")
 
@@ -104,7 +120,25 @@ _matchController = NodePath("../MatchController")
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
+[node name="StrangePlaceMarks" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_playerInput", "_placement") instance=ExtResource("strange_places")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+_playerInput = NodePath("../HumanPlayerInput")
+_placement = NodePath("../BuildingPlacementController")
+
+[node name="CarriedBuildings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("carried_buildings")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
 [node name="Carts" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("carts")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="Wounded" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("wounded")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="Links" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("links")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 

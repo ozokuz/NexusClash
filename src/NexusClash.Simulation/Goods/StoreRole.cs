@@ -32,4 +32,7 @@ public enum StoreRole
 
     /// <summary>What lies at a Market Post for guests, and only their Carts take it: what they brought until it changes hands, and what they got for it.</summary>
     Guests = 10,
+
+    /// <summary>The shelf of a post by the road: some of a few Goods its player chose, until somebody carries them on or takes them.</summary>
+    Shelf = 11,
 }

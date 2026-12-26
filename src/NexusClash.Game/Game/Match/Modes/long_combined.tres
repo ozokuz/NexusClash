@@ -12,12 +12,14 @@
 [ext_resource type="Script" path="res://Game/Match/RoadTearUpDefinition.cs" id="road_tool"]
 [ext_resource type="Script" path="res://Game/Match/CartsDefinition.cs" id="carts"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_dirt.png" id="picture_dirt"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_track.png" id="picture_track"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_paved.png" id="picture_paved"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_rail_bed.png" id="picture_rail_bed"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_tear_up.png" id="picture_tear_up"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/cart_line.png" id="picture_line"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/right_of_way.png" id="picture_sign"]
 [ext_resource type="Script" path="res://Game/Match/CartToolDefinition.cs" id="cart_tool"]
+[ext_resource type="Script" path="res://Game/Match/ConvoyDefinition.cs" id="convoy_script"]
 [ext_resource type="Script" path="res://Game/Match/PowerDefinition.cs" id="power"]
 [ext_resource type="Script" path="res://Game/Match/WeatherDefinition.cs" id="weather"]
 [ext_resource type="Script" path="res://Game/Match/TiersDefinition.cs" id="tiers"]
@@ -29,6 +31,7 @@
 [ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
 [ext_resource type="Script" path="res://Game/Match/PeopleDefinition.cs" id="people"]
 [ext_resource type="Resource" path="res://Game/Match/Modes/living_mood.tres" id="living_mood"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/long_research.tres" id="long_research"]
 [ext_resource type="Script" path="res://Game/Match/HomeUpgradeDefinition.cs" id="home_upgrade"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/outpost.tscn" id="look_outpost"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/outpost.png" id="picture_outpost"]
@@ -140,7 +143,7 @@ ForageReach = 40.0
 LowFoodSeconds = 180
 WorkersWithoutMeal = 1
 FreshFood = Dictionary[String, int]({"bread": 1})
-RawFood = Dictionary[String, int]({"berries": 2, "meat": 2})
+RawFood = Dictionary[String, int]({"berries": 2, "meat": 2, "stormweed": 1})
 OpeningFood = Dictionary[String, int]({"rations": 40})
 HomeUpgrades = Array[Resource]([SubResource("upper_floor"), SubResource("stove")])
 Mood = ExtResource("living_mood")
@@ -208,13 +211,13 @@ NormalBatches = 5
 HoardBatches = 15
 StationBatch = 10
 TurretBatch = 4
-HqRoom = 400
+HqRoom = 800
 WasteShare = 0.5
 RoomPerGood = 40
 ToLiveByPercent = 50
 DepotReach = 12.0
 HandLoad = 4
-MaxHaulers = 6
+MaxHaulers = 8
 HqHaulers = 2
 DepotHaulers = 2
 HaulerLookSeconds = 0.5
@@ -277,6 +280,15 @@ DigSeconds = 3.0
 FootSpeed = 1.0
 CartSpeed = 3.0
 
+[sub_resource type="Resource" id="track"]
+script = ExtResource("road_kind")
+DisplayName = "Track"
+Description = "There at once and for nothing, but Carts only walk on it, and a Storm holds them there until the ground is dry. It grows over when nobody uses it for {LastsSeconds:0} seconds."
+Picture = ExtResource("picture_track")
+LastsSeconds = 120.0
+FootSpeed = 1.0
+CartSpeed = 0.5
+
 [sub_resource type="Resource" id="tear_up"]
 script = ExtResource("road_tool")
 DisplayName = "Tear up"
@@ -288,6 +300,7 @@ script = ExtResource("roads")
 Dirt = SubResource("dirt")
 Paved = SubResource("paved")
 RailBed = SubResource("rail_bed")
+Track = SubResource("track")
 TearUp = SubResource("tear_up")
 Crossing = SubResource("pay_crossing")
 TearUpSeconds = 1.0
@@ -307,6 +320,13 @@ script = ExtResource("cart_tool")
 DisplayName = "Right of way"
 Description = "A sign at a crossing: Carts along its arrow go first, and the others give way for a while. Click again to turn it, and once more to take it down."
 Picture = ExtResource("picture_sign")
+
+[sub_resource type="Resource" id="convoy"]
+script = ExtResource("convoy_script")
+MaxCarts = 6
+Departures = PackedInt32Array(60, 120, 180)
+RoadSpeed = 1.5
+EscortReach = 4.0
 
 [sub_resource type="Resource" id="carts"]
 script = ExtResource("carts")
@@ -339,6 +359,7 @@ BreakSpread = 0.5
 GiveWayHalfCells = 6
 NewestWaitShare = 0.4
 JamSeconds = 10.0
+Convoy = SubResource("convoy")
 LineTool = SubResource("line_tool")
 SignTool = SubResource("sign_tool")
 
@@ -378,10 +399,25 @@ script = ExtResource("build_page")
 Title = "Logistics"
 Groups = PackedInt32Array(5)
 
+[sub_resource type="Resource" id="page_supply"]
+script = ExtResource("build_page")
+Title = "Supply"
+Groups = PackedInt32Array(8)
+
 [sub_resource type="Resource" id="page_power"]
 script = ExtResource("build_page")
 Title = "Power"
 Groups = PackedInt32Array(6)
+
+[sub_resource type="Resource" id="page_research"]
+script = ExtResource("build_page")
+Title = "Research"
+Groups = PackedInt32Array(7)
+
+[sub_resource type="Resource" id="page_weather"]
+script = ExtResource("build_page")
+Title = "Weather"
+Groups = PackedInt32Array(9)
 
 [sub_resource type="Resource" id="outpost_need_beds"]
 script = ExtResource("tier_need")
@@ -425,21 +461,21 @@ Look = ExtResource("look_settlement")
 UnitCap = 40
 Bill = Array[Resource]([SubResource("settlement_pay_1"), SubResource("settlement_pay_2"), SubResource("settlement_pay_3")])
 Needs = Array[Resource]([SubResource("settlement_need_storms")])
-Opens = PackedStringArray("cart_yard", "road_paved", "generator", "pylon", "accumulator", "brickworks", "glassworks", "farm", "boar_pen", "bakery", "apothecary", "weaver", "still", "fizz_works", "hothouse", "commons", "upper_floor", "stove", "infirmary", "service_bay", "market_post")
+Opens = PackedStringArray("cart_yard", "road_paved", "generator", "pylon", "accumulator", "brickworks", "glassworks", "farm", "boar_pen", "bakery", "apothecary", "weaver", "still", "fizz_works", "hothouse", "commons", "upper_floor", "stove", "infirmary", "service_bay", "market_post", "great_study_hall", "observatory")
 OpensHqs = true
 OpensHeroHomes = true
 
 [sub_resource type="Resource" id="town_pay_1"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"bricks": 60})
+Choices = Dictionary[String, int]({"bricks": 40})
 
 [sub_resource type="Resource" id="town_pay_2"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"glass": 30})
+Choices = Dictionary[String, int]({"glass": 20})
 
 [sub_resource type="Resource" id="town_pay_3"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"tools": 20})
+Choices = Dictionary[String, int]({"tools": 15})
 
 [sub_resource type="Resource" id="town_need_comforts"]
 script = ExtResource("tier_need")
@@ -459,20 +495,20 @@ Look = ExtResource("look_town")
 UnitCap = 60
 Bill = Array[Resource]([SubResource("town_pay_1"), SubResource("town_pay_2"), SubResource("town_pay_3")])
 Needs = Array[Resource]([SubResource("town_need_comforts"), SubResource("town_need_houses")])
-Opens = PackedStringArray("road_rail_bed", "generator_large", "pylon_high", "bigger", "cleaner", "parts_workshop", "steelworks", "engine_works", "instrument_maker", "weaver_clothes", "jeweller", "hothouse_fibre", "hothouse_herbs")
+Opens = PackedStringArray("road_rail_bed", "generator_large", "pylon_high", "bigger", "cleaner", "parts_workshop", "steelworks", "engine_works", "instrument_maker", "weaver_clothes", "jeweller", "hothouse_fibre", "hothouse_herbs", "testing_range", "archive_vault")
 IsSeenThroughFog = true
 
 [sub_resource type="Resource" id="capital_pay_1"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"steel": 20})
+Choices = Dictionary[String, int]({"steel": 15})
 
 [sub_resource type="Resource" id="capital_pay_2"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"engines": 4})
+Choices = Dictionary[String, int]({"engines": 3})
 
 [sub_resource type="Resource" id="capital_pay_3"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"clothes": 20, "instruments": 10})
+Choices = Dictionary[String, int]({"clothes": 12, "instruments": 6})
 
 [sub_resource type="Resource" id="capital_need_comforts"]
 script = ExtResource("tier_need")
@@ -505,6 +541,7 @@ CalmSeconds = 360
 OmenSeconds = 90
 StormSeconds = 150
 HqPlaces = 8
+FleePercent = 50
 StrikesShown = 3
 VaneMarkSeconds = 60
 VaneMarkRadius = 25.0
@@ -523,6 +560,7 @@ Roads = SubResource("roads")
 Carts = SubResource("carts")
 Power = SubResource("power")
 Tiers = SubResource("tiers")
+Research = ExtResource("long_research")
 Weather = SubResource("weather")
 OpeningWorkers = 8
 Workshops = SubResource("workshops")
@@ -536,6 +574,6 @@ OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "st
 RecipeSwitchSeconds = 20.0
 Glades = ExtResource("glades")
 Events = ExtResource("events")
-Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate", "air_post", "market_post", "camp", "trapper_house", "herd_pen", "steam_pipe", "spring_bathhouse")
-BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
+Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate", "air_post", "market_post", "camp", "trapper_house", "study_hall", "waystation", "common_store", "boiler_house", "great_wheel", "deep_pit", "storm_pole", "storm_basin", "lee_wall", "field_camp", "sounding_line", "border_stone", "observatory", "field_laboratory", "testing_range", "archive_vault", "powder_charge", "everburning_furnace", "cliff_hoist", "hoist_foot", "balloon_mast", "pipe_end", "herd_pen", "steam_pipe", "spring_bathhouse", "weather_engine", "great_dome", "stormweed_field", "assembly_table")
+BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_supply"), SubResource("page_power"), SubResource("page_research"), SubResource("page_weather")])
 DepositGrowth = SubResource("deposit_growth")

@@ -21,4 +21,13 @@ public enum BuildGroup
 
     /// <summary>What makes, carries and stores power.</summary>
     Power,
+
+    /// <summary>What a Side studies in, and what the technologies it learns let it build.</summary>
+    Research,
+
+    /// <summary>What brings Goods on where no road or line does.</summary>
+    Supply,
+
+    /// <summary>What keeps a Storm off, catches it or changes it.</summary>
+    Weather,
 }

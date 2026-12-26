@@ -21,14 +21,16 @@ public sealed partial class Match
         List<UnitState> workers =
         [
             .. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive
-                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
+                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null or { IsWounded: false, NeedsRemedy: false } } && !IsAwayForItself(unit)),
         ];
-        if (percent == 0 || workers.Count == 0)
+        if (percent == 0 || workers.Count < 2)
         {
             return;
         }
 
+        // The last one who can work now stays: somebody has to bring what the others ask for.
         EventRandom.Shuffle(workers);
+        workers.RemoveAt(SimMath.Max(0, workers.FindLastIndex(unit => unit is { Hurt: null, CanWork: true })));
         int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, workers.Count);
         foreach (UnitState unit in workers.Take(count))
         {
@@ -44,40 +46,7 @@ public sealed partial class Match
         _tickEvents.Add(new PeopleWalkedOut(_tick, side, HqPlaceOf(side), count, wish?.Good, mood.WishAmount));
     }
 
-    /// <summary><paramref name="unit"/> puts down what it does, comes out if it is in a crew, and remembers both.</summary>
-    private void WalkOut(UnitState unit)
-    {
-        if (unit.NeedTrip is { Crew.IsNone: false } trip)
-        {
-            EndNeedTrip(unit, trip); // It is out of its crew only to eat.
-        }
-
-        InterruptedWork work;
-        if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
-        {
-            // The building it lies in is not where it works.
-            work = hurt.Work ?? new InterruptedWork([]);
-            hurt.Work = null;
-            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
-            {
-                LeaveBuilding(unit, bed);
-            }
-        }
-        else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
-        {
-            work = new InterruptedWork([new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f))]);
-            LeaveBuilding(unit, building);
-        }
-        else
-        {
-            work = RememberWork(unit);
-        }
-
-        ClearOrders(unit);
-        unit.Queue.Clear();
-        unit.Mover.Stop(this);
-        unit.Protest = new ProtestState(work);
-    }
+    private void WalkOut(UnitState unit) => unit.Protest = new ProtestState(CallOut(unit));
 
     /// <summary>One tick of somebody who walked out: to the HQ, and after a while on to a Commons if there is one.</summary>
     private void TickProtest(UnitState unit, ProtestState protest)
@@ -158,8 +127,20 @@ public sealed partial class Match
 
         if (--mood.WishTicks <= 0)
         {
+            ForgetMissingHabit(side, mood);
             EndWalkout(side, mood);
             Leave(side, people);
+        }
+    }
+
+    /// <summary>Those who leave were the ones who couldn't do without a habit: the one they asked for, or else the first of those that are missing, which nobody asks for when it can't be had. Whoever stays no longer misses it.</summary>
+    private void ForgetMissingHabit(SideId side, SideMood mood)
+    {
+        int asked = mood.WishGood < 0 ? -1 : FactionOf(side).Mood!.ComfortOf(Definitions.Goods[mood.WishGood].Id);
+        ComfortState? missing = asked >= 0 && mood.Comforts[asked] is { IsHabit: true, IsHad: false } wished ? wished : mood.Comforts.FirstOrDefault(comfort => comfort is { IsHabit: true, IsHad: false });
+        if (missing != null)
+        {
+            missing.IsHabit = false;
         }
     }
 

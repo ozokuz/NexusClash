@@ -793,6 +793,110 @@ public enum OrderRejection : ushort
     /// <summary>One Side alone can give that answer.</summary>
     CannotBeShared = 767,
 
+    // Research.
+
+    /// <summary>The Side's tree has no such technology in this match.</summary>
+    UnknownTechnology = 700,
+
+    /// <summary>The Side knows it already.</summary>
+    TechnologyKnown = 701,
+
+    /// <summary>The Side needs to know another technology first.</summary>
+    NeedsOtherTechnology = 702,
+
+    /// <summary>Nobody can study in that building.</summary>
+    NotAStudyBuilding = 703,
+
+    /// <summary>It is in the queue already or being studied, isn't in it, or is at that place.</summary>
+    QueueUnchanged = 704,
+
+    /// <summary>A technology the Side doesn't know opens it.</summary>
+    NeedsTechnology = 705,
+
+    /// <summary>The Side has begun with the other way at the fork, or with one that closed what this needs. It never can.</summary>
+    OtherWayTaken = 706,
+
+    /// <summary>The Side means to go the other way at the fork: that one is in its queue.</summary>
+    OtherWayQueued = 707,
+
+    /// <summary>One crew can't serve both buildings: they are too far apart, one makes nothing, or only one takes people.</summary>
+    CannotShareCrew = 710,
+
+    /// <summary>Only a convoy can be escorted.</summary>
+    NotAConvoy = 711,
+
+    /// <summary>That building has no wheel to lock, or no pressure to set.</summary>
+    NothingToSet = 712,
+
+    /// <summary>The shelf holds as many Goods as it can.</summary>
+    ShelfFull = 713,
+
+    /// <summary>So many Carts can't drive as one convoy.</summary>
+    ConvoyTooLong = 714,
+
+    /// <summary>The Side has had its Rush Order in this Weather cycle.</summary>
+    AlreadyRushed = 715,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself.</summary>
+    NeedsUsedUpDeposit = 716,
+
+    /// <summary>Nothing there would turn it: it goes beside certain Deposits or above a Cliff.</summary>
+    NeedsDriveSpot = 717,
+
+    /// <summary>It can be changed only in the Calm.</summary>
+    OnlyInTheCalm = 718,
+
+    /// <summary>Nobody gets out of a building with a cellar before the Storm is over.</summary>
+    HatchShut = 719,
+
+    /// <summary>Nobody digs under a building that people neither go into nor keep things in.</summary>
+    CannotHaveCellar = 720,
+
+    /// <summary>There is a cellar under it already, or people dig one.</summary>
+    HasCellar = 721,
+
+    /// <summary>Nothing has been caught there that anybody could take out.</summary>
+    NothingCaught = 722,
+
+    /// <summary>The crew hasn't heard anything there, or it is dug open already.</summary>
+    NothingBuried = 723,
+
+    /// <summary>A building stands on it.</summary>
+    BuiltOver = 724,
+
+    /// <summary>The Side has broken more deals with the other than it kept, so that one pays nothing in advance.</summary>
+    WordIsBroken = 725,
+
+    /// <summary>The Side neither knows that technology nor has notes on it in that building.</summary>
+    NothingToCopy = 726,
+
+    /// <summary>It goes only on High ground, on a Map that has some.</summary>
+    NeedsHighGround = 727,
+
+    /// <summary>That building has no dome.</summary>
+    HasNoDome = 728,
+
+    /// <summary>Nothing of that is tested there.</summary>
+    NotTestedThere = 729,
+
+    /// <summary>That building can't be packed and carried.</summary>
+    NotALaboratory = 730,
+
+    /// <summary>A Field Laboratory is carried by two, and they aren't in it.</summary>
+    NeedsWholeCrew = 731,
+
+    /// <summary>A charge goes only beside a rock that it can blow up; a ridge or a Cliff is too large for it.</summary>
+    NeedsRock = 733,
+
+    /// <summary>A master makes Goods of other Goods: nothing else can be named the Master's.</summary>
+    NoMastersPlace = 734,
+
+    /// <summary>A hoist goes only where its front is at the edge of a Cliff, over free level ground for its foot.</summary>
+    NeedsCliff = 735,
+
+    /// <summary>Nothing could go between the two: they are too far apart or no ends of one kind. The end of a pipe goes only right beside a building that holds Goods.</summary>
+    CannotJoin = 736,
+
     /// <summary>The gate of the Glade is shut already.</summary>
     GateIsShut = 770,
 
@@ -819,4 +923,37 @@ public enum OrderRejection : ushort
 
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
+
+    /// <summary>The Side has pulled a lever for this Storm.</summary>
+    LeverPulled = 737,
+
+    /// <summary>Somebody has held this Storm back, which works once.</summary>
+    HeldBackAlready = 738,
+
+    /// <summary>The Storm is on, and nobody can change it any more.</summary>
+    StormIsOn = 739,
+
+    /// <summary>The building needs all its power for that and doesn't get it.</summary>
+    LacksPower = 740,
+
+    /// <summary>Nothing lies, works or studies there that an ear could tell of, or it isn't a rival's.</summary>
+    NothingToHear = 741,
+
+    /// <summary>The Side pays for as many ears as it can have.</summary>
+    TooManyEars = 742,
+
+    /// <summary>It is in the circle of a port, where nobody does harm.</summary>
+    InFreePort = 743,
+
+    /// <summary>Nobody votes on anything now, or no vote can be called: another is open, or the Storm is on.</summary>
+    NoVoteNow = 744,
+
+    /// <summary>A colony needs a second finished HQ, and a Side has one colony at a time.</summary>
+    NeedsSecondHq = 745,
+
+    /// <summary>Enemy fighters stand in the circle of that Market Post, or somebody has just hit it.</summary>
+    FightersAtPort = 747,
+
+    /// <summary>Nobody can drive that Cart away: it is broken.</summary>
+    CannotTakeCart = 746,
 }

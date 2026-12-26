@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Goods;
 /// holds it counts what somebody has reserved: Goods that will be fetched, and room for Goods that are on their way. Only
 /// <see cref="LocalStores"/> changes it.
 /// </summary>
-internal sealed class GoodsStore(StoreRole role, int goodCount)
+internal sealed class GoodsStore(StoreRole role, int goodCount, int firstPaper)
 {
     private readonly int[] _held = new int[goodCount];
     private readonly int[] _leaving = new int[goodCount];
@@ -103,13 +103,46 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     public void Walk(IStateWalker walker)
     {
         walker.Walk(ref _room);
-        for (int good = 0; good < _held.Length; good++)
+        for (int good = 0; good < firstPaper; good++)
         {
-            walker.Walk(ref _held[good]);
-            walker.Walk(ref _leaving[good]);
-            walker.Walk(ref _coming[good]);
-            walker.Walk(ref _limits[good]);
+            Walk(walker, good);
         }
+
+        if (firstPaper < goodCount)
+        {
+            WalkPapers(walker);
+        }
+    }
+
+    private void Walk(IStateWalker walker, int good)
+    {
+        walker.Walk(ref _held[good]);
+        walker.Walk(ref _leaving[good]);
+        walker.Walk(ref _coming[good]);
+        walker.Walk(ref _limits[good]);
+    }
+
+    /// <summary>There are many papers and hardly any in one store, so only those that lie, are awaited or fit here are part of the state.</summary>
+    private void WalkPapers(IStateWalker walker)
+    {
+        int count = 0;
+        for (int good = firstPaper; good < goodCount; good++)
+        {
+            count += HasTo(good) ? 1 : 0;
+        }
+
+        walker.Walk(ref count);
+        for (int good = firstPaper - 1; count > 0; count--)
+        {
+            while (!walker.IsReading && !HasTo(++good))
+            {
+            }
+
+            walker.Walk(ref good);
+            Walk(walker, good);
+        }
+
+        bool HasTo(int good) => _held[good] != 0 || _coming[good] != 0 || _leaving[good] != 0 || _limits[good] != 0;
     }
 
     private static GoodAmounts Listed(DefinitionId[] goods, int[] amounts)

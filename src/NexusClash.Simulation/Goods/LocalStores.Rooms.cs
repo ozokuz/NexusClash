@@ -20,7 +20,7 @@ public sealed partial class LocalStores
         bool[] comes = ComesTo(circle, lines);
         int kinds = 0;
         int others = 0;
-        for (int good = 0; good < comes.Length; good++)
+        for (int good = 0; good < Ledger.InPlay; good++)
         {
             kinds += comes[good] ? 1 : 0;
             others += comes[good] ? 0 : hub.Held(good) + hub.Coming(good);
@@ -28,13 +28,13 @@ public sealed partial class LocalStores
 
         int each = kinds == 0 ? 0 : SimMath.Min(Rules.RoomPerGood, SimMath.Max(0, hub.Room - others) / kinds);
         int kept = 0;
-        for (int good = 0; good < comes.Length; good++)
+        for (int good = 0; good < Ledger.InPlay; good++)
         {
             kept += Lacking(good);
         }
 
         int[] rooms = new int[comes.Length];
-        for (int good = 0; good < comes.Length; good++)
+        for (int good = 0; good < Ledger.InPlay; good++)
         {
             int unclaimed = hub.FreeRoom - (kept - Lacking(good));
             rooms[good] = SimMath.Min(hub.RoomFor(good), SimMath.Max(Lacking(good), unclaimed));
@@ -71,7 +71,7 @@ public sealed partial class LocalStores
         bool[] comes = new bool[_goods.Length];
         foreach (BuildingStores at in circle.Served)
         {
-            for (int good = 0; at.OutTray != null && good < comes.Length; good++)
+            for (int good = 0; at.OutTray != null && good < Ledger.InPlay; good++)
             {
                 comes[good] |= at.OutTray.LimitOf(good) > 0;
             }
@@ -80,7 +80,7 @@ public sealed partial class LocalStores
         // Whoever gathers for a Station in no circle walks to the nearest Depot, wherever that is.
         foreach (BuildingStores at in _buildings)
         {
-            for (int good = 0; at is { IsStation: true, OutTray: not null } && at.Side == circle.Depot.Side && CircleOf(at.Building) == null && good < comes.Length; good++)
+            for (int good = 0; at is { IsStation: true, OutTray: not null } && at.Side == circle.Depot.Side && CircleOf(at.Building) == null && good < Ledger.InPlay; good++)
             {
                 comes[good] |= at.OutTray.LimitOf(good) > 0;
             }

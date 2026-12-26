@@ -143,7 +143,7 @@ public sealed partial class BuildingPlacementController
     {
         HashSet<DefinitionId> taken = [.. (view.Carts?.Lines ?? []).Where(line => line.From == start.Id && line.To == to).Select(line => line.Good)];
         GoodAmounts held = start.StoreFor(StoreRole.Depot)?.Held ?? [];
-        IReadOnlyList<DefinitionId> goods = match.Config.Goods.All;
+        IReadOnlyList<DefinitionId> goods = match.Config.Goods.ButPapers;
         return goods.Where(good => !taken.Contains(good)).OrderByDescending(good => held[good]).FirstOrDefault(goods[0]);
     }
 

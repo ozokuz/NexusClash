@@ -51,6 +51,7 @@ public static partial class MatchViewCodec
         writer.Write(unit.IsSheltering);
         WriteOptional(writer, unit.HurtSeconds);
         writer.Write(unit.IsGuest);
+        WriteOptionalDefinition(writer, unit.WaitsFor);
     }
 
     private static InsideUnitView ReadInside(PacketReader reader) => new(
@@ -67,6 +68,7 @@ public static partial class MatchViewCodec
         ReadOptionalFloat(reader))
     {
         IsGuest = reader.ReadBool(),
+        WaitsFor = ReadOptionalDefinition(reader),
     };
 
     private static InteriorView? ReadInterior(PacketReader reader)

@@ -70,9 +70,9 @@ public sealed partial class Match
                     return OrderRejection.UnitNotProducedHere;
                 }
 
-                if (!MayMake(building.Side, unit).IsAllowed)
+                if (MayMake(building.Side, unit, place: building.Position) is { IsAllowed: false } locked)
                 {
-                    return OrderRejection.NeedsTier;
+                    return OrderRejections.Of(locked);
                 }
 
                 if (building.ProductionBuilding!.Waiting.Count >= Definitions.Rules.MaxWaitingUnits)
@@ -99,10 +99,15 @@ public sealed partial class Match
     /// </summary>
     public OrderRejection CheckRemoval(SideId issuer, MatchOrderKind kind, EntityId building)
     {
-        OrderRejection rejection = ValidateOwnBuilding(issuer, building, out BuildingState? state);
+        OrderRejection rejection = ValidateOwnBuilding(issuer, CraneOf(building), out BuildingState? state);
         if (rejection != OrderRejection.None)
         {
             return rejection;
+        }
+
+        if (kind != MatchOrderKind.CancelDeconstruct && IsHatchShut(state!) && CountInside(building) > 0)
+        {
+            return OrderRejection.HatchShut;
         }
 
         return kind switch
@@ -116,7 +121,7 @@ public sealed partial class Match
 
     private OrderOutcome SubmitRemoval(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        EntityId id = order.Target;
+        EntityId id = CraneOf(order.Target);
         OrderRejection rejection = CheckRemoval(issuer, order.Kind, id);
         if (rejection != OrderRejection.None)
         {
