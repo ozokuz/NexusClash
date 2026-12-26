@@ -26,7 +26,8 @@ modes.short_economy.BusinessBot.Characters.shark.AttackFromSeconds=600.
 
 `--patents ID,...` plays each of those matches again for each Patent and Seat, with that Side given
 the Patent when the first auction would be, and says how much more it was worth with it
-(patent_matches.py). Bots make no use of a Patent that asks its owner to choose something.
+(patent_matches.py). There are no auctions in these matches, so nobody has any other Patent. Bots
+make no use of Folding Walls.
 
 Every match is written to build/balance/<name>.jsonl. `--report FILE...` prints such files again, so
 matches played in parts, or on two machines, make one table.

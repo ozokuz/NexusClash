@@ -69,7 +69,7 @@ SOUNDS = {
         ),
     ),
     # Three sneaking steps down, the last one off key.
-    "trick": Sound(
+    "scheme": Sound(
         0.9,
         0.65,
         (

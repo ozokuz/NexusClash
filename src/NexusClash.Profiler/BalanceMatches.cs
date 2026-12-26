@@ -34,11 +34,11 @@ internal static class BalanceMatches
     /// <summary>
     /// A match to play: its Map seed, the Faction in each Seat, and the numbers to change for it (<see cref="DefinitionOverrides"/>). In a
     /// <paramref name="Mode"/> that is won on the Market it is played by <see cref="BusinessMatches"/>, with the Bots' <paramref name="Characters"/> in Seat order,
-    /// and the Side in <paramref name="PatentSeat"/> may be given a <paramref name="Patent"/>.
+    /// and the Side in <paramref name="PatentSeat"/> may be given a <paramref name="Patent"/>. With <paramref name="NoAuctions"/> nobody gets any other.
     /// </summary>
     internal sealed record Job(
         string Variant, int Seed, string[] Factions, string[] Set, string? Mode = null, string? Environment = null, bool Teams = false, string[]? Characters = null, bool Trace = false,
-        string? Patent = null, int PatentSeat = 0)
+        string? Patent = null, int PatentSeat = 0, bool NoAuctions = false)
     {
         public MatchFormat Format => Factions.Length switch
         {
@@ -120,9 +120,19 @@ internal static class BalanceMatches
             [.. job.Factions.Select(faction => new DefinitionId(faction))],
             ownGround: true,
             environment: job.Environment is string place ? new DefinitionId(place) : null,
-            catalogue: DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set),
+            catalogue: job.NoAuctions ? WithoutAuctions(CatalogueOf(job)) : CatalogueOf(job),
             mode: job.Mode is string id ? new DefinitionId(id) : null);
     }
+
+    /// <summary>The shipped numbers with those <paramref name="job"/> changes.</summary>
+    internal static MatchDefinitions CatalogueOf(Job job) => DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set);
+
+    /// <summary>The Auction House still has its Patents, but the first thing it sells comes long after the end.</summary>
+    private static MatchDefinitions WithoutAuctions(MatchDefinitions definitions) => definitions.With(modes:
+    [
+        .. definitions.Modes.Select(mode => mode.Economy is { Patents: PatentsRecord patents } economy
+            ? mode with { Economy = economy with { Patents = patents with { Lots = [new LotRecord((MaxMinutes + 1) * 60, LotKind.Claim)] } } } : mode),
+    ]);
 
     /// <summary>What one Side did, counted while its match runs.</summary>
     private sealed class Tally

@@ -22,9 +22,6 @@ internal static class BusinessMatches
 {
     private const int TicksPerMinute = 60 * TickRate.TicksPerSecond;
 
-    /// <summary>When a job's Patent is given: when the first auction is. Bots don't bid, so nobody else has any.</summary>
-    private const int PatentTick = 5 * TicksPerMinute;
-
     /// <summary>One Side of a match that ended. <paramref name="Worths"/> and <paramref name="Workers"/> have a number for each minute.</summary>
     /// <param name="Holdings">How many Shares of each Seat it holds.</param>
     /// <param name="Dividends">What it owed rivals for the Shares they hold at each settlement, in Credits: a part of what it sold, so more sales cost more.</param>
@@ -39,9 +36,10 @@ internal static class BusinessMatches
     }
 
     /// <param name="Moved">For each Good, how many a trade put on its Shelf and how many one took off, near enough.</param>
+    /// <param name="PatentMinute">When a job's Patent is given, or would be: when the first auction is without <see cref="BalanceMatches.Job.NoAuctions"/>.</param>
     internal sealed record Result(
         string Variant, int Seed, string Mode, bool Teams, int? WinningSeat, long Seconds, string End, float BuyoutSeconds, Dictionary<string, int[]> Moved, double BotMicroseconds, SideReport[] Sides,
-        string? Patent, int PatentSeat)
+        string? Patent, int PatentSeat, int PatentMinute)
     {
         public DealingsTally.Decision? Decision { get; init; }
     }
@@ -49,6 +47,7 @@ internal static class BusinessMatches
     public static Result Play(BalanceMatches.Job job)
     {
         Match match = BalanceMatches.CreateMatch(job);
+        int patentSeconds = BalanceMatches.CatalogueOf(job).ModeOrDefault(new DefinitionId(job.Mode!)).Economy?.Patents?.Lots[0].AtSeconds ?? 0;
         MatchFormat format = job.Format;
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Tally[] tallies = [.. sides.Select(side => new Tally(side))];
@@ -60,7 +59,7 @@ internal static class BusinessMatches
         long last = (match.ClosingBellTick ?? 60 * TicksPerMinute) + TicksPerMinute;
         while (match.Tick < last && !match.Outcome.IsOver)
         {
-            if (match.Tick == PatentTick && job.Patent is { } patent)
+            if (match.Tick == patentSeconds * TickRate.TicksPerSecond && job.Patent is { } patent)
             {
                 match.GivePatent(new DefinitionId(patent), sides[job.PatentSeat]);
             }
@@ -89,7 +88,7 @@ internal static class BusinessMatches
         float firstBuyout = match.Buyouts.Count > 0 ? (float)TickRate.SecondsOf(match.Buyouts[0].Tick) : -1f;
         return new Result(
             job.Variant, job.Seed, job.Mode!, job.Teams, winner, match.Tick / TickRate.TicksPerSecond, outcome.EndReason.ToString(), firstBuyout, moved,
-            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat)
+            bots.Seconds * 1e6 / match.Tick / sides.Length, [.. tallies.Select((tally, seat) => tally.Report(match, sides, job.Characters?[seat]) with { Dealings = dealings.Report(match, seat) })], job.Patent, job.PatentSeat, patentSeconds / 60)
         {
             Decision = dealings.Decide(match),
         };
