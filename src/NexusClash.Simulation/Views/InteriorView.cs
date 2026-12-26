@@ -29,7 +29,8 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
             inside.Add(new InsideUnitView(
                 unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
                 unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f,
-                TickRate.SecondsOf(unit.TicksToRest)));
+                TickRate.SecondsOf(unit.TicksToRest),
+                match.IsHungry(unit)));
         }
 
         return new InteriorView(places, building.IsClosedToUnits, [.. inside], crew != null ? match.WorkSpeedOf(building) : null);
@@ -38,6 +39,6 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
 
 /// <summary>
 /// A Unit inside a building, which no <see cref="MatchView.Units"/> lists: what it is, its HP, and while it
-/// Retrains the <see cref="Job"/> it takes, how far it is (0 to 1) and the seconds left. After a long shift it owes <see cref="RestSeconds"/> of rest.
+/// Retrains the <see cref="Job"/> it takes, how far it is (0 to 1) and the seconds left. After a long shift it owes <see cref="RestSeconds"/> of rest; a hungry one works slower.
 /// </summary>
-public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f);
+public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f, bool IsHungry = false);

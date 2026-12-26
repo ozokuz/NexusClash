@@ -52,6 +52,7 @@ public static partial class MatchViewCodec
 
         writer.Write(detail.HasFirstCall);
         WriteCartYard(writer, detail.CartYard);
+        WriteHome(writer, detail.Home);
         WriteStandstill(writer, detail.Standstill);
     }
 
@@ -84,6 +85,7 @@ public static partial class MatchViewCodec
         Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
         HasFirstCall = reader.ReadBool(),
         CartYard = ReadCartYard(reader),
+        Home = ReadHome(reader),
         Standstill = ReadStandstill(reader),
     };
 }

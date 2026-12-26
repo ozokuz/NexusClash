@@ -428,6 +428,11 @@ public static partial class Observer
             return atPost;
         }
 
+        if (unit.Meal is MealTrip meal)
+        {
+            return new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
+        }
+
         if (match.RoadWorkOf(unit.Id) != null)
         {
             return new UnitActivity(UnitActivityKind.WorkingOnRoad);

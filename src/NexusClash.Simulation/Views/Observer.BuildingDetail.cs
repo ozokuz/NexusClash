@@ -86,12 +86,13 @@ public static partial class Observer
             match.RetrainDiscountOf(building),
             NeighbourhoodOf(match, building))
         {
-            TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null } trays ? trays.Size : null,
+            TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null, Bill: null, Larder: null } trays ? trays.Size : null,
             Haulers = HaulersOf(match, building.Id),
             Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
             HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
             Workshop = WorkshopOf(match, building),
             CartYard = CartYardOf(match, building),
+            Home = building.Side != SideId.Neutral && match.Definitions.CanUpgradeHome(building.Definition, match.Mode) ? new HomeView(match.HousingOf(building), building.Works.Planned) : null,
             Standstill = StandstillOf(match, building, ownGoods),
         };
     }

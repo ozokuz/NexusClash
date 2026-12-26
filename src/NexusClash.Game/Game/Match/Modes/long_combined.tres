@@ -26,8 +26,6 @@
 [ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
 [ext_resource type="Script" path="res://Game/Match/PeopleDefinition.cs" id="people"]
 [ext_resource type="Script" path="res://Game/Match/HomeUpgradeDefinition.cs" id="home_upgrade"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_upper_floor.tscn" id="look_upper_floor"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_stove.tscn" id="look_stove"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/outpost.tscn" id="look_outpost"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/settlement.tscn" id="look_settlement"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/town.tscn" id="look_town"]
@@ -68,7 +66,6 @@ Description = "Room for {Housing} more people on the same ground."
 Cost = Dictionary[String, int]({"planks": 20})
 Seconds = 30
 Housing = 4
-Look = ExtResource("look_upper_floor")
 
 [sub_resource type="Resource" id="stove"]
 script = ExtResource("home_upgrade")
@@ -78,7 +75,6 @@ Description = "Warm in every Storm: {ShelterPlaces} people can stay at home then
 Cost = Dictionary[String, int]({"stone": 10, "metal": 5})
 Seconds = 30
 ShelterPlaces = 4
-Look = ExtResource("look_stove")
 
 [sub_resource type="Resource" id="people"]
 script = ExtResource("people")

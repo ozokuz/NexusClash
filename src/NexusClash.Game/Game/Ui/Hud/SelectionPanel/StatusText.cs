@@ -63,6 +63,8 @@ public static class StatusText
             UnitActivityKind.CarryingStolenGoods => cargo == null ? "Carrying stolen Goods home" : subject != null ? $"Carrying stolen {cargo} to {subject}" : $"Carrying stolen {cargo}: nowhere to bring it",
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             UnitActivityKind.Resting => "Rests after a long shift",
+            UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
+            UnitActivityKind.Eating => "Having a meal",
             _ => "Idle",
         };
     }
@@ -146,6 +148,7 @@ public static class StatusText
             (UnitConditionFlags.Drumming, "Drumming"),
             (UnitConditionFlags.OnGuard, "On guard: turns the next hit away"),
             (UnitConditionFlags.CarriesStolenGoods, "Carries stolen Goods"),
+            (UnitConditionFlags.Hungry, "Hungry: works slower until it eats"),
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
@@ -252,7 +255,8 @@ public static class StatusText
         }
 
         string unit = MatchConfig.DisplayNameOf(arrivals.Unit, config);
-        string next = arrivals.IsAtUnitCap
+        string next = arrivals.LacksFood ? $"No food, so no new {unit} comes"
+            : arrivals.IsAtUnitCap
             ? $"Unit cap reached, next {unit} waits"
             : $"Next {unit} in {Mathf.CeilToInt(arrivals.RemainingSeconds)}s";
         return room.Length > 0 ? $"{room}  •  {next}" : next;

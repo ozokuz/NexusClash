@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 117;
+    public const int Current = 118;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -115,5 +115,6 @@ public static class SimulationVersion
         "115: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
         "116: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
         "117: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
+        "118: a Match mode may have people who eat one meal at a time from HQs, Depots and Granaries, work slower and stay away without, and whose homes can be upgraded once; Tiers count beds, meals and upgraded homes (#179)",
     ];
 }

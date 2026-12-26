@@ -29,9 +29,6 @@ public sealed partial class HomeUpgradeDefinition : Resource
     /// <summary>How many of those who live there stay inside in a Storm.</summary>
     [Export] public int ShelterPlaces { get; set; }
 
-    /// <summary>What is added to the home, at its middle.</summary>
-    [Export] public PackedScene? Look { get; set; }
-
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
 

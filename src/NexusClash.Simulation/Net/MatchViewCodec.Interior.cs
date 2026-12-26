@@ -40,6 +40,7 @@ public static partial class MatchViewCodec
             writer.Write(unit.Progress);
             writer.Write(unit.RemainingSeconds);
             writer.Write(unit.RestSeconds);
+            writer.Write(unit.IsHungry);
         }
     }
 
@@ -64,7 +65,8 @@ public static partial class MatchViewCodec
                 ReadOptionalDefinition(reader),
                 reader.ReadSingle(),
                 reader.ReadSingle(),
-                reader.ReadSingle());
+                reader.ReadSingle(),
+                reader.ReadBool());
         }
 
         return new InteriorView(places, closed, [.. units], crewSpeed);

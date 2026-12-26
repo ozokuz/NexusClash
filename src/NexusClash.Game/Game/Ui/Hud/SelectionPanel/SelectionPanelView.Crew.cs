@@ -47,6 +47,8 @@ public sealed partial class SelectionPanelView
         }
 
         string text = $"Crew {interior.Units.Count}/{interior.Places}, speed {Mathf.RoundToInt(speed * 100f)}%";
+        int hungry = interior.Units.Count(unit => unit.IsHungry);
+        text = hungry > 0 ? $"{text}\n{hungry} hungry, {(hungry == 1 ? "who works" : "who work")} slower" : text;
         UiKit.SetText(_crewText, interior.IsClosed ? $"{text}\n{ClosedText()}" : text);
         EntityId[] crew = [.. interior.Units.Select(unit => unit.Id)];
         if (!crew.SequenceEqual(_shownCrew))

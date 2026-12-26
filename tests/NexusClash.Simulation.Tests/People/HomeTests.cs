@@ -4,6 +4,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
@@ -33,6 +34,9 @@ public class HomeTests
         int before = match.UnitCapOf(SideId.Cyan);
 
         Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.UpgradeHome(SideId.Cyan, house, UpgradeKind.UpperFloor)));
+        MatchView own = Observer.Observe(match, Viewer.Of(SideId.Cyan)) with { Fog = null };
+        Assert.Equal(UpgradeKind.UpperFloor, own.Buildings.Single(building => building.Id == house).Detail!.Home!.Planned);
+        Assert.Equal(own, MatchSnapshot.Decode(MatchSnapshot.Encode(own, [])).View);
         Assert.True(TestMatches.RunUntil(match, () => match.UnitCapOf(SideId.Cyan) > before, 120f));
 
         Assert.Equal(before + match.Mode.People!.HomeUpgradeOf(UpgradeKind.UpperFloor)!.Housing, match.UnitCapOf(SideId.Cyan));

@@ -1,4 +1,6 @@
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
 
@@ -19,4 +21,16 @@ public static partial class MatchViewCodec
 
     private static FoodState? ReadFood(PacketReader reader) =>
         reader.ReadBool() ? new FoodState(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null;
+
+    private static void WriteHome(PacketWriter writer, HomeView? home)
+    {
+        writer.Write(home != null);
+        if (home != null)
+        {
+            writer.Write(home.Housing);
+            writer.Write((byte)home.Planned);
+        }
+    }
+
+    private static HomeView? ReadHome(PacketReader reader) => reader.ReadBool() ? new HomeView(reader.ReadInt32(), reader.ReadEnum<UpgradeKind>()) : null;
 }
