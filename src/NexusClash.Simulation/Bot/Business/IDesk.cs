@@ -87,6 +87,6 @@ internal interface IDesk
 
     bool Does(MatchOrder order);
 
-    /// <summary>Sends a Worker to stand at <paramref name="place"/> for a while; false when nobody can go.</summary>
+    /// <summary>Sends a Worker to stand at <paramref name="place"/> for a while, or to look and turn back for 0 seconds; false when nobody can go.</summary>
     bool SendReader(Vector3 place, double seconds);
 }

@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Bot;
@@ -64,18 +65,24 @@ public sealed class SchemeDirectorTests
         Assert.True(match.HasOpenBooks(SideId.Cyan));
     }
 
-    /// <summary>Beside the HQ the rival could build it in. It sees the HQ all the same.</summary>
+    /// <summary>Beside the HQ, or if it stayed, the rival could build it in. It sees the HQ all the same.</summary>
     [Fact]
-    public void WhoLooksAtARivalsBaseStopsShortOfTheHq()
+    public void WhoLooksAtARivalsBaseStopsShortOfTheHqAndTurnsBackAtOnce()
     {
         (Match match, MatchRunner runner) = TestBots.Start(character => character with { SchemesFromSeconds = 0 }, bots: SideId.Cyan);
         Vector3 hq = match.Buildings.First(building => building.Side == SideId.Orange).Position;
         float nearest = float.PositiveInfinity;
-        for (int second = 0; second < 60; second++)
+        int halvesAtRest = 0;
+        for (int half = 0; half < 120; half++)
         {
-            runner.Run(TickRate.TicksPerSecond);
-            nearest = MathF.Min(nearest, match.Units.Where(unit => unit.Side == SideId.Cyan).Min(unit => Vector3.Distance(unit.Position, hq)));
+            runner.Run(TickRate.TicksPerSecond / 2);
+            UnitState visitor = match.Units.Where(unit => unit.Side == SideId.Cyan).MinBy(unit => Vector3.Distance(unit.Position, hq))!;
+            float away = Vector3.Distance(visitor.Position, hq);
+            nearest = MathF.Min(nearest, away);
+            halvesAtRest += away < 15f && !visitor.Mover.IsMoving ? 1 : 0;
         }
+
+        Assert.InRange(halvesAtRest, 0, 2);
 
         Assert.InRange(nearest, 5f, match.Definitions.GetUnit(TestMatches.Worker).SightRange);
     }
