@@ -73,7 +73,10 @@ public sealed partial class Building
         if (stores.Count > 0 || GoodsPallets != null)
         {
             GoodsPallets ??= GoodsPallets.Create(this);
-            GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            if (!GoodsPallets.IsShowing(stores))
+            {
+                GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            }
         }
     }
 

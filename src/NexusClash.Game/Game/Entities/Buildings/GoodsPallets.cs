@@ -58,10 +58,13 @@ public sealed partial class GoodsPallets : Node3D
         return pallets;
     }
 
+    /// <summary>True when <paramref name="stores"/> are what it drew last, so there is nothing to do.</summary>
+    public bool IsShowing(ValueList<StoreView> stores) => stores.Equals(_shown);
+
     /// <summary>Shows <paramref name="stores"/> in front of a building of <paramref name="footprint"/>. It does nothing while they stay the same.</summary>
     public void Show(ValueList<StoreView> stores, Vector2 footprint, MatchGoods goods)
     {
-        if (stores.Equals(_shown))
+        if (IsShowing(stores))
         {
             return;
         }
