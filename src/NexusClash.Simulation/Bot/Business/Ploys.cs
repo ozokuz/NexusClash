@@ -96,7 +96,7 @@ internal sealed class Ploys
                 {
                     if (own ? desk.View.Controlled.Contains(building.Side) : IsRivals(desk, building.Side))
                     {
-                        yield return new Ploy(scheme, building.IsUnderConstruction == true ? 0d : OnBuilding(desk, card, building, own), MatchOrder.PlayScheme(desk.Seat, card.Id, building.Id));
+                        yield return new Ploy(scheme, building.IsUnderConstruction == true || building.IsDeconstructing == true || (own && IsOn(desk, card, building.Id, null)) ? 0d : OnBuilding(desk, card, building, own), MatchOrder.PlayScheme(desk.Seat, card.Id, building.Id));
                     }
                 }
 
@@ -116,8 +116,12 @@ internal sealed class Ploys
                 }
 
                 break;
+            case CardTargetKind.AnySide when card.EffectOf<CloseShareTrade>() != null && FinalCallToStop(desk) is FinalCall call && desk.View.SideOf(call.Side)?.Shares is SideSharesView threatened:
+                // That puts it off for as long as a Share taken back would, at best.
+                yield return new Ploy(scheme, HarmOf(desk, call.Buyer) * BusinessWorld.ToDouble(threatened.Prices.Held), MatchOrder.PlaySchemeOnSide(desk.Seat, card.Id, call.Side));
+                break;
             case CardTargetKind.OwnSide or CardTargetKind.AnySide:
-                yield return new Ploy(scheme, OnItself(desk, card), MatchOrder.PlaySchemeOnSide(desk.Seat, card.Id, desk.Seat));
+                yield return new Ploy(scheme, IsOn(desk, card, EntityId.None, desk.Seat) ? 0d : OnItself(desk, card), MatchOrder.PlaySchemeOnSide(desk.Seat, card.Id, desk.Seat));
                 break;
             case CardTargetKind.RivalPlace when card.EffectOf<HoldPlace>() != null:
                 foreach (StakeView stake in desk.View.Land?.Stakes ?? [])
@@ -145,6 +149,20 @@ internal sealed class Ploys
 
                 break;
         }
+    }
+
+    /// <summary>A Final Call by which one rival buys another; null when none runs.</summary>
+    private static FinalCall? FinalCallToStop(IDesk desk)
+    {
+        foreach (FinalCall call in desk.View.Buyouts?.FinalCalls ?? [])
+        {
+            if (IsRivals(desk, call.Side) && IsRivals(desk, call.Buyer))
+            {
+                return call;
+            }
+        }
+
+        return null;
     }
 
     private double OnBuilding(IDesk desk, CardRecord card, BuildingView building, bool own)
@@ -343,6 +361,20 @@ internal sealed class Ploys
         }
 
         return all / desk.Economy.Schemes.Catalogue.Count;
+    }
+
+    /// <summary>True while the same card is already there: twice does no more.</summary>
+    private static bool IsOn(IDesk desk, CardRecord card, EntityId building, SideId? side)
+    {
+        foreach (CardView played in desk.View.Cards)
+        {
+            if (played.Card == card.Id && played.Target.Building == building && played.Target.Side == side)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsGuarded(IDesk desk, EntityId building)

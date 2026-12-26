@@ -39,15 +39,21 @@ internal sealed class Sight
     /// <summary>What <paramref name="building"/> earned a minute when it last worked as usual.</summary>
     public double EarningsAt(EntityId building) => _earned.GetValueOrDefault(building);
 
-    /// <summary>Writes down what the work in each building brings now, for those where nothing is wrong.</summary>
-    public void Count(WorkPlan now)
+    /// <summary>Writes down what the work in each building brings now, for those where nothing is wrong. It goes by the prices as they are: what the last piece from an empty Shelf would cost says nothing about a building.</summary>
+    public void Count(WorkPlan now, MarketOutlook outlook)
     {
         for (int i = 0; i < now.Jobs.Count; i++)
         {
             Job job = now.Jobs[i];
             if (SpeedOf(job.Building) == 1d)
             {
-                _earned[job.Building] = now.Hands[i] > 0 ? -now.GainOf(job, -now.Hands[i]) : 0d;
+                double each = -job.Freight;
+                foreach (Pace pace in job.Paces)
+                {
+                    each += pace.PerMinute * outlook.PriceAt(pace.Good, 0d);
+                }
+
+                _earned[job.Building] = SimMath.Max(0d, each * now.Hands[i]);
             }
         }
     }

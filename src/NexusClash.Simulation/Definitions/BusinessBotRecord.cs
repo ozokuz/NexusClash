@@ -255,6 +255,9 @@ public sealed record BusinessBotRecord
     /// <summary>How long a Bot holds a Scheme before it plays it for whatever it is worth, in seconds.</summary>
     public int SchemeHurrySeconds { get; init; }
 
+    /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
+    public int VisitSeconds { get; init; }
+
     /// <summary>What covering a building has to save, in thousandths of what it costs.</summary>
     public int CoverGainPerMille { get; init; }
 

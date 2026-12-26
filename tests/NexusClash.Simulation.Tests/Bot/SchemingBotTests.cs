@@ -98,6 +98,24 @@ public sealed class SchemingBotTests
         Assert.Empty(match.BackMarket.PocketOf(SideId.Cyan));
     }
 
+    /// <summary>With Shares of it that cheap, the rival who holds three would soon have six.</summary>
+    [Fact]
+    public void ABotOpensItsBooksToEndARumourThatHelpsABuyout()
+    {
+        (Match match, MatchRunner runner) = Start(bots: SideId.Cyan);
+        match.BooksOf(SideId.Orange)!.Receive(Credits.Of(100_000));
+        for (int share = 0; share < 3; share++)
+        {
+            TestMatches.RunUntil(match, () => match.ShareWaitOf(SideId.Orange, SideId.Cyan) == 0, 60);
+            Assert.Equal(OrderRejection.None, TestShares.Buy(match, SideId.Orange, SideId.Cyan));
+        }
+
+        Assert.Equal(OrderRejection.None, TestMarketSchemes.PlayOn(match, SideId.Orange, new("planted_rumour"), SideId.Cyan));
+        runner.Run(8 * TickRate.TicksPerSecond);
+
+        Assert.True(match.HasOpenBooks(SideId.Cyan));
+    }
+
     /// <summary>Its Wood stands still in the rain unless it is covered, and by then the Bot lives on Wood.</summary>
     [Fact]
     public void ABotCoversWhatAShockWouldStop()

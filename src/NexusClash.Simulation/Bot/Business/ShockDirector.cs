@@ -135,7 +135,7 @@ internal sealed class ShockDirector
             atStake += differs > 0d ? differs * (desk.SaleOf(good, desk.SpareOf(good)) + desk.CostOf(good, Stash.LotOf(desk, good, desk.Character.ShockCredits))) : 0d;
         }
 
-        if (atStake >= rules.ReadCredits * (double)desk.Rules.ReadForecastTimes && rules.ReadCredits <= desk.BasePurse
+        if (atStake >= rules.ReadCredits * (double)desk.Rules.ReadForecastTimes && rules.ReadCredits <= desk.QuickPurse
             && _reads.IsDue(hits, desk.Seconds, desk.Rules.AnswerLeastSeconds, desk.Rules.AnswerMostSeconds))
         {
             desk.Does(MatchOrder.ReadForecast(desk.Seat));
@@ -146,7 +146,7 @@ internal sealed class ShockDirector
     {
         foreach (BuildingView building in desk.View.Buildings)
         {
-            if (!desk.View.Controlled.Contains(building.Side) || !ShockSources.MayHit(shock, building, desk.Definitions) || Sight.IsCovered(desk, building.Id)
+            if (!desk.View.Controlled.Contains(building.Side) || building.Bigger?.IsClosed == true || building.IsDeconstructing == true || !ShockSources.MayHit(shock, building, desk.Definitions) || Sight.IsCovered(desk, building.Id)
                 || ShockSources.GoodOf(building, desk.Definitions) is not DefinitionId good)
             {
                 continue;
@@ -165,7 +165,7 @@ internal sealed class ShockDirector
                 }
             }
 
-            if (cheapest is not GoodAmount chosen || lost < least * desk.Rules.CoverGainPerMille / 1000d || least > desk.BasePurse
+            if (cheapest is not GoodAmount chosen || lost < least * desk.Rules.CoverGainPerMille / 1000d || least > desk.QuickPurse
                 || !_covers.IsDue((building.Id, hits), desk.Seconds, desk.Rules.AnswerLeastSeconds, desk.Rules.AnswerMostSeconds))
             {
                 continue;

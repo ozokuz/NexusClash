@@ -16,11 +16,15 @@ internal sealed class SchemeDirector
     private readonly Stash _stash;
     private readonly Ploys _ploys;
     private readonly Delays<EntityId> _answers;
+    private readonly Delays<long> _rumours;
     private readonly HashSet<EntityId> _answered = [];
     private readonly List<double> _bought = [];
     private readonly Dictionary<DefinitionId, double> _heldSince = [];
     private readonly Dictionary<MatchOrder, double> _refused = [];
+    private readonly HashSet<long> _sold = [];
+    private readonly Dictionary<SideId, double> _visited = [];
     private double _nextPlayAt;
+    private double _nextVisitAt;
 
     public SchemeDirector(MatchRandom random, Doubts doubts, Stash stash)
     {
@@ -29,6 +33,7 @@ internal sealed class SchemeDirector
         _stash = stash;
         _ploys = new Ploys(doubts);
         _answers = new Delays<EntityId>(random);
+        _rumours = new Delays<long>(random);
     }
 
     public void Tick(IDesk desk)
@@ -39,6 +44,8 @@ internal sealed class SchemeDirector
         }
 
         CountSold(desk);
+        AnswerRumour(desk);
+        LookAround(desk);
         Answer(desk, rules);
         Play(desk, rules, pocket);
         Buy(desk, rules, pocket);
@@ -65,7 +72,7 @@ internal sealed class SchemeDirector
             }
 
             double price = scheme.Credits * pocket.PricePerMille / 1000d;
-            if (price > desk.BasePurse * desk.Character.SchemePursePerMille / 1000d || _ploys.BestOf(desk, scheme, IsRefused(desk)) is not Ploy ploy)
+            if (price > desk.QuickPurse * desk.Character.SchemePursePerMille / 1000d || _ploys.BestOf(desk, scheme, IsRefused(desk)) is not Ploy ploy)
             {
                 continue;
             }
@@ -159,18 +166,52 @@ internal sealed class SchemeDirector
         return false;
     }
 
-    /// <summary>Counts the Schemes others bought lately: whoever bought one is not named, but the Bot knows what it bought itself.</summary>
+    /// <summary>Counts the Schemes others bought lately: whoever bought one is not named, but the Bot knows what it bought itself. It remembers longer than the ticker does.</summary>
     private void CountSold(IDesk desk)
     {
         double since = desk.Seconds - desk.Rules.SchemeMemorySeconds;
-        int sold = 0;
         foreach (TickerEntry entry in desk.View.Market?.Ticker ?? [])
         {
-            sold += entry is SchemeSold && TickRate.SecondsOf(entry.Tick) >= since ? 1 : 0;
+            if (entry is SchemeSold && TickRate.SecondsOf(entry.Tick) >= since)
+            {
+                _sold.Add(entry.Tick);
+            }
         }
 
+        _sold.RemoveWhere(tick => TickRate.SecondsOf(tick) < since);
         _bought.RemoveAll(at => at < since);
-        _ploys.AroundOthers = SimMath.Max(0, sold - _bought.Count);
+        _ploys.AroundOthers = SimMath.Max(0, _sold.Count - _bought.Count);
+    }
+
+    /// <summary>
+    /// Sends somebody past the HQ of a rival, as nobody can do anything to buildings they never found: the one the Bot buys out, or else the one nobody went to for longest.
+    /// </summary>
+    private void LookAround(IDesk desk)
+    {
+        if (desk.Rules.VisitSeconds <= 0 || desk.Character.MostSchemes <= 0 || desk.Seconds < SimMath.Max(_nextVisitAt, desk.Character.SchemesFromSeconds))
+        {
+            return;
+        }
+
+        BuildingView? goal = null;
+        double longest = double.PositiveInfinity;
+        foreach (SideView rival in Ploys.RivalsOf(desk))
+        {
+            foreach (BuildingView building in desk.View.Buildings)
+            {
+                double at = rival.Side == desk.Target ? double.NegativeInfinity : _visited.GetValueOrDefault(rival.Side, -1d);
+                if (building.Side == rival.Side && at < longest && desk.Definitions.GetBuilding(building.Definition).IsHq)
+                {
+                    (goal, longest) = (building, at);
+                }
+            }
+        }
+
+        _nextVisitAt = desk.Seconds + desk.Rules.VisitSeconds;
+        if (goal != null && desk.SendReader(goal.Position, 0d))
+        {
+            _visited[goal.Side] = desk.Seconds;
+        }
     }
 
     /// <summary>Does something about the cards that hurt it, each once, after a while and if it is worth it.</summary>
@@ -189,16 +230,30 @@ internal sealed class SchemeDirector
             {
                 desk.Does(MatchOrder.BuyOffScheme(side, card.Target.Building));
             }
-            else if (scheme.OpenBooksSeconds > 0 && card.Target.Side == desk.Seat && desk.View.SideOf(desk.Seat)?.Shares is SideSharesView shares && Ploys.MostHeldByRival(desk, shares) >= desk.Rules.ContestedShares)
-            {
-                desk.Does(MatchOrder.OpenBooks(desk.Seat));
-            }
             else if (scheme.Card.EffectOf<EndWhenRead>() is EndWhenRead reading)
             {
                 Read(desk, scheme, card, reading, left);
             }
 
             _answered.Add(card.Id);
+        }
+    }
+
+    /// <summary>Lets everybody read its Stockpile when its Shares are cheap because of what the ticker says, and a rival has so many that this helps a buyout. No card tells it of the rumour.</summary>
+    private void AnswerRumour(IDesk desk)
+    {
+        if (desk.View.SideOf(desk.Seat)?.Shares is not { PricePerMille: < 1000 } shares || Ploys.MostHeldByRival(desk, shares) < desk.Rules.ContestedShares)
+        {
+            return;
+        }
+
+        foreach (TickerEntry entry in desk.View.Market?.Ticker ?? [])
+        {
+            if (entry is SideInTrouble trouble && trouble.Of == desk.Seat && _rumours.IsDue(entry.Tick, desk.Seconds, desk.Rules.AnswerLeastSeconds, desk.Rules.AnswerMostSeconds))
+            {
+                _rumours.Never(entry.Tick);
+                desk.Does(MatchOrder.OpenBooks(desk.Seat));
+            }
         }
     }
 

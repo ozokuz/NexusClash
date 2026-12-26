@@ -117,6 +117,8 @@ internal sealed class BusinessWorld : IDesk
 
     double IDesk.FreightOfAll => Work!.Now.Freight;
 
+    double IDesk.QuickPurse => InputPurse - PutAside;
+
     int IDesk.GoodCount => Outlook.Count;
 
     double IDesk.EarningsAt(EntityId building) => Sight.EarningsAt(building);

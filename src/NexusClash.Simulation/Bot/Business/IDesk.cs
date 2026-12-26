@@ -38,6 +38,9 @@ internal interface IDesk
 
     double BasePurse { get; }
 
+    /// <summary>What it lets itself spend on something that soon pays for itself, as with inputs.</summary>
+    double QuickPurse { get; }
+
     double PutAside { get; set; }
 
     /// <summary>The rival the Bot is buying out; null while it isn't.</summary>

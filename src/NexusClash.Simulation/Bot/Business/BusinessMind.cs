@@ -60,7 +60,7 @@ internal sealed class BusinessMind
         _dealings?.Lots.Reserve(world);
         if (looks)
         {
-            _sight.Count(_work.Now);
+            _sight.Count(_work.Now, _outlook);
             _dealings!.Tick(world);
         }
 
