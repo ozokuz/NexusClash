@@ -5,6 +5,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
@@ -69,6 +70,15 @@ public sealed class PeoplesPanelTests
         Row("Planks").Button.InvokeClick();
         _match.RunTicks(2);
         AssertThat(_match.LastView!.Units.Single(unit => unit.Id == worker).Detail?.Activity.Kind).IsEqual(UnitActivityKind.DeliveringToEvent);
+
+        // Whoever knows how sends the same Worker as an envoy.
+        _match.Simulation.StageTechnologies(SideId.Cyan, new DefinitionId("envoys"));
+        _match.Simulation.StageGoods(_match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("tools"), 6)]);
+        _match.RunTicks(1);
+        Panel._Process(0.0);
+        Panel.Rows.First(row => row.Text == "takes them 6 Tools").Button.InvokeClick();
+        _match.RunTicks(2);
+        AssertThat(_match.LastView!.Units.Single(unit => unit.Id == worker).Detail?.Activity.Kind).IsEqual(UnitActivityKind.MovingAsEnvoy);
     }
 
     private PeopleView Show(string id)
