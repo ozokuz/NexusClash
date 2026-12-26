@@ -95,11 +95,18 @@ internal static class TestCarts
         TestMatches.RunTicks(match, 1);
         for (int turn = 0; turn < 4; turn++)
         {
-            var round = Matrix4x4.CreateRotationY(turn * MathF.PI / 2f);
             TestRoads.Lay(match, RoadKind.Dirt, Turned(new Vector3(-reach, 0f, -reach)), Turned(new Vector3(-reach, 0f, reach)));
             TestRoads.Lay(match, RoadKind.Dirt, Turned(new Vector3(-10.5f, 0f, 0.5f)), Turned(new Vector3(-reach, 0f, 0.5f)));
 
-            Vector3 Turned(Vector3 point) => Vector3.Transform(point, round);
+            Vector3 Turned(Vector3 point)
+            {
+                for (int quarter = 0; quarter < turn; quarter++)
+                {
+                    point = new Vector3(point.Z, point.Y, -point.X);
+                }
+
+                return point;
+            }
         }
 
         for (int i = 0; i < carts; i++)
