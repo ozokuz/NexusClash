@@ -116,13 +116,13 @@ public sealed partial class LineRow : VBoxContainer
 
     private void ShowChoices(MatchGoods goods)
     {
-        if (_goods.SequenceEqual(goods.All))
+        if (_goods.SequenceEqual(goods.ButPapers))
         {
             return;
         }
 
         _goods.Clear();
-        _goods.AddRange(goods.All);
+        _goods.AddRange(goods.ButPapers);
         _good.Clear();
         _return.Clear();
         _return.AddItem("Nothing");
