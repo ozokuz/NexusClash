@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/common_store.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("common_store")
+
+[resource]
+script = ExtResource("1")
+Id = "common_store"
+DisplayName = "Common Store"
+Description = "You can build one Common Store: all buildings close around it share what is in it, so nothing is carried between them."
+Icon = ExtResource("2")
+Branch = 1
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("waystations")
+Effects = [SubResource("effect_1")]

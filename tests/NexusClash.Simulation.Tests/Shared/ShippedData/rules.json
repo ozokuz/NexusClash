@@ -1137,6 +1137,20 @@
           "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
         }
       }
+    },
+    {
+      "Id": "common_store",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "planks": 40, "stone": 40 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 500,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "DepotRoom": 400,
+      "Sharing": { "Reach": 12 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     }
   ],
   "Recipes": [
@@ -2958,6 +2972,15 @@
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
             "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
+          },
+          {
+            "Id": "common_store",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["waystations"],
+            "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
           }
         ],
         "AnnouncedFromTier": 3
@@ -3150,6 +3173,7 @@
         "market_post",
         "study_hall",
         "waystation",
+        "common_store",
         "boiler_house",
         "great_wheel",
         "deep_pit"

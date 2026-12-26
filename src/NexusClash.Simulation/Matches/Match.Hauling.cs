@@ -202,7 +202,7 @@ public sealed partial class Match
             return OrderOutcome.Refuse(tag, order.Kind, rejection);
         }
 
-        if (_stores is not LocalStores stores || stores.At(order.Target) is not { Depot: not null } depot)
+        if (_stores is not LocalStores stores || stores.At(order.Target) is not { Depot: not null } depot || Definitions.GetBuilding(_buildingsById[order.Target].Definition).Sharing != null)
         {
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.NotADepot);
         }
@@ -281,7 +281,8 @@ public sealed partial class Match
             return (EntityId.None, HaulingState.InNoCircle);
         }
 
-        return (depot.Building, depot.Haulers == 0 ? HaulingState.NoHaulersWanted
+        return (depot.Building, depot.Sharing != null ? HaulingState.Shares
+            : depot.Haulers == 0 ? HaulingState.NoHaulersWanted
             : !_stores.HasHaulers(depot.Building) ? HaulingState.NoIdleWorkers
             : LacksRoad(building.Side, depot.Building, building.Id) ? HaulingState.NoRoad
             : _tick < at.UnreachableUntil ? HaulingState.NoWayThere

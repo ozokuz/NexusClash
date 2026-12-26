@@ -196,6 +196,7 @@ public sealed partial class Match
             if (!matchEnded)
             {
                 TickHaulers(side);
+                TickCommonStores(side);
                 TickTier(side);
             }
         }

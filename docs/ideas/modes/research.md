@@ -411,7 +411,7 @@ One roof for everything. The fire brigade has asked us to reconsider.
 - **Tier:** III
 - **Needs:** Waystations, Ration Cards
 - **Instead of:** None
-- **Does:** adds one great store. It is a Depot without haulers: all buildings close around it share its inventory as if they were one Stockpile, so nothing is hauled between them. You may own only one.
+- **Does:** adds one great store. It is a Depot without haulers: all buildings and Construction sites close around it share its inventory as if they were one Stockpile, so nothing is hauled between them. An HQ, Depot or Granary that close shares too. Farther away, only Carts and Waystations bring its Goods. You may own only one.
 - **Breakthrough:** hold ten different Goods in your colony at once.
 - **The choice:** it saves half your haulers and puts all you own under one roof. If it burns, all of it burns. If it is full of Berries, nobody gets Steel. Players with a spread-out colony should keep their roads.
 

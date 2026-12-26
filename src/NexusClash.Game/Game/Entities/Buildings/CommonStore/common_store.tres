@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CommonStore/common_store.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/SharingDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="sharing"]
+script = ExtResource("4")
+Reach = 12.0
+
+[resource]
+script = ExtResource("1")
+Id = "common_store"
+DisplayName = "Common Store"
+Description = "Holds {DepotRoom} Goods, and everything within {Sharing.Reach} m shares them: nothing is carried between it and the buildings around it. You may have {MaxPerSide}. If it burns, all in it burns."
+Buildable = true
+MaxPerSide = 1
+Cost = Dictionary[String, int]({"planks": 40, "stone": 40})
+ConstructionSeconds = 45.0
+MaxHp = 500
+SightRange = 8.0
+FootprintCells = Vector2i(5, 5)
+DepotRoom = 400
+Sharing = SubResource("sharing")
+BuildGroup = 7
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]
