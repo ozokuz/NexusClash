@@ -97,6 +97,7 @@ public sealed partial class FogOfWarSystem : Node3D
         }
 
         Godot.Collections.Array<Node> nodes = tree.GetNodesInGroup(GroupName);
+        using var freed = (Godot.Collections.Array)nodes;
         for (int i = 0; i < nodes.Count; i++)
         {
             if (nodes[i] is FogOfWarSystem fog && GodotObject.IsInstanceValid(fog) && !fog.IsQueuedForDeletion())

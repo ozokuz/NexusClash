@@ -35,7 +35,7 @@ public static partial class Observer
             bool team = IsTeam(match, viewer, cart.Side);
             // Whoever waits for its Goods sees where a Cart on a deal is, wherever that is.
             EntityId deal = DealOf(match, cart, viewer);
-            bool seen = team || match.Fog.IsVisibleTo(viewer!.Value, cart.Id);
+            bool seen = team || viewer is not SideId eyes || match.Fog.IsVisibleTo(eyes, cart.Id);
             if (!seen && deal.IsNone)
             {
                 continue;
@@ -58,7 +58,7 @@ public static partial class Observer
 
         foreach ((int cell, RoadSides axis) in fleet.Signs)
         {
-            if (viewer == null || match.Fog.IsVisible(viewer.Value, match.Roads!.CenterOf(cell)))
+            if (viewer == null || match.Fog.IsVisible(viewer.Value, fleet.Roads.CenterOf(cell)))
             {
                 CrossingView known = crossings.GetValueOrDefault(cell) ?? new CrossingView(cell, 0, 0f, null);
                 crossings[cell] = known with { FirstAlongX = (axis & RoadSides.East) != 0 };

@@ -19,10 +19,18 @@ public sealed record Alarm(ReasonStep Cause, ValueList<EntityId> Stopped, Stands
     public static IReadOnlyList<Alarm> Of(MatchView view)
     {
         System.ArgumentNullException.ThrowIfNull(view);
-        return [.. view.Buildings
-            .Where(building => building.Detail?.Standstill?.Weight == StandstillWeight.Stuck && view.Controlled.Contains(building.Side))
-            .GroupBy(building => Named(building.Detail!.Standstill!.Cause))
-            .Select(group => new Alarm(group.First().Detail!.Standstill!.Cause, [.. group.Select(building => building.Id)], group.First().Detail!.Standstill!))
+        List<(EntityId Building, Standstill Chain)> stuck = [];
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (building.Detail?.Standstill is { Weight: StandstillWeight.Stuck } chain && view.Controlled.Contains(building.Side))
+            {
+                stuck.Add((building.Id, chain));
+            }
+        }
+
+        return [.. stuck
+            .GroupBy(each => Named(each.Chain.Cause))
+            .Select(group => new Alarm(group.First().Chain.Cause, [.. group.Select(each => each.Building)], group.First().Chain))
             .OrderByDescending(alarm => alarm.Stopped.Count)
             .ThenBy(alarm => alarm.Stopped[0])
             .Take(Most)];

@@ -82,7 +82,7 @@ public sealed partial class Match
         }
 
         bool savesFuel = SavesFuelNow(building, recipe);
-        inputs = savesFuel ? inputs.Less(recipe.Fuel!.Value, 1) : inputs;
+        inputs = savesFuel && recipe.Fuel is DefinitionId fuel ? inputs.Less(fuel, 1) : inputs;
         FenceLoad[] loads = LoadsFor(building, inputs);
         foreach (FenceLoad load in loads)
         {

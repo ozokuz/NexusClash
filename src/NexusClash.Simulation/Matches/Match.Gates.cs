@@ -238,7 +238,7 @@ public sealed partial class Match
         _brokenBeams[cell] = gate.Footprint.X < gate.Footprint.Y;
         if (gate.Side != SideId.Neutral && !LaysAtOnce(gate.Side))
         {
-            _roads.SetPlan(gate.Side, cell, new RoadPlan(road, Paid: 0, PaidCrossing: false, WorkDone: 0f));
+            _roads.SetPlan(gate.Side, cell, new RoadPlan(road, _roads.NotePayment(gate.Side, road.Kind, price: 1, cells: 1, charges: []), CrossingPayment: 0, WorkDone: 0f));
         }
     }
 

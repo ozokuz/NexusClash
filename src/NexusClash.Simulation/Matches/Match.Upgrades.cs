@@ -15,17 +15,21 @@ public sealed partial class Match
     private OrderOutcome SubmitUpgrade(SideId issuer, MatchOrder order, OrderTag tag, UpgradeKind upgrade)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (rejection == OrderRejection.None)
-        {
-            rejection = MakeUpgrade(building!, upgrade);
-        }
-
-        return OrderOutcome.Of(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection != OrderRejection.None || building == null ? rejection : MakeUpgrade(building, upgrade));
     }
+
+    /// <summary>What it costs besides Goods to make <paramref name="building"/> what <paramref name="upgrade"/> says, and for how long that closes it; null when it can't be that here.</summary>
+    private (int Credits, int Seconds)? TermsOf(BuildingState building, UpgradeKind upgrade) => upgrade switch
+    {
+        UpgradeKind.Bigger when Definitions.GetBuilding(building.Definition).Shelter is ShelterRecord shelter && Definitions.CanBeBigger(building.Definition, Mode) => (0, shelter.BiggerSeconds),
+        UpgradeKind.Bigger when Mode.Bigger is BiggerRecord bigger && Definitions.CanBeBigger(building.Definition, Mode) => (bigger.Credits, bigger.Seconds),
+        UpgradeKind.Cleaner when Mode.Workshops?.Cleaner is CleanerRecord cleaner && Definitions.CanBeCleaner(building.Definition, Mode) => (0, cleaner.Seconds),
+        _ => null,
+    };
 
     private OrderRejection MakeUpgrade(BuildingState building, UpgradeKind upgrade)
     {
-        if (!(upgrade == UpgradeKind.Bigger ? Definitions.CanBeBigger(building.Definition, Mode) : Definitions.CanBeCleaner(building.Definition, Mode)))
+        if (TermsOf(building, upgrade) is not (int credits, int seconds))
         {
             return upgrade == UpgradeKind.Bigger ? OrderRejection.CannotBeBigger : OrderRejection.CannotBeCleaner;
         }
@@ -53,7 +57,7 @@ public sealed partial class Match
             return OrderRejection.NotAffordable;
         }
 
-        OrderRejection payment = Pay(building.Side, Economy.Credits.Of(upgrade == UpgradeKind.Bigger && shelter == null ? Mode.Bigger!.Credits : 0), cost);
+        OrderRejection payment = Pay(building.Side, Economy.Credits.Of(credits), cost);
         if (payment != OrderRejection.None)
         {
             return payment;
@@ -61,7 +65,7 @@ public sealed partial class Match
 
         ChargeForBuilding(building.Side, at, cost);
         NoteBuiltIn(building.Side, building.Id, cost);
-        CloseFor(building, works => works.Begin(upgrade, shelter != null ? shelter.BiggerSeconds : upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds));
+        CloseFor(building, works => works.Begin(upgrade, seconds));
         return OrderRejection.None;
     }
 
@@ -98,7 +102,7 @@ public sealed partial class Match
 
     private int CrewTimesOf(BuildingState building) => building.Works.IsBigger ? Mode.Bigger?.CrewTimes ?? 1 : 1;
 
-    private int PowerTimesOf(BuildingState building) => HasPoweredUpgrade(building) ? Mode.Bigger!.PowerTimes : 1;
+    private int PowerTimesOf(BuildingState building) => building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 } rules ? rules.PowerTimes : 1;
 
     /// <summary>True when what <paramref name="building"/> runs on can't be done by hand: its recipe says so, or its second machine does.</summary>
     private bool HasMachinesOnPower(BuildingState building) => HasPoweredUpgrade(building) || ActiveRecipeOf(building) is { NeedsPower: true };

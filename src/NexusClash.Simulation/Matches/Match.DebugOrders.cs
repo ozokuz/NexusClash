@@ -80,9 +80,9 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        if (_fleet?.Find(entity) is Carts.CartState cart && cart.Side == issuer)
+        if (_fleet is Carts.CartFleet fleet && fleet.Find(entity) is Carts.CartState cart && cart.Side == issuer)
         {
-            LoseCart(cart);
+            LoseCart(fleet, cart);
             return OrderRejection.None;
         }
 

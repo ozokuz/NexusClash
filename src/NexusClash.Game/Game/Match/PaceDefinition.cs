@@ -1,5 +1,6 @@
-using System;
+using System.Reflection;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
@@ -15,14 +16,17 @@ public sealed partial class PaceDefinition : Resource
 
     public PaceRecord ToRecord() => new() { Speed = Speed, Hp = Hp, Damage = Damage, Healing = Healing };
 
-    /// <summary>What the number <paramref name="name"/> of a Unit or an ability comes to at this pace, for the texts that name it: as <see cref="PaceRecord"/> works it into the match.</summary>
-    public double AsPlayed(string name, double number) => name switch
+    /// <summary>
+    /// What the number <paramref name="name"/> of <paramref name="source"/>, a Unit or an ability, comes to at this pace, for the texts that name it: as
+    /// <see cref="PaceRecord"/> works it into the match. One that isn't marked <see cref="PacedAttribute"/> stays as it is.
+    /// </summary>
+    public double AsPlayed(GodotObject source, string name, double number) => source.GetType().GetProperty(name)?.GetCustomAttribute<PacedAttribute>()?.By switch
     {
-        "DamagePerMetre" => number * Damage,
-        "BonusPerHit" or "MaxBonus" => ToRecord().DamageOf((int)number),
-        _ when name.EndsWith("Damage", StringComparison.Ordinal) || name.StartsWith("Damage", StringComparison.Ordinal) => ToRecord().DamageOf((int)number),
-        "MaxHp" or "HpPerLevel" => ToRecord().HpOf((int)number),
-        nameof(Speed) => number * Speed,
+        PacedBy.Speed => number * Speed,
+        PacedBy.Hp => ToRecord().HpOf((int)number),
+        PacedBy.Damage => ToRecord().DamageOf((int)number),
+        PacedBy.DamageRate => number * Damage,
+        PacedBy.Healing => ToRecord().HealingOf((int)number),
         _ => number,
     };
 }

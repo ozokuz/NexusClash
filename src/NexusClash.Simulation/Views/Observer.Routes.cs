@@ -5,6 +5,7 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
@@ -48,9 +49,9 @@ public static partial class Observer
             return atStake;
         }
 
-        if (match.RoadWorkOf(unit.Id) is int cell)
+        if (match.Roads is RoadNetwork roads && match.RoadWorkOf(unit.Id) is int cell)
         {
-            return new RoutePoint(MatchOrderKind.WorkOnRoads, match.Roads!.CenterOf(cell));
+            return new RoutePoint(MatchOrderKind.WorkOnRoads, roads.CenterOf(cell));
         }
 
         if (match.WheelOf(unit.Id) is { IsNone: false } wheel && match.TryGetBuilding(wheel, out BuildingState generator))

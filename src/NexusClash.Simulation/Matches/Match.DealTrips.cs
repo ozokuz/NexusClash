@@ -181,11 +181,11 @@ public sealed partial class Match
     private static StoreRole IntoAt(DealState deal) => deal.Fetches != null ? StoreRole.Guests : StoreRole.Depot;
 
     /// <summary>Where <paramref name="cart"/> goes next for <paramref name="deal"/>; none when it stays. What it has to bring home goes where any load goes.</summary>
-    private EntityId NextGoalFor(CartState cart, DealState deal)
+    private EntityId NextGoalFor(CartFleet fleet, CartState cart, DealState deal)
     {
         if (cart.Load is GoodAmount load)
         {
-            return IsInbound(deal, cart) && IsOpenForGoods(deal.Place) ? deal.Place : NearestDepotFor(cart, load.Good);
+            return IsInbound(deal, cart) && IsOpenForGoods(deal.Place) ? deal.Place : NearestDepotFor(fleet, cart, load.Good);
         }
 
         if (LacksOf(deal) > 0)

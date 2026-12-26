@@ -20,7 +20,8 @@ public sealed record RoadOffer(IReadOnlyList<DraftCell> Cells, GoodAmounts Cost,
 
 /// <summary>
 /// The road under the cursor of a player, worked out from their <see cref="MatchView"/> alone, so that a LAN Guest sees the same as the Host.
-/// The match checks the same when the Order comes, and besides whether Rail-bed would shut something in.
+/// The match checks the same when the Order comes, and besides whether Rail-bed would shut something in and whether a Worker can walk there
+/// from the Depots that pay.
 /// </summary>
 public static class RoadPreview
 {
@@ -44,12 +45,27 @@ public static class RoadPreview
         RoadGround ground = new(BuildGrid.For(settings), cells, settings.Map?.Terrain, solids, codes, cell => view.Fog is not TeamFog fog || fog.Cells[cell] >= least);
         List<DraftCell> draft = ground.Draft(kind, line);
         OrderRejection refusal = RoadGround.RefusalOf(draft);
-        (int paid, GoodAmounts cost) = RoadPrices.Choose(rules, faction, kind, draft, cell => new RoadCell(codes[cell]), (own.Goods ?? default).Covers);
+        (int paid, GoodAmounts cost) = RoadPrices.Choose(rules, faction, kind, draft, cell => new RoadCell(codes[cell]), GoodsToPay(view, side).Covers);
         if (!definitions.RightsOf(own.Faction, settings.Mode).Of(BuildRights.IdOf(kind), own.Progress).IsAllowed)
         {
             return new RoadOffer(draft, cost, OrderRejection.NeedsTier);
         }
 
         return new RoadOffer(draft, cost, refusal != OrderRejection.None ? refusal : paid == 0 ? OrderRejection.NotAffordable : OrderRejection.None);
+    }
+
+    /// <summary>What <paramref name="side"/> can pay a road with, as far as <paramref name="view"/> shows it: where Goods lie in stores, only those in its HQs and Depots.</summary>
+    public static GoodAmounts GoodsToPay(MatchView view, SideId side)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        GoodAmounts all = view.SideOf(side)?.Goods ?? default;
+        if (!view.Buildings.Any(building => building.Stores.Count > 0))
+        {
+            return all;
+        }
+
+        GoodAmounts held = [.. view.Buildings.Where(building => building.Side == side)
+            .SelectMany(building => building.Stores).Where(store => store.Role == StoreRole.Depot).SelectMany(store => (IEnumerable<GoodAmount>)store.Held)];
+        return [.. ((IEnumerable<GoodAmount>)all).Select(amount => amount with { Amount = SimMath.Min(amount.Amount, held[amount.Good]) })];
     }
 }

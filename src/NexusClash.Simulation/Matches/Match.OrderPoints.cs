@@ -206,9 +206,9 @@ public sealed partial class Match
             return true;
         }
 
-        if (_fleet?.Find(id) is CartState cart)
+        if (_fleet is CartFleet fleet && fleet.Find(id) is CartState cart)
         {
-            shape = new TargetShape(cart.Side, cart.Position, false, Vector2.Zero, CartRadius);
+            shape = new TargetShape(cart.Side, cart.Position, false, Vector2.Zero, fleet.Rules.Radius);
             return true;
         }
 

@@ -297,9 +297,9 @@ public sealed partial class Match
             return;
         }
 
-        if (_fleet?.Find(served) is Carts.CartState { Puller.IsNone: true } cart && NeedsPuller(cart))
+        if (_fleet is Carts.CartFleet fleet && fleet.Find(served) is Carts.CartState { Puller.IsNone: true } cart && NeedsPuller(fleet, cart))
         {
-            Harness(_fleet, cart, unit);
+            Harness(fleet, cart, unit);
         }
         else if (_stores?.At(served) is { Depot: not null } depot && depot.Side == unit.Side && _stores.HaulersOf(served).Count < depot.Haulers)
         {

@@ -104,14 +104,15 @@ public sealed class WorkshopTests
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, smelter, StoreRole.OutTray)[ShippedGoods.Metal] >= 8, 90f));
 
         GoodAmounts after = TestColonies.In(match, smelter, StoreRole.InTray);
-        int batches = (before[ShippedGoods.Ore] - after[ShippedGoods.Ore]) / 2;
-        Assert.Equal((2 * batches) - (batches / match.Mode.Workshops!.Cleaner!.FuelSavedEvery), before[ShippedGoods.Wood] - after[ShippedGoods.Wood]);
+        GoodAmounts needs = match.ActiveRecipeOf(match.GetBuilding(smelter))!.Inputs;
+        int batches = (before[ShippedGoods.Ore] - after[ShippedGoods.Ore]) / needs[ShippedGoods.Ore];
+        Assert.Equal((needs[ShippedGoods.Wood] * batches) - (batches / match.Mode.Workshops!.Cleaner!.FuelSavedEvery), before[ShippedGoods.Wood] - after[ShippedGoods.Wood]);
         Assert.Equal(0, TestColonies.In(match, smelter, StoreRole.OutTray)[_slag]);
     }
 
     /// <summary>It needs power for its machines, where the small one was heated by hand.</summary>
     [Fact]
-    public void ABiggerSmelterTakesTwiceTheCrewAndMakesTwiceAsMuch()
+    public void ABiggerSmelterTakesMoreCrewAndMakesAsMuchMore()
     {
         Match match = TestColonies.Begin();
         TestPower.Add(match, TestPower.Pylon, -9f, 5f);
@@ -120,17 +121,20 @@ public sealed class WorkshopTests
         EntityId smelter = Smelter(match);
         int places = match.PlacesOf(match.GetBuilding(smelter));
         float before = ProgressIn(match, smelter, 1);
+        int crew = match.UnitsInsideOf(smelter).Count;
 
         Upgrade(match, smelter, MatchOrderKind.MakeBigger);
-        Assert.Equal(2 * places, match.PlacesOf(match.GetBuilding(smelter)));
+        BiggerRecord bigger = match.Mode.Bigger!;
+        Assert.Equal(bigger.CrewTimes * places, match.PlacesOf(match.GetBuilding(smelter)));
         TestMatches.RunUntil(match, () => match.GetBuilding(smelter).AutomaticFactory!.Elapsed > 0f, 5f);
         Assert.True(ProgressIn(match, smelter, 1) < before - 0.001f);
         Crew(match, smelter);
-        TestMatches.RunUntil(match, () => match.UnitsInsideOf(smelter).Count == 4, 15f);
+        TestMatches.RunUntil(match, () => match.UnitsInsideOf(smelter).Count == bigger.CrewTimes * crew, 15f);
         Assert.Equal(before, ProgressIn(match, smelter, 1), 0.001f);
 
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, smelter, StoreRole.OutTray)[ShippedGoods.Metal] > 0, 30f));
-        Assert.Equal((4, 2), (TestColonies.In(match, smelter, StoreRole.OutTray)[ShippedGoods.Metal], TestColonies.In(match, smelter, StoreRole.OutTray)[_slag]));
+        GoodAmounts small = match.Definitions.RecipesOf(ShippedElarans.Smelter).First(recipe => recipe.Id == match.ActiveRecipeOf(match.GetBuilding(smelter))!.Id).Outputs;
+        Assert.Equal((bigger.Times * small[ShippedGoods.Metal], bigger.Times * small[_slag]), (TestColonies.In(match, smelter, StoreRole.OutTray)[ShippedGoods.Metal], TestColonies.In(match, smelter, StoreRole.OutTray)[_slag]));
     }
 
     [Fact]

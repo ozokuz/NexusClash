@@ -200,6 +200,51 @@ public sealed class StandstillTests
         Assert.Equal(sent, MatchSnapshot.Decode(MatchSnapshot.Encode(sent, [])).View);
     }
 
+    /// <summary>A Depot at the front keeps most of its room for what fighters need: what else its circle makes has only the rest, and the reason says so with a help that works.</summary>
+    [Fact]
+    public void AFrontDepotNamesTheShareThatIsFull()
+    {
+        Match match = TestColonies.Begin(changes: "buildings.front_depot.DepotRoom=16");
+        EntityId front = Beside(match, new("front_depot"), 40f);
+        EntityId mill = Beside(match, TestColonies.Sawmill, 48f);
+        match.Stores!.At(front)!.Haulers = 0;
+        match.StageGoods(front, StoreRole.Depot, [new GoodAmount(TestColonies.Planks, 4)]);
+        match.StageGoods(mill, StoreRole.OutTray, [new GoodAmount(TestColonies.Planks, match.Stores.At(mill)!.OutTray!.LimitOf(match.Stores.IndexOf(TestColonies.Planks)))]);
+        match.StageGoods(mill, StoreRole.InTray, [new GoodAmount(ShippedGoods.Wood, 4)]);
+        Crew(match, mill, 2);
+        match.Stores.At(front)!.Haulers = 1;
+
+        Standstill why = Why(match, mill)!;
+        AssertChain(why, (ReasonKind.OutTrayFull, mill), (ReasonKind.FrontShareFull, front));
+        TestColonies.WorkerBeside(match, front, new Vector3(-3f, 0f, 0f));
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+        Assert.Equal(4, TestColonies.In(match, front, StoreRole.Depot).Total);
+        GiveHelp(match, why);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, front, StoreRole.Depot).Total > 4, 30f));
+    }
+
+    /// <summary>One that would keep its room for what its lines bring even away from the front says that, and offers no help that wouldn't help.</summary>
+    [Fact]
+    public void AFrontDepotFullOfLinesDoesNotBlameTheFront()
+    {
+        Match match = TestColonies.Begin(changes: "buildings.front_depot.DepotRoom=16");
+        EntityId front = Beside(match, new("front_depot"), 40f);
+        EntityId mill = Beside(match, TestColonies.Sawmill, 48f);
+        match.Stores!.At(front)!.Haulers = 0;
+        foreach (DefinitionId good in new[] { TestColonies.Stone, ShippedGoods.Ore, ShippedGoods.Wood })
+        {
+            TestCarts.Draw(match, TestColonies.HqOf(match), front, good);
+        }
+
+        match.StageGoods(front, StoreRole.Depot, [new GoodAmount(TestColonies.Planks, 4)]);
+        match.StageGoods(mill, StoreRole.OutTray, [new GoodAmount(TestColonies.Planks, match.Stores.At(mill)!.OutTray!.LimitOf(match.Stores.IndexOf(TestColonies.Planks)))]);
+        match.StageGoods(mill, StoreRole.InTray, [new GoodAmount(ShippedGoods.Wood, 4)]);
+        Crew(match, mill, 2);
+
+        Standstill why = Why(match, mill)!;
+        AssertChain(why, (ReasonKind.OutTrayFull, mill), (ReasonKind.EnoughThere, front));
+    }
+
     private static Standstill? Why(Match match, EntityId building) => match.WhyStopped(match.GetBuilding(building));
 
     /// <summary>What the player is shown, which may be a few ticks old.</summary>

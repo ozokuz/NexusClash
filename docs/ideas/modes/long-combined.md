@@ -206,7 +206,7 @@ Roads lie on the Build grid. One cell of road has two files, one for each direct
 - **You decide:** where the good road ends. A Paved road to the front brings your Ammo in two minutes. It also brings their army to your Granary in two minutes. You can tear up a piece of your own road at any time, and people do, at midnight, swearing.
 - **Goes wrong:** Rail-bed through the middle of a Town. It cuts the Town in two, and everyone who lives on the left works on the right.
 
-You draw a road by dragging, pay for all of it at once, and Workers lay it cell by cell. It goes up and down only on Ramps. Rail-bed that would shut in a Unit, whoever's it is, can be walked over until it has left. Workers can tear up any road you see, yours or not, and nothing comes back.
+You draw a road by dragging, pay for all of it at once, and Workers lay it cell by cell. The nearest HQs and Depots pay, and only those a Worker can walk from to the road; what you take back before it is laid lies there again. So a plan carries no Goods across the Map. If that Depot has fallen since, a part of its share lies in crates where it stood. It goes up and down only on Ramps. Rail-bed that would shut in a Unit, whoever's it is, can be walked over until it has left. Workers can tear up any road you see, yours or not, and nothing comes back.
 
 **Clankers** are slow off the road, and carry Goods from one building to another only where a road joins the two. They pay for each piece, Dirt too, and it is there at once. What a Robot gathers it may bring to its own station over open ground, and fighters walk anywhere, slowly. (They were meant never to leave the road. But then the first Workers can't get from the HQ to the trees, and no army reaches an enemy who has no road.) **Elarans** walk anywhere and dig Dirt for free. The other Factions say in their own entry what they do.
 
@@ -489,6 +489,7 @@ Eight beds, one nurse, and a smell that you remember.
 A counter with scales, and a flag for each guest. Without it you can still give Goods away. You just can't get anything for them.
 
 - **Does:** Traders stop here, and other Sides can send offers. An offer is simple: *30 Coal for 40 Bread, five times.* Both sides see the Carts on the way. Credits pay for what doesn't match.
+- **Not built yet:** it comes with #185, part of the spec for people and Tiers (#131). Until then no Goods can be sold in this mode, waste included.
 - **Costs:** 20 Planks, 10 Stone, 5 Glass.
 - **Choice:** *Inside your walls:* safe, and every guest's driver sees your whole Town on the way in; *At the edge of the Map:* Traders find it first, and so do robbers. The road to it is always the busiest and the least yours.
 - **Raided:** open deals stop. Goods on the counter belong to two Sides, and both will be angry with whoever did it. That is its real wall.

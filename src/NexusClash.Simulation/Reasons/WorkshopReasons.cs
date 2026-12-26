@@ -41,8 +41,8 @@ internal static class WorkshopReasons
 
     /// <summary>The Depot takes no more waste, which is what somebody would bring there.</summary>
     internal static Answer? WasteUnwanted(ReasonSearch search, Question question) =>
-        search.Stores.At(question.At) is { Depot: not null } depot && question.Good is DefinitionId good && search.Match.Definitions.GetGood(good).IsWaste
-            ? Refuses(search, depot, search.Stores.IndexOf(good), StandstillWeight.Stuck)
+        search.Stores.At(question.At) is { Depot: GoodsStore store } depot && question.Good is DefinitionId good && search.Match.Definitions.GetGood(good).IsWaste
+            ? Refuses(search, depot, store, search.Stores.IndexOf(good), StandstillWeight.Stuck)
             : null;
 
     /// <summary>The factories still run, but the next heap of waste has nowhere to go.</summary>
@@ -60,13 +60,13 @@ internal static class WorkshopReasons
             most = isMore ? good : most;
         }
 
-        return most < 0 ? null : Refuses(search, depot, most, StandstillWeight.Mild);
+        return most < 0 ? null : Refuses(search, depot, store, most, StandstillWeight.Mild);
     }
 
-    private static Answer? Refuses(ReasonSearch search, BuildingStores depot, int good, StandstillWeight weight) =>
-        depot.Depot!.TotalLimited() >= depot.Depot.LimitOf(good) && !search.Stores.HasHeapFor(depot.Building, good)
+    private static Answer? Refuses(ReasonSearch search, BuildingStores depot, GoodsStore store, int good, StandstillWeight weight) =>
+        store.TotalLimited() >= store.LimitOf(good) && !search.Stores.HasHeapFor(depot.Building, good)
             ? new Answer(
-                new ReasonStep(ReasonKind.WasteUnwanted, depot.Building) { Good = search.Stores.Goods[good], Amount = depot.Depot.TotalLimited(), OutOf = depot.Depot.LimitOf(good) },
+                new ReasonStep(ReasonKind.WasteUnwanted, depot.Building) { Good = search.Stores.Goods[good], Amount = store.TotalLimited(), OutOf = store.LimitOf(good) },
                 Weight: weight)
             : null;
 

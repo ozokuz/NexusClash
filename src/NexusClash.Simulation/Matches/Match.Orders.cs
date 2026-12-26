@@ -197,7 +197,8 @@ public sealed partial class Match
             MatchOrderKind.SetCircuit => SubmitSetCircuit(issuer, order, tag),
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
-            >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
+            MatchOrderKind.DrawLine or MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine
+                or MatchOrderKind.SetKeep or MatchOrderKind.SetRightOfWay or MatchOrderKind.SetCartQueue or MatchOrderKind.PullCart => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.UpgradeHome or MatchOrderKind.CancelHomeUpgrade => SubmitHomeOrder(issuer, order, tag),
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
             MatchOrderKind.SetShelf => OrderOutcome.Of(tag, order.Kind, SetShelf(issuer, order)),

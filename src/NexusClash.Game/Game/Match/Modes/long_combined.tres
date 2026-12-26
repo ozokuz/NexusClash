@@ -73,6 +73,7 @@ HpPerGood = 40
 MendTray = 2
 FrontShots = 0.5
 FrontFood = 0.25
+FrontReach = 24.0
 
 [sub_resource type="Resource" id="bigger"]
 script = ExtResource("bigger")
@@ -156,6 +157,15 @@ PushSeconds = 10.0
 CarrySpeed = 0.5
 Prize = Dictionary[String, int]({"metal": 2, "parts": 1})
 DetourFactor = 1.5
+HelpPerMille = 500
+HelpReach = 0.6
+Carriers = 2
+PushCells = 5
+SlideSpeed = 2.5
+StationReach = 7.0
+WaitFromCells = 2
+WaitToCells = 8
+StationsTried = 3
 
 [sub_resource type="Resource" id="power"]
 script = ExtResource("power")
@@ -204,6 +214,8 @@ RaidersPerTarget = 6
 LoadedSpeed = 0.6
 CrateShare = 0.5
 CrateSeconds = 120.0
+RobReach = 1.6
+StationWaitReach = 3.0
 
 [sub_resource type="Resource" id="pay_stone"]
 script = ExtResource("road_price")
@@ -271,6 +283,7 @@ TearUpSeconds = 1.0
 DoorReach = 1.5
 WorkReach = 15.0
 RailBatchSeconds = 5.0
+StandReach = 0.8
 
 [sub_resource type="Resource" id="line_tool"]
 script = ExtResource("cart_tool")
@@ -305,6 +318,16 @@ RepairPrice = Dictionary[String, int]({"planks": 2})
 RepairSeconds = 10.0
 CycleSeconds = 60.0
 CrossingMemorySeconds = 60.0
+Radius = 0.4
+VergeSpeed = 2.5
+MostOnVerge = 9
+ShaftReach = 1.6
+NobodyComesSeconds = 10.0
+NoWaySeconds = 5.0
+BreakSpread = 0.5
+GiveWayHalfCells = 6
+NewestWaitShare = 0.4
+JamSeconds = 10.0
 LineTool = SubResource("line_tool")
 SignTool = SubResource("sign_tool")
 

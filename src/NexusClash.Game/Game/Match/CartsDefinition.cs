@@ -35,6 +35,18 @@ public sealed partial class CartsDefinition : Resource
     [Export] public float CycleSeconds { get; set; }
     [Export] public float CrossingMemorySeconds { get; set; }
 
+    [ExportGroup("Small rules")]
+    [Export] public float Radius { get; set; }
+    [Export] public float VergeSpeed { get; set; }
+    [Export] public int MostOnVerge { get; set; }
+    [Export] public float ShaftReach { get; set; }
+    [Export] public float NobodyComesSeconds { get; set; }
+    [Export] public float NoWaySeconds { get; set; }
+    [Export] public float BreakSpread { get; set; }
+    [Export] public int GiveWayHalfCells { get; set; }
+    [Export] public float NewestWaitShare { get; set; }
+    [Export] public float JamSeconds { get; set; }
+
     [ExportGroup("Tools")]
     /// <summary>How the build bar shows the tool that draws lines.</summary>
     [Export] public RoadToolDefinition? LineTool { get; set; }
@@ -63,5 +75,15 @@ public sealed partial class CartsDefinition : Resource
         RepairSeconds = RepairSeconds,
         CycleSeconds = CycleSeconds,
         CrossingMemorySeconds = CrossingMemorySeconds,
+        Radius = Radius,
+        VergeSpeed = VergeSpeed,
+        MostOnVerge = MostOnVerge,
+        ShaftReach = ShaftReach,
+        NobodyComesSeconds = NobodyComesSeconds,
+        NoWaySeconds = NoWaySeconds,
+        BreakSpread = BreakSpread,
+        GiveWayHalfCells = GiveWayHalfCells,
+        NewestWaitShare = NewestWaitShare,
+        JamSeconds = JamSeconds,
     };
 }

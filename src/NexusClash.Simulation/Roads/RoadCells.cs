@@ -29,8 +29,8 @@ public sealed class RoadCells
         for (int cell = 0; cell < _count; cell++)
         {
             Vector3 center = grid.CellCenter(cell % _cellsX, cell / _cellsX);
-            Mark(terrain, cell, center, RoadSides.East, Vector3.UnitX);
-            Mark(terrain, cell, center, RoadSides.South, Vector3.UnitZ);
+            Mark(terrain, _jumps, cell, center, RoadSides.East, Vector3.UnitX);
+            Mark(terrain, _jumps, cell, center, RoadSides.South, Vector3.UnitZ);
         }
     }
 
@@ -44,14 +44,14 @@ public sealed class RoadCells
         _ => -1,
     };
 
-    private void Mark(MapTerrain terrain, int cell, Vector3 center, RoadSides side, Vector3 towards)
+    private void Mark(MapTerrain terrain, RoadSides[] jumps, int cell, Vector3 center, RoadSides side, Vector3 towards)
     {
         int next = Next(cell, side);
         Vector3 edge = center + (towards * BuildGrid.CellSize * 0.5f);
         if (next >= 0 && SimMath.Abs(terrain.HeightAt(edge - (towards * BesideEdge)) - terrain.HeightAt(edge + (towards * BesideEdge))) > MapTerrain.AgentMaxClimb)
         {
-            _jumps![cell] |= side;
-            _jumps[next] |= RoadLinks.Opposite(side);
+            jumps[cell] |= side;
+            jumps[next] |= RoadLinks.Opposite(side);
         }
     }
 }

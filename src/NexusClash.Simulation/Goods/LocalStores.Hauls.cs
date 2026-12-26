@@ -41,12 +41,13 @@ public sealed partial class LocalStores
     {
         Cancel(carrier);
         int index = IndexOf(good);
-        if ((into is StoreRole place ? At(to)?[place] : ReceivingStore(to, index, gathered)) is not GoodsStore receiver)
+        if (At(to) is not BuildingStores taker || (into is StoreRole place ? taker[place] : ReceivingStore(to, index, gathered)) is not GoodsStore receiver)
         {
             return 0;
         }
 
-        GoodsStore? source = from.IsNone || fromGround ? null : outOf is StoreRole shelf ? At(from)?[shelf] : FetchStore(from, index);
+        BuildingStores? giver = from.IsNone || fromGround ? null : At(from);
+        GoodsStore? source = giver == null ? null : outOf is StoreRole shelf ? giver[shelf] : FetchStore(from, index);
         int amount = SimMath.Min(most, receiver.RoomFor(index));
         amount = from.IsNone || fromGround ? amount : SimMath.Min(amount, source?.Fetchable(index) ?? 0);
         if (amount <= 0)
@@ -54,12 +55,12 @@ public sealed partial class LocalStores
             return 0;
         }
 
-        if (source != null)
+        if (giver != null && source != null)
         {
-            Change(At(from)!, source, index, leaving: amount);
+            Change(giver, source, index, leaving: amount);
         }
 
-        Change(At(to)!, receiver, index, coming: amount);
+        Change(taker, receiver, index, coming: amount);
         _hauls.Add(carrier, new Haul(carrier, good, amount, from, fromGround ? StoreRole.Ground : source?.Role ?? default, to, receiver.Role));
         return amount;
     }
@@ -68,7 +69,7 @@ public sealed partial class LocalStores
     internal void PickUp(EntityId carrier)
     {
         Haul haul = _hauls[carrier];
-        Change(At(haul.From)!, At(haul.From)![haul.FromRole]!, IndexOf(haul.Good), held: -haul.Amount, leaving: -haul.Amount);
+        Change(EndOf(haul.From, haul.FromRole), IndexOf(haul.Good), held: -haul.Amount, leaving: -haul.Amount);
         _hauls[carrier] = haul with { From = EntityId.None };
     }
 
@@ -76,7 +77,7 @@ public sealed partial class LocalStores
     internal void PutDown(EntityId carrier)
     {
         Haul haul = _hauls[carrier];
-        Change(At(haul.To)!, At(haul.To)![haul.ToRole]!, IndexOf(haul.Good), held: haul.Amount, coming: -haul.Amount);
+        Change(EndOf(haul.To, haul.ToRole), IndexOf(haul.Good), held: haul.Amount, coming: -haul.Amount);
         _hauls.Remove(carrier);
     }
 
@@ -91,10 +92,10 @@ public sealed partial class LocalStores
         int good = IndexOf(haul.Good);
         if (!haul.IsPickedUp && !haul.IsFromGround)
         {
-            Change(At(haul.From)!, At(haul.From)![haul.FromRole]!, good, leaving: -haul.Amount);
+            Change(EndOf(haul.From, haul.FromRole), good, leaving: -haul.Amount);
         }
 
-        Change(At(haul.To)!, At(haul.To)![haul.ToRole]!, good, coming: -haul.Amount);
+        Change(EndOf(haul.To, haul.ToRole), good, coming: -haul.Amount);
     }
 
     /// <summary><paramref name="unit"/> has another Order: it lets go of its load and its Carry Order, and hauls for no Depot any more.</summary>

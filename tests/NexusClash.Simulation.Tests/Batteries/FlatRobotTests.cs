@@ -89,6 +89,29 @@ public sealed class FlatRobotTests
         Assert.All(carriers, carrier => Assert.True(match.IsUnitIdle(carrier)));
     }
 
+    /// <summary>On their way to it, or with it in their hands: nobody waits for one who won't come back.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void WhoIsLeftAloneWithAFlatRobotIsDoneWithIt(bool carriesIt, bool dies)
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId prey = TestBatteries.Robot(match, 0f, 6f, side: SideId.Orange);
+        EntityId[] carriers = [TestBatteries.Robot(match, 6f, 4f), TestBatteries.Robot(match, 6f, 8f)];
+        TestBatteries.Drain(match, prey);
+        Assert.True(TestOrders.For(match, MatchOrderKind.CarryOff, carriers, prey).Succeeded);
+        TestMatches.RunTicks(match, 2);
+        Assert.True(!carriesIt || TestMatches.RunUntil(match, () => !TestBatteries.Of(match, prey).Carrier.IsNone, 20f));
+
+        TestMatches.Order(match, SideId.Cyan, dies ? MatchOrder.DebugDestroy(SideId.Cyan, carriers[1])
+            : MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [carriers[1]], new Vector3(20f, 0f, 20f), 0f, 0.4f));
+
+        TestMatches.RunTicks(match, 2);
+        Assert.True(match.IsUnitIdle(carriers[0]));
+        Assert.True(TestBatteries.Of(match, prey).Carrier.IsNone);
+    }
+
     /// <summary>All that only its own Team knows of a battery and of who charges where goes over the wire, and none of it to an enemy.</summary>
     [Fact]
     public void ItsTeamSeesTheBatteryAndAnEnemyOnlyThatItIsFlat()

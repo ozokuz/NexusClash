@@ -89,7 +89,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} has Packs without stores to fill them at, meals that last no time, or nobody who looks after them.");
         }
 
-        if (supply is not { HpPerGood: > 0, MendTray: > 0, FrontShots: >= 0f, FrontFood: >= 0f } || supply.FrontShots + supply.FrontFood > 1f)
+        if (supply is not { HpPerGood: > 0, MendTray: > 0, FrontShots: >= 0f, FrontFood: >= 0f, FrontReach: > 0f } || supply.FrontShots + supply.FrontFood > 1f)
         {
             throw new ArgumentException($"{owner} mends nothing with its Goods, or fills a Depot at the front with more than it holds.");
         }

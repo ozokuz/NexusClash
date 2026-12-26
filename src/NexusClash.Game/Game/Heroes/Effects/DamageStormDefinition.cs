@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -10,7 +11,7 @@ public sealed partial class DamageStormDefinition : AbilityEffectDefinition
     [Export] public float Radius { get; set; }
     [Export] public float Seconds { get; set; }
     [Export] public float PulseSeconds { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
 
     /// <summary>How fast enemies in it attack, as a share of their own rate.</summary>
     [Export] public float AttackFactor { get; set; } = 1f;

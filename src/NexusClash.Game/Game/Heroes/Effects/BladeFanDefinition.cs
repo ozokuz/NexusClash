@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -14,7 +15,7 @@ public sealed partial class BladeFanDefinition : AbilityEffectDefinition
 
     /// <summary>How wide the way of one blade is, in metres.</summary>
     [Export] public float Width { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
 
     /// <summary>How near the edge of an enemy must be for more than one blade to hit it, in metres.</summary>
     [Export] public float CloseRange { get; set; }

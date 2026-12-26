@@ -49,7 +49,7 @@ public sealed class PowerViewsTests
         int wires = views.Wires.Wires.Count;
 
         BuildingPlacementController placement = _nav.PlacementController;
-        Vector3 spot = LandStaging.FindSpot(_match, SideId.Cyan, _pylon, Beside(14f, 0f))!.Value.PlacementPosition;
+        Vector3 spot = LandStaging.FindSpot(_match, SideId.Cyan, _pylon, _match.BesideHq(14f, 0f))!.Value.PlacementPosition;
         placement.BeginPlacement(_pylon);
         placement.UpdatePreviewAt(spot, Vector2.Zero);
         AssertThat(placement.PowerReach!.Feeds.LineEnds.ToArray()).IsEqual(new[] { mill.GlobalPosition });
@@ -124,15 +124,9 @@ public sealed class PowerViewsTests
         _match.RunTicks(1);
     }
 
-    private Vector3 Beside(float x, float z)
-    {
-        Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        return hq + new Vector3(hq.X < 0f ? x : -x, 0f, hq.Z < 0f ? z : -z);
-    }
-
     private Building Add(DefinitionId type, float x, float z)
     {
-        EntityId added = MatchStaging.AddFinished(_match, SideId.Cyan, type, Beside(x, z));
+        EntityId added = MatchStaging.AddFinished(_match, SideId.Cyan, type, _match.BesideHq(x, z));
         return _match.GetBuildings(SideId.Cyan).First(building => building.Id == added);
     }
 
