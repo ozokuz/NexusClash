@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
@@ -102,6 +103,40 @@ public sealed class WalkoutTests
         Assert.Equal(0, match.MoodOf(SideId.Cyan)!.Lost);
         Assert.Equal(MoodStep.Low, match.MoodStepIs());
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>Two of three Workers would go, as one in five is counted from everybody: but somebody has to bring what they ask for.</summary>
+    [Fact]
+    public void TheLastWorkerNeverWalksOut()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Capital, people: 0, changes: "factions.elarans.Mood.Steps.0.WalkoutPercent=100");
+        TestMoods.RunCycle(match);
+
+        UnitState atWork = Assert.Single(match.Units, unit => unit is { Side: SideId.Cyan, Gathering: not null, Protest: null });
+        Assert.Equal(MoodStep.Worst, match.MoodStepIs());
+        Assert.True(TestOrders.Move(match, [atWork.Id], Vector3.Zero).Succeeded);
+    }
+
+    /// <summary>Otherwise two missing habits, which cost two steps for the rest of the match, would drive people out in every cycle of it.</summary>
+    [Fact]
+    public void WhoLeavesForWantOfAHabitTakesItAlong()
+    {
+        (Match match, EntityId commons) = TestMoods.Begin(people: 20);
+        TestMoods.Stock(match, commons, TestMoods.Bread, TestMoods.Brandy);
+        TestMoods.RunCycle(match);
+        TestMoods.RunCycle(match);
+        TestMoods.SetRow(match, commons, TestMoods.Bread, isOn: false);
+        TestMoods.SetRow(match, commons, TestMoods.Brandy, isOn: false);
+        TestMoods.RunCycle(match);
+        Assert.NotEmpty(TestMoods.WhoWalkedOut(match));
+
+        match.MoodOf(SideId.Cyan)!.WishTicks = 1;
+        match.Step();
+        TestMoods.RunCycle(match);
+
+        Assert.Empty(TestMoods.WhoWalkedOut(match));
+        Assert.Equal(MoodStep.Low, match.MoodStepIs());
+        Assert.Single(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.HabitMissing);
     }
 
     [Fact]

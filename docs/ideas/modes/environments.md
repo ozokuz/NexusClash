@@ -269,7 +269,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the light goes flat, and puddles show where water will stand.
 - **Protects:** a roof, the lee of trees, and Paved roads.
 - **Who enjoys it:** Tempestari, farmers, and anyone being chased by carts.
-- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; whoever it catches is hurt, walks slowly and has to rest in a bed. Robots lose more in the rain than others, and stand still for three seconds in every fifteen. Buildings don't short-circuit. Carts without cover wait out the Storm; in the lee they go on, up to its edge. Mud lies in the lee too, as the wind turns before it dries, so only Paved roads help against it. In the Omen puddles form on Dirt roads, leaves blow in the wind and the light goes flat.
+- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; whoever it catches is hurt, walks slowly and has to rest in a bed. Robots lose a quarter more in the rain than others, and stand still for three seconds in every fifteen. Buildings don't short-circuit. Carts without cover wait out the Storm; in the lee they go on, up to its edge. Mud lies in the lee too, as the wind turns before it dries, so only Paved roads help against it. In the Omen puddles form on Dirt roads, leaves blow in the wind and the light goes flat.
 
 ### Lightning
 

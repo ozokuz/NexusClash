@@ -17,6 +17,9 @@ public sealed record WeatherRecord
     /// <summary>How many people an HQ shelters, whatever its Tier.</summary>
     public int HqPlaces { get; init; }
 
+    /// <summary>With less than this share of its HP left, in percent, a Worker in a Storm runs for a free place inside by itself; 0 when nobody does.</summary>
+    public int FleePercent { get; init; }
+
     /// <summary>How many of the strikes to come the Omen shows.</summary>
     public int StrikesShown { get; init; }
 

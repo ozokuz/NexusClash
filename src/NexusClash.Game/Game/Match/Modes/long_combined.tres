@@ -496,6 +496,7 @@ CalmSeconds = 360
 OmenSeconds = 90
 StormSeconds = 150
 HqPlaces = 8
+FleePercent = 50
 StrikesShown = 3
 VaneMarkSeconds = 60
 VaneMarkRadius = 25.0

@@ -23,7 +23,9 @@ public sealed partial class Match
             .. _units.Concat(_unitsInside).Where(unit => unit.Side == side && unit.IsAlive
                 && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
         ];
-        if (percent == 0 || workers.Count == 0)
+        // The last one who can work stays: somebody has to bring what the others ask for.
+        int most = SimMath.Min(workers.Count, CountWorkers(side) - 1);
+        if (percent == 0 || most <= 0)
         {
             return;
         }
@@ -31,7 +33,7 @@ public sealed partial class Match
         mood.Walkouts++;
         uint Chance(UnitState unit) => unchecked(((uint)Settings.MapSeed ^ ((uint)mood.Walkouts * 2246822519u) ^ (uint)unit.Id.Value) * 2654435769u);
         workers.Sort((a, b) => Chance(a) != Chance(b) ? Chance(a).CompareTo(Chance(b)) : a.Id.CompareTo(b.Id));
-        int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, workers.Count);
+        int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, most);
         foreach (UnitState unit in workers.Take(count))
         {
             WalkOut(unit);
@@ -164,8 +166,18 @@ public sealed partial class Match
 
         if (--mood.WishTicks <= 0)
         {
+            ForgetHabitAskedFor(side, mood);
             EndWalkout(side, mood);
             Leave(side, people);
+        }
+    }
+
+    /// <summary>Those who leave for want of a habit were the ones who couldn't do without it: whoever stays no longer misses it.</summary>
+    private void ForgetHabitAskedFor(SideId side, SideMood mood)
+    {
+        if (mood.WishGood >= 0 && FactionOf(side).Mood!.ComfortOf(Definitions.Goods[mood.WishGood].Id) is >= 0 and int comfort && !mood.Comforts[comfort].IsHad)
+        {
+            mood.Comforts[comfort].IsHabit = false;
         }
     }
 

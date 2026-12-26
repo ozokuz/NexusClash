@@ -43,6 +43,20 @@ public sealed class ShelterTests
         Assert.All(TestWeather.Outside(match), unit => Assert.True(unit.Hp < unit.MaxHp));
     }
 
+    /// <summary>A bell that nobody rings costs a lot, but not everybody.</summary>
+    [Fact]
+    public void WithoutABellAndABedWhoIsBadlyHurtRunsForAShelter()
+    {
+        Match match = TestColonies.Begin(changes: "modes.long_combined.Weather.HqPlaces=0");
+        EntityId shelter = TestWeather.AddShelter(match, new Vector3(-10f, 0f, 10f));
+        match.StageWeather(WeatherPhase.Storm, number: 6);
+
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+        Assert.Empty(match.UnitsInsideOf(shelter));
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInsideOf(shelter).Any(), 120f), "They stay out until the Storm kills them.");
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.All(unit => unit.Refuge == null), 160f), "They stayed in after the Storm.");
+    }
+
     [Fact]
     public void AShelterBrokenInTheStormLetsEveryoneOutIntoItAndTheBellFindsThemOtherPlaces()
     {
