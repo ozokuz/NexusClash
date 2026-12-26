@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter_rock.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter_rock_bigger.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter_door.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormBell/bell.glb" id="5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(4, 1.8, 4)
+
+[node name="ShelterRock" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor"), NodePath("OperationalVisuals/ModelBigger/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="ModelBigger" parent="OperationalVisuals" instance=ExtResource("3")]
+visible = false
+
+[node name="Door" parent="OperationalVisuals" instance=ExtResource("4")]
+transform = Transform3D(-0.422618, 0, -0.906308, 0, 1, 0, 0.906308, 0, -0.422618, -0.52, 0, 1.03)
+
+[node name="Bell" type="Node3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.42, 1.72)
+
+[node name="Model" parent="OperationalVisuals/Bell" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.3)
+
+[node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.25, -1.05)
+
+[node name="SmokePointBigger" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 3.1, -1.05)
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.2)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(4.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -2.2)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, 2.2, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, -2.2, 0.06, 0)
