@@ -13,14 +13,19 @@ public sealed partial class Match
 {
     private void TickMending(BuildingState building)
     {
-        const float seconds = TickRate.TickSeconds;
-        MatchRulesRecord rules = Definitions.Rules;
         if (Mode.Supply is not SupplyRecord supply || building.Side == SideId.Neutral || _stores?.At(building.Id)?.Heap != null)
         {
-            building.AdvanceRecovery(seconds, rules);
+            building.AdvanceRecovery(TickRate.TickSeconds, Definitions.Rules);
             return;
         }
 
+        MendWithGoods(building, supply);
+    }
+
+    /// <summary>Apart from <see cref="TickMending"/>, so that only a mode with supply allocates what this captures.</summary>
+    private void MendWithGoods(BuildingState building, SupplyRecord supply)
+    {
+        MatchRulesRecord rules = Definitions.Rules;
         bool isHurt = building is { IsDamaged: true, IsUnderConstruction: false };
         if (building.AsksToMend != isHurt)
         {
@@ -28,7 +33,7 @@ public sealed partial class Match
             SizeMendingTray(building);
         }
 
-        building.AdvanceMending(seconds, IsHq(building) ? 0f : rules.RecoveryDelaySeconds, rules.BuildingRegenFractionPerSecond, () => PayToMend(building, supply));
+        building.AdvanceMending(TickRate.TickSeconds, IsHq(building) ? 0f : rules.RecoveryDelaySeconds, rules.BuildingRegenFractionPerSecond, () => PayToMend(building, supply));
     }
 
     /// <summary>Makes room in the In-tray of <paramref name="building"/> for what it mends with, or none any more; an HQ or a Depot has it in store. One without trays gets one.</summary>

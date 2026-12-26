@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
@@ -199,6 +200,24 @@ public sealed partial class Match
 
         isThere = false;
         return true;
+    }
+
+    /// <summary>
+    /// A raider that stands, to rob or to wait, hits an enemy fighter that comes into its range, as one with nothing to do would. It leaves its Order
+    /// for nobody: it doesn't go after them, and with an empty Magazine it goes on by hand. On its way it fights as little as any other Unit that walks.
+    /// </summary>
+    private void FightBackOnRaid(UnitState unit, WeaponState combat)
+    {
+        if (_stores == null || !combat.PicksTargets || unit is not { Neutral: null, Stealing.IsUnderWay: true, Mover.IsMoving: false } || !combat.CanStrike || combat.ShotCooldown > 0f)
+        {
+            return;
+        }
+
+        if (NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit)) is UnitState enemy)
+        {
+            FaceUnit(unit.Id, enemy.Position);
+            FireShot(unit, combat, enemy.Id);
+        }
     }
 
     private bool TryKeepGoingTo(UnitState unit, EntityId target)

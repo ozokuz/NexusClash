@@ -110,10 +110,11 @@ public sealed class LanStealingTests
         EntityId cyanHq = host.PlayerHq!.Id;
         EntityId orangeHq = host.OrangeHq!.Id;
         EntityId guests = MatchStaging.SpawnUnit(host, SideId.Orange, UnitIds.CombatRobot, host.OnGround(host.PlayerHq.GlobalPosition + new Vector3(5f, 0f, 0f)));
-        EntityId hosts = MatchStaging.SpawnUnit(host, SideId.Cyan, UnitIds.CombatRobot, host.OnGround(host.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, 0f)));
-        host.Simulation!.Submit(SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [hosts], enabled: false)); // Or it walks home to fill its Pack meanwhile.
         host.RunTicks(1);
         MatchStaging.WalkUnit(host, guests, host.OnGround(host.OrangeHq.GlobalPosition + new Vector3(0f, 0f, 8f)));
+
+        // Only now: with an empty Magazine it would go home for shots during that walk.
+        EntityId hosts = MatchStaging.SpawnUnit(host, SideId.Cyan, UnitIds.CombatRobot, host.OnGround(host.OrangeHq.GlobalPosition + new Vector3(-5f, 0f, 0f)));
         host.RunTicks(2);
         byte[] before = LanTestHelper.SerializeLastTickForGuest(host);
         host.Simulation!.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [hosts], orangeHq));

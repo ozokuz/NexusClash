@@ -267,6 +267,11 @@ public sealed class BuildingState
     /// </summary>
     internal void AdvanceMending(float tickSeconds, float delaySeconds, float share, Func<int> pay)
     {
+        if (!IsAlive)
+        {
+            return;
+        }
+
         float eligible = AdvanceRecoveryTimer(tickSeconds, delaySeconds);
         if (_isUnderConstruction || !IsDamaged)
         {
