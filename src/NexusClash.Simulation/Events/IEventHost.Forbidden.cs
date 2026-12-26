@@ -8,4 +8,16 @@ internal partial interface IEventHost
     void FoundBase(ContestResult result, int homes);
 
     void GiveHomeGoods(ContestResult result, int perMille);
+
+    bool HasCase(SideId side, int withinSeconds);
+
+    void SettleCase(ContestResult result, int withinSeconds, int perMille);
+
+    void ForgiveDeeds(ContestResult result);
+
+    void TakeChair(ContestResult result, int seconds);
+
+    void KeepCrew(ContestResult result, int count);
+
+    void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
 }

@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/whispers.tres" id="whispers"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/court_prop.tscn" id="court_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleCaseDefinition.cs" id="SettleCase"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TakeChairDefinition.cs" id="TakeChair"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/KeepCrewDefinition.cs" id="KeepCrew"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ForgiveDeedsDefinition.cs" id="ForgiveDeeds"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_long.tres" id="honest_bell_long"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "clothes"
+Amount = 10
+OtherwiseGood = "planks"
+OtherwiseAmount = 25
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("SettleCase")
+WithinSeconds = 600
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "case"
+DisplayName = "Bring a case"
+Description = "The Side that took or destroyed most of yours in the last {Effects.0.WithinSeconds} seconds pays all of it back, as far as it has it."
+Crew = 1
+Seconds = 60
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Times = 99
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("TakeChair")
+Seconds = 60
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("KeepCrew")
+Count = 1
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "sit"
+DisplayName = "Sit in the chair"
+Description = "One of your people stays here for good. Once in a Weather cycle you may forbid all attacks on the Map for {Effects.0.Seconds} seconds."
+Crew = 1
+Seconds = 30
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("ForgiveDeeds")
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "confess"
+DisplayName = "Confess"
+Description = "Everybody hears the worst you did. Then nobody can bring a case for anything you did until now."
+Crew = 1
+Seconds = 30
+LeavesOthers = true
+Times = 99
+Effects = [SubResource("choices_2_effects_0")]
+
+[sub_resource type="Resource" id="choices_3_effects_0"]
+script = ExtResource("HandOutRelic")
+Relics = [ExtResource("honest_bell_long")]
+
+[sub_resource type="Resource" id="choices_3"]
+script = ExtResource("GladeChoice")
+Id = "bench"
+DisplayName = "Break the bench"
+Description = "You find a Relic under it. From then on there is no court: no cases, and nobody in the chair."
+Crew = 0
+Seconds = 60
+Fighters = 12
+Effects = [SubResource("choices_3_effects_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "empty_court"
+DisplayName = "The Empty Court"
+Description = "Seven stone jurors and one new chair. They know what happened in this match, and all seven turn their heads."
+Danger = 3
+Sign = ExtResource("whispers")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("court_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2"), SubResource("choices_3")]

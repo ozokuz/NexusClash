@@ -79,7 +79,7 @@ public sealed partial class Match
         !CanStillChoose(glade, choice.Id) ? OrderRejection.ChoiceGone
         : choice.TalksTo is DefinitionId people && _gladeGrudges.Exists(grudge => grudge.Side == side && grudge.People == people) ? OrderRejection.TheyWontTalk
         : choice.NeedsSecondLane && !HasSecondLane(glade) ? OrderRejection.NeedsSecondLane
-        : OrderRejection.None;
+        : choice.Effects.Select(effect => effect.Check(this, side)).FirstOrDefault(why => why != OrderRejection.None);
 
     /// <summary>Sets what <paramref name="camp"/> is for. A partner goes on alone, and what the new Choice doesn't need can be fetched again.</summary>
     private void ChooseAt(GladeState glade, GladeCamp camp, DefinitionId? choice)

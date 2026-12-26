@@ -16,6 +16,15 @@ public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestVi
     /// <summary>What was taken out of a Glade and lies or is carried where the viewer knows of it.</summary>
     public ValueList<GladeBurdenView> Burdens { get; init; } = [];
 
+    /// <summary>The Sides that did the viewer's harm which the court on the Map could judge, the worst first, each with how many Goods or hundredths of a Credit it was.</summary>
+    public ValueList<CourtCaseView> Cases { get; init; } = [];
+
+    /// <summary>Until the viewer's own one in the chair of a court may forbid all attacks again; null when it has nobody there.</summary>
+    public float? ChairSeconds { get; init; }
+
+    /// <summary>For how long all attacks are still forbidden; 0 when they aren't.</summary>
+    public float TruceSeconds { get; init; }
+
     public GladeView? Find(EntityId id)
     {
         foreach (GladeView glade in All)
@@ -105,7 +114,20 @@ public readonly record struct GladeForceView(SideId Side, DefinitionId Choice, i
 /// <param name="Carrier">Who carries it now; none while it lies somewhere.</param>
 /// <param name="At">The building it lies at; none when it lies anywhere else.</param>
 /// <param name="HatchSeconds">Until it hatches; null when it doesn't.</param>
-public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, EntityId Glade, SideId Side, EntityId Carrier, Vector3 Position, EntityId At, float? HatchSeconds);
+public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, EntityId Glade, SideId Side, EntityId Carrier, Vector3 Position, EntityId At, float? HatchSeconds)
+{
+    /// <summary>True for a Relic that works for its owner now.</summary>
+    public bool IsAtWork { get; init; }
+
+    /// <summary>True for a Relic that anybody may buy.</summary>
+    public bool IsForSale { get; init; }
+
+    /// <summary>Until a Relic can be used again; 0 when it can.</summary>
+    public float RestSeconds { get; init; }
+
+    /// <summary>True while somebody of another Side takes it out of its building.</summary>
+    public bool IsBeingStolen { get; init; }
+}
 
 /// <summary>A lane somebody is opening.</summary>
 /// <param name="Cells">The cells left to take away, the next first.</param>
@@ -134,3 +156,6 @@ public sealed record SurveyWayView(SideId Side, int PerMille, int Toll);
 /// <summary>A Survey party. Everybody sees what is on its cart.</summary>
 /// <param name="TurnSeconds">How long it has left to choose; null while it isn't its turn.</param>
 public readonly record struct SurveyPartyView(SideId Side, EntityId Unit, DefinitionId Good, int Load, bool HasArrived, float? TurnSeconds);
+
+/// <summary>What <paramref name="By"/> did to the viewer's Side that a court could judge: so many Goods, or hundredths of a Credit where Goods can't be stolen.</summary>
+public readonly record struct CourtCaseView(SideId By, int Amount);

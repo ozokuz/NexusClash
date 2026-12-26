@@ -159,6 +159,7 @@ public sealed partial class Match
 
         DropGladeErrandsOfDead();
         TickBurdens();
+        TickRelics();
         TickLent();
         _stalled.RemoveAll(held => held.Until <= _tick);
         for (int i = 0; i < _glades.Count; i++)

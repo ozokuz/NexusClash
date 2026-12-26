@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Events;
 
@@ -26,6 +27,9 @@ public abstract record EventEffect
 
     /// <summary>Itself, and the effects it is made of.</summary>
     internal virtual IEnumerable<EventEffect> WithParts() => [this];
+
+    /// <summary>Why it would be for nothing now if <paramref name="side"/> chose it in a Glade.</summary>
+    internal virtual OrderRejection Check(IEventHost host, SideId side) => OrderRejection.None;
 
     internal abstract void Apply(IEventHost host, ContestResult result);
 

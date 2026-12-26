@@ -81,5 +81,9 @@ public sealed partial class Match
         }
     }
 
-    private void WalkForbidden(IStateWalker walker) => WalkList<StormChange>(walker, _stormChanges, change => StormChange.Walk(walker, change));
+    private void WalkForbidden(IStateWalker walker)
+    {
+        WalkList<StormChange>(walker, _stormChanges, change => StormChange.Walk(walker, change));
+        WalkCourt(walker);
+    }
 }

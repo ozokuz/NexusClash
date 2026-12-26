@@ -102,6 +102,11 @@ public sealed partial class MatchDefinitions
             foreach (EventEffect effect in glade.AllEffects)
             {
                 effect.RequireSane(name, mode);
+                foreach (BurdenRecord burden in effect.Burdens)
+                {
+                    burden.Relic?.RequireSane(name, mode);
+                }
+
                 RequireSane(effect.Units.All(unit => Units.Any(each => each.Id == unit && each.Hero == null)), name);
                 foreach (GoodAmount good in effect.Goods)
                 {

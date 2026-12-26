@@ -304,6 +304,7 @@ public sealed partial class Match
 
         if (taken is GoodAmount armful)
         {
+            NoteHarm(unit.Side, victim, armful.Good, armful.Amount);
             ForfeitPassage(unit.Id, victim);
             unit.Stolen = new StolenGoods(armful.Good, armful.Amount, victim);
             theft.Building = record.GoesBack ? target : EntityId.None;

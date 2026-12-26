@@ -472,6 +472,12 @@ public sealed record MatchOrder(
     /// <summary>Uses <paramref name="burden"/>, which lies at the Side's own building, for the Goods in it.</summary>
     public static MatchOrder UseBurden(SideId side, EntityId burden) => new(MatchOrderKind.UseBurden, side, Array.Empty<EntityId>(), burden);
 
+    public static MatchOrder OfferRelic(SideId side, EntityId relic, bool isForSale) => new(MatchOrderKind.OfferRelic, side, [], relic, Value: isForSale ? 1 : 0);
+
+    public static MatchOrder BuyRelic(SideId side, EntityId relic) => new(MatchOrderKind.BuyRelic, side, [], relic);
+
+    public static MatchOrder CallTruce(SideId side) => new(MatchOrderKind.CallTruce, side, []);
+
     /// <summary>The fighters among <paramref name="units"/> answer <paramref name="glade"/> with <paramref name="choice"/>, which takes force.</summary>
     public static MatchOrder ForceGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, DefinitionId choice) => new(MatchOrderKind.ForceGlade, side, units, glade, Definition: choice);
 

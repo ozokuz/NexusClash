@@ -20,7 +20,16 @@ public static partial class Observer
         {
             Burdens = match.Burdens.Count == 0 ? [] : [.. match.Burdens.Where(burden => side is not SideId asker || match.KnowsOfBurden(asker, burden)).Select(burden => new GladeBurdenView(
                 burden.Id, burden.Kind, burden.Glade, burden.Side, burden.IsHeld ? burden.Carrier : EntityId.None, burden.Position, burden.IsThere ? burden.To : EntityId.None,
-                burden.HatchesAt > 0 ? SecondsUntil(match, burden.HatchesAt) : null))],
+                burden.HatchesAt > 0 ? SecondsUntil(match, burden.HatchesAt) : null)
+            {
+                IsAtWork = match.IsAtWork(burden),
+                IsForSale = burden.IsForSale,
+                RestSeconds = match.RelicOf(burden) == null ? 0f : SimMath.Max(0f, SecondsUntil(match, burden.ReadyAt)),
+                IsBeingStolen = burden.LiftAt > 0,
+            })],
+            Cases = side is SideId victim ? [.. match.CasesOf(victim).Select(found => new CourtCaseView(found.By, found.Amount))] : [],
+            ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
+            TruceSeconds = match.TruceSeconds,
         };
 
     /// <summary>Whoever sits on the steps of an HQ tells what was inside a Glade, so only its Team knows, and who sees that HQ now.</summary>

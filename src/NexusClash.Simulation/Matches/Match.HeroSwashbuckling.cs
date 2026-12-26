@@ -76,6 +76,7 @@ public sealed partial class Match
             // Everybody has a use for every Good where they lie in stores.
             LeaveAt(thief.Side, GoodsContext.At(thief.Position), _stores == null ? GoodOnceStolen(thief.Side, good) : good, amount);
             _tickEvents.Add(new GoodsStolen(_tick, victim, at, target, good, amount));
+            NoteHarm(thief.Side, victim, good, amount);
         }
     }
 

@@ -807,4 +807,13 @@ public enum OrderRejection : ushort
 
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
+
+    /// <summary>Nobody did the Side any harm lately that a court could judge.</summary>
+    NobodyToSue = 785,
+
+    /// <summary>The Side has nobody in the chair of a court.</summary>
+    NobodyInTheChair = 786,
+
+    /// <summary>It was used not long ago.</summary>
+    StillResting = 787,
 }

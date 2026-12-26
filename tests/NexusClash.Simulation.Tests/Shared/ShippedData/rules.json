@@ -3511,6 +3511,40 @@
               },
               { "Id": "strip", "Effects": [{ "$type": "GiveHomeGoods", "PerMille": 2000 }] }
             ]
+          },
+          {
+            "Id": "empty_court",
+            "Danger": "Forbidden",
+            "Sign": "whispers",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "case",
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "SettleCase", "WithinSeconds": 900, "PerMille": 1500 }]
+              },
+              {
+                "Id": "bench",
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "LeavesOthers": true,
+                "Effects": [
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "honest_bell",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "NameSchemers" }], "StealSeconds": 20, "SalePrice": 300 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -5477,6 +5511,51 @@
                 "EverySeconds": 0,
                 "Times": 0,
                 "Parts": [{ "$type": "CallWorker", "Whose": "Opener" }]
+              }
+            ]
+          },
+          {
+            "Id": "empty_court",
+            "Danger": "Forbidden",
+            "Sign": "whispers",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "case",
+                "Crew": 1,
+                "Seconds": 60,
+                "Price": [{ "Good": "clothes", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 25 } }],
+                "LeavesOthers": true,
+                "Times": 99,
+                "Effects": [{ "$type": "SettleCase", "WithinSeconds": 600, "PerMille": 1000 }]
+              },
+              {
+                "Id": "sit",
+                "Crew": 1,
+                "Seconds": 30,
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "TakeChair", "Seconds": 60 }, { "$type": "KeepCrew", "Count": 1 }]
+              },
+              { "Id": "confess", "Crew": 1, "Seconds": 30, "LeavesOthers": true, "Times": 99, "Effects": [{ "$type": "ForgiveDeeds" }] },
+              {
+                "Id": "bench",
+                "Seconds": 60,
+                "Fighters": 12,
+                "Effects": [
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "honest_bell",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }], "StealSeconds": 20 }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

@@ -34,14 +34,34 @@ public static partial class MatchViewCodec
             writer.Write(burden.Position);
             writer.Write(burden.At);
             writer.Write(burden.HatchSeconds ?? -1f);
+            writer.Write(burden.IsAtWork);
+            writer.Write(burden.IsForSale);
+            writer.Write(burden.RestSeconds);
+            writer.Write(burden.IsBeingStolen);
         });
+        WriteAll(writer, glades.Cases, found =>
+        {
+            writer.Write(found.By);
+            writer.Write(found.Amount);
+        });
+        writer.Write(glades.ChairSeconds ?? -1f);
+        writer.Write(glades.TruceSeconds);
     }
 
     private static GladesView? ReadGlades(PacketReader reader) => reader.ReadBool()
         ? new GladesView(ReadAll(reader, () => ReadGlade(reader)), ReadAll(reader, () => new GladeGuestView(reader.ReadSide(), reader.ReadDefinitionId())), ReadAll(reader, reader.ReadDefinitionId))
         {
             Burdens = ReadAll(reader, () => new GladeBurdenView(
-                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadEntityId(), reader.ReadSide(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEntityId(), Known(reader.ReadSingle()))),
+                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadEntityId(), reader.ReadSide(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEntityId(), Known(reader.ReadSingle()))
+            {
+                IsAtWork = reader.ReadBool(),
+                IsForSale = reader.ReadBool(),
+                RestSeconds = reader.ReadSingle(),
+                IsBeingStolen = reader.ReadBool(),
+            }),
+            Cases = ReadAll(reader, () => new CourtCaseView(reader.ReadSide(), reader.ReadInt32())),
+            ChairSeconds = Known(reader.ReadSingle()),
+            TruceSeconds = reader.ReadSingle(),
         }
         : null;
 

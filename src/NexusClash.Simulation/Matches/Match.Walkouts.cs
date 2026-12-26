@@ -184,10 +184,9 @@ public sealed partial class Match
         TakeUp(unit, protest.Work);
     }
 
-    /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those whose mood takes them.</summary>
-    private void Leave(SideId side, List<UnitState> people)
+    /// <summary>Takes <paramref name="people"/> out of the match alive, wherever they are. What they carry stays.</summary>
+    private void TakeOut(List<UnitState> people)
     {
-        System.Numerics.Vector3 from = HqPlaceOf(side);
         foreach (UnitState unit in people)
         {
             if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? inside))
@@ -203,6 +202,13 @@ public sealed partial class Match
             _places.Change();
             _unitsById.Remove(unit.Id);
         }
+    }
+
+    /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those whose mood takes them.</summary>
+    private void Leave(SideId side, List<UnitState> people)
+    {
+        System.Numerics.Vector3 from = HqPlaceOf(side);
+        TakeOut(people);
 
         int[] joined = new int[_sides.Count];
         foreach (UnitState _ in people)

@@ -66,6 +66,9 @@ public static class TickEventCodec
         GladeCalled = 125,
         GladeGoodsBrought = 126,
         GladeAsked = 127,
+        RelicRang = 131,
+        RelicStolen = 132,
+        ForbiddenNews = 133,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -309,6 +312,20 @@ public static class TickEventCodec
             case GladeCalled called:
                 writer.Write(called.Glade);
                 break;
+            case RelicRang rang:
+                writer.Write(rang.Relic);
+                writer.Write(rang.Owner);
+                break;
+            case ForbiddenNews told:
+                writer.Write((byte)told.Kind);
+                writer.Write(told.Other);
+                writer.WriteOptional(told.Thing);
+                writer.Write(told.Amount);
+                break;
+            case RelicStolen stolen:
+                writer.Write(stolen.Relic);
+                writer.Write(stolen.By);
+                break;
             case GladeAsked asked:
                 writer.Write(asked.Glade);
                 writer.Write(asked.Good);
@@ -390,6 +407,9 @@ public static class TickEventCodec
             Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.GladeAsked => new GladeAsked(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+            Kind.RelicRang => new RelicRang(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.RelicStolen => new RelicStolen(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.ForbiddenNews => new ForbiddenNews(tick, side, position, (ForbiddenNewsKind)reader.ReadByte(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32()),
             Kind.GladeBlasted => new GladeBlasted(tick, side, position),
             Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
             Kind.GladeGoodsBrought => new GladeGoodsBrought(tick, side, position, reader.ReadDefinitionId(), reader.ReadInt32()),
@@ -453,6 +473,9 @@ public static class TickEventCodec
         GladeOpened => Kind.GladeOpened,
         GladeAnswered => Kind.GladeAnswered,
         GladeBlasted => Kind.GladeBlasted,
+        RelicRang => Kind.RelicRang,
+        RelicStolen => Kind.RelicStolen,
+        ForbiddenNews => Kind.ForbiddenNews,
         GladeAsked => Kind.GladeAsked,
         GladeCalled => Kind.GladeCalled,
         GladeGoodsBrought => Kind.GladeGoodsBrought,

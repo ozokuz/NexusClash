@@ -55,6 +55,9 @@ public sealed partial class GladeDefinition : Resource
     /// <summary>All it does, whenever that is.</summary>
     public IEnumerable<EventEffectDefinition> Effects => AtOpen.Concat(Choices.SelectMany(choice => choice.Effects)).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
 
+    /// <summary>True for one that hears cases of one Side against another.</summary>
+    public bool IsCourt => Effects.Any(effect => effect is SettleCaseDefinition);
+
     /// <summary>The <see cref="ClockText"/> with its numbers.</summary>
     public string DescribeClock() => DataText.Fill(ClockText, this);
 

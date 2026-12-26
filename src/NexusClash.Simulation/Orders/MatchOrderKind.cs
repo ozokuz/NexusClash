@@ -362,6 +362,15 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The fighters give the answer in Definition in the Glade in Target, which takes force.</summary>
     ForceGlade = 477,
+
+    /// <summary>The Relic in Target, which sits in the Side's own building, is for sale from now on, for Value 1, or no longer, for 0.</summary>
+    OfferRelic = 486,
+
+    /// <summary>The Side buys the Relic in Target, which is for sale, for what such a one costs.</summary>
+    BuyRelic = 487,
+
+    /// <summary>Whoever sits in the chair of a court for the Side forbids all attacks on the Map for a while.</summary>
+    CallTruce = 488,
 }
 
 /// <summary>

@@ -25,7 +25,10 @@ public sealed record BurdenRecord(DefinitionId Id)
     /// <summary>The building it becomes as soon as it is home; null for none.</summary>
     public DefinitionId? Becomes { get; init; }
 
-    internal bool IsSane => PacePerMille is >= 1 and <= 1000 && HatchCycles >= 1 && (Gives.Count > 0 || Hatches != null || Becomes != null);
+    /// <summary>What it does while it sits in a building of its owner, as a Relic; null for a thing that is no Relic.</summary>
+    public RelicRecord? Relic { get; init; }
+
+    internal bool IsSane => PacePerMille is >= 1 and <= 1000 && HatchCycles >= 1 && (Gives.Count > 0 || Hatches != null || Becomes != null || Relic != null);
 }
 
 /// <summary>
@@ -37,6 +40,21 @@ public sealed record BurdenRecord(DefinitionId Id)
 /// <param name="HatchesAt">The tick it hatches in; 0 while it doesn't.</param>
 internal readonly record struct GladeBurden(EntityId Id, DefinitionId Kind, EntityId Glade, SideId Side, EntityId Carrier, bool IsHeld, Vector3 Position, EntityId To, bool IsThere, long HatchesAt)
 {
+    /// <summary>The tick in which it came to lie at a building: of several Relics the last one works.</summary>
+    public long Since { get; init; }
+
+    /// <summary>The tick in which somebody of another Side who stands at it has it; 0 while nobody does.</summary>
+    public long LiftAt { get; init; }
+
+    /// <summary>The tick from which a Relic can do again what it does now and then.</summary>
+    public long ReadyAt { get; init; }
+
+    /// <summary>The same for the other thing it does.</summary>
+    public long OtherReadyAt { get; init; }
+
+    /// <summary>True for a Relic that anybody may buy.</summary>
+    public bool IsForSale { get; init; }
+
     public static GladeBurden Walk(IStateWalker walker, GladeBurden burden)
     {
         int id = burden.Id.Value;
@@ -59,7 +77,20 @@ internal readonly record struct GladeBurden(EntityId Id, DefinitionId Kind, Enti
         walker.Walk(ref to);
         walker.Walk(ref isThere);
         walker.Walk(ref hatchesAt);
-        return new GladeBurden(new EntityId(id), kind, new EntityId(glade), (SideId)side, new EntityId(carrier), isHeld, position, new EntityId(to), isThere, hatchesAt);
+        (long since, long liftAt, long readyAt, long otherReadyAt, bool isForSale) = (burden.Since, burden.LiftAt, burden.ReadyAt, burden.OtherReadyAt, burden.IsForSale);
+        walker.Walk(ref since);
+        walker.Walk(ref liftAt);
+        walker.Walk(ref readyAt);
+        walker.Walk(ref otherReadyAt);
+        walker.Walk(ref isForSale);
+        return new GladeBurden(new EntityId(id), kind, new EntityId(glade), (SideId)side, new EntityId(carrier), isHeld, position, new EntityId(to), isThere, hatchesAt)
+        {
+            Since = since,
+            LiftAt = liftAt,
+            ReadyAt = readyAt,
+            OtherReadyAt = otherReadyAt,
+            IsForSale = isForSale,
+        };
     }
 }
 

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/CourtProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/empty_court.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/rockfall_rest.glb" id="3"]
+
+[node name="CourtProp" type="Node3D" node_paths=PackedStringArray("_heads", "_whole", "_broken")]
+script = ExtResource("1")
+_heads = [NodePath("Model/Juror1/Head"), NodePath("Model/Juror2/Head"), NodePath("Model/Juror3/Head"), NodePath("Model/Juror4/Head"), NodePath("Model/Juror5/Head"), NodePath("Model/Juror6/Head"), NodePath("Model/Juror7/Head")]
+_whole = [NodePath("Model/Juror1"), NodePath("Model/Juror2"), NodePath("Model/Juror3"), NodePath("Model/Juror4"), NodePath("Model/Juror5"), NodePath("Model/Juror6"), NodePath("Model/Juror7")]
+_broken = NodePath("Broken")
+_breakChoice = "bench"
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Broken" type="Node3D" parent="."]
+visible = false
+
+[node name="Rubble1" parent="Broken" instance=ExtResource("3")]
+position = Vector3(-1.2, 0.1, -0.6)
+
+[node name="Rubble2" parent="Broken" instance=ExtResource("3")]
+position = Vector3(0, 0.1, -1.3)
+
+[node name="Rubble3" parent="Broken" instance=ExtResource("3")]
+position = Vector3(1.2, 0.1, -0.6)

@@ -335,7 +335,7 @@ public sealed partial class Match
         TickEscort(unit);
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
+            weapon.ShotCooldown = IsTruce ? SimMath.Max(weapon.ShotCooldown, dt) : SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);

@@ -86,6 +86,8 @@ public sealed partial class ArenaHudController
         {
             GladeCalled => AudioCue.EventCall,
             GladeBlasted => AudioCue.Thunder,
+            RelicRang => AudioCue.StormBell,
+            RelicStolen => AudioCue.EventCall,
             GladeAnswered => AudioCue.EventOver,
             _ => AudioCue.Forecast,
         });

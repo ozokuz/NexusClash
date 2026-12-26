@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="Burden"]
+[ext_resource type="Script" path="res://Game/Glades/RelicDefinition.cs" id="Relic"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/RingForRivalsDefinition.cs" id="RingForRivals"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/honest_bell.tscn" id="honest_bell"]
+
+[sub_resource type="Resource" id="relic_powers_0"]
+script = ExtResource("RingForRivals")
+Cells = 25
+EverySeconds = 20
+
+[sub_resource type="Resource" id="relic"]
+script = ExtResource("Relic")
+Powers = [SubResource("relic_powers_0")]
+StealSeconds = 20
+
+[resource]
+script = ExtResource("Burden")
+Id = "honest_bell"
+DisplayName = "Honest Bell"
+Description = "A cracked bell that can't stand secrets. At your building it rings when a rival comes within {Relic.Powers.0.Cells} cells, whatever hides them. It is as honest about you: every rival hears it when your fighters leave that circle."
+Pace = 0.6
+Relic = SubResource("relic")
+Scene = ExtResource("honest_bell")

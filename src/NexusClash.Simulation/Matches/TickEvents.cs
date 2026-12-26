@@ -125,6 +125,14 @@ public sealed record GladeAnswered(long Tick, SideId Side, Vector3 Position, Ent
 public sealed record GladeAsked(long Tick, SideId Side, Vector3 Position, EntityId Glade, DefinitionId Good, int Amount, bool IsPaid)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The bell among the Relics rings: <paramref name="Side"/> hears it, and with its Team learns that somebody is at <paramref name="Position"/>. It sits with <paramref name="Owner"/>, whose own fighter that is when another Side hears it.</summary>
+public sealed record RelicRang(long Tick, SideId Side, Vector3 Position, DefinitionId Relic, SideId Owner)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="By"/> has just carried <paramref name="Relic"/> out of a building of <paramref name="Side"/>. Only that one's Team hears it.</summary>
+public sealed record RelicStolen(long Tick, SideId Side, Vector3 Position, DefinitionId Relic, SideId By)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/> blew a lane into the Cover of a Glade, or something burst in one by itself, for Neutral. Everybody hears where.</summary>
 public sealed record GladeBlasted(long Tick, SideId Side, Vector3 Position)
     : TickEvent(Tick, Side, Position);
