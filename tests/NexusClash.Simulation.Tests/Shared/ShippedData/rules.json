@@ -2790,6 +2790,15 @@
               { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig" },
               { "$type": "BlastLane", "FuseSeconds": 5, "Id": "blast", "Price": { "Good": "ammo", "Amount": 10 } }
             ]
+          },
+          { "Id": "salt_crust", "Environments": ["mineral_planet"], "CarriesPeople": true },
+          {
+            "Id": "old_wall",
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 45, "Yield": { "Good": "stone", "Amount": 3 }, "Id": "take_down" },
+              { "$type": "OpenGate", "Seconds": 6, "Id": "gate", "Price": { "Good": "tools", "Amount": 1 } }
+            ],
+            "HasGate": true
           }
         ],
         "Catalogue": [
@@ -3676,6 +3685,15 @@
               { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig" },
               { "$type": "BlastLane", "FuseSeconds": 5, "Id": "blast", "Price": { "Good": "ammo", "Amount": 10 } }
             ]
+          },
+          { "Id": "salt_crust", "Environments": ["mineral_planet"], "CarriesPeople": true },
+          {
+            "Id": "old_wall",
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 45, "Yield": { "Good": "stone", "Amount": 3 }, "Id": "take_down" },
+              { "$type": "OpenGate", "Seconds": 6, "Id": "gate", "Price": { "Good": "tools", "Amount": 1 } }
+            ],
+            "HasGate": true
           }
         ],
         "Catalogue": [

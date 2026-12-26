@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Glades;
 
@@ -23,6 +24,30 @@ public readonly record struct GladeWay(Vector3 Position, int Cells)
         return Position + (RunsAlongX ? new Vector3(ahead, 0f, aside) : new Vector3(aside, 0f, ahead));
     }
 
+    /// <summary>True when its end towards the middle of the Map is the one where <see cref="At"/> begins.</summary>
+    private bool BeginsAtMiddle => (RunsAlongX ? Position.X : Position.Z) > 0f;
+
+    /// <summary>The middle of the way <paramref name="deep"/> cells into the Glade from its end towards the middle of the Map, where the gate of a Cover is; below 0 before it.</summary>
+    public Vector3 AtGate(int deep) => At(BeginsAtMiddle ? deep : Cells - 1 - deep);
+
+    /// <summary>The cells of the gate in a Cover that is <paramref name="ring"/> cells thick, from outside to inside.</summary>
+    public ValueList<int> GateCells(int ring)
+    {
+        List<int> cells = [];
+        for (int deep = 0; deep < ring; deep++)
+        {
+            int along = BeginsAtMiddle ? deep : Cells - 1 - deep;
+            for (int across = Row - HalfWidth; across <= Row + HalfWidth; across++)
+            {
+                cells.Add(CellOf(across, along));
+            }
+        }
+
+        return [.. cells];
+    }
+
+    private int CellOf(int across, int along) => RunsAlongX ? (across * Cells) + along : (along * Cells) + across;
+
     /// <summary>All its cells of the Glade.</summary>
     internal IEnumerable<int> CellsOf()
     {
@@ -30,7 +55,7 @@ public readonly record struct GladeWay(Vector3 Position, int Cells)
         {
             for (int along = 0; along < Cells; along++)
             {
-                yield return RunsAlongX ? (across * Cells) + along : (along * Cells) + across;
+                yield return CellOf(across, along);
             }
         }
     }

@@ -90,7 +90,12 @@ public static partial class Observer
 
         if (match.GladeErrandOf(unit.Id) is Glades.GladeErrand errand && match.FindGlade(errand.Glade) is Glades.GladeState edge)
         {
-            return new RoutePoint(errand.Kind == Glades.GladeErrandKind.Open ? MatchOrderKind.OpenGlade : MatchOrderKind.ListenAtGlade, edge.Position);
+            return new RoutePoint(errand.Kind switch
+            {
+                Glades.GladeErrandKind.Open => MatchOrderKind.OpenGlade,
+                Glades.GladeErrandKind.Shut => MatchOrderKind.ShutGladeGate,
+                _ => MatchOrderKind.ListenAtGlade,
+            }, edge.Position);
         }
 
         if (match.SurveyOf(unit.Id) is Glades.SurveyParty party && match.FindGlade(party.Glade) is Glades.GladeState called)

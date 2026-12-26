@@ -41,7 +41,8 @@ public sealed partial class Match : IGladeHost
         GladeState glade = _glades[index];
         CoverScreen screen = glade.Screen;
         int first = FirstCoverId - (index * CoverIds);
-        List<KeyValuePair<EntityId, NavFootprint>> found = [.. RectanglesOf(screen, cell => screen[cell]).Select(each => new KeyValuePair<EntityId, NavFootprint>(new EntityId(first - each.Cell), each.Ground))];
+        bool isInTheWay = !GladeRules!.GetCover(glade.Cover).CarriesPeople;
+        List<KeyValuePair<EntityId, NavFootprint>> found = [.. RectanglesOf(screen, cell => isInTheWay && screen[cell]).Select(each => new KeyValuePair<EntityId, NavFootprint>(new EntityId(first - each.Cell), each.Ground))];
         if (CentreOf(glade) is NavFootprint centre)
         {
             found.Add(new(new EntityId(first - CoverIds + 1), centre));
@@ -113,8 +114,8 @@ public sealed partial class Match : IGladeHost
         }
     }
 
-    /// <summary>All ground that Glades take from walking, for whatever plans round it.</summary>
-    private IEnumerable<NavFootprint> CoverSolids() => Enumerable.Range(0, _glades.Count).SelectMany(CoverFootprints).Select(each => each.Value);
+    /// <summary>All ground where nothing rolls because of Glades, for whatever plans round it: people may walk over some of it.</summary>
+    private IEnumerable<NavFootprint> CoverSolids() => _glades.SelectMany(glade => RectanglesOf(glade.Screen, cell => glade.Screen[cell]).Select(each => each.Ground).Concat(CentreOf(glade) is NavFootprint centre ? [centre] : []));
 
     /// <summary>The same as far as <paramref name="side"/> knows: a lane it hasn't seen isn't there.</summary>
     private IEnumerable<NavFootprint> KnownCoverSolids(SideId side) => _glades.SelectMany(glade =>
@@ -279,6 +280,7 @@ public sealed partial class Match : IGladeHost
     {
         glade.Screen.Set(cell, false);
         glade.Cuts.Add(cell);
+        glade.IsGateBroken |= glade.Gate.Contains(cell);
     }
 
     void IGladeHost.GiveFromCover(SideId side, GoodAmount goods, Vector3 at)

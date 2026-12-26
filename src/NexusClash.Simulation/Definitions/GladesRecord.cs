@@ -106,6 +106,12 @@ public sealed record GladeCoverRecord
     /// <summary>The ways to open it, the plain one first.</summary>
     public ValueList<GladeOpening> Openings { get; init; } = [];
 
+    /// <summary>True when people walk over it and only hide behind it from eyes: whoever goes in opens the Glade. No road can lie on it, so no Cart gets in.</summary>
+    public bool CarriesPeople { get; init; }
+
+    /// <summary>True when there is a gate in it (<see cref="GladeWay.GateCells"/>) that anybody can shut again once it was opened.</summary>
+    public bool HasGate { get; init; }
+
     public GladeOpening? Find(DefinitionId? opening) => opening is DefinitionId id ? Openings.FirstOrDefault(each => each.Id == id) : Openings.FirstOrDefault();
 }
 

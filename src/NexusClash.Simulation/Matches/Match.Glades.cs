@@ -55,7 +55,7 @@ public sealed partial class Match
 
     private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
     {
-        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };
+        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set, Gate = GateIn(cover, screen) };
         _glades.Add(glade);
         _screens.Add(screen);
         PushCover(_glades.Count - 1);
@@ -136,6 +136,7 @@ public sealed partial class Match
 
             if ((_tick + i) % TickRate.TicksPerSecond == 0)
             {
+                OpenByWalkingIn(glade);
                 LookIntoGlade(glade);
             }
         }
@@ -274,6 +275,6 @@ public sealed partial class Match
         walker.Walk(ref ring);
         walker.Walk(ref cover);
         walker.Walk(ref danger);
-        return walker.IsReading ? new GladeState(EntityId.None, new CoverScreen(position, cells, ring), cover, (GladeDanger)danger, [.. _sides], default, SideIds.All.Count) : glade!;
+        return walker.IsReading ? new GladeState(EntityId.None, new CoverScreen(position, cells, ring), cover, (GladeDanger)danger, [.. _sides], default, SideIds.All.Count) { Gate = GateIn(cover, new CoverScreen(position, cells, ring)) } : glade!;
     }
 }

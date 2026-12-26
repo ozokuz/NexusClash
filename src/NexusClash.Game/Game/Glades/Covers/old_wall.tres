@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/old_wall.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/old_wall_gate.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/OpenGateDefinition.cs" id="OpenGate"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="take_down"]
+script = ExtResource("CutLane")
+Id = "take_down"
+DisplayName = "Take down"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Stone. Nobody can shut that again."
+SecondsPerCell = 45
+YieldGood = "stone"
+YieldAmount = 3
+
+[sub_resource type="Resource" id="gate"]
+script = ExtResource("OpenGate")
+Id = "gate"
+DisplayName = "Open the gate"
+Description = "One Worker brings {PriceAmount} Tools and opens the only gate in {Seconds} seconds. Anybody can shut it again, and from inside it opens for nothing."
+PriceGood = "tools"
+PriceAmount = 1
+Seconds = 6
+
+[resource]
+script = ExtResource("1")
+Id = "old_wall"
+DisplayName = "Old wall"
+Openings = [SubResource("take_down"), SubResource("gate")]
+Gate = ExtResource("3")
+Look = ExtResource("2")
+MapColor = Color(0.55, 0.5, 0.42, 1)

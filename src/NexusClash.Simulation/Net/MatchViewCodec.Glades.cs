@@ -65,6 +65,7 @@ public static partial class MatchViewCodec
 
         WriteAll(writer, glade.Gone, writer.Write);
         writer.Write(glade.IsOpen);
+        writer.Write((byte)glade.Gate);
         WriteAll(writer, glade.Lanes, lane =>
         {
             writer.Write(lane.Side);
@@ -124,6 +125,7 @@ public static partial class MatchViewCodec
             reader.ReadBool());
         return glade with
         {
+            Gate = reader.ReadEnum<GladeGate>(),
             Lanes = ReadAll(reader, () => new GladeLaneView(reader.ReadSide(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadInt32(), reader.ReadBool())),
             Camps = ReadAll(reader, () => new GladeCampView(
                 reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide())),

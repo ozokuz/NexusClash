@@ -29,6 +29,7 @@ public static class StatusText
         {
             UnitActivityKind.Moving => "Moving",
             UnitActivityKind.OpeningGlade => "Opening a Glade",
+            UnitActivityKind.ShuttingGladeGate => "Shutting a gate",
             UnitActivityKind.ListeningAtGlade => "Listening at a Glade",
             UnitActivityKind.Surveying => $"Survey party with {cargo ?? "a cart"}",
             UnitActivityKind.WaitingAtGlade => "Survey party at the Glade",

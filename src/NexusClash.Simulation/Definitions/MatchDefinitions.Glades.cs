@@ -50,7 +50,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (GladeCoverRecord cover in glades.Covers)
         {
-            RequireSane(named.Add(cover.Id) && cover.Openings.Count > 0 && cover.Openings.Select(opening => opening.Id).Distinct().Count() == cover.Openings.Count, $"Cover \"{cover.Id}\"");
+            RequireSane(named.Add(cover.Id) && (cover.Openings.Count > 0 || cover.CarriesPeople) && (cover.HasGate || !cover.Openings.Any(opening => opening.IsAtGate)) && cover.Openings.Select(opening => opening.Id).Distinct().Count() == cover.Openings.Count, $"Cover \"{cover.Id}\"");
             foreach (GladeOpening opening in cover.Openings)
             {
                 opening.RequireSane($"Cover \"{cover.Id}\"");

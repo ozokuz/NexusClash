@@ -40,7 +40,7 @@ Toll = 60
 [sub_resource type="Resource" id="gate"]
 script = ExtResource("choice")
 Id = "gate"
-DisplayName = "Finish it with a gate"
+DisplayName = "Add a gate"
 Description = "All Survey parties go {Effects.0.PerMille:change} faster, and each of a rival pays you {Effects.0.Toll} Credits if it can."
 Crew = 0
 Price = [SubResource("gate_price_0")]

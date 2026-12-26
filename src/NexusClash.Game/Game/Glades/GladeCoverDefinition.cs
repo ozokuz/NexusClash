@@ -20,7 +20,13 @@ public sealed partial class GladeCoverDefinition : Resource
     /// <summary>The ways to open it, the plain one first.</summary>
     [Export] public GladeOpeningDefinition[] Openings { get; set; } = [];
 
-    /// <summary>A scene with one cell of it in each child "A", "B" and "C", and in "Rest" what stays of a cell that was cut, if anything does.</summary>
+    /// <summary>True when people walk over it, and Carts would break in.</summary>
+    [Export] public bool CarriesPeople { get; set; }
+
+    /// <summary>The gate in it, three cells wide, with its front along +Z; null for a Cover without one.</summary>
+    [Export] public PackedScene? Gate { get; set; }
+
+    /// <summary>A scene with one cell of it in each child "A", "B" and "C", and in "Rest" what stays of a cell that was cut, if anything does. A few cells look like its child "Spire", if it has one.</summary>
     [Export] public PackedScene? Look { get; set; }
 
     /// <summary>Its colour on the Minimap.</summary>
@@ -30,6 +36,8 @@ public sealed partial class GladeCoverDefinition : Resource
     {
         Id = new DefinitionId(Id),
         Environments = AuthoredIds.ToIds(Environments),
+        CarriesPeople = CarriesPeople,
+        HasGate = Gate != null,
         Openings = [.. Array.ConvertAll(Openings, opening => opening.ToRecord())],
     };
 }

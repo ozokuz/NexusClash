@@ -183,6 +183,7 @@ public sealed partial class Match
             MatchOrderKind.BuyClaim => OrderOutcome.Of(tag, order.Kind, BuyClaim(issuer)),
             MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),
             MatchOrderKind.OpenGlade => SubmitOpenGlade(issuer, order, tag),
+            MatchOrderKind.ShutGladeGate => SubmitShutGate(issuer, order, tag),
             MatchOrderKind.ListenAtGlade => SubmitListen(issuer, order, tag),
             MatchOrderKind.ChooseInGlade => SubmitGladeChoice(issuer, order, tag),
             MatchOrderKind.SendSurvey => SubmitSurvey(issuer, order, tag),

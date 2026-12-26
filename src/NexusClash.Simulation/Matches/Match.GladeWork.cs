@@ -58,10 +58,13 @@ public sealed partial class Match
     /// <summary>The number of the lane <paramref name="side"/> has at the edge nearest <paramref name="point"/>, or of a new one there.</summary>
     private OrderRejection FindLane(GladeState glade, SideId side, GladeOpening opening, Vector3 point, int width, Vector3 from, out int lane)
     {
-        List<int> cells = LaneFrom(glade.Screen, point, width);
+        bool isFromInside = glade.Screen.CellAt(from) is >= 0 and int stand && glade.Screen.IsInside(stand);
+        List<int> cells = opening.IsAtGate ? GateLane(glade, isFromInside) : LaneFrom(glade.Screen, point, width);
+        bool isFree = opening.Price == null || (opening.IsAtGate && isFromInside);
         lane = glade.Lanes.FindIndex(each => each.Side == side && each.Opening == opening.Id && each.Front is int front && cells.Contains(front) && cells.Count == each.Cells.Count - each.Next);
         if (lane >= 0)
         {
+            glade.Lanes[lane].IsPaid |= isFree;
             return OrderRejection.None;
         }
 
@@ -70,13 +73,13 @@ public sealed partial class Match
             return OrderRejection.NoCoverThere;
         }
 
-        if (opening.Price is GoodAmount price && SourceWith(side, price, from) == null)
+        if (!isFree && opening.Price is GoodAmount price && SourceWith(side, price, from) == null)
         {
             return OrderRejection.NotEnoughGoods;
         }
 
         lane = glade.Lanes.Count;
-        glade.Lanes.Add(new GladeLane(side, opening.Id, cells, isPaid: opening.Price == null));
+        glade.Lanes.Add(new GladeLane(side, opening.Id, cells, isFree));
         return OrderRejection.None;
     }
 
@@ -139,6 +142,12 @@ public sealed partial class Match
     {
         if (_gladeErrands.Count == 0 || GladeErrandOf(unit.Id) is not GladeErrand errand || FindGlade(errand.Glade) is not GladeState glade)
         {
+            return;
+        }
+
+        if (errand.Kind == GladeErrandKind.Shut)
+        {
+            TickShutting(unit, errand, glade);
             return;
         }
 
@@ -299,7 +308,8 @@ public sealed partial class Match
     private QueuedOrder OrderOf(GladeErrand errand, Vector3 from, float stopping)
     {
         GladeState glade = FindGlade(errand.Glade)!;
-        return errand.Kind != GladeErrandKind.Open
+        return errand.Kind == GladeErrandKind.Shut ? new QueuedOrder(UnitOrderKind.ShutGladeGate, from, glade.Id, stopping)
+            : errand.Kind != GladeErrandKind.Open
             ? new QueuedOrder(UnitOrderKind.ListenAtGlade, from, glade.Id, stopping, errand.Kind == GladeErrandKind.Name ? GladeRules!.NamePrice!.Value.Good : null)
             : new QueuedOrder(UnitOrderKind.OpenGlade, glade.Lanes[errand.Lane].Front is int front ? glade.Screen.CenterOf(front) : from, glade.Id, stopping, glade.Lanes[errand.Lane].Opening);
     }
@@ -310,6 +320,11 @@ public sealed partial class Match
         if (FindGlade(order.Target) is not GladeState glade)
         {
             return false;
+        }
+
+        if (order.Kind == UnitOrderKind.ShutGladeGate)
+        {
+            return SendToShut(unit, glade) == OrderRejection.None;
         }
 
         if (order.Kind == UnitOrderKind.ListenAtGlade)

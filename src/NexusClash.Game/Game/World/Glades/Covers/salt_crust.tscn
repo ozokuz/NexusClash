@@ -16,7 +16,7 @@ position = Vector3(2, 0, 0)
 [node name="C" parent="." instance=ExtResource("3")]
 position = Vector3(4, 0, 0)
 
-[node name="Broken" parent="." instance=ExtResource("4")]
+[node name="Rest" parent="." instance=ExtResource("4")]
 position = Vector3(6, 0, 0)
 
 [node name="Spire" parent="." instance=ExtResource("5")]

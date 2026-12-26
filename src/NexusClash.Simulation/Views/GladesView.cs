@@ -46,6 +46,9 @@ public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Rin
     /// <summary>The Camps in it, for whoever sees them now.</summary>
     public ValueList<GladeCampView> Camps { get; init; } = [];
 
+    /// <summary>How the gate in its Cover is, as far as the viewer knows.</summary>
+    public GladeGate Gate { get; init; }
+
     /// <summary>Its call for Survey parties; null while it isn't called and in a mode without them.</summary>
     public GladeCallView? Call { get; init; }
 

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using NexusClash.App;
+using NexusClash.Glades;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -34,7 +35,23 @@ internal static class GladeStaging
     private static readonly DefinitionId _moveIn = new("move_in");
     private static readonly DefinitionId _strip = new("strip");
 
-    public static readonly string[] Shots = [ClosedShot, RockfallShot, RaceShot, OfferShot, GuestShot, CallShot, TurnShot];
+    /// <summary>A Glade with this content behind this Cover, opened, with a Camp of Cyan in it where <c>HasCamp</c>, and answered where there is a <c>Choice</c>.</summary>
+    private static readonly (string Shot, string Content, string Cover, bool HasCamp, string? Choice)[] _staged =
+    [
+        ("hud_glade_merchant", "stuck_merchant", "thicket", true, null),
+        ("hud_glade_spring", "kettle_spring", "rockfall", true, null),
+        ("hud_glade_herd", "quiet_herd", "thicket", true, null),
+        ("hud_glade_star_floor", "star_floor", "old_wall", true, null),
+        ("hud_glade_orchard", "orchard", "thicket", true, null),
+        ("hud_glade_bridge", "unfinished_bridge", "thicket", true, null),
+        ("hud_glade_bridge_gate", "unfinished_bridge", "thicket", true, "gate"),
+        ("hud_glade_wall", "warm_stove", "old_wall", false, null),
+        (CrustShot, "star_floor", "salt_crust", false, null),
+    ];
+
+    public const string CrustShot = "hud_glade_crust";
+
+    public static readonly string[] Shots = [ClosedShot, RockfallShot, RaceShot, OfferShot, GuestShot, CallShot, TurnShot, .. _staged.Select(each => each.Shot)];
 
     public static void ChooseMatch(string shotId)
     {
@@ -45,7 +62,7 @@ internal static class GladeStaging
             return;
         }
 
-        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: shotId == RockfallShot), LongCombinedStaging.WithoutDeposits);
+        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: shotId is RockfallShot or CrustShot), LongCombinedStaging.WithoutDeposits);
     }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
@@ -55,6 +72,11 @@ internal static class GladeStaging
         {
             GladeView called = StageCall(match, isTurn: shotId == TurnShot);
             return called.Position.ToGodot();
+        }
+
+        if (_staged.FirstOrDefault(each => each.Shot == shotId) is { Shot: not null } staged)
+        {
+            return StageContent(arena, new DefinitionId(staged.Content), new DefinitionId(staged.Cover), staged.HasCamp, staged.Choice);
         }
 
         GladeView glade = NearestTo(match, SideId.Cyan);
@@ -93,6 +115,56 @@ internal static class GladeStaging
         match.RunTicks(15 * TickRate.TicksPerSecond);
         Choose(match, SideId.Orange, theirs, _gift);
         match.RunTicks(4 * TickRate.TicksPerSecond);
+        return glade.Position.ToGodot();
+    }
+
+    /// <summary>The Glade nearest to Cyan with <paramref name="content"/> and <paramref name="cover"/> in place of its own.</summary>
+    private static Vector3 StageContent(ArenaBuildResult arena, DefinitionId content, DefinitionId cover, bool hasCamp, string? choice)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = match.GetHq(SideId.Cyan)!.GlobalPosition;
+        Vector3 spot = hq + ((-hq with { Y = 0f }).Normalized() * 27f);
+        EntityId id = match.Simulation!.AddGlade(new System.Numerics.Vector3(Mathf.Round(spot.X), hq.Y, Mathf.Round(spot.Z)), content, cover);
+        match.RunTicks(1);
+        GladeView glade = match.LastView!.Glades!.Find(id)!;
+        EntityId[] workers = SpawnAtEdge(match, SideId.Cyan, glade, 4);
+        GladeCoverDefinition look = match.Config.FindGladeCover(cover)!;
+        if (look.CarriesPeople)
+        {
+            match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, workers[..2], glade.Position, 1f, 0.5f));
+            match.RunTicks(4 * TickRate.TicksPerSecond);
+        }
+        else if (look.Gate != null)
+        {
+            MatchStaging.AddGoods(match, match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("tools"), 1)]);
+            match.Submit(MatchOrder.OpenGlade(SideId.Cyan, workers, glade.Id, EdgeOf(match, SideId.Cyan, glade).ToNumerics(), new DefinitionId("gate")));
+            RunUntil(match, () => Find(match, glade).IsOpen, 90);
+            match.RunTicks(2 * TickRate.TicksPerSecond);
+        }
+        else
+        {
+            OpenUp(match, SideId.Cyan, glade, workers);
+        }
+
+        if (hasCamp)
+        {
+            EntityId camp = StageCamp(match, SideId.Cyan, glade, workers);
+            if (choice != null)
+            {
+                Choose(match, SideId.Cyan, camp, new DefinitionId(choice));
+                RunUntil(match, () => Find(match, glade).Content!.Answers.Count > 0, 150);
+                match.Submit(MatchOrder.ReleaseCrew(SideId.Cyan, camp, []));
+                match.RunTicks(1);
+                match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [.. match.GetUnits(SideId.Cyan).Where(unit => unit.GlobalPosition.DistanceTo(glade.Position.ToGodot()) < 6f).Select(unit => unit.Id)], glade.Position, 1f, 0.5f));
+                match.RunTicks(3 * TickRate.TicksPerSecond);
+            }
+        }
+        else
+        {
+            arena.PlayerInput.Selection.ReplaceWithUnits([.. match.GetUnits(SideId.Cyan).Where(unit => workers.Contains(unit.Id))]);
+        }
+
+        arena.PlayerInput.PickGlade(glade.Id);
         return glade.Position.ToGodot();
     }
 

@@ -60,7 +60,7 @@ Gate = "road_gate"
 [sub_resource type="Resource" id="gate"]
 script = ExtResource("choice")
 Id = "gate"
-DisplayName = "Finish it with a gate"
+DisplayName = "Add a gate"
 Description = "The same, with a Road Gate of yours across it. With somebody in it only your Team gets through, until others break it down."
 Crew = 4
 Seconds = 120

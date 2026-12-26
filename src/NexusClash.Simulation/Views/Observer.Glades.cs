@@ -27,6 +27,7 @@ public static partial class Observer
         bool isOpen = side is SideId opener ? match.KnowsOpen(opener, glade) : glade.IsOpen;
         bool knows = side is not SideId looker || match.KnowsContent(looker, glade);
         bool[]? known = side is SideId watcher ? glade.KnownCuts[(int)watcher] : null;
+        ValueList<int> gone = side == null ? [.. glade.Cuts] : known == null ? [] : [.. glade.CellsEverGone.Where(cell => known[cell])];
         return new GladeView(
             glade.Id,
             glade.Position,
@@ -36,9 +37,10 @@ public static partial class Observer
             side is not SideId near || match.KnowsDanger(near, glade) ? glade.Danger : null,
             side is not SideId listener || match.KnowsSign(listener, glade) ? match.ContentOf(glade).Sign : null,
             knows ? ContentViewOf(match, glade, side, isOpen) : null,
-            glade.Cuts.Count == 0 ? [] : [.. glade.Cuts.Where(cell => side == null || known?[cell] == true)],
+            gone,
             isOpen)
         {
+            Gate = glade.Gate.Count == 0 ? GladeGate.None : !glade.Gate.Any(gone.Contains) ? GladeGate.Shut : glade.IsGateBroken ? GladeGate.Broken : GladeGate.Open,
             Lanes = glade.Lanes.Count == 0 ? [] : [.. glade.Lanes.Where(lane => lane.Front != null && (side is not SideId mine || match.AreAllies(mine, lane.Side)))
                 .Select(lane => new GladeLaneView(lane.Side, lane.Opening, [.. lane.Cells.Skip(lane.Next)], lane.Next, lane.IsPaid))],
             Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp))] : [],
@@ -82,7 +84,12 @@ public static partial class Observer
 
     /// <summary>What <paramref name="unit"/> does at a Glade or on the way to one; null when it does something else.</summary>
     private static UnitActivity? GladeActivityOf(Match match, UnitState unit) =>
-        match.GladeErrandOf(unit.Id) is GladeErrand errand ? new UnitActivity(errand.Kind == GladeErrandKind.Open ? UnitActivityKind.OpeningGlade : UnitActivityKind.ListeningAtGlade)
+        match.GladeErrandOf(unit.Id) is GladeErrand errand ? new UnitActivity(errand.Kind switch
+        {
+            GladeErrandKind.Open => UnitActivityKind.OpeningGlade,
+            GladeErrandKind.Shut => UnitActivityKind.ShuttingGladeGate,
+            _ => UnitActivityKind.ListeningAtGlade,
+        })
         : match.SurveyOf(unit.Id) is SurveyParty party ? new UnitActivity(party.HasArrived ? UnitActivityKind.WaitingAtGlade : UnitActivityKind.Surveying, null, party.Good)
         : null;
 }

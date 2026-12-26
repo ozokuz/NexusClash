@@ -233,12 +233,16 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The party of <paramref name="first"/> opens a lane where it stands, and everybody hears what was inside.</summary>
+    /// <summary>The party of <paramref name="first"/> opens the gate, or a lane where it stands, and everybody hears what was inside.</summary>
     private void OpenForSurvey(GladeState glade, SurveyParty first)
     {
-        foreach (int cell in LaneFrom(glade.Screen, _unitsById[first.Unit].Position, width: 3))
+        if (glade.Gate.Count > 0)
         {
-            ((IGladeHost)this).Clear(glade, cell);
+            OpenGateOf(glade);
+        }
+        else
+        {
+            LaneFrom(glade.Screen, _unitsById[first.Unit].Position, width: 3).ForEach(cell => ((IGladeHost)this).Clear(glade, cell));
         }
 
         PushCover(_glades.IndexOf(glade));

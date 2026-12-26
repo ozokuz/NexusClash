@@ -39,7 +39,7 @@ Card = SubResource("bathhouse_effect_0_card")
 [sub_resource type="Resource" id="bathhouse"]
 script = ExtResource("choice")
 Id = "bathhouse"
-DisplayName = "Build a bathhouse"
+DisplayName = "Bathhouse"
 Description = "Everybody of yours works {Effects.0.Card.Effects.0.PerMille:change} faster for {Effects.0.Card.Seconds:minutes} minutes."
 Crew = 0
 Price = [SubResource("bathhouse_price_0")]

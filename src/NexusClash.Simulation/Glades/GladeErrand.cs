@@ -14,12 +14,15 @@ internal enum GladeErrandKind
 
     /// <summary>It fetches what names the inside exactly, and uses it there.</summary>
     Name = 2,
+
+    /// <summary>It shuts the gate.</summary>
+    Shut = 3,
 }
 
 /// <summary>
 /// A Worker that is sent to <paramref name="Glade"/>. It ends with the Order. What it carries for the lane, <paramref name="Load"/> of a Good, isn't lost then.
 /// </summary>
-/// <param name="Lane">The number of its lane in <see cref="GladeState.Lanes"/>.</param>
+/// <param name="Lane">The number of its lane in <see cref="GladeState.Lanes"/>; for one that shuts the gate 1 from inside, else 0.</param>
 /// <param name="Work">For how many ticks it has listened.</param>
 internal readonly record struct GladeErrand(EntityId Unit, SideId Side, EntityId Glade, GladeErrandKind Kind, int Lane, int Load, int Work)
 {

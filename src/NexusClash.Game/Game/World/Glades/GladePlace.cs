@@ -23,6 +23,8 @@ public sealed partial class GladePlace : Node3D
 
     private ValueList<int> _shownGone = [];
     private Node3D? _sign;
+    private GladeGateLook? _gate;
+    private GladeGate _shownGate;
 
     /// <summary>The Glade as it was drawn last.</summary>
     public GladeView? Shown { get; private set; }
@@ -43,13 +45,26 @@ public sealed partial class GladePlace : Node3D
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(match);
         Position = glade.Position.ToGodot();
-        if (match.Config.FindGladeCover(glade.Cover)?.Look is PackedScene look)
+        GladeCoverDefinition? cover = match.Config.FindGladeCover(glade.Cover);
+        if (cover?.Look is PackedScene look)
         {
             _cover.Begin(look);
         }
 
-        _cover.Show(glade.Screen(), glade.Gone);
-        _shownGone = glade.Gone;
+        if (cover?.Gate is PackedScene gate)
+        {
+            // In the middle of the Cover, with its front towards the outside.
+            GladeWay way = new(glade.Position, glade.Cells);
+            _gate = gate.Instantiate<GladeGateLook>();
+            AddChild(_gate);
+            Vector3 outside = way.AtGate(0).ToGodot();
+            Vector3 spot = (outside + way.AtGate(glade.Ring - 1).ToGodot()) * 0.5f;
+            Vector3 front = outside - way.AtGate(glade.Ring).ToGodot();
+            _gate.Position = spot - Position;
+            _gate.Rotation = new Vector3(0f, Mathf.Atan2(front.X, front.Z), 0f);
+        }
+
+        ShowCover(glade);
     }
 
     public void Show(GladeView glade, MatchController match)
@@ -57,10 +72,9 @@ public sealed partial class GladePlace : Node3D
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(match);
         Shown = glade;
-        if (!glade.Gone.Equals(_shownGone))
+        if (!glade.Gone.Equals(_shownGone) || glade.Gate != _shownGate)
         {
-            _shownGone = glade.Gone;
-            _cover.Show(glade.Screen(), glade.Gone);
+            ShowCover(glade);
         }
 
         if (glade.Danger is GladeDanger danger && StonesShown == 0)
@@ -85,6 +99,19 @@ public sealed partial class GladePlace : Node3D
         string text = GladeText.Label(glade, match.Config);
         _label.Visible = text.Length > 0;
         _label.Text = text;
+    }
+
+    /// <summary>The Cover, and the gate in it as long as nobody took that down: where it is stands nothing else.</summary>
+    private void ShowCover(GladeView glade)
+    {
+        (_shownGone, _shownGate) = (glade.Gone, glade.Gate);
+        bool hasGate = _gate != null && glade.Gate is GladeGate.Shut or GladeGate.Open;
+        _cover.Show(glade.Screen(), glade.Gone, hasGate ? new GladeWay(glade.Position, glade.Cells).GateCells(glade.Ring) : []);
+        if (_gate != null)
+        {
+            _gate.Visible = hasGate;
+            _gate.Show(glade.Gate == GladeGate.Open);
+        }
     }
 
     private void ShowProp(GladeView glade, MatchController match)

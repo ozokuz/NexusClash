@@ -18,6 +18,9 @@ public abstract record GladeOpening
     /// <summary>What comes out of the Cover with it; null for nothing.</summary>
     internal virtual GoodAmount? Gives => null;
 
+    /// <summary>True when it is about the gate in the Cover, not about a lane.</summary>
+    internal virtual bool IsAtGate => false;
+
     /// <summary>One tick of <paramref name="workers"/> Workers at the front of <paramref name="lane"/>.</summary>
     internal abstract void Work(IGladeHost host, GladeState glade, GladeLane lane, int workers);
 
@@ -42,6 +45,9 @@ internal interface IGladeHost
 {
     /// <summary>Takes the Cover off <paramref name="cell"/>: one walks and sees through from the end of the tick on.</summary>
     void Clear(GladeState glade, int cell);
+
+    /// <summary>Opens the gate in the Cover: that isn't taking it down.</summary>
+    void OpenGate(GladeState glade);
 
     /// <summary>Gives <paramref name="side"/> what came out of the Cover: it lies there, or where Goods have no place goes into the Stockpile.</summary>
     void GiveFromCover(SideId side, GoodAmount goods, Vector3 at);

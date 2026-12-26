@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -32,6 +33,7 @@ public sealed partial class GladeCard : PanelContainer
     [Export] private Label _after = null!;
     [Export] private Container _tools = null!;
     [Export] private UiButton _width = null!;
+    [Export] private UiButton _shut = null!;
     [Export] private UiButton _listen = null!;
     [Export] private UiButton _name = null!;
     [Export] private Label _campHint = null!;
@@ -77,6 +79,7 @@ public sealed partial class GladeCard : PanelContainer
     public string CampHint => _campHint.Visible ? _campHint.Text : string.Empty;
     public IReadOnlyList<UiButton> OpeningButtons => _openings;
     public UiButton ListenButton => _listen;
+    public UiButton ShutButton => _shut;
     public UiButton NameButton => _name;
     public UiButton WidthButton => _width;
     public SurveyBoard Survey => _survey;
@@ -144,7 +147,9 @@ public sealed partial class GladeCard : PanelContainer
         Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
 
         ShowTools(match, rules, glade, side != null && _input != null && rules.Survey == null);
-        Say(_campHint, side != null && rules.Camp != null && glade is { IsOpen: true, Content: not { IsOver: true } } && glade.Camps.All(camp => camp.Side != side)
+        GladeCoverDefinition? cover = match.Config.FindGladeCover(glade.Cover);
+        Say(_campHint, side != null && rules.Survey == null && !glade.IsOpen && cover?.CarriesPeople == true
+            ? $"People can walk in over the {cover.DisplayName}. A Cart would fall through, so no road leads in" : side != null && rules.Camp != null && glade is { IsOpen: true, Content: not { IsOver: true } } && glade.Camps.All(camp => camp.Side != side)
             ? $"Build a {match.Config.Buildings.GetDisplayName(new DefinitionId(rules.Camp!.Building))} inside, with people and what a Choice costs, to answer" : string.Empty);
         ShowChoices(match, glade, inside);
         _survey.Show(glade, rules, match, side == null ? null : _input);
@@ -172,11 +177,12 @@ public sealed partial class GladeCard : PanelContainer
             ListOpenings(cover?.Openings ?? [], match.Config);
         }
 
-        bool hasCover = glade.Gone.Count == 0 || glade.Screen() is var screen && Enumerable.Range(0, screen.Count).Any(cell => screen[cell]);
-        UiKit.SetActive(_tools, isPlaying && (hasCover || glade.Content == null));
-        foreach (UiButton opening in _openings)
+        bool hasCover = _openings.Count > 0 && (glade.Gone.Count == 0 || glade.Screen() is var screen && Enumerable.Range(0, screen.Count).Any(cell => screen[cell]));
+        UiKit.SetActive(_shut, glade.Gate == GladeGate.Open);
+        UiKit.SetActive(_tools, isPlaying && (hasCover || glade.Content == null || glade.Gate == GladeGate.Open));
+        for (int i = 0; i < _openings.Count; i++)
         {
-            UiKit.SetActive(opening, hasCover);
+            UiKit.SetActive(_openings[i], hasCover && (cover!.Openings[i] is not OpenGateDefinition || glade.Gate == GladeGate.Shut));
         }
 
         UiKit.SetActive(_width, hasCover);
@@ -247,6 +253,16 @@ public sealed partial class GladeCard : PanelContainer
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         _isWide = !_isWide;
         Refresh();
+    }
+
+    /// <summary>Connected in glade_card.tscn.</summary>
+    public void OnShutPressed()
+    {
+        if (Glade is GladeView glade)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _input?.ShutGladeGate(glade.Id);
+        }
     }
 
     /// <summary>Connected in glade_card.tscn, bound to false for listening and true for naming what is inside.</summary>

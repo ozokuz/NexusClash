@@ -27,7 +27,7 @@ Building = "spring_bathhouse"
 [sub_resource type="Resource" id="bathhouse"]
 script = ExtResource("choice")
 Id = "bathhouse"
-DisplayName = "Build a bathhouse"
+DisplayName = "Bathhouse"
 Description = "Baths for 20 people. While they are enough for your colony, they count as a comfort that never runs out."
 Crew = 3
 Seconds = 120

@@ -43,7 +43,7 @@ public sealed partial class Match
         foreach (int step in new[] { -1, 1 })
         {
             int first = step < 0 ? -1 : way.Cells;
-            for (int i = 0; i < open.Beyond && RoadCellAt(way.At(first + (i * step))) is >= 0 and int cell && IsRoadGroundFree(roads, cell) && !CoverStandsOn(way.At(first + (i * step))); i++)
+            for (int i = 0; i < open.Beyond && RoadCellAt(way.At(first + (i * step))) is >= 0 and int cell && IsRoadGroundFree(roads, cell); i++)
             {
                 LayFound(roads, way.At(first + (i * step)), open.Road);
             }

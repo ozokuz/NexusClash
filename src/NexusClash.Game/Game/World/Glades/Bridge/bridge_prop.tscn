@@ -7,9 +7,14 @@
 [ext_resource type="PackedScene" path="res://Game/World/Events/Bridge/bridge_rest.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Events/Bridge/bridge_blocks.glb" id="4"]
 
-[sub_resource type="Resource" id="rest"]
+[sub_resource type="Resource" id="half"]
 script = ExtResource("part")
-Path = NodePath("Way/Rest")
+Path = NodePath("Way/Half")
+Until = PackedStringArray("finish", "gate")
+
+[sub_resource type="Resource" id="finished"]
+script = ExtResource("part")
+Path = NodePath("Way/Finished")
 From = PackedStringArray("finish", "gate")
 
 [sub_resource type="Resource" id="blocks"]
@@ -19,7 +24,7 @@ Until = PackedStringArray("answer")
 
 [node name="BridgeProp" type="Node3D" node_paths=PackedStringArray("_way")]
 script = ExtResource("1")
-_parts = [SubResource("rest"), SubResource("blocks")]
+_parts = [SubResource("half"), SubResource("finished"), SubResource("blocks")]
 _way = NodePath("Way")
 
 [node name="Way" type="Node3D" parent="."]
@@ -27,8 +32,13 @@ script = ExtResource("turn")
 
 [node name="Half" parent="Way" instance=ExtResource("2")]
 
-[node name="Rest" parent="Way" instance=ExtResource("3")]
+[node name="Finished" type="Node3D" parent="Way"]
 visible = false
+scale = Vector3(1, 0.16, 1)
+
+[node name="Half" parent="Way/Finished" instance=ExtResource("2")]
+
+[node name="Rest" parent="Way/Finished" instance=ExtResource("3")]
 
 [node name="Blocks" parent="Way" instance=ExtResource("4")]
 position = Vector3(1.2, 0, -1.4)
