@@ -2931,23 +2931,6 @@
       "Research": {
         "Technologies": [
           {
-            "Id": "second_seam",
-            "Knowledge": 20,
-            "Breakthrough": [
-              {
-                "Kind": "EmptyDeposit",
-                "Amount": 1,
-                "Tally": "Sum",
-                "Span": "Match",
-                "Seconds": 0,
-                "IsOfOne": false,
-                "SecondsApart": 0,
-                "Goods": []
-              }
-            ],
-            "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }]
-          },
-          {
             "Id": "swing_crews",
             "Knowledge": 20,
             "Breakthrough": [
@@ -2963,6 +2946,23 @@
               }
             ],
             "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }]
+          },
+          {
+            "Id": "second_seam",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "EmptyDeposit",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }]
           },
           {
             "Id": "wind_and_water",
