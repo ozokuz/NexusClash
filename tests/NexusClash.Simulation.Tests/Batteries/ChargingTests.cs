@@ -79,13 +79,13 @@ public sealed class ChargingTests
         Assert.True(lies.X > 5f);
     }
 
-    /// <summary>With batteries that last a minute the far end of the map is out of reach: it says so when it turns low, not when it lies there.</summary>
+    /// <summary>With batteries that last a minute the far end of the map is out of reach: it says so when it turns low, not when it lies there. The pads are too few for such batteries, which slows nobody here.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void ARobotThatCantGetToAStationSaysSoBeforeItIsFlat(bool goesByItself)
     {
-        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["units.combat_robot.Battery.WorkSeconds=60", "units.combat_robot.Battery.IdleSeconds=60"]);
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["units.combat_robot.Battery.WorkSeconds=60", "units.combat_robot.Battery.IdleSeconds=60", "factions.clankers.Mood.Steps.1.WorkSpeed=1"]);
         EntityId robot = TestBatteries.Robot(match, 28f, 0f);
         TestOrders.Submit(match, MatchOrderKind.SetAutoCharge, SideId.Cyan, [robot]);
         if (goesByItself)

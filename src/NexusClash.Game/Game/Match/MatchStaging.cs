@@ -235,6 +235,9 @@ public static class MatchStaging
         match.RunTicks(1);
     }
 
+    /// <summary>Says for how many more <paramref name="seconds"/> the Units of <paramref name="side"/> have been looked after, less than 0 for how long they have gone without.</summary>
+    public static void SetCare(MatchController match, SideId side, int seconds) => SimulationOf(match).StageCare(side, seconds);
+
     /// <summary>Gives <paramref name="side"/> Tier number <paramref name="tier"/> at once, in a Match mode with Tiers.</summary>
     public static void SetTier(MatchController match, SideId side, int tier)
     {

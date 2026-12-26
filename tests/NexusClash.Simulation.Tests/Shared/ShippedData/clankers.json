@@ -35,7 +35,6 @@
     ],
     "Mood": {
       "Steps": [{ "WorkSpeed": 0.75, "SeizePercent": 20 }, { "WorkSpeed": 0.75 }, {}, { "LastCallSeconds": 10, "WorkSpeed": 1.1 }],
-      "LossesPerStep": 5,
       "WholePercent": 90
     },
     "Tiers": [

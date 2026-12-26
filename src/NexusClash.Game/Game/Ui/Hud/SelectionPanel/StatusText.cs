@@ -78,6 +78,9 @@ public static class StatusText
             UnitActivityKind.Resting => "Rests after a long shift",
             UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
             UnitActivityKind.Eating => "Having a meal",
+            UnitActivityKind.MovingToCare => subject != null ? $"Going to be looked after at the {subject}" : "Going to be looked after",
+            UnitActivityKind.GettingCare => "Being looked after",
+            UnitActivityKind.Seized => "Stopped here for lack of care: goes on by itself once its Side does better",
             _ => "Idle",
         };
     }

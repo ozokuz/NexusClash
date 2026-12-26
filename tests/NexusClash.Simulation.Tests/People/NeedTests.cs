@@ -8,6 +8,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.People;
+using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
@@ -81,6 +82,9 @@ public sealed class NeedTests
         Assert.True(match.WorkerSpeedOf(worker) < 1f);
         MoodCause cause = Seen(match).Causes.Single(cause => cause.Kind == MoodCauseKind.NeedMissing);
         Assert.Equal((NeedKind.Care, _kits, 10), (cause.Wants, cause.Good, cause.OutOf));
+
+        ReasonStep why = match.WhyStopped(match.GetBuilding(TestColonies.HqOf(match)))!.Cause;
+        Assert.Equal((ReasonKind.NobodyMakes, _kits), (why.Kind, why.Good));
 
         List<TickEvent> events = [];
         for (int i = 0; i < 4 && match.Units.All(unit => !unit.HasSeized); i++)
@@ -186,6 +190,20 @@ public sealed class NeedTests
         Assert.True(match.Stores!.Ledger[GoodsFlow.UsedOnUnits, match.Stores.IndexOf(songs)] >= 2);
         Assert.Null(match.NeedOf(SideId.Cyan, NeedKind.Charge));
         Assert.Null(match.FoodOf(SideId.Cyan));
+    }
+
+    /// <summary>It has the Goods but no building for the kits, no road and no kits. The factory that makes them makes Ammo, for itself, until then.</summary>
+    [Fact]
+    public void ABotGivesItsRobotsKitsBeforeTheyStop()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(TestFactions.Clankers, TestFactions.Clankers).AtTier(SideId.Cyan, LongTiers.Settlement)
+            .WithBuilding(SideId.Cyan, TestMatches.MunitionsFactory)
+            .WithGoods(SideId.Cyan, [new(ShippedGoods.Metal, 100), new(ShippedGoods.Crystal, 40), new(ShippedGoods.Ore, 40), new(TestColonies.Planks, 60), new(TestColonies.Stone, 40), new(new DefinitionId("tools"), 20)])
+            .WithBot(SideId.Cyan).Build();
+
+        Assert.True(stage.RunUntil(() => Used(stage.Match) >= 3, 700f), $"{Causes(stage.Match)}; {TestMatches.GoodsOf(stage.Match, SideId.Cyan)}; {string.Join(", ", stage.Match.Buildings.Where(building => building.Side == SideId.Cyan).Select(building => building.Definition))}");
+        Assert.All(stage.Match.Units, unit => Assert.False(unit.HasSeized));
     }
 
     private static Match Begin(int robots = 4, int haulers = 0)
