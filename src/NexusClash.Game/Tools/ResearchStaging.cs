@@ -196,9 +196,9 @@ internal static class ResearchStaging
         }
 
         Node3D cart = Add(container, "res://Game/Entities/Carts/cart.tscn", At(-2f, 1.6f), 90f, SideId.Cyan);
-        Add(cart, Signs + "convoy_pennant.glb", new Vector3(-0.185f, 0.42f, -0.4f), 0f, SideId.Cyan);
+        Add(cart, Signs + "convoy_pennant.tscn", new Vector3(-0.185f, 0.42f, -0.4f), 0f, SideId.Cyan);
         ArenaBuilder.CreateUnitNode(SideId.Cyan, new DefinitionId("human_worker"), At(-3.4f, -0.4f), 0f, arena.Config, container);
-        Add(container, Signs + "levy_pitchfork.glb", At(-3.1f, -0.1f), 0f, SideId.Cyan);
+        Add(container, Signs + "levy_pitchfork.tscn", At(-3.1f, -0.1f) + Vector3.Up * 0.5f, 0f, SideId.Cyan);
         Add(container, Buildings + "SoundingLine/sounding_line_packed.tscn", At(-0.2f, 1.6f), 0f, SideId.Cyan);
     }
 
@@ -245,7 +245,7 @@ internal static class ResearchStaging
         Add(market, Buildings + "MarketPost/free_port.tscn", Vector3.Zero, 0f, SideId.Cyan);
         for (int i = 0; i < 8; i++)
         {
-            Add(container, Buildings + "MarketPost/port_marker.glb", At(9f, 1.5f) + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 4f) * 3.6f, 0f, SideId.Cyan);
+            Add(container, Buildings + "MarketPost/port_marker.tscn", At(9f, 1.5f) + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 4f) * 3.6f, 0f, SideId.Cyan);
         }
 
         string[] steps = ["Sown", "Growing", "Ripe", "Rotten"];
@@ -264,14 +264,14 @@ internal static class ResearchStaging
         Part<Node3D>(stretcher, "Blanket").Visible = true;
         Person(arena, container, Part<Node3D>(stretcher, "CarryPoint1"), SideId.Cyan);
         Person(arena, container, Part<Node3D>(stretcher, "CarryPoint2"), SideId.Cyan);
-        string[] things = ["master_sign.tscn", "pattern_kit.glb", "ear_trumpet.glb", "envoy_flag.glb", "powder_charge.glb"];
+        string[] things = ["master_sign.tscn", "pattern_kit.tscn", "ear_trumpet.tscn", "envoy_flag.tscn", "powder_charge.tscn"];
         for (int i = 0; i < things.Length; i++)
         {
             Add(container, Signs + things[i], At(-1f + 1.5f * i, 6f), yaw, SideId.Orange);
         }
 
         Node3D cart = Add(container, "res://Game/Entities/Carts/cart.tscn", At(7f, 6.4f), 90f, SideId.Cyan);
-        Add(cart, Signs + "marque_hook.glb", new Vector3(-0.185f, 0.42f, -0.4f), 0f, SideId.Orange);
+        Add(cart, Signs + "marque_hook.tscn", new Vector3(-0.185f, 0.42f, -0.4f), 0f, SideId.Orange);
     }
 
     /// <summary>The Great Dome over a few Houses, whole with one gate open, and broken.</summary>
