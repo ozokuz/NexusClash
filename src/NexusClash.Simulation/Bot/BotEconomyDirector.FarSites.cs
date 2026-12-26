@@ -17,8 +17,8 @@ internal sealed partial class BotEconomyDirector
     /// <summary>One for each site that waits: an Idle Worker, or else the last of those who stand there and can't build.</summary>
     private void SendWorkersToFarSites(BotWorld w)
     {
-        // What haulers supply gets built first: the more stands near the HQ, the fewer hands are missed there.
-        if (w.Match.Stores is not LocalStores stores || _constructionSitesBuffer.Exists(entry => stores.CircleOf(entry.Site.Id) != null))
+        // What haulers can supply gets built first: the more stands near the HQ, the fewer hands are missed there.
+        if (w.Match.Stores is not LocalStores stores || _constructionSitesBuffer.Exists(entry => stores.HaulersCanSupply(entry.Site.Id)))
         {
             return;
         }
