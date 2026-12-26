@@ -22,7 +22,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/economy_rows.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/map_events_dialog.tscn" id="22"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_gladesRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker", "_mapEventsDialog")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -55,6 +55,7 @@ _limeFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection
 _magentaFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction")
 _startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
 _depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
+_gladesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/GladesRow")
 _economyRows = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/EconomyRows")
 _startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
 _cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
@@ -375,6 +376,11 @@ layout_mode = 2
 OptionName = "Deposit yield"
 ItemNames = PackedStringArray("Poor", "Standard", "Rich")
 
+[node name="GladesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Glades"
+ItemNames = PackedStringArray("Off", "Few", "Normal", "Many")
+
 [node name="HiddenMapRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("10")]
 layout_mode = 2
 OptionName = "Hidden map"
@@ -577,6 +583,7 @@ layout_mode = 1
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/GladesRow" to="." method="OnGladesChosen"]
 [connection signal="ToggleChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow" to="." method="OnHiddenMapChosen"]
 [connection signal="text_changed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/SeedEdit" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnSeedTextChanged"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnRerollPressed"]
