@@ -21,8 +21,24 @@
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
     "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator", "ChargingStation": "charging_station" },
     "Needs": [
-      { "Kind": "Charge", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 10, "AddsUp": false },
-      { "Kind": "DryPlace", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 20, "AddsUp": false },
+      {
+        "Kind": "Charge",
+        "Choices": [],
+        "Seconds": 0,
+        "GraceSeconds": 0,
+        "MissingPercent": 10,
+        "AddsUp": false,
+        "IsTakenForGranted": false
+      },
+      {
+        "Kind": "DryPlace",
+        "Choices": [],
+        "Seconds": 0,
+        "GraceSeconds": 0,
+        "MissingPercent": 20,
+        "AddsUp": false,
+        "IsTakenForGranted": false
+      },
       {
         "Kind": "Care",
         "Choices": [{ "Good": "maintenance_kits", "Amount": 1 }],
@@ -30,7 +46,8 @@
         "Seconds": 600,
         "GraceSeconds": 120,
         "MissingPercent": 10,
-        "AddsUp": true
+        "AddsUp": true,
+        "IsTakenForGranted": false
       }
     ],
     "Mood": {
@@ -330,7 +347,10 @@
       "DepthCells": 4,
       "IsHq": true,
       "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 },
-      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }],
+      "Covers": [
+        { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
+      ],
       "Charging": { "Pads": 2, "Seconds": 40 }
     },
     {
