@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 104;
+    public const int Current = 105;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -102,5 +102,6 @@ public static class SimulationVersion
         "102: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
         "103: a Match mode may have power, which Generators make out of fuel, Pylons carry and Accumulators store (#174)",
         "104: a Match mode may have Carts that Workers pull on roads along lines between HQs and Depots, Cart Yards that make them, and signs at crossings (#171)",
+        "105: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
     ];
 }

@@ -18,6 +18,10 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public EntityId Building => _building;
     public SideId Side => _side;
     public Vector3 Position => _position;
+
+    /// <summary>It has another owner, who finds it as it is.</summary>
+    public void PassTo(SideId side) => _side = side;
+
     public TraySize Size { get => _size; set => _size = value; }
 
     /// <summary>True for a Station: Workers put what they gathered into its Out-tray.</summary>

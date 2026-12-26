@@ -65,6 +65,7 @@ public sealed class NetCodecTests
             new UnitProduced(10, SideId.Cyan, Vector3.One, new EntityId(12), new EntityId(13)),
             new BuildingExploded(11, SideId.Cyan, Vector3.UnitX, new EntityId(14)),
             new GoodsStolen(12, SideId.Orange, Vector3.UnitZ, new EntityId(16), new DefinitionId("wood"), 8),
+            new RobberyStarted(12, SideId.Orange, Vector3.UnitZ, new EntityId(16)),
             new AbilityBlast(12, SideId.Orange, Vector3.UnitZ, new EntityId(15), Vector3.One, 1.5f),
         ];
 

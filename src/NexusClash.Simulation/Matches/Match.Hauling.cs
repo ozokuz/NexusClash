@@ -110,7 +110,14 @@ public sealed partial class Match
         ISimulationProfiler? profiler = _profiler;
         profiler?.BeginSection(SimulationProfileSection.Hauling);
         LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
-        Haul? trip = _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+        List<GroundPile> crates = CratesIn(circle);
+        Haul? trip;
+        do
+        {
+            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+        }
+        while (trip is { IsFromGround: true } fetch && crates.RemoveAll(crate => crate.Id == fetch.From && !TryPlanWalkTo(hauler, crate, out _, out _)) > 0);
+
         profiler?.EndSection(SimulationProfileSection.Hauling);
         return trip;
     }

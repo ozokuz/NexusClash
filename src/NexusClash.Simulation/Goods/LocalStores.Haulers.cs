@@ -31,6 +31,7 @@ public sealed partial class LocalStores
     private enum JobRank
     {
         FirstCall,
+        Crate,
         EmptyTray,
         FullTray,
         Leftover,
@@ -105,13 +106,14 @@ public sealed partial class LocalStores
 
     /// <summary>
     /// What a hauler of <paramref name="circle"/> should carry next, not reserved yet; null when nothing needs carrying or nobody can.
-    /// First what the building with First call lacks, then the emptiest In-tray or bill, then the fullest Out-tray, and last what an
+    /// First what the building with First call lacks, then the nearest crate on the ground, which will be gone soon, then the emptiest In-tray or bill, then the fullest Out-tray, and last what an
     /// In-tray no longer takes. What a building lacks comes from the Depot, or straight from an Out-tray in the circle when the Depot has
     /// none; everything else goes to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
     /// </summary>
+    /// <param name="crates">The crates in the circle its Side sees.</param>
     /// <param name="isOpen">Whether Goods can be brought to a building and fetched from it now.</param>
     /// <param name="lacksRoad">Whether nothing may be carried between two buildings because no road joins them.</param>
-    internal Haul? NextJob(EntityId carrier, Circle circle, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
+    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         GoodsStore hub = circle.Depot.Depot!;
         int hubRoom = hub.RoomFor(0);
@@ -167,7 +169,30 @@ public sealed partial class LocalStores
             }
         }
 
+        if (hubRoom > 0 && best.Rank > JobRank.Crate && NearestCrate(circle, crates) is GroundPile crate)
+        {
+            int lies = crate.Amount - PromisedOf(crate.Id, circle.Depot.Side);
+            return new Haul(carrier, crate.Good, SimMath.Min(rules.HandLoad, lies), crate.Id, StoreRole.Ground, circle.Depot.Building, default);
+        }
+
         return best.Rank == JobRank.None ? null : new Haul(carrier, _goods[job.Good], rules.HandLoad, job.From, default, job.To, default);
+    }
+
+    /// <summary>The crate nearest to the Depot that isn't promised to its Side's haulers already; null without one.</summary>
+    private GroundPile? NearestCrate(Circle circle, IReadOnlyList<GroundPile> crates)
+    {
+        GroundPile? nearest = null;
+        float closest = float.PositiveInfinity;
+        foreach (GroundPile crate in crates)
+        {
+            float distance = FlatDistanceSquared(crate.Position, circle.Depot.Position);
+            if (distance < closest && crate.Amount > PromisedOf(crate.Id, circle.Depot.Side))
+            {
+                (nearest, closest) = (crate, distance);
+            }
+        }
+
+        return nearest;
     }
 
     private static bool Beats((JobRank Rank, float Order) job, (JobRank Rank, float Order) best) =>

@@ -209,7 +209,7 @@ public sealed partial class Match
             }
 
             _unitsInside.RemoveAt(i);
-            LoseCargoOf(unit);
+            DropCargoOf(unit);
             ReturnStolen(unit);
             NoteHeroLost(unit);
             NoteLost(unit.Side);

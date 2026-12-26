@@ -40,7 +40,7 @@ public sealed class CartTests
         CartGone,
     }
 
-    /// <summary>Whatever happens to a loaded Cart on its way: its Goods come in somewhere, but for those that burn with it.</summary>
+    /// <summary>Whatever happens to a loaded Cart on its way: its Goods come in somewhere, but for those of a destroyed Cart: a part burns and the rest lies there.</summary>
     [Theory]
     [InlineData(Accident.RoadCut)]
     [InlineData(Accident.TargetGone)]
@@ -91,7 +91,9 @@ public sealed class CartTests
         int before = accident == Accident.TargetGone ? TestCarts.HeldAt(match, west, TestCarts.Wood) : 0;
         if (accident == Accident.CartGone)
         {
-            Assert.Equal(20, match.Stores!.Ledger[GoodsFlow.LostWithCart, match.Stores.IndexOf(TestCarts.Wood)]);
+            long burned = match.Stores!.Ledger[GoodsFlow.LostWithCart, match.Stores.IndexOf(TestCarts.Wood)];
+            Assert.InRange(burned, 1, 19);
+            Assert.Equal(20 - burned, Assert.Single(match.Piles).Amount);
             Assert.True(match.GetUnit(puller).IsAlive);
             return;
         }

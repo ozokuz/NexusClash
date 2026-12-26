@@ -71,10 +71,14 @@ public sealed record SideBoughtOut(long Tick, SideId Side, Vector3 Position, Sid
     : TickEvent(Tick, Side, Position);
 
 /// <summary>
-/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile at its building <paramref name="From"/>, or with a hit on its Unit or building <paramref name="From"/>.
+/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile or stores at its building <paramref name="From"/>, off its Cart <paramref name="From"/>, or with a hit on its Unit or building <paramref name="From"/>.
 /// It is the victim's notice, so it says nothing of who did it: the victim sees the thief when it has it in sight.
 /// </summary>
 public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId From, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Somebody begins to rob <paramref name="Target"/>, a building or Cart of <paramref name="Side"/>: the alert its Team gets before anything is gone. It says nothing of who it is.</summary>
+public sealed record RobberyStarted(long Tick, SideId Side, Vector3 Position, EntityId Target)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>

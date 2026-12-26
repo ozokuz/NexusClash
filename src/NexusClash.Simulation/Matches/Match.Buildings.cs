@@ -470,8 +470,8 @@ public sealed partial class Match
 
     private void CompleteDeconstruct(BuildingState building)
     {
+        Remove(building); // Before the refund, which would else go into stores that are about to close.
         Refund(building, Definitions.Rules.DeconstructRefundFraction);
-        Remove(building);
     }
 
     private void Remove(BuildingState building)

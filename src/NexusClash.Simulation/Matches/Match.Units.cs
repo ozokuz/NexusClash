@@ -85,7 +85,7 @@ public sealed partial class Match
 
         unit.Mover.Disable(this);
         DropWall(unit);
-        LoseCargoOf(unit);
+        DropCargoOf(unit);
         ClearWork(unit);
         unit.Queue.Clear();
         return true;
@@ -144,7 +144,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, shares out its power (<see cref="TickPower"/>), then its
-    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then those who took hold of Goods get them (<see cref="HandOutTakings"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -191,6 +191,7 @@ public sealed partial class Match
         }
 
         TickBuildingsOf(SideId.Neutral, matchEnded);
+        HandOutTakings();
         if (!matchEnded)
         {
             TickAbilityAreas();
