@@ -34,55 +34,72 @@ internal static class PlaceReservation
     /// <summary>A place that could be used: how far those it is for have to it, how unlike that is for them, and how far everybody else has.</summary>
     private readonly record struct Candidate(Vector3 Spot, int Way, int Unfair, int Others);
 
+    /// <summary>
+    /// Where there are closed places it goes through the rules twice: at first each gets the fewest sets it needs, and then as many more as there is room for. So the places that events could also have don't
+    /// take the ground of the closed ones that matter most, and those don't take the one ground that events need.
+    /// </summary>
     public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         failure = MapFailure.None;
         PlaceSetRules? firstClosed = FirstClosed(draft);
-        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        IReadOnlyList<PlaceSetRules> all = draft.Rules.Reserved;
+        int[] placed = new int[all.Count];
+        for (int pass = firstClosed == null ? 1 : 0; pass < 2; pass++)
         {
-            int sets = SetsFor(draft, rules);
-            if (sets == 0)
+            for (int i = 0; i < all.Count; i++)
             {
-                continue;
-            }
-
-            Ways ways = new(draft, draft.HqFields);
-            List<Vector3> open = OpenSpots(draft, rules);
-            int cut = 0;
-            for (int found = 0; found < sets; found++)
-            {
-                List<ReservedPlace>? set = FindSet(draft, ways, rules, open, found == 0);
-                if (set == null || (rules.IsClosed && CoversTooMuch(draft, set, rules == firstClosed && found == 0 ? PerMille : draft.ClosedPerMille)))
+                PlaceSetRules rules = all[i];
+                int sets = SetsFor(draft, rules);
+                int wanted = pass == 1 ? sets : SimMath.Min(sets, rules == firstClosed ? SimMath.Max(1, rules.LeastSets) : rules.LeastSets);
+                if (wanted > placed[i])
                 {
-                    if (rules == firstClosed && found == 0 && draft.NeedsClosed)
-                    {
-                        failure = "There is no fair room for closed places.";
-                        return false;
-                    }
-
-                    break;
+                    placed[i] = Place(draft, rules, placed[i], wanted, rules == firstClosed);
                 }
 
-                if (rules.IsClosed && CutsOff(draft, set))
+                if (rules == firstClosed && placed[i] == 0 && wanted > 0 && draft.NeedsClosed)
                 {
-                    // On a slope: the way round it is a dead end. Another place may do.
-                    open.RemoveAll(spot => set.Exists(place => FlatDistanceSquared(place.Position, spot) < 1f));
-                    if (++cut > MostCutOff)
-                    {
-                        break;
-                    }
-
-                    found--;
-                    continue;
+                    failure = "There is no fair room for closed places.";
+                    return false;
                 }
-
-                draft.Reserve(set);
-                float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
-                open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
             }
         }
 
         return true;
+    }
+
+    /// <summary>Takes sets of <paramref name="rules"/> until there are <paramref name="wanted"/> or no more fit, and says how many there are then.</summary>
+    private static int Place(MapDraft draft, PlaceSetRules rules, int placed, int wanted, bool isFirstClosed)
+    {
+        Ways ways = new(draft, draft.HqFields);
+        List<Vector3> open = OpenSpots(draft, rules);
+        int cut = 0;
+        while (placed < wanted)
+        {
+            List<ReservedPlace>? set = FindSet(draft, ways, rules, open, placed == 0);
+            if (set == null || (rules.IsClosed && CoversTooMuch(draft, set, isFirstClosed && placed == 0 ? PerMille : draft.ClosedPerMille)))
+            {
+                break;
+            }
+
+            if (rules.IsClosed && CutsOff(draft, set))
+            {
+                // On a slope: the way round it is a dead end. Another place may do.
+                open.RemoveAll(spot => set.Exists(place => FlatDistanceSquared(place.Position, spot) < 1f));
+                if (++cut > MostCutOff)
+                {
+                    break;
+                }
+
+                continue;
+            }
+
+            draft.Reserve(set);
+            placed++;
+            float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+            open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
+        }
+
+        return placed;
     }
 
     public static bool TryKeep(MapDraft draft, MapRandom random, out MapFailure failure)
