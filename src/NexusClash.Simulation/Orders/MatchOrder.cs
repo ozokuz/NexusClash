@@ -436,6 +436,18 @@ public sealed record MatchOrder(
     public static MatchOrder DeliverToEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, DefinitionId good) =>
         new(MatchOrderKind.DeliverToEvent, side, units, mapEvent, Definition: good);
 
+    /// <summary><paramref name="units"/> carry home what there is at <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/>, trip after trip.</summary>
+    public static MatchOrder FetchFromEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.FetchFromEvent, side, units, mapEvent, Value: spot);
+
+    /// <summary><paramref name="units"/> go to <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/> and stay there.</summary>
+    public static MatchOrder AttendEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.AttendEvent, side, units, mapEvent, Value: spot);
+
+    /// <summary><paramref name="side"/> offers <paramref name="price"/> at the open Map event <paramref name="mapEvent"/>.</summary>
+    public static MatchOrder BidAtEvent(SideId side, EntityId mapEvent, Credits price) => new(MatchOrderKind.BidAtEvent, side, Array.Empty<EntityId>(), mapEvent) { Price = price };
+
+    /// <summary><paramref name="side"/> buys a Claim that a Map event left on sale.</summary>
+    public static MatchOrder BuyClaim(SideId side) => new(MatchOrderKind.BuyClaim, side, Array.Empty<EntityId>());
+
     /// <summary>Opens <paramref name="glade"/> from its edge nearest <paramref name="point"/>.</summary>
     /// <param name="opening">By which way; null for the plain one.</param>
     /// <param name="width">1 or 3 cells.</param>

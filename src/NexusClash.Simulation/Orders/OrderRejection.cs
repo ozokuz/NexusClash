@@ -731,6 +731,27 @@ public enum OrderRejection : ushort
     /// <summary>The Unit is no Worker, and only those bring Goods to a Map event.</summary>
     CannotDeliver = 753,
 
+    /// <summary>The Unit is no Worker, and only those can do anything at a Map event.</summary>
+    OnlyWorkersThere = 800,
+
+    /// <summary>What was to be done at that spot of the Map event is done.</summary>
+    TooLateThere = 801,
+
+    /// <summary>No Map event left a Claim on sale.</summary>
+    NoClaimForSale = 802,
+
+    /// <summary>Nobody of the Side's Team stands at the Map event, which is what makes its bid count.</summary>
+    NobodyThere = 803,
+
+    /// <summary>The Map event takes no bids now, or not from this Side.</summary>
+    NoBidsNow = 804,
+
+    /// <summary>The bid is below the least that counts, or above the most.</summary>
+    BidOutOfRange = 805,
+
+    /// <summary>There is nothing left to carry away from that spot of the Map event.</summary>
+    NothingLeftThere = 806,
+
     // Glades.
 
     /// <summary>A Glade is there, and only a Camp stands in one.</summary>

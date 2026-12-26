@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/ShareWorkDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenRampDefinition.cs" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/share_work_board.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/half_a_bridge.svg" id="icon"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Needs = Dictionary[String, int]({
+"metal": 20,
+"planks": 40
+})
+PerTrip = 4
+Board = ExtResource("4")
+
+[sub_resource type="Resource" id="open"]
+script = ExtResource("3")
+Toll = 20
+
+[resource]
+script = ExtResource("1")
+Id = "half_a_bridge"
+DisplayName = "Half a Bridge"
+Icon = ExtResource("icon")
+RumourText = "Somebody wants to finish the half bridge. It takes {Contest.Needs.planks} Planks and {Contest.Needs.metal} Metal. Whoever gives them shares a toll for the rest of the match."
+TaskText = "Bring {Contest.Needs.planks} Planks and {Contest.Needs.metal} Metal, in any shares. Then everybody can cross."
+PrizeText = "Every building on the High ground behind it pays {Rewards.0.Toll} Credits a minute, split by what each Side gave."
+NobodyText = "It stays half a bridge, and you can still finish it later."
+NeedsText = "Only on a Map with High ground."
+ScoreText = "% of the work"
+NobodyCameText = "Nobody gave anything yet."
+Kind = 3
+RumourSeconds = 45
+StaySeconds = 150
+Places = Array[int]([0])
+Use = "half_a_bridge"
+StaysOpen = true
+Contest = SubResource("contest")
+Rewards = [SubResource("open")]
+RoughWorth = 700
+RoughWorkers = 4
+RoughCost = 600

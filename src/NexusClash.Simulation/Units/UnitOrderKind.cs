@@ -33,4 +33,10 @@ public enum UnitOrderKind : byte
 
     /// <summary>Goes on carrying the thing out of a Glade. Nobody queues it either.</summary>
     CarryBurden = 237,
+
+    /// <summary>Goes back to its spot at the Map event, remembered in the same way.</summary>
+    AttendEvent = 242,
+
+    /// <summary>Goes on carrying things home from the Map event, remembered in the same way.</summary>
+    FetchFromEvent = 243,
 }

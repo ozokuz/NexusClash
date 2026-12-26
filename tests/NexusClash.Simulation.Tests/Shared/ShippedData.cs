@@ -50,7 +50,7 @@ internal static class ShippedData
     }
 
     /// <summary>
-    /// The files for what the game ships. Each record goes to the first Faction that can use it, and a Good, building or
+    /// The files for what the game ships. Each record goes to the first Faction that can use it, and a Good, Unit, building or
     /// recipe that none can use to rules.json. Throws when any other record is left over or the files don't read back as exactly the same, so a file is never quietly wrong.
     /// </summary>
     public static Dictionary<string, string> Generate(MatchDefinitions shipped, MapGenerationRules mapRules, MapSettings standardMap)

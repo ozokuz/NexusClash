@@ -104,9 +104,19 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
         }
 
-        if (_event is { } visited && DeliveryOf(unit.Id) is { } errand)
+        if (DeliveryOf(unit.Id) is { } errand)
         {
-            return new QueuedOrder(UnitOrderKind.DeliverToEvent, unit.Position, visited.Id, stopping, errand.Good);
+            return new QueuedOrder(UnitOrderKind.DeliverToEvent, unit.Position, errand.Event, stopping, errand.Good);
+        }
+
+        if (_event is { } open && FetchOf(unit.Id) is { } fetch)
+        {
+            return new QueuedOrder(UnitOrderKind.FetchFromEvent, unit.Position, open.Id, stopping) { Spot = fetch.Spot };
+        }
+
+        if (_event is { } attended && PostOf(unit.Id) is { } post)
+        {
+            return new QueuedOrder(UnitOrderKind.AttendEvent, unit.Position, attended.Id, stopping) { Spot = post.Spot };
         }
 
         if (_gladeErrands.Count > 0 && GladeErrandOf(unit.Id) is Glades.GladeErrand glade)

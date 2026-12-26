@@ -51,6 +51,20 @@ public sealed record BrandGood(int PerMille) : CardEffect
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1 and <= 1000, owner);
 }
 
+/// <summary>
+/// The card names a Good. For what the Side made of it and sells on the Market it gets <paramref name="PerMille"/> thousandths of the price. What it bought, or got from others, brings what it always does,
+/// or buying and selling in a circle would earn. Of several such cards the best one counts.
+/// </summary>
+public sealed record MedalGood(int PerMille) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    /// <summary><paramref name="made"/>, which its own Goods brought, with the medal.</summary>
+    public static Credits Raise(Credits made, int perMille) => new(made.Hundredths * perMille / 1000);
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1000 and <= 10_000, owner);
+}
+
 /// <summary>The Side names a Raw resource, another one every <paramref name="EverySeconds"/> at most. A batch that lacks any other Raw resource takes that one instead, piece for piece.</summary>
 public sealed record ReplaceRawGoods(int EverySeconds) : CardEffect
 {

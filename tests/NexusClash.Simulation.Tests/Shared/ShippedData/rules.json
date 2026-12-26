@@ -88,7 +88,10 @@
       "Weapon": { "Damage": 7, "Interval": 1.1, "Range": 1 },
       "InteractionReach": 1.25,
       "Height": 1.1
-    }
+    },
+    { "Id": "auditor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
+    { "Id": "surveyor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
+    { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.45, "Height": 1.1 }
   ],
   "Buildings": [
     {
@@ -2464,6 +2467,13 @@
           "MostWayPerMille": 4000,
           "LeastSpacing": 14
         },
+        "ClosedRamp": {
+          "Use": "half_a_bridge",
+          "UnfairPerMille": 350,
+          "LeastCells": 150,
+          "LeastGainPerMille": 100,
+          "MostDetourPerMille": 50
+        },
         "Times": { "FirstSeconds": 240, "EverySeconds": 240 },
         "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480 },
         "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180 },
@@ -2500,6 +2510,224 @@
             "RoughWorth": 900,
             "RoughWorkers": 4,
             "RoughCost": 300
+          },
+          {
+            "Id": "auditor",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 120,
+            "Contest": { "$type": "HoldLeast", "LeastPrice": 8, "MostPrice": 60, "Walker": "auditor" },
+            "Rewards": [{ "$type": "LevyGoods", "PerMille": 250 }],
+            "RoughWorth": 200,
+            "RoughCost": 100
+          },
+          {
+            "Id": "surveyor",
+            "RumourSeconds": 45,
+            "StaySeconds": 250,
+            "Places": ["Everyone", "OnePerSide", "OnePerPair"],
+            "MostPlaces": 5,
+            "LeastPlaces": 3,
+            "Contest": {
+              "$type": "PlantStakes",
+              "Claims": [1, 1, 1, 2, 3],
+              "LeadSeconds": 25,
+              "WaitSeconds": 10,
+              "LongestLegSeconds": 40,
+              "Walker": "surveyor"
+            },
+            "Rewards": [{ "$type": "StakesToClaims", "ClaimCredits": 100, "SalePrice": 120 }],
+            "Unanswered": [{ "$type": "StakesToClaims", "ClaimCredits": 100, "SalePrice": 120 }],
+            "RoughWorth": 400,
+            "RoughWorkers": 3,
+            "RoughCost": 100
+          },
+          {
+            "Id": "locked_crate",
+            "RumourSeconds": 45,
+            "StaySeconds": 130,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "SealedBid",
+              "Contents": [
+                { "Good": "rations", "Amount": 20, "Signs": 5 },
+                { "Good": "engines", "Amount": 10, "Signs": 6 },
+                { "Good": "medicine", "Amount": 14, "Signs": 3 },
+                { "Good": "glass", "Amount": 28, "Signs": 4 },
+                { "Good": "clothes", "Amount": 14, "Signs": 1 },
+                { "Good": "instruments", "Amount": 14, "Signs": 2 }
+              ],
+              "Tests": 3,
+              "TestSeconds": 40,
+              "LeastBid": 20
+            },
+            "Rewards": [{ "$type": "SellLot", "LosersPerMille": 500 }],
+            "Unanswered": [{ "$type": "LotToMarket" }],
+            "RoughWorth": 500,
+            "RoughWorkers": 1,
+            "RoughCost": 400
+          },
+          {
+            "Id": "tender",
+            "Kind": "Goods",
+            "RumourSeconds": 45,
+            "StaySeconds": 335,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "LowestOffer",
+              "Wants": [{ "Good": "rations", "Amount": 20 }, { "Good": "clothes", "Amount": 10 }, { "Good": "instruments", "Amount": 5 }],
+              "MostPerMille": 1500,
+              "StepPerMille": 30,
+              "OfferSeconds": 60,
+              "LateSeconds": 10,
+              "MostLateSeconds": 30,
+              "DeliverSeconds": 240,
+              "PerTrip": 5
+            },
+            "Rewards": [{ "$type": "PayTender", "FinePerMille": 500 }],
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "tender_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 1600,
+            "RoughWorkers": 3,
+            "RoughCost": 1400
+          },
+          {
+            "Id": "exhibition",
+            "Kind": "Goods",
+            "RumourSeconds": 60,
+            "StaySeconds": 120,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "ShowInSecret", "Amount": 5 },
+            "Rewards": [
+              {
+                "$type": "GiveMedal",
+                "Card": { "Id": "exhibition_medal", "Target": "OwnSide", "Effects": [{ "$type": "MedalGood", "PerMille": 1200 }] }
+              }
+            ],
+            "RoughWorth": 450,
+            "RoughWorkers": 1,
+            "RoughCost": 250
+          },
+          {
+            "Id": "pact_of_silence",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 195,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "KeepSilent",
+              "LatelySeconds": 180,
+              "GraceSeconds": 15,
+              "StepSeconds": 45,
+              "Steps": [
+                {
+                  "Id": "pact_silence_1",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                },
+                {
+                  "Id": "pact_silence_2",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                },
+                {
+                  "Id": "pact_silence_3",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                },
+                {
+                  "Id": "pact_silence_4",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                }
+              ]
+            },
+            "Rewards": [{ "$type": "PayEverybody", "Amount": 150 }],
+            "RoughWorth": 150
+          },
+          {
+            "Id": "pack_train",
+            "RumourSeconds": 45,
+            "StaySeconds": 240,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "LeadBeasts",
+              "Beast": "pack_beast",
+              "Count": 12,
+              "SpreadRadius": 14,
+              "Foods": ["rations", "paste", "berries", "grain"],
+              "Meal": 2,
+              "MealSeconds": 40,
+              "Load": 8,
+              "LeastPrice": 8,
+              "MostPrice": 30,
+              "HomeReach": 8
+            },
+            "RoughWorth": 700,
+            "RoughWorkers": 5,
+            "RoughCost": 150
+          },
+          {
+            "Id": "burning_warehouse",
+            "Kind": "Shared",
+            "StaySeconds": 240,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "EmptyRows",
+              "Rows": [
+                { "LeastPrice": 40, "MostPrice": 100, "Amount": 1 },
+                { "LeastPrice": 25, "MostPrice": 60, "Amount": 2 },
+                { "LeastPrice": 20, "MostPrice": 35, "Amount": 3 },
+                { "LeastPrice": 14, "MostPrice": 18, "Amount": 3 },
+                { "LeastPrice": 10, "MostPrice": 12, "Amount": 3 },
+                { "LeastPrice": 8, "MostPrice": 9, "Amount": 3 }
+              ],
+              "CratesPerRow": 10,
+              "RowSeconds": 20,
+              "Buckets": ["ice", "stone"],
+              "BucketAmount": 5,
+              "BucketSeconds": 15
+            },
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "burning_warehouse_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1150, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 900,
+            "RoughWorkers": 5
+          },
+          {
+            "Id": "half_a_bridge",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 150,
+            "Places": ["Everyone"],
+            "Use": "half_a_bridge",
+            "StaysOpen": true,
+            "Contest": {
+              "$type": "ShareWork",
+              "Needs": [{ "Good": "metal", "Amount": 20 }, { "Good": "planks", "Amount": 40 }],
+              "PerTrip": 4
+            },
+            "Rewards": [{ "$type": "OpenRamp", "Toll": 20 }],
+            "RoughWorth": 700,
+            "RoughWorkers": 4,
+            "RoughCost": 600
           }
         ]
       },

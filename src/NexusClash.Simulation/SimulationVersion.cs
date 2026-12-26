@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 133;
+    public const int Current = 135;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -131,5 +131,7 @@ public static class SimulationVersion
         "131: guests share a building's fate when it loses its places, a Tier waits for guests to leave, a building stays manned while its only Worker eats, places paid for with Goods are one deal, a Storm that couldn't harm anybody opens no Tier, a Side without Workers gets one newcomer without a meal in store, beds of rivals don't count, buildings give shade, who walks out is drawn, and a Hero's repair outlasts a Walkout (#131)",
         "132: a mode may have Map events, one at a time from a deck the Event seed shuffles, on grounds the Map keeps free; Workers bring Goods to one that takes them (#205)",
         "133: a mode may have Glades, open places in matched sets behind a Cover that stops feet and eyes until a lane is cut; a Camp or a Survey party answers what is inside with one of its Choices (#206)",
+        "134: a Map event may send out neutral people whom everybody sees, and keeps how its contest ended; an event counts one Good and has whoever holds most pay whoever holds least, gives Claims to Workers who stand where stakes are planted, takes hidden bids, falling offers and Goods shown in secret, pays for selling none of a Good, sends out beasts that follow food, lets Workers carry crates out of a fire, and may keep a Ramp closed until everybody has given enough, who then share its toll (#211)",
+        "135: a Glade may be perilous: opening one starts a clock that ends by itself, creatures come out of it that follow one goal each, crews carry things out of it, and it may be answered by force, shut its lanes, sing, call Workers, give people, bring a Storm or open Deposits; whatever way in, it takes two minutes (#208)",
     ];
 }

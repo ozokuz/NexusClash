@@ -99,6 +99,9 @@ public sealed record MapGenerationRules
     /// <summary>The places Maps keep free for what the match puts on them; none in a mode that needs none.</summary>
     public ValueList<PlaceSetRules> Reserved { get; init; } = [];
 
+    /// <summary>The Ramp that begins the match closed; null in a mode that opens none.</summary>
+    public ClosedRampRules? ClosedRamp { get; init; }
+
     // ---- Clusters ----
 
     /// <summary>Starter Clusters sit this far from their HQ by ground path, in metres.</summary>
@@ -286,7 +289,7 @@ public sealed record MapGenerationRules
             return "A Raw resource is listed more than once.";
         }
 
-        if (Reserved.Any(places => !places.IsSound))
+        if (Reserved.Any(places => !places.IsSound) || ClosedRamp is { IsSound: false })
         {
             return "The places to keep free have a number that makes no sense.";
         }

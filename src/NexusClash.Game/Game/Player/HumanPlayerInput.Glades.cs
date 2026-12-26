@@ -37,7 +37,7 @@ public sealed partial class HumanPlayerInput
 
     /// <summary>What a right-click at <paramref name="point"/> does to a Glade there; empty without its Cover or a selected Worker.</summary>
     public string GladeHintAt(Vector3 point) =>
-        ActiveMatch is { HasMatchEnded: false } match && SelectedCarriers(match).Count is > 0 and int workers && CoverAt(match, point) is GladeView glade && PlainOpeningOf(match, glade) is GladeOpeningDefinition opening
+        ActiveMatch is { HasMatchEnded: false } match && SelectedWorkers(match).Count is > 0 and int workers && CoverAt(match, point) is GladeView glade && PlainOpeningOf(match, glade) is GladeOpeningDefinition opening
             ? $"Right-click to have {(workers == 1 ? "it" : $"all {workers}")} open a way in here ({opening.DisplayName})" : string.Empty;
 
     /// <summary>Sends the selected Workers to open <paramref name="glade"/>, or says why not.</summary>
@@ -99,7 +99,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Takes a right-click at <paramref name="point"/> as an Order to open the Cover there; false when there is none or nobody selected can.</summary>
     private bool TryRightClickGlade(Vector3 point)
     {
-        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || SelectedCarriers(match).Count == 0 || CoverAt(match, point) is not GladeView glade || PlainOpeningOf(match, glade) is not GladeOpeningDefinition opening)
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || SelectedWorkers(match).Count == 0 || CoverAt(match, point) is not GladeView glade || PlainOpeningOf(match, glade) is not GladeOpeningDefinition opening)
         {
             return false;
         }
@@ -115,7 +115,7 @@ public sealed partial class HumanPlayerInput
         bool isGround = PlayerWorldPicking.FindAncestor<SideEntity>(under) == null && (isHit || PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out point));
         GladeView? glade = isGround ? GladeAt(ActiveMatch, point) : null;
         PickGlade(glade?.Id ?? EntityId.None);
-        return glade != null && SelectedCarriers(ActiveMatch!).Count > 0;
+        return glade != null && SelectedWorkers(ActiveMatch!).Count > 0;
     }
 
     private List<Unit>? WorkersForGlade()
@@ -125,7 +125,7 @@ public sealed partial class HumanPlayerInput
             return null;
         }
 
-        List<Unit> workers = SelectedCarriers(match);
+        List<Unit> workers = SelectedWorkers(match);
         if (RefusalToGiveOrders() is string refusal || (workers.Count == 0 && (refusal = SelectWorkers).Length > 0))
         {
             match.ReportRefusal(refusal);

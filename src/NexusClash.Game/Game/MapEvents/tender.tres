@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/LowestOfferDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayTenderDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardOnGoodsDefinition.cs" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/lowest_offer_board.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/tender_prop.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/tender.svg" id="icon"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card_script"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="effect_script"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Wants = Dictionary[String, int]({"rations": 20, "clothes": 10, "instruments": 5})
+MostPerMille = 1500
+StepPerMille = 30
+OfferSeconds = 60
+LateSeconds = 10
+MostLateSeconds = 30
+DeliverSeconds = 240
+PerTrip = 5
+Board = ExtResource("5")
+
+[sub_resource type="Resource" id="pay"]
+script = ExtResource("3")
+FinePerMille = 500
+
+[sub_resource type="Resource" id="price_effect"]
+script = ExtResource("effect_script")
+PerMille = 1200
+
+[sub_resource type="Resource" id="price_card"]
+script = ExtResource("card_script")
+Id = "tender_price"
+DisplayName = "A town went without"
+Description = "This Good costs {Effects.0.PerMille:change} more for {Seconds} seconds."
+StatusText = "Wanted elsewhere"
+Icon = ExtResource("icon")
+Target = 2
+Effects = [SubResource("price_effect")]
+Seconds = 180
+
+[sub_resource type="Resource" id="dearer"]
+script = ExtResource("4")
+Card = SubResource("price_card")
+
+[resource]
+script = ExtResource("1")
+Id = "tender"
+DisplayName = "The Tender"
+Icon = ExtResource("icon")
+Prop = ExtResource("6")
+RumourText = "A town needs {Contest.Wants.rations} Rations, {Contest.Wants.clothes} Clothes and {Contest.Wants.instruments} Instruments. Whoever asks for the least money gets the job."
+TaskText = "Offers fall for {Contest.OfferSeconds} seconds. The lowest has {Contest.DeliverSeconds:minutes} minutes to bring all of it, {Contest.PerTrip} with each Worker."
+PrizeText = "You are paid what you asked for. If you are late you have your Goods back, but pay {Rewards.0.FinePerMille:permille} of it as a fine."
+NobodyText = "Those Goods cost {Unanswered.0.Card.Effects.0.PerMille:change} more for {Unanswered.0.Card.Seconds:minutes} minutes."
+ScoreText = "Goods brought"
+NobodyCameText = "Nobody took the job."
+Kind = 1
+RumourSeconds = 45
+StaySeconds = 335
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+Rewards = [SubResource("pay")]
+Unanswered = [SubResource("dearer")]
+RoughWorth = 1600
+RoughWorkers = 3
+RoughCost = 1400

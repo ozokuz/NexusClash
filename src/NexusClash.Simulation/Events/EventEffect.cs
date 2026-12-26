@@ -32,6 +32,9 @@ public abstract record EventEffect
     /// <summary>The same with what it brings beyond the plain price at <paramref name="perMille"/> thousandths. One without a prize stays as it is.</summary>
     internal virtual EventEffect WithPrize(int perMille) => this;
 
+    /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Claims: then the event isn't in its deck.</summary>
+    internal virtual bool Suits(EconomyRecord economy) => true;
+
     internal abstract void RequireSane(string owner, MatchModeRecord mode);
 
     private protected static void Require(bool isSane, string owner)

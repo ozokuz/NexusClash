@@ -5,8 +5,10 @@ using Godot;
 using NexusClash.App;
 using NexusClash.MapEvents;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.MapEvents;
 
@@ -17,8 +19,11 @@ public sealed partial class EventDeckPanel : PanelContainer
 {
     [Export] private Label _note = null!;
     [Export] private Container _list = null!;
+    /// <summary>The Claims an event left for sale, while there are any.</summary>
+    [Export] private EventRow _claims = null!;
 
     private MatchController? _match;
+    private HumanPlayerInput? _input;
     private int _shownPlayed = -1;
 
     public bool IsOpen => Visible;
@@ -28,9 +33,11 @@ public sealed partial class EventDeckPanel : PanelContainer
     /// <summary>True in a match with Map events.</summary>
     public bool HasDeck => _match != null && IsInstanceValid(_match) && _match.LastView?.Events != null;
 
-    public void Bind(MatchController? match)
+    public EventRow Claims => _claims;
+
+    public void Bind(MatchController? match, HumanPlayerInput? input)
     {
-        _match = match;
+        (_match, _input) = (match, input);
         _shownPlayed = -1;
         Visible = false;
     }
@@ -52,7 +59,21 @@ public sealed partial class EventDeckPanel : PanelContainer
 
     private void Refresh()
     {
-        if (!Visible || _match?.LastView?.Events is not MapEventsView events || events.Played.Count == _shownPlayed)
+        if (!Visible || _match?.LastView?.Events is not MapEventsView events)
+        {
+            return;
+        }
+
+        UiKit.SetActive(_claims, events.SpareClaims > 0);
+        if (events.SpareClaims > 0)
+        {
+            string price = $"{CreditsText.Whole(events.SpareClaimPrice)} Credits";
+            HumanPlayerInput? input = _match.ControlledSeat == null ? null : _input;
+            _claims.Show(new EventRowText("For sale", events.SpareClaims == 1 ? "A Claim that nobody held" : $"{events.SpareClaims} Claims that nobody held", $"{price} each", IsStrong: true,
+                Button: input == null ? null : new EventRowButton("Buy one", $"You get a Claim for {price}. Whoever pays first has it.", input.BuySpareClaim)));
+        }
+
+        if (events.Played.Count == _shownPlayed)
         {
             return;
         }

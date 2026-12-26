@@ -211,6 +211,7 @@ public sealed partial class Match
 
         BooksOf(side)!.ReceiveForGoods(earned - BrandShareOf(side, good, earned, isPaid: true));
         Report(side, good, amount, isPurchase: false, isByHand);
+        TellEventOfSale(side, good);
         return OrderRejection.None;
     }
 
@@ -251,6 +252,7 @@ public sealed partial class Match
                 PayUpkeep(_sides[(int)((first + i) % _sides.Count)], market);
             }
 
+            PayTolls();
             ChargeInterest();
             PayDividends();
             foreach (SideBooks books in _books)

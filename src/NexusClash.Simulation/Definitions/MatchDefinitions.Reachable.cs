@@ -97,6 +97,14 @@ public sealed partial class MatchDefinitions
             reach.AddBuilding(building);
         }
 
+        foreach (MapEventRecord each in chosen.Events?.Catalogue ?? [])
+        {
+            foreach (DefinitionId walker in each.Contest.Walkers)
+            {
+                reach.AddUnit(walker);
+            }
+        }
+
         foreach (CharterRecord charter in chosen.Economy?.Land?.Charters ?? [])
         {
             AddGoods(reach.Goods, charter.Goods);
@@ -190,6 +198,7 @@ public sealed partial class MatchDefinitions
         Batteries = null,
         Hurt = null,
         Supply = null,
+        Events = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
         Glades = null,
     };
