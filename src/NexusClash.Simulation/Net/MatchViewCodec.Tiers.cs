@@ -22,6 +22,12 @@ public static partial class MatchViewCodec
             writer.Write(place);
         }
 
+        writer.WriteCount(tier.Learned.Count);
+        foreach (DefinitionId idea in tier.Learned)
+        {
+            writer.Write(idea);
+        }
+
         writer.Write(tier.Upgrade != null);
         if (tier.Upgrade is not TierUpgradeView upgrade)
         {
@@ -59,6 +65,13 @@ public static partial class MatchViewCodec
             tier = tier with { ClosedSeconds = reader.ReadSingle(), ClosedAt = reader.ReadVector3() };
         }
 
+        var learned = new DefinitionId[reader.ReadCount()];
+        for (int i = 0; i < learned.Length; i++)
+        {
+            learned[i] = reader.ReadDefinitionId();
+        }
+
+        tier = tier with { Learned = [.. learned] };
         if (!reader.ReadBool())
         {
             return tier;

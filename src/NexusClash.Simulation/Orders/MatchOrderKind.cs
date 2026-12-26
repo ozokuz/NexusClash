@@ -362,6 +362,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The fighters give the answer in Definition in the Glade in Target, which takes force.</summary>
     ForceGlade = 477,
+
+    /// <summary>Value Carts of the Side bring the Good in Definition to the Map event in Target, as long as it takes any; 0 calls them off.</summary>
+    CartsToEvent = 515,
+
+    /// <summary>The Side gives answer Value at the open Map event in Target: a lever, a promise, the bell, a purchase. Some answers are about Point.</summary>
+    ChooseAtEvent = 516,
 }
 
 /// <summary>

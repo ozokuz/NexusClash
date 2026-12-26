@@ -159,6 +159,7 @@ public sealed partial class Match
             weather.Turn(WeatherPhase.Storm, SimMath.Max(1, (int)((long)TicksOf(WeatherPhase.Storm) * perMille / 1000)));
             weather.MudTicks = MudTicksOf(weather);
             weather.Strikes = StrikesDue(weather);
+            FollowWeather();
         }
         else if (ShockRules is ShocksRecord rules && (_forecast ?? DrawForecast(rules, _shockRound++)) is Forecast next)
         {

@@ -320,6 +320,7 @@ public sealed partial class HumanPlayerInput
         if ((slot ?? choosing) != null)
         {
             PutSchemeBack();
+            AimedAnswer = null;
         }
 
         _aimedChoice = choice;

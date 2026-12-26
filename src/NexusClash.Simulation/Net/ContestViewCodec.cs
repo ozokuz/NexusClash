@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.IO;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -24,6 +25,7 @@ internal static class ContestViewCodec
         Of<LeadBeastsView>(LeadBeastsView.Walk),
         Of<EmptyRowsView>(EmptyRowsView.Walk),
         Of<ShareWorkView>(ShareWorkView.Walk),
+        Of<FieldView>(FieldView.Walk),
     ];
 
     public static void Write(PacketWriter writer, ContestView contest) => Walk(new PacketWritingWalker(writer), contest);

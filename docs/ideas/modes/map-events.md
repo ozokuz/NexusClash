@@ -84,7 +84,7 @@ If **Renown** is a Victory condition, peoples can't be turned off. Match setup s
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
-Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now.
+Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)). Where they came out differently from the idea, their entry has a line *As built*.
 
 ## Short Economy events
 
@@ -223,6 +223,8 @@ An old warehouse is on fire. Sixty crates and a crowd with different ideas about
 
 Here people may fight about it. Each card says plainly whether it is won by **force**, by **Goods** or by **rivals helping each other**. Goods must really travel there, by Worker or by Cart, and the road is where most of these are lost. Renown numbers show proportions: 1 is small, 3 is large.
 
+As built, Long Combined has no Credits, Market, Traders or Knowledge yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and wins nothing until its Victory condition exists. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
+
 ### The Stalled Colossus
 
 ![A huge rusty walking machine with a cold boiler, a ladder and two people with a shovel](art/map-events/stalled_colossus.webp)
@@ -236,6 +238,7 @@ A war machine from somebody else's war sits in the middle of the Map. It isn't b
 - **If nobody answers:** it cools down again and waits for its next card. It is patient.
 - **The dilemma:** everyone sees the route the moment it is drawn, and has time to move their Units away or to attack your half-empty home. When the fire is out it falls, and leaves 120 Metal lying in your rival's yard. You have flattened a district and paid for the new one.
 - **Cost to build:** Medium. One Unit much larger than a Hero. It only walks on broad lanes that the Map generator keeps open, so it doesn't need the normal pathfinding.
+- **As built:** the driver names up to 3 places and then sends it off. It walks to them in straight lines, over Cliffs and everything else, so the Map keeps no lanes open for it. Whoever brought 10 fuel or more and doesn't drive gets 1 Renown. It asks for help with an offer.
 
 ### The Keep in the Weather
 
@@ -247,6 +250,7 @@ A ruined keep with a good roof stands where two roads cross. In sunshine nobody 
 - **Reward:** 2 Renown, and the keep's toll until the next Storm: Traders stop there first, and buy from you before anyone else.
 - **If nobody answers:** neutral bandits move in, and take one crate from every Cart that passes, until someone throws them out.
 - **The dilemma:** an army of thirty has twelve dry places. Do you send twelve and hope, or come with everybody and watch eighteen of them freeze outside a door? The clever attack comes in the last minute of the Storm, by people who have suffered for it.
+- **As built:** instead of Traders, travellers leave food and Parts at the keep until the next Storm. If two Teams are inside when the sky clears, nobody holds it. Its walls don't stop anybody from walking in. Bandits take 5 pieces from a Cart that passes.
 
 ### The Paymaster's Wagon
 
@@ -260,6 +264,7 @@ Three iron wagons cross the Map from edge to edge, with the wages of an army tha
 - **Reward:** each escorted wagon gives 1 Renown and 60 Credits, shared between all escorts. Each robbed wagon gives 200 Credits, and costs you 2 Renown.
 - **If nobody answers:** they arrive safely and tell everyone how safe your country is. More Traders visit in the next cycle, for all Sides.
 - **The dilemma:** you must pick a side before you know what the others pick. Escort with four Units, and you have promised to fight whoever turns up with twelve. And nothing says that you can't be a good escort for two wagons.
+- **As built:** each wagon has 2 guards. The escort's tip and the robber's chests are Goods on the ground. If nobody answers, a small present lies before every HQ.
 
 ### The Champions' Ring
 
@@ -271,6 +276,7 @@ Three stones, a rope, and an old custom: once in a while the Heroes settle somet
 - **Reward:** 2 Renown to the winner. Everyone who entered and didn't ring the bell gets 1.
 - **If nobody answers:** the prize goes into the next Ring, which is then worth double.
 - **The dilemma:** for three minutes everyone knows where your Hero is, and that they aren't at home. You can send yours to win. You can also send yours to stand there and talk, while your army is somewhere else.
+- **As built:** other people may walk over the ground, but they neither harm the Heroes in it nor are harmed. It ends early when, after a minute, only one Team is left. If several are left at the end, nobody has won. Whoever walks out has rung the bell.
 
 ### The Refugee Column
 
@@ -282,6 +288,7 @@ Sixty people come down the road with handcarts, from a place that had one Storm 
 - **Reward:** 1 Renown for every 10 people who arrive, and each of them brings 1 Parts as a present. Living Factions get their next arrivals much sooner too. The Unit cap still counts.
 - **If nobody answers:** they walk on into the Storm. Nobody loses anything that can be counted. For two cycles no neutral people will ask anyone for anything, and no Trader comes.
 - **The dilemma:** promise 40 and you have the Renown of a saint, 40 cold beds to build, and a Storm in six minutes. A broken promise costs twice what a kept one gives. Promise 10, and someone else becomes the saint.
+- **As built:** a promise is for 10, 20 or 40 people. If nobody answers, they walk on and nothing else happens, because no other people ask for anything yet.
 
 ### The Question Machine
 
@@ -295,6 +302,7 @@ A calculating engine in a ruined hall. Feed it, and it explains something. It ch
 - **Reward:** most of the Knowledge for that technology. A Side that already has it gets nothing but a rude noise.
 - **If nobody answers:** the dial turns to another technology in the next cycle, once. Then it goes to sleep.
 - **The dilemma:** the leader has nothing to learn here and a lot to lose. They may jam it: 20 Stone in the funnel makes it chew for 3 minutes. That is cheap, everyone sees it, and it costs 1 Renown. It is also the only way to spoil this one without a fight.
+- **As built:** there is no Knowledge yet, so it opens the building or recipe on its dial at once, whatever your Tier. It shows only things one Tier ahead of somebody. Each Side fills a tray of its own.
 
 ### The Truce Fair
 
@@ -306,6 +314,7 @@ For one Calm the Traders put up stalls inside a ring of white stones, and leave 
 - **Reward:** Credits and whatever you trade for, including things your Faction can't make. The Side that sold the most kinds of Goods gets 1 Renown.
 - **If nobody answers:** a very sad fair with four Traders buying from each other. No Traders next cycle.
 - **The dilemma:** the ring protects the fair, not the road. Your best Carts must pass through somebody's land, twice, and the second time they carry the money. Rivals also read your stall like a letter: now they know that you have Steel.
+- **As built:** it pays in tokens. They buy what lies on the tables, both the merchants' wares and what rivals brought. Merchants bring 5 of 12 possible wares. Left tokens become Rations. The 1 Renown needs at least 5 pieces of a kind.
 
 ### The Cracked Dam
 
@@ -319,6 +328,7 @@ An old dam above the valley has two cracks and one opinion about the next Storm.
 - **Reward:** 1 Renown to each of the two, and the lake: a building by the dam gives them both Water for the rest of the match.
 - **If nobody answers:** the water comes. On the drawn path it washes away roads, farms and everything lying on the ground, and leaves mud until the next Calm. Buildings are damaged and don't fall. After that the valley is the best farmland on the Map.
 - **The dilemma:** the Side that lives up on the High ground is in no hurry at all. It might want to be paid for its Stone, in Bread, in advance. And someone with nothing on the path at all may prefer the flood, and be suddenly very short of Stone.
+- **As built:** it comes only in the Forest. The way of the water is drawn from the Call on. Once mended, the lake is a Water Deposit for everybody. After a flood Herbs grow in the valley.
 
 ### Two Keys
 
@@ -332,6 +342,7 @@ A vault door, two locks, and a hint from the builders about what they thought of
 - **Reward:** six crates of Skilled and Fine Goods. Both share: three each. One grabs: they get five, the other gets one. Both grab: one each, and the door shuts on the other four.
 - **If nobody answers:** the vault stays closed, and comes back later with two more crates in it.
 - **The dilemma:** you will meet this Side again in every other shared event of the match, and everyone reads the result. It is also possible to share nicely, and then follow three crates out of the white stones with twelve friends.
+- **As built:** the crates lie at the two locks among the white stones, and whoever fetches them has to walk out with them. If nobody fetches them they stay for anybody.
 
 ### The Road Eater
 
@@ -345,10 +356,11 @@ Something under the ground likes the taste of traffic.
 - **Reward:** it leaves for good. Each drum crew gets 1 Renown, and the last hole is full of Ore for everyone.
 - **If nobody answers:** it eats again next cycle, the busiest road once more. It never touches buildings. It doesn't have to.
 - **The dilemma:** the owner of the busiest road is usually winning, and now needs a favour from people who are losing. They will want something for it. The clever victim sends its Carts the long way round for a while, until somebody else's road is the busiest.
+- **As built:** it comes up 75 seconds after the Call and then every 10 minutes. It is full after 3 meals and leaves. It asks for help with an offer.
 
 ## World events
 
-Each belongs to one kind of place and can't happen anywhere else. They change the ground, not only the score, and they use the same clock. Most work in both modes. In Short Economy, read *Units* as Workers and forget the swords. Weather cycles become the time between two events.
+Each belongs to one kind of place and can't happen anywhere else. They change the ground, not only the score, and they use the same clock. Most could work in both modes; the three that are built come only in Long Combined. In Short Economy, read *Units* as Workers and forget the swords. Weather cycles become the time between two events.
 
 ### Forest: The Walking Oak
 
@@ -363,6 +375,7 @@ The oldest tree in the forest gets up. It has thought about it for a long time.
 - **If nobody answers:** it stops in the middle of the Map, and starts a new wood there.
 - **The dilemma:** you can also fell it. That is 200 Wood at once, today, and nobody else gets it. It is a very big tree, everyone will see it come down, and the Sylvaren player will want to talk to you.
 - **Cost to build:** Medium. It is an Obstacle that moves, but only a few times per match, along a lane checked beforehand.
+- **As built:** gifts are brought to the ground where it first stands. In each Calm it walks once, to the colony that brought most since its last walk, and never to one that struck it. After the third rest it becomes three Wood Deposits and one of Herbs, for anybody. It is a neutral Unit and blocks nobody.
 
 ### Forest: The Boar Year
 
@@ -374,6 +387,7 @@ Too many acorns last autumn. Now there are three hundred boars, and they have fo
 - **Reward:** 60 Meat if you close 4 Workers behind it inside your colony. Short Economy has no Meat, so there it is 60 Rations. Either way it costs you one field first, because something must bring them in.
 - **If nobody answers:** they eat about a third of all farms, then leave. All those fields give more in the next cycle, for reasons that nobody discusses at dinner.
 - **The dilemma:** every push sends the herd toward somebody. A line of four Workers with sticks is the cheapest weapon in Short Economy, and it is perfectly legal.
+- **As built:** the herd is seven boars. A line of 4 can send it up to 35 metres, once every 12 seconds. It is caught where it ate, within 24 metres of your HQ, by a line that stands for 5 seconds. Bare fields grow nothing for 5 minutes and rest meanwhile. It comes only in Long Combined.
 
 ### Mineral planet: The Singing Seam
 
@@ -385,6 +399,7 @@ A seam of the purest Crystal comes to the surface. It hums. With each blow it hu
 - **Reward:** the Crystal. If all Sides step back for a full minute before it breaks, the seam settles. It then becomes a normal, rich Deposit for the rest of the match.
 - **If nobody answers:** it sinks again, and hums a bit more quietly.
 - **The dilemma:** at 24 it is safe, and everyone knows it. At 25 you have one Worker there and so has your rival. If you both stop, the seam is there forever. If you stop alone, you have only stopped.
+- **As built:** what is cut lies beside the seam in small heaps, and whoever carries it off has it. It comes only in Long Combined.
 
 ### Frozen world: The Breathing Hole
 

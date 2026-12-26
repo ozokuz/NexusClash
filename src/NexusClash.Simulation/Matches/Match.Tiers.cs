@@ -25,7 +25,7 @@ public sealed partial class Match
     public BuildRights RightsOf(SideId side) => Definitions.RightsOf(FactionOf(side).Id, Mode.Id);
 
     /// <summary>How far <paramref name="side"/> has come.</summary>
-    public SideProgress ProgressOf(SideId side) => new(TierStateOf(side)?.Tier ?? 0);
+    public SideProgress ProgressOf(SideId side) => new(TierStateOf(side)?.Tier ?? 0) { Learned = LearnedBy(side) };
 
     /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>
     public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false) =>

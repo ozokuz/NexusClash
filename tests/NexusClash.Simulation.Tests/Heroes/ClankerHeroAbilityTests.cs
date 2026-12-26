@@ -331,7 +331,7 @@ public sealed class ClankerHeroAbilityTests
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
         UnitRecord runner = TestMatches.Definitions().GetUnit(TestMatches.Runner);
-        Match match = TestHeroes.Match(TestHeroes.Clankers, definitions: shipped.With(units: [.. shipped.Units, runner], environments: world == null ? null : [world]));
+        Match match = TestHeroes.Match(TestHeroes.Clankers, definitions: shipped.With(units: [.. shipped.Units, runner], environments: world == null ? null : [world, .. shipped.Environments.Where(other => other.Id != world.Id)]));
         return (match, match.GetUnit(match.SpawnUnit(SideId.Cyan, hero, Vector3.Zero)));
     }
 

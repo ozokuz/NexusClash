@@ -1179,7 +1179,7 @@ The number that, together with the **Match settings**, decides exactly which **M
 The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match, everyone when it is over. A Host may type one in to have the same **Map events**, and the same things in the **Glades**, again.
 
 **Map event**:
-Something that happens at a place of the **Map** and that every **Side** may answer, such as The Long Barge. It has a **Rumour**, a **Call** and a **Close**. One is on at a time, and none comes twice in a match.
+Something that happens at a place of the **Map** and that every **Side** may answer, such as The Long Barge. It has a **Rumour**, a **Call** and a **Close**. One is on at a time, and none comes twice in a match. In Long Combined one that nobody answered may come again, and one that goes on for long stands beside the next.
 _Avoid_: Quest, objective, mission, random event
 
 **Rumour**:
@@ -1203,8 +1203,20 @@ The **Map events** that can come in a match. Everyone can read it, before the ma
 _Avoid_: Event list, pool
 
 **Contest**:
-What a **Map event** asks of the **Sides** and how it is decided: deliver, hold least, be there first, bid, choose in secret, keep quiet, lead animals, carry out, or give a share. Partners are ranked together.
+What a **Map event** asks of the **Sides** and how it is decided: deliver, hold least, be there first, bid, choose in secret, keep quiet, lead animals, carry out, or give a share; in Long Combined also escort or rob, hold a keep, be the last **Hero** standing, keep a promise, or help a rival. Partners are ranked together.
 _Avoid_: Minigame, challenge, task
+
+**Renown**:
+What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. It can be below zero. It wins nothing yet.
+_Avoid_: Reputation, fame, score, honour
+
+**White stones**:
+A ring of stones around some **Event grounds** in Long Combined. Among them no **Unit** can attack or be attacked, except one that attacked elsewhere a moment ago, which isn't protected. They stay for a while after the **Close**. The white stones at the edge of a **Glade** are something else.
+_Avoid_: Safe zone, sanctuary, truce circle
+
+**Promise of help**:
+A yes to a **Map event** that asks for help, or to a **Side** that pays for it. Everybody hears it. Whoever gives no help until the **Close** loses **Renown**.
+_Avoid_: Pledge, pact, alliance
 
 **Surveyor's stake**:
 What the Surveyor plants at a **Map event**. The **Side** whose **Worker** was there and stays gets **Claims** for it. A plain **Stake** is one a **Side** plants on ground of its own.

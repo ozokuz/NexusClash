@@ -85,20 +85,23 @@ public sealed partial class OfferCard : PanelContainer
         }
 
         MatchGoods goods = _match!.Config.Goods;
+        EntityId? help = OfferTerms.HelpIn(card.Terms.Asks) ?? OfferTerms.HelpIn(card.Terms.Gives);
         string other = card.From is SideId from ? SideNames.Of(from) : string.Empty;
-        UiKit.SetText(_title, card.From == null ? "An offer" : card.Terms.Gives.Count == 0 ? $"{other} asks you for something" : card.Terms.Asks.Count == 0 ? $"{other} wants to give you something" : $"{other} offers you a trade");
+        UiKit.SetText(_title, help is EntityId asker && card.From == null ? $"{OffersText.NameOf(asker, _match.LastView)} asks for help" : card.From == null ? "An offer" : card.Terms.Gives.Count == 0 ? $"{other} asks you for something" : card.Terms.Asks.Count == 0 ? $"{other} wants to give you something" : $"{other} offers you a trade");
         UiKit.SetText(_clock, ShockText.Clock(card.SecondsLeft));
         UiKit.SetText(_gets, card.Terms.SharedChoice is (DefinitionId choice, EntityId at) && _match.LastView?.Glades?.Find(at) is GladeView glade
-            ? GladeText.Shared(choice, glade, _match.Config) : OffersText.Of(card.Terms.Gives, goods, card.Terms.Times));
+            ? GladeText.Shared(choice, glade, _match.Config) : card.From == null && help != null ? "what its card says" : OffersText.Of(card.Terms.Gives, goods, card.Terms.Times, _match.LastView));
         GoodAmount? due = OfferTerms.GoodOf(card.Terms.Asks);
         int have = due is GoodAmount asked ? _match.LastView!.SideOf(side)?.Goods?[asked.Good] ?? 0 : 0;
-        UiKit.SetText(_gives, OffersText.Of(card.Terms.Asks, goods, card.Terms.Times) + (due == null ? string.Empty : $". You have {have}"));
+        UiKit.SetText(_gives, OffersText.Of(card.Terms.Asks, goods, card.Terms.Times, _match.LastView) + (due == null ? string.Empty : $". You have {have}"));
         _gives.ThemeTypeVariation = (due is GoodAmount part && have < part.Amount ? UiTextStyle.SmallBoldBad : UiTextStyle.SmallBold).Variation;
         string drives = card.From is SideId maker ? OffersText.Drives(card.Terms, card.Driver, side, maker) : string.Empty;
+        string risk = drives.Length > 0 ? OffersText.Risk(card.Terms.Risk) : string.Empty;
+        string promise = help != null ? OffersText.Promise(_match) : string.Empty;
         UiKit.SetActive(_drives, drives.Length > 0);
         UiKit.SetText(_drives, drives);
-        UiKit.SetActive(_risk, drives.Length > 0);
-        UiKit.SetText(_risk, OffersText.Risk(card.Terms.Risk));
+        UiKit.SetActive(_risk, risk.Length + promise.Length > 0);
+        UiKit.SetText(_risk, risk.Length > 0 && promise.Length > 0 ? $"{risk}. {promise}" : risk + promise);
         int others = _match.LastView!.SideOf(side)!.Offers!.Open.Count(open => open.Terms.To == side) - 1;
         UiKit.SetActive(_more, others > 0);
         UiKit.SetText(_more, others == 1 ? "1 more offer waits" : $"{others} more offers wait");

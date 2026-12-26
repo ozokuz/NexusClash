@@ -9,6 +9,7 @@ using NexusClash.MapEvents.Effects;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.MapEvents;
 
@@ -52,6 +53,15 @@ public sealed partial class MapEventDefinition : Resource
 
     /// <summary>How long after the Call it closes at the latest, in seconds.</summary>
     [Export] public int StaySeconds { get; set; }
+
+    /// <summary>In which phase of the Weather its Call comes, where a cycle runs.</summary>
+    [Export] public WeatherPhase Opens { get; set; }
+
+    /// <summary>What ends it there before its time is up.</summary>
+    [Export] public EventEnding Ends { get; set; }
+
+    /// <summary>How many times it comes again after a Close with nobody there.</summary>
+    [Export] public int Returns { get; set; }
 
     /// <summary>For whom its places are fair: the first of these the Map has. Empty for an event without a place.</summary>
     [Export] public Godot.Collections.Array<PlaceSharing> Places { get; set; } = [];
@@ -102,6 +112,9 @@ public sealed partial class MapEventDefinition : Resource
         Kind = Kind,
         RumourSeconds = RumourSeconds,
         StaySeconds = StaySeconds,
+        Opens = Opens,
+        Ends = Ends,
+        Returns = Returns,
         Places = [.. Places],
         MostPlaces = MostPlaces,
         LeastPlaces = LeastPlaces,

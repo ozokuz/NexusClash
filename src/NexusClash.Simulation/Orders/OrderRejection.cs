@@ -805,6 +805,15 @@ public enum OrderRejection : ushort
     /// <summary>That answer takes fighters, and there is none among the Units.</summary>
     NeedsFighters = 776,
 
+    /// <summary>No road leads to the ground of that event.</summary>
+    NoRoadToEvent = 815,
+
+    /// <summary>That is no answer the Map event takes, or not now.</summary>
+    NotAChoiceThere = 816,
+
+    /// <summary>Another Side has that to say at the Map event.</summary>
+    NotYoursToSay = 817,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 }

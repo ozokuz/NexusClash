@@ -10,7 +10,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>Workers that are sent to a spot of the open Map event and stay there (<see cref="IHasSpots"/>): at a stake, at a crate, or by a beast that walks. What being there does is up to the contest.</summary>
+/// <summary>Workers, or fighters where a contest wants those, that are sent to a spot of the open Map event and stay there (<see cref="IHasSpots"/>): at a stake, at a crate, or by a beast that walks. What being there does is up to the contest.</summary>
 public sealed partial class Match
 {
     /// <summary>How near its spot one has to stand, in metres: a few Workers of every Side fit.</summary>
@@ -32,18 +32,24 @@ public sealed partial class Match
     /// <summary>True while <paramref name="unit"/> does something for the open Map event.</summary>
     internal bool IsAtMapEvent(EntityId unit) => IsDelivering(unit) || (_eventPosts.Count > 0 && PostOf(unit) != null) || FetchOf(unit) != null;
 
-    IReadOnlyList<EventPost> IEventHost.PostsAt(int spot) => _eventPosts.Exists(post => post.Spot == spot) ? [.. _eventPosts.Where(post => post.Spot == spot)] : [];
+    IReadOnlyList<EventPost> IEventHost.PostsAt(int spot) => _eventPosts.Exists(post => IsPostAt(post, spot)) ? [.. _eventPosts.Where(post => IsPostAt(post, spot))] : [];
 
-    IReadOnlyList<Vector3> IEventHost.Places => [.. _event!.Grounds.Select(ground => _eventGrounds[ground].Position)];
+    private bool IsPostAt(EventPost post, int spot) => post.Spot == spot && post.Event == (_hosted ?? _event)?.Id;
 
-    bool IEventHost.EndsFair => _event!.Grounds.Count > 0 && _eventGrounds[_event.Grounds[^1]].Sharing == PlaceSharing.Everyone;
+    IReadOnlyList<Vector3> IEventHost.Places => [.. (_hosted ?? _event)!.Grounds.Select(ground => _eventGrounds[ground].Position)];
+
+    bool IEventHost.EndsFair => (_hosted ?? _event)!.Grounds.Count > 0 && _eventGrounds[(_hosted ?? _event)!.Grounds[^1]].Sharing == PlaceSharing.Everyone;
+
+    /// <summary>The event <paramref name="id"/> when it has spots to send somebody to now. One that goes on after its Close has them only in open country.</summary>
+    private MapEventRun? SpotsOf(EntityId id) =>
+        _event is { Contest: IHasSpots } open && open.Id == id ? open : _long != null && _leftOpen is { Contest: IHasSpots } left && left.Id == id ? left : null;
 
     private OrderOutcome SubmitAttend(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
         if (rejection == OrderRejection.None)
         {
-            rejection = _event is not { Contest: IHasSpots contest } || _event.Id != order.Target ? OrderRejection.EventNotOpen : contest.MayGoTo(this, issuer, order.Value);
+            rejection = SpotsOf(order.Target) is not { Contest: IHasSpots contest } run ? OrderRejection.EventNotOpen : Hosted(run, () => contest.MayGoTo(this, issuer, order.Value));
         }
 
         if (rejection != OrderRejection.None)
@@ -54,7 +60,7 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in units)
         {
-            OrderRejection refused = SendToSpot(unit, (IHasSpots)_event!.Contest!, order.Value);
+            OrderRejection refused = SendToSpot(unit, SpotsOf(order.Target)!, order.Value);
             if (refused == OrderRejection.None)
             {
                 unit.Queue.Clear();
@@ -66,25 +72,26 @@ public sealed partial class Match
         return tally.Outcome();
     }
 
-    private OrderRejection SendToSpot(UnitState unit, IHasSpots contest, int spot)
+    private OrderRejection SendToSpot(UnitState unit, MapEventRun to, int spot)
     {
-        if (unit.Gathering == null || unit.Hero != null)
+        var contest = (IHasSpots)to.Contest!;
+        if (contest.TakesFighters ? unit.Weapon == null && unit.Gathering == null : unit.Gathering == null || unit.Hero != null)
         {
             return OrderRejection.OnlyWorkersThere;
         }
 
-        if (PostOf(unit.Id)?.Spot == spot)
+        if (PostOf(unit.Id) is { } running && running.Spot == spot && running.Event == to.Id)
         {
             return OrderRejection.None;
         }
 
-        if (contest.PlaceFor(this, new EventPost(unit.Id, unit.Side, spot, default, false)) is not Vector3 place || !TryPlanToSpot(unit, place, out Vector3 point, out Vector3[]? path))
+        if (Hosted(to, () => contest.PlaceFor(this, new EventPost(unit.Id, unit.Side, spot, default, false, to.Id))) is not Vector3 place || !TryPlanToSpot(unit, place, out Vector3 point, out Vector3[]? path))
         {
             return OrderRejection.DestinationUnreachable;
         }
 
         ClearOrders(unit);
-        _eventPosts.Add(new EventPost(unit.Id, unit.Side, spot, place, false));
+        _eventPosts.Add(new EventPost(unit.Id, unit.Side, spot, place, false, to.Id));
         _eventPosts.Sort((a, b) => a.Unit.CompareTo(b.Unit));
         WalkPlanned(unit, point, path);
         return OrderRejection.None;
@@ -105,7 +112,7 @@ public sealed partial class Match
             return;
         }
 
-        if (_event?.Contest is not IHasSpots contest || contest.PlaceFor(this, post) is not Vector3 place)
+        if (SpotsOf(post.Event) is not { Contest: IHasSpots contest } run || Hosted(run, () => contest.PlaceFor(this, post)) is not Vector3 place)
         {
             FinishPost(unit);
             return;
@@ -172,12 +179,16 @@ public sealed partial class Match
     /// <summary>Drops the posts of those who are gone.</summary>
     private void TickPosts() => _eventPosts.RemoveAll(post => !_unitsById.TryGetValue(post.Unit, out UnitState? unit) || !unit.IsAlive);
 
+    /// <summary>Sends those home who stand at an event that has no more spots.</summary>
     private void EndPosts()
     {
         TickPosts();
         foreach (EventPost post in _eventPosts.ToArray())
         {
-            FinishPost(_unitsById[post.Unit]);
+            if (SpotsOf(post.Event) == null)
+            {
+                FinishPost(_unitsById[post.Unit]);
+            }
         }
     }
 }

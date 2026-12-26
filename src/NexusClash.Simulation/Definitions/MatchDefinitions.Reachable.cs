@@ -97,8 +97,14 @@ public sealed partial class MatchDefinitions
             reach.AddBuilding(building);
         }
 
+        if (chosen.Events is { Open: not null } events)
+        {
+            chosen = chosen with { Events = events with { Catalogue = [.. events.Catalogue.Where(each => each.Contest.CanBeMet(reach.Goods))] } };
+        }
+
         foreach (MapEventRecord each in chosen.Events?.Catalogue ?? [])
         {
+            AddGoods(reach.Goods, [.. each.Contest.Goods, .. each.Rewards.Concat(each.Unanswered).SelectMany(effect => effect.Goods)]);
             foreach (DefinitionId walker in each.Contest.Walkers)
             {
                 reach.AddUnit(walker);
