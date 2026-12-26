@@ -87,6 +87,8 @@ The world most players start on. It is kind, green and full of food, and it teac
 - **Good for:** **Tailwrights** (three woods, all in walking distance), **Sylvaren** (they tend trees, so they keep the roof and get the Wood), **Combhold** (every Deposit has flowers around it), **Elarans** (Wood for all of it), **Thistledown** (Clover grows anywhere), **The Lingering** (a whole forest of bodies to borrow), **Fablefolk** (cheap Ink, if you keep it dry, and the right mood for Act two).
 - **Hard for:** **Clankers** (rain and robots), **Pyrekin** (rain and fire, and they burn their own roof).
 
+- **As built:** the lee lies behind the trees, away from the wind of that Storm, for about ten metres, and not all round them. A place needs three grown trees upwind of it, so a row of three or four covers what stands behind its middle. The foot of High ground, an HQ, a Depot and a Shelter give a lee alone. Trees don't block sight yet.
+
 ### The lee
 
 ![A small house that kept its trees, dry behind them while it rains](art/environments/shelter_belt.webp)
@@ -94,6 +96,8 @@ The world most players start on. It is kind, green and full of food, and it teac
 The lee is the first thing to teach, because players understand it at once and then ignore it for the price of twenty Wood.
 
 - **What you see:** trees that protect something have a soft outline when you place a building or order a felling. If a felling would open a roof, the cursor says whose.
+- **As built:** the Omen shows an arrow for the wind and marks the covered ground until the Storm is over. The outline and the cursor work once the wind is known, so from the Omen on, or a little earlier with a Weather Vane. While you place a building the hint says whether it would stand in the lee, and the ground it would cover itself is green.
+- **Growing it back:** a felled tree leaves a stump and comes back after fifteen minutes, small. A **Sapling** costs 5 Wood and a few seconds of a Worker. Both give no lee until they are grown, about ten minutes later, and until then no Worker fells them unasked. A planted tree has half the Wood of a wild one, and is never felled unasked, so a belt stays a belt.
 - **The trade-off:** near trees are the quickest Wood. Far trees need a road, Carts and an escort. The lazy choice works for exactly one Weather cycle.
 - **A rival's answer:** they can cut your trees. It isn't an attack on a building, few people guard a wood, and they even get paid for it.
 
@@ -263,7 +267,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the light goes flat, and puddles show where water will stand.
 - **Protects:** a roof, the lee of trees, and Paved roads.
 - **Who enjoys it:** Tempestari, farmers, and anyone being chased by carts.
-- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; those who are hurt and lie in bed come later (#184), and so do machines that short-circuit (#183). Carts without cover wait out the Storm, so mud slows them only in the minute after it. The puddles are leaves in the wind and flat light instead.
+- **As built:** rain wears down everyone in the open, by two fifths of their HP a minute in a full Storm; those who are hurt and lie in bed come later (#184), and so do machines that short-circuit (#183). Carts without cover wait out the Storm; in the lee they go on, up to its edge. Mud lies in the lee too, as the wind turns before it dries, so only Paved roads help against it. The puddles are leaves in the wind and flat light instead.
 
 ### Lightning
 
@@ -273,7 +277,7 @@ A Storm is made of one or two hazards from this list. Each works the same on eve
 - **Omen:** the targets of the first three strikes crackle a little.
 - **Protects:** something taller and cheaper nearby. A bare pole is the best lightning rod, and a lone tree is the second best.
 - **Who enjoys it:** Tempestari, whose Lightning Rods collect Charge from it, and everybody with an old tree next to a rival's Generator.
-- **As built:** a strike every four seconds comes down somewhere on the Map and looks for metal within twelve metres, then for trees. Something taller within eight metres takes it instead. A Pylon or a Generator that was hit is out of order until it has all its HP again. A tree loses half of its Yield and does not set others on fire. The Lightning Rod is a building of its own for 2 Planks and 1 Metal: it takes no harm and needs nobody.
+- **As built:** a strike every four seconds comes down somewhere on the Map and looks for metal within twelve metres, then for trees. Something taller within eight metres takes it instead. A Pylon or a Generator that was hit is out of order until it has all its HP again. A tree loses half of its Yield and does not set others on fire. A building in the lee isn't struck, except a Lightning Rod, which still draws what is meant for lower things. Young trees aren't tall enough to be struck. The Lightning Rod is a building of its own for 2 Planks and 1 Metal: it takes no harm and needs nobody.
 
 ### Flood
 
