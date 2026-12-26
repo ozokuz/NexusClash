@@ -15,7 +15,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Hints;
 
 /// <summary>
-/// Explains land, selling, buying out, Schemes, auctions and shocks to a player at the moment each first happens to them, once ever on this machine. Authored in
+/// Explains land, selling, buying out, Schemes, auctions and shocks, and what a colony needs, to a player at the moment each first happens to them, once ever on this machine. Authored in
 /// first_match_hint.tscn: one hint at a time, until it is closed or its time is up. Spectators and Replays get none.
 /// </summary>
 public sealed partial class FirstMatchHints : Node
@@ -29,7 +29,7 @@ public sealed partial class FirstMatchHints : Node
     public const string Forecast = "forecast";
 
     /// <summary>Every hint there is.</summary>
-    public static readonly IReadOnlyList<string> All = [Claim, Sale, Charter, FinalCall, Tell, Auction, Forecast];
+    public static readonly IReadOnlyList<string> All = [Claim, Sale, Charter, FinalCall, Tell, Auction, Forecast, Omen, Hunger, Tier, LowAir];
 
     private const float DurationSeconds = 30f;
 
@@ -62,6 +62,7 @@ public sealed partial class FirstMatchHints : Node
             _match.ViewUpdated -= Follow;
             _match.BuyoutNews -= Hear;
             _match.AuctionNews -= HearAuction;
+            _match.BatteryNews -= HearAir;
             _match.EffectsCleared -= Clear;
             _match.MatchEnded -= ClearAtEnd;
         }
@@ -73,6 +74,7 @@ public sealed partial class FirstMatchHints : Node
             match.ViewUpdated += Follow;
             match.BuyoutNews += Hear;
             match.AuctionNews += HearAuction;
+            match.BatteryNews += HearAir;
             match.EffectsCleared += Clear;
             match.MatchEnded += ClearAtEnd;
         }
@@ -94,6 +96,7 @@ public sealed partial class FirstMatchHints : Node
     {
         FollowLand(view);
         FollowSchemes(view);
+        FollowColony(view);
         if (view.Shocks?.Forecast is ForecastView forecast && _match!.ControlledSeat != null)
         {
             Explain(Forecast, "The first forecast",
@@ -201,6 +204,7 @@ public sealed partial class FirstMatchHints : Node
     private void Clear()
     {
         _landBefore = null;
+        _tierBefore = null;
         _waiting.Clear();
         Next();
     }
