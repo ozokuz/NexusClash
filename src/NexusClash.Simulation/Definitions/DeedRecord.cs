@@ -79,7 +79,7 @@ public enum DeedKind
     /// <summary>A Storm destroyed a building of its own.</summary>
     LoseBuildingToStorm = 23,
 
-    /// <summary>It gathered Goods outside its colony: how many.</summary>
+    /// <summary>It gathered Goods from a Deposit outside the circle of every HQ of its own: how many.</summary>
     GatherOutside = 24,
 
     /// <summary>A Storm ended that found none of its people in the open and damaged none of its buildings.</summary>

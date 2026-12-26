@@ -177,6 +177,22 @@ CycleSeconds = 6.0
 Fuel = "wood"
 Modes = PackedStringArray("long_combined")
 
+[sub_resource type="Resource" id="generator_stormweed"]
+script = ExtResource("2")
+Id = "generator_stormweed"
+Factory = "generator"
+Inputs = Dictionary[String, int]({"stormweed": 1})
+CycleSeconds = 30.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="generator_large_stormweed"]
+script = ExtResource("2")
+Id = "generator_large_stormweed"
+Factory = "generator_large"
+Inputs = Dictionary[String, int]({"stormweed": 4})
+CycleSeconds = 30.0
+Modes = PackedStringArray("long_combined")
+
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("deep_pit_ore"), SubResource("deep_pit_stone"), SubResource("deep_pit_coal"), SubResource("deep_pit_clay"), SubResource("deep_pit_salt"), SubResource("deep_pit_crystal"), SubResource("boiler_coal"), SubResource("boiler_gas"), SubResource("boiler_sulphur"), SubResource("boiler_wood"), SubResource("boiler_sawdust"), SubResource("boiler_manure"), SubResource("everburning_furnace_coal"), SubResource("everburning_furnace_gas"), SubResource("everburning_furnace_sulphur"), SubResource("everburning_furnace_wood")])
+Recipes = Array[Resource]([SubResource("deep_pit_ore"), SubResource("deep_pit_stone"), SubResource("deep_pit_coal"), SubResource("deep_pit_clay"), SubResource("deep_pit_salt"), SubResource("deep_pit_crystal"), SubResource("boiler_coal"), SubResource("boiler_gas"), SubResource("boiler_sulphur"), SubResource("boiler_wood"), SubResource("boiler_sawdust"), SubResource("boiler_manure"), SubResource("everburning_furnace_coal"), SubResource("everburning_furnace_gas"), SubResource("everburning_furnace_sulphur"), SubResource("everburning_furnace_wood"), SubResource("generator_stormweed"), SubResource("generator_large_stormweed")])

@@ -17,6 +17,7 @@ internal static class SurvivalStaging
     public const string ShotPrefix = "hud_long_survival";
     public const string EngineShot = "hud_long_survival_engine";
     public const string DomeShot = "hud_long_survival_dome";
+    public const string HarvestShot = "hud_long_survival_harvest";
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
@@ -25,7 +26,7 @@ internal static class SurvivalStaging
         Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
         EntityId Add(string id, float x, float z) => MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId(id), At(x, z));
-        MatchStaging.SetTier(match, SideId.Cyan, 3);
+        MatchStaging.SetTier(match, SideId.Cyan, shotId == HarvestShot ? 1 : 3);
         MatchStaging.SetWeather(match, WeatherPhase.Calm, 200f);
         if (shotId == DomeShot)
         {
@@ -45,6 +46,30 @@ internal static class SurvivalStaging
             match.RunTicks(4 * TickRate.TicksPerSecond);
             Select(dome);
             return At(17f, 4f);
+        }
+
+        if (shotId == HarvestShot)
+        {
+            Learn("storm_harvest");
+            Add("depot", 12f, 5f);
+            EntityId ripe = Add("stormweed_field", 17f, 7f);
+            EntityId other = Add("stormweed_field", 17f, 3f);
+            MatchStaging.SetWeather(match, WeatherPhase.Storm, 4f);
+            match.RunTicks((4 * TickRate.TicksPerSecond) + 2);
+            foreach (EntityId field in new[] { ripe, other })
+            {
+                MatchStaging.AddGoods(match, field, StoreRole.OutTray, [new GoodAmount(new DefinitionId("stormweed"), 28)]);
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), At(14f, 2f + i));
+            }
+
+            Add("stormweed_field", 21f, 7f);
+            match.RunTicks(4 * TickRate.TicksPerSecond);
+            Select(ripe);
+            return At(17f, 5f);
         }
 
         Learn("storm_catchers", "weather_engine");

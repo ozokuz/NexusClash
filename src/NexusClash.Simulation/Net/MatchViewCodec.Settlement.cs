@@ -21,11 +21,12 @@ public static partial class MatchViewCodec
     private const ushort IsARoof = 1024;
     private const ushort HasWholeGlass = 2048;
     private const ushort RoofHasPower = 4096;
+    private const ushort HasCrop = 8192;
 
     private static ushort SettlementFlagsOf(KnowHowView view) => (ushort)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
         | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0)
         | (view.LevySeconds != null ? HasLevy : 0) | (view.Posted > 0 ? HasPosts : 0) | (view.Engine != null ? IsAnEngine : 0)
-        | (view.Roof != null ? IsARoof : 0) | (view.Roof is { IsWhole: true } ? HasWholeGlass : 0) | (view.Roof is { HasPower: true } ? RoofHasPower : 0));
+        | (view.Roof != null ? IsARoof : 0) | (view.Roof is { IsWhole: true } ? HasWholeGlass : 0) | (view.Roof is { HasPower: true } ? RoofHasPower : 0) | (view.Crop != null ? HasCrop : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -68,6 +69,13 @@ public static partial class MatchViewCodec
             writer.Write((byte)(engine.Pulled is WeatherLever pulled ? (int)pulled + 1 : 0));
         }
 
+        if (view.Crop is CropView crop)
+        {
+            writer.Write((byte)crop.Stage);
+            writer.Write((byte)crop.Percent);
+            writer.Write((ushort)crop.SecondsLeft);
+        }
+
         if (view.Sounding is SoundingView sounding)
         {
             writer.Write((byte)sounding.Strikes);
@@ -95,6 +103,7 @@ public static partial class MatchViewCodec
         view = (flags & HasPosts) != 0 ? view with { Posted = reader.ReadByte() } : view;
         view = (flags & IsAnEngine) != 0 ? view with { Engine = new EngineView(reader.ReadBool(), reader.ReadByte() is > 0 and byte lever ? (WeatherLever)(lever - 1) : null) } : view;
         view = (flags & IsARoof) != 0 ? view with { Roof = new RoofView((flags & HasWholeGlass) != 0, (flags & RoofHasPower) != 0) } : view;
+        view = (flags & HasCrop) != 0 ? view with { Crop = new CropView((CropStage)reader.ReadByte(), reader.ReadByte(), reader.ReadUInt16()) } : view;
         return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
     }
 

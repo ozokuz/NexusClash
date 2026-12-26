@@ -73,6 +73,7 @@ public sealed partial class MatchDefinitions
             || (GetBuilding(id).Care != null && chosen.Hurt == null)
             || (GetBuilding(id).IsForLearning && chosen.Research == null)
             || ((GetBuilding(id).KnowHow?.Engine != null || GetBuilding(id).KnowHow?.Roof != null) && (chosen.Weather == null || chosen.Power == null))
+            || (GetBuilding(id).KnowHow?.Crop != null && (chosen.Weather == null || chosen.Stores == null))
             || IsUselessIn(world, GetBuilding(id), someoneBreathes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
@@ -320,6 +321,7 @@ public sealed partial class MatchDefinitions
             AddGoods(Goods, building.Study?.Greater?.Cost ?? []);
             AddGood(Goods, building.StationGood);
             AddGood(Goods, building.KnowHow?.Catcher?.Good);
+            AddGood(Goods, building.KnowHow?.Crop?.Good);
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);

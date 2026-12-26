@@ -46,6 +46,7 @@ public static partial class Observer
         view = match.SecondsOfLevy(building.Side) is int levy && match.IsHq(building) ? view with { LevySeconds = levy } : view;
         view = match.Definitions.GetBuilding(building.Definition).KnowHow?.Engine != null ? view with { Engine = new EngineView(match.CanPullAt(building), match.LeverOf(building.Side)) } : view;
         view = match.Definitions.GetBuilding(building.Definition).KnowHow?.Roof is RoofRecord roof ? view with { Roof = new RoofView(Match.IsWhole(building, roof), match.HasFullPower(building)) } : view;
+        view = match.CropOf(building) is CropView crop ? view with { Crop = crop } : view;
         view = building.KnowHow.Posted > 0 ? view with { Posted = building.KnowHow.Posted } : view;
         return team && match.Definitions.GetBuilding(building.Definition).KnowHow?.Border != null && match.IsBorderCrossed(building.Side) ? view with { IsAlarmed = true } : view;
     }

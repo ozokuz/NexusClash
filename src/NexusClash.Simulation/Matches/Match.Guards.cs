@@ -205,6 +205,10 @@ public sealed partial class Match
     /// <summary>An enemy hit <paramref name="building"/>, which counts once that attack is over and it still stands.</summary>
     private static void NoteAttacked(BuildingState building) => building.KnowHow.WasAttacked = true;
 
+    /// <summary>True for a <paramref name="place"/> outside the circle of every HQ of <paramref name="side"/>.</summary>
+    private bool IsFarFromHome(SideId side, System.Numerics.Vector3 place) =>
+        !_buildings.Exists(hq => hq.Side == side && IsHq(hq) && UnitMover.FlatDistance(hq.Position, place) <= Mode.Stores!.DepotReach);
+
     /// <summary>Counts each building outside the circle of an HQ of <paramref name="side"/> that has just held out against an attack.</summary>
     private void LookForHeldPlaces(SideId side)
     {
@@ -216,7 +220,7 @@ public sealed partial class Match
             }
 
             building.KnowHow.WasAttacked = false;
-            if (building.IsAlive && !_buildings.Exists(hq => hq.Side == side && IsHq(hq) && UnitMover.FlatDistance(hq.Position, building.Position) <= Mode.Stores!.DepotReach))
+            if (building.IsAlive && IsFarFromHome(side, building.Position))
             {
                 NoteDeed(side, DeedKind.HoldFarPlace, of: building.Id.Value, what: building.Id.Value);
             }

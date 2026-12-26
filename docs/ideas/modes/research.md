@@ -205,7 +205,7 @@ Survival is written for living Units. Those who don't eat read the same technolo
 | --- | --- | --- | --- |
 | Ration Cards | How much food each person gets | How full each battery is charged | How much upkeep is paid |
 | Stretcher Teams | Medicine heals the wounded | Parts repair the broken | Their own Good mends them |
-| Storm Harvest | A crop you can eat | A crop you burn in a Generator | A crop you sell |
+| Storm Harvest | A crop you can eat | A crop you burn in a Generator | A crop you trade to others |
 | Storm Cellars | A dry place | A dry place, which robots want even more | A dry place |
 
 ## Industry
@@ -515,8 +515,8 @@ It grows only when you can't go outside. The plant finds this funny.
 - **Tier:** III
 - **Needs:** Ration Cards, Storm Cellars
 - **Instead of:** None
-- **Does:** lets you sow **stormweed** on any bare ground, even on worlds without soil. It grows only during a Storm and gives a whole Weather cycle's worth of food or fuel at once. The crop is ripe when the Storm ends and rots within a minute or two.
-- **Breakthrough:** gather food or fuel from outside your colony while a Storm is on.
+- **Does:** lets you sow fields of **stormweed**, up to six, on any bare ground, even on worlds without soil. It grows only during a Storm and only where the Storm gets to it: not under a dome and not in the lee. A field gives food for about fifteen people for a whole Weather cycle at once, or fuel for a Generator. The crop is ripe when the Storm ends and rots in the field within a minute or two. What reached a store keeps, and the field comes up again by itself with the next Storm.
+- **Breakthrough:** gather five food or fuel in one Storm at a Deposit that no HQ of yours reaches. Those who do it are caught by the Storm, so send several.
 - **The choice:** for one minute you need every hand in the field, and every rival knows which minute. If your colony lives from it, one attack after the Storm starves you.
 
 ### Great Dome

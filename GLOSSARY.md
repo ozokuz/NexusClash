@@ -1423,6 +1423,10 @@ _Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
 A building with which a **Side** changes the next **Storm** for everybody: it brings the **Omen** on, holds the Storm back or makes it worse in one half of the **Map**.
 _Avoid_: Storm machine, weather control
 
+**Stormweed**:
+A plant that grows only while a **Storm** is on, out in the open, in a Stormweed Field. All of it is ripe when the Storm ends, lies in the field like **Goods** in an Out-tray, and rots there soon after. In a store it keeps. It is raw food, and fuel for a Generator.
+_Avoid_: Weed, storm crop, harvest (that is a Farm's)
+
 **Great Dome**:
 A roof of glass on posts over a piece of a colony. **Units**, roads and other buildings have the ground under it, and no **Storm** gets in while it has **Power** and its glass is whole.
 _Avoid_: Shield, bubble, **Shelter** (nobody goes into a dome)

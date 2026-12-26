@@ -1646,6 +1646,22 @@ def _soil():
 
 
 @research
+def stormweed_field():
+    """What stands round a field of stormweed: posts, a low rope and a flag. 3 by 3."""
+    e = 1.4
+    for x, y in ((-e, -e), (e, -e), (e, e), (-e, e), (-e, 0), (e, 0), (0, e)):
+        limb("timberdark", (x, y, 0), (x, y, 0.42), 0.045, 0.035, n=5)
+    for a, b in (((-e, -e), (-e, 0)), ((-e, 0), (-e, e)), ((-e, e), (0, e)), ((0, e), (e, e)), ((e, e), (e, 0)), ((e, 0), (e, -e))):
+        low = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.26)
+        limb("plank", (*a, 0.36), low, 0.016, n=4)
+        limb("plank", low, (*b, 0.36), 0.016, n=4)
+    limb("timber", (e, e, 0), (e, e, 1.3), 0.04, n=5)
+    box("side_color", (e - 0.27, e, 1.1), (0.48, 0.03, 0.32))
+    for x in (-e, e):
+        ball("side_color", (x, -e, 0.46), 0.075, sub=1)
+
+
+@research
 def stormweed_sown():
     """Black seeds in three furrows, on any ground at all. One cell."""
     _soil()

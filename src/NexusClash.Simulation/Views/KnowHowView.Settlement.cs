@@ -45,6 +45,9 @@ public sealed partial record KnowHowView
     /// <summary>What a roof on posts does; null for any other building.</summary>
     public RoofView? Roof { get; init; }
 
+    /// <summary>How the crop of a field stands; null for any other building.</summary>
+    public CropView? Crop { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
     public bool HasSign => Rations != null || Promised != null || LevySeconds != null || Posted > 0;
 }
@@ -58,6 +61,25 @@ public sealed record EngineView(bool HasPower, Weather.WeatherLever? Pulled);
 /// <param name="IsWhole">False once its glass is broken.</param>
 /// <param name="HasPower">True while it has all the power it needs.</param>
 public sealed record RoofView(bool IsWhole, bool HasPower);
+
+/// <summary>A field of what grows in a Storm (<see cref="CropRecord"/>).</summary>
+/// <param name="Percent">How far it has grown, of what a whole Storm gives.</param>
+/// <param name="SecondsLeft">How long a ripe one still keeps; 0 for any other.</param>
+public sealed record CropView(CropStage Stage, int Percent, int SecondsLeft);
+
+/// <summary>How a crop stands. Sent over the network: append only.</summary>
+public enum CropStage : byte
+{
+    /// <summary>In the ground, until the next Storm.</summary>
+    Sown = 0,
+    Growing = 1,
+
+    /// <summary>To bring in at once.</summary>
+    Ripe = 2,
+
+    /// <summary>Nobody came in time.</summary>
+    Rotten = 3,
+}
 
 /// <summary>A crew that strikes the ground and listens (<see cref="SounderRecord"/>).</summary>
 /// <param name="Strikes">How often it has struck here.</param>

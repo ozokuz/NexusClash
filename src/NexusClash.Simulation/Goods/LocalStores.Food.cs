@@ -90,6 +90,25 @@ public sealed partial class LocalStores
         return true;
     }
 
+    /// <summary>What lies ripe in the Out-tray of <paramref name="field"/> rots, but for what somebody is on the way to fetch; how much is left then.</summary>
+    internal int Rot(EntityId field, DefinitionId good)
+    {
+        if (At(field) is not { OutTray: GoodsStore tray } at)
+        {
+            return 0;
+        }
+
+        int index = IndexOf(good);
+        int left = tray.Usable(index);
+        if (left > 0)
+        {
+            Change(at, tray, index, held: -left);
+            Ledger.Note(GoodsFlow.Rotted, index, left);
+        }
+
+        return tray.Held(index);
+    }
+
     /// <summary>Whatever <paramref name="side"/> has of <paramref name="good"/> in its stores went flat, but for what somebody is on the way to fetch.</summary>
     internal void PourAway(SideId side, DefinitionId good)
     {

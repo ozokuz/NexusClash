@@ -7,6 +7,7 @@ using NexusClash.Entities.Buildings.BorderStone;
 using NexusClash.Entities.Buildings.GreatDome;
 using NexusClash.Entities.Buildings.SoundingLine;
 using NexusClash.Entities.Buildings.StormCatchers;
+using NexusClash.Entities.Buildings.StormweedField;
 using NexusClash.Entities.Buildings.WeatherEngine;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -88,6 +89,22 @@ public sealed class SettlementHudTests
         Select(basin).ButtonOf(0).InvokeClick();
         _match.RunTicks(1);
         AssertThat(_match.LastView!.Units.Any(unit => unit.Detail?.Activity.Kind == UnitActivityKind.EmptyingCatcher)).IsTrue();
+    }
+
+    [TestCase]
+    public void AFieldShowsWhenItsCropIsRipeAndForHowLong()
+    {
+        Begin("storm_harvest");
+        Building field = Add("stormweed_field");
+        CropVisuals visuals = field.GetNode<CropVisuals>("CropVisuals");
+        _match.RunTicks(1);
+        AssertThat(visuals.Shown).IsEqual(CropStage.Sown);
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 40f);
+        _match.RunTicks(30 * TickRate.TicksPerSecond);
+        AssertThat(visuals.Shown).IsEqual(CropStage.Growing);
+        _match.RunTicks(11 * TickRate.TicksPerSecond);
+        AssertThat(visuals.Shown).IsEqual(CropStage.Ripe);
+        AssertThat(Select(field).StatusText).StartsWith("Ripe: bring the Stormweed in");
     }
 
     [TestCase]

@@ -38,7 +38,8 @@
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 },
     { "Id": "maintenance_kits", "HoardWeight": 4 },
     { "Id": "paper", "IsPaper": true },
-    { "Id": "sample" }
+    { "Id": "sample" },
+    { "Id": "stormweed" }
   ],
   "Buildings": [
     {
@@ -1476,6 +1477,18 @@
         { "Kind": "shade", "Shape": "Around", "Share": 100, "NeedsWork": true }
       ],
       "KnowHow": { "Roof": { "WholeFromPercent": 50 } }
+    },
+    {
+      "Id": "stormweed_field",
+      "Buildable": true,
+      "MaxPerSide": 6,
+      "Cost": { "planks": 4 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 120,
+      "SightRange": 4,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "KnowHow": { "Crop": { "Good": "stormweed", "Yield": 30, "KeepsSeconds": 90 } }
     }
   ],
   "Recipes": [
@@ -2579,6 +2592,14 @@
       "Inputs": { "ore": 4, "stone": 2, "wood": 2 },
       "CycleSeconds": 6,
       "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    { "Id": "generator_stormweed", "Factory": "generator", "Inputs": { "stormweed": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_stormweed",
+      "Factory": "generator_large",
+      "Inputs": { "stormweed": 4 },
+      "CycleSeconds": 30,
       "Modes": ["long_combined"]
     }
   ],
@@ -3946,12 +3967,33 @@
             "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
           },
           {
+            "Id": "storm_harvest",
+            "Branch": "Survival",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["ration_cards", "storm_cellars"],
+            "Breakthrough": [
+              {
+                "Kind": "GatherOutside",
+                "Amount": 5,
+                "Tally": "Sum",
+                "Span": "Storm",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": ["berries", "meat", "wood", "coal", "gas", "sulphur"]
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["stormweed_field", "generator_stormweed", "generator_large_stormweed"] }]
+          },
+          {
             "Id": "weather_engine",
             "Branch": "Survival",
             "Tier": 3,
             "Knowledge": 200,
             "Goods": { "instruments": 4 },
-            "Needs": ["storm_catchers"],
+            "Needs": ["storm_catchers", "storm_harvest"],
             "Breakthrough": [
               {
                 "Kind": "EmptyCatcher",
@@ -4032,7 +4074,7 @@
         "LowFoodSeconds": 180,
         "WorkersWithoutMeal": 1,
         "FreshFood": { "bread": 1 },
-        "RawFood": { "berries": 2, "meat": 2 },
+        "RawFood": { "berries": 2, "meat": 2, "stormweed": 1 },
         "OpeningFood": { "rations": 40 },
         "HomeUpgrades": [
           { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4, "ComfortsExpected": 1 },
@@ -4211,7 +4253,8 @@
         "balloon_mast",
         "pipe_end",
         "weather_engine",
-        "great_dome"
+        "great_dome",
+        "stormweed_field"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
