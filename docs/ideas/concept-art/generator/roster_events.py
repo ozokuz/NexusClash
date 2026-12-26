@@ -2,26 +2,16 @@
 
 Most are the pictures of docs/ideas/modes/art/map-events, whose parts this reads (pictures.py), at
 the size of the game: a person there is 1.9 m high and here about 1.2, so most shrink to K. Nobody
-stands in them. A thing that no Side owns has no "side_color"; what a Side brings has.
+stands in them. This file holds the Long Barge; events_short.py the other events of Short Economy,
+events_people.py who and what walks. A thing that no Side owns has no "side_color"; what a Side brings has.
 """
 
 import math
 import random
 
-import build_models
-from build_models import COLORS, PI, box, cone, limb, path
-from pictures import at, ball, dyed, load, picture, pinned, ring, roster, surface, without
-
-P = load("map-events")
-events = roster("events")
-K = 0.62
-COLORS.update({
-    "goods": "c9b48a", "plank": "8f7049", "timberdark": "55402d", "iron": "4a4d52",
-    "paving": "8a8780", "pavingmid": "77756f", "pavingdark": "636260", "pavingmoss": "6b7355",
-    "basin": "3f6f7c", "basinlight": "5f909b", "kerbstone": "8f8c84", "hull": "7d5a3a", "hulldark": "3d3430",
-    "deck": "a5835a", "awning": "7b3b3c", "cream": "cdbf9c",
-})
-
+from build_models import PI, box, cone, limb, path
+from events_parts import P, events
+from pictures import at, ball, pinned, ring, surface
 
 # --- The ground of an event --------------------------------------------------------
 
@@ -167,3 +157,7 @@ def jetty():
         limb("timberdark", (x, -0.46, 1.45), (x * 0.92, -0.46, 1.45), 0.03, n=4)
         cone("iron", (x * 0.92, -0.46, 1.4), 0.1, 0.03, 0.07, n=6)
         box("glow_amber", (x * 0.92, -0.46, 1.27), (0.12, 0.12, 0.18))
+
+
+import events_people  # noqa: E402, F401
+import events_short  # noqa: E402, F401

@@ -10,6 +10,7 @@ What glows in a picture becomes "lamp", which tools/export_models.py makes a mes
 the game can darken it. Balls and rings are made of fewer faces than in the pictures.
 """
 
+import math
 import sys
 import types
 from contextlib import contextmanager
@@ -151,6 +152,16 @@ def picture(make, moved=lambda m, middle: STAY):
         else:
             part.matrix_world = Matrix.Translation(by) @ part.matrix_world
     build_models._necks.clear()
+
+
+def someone(make, x, y, z=0.0, turn=0.0, k=0.62, reach=0.85, high=3.0, keep=lambda m, middle: True):
+    """Only the figure that stands at x, y, z in a picture, at the origin, facing -Y, `k` times as big."""
+    def by(m, middle):
+        near = math.hypot(middle.x - x, middle.y - y) < reach and middle.z < z + high
+        return (-x, -y, -z) if near and keep(m, middle) else None
+
+    with at(r=-turn, s=k):
+        picture(make, by)
 
 
 def surface(m, verts, faces):
