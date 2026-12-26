@@ -243,15 +243,22 @@ public sealed partial class Match
         int mark = 0;
         foreach (UnitState unit in _unitsInside)
         {
-            mark = unit.Inside == building.Id && unit.IsOfCrew ? unchecked(mark + (unit.Id.Value * 7919)) : mark;
+            mark = unit.Inside == building.Id && unit.IsOfCrew ? unchecked(mark + Mixed(unit.Id)) : mark;
         }
 
         foreach (UnitState unit in _units)
         {
-            mark = unit.NeedTrip is NeedTrip trip && trip.Crew == building.Id ? unchecked(mark + (unit.Id.Value * 7919)) : mark;
+            mark = unit.NeedTrip is NeedTrip trip && trip.Crew == building.Id ? unchecked(mark + Mixed(unit.Id)) : mark;
         }
 
         return mark == 0 ? 0 : unchecked((mark * 31) + building.Id.Value);
+    }
+
+    /// <summary>A number for <paramref name="id"/> of which no two sums are alike, as those of the ids themselves would be: 1 and 4, 2 and 3.</summary>
+    private static int Mixed(EntityId id)
+    {
+        uint mixed = unchecked((uint)id.Value * 0x9E3779B1u);
+        return unchecked((int)((mixed ^ (mixed >> 15)) * 0x85EBCA77u));
     }
 
     /// <summary>Who did it when a Storm damages a building; a Side is its number plus one.</summary>

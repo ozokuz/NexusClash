@@ -42,7 +42,7 @@ public sealed class AssemblyTests
         Assert.Equal(OrderRejection.None, Vote(match, SideId.Lime, isYes: true));
         runner.Run(2 * TickRate.TicksPerSecond);
         Assert.Equal((null, _food), (Seen(match).Open, Seen(match).Law?.Law));
-        Assert.Equal(OrderRejection.AlreadyRushed, Call(match, table, _roads));
+        Assert.Equal(OrderRejection.AlreadyThisCycle, Call(match, table, _roads));
 
         EntityId guest = match.SpawnUnit(SideId.Lime, TestColonies.WorkerOf(match), match.GetBuilding(HqOf(match, SideId.Cyan)).Position + new Vector3(0f, 0f, 6f));
         match.GetUnit(guest).TicksToMeal = 1;

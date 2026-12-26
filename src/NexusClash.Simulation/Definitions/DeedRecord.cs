@@ -193,6 +193,9 @@ public sealed record DeedRecord(DeedKind Kind, int Amount = 1)
     /// <summary>Two of the same one count as two only when it was left in peace for so many seconds between them; 0 for no such rule.</summary>
     public int SecondsApart { get; init; }
 
+    /// <summary>For <see cref="DeedKind.StayFarAway"/>: farther than so much of the longer side of the Map, in percent.</summary>
+    public int AwayPercent { get; init; }
+
     /// <summary>Only with one of these Goods; empty for any, and for a deed without Goods.</summary>
     public ValueList<DefinitionId> Goods { get; init; } = [];
 

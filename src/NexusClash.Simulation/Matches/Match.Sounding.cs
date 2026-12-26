@@ -17,7 +17,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>The squares of the Map whose Deposit is dug open.</summary>
-    private readonly List<EntityId> _dugOpen = [];
+    private readonly List<int> _dugOpen = [];
 
     /// <summary>What lies under each square that somebody asked about, a view too. No part of the state: it follows from the Map the match began on.</summary>
     private readonly Dictionary<(int Metres, int Cell), BuriedDeposit?> _buried = [];
@@ -43,7 +43,7 @@ public sealed partial class Match
         {
             for (int x = left; x <= right; x++)
             {
-                if (BuriedIn(sounder, (z * columns) + x) is BuriedDeposit buried && UnitMover.FlatDistance(buried.Position, building.Position) <= reach && !_dugOpen.Contains(new EntityId(buried.Cell)))
+                if (BuriedIn(sounder, (z * columns) + x) is BuriedDeposit buried && UnitMover.FlatDistance(buried.Position, building.Position) <= reach && !_dugOpen.Contains(buried.Cell))
                 {
                     heard.Add(buried);
                 }
@@ -141,14 +141,14 @@ public sealed partial class Match
     /// <summary>Digs the Deposit of <paramref name="cell"/> open, which waits for as long as something is in its place.</summary>
     private void DigOpen(BuildingState building, SounderRecord sounder, int cell)
     {
-        if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(new EntityId(cell)))
+        if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(cell))
         {
             if (!IsPlaceFree(buried.Position))
             {
                 return;
             }
 
-            _dugOpen.Add(new EntityId(cell));
+            _dugOpen.Add(cell);
             Fog.TeamOf(building.Side).NoteDeposit(CreateDeposit(buried.Good, buried.Position, buried.Yield));
         }
 

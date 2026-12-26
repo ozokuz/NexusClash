@@ -7,11 +7,12 @@
 
 [sub_resource type="Resource" id="deed_1"]
 script = ExtResource("deed")
-Text = "Keep {Amount} Units more than half the Map away from your HQ for {Seconds} s, a whole turn of the Weather"
+Text = "Keep {Amount} Units more than {AwayPercent}% of the Map away from your HQ for {Seconds} s, a whole turn of the Weather"
 Kind = 29
 Amount = 10
 Span = 2
 Seconds = 600
+AwayPercent = 50
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")

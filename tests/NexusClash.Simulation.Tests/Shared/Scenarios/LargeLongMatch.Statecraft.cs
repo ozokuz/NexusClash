@@ -1,14 +1,15 @@
 using System.Linq;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
-/// <summary>What the same Capitals do about each other (#193): a port or letters of marque, a table with a vote, and a colony with a Tier of its own. Nobody has an ear anywhere, as nobody sees a rival's buildings yet.</summary>
+/// <summary>What the same Capitals do about each other (#193): a port or letters of marque, a table with a vote, a colony with a Tier of its own, and as many ears as they may have with the next Side.</summary>
 internal static partial class LargeLongMatch
 {
-    private static readonly string[] _statecraft = ["the_assembly", "daughter_colony"];
+    private static readonly string[] _statecraft = ["the_assembly", "daughter_colony", "paid_ears"];
 
     private static void AddStatecraft(Match match, SideId side, bool isEven)
     {
@@ -26,6 +27,24 @@ internal static partial class LargeLongMatch
         {
             // One vote at a time, for all.
             match.Submit(side, MatchOrder.CallAssembly(side, table, new DefinitionId("safe_roads")));
+        }
+
+        SideId[] sides = [.. MatchFormats.Sides(match.Settings.Format)];
+        if (side == sides[^1])
+        {
+            for (int i = 0; i < sides.Length; i++)
+            {
+                AddEars(match, sides[i], sides[(i + 1) % sides.Length]);
+            }
+        }
+    }
+
+    /// <summary>Ears of <paramref name="side"/> where most lies and goes on: in the first buildings of <paramref name="rival"/>, its HQ before the others.</summary>
+    private static void AddEars(Match match, SideId side, SideId rival)
+    {
+        foreach (BuildingState building in match.Buildings.Where(building => building.Side == rival && match.CanHaveEar(building)).Take(match.EarsOfMode!.Most).ToArray())
+        {
+            match.StageEar(side, building.Id);
         }
     }
 }

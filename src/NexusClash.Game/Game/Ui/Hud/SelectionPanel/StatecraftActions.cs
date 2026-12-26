@@ -37,12 +37,12 @@ public static class StatecraftActions
             }
         }
 
-        if (controls && match.EffectOf<OpenPorts>(building.Side) != null && building.IsUnderConstruction != true && match.Definitions!.GetBuilding(building.Definition).IsMarketPost)
+        if (controls && match.EffectOf<OpenPorts>(building.Side) is OpenPorts port && building.IsUnderConstruction != true && match.Definitions!.GetBuilding(building.Definition).IsMarketPost)
         {
-            bool isOpen = match.LastView?.Ports.Any(port => port.Building == building.Id) == true;
+            bool isOpen = match.LastView?.Ports.Any(each => each.Building == building.Id) == true;
             actions.Add(isOpen
                 ? new BarAction("Close the port", "Fights are possible here again, and deals that others have here are off. Not while their fighters are in the circle.", MatchOrder.SetPort(building.Side, building.Id, opens: false))
-                : new BarAction("Open the port", "Any two other Sides can trade here with each other, and one piece in ten stays with you. Nobody can hurt or rob anybody in the circle, and neither can you.", MatchOrder.SetPort(building.Side, building.Id, opens: true)));
+                : new BarAction("Open the port", $"Any two other Sides can trade here with each other, and {port.KeepsPercent}% of it stays with you. Nobody can hurt or rob anybody in the circle, and neither can you.", MatchOrder.SetPort(building.Side, building.Id, opens: true)));
         }
 
         if (controls && match.EffectOf<CallAssembly>(building.Side) != null && building.IsUnderConstruction != true && match.Definitions!.GetBuilding(building.Definition).KnowHow?.HoldsAssembly == true)

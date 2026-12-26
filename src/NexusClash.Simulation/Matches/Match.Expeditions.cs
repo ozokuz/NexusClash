@@ -20,9 +20,6 @@ public sealed partial class Match
     /// <summary>How far behind the first of its carriers the second walks, in metres.</summary>
     private const float SecondCarrierBehind = 1.7f;
 
-    /// <summary>How far from where they let go of it a laboratory may be set up, in cells of the Build grid.</summary>
-    private const int SetUpCells = 16;
-
     /// <summary>In the order they were packed.</summary>
     private readonly List<LaboratoryOnTheWay> _laboratoriesOnTheWay = [];
 
@@ -277,7 +274,7 @@ public sealed partial class Match
         }
 
         BuildPlacement near = BuildGrid.Near(record, carried.At, carried.To.Rotation);
-        for (int ring = 0; ring <= SetUpCells; ring++)
+        for (int ring = 0; ring <= record.Expedition!.SetUpCells; ring++)
         {
             for (int z = -ring; z <= ring; z++)
             {

@@ -51,6 +51,9 @@ internal sealed partial class SideResearch
 
     public bool Wants(DeedKind kind) => (_wanted >> (int)kind & 1) != 0;
 
+    /// <summary>The first deed of <paramref name="kind"/> that some counter waits for; null for none.</summary>
+    public DeedRecord? WantedDeed(DeedKind kind) => Wants(kind) ? System.Array.Find(_counters, counter => counter?.Deed.Kind == kind)?.Deed : null;
+
     public int HeardFrom(int technology) => BitOperations.PopCount((uint)_heardFrom[technology]);
 
     public bool HasHeardFrom(int technology, SideId side) => (_heardFrom[technology] >> (int)side & 1) != 0;
