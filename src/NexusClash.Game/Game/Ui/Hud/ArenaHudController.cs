@@ -112,6 +112,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForHints();
         MakeRoomForAlarms();
         MakeRoomForTrade();
+        MakeRoomForResearch();
         ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
@@ -147,6 +148,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshGoods();
         RefreshPlacementSpot();
         RefreshTrade();
+        RefreshResearch();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -216,6 +218,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindWeather(match);
         BindMood(match);
         BindTrade(match);
+        BindResearch(match);
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);

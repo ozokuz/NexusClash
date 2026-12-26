@@ -90,6 +90,7 @@ public static class ReasonText
         [ReasonKind.RobotInTheWay] = _ => "A flat Robot lies in the way of a Cart",
         [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",
         [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
+        [ReasonKind.NothingToStudy] = told => $"The {told.At} has nothing to study: pick a technology",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 

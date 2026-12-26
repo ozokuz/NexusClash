@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Research/TechnologyDetails.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_row.tscn" id="3"]
+
+[node name="TechnologyDetails" type="HBoxContainer" node_paths=PackedStringArray("_icon", "_name", "_place", "_state", "_does", "_needs", "_knowledge", "_goods", "_buttons", "_studyButton", "_queueButton")]
+custom_minimum_size = Vector2(0, 116)
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1")
+_icon = NodePath("Icon")
+_name = NodePath("What/Name")
+_place = NodePath("What/Place")
+_state = NodePath("What/State")
+_does = NodePath("Rules/Does")
+_needs = NodePath("Rules/Needs")
+_knowledge = NodePath("Cost/Knowledge")
+_goods = NodePath("Cost/Goods")
+_buttons = NodePath("Buttons")
+_studyButton = NodePath("Buttons/Study")
+_queueButton = NodePath("Buttons/Queue")
+
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="What" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="What"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TooltipTitleLabel"
+autowrap_mode = 3
+
+[node name="Place" type="Label" parent="What"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="State" type="Label" parent="What"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldAmberLabel"
+autowrap_mode = 3
+
+[node name="Rules" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Does" type="Label" parent="Rules"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+max_lines_visible = 5
+
+[node name="Needs" type="Label" parent="Rules"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="Cost" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Knowledge" type="Label" parent="Cost"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
+[node name="Goods" parent="Cost" instance=ExtResource("3")]
+layout_mode = 2
+_iconSize = 18.0
+_fontSize = 14
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Study" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(170, 32)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="HotkeyBadge" parent="Buttons/Study/Content" index="0"]
+visible = true
+
+[node name="Key" parent="Buttons/Study/Content/HotkeyBadge" index="0"]
+text = "Enter"
+
+[node name="Label" parent="Buttons/Study/Content" index="1"]
+offset_left = 0.0
+offset_right = -34.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Study now"
+
+[node name="Queue" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(170, 32)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="HotkeyBadge" parent="Buttons/Queue/Content" index="0"]
+visible = true
+
+[node name="Key" parent="Buttons/Queue/Content/HotkeyBadge" index="0"]
+text = "Space"
+
+[node name="Label" parent="Buttons/Queue/Content" index="1"]
+offset_left = 0.0
+offset_right = -34.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Queue"
+
+[editable path="Buttons/Study"]
+[editable path="Buttons/Study/Content/HotkeyBadge"]
+[editable path="Buttons/Queue"]
+[editable path="Buttons/Queue/Content/HotkeyBadge"]
