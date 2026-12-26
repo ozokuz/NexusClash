@@ -252,6 +252,11 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
+        if (!isGrounded)
+        {
+            AddStrangePlace(StrangePlaceKind.LightningScar, place);
+        }
+
         if (building != null && HasRoomToCatch(building))
         {
             Catch(building, CatcherOf(building)!.PerStrike * StormStrength / 100);

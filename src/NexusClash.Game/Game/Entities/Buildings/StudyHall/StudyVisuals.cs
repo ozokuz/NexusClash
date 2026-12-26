@@ -1,14 +1,12 @@
-using System.Collections.Generic;
 using Godot;
-using NexusClash.Data;
-using NexusClash.Entities.Units;
 using NexusClash.Match;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Buildings.StudyHall;
 
-/// <summary>A Study Hall lights its lamp while something is studied there, shows its own Team who sits at the desks, and swings its bell when its Side has learned something.</summary>
+/// <summary>A Study Hall lights its lamp while something is studied there, shows its own Team who sits at the desks, and swings its bell when its Side has learned something. A great one is another model.</summary>
 public sealed partial class StudyVisuals : Node
 {
     private const float RingSeconds = 5f;
@@ -18,18 +16,34 @@ public sealed partial class StudyVisuals : Node
     [Export] private Material _darkLamp = null!;
     [Export] private Node3D[] _desks = [];
 
-    private readonly List<Node3D> _readers = [];
+    [Export] private Node3D _greatModel = null!;
+    [Export] private Node3D _hands = null!;
+    [Export] private Node3D _greatBellPoint = null!;
+    [Export] private Node3D _greatBarPoint = null!;
+
+    /// <summary>Where the health bar hangs.</summary>
+    [Export] private Node3D _bar = null!;
+
+    /// <summary>How fast the clock goes while they study, in degrees a second.</summary>
+    [Export] private float _clockSpeed = 24f;
+
+    private CrewFigures _readers = null!;
+    private Vector3 _bellRest;
+    private Vector3 _barRest;
     private Building? _building;
     private MatchController? _match;
     private bool? _isLit;
     private double _ringsFor;
 
     public bool IsLit => _isLit == true;
+    public bool IsGreat { get; private set; }
     public bool IsRinging => _ringsFor > 0d;
     public int ShownReaders => _readers.Count;
 
     public override void _Ready()
     {
+        _readers = new CrewFigures(_desks);
+        (_bellRest, _barRest) = (_bell.Position, _bar.Position);
         _building = GetParentOrNull<Building>();
         _match = _building == null ? null : MatchController.FindFor(this);
         if (_match != null)
@@ -52,6 +66,11 @@ public sealed partial class StudyVisuals : Node
 
     public override void _Process(double delta)
     {
+        if (IsGreat && IsLit)
+        {
+            _hands.RotateZ(-Mathf.DegToRad(_clockSpeed) * (float)delta);
+        }
+
         if (_ringsFor > 0d)
         {
             _ringsFor = Mathf.Max(0d, _ringsFor - delta);
@@ -71,30 +90,26 @@ public sealed partial class StudyVisuals : Node
         {
             _isLit = isLit;
             WeatherVisuals.Light(_model, isLit, _darkLamp);
+            WeatherVisuals.Light(_greatModel, isLit, _darkLamp);
         }
 
-        ShowReaders(shown);
+        bool isGreat = shown.Upgrade is { Kind: UpgradeKind.Bigger, IsClosed: false };
+        if (isGreat != IsGreat)
+        {
+            ShowGreat(isGreat);
+        }
+
+        _readers.Show(shown, _match?.Config, work: !isGreat);
     }
 
-    /// <summary>Seats as many as there are desks for; a rival sees only the lamp.</summary>
-    private void ShowReaders(BuildingView building)
+    /// <summary>The great hall is another model with its bell and its clock higher up, and people study behind its walls.</summary>
+    private void ShowGreat(bool isGreat)
     {
-        int count = Mathf.Min(_desks.Length, building.Detail?.Interior?.Units.Count ?? 0);
-        while (_readers.Count > count)
-        {
-            _readers[^1].QueueFree();
-            _readers.RemoveAt(_readers.Count - 1);
-        }
-
-        while (_readers.Count < count && FigureOf(building.Detail!.Interior!.Units[_readers.Count]) is UnitDefinition unit)
-        {
-            Node3D figure = Unit.MakeFigure(unit, building.Side);
-            _desks[_readers.Count].AddChild(figure);
-            _readers.Add(figure);
-        }
+        IsGreat = isGreat;
+        (_model.Visible, _greatModel.Visible, _hands.Visible) = (!isGreat, isGreat, isGreat);
+        _bell.Position = isGreat ? _greatBellPoint.Position : _bellRest;
+        _bar.Position = isGreat ? _greatBarPoint.Position : _barRest;
     }
-
-    private UnitDefinition? FigureOf(InsideUnitView unit) => _match?.Config?.Units.Find(unit.Definition);
 
     private void Hear(TickEvent news)
     {

@@ -133,5 +133,6 @@ public static class SimulationVersion
         "133: Breakthroughs, Hearsay and what is two Tiers old make technologies cheaper, and a fork closes its other way (#189)",
         "134: ten technologies of Industry and Logistics: crews shared by two workshops, pits over used-up Deposits, wheels and boilers that drive what is beside them, Waystations, Tracks, convoys, Workers who carry along, a Common Store and the Rush Order (#190)",
         "135: ten technologies of Survival, Exploration and Statecraft: rations, cellars, catchers and Lee Walls for the Storm, camps, buried Deposits, contracts between Sides, a border, fighters with a post, and a levy of Workers (#190)",
+        "136: papers and samples are Goods that teach: a Great Study Hall, an Observatory, a Field Laboratory that two carry to strange places, a Testing Range and an Archive Vault, papers that are copied, traded and stolen, and rivals who know a technology by name once they saw it used (#191)",
     ];
 }

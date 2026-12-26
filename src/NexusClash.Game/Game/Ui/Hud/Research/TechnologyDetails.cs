@@ -63,7 +63,7 @@ public sealed partial class TechnologyDetails : HBoxContainer
         UiKit.SetActive(_buttons, isPlayer);
         if (notes == null)
         {
-            UiKit.SetText(_state, "Everybody has heard of this");
+            UiKit.SetText(_state, side.Research.Heard.Contains(number) ? "Everybody has heard of this" : "You have seen them use this");
             _state.ThemeTypeVariation = UiTextStyle.SmallMuted.Variation;
             UiKit.SetText(_cheaper, string.Empty);
             UiKit.SetActive(_cheaper, false);
@@ -72,6 +72,7 @@ public sealed partial class TechnologyDetails : HBoxContainer
 
         var status = TechnologyStatus.Of(tree, notes, side.Progress.Tier, number);
         string cheaper = ResearchText.CheaperBy(status, technology, authored, side.Progress.Tier, config);
+        cheaper += notes.Kept.Contains(number) && status.State != TechnologyState.Known ? $"{(cheaper.Length > 0 ? "\n" : string.Empty)}Your Archive Vault keeps a copy: these notes are safe" : string.Empty;
         UiKit.SetText(_cheaper, cheaper);
         UiKit.SetActive(_cheaper, cheaper.Length > 0);
         UiKit.SetText(_knowledge, status.Price < technology.Knowledge ? $"{status.Price} Knowledge, not {technology.Knowledge}" : $"{status.Price} Knowledge");

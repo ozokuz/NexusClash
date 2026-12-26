@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
@@ -27,9 +28,9 @@ public sealed partial class Match
             foreach (BuildingState building in _buildings)
             {
                 // Nobody waits a second for what the queue has now.
-                if (building.Side == issuer && building.IsStanding && IsStudyBuilding(building) && research.OpenAt(building.Id) == null)
+                if (building.Side == issuer && building.IsStanding && IsStudyBuilding(building))
                 {
-                    OpenNext(research, building);
+                    FillDesks(research, building);
                 }
             }
         }
@@ -51,14 +52,14 @@ public sealed partial class Match
         }
 
         rejection = CheckStudy(issuer, research, technology);
-        if (rejection == OrderRejection.None && research.OpenAt(building!.Id)?.Technology == technology)
+        if (rejection == OrderRejection.None && research.IsOpenAt(building!.Id, technology))
         {
             rejection = OrderRejection.AlreadySet;
         }
 
         if (rejection == OrderRejection.None)
         {
-            CloseStudy(research, building!, queued: true);
+            MakeRoom(research, building!);
             Open(research, building!, technology);
         }
 
@@ -68,17 +69,36 @@ public sealed partial class Match
     private OrderRejection StopStudy(SideId issuer, SideResearch research, MatchOrder order)
     {
         OrderRejection rejection = CheckStudyBuilding(issuer, order, out BuildingState? building);
-        if (rejection == OrderRejection.None && research.OpenAt(building!.Id) == null)
+        if (rejection != OrderRejection.None)
         {
-            rejection = OrderRejection.AlreadySet;
+            return rejection;
         }
 
-        if (rejection == OrderRejection.None)
+        List<Study> stopped = research.OpenAt(building!.Id).FindAll(study => order.Definition == null || research.Tree[study.Technology].Id == order.Definition);
+        foreach (Study study in stopped)
         {
-            CloseStudy(research, building!, queued: false);
+            CloseStudy(research, building, study, queued: false);
         }
 
-        return rejection;
+        return stopped.Count == 0 ? OrderRejection.AlreadySet : OrderRejection.None;
+    }
+
+    /// <summary>With no desk free, that study makes room which lacks the most Knowledge.</summary>
+    private void MakeRoom(SideResearch research, BuildingState building)
+    {
+        List<Study> open = research.OpenAt(building.Id);
+        if (open.Count < DesksIn(building))
+        {
+            return;
+        }
+
+        Study least = open[0];
+        foreach (Study study in open)
+        {
+            least = KnowledgeFor(building.Side, study.Technology) - study.Knowledge > KnowledgeFor(building.Side, least.Technology) - least.Knowledge ? study : least;
+        }
+
+        CloseStudy(research, building, least, queued: true);
     }
 
     private OrderRejection ChangeQueue(SideId issuer, SideResearch research, MatchOrder order)

@@ -323,7 +323,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, Study: null } && building.KnowHow?.Sounder == null)
+        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, IsForLearning: false } && building.KnowHow?.Sounder == null)
         {
             throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate, study or ground to listen to, that needs one.");
         }

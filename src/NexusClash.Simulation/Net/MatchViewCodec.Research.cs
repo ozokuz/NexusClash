@@ -18,6 +18,7 @@ public static partial class MatchViewCodec
 
         WriteNumbers(writer, research.Totals);
         writer.Write(research.Heard.Bits);
+        writer.Write(research.Seen.Bits);
         writer.Write(research.Notes != null);
         if (research.Notes is not ResearchNotesView notes)
         {
@@ -52,6 +53,12 @@ public static partial class MatchViewCodec
             writer.Write((byte)note.HeardFrom);
             writer.Write((byte)SimMath.Min(byte.MaxValue, note.SecondsWatched));
         }
+
+        writer.Write(notes.Written.Bits);
+        writer.Write(notes.Readable.Bits);
+        writer.Write(notes.Kept.Bits);
+        writer.Write(notes.Banked);
+        writer.Write(notes.BankRoom);
     }
 
     private static ResearchView? ReadResearch(PacketReader reader)
@@ -61,7 +68,7 @@ public static partial class MatchViewCodec
             return null;
         }
 
-        ResearchView research = new(ReadNumbers(reader), new TechnologySet(reader.ReadUInt64()));
+        ResearchView research = new(ReadNumbers(reader), new TechnologySet(reader.ReadUInt64())) { Seen = new TechnologySet(reader.ReadUInt64()) };
         if (!reader.ReadBool())
         {
             return research;
@@ -87,7 +94,23 @@ public static partial class MatchViewCodec
             notes[i] = new TechnologyNoteView(reader.ReadByte(), reader.ReadUInt16(), reader.ReadByte() is not NoDeed and byte deed ? deed : null, reader.ReadUInt16(), reader.ReadByte(), reader.ReadByte());
         }
 
-        return research with { Notes = new ResearchNotesView(shown, known, queue, [.. studies]) { HasRushed = hasRushed, HasLevied = hasLevied, Broken = broken, OutOfReach = outOfReach, Rations = rations, Notes = [.. notes] } };
+        return research with
+        {
+            Notes = new ResearchNotesView(shown, known, queue, [.. studies])
+            {
+                HasRushed = hasRushed,
+                HasLevied = hasLevied,
+                Broken = broken,
+                OutOfReach = outOfReach,
+                Rations = rations,
+                Notes = [.. notes],
+                Written = new TechnologySet(reader.ReadUInt64()),
+                Readable = new TechnologySet(reader.ReadUInt64()),
+                Kept = new TechnologySet(reader.ReadUInt64()),
+                Banked = reader.ReadInt32(),
+                BankRoom = reader.ReadInt32(),
+            },
+        };
     }
 
     private static void WriteNumbers(PacketWriter writer, ValueList<int> numbers)

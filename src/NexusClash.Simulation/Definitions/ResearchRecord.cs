@@ -47,6 +47,12 @@ public sealed record ResearchRecord
 
     /// <summary>How fast a Side studies what is old to it, in thousandths of the usual.</summary>
     public int OldSpeedPerMille { get; init; }
+
+    /// <summary>How long a whole crew takes to copy a paper, in seconds; 0 where nobody does.</summary>
+    public int CopySeconds { get; init; }
+
+    /// <summary>What expeditions bring home; null where they find nothing.</summary>
+    public SampleRecord? Samples { get; init; }
 }
 
 /// <summary>Hearsay: a Side that has had something new of another in Current sight for a while pays less for the technology behind it.</summary>
@@ -95,7 +101,3 @@ public sealed record TechnologyRecord
     /// <summary>The shared technology it takes the place of; null for any but a Swap.</summary>
     public DefinitionId? Swaps { get; init; }
 }
-
-/// <summary>What a building does that its crew studies in: it turns their time into Knowledge, for one technology at a time.</summary>
-/// <param name="KnowledgePerMinute">How much, at full speed.</param>
-public sealed record StudyRecord(float KnowledgePerMinute);

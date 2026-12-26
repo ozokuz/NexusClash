@@ -47,7 +47,7 @@ public sealed partial class TechnologyBoard : Control
     {
         ResearchView research = side.Research!;
         ResearchNotesView? notes = research.Notes;
-        TechnologySet shown = notes?.Shown ?? research.Heard;
+        TechnologySet shown = notes?.Shown ?? research.Named;
         TechnologySet needed = picked is int number && notes != null ? tree.NeedsOf(number, shown) : default;
         var places = new List<int>[Branches.Length, tiers];
         int[] widths = new int[tiers];

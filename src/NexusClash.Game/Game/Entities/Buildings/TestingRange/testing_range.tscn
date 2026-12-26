@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TestingRange/testing_range.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TestingRange/test_gun.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TestingRange/test_engine.glb" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/TestingRange/TestingVisuals.cs" id="visuals"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/steam.tscn" id="steam"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(5, 1.5, 4)
@@ -53,6 +55,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0.75)
 
 [node name="SmokePoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.9, -0.25)
+
+[node name="Smoke" parent="OperationalVisuals" instance=ExtResource("steam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.9, -0.25)
+
+[node name="TestingVisuals" type="Node" parent="." node_paths=PackedStringArray("_tested", "_places", "_smoke")]
+script = ExtResource("visuals")
+_tested = [NodePath("../OperationalVisuals/Gun"), NodePath("../OperationalVisuals/Gun"), NodePath("../OperationalVisuals/Engine")]
+_places = [NodePath("../OperationalVisuals/CrewPoint1"), NodePath("../OperationalVisuals/CrewPoint2")]
+_smoke = NodePath("../OperationalVisuals/Smoke")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(5.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.2)

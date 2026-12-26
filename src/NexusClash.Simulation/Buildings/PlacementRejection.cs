@@ -67,4 +67,7 @@ public enum PlacementRejection
 
     /// <summary>Nothing there would turn it (<see cref="Definitions.DriveRecord.Spots"/>). The number is that of <see cref="Orders.OrderRejection.NeedsDriveSpot"/>.</summary>
     NeedsDriveSpot = 717,
+
+    /// <summary>An Observatory goes only on High ground, on a Map that has some. The number is that of <see cref="Orders.OrderRejection.NeedsHighGround"/>.</summary>
+    NeedsHighGround = 727,
 }

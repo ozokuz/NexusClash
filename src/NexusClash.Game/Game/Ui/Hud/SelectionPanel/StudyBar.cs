@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -11,7 +12,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
-/// <summary>What a Study Hall studies and how far it is, authored in study_bar.tscn, with a button that opens the tree to choose something else.</summary>
+/// <summary>What a Study Hall studies and how far it is, one line for each technology with a bar for the first, authored in study_bar.tscn, with a button that opens the tree to choose something else.</summary>
 public sealed partial class StudyBar : VBoxContainer
 {
     [Export] private Label _title = null!;
@@ -45,13 +46,11 @@ public sealed partial class StudyBar : VBoxContainer
         }
 
         _building = building.Id;
-        StudyView? study = null;
-        foreach (StudyView each in notes.Studies)
-        {
-            study = each.IsOpen && each.Building == building.Id ? each : study;
-        }
-
-        UiKit.SetText(_title, study == null && !controls ? "Nothing is being studied" : ResearchText.OfHall(study, tree, notes, match.Config));
+        StudyView[] studies = [.. notes.Studies.Where(each => each.IsOpen && each.Building == building.Id)];
+        StudyView? study = studies.FirstOrDefault();
+        UiKit.SetText(_title, study == null && !controls ? "Nothing is being studied"
+            : study == null ? ResearchText.OfHall(null, tree, notes, match.Config)
+            : string.Join("\n", studies.Select(each => ResearchText.OfHall(each, tree, notes, match.Config))));
         UiKit.SetActive(_progress, study != null);
         _progressFill.AnchorRight = study == null ? 0f : Mathf.Clamp(study.Knowledge / Mathf.Max(1, notes.Of(tree, study.Technology).Price), 0f, 1f);
         UiKit.SetActive(_button, controls);
