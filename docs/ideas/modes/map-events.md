@@ -223,7 +223,7 @@ An old warehouse is on fire. Sixty crates and a crowd with different ideas about
 
 Here people may fight about it. Each card says plainly whether it is won by **force**, by **Goods** or by **rivals helping each other**. Goods must really travel there, by Worker or by Cart, and the road is where most of these are lost. Renown numbers show proportions: 1 is small, 3 is large.
 
-As built, Long Combined has no Credits, Market, Traders or Knowledge yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and wins nothing until its Victory condition exists. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
+As built, Long Combined has no Credits, Market or Traders yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and to have the most is the Breakthrough for The Assembly. It wins nothing until its Victory condition exists. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
 
 ### The Stalled Colossus
 
@@ -302,7 +302,7 @@ A calculating engine in a ruined hall. Feed it, and it explains something. It ch
 - **Reward:** most of the Knowledge for that technology. A Side that already has it gets nothing but a rude noise.
 - **If nobody answers:** the dial turns to another technology in the next cycle, once. Then it goes to sleep.
 - **The dilemma:** the leader has nothing to learn here and a lot to lose. They may jam it: 20 Stone in the funnel makes it chew for 3 minutes. That is cheap, everyone sees it, and it costs 1 Renown. It is also the only way to spoil this one without a fight.
-- **As built:** there is no Knowledge yet, so it opens the building or recipe on its dial at once, whatever your Tier. It shows only things one Tier ahead of somebody. Each Side fills a tray of its own.
+- **As built:** it gives 75% of the Knowledge, also for a technology of your next Tier. While nobody knows any technology that another Side could learn, its dial shows a building or a recipe instead, and opens that at once, whatever your Tier. It shows only things one Tier ahead of somebody. Each Side fills a tray of its own.
 
 ### The Truce Fair
 

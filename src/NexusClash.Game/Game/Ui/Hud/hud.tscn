@@ -171,7 +171,7 @@ offset_bottom = 14.0
 mouse_filter = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
-columns = 4
+columns = 5
 
 [node name="HudPauseButton" parent="ArenaHUD/TopLeftButtons" instance=ExtResource("6")]
 custom_minimum_size = Vector2(42, 42)

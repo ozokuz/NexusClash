@@ -142,7 +142,7 @@ public sealed partial class Match
     {
         if (BuriedIn(sounder, cell) is BuriedDeposit buried && !_dugOpen.Contains(new EntityId(cell)))
         {
-            if (!IsPlaceFree(buried.Position))
+            if (IsUnderDeposit(buried.Position) || !IsPlaceFree(buried.Position))
             {
                 return;
             }
@@ -153,6 +153,9 @@ public sealed partial class Match
 
         (building.KnowHow.Digs, building.KnowHow.WorkDone) = (null, 0);
     }
+
+    /// <summary>True when a Deposit that came during the match, by a Map event, lies over <paramref name="position"/>.</summary>
+    private bool IsUnderDeposit(Vector3 position) => _deposits.Exists(deposit => Overlaps(FootprintOf(deposit), position, Settings.DepositFootprint.X * 0.5f, Settings.DepositFootprint.Y * 0.5f));
 
     /// <summary>The share of the next strike or of the digging that <paramref name="building"/>'s crew has done, in percent.</summary>
     internal int SoundingPercentOf(BuildingState building, SounderRecord sounder) =>
@@ -177,7 +180,7 @@ public sealed partial class Match
         }
 
         Vector2 half = Settings.DepositFootprint * 0.5f;
-        if (OverlapsBuilding(buried.Position, half.X, half.Y, _ => true))
+        if (OverlapsBuilding(buried.Position, half.X, half.Y, _ => true) || IsUnderDeposit(buried.Position))
         {
             return OrderRejection.BuiltOver;
         }

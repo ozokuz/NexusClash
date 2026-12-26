@@ -26,11 +26,14 @@ public sealed partial class FeedMachineDefinition : FieldContestDefinition
     [Export] public int JamSeconds { get; set; }
     [Export] public int JamRenown { get; set; }
 
-    public override ContestRules ToRecord() => new FeedMachine(new GoodAmount(new DefinitionId(Food), FoodAmount), PerTrip, AnswerSeconds, new GoodAmount(new DefinitionId(Jam), JamAmount), JamSeconds, JamRenown);
+    /// <summary>How much of the Knowledge of a technology it gives.</summary>
+    [Export] public int KnowledgePercent { get; set; }
+
+    public override ContestRules ToRecord() => new FeedMachine(new GoodAmount(new DefinitionId(Food), FoodAmount), PerTrip, AnswerSeconds, new GoodAmount(new DefinitionId(Jam), JamAmount), JamSeconds, JamRenown, KnowledgePercent);
 
     /// <summary>The dial shows what it explains.</summary>
     public override string PartText(FieldPart part, int number, MatchController match) =>
-        number == 0 && part.Good is DefinitionId idea ? TierText.NameOf(match, idea) ?? string.Empty : base.PartText(part, number, match);
+        number == 0 && part.Good is DefinitionId idea ? match.Config.TechnologyOf(idea)?.DisplayName ?? TierText.NameOf(match, idea) ?? string.Empty : base.PartText(part, number, match);
 
     public override bool TakesAt(int number) => number > 0;
 }

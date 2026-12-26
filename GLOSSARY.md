@@ -1207,7 +1207,7 @@ What a **Map event** asks of the **Sides** and how it is decided: deliver, hold 
 _Avoid_: Minigame, challenge, task
 
 **Renown**:
-What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. It can be below zero. It wins nothing yet.
+What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. It can be below zero. To have the most is a **Breakthrough**, and it wins nothing yet.
 _Avoid_: Reputation, fame, score, honour
 
 **White stones**:

@@ -217,12 +217,22 @@ public sealed class HudLayoutTests
         ArenaHudController hud = nav.Hud!;
         nav.MatchController.RunTicks(1);
         await LayOut();
-        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.TradeButton.IsVisibleInTree()).IsTrue();
-        AssertThat(hud.TopLeftButtons.Columns).IsEqual(2);
-        Rect2 bar = hud.StockpileBar.Panel.GetGlobalRect();
-        foreach (Control other in new Control[] { hud.StockpileBar.Panel, hud.HudRoot.GetNode<Control>("IdleFinder"), hud.Power })
+        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
+        AssertClear();
+
+        // With more numbers in it the bar is wider, and the buttons stand in two rows.
+        hud.StockpileBar.Panel.CustomMinimumSize = hud.StockpileBar.Panel.Size + new Vector2(80f, 0f);
+        await LayOut();
+        AssertThat(hud.TopLeftButtons.Columns).IsEqual(3);
+        AssertClear();
+
+        void AssertClear()
         {
-            AssertThat(hud.TopLeftButtons.GetGlobalRect().Intersects(other.GetGlobalRect())).OverrideFailureMessage($"The buttons {hud.TopLeftButtons.GetGlobalRect()} cover {other.Name} {other.GetGlobalRect()}; the bar is {bar}.").IsFalse();
+            Rect2 bar = hud.StockpileBar.Panel.GetGlobalRect();
+            foreach (Control other in new Control[] { hud.StockpileBar.Panel, hud.HudRoot.GetNode<Control>("IdleFinder"), hud.Power })
+            {
+                AssertThat(hud.TopLeftButtons.GetGlobalRect().Intersects(other.GetGlobalRect())).OverrideFailureMessage($"The buttons {hud.TopLeftButtons.GetGlobalRect()} cover {other.Name} {other.GetGlobalRect()}; the bar is {bar}.").IsFalse();
+            }
         }
     }
 

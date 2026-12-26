@@ -5979,7 +5979,8 @@
               "AnswerSeconds": 30,
               "Jam": { "Good": "stone", "Amount": 20 },
               "JamSeconds": 180,
-              "JamRenown": 1
+              "JamRenown": 1,
+              "KnowledgePercent": 75
             },
             "RoughWorth": 400,
             "RoughWorkers": 2,

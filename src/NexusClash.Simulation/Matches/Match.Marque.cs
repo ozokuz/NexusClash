@@ -62,6 +62,7 @@ public sealed partial class Match
         return AreAllies(cart.Side, issuer) ? OrderRejection.FriendlyTarget
             : !Fog.IsVisibleTo(issuer, target) ? OrderRejection.TargetNotVisible
             : IsAtPeace(target) ? OrderRejection.InFreePort
+            : IsShelteredAt(cart.Position) ? OrderRejection.KeptApartThere
             : cart.IsBroken ? OrderRejection.CannotTakeCart
             : OrderRejection.None;
     }
@@ -98,7 +99,7 @@ public sealed partial class Match
             return;
         }
 
-        if (AreAllies(cart.Side, unit.Side) || cart.IsBroken || IsAtPeace(cart.Id) || LearnedEffect<TakeCarts>(unit.Side) is not TakeCarts rule)
+        if (AreAllies(cart.Side, unit.Side) || cart.IsBroken || IsAtPeace(cart.Id) || IsShelteredAt(cart.Position) || LearnedEffect<TakeCarts>(unit.Side) is not TakeCarts rule)
         {
             EndStealing(unit, theft);
             return;

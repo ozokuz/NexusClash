@@ -23,9 +23,14 @@ public sealed partial class Match
 
     internal PortState? PortAt(EntityId building) => _ports.Count == 0 ? null : _ports.Find(port => port.Building == building);
 
-    /// <summary>True for a place inside the circle of a port.</summary>
+    /// <summary>True for a place inside the circle of a port. In an arena Heroes fight each other there too: they came for that, and nobody else is hurt.</summary>
     private bool IsInPort(Vector3 at)
     {
+        if (_ports.Count == 0 || IsInArena(at))
+        {
+            return false;
+        }
+
         foreach (PortState port in _ports)
         {
             if (_buildingsById.TryGetValue(port.Building, out BuildingState? post) && UnitMover.FlatDistance(at, post.Position) <= port.Reach)
