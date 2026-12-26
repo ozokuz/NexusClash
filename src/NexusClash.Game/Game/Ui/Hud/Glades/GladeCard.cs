@@ -37,6 +37,7 @@ public sealed partial class GladeCard : PanelContainer
     [Export] private Label _campHint = null!;
     [Export] private Container _choices = null!;
     [Export] private SurveyBoard _survey = null!;
+    [Export] private GladeBurdens _burdens = null!;
     [Export] private PackedScene _toolScene = null!;
     [Export] private PackedScene _choiceScene = null!;
 
@@ -80,6 +81,7 @@ public sealed partial class GladeCard : PanelContainer
     public UiButton NameButton => _name;
     public UiButton WidthButton => _width;
     public SurveyBoard Survey => _survey;
+    public GladeBurdens Burdens => _burdens;
     public IEnumerable<GladeChoiceRow> Choices => _rows.Where(row => row.Visible);
 
     public void Bind(MatchController? match, HumanPlayerInput? input)
@@ -128,6 +130,7 @@ public sealed partial class GladeCard : PanelContainer
         EntityId selected = _input?.Selection.SelectedBuildingId ?? EntityId.None;
         return (picked.IsNone ? null : glades.Find(picked))
             ?? (selected.IsNone ? null : glades.All.FirstOrDefault(glade => glade.Camps.Any(camp => camp.Building == selected)))
+            ?? (selected.IsNone || glades.Burdens.All(burden => burden.At != selected) ? null : glades.Find(glades.Burdens.First(burden => burden.At == selected).Glade))
             ?? glades.All.FirstOrDefault(glade => glade.Call != null && glade.Content is not { IsOver: true });
     }
 
@@ -148,6 +151,7 @@ public sealed partial class GladeCard : PanelContainer
             ? $"Build a {match.Config.Buildings.GetDisplayName(new DefinitionId(rules.Camp!.Building))} inside, with people and what a Choice costs, to answer" : string.Empty);
         ShowChoices(match, glade, inside);
         _survey.Show(glade, rules, match, side == null ? null : _input);
+        _burdens.Show(glade, inside, match, side == null ? null : _input);
     }
 
     private static string AfterText(GladeView glade, GladeDefinition? inside)
@@ -220,7 +224,7 @@ public sealed partial class GladeCard : PanelContainer
             UiKit.SetActive(_rows[i], i < choices.Length);
             if (i < choices.Length)
             {
-                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match, _hasRoom);
+                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match, _hasRoom, _input == null ? null : _input.ForceGlade);
             }
         }
     }

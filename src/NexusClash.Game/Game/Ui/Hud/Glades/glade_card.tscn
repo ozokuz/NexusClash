@@ -5,8 +5,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_tool.tscn" id="tool"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_choice_row.tscn" id="choice"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/survey_board.tscn" id="survey"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Glades/GladeBurdens.cs" id="burdens"]
 
-[node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_after", "_tools", "_width", "_listen", "_name", "_campHint", "_choices", "_survey")]
+[node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_after", "_tools", "_width", "_listen", "_name", "_campHint", "_choices", "_survey", "_burdens")]
 visible = false
 custom_minimum_size = Vector2(430, 0)
 offset_left = 393.0
@@ -28,6 +29,7 @@ _name = NodePath("Margin/Content/Tools/Name")
 _campHint = NodePath("Margin/Content/CampHint")
 _choices = NodePath("Margin/Content/Choices")
 _survey = NodePath("Margin/Content/Survey")
+_burdens = NodePath("Margin/Content/Burdens")
 _toolScene = ExtResource("tool")
 _choiceScene = ExtResource("choice")
 
@@ -158,6 +160,28 @@ theme_override_constants/separation = 5
 [node name="Survey" parent="Margin/Content" instance=ExtResource("survey")]
 visible = false
 layout_mode = 2
+
+[node name="Burdens" type="VBoxContainer" parent="Margin/Content" node_paths=PackedStringArray("_lines", "_buttons")]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+script = ExtResource("burdens")
+_lines = NodePath("Lines")
+_buttons = NodePath("Buttons")
+_buttonScene = ExtResource("tool")
+
+[node name="Lines" type="Label" parent="Margin/Content/Burdens"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+autowrap_mode = 3
+
+[node name="Buttons" type="HFlowContainer" parent="Margin/Content/Burdens"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
 
 [connection signal="pressed" from="Margin/Content/Top/Show" to="." method="OnShowPressed"]
 [connection signal="pressed" from="Margin/Content/Tools/Width" to="." method="OnWidthPressed"]
