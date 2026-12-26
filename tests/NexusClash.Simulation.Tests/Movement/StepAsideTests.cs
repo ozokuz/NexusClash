@@ -113,18 +113,21 @@ public sealed class StepAsideTests
         Match match = TestColonies.Begin();
         EntityId at = match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, 2.5f));
         match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, -1.5f));
-        EntityId angry = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(0.5f, 0f, 0.5f));
-        match.GetUnit(angry).Protest = new ProtestState([], EntityId.None) { At = at };
+        UnitState[] angry = [.. new[] { -0.6f, 0.5f, 1.6f }.Select(x => match.GetUnit(match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(x, 0f, 0.5f))))];
+        Assert.All(angry, unit => unit.Protest = new ProtestState([], EntityId.None) { At = at });
         TestMatches.RunTicks(match, 5);
-        Assert.False(match.GetUnit(angry).Mover.IsMoving);
+        Assert.All(angry, unit => Assert.False(unit.Mover.IsMoving));
 
-        EntityId[] others = [.. Enumerable.Range(0, 3).Select(i => match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(-6f - i, 0f, 0.5f)))];
+        EntityId[] others = [.. Enumerable.Range(0, 10).Select(i => match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(-6f - (i / 2), 0f, i % 2)))];
         TestOrders.Move(match, others, new Vector3(8f, 0f, 0.5f));
+        bool madeWay = false;
         Assert.True(TestMatches.RunUntil(match, () =>
         {
-            Assert.False(match.GetUnit(angry).Mover is { IsMoving: true, IsSteppingAside: false }, "It went back into their way.");
+            madeWay |= angry.Any(unit => unit.Mover.IsSteppingAside);
+            Assert.DoesNotContain(angry, unit => unit.Mover is { IsMoving: true, IsSteppingAside: false });
             return others.All(id => match.GetUnit(id).Position.X > 2f);
         }, 15f));
+        Assert.True(madeWay, "They only pushed it along.");
     }
 
     /// <summary>Spawns an unarmed Combat robot, so Units of the two Sides walk past each other without fighting.</summary>
