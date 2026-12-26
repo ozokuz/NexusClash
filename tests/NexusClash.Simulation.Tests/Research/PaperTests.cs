@@ -5,6 +5,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
@@ -68,6 +69,33 @@ public sealed class PaperTests
         Run(match, 5);
 
         Assert.Equal(0, NoteOf(match, First).HeardFrom);
+    }
+
+    /// <summary>One that is stolen and one that is sold: both go the way of any other Good, and are gone from where they lay.</summary>
+    [Fact]
+    public void APaperCanBeStolenAndSoldLikeAnyOtherGood()
+    {
+        Match match = Begin(Three());
+        EntityId hall = match.AddBuilding(SideId.Cyan, Hall, new Vector3(-11f, 0f, 0f));
+        match.StageGoods(hall, StoreRole.OutTray, [new(PaperOn(First), 1)]);
+        match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(24f, 0f, 0f));
+        EntityId raider = match.SpawnUnit(SideId.Orange, match.Definitions.Units.First(unit => unit.Stealing is { GoesBack: false }).Id, new Vector3(-4f, 0f, 0f));
+
+        Assert.Equal(OrderRejection.None, TestOrders.Submit(match, MatchOrderKind.Steal, SideId.Orange, [raider], hall).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(raider), 60f));
+
+        Assert.Equal((0, 1), (match.Goods.Available(SideId.Cyan, GoodsContext.SideWide)[PaperOn(First)], match.Goods.Available(SideId.Orange, GoodsContext.SideWide)[PaperOn(First)]));
+        Assert.Null(match.FindGoodsError());
+
+        var trade = TestOffers.Begin();
+        DefinitionId paper = trade.Match.Definitions.Goods.First(good => good.IsPaper && MatchDefinitions.TechnologyOn(good.Id) != null).Id;
+        trade.Match.StageGoods(trade.Store, StoreRole.Depot, [new(paper, 2)]);
+        trade.Agree(new OfferTerms(SideId.Orange, [OfferItem.Of(paper, 1)], [OfferItem.Of(TestCarts.Ore, 10)], 1, OfferRisk.Sender));
+
+        trade.RunUntil(() => trade.OffersOf(SideId.Cyan).Deals.Count == 0, 120f);
+
+        Assert.Equal((1, 1), (trade.Has(SideId.Cyan, paper), trade.Has(SideId.Orange, paper)));
+        Assert.Null(trade.Match.FindGoodsError());
     }
 
     private static DefinitionId PaperOn(DefinitionId technology) => MatchDefinitions.PaperOn(technology);
