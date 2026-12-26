@@ -65,12 +65,14 @@ public sealed partial class HumanPlayerInput
             : PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing ? LandingHintFor(landing)
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
             : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && RoadHintAt(point) is { Length: > 0 } road ? road
+            : PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit robot ? RobotHintFor(robot)
             : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode)) is { Length: > 0 } hint ? hint
             : RaidHintFor(hitNode, point);
     }
 
     private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal
         : ColdStartHintFor(building) is { Length: > 0 } coldStart ? coldStart
+        : ChargeHintFor(building) is { Length: > 0 } charge ? charge
         : CrewHintFor(building) is { Length: > 0 } crew ? crew : CarryHintFor(building);
 
     /// <summary>The hint of <see cref="RightClickHintAt"/> for <paramref name="building"/> under the cursor.</summary>

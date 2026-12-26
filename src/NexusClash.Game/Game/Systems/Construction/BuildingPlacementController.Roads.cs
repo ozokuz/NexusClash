@@ -95,6 +95,7 @@ public sealed partial class BuildingPlacementController
     private void HideRoad()
     {
         HideLine();
+        ClearChargeReach();
         if (!_isRoadShown)
         {
             return;
@@ -149,6 +150,8 @@ public sealed partial class BuildingPlacementController
             MoveCartTool(match, view, views);
             return;
         }
+
+        ShowChargeReach(match, match.LocalSide, groundPoint);
 
         // The first cell it is dragged to says which way it goes first.
         if (_roadStart is (int, int) start && _roadEnd == start && (x, z) != start)

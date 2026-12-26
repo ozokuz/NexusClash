@@ -427,6 +427,11 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (!shiftHeld && PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit unit && TryRightClickRobot(unit, altHeld))
+        {
+            return;
+        }
+
         SideId localSide = LocalSide;
 
         // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack, and those that steal to rob a building.
@@ -455,6 +460,11 @@ public sealed partial class HumanPlayerInput : Node
             }
 
             if (!altHeld && !shiftHeld && TryRightClickColdGenerator(hitBuilding))
+            {
+                return;
+            }
+
+            if (!altHeld && !shiftHeld && TryRightClickCharger(hitBuilding))
             {
                 return;
             }

@@ -24,6 +24,15 @@ public sealed partial class Match
     /// <summary>The flat Units somebody pushed in this tick.</summary>
     private readonly HashSet<EntityId> _pushed = [];
 
+    /// <summary>Leaves Unit <paramref name="id"/> so many thousandths of its battery: staging and tests. With 0 it goes flat in the next tick.</summary>
+    public void SetBattery(EntityId id, int perMille)
+    {
+        if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.Battery is BatteryState battery)
+        {
+            battery.Charge = SimMath.Max(1, (int)((long)battery.Full * perMille / 1000));
+        }
+    }
+
     /// <summary>What <paramref name="unit"/> uses this tick, in parts of its battery.</summary>
     private int DrainOf(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {

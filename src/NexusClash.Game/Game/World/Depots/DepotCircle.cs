@@ -23,6 +23,7 @@ public sealed partial class DepotCircle : MultiMeshInstance3D
     [Export] private float _lift = 0.12f;
 
     private readonly List<Transform3D> _strips = [];
+    private Vector3 _middle;
 
     /// <summary>Where the lines that are drawn end.</summary>
     public IReadOnlyList<Vector3> LineEnds { get; private set; } = [];
@@ -40,7 +41,7 @@ public sealed partial class DepotCircle : MultiMeshInstance3D
     /// <summary>Draws a ring of <paramref name="radius"/> round <paramref name="middle"/> and a line from there to each of <paramref name="served"/>.</summary>
     public void Show(Vector3 middle, float radius, IReadOnlyList<Vector3> served, MapTerrain? terrain)
     {
-        (Radius, LineEnds) = (radius, served);
+        (_middle, Radius, LineEnds) = (middle, radius, served);
         _strips.Clear();
         int count = Mathf.Max(12, Mathf.RoundToInt(Mathf.Tau * radius / _stripLength));
         for (int i = 0; i < count; i++)
@@ -65,6 +66,9 @@ public sealed partial class DepotCircle : MultiMeshInstance3D
 
         Visible = true;
     }
+
+    /// <summary>True when the last that was drawn is a ring of <paramref name="radius"/> round <paramref name="middle"/> without lines.</summary>
+    public bool IsRingAt(Vector3 middle, float radius) => Radius == radius && _middle == middle && LineEnds.Count == 0;
 
     private static Vector3 OnRing(Vector3 middle, float radius, float step, int count)
     {

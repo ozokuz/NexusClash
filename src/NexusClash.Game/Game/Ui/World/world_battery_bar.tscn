@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/World/WorldBatteryBar.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/battery_low.svg" id="2"]
+
+[sub_resource type="QuadMesh" id="bar"]
+
+[sub_resource type="StandardMaterial3D" id="background"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.05490196, 0.08627451, 0.11764706, 1)
+
+[sub_resource type="StandardMaterial3D" id="enough"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.36, 0.78, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="trouble"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.9098039, 0.28235295, 0.25882354, 1)
+
+[node name="WorldBatteryBar" type="Node3D" node_paths=PackedStringArray("_bar", "_background", "_fill", "_warning")]
+visible = false
+script = ExtResource("1")
+_bar = NodePath("Bar")
+_background = NodePath("Bar/Background")
+_fill = NodePath("Bar/Fill")
+_warning = NodePath("Warning")
+_enough = SubResource("enough")
+_trouble = SubResource("trouble")
+
+[node name="Bar" type="Node3D" parent="."]
+
+[node name="Background" type="MeshInstance3D" parent="Bar"]
+transform = Transform3D(1, 0, 0, 0, 0.13, 0, 0, 0, 1, 0, -0.21, 0)
+material_override = SubResource("background")
+cast_shadow = 0
+mesh = SubResource("bar")
+
+[node name="Fill" type="MeshInstance3D" parent="Bar"]
+transform = Transform3D(1, 0, 0, 0, 0.07, 0, 0, 0, 1, 0, -0.21, 0.01)
+material_override = SubResource("enough")
+cast_shadow = 0
+mesh = SubResource("bar")
+
+[node name="Warning" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+visible = false
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("2")

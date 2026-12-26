@@ -25,11 +25,7 @@ internal static class TestBatteries
     public static BatteryState Of(Match match, EntityId robot) => Unit(match, robot).Battery!;
 
     /// <summary>Leaves so many thousandths of its battery; with 0 it goes flat in the next tick.</summary>
-    public static void SetCharge(Match match, EntityId robot, int perMille)
-    {
-        BatteryState battery = Of(match, robot);
-        battery.Charge = SimMath.Max(1, (int)((long)battery.Full * perMille / 1000));
-    }
+    public static void SetCharge(Match match, EntityId robot, int perMille) => match.SetBattery(robot, perMille);
 
     /// <summary>It goes flat where it stands.</summary>
     public static void Drain(Match match, params EntityId[] robots)

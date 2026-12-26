@@ -67,6 +67,7 @@ public static class OrderRejectionText
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
+            OrderRejection.FriendlyTarget when kind == MatchOrderKind.CarryOff => "Only an enemy's Robot can be carried off",
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
             OrderRejection.StakeStillHeld => "That stake hasn't expired yet",
             OrderRejection.NeedsHq => "Needs a finished HQ",
@@ -201,6 +202,7 @@ public static class OrderRejectionText
             OrderRejection.NoRoadThere => "No road to tear up there",
             OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
+            OrderRejection.NotADepot when kind == MatchOrderKind.CarryOff => "You have no HQ or Depot they could carry it to",
             OrderRejection.NotADepot => kind == MatchOrderKind.SetHaulers ? "Only an HQ or a Depot has haulers" : "Only at a finished HQ or Depot",
             OrderRejection.SameLineEnds => "A line needs two buildings",
             OrderRejection.LineIsThere => "There is a line for that Good already",
@@ -211,6 +213,15 @@ public static class OrderRejectionText
             OrderRejection.TooManyCarts => "You have as many Carts as you can",
             OrderRejection.CannotPull => "Needs a Worker",
             OrderRejection.UsesNoPower => "That building uses no power",
+            OrderRejection.IsFlat => "It is flat: it needs some charge from another first",
+            OrderRejection.HasNoBattery => "It has no battery",
+            OrderRejection.BatteryFull => "Its battery is full",
+            OrderRejection.NoStationInReach => "Nowhere to charge that it can reach",
+            OrderRejection.NotAChargingStation => "Nobody can charge there",
+            OrderRejection.NotFlat => "It isn't flat",
+            OrderRejection.NeedsTwoCarriers => "It takes two to carry a Robot",
+            OrderRejection.NotInTheWay => "It is in nobody's way there",
+            OrderRejection.TooLittleCharge => "Has too little charge to give any away",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
@@ -232,6 +243,8 @@ public static class OrderRejectionText
             or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
             or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
+        MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
+        MatchOrderKind.GiveCharge => "Only a friend gets charge",
         _ => "Cannot command enemy Units",
     };
 }
