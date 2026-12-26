@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Entities.Parcels;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -20,9 +21,6 @@ public sealed partial class GoodsPallets : Node3D
 {
     private const string ScenePath = "res://Game/Entities/Buildings/goods_pallets.tscn";
     private const int ParcelsPerLayer = 4;
-
-    /// <summary>In a scene of parcels.tscn, the mesh that takes the Good's colour.</summary>
-    private const string TintedMesh = "Goods";
 
     [Export] private MultiMeshInstance3D _pallets = null!;
 
@@ -137,20 +135,18 @@ public sealed partial class GoodsPallets : Node3D
     private List<MultiMeshInstance3D> MakeMeshes(ParcelKind kind)
     {
         List<MultiMeshInstance3D> made = [];
-        Node library = _parcels.Instantiate();
-        foreach (MeshInstance3D part in library.FindChild($"{kind}").GetChildren().OfType<MeshInstance3D>())
+        foreach ((string name, Mesh mesh, bool isTinted) in ParcelMeshes.Of(_parcels, kind))
         {
             MultiMeshInstance3D drawn = new()
             {
-                Name = $"{kind}{part.Name}",
-                Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = part.Mesh },
-                MaterialOverride = part.Name == TintedMesh ? _tint : null,
+                Name = $"{kind}{name}",
+                Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh },
+                MaterialOverride = isTinted ? _tint : null,
             };
             AddChild(drawn);
             made.Add(drawn);
         }
 
-        library.Free();
         return made;
     }
 }

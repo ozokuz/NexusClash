@@ -75,6 +75,7 @@ public sealed partial class Match
         {
             at.Depot = stores.NewStore(StoreRole.Depot);
             at.Depot.Room = depotRoom;
+            at.Haulers = record.IsHq ? rules.HqHaulers : rules.DepotHaulers;
         }
 
         SizeTrays(building);
@@ -87,6 +88,10 @@ public sealed partial class Match
         {
             stores.Note(GoodsFlow.Used, stores.Close(building.Id));
             OpenStores(building);
+            if (stores.At(building.Id)?.InTray == null)
+            {
+                DropFirstCall(building);
+            }
         }
     }
 
@@ -98,6 +103,7 @@ public sealed partial class Match
             return;
         }
 
+        DropFirstCall(building);
         GoodAmounts held = stores.Close(building.Id);
         if (building.IsDestroyed || building.IsUnderConstruction)
         {
@@ -173,7 +179,7 @@ public sealed partial class Match
     /// True when what was brought to <paramref name="site"/> lets it go on for this tick: work gets as far as the share of its bill that is
     /// there, and it only finishes with all of it.
     /// </summary>
-    private bool HasGoodsToBuild(BuildingState site)
+    internal bool HasGoodsToBuild(BuildingState site)
     {
         if (_stores?.At(site.Id)?.Site is not GoodsStore brought)
         {

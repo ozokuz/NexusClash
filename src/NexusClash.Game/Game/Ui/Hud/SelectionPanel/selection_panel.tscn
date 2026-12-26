@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/recipe_list.tscn" id="recipe_list"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/paid_arrival_bar.tscn" id="paid_arrival_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/store_bar.tscn" id="store_bar"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/hauling_bar.tscn" id="hauling_bar"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Reasons/reason_bar.tscn" id="reason_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/ability_button.tscn" id="15"]
@@ -126,6 +128,9 @@ mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="ReasonBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("reason_bar")]
+layout_mode = 2
 
 [node name="Recipe" type="HBoxContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
@@ -238,6 +243,9 @@ theme_type_variation = &"ButtonLabelSmall"
 text = "Pause Production"
 
 [node name="StoreBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("store_bar")]
+layout_mode = 2
+
+[node name="HaulingBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("hauling_bar")]
 layout_mode = 2
 
 [node name="Crew" type="VBoxContainer" parent="Margin/Content/Scroll/Sections"]
@@ -357,7 +365,7 @@ layout_mode = 2
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_landBar", "_neighbourhoodBar", "_cardBar", "_coverBar", "_paidArrivalBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton", "_storeBar")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_landBar", "_neighbourhoodBar", "_cardBar", "_coverBar", "_paidArrivalBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton", "_storeBar", "_haulingBar", "_reasonBar")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -385,6 +393,8 @@ _coverBar = NodePath("../Margin/Content/Scroll/Sections/CoverBar")
 _neighbourhoodBar = NodePath("../Margin/Content/Scroll/Sections/NeighbourhoodBar")
 _paidArrivalBar = NodePath("../Margin/Content/Scroll/Sections/PaidArrivalBar")
 _storeBar = NodePath("../Margin/Content/Scroll/Sections/StoreBar")
+_reasonBar = NodePath("../Margin/Content/Scroll/Sections/ReasonBar")
+_haulingBar = NodePath("../Margin/Content/Scroll/Sections/HaulingBar")
 _removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/Scroll/Sections/AutoRearmButton")
 _retrainGrid = NodePath("../Margin/Content/Scroll/Sections/RetrainButtons")

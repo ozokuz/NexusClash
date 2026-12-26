@@ -16,6 +16,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Production;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.FactoryPanel;
+using NexusClash.Ui.Hud.Reasons;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -66,6 +67,8 @@ public sealed partial class SelectionPanelView : Node
     [Export] private CoverBar _coverBar = null!;
     [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private StoreBar _storeBar = null!;
+    [Export] private HaulingBar _haulingBar = null!;
+    [Export] private ReasonBar _reasonBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
     private readonly Dictionary<DefinitionId, UnitCountTile> _groups = [];
@@ -95,6 +98,8 @@ public sealed partial class SelectionPanelView : Node
     public CoverBar CoverBar => _coverBar;
     public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public StoreBar StoreBar => _storeBar;
+    public HaulingBar HaulingBar => _haulingBar;
+    public ReasonBar ReasonBar => _reasonBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 
     public UiButton GroupButton(DefinitionId type) => _groups[type].Button;

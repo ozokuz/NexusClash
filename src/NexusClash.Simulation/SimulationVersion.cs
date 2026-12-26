@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 105;
+    public const int Current = 108;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -103,5 +103,8 @@ public static class SimulationVersion
         "103: a Scheme may hold up a stake or a site, take a toll on Freight, take a held Scheme away, close the trade in Shares, insure a Side's buildings and change how fast its buildings work (#160)",
         "104: a Patent may welcome rival neighbours, make held Shares dearer, sell late at the top price, brand a Good, let a Raw resource stand in for others, run factories without a crew, tell of Traders, contracts and shocks early, or fold up buildings to move them (#162)",
         "105: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
+        "106: idle Workers haul by themselves for an HQ or Depot, as many as their Side says, and one building of a Side may have First call (#168)",
+        "107: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
+        "108: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
     ];
 }

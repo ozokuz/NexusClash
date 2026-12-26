@@ -165,7 +165,7 @@ A Depot has a circle of about twelve cells. Every building inside is served by t
 - **You see:** one circle on the ground when you place it, and thin lines to every building it will serve. A building in no circle has a small grey hook over the door.
 - **You decide:** how many Workers haul for each Depot, from none to six, and how they work. A person on foot carries four Goods. They choose jobs by a simple rule: first the First call flag, then the emptiest in-tray, then the fullest out-tray.
 - **Goes wrong:** circles that overlap share the work and nobody feels responsible. Circles that are too large mean a long walk for every single sack. If the lines are long and thin, you need a second Depot, not more haulers.
-- **As built:** where circles overlap, a building belongs to the nearest Depot. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies are lost until crates exist.
+- **As built:** where circles overlap, a building belongs to the nearest Depot, so somebody is always responsible. Haulers are the idle Workers in the circle: a Depot takes the nearest, up to its number, and any Order takes them away. One who then stands idle in the circle again is taken again; set the number to none, or crew a building, to keep people out of it. The HQ and each new Depot start with two. When the Depot has none of a Good, a hauler takes it straight from the out-tray of a neighbour to the in-tray that wants it. An in-tray that is at least half full waits until there is a whole load for it, so nobody walks with one Plank. Goods that already hurry to a building count as there. If a hauler finds no way to a building, all of them leave it alone for ten seconds. One that can't get back to its Depot either is shut in, and somebody else takes its place. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies are lost until crates exist.
 
 ### Lines between Depots
 
@@ -193,7 +193,11 @@ Roads lie on the Build grid. One cell of road has two files, one for each direct
 - **You decide:** where the good road ends. A Paved road to the front brings your Ammo in two minutes. It also brings their army to your Granary in two minutes. You can tear up a piece of your own road at any time, and people do, at midnight, swearing.
 - **Goes wrong:** Rail-bed through the middle of a Town. It cuts the Town in two, and everyone who lives on the left works on the right.
 
-Clankers can't leave the road at all. They pay for each piece, Dirt too, and it is there at once. Elarans walk anywhere and dig Dirt for free. The other Factions say in their own entry what they do.
+You draw a road by dragging, pay for all of it at once, and Workers lay it cell by cell. It goes up and down only on Ramps. Rail-bed that would shut in a Unit, whoever's it is, can be walked over until it has left. Workers can tear up any road you see, yours or not, and nothing comes back.
+
+**Clankers** are slow off the road, and carry Goods from one building to another only where a road joins the two. They pay for each piece, Dirt too, and it is there at once. What a Robot gathers it may bring to its own station over open ground, and fighters walk anywhere, slowly. (They were meant never to leave the road. But then the first Workers can't get from the HQ to the trees, and no army reaches an enemy who has no road.) **Elarans** walk anywhere and dig Dirt for free. The other Factions say in their own entry what they do.
+
+*Not in yet:* that Rail-bed needs space to turn, wear on busy roads, and mud.
 
 ### Junctions and jams
 
@@ -214,8 +218,9 @@ A Cart never enters a crossing unless there is a free place behind it. So a ring
 This is the most important screen in the mode. If the player can't see why something is stuck, hauling is only punishment.
 
 - **You see:** one small sign on any building that stands still, and never more than one: the *first* reason. Click it, and it tells the whole story as a chain, with the camera ready to jump: *Toolmaker: no Planks. Planks: 12 in the Sawmill, nobody to carry them. East Depot: 2 haulers, both on a long walk to the Farm.*
-- **You decide:** at the end of the chain are one or two buttons that would help, such as *add a hauler* or *show the crossing*. They do nothing clever. They save you the search.
-- **Goes wrong:** ten signs at once. Hold one key for the **flow view**: houses go grey, Goods become coloured dots on the roads, and the ten signs become one red crossing. It is nearly always one crossing.
+- **You decide:** at the end of the chain are one or two buttons that would help, such as *add a hauler* or *show the crossing*. They do nothing clever. They save you the search. A missing road has no button: where it goes is yours to choose.
+- **How it works:** amber means somebody has to do something. Grey means you wanted it so, or it will pass. Something that is already on its way gets no sign. Two buildings that wait for each other say so. A chain never names what your Team can't see.
+- **Goes wrong:** ten signs at once. The alarm list counts them by cause. Hold one key for the **flow view**: houses go grey, Goods become coloured dots on the roads, and the ten signs become one red crossing. It is nearly always one crossing.
 
 The Bots use the same chain to find their own mistakes. If a Bot has a jam, it really has a jam.
 

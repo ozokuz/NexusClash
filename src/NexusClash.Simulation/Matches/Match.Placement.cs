@@ -21,7 +21,7 @@ public sealed partial class Match
     /// Whether <paramref name="side"/> could place <paramref name="definition"/> at
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
     /// anything. Checks in order: the Side's Faction, building limit, the grid and the Map outline, Ramps and level
-    /// ground, sight, Units, buildings and Deposits the Side sees or remembers, the Map's static
+    /// ground, sight, Units, buildings, Rail-bed and Deposits the Side sees or remembers, the Map's static
     /// obstacles, stakes and Claims, room for the Units that step off, then Goods where a site is paid for at once. Buildings may stand flush: only
     /// overlapping cells block. The Team's Idle Units on the footprint or its clearance ring don't
     /// block (#54): they are <see cref="PlacementCheck.UnitsToMove"/>, refused as blocking only when
@@ -161,6 +161,11 @@ public sealed partial class Match
             || OverlapsRememberedBuilding(side, position, halfX, halfZ))
         {
             return PlacementRejection.BlockedByBuilding;
+        }
+
+        if (OverlapsRailBed(position, halfX, halfZ))
+        {
+            return PlacementRejection.OnRailBed;
         }
 
         PlacementRejection onDeposit = CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id));

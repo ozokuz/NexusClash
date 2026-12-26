@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Reasons;
 
 namespace NexusClash.Simulation.Views;
 
@@ -86,8 +87,16 @@ public static partial class Observer
             NeighbourhoodOf(match, building))
         {
             TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null } trays ? trays.Size : null,
+            Haulers = HaulersOf(match, building.Id),
+            Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
+            HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
+            Standstill = StandstillOf(match, building, ownGoods),
         };
     }
+
+    /// <summary>The Orders that would help are for who may give them.</summary>
+    private static Standstill? StandstillOf(Match match, BuildingState building, bool isOwn) =>
+        match.ShownReasonOf(building) is Standstill why ? (isOwn ? why : why with { Helps = [] }) : null;
 
     /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits.</summary>
     private static ValueList<StoreView> StoresOf(Match match, BuildingState building, bool team)
@@ -102,10 +111,21 @@ public static partial class Observer
         {
             if (store != null)
             {
-                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0));
+                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0) { Coming = team ? stores.ComingTo(store) : [] });
             }
         }
 
         return [.. views];
+    }
+
+    private static HaulersView? HaulersOf(Match match, EntityId building)
+    {
+        if (match.Stores?.At(building) is not { Depot: not null } depot)
+        {
+            return null;
+        }
+
+        List<EntityId> haulers = match.Stores.HaulersOf(building);
+        return new HaulersView(depot.Haulers, haulers.Count, haulers.FindAll(hauler => match.Stores.HaulOf(hauler) != null).Count);
     }
 }

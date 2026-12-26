@@ -94,11 +94,12 @@ public sealed partial class LocalStores
         Change(At(haul.To)!, At(haul.To)![haul.ToRole]!, good, coming: -haul.Amount);
     }
 
-    /// <summary><paramref name="unit"/> has another Order: it lets go of its load and its Carry Order.</summary>
+    /// <summary><paramref name="unit"/> has another Order: it lets go of its load and its Carry Order, and hauls for no Depot any more.</summary>
     internal void Release(EntityId unit)
     {
         Cancel(unit);
         _asks.Remove(unit);
+        _haulers.Remove(unit);
     }
 
     private void CancelHaulsAt(EntityId building)

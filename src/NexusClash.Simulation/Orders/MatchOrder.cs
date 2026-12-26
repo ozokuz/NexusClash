@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Orders;
 
@@ -15,7 +16,7 @@ namespace NexusClash.Simulation.Orders;
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
 /// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a NameGood, a Carry or a DebugAddGoods order is about, the card a ChooseBuilding order is for, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding, SetStake or MoveBuilding order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, the building a Carry order fetches from, the size of trays, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
+/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, the building a Carry order fetches from, the size of trays, where a road ends and its kind, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -40,6 +41,10 @@ public sealed record MatchOrder(
     private const int ChoiceShift = 8;
     private const int HolderShift = 8;
 
+    /// <summary>Bits for one coordinate of a cell: no Map is 4096 cells wide.</summary>
+    private const int RoadCellBits = 12;
+    private const int RoadCellMask = (1 << RoadCellBits) - 1;
+
     /// <summary>The price an Order of a kind that <see cref="MatchOrderKinds.HasPrice"/> names; 0 for any other.</summary>
     public Credits Price { get; init; }
 
@@ -48,6 +53,15 @@ public sealed record MatchOrder(
 
     /// <summary>True for an order that joins its Units' Order queues.</summary>
     public bool IsQueued => (Value & QueuedFlag) != 0;
+
+    /// <summary>The cell where the road of a PlaceRoad or TearUpRoad order ends; it starts at its <see cref="Placement"/>.</summary>
+    public (int X, int Z) RoadEnd => (Value & RoadCellMask, (Value >> RoadCellBits) & RoadCellMask);
+
+    /// <summary>True when that road goes along X first and then along Z; else the other way round.</summary>
+    public bool RoadGoesAlongXFirst => ((Value >> (2 * RoadCellBits)) & 1) != 0;
+
+    /// <summary>The kind of road a PlaceRoad order lays.</summary>
+    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 3);
 
     /// <summary>The slot of the ability a CastAbility order uses.</summary>
     public AbilitySlot Slot => (AbilitySlot)(Value & ((1 << ChoiceShift) - 1));
@@ -277,6 +291,28 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="side"/>'s <paramref name="building"/> keeps trays of <paramref name="size"/>.</summary>
     public static MatchOrder SetTraySize(SideId side, EntityId building, TraySize size) => ForBuilding(MatchOrderKind.SetTraySize, side, building, (int)size);
+
+    /// <summary><paramref name="count"/> Workers haul for <paramref name="side"/>'s HQ or Depot <paramref name="depot"/>.</summary>
+    public static MatchOrder SetHaulers(SideId side, EntityId depot, int count) => ForBuilding(MatchOrderKind.SetHaulers, side, depot, count);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> gets First call, or loses it.</summary>
+    public static MatchOrder SetFirstCall(SideId side, EntityId building, bool has) => ForBuilding(MatchOrderKind.SetFirstCall, side, building, has ? 1 : 0);
+
+    /// <summary><paramref name="side"/> draws a road of <paramref name="kind"/> from one cell to another, with one turn; <paramref name="units"/> go and lay it, if any.</summary>
+    public static MatchOrder PlaceRoad(SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst = true, IReadOnlyList<EntityId>? units = null) =>
+        ForRoad(MatchOrderKind.PlaceRoad, side, kind, from, to, alongXFirst, units);
+
+    /// <summary><paramref name="side"/> tears up the roads from one cell to another and takes back what it planned there; <paramref name="units"/> go and do it, if any.</summary>
+    public static MatchOrder TearUpRoad(SideId side, (int X, int Z) from, (int X, int Z) to, bool alongXFirst = true, IReadOnlyList<EntityId>? units = null) =>
+        ForRoad(MatchOrderKind.TearUpRoad, side, RoadKind.None, from, to, alongXFirst, units);
+
+    /// <summary><paramref name="units"/> lay and tear up what is planned near cell <paramref name="near"/>.</summary>
+    public static MatchOrder WorkOnRoads(SideId side, IReadOnlyList<EntityId> units, (int X, int Z) near) =>
+        new(MatchOrderKind.WorkOnRoads, side, units, Placement: new BuildPlacement(near.X, near.Z));
+
+    private static MatchOrder ForRoad(MatchOrderKind order, SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst, IReadOnlyList<EntityId>? units) =>
+        new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:
+            (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

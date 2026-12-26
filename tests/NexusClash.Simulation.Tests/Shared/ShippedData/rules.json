@@ -1809,7 +1809,28 @@
         "TurretBatch": 4,
         "HqRoom": 300,
         "DepotReach": 12,
-        "HandLoad": 4
+        "HandLoad": 4,
+        "MaxHaulers": 6,
+        "HqHaulers": 2,
+        "DepotHaulers": 2,
+        "HaulerLookSeconds": 0.5,
+        "LowTrayShare": 0.5,
+        "UnreachableSeconds": 10
+      },
+      "Roads": {
+        "Dirt": { "DigSeconds": 1, "FootSpeed": 1.25 },
+        "Paved": {
+          "Prices": [{ "Goods": { "stone": 1 } }, { "Goods": { "bricks": 1 } }],
+          "DigSeconds": 2,
+          "FootSpeed": 1.5,
+          "CartSpeed": 1.5
+        },
+        "RailBed": { "Prices": [{ "Goods": { "steel": 1, "planks": 1 }, "Cells": 4 }], "DigSeconds": 3, "CartSpeed": 3 },
+        "Crossing": { "Goods": { "planks": 1 } },
+        "TearUpSeconds": 1,
+        "DoorReach": 1.5,
+        "WorkReach": 15,
+        "RailBatchSeconds": 5
       },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,

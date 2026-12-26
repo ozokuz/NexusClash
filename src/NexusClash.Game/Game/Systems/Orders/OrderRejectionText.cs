@@ -58,7 +58,8 @@ public static class OrderRejectionText
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger
-                    or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding or MatchOrderKind.SetTraySize => BuildingGone,
+                    or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding or MatchOrderKind.SetTraySize
+                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -221,7 +222,15 @@ public static class OrderRejectionText
             OrderRejection.TakesNoGoods => "Goods can't be brought there",
             OrderRejection.NoRoomForGoods => "It has all it needs",
             OrderRejection.NoRoomForCargo => "Nowhere has room for what they carry",
+            OrderRejection.NoRoad => "No road joins the two buildings",
+            OrderRejection.NoRoomForRoad => "No room for a road there",
+            OrderRejection.RoadOutOfSight => "In fog of war",
+            OrderRejection.RoadIsThere => "There is a road already",
+            OrderRejection.RailShutsIn => "Would shut a building or a Deposit in: leave a gap, or draw a road across",
+            OrderRejection.NoRoadThere => "No road to tear up there",
+            OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
+            OrderRejection.NotADepot => "Only an HQ or a Depot has haulers",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 
@@ -240,7 +249,8 @@ public static class OrderRejectionText
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
             or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger
-            or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding or MatchOrderKind.SetTraySize => "Cannot control an enemy building",
+            or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding or MatchOrderKind.SetTraySize
+            or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

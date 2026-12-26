@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
 using NexusClash.Simulation.Matches;
 using DotRecast.Core;
 using DotRecast.Core.Numerics;
@@ -16,7 +18,8 @@ namespace NexusClash.Simulation.Navigation;
 /// <see cref="IPathfinder"/> on a tiled DotRecast navmesh built from a Map's
 /// <see cref="WalkableGround"/>, with footprints as unwalkable convex volumes.
 ///
-/// Determinism: tiles are voxelised one at a time, convex volumes go in entity-id order, and after
+/// Determinism: a tile follows from the geometry and its place alone, whichever thread voxelises
+/// it, convex volumes go in entity-id order, and after
 /// any change the Detour navmesh is put together afresh from every tile's data in row-major order.
 /// So the navmesh (down to its polygon references and link order, which A* ties depend on) is the
 /// same whether it came from a series of changes or from one <see cref="Restore"/>. Only the tiles
@@ -64,9 +67,6 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private readonly int[] _faces;
     private readonly RcSampleInputGeomProvider _geometry;
     private readonly RcConfig _config;
-
-    /// <summary>Recast's timers, one set for every tile: left to itself Recast makes a new set per tile, which takes a quarter of the time a tile does.</summary>
-    private readonly RcContext _context = new();
     private readonly RcVec3f _boundsMin;
     private readonly RcVec3f _boundsMax;
     private readonly int _tilesX;
@@ -353,14 +353,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     {
         SyncConvexVolumes();
         _lastRebuiltTiles.Clear();
-        for (int z = 0; z < _tilesZ; z++)
-        {
-            for (int x = 0; x < _tilesX; x++)
-            {
-                BuildTile(x, z);
-            }
-        }
-
+        BuildTiles([.. Enumerable.Range(0, _tiles.Length)]);
         AssembleNavMesh();
     }
 
@@ -387,12 +380,30 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         }
     }
 
-    private void BuildTile(int tileX, int tileZ)
+    /// <summary>
+    /// Builds the tiles numbered <paramref name="indices"/>, side by side on several threads. A tile follows from the geometry, which nobody changes
+    /// meanwhile, and its own place, so it is the same whichever thread builds it and whenever.
+    /// </summary>
+    private void BuildTiles(int[] indices)
     {
-        _lastRebuiltTiles.Add(new NavTile(tileX, tileZ));
-        RcHeightfield solid = RcVoxelizations.BuildSolidHeightfield(_context, _geometry, new RcBuilderConfig(_config, _boundsMin, _boundsMax, tileX, tileZ));
-        RcBuilderResult result = new RcBuilder().Build(_context, tileX, tileZ, _geometry, _config, solid, keepInterResults: false);
-        _tiles[tileZ * _tilesX + tileX] = CreateTileData(result, tileX, tileZ);
+        foreach (int index in indices)
+        {
+            _lastRebuiltTiles.Add(new NavTile(index % _tilesX, index / _tilesX));
+        }
+
+        // The context holds Recast's timers. Left to itself Recast makes new ones for every tile, which takes a quarter of the time a tile does.
+        Parallel.ForEach(indices, () => new RcContext(), (index, _, context) =>
+        {
+            _tiles[index] = BuildTile(context, index % _tilesX, index / _tilesX);
+            return context;
+        }, _ => { });
+    }
+
+    private DtMeshData? BuildTile(RcContext context, int tileX, int tileZ)
+    {
+        RcHeightfield solid = RcVoxelizations.BuildSolidHeightfield(context, _geometry, new RcBuilderConfig(_config, _boundsMin, _boundsMax, tileX, tileZ));
+        RcBuilderResult result = new RcBuilder().Build(context, tileX, tileZ, _geometry, _config, solid, keepInterResults: false);
+        return CreateTileData(result, tileX, tileZ);
     }
 
     private DtMeshData? CreateTileData(RcBuilderResult result, int tileX, int tileZ)

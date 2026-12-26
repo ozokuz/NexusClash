@@ -283,6 +283,7 @@ public static class PlacementRejectionText
         PlacementRejection.DepositNotCovered => "Cover the whole Deposit",
         PlacementRejection.BlockedByObstacle => "Blocked by terrain",
         PlacementRejection.UnbuildableGround => "Unbuildable ground",
+        PlacementRejection.OnRailBed => "Rail-bed lies there: tear it up first",
         PlacementRejection.NeedsStake => "Needs your stake here first",
         PlacementRejection.NoClaimFree => "No Claim free: raise a Charter at your HQ",
         PlacementRejection.Staked => "Already staked",

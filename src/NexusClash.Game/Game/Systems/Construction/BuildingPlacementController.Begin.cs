@@ -40,6 +40,12 @@ public sealed partial class BuildingPlacementController
 
     public void BeginPlacement(DefinitionId type)
     {
+        if (RoadTools.IsTool(type))
+        {
+            BeginRoad(type);
+            return;
+        }
+
         MatchController? match = ActiveMatch;
         MatchConfig? config = match?.Config;
         if ((config?.Buildings ?? BuildingCatalog.Default).Find(type) is not { Buildable: true } definition)
@@ -71,6 +77,7 @@ public sealed partial class BuildingPlacementController
     private void StartPreview(MatchController? match, BuildingDefinition definition, BuildRotation rotation, EntityId? moving)
     {
         ClearPreviewObject();
+        PutRoadToolDown();
 
         _activeBuildingType = definition.DefinitionId;
         _previewState = PlacementPreviewState.Valid;

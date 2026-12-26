@@ -252,8 +252,32 @@ _Avoid_: Nectar, food, wax
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once. In Long Combined there is none: each Good lies in an **In-tray**, an **Out-tray** or a **Depot**, and the numbers at the top of the screen add these up.
 
 **Depot**:
-A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands near one belongs to it: what it does that costs Goods, such as **Retraining**, is paid from there.
+A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there.
 _Avoid_: Warehouse (that adds room to a Stockpile), storage, storehouse
+
+**Depot circle**:
+The ground a **Depot** or an **HQ** serves. A building stands in the circle of the nearest one that reaches it, and in no other. A building in none has a grey hook over its door, and nobody hauls for it.
+_Avoid_: Range, radius, district, zone
+
+**Hauler**:
+A **Worker** without an **Order** who carries **Goods** between a **Depot** and the buildings in its **Depot circle** by itself. A Side sets how many each Depot may have. The Depot takes them from the Workers who stand idle in its circle, and any Order takes them away again.
+_Avoid_: Porter, carrier (that is whoever has a **Haul**), logistics worker
+
+**First call**:
+The flag on the one building of a Side that **Haulers** fill before any other, in a **Match mode** without a **Stockpile**.
+_Avoid_: Priority, favourite
+
+**Reason**:
+Why a building stands still, told as a chain in a **Match mode** without a **Stockpile**: each step names what is behind the one before it, and the last one is the **Cause**. A sign over the building shows the first step.
+_Avoid_: Status, error, block, warning
+
+**Cause**:
+The last step of the chain of **Reasons**: where something can be done. Many buildings may stand still for one Cause.
+_Avoid_: Root cause, bottleneck
+
+**Alarm**:
+A **Cause** that stops buildings of a Side until somebody does something about it. The list on the side shows at most five, the one that stops the most buildings first.
+_Avoid_: Alert (that is an attack on an **HQ**), notification
 
 **In-tray**:
 The small store a building works from, in a **Match mode** without a **Stockpile**. It takes only what the building uses: the inputs of its recipe, the cost of the **Units** it is about to make, or a **Turret**'s **Goods** to fire.
@@ -1025,6 +1049,26 @@ _Avoid_: Blocker, doodad
 **Build grid**:
 The square grid on the **Map** that buildings, **Deposits**, and roads snap to. Buildings may stand flush; a one-cell gap between them is a passage for **Units**.
 _Avoid_: Placement grid, tile grid
+
+**Road**:
+Cells of the **Build grid** that are laid for traffic: a **Dirt road**, a **Paved road** or **Rail-bed**. Only some **Match modes** have them. A Road belongs to the ground and not to a **Side**: anyone may use it and anyone's **Workers** may tear it up.
+_Avoid_: Path (that is the way a **Unit** takes), street, track
+
+**Dirt road**:
+The **Road** that costs only the digging, except for a **Faction** that pays for every Road. Everyone walks a little faster on it.
+_Avoid_: Trail, path
+
+**Paved road**:
+A **Road** of Stone or Bricks. Everyone walks faster on it than on a **Dirt road**.
+_Avoid_: Highway, stone road
+
+**Rail-bed**:
+The **Road** for Carts alone. Nobody can walk across it or build on it, so it needs **Crossings**, and it may not cut off the last way to a building or a **Deposit**.
+_Avoid_: Railway, rails, track
+
+**Crossing**:
+A cell where a **Dirt road** or a **Paved road** leads straight over **Rail-bed**. The only place to walk across it.
+_Avoid_: Junction (where **Roads** meet), level crossing
 
 **Minimap**:
 A top-down view of the map that shares the player's **Fog of war** and shows the area covered by the gameplay camera. It is turned so that its top is roughly the player's **Start heading**, and it stays that way for the whole match. A **Spectator**'s Minimap is not turned.

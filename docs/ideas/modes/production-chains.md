@@ -72,6 +72,7 @@ Two buildings want the last Coal. Somebody must decide, and the default is unfai
 - **You see:** a small flag on the building that has first call.
 - **You decide:** which **one** building of your Side gets every Good first. There is only one flag.
 - **Goes wrong:** you put the flag on the Steelworks in Calm and forget it. In the Storm it eats the Coal that was going to keep people warm.
+- **As built:** in Long Combined, for haulers only, and a Construction site can have it too. It then stays on the building that is finished there. It counts in the circle where the building stands; Depots elsewhere don't send anything for it.
 - **In Short Economy:** the same flag. It also decides what is bought first when you have no Credits left and go into Debt.
 
 ## Short Economy and Long side by side

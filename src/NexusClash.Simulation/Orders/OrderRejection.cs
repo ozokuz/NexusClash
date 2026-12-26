@@ -446,4 +446,35 @@ public enum OrderRejection : ushort
 
     /// <summary>The building has no trays to make bigger or smaller.</summary>
     HasNoTrays = 405,
+
+    // Haulers.
+
+    /// <summary>The building is no HQ or finished Depot, so nobody hauls for it.</summary>
+    NotADepot = 410,
+
+    // Roads.
+
+    /// <summary>The Faction carries on roads only, and no road joins the two buildings.</summary>
+    NoRoad = 420,
+
+    /// <summary>Nothing can be laid on any cell the road goes over.</summary>
+    NoRoomForRoad = 421,
+
+    /// <summary>The Side doesn't see the ground, or was never there.</summary>
+    RoadOutOfSight = 422,
+
+    /// <summary>The same or a better road lies there or is planned.</summary>
+    RoadIsThere = 423,
+
+    /// <summary>Nobody could get to a building or a Deposit any more: nothing crosses Rail-bed.</summary>
+    RailShutsIn = 424,
+
+    /// <summary>There is no road to tear up, or it is out of sight.</summary>
+    NoRoadThere = 425,
+
+    /// <summary>No road is planned that a Worker could work on.</summary>
+    NoRoadWork = 426,
+
+    /// <summary>A building can't be placed on Rail-bed.</summary>
+    OnRailBed = 427,
 }

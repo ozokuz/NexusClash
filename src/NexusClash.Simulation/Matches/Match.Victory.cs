@@ -137,6 +137,7 @@ public sealed partial class Match
         foreach (SideId side in group)
         {
             DropStakesOf(side);
+            _roads?.DropPlansOf(side);
             DropContractOf(side);
             CloseDeskOf(side);
             LeaveAuctionHouse(side);

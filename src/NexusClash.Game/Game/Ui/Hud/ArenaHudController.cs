@@ -109,6 +109,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForDeals();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
+        MakeRoomForAlarms();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -208,6 +209,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _theftNotice.Bind(match);
         BindBuyouts(match);
         BindHints(match);
+        BindReasons(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -439,7 +441,11 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         if (_placementHint != null)
         {
-            if (isPlacing)
+            if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config?.Roads)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+            }
+            else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
                     config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
@@ -459,6 +465,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         BindBuyouts(null);
         BindHints(null);
+        BindReasons(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;

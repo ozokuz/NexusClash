@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Profiling;
 /// </summary>
 public sealed class SimulationProfiler : ISimulationProfiler
 {
-    private const int SectionCount = (int)SimulationProfileSection.Observe + 1;
+    private const int SectionCount = (int)SimulationProfileSection.Hauling + 1;
 
     private readonly List<long> _tickDurations;
     private readonly List<long> _tickAllocations;

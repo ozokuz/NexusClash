@@ -20,6 +20,8 @@ public static class UiStyles
     public const string HudSmallButton = "HudSmallButton";
     public const string HudSmallAmberButton = "HudSmallAmberButton";
     public const string HudSmallPausedButton = "HudSmallPausedButton";
+    public const string SmallMutedLabel = "SmallMutedLabel";
+    public const string SmallBoldAmberLabel = "SmallBoldAmberLabel";
     public const string BuildCardButton = "BuildCardButton";
     public const string BuildCardActiveButton = "BuildCardActiveButton";
     public const string BuildCardUnaffordableButton = "BuildCardUnaffordableButton";

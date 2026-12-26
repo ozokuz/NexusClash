@@ -46,4 +46,7 @@ public enum PlacementRejection
 
     /// <summary>A Scheme keeps anybody from working on that stake or Construction site.</summary>
     PlaceHeld = 22,
+
+    /// <summary>Rail-bed lies there. The number is that of <see cref="Orders.OrderRejection.OnRailBed"/>.</summary>
+    OnRailBed = 427,
 }

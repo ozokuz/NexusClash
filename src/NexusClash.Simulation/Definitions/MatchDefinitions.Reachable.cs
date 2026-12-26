@@ -43,6 +43,15 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(reach.Goods, chosen.OpeningGoods);
+        if (chosen.Roads is RoadsRecord roads)
+        {
+            RoadPriceRecord[] prices = [.. roads.Dirt.Prices, .. roads.Paved.Prices, .. roads.RailBed.Prices, roads.Crossing];
+            foreach (RoadPriceRecord price in prices)
+            {
+                AddGoods(reach.Goods, price.Goods);
+            }
+        }
+
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
@@ -57,6 +66,7 @@ public sealed partial class MatchDefinitions
         foreach (DefinitionId id in played)
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
+            AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
         }
@@ -93,6 +103,7 @@ public sealed partial class MatchDefinitions
     {
         Buildings = [],
         OpeningGoods = [],
+        Roads = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

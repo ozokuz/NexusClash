@@ -21,6 +21,9 @@ public sealed record MatchModeRecord
     /// <summary>How big trays and Depots are; null in a mode where each Side has a Stockpile.</summary>
     public LocalStoresRecord? Stores { get; init; }
 
+    /// <summary>The roads one can build; null in a mode without any.</summary>
+    public RoadsRecord? Roads { get; init; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 

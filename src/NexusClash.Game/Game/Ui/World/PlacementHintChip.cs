@@ -20,6 +20,7 @@ public sealed partial class PlacementHintChip : Node
     public const string ScenePath = "res://Game/Ui/World/placement_hint_chip.tscn";
     public const float TopOffset = 70f;
     public const string ReadyText = "Left-click to place";
+    public const string DrawText = "Drag to draw";
     public const string StakeText = "Left-click to set a stake";
     public const string MoveText = "Left-click to fold it up and open it there";
 
@@ -29,6 +30,8 @@ public sealed partial class PlacementHintChip : Node
     [Export] private Label _actionLabel = null!;
     [Export] private Control _line = null!;
     [Export] private Control _keys = null!;
+    [Export] private Label _firstKeyLabel = null!;
+    [Export] private Label _firstKeyMeaningLabel = null!;
     [Export] private Label _detailLabel = null!;
     private string _buildingName = string.Empty;
     private string _missingGoods = string.Empty;
@@ -63,6 +66,7 @@ public sealed partial class PlacementHintChip : Node
 
         UiKit.SetText(_buildingNameLabel, _buildingName);
 
+        ShowFirstKey("Shift", "keep placing");
         bool waiting = _missingGoods.Length > 0;
         UiKit.SetText(_placingPrefixLabel, isMove ? "Moving" : "Placing");
         UiKit.SetText(_actionLabel, isMove ? MoveText : setsStake ? StakeText : waiting ? $"waiting for {_missingGoods}" : ReadyText);
@@ -76,6 +80,26 @@ public sealed partial class PlacementHintChip : Node
         {
             _panel.Visible = true;
         }
+    }
+
+    /// <summary>Shows the road tool in hand and, as <paramref name="road"/>, what letting go would lay.</summary>
+    public void ShowRoad(string tool, string missing, string road)
+    {
+        _buildingName = tool;
+        _missingGoods = missing;
+        UiKit.SetText(_buildingNameLabel, tool);
+        ShowFirstKey("R", "turn at the other corner");
+        UiKit.SetText(_actionLabel, missing.Length > 0 ? $"needs {missing} more" : DrawText);
+        UiKit.SetText(_detailLabel, road);
+        _detailLabel.Visible = road.Length > 0;
+        _actionLabel.ThemeTypeVariation = (missing.Length > 0 ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
+        _panel.Visible = true;
+    }
+
+    private void ShowFirstKey(string key, string meaning)
+    {
+        UiKit.SetText(_firstKeyLabel, key);
+        UiKit.SetText(_firstKeyMeaningLabel, meaning);
     }
 
     /// <summary>Makes it as wide as it needs to be, up to <paramref name="width"/>: the second line wraps, and the keys go when even the first line is too long.</summary>

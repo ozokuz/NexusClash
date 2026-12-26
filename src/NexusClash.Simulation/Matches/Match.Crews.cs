@@ -64,7 +64,7 @@ public sealed partial class Match
     }
 
     /// <summary>What a <paramref name="unit"/> does in the crew of <paramref name="building"/>; null when it can't join.</summary>
-    private CrewMemberRecord? CrewMemberOf(BuildingState building, DefinitionId unit) => CrewOf(building) == null
+    internal CrewMemberRecord? CrewMemberOf(BuildingState building, DefinitionId unit) => CrewOf(building) == null
         ? null
         : Definitions.CrewMemberOf(FactionOf(building.Side), Definitions.GetBuilding(building.Definition), unit);
 

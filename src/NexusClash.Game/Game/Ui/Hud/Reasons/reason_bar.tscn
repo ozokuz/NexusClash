@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Reasons/ReasonBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Reasons/reason_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="3"]
+
+[node name="ReasonBar" type="VBoxContainer" node_paths=PackedStringArray("_rowsRoot", "_helpsRoot", "_helpButtons")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_rowsRoot = NodePath("Rows")
+_rowScene = ExtResource("2")
+_helpsRoot = NodePath("Helps")
+_helpButtons = [NodePath("Helps/First"), NodePath("Helps/Second")]
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SectionCaptionLabel"
+text = "WHY IT STANDS STILL"
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Helps" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="First" parent="Helps" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="Helps/First/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="Second" parent="Helps" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Helps/Second/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+
+[connection signal="pressed" from="Helps/First" to="." method="OnHelpPressed" binds= [0]]
+[connection signal="pressed" from="Helps/Second" to="." method="OnHelpPressed" binds= [1]]
+
+[editable path="Helps/First"]
+[editable path="Helps/Second"]

@@ -46,6 +46,8 @@ public sealed partial class SelectionPanelView
                 _recipeList.Clear();
                 _paidArrivalBar.Clear();
                 _storeBar.Clear();
+                _haulingBar.Clear();
+                _reasonBar.Clear();
                 Hide();
                 return;
             }
@@ -79,6 +81,8 @@ public sealed partial class SelectionPanelView
             _landBar.Refresh(building, _match);
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _storeBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _haulingBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
+            _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
                 _side != null && _match != null && !building.IsRemembered && building.Side == _match.ControlledSide,
@@ -96,6 +100,8 @@ public sealed partial class SelectionPanelView
         _recipeList.Clear();
         _paidArrivalBar.Clear();
         _storeBar.Clear();
+        _haulingBar.Clear();
+        _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
         {

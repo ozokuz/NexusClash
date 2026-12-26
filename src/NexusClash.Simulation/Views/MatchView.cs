@@ -65,6 +65,9 @@ public sealed record MatchView(
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 
+    /// <summary>The roads the viewer's Team has seen, and what it has planned; null in a Match mode without roads.</summary>
+    public RoadsView? Roads { get; init; }
+
     /// <summary>
     /// What the viewer's Side trades over the fence, is offered or could offer; a Spectator gets every trade offered or running. Nobody else is
     /// told of one, not even an ally.

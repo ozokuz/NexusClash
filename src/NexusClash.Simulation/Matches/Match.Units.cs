@@ -144,7 +144,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -178,6 +178,10 @@ public sealed partial class Match
             }
 
             TickBuildingsOf(side, matchEnded);
+            if (!matchEnded)
+            {
+                TickHaulers(side);
+            }
         }
 
         foreach (EntityId id in UnitIdsOf(SideId.Neutral))
@@ -269,6 +273,7 @@ public sealed partial class Match
         if (unit.CanWork)
         {
             TickStakeErrand(unit);
+            TickRoadWork(unit);
             TickRace(unit);
         }
 
@@ -374,6 +379,7 @@ public sealed partial class Match
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         TickDeposits();
+        TickRoads();
         ApplyBuildingRemovals();
         TickOaths();
     }
@@ -410,6 +416,7 @@ public sealed partial class Match
             NoteLost(unit.Side);
             LeaveWreckOf(unit);
             DropCarried(unit);
+            _roads?.EndJob(unit.Id);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 
@@ -460,7 +467,7 @@ public sealed partial class Match
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || unit.IsWorking || HasCurrentOrder(unit) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
         {
             return false;
         }
@@ -475,7 +482,7 @@ public sealed partial class Match
 
     /// <summary>
     /// True while Unit <paramref name="unit"/> is still carrying out an Order: moving, working, or
-    /// fighting one. A charge an Idle Unit started by itself is not one, so a queued Order replaces it.
+    /// fighting one. A charge an Idle Unit started by itself is not one, and neither is hauling, so a queued Order replaces it.
     /// </summary>
     private bool HasCurrentOrder(UnitState unit)
     {
@@ -484,10 +491,12 @@ public sealed partial class Match
             && (unit.Mover.IsMoving
                 || unit.IsWorking
                 || HasStakeErrand(unit.Id)
+                || HasRoadJob(unit.Id)
                 || IsRacing(unit.Id)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }
-                || unit.Weapon is { Order: not CombatOrder.Idle });
+                || unit.Weapon is { Order: not CombatOrder.Idle })
+            && !IsHauler(unit.Id);
     }
 
     private List<EntityId> UnitIdsOf(SideId side)

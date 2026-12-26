@@ -157,7 +157,7 @@ public sealed partial class BuildBarView : Node
     }
 
     /// <summary>Gives each building of <paramref name="roster"/> its card, in the order of its page in <paramref name="menuOf"/>, and fits the panel to them.</summary>
-    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf)
+    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf, RoadsDefinition? roads = null)
     {
         if (ReferenceEquals(_shownBuildings, buildings) && _shownRoster.SequenceEqual(roster))
         {
@@ -181,7 +181,15 @@ public sealed partial class BuildBarView : Node
             button.Name = $"BuildBtn_{id}";
             _cardRow.AddChild(button);
             BuildCard card = button.GetNode<BuildCard>("%CardLogic");
-            card.Bind(buildings.Find(id)!, _menu, () => _availableProvider());
+            if (RoadTools.IsTool(id))
+            {
+                card.Bind(id, RoadTools.ShownAs(id, roads), _menu, () => _availableProvider());
+            }
+            else
+            {
+                card.Bind(buildings.Find(id)!, _menu, () => _availableProvider());
+            }
+
             card.Picked += OnCardPicked;
             _authoredCardWidth = button.CustomMinimumSize.X;
             _cards.Add(card);
@@ -261,7 +269,7 @@ public sealed partial class BuildBarView : Node
     {
         if (config != null)
         {
-            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side));
+            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side), config.Roads);
         }
         else if (_shownBuildings == null)
         {
@@ -272,6 +280,12 @@ public sealed partial class BuildBarView : Node
         for (int i = 0; i < _cards.Count; i++)
         {
             BuildCard card = _cards[i];
+            if (RoadTools.IsTool(card.Type))
+            {
+                RefreshRoadTool(card, match, side, available, activeType);
+                continue;
+            }
+
             GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
             int credits = config?.GetBuildingCredits(card.Type) ?? 0;
             bool affordable = config == null || !available.HasValue
@@ -309,6 +323,11 @@ public sealed partial class BuildBarView : Node
         var match = MatchController.FindFor(context);
         MatchConfig? config = match != null ? match.Config : null;
         BuildingCatalog buildings = config?.Buildings ?? BuildingCatalog.Default;
+        if (RoadTools.IsTool(type))
+        {
+            return RoadTooltip(type, available, match);
+        }
+
         TooltipContent content = new()
         {
             Title = buildings.GetDisplayName(type),
