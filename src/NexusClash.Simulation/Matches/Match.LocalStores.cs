@@ -363,14 +363,11 @@ public sealed partial class Match
             }
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            foreach (GoodAmount carried in CargoOf(unit))
             {
-                foreach (GoodAmount carried in CargoOf(unit))
-                {
-                    found[stores.IndexOf(carried.Good)] += carried.Amount;
-                }
+                found[stores.IndexOf(carried.Good)] += carried.Amount;
             }
         }
 

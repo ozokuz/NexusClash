@@ -78,7 +78,7 @@ public static class WeatherText
     public static string Passed(StormPassed passed)
     {
         ArgumentNullException.ThrowIfNull(passed);
-        return passed.Caught == 0 ? "The Storm is over. Nobody was left outside" : $"The Storm is over. It caught {passed.Caught} of your people outside";
+        return !passed.CouldHarm ? "The Storm is over. It harmed nobody, so no Tier counts it" : passed.Caught == 0 ? "The Storm is over. Nobody was left outside" : $"The Storm is over. It caught {passed.Caught} of your people outside";
     }
 
     /// <summary>What everybody is told when people were driven out of a Shelter.</summary>

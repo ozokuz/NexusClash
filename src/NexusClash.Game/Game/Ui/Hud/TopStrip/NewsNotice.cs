@@ -16,9 +16,9 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, what everybody learns, and everybody who drove people out of a
-/// Shelter. Authored in tier_notice.tscn. A click takes the camera there; the newest news replaces the one before.
+/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before.
 /// </summary>
-public sealed partial class TierNotice : Node
+public sealed partial class NewsNotice : Node
 {
     public const float DurationSeconds = 10f;
 
@@ -109,7 +109,7 @@ public sealed partial class TierNotice : Node
 
         if (news is not StormPassed)
         {
-            NexusClashAudio.PlayCue(this, news is TierUpgradeBegan or TierReached && !IsMine(side) ? AudioCue.RivalTier : news is TierReached ? AudioCue.TierGrown : news is TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
+            NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
 
         // Of a rival's news only that it happened is known.
@@ -122,6 +122,14 @@ public sealed partial class TierNotice : Node
         _button.OffsetRight = half;
         _button.Visible = true;
     }
+
+    private static AudioCue CueOf(TickEvent news, bool isMine) => news switch
+    {
+        TierUpgradeBegan or TierReached when !isMine => AudioCue.RivalTier,
+        TierReached => AudioCue.TierGrown,
+        TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
+        _ => AudioCue.Bell,
+    };
 
     private bool IsMine(SideId side) => _match!.Controls(side);
 

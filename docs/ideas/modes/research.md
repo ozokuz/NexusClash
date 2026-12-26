@@ -346,7 +346,7 @@ Everybody leaves together, and everybody arrives together or not at all.
 - **Tier:** II
 - **Needs:** Waystations
 - **Instead of:** Every Hand Carries
-- **Does:** a line can become a convoy of up to six Carts. They wait, loaded, for the clock, which strikes every one, two or three minutes for everyone alike, then leave together and come back together. They go as fast as on a paved road wherever there is a road at all, and fighters can walk along and fight whoever comes near; the convoy goes no faster than the slowest of them.
+- **Does:** a line can become a convoy of up to six Carts. They wait, loaded, for the clock, which strikes every one, two or three minutes for everyone alike, then leave together and come back together. They go as fast as on a paved road wherever there is a road at all, and fighters can walk along and fight whoever comes near; the convoy goes no faster than the slowest of them. One who gets hurt goes to bed and comes back to the convoy.
 - **Breakthrough:** lose the load of two Carts to robbers.
 - **The choice:** six full Carts are the best target on the Map, and they leave on time. Take it if you have fighters to spare. Between two convoys, nothing arrives.
 
@@ -360,7 +360,7 @@ You are going that way anyway.
 - **Needs:** Waystations
 - **Instead of:** Convoys
 - **Does:** a Worker with empty hands takes a load along on the way to its crew, a Deposit, a building site, a meal, or a shelter while the Storm isn't there yet, when that load lies on its way and is wanted there too. It goes six metres out of its way for it at most. You need fewer haulers for small Goods, and there is nothing to rob except pockets.
-- **Breakthrough:** have ten different Workers deliver a load in the same minute.
+- **Breakthrough:** have ten different Workers deliver a load within sixty seconds.
 - **The choice:** heavy Goods don't fit in pockets, and you pay with your Carts: only three may be on the road at once. Steel, Metal, Stone, Engines and Nexus Cores wait in line. A colony with few people gets very little from it.
 
 ### Cliff Hoists

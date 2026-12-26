@@ -8,6 +8,9 @@ public static class HaulingText
 {
     public const string InNoCircle = "In no Depot's circle: nobody hauls for it";
 
+    /// <summary>For a post with a shelf that nothing it could be filled from is close to.</summary>
+    public const string TooFarForShelf = "Too far from any HQ, Depot or Waystation: nobody would fill it";
+
     /// <summary>Why nobody hauls for a building whose HQ or Depot is called <paramref name="depot"/>; empty while somebody does.</summary>
     public static string Of(HaulingView? hauling, string depot) => hauling?.State switch
     {

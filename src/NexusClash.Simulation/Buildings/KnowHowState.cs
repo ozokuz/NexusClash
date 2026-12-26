@@ -25,6 +25,7 @@ public sealed class KnowHowState
     private int _caught;
     private int _caughtRest;
     private int _ticksEmptied;
+    private long _placedAt;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -89,6 +90,9 @@ public sealed class KnowHowState
     /// <summary>For how long somebody has been emptying it, in ticks.</summary>
     internal int TicksEmptied { get => _ticksEmptied; set => _ticksEmptied = value; }
 
+    /// <summary>The tick it was placed at.</summary>
+    internal long PlacedAt { get => _placedAt; set => _placedAt = value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -120,5 +124,6 @@ public sealed class KnowHowState
         walker.Walk(ref _caught);
         walker.Walk(ref _caughtRest);
         walker.Walk(ref _ticksEmptied);
+        walker.Walk(ref _placedAt);
     }
 }

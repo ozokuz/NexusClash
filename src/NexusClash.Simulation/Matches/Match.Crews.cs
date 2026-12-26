@@ -54,7 +54,7 @@ public sealed partial class Match
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit) && !StartsLate(unit))
+            if (unit.Inside == building.Id && unit.IsOfCrew && !IsRestingIn(building, unit) && !StartsLate(unit))
             {
                 speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) * MoodSpeedOf(unit) / CrewTimesOf(building);
             }
@@ -89,7 +89,7 @@ public sealed partial class Match
 
         BuildingState building = GetBuilding(order.Target);
         int places = PlacesOf(building);
-        int freeNow = places - CountCrewIn(building.Id) - CountGoingToCrew(building.Id);
+        int freeNow = places - _places.CrewOf(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
@@ -102,7 +102,7 @@ public sealed partial class Match
             OrderRejection result = joinsQueue ? OrderRejections.From(QueueRejectionOf(unit, entry)) : CanCrew(unit.Definition, building);
 
             // One already on its way or out for a meal keeps its place, so sending it again never frees that for another.
-            bool hasPlace = !joinsQueue && (unit.Crewing == building.Id || unit.Meal?.Crew == building.Id);
+            bool hasPlace = !joinsQueue && (unit.Crewing == building.Id || unit.NeedTrip?.Crew == building.Id);
             if (result == OrderRejection.None && !hasPlace && sent >= (joinsQueue ? places : freeNow))
             {
                 result = OrderRejection.CrewFull;
@@ -171,7 +171,7 @@ public sealed partial class Match
         {
             // Guests of another Side stay: they go when their own Side calls them (Match.Lodgings.cs).
             bool isGuest = unit.Side != building.Side && unit.Refuge != null;
-            if (!isGuest && !IsPatient(unit) && (order.Units.Count == 0 || named.Remove(unit.Id)))
+            if (!isGuest && !unit.IsPatient && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
                 LeaveBuilding(unit, building);
                 GoBackToWork(unit);
@@ -182,9 +182,9 @@ public sealed partial class Match
         // One of them may be out for a meal: it eats that and doesn't come back in.
         foreach (UnitState unit in _units)
         {
-            if (unit.Meal is MealTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
+            if (unit.NeedTrip is NeedTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
-                unit.Meal = new MealTrip(trip.At) { IsForCare = trip.IsForCare };
+                unit.NeedTrip = new NeedTrip(trip.At, trip.Need);
                 tally.Accept();
             }
         }
@@ -239,7 +239,7 @@ public sealed partial class Match
         int count = 0;
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hurt == null && (unit.Crewing == building || unit.Meal?.Crew == building))
+            if (unit.IsAlive && unit.Hurt == null && (unit.Crewing == building || unit.NeedTrip?.Crew == building))
             {
                 count++;
             }

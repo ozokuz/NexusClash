@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Fog;
@@ -97,5 +98,15 @@ public static partial class Observer
         float length = SimMath.Length(flat);
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
         return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
+    }
+
+    private static DefinitionId? DefinitionOf(Match match, EntityId id)
+    {
+        if (match.TryGetUnit(id, out UnitState unit))
+        {
+            return unit.Definition;
+        }
+
+        return match.TryGetBuilding(id, out BuildingState building) ? building.Definition : null;
     }
 }

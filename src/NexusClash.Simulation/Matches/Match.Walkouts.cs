@@ -10,17 +10,17 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// A Walkout: after a whole cycle at the lowest step some Workers leave what they do, stand at the HQ, later before a Commons, and take no Orders. They ask for one Good (Match.Wishes.cs). If
-/// it is brought to the HQ in time they go back to what they did; otherwise they leave the match, and each arrives at a rival at the best step who has a bed free, if there is one.
+/// A Walkout: after a whole cycle at a step with a <see cref="MoodStepRecord.WalkoutPercent"/> some Workers leave what they do, stand at the HQ, later before a Commons, and take no Orders. They ask for one Good (Match.Wishes.cs). If
+/// it is brought to the HQ in time they go back to what they did; otherwise they leave the match, and each arrives at a rival whose mood takes them (<see cref="MoodStepRecord.TakesLeavers"/>) and who has a bed free, if there is one.
 /// </summary>
 public sealed partial class Match
 {
-    private void BeginWalkout(SideId side, SideMood mood, MoodRecord rules)
+    private void BeginWalkout(SideId side, SideMood mood, MoodRecord rules, MoodStep at)
     {
-        int percent = rules[MoodStep.Worst].WalkoutPercent;
+        int percent = rules[at].WalkoutPercent;
         List<UnitState> workers =
         [
-            .. _units.Concat(_unitsInside).Where(unit => unit.Side == side && unit.IsAlive
+            .. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive
                 && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
         ];
         if (percent == 0 || workers.Count == 0)
@@ -28,9 +28,7 @@ public sealed partial class Match
             return;
         }
 
-        mood.Walkouts++;
-        uint Chance(UnitState unit) => unchecked(((uint)Settings.MapSeed ^ ((uint)mood.Walkouts * 2246822519u) ^ (uint)unit.Id.Value) * 2654435769u);
-        workers.Sort((a, b) => Chance(a) != Chance(b) ? Chance(a).CompareTo(Chance(b)) : a.Id.CompareTo(b.Id));
+        EventRandom.Shuffle(workers);
         int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, workers.Count);
         foreach (UnitState unit in workers.Take(count))
         {
@@ -38,7 +36,7 @@ public sealed partial class Match
         }
 
         mood.IsWalkout = true;
-        mood.Step = MoodStep.Worst;
+        (mood.StopsAt, mood.Step) = (at, at);
         mood.WishTicks = rules.WishSeconds * TickRate.TicksPerSecond;
         GoodAmount? wish = ChooseWish(side, mood, rules);
         mood.WishGood = wish is GoodAmount asked ? _stores!.IndexOf(asked.Good) : -1;
@@ -49,18 +47,16 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> puts down what it does, comes out if it is in a crew, and remembers both.</summary>
     private void WalkOut(UnitState unit)
     {
-        List<QueuedOrder> orders = [];
-        EntityId served = default;
-        if (unit.Meal is { Crew.IsNone: false } trip)
+        if (unit.NeedTrip is { Crew.IsNone: false } trip)
         {
-            EndMealTrip(unit, trip); // It is out of its crew only to eat.
+            EndNeedTrip(unit, trip); // It is out of its crew only to eat.
         }
 
-        if (unit.Hurt is { } hurt && (IsPatient(unit) || hurt.Work != null))
+        InterruptedWork work;
+        if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
         {
             // The building it lies in is not where it works.
-            orders.AddRange(hurt.Work?.Orders ?? []);
-            served = hurt.Work?.Served ?? served;
+            work = hurt.Work ?? new InterruptedWork([]);
             hurt.Work = null;
             if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
             {
@@ -69,20 +65,18 @@ public sealed partial class Match
         }
         else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
         {
-            orders.Add(new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f)));
+            work = new InterruptedWork([new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f))]);
             LeaveBuilding(unit, building);
         }
         else
         {
-            Weather.RefugeState work = RememberWork(unit);
-            orders.AddRange(work.Orders);
-            served = work.Served;
+            work = RememberWork(unit);
         }
 
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
-        unit.Protest = new ProtestState(orders, served);
+        unit.Protest = new ProtestState(work);
     }
 
     /// <summary>One tick of somebody who walked out: to the HQ, and after a while on to a Commons if there is one.</summary>
@@ -122,7 +116,7 @@ public sealed partial class Match
     /// <summary>True for one that walked out, inside a building or not.</summary>
     internal bool HasWalkedOut(EntityId id) => (_unitsById.TryGetValue(id, out UnitState? unit) ? unit : _unitsInside.Find(inside => inside.Id == id)) is { Protest: not null };
 
-    internal int CountWalkedOut(SideId side) => _units.Concat(_unitsInside).Count(unit => unit.Side == side && unit.IsAlive && unit.Protest != null);
+    internal int CountWalkedOut(SideId side) => EveryUnit().Count(unit => unit.Side == side && unit.IsAlive && unit.Protest != null);
 
     /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out.</summary>
     private MatchOrder? ForThoseAtWork(MatchOrder order)
@@ -143,7 +137,7 @@ public sealed partial class Match
             return;
         }
 
-        List<UnitState> people = [.. _units.Concat(_unitsInside).Where(unit => unit.Side == side && unit.IsAlive && unit.Protest != null)];
+        List<UnitState> people = [.. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive && unit.Protest != null)];
         if (people.Count == 0)
         {
             EndWalkout(side, mood);
@@ -169,31 +163,28 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Side starts again from the step above, and from a cycle that has just begun.</summary>
+    /// <summary>The Side starts again from the first step that comes at once, and from a cycle that has just begun.</summary>
     private void EndWalkout(SideId side, SideMood mood)
     {
         mood.EndWalkout();
-        mood.Step = MoodStep.Low;
+        mood.Step = AtOnce(FactionOf(side).Mood!, (int)mood.StopsAt);
         SizeHqBill(side);
     }
 
     private void GoBack(UnitState unit, ProtestState protest)
     {
         unit.Protest = null;
-        if (unit.Refuge is Weather.RefugeState refuge)
+        if (unit.Refuge != null)
         {
             // The bell has it inside already: it goes back to work after the all-clear.
-            unit.Refuge = new Weather.RefugeState(protest.Orders, 0f) { Building = refuge.Building, Served = protest.Served };
+            unit.Refuge = unit.Refuge with { Work = protest.Work };
             return;
         }
 
-        ClearOrders(unit);
-        unit.Mover.Stop(this);
-        unit.Queue.Restore(protest.Orders);
-        Serve(unit, protest.Served);
+        TakeUp(unit, protest.Work);
     }
 
-    /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those who are at the best step.</summary>
+    /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those whose mood takes them.</summary>
     private void Leave(SideId side, List<UnitState> people)
     {
         System.Numerics.Vector3 from = HqPlaceOf(side);
@@ -209,6 +200,7 @@ public sealed partial class Match
             ReturnStolen(unit);
             unit.Mover.Disable(this);
             _units.Remove(unit);
+            _places.Change();
             _unitsById.Remove(unit.Id);
         }
 
@@ -234,7 +226,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The building of a rival of <paramref name="side"/> where one who left it arrives: newcomers come to it for free, its Side is at the best step and has a bed and room for one; null when there is none.</summary>
+    /// <summary>The building of a rival of <paramref name="side"/> where one who left it arrives: newcomers come to it for free, its Side is at a step that takes them and has a bed and room for one; null when there is none.</summary>
     private BuildingState? FindHost(SideId side)
     {
         BuildingState? best = null;
@@ -243,7 +235,7 @@ public sealed partial class Match
         {
             if (building.Side == SideId.Neutral || building.Side == best?.Side || AreAllies(side, building.Side) || IsOutOfPlay(building.Side) || !building.IsOperational
                 || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord arrivals || !Definitions.HasHousing(FactionOf(building.Side))
-                || MoodOf(building.Side)?.Step != MoodStep.Best || !HasRoomFor(building.Side, arrivals.Unit))
+                || MoodStepOf(building.Side) is not { TakesLeavers: true } || !HasRoomFor(building.Side, arrivals.Unit))
             {
                 continue;
             }

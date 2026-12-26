@@ -47,7 +47,13 @@ public sealed partial class BuildingPlacementController
         _drawnCircle = (view, at);
         DepotForecast forecast = new(view, side, rules.DepotReach, definitions.SharesWithin);
         float shares = definitions.SharesWithin(_activeBuildingType);
-        if (definitions.GetBuilding(_activeBuildingType).DepotRoom > 0)
+        if (definitions.GetBuilding(_activeBuildingType).Shelf is ShelfRecord shelf)
+        {
+            IReadOnlyList<BuildingView> supplied = forecast.SuppliedFrom(at.ToNumerics(), shelf);
+            HaulingText = forecast.WouldFill(at.ToNumerics(), shelf) ? Ui.Hud.SelectionPanel.HaulingText.Serves(supplied.Count) : Ui.Hud.SelectionPanel.HaulingText.TooFarForShelf;
+            DrawCircle(at, shelf.Reach, [.. supplied.Select(building => building.Position.ToGodot())]);
+        }
+        else if (definitions.GetBuilding(_activeBuildingType).DepotRoom > 0)
         {
             IReadOnlyList<BuildingView> served = forecast.ServedFrom(at.ToNumerics(), shares);
             HaulingText = Ui.Hud.SelectionPanel.HaulingText.Serves(served.Count);

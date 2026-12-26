@@ -61,7 +61,7 @@ public sealed partial class Match
 
         Untie(building);
         Untie(partner!);
-        bool partnerWorks = CountCrewIn(building.Id) == 0 && CountCrewIn(partner!.Id) > 0;
+        bool partnerWorks = _places.CrewOf(building.Id) == 0 && _places.CrewOf(partner!.Id) > 0;
         (BuildingState at, BuildingState rests) = partnerWorks ? (partner!, building) : (building, partner!);
         at.KnowHow.Tie(rests.Id, rests: false);
         rests.KnowHow.Tie(at.Id, rests: true);
@@ -155,10 +155,10 @@ public sealed partial class Match
     /// <summary>The crew of <paramref name="from"/>, with those on their way there or out for a meal, goes to <paramref name="to"/>. Whoever can't work or finds no place there goes back to what it did before.</summary>
     private void SendCrewOver(BuildingState from, BuildingState to)
     {
-        int free = PlacesOf(to) - CountCrewIn(to.Id) - CountGoingToCrew(to.Id);
+        int free = PlacesOf(to) - _places.CrewOf(to.Id) - CountGoingToCrew(to.Id);
         foreach (UnitState unit in UnitsInsideOf(from.Id))
         {
-            if (!IsOfCrew(unit))
+            if (!unit.IsOfCrew)
             {
                 continue;
             }
@@ -186,7 +186,7 @@ public sealed partial class Match
                     unit.Mover.Stop(this);
                 }
             }
-            else if (unit.Meal is MealTrip trip && trip.Crew == from.Id)
+            else if (unit.NeedTrip is NeedTrip trip && trip.Crew == from.Id)
             {
                 trip.Crew = free > 0 && CanCrew(unit.Definition, to) == OrderRejection.None ? to.Id : EntityId.None;
                 free -= trip.Crew.IsNone ? 0 : 1;

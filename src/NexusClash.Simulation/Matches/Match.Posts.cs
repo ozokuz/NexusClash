@@ -1,94 +1,45 @@
-using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Goods;
-using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>Posts by the road (<see cref="ShelfRecord"/>): what lies on their shelves, and how an army takes one. How Goods get there and on is in <see cref="LocalStores"/>.</summary>
+/// <summary>
+/// Whether somebody minds a building: a Watchtower, a Road Gate, a Weather Vane, an Infirmary, an Air Post. One with a single place would be empty at each meal, so its keeper
+/// counts for a while (<see cref="PeopleRecord.KeeperAwaySeconds"/>) when it is only out for that, and when it starts late. What a crew makes takes its hands
+/// (<see cref="WorkSpeedOf"/>), and stops meanwhile.
+/// </summary>
 public sealed partial class Match
 {
-    private ShelfRecord? ShelfOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? post) ? ShelfOf(post) : null;
+    /// <summary>True while somebody works in <paramref name="building"/> or is about to be back, or it runs without anybody and has the power it needs for that.</summary>
+    internal bool IsManned(BuildingState building) => building.IsOperational && (CrewSpeedOf(building) > 0f || HasKeeper(building)) && !StandsWithoutPower(building);
 
-    private ShelfRecord? ShelfOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Shelf;
-
-    /// <summary>True for a post that stands: whoever could have it doesn't shoot it down on the way.</summary>
-    private bool IsThereToTake(BuildingState building) => ShelfOf(building) != null && building.IsStanding && _stores != null;
-
-    private OrderRejection StockShelf(SideId issuer, MatchOrder order)
+    /// <summary>True for a post with one place whose keeper is in there but doesn't start yet, or out and on its way back in time. One that died, is hurt or was sent elsewhere isn't.</summary>
+    private bool HasKeeper(BuildingState building)
     {
-        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (rejection != OrderRejection.None)
+        if (Mode.People == null || PlacesOf(building) != 1)
         {
-            return rejection;
+            return false;
         }
 
-        if (_stores is not LocalStores stores || stores.At(order.Target)?.OnShelf is not GoodsStore shelf || ShelfOf(building!) is not ShelfRecord rule)
+        if (_tick < building.Post.KeptUntil && _unitsById.TryGetValue(building.Post.KeeperOut, out UnitState? keeper) && keeper.Side == building.Side
+            && keeper is { IsAlive: true, Hurt: null } && (keeper.NeedTrip?.Crew == building.Id || keeper.Crewing == building.Id))
         {
-            return OrderRejection.TakesNoGoods;
+            return true;
         }
 
-        if (order.Definition is not DefinitionId good || !Definitions.HasGood(good))
+        foreach (UnitState unit in _unitsInside)
         {
-            return OrderRejection.InvalidOrder;
+            if (unit.Inside == building.Id && unit.IsAlive && unit.IsOfCrew && !IsRestingIn(building, unit) && StartsLate(unit) && CrewMemberOf(building, unit.Definition) != null)
+            {
+                return true;
+            }
         }
 
-        int index = stores.IndexOf(good);
-        bool isOn = order.Value != 0;
-        if (shelf.LimitOf(index) > 0 == isOn)
-        {
-            return OrderRejection.AlreadySet;
-        }
-
-        if (isOn && Enumerable.Range(0, stores.Goods.Count).Count(each => shelf.LimitOf(each) > 0) >= rule.Goods)
-        {
-            return OrderRejection.ShelfFull;
-        }
-
-        shelf.SetLimit(index, isOn ? rule.RoomPerGood : 0);
-        return OrderRejection.None;
+        return false;
     }
 
-    /// <summary>Once a second: enemy fighters at a post with nobody there to defend it get hold of it, and after a while it is theirs.</summary>
-    private void TickPost(BuildingState post)
-    {
-        if (ShelfOf(post) is not ShelfRecord rule || _stores == null || !IsThereToTake(post) || (_tick + post.Id.Value) % TickRate.TicksPerSecond != 0)
-        {
-            return;
-        }
-
-        KnowHowState state = post.KnowHow;
-        UnitState? nearest = null;
-        float closest = float.PositiveInfinity;
-        foreach (UnitState unit in _units)
-        {
-            float distance = DistanceToEdge(post, unit.Position);
-            if (!unit.IsAlive || unit.Weapon == null || unit.Side == SideId.Neutral || distance > rule.Reach)
-            {
-                continue;
-            }
-
-            if (AreAllies(unit.Side, post.Side))
-            {
-                state.TicksTaken = 0;
-                return;
-            }
-
-            if (distance < closest && IsHostile(post, unit.Side))
-            {
-                (nearest, closest) = (unit, distance);
-            }
-        }
-
-        state.TicksTaken = nearest == null ? 0 : state.TakenBy == nearest.Side ? state.TicksTaken + TickRate.TicksPerSecond : TickRate.TicksPerSecond;
-        state.TakenBy = nearest?.Side ?? default;
-        if (nearest != null && state.TicksTaken >= TicksOf(rule.TakenAfterSeconds))
-        {
-            _tickEvents.Add(new PostTaken(_tick, post.Side, post.Position, post.Id, nearest.Side));
-            state.TicksTaken = 0;
-            ChangeOwner(post, nearest.Side);
-        }
-    }
+    /// <summary><paramref name="keeper"/> goes out of <paramref name="building"/> for a moment and comes back.</summary>
+    private void NoteKeeperOut(BuildingState building, UnitState keeper) =>
+        (building.Post.KeeperOut, building.Post.KeptUntil) = (keeper.Id, _tick + (Mode.People!.KeeperAwaySeconds * TickRate.TicksPerSecond));
 }

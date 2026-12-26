@@ -71,8 +71,8 @@ public sealed class WeatherHudTests
         MatchStaging.SetWeather(_match, WeatherPhase.Storm, 1f);
         _match.RunTicks(3 * TickRate.TicksPerSecond);
         AssertThat(panel.Board.Visible).IsFalse();
-        AssertThat(_nav.Hud.TierNotice.IsVisible).IsTrue();
-        AssertThat(_nav.Hud.TierNotice.Button.Text).Contains("Nobody was left outside");
+        AssertThat(_nav.Hud.NewsNotice.IsVisible).IsTrue();
+        AssertThat(_nav.Hud.NewsNotice.Button.Text).Contains("Nobody was left outside");
     }
 
     /// <summary>A Flare has no thunder: it clicks in its Omen and breaks with a sound of its own.</summary>

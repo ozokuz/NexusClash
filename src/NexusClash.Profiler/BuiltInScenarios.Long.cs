@@ -9,6 +9,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Weather;
@@ -48,6 +49,16 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_storm", "4 Sides of 80 Units and 15 Carts in a Storm that finds everybody outside", MatchFormat.FreeForAllFour, full, weather: WeatherPhase.Storm);
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
+        yield return Long("long_4_elarans", "4 Sides of 80 Elarans, who eat, with crews in their machines, and 15 Carts", MatchFormat.FreeForAllFour, LivingLongMatch.Size);
+        foreach ((string name, DefinitionId world) in new[] { ("long_4_people", LargeLongMatch.Forest), ("long_4_people_mineral", LargeLongMatch.MineralPlanet) })
+        {
+            // The Omen is measured from before its bell until everybody is inside, the Storm once nearly everybody is.
+            yield return People(name, "in the Calm", world, WeatherPhase.Calm, 0f, LongWarmupTicks);
+            yield return People(name + "_omen", "in an Omen, while the bell rings", world, WeatherPhase.Omen, 62f, 40 * TickRate.TicksPerSecond, RingAgain);
+            yield return People(name + "_storm", "in a Storm, nearly everybody inside", world, WeatherPhase.Omen, 62f, 70 * TickRate.TicksPerSecond);
+        }
+
+        yield return Long("long_4_research", "long_4_power, with every Side studying and using what it knows", MatchFormat.FreeForAllFour, full with { HasPower = true, HasResearch = true });
         yield return Long("long_3", "3 Sides of 80 Units and 15 Carts", MatchFormat.FreeForAllThree, full);
         yield return Long("long_3_battle", "3 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllThree, full with { IsBattle = true });
         yield return Long("long_2", "2 Sides of 80 Units and 15 Carts", MatchFormat.OneVsOne, full);
@@ -89,6 +100,31 @@ public static partial class BuiltInScenarios
             int settle = Math.Max(warmup, size.IsBattle ? BattleWarmupTicks : LongWarmupTicks);
             return ExecuteMeasured(name, description, seed, ticks, settle, mapGenMs, navInitMs, staged.Runner, onTick: null);
         });
+    }
+
+    /// <summary>The four Capitals of <see cref="LivingLongMatch"/>, with homes, meals, comforts, the hurt, deals and the Weather all at once. The same without them is <c>long_4_elarans</c>.</summary>
+    private static ProfileScenario People(string name, string what, DefinitionId world, WeatherPhase phase, float secondsLeft, int settleTicks, Action<Match, int>? stage = null)
+    {
+        string description = $"Long Combined on the largest Map: four Capitals of the living in the {world} with all that people need, {what}";
+        return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
+        {
+            MatchRunner runner = LivingLongMatch.Declare(seed, world, phase, secondsLeft).Build().Runner;
+            return ExecuteMeasured(name, description, seed, ticks, Math.Max(warmup, settleTicks), 0, 0, runner, tick => stage?.Invoke(runner.Match, tick));
+        });
+    }
+
+    /// <summary>Ends an Omen in which the bell rang a while ago and begins the next, so that what is measured isn't the first bell of the program, which costs the compiler more than the match.</summary>
+    private static void RingAgain(Match match, int tick)
+    {
+        if (tick == 15 * TickRate.TicksPerSecond)
+        {
+            foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+            {
+                match.Submit(side, MatchOrder.Bell(side, rings: false));
+            }
+
+            match.StageWeather(WeatherPhase.Omen, 90f, number: 3);
+        }
     }
 
     /// <summary>The worst a tick with batteries gets: every Robot looks for a place to charge from the next tick on.</summary>

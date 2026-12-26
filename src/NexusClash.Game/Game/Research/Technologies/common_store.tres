@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/common_store.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Hold {Amount} different Goods in your colony at once"
+Kind = 16
+Amount = 10
+Tally = 1
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -19,4 +27,5 @@ Tier = 2
 Knowledge = 100
 Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
 Needs = PackedStringArray("waystations")
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

@@ -50,9 +50,12 @@ public sealed partial class Match
         DeedKind.LoseToFire => CanPlaceAny(side, building => building.Crank != null) || Mode.Workshops?.BurningWaste != null || Mode.Power != null,
         DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null)),
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
-        DeedKind.LoseBuildingToEnemy => !Mode.IsCombatOff && _sides.Any(other => !AreAllies(side, other)),
+        DeedKind.LoseBuildingToEnemy => HasEnemies(side),
+        DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };
+
+    private bool HasEnemies(SideId side) => !Mode.IsCombatOff && _sides.Any(other => !AreAllies(side, other));
 
     private bool CanPlaceAny(SideId side, System.Func<BuildingRecord, bool> counts) => Definitions.Buildings.Any(building => FactionOf(side).CanPlace(building.Id) && counts(building));
 }

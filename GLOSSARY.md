@@ -1278,7 +1278,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Covered ground**:
-Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
+Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, which falls behind whatever gives a **Lee** elsewhere, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
 _Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
 
 **Lee**:
@@ -1314,7 +1314,7 @@ A **Storm** of the **Mineral Planet**. Its light burns whoever is in the open, t
 _Avoid_: solar storm, sunburst, *Flare warning* (that is a **Shock**)
 
 **Dust**:
-Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and **Carts** are slow on Dirt roads, but it harms nobody. A **Watchtower** sees through it while its lamp is lit.
+Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and it harms nobody. **Carts** wait it out as in every **Storm**, and are slow on Dirt roads for a while after it. A **Watchtower** sees through it while its lamp is lit.
 _Avoid_: sandstorm, fog, smoke
 
 **Main switch**:
@@ -1343,6 +1343,38 @@ _Avoid_: Laboratory, university, school, library
 What a **Side** gains by a deed that goes with a **Technology**, such as losing two Units in one **Storm**: it pays half of what is left to pay for it. Each Side can have one for each technology. The deed counts from the start of the match, long before the technology can be studied. Where this world, Map or Faction can't do it, another deed takes its place, or none is shown. What a Side does to itself or its **Team** never counts.
 _Avoid_: Eureka, achievement, quest, **Oath** (that is a promise to the public)
 
+**Shared crew**:
+One crew that serves two buildings close to each other, once a **Side** knows Swing Crews. One of them works and the other rests; the crew goes over when it has nothing left to work on. Buildings that need no crew share their power in the same way.
+_Avoid_: Shift, swing shift, tied buildings
+
+**Deep Pit**:
+A building over a used-up **Deposit** that goes on giving a little of its **Good** for ever, as long as Planks hold its roof up. When they stop coming it falls in, and nobody can dig there again.
+_Avoid_: Mine, second Deposit
+
+**Drive**:
+A building that makes others close to it work without wires: the **Great Wheel**, which water, wind or steam turns, and the **Boiler House**, which burns something. A building on a drive takes nothing from its network.
+_Avoid_: Generator (that feeds a network), engine, belt
+
+**Waystation**:
+A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
+_Avoid_: Depot, outpost, relay
+
+**Track**:
+A way for **Carts** over open ground that costs nothing and is there at once. It is the slowest kind of **Road**, grows over when nobody uses it, and holds every Cart on it fast from a **Storm** until the ground is dry.
+_Avoid_: Dirt road, path, trail
+
+**Convoy**:
+A **Line** whose **Carts** wait for the clock, leave together and come back together. Fighters can be ordered to walk along.
+_Avoid_: Caravan, group, escort (those are the fighters)
+
+**Common Store**:
+A **Depot** without **Haulers** that shares its **Goods** with every building close around it, so that nobody carries anything between them. A **Side** can have one.
+_Avoid_: Stockpile (that serves a whole Side), warehouse
+
+**Rush Order**:
+Once in each **Weather cycle**, a **Side** has all its **Haulers**, **Carts** and idle **Workers** serve one building alone for two minutes.
+_Avoid_: Priority, boost, **First call**
+
 **Fork**:
 Two **Technologies** of which a **Side** can have only one. To begin with one closes the other for the rest of the match, with everything that needs it, even if the notes on the first are lost. A queue closes nothing until its turn comes. Everybody hears which way a Side has learned.
 _Avoid_: Branch, choice, exclusive technology
@@ -1368,7 +1400,7 @@ The building of Long Combined where two **Sides** give **Goods** for Goods. The 
 _Avoid_: Market (that is Short Economy's), shop, trading post
 
 **Lodging**:
-Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home, and their own **Side** can call them out.
+Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home, nor when the building can't keep them any longer, and their own **Side** can call them out.
 _Avoid_: **Guest** (that is a player who joined a **Host**), asylum, garrison
 
 ## Simulation

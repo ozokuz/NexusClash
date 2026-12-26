@@ -57,6 +57,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>What playing there is like in <paramref name="mode"/>.</summary>
     public string DescriptionIn(DefinitionId mode) => FindMode(mode) is { Description.Length: > 0 } own ? own.Description : Description;
 
+    /// <summary>The air of this world in Match mode <paramref name="mode"/>; null when there is some everywhere.</summary>
+    public AirDefinition? AirIn(DefinitionId mode) => FindMode(mode)?.Air;
+
     private EnvironmentModeDefinition? FindMode(DefinitionId mode) => Array.Find(Modes, own => own.Mode == mode.Value);
 
     public EnvironmentRecord ToRecord() => new()

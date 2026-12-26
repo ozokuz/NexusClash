@@ -144,7 +144,7 @@ public sealed partial class Match
         {
             if (unit.Refuge is { } refuge && refuge.Building == building.Id)
             {
-                refuge.Building = EntityId.None; // It was on its way in, and finds another place.
+                LosePlace(unit, refuge); // It was on its way in, and finds another place.
             }
 
             if (unit.Side == before && WorksFor(unit, building.Id))
@@ -157,7 +157,7 @@ public sealed partial class Match
         EndProduction(building);
         building.CancelDeconstruct();
         building.StopCrank();
-        building.Commons = null; // The new owner's people like other things.
+        building.Commons = new People.CommonsState();
         if (UsesClaim(building))
         {
             LandOf(before)?.AddClaims(-1);
@@ -183,8 +183,8 @@ public sealed partial class Match
     /// <summary>True when the Order <paramref name="unit"/> carries out is about building <paramref name="building"/>.</summary>
     private bool WorksFor(UnitState unit, EntityId building) =>
         unit.Crewing == building
-        || unit.Meal?.At == building
-        || unit.Meal?.Crew == building
+        || unit.NeedTrip?.At == building
+        || unit.NeedTrip?.Crew == building
         || WheelOf(unit.Id) == building
         || unit.Retraining?.Building == building
         || unit.Builder?.ConstructionSite == building

@@ -22,9 +22,9 @@ public sealed partial class Match
             return;
         }
 
-        if (unit.Meal is MealTrip trip)
+        if (unit.NeedTrip is NeedTrip trip)
         {
-            TickMealTrip(unit, trip);
+            TickNeedTrip(unit, trip);
             return;
         }
 

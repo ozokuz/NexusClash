@@ -114,7 +114,7 @@ public sealed class StepAsideTests
         EntityId at = match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, 2.5f));
         match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, -1.5f));
         UnitState[] angry = [.. new[] { -0.6f, 0.5f, 1.6f }.Select(x => match.GetUnit(match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(x, 0f, 0.5f))))];
-        Assert.All(angry, unit => unit.Protest = new ProtestState([], EntityId.None) { At = at });
+        Assert.All(angry, unit => unit.Protest = new ProtestState(new InterruptedWork([])) { At = at });
         TestMatches.RunTicks(match, 5);
         Assert.All(angry, unit => Assert.False(unit.Mover.IsMoving));
 

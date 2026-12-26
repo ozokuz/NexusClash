@@ -11,6 +11,9 @@ public sealed partial class MoodDefinition : Resource
     /// <summary>The four steps, the worst first.</summary>
     [Export] public MoodStepDefinition[] Steps { get; set; } = [];
 
+    /// <summary>How fast newcomers arrive at a Side with fewer Workers than a match begins with when its step brings nobody.</summary>
+    [Export] public float FewWorkersArrivalSpeed { get; set; } = 1f;
+
     /// <summary>Which needs of its Tier a Side has to go on meeting: each it doesn't costs a step. The numbers of <see cref="TierNeedKind"/>.</summary>
     [Export] public int[] Expects { get; set; } = [];
 
@@ -40,6 +43,12 @@ public sealed partial class MoodDefinition : Resource
     /// <summary>The id of the food that takes a comfort away after a cycle of nothing else; empty for none.</summary>
     [Export] public string DullFood { get; set; } = string.Empty;
 
+    /// <summary>How many comforts it takes away.</summary>
+    [Export] public int DullFoodCost { get; set; }
+
+    /// <summary>What the only luxury is worth once people had no other for a whole cycle, in half comforts; a comfort is two.</summary>
+    [Export] public int OldLuxuryHalves { get; set; }
+
     /// <summary>How long those who walked out wait for their wish, in seconds.</summary>
     [Export] public int WishSeconds { get; set; }
 
@@ -52,6 +61,7 @@ public sealed partial class MoodDefinition : Resource
     public MoodRecord ToRecord() => new()
     {
         Steps = [.. Array.ConvertAll(Steps, step => step.ToRecord())],
+        FewWorkersArrivalSpeed = FewWorkersArrivalSpeed,
         Expects = [.. Array.ConvertAll(Expects, kind => (TierNeedKind)kind)],
         LossesPerStep = LossesPerStep,
         HungryPercent = HungryPercent,
@@ -62,6 +72,8 @@ public sealed partial class MoodDefinition : Resource
         HomesPercent = HomesPercent,
         CommonsReach = CommonsReach,
         DullFood = Systems.Goods.AuthoredGoods.ToOptionalId(DullFood),
+        DullFoodCost = DullFoodCost,
+        OldLuxuryHalves = OldLuxuryHalves,
         WishSeconds = WishSeconds,
         AtHqSeconds = AtHqSeconds,
     };

@@ -727,7 +727,8 @@
       "DepotRoom": 200,
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
-        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true },
+        { "Kind": "shade", "Share": 100, "Reach": 5 }
       ]
     },
     {
@@ -863,7 +864,8 @@
       "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
-        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true },
+        { "Kind": "shade", "Share": 100, "Reach": 5 }
       ]
     },
     {
@@ -2806,6 +2808,7 @@
         "HqRoom": 400,
         "WasteShare": 0.5,
         "RoomPerGood": 40,
+        "ToLiveByPercent": 50,
         "DepotReach": 12,
         "HandLoad": 4,
         "MaxHaulers": 6,
@@ -3060,6 +3063,18 @@
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadedCart",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
           },
           {
@@ -3070,6 +3085,18 @@
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
             "ForkPartner": "every_hand_carries",
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadToRobbers",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
           },
           {
@@ -3079,6 +3106,18 @@
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
             "ForkPartner": "convoys",
+            "Breakthrough": [
+              {
+                "Kind": "BringLoad",
+                "Amount": 10,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 60,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
           },
           {
@@ -3088,6 +3127,18 @@
             "Knowledge": 100,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["waystations"],
+            "Breakthrough": [
+              {
+                "Kind": "HoldGoods",
+                "Amount": 10,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
           },
           {
@@ -3097,6 +3148,18 @@
             "Knowledge": 200,
             "Goods": { "instruments": 4 },
             "Needs": ["common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "BuildQuickly",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Within",
+                "Seconds": 180,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
           },
           {
@@ -3238,22 +3301,24 @@
         "HungrySpeed": 0.5,
         "LookSeconds": 5,
         "EatSeconds": 3,
+        "KeeperAwaySeconds": 90,
         "AtTableShare": 0.25,
         "ForageReach": 40,
         "LowFoodSeconds": 180,
+        "WorkersWithoutMeal": 1,
         "FreshFood": { "bread": 1 },
         "RawFood": { "berries": 2, "meat": 2 },
         "OpeningFood": { "rations": 40 },
         "HomeUpgrades": [
-          { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4 },
-          { "Kind": "Stove", "Cost": { "stone": 10, "metal": 5 }, "Seconds": 30, "ShelterPlaces": 4 }
+          { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4, "ComfortsExpected": 1 },
+          { "Kind": "Stove", "Cost": { "stone": 10, "metal": 5 }, "Seconds": 30, "ShelterPlaces": 4, "ComfortsGiven": 1 }
         ],
         "Mood": {
           "Steps": [
-            { "ArrivalSpeed": 0, "LateStartSeconds": 30, "WalkoutPercent": 20 },
+            { "AfterWholeCycle": true, "ArrivalSpeed": 0, "LateStartSeconds": 30, "WalkoutPercent": 20 },
             { "ArrivalSpeed": 0, "LateStartSeconds": 30 },
-            {},
-            { "ArrivalSpeed": 2, "LastCallSeconds": 10 }
+            { "IsContent": true },
+            { "IsContent": true, "TakesLeavers": true, "ArrivalSpeed": 2, "LastCallSeconds": 10 }
           ],
           "Expects": ["Beds", "Meals", "Comforts", "UpgradedHouses"],
           "LossesPerStep": 5,
@@ -3272,6 +3337,8 @@
           "HomesPercent": 50,
           "CommonsReach": 15,
           "DullFood": "paste",
+          "DullFoodCost": 1,
+          "OldLuxuryHalves": 1,
           "WishSeconds": 360,
           "AtHqSeconds": 60
         }
@@ -3285,7 +3352,9 @@
         "MostCarts": 3,
         "WayHomeSeconds": 90,
         "GrudgeSeconds": 1800,
-        "BotGainPerMille": 1100
+        "BotGainPerMille": 1100,
+        "BotMissedFactor": 2,
+        "BotWishFactor": 3
       },
       "Batteries": {
         "LowPerMille": 200,
@@ -3639,6 +3708,7 @@
             "SpareSeconds": 8,
             "HarmPerMinute": 150,
             "TooFarPercent": 90,
+            "ThereMetres": 6,
             "SourcesTried": 3,
             "OpeningPost": "air_post",
             "PostFromMetres": 3,
@@ -3887,7 +3957,10 @@
     "EatersPerGatherer": 5,
     "StormBellSeconds": 60,
     "StormShelterSeconds": 240,
-    "OfferStockFactor": 2
+    "OfferStockFactor": 2,
+    "FoodWarnings": 2,
+    "CareLowShare": 0.5,
+    "CareHqShare": 0.25
   },
   "StandardMap": {
     "Shape": "Square",

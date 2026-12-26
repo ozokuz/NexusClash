@@ -28,7 +28,8 @@ public sealed partial class Match
     /// <param name="of">The one it was, for a deed that has to be of one: its entity, or a number for whatever <see cref="DeedKind"/> says.</param>
     /// <param name="what">What tells it from others of its kind.</param>
     /// <param name="good">The Good it was done with.</param>
-    private void NoteDeed(SideId side, DeedKind kind, int amount = 1, int of = 0, int what = 0, DefinitionId? good = null)
+    /// <param name="since">For what takes a while, the tick it began: it counts only when that is no longer ago than the deed's <see cref="DeedRecord.Seconds"/>.</param>
+    private void NoteDeed(SideId side, DeedKind kind, int amount = 1, int of = 0, int what = 0, DefinitionId? good = null, long? since = null)
     {
         if (amount <= 0 || ResearchOf(side) is not SideResearch research || !research.Wants(kind))
         {
@@ -39,6 +40,7 @@ public sealed partial class Match
         {
             if (research.CounterOf(number) is DeedCounter counter && counter.Deed.Kind == kind
                 && (counter.Deed.Goods.Count == 0 || (good is DefinitionId with && counter.Deed.Goods.Contains(with)))
+                && (since is not long began || _tick - began <= TicksOf(counter.Deed.Seconds))
                 && (counter.Deed.Span is not (DeedSpan.Storm or DeedSpan.StormSurvived) || IsStormOn))
             {
                 counter.Count(_tick, amount, of, what);
@@ -92,6 +94,10 @@ public sealed partial class Match
         {
             SideResearch research = ResearchOf(side)!;
             LookAtBuildings(side, research);
+            if (research.Wants(DeedKind.HoldGoods))
+            {
+                NoteDeed(side, DeedKind.HoldGoods, _stores?.KindsHeldBy(side) ?? 0);
+            }
             for (int number = 0; number < research.Deeds.Length; number++)
             {
                 research.CounterOf(number)?.EndSecond(_tick);
@@ -171,6 +177,7 @@ public sealed partial class Match
 
     private void NoteLoadBrought(UnitState carrier)
     {
+        NoteDeed(carrier.Side, DeedKind.BringLoad, what: carrier.Id.Value);
         if (_loadedAt.Remove(carrier.Id, out Vector3 from))
         {
             Vector2 size = Map?.Size ?? Settings.MapSize;

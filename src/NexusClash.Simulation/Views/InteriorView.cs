@@ -50,5 +50,5 @@ public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp
     internal static InsideUnitView Of(Match match, UnitState unit) => new(
         unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
         unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f,
-        TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, Match.IsPatient(unit) ? match.SecondsInBedOf(unit) : null);
+        TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, unit.IsPatient ? match.SecondsInBedOf(unit) : null);
 }

@@ -29,6 +29,10 @@ public sealed partial class HomeUpgradeDefinition : Resource
     /// <summary>How many of those who live there stay inside in a Storm.</summary>
     [Export] public int ShelterPlaces { get; set; }
 
+    /// <summary>How many comforts a Side has more, and how many its people expect more, once enough of its homes are made this.</summary>
+    [Export] public int ComfortsGiven { get; set; }
+    [Export] public int ComfortsExpected { get; set; }
+
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
 
@@ -39,5 +43,7 @@ public sealed partial class HomeUpgradeDefinition : Resource
         Seconds = Seconds,
         Housing = Housing,
         ShelterPlaces = ShelterPlaces,
+        ComfortsGiven = ComfortsGiven,
+        ComfortsExpected = ComfortsExpected,
     };
 }

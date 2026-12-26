@@ -25,4 +25,8 @@ public sealed record OffersRecord
 
     /// <summary>How much a Bot wants to get for what it gives, in thousandths of what that is worth to it.</summary>
     public int BotGainPerMille { get; init; }
+
+    /// <summary>How many times its price a Good is worth to a Bot whose people miss it or lack food, and one that they walked out for.</summary>
+    public int BotMissedFactor { get; init; } = 1;
+    public int BotWishFactor { get; init; } = 1;
 }

@@ -183,6 +183,7 @@ public static class TickEventCodec
             case StormPassed passed:
                 writer.Write(passed.Number);
                 writer.Write(passed.Caught);
+                writer.Write(passed.CouldHarm);
                 break;
             case EnemySighted sighted:
                 writer.Write(sighted.Watchtower);
@@ -366,7 +367,7 @@ public static class TickEventCodec
             Kind.OfferMade => new OfferMade(tick, side, position, reader.ReadEntityId(), reader.ReadOptionalSide()),
             Kind.OfferEnded => new OfferEnded(tick, side, position, reader.ReadEntityId(), reader.ReadSide(), reader.ReadEnum<Offers.OfferEnd>()),
             Kind.DealEnded => new DealEnded(tick, side, position, reader.ReadEntityId(), reader.ReadSide(), reader.ReadEnum<Offers.DealEnd>(), reader.ReadOptionalSide()),
-            Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
+            Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()),
             Kind.EnemySighted => new EnemySighted(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
             Kind.TechnologyFinished => new TechnologyFinished(tick, side, position, reader.ReadOptionalDefinitionId(), reader.ReadEnum<Definitions.ResearchBranch>(), reader.ReadInt32(), reader.ReadBool()),

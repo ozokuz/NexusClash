@@ -60,14 +60,14 @@ public sealed partial class Match
     /// <summary>Where <paramref name="unit"/> walks by an Order after which it would go on by itself: to a crew, a building site, a Deposit, a meal, or a shelter while there is still time. Null for any other walk.</summary>
     private Vector3? GoalOfWalk(UnitState unit)
     {
-        EntityId building = unit.Meal is { IsEating: false } trip ? trip.At
-            : unit.Meal != null ? EntityId.None
+        EntityId building = unit.NeedTrip is { IsServed: false } trip ? trip.At
+            : unit.NeedTrip != null ? EntityId.None
             : !unit.Crewing.IsNone ? unit.Crewing
             : unit.Refuge is RefugeState refuge ? (PhaseFor(unit.Side) == WeatherPhase.Storm ? EntityId.None : refuge.Building)
             : unit.Builder is { Phase: BuilderPhase.MovingToConstructionSite } builder ? builder.ConstructionSite
             : EntityId.None;
         return _buildingsById.TryGetValue(building, out BuildingState? state) ? state.Position
-            : building.IsNone && unit is { Meal: null, Refuge: null, Gathering.Phase: GatheringPhase.MovingToDeposit } && TryGetDeposit(unit.Gathering.Deposit, out DepositState deposit) ? deposit.Position
+            : building.IsNone && unit is { NeedTrip: null, Refuge: null, Gathering.Phase: GatheringPhase.MovingToDeposit } && TryGetDeposit(unit.Gathering.Deposit, out DepositState deposit) ? deposit.Position
             : null;
     }
 
@@ -159,8 +159,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Notes how many Carts of each Side may be on the road (<see cref="LimitCarts"/>).</summary>
-    private void TickCartLimits(CartFleet fleet)
+    /// <summary>Whether one more Cart may go onto the road, where a Side may only have so many there (<see cref="LimitCarts"/>); null where all may.</summary>
+    private System.Func<CartState, bool>? CartLimits(CartFleet fleet)
     {
         _cartLimits.Clear();
         foreach (SideId side in _sides)
@@ -171,7 +171,7 @@ public sealed partial class Match
             }
         }
 
-        fleet.Traffic.MayJoin = _cartLimits.Count == 0 ? null
+        return _cartLimits.Count == 0 ? null
             : cart => !_cartLimits.TryGetValue(cart.Side, out int most) || fleet.Carts.Count(other => other.Side == cart.Side && other.IsOnRoad) < most;
     }
 }

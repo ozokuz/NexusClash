@@ -3,6 +3,16 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/rush_order.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/RushOrdersDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Finish a building that needs {Amount} different Goods within {Seconds} seconds of placing it"
+Kind = 17
+Amount = 4
+Tally = 1
+Span = 1
+Seconds = 180
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -20,4 +30,5 @@ Tier = 3
 Knowledge = 200
 Goods = Dictionary[String, int]({"instruments": 4})
 Needs = PackedStringArray("common_store")
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

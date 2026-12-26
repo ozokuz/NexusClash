@@ -33,10 +33,10 @@ public static class MoodText
             MoodCauseKind.NeedMissing when config.NeedOf(side, cause.Wants) is { MissingText.Length: > 0 } need => Filled(need.MissingText, cause.Amount, cause.OutOf),
             MoodCauseKind.NeedMissing => $"{(good.Length > 0 ? good : cause.Wants)} for only {cause.Amount} of {cause.OutOf}",
             MoodCauseKind.AllCaredFor => $"{config.PeopleOf(side)} have all they need",
-            MoodCauseKind.UpperFloors => "Upper floors: with so many of them, people expect one comfort more",
-            MoodCauseKind.Stoves => "Stoves: with so many of them, they count as a comfort",
-            MoodCauseKind.OldLuxury => $"{good} is the only luxury for more than a cycle, and counts half",
-            MoodCauseKind.DullFood => $"Nothing to eat but {good} for a whole cycle: one comfort less",
+            MoodCauseKind.UpperFloors => Homes(config, upgrade => upgrade.ComfortsExpected, "people expect {0} more"),
+            MoodCauseKind.Stoves => Homes(config, upgrade => upgrade.ComfortsGiven, "they count as {0}"),
+            MoodCauseKind.OldLuxury => $"{good} is the only luxury for more than a cycle, and counts {config.MoodOf(side)?.OldLuxuryHalves * 50}%",
+            MoodCauseKind.DullFood => $"Nothing to eat but {good} for a whole cycle: {Comforts(config.MoodOf(side)?.DullFoodCost ?? 0)} less",
             MoodCauseKind.Rations when cause.Steps < 0 => "Short rations for everybody",
             MoodCauseKind.Rations => "A feast, until the next Omen",
             _ => cause.Kind.ToString(),
@@ -80,7 +80,7 @@ public static class MoodText
         WishGranted => "They got what they asked for, and go back to work",
         PeopleLeft { Joined: > 0 } gone => $"{People(gone.Count)} left you for good: {(gone.Joined == gone.Count ? "all" : gone.Joined)} of them for a rival with happier people",
         PeopleLeft gone => $"{People(gone.Count)} left you for good",
-        UnitsSeized seized when config.MoodOf(seized.Side) is MoodDefinition rules => $"{seized.Count} of your {config.PeopleOf(seized.Side)} stopped on the spot: they are {rules.Steps[(int)MoodStep.Worst].DisplayName}. See in the mood panel what they lack",
+        UnitsSeized seized when config.MoodOf(seized.Side) is MoodDefinition rules => $"{seized.Count} of your {config.PeopleOf(seized.Side)} stopped on the spot: they are {rules.Steps.FirstOrDefault(step => step.SeizePercent > 0)?.DisplayName}. See in the mood panel what they lack",
         UnitsGoOn on => $"Your {config.PeopleOf(on.Side)} that had stopped go on",
         PeopleJoined joined => $"{People(joined.Count)} left {SideNames.Of(joined.From)} and came to live with you",
         _ => string.Empty,
@@ -89,6 +89,13 @@ public static class MoodText
     /// <summary>The text of a need with its numbers.</summary>
     private static string Filled(string text, int have, int want) =>
         text.Replace("{Have}", $"{have}").Replace("{Want}", $"{want}").Replace("{Missing}", $"{want - have}");
+
+    /// <summary>"Stove: with so many of them, they count as 1 comfort", for the upgrades of homes that have <paramref name="comforts"/>.</summary>
+    private static string Homes(MatchConfig config, System.Func<HomeUpgradeDefinition, int> comforts, string effect)
+    {
+        HomeUpgradeDefinition[] made = [.. SelectionPanel.HomeText.UpgradesIn(config).Where(upgrade => comforts(upgrade) > 0)];
+        return $"{string.Join(", ", made.Select(upgrade => upgrade.DisplayName))}: with so many of them, {effect.Replace("{0}", Comforts(made.Sum(comforts)))}";
+    }
 
     public static string People(int count) => count == 1 ? "1 person" : $"{count} people";
 

@@ -286,6 +286,7 @@ public sealed partial class Match
                 victim = cart.Side;
                 taken = load with { Amount = SimMath.Min(record.Amount, load.Amount) };
                 NoteLostOnTheWay(cart, taken.Value.Amount, unit.Side);
+                NoteDeedBy(unit.Side, cart.Side, DeedKind.LoseLoadToRobbers, what: cart.Id.Value);
                 _stores?.Shorten(cart.Id, taken.Value.Amount);
                 cart.SetLoad(load.Good, load.Amount - taken.Value.Amount);
                 _tickEvents.Add(new GoodsStolen(_tick, cart.Side, cart.Position, cart.Id, load.Good, taken.Value.Amount));

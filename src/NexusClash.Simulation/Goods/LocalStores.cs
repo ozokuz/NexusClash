@@ -361,6 +361,18 @@ public sealed partial class LocalStores : ILogistics
         }
     }
 
+    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites.</summary>
+    internal int KindsHeldBy(SideId side)
+    {
+        int kinds = 0;
+        foreach (int amount in _usable[IndexOf(side)])
+        {
+            kinds += amount > 0 ? 1 : 0;
+        }
+
+        return kinds;
+    }
+
     /// <summary>The one way the amounts in a store change.</summary>
     private void Change(BuildingStores at, GoodsStore store, int good, int held = 0, int leaving = 0, int coming = 0)
     {

@@ -55,7 +55,7 @@ internal sealed partial class BotEconomyDirector
         // It keeps on until there is some for everybody, and then makes again what it made before. That stops at a share of its HQ:
         // an HQ full of Ammo takes nothing else in, and its Metal would be gone.
         int units = w.Match.UnitCountOf(w.Side);
-        int most = (w.Match.Stores?.At(hq.Id)?.Depot?.Room ?? int.MaxValue) / 4;
+        int most = w.Match.Stores?.At(hq.Id)?.Depot is GoodsStore depot ? (int)(depot.Room * w.Tuning.CareHqShare) : int.MaxValue;
         int have = need.Choices.Sum(choice => w.Stockpile[choice.Good] / choice.Amount);
         foreach (BuildingState factory in w.Buildings)
         {
@@ -73,7 +73,7 @@ internal sealed partial class BotEconomyDirector
             }
 
             FactoryRecipeRecord usual = w.Match.Definitions.RecipesOf(factory.Definition).First();
-            DefinitionId next = have * 2 < units ? wanted.Id : have >= units ? usual.Id : runs;
+            DefinitionId next = have < units * w.Tuning.CareLowShare ? wanted.Id : have >= units ? usual.Id : runs;
             if (next != runs)
             {
                 w.Submit(MatchOrder.SwitchRecipe(w.Side, factory.Id, next));

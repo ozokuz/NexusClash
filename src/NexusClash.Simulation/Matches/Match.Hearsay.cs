@@ -17,10 +17,20 @@ public sealed partial class Match
     /// What anybody who sees <paramref name="building"/> sees that its Side has learned. Here belongs whatever a technology changes that shows on a building. What a Side does with an
     /// effect that opens nothing is asked with <see cref="ResearchTree.With{T}"/>, only while it does it there.
     /// </summary>
-    private TechnologySet ShownBy(BuildingState building, ResearchTree tree) => tree.OpenersOf(building.Definition).Or(CustomsShownBy(building, tree));
+    private TechnologySet ShownBy(BuildingState building, ResearchTree tree)
+    {
+        TechnologySet shown = tree.OpenersOf(building.Definition).Or(CustomsShownBy(building, tree));
+        shown = building.KnowHow.PartnerOrNull != null ? shown.Or(tree.With<ShareCrews>()) : shown;
+        return SecondsOfRush(building) != null ? shown.Or(tree.With<RushOrders>()) : shown;
+    }
 
-    /// <summary>The same for a Unit.</summary>
-    private static TechnologySet ShownBy(UnitState unit, ResearchTree tree) => tree.OpenersOf(unit.Definition);
+    /// <summary>The same for a Unit, and for the Cart it pulls.</summary>
+    private TechnologySet ShownBy(UnitState unit, ResearchTree tree)
+    {
+        TechnologySet shown = tree.OpenersOf(unit.Definition);
+        shown = CarriesAlong(unit) ? shown.Or(tree.With<CarryAlong>()) : shown;
+        return _fleet?.CartOf(unit.Id) is { Line: var line } && _fleet.LineOf(line) is { IsConvoy: true } ? shown.Or(tree.OpenersOf(BuildRights.Convoy)) : shown;
+    }
 
     /// <summary>What <paramref name="viewer"/> can still learn by looking.</summary>
     private TechnologySet OpenToHearsay(SideId viewer, SideResearch research, HearsayRecord rules)

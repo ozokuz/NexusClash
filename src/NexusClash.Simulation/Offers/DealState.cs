@@ -49,6 +49,7 @@ internal sealed class DealState
     private int _patience;
     private int _end;
     private int _by = -1;
+    private EntityId _lodging;
 
     internal DealState()
     {
@@ -62,6 +63,9 @@ internal sealed class DealState
     }
 
     public EntityId Id => _id;
+
+    /// <summary>The lodging its Goods are paid for, which is one deal with it (<see cref="LodgingState"/>); none for Goods alone. It stays once that is over.</summary>
+    public EntityId Lodging { get => _lodging; init => _lodging = value; }
 
     /// <summary>The Side whose Carts are on the road for it.</summary>
     public SideId Driver => _driver;
@@ -145,6 +149,7 @@ internal sealed class DealState
         walker.Walk(ref _patience);
         walker.Walk(ref _end);
         walker.Walk(ref _by);
+        _lodging = CartState.WalkId(walker, _lodging);
     }
 
     internal static SideId WalkSide(IStateWalker walker, SideId side)

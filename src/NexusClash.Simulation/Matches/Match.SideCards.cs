@@ -108,18 +108,13 @@ public sealed partial class Match
     /// <summary>How fast Workers of <paramref name="side"/> go on at a Deposit that is empty, as a share of their speed there; 0 when they don't.</summary>
     internal float EmptyDepositSpeedOf(SideId side)
     {
-        int best = 0;
+        int best = ResearchOf(side)?.EmptyDepositPerMille ?? 0;
         foreach (CardInPlay card in _cards)
         {
             if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<DigEmptyDeposits>() is DigEmptyDeposits dig)
             {
                 best = SimMath.Max(best, dig.SpeedPerMille);
             }
-        }
-
-        foreach (CardEffect effect in LearnedBy(side))
-        {
-            best = effect is DigEmptyDeposits dig ? SimMath.Max(best, dig.SpeedPerMille) : best;
         }
 
         return best / 1000f;

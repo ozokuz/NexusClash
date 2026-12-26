@@ -255,7 +255,7 @@ public sealed class ShelterTests
     }
 
     [Fact]
-    public void TwentyBricksMakeAShelterBiggerWhileItStaysOpen()
+    public void BricksMakeAShelterBiggerWhileItStaysOpen()
     {
         Match match = TestColonies.Begin(tier: LongTiers.Settlement);
         EntityId shelter = TestWeather.AddShelter(match, new Vector3(-20f, 0f, 8f));
