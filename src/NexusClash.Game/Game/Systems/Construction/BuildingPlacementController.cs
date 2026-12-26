@@ -83,7 +83,7 @@ public sealed partial class BuildingPlacementController : Node
                 return MissingForRoad;
             }
 
-            return match.Config.Goods.FormatMissing(match.Config.GetBuildingCost(_activeBuildingType), match.LastView?.SideOf(localSide)?.Goods ?? default);
+            return match.Config.Goods.FormatMissing(match.BillFor(localSide, _activeBuildingType), match.LastView?.SideOf(localSide)?.Goods ?? default);
         }
     }
 

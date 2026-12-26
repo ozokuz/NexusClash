@@ -20,6 +20,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
 [node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
 
+[node name="Set" parent="ConstructionVisuals" instance=ExtResource("2")]
+
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(1.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 0.7)
 

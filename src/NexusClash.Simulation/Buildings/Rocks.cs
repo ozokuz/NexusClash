@@ -23,7 +23,7 @@ public static class Rocks
             float away = SimMath.Max(
                 SimMath.Abs(position.X - rock.GroundCenter.X) - ((footprint.X + rock.Size.X) * 0.5f),
                 SimMath.Abs(position.Z - rock.GroundCenter.Z) - ((footprint.Y + rock.Size.Z) * 0.5f));
-            if (SimMath.Max(rock.Size.X, rock.Size.Z) <= charge.LargestRock && away <= least && (nearest == null || away < least) && !gone.Contains(i)
+            if (IsSmallEnough(charge, rock) && away <= least && (nearest == null || away < least) && !gone.Contains(i)
                 && SimMath.Abs(position.Y - rock.GroundCenter.Y) < MapTerrain.LevelHeight * 0.5f)
             {
                 (nearest, least) = (i, away);
@@ -32,6 +32,11 @@ public static class Rocks
 
         return nearest;
     }
+
+    /// <summary>Whether <paramref name="map"/> has any rock that <paramref name="charge"/> could blow up.</summary>
+    public static bool HasAny(RockChargeRecord charge, GeneratedMap? map) => map?.Obstacles.Any(rock => IsSmallEnough(charge, rock)) == true;
+
+    private static bool IsSmallEnough(RockChargeRecord charge, GeneratedObstacle rock) => SimMath.Max(rock.Size.X, rock.Size.Z) <= charge.LargestRock;
 
     /// <summary>The ground that <paramref name="obstacle"/> covers.</summary>
     public static NavFootprint GroundOf(GeneratedObstacle obstacle) => new(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z));

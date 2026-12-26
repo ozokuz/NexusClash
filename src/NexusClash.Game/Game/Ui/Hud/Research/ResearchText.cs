@@ -94,6 +94,8 @@ public static class ResearchText
         BreakthroughMade made => $"{(isMine ? "A Breakthrough" : $"{SideNames.Of(made.Side)} has a Breakthrough")}: {config.TechnologyNameOf(made.Technology)} costs {(isMine ? "you " : string.Empty)}less now",
         HearsayGained gained when isMine => $"Hearsay from {SideNames.Of(gained.From)}: {config.TechnologyNameOf(gained.Technology)} costs you less now",
         PitFellIn when isMine => "Your Deep Pit has fallen in. Nobody can dig there again",
+        RockBlownUp when isMine => "Your charge went off: the rock is gone",
+        RockBlownUp blast => $"{SideNames.Of(blast.Side)} has blown up a rock: there is a new way through",
         PostTaken taken when isMine => $"{SideNames.Of(taken.By)} has taken one of your Waystations",
         PostTaken taken => $"{SideNames.Of(taken.By)} has taken a Waystation of {SideNames.Of(taken.Side)}",
         DriveInDanger { HasCracked: true } when isMine => "Your Boiler House has cracked. Get everyone away from it",

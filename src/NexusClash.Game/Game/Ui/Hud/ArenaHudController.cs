@@ -440,7 +440,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
                     _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }

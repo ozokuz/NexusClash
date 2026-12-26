@@ -264,7 +264,7 @@ The ridge has been in the way for four thousand years. That ends on Tuesday.
 - **Tier:** II
 - **Needs:** Second Seam
 - **Instead of:** None
-- **Does:** Workers can blow up a rock or ridge that blocks the way. It leaves a pile of Stone and an open passage. The charge takes a minute to set and uses Ammo or Sulphur. Everyone nearby hears it. **Cost to build:** the paths must be worked out again at that spot, as they are for a new building.
+- **Does:** Workers can blow up a rock that blocks the way: they place a **Powder Charge** right beside it. It leaves a pile of Stone and an open passage. Long ridges and Cliffs are too big for it. The charge takes a minute to set and uses Sulphur, Ammo or whatever else your colony has that burns well, and Coal if there is nothing better. Everybody hears it go off. On a Map without such rocks there is nothing to learn here.
 - **Breakthrough:** have two of your buildings damaged by the same enemy attack or Storm.
 - **The choice:** a passage is open to everybody, and nobody can close it again. The rock you remove may have been your best wall.
 

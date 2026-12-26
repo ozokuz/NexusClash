@@ -24,6 +24,9 @@ public sealed partial class Explosions : Node3D
     /// <summary>From what radius on a Hero's blast looks like an explosion instead of a burst, in metres.</summary>
     [Export] private float _explosionRadius = 2.5f;
 
+    /// <summary>How far the explosion that takes a rock away is drawn, in metres.</summary>
+    [Export] private float _rockBlastReach = 4f;
+
     /// <summary>The explosions still showing.</summary>
     public IReadOnlyList<ExplosionVisual> Running => [.. GetChildren().OfType<ExplosionVisual>().Where(visual => !visual.IsQueuedForDeletion())];
 
@@ -36,6 +39,7 @@ public sealed partial class Explosions : Node3D
             _matchController.AbilityBlastSeen += ShowBlast;
             _matchController.AccumulatorBurstSeen += ShowAccumulatorBurst;
             _matchController.BurningSeen += ShowBurning;
+            _matchController.RockBlastSeen += ShowRockBlast;
             _matchController.EffectsCleared += Clear;
         }
     }
@@ -49,6 +53,7 @@ public sealed partial class Explosions : Node3D
             _matchController.AbilityBlastSeen -= ShowBlast;
             _matchController.AccumulatorBurstSeen -= ShowAccumulatorBurst;
             _matchController.BurningSeen -= ShowBurning;
+            _matchController.RockBlastSeen -= ShowRockBlast;
             _matchController.EffectsCleared -= Clear;
         }
     }
@@ -73,6 +78,13 @@ public sealed partial class Explosions : Node3D
     private void ShowBurning(BuildingBurned burned)
     {
         Begin(_explosionScene, burned.Position.ToGodot(), burned.Radius + EdgeOf(burned.Building));
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    /// <summary>A rock is gone from the Map.</summary>
+    private void ShowRockBlast(RockBlownUp blast)
+    {
+        Begin(_explosionScene, blast.Position.ToGodot(), _rockBlastReach);
         NexusClashAudio.PlayCue(this, AudioCue.Hit);
     }
 

@@ -82,6 +82,20 @@ public sealed class RockChargeTests
         }
     }
 
+    /// <summary>Nobody can study what the Map has no place for, and what needs it does without.</summary>
+    [Fact]
+    public void WhereNoRockStandsThereIsNothingToLearn()
+    {
+        Assert.True(IsShownOn(WalledMap()));
+        Assert.False(IsShownOn(WalledMap(hasRock: false)));
+
+        static bool IsShownOn(GeneratedMap map)
+        {
+            Match match = TestColonies.BeginOn(map);
+            return TestResearch.NotesOf(match).Shown.Contains(TestResearch.NumberOf(match, new("blasting_powder")));
+        }
+    }
+
     private static Match Begin()
     {
         Match match = TestColonies.BeginOn(WalledMap());
@@ -106,8 +120,8 @@ public sealed class RockChargeTests
     private static PlacementRejection PreviewAt(Match match, Vector3 position) =>
         PlacementPreview.Check(Seen(match), match.Definitions, match.Settings, SideId.Cyan, _charge, position).Rejection;
 
-    /// <summary>Two ridges from the edges to the middle with a rock of 4 m between them.</summary>
-    private static GeneratedMap WalledMap()
+    /// <summary>Two ridges from the edges to the middle with a rock of 4 m between them, or a gap.</summary>
+    private static GeneratedMap WalledMap(bool hasRock = true)
     {
         var terrain = MapTerrain.CreateFlat(64, 64);
         for (int z = 0; z < terrain.CellsZ; z++)
@@ -120,7 +134,8 @@ public sealed class RockChargeTests
 
         GeneratedObstacle[] obstacles =
         [
-            new(new Vector3(0f, 0f, -17f), new Vector3(4f, 3f, 30f)), new(new Vector3(0f, 0f, 17f), new Vector3(4f, 3f, 30f)), new(Vector3.Zero, new Vector3(4f, 2f, 4f)),
+            new(new Vector3(0f, 0f, -17f), new Vector3(4f, 3f, 30f)), new(new Vector3(0f, 0f, 17f), new Vector3(4f, 3f, 30f)),
+            .. hasRock ? [new GeneratedObstacle(Vector3.Zero, new Vector3(4f, 2f, 4f))] : System.Array.Empty<GeneratedObstacle>(),
         ];
         return new GeneratedMap(new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, new Vector3(-20f, 0f, 0f), new Vector3(20f, 0f, 0f), [], obstacles: obstacles);
     }

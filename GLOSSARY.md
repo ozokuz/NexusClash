@@ -1355,6 +1355,10 @@ _Avoid_: Mine, second Deposit
 A building that makes others close to it work without wires: the **Great Wheel**, which water, wind or steam turns, and the **Boiler House**, which burns something. A building on a drive takes nothing from its network.
 _Avoid_: Generator (that feeds a network), engine, belt
 
+**Powder Charge**:
+What Workers set beside a rock to blow it up for good. The rock leaves the Map, a passage and some Stone stay, and everybody hears it. Ridges and Cliffs are too big for it.
+_Avoid_: bomb, mine, dynamite
+
 **Waystation**:
 A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
 _Avoid_: Depot, outpost, relay
