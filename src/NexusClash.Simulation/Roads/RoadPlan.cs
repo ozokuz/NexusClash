@@ -4,24 +4,24 @@ namespace NexusClash.Simulation.Roads;
 
 /// <summary>One cell of road a Side means to lay or tear up, until its Workers have done it.</summary>
 /// <param name="Becomes">What will lie there: nothing for a road to be torn up.</param>
-/// <param name="Paid">Which price of its kind was paid for it, from 1; 0 when none was.</param>
-/// <param name="PaidCrossing">True when a crossing was paid for too.</param>
+/// <param name="Payment">The number of the <see cref="RoadPayment"/> for it, which may have cost nothing; 0 when the road itself isn't laid by it.</param>
+/// <param name="CrossingPayment">The number of the payment for the crossing on it; 0 without one.</param>
 /// <param name="WorkDone">How long Workers have worked on it, in seconds.</param>
-public readonly record struct RoadPlan(RoadCell Becomes, int Paid, bool PaidCrossing, float WorkDone)
+public readonly record struct RoadPlan(RoadCell Becomes, int Payment, int CrossingPayment, float WorkDone)
 {
     public bool IsTearUp => Becomes.Kind == RoadKind.None;
 
     internal static RoadPlan Walk(IStateWalker walker, RoadPlan plan)
     {
         int code = plan.Becomes.Code;
-        int paid = plan.Paid;
-        bool paidCrossing = plan.PaidCrossing;
+        int payment = plan.Payment;
+        int crossingPayment = plan.CrossingPayment;
         float workDone = plan.WorkDone;
         walker.Walk(ref code);
-        walker.Walk(ref paid);
-        walker.Walk(ref paidCrossing);
+        walker.Walk(ref payment);
+        walker.Walk(ref crossingPayment);
         walker.Walk(ref workDone);
-        return new RoadPlan(new RoadCell((byte)code), paid, paidCrossing, workDone);
+        return new RoadPlan(new RoadCell((byte)code), payment, crossingPayment, workDone);
     }
 }
 

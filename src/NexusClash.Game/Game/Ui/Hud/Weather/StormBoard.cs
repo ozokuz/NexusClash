@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -15,7 +16,7 @@ using NexusClash.World.Environments;
 namespace NexusClash.Ui.Hud.Weather;
 
 /// <summary>
-/// What the player needs to get everybody inside, authored in storm_board.tscn: the name, the clock and the wind of the Storm, how many places are free and how many people are outside in big numbers, with those in the lee,
+/// What the player needs to get everybody inside, authored in storm_board.tscn: the name, the clock and the wind of the Storm, how many places are free and how many people are outside in big numbers, with those under cover,
 /// who is farthest from a place when there are too few, and the bell. It stands in the middle of the screen from the Omen until the Storm is over.
 /// </summary>
 public sealed partial class StormBoard : PanelContainer
@@ -35,6 +36,7 @@ public sealed partial class StormBoard : PanelContainer
     private SideId _side;
     private EntityId _farthest;
     private bool _isBellOn;
+    private CoverKindDefinition? _kind;
 
     public string Title => _title.Text;
     public string Places => _places.Text;
@@ -48,8 +50,8 @@ public sealed partial class StormBoard : PanelContainer
     {
         UiKit.AddTooltip(_wind, () => new TooltipContent
         {
-            Title = "The wind of this Storm",
-            Body = "What stands behind high ground, a hall or three grown trees has its lee: people there aren't hurt, Carts go on and Lightning strikes elsewhere. The Omen marks that ground.",
+            Title = _kind?.SignTitle ?? string.Empty,
+            Body = _kind?.SignText ?? string.Empty,
         });
         UiKit.AddTooltip(_bellButton, () => new TooltipContent
         {
@@ -69,17 +71,24 @@ public sealed partial class StormBoard : PanelContainer
     /// <summary>Shows how <paramref name="player"/>'s Side is prepared for the Storm.</summary>
     public void Refresh(MatchController match, MatchView view, WeatherView weather, SideId player, SideShelterView shelter, StormDefinition? storm)
     {
+        if (_isBellOn && !shelter.IsBellOn && player == _side && match == _match)
+        {
+            // Somebody called everybody out again before the Storm was over.
+            NexusClashAudio.PlayCue(this, AudioCue.AllClear);
+        }
+
         (_match, _side, _farthest, _isBellOn) = (match, player, shelter.Farthest, shelter.IsBellOn);
         UiKit.SetActive(this, true);
         UiKit.SetText(_title, WeatherText.Title(weather, storm));
         int inside = view.Buildings.Where(building => building.Side == player).Sum(building => building.Detail?.Interior?.Units.Count(unit => unit.IsSheltering) ?? 0);
         UiKit.SetText(_places, $"{Mathf.Max(0, shelter.Places - inside)}");
         UiKit.SetText(_outside, $"{shelter.Outside}");
-        _wind.Show(weather.WindYaw);
-        int inTheLee = match.Cover is { IsKnown: true } cover ? view.Units.Count(unit => unit.Side == player && cover.IsCovered(unit.Position)) : 0;
-        UiKit.SetText(_outsideText, WeatherText.OutsideOf(inTheLee));
+        _kind = match.Config.PlayedEnvironment.CoverIn(weather.Number);
+        _wind.Show(_kind?.YawIn(weather.WindYaw));
+        int covered = match.Cover is { IsKnown: true } cover ? view.Units.Count(unit => unit.Side == player && cover.IsCovered(unit.Position)) : 0;
+        UiKit.SetText(_outsideText, WeatherText.OutsideOf(covered, _kind));
         bool isTooFew = !shelter.Farthest.IsNone;
-        _outside.AddThemeColorOverride("font_color", shelter.Outside > inTheLee && (isTooFew || weather.Phase == WeatherPhase.Storm) ? _alarm : _calm);
+        _outside.AddThemeColorOverride("font_color", shelter.Outside > covered && (isTooFew || weather.Phase == WeatherPhase.Storm) ? _alarm : _calm);
         UiKit.SetActive(_noPlaceRow, isTooFew);
         if (isTooFew)
         {

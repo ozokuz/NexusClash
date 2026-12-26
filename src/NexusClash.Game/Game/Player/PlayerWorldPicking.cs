@@ -181,8 +181,10 @@ internal static class PlayerWorldPicking
 
         Vector3 from = mainCamera.ProjectRayOrigin(screenPos);
         Vector3 to = from + mainCamera.ProjectRayNormal(screenPos) * 500f;
-        var query = PhysicsRayQueryParameters3D.Create(from, to);
-        Godot.Collections.Dictionary hit = spaceState.IntersectRay(query);
+
+        // Both are freed here: a pick on every mouse move would leave thousands to .NET's finalizer, which may still run while Godot quits.
+        using var query = PhysicsRayQueryParameters3D.Create(from, to);
+        using Godot.Collections.Dictionary hit = spaceState.IntersectRay(query);
         if (hit.Count == 0)
         {
             return false;

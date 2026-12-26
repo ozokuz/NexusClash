@@ -63,6 +63,7 @@ public sealed partial class SelectionPanelView
             Show();
             RefreshAutoRearmButton(null);
             _batteryBar.Clear();
+            _airBar.Clear();
             RefreshRetrainButtons(null);
             RefreshAbilities(null);
             ShowBuilding(building, view);
@@ -82,7 +83,8 @@ public sealed partial class SelectionPanelView
             }
 
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
-            RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side, hasSpeed: building.Post == null);
+            InteriorView? lodgers = isWorking ? LodgersIn(building) : null;
+            RefreshCrew(lodgers ?? (isWorking ? building.Detail?.Interior : null), lodgers != null || _match?.ControlledSide == building.Side, hasSpeed: building.Post == null);
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -147,6 +149,7 @@ public sealed partial class SelectionPanelView
         Show();
         RefreshAutoRearmButton(_selectedViews);
         _batteryBar.Refresh(_selectedViews, _match, _side != null);
+        _airBar.Refresh(_selectedViews, _match, _side != null);
         if (_selectedViews.Count == 1)
         {
             ShowUnit(_selectedViews[0]);

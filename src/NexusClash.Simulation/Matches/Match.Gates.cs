@@ -16,9 +16,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far around the way through a gate no enemy may be for it to shut, in metres.</summary>
-    private const float BeamRoom = 0.5f;
-
     private readonly record struct ShutGate(EntityId Building, int Keeper, int Cell);
 
     /// <summary>The gates that are shut, in entity-id order. Worked out from the buildings, so not walked.</summary>
@@ -156,9 +153,10 @@ public sealed partial class Match
     private bool HasEnemyInWay(BuildingState gate)
     {
         NavFootprint way = gate.NavFootprint.Pass();
+        float room = Definitions.GetBuilding(gate.Definition).Gate!.ClearRoom;
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Side != SideId.Neutral && !AreAllies(unit.Side, gate.Side) && Overlaps(way, unit.Position, BeamRoom, BeamRoom))
+            if (unit.IsAlive && unit.Side != SideId.Neutral && !AreAllies(unit.Side, gate.Side) && Overlaps(way, unit.Position, room, room))
             {
                 return true;
             }
@@ -167,7 +165,7 @@ public sealed partial class Match
         int cell = RoadCellAt(gate.Position);
         foreach (CartState cart in _fleet?.Carts ?? [])
         {
-            if (!AreAllies(cart.Side, gate.Side) && (Overlaps(way, cart.Position, BeamRoom, BeamRoom) || (cart.IsOnRoad && NextIndexOf(cart, cell, LastCellOf(cart)) <= cart.Reserved / 2)))
+            if (!AreAllies(cart.Side, gate.Side) && (Overlaps(way, cart.Position, room, room) || (cart.IsOnRoad && NextIndexOf(cart, cell, LastCellOf(cart)) <= cart.Reserved / 2)))
             {
                 return true;
             }
@@ -238,7 +236,7 @@ public sealed partial class Match
         _brokenBeams[cell] = gate.Footprint.X < gate.Footprint.Y;
         if (gate.Side != SideId.Neutral && !LaysAtOnce(gate.Side))
         {
-            _roads.SetPlan(gate.Side, cell, new RoadPlan(road, Paid: 0, PaidCrossing: false, WorkDone: 0f));
+            _roads.SetPlan(gate.Side, cell, new RoadPlan(road, _roads.NotePayment(gate.Side, road.Kind, price: 1, cells: 1, charges: []), CrossingPayment: 0, WorkDone: 0f));
         }
     }
 

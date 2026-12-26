@@ -51,10 +51,10 @@ public sealed class HaulingBarTests
     [TestCase]
     public void ThePlayerSetsTheHaulersOfTheHqAndSeesWhatTheyCarry()
     {
-        EntityId mill = MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(9f));
+        EntityId mill = MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, _match.BesideHq(9f));
         MatchStaging.AddGoods(_match, mill, StoreRole.OutTray, [new GoodAmount(new DefinitionId("planks"), 8)]);
         // Clankers carry only where a road leads.
-        RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, Beside(9f));
+        RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, _match.BesideHq(9f));
         HaulingBar bar = _panel.HaulingBar;
 
         Select(_match.PlayerHq!);
@@ -77,8 +77,8 @@ public sealed class HaulingBarTests
     public void TheFirstCallFlagMovesAndAHookHangsOverABuildingInNoCircle()
     {
         float reach = _match.StoreRules!.DepotReach;
-        Building near = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(9f)));
-        Building far = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(reach + 4f)));
+        Building near = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, _match.BesideHq(9f)));
+        Building far = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, _match.BesideHq(reach + 4f)));
         _match.RunTicks(TickRate.TicksPerSecond / 2);
         AssertThat(near.HaulingIcons!.IsHookShown).IsFalse();
 
@@ -115,7 +115,7 @@ public sealed class HaulingBarTests
     [TestCase]
     public void PlacingADepotDrawsALineToEachBuildingItWouldServe()
     {
-        Building far = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(_match.StoreRules!.DepotReach + 6f)));
+        Building far = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, _match.BesideHq(_match.StoreRules!.DepotReach + 6f)));
         BuildingPlacementController placement = _nav.PlacementController;
         Vector3 spot = LandStaging.FindSpot(_match, SideId.Cyan, _depot, far.GlobalPosition + new Vector3(0f, 0f, 5f))!.Value.PlacementPosition;
 
@@ -128,12 +128,6 @@ public sealed class HaulingBarTests
         placement.CancelPlacement();
         AssertThat(placement.DepotCircle).IsNull();
         AssertThat(placement.HaulingText).IsEmpty();
-    }
-
-    private Vector3 Beside(float distance)
-    {
-        Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        return hq + new Vector3(hq.X < 0f ? distance : -distance, 0f, 0f);
     }
 
     private Building BuildingOf(EntityId id) => _match.GetBuildings(SideId.Cyan).First(building => building.Id == id);

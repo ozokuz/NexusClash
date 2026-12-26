@@ -36,7 +36,10 @@ public sealed partial class Match
     }
 
     /// <summary>How much more of <paramref name="good"/> haulers, Carts and gatherers may bring to <paramref name="depot"/> (<see cref="LocalStores.RoomsToBring"/>).</summary>
-    internal int RoomToBring(EntityId depot, DefinitionId good, bool gathered = false) => _stores?.RoomToBring(depot, good, Mode.Stores!, CartLines, gathered) ?? 0;
+    internal int RoomToBring(EntityId depot, DefinitionId good, bool gathered = false) => _stores?.RoomToBring(depot, good, CartLines, gathered) ?? 0;
+
+    /// <summary>How much more of <paramref name="good"/> the haulers of <paramref name="circle"/> bring to its Depot (<see cref="LocalStores.RoomsForHaulers"/>).</summary>
+    internal int RoomForHaulers(LocalStores.Circle circle, DefinitionId good) => _stores is LocalStores stores ? stores.RoomsForHaulers(circle, FrontNeedsOf(circle.Depot), CartLines)[stores.IndexOf(good)] : 0;
 
     private IReadOnlyList<Carts.CartLine> CartLines => _fleet == null ? [] : _offers is { Deals.Count: > 0 } ? [.. _fleet.Lines, .. DealsAsLines()] : _fleet.Lines;
 
@@ -44,7 +47,7 @@ public sealed partial class Match
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {
         float multiplier = Settings.StartingResourcesMultiplier;
-        return [.. faction.OpeningGoodsAt(multiplier), .. CostSwap.In(Mode.OpeningGoods.Scaled(multiplier), Environment.CostSwaps), .. OpeningFoodOf(faction).Scaled(multiplier)];
+        return [.. CostSwap.In([.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)], Environment.CostSwaps), .. OpeningFoodOf(faction).Scaled(multiplier)];
     }
 
     /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>
@@ -69,9 +72,9 @@ public sealed partial class Match
             _fleet?.OpenYard(building.Id);
         }
 
-        LocalStoresRecord rules = Mode.Stores!;
+        LocalStoresRecord rules = stores.Rules;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || !RemediesKeptAt(record).IsEmpty);
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool isMarketPost = record.IsMarketPost && _offers != null;
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
@@ -151,7 +154,7 @@ public sealed partial class Match
             held = [.. held.Where(amount => amount.Good != fuel)];
         }
 
-        Spill(held, building.Position, building.IsDestroyed ? Mode.Stores!.CrateShare : 1f, GoodsFlow.LostWithBuilding);
+        Spill(held, building.Position, building.IsDestroyed ? stores.Rules.CrateShare : 1f, GoodsFlow.LostWithBuilding);
     }
 
     /// <summary>Works out how much fits in the trays of <paramref name="building"/> now. Called whenever its recipe, its queue or its size changes.</summary>
@@ -162,7 +165,7 @@ public sealed partial class Match
             return;
         }
 
-        int batches = Mode.Stores!.BatchesOf(at.Size);
+        int batches = stores.Rules.BatchesOf(at.Size);
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         FactoryRecipeRecord? recipe = ActiveRecipeOf(building);
         if (at.InTray is GoodsStore inTray)
@@ -170,7 +173,7 @@ public sealed partial class Match
             List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches * TimesOf(building)), .. ToolsKeptAt(building), .. MendingNeedsOf(building), .. RemediesKeptAt(record)];
             if (record.WeaponGood is DefinitionId shot)
             {
-                limits.Add(new GoodAmount(shot, Mode.Stores.TurretBatch * batches));
+                limits.Add(new GoodAmount(shot, stores.Rules.TurretBatch * batches));
             }
 
             for (int i = 0; building.ProductionBuilding is ProductionBuildingState queue && i < SimMath.Min(batches, queue.Waiting.Count); i++)
@@ -181,6 +184,10 @@ public sealed partial class Match
             limits.AddRange(CartYardNeeds(building.Id, batches));
             limits.AddRange(ShelfNeedsOf(building, batches));
             limits.AddRange(CareKeptAt(building, batches));
+            if (record.AirSupply is AirSupplyRecord air && Environment.Air != null)
+            {
+                limits.Add(new GoodAmount(air.Good, air.Batch * batches));
+            }
             stores.SetLimits(inTray, [.. limits]);
         }
 
@@ -189,7 +196,7 @@ public sealed partial class Match
             List<GoodAmount> limits = [.. OutputsOf(building, recipe).Times(batches)];
             if (record.StationGood is DefinitionId gathered)
             {
-                limits.Add(new GoodAmount(gathered, Mode.Stores.StationBatch * batches));
+                limits.Add(new GoodAmount(gathered, stores.Rules.StationBatch * batches));
             }
 
             stores.SetLimits(outTray, [.. limits]);

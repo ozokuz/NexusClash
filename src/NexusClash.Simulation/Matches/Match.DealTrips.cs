@@ -92,7 +92,7 @@ public sealed partial class Match
                 yield return new CartLine(EntityId.None, deal.Host, EntityId.None, deal.Place, deal.Brings.Good, wanted: 0);
             }
             else if (deal.Fetches is GoodAmount part && (deal.End == null || deal.Bought + deal.ToReturn > 0) && _buildingsById.TryGetValue(deal.Place, out BuildingState? post)
-                && NearestDepotWhere(deal.Driver, post.Position, _ => true) is { IsNone: false } home)
+                && NearestDepotByRoad(_fleet!, deal.Driver, OpenedBy(ClosedTo(deal.Driver), post.Side), post.Id, _ => true, out _) is { IsNone: false } home)
             {
                 yield return new CartLine(EntityId.None, deal.Driver, EntityId.None, home, deal.ToReturn > 0 ? deal.Brings.Good : part.Good, wanted: 0);
             }
@@ -142,10 +142,10 @@ public sealed partial class Match
                 return deal is { IsReady: true, Fetches: not null } && LacksOf(deal) == 0;
             }
 
-            EntityId home = NearestDepotWithRoom(cart, waits.Good);
+            cart.Activity = CartActivity.WaitsForRoom;
+            EntityId home = NearestDepotWhere(fleet, cart, at => RoomToBring(at.Building, waits.Good) > 0);
             if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(RoomToBring(home, waits.Good), SimMath.Min(fleet.Rules.Capacity, waits.Amount)), outOf: StoreRole.Guests) == 0)
             {
-                cart.Activity = CartActivity.WaitsForRoom;
                 return true;
             }
 
@@ -181,44 +181,51 @@ public sealed partial class Match
     private static StoreRole IntoAt(DealState deal) => deal.Fetches != null ? StoreRole.Guests : StoreRole.Depot;
 
     /// <summary>Where <paramref name="cart"/> goes next for <paramref name="deal"/>; none when it stays. What it has to bring home goes where any load goes.</summary>
-    private EntityId NextGoalFor(CartState cart, DealState deal)
+    private EntityId NextGoalFor(CartFleet fleet, CartState cart, DealState deal)
     {
         if (cart.Load is GoodAmount load)
         {
-            return IsInbound(deal, cart) && IsOpenForGoods(deal.Place) ? deal.Place : NearestDepotFor(cart, load.Good);
+            return IsInbound(deal, cart) && IsOpenForGoods(deal.Place) ? deal.Place : NearestDepotFor(fleet, cart, load.Good);
         }
 
         if (LacksOf(deal) > 0)
         {
-            EntityId source = NearestDepotWhere(cart, at => _stores!.FetchableAt(at.Building, deal.Brings.Good) > 0);
+            EntityId source = NearestDepotWhere(fleet, cart, at => _stores!.FetchableAt(at.Building, deal.Brings.Good) > 0);
             if (!source.IsNone)
             {
                 return source;
             }
         }
 
-        return WaitsAtPost(deal) != null ? deal.Place : IsAbroad(cart) ? NearestDepotWhere(cart, _ => true) : EntityId.None;
+        return WaitsAtPost(deal) != null ? deal.Place : IsAbroad(cart) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None;
     }
 
-    private EntityId NearestDepotWithRoom(CartState cart, DefinitionId good) => NearestDepotWhere(cart, at => RoomToBring(at.Building, good) > 0);
+    /// <summary>The HQ or Depot of its Side nearest to <paramref name="cart"/> by road, among those <paramref name="isFit"/> says yes to; none when its road leads to none of them, and then it says so.</summary>
+    private EntityId NearestDepotWhere(CartFleet fleet, CartState cart, System.Func<BuildingStores, bool> isFit)
+    {
+        EntityId nearest = cart.At.IsNone ? QuickestDepotFor(fleet, cart, isFit, out bool hasAny) : NearestDepotByRoad(fleet, cart.Side, ClosedTo(cart), cart.At, isFit, out hasAny);
+        cart.Activity = nearest.IsNone && hasAny ? CartActivity.NoRoad : cart.Activity;
+        return nearest;
+    }
 
-    private EntityId NearestDepotWhere(CartState cart, System.Func<BuildingStores, bool> isFit) => NearestDepotWhere(cart.Side, cart.Position, isFit);
-
-    private EntityId NearestDepotWhere(SideId side, System.Numerics.Vector3 from, System.Func<BuildingStores, bool> isFit)
+    /// <summary>The HQ or Depot of <paramref name="side"/> with the shortest way for Carts from the yard of <paramref name="from"/>; the first of equally near ones, none without any.</summary>
+    private EntityId NearestDepotByRoad(CartFleet fleet, SideId side, ushort closed, EntityId from, System.Func<BuildingStores, bool> isFit, out bool hasAny)
     {
         EntityId nearest = EntityId.None;
-        float closest = float.PositiveInfinity;
-        foreach (BuildingStores at in _stores!.Buildings)
+        int shortest = int.MaxValue;
+        hasAny = false;
+        foreach (BuildingStores at in fleet.Stores.Buildings)
         {
-            if (at.Side != side || at.Depot == null || !IsOpenForGoods(at.Building))
+            if (at.Side != side || at.Depot == null || !IsOpenForGoods(at.Building) || !isFit(at))
             {
                 continue;
             }
 
-            float distance = UnitMover.FlatDistance(at.Position, from);
-            if (distance < closest && isFit(at) && _roads!.DoorsOf(_buildingsById[at.Building].NavFootprint).Count > 0)
+            hasAny = true;
+            int length = at.Building == from ? 0 : CartWay(fleet, closed, from, at.Building)?.Length ?? int.MaxValue;
+            if (length < shortest)
             {
-                (nearest, closest) = (at.Building, distance);
+                (nearest, shortest) = (at.Building, length);
             }
         }
 

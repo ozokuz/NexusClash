@@ -247,8 +247,8 @@ internal static class TestMatches
         }
     }
 
-    /// <summary>Runs whole ticks until <paramref name="done"/> holds or <paramref name="maxSeconds"/> pass; true when it held.</summary>
-    public static bool RunUntil(Match match, System.Func<bool> done, float maxSeconds)
+    /// <summary>Runs whole ticks until <paramref name="done"/> holds or <paramref name="maxSeconds"/> pass, and adds what happens to <paramref name="events"/>; true when it held.</summary>
+    public static bool RunUntil(Match match, System.Func<bool> done, float maxSeconds, List<TickEvent>? events = null)
     {
         int ticks = (int)(maxSeconds * TickRate.TicksPerSecond);
         for (int i = 0; i < ticks; i++)
@@ -258,7 +258,8 @@ internal static class TestMatches
                 return true;
             }
 
-            RunTicks(match, 1);
+            IReadOnlyList<TickEvent> happened = ScenarioKeyframes.Step(match).Events;
+            events?.AddRange(happened);
         }
 
         return done();

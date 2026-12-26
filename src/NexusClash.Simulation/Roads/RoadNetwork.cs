@@ -51,9 +51,11 @@ public sealed partial class RoadNetwork
         }
 
         _plans = new SortedDictionary<int, RoadPlan>[sides];
+        _payments = new List<RoadPayment>[sides];
         for (int i = 0; i < sides; i++)
         {
             _plans[i] = [];
+            _payments[i] = [];
         }
 
         _search = new RoadSearch(this);
@@ -137,6 +139,7 @@ public sealed partial class RoadNetwork
     internal void DropPlansOf(SideId side)
     {
         _plans[(int)side].Clear();
+        _payments[(int)side].Clear();
         ViewVersion++;
     }
 
@@ -249,7 +252,7 @@ public sealed partial class RoadNetwork
 
     // State.
 
-    /// <summary>The roads in cell order, which of them stand in the way, what each Team has seen, the plans by Seat and the Workers on them.</summary>
+    /// <summary>The roads in cell order, which of them stand in the way, what each Team has seen, the plans by Seat, what was paid for them and the Workers on them.</summary>
     internal void Walk(IStateWalker walker)
     {
         WalkBytes(walker, _codes);
@@ -264,6 +267,7 @@ public sealed partial class RoadNetwork
             WalkPlans(walker, plans);
         }
 
+        WalkPayments(walker);
         Match.WalkList(walker, _jobs, job => RoadJob.Walk(walker, job));
         if (walker.IsReading)
         {

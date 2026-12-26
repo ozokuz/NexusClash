@@ -101,7 +101,7 @@ public sealed partial class TheftNotice : Node
     /// <summary>A Robot can wait, and has a sign over it: it never takes the place of a theft.</summary>
     private void ShowBattery(TickEvent news)
     {
-        if (IsVisible && _shown is { IsBattery: false })
+        if (IsVisible && _shown is { IsOwnTrouble: false })
         {
             return;
         }
@@ -114,13 +114,22 @@ public sealed partial class TheftNotice : Node
             case RobotFlat flat:
                 Show(new Loss(flat.Side, flat.Position, flat.Unit, default, 1, LossKind.Flat));
                 break;
+            case AirLow low:
+                Show(new Loss(low.Side, low.Position, low.Unit, default, 1, LossKind.LowAir) { AirTrouble = low.Trouble });
+                break;
+            case OutOfAir empty:
+                Show(new Loss(empty.Side, empty.Position, empty.Unit, default, 1, LossKind.NoAir));
+                break;
+            case NetworkBurnedOut burned:
+                Show(new Loss(burned.Side, burned.Position, burned.Building, default, 1, LossKind.BurnedOut));
+                break;
         }
     }
 
     /// <summary>Those who are at it already count for more than those who come.</summary>
     private void ShowSighting(EnemySighted sighted)
     {
-        if (!IsVisible || _shown is { Kind: LossKind.Sighted } or { IsBattery: true })
+        if (!IsVisible || _shown is { Kind: LossKind.Sighted } or { IsOwnTrouble: true })
         {
             Show(new Loss(sighted.Side, sighted.Position, sighted.Watchtower, default, sighted.Count, LossKind.Sighted));
         }
@@ -138,7 +147,7 @@ public sealed partial class TheftNotice : Node
         {
             NexusClashAudio.PlayCue(this, AudioCue.Alert);
         }
-        else if (_shown is { } last && last.Kind == loss.Kind && last.Trouble == loss.Trouble && last.Good == loss.Good && (last.From == loss.From || loss.IsBattery))
+        else if (_shown is { } last && last.Kind == loss.Kind && last.Trouble == loss.Trouble && last.AirTrouble == loss.AirTrouble && last.Good == loss.Good && (last.From == loss.From || loss.IsOwnTrouble))
         {
             loss = loss with { Amount = last.Amount + loss.Amount };
         }
@@ -149,7 +158,7 @@ public sealed partial class TheftNotice : Node
             : _match.TryGetUnit(loss.From, out Unit? unit) ? unit.DisplayName
             : _match.LastView?.TryGetCart(loss.From, out _) == true ? "Cart"
             : "Stockpile";
-        string goods = loss.Kind is LossKind.Underway or LossKind.Sighted || loss.IsBattery ? string.Empty : $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
+        string goods = loss.Kind is LossKind.Underway or LossKind.Sighted || loss.IsOwnTrouble ? string.Empty : $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
         _button.Text = loss.Kind switch
         {
             LossKind.Underway => $"Your {robbed} is being robbed",
@@ -158,6 +167,9 @@ public sealed partial class TheftNotice : Node
             LossKind.LowBattery => $"Your {robbed} goes flat: {BatteryText.Why(loss.Trouble)}",
             LossKind.Flat when loss.Amount > 1 => $"{loss.Amount} of your Robots are flat: others can give them some charge",
             LossKind.Flat => $"Your {robbed} is flat: another can give it some charge",
+            LossKind.LowAir => loss.Amount > 1 ? $"{loss.Amount} of your people: {AirText.Why(loss.AirTrouble)}" : $"Your {robbed}: {AirText.Why(loss.AirTrouble)}",
+            LossKind.NoAir => loss.Amount > 1 ? $"{loss.Amount} of your people have no air left and lose HP" : $"Your {robbed} has no air left and loses HP",
+            LossKind.BurnedOut => $"The Flare burned out your {robbed}: switch your power off until it is over",
             LossKind.Spoiled => $"Counterfeit: {goods} from your {robbed} came to nothing",
             _ => $"{goods} stolen from your {robbed}",
         };
@@ -186,7 +198,10 @@ public sealed partial class TheftNotice : Node
     {
         public ChargeTrouble Trouble { get; init; }
 
-        public bool IsBattery => Kind is LossKind.LowBattery or LossKind.Flat;
+        public AirTrouble AirTrouble { get; init; }
+
+        /// <summary>True for news of the player's own people or network, which never takes the place of what enemies do.</summary>
+        public bool IsOwnTrouble => Kind is LossKind.LowBattery or LossKind.Flat or LossKind.LowAir or LossKind.NoAir or LossKind.BurnedOut;
     }
 
     private enum LossKind
@@ -196,6 +211,9 @@ public sealed partial class TheftNotice : Node
         Underway,
         LowBattery,
         Flat,
+        LowAir,
+        NoAir,
+        BurnedOut,
         Sighted,
     }
 }

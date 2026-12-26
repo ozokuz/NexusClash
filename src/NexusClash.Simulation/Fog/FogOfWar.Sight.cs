@@ -238,13 +238,13 @@ public sealed partial class FogOfWar
 
     private float SightRangeOf(UnitState unit)
     {
-        float range = _match.Definitions.GetUnit(unit.Definition).SightRange;
+        float range = _match.Definitions.GetUnit(unit.Definition).SightRange * _match.SightPercentNow / 100f;
         return unit.Conditions.SightLimit is float limit ? SimMath.Min(range, limit) : range;
     }
 
     private float SightRangeOf(BuildingState building) => building.IsUnderConstruction
-        ? _match.Definitions.Rules.ConstructionSiteSightRange
-        : _match.WatchRangeOf(building) ?? _match.Definitions.GetBuilding(building.Definition).SightRange;
+        ? _match.Definitions.Rules.ConstructionSiteSightRange * _match.SightPercentNow / 100f
+        : _match.WatchRangeOf(building) ?? (_match.Definitions.GetBuilding(building.Definition).SightRange * _match.SightPercentNow / 100f);
 
     private int LevelsUpOf(BuildingState building) =>
         _match.WatchRangeOf(building) == null ? 0 : _match.Definitions.GetBuilding(building.Definition).Watch!.LevelsUp;

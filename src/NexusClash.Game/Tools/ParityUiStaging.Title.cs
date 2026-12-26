@@ -84,6 +84,9 @@ public static partial class ParityUiStaging
             case "screen_field_guide_auctions":
                 OpenFieldGuideAt(title, "Auctions, Patents");
                 break;
+            case "screen_field_guide_weather":
+                OpenFieldGuideAt(title, "Long Combined: the weather");
+                break;
             case "screen_field_guide_heroes":
                 OpenFieldGuideAt(title, "Heroes");
                 break;

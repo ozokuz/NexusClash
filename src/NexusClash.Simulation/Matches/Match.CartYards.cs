@@ -123,7 +123,7 @@ public sealed partial class Match
         {
             if (cart.Side == side && cart.IsBroken && cart.RepairLeft <= 0f)
             {
-                return fleet.Rules.RepairPrice[_stores!.Goods[good]];
+                return fleet.Rules.RepairPrice[fleet.Stores.Goods[good]];
             }
         }
 

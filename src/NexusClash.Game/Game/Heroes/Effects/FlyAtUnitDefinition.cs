@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -12,9 +13,9 @@ public sealed partial class FlyAtUnitDefinition : AbilityEffectDefinition
     [Export] public float Speed { get; set; }
     /// <summary>How near the Unit's edge has to be where the Hero lands, in metres.</summary>
     [Export] public float HitReach { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     /// <summary>How much more it does for each metre flown.</summary>
-    [Export] public float DamagePerMetre { get; set; }
+    [Export, Paced(PacedBy.DamageRate)] public float DamagePerMetre { get; set; }
     /// <summary>What it does to the Unit besides.</summary>
     [Export] public UnitConditionDefinition[] Conditions { get; set; } = [];
 

@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_item_row.tscn" id="5"]
 
-[node name="TradePanel" type="PanelContainer" node_paths=PackedStringArray("_scroll", "_content", "_partnersRoot", "_about", "_muteButton", "_gives", "_asks", "_timesLabel", "_riskButton", "_plan", "_offerButton", "_rowsRoot")]
+[node name="TradePanel" type="PanelContainer" node_paths=PackedStringArray("_scroll", "_content", "_partnersRoot", "_about", "_muteButton", "_gives", "_asks", "_timesLabel", "_riskButton", "_plan", "_offerButton", "_rowsRoot", "_makers")]
 visible = false
 custom_minimum_size = Vector2(370, 0)
 anchor_left = 1.0
@@ -31,6 +31,7 @@ _plan = NodePath("Margin/Lines/Scroll/Content/Plan")
 _offerButton = NodePath("Margin/Lines/Scroll/Content/Offer")
 _rowsRoot = NodePath("Margin/Lines/Scroll/Content/Rows")
 _rowScene = ExtResource("3")
+_makers = [NodePath("Margin/Lines/Scroll/Content/About/Mute"), NodePath("Margin/Lines/Scroll/Content/Gives"), NodePath("Margin/Lines/Scroll/Content/Asks"), NodePath("Margin/Lines/Scroll/Content/Terms"), NodePath("Margin/Lines/Scroll/Content/Plan"), NodePath("Margin/Lines/Scroll/Content/Offer")]
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2

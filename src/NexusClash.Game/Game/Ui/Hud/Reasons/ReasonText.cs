@@ -52,6 +52,7 @@ public static class ReasonText
         [ReasonKind.InNoCircle] = told => $"The {told.At} is in no Depot's circle, so nobody hauls for it",
         [ReasonKind.BetweenCircles] = told => $"Haulers of the {told.At} don't go as far as the circle of the {told.Other}: that takes a line",
         [ReasonKind.EnoughThere] = told => $"The {told.At} has enough {told.Good}: {told.Amount}. It keeps the rest of its room for other Goods",
+        [ReasonKind.FrontShareFull] = told => $"The {told.At} is at the front and keeps its room for fighters: {told.Good} has its share, {told.Amount} of {told.Step.OutOf}",
         [ReasonKind.DepotFull] = told => $"The {told.At} is full: {told.Amount} of {told.Step.OutOf} Goods",
         [ReasonKind.NoHaulersWanted] = told => $"The {told.At} has 0 haulers",
         [ReasonKind.NoHaulers] = told => $"The {told.At} looks for {told.Amount} {(told.Amount == 1 ? "hauler" : "haulers")}, but no Worker near it is idle",
@@ -85,6 +86,7 @@ public static class ReasonText
         [ReasonKind.NoCare] = told => told.Step.Other.IsNone ? $"{told.Amount} of {told.Step.OutOf} had no {told.Good} in time, and you have no building that uses it on them"
             : $"{told.Amount} of {told.Step.OutOf} had no {told.Good} in time at the {told.Other}: they work slower, and some stop if it goes on",
         [ReasonKind.WaitsOutStorm] = _ => "Nobody carries it until the Storm has passed",
+        [ReasonKind.SwitchedOff] = _ => "You switched off all power",
         [ReasonKind.RobotInTheWay] = _ => "A flat Robot lies in the way of a Cart",
         [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",
         [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
@@ -108,6 +110,8 @@ public static class ReasonText
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
         [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
         [MatchOrderKind.PushAside] = "Push it aside",
+        [MatchOrderKind.SwitchPower] = "Switch it on",
+        [MatchOrderKind.SetFront] = "Take it off the front",
         [MatchOrderKind.StartGenerator] = "Send Workers to the wheel",
     };
 

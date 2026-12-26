@@ -121,7 +121,7 @@ public sealed partial class Match
             SetShut(hq, false);
             if (_stores!.At(hq.Id)?.Bill != null)
             {
-                _stores.DropBill(hq.Id);
+                Spill(_stores.DropBill(hq.Id), hq.Position);
             }
         }
 

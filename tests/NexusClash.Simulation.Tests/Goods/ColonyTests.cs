@@ -71,7 +71,11 @@ public sealed class ColonyTests
 
             Assert.True(played.CanPlace(TestColonies.Depot) && played.CanPlace(TestColonies.Sawmill));
             Assert.True(match.Goods.CanAfford(SideId.Cyan, GoodsContext.SideWide, cost), $"{faction.Id} has {TestMatches.GoodsOf(match, SideId.Cyan)} for {cost}.");
-            Assert.Equal(TestMatches.GoodsOf(match, SideId.Cyan), TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot));
+            // All of it lies in the HQ, but for what a first Air Post holds.
+            GoodAmounts elsewhere = [.. match.Buildings.Where(building => building.Side == SideId.Cyan && match.Definitions.GetBuilding(building.Definition).AirSupply != null)
+                .SelectMany(post => TestColonies.In(match, post.Id, StoreRole.InTray))];
+            Assert.All(TestMatches.GoodsOf(match, SideId.Cyan), good =>
+                Assert.Equal(good.Amount, TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot)[good.Good] + elsewhere[good.Good]));
         });
     }
 
@@ -117,6 +121,23 @@ public sealed class ColonyTests
         Assert.Equal(bill, TestColonies.In(match, site, StoreRole.Site));
         Assert.All(bill, due => Assert.Equal(opening[due.Good] - due.Amount, TestMatches.GoodsOf(match, SideId.Cyan)[due.Good]));
         Assert.Equal(OrderRejection.NoRoomForGoods, TestColonies.Carry(match, TestColonies.WorkersOf(match), site).Rejection);
+    }
+
+    /// <summary>What was brought to a site lies there when it is called off, unless a Depot serves the place: nothing jumps home across the Map.</summary>
+    [Theory]
+    [InlineData(8f, true)]
+    [InlineData(35f, false)]
+    public void ASiteThatIsCalledOffLeavesItsGoodsThere(float away, bool isServed)
+    {
+        Match match = TestColonies.Begin();
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId site = TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, match.GetBuilding(hq).Position + new Vector3(away, 0f, 0f)).Created;
+        match.StageGoods(site, StoreRole.Site, [new GoodAmount(TestColonies.Planks, 5)]);
+        int planks = TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks];
+
+        TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, site);
+
+        Assert.Equal((isServed ? 5 : 0, isServed ? 0 : 5), (TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks] - planks, match.Piles.Sum(crate => crate.Amount)));
     }
 
     [Fact]
@@ -214,8 +235,9 @@ public sealed class ColonyTests
         TestMatches.RunTicks(match, 60 * TickRate.TicksPerSecond);
 
         LocalStoresRecord rules = match.Mode.Stores!;
-        Assert.Equal(4 * rules.LeanBatches, lean[TestColonies.Planks]);
-        Assert.Equal(4 * rules.NormalBatches, TestColonies.In(match, mill, StoreRole.OutTray)[TestColonies.Planks]);
+        int batch = match.ActiveRecipeOf(match.GetBuilding(mill))!.Outputs[TestColonies.Planks];
+        Assert.Equal(batch * rules.LeanBatches, lean[TestColonies.Planks]);
+        Assert.Equal(batch * rules.NormalBatches, TestColonies.In(match, mill, StoreRole.OutTray)[TestColonies.Planks]);
     }
 
     [Fact]
@@ -297,19 +319,24 @@ public sealed class ColonyTests
 
     /// <summary>The Bots don't know this mode yet (#133). They may play it badly, with whatever Faction, but nothing may break.</summary>
     [Theory]
+    [Trait("Category", "Soak")]
     [MemberData(nameof(Worlds))]
     public void AMatchWithBotsOfEveryFactionPlaysOn(string world)
     {
         DefinitionId[] factions = [.. ShippedDefinitions.Create().Factions.Select(faction => faction.Id)];
-        Assert.All(factions.Chunk(2), pair => PlayWithBots(world, pair));
+        Assert.All(factions.Chunk(2), pair => PlayWithBots(world, pair, seconds: 120f));
     }
 
-    private static void PlayWithBots(string world, DefinitionId[] factions)
+    /// <summary>The beginning of such a match.</summary>
+    [Fact]
+    public void BotsBeginAMatchWithoutBreakingIt() => PlayWithBots("forest_world", [TestFactions.Clankers, ShippedCombhold.Id], seconds: 15f);
+
+    private static void PlayWithBots(string world, DefinitionId[] factions, float seconds)
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed)
             .InMode(TestColonies.Mode).InWorld(new DefinitionId(world)).WithFactions([.. factions.Append(TestFactions.Clankers).Take(2)]).WithBots().Build();
 
-        stage.RunFor(120f, _ => Assert.Null(stage.Match.FindGoodsError()));
+        stage.RunFor(seconds, _ => Assert.Null(stage.Match.FindGoodsError()));
 
         Assert.False(stage.Match.Outcome.IsOver);
     }

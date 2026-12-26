@@ -262,6 +262,11 @@ NeighbourWalkPenalty = 0.01
 NeighbourOpenSpots = 5
 NeighbourSitesTried = 12
 NeedStaffingMargin = 20
+BillCarriers = 2
+EatersPerGatherer = 5
+StormBellSeconds = 60.0
+StormShelterSeconds = 240.0
+OfferStockFactor = 2
 
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")

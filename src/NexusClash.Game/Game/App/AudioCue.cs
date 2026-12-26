@@ -18,7 +18,7 @@ public enum AudioCue
     Sale = 9,
     /// <summary>Somebody bought a Share of the player's Side, or took one from it.</summary>
     ShareBought = 10,
-    /// <summary>A Final Call starts, the Closing Bell is near or rings, or an HQ grows to its next Tier.</summary>
+    /// <summary>A Final Call starts, the Closing Bell is near or rings, or the player's HQ closes for its next Tier.</summary>
     Bell = 11,
     /// <summary>A Side was bought out.</summary>
     Buyout = 12,
@@ -38,10 +38,18 @@ public enum AudioCue
     AllClear = 19,
     /// <summary>The Omen begins.</summary>
     Omen = 20,
-    /// <summary>The Storm breaks.</summary>
+    /// <summary>A Storm breaks with thunder.</summary>
     StormBreaks = 21,
     /// <summary>Lightning strikes where the player sees it.</summary>
     Thunder = 22,
     /// <summary>One of the player's Units that lacks care goes by, close to the camera.</summary>
-    Squeak = 23
+    Squeak = 23,
+    /// <summary>A Flare breaks: its light begins to burn.</summary>
+    FlareBreaks = 24,
+    /// <summary>A Storm of dust arrives.</summary>
+    DustBreaks = 25,
+    /// <summary>The player's HQ has grown to its next Tier.</summary>
+    TierGrown = 26,
+    /// <summary>The HQ of another Side closes for its next Tier, or has grown to it.</summary>
+    RivalTier = 27
 }

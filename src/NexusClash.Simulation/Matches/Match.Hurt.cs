@@ -17,9 +17,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How many beds one that looks for one tries to find a way to.</summary>
-    private const int BedsTried = 3;
-
     private readonly List<UnitState> _hurt = [];
     private readonly List<(float Seconds, BuildingState Building)> _beds = [];
 
@@ -60,6 +57,9 @@ public sealed partial class Match
 
     /// <summary>How fast a hurt <paramref name="unit"/> walks, as a share of its pace.</summary>
     private float HurtPaceOf(UnitState unit) => unit.Hurt == null ? 1f : Mode.Hurt!.WalkSpeed;
+
+    /// <summary>How fast <paramref name="unit"/> gets on without a load, as a share of its pace and never more than all of it: what a way back has to be reckoned with.</summary>
+    private float WalkShareOf(UnitState unit) => SimMath.Clamp(HurtPaceOf(unit) * MoodSpeedOf(unit), 0.1f, 1f);
 
     /// <summary>The Orders a hurt Unit takes: where to go, whom to fight and how to stay alive, but no work.</summary>
     private static bool IsForTheHurt(MatchOrderKind kind) => kind is MatchOrderKind.Move or MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm
@@ -175,7 +175,7 @@ public sealed partial class Match
         }
 
         QueuedOrder? job = JobOf(unit);
-        if ((hurt.IsNew || job != null) && !IsBusyWithBattery(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
+        if ((hurt.IsNew || job != null) && !IsAwayForItself(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
         {
             // Work may come back to it later too: after a Walkout, or a while as a fighter.
             // It still gets to where it was sent, and drops the work it was to do there. A Cart it pulls it doesn't leave on the road, nor before the load is where it belongs.
@@ -273,7 +273,7 @@ public sealed partial class Match
         }
 
         _beds.Sort(static (a, b) => a.Seconds != b.Seconds ? a.Seconds.CompareTo(b.Seconds) : a.Building.Id.CompareTo(b.Building.Id));
-        for (int i = 0; i < _beds.Count && i < BedsTried; i++)
+        for (int i = 0; i < _beds.Count && i < rules.BedsTried; i++)
         {
             if (TryPlanWalkTo(unit, _beds[i].Building, out Vector3 point, out Vector3[]? path))
             {

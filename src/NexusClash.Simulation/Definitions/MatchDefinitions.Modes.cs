@@ -107,7 +107,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"Match mode \"{mode.Id}\" starts Depots with more haulers than they may have, or its haulers never look for a job.");
         }
 
-        if (mode.Stores is { } robbed && !(robbed is { RaidSeconds: > 0f, RaidersPerTarget: > 0, LoadedSpeed: > 0f and <= 1f, CrateShare: >= 0f and <= 1f, CrateSeconds: > 0f }))
+        if (mode.Stores is { } robbed && !(robbed is { RaidSeconds: > 0f, RaidersPerTarget: > 0, LoadedSpeed: > 0f and <= 1f, CrateShare: >= 0f and <= 1f, CrateSeconds: > 0f, RobReach: > 0f, StationWaitReach: >= 0f }))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" has raiders who take no time, get no turn or can't walk off with anything, or crates that are gone at once.");
         }
@@ -135,7 +135,7 @@ public sealed partial class MatchDefinitions
         }
 
         ValidateRoadPrice(roads.Crossing, owner);
-        if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, RailBatchSeconds: > 0f })
+        if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, StandReach: > 0f, RailBatchSeconds: > 0f })
         {
             throw new ArgumentException($"{owner} name no time to tear one up, no reach or no time between batches.");
         }
@@ -158,6 +158,7 @@ public sealed partial class MatchDefinitions
         RequireGoods(carts.RepairPrice, owner);
         if (carts is not { Capacity: > 0, Speed: > 0f, MaxHp: > 0, StartingCarts: >= 0, MaxLines: > 0, LoadSeconds: >= 0f, FillSeconds: >= 0f, GiveWaySeconds: >= 0f, PushSeconds: > 0f }
             || carts is not { PatienceSeconds: > 0f, PullerReach: > 0f, BreakMetres: > 0f, CycleSeconds: > 0f, CrossingMemorySeconds: > 0f, BuildSeconds: > 0f, RepairSeconds: > 0f }
+            || carts is not { Radius: > 0f, VergeSpeed: > 0f, MostOnVerge: > 0, ShaftReach: > 0f, NobodyComesSeconds: > 0f, NoWaySeconds: > 0f, BreakSpread: >= 0f and < 1f, GiveWayHalfCells: >= 0, NewestWaitShare: > 0f and <= 1f, JamSeconds: > 0f }
             || carts.MaxPerSide < carts.StartingCarts)
         {
             throw new ArgumentException($"{owner} can't drive, never lose patience, or are more at the start than a Side may have.");

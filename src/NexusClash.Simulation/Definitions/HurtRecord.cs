@@ -28,6 +28,9 @@ public sealed record HurtRecord
 
     /// <summary>How often one without a bed looks for one, in seconds.</summary>
     public float LookSeconds { get; init; }
+
+    /// <summary>How many beds it then tries to find a way to, the best first.</summary>
+    public int BedsTried { get; init; } = 1;
 }
 
 /// <summary>What hurt somebody. Append only.</summary>

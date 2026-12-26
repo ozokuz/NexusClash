@@ -13,27 +13,24 @@ namespace NexusClash.Simulation.Reasons;
 /// <summary>What keeps the Carts of a line from bringing a Good from one Depot's circle into another's, down to the crossing where they stand.</summary>
 internal static class LineReasons
 {
-    /// <summary>A Cart that stood for less says nothing about its road: it waits its turn.</summary>
-    private const int JamTicks = 10 * TickRate.TicksPerSecond;
-
     /// <summary>How many Carts one behind the other it looks past for the crossing they wait for.</summary>
     private const int LongestQueue = 100;
 
     /// <summary>What a Cart with the Good on it says goes before what haulers have in hand or what lies elsewhere.</summary>
-    public static ImmutableArray<ReasonRule> UnderWay { get; } = [new(QuestionKind.Lacks, OnACart)];
+    public static ImmutableArray<ReasonRule> UnderWay { get; } = [ReasonRule.OfGood(QuestionKind.Lacks, OnACart)];
 
-    public static ImmutableArray<ReasonRule> Rules { get; } = [new(QuestionKind.NotCarried, ByLine)];
+    public static ImmutableArray<ReasonRule> Rules { get; } = [ReasonRule.OfGood(QuestionKind.NotCarried, ByLine)];
 
-    private static Answer? OnACart(ReasonSearch search, Question question)
+    private static Answer? OnACart(ReasonSearch search, Question question, DefinitionId wanted)
     {
-        if (search.Match.Fleet is not CartFleet fleet || CircleReasons.DepotOf(search, question.At) is not BuildingStores depot || depot.Building == question.At)
+        if (search.Match.Fleet is not CartFleet fleet || CircleReasons.DepotOf(search, question.At) is not { Depot: GoodsStore store } depot
+            || depot.Building == question.At || search.Stores.At(question.At) is not BuildingStores taker)
         {
             return null;
         }
 
-        BuildingStores taker = search.Stores.At(question.At)!;
-        int good = search.Stores.IndexOf(question.Good!.Value);
-        if ((taker.Site ?? taker.InTray)?.Coming(good) > 0 || depot.Depot!.Fetchable(good) > 0)
+        int good = search.Stores.IndexOf(wanted);
+        if ((taker.Site ?? taker.InTray)?.Coming(good) > 0 || store.Fetchable(good) > 0)
         {
             return null;
         }
@@ -65,31 +62,31 @@ internal static class LineReasons
     }
 
     /// <summary>A line carries it between the two circles: why does none of its Carts bring any?</summary>
-    private static Answer? ByLine(ReasonSearch search, Question question)
+    private static Answer? ByLine(ReasonSearch search, Question question, DefinitionId wanted)
     {
         if (search.Match.Fleet is not CartFleet fleet
             || CircleReasons.DepotOf(search, question.From) is not BuildingStores from || CircleReasons.DepotOf(search, question.At) is not BuildingStores to
-            || from == to || LineBetween(search, fleet, from.Building, to.Building, question.Good!.Value) is not CartLine line)
+            || from == to || LineBetween(search, fleet, from.Building, to.Building, wanted) is not CartLine line)
         {
             return null;
         }
 
         ReasonStep ends = new(ReasonKind.CartComes, from.Building) { Other = to.Building, Good = question.Good };
-        int good = search.Stores.IndexOf(question.Good.Value);
-        int lies = search.Stores.FetchableAt(from.Building, question.Good.Value);
+        int good = search.Stores.IndexOf(wanted);
+        int lies = search.Stores.FetchableAt(from.Building, wanted);
         if (fleet.CountOn(line) == 0)
         {
             return new Answer(ends with { Kind = ReasonKind.LineWithoutCarts, Good = null }) { Helps = [MoreCarts(search, fleet, line)] };
         }
 
-        if (HaulerReasons.NoRoomFor(search, to.Building, question.Good.Value) is Answer noRoom)
+        if (HaulerReasons.NoRoomFor(search, to.Building, wanted) is Answer noRoom)
         {
             return WorkshopReasons.WasteUnwanted(search, question with { At = to.Building }) ?? noRoom;
         }
 
         return MostOf(search, fleet, cart => cart.Line == line.Id).Trouble
             ?? (from.KeepOf(good) is > 0 and int keep && lies > 0 && lies <= keep
-                ? new Answer(ends with { Kind = ReasonKind.KeepReached, Amount = keep }) { Helps = [MatchOrder.SetKeep(search.Side, from.Building, question.Good.Value, 0)] }
+                ? new Answer(ends with { Kind = ReasonKind.KeepReached, Amount = keep }) { Helps = [MatchOrder.SetKeep(search.Side, from.Building, wanted, 0)] }
                 : lies == 0 && from.Building != question.From
                 ? new Answer(ends with { Kind = ReasonKind.GoesByLine }, question with { At = from.Building })
                 : Comes(from.Building, question.Good));
@@ -159,7 +156,7 @@ internal static class LineReasons
             return robot;
         }
 
-        if (cart.Waited < JamTicks)
+        if (cart.Waited < (int)(fleet.Rules.JamSeconds * TickRate.TicksPerSecond))
         {
             return null;
         }
@@ -172,7 +169,7 @@ internal static class LineReasons
 
         return first.IsStuck ? WhyStuck(search, first, isInTheWay: true)
             : SeenAhead(search, fleet, first) is { IsStuck: true } blocker ? WhyStuck(search, blocker, isInTheWay: true)
-            : first.WaitsAt >= 0 ? new Answer(NameOf(search, search.Match.Roads!.CenterOf(first.WaitsAt)))
+            : first.WaitsAt >= 0 ? new Answer(NameOf(search, fleet.Roads.CenterOf(first.WaitsAt)))
             : null;
     }
 
@@ -208,7 +205,7 @@ internal static class LineReasons
 
         if (cart.IsBroken)
         {
-            return new Answer(step, Weight: search.Match.YardToMendAt(cart) == null ? StandstillWeight.Stuck : StandstillWeight.Mild);
+            return new Answer(step, Weight: search.Match.Fleet is not CartFleet fleet || search.Match.YardToMendAt(fleet, cart) == null ? StandstillWeight.Stuck : StandstillWeight.Mild);
         }
 
         if (!cart.Puller.IsNone)

@@ -35,7 +35,7 @@ public sealed partial class Match
     }
 
     private int MudTicksOf(WeatherState weather) =>
-        MudOf(Environment.Storm!) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
+        MudOf(StormNow) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
 
     /// <summary>True for a Cart that has to stand still while a Storm is on: one that isn't under cover from all of it. Mud is mud there too.</summary>
     internal bool WaitsOutStorm(CartState cart) => !IsSafeFromStorm(cart.Position, cart.Side);
@@ -54,7 +54,8 @@ public sealed partial class Match
             HarmThoseOutside(weather, elapsed / step);
         }
 
-        if (StrikesOf(Environment.Storm!) is StrikesRecord strikes)
+        TickSurges(elapsed);
+        if (StrikesOf(StormNow) is StrikesRecord strikes)
         {
             int due = StrikesDue(weather);
             while (weather.Strikes < due)
@@ -69,7 +70,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in new List<UnitState>(_units))
         {
-            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || HarmPerMinuteAt(unit.Position, unit.Side, MindsRain(unit)) is not (> 0 and long perMinute))
+            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || HarmPerMinuteAt(unit) is not (> 0 and long perMinute))
             {
                 continue;
             }
@@ -90,14 +91,15 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What a minute at <paramref name="place"/> takes off one of <paramref name="side"/> now, more if <paramref name="isWetHarmful"/>, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
-    private long HarmPerMinuteAt(Vector3 place, SideId side, bool isWetHarmful)
+    /// <summary>What a minute where it is takes off <paramref name="unit"/> now, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
+    private long HarmPerMinuteAt(UnitState unit)
     {
         long harm = 0;
-        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        bool mindsRain = MindsRain(unit);
+        foreach (HazardRecord hazard in StormNow.Hazards)
         {
-            int each = hazard.HarmPerMinute + (isWetHarmful ? hazard.WetHarmPerMinute : 0);
-            harm += each > 0 && !IsCovered(hazard.CoveredBy, place, side) ? (long)each * StormStrength : 0;
+            int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (unit.Air != null ? hazard.LivingHarmPerMinute : 0);
+            harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * StormStrength : 0;
         }
 
         return harm;
@@ -117,7 +119,7 @@ public sealed partial class Match
             return false;
         }
 
-        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        foreach (HazardRecord hazard in StormNow.Hazards)
         {
             if (hazard.ShortEverySeconds > 0 && (_tick + (unit.Id.Value * 37L)) % TicksIn(hazard.ShortEverySeconds) < TicksIn(hazard.ShortSeconds)
                 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side))
@@ -146,7 +148,7 @@ public sealed partial class Match
 
     /// <summary>How many strikes of the Storm that is on have come down by now.</summary>
     private int StrikesDue(WeatherState weather) =>
-        weather.Phase == WeatherPhase.Storm && StrikesOf(Environment.Storm!) is StrikesRecord strikes
+        weather.Phase == WeatherPhase.Storm && StrikesOf(StormNow) is StrikesRecord strikes
             ? (int)(TickRate.SecondsOf(TicksOf(WeatherPhase.Storm) - weather.TicksLeft) / strikes.EverySeconds)
             : 0;
 
@@ -154,7 +156,7 @@ public sealed partial class Match
     internal (EntityId Target, Vector3 Place) StrikeTarget(int index)
     {
         Vector3 down = ComingStorm.StrikeAt(index);
-        if (StrikesOf(Environment.Storm!) is not StrikesRecord strikes)
+        if (StrikesOf(StormNow) is not StrikesRecord strikes)
         {
             return (EntityId.None, down);
         }
@@ -187,7 +189,7 @@ public sealed partial class Match
     {
         // The distance first: every view of an Omen looks through all of them, and few are near.
         List<Tall> found = [];
-        DefinitionId? coveredBy = StrikingHazardOf(Environment.Storm!)?.CoveredBy;
+        DefinitionId? coveredBy = StrikingHazardOf(StormNow)?.CoveredBy;
         foreach (BuildingState building in _buildings)
         {
             float distance = UnitMover.FlatDistance(building.Position, place);

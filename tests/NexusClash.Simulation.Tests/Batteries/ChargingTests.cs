@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
@@ -53,6 +54,14 @@ public sealed class ChargingTests
         TestOrders.For(match, MatchOrderKind.Build, [builder], site);
         TestOrders.Queue(match, MatchOrderKind.Move, [builder], point: new Vector3(10f, 0f, 10f));
         TestMatches.RunTicks(match, 60);
+
+        // A bad mood slows all of a Side: if that sent them sooner, they would all go at once.
+        match.StageMood(SideId.Cyan, MoodStep.Low);
+        TestBatteries.SetCharge(match, builder, 230);
+        TestMatches.RunTicks(match, 1);
+        Assert.False(TestBatteries.Of(match, builder).IsCharging);
+
+        match.StageMood(SideId.Cyan, MoodStep.Normal);
         TestBatteries.SetCharge(match, builder, 190);
         TestMatches.RunTicks(match, 1);
         Assert.Equal((ChargePhase.Going, TestColonies.HqOf(match)), (TestBatteries.Of(match, builder).Phase, TestBatteries.Of(match, builder).Station));
@@ -130,7 +139,7 @@ public sealed class ChargingTests
             {
                 UnitState unit = TestBatteries.Unit(match, robot);
                 Assert.False(unit.Battery!.Phase == ChargePhase.Waiting && !unit.Mover.IsMoving && match.Roads!.At(unit.Position).Kind != RoadKind.None
-                    && UnitMover.FlatDistance(unit.Position, unit.Battery.Place) < 0.6f, $"{robot} waits on the road at {unit.Position}.");
+                    && unit.Battery.Place is Vector3 place && UnitMover.FlatDistance(unit.Position, place) < 0.6f, $"{robot} waits on the road at {unit.Position}.");
             }
 
             return robots.All(robot => TestBatteries.Of(match, robot) is { IsCharging: false, PerMille: > 500 });

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
@@ -87,7 +88,8 @@ public sealed class CommandGroups
             }
         }
 
-        return false;
+        // They may be guests in the Shelter of another Side, where only their own Side's lodgings name them.
+        return view.Sides.Any(side => side.Offers?.Lodgings.Any(lodging => lodging.Lodgers.Any(lodger => lodger.Unit.Id == unit)) == true);
     }
 
     private static bool IsLive(Unit? unit) => unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive;

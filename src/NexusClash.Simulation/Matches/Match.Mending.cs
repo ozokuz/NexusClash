@@ -39,8 +39,7 @@ public sealed partial class Match
     /// <summary>Makes room in the In-tray of <paramref name="building"/> for what it mends with, or none any more; an HQ or a Depot has it in store. One without trays gets one.</summary>
     private void SizeMendingTray(BuildingState building)
     {
-        LocalStores stores = _stores!;
-        if (stores.At(building.Id) is { Depot: not null })
+        if (_stores is not LocalStores stores || stores.At(building.Id) is { Depot: not null })
         {
             return;
         }
@@ -55,9 +54,14 @@ public sealed partial class Match
 
     private IEnumerable<GoodAmount> MendingNeedsOf(BuildingState building)
     {
-        foreach (DefinitionId good in building.AsksToMend && Mode.Supply is SupplyRecord supply ? supply.MendGoods : [])
+        if (!building.AsksToMend || Mode.Supply is not SupplyRecord supply)
         {
-            yield return new GoodAmount(good, Mode.Supply!.MendTray);
+            yield break;
+        }
+
+        foreach (DefinitionId good in supply.MendGoods)
+        {
+            yield return new GoodAmount(good, supply.MendTray);
         }
     }
 

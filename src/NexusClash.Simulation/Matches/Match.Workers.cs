@@ -71,9 +71,9 @@ public sealed partial class Match
             return DeliverStolen(thief, theft, station);
         }
 
-        if (_stores != null)
+        if (_stores is LocalStores stores)
         {
-            return DeliverToStore(unit, station);
+            return DeliverToStore(stores, unit, station);
         }
 
         WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: true,
@@ -207,6 +207,7 @@ public sealed partial class Match
         DropWheelJob(unit.Id);
         DropRobotErrand(unit);
         StopCharging(unit);
+        StopGettingAir(unit);
         LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;

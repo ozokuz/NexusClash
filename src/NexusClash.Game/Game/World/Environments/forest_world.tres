@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/storm_rain.tscn" id="rain"]
+[ext_resource type="Material" path="res://Game/World/Roads/omen_puddles.tres" id="puddles"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -163,6 +164,11 @@ script = ExtResource("cover")
 Id = "lee"
 Direction = 1
 GroundReach = 6.0
+Place = "in the lee"
+SignTitle = "The wind of this Storm"
+SignText = "What stands behind high ground, a hall or three grown trees has its lee: people there aren't hurt, Carts go on and Lightning strikes elsewhere. The Omen marks that ground."
+CoveredText = "In the lee: this Storm spares it"
+UncoveredText = "Not in the lee of this Storm"
 
 [sub_resource type="Resource" id="rain"]
 script = ExtResource("11")
@@ -177,7 +183,10 @@ ShortSeconds = 3
 ShortEverySeconds = 15
 MudRoad = 1
 MudCartSpeed = 0.5
+MudOmenLook = ExtResource("puddles")
 MudDrySeconds = 60
+MudText = "Dirt roads are muddy."
+Sound = 1
 
 [sub_resource type="Resource" id="lightning"]
 script = ExtResource("11")

@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
 [ext_resource type="Script" path="res://Game/Match/TierNeedDefinition.cs" id="tier_need"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_1.tscn" id="look_version_1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/version_1.png" id="picture_version_1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_2.tscn" id="look_version_2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_3.tscn" id="look_version_3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_4.tscn" id="look_version_4"]
@@ -132,6 +133,7 @@ script = ExtResource("faction_tier")
 Tier = "outpost"
 DisplayName = "Version 1.0"
 Look = ExtResource("look_version_1")
+PreviewIcon = ExtResource("picture_version_1")
 UnitCap = 15
 Needs = Array[Resource]([SubResource("outpost_need_charge"), SubResource("outpost_need_dry")])
 Opens = PackedStringArray("generator", "pylon", "clanker_accumulator")

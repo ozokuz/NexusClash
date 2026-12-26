@@ -25,6 +25,9 @@ public sealed partial class WeatherDefinition : Resource
     /// <summary>How far round a Weather Vane on low ground nothing tall may grow, in metres.</summary>
     [Export] public float VaneOpenRadius { get; set; }
 
+    /// <summary>How much longer than the straight line a way inside is taken to be, when somebody goes on until the last moment.</summary>
+    [Export] public float DetourFactor { get; set; } = 1f;
+
     public WeatherRecord ToRecord() => new()
     {
         CalmSeconds = CalmSeconds,
@@ -35,5 +38,6 @@ public sealed partial class WeatherDefinition : Resource
         VaneMarkSeconds = VaneMarkSeconds,
         VaneMarkRadius = VaneMarkRadius,
         VaneOpenRadius = VaneOpenRadius,
+        DetourFactor = DetourFactor,
     };
 }

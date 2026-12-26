@@ -33,6 +33,9 @@
       "BrokenSeconds": 30
     },
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
+    "Needs": [
+      { "Kind": "Air", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false, "IsTakenForGranted": true }
+    ],
     "Tiers": [
       { "Tier": "outpost" },
       { "Tier": "settlement" },
@@ -288,7 +291,8 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "Housing": 4,
-      "Arrivals": { "Unit": "orc_worker", "Seconds": 90 }
+      "Arrivals": { "Unit": "orc_worker", "Seconds": 90 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "fighting_ring",
@@ -366,7 +370,10 @@
       "IsHq": true,
       "Housing": 8,
       "Arrivals": { "Unit": "orc_worker", "Seconds": 50 },
-      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
+      "Covers": [
+        { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
+      ]
     },
     {
       "Id": "tusk_hall",

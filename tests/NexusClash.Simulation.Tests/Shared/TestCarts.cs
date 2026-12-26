@@ -26,10 +26,14 @@ internal static class TestCarts
     public static (Match Match, EntityId West, EntityId East, EntityId Cart) TwoDepots(bool fogOfWar = false)
     {
         Match match = TestRoads.BeginAtOnce(fogOfWar);
-        EntityId west = AddDepot(match, new Vector3(-10f, 0f, 14f), Wood, 100);
-        EntityId east = AddDepot(match, new Vector3(18f, 0f, 14f), Ore, 100);
+        EntityId west = AddDepot(match, new Vector3(-10f, 0f, 14f), Wood, 0);
+        EntityId east = AddDepot(match, new Vector3(18f, 0f, 14f), Ore, 0);
         TestMatches.RunTicks(match, 1);
         TestRoads.Lay(match, RoadKind.Dirt, new Vector3(-7.5f, 0f, 14.5f), new Vector3(15.5f, 0f, 14.5f));
+
+        // Only now, as they would pay for the road.
+        match.StageGoods(west, StoreRole.Depot, [new GoodAmount(Wood, 100)]);
+        match.StageGoods(east, StoreRole.Depot, [new GoodAmount(Ore, 100)]);
         EntityId cart = match.AddCart(SideId.Cyan, west);
         TestColonies.WorkerBeside(match, west, new Vector3(0f, 0f, 3f));
         return (match, west, east, cart);
@@ -91,11 +95,18 @@ internal static class TestCarts
         TestMatches.RunTicks(match, 1);
         for (int turn = 0; turn < 4; turn++)
         {
-            var round = Matrix4x4.CreateRotationY(turn * MathF.PI / 2f);
             TestRoads.Lay(match, RoadKind.Dirt, Turned(new Vector3(-reach, 0f, -reach)), Turned(new Vector3(-reach, 0f, reach)));
             TestRoads.Lay(match, RoadKind.Dirt, Turned(new Vector3(-10.5f, 0f, 0.5f)), Turned(new Vector3(-reach, 0f, 0.5f)));
 
-            Vector3 Turned(Vector3 point) => Vector3.Transform(point, round);
+            Vector3 Turned(Vector3 point)
+            {
+                for (int quarter = 0; quarter < turn; quarter++)
+                {
+                    point = new Vector3(point.Z, point.Y, -point.X);
+                }
+
+                return point;
+            }
         }
 
         for (int i = 0; i < carts; i++)

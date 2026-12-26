@@ -205,7 +205,7 @@ internal sealed partial class BotCombatDirector
 
     private static bool TryIssueRecallAttackOrder(BotWorld w, EntityId unit, EntityId threat)
     {
-        if (threat.IsNone || w.Unit(unit) is not { IsAlive: true, Weapon: WeaponState combat } || !combat.CanStrike || StrikesOnce(w, w.Unit(unit)!))
+        if (threat.IsNone || w.Unit(unit) is not { IsAlive: true, Weapon: WeaponState combat } fighter || !combat.CanStrike || StrikesOnce(w, fighter))
         {
             return false;
         }

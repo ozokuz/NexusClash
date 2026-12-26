@@ -222,7 +222,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (building.Power.IsCold && !TryColdStart(building, cycle, recipe))
+        if (building.Power.IsCold && Mode.Power is PowerRecord power && !TryColdStart(power, building, cycle, recipe))
         {
             return false;
         }

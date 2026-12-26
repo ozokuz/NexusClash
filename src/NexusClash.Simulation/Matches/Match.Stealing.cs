@@ -144,13 +144,13 @@ public sealed partial class Match
     {
         if (theft.Phase == StealingPhase.CarryingHome)
         {
-            if (_stores == null)
+            if (_stores is LocalStores stores)
             {
-                TickCarryingHome(unit, theft);
+                TickBringingStolen(stores, unit, theft);
             }
             else
             {
-                TickBringingStolen(unit, theft);
+                TickCarryingHome(unit, theft);
             }
 
             return;
@@ -299,23 +299,7 @@ public sealed partial class Match
 
         unit.Mover.Stop(this);
         unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-        BuildingState? nearest = null;
-        float closest = float.PositiveInfinity;
-        foreach (BuildingState candidate in _buildings)
-        {
-            if (candidate.Side != unit.Side || !candidate.IsOperational || !TakesStolenGoods(candidate.Id))
-            {
-                continue;
-            }
-
-            float distance = DistanceToEdge(candidate, unit.Position);
-            if (distance < closest && TryPlanWalkTo(unit, candidate, out Vector3 there, out Vector3[]? way))
-            {
-                (closest, nearest, point, path) = (distance, candidate, there, way);
-            }
-        }
-
-        return nearest;
+        return NearestBuilding(unit, building => building.IsOperational && TakesStolenGoods(building.Id), withWay: true, out point, out path);
     }
 
     /// <summary>Puts what <paramref name="unit"/> stole into its Side's Goods, as the Faction's own Good when it has no use for it.</summary>
@@ -390,7 +374,7 @@ public sealed partial class Match
 
     /// <summary>True while fewer Units than allowed rob <paramref name="target"/>, whichever Sides they are of.</summary>
     private bool HasRoomForThief(UnitState unit, EntityId target) =>
-        CountThievesAt(target) < Definitions.GetUnit(unit.Definition).Stealing!.ThievesPerBuilding;
+        CountThievesAt(target) < Definitions.GetUnit(unit.Definition).Stealing?.ThievesPerBuilding;
 
     private int CountThievesAt(EntityId target)
     {

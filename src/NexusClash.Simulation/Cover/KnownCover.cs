@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -9,35 +10,40 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Cover;
 
 /// <summary>
-/// The cover from the coming Storm as a viewer knows it, worked out from nothing but its <see cref="MatchView"/>: the same for a player on the Host, a LAN
+/// The cover from the coming Storm, or the air to breathe, as a viewer knows it, worked out from nothing but its <see cref="MatchView"/>: the same for a player on the Host, a LAN
 /// Guest, a Spectator and a Replay, and it gives nothing away. A tree felled out of sight still stands in it, and nothing has a lee before
 /// the viewer knows the wind.
 /// </summary>
 public sealed class KnownCover
 {
     private readonly MatchDefinitions _definitions;
+    private readonly EnvironmentRecord _environment;
     private readonly Vector2 _depositSize;
     private readonly List<DefinitionId> _kinds = [];
+    private readonly StormRecord? _storm;
+    private int _stormNumber;
     private TeamId _team = TeamId.Neutral;
 
-    private KnownCover(MatchDefinitions definitions, MatchStartSettings settings, EnvironmentRecord environment)
+    private KnownCover(MatchDefinitions definitions, MatchStartSettings settings, EnvironmentRecord environment, DefinitionId? kind)
     {
         _definitions = definitions;
+        _environment = environment;
         _depositSize = settings.DepositFootprint;
         Map = new CoverMap(settings.Map?.Size ?? settings.MapSize, settings.Map?.Terrain, environment.Covers);
-        foreach (HazardRecord hazard in environment.Storm!.Hazards)
+        if (kind is DefinitionId only)
         {
-            if (hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
-            {
-                _kinds.Add(kind);
-            }
+            _kinds.Add(only);
+        }
+        else
+        {
+            _storm = environment.Storm;
         }
     }
 
     /// <summary>The sources and what they cover.</summary>
     public CoverMap Map { get; }
 
-    /// <summary>True once the viewer knows where the wind of the coming Storm blows to.</summary>
+    /// <summary>True once the viewer knows where there is cover, for which it may have to know the wind, and there is any against the coming Storm.</summary>
     public bool IsKnown { get; private set; }
 
     /// <summary>The cover of a match with <paramref name="settings"/>; null when no Storm comes in it that anything could cover from.</summary>
@@ -47,7 +53,16 @@ public sealed class KnownCover
         System.ArgumentNullException.ThrowIfNull(settings);
         MatchModeRecord mode = definitions.ModeOrDefault(settings.Mode);
         EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(mode.Id);
-        return mode.Weather != null && environment.Covers.Count > 0 && environment.Storm != null ? new KnownCover(definitions, settings, environment) : null;
+        return mode.Weather != null && environment.Covers.Count > 0 && environment.Storm != null ? new KnownCover(definitions, settings, environment, null) : null;
+    }
+
+    /// <summary>Where the people of a match with <paramref name="settings"/> can breathe; null when nobody in it carries air.</summary>
+    public static KnownCover? ForAir(MatchDefinitions definitions, MatchStartSettings settings)
+    {
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id);
+        return environment.Air is AirRecord air ? new KnownCover(definitions, settings, environment, air.Kind) : null;
     }
 
     /// <summary>Takes in what <paramref name="view"/> shows. Cheap while no source changed.</summary>
@@ -55,14 +70,14 @@ public sealed class KnownCover
     public void Update(MatchView view, SideId side)
     {
         System.ArgumentNullException.ThrowIfNull(view);
-        IsKnown = view.Weather?.WindYaw != null;
+        ChooseKinds(view.Weather);
         _team = view.SideOf(side)?.Team ?? TeamId.Neutral;
         Map.Begin(view.Weather?.WindYaw);
         foreach (BuildingView building in view.Buildings)
         {
             if (building.IsUnderConstruction != true && _definitions.GetBuilding(building.Definition).Covers is { Count: > 0 } covers)
             {
-                bool isWorking = (building.Conditions & (BuildingConditionFlags.Broken | BuildingConditionFlags.ClosedForTier)) == 0;
+                bool isWorking = (building.Conditions & (BuildingConditionFlags.Broken | BuildingConditionFlags.ClosedForTier | BuildingConditionFlags.NoAir)) == 0;
                 Map.Put(building.Id, covers, building.Position, building.Footprint, view.SideOf(building.Side)?.Team ?? TeamId.Neutral, isWorking);
             }
         }
@@ -76,6 +91,25 @@ public sealed class KnownCover
         }
 
         Map.End();
+    }
+
+    /// <summary>What cover counts against the coming Storm, as not every Storm of a world has the same Hazards.</summary>
+    private void ChooseKinds(WeatherView? weather)
+    {
+        if (_storm != null && weather != null && weather.Number != _stormNumber)
+        {
+            _stormNumber = weather.Number;
+            _kinds.Clear();
+            foreach (HazardRecord hazard in _storm.OfNumber(weather.Number).Hazards)
+            {
+                if (hazard.CoveredBy is DefinitionId kind && !_kinds.Contains(kind))
+                {
+                    _kinds.Add(kind);
+                }
+            }
+        }
+
+        IsKnown = _kinds.Count > 0 && (weather?.WindYaw != null || _kinds.TrueForAll(kind => _environment.Covers.Any(each => each.Id == kind && each.Direction == CoverDirection.Fixed)));
     }
 
     /// <summary>True where nothing of the coming Storm that cover helps against gets to.</summary>

@@ -40,9 +40,9 @@ public sealed class LinesBarTests
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);
         MatchStaging.SetGoods(_match, SideId.Cyan, [new GoodAmount(_planks, 100)]);
-        _depot = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("depot"), Beside(16f));
+        _depot = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("depot"), _match.BesideHq(16f));
         MatchStaging.AddGoods(_match, _depot, StoreRole.Depot, [new GoodAmount(_ore, 50)]);
-        RoadStaging.Lay(_match, RoadKind.Dirt, Beside(0f), Beside(16f));
+        RoadStaging.Lay(_match, RoadKind.Dirt, _match.BesideHq(0f), _match.BesideHq(16f));
         _match.RunTicks(1);
     }
 
@@ -55,7 +55,7 @@ public sealed class LinesBarTests
     {
         BuildingPlacementController placement = _nav.Arena!.PlacementController;
         placement.BeginPlacement(RoadTools.Line);
-        placement.DrawRoad(Beside(1f), Beside(15f));
+        placement.DrawRoad(_match.BesideHq(1f), _match.BesideHq(15f));
         _match.RunTicks(1);
         AssertThat(Line.From).IsEqual(_match.PlayerHq!.Id);
         AssertThat(Line.To).IsEqual(_depot);
@@ -107,10 +107,4 @@ public sealed class LinesBarTests
     private void RefreshPanel() => _nav.Hud!.SelectionView.Refresh(_nav.PlayerInput.Selection, _match.GetSide(SideId.Cyan), _match);
 
     private LineView Line => _match.LastView!.Carts!.Lines.Single();
-
-    private Vector3 Beside(float metres)
-    {
-        Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        return hq + new Vector3(hq.X < 0f ? metres : -metres, 0f, 0f);
-    }
 }

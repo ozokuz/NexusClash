@@ -24,18 +24,10 @@ internal static class PowerStaging
     public const string PlacingShot = "hud_long_power_placing";
     public const string SmokeShot = "hud_long_power_smoke";
 
-    private const int MapSeed = 4242;
-
     /// <summary>Has the next match scene play Long Combined where <paramref name="shotId"/> is.</summary>
     public static void ChooseMatch(string shotId)
     {
-        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed };
-        if (shotId == MineralShot)
-        {
-            settings = settings with { Environment = new DefinitionId("mineral_planet") };
-        }
-
-        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
+        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: shotId == MineralShot));
     }
 
     /// <summary>Stands what <paramref name="shotId"/> is about beside the HQ of <paramref name="arena"/> and returns the point to look at.</summary>
@@ -44,7 +36,7 @@ internal static class PowerStaging
         MatchController match = arena.MatchController;
         MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
 
         // The HQ's own power reaches the network only where it isn't meant to be dark.
         float away = shotId == MineralShot ? 12f : 0f;

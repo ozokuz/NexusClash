@@ -81,16 +81,18 @@ public sealed class WeaponState
     public bool IsLoaded => !HasMagazine || _ammo > 0;
 
     /// <summary>True when its Magazine is empty and it strikes with it instead.</summary>
-    public bool UsesStick => _stick != null && !IsLoaded;
+    public bool UsesStick => StickInHand != null;
+
+    private StickRecord? StickInHand => IsLoaded ? null : _stick;
 
     /// <summary>True when it can fire or strike.</summary>
     public bool CanStrike => IsLoaded || UsesStick;
-    public int DamagePerShot => UsesStick ? _stick!.Damage : _damagePerShot;
+    public int DamagePerShot => StickInHand?.Damage ?? _damagePerShot;
     public float ShotInterval => _shotInterval;
 
     /// <summary>How fast it attacks when its Unit has no HP left, as a share of its speed unhurt.</summary>
     public float WoundedAttackSpeed => _woundedAttackSpeed;
-    public float WeaponRange => UsesStick ? _stick!.Range : _weaponRange;
+    public float WeaponRange => StickInHand?.Range ?? _weaponRange;
 
     internal void TakeStick(StickRecord? stick) => _stick = stick;
 

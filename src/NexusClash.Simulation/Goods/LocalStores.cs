@@ -17,7 +17,6 @@ public sealed partial class LocalStores : ILogistics
     private readonly SideId[] _sides;
     private readonly DefinitionId[] _goods;
     private readonly bool[] _isWaste;
-    private readonly float _depotReach;
     private readonly bool _hasFronts;
     private readonly bool _hasOffers;
     private readonly List<BuildingStores> _buildings = [];
@@ -41,7 +40,7 @@ public sealed partial class LocalStores : ILogistics
             _isWaste[i] = goods[i].IsWaste;
         }
 
-        _depotReach = rules.DepotReach;
+        Rules = rules;
         _hasFronts = hasFronts;
         _hasOffers = hasOffers;
         _usable = new int[_sides.Length][];
@@ -56,6 +55,9 @@ public sealed partial class LocalStores : ILogistics
         Array.Fill(_meals, []);
         Ledger = new GoodsLedger(_goods.Length);
     }
+
+    /// <summary>How much fits where in this Match mode, and how haulers work.</summary>
+    internal LocalStoresRecord Rules { get; }
 
     internal GoodsLedger Ledger { get; }
 
@@ -366,6 +368,13 @@ public sealed partial class LocalStores : ILogistics
             _available[side] = null;
         }
     }
+
+    private void Change((BuildingStores At, GoodsStore Store) end, int good, int held = 0, int leaving = 0, int coming = 0) =>
+        Change(end.At, end.Store, good, held, leaving, coming);
+
+    /// <summary>The store of <paramref name="role"/> at <paramref name="building"/>, where somebody has something reserved: until that is let go it stays.</summary>
+    private (BuildingStores At, GoodsStore Store) EndOf(EntityId building, StoreRole role) =>
+        At(building) is BuildingStores at && at[role] is GoodsStore store ? (at, store) : throw new InvalidOperationException($"{building} has no {role}.");
 
     private int UsableAt(SideId side, GoodsContext context, int good)
     {

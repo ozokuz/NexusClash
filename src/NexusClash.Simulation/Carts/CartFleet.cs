@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
 
@@ -9,11 +10,8 @@ namespace NexusClash.Simulation.Carts;
 /// Every Cart of the match with the lines, the signs at crossings and the Cart Yards' work, and who pulls what. It holds them and answers
 /// questions; what happens to them is in the match (Match.Carts.cs) and in the <see cref="CartTraffic"/>.
 /// </summary>
-internal sealed class CartFleet(RoadNetwork roads, CartsRecord rules)
+internal sealed class CartFleet(RoadNetwork roads, LocalStores stores, CartsRecord rules)
 {
-    /// <summary>How much the newest wait counts in the mean of a crossing.</summary>
-    private const float NewestShare = 0.4f;
-
     private readonly List<CartState> _carts = [];
     private readonly Dictionary<EntityId, CartState> _cartsById = [];
     private readonly Dictionary<EntityId, CartState> _cartsByPuller = [];
@@ -23,6 +21,11 @@ internal sealed class CartFleet(RoadNetwork roads, CartsRecord rules)
     private readonly SortedDictionary<(int Cell, SideId Side), CrossingWait> _waits = [];
 
     public CartsRecord Rules { get; } = rules;
+
+    /// <summary>The roads the Carts drive on, and the stores they drive between: no match has Carts without both.</summary>
+    public RoadNetwork Roads { get; } = roads;
+
+    public LocalStores Stores { get; } = stores;
 
     public CartTraffic Traffic { get; } = new(roads, rules);
 
@@ -169,7 +172,7 @@ internal sealed class CartFleet(RoadNetwork roads, CartsRecord rules)
     {
         foreach (int cell in new List<int>(_signs.Keys))
         {
-            if (!roads.IsJunction(cell))
+            if (!Roads.IsJunction(cell))
             {
                 SetSign(cell, RoadSides.None);
             }
@@ -180,7 +183,7 @@ internal sealed class CartFleet(RoadNetwork roads, CartsRecord rules)
     public void NotePassed(int cell, SideId side, float seconds, long tick)
     {
         float before = _waits.TryGetValue((cell, side), out CrossingWait wait) ? wait.Seconds : seconds;
-        _waits[(cell, side)] = new CrossingWait(before + ((seconds - before) * NewestShare), tick);
+        _waits[(cell, side)] = new CrossingWait(before + ((seconds - before) * Rules.NewestWaitShare), tick);
     }
 
     /// <summary>Forgets the crossings nobody came through for long.</summary>

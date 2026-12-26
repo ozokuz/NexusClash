@@ -316,7 +316,7 @@ public sealed partial class Match
         ushort closed = _buildingsById.TryGetValue(place, out BuildingState? goal) ? OpenedBy(ClosedTo(side), goal.Side) : ClosedTo(side);
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            if (at.Side == side && at.Depot != null && CartWay(closed, at.Building, place) != null)
+            if (at.Side == side && at.Depot != null && CartWay(_fleet!, closed, at.Building, place) != null)
             {
                 return true;
             }

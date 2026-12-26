@@ -22,6 +22,9 @@ public sealed partial class Building
     /// <summary>The food in it, for a Granary; null for any other.</summary>
     [Export] private Granary.GranaryVisuals? _granary;
 
+    /// <summary>What an Air Post has left to make air of; null for any other.</summary>
+    [Export] private AirPost.AirPostVisuals? _airPost;
+
     /// <summary>The shelf of a Commons; null for every other building.</summary>
     [Export] private Commons.CommonsVisuals? _commons;
 
@@ -94,6 +97,12 @@ public sealed partial class Building
         if (_wasteHeap != null)
         {
             _wasteHeap.Show(stores, Definition?.HeapRoom ?? 0, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            return;
+        }
+
+        if (_airPost != null && view.IsUnderConstruction != true)
+        {
+            _airPost.Show(view.Conditions, stores);
             return;
         }
 

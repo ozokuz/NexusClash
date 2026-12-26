@@ -14,7 +14,23 @@ public sealed partial class Match
     private const int LookTicks = 5;
 
     /// <summary>What the Storm of now leaves of how far a watch without a lit lamp sees, in percent.</summary>
-    private int WatchPercentNow => _weather?.Phase == WeatherPhase.Storm ? WatchPercentOf(Environment.Storm!) : 100;
+    private int WatchPercentNow => _weather?.Phase == WeatherPhase.Storm ? WatchPercentOf(StormNow) : 100;
+
+    /// <summary>What the Storm of now leaves of how far everybody sees, in percent.</summary>
+    internal int SightPercentNow => _weather?.Phase == WeatherPhase.Storm ? SightPercentOf(StormNow) : 100;
+
+    /// <summary>What <paramref name="storm"/> leaves of how far everybody sees: what its thickest Hazard does.</summary>
+    public static int SightPercentOf(StormRecord storm)
+    {
+        System.ArgumentNullException.ThrowIfNull(storm);
+        int percent = 100;
+        foreach (HazardRecord hazard in storm.Hazards)
+        {
+            percent = SimMath.Min(percent, hazard.SightPercent);
+        }
+
+        return percent;
+    }
 
     /// <summary>What <paramref name="storm"/> leaves of how far a watch without a lit lamp sees: what its thickest Hazard does.</summary>
     public static int WatchPercentOf(StormRecord storm)
@@ -30,7 +46,7 @@ public sealed partial class Match
 
     /// <summary>How far somebody on watch in <paramref name="building"/> sees; null when nobody is, or it is no place for that.</summary>
     internal float? WatchRangeOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Watch is WatchRecord watch && IsManned(building)
-        ? SimMath.Max(Definitions.GetBuilding(building.Definition).SightRange, watch.SightRange * (IsLampLit(building) ? 100 : WatchPercentNow) / 100f)
+        ? SimMath.Max(Definitions.GetBuilding(building.Definition).SightRange * SightPercentNow / 100f, watch.SightRange * (IsLampLit(building) ? 100 : WatchPercentNow) / 100f)
         : null;
 
     /// <summary>True while the lamp of <paramref name="building"/> shines. Then everybody sees the building, wherever they are.</summary>

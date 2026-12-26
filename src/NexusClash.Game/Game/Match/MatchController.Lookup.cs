@@ -35,6 +35,7 @@ public sealed partial class MatchController
         }
 
         Godot.Collections.Array<Node> controllers = tree.GetNodesInGroup(_group);
+        using var freed = (Godot.Collections.Array)controllers;
         MatchController? fallback = null;
         for (int i = 0; i < controllers.Count; i++)
         {

@@ -83,6 +83,7 @@ public sealed partial class MatchDefinitions
             ValidateShocks(environment);
             ValidateStorm(environment);
             ValidateCovers(environment);
+            ValidateAir(environment);
             HashSet<DefinitionId> modes = [];
             foreach (EnvironmentModeRecord own in environment.Modes)
             {

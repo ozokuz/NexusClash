@@ -20,9 +20,6 @@ public sealed partial class Match
     /// <summary>How often the bell looks for places for those it found none for, in ticks.</summary>
     private const int ShelterLookTicks = 15;
 
-    /// <summary>How much longer than the straight line a way inside is taken to be.</summary>
-    private const float DetourFactor = 1.5f;
-
     /// <summary>How many people <paramref name="building"/> keeps safe in a Storm besides its crew; 0 where there is no Weather cycle.</summary>
     internal int ShelterPlacesOf(BuildingState building) =>
         _weather == null || building.Side == SideId.Neutral ? 0
@@ -281,10 +278,10 @@ public sealed partial class Match
         return new RefugeState(orders, unit.Builder?.RepairHpPerSecond ?? 0f) { Served = ServedBy(unit) };
     }
 
-    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge; none when it does neither.</summary>
+    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge or for air; none when it does neither.</summary>
     private EntityId ServedBy(UnitState unit) => _fleet?.CartOf(unit.Id) is Carts.CartState cart ? cart.Id
         : IsHauler(unit.Id) ? _stores!.DepotOfHauler(unit.Id)
-        : unit.Refuge?.Served ?? unit.Battery?.Served ?? EntityId.None;
+        : unit.Refuge?.Served ?? unit.Battery?.Served ?? unit.Air?.Served ?? EntityId.None;
 
     /// <summary>
     /// <paramref name="unit"/> pulls the Cart or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of
@@ -297,9 +294,9 @@ public sealed partial class Match
             return;
         }
 
-        if (_fleet?.Find(served) is Carts.CartState { Puller.IsNone: true } cart && NeedsPuller(cart))
+        if (_fleet is Carts.CartFleet fleet && fleet.Find(served) is Carts.CartState { Puller.IsNone: true } cart && NeedsPuller(fleet, cart))
         {
-            Harness(_fleet, cart, unit);
+            Harness(fleet, cart, unit);
         }
         else if (_stores?.At(served) is { Depot: not null } depot && depot.Side == unit.Side && _stores.HaulersOf(served).Count < depot.Haulers)
         {
@@ -354,7 +351,7 @@ public sealed partial class Match
             List<UnitState> waiting = [];
             foreach (UnitState unit in _units)
             {
-                if (unit.Side == side && unit.IsAlive && !IsOnWayToBed(unit) && MindsStorm(unit)
+                if (unit.Side == side && unit.IsAlive && unit.Air is not { IsAway: true } && !IsOnWayToBed(unit) && MindsStorm(unit)
                     && (unit.Refuge is { Building.IsNone: true } || (own.IsBellOn && (own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))))
                 {
                     waiting.Add(unit);
@@ -389,7 +386,7 @@ public sealed partial class Match
             }
 
             float distance = shelters.Count == 0 ? 0f : shelters.Min(building => DistanceToEdge(building, unit.Position));
-            if (SecondsToStorm <= spare + (DetourFactor * distance / Definitions.GetUnit(unit.Definition).Speed))
+            if (SecondsToStorm <= spare + (Mode.Weather!.DetourFactor * distance / Definitions.GetUnit(unit.Definition).Speed))
             {
                 own.Staying.RemoveAt(i);
                 called.Add(unit);

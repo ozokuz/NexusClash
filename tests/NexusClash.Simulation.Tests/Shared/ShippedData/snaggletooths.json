@@ -19,6 +19,9 @@
     "UnitCap": 32,
     "Wreckage": { "Good": "scrap", "Range": 10, "BuildingShare": 0.25, "UnitShare": 0.5, "UnitMinimum": 2, "Seconds": 120 },
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
+    "Needs": [
+      { "Kind": "Air", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false, "IsTakenForGranted": true }
+    ],
     "Tiers": [
       { "Tier": "outpost" },
       {
@@ -276,7 +279,8 @@
       "DepthCells": 3,
       "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
       "Housing": 4,
-      "Arrivals": { "Unit": "goblin_worker", "Seconds": 60 }
+      "Arrivals": { "Unit": "goblin_worker", "Seconds": 60 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "fight_pit",
@@ -342,7 +346,10 @@
       "IsHq": true,
       "Housing": 8,
       "Arrivals": { "Unit": "goblin_worker", "Seconds": 50 },
-      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
+      "Covers": [
+        { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
+      ]
     },
     {
       "Id": "walker_shed",

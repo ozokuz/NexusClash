@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/World/MoodSigns.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/World/Icons/mood_best.svg" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Ui/World/Icons/mood_low.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/World/mood_sign.tscn" id="4"]
+
+[node name="MoodSigns" type="Node3D"]
+script = ExtResource("1")
+_best = ExtResource("2")
+_low = ExtResource("3")
+_signScene = ExtResource("4")

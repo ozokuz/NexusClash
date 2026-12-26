@@ -69,7 +69,7 @@ public sealed partial class WeatherPanel : Node
         }
 
         UiKit.SetActive(_pill, true);
-        _ring.Show(weather.Phase, weather.PhaseSeconds > 0f ? 1f - (weather.SecondsLeft / weather.PhaseSeconds) : 0f);
+        _ring.Show(weather.Phase, weather.PhaseSeconds > 0f ? 1f - (weather.SecondsLeft / weather.PhaseSeconds) : 0f, Storm?.SignOf(weather.Number) ?? StormSign.Cloud);
         UiKit.SetText(_phaseText, WeatherText.Phase(weather.Phase));
         UiKit.SetText(_clockText, ShockText.Clock(weather.SecondsLeft));
         if (weather.Phase != WeatherPhase.Calm && _match!.ControlledSeat is SideId player && view.SideOf(player)?.Shelter is SideShelterView shelter)

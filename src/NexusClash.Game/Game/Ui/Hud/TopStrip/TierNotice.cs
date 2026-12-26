@@ -14,7 +14,7 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// Rings the bell for everybody when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, and everybody who drove people out of a
+/// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, and everybody who drove people out of a
 /// Shelter. Authored in tier_notice.tscn. A click takes the camera there; the newest news replaces the one before.
 /// </summary>
 public sealed partial class TierNotice : Node
@@ -104,7 +104,7 @@ public sealed partial class TierNotice : Node
 
         if (news is not StormPassed)
         {
-            NexusClashAudio.PlayCue(this, news is TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
+            NexusClashAudio.PlayCue(this, news is TierUpgradeBegan or TierReached && !IsMine(side) ? AudioCue.RivalTier : news is TierReached ? AudioCue.TierGrown : news is TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
         }
 
         _at = at.ToGodot();

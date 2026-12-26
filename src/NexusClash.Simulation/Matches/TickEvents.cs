@@ -189,6 +189,18 @@ public sealed record BatteryLow(long Tick, SideId Side, Vector3 Position, Entity
 public sealed record RobotFlat(long Tick, SideId Side, Vector3 Position, EntityId Unit)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>Something is wrong with the way of <paramref name="Side"/>'s <paramref name="Unit"/> back to where it can breathe (<paramref name="Trouble"/>). Only its Team learns of it.</summary>
+public sealed record AirLow(long Tick, SideId Side, Vector3 Position, EntityId Unit, Units.AirTrouble Trouble)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The tank of <paramref name="Side"/>'s <paramref name="Unit"/> is empty: it loses HP from now on until it breathes again. Only its Team learns of it.</summary>
+public sealed record OutOfAir(long Tick, SideId Side, Vector3 Position, EntityId Unit)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>A Storm overloaded a running power network of <paramref name="Side"/>, which burned out at <paramref name="Building"/>. Its Team learns of it, and whoever sees the building.</summary>
+public sealed record NetworkBurnedOut(long Tick, SideId Side, Vector3 Position, EntityId Building)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/>'s Accumulator <paramref name="Building"/> was destroyed with power in it, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
 public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
     : TickEvent(Tick, Side, Position);

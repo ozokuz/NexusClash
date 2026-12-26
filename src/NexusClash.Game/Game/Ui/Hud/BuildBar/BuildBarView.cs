@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -157,7 +158,7 @@ public sealed partial class BuildBarView : Node
     }
 
     /// <summary>Gives each building of <paramref name="roster"/> its card, in the order of its page in <paramref name="menuOf"/>, and fits the panel to them.</summary>
-    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf, MatchConfig? config = null)
+    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf, MatchConfig? config = null, SideId side = SideId.Cyan)
     {
         if (ReferenceEquals(_shownBuildings, buildings) && _shownRoster.SequenceEqual(roster))
         {
@@ -187,7 +188,8 @@ public sealed partial class BuildBarView : Node
             }
             else
             {
-                card.Bind(buildings.Find(id)!, _menu, () => _availableProvider());
+                BuildingDefinition building = buildings.Find(id)!;
+                card.Bind(building, config != null ? config.PreviewOf(building, side) : building.PreviewIcon, _menu, () => _availableProvider());
             }
 
             card.Picked += OnCardPicked;
@@ -269,7 +271,7 @@ public sealed partial class BuildBarView : Node
     {
         if (config != null)
         {
-            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side), config);
+            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side), config, side);
         }
         else if (_shownBuildings == null)
         {

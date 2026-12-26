@@ -21,6 +21,29 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP.</summary>
     [Export] public int HarmPerMinute { get; set; }
 
+    /// <summary>In which Storms of a round it comes, from 1; empty for in all of them.</summary>
+    [Export] public int[] Turns { get; set; } = [];
+
+    /// <summary>What a minute takes off, on top of that, the living in a world where they carry air.</summary>
+    [Export] public int LivingHarmPerMinute { get; set; }
+
+    /// <summary>How far everybody still sees in it, in percent.</summary>
+    [Export(PropertyHint.Range, "1,100,1")] public int SightPercent { get; set; } = 100;
+
+    [ExportGroup("Look")]
+    /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
+    [Export] public ShockLook? OmenLook { get; set; }
+    [Export] public ShockLook? StormLook { get; set; }
+    /// <summary>Its sign in the ring beside the match clock, when a Storm is called after it.</summary>
+    [Export] public StormSign Sign { get; set; }
+    [Export] public StormSound Sound { get; set; }
+
+    [ExportGroup("Surge")]
+    /// <summary>The time between two overloads of every running power network, in seconds; 0 for none.</summary>
+    [Export] public int SurgeEverySeconds { get; set; }
+    /// <summary>What one takes off the weakest point of a network in a full Storm, in percent of its full HP.</summary>
+    [Export] public int SurgeHarm { get; set; }
+
     [ExportGroup("Wet")]
     /// <summary>What it does to somebody who wants a dry place; shown only to those who do.</summary>
     [Export(PropertyHint.MultilineText)] public string WetDescription { get; set; } = string.Empty;
@@ -40,6 +63,12 @@ public sealed partial class HazardDefinition : Resource
     [Export] public float MudCartSpeed { get; set; }
     /// <summary>How long after the Storm it is dry again, in seconds.</summary>
     [Export] public int MudDrySeconds { get; set; }
+    /// <summary>What the Weather panel says while such roads are slow.</summary>
+    [Export] public string MudText { get; set; } = string.Empty;
+    /// <summary>What such roads look like then.</summary>
+    [Export] public Material? MudLook { get; set; }
+    /// <summary>What marks such roads in the Omen; null for nothing.</summary>
+    [Export] public Material? MudOmenLook { get; set; }
 
     [ExportGroup("Strikes")]
     /// <summary>The time between two strikes, in seconds; 0 for no strikes.</summary>
@@ -59,6 +88,10 @@ public sealed partial class HazardDefinition : Resource
         CoveredBy = CoveredBy.Length > 0 ? new DefinitionId(CoveredBy) : null,
         HarmPerMinute = HarmPerMinute,
         WetHarmPerMinute = WetHarmPerMinute,
+        Turns = [.. Turns],
+        LivingHarmPerMinute = LivingHarmPerMinute,
+        SightPercent = SightPercent,
+        Surge = SurgeEverySeconds > 0 ? new SurgeRecord(SurgeEverySeconds, SurgeHarm) : null,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,
         WatchPercent = WatchPercent,
@@ -67,4 +100,28 @@ public sealed partial class HazardDefinition : Resource
             ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm }
             : null,
     };
+}
+
+/// <summary>What a Storm looks like in the ring of the HUD.</summary>
+public enum StormSign
+{
+    /// <summary>A cloud, with lightning once it is on.</summary>
+    Cloud = 0,
+
+    /// <summary>The sun with a ring of fire.</summary>
+    Sun = 1,
+
+    /// <summary>Lines of dust in the wind.</summary>
+    Dust = 2,
+}
+
+/// <summary>What a Hazard sounds like while its Storm is on, as it breaks and in its Omen.</summary>
+public enum StormSound
+{
+    None = 0,
+    Rain = 1,
+    Wind = 2,
+
+    /// <summary>Clicks in the Omen, faster and faster, and a hum in the light.</summary>
+    Flare = 3,
 }

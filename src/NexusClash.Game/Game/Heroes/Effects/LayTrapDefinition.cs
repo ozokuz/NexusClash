@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -14,7 +15,7 @@ public sealed partial class LayTrapDefinition : AbilityEffectDefinition
     [Export] public float ArmSeconds { get; set; }
     /// <summary>How many a Side has at most.</summary>
     [Export] public int MaxTraps { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     /// <summary>What it does to the Unit besides.</summary>
     [Export] public UnitConditionDefinition[] Conditions { get; set; } = [];
 

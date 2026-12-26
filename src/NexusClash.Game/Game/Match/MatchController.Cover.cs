@@ -1,6 +1,7 @@
 using NexusClash.Simulation;
 using NexusClash.Simulation.Cover;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Match;
@@ -10,29 +11,34 @@ public sealed partial class MatchController
     private KnownCover? _cover;
     private MatchDefinitions? _coverOf;
     private MatchView? _coverSeen;
+    private KnownCover? _airCover;
+    private MatchDefinitions? _airCoverOf;
+    private MatchView? _airCoverSeen;
 
     /// <summary>The cover from the coming Storm as the local viewer knows it from <see cref="LastView"/>; null in a match without any.</summary>
-    public KnownCover? Cover
+    public KnownCover? Cover => Known(ref _cover, ref _coverOf, ref _coverSeen, KnownCover.For);
+
+    /// <summary>Where the local player's people can breathe, as far as the viewer knows; null in a match where nobody carries air.</summary>
+    public KnownCover? AirCover => Known(ref _airCover, ref _airCoverOf, ref _airCoverSeen, KnownCover.ForAir);
+
+    private KnownCover? Known(ref KnownCover? cover, ref MatchDefinitions? of, ref MatchView? seen, System.Func<MatchDefinitions, MatchStartSettings, KnownCover?> make)
     {
-        get
+        if (_lastView == null || Definitions == null || _config == null)
         {
-            if (_lastView == null || Definitions == null || _config == null)
-            {
-                return null;
-            }
-
-            if (!ReferenceEquals(_coverOf, Definitions))
-            {
-                (_coverOf, _cover) = (Definitions, KnownCover.For(Definitions, StartSettings()));
-            }
-
-            if (_cover != null && !ReferenceEquals(_coverSeen, _lastView))
-            {
-                _coverSeen = _lastView;
-                _cover.Update(_lastView, IsSpectating ? SideId.Neutral : LocalSide);
-            }
-
-            return _cover;
+            return null;
         }
+
+        if (!ReferenceEquals(of, Definitions))
+        {
+            (of, cover) = (Definitions, make(Definitions, StartSettings()));
+        }
+
+        if (cover != null && !ReferenceEquals(seen, _lastView))
+        {
+            seen = _lastView;
+            cover.Update(_lastView, IsSpectating ? SideId.Neutral : LocalSide);
+        }
+
+        return cover;
     }
 }

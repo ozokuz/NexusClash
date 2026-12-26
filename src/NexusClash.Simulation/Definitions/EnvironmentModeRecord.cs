@@ -16,6 +16,12 @@ public sealed record EnvironmentModeRecord
     /// <summary>How far apart the centres of two Clusters stay in that mode, in metres; 0 for the Map generator's own distance.</summary>
     public float ClusterSpacing { get; init; }
 
+    /// <summary>What its air is like in that mode; null where everybody breathes everywhere.</summary>
+    public AirRecord? Air { get; init; }
+
+    /// <summary>The kinds of cover that count in that mode, besides <see cref="EnvironmentRecord.Covers"/>.</summary>
+    public ValueList<CoverKindRecord> Covers { get; init; } = [];
+
     /// <summary>Which Goods buildings and Units cost there in place of what they cost elsewhere, as nobody finds that.</summary>
     public ValueList<CostSwap> CostSwaps { get; init; } = [];
 }

@@ -12,7 +12,7 @@ Living people want meals, a bed and **Comforts**. Robots want charge, a dry plac
 
 **A need that is a Good is data alone.** `NeedKind.Care` takes any Good, used on each Unit once in its time at any building with a `CareBatch`. The haulers, trays, raids and conservation of Goods cover it already.
 
-**Another kind is one value of `NeedKind` and one line in `NeedOf`.** The line counts and nothing else. For air, that is how many Units stand on ground its cover reaches. A Tier that asks for the new kind also needs a `TierNeedKind` with its lines in `Match.TierNeeds.cs` and `TierText`.
+**Another kind is one value of `NeedKind` and one line in `NeedOf`.** The line counts and nothing else. For air, that is how many Units with a tank get back in time. A Tier that asks for the new kind also needs a `TierNeedKind` with its lines in `Match.TierNeeds.cs` and `TierText`.
 
 **Whoever wants a dry place is harmed by rain.** The Hazard says how much (`WetHarmPerMinute`) and how long it stops a machine; the need says whom.
 

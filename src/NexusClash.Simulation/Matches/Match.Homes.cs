@@ -56,7 +56,7 @@ public sealed partial class Match
 
         home.Works.Planned = kind;
         _stores!.Open(home.Id, home.Side, home.Position);
-        _stores.SetBill(home.Id, upgrade.Cost);
+        _ = _stores.SetBill(home.Id, upgrade.Cost);
         return OrderRejection.None;
     }
 
@@ -67,7 +67,7 @@ public sealed partial class Match
             return OrderRejection.NoHomeUpgradePlanned;
         }
 
-        _stores!.DropBill(home.Id);
+        Spill(_stores!.DropBill(home.Id), home.Position);
         EndHomeBill(home);
         return OrderRejection.None;
     }

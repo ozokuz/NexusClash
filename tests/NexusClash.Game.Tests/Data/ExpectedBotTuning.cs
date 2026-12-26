@@ -83,5 +83,10 @@ internal static class ExpectedBotTuning
         NeighbourOpenSpots = v.NeighbourOpenSpots,
         NeighbourSitesTried = v.NeighbourSitesTried,
         NeedStaffingMargin = v.NeedStaffingMargin,
+        BillCarriers = v.BillCarriers,
+        EatersPerGatherer = v.EatersPerGatherer,
+        StormBellSeconds = v.StormBellSeconds,
+        StormShelterSeconds = v.StormShelterSeconds,
+        OfferStockFactor = v.OfferStockFactor,
     };
 }

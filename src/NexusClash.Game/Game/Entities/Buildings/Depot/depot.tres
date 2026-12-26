@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/depot.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Depot/depot.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 
 [resource]
 script = ExtResource("1")
@@ -20,4 +21,4 @@ DepotRoom = 200
 BuildGroup = 5
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee")]
+Covers = [ExtResource("lee"), ExtResource("air")]

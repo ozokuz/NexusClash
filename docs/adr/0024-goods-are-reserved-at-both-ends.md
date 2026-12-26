@@ -22,7 +22,8 @@ In Long Combined there is no **Stockpile**: every **Good** lies in one building,
 ## Consequences
 
 - A `GoodsContext` says which building asks and how far it reaches: its In-tray only (recipes, a Turret), its own stores (output), or also the Depot it belongs to (**Retraining** and every other charge). The Depot it belongs to is the nearest HQ or Depot within `DepotReach`. Without one in reach the charge can't be paid.
-- What a rule gives back goes to the nearest Depot, even past its limit. Limits bind carriers, not refunds. Only a Side without any HQ or Depot loses it.
+- What a rule gives back never crosses the Map. A road's price goes back to the Depots that paid it. What comes back of a building or its site goes into the Depot that serves the place, even past its limit, as limits bind carriers and not refunds; where none serves it, it lies there in crates. The same holds for what lies on a Bill or a counter that asks for it no more.
+- New Goods, such as a reward, go to the nearest Depot. Only a Side without any HQ or Depot loses them.
 - A side-wide context still works. It takes from Depots, then Out-trays, then In-trays, and is what the totals at the top of the screen show. Rules that know of no place, and the Bots, keep running with it.
 - Goods on a Construction site are no longer their Side's to spend: the totals leave them out, nobody can fetch them, and a site gives back a share of what was *brought*, not of its price. Placing one is free, and work goes only as far as the share of its bill that is there.
 - Whoever plans trips asks `FetchableAt`, `RoomAt` and `Reserve`, and keeps no counts of its own. The **Carry** Order was the first to do so and **Haulers** are the second. **Carts** come next: a carrier is only an entity id, and it needn't be a Unit.

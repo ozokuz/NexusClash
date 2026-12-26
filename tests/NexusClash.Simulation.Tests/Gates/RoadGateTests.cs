@@ -188,6 +188,25 @@ public sealed class RoadGateTests
         Assert.Empty(Observer.Observe(match, Viewer.Of(SideId.Orange)).BrokenBeams);
     }
 
+    /// <summary>Where Workers lay roads that piece is planned already, for nothing, and one of them who is sent there lays it.</summary>
+    [Fact]
+    public void OwnWorkersLayTheRoadUnderABrokenGateAgain()
+    {
+        Match match = TestColonies.Begin();
+        EntityId gate = match.AddBuilding(SideId.Cyan, TestWatches.RoadGate, _gate, BuildRotation.Deg90);
+        (int x, int z) = TestRoads.CellOf(match, _gate);
+        match.Roads!.Set(match.Roads.IndexOf(x, z), RoadCell.Of(RoadKind.Dirt));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, gate));
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal(RoadKind.None, TestRoads.At(match, _gate).Kind);
+
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _gate + new Vector3(0f, 0f, 3f));
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.WorkOnRoads(SideId.Cyan, [worker], (x, z))).Succeeded);
+
+        Assert.True(TestMatches.RunUntil(match, () => TestRoads.At(match, _gate).Kind == RoadKind.Dirt, 60f), "Nobody laid it again.");
+        Assert.Null(match.FindGoodsError());
+    }
+
     /// <summary>A wall of Depots from north to south with a gate in it that opens from west to east.</summary>
     private static (Match Match, EntityId Gate) Walled()
     {

@@ -14,7 +14,7 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// Stages the Tiers of Long Combined for the parity screenshot set: an Outpost with its locked cards, a Bill half paid with a choice, an HQ that is closed, the
-/// needs of a Capital, and the HQs of all four Tiers side by side for the living and the Clankers.
+/// needs of a Capital, the tower of a rival's Town in the Fog, and the HQs of all four Tiers side by side for the living and the Clankers.
 /// </summary>
 internal static class TierStaging
 {
@@ -25,6 +25,7 @@ internal static class TierStaging
     public const string NeedsShot = "hud_long_tier_needs";
     public const string RivalShot = "hud_long_tier_rival";
     public const string LooksShot = "hud_long_tier_looks";
+    public const string FogShot = "hud_long_tier_fog";
 
     /// <summary>The number of the last Tier, at which everything is open.</summary>
     public const int Last = 3;
@@ -50,6 +51,14 @@ internal static class TierStaging
         if (shotId == LooksShot)
         {
             return StageLooks(arena);
+        }
+
+        if (shotId == FogShot)
+        {
+            Vector3 town = match.OrangeHq!.GlobalPosition;
+            MatchStaging.SetTier(match, SideId.Orange, 2);
+            match.RunTicks(TickRate.TicksPerSecond);
+            return town;
         }
 
         int tier = shotId switch { BillShot or RivalShot => 1, NeedsShot => 2, _ => 0 };

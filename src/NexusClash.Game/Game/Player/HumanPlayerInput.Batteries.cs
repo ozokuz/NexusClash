@@ -17,9 +17,6 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
-    /// <summary>A Robot with less than this left gets charge with a right-click, and charges at an HQ that is clicked.</summary>
-    private const int LowPerMille = 500;
-
     /// <summary>What has a Robot standing in the way, for want of charge or of care.</summary>
     private const UnitConditionFlags StandsStill = UnitConditionFlags.Flat | UnitConditionFlags.Seized;
 
@@ -77,7 +74,7 @@ public sealed partial class HumanPlayerInput
     private MatchOrderKind? BatteryOrderFor(Unit clicked, bool altHeld, out List<EntityId> able)
     {
         able = [];
-        if (clicked is not { IsAlive: true, Shown: UnitView robot } || ActiveMatch is not { HasMatchEnded: false, Definitions: { } definitions } match || robot.Side == SideId.Neutral)
+        if (clicked is not { IsAlive: true, Shown: UnitView robot } || ActiveMatch is not { HasMatchEnded: false, Definitions: { } definitions, BatteryRules: { } rules } match || robot.Side == SideId.Neutral)
         {
             return null;
         }
@@ -89,11 +86,11 @@ public sealed partial class HumanPlayerInput
         {
             // Those with weapons shoot at it, unless they are told otherwise.
             able = [.. others.Where(unit => definitions.GetUnit(unit.Definition).Hero == null).Select(unit => unit.Id)];
-            return isFlat && able.Count >= 2 && (altHeld || others.TrueForAll(unit => definitions.GetUnit(unit.Definition).Weapon == null)) ? MatchOrderKind.CarryOff : null;
+            return isFlat && able.Count >= rules.Carriers && (altHeld || others.TrueForAll(unit => definitions.GetUnit(unit.Definition).Weapon == null)) ? MatchOrderKind.CarryOff : null;
         }
 
         List<EntityId> givers = [.. others.Where(unit => unit.Detail?.Battery is { PerMille: > 0 }).Select(unit => unit.Id)];
-        if (givers.Count > 0 && !(altHeld && isFlat) && (isFlat || robot.Detail?.Battery is { PerMille: < LowPerMille }))
+        if (givers.Count > 0 && !(altHeld && isFlat) && (isFlat || robot.Detail?.Battery is { } low && low.PerMille < rules.HelpPerMille))
         {
             able = givers;
             return MatchOrderKind.GiveCharge;
@@ -111,7 +108,7 @@ public sealed partial class HumanPlayerInput
             return [];
         }
 
-        int under = building.IsHq ? LowPerMille : 1000;
+        int under = building.IsHq ? ActiveMatch?.BatteryRules?.HelpPerMille ?? 0 : 1000;
         return [.. _selection.SelectedUnits.Where(unit => unit.Side == LocalSide && unit.Shown?.Detail?.Battery is { PerMille: > 0 } battery && battery.PerMille < under).Select(unit => unit.Id)];
     }
 }

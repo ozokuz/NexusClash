@@ -35,17 +35,21 @@ public sealed partial class LocalStores
 
     /// <summary>
     /// Makes <paramref name="due"/> what the Bill on <paramref name="building"/> asks for. What was brought and it doesn't ask for any more
-    /// goes back to the HQ, or wherever its Side has room, and nobody walks on for it.
+    /// goes back (<see cref="SetDue"/>), and nobody walks on for it.
     /// </summary>
-    internal void SetBill(EntityId building, GoodAmounts due)
+    internal GoodAmounts SetBill(EntityId building, GoodAmounts due)
     {
         BuildingStores at = At(building)!;
-        SetDue(at, at.Bill ??= NewStore(StoreRole.Bill), due);
+        return SetDue(at, at.Bill ??= NewStore(StoreRole.Bill), due);
     }
 
-    /// <summary>Makes <paramref name="due"/> all that is brought to <paramref name="bill"/>, a store that is spoken for. What it has too much of then goes back.</summary>
-    internal void SetDue(BuildingStores at, GoodsStore bill, GoodAmounts due)
+    /// <summary>
+    /// Makes <paramref name="due"/> all that is brought to <paramref name="bill"/>, a store that is spoken for. What it has too much of then goes into the Depot
+    /// that serves the place, however full that is. It never crosses the Map: what no Depot serves is returned, for the caller to leave on the ground there.
+    /// </summary>
+    internal GoodAmounts SetDue(BuildingStores at, GoodsStore bill, GoodAmounts due)
     {
+        List<GoodAmount> left = [];
         SetLimits(bill, due);
         for (int good = 0; good < _goods.Length; good++)
         {
@@ -59,16 +63,26 @@ public sealed partial class LocalStores
             if (over > 0)
             {
                 Change(at, bill, good, held: -over);
-                PutAway(at.Side, new GoodsContext(at.Building, at.Position), _goods[good], over);
+                if (DepotServing(at.Side, at.Position) is { Depot: GoodsStore store } depot)
+                {
+                    Change(depot, store, good, held: over);
+                }
+                else
+                {
+                    left.Add(new GoodAmount(_goods[good], over));
+                }
             }
         }
+
+        return [.. left];
     }
 
-    /// <summary>Takes the Bill off <paramref name="building"/> with everything on it going back, as when its Side calls the upgrade off.</summary>
-    internal void DropBill(EntityId building)
+    /// <summary>Takes the Bill off <paramref name="building"/> with everything on it going back (<see cref="SetDue"/>), as when its Side calls the upgrade off.</summary>
+    internal GoodAmounts DropBill(EntityId building)
     {
-        SetBill(building, []);
+        GoodAmounts left = SetBill(building, []);
         At(building)!.Bill = null;
+        return left;
     }
 
     /// <summary>Takes the paid Bill off <paramref name="building"/>: what is on it is used up.</summary>

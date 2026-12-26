@@ -50,4 +50,18 @@ internal static class StateWalkerExtensions
             value = text.Length == 0 ? null : new NexusClash.Simulation.Definitions.DefinitionId(text);
         }
     }
+
+    /// <summary>Walks an optional place: whether there is one, and then where.</summary>
+    public static void Walk(this IStateWalker walker, ref Vector3? value)
+    {
+        bool isSet = value != null;
+        Vector3 place = value ?? Vector3.Zero;
+        walker.Walk(ref isSet);
+        if (isSet)
+        {
+            walker.Walk(ref place);
+        }
+
+        value = isSet ? place : null;
+    }
 }

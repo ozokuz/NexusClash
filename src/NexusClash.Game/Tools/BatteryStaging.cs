@@ -24,18 +24,10 @@ internal static class BatteryStaging
     public const string PlacingShot = "hud_long_batteries_placing";
     public const string CarryShot = "hud_long_batteries_carry";
 
-    private const int MapSeed = 4242;
-
     /// <summary>Has the next match scene play Long Combined on open ground where <paramref name="shotId"/> is.</summary>
     public static void ChooseMatch(string shotId)
     {
-        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed };
-        if (shotId == MineralShot)
-        {
-            settings = settings with { Environment = new DefinitionId("mineral_planet") };
-        }
-
-        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { Clusters = [], StarterClustersPerSide = 0, ObstacleDensity = 0 } });
+        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: shotId == MineralShot), LongCombinedStaging.WithoutDeposits);
     }
 
     /// <summary>Stands what <paramref name="shotId"/> is about beside the HQ of <paramref name="arena"/> and returns the point to look at.</summary>
@@ -43,7 +35,7 @@ internal static class BatteryStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         Vector3 At(float x, float z) => match.OnGround(hq + (inward * new Vector3(x, 0f, z)));
         match.Submit(MatchOrder.SetHaulers(SideId.Cyan, match.PlayerHq!.Id, 0));
         if (shotId == PlacingShot)

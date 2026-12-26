@@ -178,4 +178,19 @@ public sealed record BotTuningRecord
 
     /// <summary>How much more than twice the scarcest Good the Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
     public int NeedStaffingMargin { get; init; }
+
+    /// <summary>How many Workers at most the Bot sends at a time to bring what the Bill on its HQ lacks.</summary>
+    public int BillCarriers { get; init; }
+
+    /// <summary>For how many who eat the Bot sends one Worker to gather wild food when it runs short.</summary>
+    public int EatersPerGatherer { get; init; }
+
+    /// <summary>How long before a Storm the Bot rings the bell, in seconds: enough to walk home, without losing more work than that.</summary>
+    public float StormBellSeconds { get; init; }
+
+    /// <summary>How long before a Storm the Bot builds a Shelter before all else, in seconds.</summary>
+    public float StormShelterSeconds { get; init; }
+
+    /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
+    public int OfferStockFactor { get; init; }
 }

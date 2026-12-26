@@ -7,6 +7,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
@@ -30,6 +31,21 @@ public sealed class DealTests
         Assert.Equal((wood - 60, theirWood + 60), (trade.Has(SideId.Cyan, TestCarts.Wood), trade.Has(SideId.Orange, TestCarts.Wood)));
         Assert.Equal((ore - 50, ourOre + 50), (trade.Has(SideId.Orange, TestCarts.Ore), trade.Has(SideId.Cyan, TestCarts.Ore)));
         Assert.Equal(1, trade.OffersOf(SideId.Orange).Partners.Single().Kept);
+    }
+
+    /// <summary>A Depot nearer to the Market Post, with a door to a piece of road that leads nowhere, is no use to a Cart: it loads and unloads at the one its road leads to.</summary>
+    [Fact]
+    public void ACartOfADealGoesToTheDepotItsRoadLeadsTo()
+    {
+        var trade = TestOffers.Begin();
+        Match match = trade.Match;
+        EntityId cutOff = TestCarts.AddDepot(match, new Vector3(-1f, 0f, 22f), TestCarts.Wood, 50);
+        TestRoads.Lay(match, RoadKind.Dirt, new Vector3(2.5f, 0f, 22.5f), new Vector3(5.5f, 0f, 22.5f));
+        trade.Agree(TestOffers.WoodForOre(20, 20));
+
+        trade.RunUntil(() => trade.OffersOf(SideId.Cyan).Deals.Count == 0 && trade.CartState.Load == null, 200f);
+
+        Assert.Equal((0, 20), (TestCarts.HeldAt(match, cutOff, TestCarts.Ore), TestCarts.HeldAt(match, trade.Store, TestCarts.Ore)));
     }
 
     /// <summary>What comes from a neighbour gets its part of a full Depot and no more: with no part it would wait for ever, and with all of it a workshop there could never clear its tray.</summary>

@@ -22,10 +22,11 @@ public sealed class ClankerOpeningTests
     private static readonly DefinitionId _slag = new("slag");
 
     [Theory]
-    [InlineData("forest_world", "wood")]
-    [InlineData("mineral_planet", "petrified_wood")]
-    public void TheHqKeepsTheFirstRobotsGoingAndTakesTheirSlag(string world, string gathered)
+    [InlineData("forest_world", "wood", "wood")]
+    [InlineData("mineral_planet", "petrified_wood", "sulphur")]
+    public void TheHqKeepsTheFirstRobotsGoingAndTakesTheirSlag(string world, string gathered, string burned)
     {
+        DefinitionId fuel = new(burned);
         Match match = TestColonies.BeginOnMap(new DefinitionId(world), TestFactions.Clankers, depositYield: 5f);
         if (match.Weather != null)
         {
@@ -40,10 +41,16 @@ public sealed class ClankerOpeningTests
             CartColony.Join(match, hq, ScenarioStaging.AddStation(match, SideId.Cyan, new DefinitionId(good), workers: 4));
         }
 
-        FactoryRecipeRecord recipe = match.Definitions.RecipesOf(TestMatches.MetalFactory).First(recipe => recipe.OnDeposit == null && recipe.Inputs[ShippedGoods.Wood] > 0);
+        FactoryRecipeRecord recipe = match.Definitions.RecipesOf(TestMatches.MetalFactory).First(recipe => recipe.OnDeposit == null && recipe.Inputs[fuel] > 0);
         TestMatches.Order(match, SideId.Cyan, MatchOrder.SwitchRecipe(SideId.Cyan, factory, recipe.Id));
         match.Stores!.At(hq)!.Haulers = 3;
         ScenarioStaging.SpawnNear(match, SideId.Cyan, TestMatches.Worker, 3, match.GetBuilding(hq).Position, 4f);
+        if (fuel != ShippedGoods.Wood)
+        {
+            // Where nobody starts with Wood, as nothing is built of it, somebody has to have found another fuel first.
+            match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(fuel, 40)]);
+        }
+
         GoodAmounts opening = TestMatches.GoodsOf(match, SideId.Cyan);
         List<int> metal = [];
         int charged = 0;
@@ -57,11 +64,11 @@ public sealed class ClankerOpeningTests
                     match.Step();
                 }
 
-                // What was made and what is over is put to use; only the slag stays. Neither wood to burn nor the Deposits run out.
+                // What was made and what is over is put to use; only the slag stays. Neither fuel nor the Deposits run out.
                 GoodAmounts now = TestMatches.GoodsOf(match, SideId.Cyan);
                 metal[^1] += now[ShippedGoods.Metal] - opening[ShippedGoods.Metal];
                 match.Goods.TryCharge(SideId.Cyan, GoodsContext.SideWide, [.. now.Where(good => good.Good != _slag).Select(good => good with { Amount = SimMath.Max(0, good.Amount - opening[good.Good]) })]);
-                match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(ShippedGoods.Wood, SimMath.Max(0, opening[ShippedGoods.Wood] - now[ShippedGoods.Wood]))]);
+                match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(fuel, SimMath.Max(0, opening[fuel] - now[fuel]))]);
 
                 Assert.DoesNotContain(match.Units, unit => unit.IsFlat);
                 Assert.NotEqual(ReasonKind.WasteUnwanted, match.WhyStopped(match.GetBuilding(factory))?.Cause.Kind);
@@ -77,6 +84,7 @@ public sealed class ClankerOpeningTests
 
     /// <summary>Bots don't build Charging Stations yet (#133), so all their Robots live from the pads of their HQ: those are enough for as many as they can have.</summary>
     [Theory]
+    [Trait("Category", "Soak")]
     [InlineData("forest_world")]
     [InlineData("mineral_planet")]
     public void ClankerBotsGetByWithThePadsOfTheirHq(string world)

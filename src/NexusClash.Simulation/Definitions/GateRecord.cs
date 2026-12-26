@@ -11,4 +11,7 @@ public sealed record GateRecord
 
     /// <summary>How long a Cart waits before the shut beam until it is up, in seconds.</summary>
     public float CartSeconds { get; init; }
+
+    /// <summary>How far around the way through no enemy may be for the beam to come down, in metres.</summary>
+    public float ClearRoom { get; init; }
 }

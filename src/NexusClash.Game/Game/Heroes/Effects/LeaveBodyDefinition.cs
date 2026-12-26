@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -9,7 +10,7 @@ public sealed partial class LeaveBodyDefinition : AbilityEffectDefinition
 {
     /// <summary>The id of the Unit it is on foot.</summary>
     [Export] public string OnFoot { get; set; } = string.Empty;
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     [Export] public float BlastRadius { get; set; }
     /// <summary>How fast it leaps, in metres per second; it goes over buildings and Cliffs.</summary>
     [Export] public float LeapSpeed { get; set; }

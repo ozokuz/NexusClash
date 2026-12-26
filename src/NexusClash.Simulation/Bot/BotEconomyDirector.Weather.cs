@@ -12,18 +12,22 @@ namespace NexusClash.Simulation.Bot;
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
-    /// <summary>How long before the Storm the Bot rings: enough to walk home, without losing more work than that.</summary>
-    private const float BellSeconds = 60f;
-
-    /// <summary>How long before the Storm a Shelter comes before all other building.</summary>
-    private const float ShelterFirstSeconds = 240f;
-
     /// <summary>Rings the bell when the Storm is close.</summary>
     public static void TickBell(BotWorld w)
     {
-        if (w.Match.SecondsToStorm is float left && left <= BellSeconds && w.Match.PhaseFor(w.Side) != WeatherPhase.Calm && !w.Match.IsBellOn(w.Side))
+        if (w.Match.SecondsToStorm is float left && left <= w.Tuning.StormBellSeconds && w.Match.PhaseFor(w.Side) != WeatherPhase.Calm && !w.Match.IsBellOn(w.Side))
         {
             w.Submit(MatchOrder.Bell(w.Side, rings: true));
+        }
+    }
+
+    /// <summary>Has its power off for as long as a Storm would burn something out. An HQ alone never does, and goes on charging Robots.</summary>
+    public static void TickMainSwitch(BotWorld w)
+    {
+        bool isOff = w.Match.IsSwitchedOff(w.Side);
+        if (w.Match.IsOverloading ? !isOff && w.Match.CanBurnOut(w.Side) : isOff)
+        {
+            w.Submit(MatchOrder.SwitchPower(w.Side, on: isOff));
         }
     }
 
@@ -75,5 +79,5 @@ internal sealed partial class BotEconomyDirector
         return places - w.Match.CountSheltered(w.Side);
     }
 
-    private static bool IsStormClose(BotWorld w) => w.Match.SecondsToStorm <= ShelterFirstSeconds;
+    private static bool IsStormClose(BotWorld w) => w.Match.SecondsToStorm <= w.Tuning.StormShelterSeconds;
 }

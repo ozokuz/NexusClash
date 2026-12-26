@@ -83,6 +83,8 @@ public static class StatusText
             UnitActivityKind.Seized => "Stopped here for lack of care: goes on by itself once its Side does better",
             UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
             UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
+            UnitActivityKind.MovingToAir => subject != null ? $"Going back to the {subject} for air" : "Going back for air",
+            UnitActivityKind.FillingTank => "Filling its tank with air",
             _ => "Idle",
         };
     }

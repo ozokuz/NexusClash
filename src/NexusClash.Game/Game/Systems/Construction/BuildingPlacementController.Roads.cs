@@ -47,7 +47,7 @@ public sealed partial class BuildingPlacementController
 
     /// <summary>What the Side lacks for the road under the cursor.</summary>
     private string MissingForRoad => RoadOffer is { Refusal: OrderRejection.NotAffordable } offer && ActiveMatch is MatchController match
-        ? match.Config.Goods.FormatMissing(offer.Cost, match.LastView?.SideOf(match.LocalSide)?.Goods ?? default)
+        ? match.Config.Goods.FormatMissing(offer.Cost, match.LastView is MatchView view ? RoadPreview.GoodsToPay(view, match.LocalSide) : default)
         : string.Empty;
 
     /// <summary>Draws a road from <paramref name="from"/> to <paramref name="to"/> as if the mouse did it, and lets go there. For verifiers.</summary>

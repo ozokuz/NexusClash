@@ -115,14 +115,14 @@ public sealed partial class Match
         foreach (UnitState unit in _unitsInside)
         {
             int ticks = IsOverworked(unit) && _buildingsById[unit.Inside].Works.HasWorked ? 2 : 1;
-            if (!IsFed(unit))
+            if (FedBy(unit) is not (PackState pack, UpkeepRecord food))
             {
                 unit.TicksToMeal -= ticks;
                 continue;
             }
 
-            unit.Pack!.Digest(ticks);
-            EatWhenHungry(unit, unit.Pack);
+            pack.Digest(ticks);
+            EatWhenHungry(_stores!, pack, food);
         }
 
         foreach (UnitState unit in _units)
@@ -192,12 +192,23 @@ public sealed partial class Match
         }
 
         EntityId at = table?.Building ?? (IsHungry(unit) ? NearestForage(unit) : EntityId.None);
-        if (!at.IsNone && _fleet?.CartOf(unit.Id) is CartState cart)
+        if (!at.IsNone && _fleet is Carts.CartFleet fleet && fleet.CartOf(unit.Id) is CartState cart)
         {
-            ReleasePuller(cart);
+            ReleasePuller(fleet, cart);
         }
 
-        if (at.IsNone || !TryPlanWalkToMeal(unit, at, out Vector3 point, out Vector3[]? path))
+        Vector3 point;
+        Vector3[]? path;
+        if (table != null)
+        {
+            // The nearest may be where it finds no way to.
+            at = NearestBuilding(unit, building => _stores!.At(building.Id) is BuildingStores other && FeedsPeople(other) && _stores.HasMeal(other), withWay: true, out point, out path)?.Id ?? EntityId.None;
+            if (at.IsNone)
+            {
+                return false;
+            }
+        }
+        else if (at.IsNone || !TryPlanWalkToMeal(unit, at, out point, out path))
         {
             return false;
         }
@@ -246,7 +257,7 @@ public sealed partial class Match
     /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
     private bool CanLeaveWork(UnitState unit) =>
         unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Hurt: null or { Bed.IsNone: true }, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
-        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsBusyWithBattery(unit) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
+        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsAwayForItself(unit) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
         && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
 
     /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
@@ -350,7 +361,7 @@ public sealed partial class Match
     {
         if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.Meal != null)
         {
-            FillPack(unit, weapon, table.Building);
+            FillPack(_stores!, unit, weapon, table.Building);
             if (!unit.Pack!.IsHungry)
             {
                 return;

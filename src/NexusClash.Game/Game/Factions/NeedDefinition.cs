@@ -35,6 +35,9 @@ public sealed partial class NeedDefinition : Resource
     /// <summary>On when each whole Weather cycle without costs one step more.</summary>
     [Export] public bool AddsUp { get; set; }
 
+    /// <summary>On for something nobody is happier for having: only going without counts.</summary>
+    [Export] public bool IsTakenForGranted { get; set; }
+
     public NeedRecord ToRecord() => new(Kind)
     {
         Choices = [.. AuthoredGoods.ToAmounts(Choices)],
@@ -43,5 +46,6 @@ public sealed partial class NeedDefinition : Resource
         GraceSeconds = GraceSeconds,
         MissingPercent = MissingPercent,
         AddsUp = AddsUp,
+        IsTakenForGranted = IsTakenForGranted,
     };
 }

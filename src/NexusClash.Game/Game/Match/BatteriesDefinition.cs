@@ -35,6 +35,33 @@ public sealed partial class BatteriesDefinition : Resource
     /// <summary>How much longer than the straight line a way counts as, when a player is shown how far a station reaches.</summary>
     [Export] public float DetourFactor { get; set; } = 1f;
 
+    /// <summary>With less than this many thousandths left a right-click on a Unit gives it some charge, and those selected charge at an HQ that is clicked.</summary>
+    [Export] public int HelpPerMille { get; set; }
+
+    /// <summary>How near one has to be to another Unit to do something about its battery, in metres from edge to edge.</summary>
+    [Export] public float HelpReach { get; set; }
+
+    /// <summary>How many it takes to carry a flat Unit.</summary>
+    [Export] public int Carriers { get; set; }
+
+    /// <summary>How far away, in cells, a place is looked for that a flat Unit is pushed to.</summary>
+    [Export] public int PushCells { get; set; }
+
+    /// <summary>How fast a Unit rolls onto a pad or is pushed aside, in metres a second.</summary>
+    [Export] public float SlideSpeed { get; set; }
+
+    /// <summary>How near a station a Unit takes a pad or a place to wait, in metres.</summary>
+    [Export] public float StationReach { get; set; }
+
+    /// <summary>How far from a station the first places to wait are, in cells, so that nobody stands in its yard.</summary>
+    [Export] public int WaitFromCells { get; set; }
+
+    /// <summary>How far the last ones are.</summary>
+    [Export] public int WaitToCells { get; set; }
+
+    /// <summary>For how many stations a Unit looks for a way before it gives up for a while.</summary>
+    [Export] public int StationsTried { get; set; }
+
     public BatteriesRecord ToRecord() => new()
     {
         LowPerMille = LowPerMille,
@@ -46,5 +73,14 @@ public sealed partial class BatteriesDefinition : Resource
         CarrySpeed = CarrySpeed,
         Prize = AuthoredGoods.ToAmounts(Prize),
         DetourFactor = DetourFactor,
+        HelpPerMille = HelpPerMille,
+        HelpReach = HelpReach,
+        Carriers = Carriers,
+        PushCells = PushCells,
+        SlideSpeed = SlideSpeed,
+        StationReach = StationReach,
+        WaitFromCells = WaitFromCells,
+        WaitToCells = WaitToCells,
+        StationsTried = StationsTried,
     };
 }

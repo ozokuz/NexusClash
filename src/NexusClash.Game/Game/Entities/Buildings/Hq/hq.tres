@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ChargingDefinition.cs" id="5"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_hall.tres" id="air"]
 
 [sub_resource type="Resource" id="charging"]
 script = ExtResource("5")
@@ -40,4 +41,4 @@ Power = SubResource("power")
 Charging = SubResource("charging")
 PreviewIcon = ExtResource("3")
 Scene = ExtResource("2")
-Covers = [ExtResource("lee")]
+Covers = [ExtResource("lee"), ExtResource("air")]

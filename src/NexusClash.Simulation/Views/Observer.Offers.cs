@@ -5,6 +5,7 @@ using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
@@ -44,12 +45,20 @@ public static partial class Observer
             {
                 List<EntityId> rooms = lodging.Rooms.ConvertAll(room => room.Building);
                 int used = 0;
+                List<LodgerView> lodgers = [];
                 foreach (EntityId room in rooms)
                 {
                     used += match.CountShelteredIn(room, lodging.Guest);
+                    foreach (UnitState unit in lodging.Guest == side ? match.UnitsInsideOf(room) : [])
+                    {
+                        if (unit.Side == side)
+                        {
+                            lodgers.Add(new LodgerView(room, InsideUnitView.Of(match, unit)));
+                        }
+                    }
                 }
 
-                lodgings.Add(new LodgingView(lodging.Id, lodging.OtherThan(side), lodging.Host == side, lodging.Places, used, [.. rooms]));
+                lodgings.Add(new LodgingView(lodging.Id, lodging.OtherThan(side), lodging.Host == side, lodging.Places, used, [.. rooms]) { Lodgers = [.. lodgers] });
             }
         }
 

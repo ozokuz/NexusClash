@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Definitions;
@@ -25,6 +26,9 @@ public sealed record WeatherRecord
 
     /// <summary>How far from the edge of a Weather Vane that doesn't stand on High ground nothing tall may grow, in metres.</summary>
     public float VaneOpenRadius { get; init; }
+
+    /// <summary>How much longer than the straight line a way inside is taken to be, when somebody goes on until the last moment.</summary>
+    public float DetourFactor { get; init; } = 1f;
 }
 
 /// <summary>What the Storms of a world are like: how strong the first is, how much each later one adds, and which Hazards they bring.</summary>
@@ -36,6 +40,13 @@ public sealed record StormRecord
     public int MostPercent { get; init; }
 
     public ValueList<HazardRecord> Hazards { get; init; } = [];
+
+    /// <summary>After how many Storms the turns of its Hazards begin again (<see cref="HazardRecord.Turns"/>).</summary>
+    public int Round { get; init; } = 1;
+
+    /// <summary>Storm number <paramref name="number"/>, from 1, with only the Hazards whose turn it is.</summary>
+    public StormRecord OfNumber(int number) =>
+        this with { Hazards = [.. Hazards.Where(hazard => hazard.Turns.Count == 0 || hazard.Turns.Contains(((SimMath.Max(1, number) - 1) % SimMath.Max(1, Round)) + 1))] };
 
     /// <summary>The strength of Storm number <paramref name="number"/>, from 1, in percent.</summary>
     public int StrengthOf(int number) => SimMath.Min(MostPercent, FirstPercent + (StepPercent * (SimMath.Max(1, number) - 1)));
@@ -55,6 +66,12 @@ public sealed record HazardRecord
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP. The answer is to be inside.</summary>
     public int HarmPerMinute { get; init; }
 
+    /// <summary>In which Storms of a round it comes, from 1 (<see cref="StormRecord.Round"/>); empty for in all of them.</summary>
+    public ValueList<int> Turns { get; init; } = [];
+
+    /// <summary>What a minute takes off, on top of that, somebody who carries air (<see cref="NeedKind.Air"/>): the living, but no machine.</summary>
+    public int LivingHarmPerMinute { get; init; }
+
     /// <summary>What a minute takes off, on top of that, somebody who wants a dry place (<see cref="NeedKind.DryPlace"/>), in percent of its full HP.</summary>
     public int WetHarmPerMinute { get; init; }
 
@@ -65,12 +82,21 @@ public sealed record HazardRecord
     /// <summary>How far a building that keeps watch without a lit lamp still sees in it (<see cref="WatchRecord"/>), in percent.</summary>
     public int WatchPercent { get; init; } = 100;
 
+    /// <summary>How far everybody still sees in it, in percent; a lit lamp shines through.</summary>
+    public int SightPercent { get; init; } = 100;
+
+    /// <summary>What it does to power networks; null for nothing.</summary>
+    public SurgeRecord? Surge { get; init; }
+
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }
 
     /// <summary>What strikes out of the sky; null for nothing.</summary>
     public StrikesRecord? Strikes { get; init; }
 }
+
+/// <summary>Every so many seconds each power network that runs burns out at its weakest point, which loses <paramref name="Harm"/> percent of its full HP in a full Storm and does no work until it has all of it again. The answer is to switch the power off.</summary>
+public sealed record SurgeRecord(int EverySeconds, int Harm);
 
 /// <summary>A kind of road that turns to mud, on which Carts go at <paramref name="CartSpeed"/> of their speed until it dried for <paramref name="DrySeconds"/> after the Storm. The answer is any other kind of road.</summary>
 public sealed record MudRecord(RoadKind Road, float CartSpeed, int DrySeconds);

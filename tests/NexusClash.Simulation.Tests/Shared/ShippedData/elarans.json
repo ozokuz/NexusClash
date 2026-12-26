@@ -19,6 +19,9 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "mana": 24 },
     "UnitCap": 32,
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
+    "Needs": [
+      { "Kind": "Air", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false, "IsTakenForGranted": true }
+    ],
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "smelter", "crystal_station", "barracks", "mana_well"],
       "StockedFighterCosts": 2,
@@ -204,7 +207,8 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "Housing": 4,
-      "Arrivals": { "Unit": "human_worker", "Seconds": 60 }
+      "Arrivals": { "Unit": "human_worker", "Seconds": 60 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "barracks",
@@ -289,7 +293,10 @@
       "IsHq": true,
       "Housing": 8,
       "Arrivals": { "Unit": "human_worker", "Seconds": 50 },
-      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
+      "Covers": [
+        { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
+      ]
     },
     {
       "Id": "captains_quarters",

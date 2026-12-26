@@ -135,6 +135,35 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Its own people come out of another Side's building before the Storm is over: those <paramref name="order"/> names, or all. They are left in peace on their way.</summary>
+    private OrderOutcome CallGuestsOut(SideId guest, MatchOrder order, OrderTag tag)
+    {
+        UnitTally tally = new(tag, order.Kind);
+        HashSet<EntityId> named = [.. order.Units];
+        foreach (LodgingState lodging in _offers!.Lodgings)
+        {
+            foreach (UnitState unit in lodging.Guest == guest && !lodging.IsOver && lodging.PlacesIn(order.Target) > 0 ? UnitsInsideOf(order.Target) : [])
+            {
+                if (unit.Side == guest && (order.Units.Count == 0 || named.Remove(unit.Id)))
+                {
+                    lodging.Leaving.Remove(unit.Id);
+                    lodging.Leaving.Add(unit.Id);
+                    LeaveBuilding(unit, _buildingsById[order.Target]);
+                    GoBackToWork(unit);
+                    tally.Accept();
+                }
+            }
+        }
+
+        for (int i = 0; i < named.Count; i++)
+        {
+            tally.Refuse(OrderRejection.NotInCrew);
+        }
+
+        OrderOutcome outcome = tally.Outcome();
+        return outcome.Accepted == 0 && outcome.Refused == 0 ? OrderOutcome.Refuse(tag, order.Kind, OrderRejection.NotInCrew) : outcome;
+    }
+
     private void TickLodgings(OfferBook book)
     {
         for (int i = book.Lodgings.Count - 1; i >= 0; i--)

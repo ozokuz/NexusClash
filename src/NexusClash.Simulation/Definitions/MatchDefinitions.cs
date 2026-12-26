@@ -258,6 +258,7 @@ public sealed partial class MatchDefinitions
             ValidateField(building);
             ValidatePower(building);
             ValidateWeather(building);
+            ValidateAirSupply(building);
             ValidateCharging(building);
             ValidateCare(building);
             ValidateWatchAndGate(building);
