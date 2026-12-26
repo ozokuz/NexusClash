@@ -39,5 +39,9 @@ internal partial interface IEventHost
 
     void PassStarOn(ContestResult result, Effects.PassStarOn star);
 
+    void TellOfRelics(ContestResult result, Glades.Whose whose);
+
+    void OpenLock(ContestResult result, Effects.OpenLock opened);
+
     void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
 }

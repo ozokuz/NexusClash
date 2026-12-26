@@ -89,7 +89,25 @@
     { "Id": "auditor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
     { "Id": "surveyor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
     { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.9 },
-    { "Id": "mosshorn", "MaxHp": 300, "Speed": 0.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.9 }
+    { "Id": "mosshorn", "MaxHp": 300, "Speed": 0.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.9 },
+    {
+      "Id": "warden",
+      "MaxHp": 700,
+      "Speed": 2.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 32, "Interval": 1.6, "Range": 1.5 },
+      "InteractionReach": 1.25,
+      "Height": 1.9
+    },
+    {
+      "Id": "husk",
+      "MaxHp": 60,
+      "Speed": 2.6,
+      "SightRange": 8,
+      "Weapon": { "Damage": 6, "Interval": 1.2, "Range": 1 },
+      "InteractionReach": 1.25,
+      "Height": 1
+    }
   ],
   "Buildings": [
     {
@@ -3694,6 +3712,30 @@
                 "Effects": [{ "$type": "ClearMiddle" }, { "$type": "GiveGoods", "Amounts": { "parts": 6 } }]
               }
             ]
+          },
+          {
+            "Id": "knocking_door",
+            "Danger": "Forbidden",
+            "MostAnswers": 3,
+            "Sign": "knock_quick",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "unlock",
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "LeavesOthers": true,
+                "Times": 3,
+                "Effects": [
+                  {
+                    "$type": "OpenLock",
+                    "Locks": 3,
+                    "Last": [{ "$type": "GiveClaims", "Claims": 1 }, { "$type": "GiveGoods", "Amounts": { "parts": 6 } }],
+                    "Others": [{ "$type": "GiveGoods", "Amounts": { "metal": 30 } }]
+                  }
+                ]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -5896,6 +5938,226 @@
               }
             ],
             "Clock": { "Seconds": 720, "AtEnd": [{ "$type": "LoosenStar", "Damage": 12, "Cells": 2, "Seconds": 40 }] }
+          },
+          {
+            "Id": "door_warden",
+            "Danger": "Forbidden",
+            "Centre": "knocking_door",
+            "Sign": "knock_quick",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "knock",
+                "Crew": 1,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "warden",
+                    "Count": 1,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 10,
+                      "Reach": 16,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": true
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "parts": 10 } }
+                ]
+              },
+              {
+                "Id": "blow",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "ammo", "Amount": 40 }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "warden",
+                    "Count": 1,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 10,
+                      "Reach": 18,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "parts": 20 } }
+                ]
+              },
+              {
+                "Id": "weld",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 600,
+              "AtEnd": [
+                {
+                  "$type": "SendCreature",
+                  "Unit": "warden",
+                  "Count": 1,
+                  "From": "Inside",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Base",
+                    "Whose": "Nearest",
+                    "Radius": 10,
+                    "Reach": 16,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Id": "door_husks",
+            "Danger": "Forbidden",
+            "Centre": "knocking_door",
+            "Sign": "knock_slow",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "knock",
+                "Crew": 1,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "husk",
+                    "Count": 10,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 10,
+                      "Reach": 18,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "jewels": 4 } }
+                ]
+              },
+              {
+                "Id": "blow",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "ammo", "Amount": 40 }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "husk",
+                    "Count": 10,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 10,
+                      "Reach": 16,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "jewels": 8 } }
+                ]
+              },
+              {
+                "Id": "weld",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 600,
+              "AtEnd": [
+                {
+                  "$type": "SendCreature",
+                  "Unit": "husk",
+                  "Count": 10,
+                  "From": "Inside",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Base",
+                    "Whose": "Nearest",
+                    "Radius": 10,
+                    "Reach": 16,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Id": "door_prisoner",
+            "Danger": "Forbidden",
+            "Centre": "knocking_door",
+            "Sign": "knock_uneven",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "knock",
+                "Crew": 1,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "TellOfRelics", "Whose": "Winner" }
+                ]
+              },
+              {
+                "Id": "blow",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "ammo", "Amount": 40 }],
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": true, "UntilStorm": false },
+                  { "$type": "TellOfRelics", "Whose": "All" }
+                ]
+              },
+              {
+                "Id": "weld",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 600,
+              "AtEnd": [
+                { "$type": "GivePeople", "Count": 1, "Whose": "Nearest", "AreHurt": false, "UntilStorm": false },
+                { "$type": "TellOfRelics", "Whose": "Nearest" }
+              ]
+            }
           }
         ],
         "ListenSeconds": 30,

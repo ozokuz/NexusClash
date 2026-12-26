@@ -41,6 +41,9 @@ public enum ForbiddenNewsKind
 
     /// <summary>The Side had the star last and paid so many Credits for the damage.</summary>
     StarPaid = 11,
+
+    /// <summary>The Side knows from now on where all Relics are.</summary>
+    RelicsTold = 12,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

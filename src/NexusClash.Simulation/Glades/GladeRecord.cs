@@ -17,6 +17,12 @@ public sealed record GladeRecord
     /// <summary>How many white stones stand at its edge. It is only put where a set of that danger is.</summary>
     public GladeDanger Danger { get; init; } = GladeDanger.Quiet;
 
+    /// <summary>What stands in its middle, where several Glades of the catalogue are the same place with something else inside: only one of them is drawn, and they are as likely together as any other Glade. Null for one that is a place of its own.</summary>
+    public DefinitionId? Centre { get; init; }
+
+    /// <summary>How many parties can answer it, where Survey parties are called; 0 for what the mode says.</summary>
+    public int MostAnswers { get; init; }
+
     /// <summary>The second sign. Several Glades can have the same one.</summary>
     public DefinitionId Sign { get; init; }
 
