@@ -480,6 +480,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
         }
 
+        if (match.PostOf(unit.Id) is Events.EventPost post)
+        {
+            return new UnitActivity(post.IsThere ? UnitActivityKind.AttendingEvent : UnitActivityKind.MovingToEvent);
+        }
+
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
             DefinitionId? pileGood = match.TryGetPile(gathering.Pile, out GroundPile? pile) ? pile.Good : null;

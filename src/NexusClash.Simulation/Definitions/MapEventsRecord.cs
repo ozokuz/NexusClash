@@ -84,6 +84,15 @@ public sealed record MapEventRecord
     /// <summary>For whom its places are fair: the first of these a Map has is used. None for an event that is nowhere in particular.</summary>
     public ValueList<PlaceSharing> Places { get; init; } = [];
 
+    /// <summary>
+    /// For an event that goes from place to place: how many it has at most. It then takes whole sets of any kind in <see cref="Places"/>, in the order of a way from one to the next that ends at a place for everyone.
+    /// 0 for one that uses a single set.
+    /// </summary>
+    public int MostPlaces { get; init; }
+
+    /// <summary>With how many places such an event can still be held.</summary>
+    public int LeastPlaces { get; init; }
+
     /// <summary>What one does there, and who comes first.</summary>
     public required ContestRules Contest { get; init; }
 

@@ -160,7 +160,7 @@ public sealed partial class EventCard : PanelContainer
         UiKit.SetText(_clock, "over");
         _clock.ThemeTypeVariation = UiTextStyle.SmallMuted.Variation;
         UiKit.SetActive(_showButton, false);
-        Say(_task, MapEventText.End(last));
+        Say(_task, MapEventText.End(last, _definition));
         Say(_prize, string.Empty);
         Say(_nobody, last.Sides.Count == 0 && _definition != null ? _definition.Fill(_definition.NobodyText) : string.Empty);
         Visible = true;

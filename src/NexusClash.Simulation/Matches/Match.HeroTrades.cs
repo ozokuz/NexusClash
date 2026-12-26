@@ -160,6 +160,6 @@ public sealed partial class Match
         return runner.Hero != null && HeroRecordOf(runner).EffectOf<PassiveHauling>() is PassiveHauling hauling ? SimMath.Max(bill, hauling.Capacity) : bill;
     }
 
-    /// <summary>True when <paramref name="side"/> knows where <paramref name="unit"/> is: it sees it, or it is a Hero where everyone knows that of them.</summary>
-    internal bool KnowsWhere(SideId side, UnitState unit) => Fog.IsVisibleTo(side, unit.Id) || (unit.Hero != null && HeroRules?.AreSeenByAll == true);
+    /// <summary>True when <paramref name="side"/> knows where <paramref name="unit"/> is: it sees it, or it is a Hero where everyone knows that of them, or somebody a Map event sent out.</summary>
+    internal bool KnowsWhere(SideId side, UnitState unit) => Fog.IsVisibleTo(side, unit.Id) || (unit.Hero != null && HeroRules?.AreSeenByAll == true) || (_eventWalkers.Count > 0 && unit.Side == SideId.Neutral && _eventWalkers.Contains(unit.Id));
 }

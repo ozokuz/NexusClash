@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Events;
 
@@ -27,4 +29,48 @@ internal interface IEventHost
 
     /// <summary>Plays <paramref name="card"/> on <paramref name="good"/> for everybody. It has to be among the <see cref="EventEffect.Cards"/> of the effect that does so.</summary>
     void PlayCard(CardRecord card, DefinitionId good);
+
+    /// <summary>True when nothing of <paramref name="side"/> goes on any more. A Side that was bought goes on, on its owner's Team.</summary>
+    bool IsOut(SideId side);
+
+    /// <summary>How much of <paramref name="good"/> lies in the Stockpile of <paramref name="side"/>.</summary>
+    int AmountOf(SideId side, DefinitionId good);
+
+    /// <summary>True when a finished building of <paramref name="side"/> gathers, makes or uses up <paramref name="good"/> as it is set now.</summary>
+    bool WorksWith(SideId side, DefinitionId good);
+
+    /// <summary>Takes up to <paramref name="amount"/> out of the Stockpile of <paramref name="side"/>, and returns how much that was.</summary>
+    int TakeGoods(SideId side, DefinitionId good, int amount);
+
+    /// <summary>Puts <paramref name="amount"/> into the Stockpile of <paramref name="side"/>. What it has no room for is sold at once, as always.</summary>
+    void GiveGoods(SideId side, DefinitionId good, int amount);
+
+    /// <summary>Where <paramref name="side"/> lives: its first HQ, or another when that is gone. Null without one.</summary>
+    Vector3? HomeOf(SideId side);
+
+    /// <summary>Sends out a neutral Unit of <paramref name="definition"/> near <paramref name="from"/>, whom everybody who knows of the event sees through any fog. It leaves with the event.</summary>
+    EntityId SendOut(DefinitionId definition, Vector3 from);
+
+    /// <summary>Has <paramref name="walker"/> do <paramref name="goal"/> from now on.</summary>
+    void Direct(EntityId walker, NeutralGoal goal);
+
+    /// <summary>Where <paramref name="walker"/> is; null once it left.</summary>
+    Vector3? PlaceOf(EntityId walker);
+
+    /// <summary>Takes <paramref name="walker"/> out of the match.</summary>
+    void SendAway(EntityId walker);
+
+    /// <summary>The middle of each of the event's places, in their order.</summary>
+    IReadOnlyList<Vector3> Places { get; }
+
+    /// <summary>The Workers that were sent to <paramref name="spot"/>, there or on their way, in Unit id order.</summary>
+    IReadOnlyList<EventPost> PostsAt(int spot);
+
+    /// <summary>Gives <paramref name="side"/> Credits that are no sale, so that nobody's Shares get a part of them.</summary>
+    void Pay(SideId side, Credits credits);
+
+    void GiveClaims(SideId side, int claims);
+
+    /// <summary>Puts <paramref name="claims"/> up for sale to anybody, for <paramref name="price"/> each.</summary>
+    void OfferClaims(int claims, Credits price);
 }

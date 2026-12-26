@@ -48,9 +48,18 @@ public static partial class MatchViewCodec
                 writer.Write(share.Score);
                 writer.Write(share.Rank);
                 writer.Write(share.Paid.Hundredths);
+                writer.Write(share.Goods);
+                writer.Write(share.Claims);
             });
+            writer.Write(last.Contest != null);
+            if (last.Contest is ContestView ended)
+            {
+                ContestViewCodec.Write(writer, ended);
+            }
         }
 
+        writer.Write(events.SpareClaims);
+        writer.Write(events.SpareClaimPrice.Hundredths);
         writer.Write(events.EventSeed != null);
         if (events.EventSeed is int seed)
         {
@@ -72,9 +81,18 @@ public static partial class MatchViewCodec
             ? new MapEventView(reader.ReadEntityId(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadSingle(), reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
             : null;
         MapEventEnd? last = reader.ReadBool()
-            ? new MapEventEnd(reader.ReadDefinitionId(), reader.ReadInt64(), ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()))))
+            ? new MapEventEnd(
+                reader.ReadDefinitionId(),
+                reader.ReadInt64(),
+                ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32())),
+                reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
             : null;
-        return new MapEventsView(deck, grounds, played, current, last) { EventSeed = reader.ReadBool() ? reader.ReadInt32() : null };
+        return new MapEventsView(deck, grounds, played, current, last) 
+        {
+            SpareClaims = reader.ReadInt32(),
+            SpareClaimPrice = new Credits(reader.ReadInt64()),
+            EventSeed = reader.ReadBool() ? reader.ReadInt32() : null,
+        };
     }
 
     private static void WriteAll<T>(PacketWriter writer, ValueList<T> all, Action<T> write)

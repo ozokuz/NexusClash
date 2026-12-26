@@ -106,7 +106,7 @@ public sealed partial class Match
     }
 
     /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract, no loan, no Schemes, no Patents and no forecast of its own, and only its owner can give up.</summary>
-    private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
+    private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter or MatchOrderKind.BuyClaim
         or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
         or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits
         or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.OpenBooks
@@ -176,6 +176,8 @@ public sealed partial class Match
             MatchOrderKind.SetTools => SubmitBuildingSwitch(issuer, order, tag, SetTools),
             MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
             MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
+            MatchOrderKind.AttendEvent => SubmitAttend(issuer, order, tag),
+            MatchOrderKind.BuyClaim => OrderOutcome.Of(tag, order.Kind, BuyClaim(issuer)),
             MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine

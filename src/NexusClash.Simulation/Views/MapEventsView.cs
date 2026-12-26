@@ -16,6 +16,12 @@ public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<Event
 {
     /// <summary>The Event seed once the match is over; null before, for everybody.</summary>
     public int? EventSeed { get; init; }
+
+    /// <summary>How many Claims a Map event left on sale, for anybody.</summary>
+    public int SpareClaims { get; init; }
+
+    /// <summary>What one of the <see cref="SpareClaims"/> costs.</summary>
+    public Credits SpareClaimPrice { get; init; }
 }
 
 /// <summary>A place kept free for events.</summary>
@@ -39,10 +45,14 @@ public sealed record MapEventView(EntityId Id, DefinitionId Event, ValueList<int
 /// <summary>What everybody hears when an event closes.</summary>
 /// <param name="ClosedAt">The tick in which it did.</param>
 /// <param name="Sides">Everybody who took part, best first; empty when nobody did.</param>
-public sealed record MapEventEnd(DefinitionId Event, long ClosedAt, ValueList<MapEventShare> Sides);
+/// <param name="Contest">How the contest stood at the end, with nothing hidden any more.</param>
+public sealed record MapEventEnd(DefinitionId Event, long ClosedAt, ValueList<MapEventShare> Sides, ContestView? Contest = null);
 
-/// <summary>How a Side did and what it was paid.</summary>
-public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid);
+/// <summary>How a Side did and what that brought it.</summary>
+/// <param name="Paid">The Credits it got, below zero for what it had to pay.</param>
+/// <param name="Goods">How many Goods it got, below zero for what it lost.</param>
+/// <param name="Claims">How many Claims it got.</param>
+public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid, int Goods = 0, int Claims = 0);
 
 /// <summary>What a viewer may know of an open contest. Each kind has its own, beside its rules in Events/Contests, and a line in <see cref="Net.ContestViewCodec"/>.</summary>
 public abstract record ContestView;

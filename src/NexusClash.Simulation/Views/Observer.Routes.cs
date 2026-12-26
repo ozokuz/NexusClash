@@ -70,6 +70,11 @@ public static partial class Observer
                 : match.GroundOfEventFor(unit.Side, unit.Position) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
         }
 
+        if (match.PostOf(unit.Id) is Events.EventPost post)
+        {
+            return new RoutePoint(MatchOrderKind.AttendEvent, post.Place);
+        }
+
         if (unit.Weapon is WeaponState combat)
         {
             switch (combat.Order)

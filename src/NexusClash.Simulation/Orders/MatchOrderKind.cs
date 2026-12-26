@@ -326,6 +326,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Units bring the Good in Definition to the open Map event in Target, trip after trip.</summary>
     DeliverToEvent = 450,
+
+    /// <summary>The Units go to spot Value of the open Map event in Target and stay there.</summary>
+    AttendEvent = 500,
+
+    /// <summary>The Side buys one of the Claims that a Map event left on sale.</summary>
+    BuyClaim = 501,
 }
 
 /// <summary>

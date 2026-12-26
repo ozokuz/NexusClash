@@ -33,6 +33,12 @@ public sealed partial class MapEventDefinition : Resource
     /// <summary>What happens when nobody does it.</summary>
     [Export] public string NobodyText { get; set; } = string.Empty;
 
+    /// <summary>What a Side's score counts, as in "12 crates"; empty when the score says nothing.</summary>
+    [Export] public string ScoreText { get; set; } = string.Empty;
+
+    /// <summary>What is said at the Close when nobody took part.</summary>
+    [Export] public string NobodyCameText { get; set; } = "Nobody came.";
+
     /// <summary>What stands on its ground from the Call to the Close, a <see cref="World.MapEvents.MapEventProp"/>; null for nothing.</summary>
     [Export] public PackedScene? Prop { get; set; }
 

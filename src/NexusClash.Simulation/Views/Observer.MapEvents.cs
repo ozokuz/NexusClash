@@ -20,7 +20,7 @@ public static partial class Observer
         }
 
         MapEventView? current = match.CurrentEvent is MapEventRun run && match.SeatKnowsEvent(seat)
-            ? new MapEventView(run.Id, run.Event, [.. run.Grounds], SecondsUntil(match, run.Contest == null ? run.CallAt : run.CloseAt), run.Contest?.View(seat))
+            ? new MapEventView(run.Id, run.Event, [.. run.Grounds], SecondsUntil(match, run.Contest == null ? run.CallAt : run.CloseAt), run.Contest?.View(match, seat))
             : null;
         return new MapEventsView(
             [.. rules.Catalogue.Select(each => each.Id).Where(id => match.EventDeck.Any(card => card.Id == id))],
@@ -30,6 +30,8 @@ public static partial class Observer
             match.LastEvent)
         {
             EventSeed = match.Outcome.IsOver ? match.Settings.EventSeed : null,
+            SpareClaims = match.SpareClaims.Count,
+            SpareClaimPrice = match.SpareClaims.Price,
         };
     }
 }

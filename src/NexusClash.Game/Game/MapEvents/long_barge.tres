@@ -53,6 +53,7 @@ RumourText = "A barge will tie up here to buy Goods."
 TaskText = "Workers bring Goods from your Stockpile, {Contest.PerTrip} at a time. Each hold takes {Contest.Room}."
 PrizeText = "Late crates pay up to four times the price, but only in a full hold. It pays when it leaves."
 NobodyText = "Those Goods cost {Unanswered.0.Card.Effects.0.PerMille:change} more for {Unanswered.0.Card.Seconds:minutes} minutes."
+ScoreText = "crates"
 Kind = 1
 RumourSeconds = 45
 StaySeconds = 180

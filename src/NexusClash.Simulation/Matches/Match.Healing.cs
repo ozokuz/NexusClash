@@ -39,7 +39,7 @@ public sealed partial class Match
             && !unit.IsWorking
             && !HasStakeErrand(unit.Id)
             && !IsRacing(unit.Id)
-            && !IsDelivering(unit.Id)
+            && !IsAtMapEvent(unit.Id)
             && unit.Hero is not ({ IsWall: true } or { IsStripping: true })
             && unit.Escort is not { IsUnderWay: true }
             && !(unit.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(unit, weapon)));

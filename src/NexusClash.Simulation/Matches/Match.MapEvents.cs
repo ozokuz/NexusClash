@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Matches;
@@ -85,7 +86,7 @@ public sealed partial class Match
         }
 
         _deck.RemoveRange(SimMath.Min(rules.DeckSize, _deck.Count), SimMath.Max(0, _deck.Count - rules.DeckSize));
-        foreach (CardRecord card in _deck.SelectMany(each => each.Rewards.Concat(each.Unanswered)).SelectMany(effect => effect.Cards))
+        foreach (CardRecord card in _deck.SelectMany(each => each.Contest.Cards.Concat(each.Rewards.Concat(each.Unanswered).SelectMany(effect => effect.Cards))))
         {
             _eventCards.Add(card.Id, card);
         }
@@ -125,6 +126,7 @@ public sealed partial class Match
         }
 
         TickDeliveries();
+        TickPosts();
         run.Contest.Tick(this);
         if (_tick >= run.CloseAt || run.Contest.IsDecided)
         {
@@ -134,7 +136,8 @@ public sealed partial class Match
 
     private void CloseEvent(MapEventRecord record, MapEventRun run, ContestResult result)
     {
-        _eventPaid.Clear();
+        _eventGains.Clear();
+        ContestView shown = run.Contest!.View(this, null);
         foreach (EventEffect effect in result.Standings.Count > 0 ? record.Rewards : record.Unanswered)
         {
             effect.Apply(this, result);
@@ -143,8 +146,13 @@ public sealed partial class Match
         _event = null;
         _planEventAt = _tick;
         _playedEvents.Add(run.Event);
-        _lastEvent = new MapEventEnd(run.Event, _tick, [.. result.Standings.Select(standing => new MapEventShare(standing.Side, standing.Score, standing.Rank, _eventPaid.GetValueOrDefault(standing.Side)))]);
-        _eventPaid.Clear();
+        _lastEvent = new MapEventEnd(run.Event, _tick, [.. result.Standings.Select(standing =>
+        {
+            EventGain gain = _eventGains.GetValueOrDefault(standing.Side);
+            return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims);
+        })], shown);
+        _eventGains.Clear();
+        SendWalkersAway();
         _lastEventWinners.Clear();
         TeamId[] first = [.. result.Standings.Where(standing => standing.Rank == 1).Select(standing => TeamOf(standing.Side)).Distinct()];
 
@@ -156,7 +164,35 @@ public sealed partial class Match
         }
 
         EndDeliveries();
+        EndPosts();
         _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
+    }
+
+    /// <summary>The Workers of each of <paramref name="group"/>, which was just bought or is out, stop what they do for the open event, and its contest hears of it.</summary>
+    private void LeaveMapEvent(List<SideId> group)
+    {
+        foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
+        {
+            if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
+            {
+                DropDelivery(errand.Unit);
+                unit.Mover.Stop(this);
+            }
+        }
+
+        foreach (EventPost post in _eventPosts.ToArray())
+        {
+            if (group.Contains(post.Side) && _unitsById.TryGetValue(post.Unit, out UnitState? unit))
+            {
+                DropPost(post.Unit);
+                unit.Mover.Stop(this);
+            }
+        }
+
+        foreach (SideId side in group)
+        {
+            _event?.Contest?.Leave(this, side);
+        }
     }
 
     /// <summary>The topmost card that wasn't played yet and can be now, with its place and its times; null when there is none.</summary>
@@ -182,6 +218,11 @@ public sealed partial class Match
             return [];
         }
 
+        if (record.MostPlaces > 0)
+        {
+            return ChooseRoute(record, random);
+        }
+
         foreach (PlaceSharing sharing in record.Places)
         {
             int[] sets = [.. _eventGrounds.Where(ground => ground.Sharing == sharing && IsAlive(ground)).Select(ground => ground.Set).Distinct()];
@@ -193,6 +234,48 @@ public sealed partial class Match
         }
 
         return null;
+    }
+
+    /// <summary>Whole sets of any kind that <paramref name="record"/> can use, up to as many places as it wants, as a way through all of them that ends at one that is fair for everyone; null when that comes to too few.</summary>
+    private List<int>? ChooseRoute(MapEventRecord record, MatchRandom random)
+    {
+        List<int> ends = [.. Enumerable.Range(0, _eventGrounds.Count).Where(i => _eventGrounds[i].Sharing == PlaceSharing.Everyone)];
+        if (ends.Count == 0)
+        {
+            return null;
+        }
+
+        int end = random.Pick(ends);
+        List<int> sets = [.. _eventGrounds.Where(ground => record.Places.Contains(ground.Sharing) && ground.Set != _eventGrounds[end].Set).Select(ground => ground.Set).Distinct()];
+        List<int> chosen = [];
+        while (sets.Count > 0)
+        {
+            int set = random.Pick(sets);
+            sets.Remove(set);
+            int[] places = [.. Enumerable.Range(0, _eventGrounds.Count).Where(i => _eventGrounds[i].Set == set)];
+            if (chosen.Count + places.Length < record.MostPlaces && places.All(place => IsAlive(_eventGrounds[place])))
+            {
+                chosen.AddRange(places);
+            }
+        }
+
+        if (chosen.Count + 1 < record.LeastPlaces)
+        {
+            return null;
+        }
+
+        // Backwards from the end, always to the nearest that is left: without long ways back and forth.
+        List<int> route = [end];
+        while (chosen.Count > 0)
+        {
+            Vector3 from = _eventGrounds[route[^1]].Position;
+            int nearest = chosen.MinBy(place => SimMath.LengthSquared(_eventGrounds[place].Position - from));
+            chosen.Remove(nearest);
+            route.Add(nearest);
+        }
+
+        route.Reverse();
+        return route;
     }
 
     /// <summary>False for a place that only made sense for a Side that is out.</summary>
@@ -244,6 +327,14 @@ public sealed partial class Match
         bool hasLast = _lastEvent != null;
         walker.Walk(ref hasLast);
         _lastEvent = hasLast ? WalkEventEnd(walker, _lastEvent) : null;
+        WalkList<EntityId>(walker, _eventWalkers, each =>
+        {
+            walker.Walk(ref each);
+            return each;
+        });
+        WalkList<EventPost>(walker, _eventPosts, post => EventPost.Walk(walker, post));
+        walker.Walk(ref _spareClaims);
+        walker.Walk(ref _spareClaimPrice);
         WalkList<DeliveryErrand>(walker, _deliveryErrands, errand => DeliveryErrand.Walk(walker, errand));
     }
 
@@ -260,12 +351,16 @@ public sealed partial class Match
             int score = share.Score;
             int rank = share.Rank;
             long paid = share.Paid.Hundredths;
+            int goods = share.Goods;
+            int claims = share.Claims;
             walker.Walk(ref side);
             walker.Walk(ref score);
             walker.Walk(ref rank);
             walker.Walk(ref paid);
-            return new MapEventShare((SideId)side, score, rank, new Economy.Credits(paid));
+            walker.Walk(ref goods);
+            walker.Walk(ref claims);
+            return new MapEventShare((SideId)side, score, rank, new Economy.Credits(paid), goods, claims);
         });
-        return new MapEventEnd(played, closedAt, [.. sides]);
+        return new MapEventEnd(played, closedAt, [.. sides], Net.ContestViewCodec.Walk(walker, end?.Contest));
     }
 }

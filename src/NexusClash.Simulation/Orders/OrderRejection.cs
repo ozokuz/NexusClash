@@ -727,4 +727,13 @@ public enum OrderRejection : ushort
 
     /// <summary>The Unit is no Worker, and only those bring Goods to a Map event.</summary>
     CannotDeliver = 753,
+
+    /// <summary>The Unit is no Worker, and only those can do anything at a Map event.</summary>
+    OnlyWorkersThere = 800,
+
+    /// <summary>What was to be done at that spot of the Map event is done.</summary>
+    TooLateThere = 801,
+
+    /// <summary>No Map event left a Claim on sale.</summary>
+    NoClaimForSale = 802,
 }

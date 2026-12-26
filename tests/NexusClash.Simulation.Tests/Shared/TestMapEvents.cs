@@ -53,6 +53,9 @@ internal static class TestMapEvents
         Catalogue = [.. Enumerable.Range(1, count).Select(i => Barge with { Id = new DefinitionId($"test_barge_{i}"), Unanswered = [] })],
     };
 
+    /// <summary><see cref="Events"/> with only <paramref name="only"/>.</summary>
+    public static MapEventsRecord With(MapEventRecord only) => Events with { Catalogue = [only] };
+
     public static Match OnFlatGround(MapEventsRecord? events = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, System.Func<EconomyRecord, EconomyRecord>? edit = null)
     {
         MatchDefinitions from = TestDeals.Definitions(economy => economy with { Contracts = null, SettlementSeconds = 1000, ShelfDriftPerMille = 0 });

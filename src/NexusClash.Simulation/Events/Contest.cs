@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Events;
@@ -24,8 +26,13 @@ internal abstract class Contest
     /// <summary>How it stands: what the event brings once it closes.</summary>
     public abstract ContestResult Result(IEventHost host);
 
-    /// <summary>What <paramref name="seat"/> may know of it, everything for a Spectator (null). The only place where a secret of it could leave the Host.</summary>
-    public abstract ContestView View(SideId? seat);
+    /// <summary>What <paramref name="seat"/> may know of it, everything for a Spectator (null) and for everybody once it is over. The only place where a secret of it could leave the Host.</summary>
+    public abstract ContestView View(IEventHost host, SideId? seat);
+
+    /// <summary><paramref name="side"/> was bought out or is out of the match: from now on it is on the Team of <see cref="IEventHost.TeamOf"/>, or on none.</summary>
+    public virtual void Leave(IEventHost host, SideId side)
+    {
+    }
 
     public abstract void Walk(IStateWalker walker);
 }
@@ -45,6 +52,16 @@ internal interface ITakesDeliveries
     void Take(SideId side, DefinitionId good, int amount);
 }
 
+/// <summary>A contest that has spots where Workers are sent to stay (Match.EventPosts.cs).</summary>
+internal interface IHasSpots
+{
+    /// <summary>Whether <paramref name="side"/> may send somebody to <paramref name="spot"/> now, or why not.</summary>
+    OrderRejection MayGoTo(IEventHost host, SideId side, int spot);
+
+    /// <summary>Where the Worker of <paramref name="post"/> has to be now, which may move; null when it has nothing to do there any more.</summary>
+    Vector3? PlaceFor(IEventHost host, EventPost post);
+}
+
 /// <summary>How a Side did. Partners share their <paramref name="Rank"/>, as a Team comes first together.</summary>
 /// <param name="Score">What it did by itself, in whatever the contest counts.</param>
 /// <param name="Rank">1 for the Team that did most; two that did as much have the same.</param>
@@ -55,6 +72,9 @@ public readonly record struct ContestStanding(SideId Side, int Score, int Rank);
 /// <param name="IsWhole">True when everything that was wanted of the Good came.</param>
 internal readonly record struct CratesBrought(SideId Side, DefinitionId Good, Credits Price, int Before, int Count, bool IsWhole);
 
+/// <summary>What a stake is worth, and who held it to the end: nobody, a Side or several.</summary>
+internal readonly record struct HeldStake(ValueList<SideId> Holders, int Claims);
+
 /// <summary>How a contest ended, for the rewards to go by. A kind of contest fills in what it knows, a reward uses what it needs.</summary>
 /// <param name="Standings">Everybody who took part, best first.</param>
 internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
@@ -63,6 +83,8 @@ internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
     public IReadOnlyList<DefinitionId> Goods { get; init; } = [];
 
     public IReadOnlyList<CratesBrought> Crates { get; init; } = [];
+
+    public IReadOnlyList<HeldStake> Stakes { get; init; } = [];
 
     /// <summary>Standings for <paramref name="scores"/> above 0, where partners add theirs up.</summary>
     public static List<ContestStanding> Rank(IEventHost host, IReadOnlyDictionary<SideId, int> scores)
