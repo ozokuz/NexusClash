@@ -91,6 +91,7 @@ public sealed class LeeTests
         }
 
         Assert.DoesNotContain(match.Buildings, building => building.Definition == _sapling);
+        Assert.Null(match.FindGoodsError());
         Assert.Equal(places.Length, match.Deposits.Count);
         TestMatches.RunTicks(match, 1);
         Assert.False(match.IsCovered(_lee, _place, SideId.Cyan));
@@ -110,14 +111,21 @@ public sealed class LeeTests
     }
 
     [Fact]
-    public void AFelledTreeComesBackYoung()
+    public void AFelledTreeComesBackYoungAndNoHeroTakesItUnasked()
     {
-        Match match = TestColonies.Begin(changes: ["modes.long_combined.DepositGrowth.ReturnSeconds=5"]);
-        EntityId tree = PlantBelt(match, _place)[0];
-        match.ExtractFromDeposit(tree, 1000);
-        Assert.True(TestMatches.RunUntil(match, () => !match.GetDeposit(tree).IsDepleted, 10f));
+        Match match = TestColonies.Begin(TestHeroes.Clankers, changes: ["modes.long_combined.DepositGrowth.ReturnSeconds=5"]);
+        EntityId[] trees = PlantBelt(match, _place);
+        foreach (EntityId tree in trees)
+        {
+            match.ExtractFromDeposit(tree, 1000);
+        }
 
-        Assert.Equal(DepositYouth.Regrown, match.GetDeposit(tree).Youth);
+        Assert.True(TestMatches.RunUntil(match, () => match.Deposits.All(tree => !tree.IsDepleted), 10f));
+        Assert.All(match.Deposits, tree => Assert.Equal(DepositYouth.Regrown, tree.Youth));
+
+        UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, ShippedHeroes.Bulwark, match.GetDeposit(trees[1]).Position + (WindOf(match) * 2f)));
+        TestHeroes.RunSeconds(match, 5f);
+        Assert.Equal(0, hero.Hero!.CargoAmount);
     }
 
     [Fact]

@@ -133,6 +133,12 @@ public sealed class CoverMap
     /// <summary>True when <paramref name="source"/> gives any of the cover of <paramref name="kind"/> that footprint has, needed or not.</summary>
     public bool Helps(EntityId source, DefinitionId kind, Vector3 center, Vector2 size, TeamId team)
     {
+        // Most sources are too far off, and looking through their cells takes long.
+        if (!IsNear(source, center, size))
+        {
+            return false;
+        }
+
         (int fromX, int fromZ, int toX, int toZ) = CellsUnder(center, size);
         for (int z = SimMath.Max(0, fromZ); z <= SimMath.Min(CellsZ - 1, toZ); z++)
         {
@@ -203,6 +209,25 @@ public sealed class CoverMap
         (int fromX, int fromZ) = _grid.CellAt(center - reach);
         (int toX, int toZ) = _grid.CellAt(center + reach);
         return (fromX, fromZ, toX, toZ);
+    }
+
+    /// <summary>False when no cell of <paramref name="source"/> can lie under that footprint.</summary>
+    private bool IsNear(EntityId source, Vector3 center, Vector2 size)
+    {
+        for (int part = 0; part < _mostParts; part++)
+        {
+            if (_entries.TryGetValue(new Key(source, part), out Entry? entry))
+            {
+                CoverArea area = entry.Cast.Area;
+                float most = area.Reach + area.Spread + area.Size.X + area.Size.Y + size.X + size.Y;
+                if (SimMath.Abs(area.Center.X - center.X) <= most && SimMath.Abs(area.Center.Z - center.Z) <= most)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private int GivenBy(EntityId source, DefinitionId kind, int cell, TeamId team)

@@ -54,7 +54,7 @@ public sealed class DepositState
     /// <summary>True for one that is not grown yet: it gives no cover.</summary>
     public bool IsYoung => _youth is DepositYouth.Regrown or DepositYouth.Planted;
 
-    /// <summary>True for one that Workers take only when they are told to: it is young, or somebody planted it to have it stand there.</summary>
+    /// <summary>True for one that Workers take only when they are told to, and Heroes not by themselves: it is young, or somebody planted it to have it stand there.</summary>
     internal bool IsLeftAlone => _youth != DepositYouth.None;
 
     /// <summary>False while a Steady Deposit has given all it can for now.</summary>
