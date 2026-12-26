@@ -21,6 +21,8 @@ You don't get more of the same worry. You get a new worry, and the old one stays
 
 The Units column counts Workers and fighters together, and its upper number is the Unit cap of that Tier. Every fighter is a person who isn't hauling. A Faction with few, large Units has its own numbers.
 
+The table shows what we aim at. A plan in code that only gives Orders (`GrowingColonyTests`) plays slower than that. It becomes a Settlement after 16 to 26 minutes, and as Elarans on the Mineral Planet after 25 to 48, or in one run of four not at all. It becomes a Town after 64 to 95 minutes in 10 of 16 runs, and one run in 16 became a Capital, after 151. It waits for Bricks and Glass, for Comforts through a whole cycle and for Generators to start again after a Storm. The times of Town and Capital stay as targets until people have played it.
+
 Inside one Weather cycle the rhythm is always the same: plan and fight in Calm, run in the Omen, mend and think in the Storm. A two-hour match has about twelve of these, so there are twelve chances to be ready and twelve to be caught.
 
 ### An example match
