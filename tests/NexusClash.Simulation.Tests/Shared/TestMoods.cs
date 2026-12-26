@@ -70,4 +70,6 @@ internal static class TestMoods
     }
 
     public static UnitState[] WhoWalkedOut(Match match) => [.. match.Units.Concat(match.UnitsInside).Where(unit => unit.Side == SideId.Cyan && unit.Protest != null)];
+
+    public static MoodStep MoodStepIs(this Match match) => match.MoodOf(SideId.Cyan)!.Step;
 }
