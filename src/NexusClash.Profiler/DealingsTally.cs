@@ -18,6 +18,7 @@ internal sealed class DealingsTally(SideId[] sides)
 
     private readonly Dictionary<string, int>[] _played = [.. sides.Select(_ => new Dictionary<string, int>())];
     private readonly int[] _exposed = new int[sides.Length];
+    private readonly Dictionary<string, int> _boughtBy = [];
     private readonly int[] _broken = new int[sides.Length];
     private readonly (Credits Debt, Credits Limit, long Dividend)[] _before = new (Credits, Credits, long)[sides.Length];
     private readonly List<(long Tick, SideId Sender, SideId Victim, string Scheme)> _hits = [];
@@ -25,12 +26,12 @@ internal sealed class DealingsTally(SideId[] sides)
 
     /// <param name="Schemes">How often it played each.</param>
     /// <param name="Exposed">How many of them were found out.</param>
-    /// <param name="Patents">Those it owned at the end.</param>
+    /// <param name="Patents">Those it was the first to own. At the end those of the losers are gone, and a buyer has those of its Branches.</param>
     /// <param name="BrokenByDividends">At how many settlements the dividends it paid to rivals pushed it past its Debt limit.</param>
     internal sealed record SideDealings(Dictionary<string, int> Schemes, int Exposed, string[] Patents, int BrokenByDividends);
 
     /// <param name="Scheme">A Scheme the winner played on the loser of the last buyout, or on itself, shortly before that; null for none and for a match that went to the Closing Bell.</param>
-    /// <param name="PatentsAhead">How many more Patents the winners own than any other Team.</param>
+    /// <param name="PatentsAhead">How many more Patents the winners bought at auction than any other Team.</param>
     internal sealed record Decision(string? Scheme, int PatentsAhead);
 
     /// <summary>Counts an Order of <paramref name="side"/> the match has carried out.</summary>
@@ -66,6 +67,11 @@ internal sealed class DealingsTally(SideId[] sides)
             _heard = Math.Max(_heard, entry.Tick);
         }
 
+        foreach (PatentHolding held in match.AuctionHouse?.Patents ?? [])
+        {
+            _boughtBy.TryAdd(held.Patent.Value, Array.IndexOf(sides, held.Owner));
+        }
+
         int settlement = match.Mode.Economy!.SettlementSeconds * TickRate.TicksPerSecond;
         for (int i = 0; i < sides.Length && settlement > 0; i++)
         {
@@ -84,7 +90,7 @@ internal sealed class DealingsTally(SideId[] sides)
         }
     }
 
-    public SideDealings Report(Match match, int seat) => new(_played[seat], _exposed[seat], PatentsOf(match, side => side == sides[seat]), _broken[seat]);
+    public SideDealings Report(Match match, int seat) => new(_played[seat], _exposed[seat], PatentsOf(side => side == sides[seat]), _broken[seat]);
 
     public Decision Decide(Match match)
     {
@@ -101,11 +107,10 @@ internal sealed class DealingsTally(SideId[] sides)
             scheme = _hits.LastOrDefault(hit => TeamOf(hit.Sender) == winners && (hit.Victim == last.Side || hit.Victim == hit.Sender) && last.Tick - hit.Tick <= DecidedWithin * TickRate.TicksPerSecond).Scheme;
         }
 
-        int own = PatentsOf(match, side => TeamOf(side) == winners).Length;
-        int others = sides.Select(TeamOf).Where(team => team != winners).Distinct().Max(team => PatentsOf(match, side => TeamOf(side) == team).Length);
+        int own = PatentsOf(side => TeamOf(side) == winners).Length;
+        int others = sides.Select(TeamOf).Where(team => team != winners).Distinct().Max(team => PatentsOf(side => TeamOf(side) == team).Length);
         return new Decision(scheme, own - others);
     }
 
-    private static string[] PatentsOf(Match match, Predicate<SideId> isOwner) =>
-        [.. (match.AuctionHouse?.Patents ?? []).Where(patent => isOwner(patent.Owner)).Select(patent => patent.Patent.Value)];
+    private string[] PatentsOf(Predicate<SideId> isBuyer) => [.. _boughtBy.Where(bought => isBuyer(sides[bought.Value])).Select(bought => bought.Key)];
 }
