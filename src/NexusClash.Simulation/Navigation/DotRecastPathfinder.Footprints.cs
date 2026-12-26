@@ -103,11 +103,7 @@ public sealed partial class DotRecastPathfinder
         {
             SyncConvexVolumes();
             _lastRebuiltTiles.Clear();
-            foreach (int index in _dirtyTiles)
-            {
-                BuildTile(index % _tilesX, index / _tilesX);
-            }
-
+            BuildTiles([.. _dirtyTiles]);
             _dirtyTiles.Clear();
             AssembleNavMesh();
             RememberBaked();

@@ -236,5 +236,6 @@ the buildings of every Side:
 
 So roads cost 0.08 to 0.16 a tick, at most about their budget of 0.15. Part of that is that everyone walks faster and so asks for more paths.
 Placing a road takes about 1 ms once, and Rail-bed 5 to 12 ms, as it is checked that nothing is shut in. Rail-bed enters the navmesh in
-batches every few seconds, and the tick of a batch is the longest, as everybody looks for a new path: up to 22 ms with
-the 48 cells that may go in at once. The test that a drawn line of 41 cells goes in as one change keeps it from being fewer (24 cells: 16 ms).
+batches of up to 48 cells every few seconds, and the tick of a batch is the longest: about 14 ms. It was up to 22 ms until its tiles of the
+navmesh were built side by side on several threads and Units took turns looking for new paths over 8 ticks. About 2 ms of it checks that
+the batch shuts no Unit, building or Deposit in. The test that a drawn line of 41 cells goes in as one change keeps the batch from being smaller.

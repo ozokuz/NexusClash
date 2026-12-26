@@ -58,7 +58,7 @@ public sealed partial class Match
     private List<DraftCell> DraftRoad(SideId side, RoadKind kind, IReadOnlyList<int> cells)
     {
         RoadNetwork roads = _roads ?? throw new InvalidOperationException("No roads in this Match mode.");
-        byte[] codes = Fog.Enabled ? roads.SeenBy(Fog.TeamOf(side).Team.Index).AsSpan().ToArray() : roads.Codes.ToArray();
+        byte[] codes = KnownRoads(side).ToArray();
         foreach ((int cell, RoadPlan plan) in roads.PlansOf(side))
         {
             if (!plan.IsTearUp)
@@ -81,8 +81,11 @@ public sealed partial class Match
         return RoadPrices.Choose(_roads!.Rules, FactionOf(side), kind, draft, cell => RoadOrPlanAt(side, cell), cost => Goods.CanAfford(side, GoodsContext.SideWide, cost));
     }
 
+    /// <summary>The roads as <paramref name="side"/> knows them: what an Order costs and does must not tell it more.</summary>
+    private ReadOnlySpan<byte> KnownRoads(SideId side) => Fog.Enabled ? _roads!.SeenBy(Fog.TeamOf(side).Team.Index) : _roads!.Codes;
+
     private RoadCell RoadOrPlanAt(SideId side, int cell) =>
-        _roads!.PlansOf(side).TryGetValue(cell, out RoadPlan plan) && !plan.IsTearUp ? plan.Becomes : _roads.At(cell);
+        _roads!.PlansOf(side).TryGetValue(cell, out RoadPlan plan) && !plan.IsTearUp ? plan.Becomes : new RoadCell(KnownRoads(side)[cell]);
 
     private bool LaysAtOnce(SideId side) => FactionOf(side).Roads is { LaysAtOnce: true };
 
@@ -93,6 +96,12 @@ public sealed partial class Match
         if (kind == RoadKind.None)
         {
             return OrderRejection.InvalidOrder;
+        }
+
+        if (Fog.Enabled)
+        {
+            // What it sees now, and not a few ticks ago.
+            roads.Look(Fog.TeamOf(side));
         }
 
         List<DraftCell> draft = DraftRoad(side, kind, LineOf(order));
@@ -126,7 +135,7 @@ public sealed partial class Match
             else if (!atOnce)
             {
                 bool isKept = roads.PlansOf(side).TryGetValue(cell.Cell, out RoadPlan kept);
-                int paidFor = isKept ? kept.Paid : roads.At(cell.Cell).Kind == cell.Becomes.Kind ? 0 : paid;
+                int paidFor = isKept ? kept.Paid : RoadOrPlanAt(side, cell.Cell).Kind == cell.Becomes.Kind ? 0 : paid;
                 roads.SetPlan(side, cell.Cell, new RoadPlan(cell.Becomes, paidFor, cell.Becomes.IsCrossing, 0f));
             }
         }
@@ -234,7 +243,8 @@ public sealed partial class Match
             return;
         }
 
-        if (!IsStillWanted(job.Cell, plan))
+        // Nobody knows what became of a cell before their Team sees it.
+        if (Fog.CellAt(unit.Side, roads.CenterOf(job.Cell)) == VisibilityState.Visible && !IsStillWanted(job.Cell, plan))
         {
             CancelPlans(unit.Side, [job.Cell]);
             GoOnWithRoads(unit, job.Cell);
@@ -279,6 +289,7 @@ public sealed partial class Match
         RoadCell now = _roads!.At(cell);
         return plan.IsTearUp ? now.Kind != RoadKind.None
             : IsRoadGroundFree(cell) && now != plan.Becomes && !now.IsCrossing
+            && (plan.Paid > 0 || now.Kind == plan.Becomes.Kind) // A crossing alone was paid for: the Rail-bed under it is gone.
             && (now.Kind != RoadKind.RailBed || plan.Becomes.IsCrossing)
             && (now.Kind is RoadKind.None or RoadKind.RailBed || plan.Becomes.IsCrossing || (plan.Becomes.Kind != RoadKind.RailBed && plan.Becomes.Kind > now.Kind));
     }

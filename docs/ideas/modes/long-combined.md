@@ -193,7 +193,7 @@ Roads lie on the Build grid. One cell of road has two files, one for each direct
 - **You decide:** where the good road ends. A Paved road to the front brings your Ammo in two minutes. It also brings their army to your Granary in two minutes. You can tear up a piece of your own road at any time, and people do, at midnight, swearing.
 - **Goes wrong:** Rail-bed through the middle of a Town. It cuts the Town in two, and everyone who lives on the left works on the right.
 
-You draw a road by dragging, pay for all of it at once, and Workers lay it cell by cell. It goes up and down only on Ramps. Workers can tear up any road you see, yours or not, and nothing comes back.
+You draw a road by dragging, pay for all of it at once, and Workers lay it cell by cell. It goes up and down only on Ramps. Rail-bed that would shut in a Unit, whoever's it is, can be walked over until it has left. Workers can tear up any road you see, yours or not, and nothing comes back.
 
 **Clankers** are slow off the road, and carry Goods from one building to another only where a road joins the two. They pay for each piece, Dirt too, and it is there at once. What a Robot gathers it may bring to its own station over open ground, and fighters walk anywhere, slowly. (They were meant never to leave the road. But then the first Workers can't get from the HQ to the trees, and no army reaches an enemy who has no road.) **Elarans** walk anywhere and dig Dirt for free. The other Factions say in their own entry what they do.
 
