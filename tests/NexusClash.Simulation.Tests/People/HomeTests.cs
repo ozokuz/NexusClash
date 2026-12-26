@@ -15,7 +15,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>What a home can become, and the Granary that feeds who lives around it.</summary>
-public class HomeTests
+public sealed class HomeTests
 {
     private static readonly DefinitionId _house = new("house");
     private static readonly DefinitionId _granary = new("granary");

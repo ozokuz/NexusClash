@@ -14,7 +14,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.People;
 
 /// <summary>People of a Long Combined colony eat, go without and recover.</summary>
-public class MealTests
+public sealed class MealTests
 {
     private static readonly DefinitionId _rations = new("rations");
     private static readonly DefinitionId _berries = new("berries");

@@ -46,6 +46,8 @@ LINE_LIMIT = 600
 LINE_COUNT_ALLOWLIST: set[str] = {
     # A Godot Theme is a single Resource, so it can't be split and grows with each variation.
     "src/NexusClash.Game/Game/Ui/Kit/theme.tres",
+    # One enum whose numbers travel over LAN: C# can't split it, and every rule appends its refusals.
+    "src/NexusClash.Simulation/Orders/OrderRejection.cs",
     # Generated, never edited by hand: every shared building and recipe adds to it.
     "tests/NexusClash.Simulation.Tests/Shared/ShippedData/rules.json",
 }
