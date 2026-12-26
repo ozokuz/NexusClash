@@ -238,6 +238,15 @@ public enum UnitActivityKind
     /// <summary>It walked out, stands there and waits for its wish.</summary>
     Protesting = 198,
 
+    /// <summary>On its way to a building where something is used on it, such as a Maintenance Kit.</summary>
+    MovingToCare = 202,
+
+    /// <summary>Has that done.</summary>
+    GettingCare = 203,
+
+    /// <summary>It has seized, and stands where it is until its Side is better off.</summary>
+    Seized = 204,
+
     /// <summary>Hurt, and on its way to a bed.</summary>
     MovingToBed = 205,
 

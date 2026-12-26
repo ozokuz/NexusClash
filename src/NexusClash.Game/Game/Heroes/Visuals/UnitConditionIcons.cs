@@ -4,7 +4,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or taunted, kept from dying, drumming, on guard, flat or hurt;
+/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or taunted, kept from dying, drumming, on guard, flat, hurt or seized;
 /// authored in unit_condition_icons.tscn. Each shows once, however many conditions it stands for.
 /// </summary>
 public sealed partial class UnitConditionIcons : Node3D
@@ -26,11 +26,10 @@ public sealed partial class UnitConditionIcons : Node3D
     [Export] private Sprite3D _onGuard = null!;
     [Export] private Sprite3D _flat = null!;
     [Export] private Sprite3D _hurt = null!;
+    [Export] private Sprite3D _seized = null!;
 
     /// <summary>From the middle of one icon to the next, in pixels of the icon.</summary>
     [Export] private float _spacing = 136f;
-
-    private (Sprite3D Icon, UnitConditionFlags For)[]? _icons;
 
     /// <summary>
     /// Shows the icons of <paramref name="conditions"/> side by side. Called with every view, unchanged ones too:
@@ -38,7 +37,7 @@ public sealed partial class UnitConditionIcons : Node3D
     /// </summary>
     public void Show(UnitConditionFlags conditions)
     {
-        (Sprite3D Icon, UnitConditionFlags For)[] icons = _icons ??=
+        (Sprite3D Icon, UnitConditionFlags For)[] icons =
         [
             (_stunned, UnitConditionFlags.Stunned),
             (_silenced, UnitConditionFlags.Silenced),
@@ -52,6 +51,7 @@ public sealed partial class UnitConditionIcons : Node3D
             (_onGuard, UnitConditionFlags.OnGuard),
             (_flat, UnitConditionFlags.Flat),
             (_hurt, UnitConditionFlags.Hurt),
+            (_seized, UnitConditionFlags.Seized),
         ];
         int count = 0;
         foreach ((Sprite3D icon, UnitConditionFlags shownFor) in icons)

@@ -96,6 +96,12 @@ public sealed record MoodStepRecord
 
     /// <summary>How many of its Units leave their work, stand at the HQ and name a wish, in percent; 0 when nobody does.</summary>
     public int WalkoutPercent { get; init; }
+
+    /// <summary>What it multiplies the speed by at which its Units work and walk.</summary>
+    public float WorkSpeed { get; init; } = 1f;
+
+    /// <summary>How many of its Units stop where they are after a whole cycle at this step, until the Side is off it, in percent; 0 when none do.</summary>
+    public int SeizePercent { get; init; }
 }
 
 /// <summary>A Good that is a comfort where people live near a Commons that has it.</summary>

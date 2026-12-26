@@ -32,6 +32,7 @@ public sealed partial class AudioCueLibrary : Resource
     [Export] public AudioStream? Omen { get; set; }
     [Export] public AudioStream? StormBreaks { get; set; }
     [Export] public AudioStream? Thunder { get; set; }
+    [Export] public AudioStream? Squeak { get; set; }
 
     public AudioStream? Get(AudioCue cue)
     {
@@ -60,6 +61,7 @@ public sealed partial class AudioCueLibrary : Resource
             AudioCue.Omen => Omen,
             AudioCue.StormBreaks => StormBreaks,
             AudioCue.Thunder => Thunder,
+            AudioCue.Squeak => Squeak,
             _ => null
         };
     }

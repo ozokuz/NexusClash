@@ -81,6 +81,8 @@ public static class ReasonText
         [ReasonKind.CrewStartsLate] = told => $"People grumble: the crew of the {told.At} starts in {told.Amount} s",
         [ReasonKind.BillLacks] = told => $"The Bill on the {told.At} still wants {told.Amount} {told.Good}",
         [ReasonKind.NoFood] = told => told.Amount > 0 ? $"The food lasts only {told.Amount} s more" : "Nobody has anything to eat: people work slower, and no new ones come",
+        [ReasonKind.NoCare] = told => told.Step.Other.IsNone ? $"{told.Amount} of {told.Step.OutOf} had no {told.Good} in time, and you have no building that uses it on them"
+            : $"{told.Amount} of {told.Step.OutOf} had no {told.Good} in time at the {told.Other}: they work slower, and some stop if it goes on",
         [ReasonKind.WaitsOutStorm] = _ => "Nobody carries it until the Storm has passed",
         [ReasonKind.RobotInTheWay] = _ => "A flat Robot lies in the way of a Cart",
         [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",

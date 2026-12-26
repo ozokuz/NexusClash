@@ -9,6 +9,8 @@ public sealed partial class ArenaHudController
 {
     [Export] private MoodPanel _mood = null!;
 
+    [Export] private SqueakSounds _squeaks = null!;
+
     public MoodPanel Mood => _mood;
 
     private void BindMood(MatchController? match)
@@ -16,5 +18,6 @@ public sealed partial class ArenaHudController
         _stockpileBar.MoodPressed -= _mood.Toggle;
         _stockpileBar.MoodPressed += _mood.Toggle;
         _mood.Bind(match, match?.ControlledSeat);
+        _squeaks.Bind(match, match?.ControlledSeat);
     }
 }

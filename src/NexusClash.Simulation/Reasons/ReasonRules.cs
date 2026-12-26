@@ -13,6 +13,7 @@ internal static class ReasonRules
     [
         // Is it at work at all, and has it what it needs?
         .. FoodReasons.Rules,
+        .. CareReasons.Rules,
         .. TierReasons.Rules,
         .. WorkReasons.Rules,
         .. PowerReasons.LastRules,

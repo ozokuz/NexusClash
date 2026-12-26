@@ -288,7 +288,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or EnemySighted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -444,7 +444,9 @@ public static partial class Observer
 
         if (unit.Meal is MealTrip meal)
         {
-            return new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
+            return meal.IsForCare
+                ? new UnitActivity(meal.IsEating ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(meal.At))
+                : new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

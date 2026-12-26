@@ -233,6 +233,7 @@ public sealed partial class Match
         HashSet<EntityId> named = new(order.Units.Count);
         bool isAnyFlat = false;
         bool isAnyHurt = false;
+        bool isAnySeized = false;
         foreach (EntityId id in order.Units)
         {
             // A Unit the issuer can't see counts as no Unit, so the answer never tells what the fog hides.
@@ -249,7 +250,7 @@ public sealed partial class Match
 
             if (unit.IsFlat)
             {
-                isAnyFlat = true;
+                (isAnyFlat, isAnySeized) = (true, isAnySeized || unit.HasSeized);
                 continue;
             }
 
@@ -266,7 +267,7 @@ public sealed partial class Match
             }
         }
 
-        return units.Count > 0 ? OrderRejection.None : isAnyHurt ? OrderRejection.IsHurt : isAnyFlat ? OrderRejection.IsFlat : OrderRejection.NoUnits;
+        return units.Count > 0 ? OrderRejection.None : isAnySeized ? OrderRejection.HasSeized : isAnyHurt ? OrderRejection.IsHurt : isAnyFlat ? OrderRejection.IsFlat : OrderRejection.NoUnits;
     }
 
     /// <summary>Counts each Unit's answer into one outcome: the last refusal is the reason given.</summary>

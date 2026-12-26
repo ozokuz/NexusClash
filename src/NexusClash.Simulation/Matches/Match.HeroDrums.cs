@@ -84,7 +84,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>How fast <paramref name="worker"/> gathers and builds: 1, unless a Hero nearby makes it faster, of two the stronger, or hunger slower.</summary>
+    /// <summary>How fast <paramref name="worker"/> gathers and builds: 1, unless a Hero nearby makes it faster, of two the stronger, or hunger or a low mood slower; 0 while the rain has it standing still.</summary>
     internal float WorkerSpeedOf(UnitState worker)
     {
         float factor = 1f;
@@ -96,7 +96,7 @@ public sealed partial class Match
             }
         }
 
-        return factor * HungerFactorOf(worker);
+        return IsShorted(worker) ? 0f : factor * HungerFactorOf(worker) * MoodSpeedOf(worker);
     }
 
     /// <summary>How fast those who build <paramref name="site"/> now do it on average: 1 when no Hero helps them and nobody is hungry.</summary>

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/maintenance_kits.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "maintenance_kits"
+DisplayName = "Maintenance Kits"
+Step = 3
+Use = "Made from Metal and Crystal. A Charging Station uses one on each Robot in every Weather cycle."
+Icon = ExtResource("2")
+BarColor = Color(0.36, 0.56, 0.6, 1)
+HoardWeight = 4

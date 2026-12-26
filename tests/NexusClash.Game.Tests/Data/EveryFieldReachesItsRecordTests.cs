@@ -20,7 +20,7 @@ namespace NexusClash.Tests.Data;
 public sealed class EveryFieldReachesItsRecordTests
 {
     /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> works it out from the Match mode.</summary>
-    private const string SetByTheMode = "BuildingRecord.Credits, FactionRecord.Needs, UnitRecord.Pack, WeaponRecord.Stick";
+    private const string SetByTheMode = "BuildingRecord.Credits, UnitRecord.Pack, WeaponRecord.Stick";
 
     [TestCase]
     [RequireGodotRuntime]

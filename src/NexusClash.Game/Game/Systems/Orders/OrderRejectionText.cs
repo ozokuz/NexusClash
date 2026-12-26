@@ -272,6 +272,7 @@ public static class OrderRejectionText
             OrderRejection.PackFull => "Pack already full",
             OrderRejection.NoSupplyInReach => "Nothing for its Pack within reach",
             OrderRejection.NoSupplyThere => "Nothing for its Pack there",
+            OrderRejection.HasSeized => "It has stopped for lack of care, and goes on by itself once your mood is better",
             OrderRejection.IsFlat => "It is flat: it needs some charge from another first",
             OrderRejection.HasNoBattery => "It has no battery",
             OrderRejection.BatteryFull => "Its battery is full",

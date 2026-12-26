@@ -34,4 +34,4 @@ account that generated them.
 
 Added up from sine waves by our own script, so they carry no licence. Change them there and run it again:
 `sale.wav`, `share_bought.wav`, `bell.wav`, `buyout.wav`, `scheme.wav`, `exposed.wav`,
-`gavel.wav`, `outbid.wav`, `forecast.wav`.
+`gavel.wav`, `outbid.wav`, `forecast.wav`, `squeak.wav`.

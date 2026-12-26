@@ -31,6 +31,7 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/omen.wav" id="omen"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/storm_breaks.wav" id="storm_breaks"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/thunder.wav" id="thunder"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/squeak.wav" id="squeak"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -80,3 +81,4 @@ AllClear = ExtResource("all_clear")
 Omen = ExtResource("omen")
 StormBreaks = ExtResource("storm_breaks")
 Thunder = ExtResource("thunder")
+Squeak = ExtResource("squeak")

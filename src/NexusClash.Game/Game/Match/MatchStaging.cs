@@ -235,6 +235,9 @@ public static class MatchStaging
         match.RunTicks(1);
     }
 
+    /// <summary>Says for how many more <paramref name="seconds"/> the Units of <paramref name="side"/> have been looked after, less than 0 for how long they have gone without.</summary>
+    public static void SetCare(MatchController match, SideId side, int seconds) => SimulationOf(match).StageCare(side, seconds);
+
     /// <summary>Leaves Unit <paramref name="unit"/> hurt with <paramref name="hp"/> HP, in a Match mode where people can be.</summary>
     public static void Hurt(MatchController match, EntityId unit, int hp)
     {

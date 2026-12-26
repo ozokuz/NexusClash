@@ -36,7 +36,11 @@ public static partial class Observer
         List<TierNeedView> needs = [];
         foreach (TierNeedRecord need in next?.Needs ?? [])
         {
-            needs.Add(new TierNeedView(need.Kind, match.WantedFor(side, need), match.ProvidedFor(side, need), match.IsMet(side, need)));
+            // What isn't asked for in this match leaves no trace.
+            if (match.ProvidedFor(side, need) is int provided)
+            {
+                needs.Add(new TierNeedView(need.Kind, match.WantedFor(side, need), provided, match.IsMet(side, need)));
+            }
         }
 
         return new TierUpgradeView(state.Hq, state.IsUpgrading, [.. choices], [.. needs]);

@@ -99,12 +99,31 @@ public sealed class PeopleHudTests
     }
 
     [TestCase]
-    public void AFactionWithoutAMoodSeesNothingOfIt()
+    public void AModeWithoutPeopleSeesNothingOfMoods()
     {
-        Begin(_clankers);
+        Begin(_clankers, "short_combat");
         _nav.Hud!.Mood.Toggle();
         AssertThat(_nav.Hud.StockpileBar.MoodWord).IsEmpty();
         AssertThat(_nav.Hud.Mood.Visible).IsFalse();
+    }
+
+    /// <summary>What Robots want is named in the words of their Faction, on the HQ and in the panel that says why they are slow.</summary>
+    [TestCase]
+    public void RobotsSayInTheirOwnWordsWhatTheyLack()
+    {
+        Begin(_clankers);
+        MatchStaging.SetTier(_match, SideId.Cyan, 3);
+        MatchStaging.SetCare(_match, SideId.Cyan, -1000);
+        _match.RunTicks(TickRate.TicksPerSecond + 1);
+        MatchConfig config = _match.Config;
+
+        _nav.Hud!.Mood.Toggle();
+        AssertThat(_nav.Hud.StockpileBar.MoodWord).IsEqual(config.MoodOf(SideId.Cyan)!.Steps[1].DisplayName);
+        AssertThat(_nav.Hud.Mood.CausesText).Contains("Maintenance Kit").NotContains("{").NotContains("eople");
+
+        string needs = string.Join(", ", new[] { TierNeedKind.Charge, TierNeedKind.DryPlaces, TierNeedKind.Maintenance }.Select(kind => TierText.Of(new TierNeedView(kind, 90, 0, false), config, SideId.Cyan)));
+        AssertThat(needs).Contains("90%").NotContains("{");
+        AssertThat(config.NeedOf(SideId.Orange, NeedKind.Care) == null).IsTrue();
     }
 
     [TestCase]
@@ -125,9 +144,9 @@ public sealed class PeopleHudTests
         AssertThat(shelf.IsLocked).IsTrue();
     }
 
-    private void Begin(DefinitionId faction)
+    private void Begin(DefinitionId faction, string mode = "long_combined")
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [faction, _elarans] }, new DefinitionId("long_combined")));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [faction, _elarans] }, new DefinitionId(mode)));
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);

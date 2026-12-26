@@ -33,7 +33,7 @@ public static partial class Observer
     {
         if (unit.IsFlat)
         {
-            return new UnitActivity(UnitActivityKind.Flat);
+            return new UnitActivity(unit.HasSeized ? UnitActivityKind.Seized : UnitActivityKind.Flat);
         }
 
         if (unit.Battery is { IsCharging: true } battery)

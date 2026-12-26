@@ -272,7 +272,9 @@ public sealed partial class Match
     {
         bool isForage = _depositsById.TryGetValue(trip.At, out DepositState? deposit);
         BuildingStores? table = isForage ? null : _stores!.At(trip.At);
-        if (isForage ? !IsGatherable(deposit!) || HasFood(unit.Side, isOpen: true) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
+        NeedRecord? care = trip.IsForCare ? CareOf(unit.Side) : null;
+        if (trip.IsForCare ? care == null || !_buildingsById.TryGetValue(trip.At, out BuildingState? keeper) || !keeper.IsOperational || !HasCareFor(keeper, care)
+            : isForage ? !IsGatherable(deposit!) || HasFood(unit.Side, isOpen: true) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
         {
             EndMealTrip(unit, trip);
             return;
@@ -304,7 +306,11 @@ public sealed partial class Match
             return;
         }
 
-        if (isForage)
+        if (care != null)
+        {
+            UseCareOn(unit, _buildingsById[trip.At], care);
+        }
+        else if (isForage)
         {
             EatAt(unit, deposit!);
         }

@@ -56,7 +56,7 @@ public sealed partial class Match
         {
             if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit) && !StartsLate(unit))
             {
-                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) / CrewTimesOf(building);
+                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) * MoodSpeedOf(unit) / CrewTimesOf(building);
             }
         }
 

@@ -34,6 +34,9 @@ internal enum GoodsFlow
 
     /// <summary>It went flat: a comfort that doesn't keep, at the end of a cycle.</summary>
     WentFlat = 9,
+
+    /// <summary>Used on a Unit to keep it going, such as a Maintenance Kit.</summary>
+    UsedOnUnits = 10,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

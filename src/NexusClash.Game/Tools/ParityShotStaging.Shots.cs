@@ -130,6 +130,8 @@ public static partial class ParityShotStaging
         PeopleStaging.HungryShot,
         MoodStaging.ProudShot,
         MoodStaging.WalkoutShot,
+        NeedStaging.TunedShot,
+        NeedStaging.SeizedShot,
         PostStaging.InfirmaryShot,
         PostStaging.ServiceBayShot,
         PostStaging.WatchtowerShot,

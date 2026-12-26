@@ -69,7 +69,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in new List<UnitState>(_units))
         {
-            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || HarmPerMinuteAt(unit.Position, unit.Side) is not (> 0 and long perMinute))
+            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || HarmPerMinuteAt(unit.Position, unit.Side, MindsRain(unit)) is not (> 0 and long perMinute))
             {
                 continue;
             }
@@ -90,20 +90,44 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What a minute at <paramref name="place"/> takes off one of <paramref name="side"/> now, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
-    private long HarmPerMinuteAt(Vector3 place, SideId side)
+    /// <summary>What a minute at <paramref name="place"/> takes off one of <paramref name="side"/> now, more if <paramref name="isWetHarmful"/>, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
+    private long HarmPerMinuteAt(Vector3 place, SideId side, bool isWetHarmful)
     {
         long harm = 0;
         foreach (HazardRecord hazard in Environment.Storm!.Hazards)
         {
-            harm += hazard.HarmPerMinute > 0 && !IsCovered(hazard.CoveredBy, place, side) ? (long)hazard.HarmPerMinute * StormStrength : 0;
+            int each = hazard.HarmPerMinute + (isWetHarmful ? hazard.WetHarmPerMinute : 0);
+            harm += each > 0 && !IsCovered(hazard.CoveredBy, place, side) ? (long)each * StormStrength : 0;
         }
 
         return harm;
     }
 
-    /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall.</summary>
-    private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true };
+    /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall, nor one that has seized, in which nothing runs that rain could stop.</summary>
+    private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true } && !unit.HasSeized;
+
+    /// <summary>True for one of those who want a dry place: rain harms it more, and stops it for a while.</summary>
+    private bool MindsRain(UnitState unit) => unit.Side != SideId.Neutral && FactionOf(unit.Side).NeedFor(NeedKind.DryPlace) != null;
+
+    /// <summary>True while the rain has <paramref name="unit"/> standing still: a few seconds at a time in the open, not everybody at once. Under cover it goes on.</summary>
+    internal bool IsShorted(UnitState unit)
+    {
+        if (!IsStormOn || !unit.Inside.IsNone || !MindsRain(unit) || !MindsStorm(unit))
+        {
+            return false;
+        }
+
+        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        {
+            if (hazard.ShortEverySeconds > 0 && (_tick + (unit.Id.Value * 37L)) % TicksIn(hazard.ShortEverySeconds) < TicksIn(hazard.ShortSeconds)
+                && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static StrikesRecord? StrikesOf(StormRecord storm) => StrikingHazardOf(storm)?.Strikes;
 

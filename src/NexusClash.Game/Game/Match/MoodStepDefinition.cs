@@ -25,6 +25,15 @@ public sealed partial class MoodStepDefinition : Resource
     /// <summary>How many of its Units walk out, in percent.</summary>
     [Export(PropertyHint.Range, "0,100,1")] public int WalkoutPercent { get; set; }
 
+    /// <summary>What it multiplies the speed by at which its Units work and walk.</summary>
+    [Export] public float WorkSpeed { get; set; } = 1f;
+
+    /// <summary>How many of its Units stop where they are after a whole cycle at this step, in percent; 0 when none do.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int SeizePercent { get; set; }
+
+    /// <summary>On when its Units squeak as they move, which the player hears with the camera close.</summary>
+    [Export] public bool Squeaks { get; set; }
+
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
 
@@ -34,5 +43,7 @@ public sealed partial class MoodStepDefinition : Resource
         LateStartSeconds = LateStartSeconds,
         LastCallSeconds = LastCallSeconds,
         WalkoutPercent = WalkoutPercent,
+        WorkSpeed = WorkSpeed,
+        SeizePercent = SeizePercent,
     };
 }
