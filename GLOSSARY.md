@@ -936,7 +936,7 @@ A **Good** that makes life nicer without anybody needing it, in Long Combined: B
 _Avoid_: Amenity, entertainment, happiness Good
 
 **Habit**:
-A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
+A **Comfort** people have had for two whole **Weather cycles** in a row. From then on it costs a step of **Morale** whenever it is missing, until people leave in a **Walkout** and take one missing Habit along.
 _Avoid_: Addiction, need
 
 **Need**:
