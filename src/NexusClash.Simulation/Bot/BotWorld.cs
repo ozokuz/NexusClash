@@ -61,7 +61,7 @@ internal sealed partial class BotWorld
         foreach (UnitState unit in Match.Units)
         {
             // One that charges comes back by itself, and nobody can tell a flat one anything.
-            if (unit.Side == Side && !unit.IsFlat && unit.Battery is not { IsCharging: true })
+            if (unit.Side == Side && !unit.IsFlat && unit.Battery is not { IsCharging: true } && unit.Air is not { IsAway: true })
             {
                 _units.Add(unit);
             }

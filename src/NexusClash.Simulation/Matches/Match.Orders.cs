@@ -206,6 +206,7 @@ public sealed partial class Match
             MatchOrderKind.TakeShelter => SubmitTakeShelter(issuer, order, tag),
             MatchOrderKind.SetTreatFirst => SubmitTreatFirst(issuer, order, tag),
             MatchOrderKind.HoldGate => SubmitHoldGate(issuer, order, tag),
+            MatchOrderKind.SwitchPower => SubmitSwitchPower(issuer, order, tag),
             MatchOrderKind.LightLamp => SubmitLightLamp(issuer, order, tag),
             MatchOrderKind.RingBell or MatchOrderKind.SoundAllClear => SubmitBell(issuer, order, tag),
             MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),

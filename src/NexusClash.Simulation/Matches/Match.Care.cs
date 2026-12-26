@@ -170,7 +170,7 @@ public sealed partial class Match
     }
 
     /// <summary>True for a fighter that stands about with nothing to do.</summary>
-    private bool IsFighterAtRest(UnitState unit) => unit is { Gathering: null, Weapon: not null, Muster: null, Hurt: null } && IsUnitIdle(unit.Id) && !unit.Mover.IsMoving && !IsBusyWithBattery(unit);
+    private bool IsFighterAtRest(UnitState unit) => unit is { Gathering: null, Weapon: not null, Muster: null, Hurt: null } && IsUnitIdle(unit.Id) && !unit.Mover.IsMoving && !IsAwayForItself(unit);
 
     private bool HasCareFor(BuildingState building, NeedRecord need) => CareLeftAt(building, need) > 0;
 

@@ -725,7 +725,10 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "DepotRoom": 200,
-      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
+      "Covers": [
+        { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }
+      ]
     },
     {
       "Id": "generator",
@@ -845,7 +848,8 @@
       "WidthCells": 2,
       "DepthCells": 2,
       "DepotRoom": 80,
-      "IsFrontDepot": true
+      "IsFrontDepot": true,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "shelter",
@@ -857,7 +861,10 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 },
-      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
+      "Covers": [
+        { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }
+      ]
     },
     {
       "Id": "lightning_rod",
@@ -879,7 +886,8 @@
       "SightRange": 8,
       "WidthCells": 4,
       "DepthCells": 3,
-      "FoodRoom": 300
+      "FoodRoom": 300,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "charging_station",
@@ -916,7 +924,8 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "ShelfRows": 5,
-      "ShelfBatch": 4
+      "ShelfBatch": 4,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {
       "Id": "infirmary",
@@ -938,6 +947,7 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
       "Care": { "Beds": 8, "Speed": 2, "Remedy": { "Good": "medicine", "Amount": 1 }, "RemedyKept": 5 }
     },
     {
@@ -1018,6 +1028,18 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "IsMarketPost": true
+    },
+    {
+      "Id": "air_post",
+      "Buildable": true,
+      "Cost": { "stone": 10, "ore": 5 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "AirSupply": { "Good": "ice", "Seconds": 120, "Batch": 3 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "NeedsWork": true, "IsForTeam": true }]
     }
   ],
   "Recipes": [
@@ -2648,7 +2670,9 @@
               "engine_works",
               "instrument_maker",
               "weaver_clothes",
-              "jeweller"
+              "jeweller",
+              "hothouse_fibre",
+              "hothouse_herbs"
             ],
             "IsSeenThroughFog": true
           },
@@ -2839,6 +2863,7 @@
         "service_bay",
         "watchtower",
         "road_gate",
+        "air_post",
         "market_post"
       ],
       "DepositGrowth": {
@@ -3069,9 +3094,42 @@
             }
           ],
           "ClusterSpacing": 9,
+          "Air": {
+            "Kind": "air",
+            "TankSeconds": 120,
+            "FillSeconds": 8,
+            "SpareSeconds": 8,
+            "HarmPerMinute": 150,
+            "OpeningPost": "air_post"
+          },
+          "Covers": [{ "Id": "air" }],
           "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],
+      "Storm": {
+        "FirstPercent": 50,
+        "StepPercent": 10,
+        "MostPercent": 150,
+        "Hazards": [
+          {
+            "Id": "flare",
+            "CoveredBy": "shade",
+            "HarmPerMinute": 20,
+            "Turns": [1, 2],
+            "LivingHarmPerMinute": 25,
+            "Surge": { "EverySeconds": 50, "Harm": 40 }
+          },
+          {
+            "Id": "dust",
+            "Turns": [3],
+            "WatchPercent": 35,
+            "SightPercent": 35,
+            "Mud": { "Road": "Dirt", "CartSpeed": 0.6, "DrySeconds": 30 }
+          }
+        ],
+        "Round": 3
+      },
+      "Covers": [{ "Id": "shade", "Yaw": 0.61086524, "GroundReach": 8 }],
       "MaxElevationLevels": 3,
       "Shocks": [
         {

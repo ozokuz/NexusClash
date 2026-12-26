@@ -39,6 +39,7 @@ public static partial class Observer
             Strength = knows ? match.StormStrength : 0,
             WindYaw = knows ? match.ComingStorm.WindYaw : null,
             IsMuddy = match.MudNow != null,
+            SightPercent = match.SightPercentNow,
             Strikes = StrikesFor(match, weather, side, phase, hasVane),
         };
     }

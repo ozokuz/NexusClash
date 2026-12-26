@@ -150,6 +150,7 @@ public sealed partial class Match
         SilenceDrum(unit);
         unit.Inside = building.Id;
         unit.Position = building.Position;
+        FillTank(unit);
         _units.Remove(unit);
         _unitsById.Remove(unit.Id);
         InsertById(_unitsInside, unit);

@@ -6,8 +6,8 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Ui.World;
 
 /// <summary>
-/// What is left in a Unit's battery, as a thin bar under where its health bar is, authored in world_battery_bar.tscn. It shows only under
-/// a half, turns red with a sign over it when the Unit goes flat before it can charge, and is gone once it is flat: that has a sign of its own.
+/// What is left in a Unit's battery, or in the tank of one that carries its air, as a thin bar under where its health bar is, authored in world_battery_bar.tscn. It shows only under
+/// a half, turns red with a sign over it when the Unit goes flat before it can charge or runs out of air before it is back, and is gone once it is flat: that has a sign of its own.
 /// </summary>
 public sealed partial class WorldBatteryBar : Node3D
 {
@@ -20,6 +20,9 @@ public sealed partial class WorldBatteryBar : Node3D
     [Export] private Sprite3D _warning = null!;
     [Export] private StandardMaterial3D _enough = null!;
     [Export] private StandardMaterial3D _trouble = null!;
+    [Export] private StandardMaterial3D _air = null!;
+    [Export] private Texture2D _batteryWarning = null!;
+    [Export] private Texture2D _airWarning = null!;
     [Export] private float _height = 0.07f;
     [Export] private float _border = 0.03f;
 
@@ -42,22 +45,37 @@ public sealed partial class WorldBatteryBar : Node3D
     public static bool IsWorthShowing(BatteryView? battery) =>
         battery is { IsFlat: false } && (battery.PerMille < ShownUnderPerMille || battery.Trouble != ChargeTrouble.None);
 
+    public static bool IsWorthShowing(AirView? air) => air != null && (air.PerMille < ShownUnderPerMille || air.Trouble != AirTrouble.None);
+
     /// <summary>Shows <paramref name="battery"/>, or nothing. Called with every view: Fog of war makes all under a Unit visible when it comes into sight.</summary>
     public void Show(BatteryView? battery)
     {
         Visible = IsWorthShowing(battery);
-        if (!Visible)
+        if (Visible)
         {
-            return;
+            Show(battery!.PerMille, battery.Trouble != ChargeTrouble.None, _enough, _batteryWarning);
         }
+    }
 
-        bool isStuck = battery!.Trouble != ChargeTrouble.None;
-        Fraction = battery.PerMille / 1000f;
+    /// <summary>The same for the air a Unit carries.</summary>
+    public void Show(AirView? air)
+    {
+        Visible = IsWorthShowing(air);
+        if (Visible)
+        {
+            Show(air!.PerMille, air.IsEmpty || air.Trouble != AirTrouble.None, _air, _airWarning);
+        }
+    }
+
+    private void Show(int perMille, bool isStuck, StandardMaterial3D look, Texture2D warning)
+    {
+        Fraction = perMille / 1000f;
         float filled = Mathf.Max(0.01f, _width * Fraction);
         _background.Scale = new Vector3(_width + (_border * 2f), _height + (_border * 2f), 1f);
         _fill.Scale = new Vector3(filled, _height, 1f);
         _fill.Position = new Vector3((filled - _width) * 0.5f, _fill.Position.Y, _fill.Position.Z);
-        _fill.MaterialOverride = isStuck ? _trouble : _enough;
+        _fill.MaterialOverride = isStuck ? _trouble : look;
+        _warning.Texture = warning;
         _warning.Visible = isStuck;
     }
 

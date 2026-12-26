@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="fade_curve"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="fade"]
+curve = SubResource("fade_curve")
+
+[sub_resource type="Gradient" id="soft"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_texture"]
+gradient = SubResource("soft")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.95, 0.5)
+
+[sub_resource type="ParticleProcessMaterial" id="grains"]
+emission_shape = 3
+emission_box_extents = Vector3(26, 4, 26)
+direction = Vector3(0.1, 0.02, 1)
+spread = 6.0
+initial_velocity_min = 12.0
+initial_velocity_max = 18.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.3
+scale_curve = SubResource("fade")
+color = Color(0.78, 0.7, 0.58, 0.7)
+
+[sub_resource type="ParticleProcessMaterial" id="puffs"]
+emission_shape = 3
+emission_box_extents = Vector3(30, 2.5, 30)
+direction = Vector3(0.1, 0.02, 1)
+spread = 6.0
+initial_velocity_min = 7.0
+initial_velocity_max = 11.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.5
+scale_curve = SubResource("fade")
+color = Color(0.66, 0.59, 0.49, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="grain_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="grain"]
+material = SubResource("grain_material")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="puff_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("puff_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+proximity_fade_enabled = true
+proximity_fade_distance = 1.5
+
+[sub_resource type="QuadMesh" id="puff"]
+material = SubResource("puff_material")
+size = Vector2(9, 5)
+
+[node name="DustWind" type="Node3D"]
+
+[node name="Grains" type="GPUParticles3D" parent="."]
+position = Vector3(0, 4, 0)
+cast_shadow = 0
+amount = 260
+lifetime = 2.2
+preprocess = 2.2
+visibility_aabb = AABB(-44, -8, -44, 88, 20, 88)
+process_material = SubResource("grains")
+draw_pass_1 = SubResource("grain")
+
+[node name="Puffs" type="GPUParticles3D" parent="."]
+position = Vector3(0, 2.5, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 4.0
+preprocess = 4.0
+visibility_aabb = AABB(-50, -8, -50, 100, 20, 100)
+process_material = SubResource("puffs")
+draw_pass_1 = SubResource("puff")

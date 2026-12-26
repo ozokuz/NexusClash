@@ -169,6 +169,7 @@ internal static class WorkReasons
         {
             { AutomaticFactory: { IsProducing: false, Block: ProductionBlock.MissingGoods } cycle } => cycle.Missing,
             { ProductionBuilding: { HasActiveBuild: false, Block: ProductionBlock.MissingGoods, Waiting.Count: > 0 } queue } => queue.Missing,
+            _ when search.Match.IsOutOfAir(building) => [new GoodAmount(search.Match.Definitions.GetBuilding(building.Definition).AirSupply!.Good, 1)],
             { Turret: TurretState } when EmptyTurretsGood(search, building) is DefinitionId shot => [new GoodAmount(shot, 1)],
             _ => [],
         };

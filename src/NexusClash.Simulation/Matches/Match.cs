@@ -91,6 +91,7 @@ public sealed partial class Match
             // Then the opening Units, Side by Side in Seat order.
             SpawnOpeningUnits();
             SpawnStartingCarts();
+            BuildOpeningPosts();
         }
 
         // A view taken before the first tick shows what each Team sees from the start.
@@ -323,6 +324,8 @@ public sealed partial class Match
             WalkBatteries(walker);
             WalkHurt(walker);
             WalkPosts(walker);
+            WalkAir(walker);
+            WalkSurges(walker);
             WalkSupply(walker);
             WalkWeather(walker);
             WalkMood(walker);
@@ -359,6 +362,8 @@ public sealed partial class Match
         WalkBatteries(walker);
         WalkHurt(walker);
         WalkPosts(walker);
+        WalkAir(walker);
+        WalkSurges(walker);
         WalkSupply(walker);
         WalkWeather(walker);
         WalkMood(walker);

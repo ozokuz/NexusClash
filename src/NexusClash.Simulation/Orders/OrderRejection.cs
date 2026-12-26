@@ -705,4 +705,9 @@ public enum OrderRejection : ushort
 
     /// <summary>The Side has no such deal running.</summary>
     DealIsOver = 683,
+
+    // Worlds without air.
+
+    /// <summary>No Storm of this world overloads power networks, so there is no reason to switch them off.</summary>
+    NothingSurges = 685,
 }

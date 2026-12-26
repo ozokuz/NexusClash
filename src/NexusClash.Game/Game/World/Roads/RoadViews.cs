@@ -106,7 +106,7 @@ public sealed partial class RoadViews : Node3D
         {
             if (hazard.MudRoad != RoadKind.None)
             {
-                _laid.Cover(hazard.MudRoad, weather.IsMuddy ? _mud : null);
+                _laid.Cover(hazard.MudRoad, weather.IsMuddy ? hazard.MudLook ?? _mud : null);
             }
         }
     }

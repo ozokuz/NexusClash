@@ -140,6 +140,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
     ClosedForTier = 2048,
+
+    /// <summary>It makes air to breathe and has nothing left to make it of.</summary>
+    NoAir = 1 << 19,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

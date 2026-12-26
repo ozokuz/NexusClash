@@ -248,7 +248,7 @@ public static class ArenaBuilder
         bool startUnderConstruction = false)
     {
         BuildingDefinition? definition = config.Buildings.Find(type);
-        PackedScene? scene = definition?.Scene;
+        PackedScene? scene = config.PlayedEnvironment.Look?.BuildingScenes.TryGetValue(type.Value, out PackedScene? own) == true ? own : definition?.Scene;
         if (definition == null || scene == null)
         {
             throw new System.InvalidOperationException($"BuildingDefinition for {type} is missing its Scene.");

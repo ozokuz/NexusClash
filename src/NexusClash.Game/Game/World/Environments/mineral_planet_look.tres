@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_low.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_deep.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_wide.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter_rock.tscn" id="shelter_rock"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.42, 0.42, 0.5, 1)
@@ -47,4 +48,7 @@ ObstacleScenes = Dictionary[Vector3, PackedScene]({
 Vector3(3, 2, 3): ExtResource("3"),
 Vector3(3, 3, 7): ExtResource("4"),
 Vector3(7, 3, 3): ExtResource("5")
+})
+BuildingScenes = Dictionary[String, PackedScene]({
+"shelter": ExtResource("shelter_rock")
 })

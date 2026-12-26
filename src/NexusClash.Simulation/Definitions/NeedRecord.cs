@@ -26,6 +26,9 @@ public sealed record NeedRecord(NeedKind Kind)
 
     /// <summary>True when each whole Weather cycle without costs one step more.</summary>
     public bool AddsUp { get; init; }
+
+    /// <summary>True for something nobody is happier for having: only going without counts for the mood.</summary>
+    public bool IsTakenForGranted { get; init; }
 }
 
 /// <summary>What a Unit may want. Sent over LAN: append only. A new kind needs its line in <c>Match.NeedOf</c> and its words in the Faction's data in the game.</summary>
@@ -44,4 +47,7 @@ public enum NeedKind : byte
 
     /// <summary>A Good used on it now and then at a building that keeps some for that (<see cref="BuildingRecord.CareBatch"/>), such as a Maintenance Kit.</summary>
     Care = 4,
+
+    /// <summary>Air to breathe, in a world where people carry their own (<see cref="AirRecord"/>). Whoever wants it has a tank there.</summary>
+    Air = 5,
 }

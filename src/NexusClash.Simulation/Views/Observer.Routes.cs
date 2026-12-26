@@ -38,7 +38,7 @@ public static partial class Observer
             return new RoutePoint(MatchOrderKind.AttackMove, escort.Point);
         }
 
-        if (BatteryPointOf(match, unit, viewer) is RoutePoint atBattery)
+        if ((BatteryPointOf(match, unit, viewer) ?? AirPointOf(match, unit, viewer)) is RoutePoint atBattery)
         {
             return atBattery;
         }

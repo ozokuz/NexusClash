@@ -61,6 +61,12 @@ In a mode whose DepositGrowth has a **GrownShare**, a Good with **GrowsUp** come
 
 **Covers** of an Environment lists the kinds of cover it has, such as the lee of the Forest World ([ADR 0030](adr/0030-cover-is-worked-out-from-its-sources.md)). What gives some is data too: a `CoverDefinition` such as `lee_of_a_tree.tres` in **Covers** of a Good or a building, with its **Share** of the 100 percent a place needs, its **Reach** and its **Spread** to both sides. A Hazard names the kind that keeps it off in **CoveredBy**. A new kind needs code only where a rule asks for it.
 
+## Worlds without air
+
+**Air** of an Environment, or of one of its **Modes**, is an `AirDefinition`: which kind of cover people breathe in, how long a tank lasts and fills, what is kept in hand for the way back, what running out costs, and the building each Side starts with. The buildings that give air have a `CoverDefinition` of that kind, and one with an **AirSupply** needs a Good for it. Only Factions with a need of kind Air carry a tank. Without **Air** a match has no tanks, no such building and nothing about them on the screen.
+
+A **Storm** with a **Round** has Hazards that take turns: each lists its **Turns**, and the Storm is then called after it. **SurgeEverySeconds** makes a Hazard burn out networks and gives players the main switch, **SightPercent** shortens all sight and **WatchPercent** that of a Watchtower without a lit lamp. **BuildingScenes** of its look replace the scenes of buildings that would look wrong there.
+
 ## Shocks
 
 An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.

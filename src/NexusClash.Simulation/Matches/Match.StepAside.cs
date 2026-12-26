@@ -100,7 +100,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (IsBusyWithBattery(unit))
+        if (IsAwayForItself(unit))
         {
             // Who waits for a pad goes back to its place afterwards.
             return unit.Battery is { Phase: ChargePhase.Waiting };

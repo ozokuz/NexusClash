@@ -85,6 +85,7 @@ public static class ReasonText
         [ReasonKind.NoCare] = told => told.Step.Other.IsNone ? $"{told.Amount} of {told.Step.OutOf} had no {told.Good} in time, and you have no building that uses it on them"
             : $"{told.Amount} of {told.Step.OutOf} had no {told.Good} in time at the {told.Other}: they work slower, and some stop if it goes on",
         [ReasonKind.WaitsOutStorm] = _ => "Nobody carries it until the Storm has passed",
+        [ReasonKind.SwitchedOff] = _ => "You switched off all power",
         [ReasonKind.RobotInTheWay] = _ => "A flat Robot lies in the way of a Cart",
         [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",
         [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
@@ -108,6 +109,7 @@ public static class ReasonText
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
         [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
         [MatchOrderKind.PushAside] = "Push it aside",
+        [MatchOrderKind.SwitchPower] = "Switch it on",
         [MatchOrderKind.StartGenerator] = "Send Workers to the wheel",
     };
 

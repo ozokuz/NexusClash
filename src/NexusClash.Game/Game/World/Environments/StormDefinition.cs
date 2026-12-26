@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.World.Environments;
 
@@ -18,15 +21,39 @@ public sealed partial class StormDefinition : Resource
 
     [Export] public HazardDefinition[] Hazards { get; set; } = [];
 
+    /// <summary>After how many Storms the turns of the Hazards begin again; 1 when all come every time.</summary>
+    [Export] public int Round { get; set; } = 1;
+
     /// <summary>What the light and the air of the Map are like in its Omen, and in the Storm itself at its strongest. They change nothing of how a match plays.</summary>
     [Export] public ShockLook? OmenLook { get; set; }
     [Export] public ShockLook? StormLook { get; set; }
+
+    /// <summary>The Hazards of Storm number <paramref name="number"/>, from 1: those whose turn it is.</summary>
+    public IEnumerable<HazardDefinition> HazardsOf(int number) =>
+        Hazards.Where(hazard => hazard.Turns.Length == 0 || Array.IndexOf(hazard.Turns, ((Math.Max(1, number) - 1) % Math.Max(1, Round)) + 1) >= 0);
+
+    /// <summary>What Storm number <paramref name="number"/> is called: after the Hazard that has its turn in it, or as all of them are.</summary>
+    public string NameOf(int number) => TurnOf(number)?.DisplayName ?? DisplayName;
+
+    /// <summary>Its sign in the HUD.</summary>
+    public StormSign SignOf(int number) => TurnOf(number)?.Sign ?? StormSign.Cloud;
+
+    /// <summary>What the light and the air are like in <paramref name="phase"/> of that Storm; null for the usual.</summary>
+    public ShockLook? LookOf(WeatherPhase phase, int number) => phase switch
+    {
+        WeatherPhase.Omen => TurnOf(number)?.OmenLook ?? OmenLook,
+        WeatherPhase.Storm => TurnOf(number)?.StormLook ?? StormLook,
+        _ => null,
+    };
+
+    private HazardDefinition? TurnOf(int number) => HazardsOf(number).FirstOrDefault(hazard => hazard.Turns.Length > 0);
 
     public StormRecord ToRecord() => new()
     {
         FirstPercent = FirstPercent,
         StepPercent = StepPercent,
         MostPercent = MostPercent,
+        Round = Round,
         Hazards = [.. Hazards.Select(hazard => hazard.ToRecord())],
     };
 }

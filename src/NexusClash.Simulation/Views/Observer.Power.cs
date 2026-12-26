@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>What a viewer knows of power: lamps and fires for everyone who sees them, numbers for their own Team.</summary>
 public static partial class Observer
 {
-    private static PowerTotalsView? PowerTotalsOf(Match match, SideId side) => match.Mode.Power == null ? null : TotalsOf(match.PowerOf(side));
+    private static PowerTotalsView? PowerTotalsOf(Match match, SideId side) => match.Mode.Power == null ? null : TotalsOf(match.PowerOf(side)) with { IsSwitchedOff = match.IsSwitchedOff(side) };
 
     private static PowerTotalsView TotalsOf(PowerBalance balance) =>
         new((int)balance.Made, (int)balance.Wanted, (int)balance.Used, (int)(balance.Stored / TickRate.TicksPerSecond), (int)(balance.Room / TickRate.TicksPerSecond));

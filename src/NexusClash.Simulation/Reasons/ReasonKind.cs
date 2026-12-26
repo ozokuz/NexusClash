@@ -185,4 +185,7 @@ public enum ReasonKind : ushort
 
     /// <summary><see cref="ReasonStep.Amount"/> of <see cref="ReasonStep.OutOf"/> Units went without the Good that is used on them for too long. <see cref="ReasonStep.Other"/> is where they get it, none when no building does that.</summary>
     NoCare = 95,
+
+    /// <summary>The player has switched off the power of all buildings, for a Storm that overloads what runs.</summary>
+    SwitchedOff = 98,
 }

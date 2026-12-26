@@ -44,7 +44,7 @@ public sealed partial class Match
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {
         float multiplier = Settings.StartingResourcesMultiplier;
-        return [.. faction.OpeningGoodsAt(multiplier), .. CostSwap.In(Mode.OpeningGoods.Scaled(multiplier), Environment.CostSwaps), .. OpeningFoodOf(faction).Scaled(multiplier)];
+        return [.. CostSwap.In([.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)], Environment.CostSwaps), .. OpeningFoodOf(faction).Scaled(multiplier)];
     }
 
     /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>
@@ -71,7 +71,7 @@ public sealed partial class Match
 
         LocalStoresRecord rules = Mode.Stores!;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || !RemediesKeptAt(record).IsEmpty);
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool isMarketPost = record.IsMarketPost && _offers != null;
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
@@ -181,6 +181,10 @@ public sealed partial class Match
             limits.AddRange(CartYardNeeds(building.Id, batches));
             limits.AddRange(ShelfNeedsOf(building, batches));
             limits.AddRange(CareKeptAt(building, batches));
+            if (record.AirSupply is AirSupplyRecord air && Environment.Air != null)
+            {
+                limits.Add(new GoodAmount(air.Good, air.Batch * batches));
+            }
             stores.SetLimits(inTray, [.. limits]);
         }
 

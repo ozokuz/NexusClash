@@ -320,6 +320,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side takes no offers from the Side in Value any more, or does again.</summary>
     MuteOffers = 375,
+
+    /// <summary>The Side has its power on from now on, or with Value 0 nowhere, where Storms overload what runs.</summary>
+    SwitchPower = 385,
 }
 
 /// <summary>

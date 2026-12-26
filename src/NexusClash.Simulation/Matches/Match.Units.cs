@@ -71,6 +71,7 @@ public sealed partial class Match
 
         unit.TicksToMeal = FirstMealOf(unit);
         unit.TicksOfCare = FirstCareOf(unit);
+        unit.Air = NewTankOf(unit);
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
         _unitsById.Add(unit.Id, unit);
@@ -161,6 +162,7 @@ public sealed partial class Match
     private void RunSidePhase(bool matchEnded)
     {
         _chargeLooksLeft = ChargeLooksPerTick;
+        _airLooksLeft = AirLooksPerTick;
         if (!matchEnded)
         {
             TickAuras();
@@ -220,6 +222,7 @@ public sealed partial class Match
             TickShifts();
             TickMeals();
             TickCare();
+            TickAirSupplies();
             TickMood();
             TickOffers();
             TickEconomy();
@@ -254,6 +257,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             TickBattery(unit);
+            TickAir(unit);
         }
 
         UnitState? taunter = TaunterOf(unit, matchEnded);
@@ -279,6 +283,7 @@ public sealed partial class Match
         if (unit.CanWork)
         {
             TickCharging(unit);
+            TickWayBack(unit);
         }
 
         TickGoal(unit);
@@ -312,9 +317,9 @@ public sealed partial class Match
             TickRobotErrand(unit);
         }
 
-        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true } || IsHarnessed(unit) || IsBusyWithBattery(unit))
+        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true } || IsHarnessed(unit) || IsAwayForItself(unit))
         {
-            // Its work took it into a building, or it stands as a wall, pulls a Cart or is busy with a battery and can't attack.
+            // Its work took it into a building, or it stands as a wall, pulls a Cart or is busy with its battery or its air and can't attack.
             return;
         }
 
@@ -507,7 +512,7 @@ public sealed partial class Match
                 || HasRoadJob(unit.Id)
                 || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
-                || IsBusyWithBattery(unit)
+                || IsAwayForItself(unit)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }
                 || unit.Weapon is { Order: not CombatOrder.Idle })

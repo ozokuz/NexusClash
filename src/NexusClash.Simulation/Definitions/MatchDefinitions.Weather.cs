@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Definitions;
@@ -24,7 +25,7 @@ public sealed partial class MatchDefinitions
         }
 
         string owner = $"The Storm of Environment \"{environment.Id}\"";
-        if (storm is not { FirstPercent: > 0, StepPercent: >= 0, Hazards.Count: > 0 } || storm.MostPercent < storm.FirstPercent)
+        if (storm is not { FirstPercent: > 0, StepPercent: >= 0, Hazards.Count: > 0, Round: > 0 } || storm.Hazards.Any(hazard => hazard.Turns.Any(turn => turn < 1 || turn > storm.Round)) || storm.MostPercent < storm.FirstPercent)
         {
             throw new ArgumentException($"{owner} brings nothing, or gets weaker.");
         }
@@ -32,7 +33,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (HazardRecord hazard in storm.Hazards)
         {
-            if (!named.Add(hazard.Id) || hazard.HarmPerMinute < 0 || hazard.WatchPercent is < 0 or > 100
+            if (!named.Add(hazard.Id) || hazard is not { HarmPerMinute: >= 0, LivingHarmPerMinute: >= 0, WatchPercent: >= 0 and <= 100, SightPercent: > 0 and <= 100, Surge: null or { EverySeconds: > 0, Harm: >= 0 } }
                 || hazard.Mud is not (null or { Road: not RoadKind.None, CartSpeed: > 0f and <= 1f, DrySeconds: >= 0 })
                 || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0 }))
             {

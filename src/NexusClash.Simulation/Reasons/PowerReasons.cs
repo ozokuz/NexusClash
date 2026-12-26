@@ -16,6 +16,7 @@ internal static class PowerReasons
     [
         new(QuestionKind.StandsStill, NoPower),
         new(QuestionKind.StandsStill, NeedsColdStart),
+        new(QuestionKind.Unpowered, SwitchedOff),
         new(QuestionKind.Unpowered, NoPylonNear),
         new(QuestionKind.Unpowered, CircuitIsOff),
         new(QuestionKind.Unpowered, GeneratorStopped),
@@ -36,6 +37,12 @@ internal static class PowerReasons
             : null;
 
     private static PowerIsland? IslandOf(ReasonSearch search, EntityId building) => search.Match.PowerNetworkOf(search.Side).IslandOf(building);
+
+    /// <summary>All of it is off by the player's own hand. While a Storm would burn out what runs, that passes.</summary>
+    private static Answer? SwitchedOff(ReasonSearch search, Question question) =>
+        !search.Match.IsSwitchedOff(search.Side) ? null
+            : search.Match.IsOverloading ? new Answer(new ReasonStep(ReasonKind.SwitchedOff, question.At), Weight: StandstillWeight.Passing)
+            : new Answer(new ReasonStep(ReasonKind.SwitchedOff, question.At)) { Helps = [MatchOrder.SwitchPower(search.Side, on: true)] };
 
     private static Answer? NoPylonNear(ReasonSearch search, Question question) =>
         IslandOf(search, question.At) == null ? new Answer(new ReasonStep(ReasonKind.NoPylonNear, question.At)) : null;

@@ -178,6 +178,9 @@ public sealed class UnitState
     /// <summary>Its battery; null for a Unit without one, and in a Match mode that has none. It keeps it through a change of job. The match walks it only in a mode that has them.</summary>
     public BatteryState? Battery { get; internal set; }
 
+    /// <summary>Its tank in a world without air; null for one that needs none, and in every other world. The match gives it one, and walks it, only there.</summary>
+    public AirState? Air { get; internal set; }
+
     /// <summary>True for one whose battery is empty or that has seized: it stands where it stopped and does nothing.</summary>
     public bool IsFlat => HasSeized || Battery is { IsFlat: true };
 

@@ -66,7 +66,7 @@ public sealed partial class Match
     }
 
     /// <summary>True while <paramref name="building"/> gives the cover that takes work (<see cref="CoverRecord.NeedsWork"/>). What else it may need, such as something to burn, is asked here.</summary>
-    private bool GivesCoverByWork(BuildingState building) => IsManned(building);
+    private bool GivesCoverByWork(BuildingState building) => IsManned(building) && (Definitions.GetBuilding(building.Definition).AirSupply == null || HasAirToGive(building));
 
     /// <summary>True while somebody works in <paramref name="building"/>, or it runs without anybody and has the power it needs for that.</summary>
     internal bool IsManned(BuildingState building) => building.IsOperational && CrewSpeedOf(building) > 0f && !StandsWithoutPower(building);
@@ -81,7 +81,7 @@ public sealed partial class Match
     /// <summary>True where something keeps every Hazard of the Storm off the open ground, so that Carts go on there.</summary>
     internal bool IsSafeFromStorm(Vector3 place, SideId side)
     {
-        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        foreach (HazardRecord hazard in StormNow.Hazards)
         {
             if (!IsCovered(hazard.CoveredBy, place, side))
             {

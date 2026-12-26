@@ -63,6 +63,7 @@ public sealed partial class SelectionPanelView
             Show();
             RefreshAutoRearmButton(null);
             _batteryBar.Clear();
+            _airBar.Clear();
             RefreshRetrainButtons(null);
             RefreshAbilities(null);
             ShowBuilding(building, view);
@@ -147,6 +148,7 @@ public sealed partial class SelectionPanelView
         Show();
         RefreshAutoRearmButton(_selectedViews);
         _batteryBar.Refresh(_selectedViews, _match, _side != null);
+        _airBar.Refresh(_selectedViews, _match, _side != null);
         if (_selectedViews.Count == 1)
         {
             ShowUnit(_selectedViews[0]);

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Cover/lee_overlay.tscn" id="1"]
+[ext_resource type="Shader" path="res://Game/World/Cover/lee.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="air"]
+render_priority = 1
+shader = ExtResource("2")
+shader_parameter/tint = Color(0.55, 0.78, 1, 1)
+shader_parameter/fill = 0.12
+shader_parameter/streak = 0.0
+
+[sub_resource type="ShaderMaterial" id="gained"]
+render_priority = 2
+shader = ExtResource("2")
+shader_parameter/tint = Color(0.66, 0.86, 1, 1)
+shader_parameter/fill = 0.3
+shader_parameter/streak = 0.0
+shader_parameter/edge = 0.9
+
+[node name="AirOverlay" instance=ExtResource("1")]
+_outline = null
+_isOfAir = true
+
+[node name="Ground" parent="." index="0"]
+material_override = SubResource("air")
+
+[node name="Gained" parent="." index="1"]
+material_override = SubResource("gained")

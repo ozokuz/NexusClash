@@ -6,7 +6,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>What a player tells Units about their own batteries: whether they charge by themselves, to do it now, or to go on whatever happens.</summary>
+/// <summary>What a player tells Units about their own batteries, and their air: whether they charge by themselves, to do it now, or to go on whatever happens.</summary>
 public sealed partial class Match
 {
     private OrderOutcome SubmitBatteryOrder(SideId issuer, MatchOrder order, OrderTag tag)
@@ -29,7 +29,7 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in units)
         {
-            tally.Add(unit.Battery is not BatteryState battery ? OrderRejection.HasNoBattery : order.Kind switch
+            tally.Add(order.Kind == MatchOrderKind.GoOn && unit is { Battery: null, Air: AirState air } ? GoOn(unit, air) : unit.Battery is not BatteryState battery ? OrderRejection.HasNoBattery : order.Kind switch
             {
                 MatchOrderKind.SetAutoCharge => SetAutoCharge(unit, battery, order.Value != 0),
                 MatchOrderKind.GoOn => GoOn(unit, battery),

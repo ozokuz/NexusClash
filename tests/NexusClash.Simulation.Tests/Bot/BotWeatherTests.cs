@@ -1,7 +1,11 @@
 using System.Linq;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -27,5 +31,29 @@ public sealed class BotWeatherTests
         Assert.Equal(0, stage.Match.CountSheltered(SideId.Cyan));
 
         int Count() => stage.Match.Units.Count(unit => unit.Side == SideId.Cyan) + stage.Match.CountSheltered(SideId.Cyan);
+    }
+
+    [Fact]
+    public void ABotHasItsPowerOffForAsLongAsAFlareLasts()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
+            .WithFactions(TestFactions.Clankers, ShippedElarans.Id).AtTier(SideId.Cyan, LongTiers.Settlement)
+            .WithBuilding(SideId.Cyan, TestPower.Generator).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+        EntityId generator = match.Buildings.Single(building => building.Definition == TestPower.Generator).Id;
+        FactoryRecipeRecord recipe = match.Definitions.RecipesOf(TestPower.Generator).First(recipe => recipe.MainGood == new DefinitionId("sulphur"));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.SwitchRecipe(SideId.Cyan, generator, recipe.Id));
+        match.StageGoods(generator, StoreRole.InTray, recipe.Inputs.Times(20));
+        stage.RunFor(5f);
+        Assert.False(IsOff());
+
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 20f);
+        stage.RunFor(5f);
+        Assert.True(IsOff());
+        stage.RunFor(20f);
+        Assert.False(IsOff());
+        Assert.False(match.GetBuilding(generator).IsDamaged);
+
+        bool IsOff() => Observer.Observe(match, Viewer.Of(SideId.Cyan)).SideOf(SideId.Cyan)!.Power!.IsSwitchedOff;
     }
 }

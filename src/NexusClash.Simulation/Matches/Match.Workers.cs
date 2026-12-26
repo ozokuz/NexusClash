@@ -207,6 +207,7 @@ public sealed partial class Match
         DropWheelJob(unit.Id);
         DropRobotErrand(unit);
         StopCharging(unit);
+        StopGettingAir(unit);
         LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;

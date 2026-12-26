@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 [ext_resource type="PackedScene" path="res://Game/World/Storm/storm_weather.tscn" id="storm"]
 [ext_resource type="PackedScene" path="res://Game/World/Cover/lee_overlay.tscn" id="lee"]
+[ext_resource type="PackedScene" path="res://Game/World/Cover/air_overlay.tscn" id="air"]
 [ext_resource type="PackedScene" path="res://Game/World/Growth/tree_stumps.tscn" id="stumps"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer", "_shockWeather", "_stormWeather")]
@@ -125,6 +126,12 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="LeeOverlay" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placement", "_playerInput") instance=ExtResource("lee")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+_placement = NodePath("../BuildingPlacementController")
+_playerInput = NodePath("../HumanPlayerInput")
+
+[node name="AirOverlay" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placement", "_playerInput") instance=ExtResource("air")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 _placement = NodePath("../BuildingPlacementController")
