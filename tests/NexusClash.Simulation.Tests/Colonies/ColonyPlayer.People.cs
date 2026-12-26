@@ -244,6 +244,19 @@ internal sealed partial class ColonyPlayer
             }
         }
 
+        // So does a Cart Yard that found its place at another Depot, for the Carts that are ordered there.
+        foreach (BuildingState yard in Standing("cart_yard").Where(building => _match.Stores!.CircleOf(building.Id)?.Depot.Building != Hq.Id && _match.Fleet!.YardOf(building.Id) is { Wanted: > 0 }))
+        {
+            foreach (GoodAmount price in _match.Mode.Carts!.Price.Where(price => Stock(price.Good) > 0 && _match.Stores!.HeldIn(_match.Stores.At(yard.Id)!.InTray!)[price.Good] < price.Amount
+                && free.Count(unit => _match.Stores!.AskOf(unit.Id) is { } ask && ask.To == yard.Id && ask.Good == price.Good) < 2))
+            {
+                if (Take(yard.Position) is UnitState porter)
+                {
+                    Order(MatchOrder.Carry(side, [porter.Id], yard.Id, Hq.Id, price.Good), porter);
+                }
+            }
+        }
+
         // It mends with whatever there is most of that mends.
         DefinitionId mends = _match.Mode.Supply!.MendGoods.MaxBy(Stock);
         foreach (BuildingState broken in Standing().Where(building => building.Conditions.IsBroken && Stock(mends) > 0 && !free.Any(unit => _match.Stores!.AskOf(unit.Id)?.To == building.Id)))

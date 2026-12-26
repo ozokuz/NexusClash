@@ -426,7 +426,8 @@ internal sealed partial class ColonyPlayer
                 yield return (Hq.Id, circle.Key, good);
             }
 
-            foreach (DefinitionId good in comes.Where(good => !used.Contains(good) || _atHome.Contains(good)))
+            // What is used up where it is dug stays there once the HQ has some of it.
+            foreach (DefinitionId good in comes.Where(good => !used.Contains(good) || (_atHome.Contains(good) && Stock(good) < 40)))
             {
                 yield return (circle.Key, Hq.Id, good);
             }
