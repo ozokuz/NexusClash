@@ -54,7 +54,7 @@ public sealed partial class GladeDefinition : Resource
     {
         Id = new DefinitionId(Id),
         Danger = Danger,
-        Sign = new DefinitionId(Sign?.Id ?? throw new InvalidOperationException($"Glade \"{Id}\" has no Sign.")),
+        Sign = Sign?.ToRecord() ?? throw new InvalidOperationException($"Glade \"{Id}\" has no Sign."),
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
         Choices = [.. Array.ConvertAll(Choices, choice => choice.ToRecord())],

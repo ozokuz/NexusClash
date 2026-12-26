@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Glades;
 
@@ -15,4 +16,7 @@ public sealed partial class GladeSignDefinition : Resource
 
     /// <summary>What rises over the middle of the Glade for those who know the sign; null for nothing to see.</summary>
     [Export] public PackedScene? Look { get; set; }
+
+    /// <summary>All that the match needs of it: it tells Signs apart, and the texts and the look are the player's.</summary>
+    public DefinitionId ToRecord() => new(Id);
 }
