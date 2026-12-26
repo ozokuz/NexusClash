@@ -72,8 +72,8 @@ public sealed partial class Match
         {
             rejection = _event is not { Contest: ITakesDeliveries contest } || _event.Id != order.Target ? OrderRejection.EventNotOpen
                 : order.Definition is not DefinitionId good || !contest.Wants(good) ? OrderRejection.NotWantedThere
-                : contest.RoomFor(issuer, good) == 0 ? OrderRejection.EventHasEnough
-                : Goods.Available(issuer, GoodsContext.SideWide, good) == 0 && !units.Exists(unit => DeliveryOf(unit.Id)?.Good == good) ? OrderRejection.NotEnoughGoods
+                : contest.RoomFor(this, issuer, good) < contest.LeastPerTrip ? OrderRejection.EventHasEnough
+                : Goods.Available(issuer, GoodsContext.SideWide, good) < contest.LeastPerTrip && !units.Exists(unit => DeliveryOf(unit.Id)?.Good == good) ? OrderRejection.NotEnoughGoods
                 : OrderRejection.None;
         }
 
@@ -143,7 +143,7 @@ public sealed partial class Match
             return;
         }
 
-        if (_event?.Contest is not ITakesDeliveries contest || contest.RoomFor(unit.Side, errand.Good) == 0 || GroundOfEventFor(unit.Side, unit.Position) is not ReservedPlace ground)
+        if (_event?.Contest is not ITakesDeliveries contest || contest.RoomFor(this, unit.Side, errand.Good) < contest.LeastPerTrip || GroundOfEventFor(unit.Side, unit.Position) is not ReservedPlace ground)
         {
             FinishDelivery(unit);
             return;
@@ -156,7 +156,7 @@ public sealed partial class Match
                 return;
             }
 
-            int taken = SimMath.Min(errand.Load, contest.RoomFor(unit.Side, errand.Good));
+            int taken = SimMath.Min(errand.Load, contest.RoomFor(this, unit.Side, errand.Good));
             contest.Take(unit.Side, errand.Good, taken);
             SetDelivery(errand with { Load = 0 });
             Refund(errand with { Load = errand.Load - taken });
@@ -180,8 +180,8 @@ public sealed partial class Match
             return;
         }
 
-        int load = SimMath.Min(SimMath.Min(contest.PerTrip, contest.RoomFor(unit.Side, errand.Good)), Goods.Available(unit.Side, GoodsContext.SideWide, errand.Good));
-        if (load == 0 || !Goods.TryCharge(unit.Side, GoodsContext.SideWide, errand.Good, load))
+        int load = SimMath.Min(SimMath.Min(contest.PerTrip, contest.RoomFor(this, unit.Side, errand.Good)), Goods.Available(unit.Side, GoodsContext.SideWide, errand.Good));
+        if (load < contest.LeastPerTrip || !Goods.TryCharge(unit.Side, GoodsContext.SideWide, errand.Good, load))
         {
             FinishDelivery(unit);
             return;

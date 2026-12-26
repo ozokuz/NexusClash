@@ -46,10 +46,16 @@ internal interface ITakesDeliveries
     /// <summary>The most a Worker carries each time.</summary>
     int PerTrip { get; }
 
+    /// <summary>The least it takes at once: a Worker doesn't set out with less.</summary>
+    int LeastPerTrip => 1;
+
+    /// <summary>True when rivals may not see what a Worker brings.</summary>
+    bool HidesLoads => false;
+
     bool Wants(DefinitionId good);
 
     /// <summary>How many more of <paramref name="good"/> it takes from <paramref name="side"/>.</summary>
-    int RoomFor(SideId side, DefinitionId good);
+    int RoomFor(IEventHost host, SideId side, DefinitionId good);
 
     /// <summary>Takes <paramref name="amount"/>, which is no more than <see cref="RoomFor"/>.</summary>
     void Take(SideId side, DefinitionId good, int amount);
@@ -101,6 +107,9 @@ internal readonly record struct FinalBid(SideId Side, Credits Price, bool Counts
 /// <param name="Standings">Everybody who took part, best first.</param>
 internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
 {
+    /// <summary>True when somebody took it on and failed: then what happens without an answer happens too.</summary>
+    public bool IsFailed { get; init; }
+
     /// <summary>The Goods it was about.</summary>
     public IReadOnlyList<DefinitionId> Goods { get; init; } = [];
 

@@ -26,6 +26,7 @@ internal static partial class MapEventStaging
         ["auditor"] = PlayAuditor,
         ["locked_crate"] = PlayLockedCrate,
         ["surveyor"] = PlaySurveyor,
+        ["tender"] = PlayTender,
     };
 
     private static Vector3 PlayAuditor(MatchController match, SideId[] sides)
@@ -60,6 +61,24 @@ internal static partial class MapEventStaging
         SendTo(match, sides[1], 0, places[0], 1);
         PlayUntilContest(match, contest => ((PlantStakesView)contest).Stakes[1].IsPlanted);
         return places[1];
+    }
+
+    private static Vector3 PlayTender(MatchController match, SideId[] sides)
+    {
+        Vector3 place = PlacesOf(match)[0];
+        match.RunTicks(5 * TickRate.TicksPerSecond);
+        EntityId id = match.LastView!.Events!.Current!.Id;
+        match.Submit(MatchOrder.BidAtEvent(sides[1], id, Credits.Of(1900)));
+        match.Submit(MatchOrder.BidAtEvent(sides[0], id, Credits.Of(1650)));
+        PlayUntilContest(match, contest => ((LowestOfferView)contest).IsDelivering);
+        foreach (GoodAmount want in new[] { new GoodAmount(new DefinitionId("rations"), 20), new GoodAmount(new DefinitionId("clothes"), 10) })
+        {
+            MatchStaging.SetGoods(match, sides[0], [new GoodAmount(new DefinitionId("rations"), 30), new GoodAmount(new DefinitionId("clothes"), 10)]);
+            match.Submit(MatchOrder.DeliverToEvent(sides[0], WorkersAt(match, sides[0], place, 2), id, want.Good));
+        }
+
+        match.RunTicks(45 * TickRate.TicksPerSecond);
+        return place;
     }
 
     private static ContestView Contest(MatchController match) => match.LastView!.Events!.Current!.Contest!;

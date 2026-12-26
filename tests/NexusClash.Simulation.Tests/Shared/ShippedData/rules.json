@@ -2470,6 +2470,39 @@
             "RoughWorth": 500,
             "RoughWorkers": 1,
             "RoughCost": 400
+          },
+          {
+            "Id": "tender",
+            "Kind": "Goods",
+            "RumourSeconds": 45,
+            "StaySeconds": 335,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "LowestOffer",
+              "Wants": [{ "Good": "rations", "Amount": 20 }, { "Good": "clothes", "Amount": 10 }, { "Good": "instruments", "Amount": 5 }],
+              "MostPerMille": 1500,
+              "StepPerMille": 30,
+              "OfferSeconds": 60,
+              "LateSeconds": 10,
+              "MostLateSeconds": 30,
+              "DeliverSeconds": 240,
+              "PerTrip": 5
+            },
+            "Rewards": [{ "$type": "PayTender", "FinePerMille": 500 }],
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "tender_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 1600,
+            "RoughWorkers": 3,
+            "RoughCost": 1400
           }
         ]
       },

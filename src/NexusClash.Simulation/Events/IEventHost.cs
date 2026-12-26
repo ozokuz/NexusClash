@@ -45,6 +45,9 @@ internal interface IEventHost
     /// <summary>Puts <paramref name="amount"/> into the Stockpile of <paramref name="side"/>. What it has no room for is sold at once, as always.</summary>
     void GiveGoods(SideId side, DefinitionId good, int amount);
 
+    /// <summary>Puts <paramref name="amount"/> that <paramref name="side"/> brought back into its Stockpile.</summary>
+    void GiveBack(SideId side, DefinitionId good, int amount);
+
     /// <summary>Where <paramref name="side"/> lives: its first HQ, or another when that is gone. Null without one.</summary>
     Vector3? HomeOf(SideId side);
 

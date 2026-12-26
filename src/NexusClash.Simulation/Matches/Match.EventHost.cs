@@ -67,6 +67,8 @@ public sealed partial class Match : IEventHost
         NoteGain(side, goods: amount);
     }
 
+    void IEventHost.GiveBack(SideId side, DefinitionId good, int amount) => Goods.Deposit(side, GoodsContext.SideWide, good, amount);
+
     void IEventHost.Pay(SideId side, Credits credits)
     {
         BooksOf(side)!.Receive(credits);

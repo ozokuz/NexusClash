@@ -86,7 +86,7 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
 
     public bool Wants(DefinitionId good) => Of(good) != null;
 
-    public int RoomFor(SideId side, DefinitionId good) => Of(good) is Hold hold ? rules.Room - hold.Count : 0;
+    public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Of(good) is Hold hold ? rules.Room - hold.Count : 0;
 
     public void Take(SideId side, DefinitionId good, int amount)
     {
