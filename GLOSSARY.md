@@ -1451,6 +1451,22 @@ _Avoid_: Garrison, station, guard duty
 All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Then they go back to the work they had.
 _Avoid_: Militia, draft, **Muster** (that is what a Hero does to a few)
 
+**Ear**:
+Somebody in a rival's building who tells a **Side** what lies, is made and is studied there, for as long as it pays. Whoever has the building searched finds the ear, and decides from then on what it hears.
+_Avoid_: Spy, agent, bug
+
+**Port**:
+A **Market Post** that its **Side** has opened for all, once it knows Free Port. Any two others can trade there, one piece in ten stays, and nobody does harm in its circle.
+_Avoid_: Harbour, neutral zone, market
+
+**Law**:
+What all **Sides** have voted for at an Assembly Table. It holds for everybody until the next **Storm**. Nobody is kept from breaking it, but everybody hears who did, and trusts them less.
+_Avoid_: Rule, decree, treaty
+
+**Colony**:
+A second **HQ** with a **Tier** and **Needs** of its own, once a **Side** knows Daughter Colony. What stands nearer to it than to the main HQ goes by its Tier, and one closed way of a **Fork** can be open there.
+_Avoid_: Outpost (that is a Tier), city, base
+
 **Hearsay**:
 What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. A **Paper** counts as one Side. Allies count, and what a Faction has for itself doesn't.
 _Avoid_: Spying, leak, tech stealing
