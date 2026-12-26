@@ -28,7 +28,7 @@ public sealed record NeedRecord(NeedKind Kind)
     public bool AddsUp { get; init; }
 }
 
-/// <summary>What a Unit may want. Sent over LAN: append only. A new kind needs its line in <c>Match.NeedOf</c> and its words in the game's NeedText.</summary>
+/// <summary>What a Unit may want. Sent over LAN: append only. A new kind needs its line in <c>Match.NeedOf</c> and its words in the Faction's data in the game.</summary>
 public enum NeedKind : byte
 {
     None = 0,

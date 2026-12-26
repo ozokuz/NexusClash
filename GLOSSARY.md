@@ -937,7 +937,16 @@ _Avoid_: Amenity, entertainment, happiness Good
 
 **Habit**:
 A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
-_Avoid_: Addiction, need (that is a **Meal** or a bed)
+_Avoid_: Addiction, need
+
+**Need**:
+What the **Units** of a **Faction** can't do without in Long Combined: **Meals** and beds for living people; charge, a dry place and **Maintenance Kits** for Robots. A Need that is missing costs **Morale**, and a **Tier** may ask for it.
+_Avoid_: Demand (that is what a Market has), want, requirement
+
+**Maintenance Kit**:
+A **Good** that is used up on a Robot at a **Charging Station**, from **Settlement** on. One lasts about a **Weather cycle**. A Robot without one makes its **Side** Worn.
+_Avoid_: Repair kit, spare parts, Upkeep
+
 
 **Morale**:
 How the people of a **Side** feel, as one of four steps. Those of living people are Proud, Steady, Grumbling and **Walkout**; a **Faction** may have its own names, causes and effects. The game shows the word of the step and what moves it, never a number. "Mood" means the same in code and running text.
@@ -946,6 +955,10 @@ _Avoid_: Happiness, loyalty, satisfaction
 **Walkout**:
 The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
 _Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
+
+**Seized**:
+The lowest step of **Morale** of the **Clankers**, below Tuned, Fair and Worn. One in five Robots stops where it is, also on a road, and takes no **Orders**. They go on by themselves once their **Side** is off that step.
+_Avoid_: **Flat** (that is an empty **Battery**), broken, on strike
 
 **Commons**:
 A building of Long Combined with a shelf for up to five kinds of **Comfort**, for everybody who lives near it. Every rival who sees it can read the shelf, unless its door is locked.
