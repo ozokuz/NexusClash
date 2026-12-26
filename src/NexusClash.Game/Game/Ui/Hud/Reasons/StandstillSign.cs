@@ -21,6 +21,7 @@ public sealed partial class StandstillSign : Button
     [Export] private Texture2D _paused = null!;
 
     private ReasonStep? _shown;
+    private StandstillWeight? _shownWeight;
 
     public event Action<EntityId>? Picked;
 
@@ -36,7 +37,12 @@ public sealed partial class StandstillSign : Button
     {
         Standstill why = building.Detail!.Standstill!;
         (Building, Ground) = (building.Id, ground);
-        ThemeTypeVariation = why.Weight == StandstillWeight.Stuck ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        if (_shownWeight != why.Weight)
+        {
+            _shownWeight = why.Weight;
+            ThemeTypeVariation = why.Weight == StandstillWeight.Stuck ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        }
+
         if (_shown == why.Steps[0])
         {
             return;

@@ -16,6 +16,10 @@ public sealed partial class MatchController
     /// <summary>How far a Resource station reaches for Deposits.</summary>
     public float ResourceStationDepositRange => Config.ResourceStationDepositRange;
 
+    // Made once: every use of a plain string as a name makes a new one in the engine.
+    private static readonly StringName _group = GroupName;
+    private static readonly StringName _systems = "MatchSystems";
+
     /// <summary>
     /// Resolves the MatchController for <paramref name="context"/> via the match_controller group,
     /// preferring the controller sharing an enclosing match root when multiple matches exist.
@@ -30,7 +34,7 @@ public sealed partial class MatchController
             return null;
         }
 
-        Godot.Collections.Array<Node> controllers = tree.GetNodesInGroup(GroupName);
+        Godot.Collections.Array<Node> controllers = tree.GetNodesInGroup(_group);
         MatchController? fallback = null;
         for (int i = 0; i < controllers.Count; i++)
         {
@@ -59,7 +63,7 @@ public sealed partial class MatchController
         }
 
         Node? scope = candidate.GetParent();
-        if (scope != null && scope.Name == "MatchSystems")
+        if (scope != null && scope.Name == _systems)
         {
             scope = scope.GetParent();
         }
