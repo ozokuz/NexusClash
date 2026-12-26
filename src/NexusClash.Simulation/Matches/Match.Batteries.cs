@@ -43,7 +43,7 @@ public sealed partial class Match
 
         bool pulls = PullsNow(unit);
         bool moves = pulls || unit.Mover.IsMoving;
-        if (!moves && !unit.IsWorking && !HasCurrentOrder(unit))
+        if (!moves && (WaitsForRoom(unit) || (!unit.IsWorking && !HasCurrentOrder(unit))))
         {
             return battery.IdleDrain;
         }

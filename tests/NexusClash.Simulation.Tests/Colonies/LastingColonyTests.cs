@@ -6,65 +6,111 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Colonies;
 
+/// <summary>
+/// Colonies that work for an hour of match time without a player (<see cref="RunningColony"/>): nothing leaks and nothing locks. Goods are
+/// counted after every tick, and what is made in the last ten minutes is held against what was made in the first ones.
+/// </summary>
+[Trait("Category", "Soak")]
 public sealed class LastingColonyTests(ITestOutputHelper output)
 {
+    private const int Minutes = 60;
+    private const int WindowMinutes = 10;
+
+    /// <summary>For how long somebody may carry one load, and a Cart stand on the road.</summary>
+    private const int LongestTicks = 4 * 60 * TickRate.TicksPerSecond;
+
     [Theory]
-    [Trait("Category", "Soak")]
-    [InlineData("forest_world", false)]
-    [InlineData("mineral_planet", false)]
-    [InlineData("forest_world", true)]
-    [InlineData("mineral_planet", true)]
-    public void Try(string world, bool town)
+    [InlineData("forest_world")]
+    [InlineData("mineral_planet")]
+    public void ASmallColonyGoesOnForAnHour(string world) =>
+        Watch(RunningColony.Small(new DefinitionId(world)).Build(), RunningColony.MadeIn(new DefinitionId(world), isTown: false));
+
+    [Theory]
+    [InlineData("forest_world")]
+    [InlineData("mineral_planet")]
+    public void ATownWithPowerAndRailBedGoesOnForAnHour(string world) =>
+        Watch(RunningColony.Town(new DefinitionId(world)).Build(), RunningColony.MadeIn(new DefinitionId(world), isTown: true));
+
+    [Theory]
+    [InlineData("forest_world")]
+    [InlineData("mineral_planet")]
+    public void AColonyUnderRaidsGoesOnForAnHour(string world)
     {
-        DefinitionId id = new(world);
-        StagedMatch staged = (town ? RunningColony.Town(id) : RunningColony.Small(id)).Build();
-        Match match = staged.Match;
-        LocalStores stores = match.Stores!;
-        long[] before = new long[stores.Goods.Count];
-        Dictionary<EntityId, string> was = []; HashSet<EntityId> flat = [];
-        for (int m = 0; m < 60; m++)
+        StagedMatch colony = RunningColony.Raided(new DefinitionId(world)).Build();
+        int robberies = 0;
+        int lost = 0;
+        (int roads, int fewestRoads) = (Roads(), int.MaxValue);
+        (int carts, int fewestCarts) = (colony.Match.Fleet!.Carts.Count, int.MaxValue);
+
+        Watch(colony, RunningColony.MadeIn(new DefinitionId(world), isTown: false), result =>
         {
-            staged.RunFor(60f, _ =>
+            robberies += result.Events.OfType<RobberyStarted>().Count();
+            lost += result.Events.OfType<EntityDestroyed>().Count();
+            fewestCarts = Math.Min(fewestCarts, colony.Match.Fleet.Carts.Count);
+            fewestRoads = colony.Match.Tick % TickRate.TicksPerSecond == 0 ? Math.Min(fewestRoads, Roads()) : fewestRoads;
+        });
+
+        output.WriteLine($"{robberies} robberies, {lost} Units and buildings lost, {fewestCarts} of {carts} Carts and {fewestRoads} of {roads} cells of road at the worst.");
+        Assert.True(robberies > 0 && lost > 0 && fewestCarts < carts && fewestRoads < roads, "The raids did no harm.");
+
+        int Roads() => colony.Match.Roads!.Codes.ToArray().Count(code => code != 0);
+    }
+
+    private void Watch(StagedMatch colony, DefinitionId[] goods, Action<TickResult>? onTick = null)
+    {
+        Match match = colony.Match;
+        LocalStores stores = match.Stores!;
+        int[] kinds = [.. goods.Select(stores.IndexOf)];
+        Dictionary<EntityId, (Haul Haul, long Since)> loads = [];
+        long[] made = [.. kinds.Select(Made)];
+        long[] first = [];
+        for (int minute = WindowMinutes; minute <= Minutes; minute += WindowMinutes)
+        {
+            colony.RunFor(WindowMinutes * 60f, result =>
             {
                 Assert.Null(match.FindGoodsError());
-                foreach (var u in match.Units)
+                onTick?.Invoke(result);
+                if (match.Tick % TickRate.TicksPerSecond == 0)
                 {
-                    if (u.Battery is not { } bat) continue;
-                    bool isFlat = bat.IsFlat;
-                    if (isFlat && flat.Add(u.Id))
-                        output.WriteLine($"!! {match.Tick / 30} flat {u.Side} {u.Definition}{u.Id} at {u.Position} was {was.GetValueOrDefault(u.Id)}");
-                    else if (!isFlat) { if (flat.Remove(u.Id)) output.WriteLine($"!! {match.Tick / 30} up again {u.Id}"); }
-                    if (!isFlat && bat.PerMille < 250) 
-                    {
-                        string now = $"{bat.Phase} {bat.Trouble} st{bat.Station} pull {match.IsPuller(u.Id)} haul {match.IsHauler(u.Id)} {u.Gathering?.Phase} {u.Gathering?.Station} cargo {u.Gathering?.HasCargo} moving {u.Mover.IsMoving}";
-                        string old = was.GetValueOrDefault(u.Id) ?? "";
-                        if (!old.EndsWith(now)) was[u.Id] = (old.Length > 1200 ? old[^1000..] : old) + $"\n        {match.Tick / 30} {bat.PerMille} ({u.Position.X:0},{u.Position.Z:0}) " + now;
-                    }
-                    else if (!isFlat) was.Remove(u.Id);
+                    LookForStuck();
                 }
             });
-            if (m % 5 != 4) continue;
-            List<string> made = [];
-            for (int g = 0; g < before.Length; g++)
-            {
-                long now = stores.Ledger[GoodsFlow.Deposited, g];
-                if (now != before[g]) made.Add($"{stores.Goods[g]} {now - before[g]}");
-                before[g] = now;
-            }
-            output.WriteLine($"== {m + 1} made {string.Join(", ", made)}");
-            foreach (var b in match.Buildings.Where(b => match.WhyStopped(b) != null))
-                output.WriteLine($"   {b.Side} {b.Definition}{b.Id}: {string.Join(" < ", match.WhyStopped(b)!.Steps.Select(s => $"{s.Kind} {(match.TryGetBuilding(s.At, out var at) ? at.Definition : default)} {s.Good} {s.Amount}"))}");
-            foreach (var b in match.Buildings.Where(b => stores.At(b.Id)?.Depot != null))
-                output.WriteLine($"   {b.Side} {b.Definition}: {stores.HeldIn(stores.At(b.Id)!.Depot!)}");
-            foreach (var c in match.Fleet!.Carts.Where(c => c.IsBroken))
-                output.WriteLine($"   broken {c.Side} {c.Id} left {c.RepairLeft} puller {c.Puller} harn {c.IsHarnessed} at {c.Position} yard {match.YardToMendAt(c)?.Id} idle {string.Join(",", match.Units.Where(u => u.Side == c.Side && u.Gathering != null && match.IsUnitIdle(u.Id)).Select(u => $"{u.Id} {u.CanWork} {u.Battery?.PerMille} haul {match.IsHauler(u.Id)}"))}");
-            foreach (var b in match.Buildings.Where(b => b.Definition.Value == "cart_yard"))
-                output.WriteLine($"   yard {b.Side} in {(stores.At(b.Id)?.InTray is { } tray ? stores.HeldIn(tray) : null)}");
-            output.WriteLine("   carts " + string.Join(", ", match.Fleet!.Carts.GroupBy(c => (c.Side, c.Activity)).Select(g => $"{g.Count()} {g.Key}")) + " flat " + match.Units.Count(u => u.IsFlat));
+
+            long[] window = [.. kinds.Select((kind, i) => Made(kind) - made[i])];
+            made = [.. kinds.Select(Made)];
+            output.WriteLine($"Minute {minute}: {string.Join(", ", goods.Zip(window, (good, amount) => $"{amount} {good}"))}. {State()}");
+            first = first.Length == 0 ? window : first;
+            Assert.All(goods.Select((good, i) => (good, i)), each => Assert.True(window[each.i] * 2 >= first[each.i], $"Of {first[each.i]} {each.good} in the first {WindowMinutes} minutes only {window[each.i]} are left by minute {minute}. {State()}"));
         }
+
+        Assert.True(match.Units.Count(unit => unit.IsFlat && unit.Side == SideId.Cyan) == 0, State());
+        Assert.All(match.Units.Concat(match.UnitsInside), unit => Assert.Equal(0, unit.TicksToRest));
+        Assert.True(match.Piles.Count < 10, State());
+
+        long Made(int kind) => stores.Ledger[GoodsFlow.Deposited, kind];
+
+        void LookForStuck()
+        {
+            foreach (CartState cart in match.Fleet!.Carts)
+            {
+                Assert.True(cart.Waited < LongestTicks, $"A Cart stands at {cart.Position} on its way. {State()}");
+            }
+
+            // A Cart may have to wait for room for as long as nobody uses what it brings.
+            Dictionary<EntityId, (Haul Haul, long Since)> before = loads;
+            loads = stores.Hauls.Where(haul => match.Fleet.Find(haul.Carrier) == null).ToDictionary(
+                haul => haul.Carrier, haul => before.TryGetValue(haul.Carrier, out (Haul Haul, long Since) load) && load.Haul == haul ? load : (haul, match.Tick));
+            Assert.All(loads.Values, load => Assert.True(match.Tick - load.Since < LongestTicks, $"{load.Haul} takes for ever. {State()}"));
+        }
+
+        string State() => $"{match.Units.Count(unit => unit.IsFlat)} flat, {match.Units.Concat(match.UnitsInside).Count(unit => unit.TicksToRest > 0)} tired, {match.Piles.Count} crates, {stores.Hauls.Count} loads, Carts "
+            + $"{string.Join(", ", match.Fleet!.Carts.CountBy(cart => cart.Activity).Select(each => $"{each.Value} {each.Key}"))}. Stands still: "
+            + string.Join("; ", match.Buildings.Select(building => (building, Why: match.WhyStopped(building))).Where(each => each.Why != null)
+                .Select(each => $"{each.building.Side} {each.building.Definition} {string.Join(" < ", each.Why!.Steps.Select(step => $"{step.Kind} {step.Good}"))}"));
     }
 }

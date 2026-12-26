@@ -15,6 +15,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>How near its Station a Worker waits for room for its load, in metres: near enough that it may step out of the way of others.</summary>
+    private const float WaitingReach = 3f;
+
     private OrderOutcome SubmitCarry(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out System.Collections.Generic.List<UnitState> units);
@@ -397,6 +400,10 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True for a Worker that holds a full load and stands beside its Station, as no place has room for it.</summary>
+    private bool WaitsForRoom(UnitState unit) => _stores != null && !(unit.Mover.IsMoving && !unit.Mover.IsSteppingAside)
+        && unit.Gathering is { HasCargo: true, Phase: GatheringPhase.MovingToStation } && _stores.HaulOf(unit.Id) == null;
+
     /// <summary>
     /// Looks once per repath time for the nearest place with room for its cargo, or else its own Station, and reserves it. A one-time delivery
     /// goes only where it was sent. With no room anywhere, one with a Station waits there and any other is done, still holding what it has.
@@ -429,7 +436,8 @@ public sealed partial class Match
         }
 
         job.Phase = GatheringPhase.MovingToStation;
-        if (!worker.Mover.IsMoving && TryPlanWalkTo(worker, _buildingsById[job.Station], out Vector3 beside, out Vector3[]? way))
+        BuildingState station = _buildingsById[job.Station];
+        if (!worker.Mover.IsMoving && DistanceToEdge(station, worker.Position) > WaitingReach && TryPlanWalkTo(worker, station, out Vector3 beside, out Vector3[]? way))
         {
             WalkPlanned(worker, beside, way);
         }

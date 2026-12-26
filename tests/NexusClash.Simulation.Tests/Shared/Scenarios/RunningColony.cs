@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 /// Colonies that work for an hour without a player (#177), on flat ground so that every building has its place. A street of workshops goes by the
 /// HQ, a Depot with Stations and a Depot with Stations stand on either side of it, and Carts on lines bring what is gathered to the workshops.
 /// </summary>
-internal static class RunningColony
+internal static partial class RunningColony
 {
     public static readonly DefinitionId Clankers = new("clankers");
     public static readonly DefinitionId Elarans = new("elarans");
@@ -58,7 +58,7 @@ internal static class RunningColony
 
     private static EntityId AddHq(Match match, SideId side) => match.AddBuilding(side, match.FactionOf(side).Hq, new Vector3(side == SideId.Cyan ? -52f : 52f, 0f, 0f));
 
-    private static void Settle(Match match, SideId side, DefinitionId world, bool isTown)
+    private static void Settle(Match match, SideId side, DefinitionId world, bool isTown, bool isRaided = false)
     {
         Trade trade = TradeOf(world);
         Ground ground = new(match, side, match.GetBuilding(AddHq(match, side)).Position);
@@ -75,6 +75,7 @@ internal static class RunningColony
             ("toolmaker", null),
             ("brickworks", "brickworks_slag_" + trade.Fuel),
             .. isTown ? (ReadOnlySpan<(string, string?)>)[("parts_workshop", null), ("glassworks", "glassworks_" + trade.Fuel), ("cart_yard", null)] : [],
+            .. isRaided ? (ReadOnlySpan<(string, string?)>)[("cart_yard", null)] : [],
         ];
         Vector2[] plots = [new(7f, 0f), new(-7f, 0f), new(7f, 7f), new(0f, 7f), new(-7f, 7f), new(0f, -7f), new(7f, -7f), new(-7f, -7f)];
         for (int i = 0; i < shops.Length; i++)
@@ -97,9 +98,9 @@ internal static class RunningColony
         }
 
         // Whoever saws has to burn the Sawdust.
-        foreach (float x in trade.HasSawdust ? (ReadOnlySpan<float>)[3.5f, -3.5f] : [])
+        if (trade.HasSawdust)
         {
-            ground.AddGenerator("sawdust", x, -6f);
+            ground.AddGenerator("sawdust", 3.5f, -6f);
         }
 
         if (isTown && !isLiving)
@@ -110,7 +111,7 @@ internal static class RunningColony
         ground.Gather(near, -Out, trade.Near);
         ground.Gather(far, Out, trade.Far);
         ground.LayRoads(isTown);
-        if (isTown)
+        if (isTown || isRaided)
         {
             ScenarioStaging.SpawnNear(match, side, new DefinitionId(isLiving ? "guard" : "combat_robot"), 4, ground.At(12.5f, -10f), 0f, loaded: true);
         }
@@ -229,7 +230,8 @@ internal static class RunningColony
     }
 
     /// <summary>
-    /// Whoever lives there: every half minute they use up what was made and lies in an HQ, but for a small stock. It remembers nothing, so a match
+    /// Whoever lives there: every half minute they use up what was made and lies in an HQ, but for a small stock; they work long shifts for five minutes in fifteen, and turn the wheel of a
+    /// Generator whose fire went out, which burns no more Sawdust than there is. It remembers nothing, so a match
     /// restored from a Keyframe goes on with a new one.
     /// </summary>
     private sealed class Household : IOrderSource
@@ -241,6 +243,26 @@ internal static class RunningColony
             if (phase != MatchOrderPhase.BetweenTicks || match.Tick % (30 * TickRate.TicksPerSecond) != 0)
             {
                 return;
+            }
+
+            if (match.Tick % (15 * 60 * TickRate.TicksPerSecond) is var since && since is 0 or 5 * 60 * TickRate.TicksPerSecond)
+            {
+                foreach (BuildingState shop in match.Buildings.Where(building => building.Definition == new DefinitionId("toolmaker") || building.Definition == new DefinitionId("smelter")))
+                {
+                    sink.Submit(shop.Side, MatchOrder.SetLongShift(shop.Side, shop.Id, isLong: since == 0));
+                }
+            }
+
+            foreach (BuildingState generator in match.Buildings.Where(building => building.Power.IsCold && match.CountAtWheel(building, withComing: true) == 0))
+            {
+                List<EntityId> hands = [.. match.Units
+                    .Where(unit => unit.Side == generator.Side && unit.Builder != null && match.IsUnitIdle(unit.Id))
+                    .OrderBy(unit => match.IsHauler(unit.Id)).ThenBy(unit => Vector3.Distance(unit.Position, generator.Position))
+                    .Select(unit => unit.Id).Take(match.Mode.Power!.WheelWorkers)];
+                if (hands.Count == match.Mode.Power!.WheelWorkers)
+                {
+                    sink.Submit(generator.Side, MatchOrder.ForUnits(MatchOrderKind.StartGenerator, generator.Side, hands, generator.Id));
+                }
             }
 
             foreach (BuildingState hq in match.Buildings.Where(building => match.Definitions.GetBuilding(building.Definition).IsHq))
