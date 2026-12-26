@@ -245,7 +245,7 @@ public sealed partial class Match
             PayDividends();
             foreach (SideBooks books in _books)
             {
-                books.ShowPlayed();
+                books.ShowAtSettlement();
             }
         }
 

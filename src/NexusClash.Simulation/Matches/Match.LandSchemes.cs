@@ -144,8 +144,16 @@ public sealed partial class Match
         foreach ((CardInPlay card, Credits toll) in TollsOf(building, each).ToArray())
         {
             SideId sender = _schemeHits.Find(hit => hit.Id == card.Id)!.Sender;
-            PassCredits(payer, BooksOf(sender)!, new Credits(toll.Hundredths * pieces));
+            PassCreditsUnseen(payer, BooksOf(sender)!, new Credits(toll.Hundredths * pieces));
         }
+    }
+
+    /// <summary><see cref="PassCredits"/> for a Scheme whose sender nobody knows: a Worth that rises by what another falls would name it.</summary>
+    private void PassCreditsUnseen(SideBooks from, SideBooks to, Credits amount)
+    {
+        PassCredits(from, to, amount);
+        from.HoldUntilSettlement(amount);
+        to.HoldUntilSettlement(new Credits(-amount.Hundredths));
     }
 
     /// <summary>Has <paramref name="from"/> pay <paramref name="to"/> what a rule says, whether or not it has the Credits. Between partners it is noted as what they give each other, so that it lifts no Share price.</summary>

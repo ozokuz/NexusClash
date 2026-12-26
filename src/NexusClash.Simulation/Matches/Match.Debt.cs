@@ -100,9 +100,9 @@ public sealed partial class Match
             Credits interest = InterestOn(books.Debt);
 
             // Interest on what nobody may know of would tell of it.
-            if (books.HeldBack > default(Credits))
+            if (books.HeldBack != default)
             {
-                books.HoldBack(interest - InterestOn(books.DebtInPublic));
+                books.HoldInterest(interest - InterestOn(books.DebtInPublic));
             }
 
             books.Owe(interest);

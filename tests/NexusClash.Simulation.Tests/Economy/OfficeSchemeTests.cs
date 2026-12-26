@@ -41,7 +41,7 @@ public sealed class OfficeSchemeTests
 
     /// <summary>One used before the search comes is not there to be found, and then the sender pays.</summary>
     [Fact]
-    public void ASearchThatFindsNothingCostsItsSender()
+    public void ASearchThatFindsNothingCostsItsSenderWhichItsWorthDoesNotShowAtOnce()
     {
         Match match = TestLateSchemes.OnFlatGround();
         EntityId factory = TestSchemes.Factory(match, SideId.Lime, _spot);
@@ -50,12 +50,21 @@ public sealed class OfficeSchemeTests
         Assert.Equal(OrderRejection.None, TestSchemes.Play(match, SideId.Orange, TestSchemes.Stop, factory));
         Credits sender = TestLand.CreditsOf(match, SideId.Cyan);
         Credits victim = TestLand.CreditsOf(match, SideId.Orange);
+        TestLand.RunSeconds(match, 1);
+        SideWorthView?[] before = [.. WorthsSentTo(match)];
 
         TestLand.RunSeconds(match, TestSchemes.NoticeSeconds);
 
         Assert.Equal(sender - Credits.Of(TestLateSchemes.NoneCredits), TestLand.CreditsOf(match, SideId.Cyan));
         Assert.Equal(victim + Credits.Of(TestLateSchemes.NoneCredits), TestLand.CreditsOf(match, SideId.Orange));
         Assert.Contains(TestDeals.Seen(match, SideId.Lime).Market!.Ticker, news => news is PocketSearched { Found: null });
+        Assert.Equal(before, WorthsSentTo(match));
+        TestEconomy.RunToSettlement(match);
+        TestLand.RunSeconds(match, 1);
+        Assert.Equal(TestLand.CreditsOf(match, SideId.Cyan), WorthsSentTo(match).First()!.Worth);
+
+        static System.Collections.Generic.IEnumerable<SideWorthView?> WorthsSentTo(Match match) =>
+            new[] { SideId.Cyan, SideId.Orange }.Select(side => TestDeals.Seen(match, SideId.Lime).SideOf(side)!.Worth);
     }
 
     /// <summary>A Side may close its own window too, but not twice in a row, whoever does it: a Final Call would never end.</summary>

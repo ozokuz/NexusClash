@@ -400,7 +400,7 @@ The **Back Market** is a stall in a gap between two walls. Schemes are the only 
 
 - **Four at a time.** The stall shows four Schemes. Bought ones are replaced after a while. All Sides see the same four and can take them from under your nose.
 - **Two in your pocket.** You can hold two Schemes at most, and nobody sees which.
-- **The ticker talks.** "A Strike was sold." It never says to whom. What it cost stays in the buyer's Worth until the first settlement after it was used, so that Worth doesn't say it either.
+- **The ticker talks.** "A Strike was sold." It never says to whom. What it cost stays in the buyer's Worth until the first settlement after it was used, so that Worth doesn't say it either. The same goes for both ends of a toll, and of what an Inspector pays who finds nothing.
 - **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, or any rival where the Scheme hit nobody in particular, the sender is **exposed**: everybody reads the name, and the sender pays the finder what the Scheme had cost, on Debt if need be. The Scheme itself goes on. A Tell stays until the Scheme would have ended.
 - **No piling on.** A building or a Good that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
 

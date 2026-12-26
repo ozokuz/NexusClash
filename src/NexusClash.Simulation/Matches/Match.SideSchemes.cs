@@ -72,7 +72,7 @@ public sealed partial class Match
             SideId sender = _schemeHits.Find(hit => hit.Id == card.Id)!.Sender;
             if (!IsOutOfPlay(sender))
             {
-                PassCredits(BooksOf(sender)!, BooksOf(side)!, Credits.Of(rule.NoneCredits));
+                PassCreditsUnseen(BooksOf(sender)!, BooksOf(side)!, Credits.Of(rule.NoneCredits));
             }
 
             _ticker!.Add(new PocketSearched(card.StartsAt, side, null));

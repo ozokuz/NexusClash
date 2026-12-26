@@ -84,7 +84,7 @@ public sealed class LandSchemeTests
         Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Orange));
     }
 
-    /// <summary>Every load that passes is charged twice, whoever's it is, and the sender gets the other half. The Credits only change hands.</summary>
+    /// <summary>Every load that passes is charged twice, whoever's it is, and the sender gets the other half. The Credits only change hands, and its Worth doesn't tell at once.</summary>
     [Fact]
     public void AGateTakesTheFreightOfEveryLoadThatPassesOnceMoreForItsSender()
     {
@@ -109,6 +109,8 @@ public sealed class LandSchemeTests
         Credits toll = TestLand.CreditsOf(match, SideId.Cyan) - sender;
         Assert.Equal(0, toll.Hundredths % usual.Hundredths);
         Assert.True(payer - TestLand.CreditsOf(match, SideId.Orange) >= toll + toll);
+        TestLand.RunSeconds(match, 1);
+        Assert.Equal(Credits.Of(5000), TestDeals.Seen(match, SideId.Lime).SideOf(SideId.Cyan)!.Worth!.Worth);
 
         TestLand.RunSeconds(match, TestLateSchemes.Seconds);
         Assert.Equal(usual, match.FreightOf(far));
