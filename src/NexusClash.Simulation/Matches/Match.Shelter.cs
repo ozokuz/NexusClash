@@ -20,6 +20,9 @@ public sealed partial class Match
     /// <summary>How often the bell looks for places for those it found none for, in ticks.</summary>
     private const int ShelterLookTicks = 15;
 
+    /// <summary>How much longer than the straight line a way inside is taken to be.</summary>
+    private const float DetourFactor = 1.5f;
+
     /// <summary>How many people <paramref name="building"/> keeps safe in a Storm besides its crew; 0 where there is no Weather cycle.</summary>
     internal int ShelterPlacesOf(BuildingState building) =>
         _weather == null || building.Side == SideId.Neutral ? 0
@@ -151,11 +154,19 @@ public sealed partial class Match
                 EndMealTrip(unit, trip);
             }
 
-            // Whoever is on the way to a crew has a place there.
-            if (unit.Side == side && unit.IsAlive && unit.Crewing.IsNone && MindsStorm(unit))
+            // Whoever is on the way to a crew or to a bed has a place there.
+            if (unit.Side == side && unit.IsAlive && unit.Crewing.IsNone && !IsOnWayToBed(unit) && MindsStorm(unit))
             {
                 called.Add(unit);
             }
+        }
+
+        own.Staying.Clear();
+        // Nobody stays behind where that could cost them their place.
+        if (MoodStepOf(side) is { LastCallSeconds: > 0 } && SheltersFor(side).Sum(FreeShelterIn) >= called.Count)
+        {
+            own.Staying.AddRange(called.Where(unit => !IsUnitIdle(unit.Id)).Select(unit => unit.Id));
+            called.RemoveAll(unit => own.Staying.Contains(unit.Id));
         }
 
         SendInside(side, called, own);
@@ -213,7 +224,7 @@ public sealed partial class Match
             return false;
         }
 
-        RefugeState refuge = unit.Refuge ?? RememberWork(unit);
+        RefugeState refuge = unit.Refuge ?? unit.Hurt?.Work ?? RememberWork(unit);
         ClearOrders(unit);
         unit.Queue.Clear();
         refuge.Building = building.Id;
@@ -282,13 +293,14 @@ public sealed partial class Match
             List<UnitState> waiting = [];
             foreach (UnitState unit in _units)
             {
-                if (unit.Side == side && unit.IsAlive && MindsStorm(unit)
+                if (unit.Side == side && unit.IsAlive && !IsOnWayToBed(unit) && MindsStorm(unit)
                     && (unit.Refuge is { Building.IsNone: true } || (own.IsBellOn && (own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))))
                 {
                     waiting.Add(unit);
                 }
             }
 
+            waiting.AddRange(LastCalled(side, own).Where(unit => !waiting.Contains(unit)));
             if (waiting.Count > 0)
             {
                 SendInside(side, waiting, own);
@@ -296,15 +308,52 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The bell is off: everyone comes out and goes back to what they did. Where hurt people rest first (#184), they stay behind here.</summary>
+    /// <summary>Those of <paramref name="side"/> who went on with their work after the bell and have to go now to be inside before the Storm. They stay no longer.</summary>
+    private List<UnitState> LastCalled(SideId side, SideWeather own)
+    {
+        List<UnitState> called = [];
+        if (own.Staying.Count == 0)
+        {
+            return called;
+        }
+
+        int spare = MoodStepOf(side)?.LastCallSeconds ?? 0;
+        List<BuildingState> shelters = [.. SheltersFor(side).Where(building => FreeShelterIn(building) > 0)];
+        for (int i = own.Staying.Count - 1; i >= 0; i--)
+        {
+            if (!_unitsById.TryGetValue(own.Staying[i], out UnitState? unit) || !unit.Crewing.IsNone || unit.Refuge != null)
+            {
+                own.Staying.RemoveAt(i);
+                continue;
+            }
+
+            float distance = shelters.Count == 0 ? 0f : shelters.Min(building => DistanceToEdge(building, unit.Position));
+            if (SecondsToStorm <= spare + (DetourFactor * distance / Definitions.GetUnit(unit.Definition).Speed))
+            {
+                own.Staying.RemoveAt(i);
+                called.Add(unit);
+            }
+        }
+
+        return called;
+    }
+
+    /// <summary>The bell is off: everyone comes out and goes back to what they did. The hurt stay behind where there are beds for them.</summary>
     private void SoundAllClear(SideId side, SideWeather own)
     {
         own.IsBellOn = false;
         own.WithoutPlace.Clear();
+        own.Staying.Clear();
         foreach (UnitState unit in new List<UnitState>(_unitsInside))
         {
             if (unit.Side == side && unit.IsAlive && unit.Refuge != null)
             {
+                if (unit.Hurt is HurtState hurt && HasBedFor(unit, _buildingsById[unit.Inside]))
+                {
+                    (hurt.Work, hurt.Bed, unit.Refuge) = (unit.Refuge, unit.Inside, null);
+                    continue;
+                }
+
                 LeaveBuilding(unit, _buildingsById[unit.Inside]);
             }
         }
@@ -329,6 +378,13 @@ public sealed partial class Match
         List<QueuedOrder> orders = [.. refuge.Orders];
         ClearOrders(unit);
         unit.Mover.Stop(this);
+        if (unit.Hurt is HurtState hurt)
+        {
+            // It rests first.
+            hurt.Work = refuge;
+            return;
+        }
+
         if (refuge.RepairHpPerSecond > 0f && orders.Count > 0)
         {
             Build(unit.Id, orders[0].Target, refuge.RepairHpPerSecond);
@@ -344,36 +400,44 @@ public sealed partial class Match
     /// </summary>
     private OrderOutcome ApplyToThoseInside(SideId side, MatchOrder order, OrderTag tag)
     {
-        if (WeatherOf(side) is not SideWeather own || order.Units.Count == 0 || order.Kind == MatchOrderKind.ReleaseCrew)
+        if (order.Units.Count == 0 || order.Kind == MatchOrderKind.ReleaseCrew || (Mode.Hurt == null && WeatherOf(side) == null))
         {
             return ValidateAndApply(side, order, tag);
         }
 
-        List<(UnitState Unit, RefugeState Refuge)> called = [];
+        List<(UnitState Unit, RefugeState? Refuge, EntityId Building)> called = [];
         foreach (EntityId id in order.Units)
         {
-            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true, Refuge: RefugeState refuge } inside && inside.Side == side)
+            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !IsOfCrew(inside))
             {
-                called.Add((inside, refuge));
+                called.Add((inside, inside.Refuge, inside.Inside));
                 LeaveBuilding(inside, _buildingsById[inside.Inside]);
                 inside.Refuge = null;
+                if (inside.Hurt is HurtState patient)
+                {
+                    patient.Bed = EntityId.None;
+                }
             }
         }
 
         OrderOutcome outcome = ValidateAndApply(side, order, tag);
         if (outcome.Applied)
         {
-            own.WithoutPlace.RemoveAll(id => order.Units.Contains(id));
+            WeatherOf(side)?.WithoutPlace.RemoveAll(id => order.Units.Contains(id));
         }
 
-        foreach ((UnitState unit, RefugeState refuge) in called)
+        foreach ((UnitState unit, RefugeState? refuge, EntityId was) in called)
         {
-            if (unit.IsAlive && unit.Queue.Count == 0 && !HasCurrentOrder(unit) && _buildingsById.TryGetValue(refuge.Building, out BuildingState? building))
+            if (unit.IsAlive && unit.Queue.Count == 0 && !HasCurrentOrder(unit) && _buildingsById.TryGetValue(was, out BuildingState? building))
             {
                 EnterBuilding(unit, building);
                 unit.Refuge = refuge;
+                if (refuge == null)
+                {
+                    unit.Hurt!.Bed = was;
+                }
             }
-            else if (unit.Refuge is RefugeState next)
+            else if (unit.Refuge is RefugeState next && refuge != null)
             {
                 // It only changes places, and still knows what it did before the first one.
                 refuge.Building = next.Building;
@@ -381,6 +445,7 @@ public sealed partial class Match
             }
         }
 
+        ForgetWorkOfTheHurt(order, outcome);
         return outcome;
     }
 

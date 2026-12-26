@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Roads/BrokenBeams.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/RoadGate/gate_beam_broken.glb" id="2"]
+
+[node name="BrokenBeams" type="Node3D"]
+script = ExtResource("1")
+_beamScene = ExtResource("2")

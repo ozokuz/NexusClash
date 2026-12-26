@@ -15,8 +15,8 @@ internal static class SightStamp
         SimMath.Max(8, (int)SimMath.Round(size.Y / FogOfWar.CellSize)),
         new Vector2(-size.X * 0.5f, -size.Y * 0.5f));
 
-    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill.</summary>
-    public static void StampCircle(VisibilityState[] grid, int width, int height, Vector2 origin, MapTerrain? terrain, Vector3 center, float radius)
+    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill, from <paramref name="levelsUp"/> levels above the ground there.</summary>
+    public static void StampCircle(VisibilityState[] grid, int width, int height, Vector2 origin, MapTerrain? terrain, Vector3 center, float radius, int levelsUp = 0)
     {
         if (radius <= 0f)
         {
@@ -30,7 +30,7 @@ internal static class SightStamp
         int maxZ = SimMath.Min(height - 1, (int)SimMath.Ceiling((center.Z + radius - origin.Y) / FogOfWar.CellSize));
 
         bool checkElevation = terrain != null && terrain.MaxLevel > 0;
-        float observerHeight = checkElevation ? terrain!.HeightAt(center) : 0f;
+        float observerHeight = checkElevation ? terrain!.HeightAt(center) + (levelsUp * MapTerrain.LevelHeight) : 0f;
         if (checkElevation && observerHeight >= terrain!.MaxLevel * MapTerrain.LevelHeight - 0.01f)
         {
             checkElevation = false;

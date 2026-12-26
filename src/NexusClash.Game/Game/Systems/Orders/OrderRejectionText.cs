@@ -262,6 +262,11 @@ public static class OrderRejectionText
             OrderRejection.BellIsOff => "Everyone is out already",
             OrderRejection.NoShelter => "That building shelters nobody",
             OrderRejection.ShelterFull => "No place left in there",
+            OrderRejection.WalkedOut => "They walked out, and take no Orders before they get what they asked for",
+            OrderRejection.NobodyWishes => "Nobody asks for anything",
+            OrderRejection.NotAComfort => "Your people don't want that on a shelf",
+            OrderRejection.ShelfIsFull => "Every row of the shelf is taken",
+            OrderRejection.HasNoShelf => "That building has no shelf",
             OrderRejection.NotOnTheBill => "The Bill doesn't take that",
             OrderRejection.UsesNoPower => "That building uses no power",
             OrderRejection.PackFull => "Pack already full",
@@ -276,6 +281,10 @@ public static class OrderRejectionText
             OrderRejection.NeedsTwoCarriers => "It takes two to carry a Robot",
             OrderRejection.NotInTheWay => "It is in nobody's way there",
             OrderRejection.TooLittleCharge => "Has too little charge to give any away",
+            OrderRejection.IsHurt => "Hurt: it has to rest first",
+            OrderRejection.TreatsNobody => "Nobody is treated there",
+            OrderRejection.NeedsNoLamp => "It has no lamp to light",
+            OrderRejection.IsNoGate => "That is no gate",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
@@ -295,7 +304,8 @@ public static class OrderRejectionText
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
             or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
-            or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine => "Cannot control an enemy building",
+            or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine
+            or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

@@ -1,0 +1,94 @@
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Cover;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Cover by area in the match (<see cref="CoverMap"/>): every building and grown Deposit with a <see cref="CoverRecord"/> is a source, in a world that
+/// has cover of that kind. It is worked out from the state between two ticks and holds for the whole tick after, so it is no state itself:
+/// a match that goes on from a Keyframe has the same.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly CoverMap? _cover;
+
+    /// <summary>Who has cover from what; null in a world without any.</summary>
+    internal CoverMap? Cover => _cover;
+
+    private CoverMap? CreateCover() => Environment.Covers.Count > 0 && (_weather != null || HasOtherCoverThanLee())
+        ? new CoverMap(Map?.Size ?? Settings.MapSize, Map?.Terrain, Environment.Covers) : null;
+
+    private bool HasOtherCoverThanLee()
+    {
+        foreach (CoverKindRecord kind in Environment.Covers)
+        {
+            if (kind.Direction != CoverDirection.StormWind)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Goes through all sources, and so works out what changed since the last time. Each tick begins with it, and so does whoever looks between two
+    /// ticks. Within a tick it does nothing: a Bot that looks then must not change what the match does.
+    /// </summary>
+    internal void RefreshCover()
+    {
+        if (_cover == null || _inStep)
+        {
+            return;
+        }
+
+        _cover.Begin(_weather != null ? ComingStorm.WindYaw : null);
+        foreach (BuildingState building in _buildings)
+        {
+            BuildingRecord record = Definitions.GetBuilding(building.Definition);
+            if (record.Covers.Count > 0 && building.IsAlive && !building.IsUnderConstruction)
+            {
+                _cover.Put(building.Id, record.Covers, building.Position, building.Footprint, TeamOf(building.Side), GivesCoverByWork(building));
+            }
+        }
+
+        foreach (DepositState deposit in _deposits)
+        {
+            if (!deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).Covers is { Count: > 0 } covers)
+            {
+                _cover.Put(deposit.Id, covers, deposit.Position, Settings.DepositFootprint, TeamId.Neutral);
+            }
+        }
+
+        _cover.End();
+    }
+
+    /// <summary>True while <paramref name="building"/> gives the cover that takes work (<see cref="CoverRecord.NeedsWork"/>). What else it may need, such as something to burn, is asked here.</summary>
+    private bool GivesCoverByWork(BuildingState building) => IsManned(building);
+
+    /// <summary>True while somebody works in <paramref name="building"/>, or it runs without anybody and has the power it needs for that.</summary>
+    internal bool IsManned(BuildingState building) => building.IsOperational && CrewSpeedOf(building) > 0f && !StandsWithoutPower(building);
+
+    /// <summary>True where <paramref name="side"/>'s people have cover of <paramref name="kind"/>. Nobody has any of a kind the world doesn't have.</summary>
+    internal bool IsCovered(DefinitionId? kind, Vector3 place, SideId side) => kind is DefinitionId known && _cover?.IsCovered(known, place, TeamOf(side)) == true;
+
+    /// <summary>True when enough of <paramref name="building"/> has cover of <paramref name="kind"/>.</summary>
+    internal bool IsCovered(DefinitionId? kind, BuildingState building) =>
+        kind is DefinitionId known && _cover?.IsCovered(known, building.Position, building.Footprint, TeamOf(building.Side)) == true;
+
+    /// <summary>True where something keeps every Hazard of the Storm off the open ground, so that Carts go on there.</summary>
+    internal bool IsSafeFromStorm(Vector3 place, SideId side)
+    {
+        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        {
+            if (!IsCovered(hazard.CoveredBy, place, side))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

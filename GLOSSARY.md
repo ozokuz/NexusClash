@@ -931,6 +931,46 @@ _Avoid_: Warehouse (that makes room in a Stockpile), larder, silo
 What a **House** or another home can be made once, from the second **Tier** on: an **Upper floor**, which gives more **Housing**, or a **Stove**, which keeps its people warm in a Storm. Its **Bill** is hauled to it, and people live on in it meanwhile.
 _Avoid_: Renovation, extension
 
+**Comfort**:
+A **Good** that makes life nicer without anybody needing it, in Long Combined: Bread, Clothes, Brandy, Fizz, Jewels or Honey. People use it up from the shelf of a **Commons** near their homes. How many different ones they expect follows from their **Tier**. A **luxury** is a Comfort that counts half when it stays the only luxury.
+_Avoid_: Amenity, entertainment, happiness Good
+
+**Habit**:
+A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
+_Avoid_: Addiction, need (that is a **Meal** or a bed)
+
+**Morale**:
+How the people of a **Side** feel, as one of four steps. Those of living people are Proud, Steady, Grumbling and **Walkout**; a **Faction** may have its own names, causes and effects. The game shows the word of the step and what moves it, never a number. "Mood" means the same in code and running text.
+_Avoid_: Happiness, loyalty, satisfaction
+
+**Walkout**:
+The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
+_Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
+
+**Hurt**:
+What a **Unit** of Long Combined is that a **Storm** caught outside or that lost most of its HP in a fight: it walks slowly and does no work until it has rested. It rests in a bed at home, in the **HQ**, or sooner in an **Infirmary** or a **Service Bay**. It keeps no place in a crew meanwhile. **Heroes** are never hurt.
+_Avoid_: Wounded, injured, sick, damaged (that is only a loss of HP)
+
+**Infirmary**:
+A building with beds where the **Hurt** are well in half the time while somebody works there, and at once with a Medicine. Its player says whether fighters or **Workers** get that first.
+_Avoid_: Hospital, clinic, healing station
+
+**Service Bay**:
+What an **Infirmary** is for Robots: it runs on **Power**, and what puts them on their feet is Metal.
+_Avoid_: Repair shop, garage, Charging Station (that fills batteries)
+
+**Commons**:
+A building of Long Combined with a shelf for up to five kinds of **Comfort**, for everybody who lives near it. Every rival who sees it can read the shelf, unless its door is locked.
+_Avoid_: Tavern, pub, market
+
+**Watchtower**:
+A tower of Long Combined with a place for one. While somebody is in it, it sees far and onto **High ground** of the next level, and warns its **Team** when enemy fighters come into sight. A lit lamp lets it see through what hides the land, and everybody sees the tower.
+_Avoid_: Lookout, scout tower, Crow's Nest (that is the **Blackquill**'s building)
+
+**Road Gate**:
+A beam over a road with a hut beside it. While somebody is in it, it stops the enemies of its **Team** and nobody else, until it is broken or its player leaves it open. **Carts** of its own **Side** slow down for it.
+_Avoid_: Barrier, checkpoint, toll gate, wall
+
 **Hovel**:
 A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.
 _Avoid_: House (that is the Elarans' building), hut, shack
@@ -1217,12 +1257,24 @@ The part of the **Weather cycle** before each **Storm**. It names the Storm and 
 _Avoid_: Warning, **Forecast** (that is of a **Shock**), alarm phase
 
 **Storm**:
-The part of the **Weather cycle** in which the **Hazards** of the **Environment** run. Each is stronger than the one before, up to a limit. People in the open come to harm, and **Carts** wait where they are.
+The part of the **Weather cycle** in which the **Hazards** of the **Environment** run. Each is stronger than the one before, up to a limit. People in the open come to harm, and **Carts** wait where they are, unless they have a **Lee**.
 _Avoid_: Disaster, wave, **Shock**
 
 **Hazard**:
 One thing a **Storm** does to what isn't covered from it, such as Rain or Lightning, with what helps against it. An **Environment** lists those of its Storms, and each works the same in every world.
 _Avoid_: Effect, danger, disaster
+
+**Covered ground**:
+Ground that something keeps a danger off: the **Lee** in a **Storm**, and one day air, warmth and shade. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
+_Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
+
+**Lee**:
+The ground behind something high, seen from where the wind of a **Storm** comes from. Nobody comes to harm there, **Carts** go on and Lightning strikes elsewhere. **High ground**, an **HQ**, a Depot and a **Shelter** each give one, and so do three grown trees together. The **Omen** marks it.
+_Avoid_: Roof, wind break, shadow, safe zone
+
+**Sapling**:
+A tree that a **Side** plants from the build menu for a little **Wood**. It gives a **Lee** once it is grown, after about ten minutes, and **Workers** fell it only when told to. A felled tree that comes back is young for as long.
+_Avoid_: Seedling, bush, plant
 
 **Shelter**:
 A building with places for people to wait out a **Storm** in. An **HQ** has a few such places too. Whoever waits there is no crew and does no work.

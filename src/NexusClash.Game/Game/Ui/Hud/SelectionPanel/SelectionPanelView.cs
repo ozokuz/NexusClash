@@ -73,6 +73,8 @@ public sealed partial class SelectionPanelView : Node
     [Export] private WorkshopBar _workshopBar = null!;
     [Export] private TierBar _tierBar = null!;
     [Export] private HomeBar _homeBar = null!;
+    [Export] private CommonsBar _commonsBar = null!;
+    [Export] private PostBar _postBar = null!;
     [Export] private BatteryBar _batteryBar = null!;
     [Export] private ReasonBar _reasonBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
@@ -86,6 +88,9 @@ public sealed partial class SelectionPanelView : Node
 
     /// <summary>The Build bar the panel stays above while that shows; without one it sits at the screen's edge.</summary>
     public BuildBarView? BuildBar { get; set; }
+
+    /// <summary>How far down from the top edge something stands that the panel must not grow over.</summary>
+    public float TopRoom { get; set; }
 
     public UiPanel Panel => _panel;
     public Label TitleLabel => _titleText;
@@ -110,6 +115,8 @@ public sealed partial class SelectionPanelView : Node
     public WorkshopBar WorkshopBar => _workshopBar;
     public TierBar TierBar => _tierBar;
     public HomeBar HomeBar => _homeBar;
+    public CommonsBar CommonsBar => _commonsBar;
+    public PostBar PostBar => _postBar;
     public BatteryBar BatteryBar => _batteryBar;
     public ReasonBar ReasonBar => _reasonBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
@@ -192,7 +199,7 @@ public sealed partial class SelectionPanelView : Node
     {
         float bottom = BuildBar is { Panel.Visible: true } bar ? bar.TopEdge + BuildBarGap : ScreenMargin;
         float fixedHeight = _panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y;
-        float room = _panel.GetViewportRect().Size.Y - ReservedTop - bottom - fixedHeight;
+        float room = _panel.GetViewportRect().Size.Y - Mathf.Max(ReservedTop, TopRoom) - bottom - fixedHeight;
         float needed = _sections.GetCombinedMinimumSize().Y;
 
         // While the panel grows, a scroll bar would narrow the text, which could then wrap once more and keep the bar there.

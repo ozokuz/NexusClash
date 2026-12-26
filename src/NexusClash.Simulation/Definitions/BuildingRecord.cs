@@ -95,6 +95,12 @@ public sealed record BuildingRecord
     /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
     public int FoodRoom { get; init; }
 
+    /// <summary>How many kinds of comfort have a row on its shelf at once; 0 for all but a Commons. It counts only where the Match mode has people (<see cref="PeopleRecord"/>).</summary>
+    public int ShelfRows { get; init; }
+
+    /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
+    public int ShelfBatch { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 
@@ -140,11 +146,26 @@ public sealed record BuildingRecord
     /// <summary>The places it has for people in a Storm; null when it has none. It counts only where the Match mode has a Weather cycle (<see cref="WeatherRecord"/>).</summary>
     public ShelterRecord? Shelter { get; init; }
 
+    /// <summary>The cover it gives, in a world with cover of that kind (<see cref="EnvironmentRecord.Covers"/>).</summary>
+    public ValueList<CoverRecord> Covers { get; init; } = [];
+
+    /// <summary>What grows in its place as soon as it is finished; null for one that stays. It has the footprint of a Deposit.</summary>
+    public PlantingRecord? Plants { get; init; }
+
     /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
     public ExposureRecord? Exposure { get; init; }
 
     /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
     public ChargingRecord? Charging { get; init; }
+
+    /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null when it has none.</summary>
+    public CareRecord? Care { get; init; }
+
+    /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
+    public WatchRecord? Watch { get; init; }
+
+    /// <summary>The gate in it; null when there is no way through.</summary>
+    public GateRecord? Gate { get; init; }
 
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);

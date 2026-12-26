@@ -723,7 +723,8 @@
       "SightRange": 8,
       "WidthCells": 4,
       "DepthCells": 3,
-      "DepotRoom": 200
+      "DepotRoom": 200,
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "generator",
@@ -853,7 +854,8 @@
       "SightRange": 6,
       "WidthCells": 4,
       "DepthCells": 4,
-      "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 }
+      "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 },
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "lightning_rod",
@@ -888,6 +890,119 @@
       "DepthCells": 3,
       "Power": { "Uses": { "Amount": 10, "Circuit": "Vital" } },
       "Charging": { "Pads": 2, "Seconds": 30, "PadSpacing": 2.4 }
+    },
+    {
+      "Id": "sapling",
+      "Buildable": true,
+      "Cost": { "wood": 5 },
+      "ConstructionSeconds": 4,
+      "MaxHp": 20,
+      "SightRange": 3,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Plants": { "Good": "wood", "YieldShare": 0.5 }
+    },
+    {
+      "Id": "commons",
+      "Buildable": true,
+      "Cost": { "bricks": 20, "glass": 10, "planks": 10 },
+      "ConstructionSeconds": 30,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "ShelfRows": 5,
+      "ShelfBatch": 4
+    },
+    {
+      "Id": "infirmary",
+      "Buildable": true,
+      "Cost": { "bricks": 15, "glass": 10, "medicine": 5 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Care": { "Beds": 8, "Speed": 2, "Remedy": { "Good": "medicine", "Amount": 1 }, "RemedyKept": 5 }
+    },
+    {
+      "Id": "service_bay",
+      "Buildable": true,
+      "Cost": { "metal": 15, "glass": 5 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Power": { "Uses": { "Amount": 5, "Circuit": "Vital" } },
+      "Care": { "ForRobots": true, "Beds": 8, "Speed": 2, "Remedy": { "Good": "metal", "Amount": 2 }, "RemedyKept": 5 }
+    },
+    {
+      "Id": "watchtower",
+      "Buildable": true,
+      "Cost": { "planks": 15, "stone": 5 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 150,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Exposure": { "Height": 5.6, "IsMetal": false, "IsGrounded": false },
+      "Watch": { "SightRange": 36, "LevelsUp": 1, "WarnSeconds": 20, "HasLamp": true }
+    },
+    {
+      "Id": "road_gate",
+      "Buildable": true,
+      "Cost": { "planks": 10, "stone": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 300,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 1,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Gate": { "PassWidth": 1.5, "CartSeconds": 3 }
     }
   ],
   "Recipes": [
@@ -2479,8 +2594,11 @@
               "still",
               "fizz_works",
               "hothouse",
+              "commons",
               "upper_floor",
-              "stove"
+              "stove",
+              "infirmary",
+              "service_bay"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2562,7 +2680,34 @@
         "HomeUpgrades": [
           { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4 },
           { "Kind": "Stove", "Cost": { "stone": 10, "metal": 5 }, "Seconds": 30, "ShelterPlaces": 4 }
-        ]
+        ],
+        "Mood": {
+          "Steps": [
+            { "ArrivalSpeed": 0, "LateStartSeconds": 30, "WalkoutPercent": 20 },
+            { "ArrivalSpeed": 0, "LateStartSeconds": 30 },
+            {},
+            { "ArrivalSpeed": 2, "LastCallSeconds": 10 }
+          ],
+          "Expects": ["Beds", "Meals", "Comforts", "UpgradedHouses"],
+          "LossesPerStep": 5,
+          "HungryPercent": 10,
+          "Comforts": [
+            { "Good": "bread", "PeoplePerGood": 2, "IsLuxury": false, "GoesFlat": false },
+            { "Good": "clothes", "PeoplePerGood": 4, "IsLuxury": false, "GoesFlat": false },
+            { "Good": "brandy", "PeoplePerGood": 4, "IsLuxury": true, "GoesFlat": false },
+            { "Good": "fizz", "PeoplePerGood": 2, "IsLuxury": true, "GoesFlat": true },
+            { "Good": "jewels", "PeoplePerGood": 8, "IsLuxury": true, "GoesFlat": false },
+            { "Good": "honey", "PeoplePerGood": 4, "IsLuxury": true, "GoesFlat": false }
+          ],
+          "HabitCycles": 2,
+          "WholePercent": 90,
+          "ReachedPercent": 50,
+          "HomesPercent": 50,
+          "CommonsReach": 15,
+          "DullFood": "paste",
+          "WishSeconds": 360,
+          "AtHqSeconds": 60
+        }
       },
       "Batteries": {
         "LowPerMille": 200,
@@ -2574,6 +2719,15 @@
         "CarrySpeed": 0.5,
         "Prize": { "metal": 2, "parts": 1 },
         "DetourFactor": 1.5
+      },
+      "Hurt": {
+        "Causes": ["Storm", "Fight", "Event"],
+        "WalkSpeed": 0.5,
+        "RestSeconds": 60,
+        "OpenSpeed": 0.5,
+        "FightPercent": 40,
+        "QuietSeconds": 5,
+        "LookSeconds": 2
       },
       "Supply": {
         "Meals": 2,
@@ -2642,7 +2796,13 @@
         "granary",
         "shelter",
         "weather_vane",
-        "lightning_rod"
+        "lightning_rod",
+        "sapling",
+        "commons",
+        "infirmary",
+        "service_bay",
+        "watchtower",
+        "road_gate"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -2650,6 +2810,7 @@
         "SlowRefillSeconds": 900,
         "ReturnSeconds": 900,
         "ReturnShare": 0.1,
+        "GrownShare": 0.33,
         "SteadySeconds": 300
       }
     }
@@ -2721,10 +2882,15 @@
         "StepPercent": 10,
         "MostPercent": 150,
         "Hazards": [
-          { "Id": "rain", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
-          { "Id": "lightning", "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 } }
+          { "Id": "rain", "CoveredBy": "lee", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
+          {
+            "Id": "lightning",
+            "CoveredBy": "lee",
+            "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 }
+          }
         ]
       },
+      "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
       "Shocks": [
         {

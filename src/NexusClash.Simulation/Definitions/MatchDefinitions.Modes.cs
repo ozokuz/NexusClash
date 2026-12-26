@@ -55,7 +55,7 @@ public sealed partial class MatchDefinitions
             }
 
             if (mode.DepositGrowth is { } growth
-                && !(growth is { HealthyShare: > 0f and < 1f, ReturnShare: > 0f and <= 1f, RefillSeconds: > 0f, SlowRefillSeconds: > 0f, ReturnSeconds: > 0f, SteadySeconds: > 0f }))
+                && !(growth is { HealthyShare: > 0f and < 1f, ReturnShare: > 0f and <= 1f, RefillSeconds: > 0f, SlowRefillSeconds: > 0f, ReturnSeconds: > 0f, SteadySeconds: > 0f, GrownShare: >= 0f and < 1f }))
             {
                 throw new ArgumentException($"Match mode \"{mode.Id}\" lets Deposits grow by a share or in a time that can't be.");
             }
@@ -70,6 +70,7 @@ public sealed partial class MatchDefinitions
             ValidatePeople(mode);
             ValidateBatteries(mode);
             ValidateSupply(mode);
+            ValidateHurt(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);

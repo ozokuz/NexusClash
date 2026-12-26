@@ -622,4 +622,35 @@ public enum OrderRejection : ushort
 
     /// <summary>All its places are taken, or it takes nobody in now.</summary>
     ShelterFull = 625,
+
+    // Moods.
+
+    /// <summary>The Unit walked out: it takes no Orders before its wish is granted.</summary>
+    WalkedOut = 640,
+
+    /// <summary>Nobody has walked out, or they ask for nothing.</summary>
+    NobodyWishes = 641,
+
+    /// <summary>The Good is no comfort to the people of the Side.</summary>
+    NotAComfort = 642,
+
+    /// <summary>All rows of the shelf are taken.</summary>
+    ShelfIsFull = 643,
+
+    /// <summary>The building is no finished Commons.</summary>
+    HasNoShelf = 644,
+
+    // The hurt, the roads and the gates.
+
+    /// <summary>It is hurt and does no work until it is well.</summary>
+    IsHurt = 660,
+
+    /// <summary>The building has no beds for the hurt.</summary>
+    TreatsNobody = 661,
+
+    /// <summary>The building has no lamp, or nothing in this world makes one worth lighting.</summary>
+    NeedsNoLamp = 662,
+
+    /// <summary>The building has no gate.</summary>
+    IsNoGate = 663,
 }

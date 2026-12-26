@@ -84,6 +84,9 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// <summary>What the Weather made of the roads; null while they are dry. The match sets it before each tick, so it is no state.</summary>
     public MudRecord? Mud { get; set; }
 
+    /// <summary>How fast Carts at most go over the cells with a gate that is shut for others, in metres a second; null when there are none. The match sets it before each tick, so it is no state.</summary>
+    public IReadOnlyDictionary<int, float>? Gates { get; set; }
+
     /// <summary>
     /// One tick: every Cart that can drive goes on towards the last place it holds, then those that need the next one ask for it, in the
     /// order of <see cref="ComesFirst"/>. Calls <paramref name="passed"/> with each one that enters a crossing, before it forgets how long it stood.
@@ -183,8 +186,11 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
     private void Drive(CartState cart)
     {
-        float left = roads.At(cart.Route[(cart.Front + 1) / 2]) is { Kind: not RoadKind.None } road
-            ? rules.Speed * roads.Rules.Of(road.Kind).CartSpeed * (road.Kind == Mud?.Road ? Mud.CartSpeed : 1f) * TickRate.TickSeconds
+        int cell = cart.Route[(cart.Front + 1) / 2];
+        float left = roads.At(cell) is { Kind: not RoadKind.None } road
+            ? SimMath.Min(
+                rules.Speed * roads.Rules.Of(road.Kind).CartSpeed * (road.Kind == Mud?.Road ? Mud.CartSpeed : 1f),
+                Gates?.GetValueOrDefault(cell, float.PositiveInfinity) ?? float.PositiveInfinity) * TickRate.TickSeconds
             : 0f;
         cart.BreakIn -= left;
         cart.Progress += left / StepLength;

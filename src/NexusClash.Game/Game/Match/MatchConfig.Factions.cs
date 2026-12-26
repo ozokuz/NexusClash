@@ -135,6 +135,9 @@ public sealed partial class MatchConfig
     /// <summary>The rules of <paramref name="side"/>'s Faction that show a Rule state.</summary>
     public IEnumerable<RuleDefinition> RulesOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.Rules.Where(rule => !(IsCombatOff && rule is HoardDefinition)) ?? [];
 
+    /// <summary>The mood of <paramref name="side"/> as it is worded: its Faction's own, or that of living people in the Match mode played. Null in a mode without people.</summary>
+    public MoodDefinition? MoodOf(SideId side) => FindMode(PlayedMode)?.People is not PeopleDefinition people ? null : GetFactionDefinition(FactionOf(side).Id)?.Mood ?? people.Mood;
+
     /// <summary>How the rule <paramref name="rule"/> of <paramref name="side"/>'s Faction is worded; null when it authors none.</summary>
     public RuleDefinition? GetRule(SideId side, DefinitionId rule)
     {

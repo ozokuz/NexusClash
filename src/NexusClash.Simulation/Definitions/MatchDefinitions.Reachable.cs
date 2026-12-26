@@ -67,6 +67,8 @@ public sealed partial class MatchDefinitions
 
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
+            || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
+            || (GetBuilding(id).Care != null && chosen.Hurt == null)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
@@ -101,9 +103,10 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, upgrade.Cost);
         }
 
+        PeopleRecord? living = chosen.People;
         if (chosen.People is PeopleRecord people)
         {
-            chosen = chosen with { People = people with { OpeningFood = OfTheMatch(people.OpeningFood), FreshFood = OfTheMatch(people.FreshFood), RawFood = OfTheMatch(people.RawFood) } };
+            chosen = chosen with { People = people with { OpeningFood = OfTheMatch(people.OpeningFood), FreshFood = OfTheMatch(people.FreshFood), RawFood = OfTheMatch(people.RawFood), Mood = null } };
         }
 
         if (chosen.Workshops is WorkshopsRecord workshops)
@@ -138,7 +141,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, chosen.People, reach.Goods)).Select(WithTiers)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods)).Select(WithTiers)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
@@ -160,6 +163,7 @@ public sealed partial class MatchDefinitions
         Workshops = null,
         People = null,
         Batteries = null,
+        Hurt = null,
         Supply = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
@@ -291,6 +295,7 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
+            AddGood(Goods, building.Care?.Remedy?.Good);
             foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(CanRun))
             {
                 AddGoods(Goods, recipe.Outputs);

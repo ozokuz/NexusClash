@@ -363,6 +363,16 @@ public sealed record MatchOrder(
         new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:
             (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));
 
+    /// <summary>Puts a row for <paramref name="comfort"/> on the shelf of <paramref name="commons"/>, or takes it off.</summary>
+    public static MatchOrder SetShelf(SideId side, EntityId commons, DefinitionId comfort, bool isOn) =>
+        ForBuilding(MatchOrderKind.SetShelf, side, commons, isOn ? 1 : 0) with { Definition = comfort };
+
+    /// <summary>Hides the shelf of <paramref name="commons"/> from rivals behind a locked door, or shows it again.</summary>
+    public static MatchOrder LockCommons(SideId side, EntityId commons, bool isLocked) => ForBuilding(MatchOrderKind.LockCommons, side, commons, isLocked ? 1 : 0);
+
+    /// <summary>Has what those who walked out ask for brought to the HQ, or takes that back.</summary>
+    public static MatchOrder AnswerWish(SideId side, bool isGranted) => new(MatchOrderKind.AnswerWish, side, Array.Empty<EntityId>()) { Value = isGranted ? 1 : 0 };
+
     /// <summary><paramref name="side"/> has the Goods to make <paramref name="home"/> a <paramref name="kind"/> brought there.</summary>
     public static MatchOrder UpgradeHome(SideId side, EntityId home, Buildings.UpgradeKind kind) => ForBuilding(MatchOrderKind.UpgradeHome, side, home, (int)kind);
 
@@ -384,6 +394,16 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="units"/> go into <paramref name="building"/> until the Storm is over.</summary>
     public static MatchOrder TakeShelter(SideId side, IReadOnlyList<EntityId> units, EntityId building) => new(MatchOrderKind.TakeShelter, side, units, building);
+
+    /// <summary>In <paramref name="building"/> the remedy goes to Workers first, or to fighters.</summary>
+    public static MatchOrder TreatFirst(SideId side, EntityId building, bool workers) =>
+        new(MatchOrderKind.SetTreatFirst, side, Array.Empty<EntityId>(), building, Value: workers ? 1 : 0);
+
+    /// <summary>The lamp of <paramref name="tower"/> is lit from now on, or put out.</summary>
+    public static MatchOrder LightLamp(SideId side, EntityId tower, bool lit) => ForBuilding(MatchOrderKind.LightLamp, side, tower, lit ? 1 : 0);
+
+    /// <summary>Road Gate <paramref name="gate"/> stays open for everybody, or is shut for enemies while somebody is in it.</summary>
+    public static MatchOrder HoldGate(SideId side, EntityId gate, bool open) => ForBuilding(MatchOrderKind.HoldGate, side, gate, open ? 1 : 0);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

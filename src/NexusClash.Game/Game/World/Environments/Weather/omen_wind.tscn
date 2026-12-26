@@ -2,8 +2,8 @@
 
 [sub_resource type="ParticleProcessMaterial" id="blow"]
 emission_shape = 3
-emission_box_extents = Vector3(26, 3, 20)
-direction = Vector3(1, -0.04, 0.22)
+emission_box_extents = Vector3(22, 3, 26)
+direction = Vector3(0, -0.04, 1)
 spread = 7.0
 initial_velocity_min = 11.0
 initial_velocity_max = 18.0
@@ -34,11 +34,11 @@ size = Vector2(0.24, 0.12)
 [node name="OmenWind" type="Node3D"]
 
 [node name="Leaves" type="GPUParticles3D" parent="."]
-position = Vector3(-8, 3, 0)
+position = Vector3(0, 3, -8)
 cast_shadow = 0
 amount = 170
 lifetime = 2.4
 preprocess = 2.4
-visibility_aabb = AABB(-40, -8, -30, 90, 20, 60)
+visibility_aabb = AABB(-34, -8, -40, 68, 20, 90)
 process_material = SubResource("blow")
 draw_pass_1 = SubResource("leaf")

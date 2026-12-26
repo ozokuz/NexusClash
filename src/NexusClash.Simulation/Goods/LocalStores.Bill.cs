@@ -79,6 +79,20 @@ public sealed partial class LocalStores
         at.Bill = null;
     }
 
+    /// <summary>Uses up <paramref name="amount"/> of <paramref name="good"/> from the Bill on <paramref name="building"/> once all of that is there; false before.</summary>
+    internal bool TryUseFromBill(EntityId building, DefinitionId good, int amount)
+    {
+        int index = IndexOf(good);
+        if (At(building) is not { Bill: GoodsStore bill } at || bill.Held(index) < amount)
+        {
+            return false;
+        }
+
+        Ledger.Note(GoodsFlow.Used, index, amount);
+        Change(at, bill, index, held: -amount);
+        return true;
+    }
+
     /// <summary>True when everything the Bill on <paramref name="building"/> asks for is there.</summary>
     internal bool IsBillPaid(EntityId building)
     {

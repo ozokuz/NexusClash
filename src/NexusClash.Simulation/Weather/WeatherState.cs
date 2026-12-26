@@ -69,8 +69,8 @@ internal sealed class SideWeather
 {
     private bool _isBellOn;
     private int _safeStorms;
-    private int _lost;
     private readonly List<EntityId> _withoutPlace = [];
+    private readonly List<EntityId> _staying = [];
     private readonly List<EntityId> _caught = [];
 
     /// <summary>True from the bell to the all-clear.</summary>
@@ -79,11 +79,11 @@ internal sealed class SideWeather
     /// <summary>How many Storms are over in which nobody of it was left outside.</summary>
     public int SafeStorms { get => _safeStorms; set => _safeStorms = value; }
 
-    /// <summary>How many of its Units it lost since the last Storm ended, whatever to.</summary>
-    public int Lost { get => _lost; set => _lost = value; }
-
     /// <summary>Those the bell found no place for: they went on with what they did, and get the next place that is free.</summary>
     public List<EntityId> WithoutPlace => _withoutPlace;
+
+    /// <summary>Those who go on with their work after the bell and only leave it at the last moment, as their mood is that good.</summary>
+    public List<EntityId> Staying => _staying;
 
     /// <summary>Those this Storm harmed in the open, each once.</summary>
     public List<EntityId> Caught => _caught;
@@ -92,12 +92,12 @@ internal sealed class SideWeather
     {
         walker.Walk(ref _isBellOn);
         walker.Walk(ref _safeStorms);
-        walker.Walk(ref _lost);
         WalkIds(walker, _withoutPlace);
+        WalkIds(walker, _staying);
         WalkIds(walker, _caught);
     }
 
-    private static void WalkIds(IStateWalker walker, List<EntityId> ids)
+    internal static void WalkIds(IStateWalker walker, List<EntityId> ids)
     {
         int count = ids.Count;
         walker.Walk(ref count);

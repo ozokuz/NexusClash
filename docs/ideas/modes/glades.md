@@ -65,7 +65,7 @@ Signs come from what is inside, so players learn to read them:
 - **You decide:** who goes. Six people in a Glade are six people not at the Bakery. They eat the Rations they brought. A bigger crew works faster until four, and after that only carries more.
 - **Rivals can:** raid the Carts on the way. In Long Combined, that is often easier than raiding the Glade.
 
-A crew that fails gets **hurt**, not killed: it walks home slowly and rests for one Weather cycle. Medicine halves that. Choices that hurt somebody say so before you click. Non-living Units break down instead, and need Parts.
+A crew that fails gets **hurt**, not killed: it walks home slowly and rests, as after a fight in [Long Combined](long-combined.md#infirmary). Medicine puts it on its feet at once. Choices that hurt somebody say so before you click. Robots go to a Service Bay instead, and need Metal.
 
 ### Several Sides in one Glade
 

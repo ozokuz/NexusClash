@@ -61,6 +61,7 @@ public sealed class BuildingState
         _placement = placement;
         _position = position;
         _footprint = BuildGrid.FootprintOf(record, placement.Rotation);
+        Post.PassWidth = record.Gate?.PassWidth ?? 0f;
         _maxHp = SimMath.Max(1, record.MaxHp);
         _hp = _maxHp;
         _constructionDuration = underConstruction ? SimMath.Max(0f, record.ConstructionSeconds) : 0f;
@@ -146,6 +147,9 @@ public sealed class BuildingState
     /// <summary>What it keeps for the rules of a mode with an economy.</summary>
     public WorksState Works { get; } = new();
 
+    /// <summary>What it keeps for its watch.</summary>
+    public PostState Post { get; } = new();
+
     /// <summary>What it keeps for the rules of a mode with power.</summary>
     public PowerState Power { get; } = new();
 
@@ -162,7 +166,7 @@ public sealed class BuildingState
     public ArrivalState? Arrivals { get; private set; }
 
     /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
-    public NavFootprint NavFootprint => new(_position, _footprint);
+    public NavFootprint NavFootprint => new(_position, _footprint, PassWidth: Post.PassWidth, Keeper: Post.Keeper);
 
     /// <summary>How fast construction goes with <paramref name="activeBuilders"/> at work: 0 with none, then towards the rules' maximum.</summary>
     public static float ConstructionSpeedMultiplier(int activeBuilders, MatchRulesRecord rules)
@@ -302,6 +306,9 @@ public sealed class BuildingState
             _hp++;
         }
     }
+
+    /// <summary>Its shelf; null for anything but a Commons. The match walks it only in a mode with people.</summary>
+    internal People.CommonsState? Commons { get; set; }
 
     /// <summary>True while it asks its haulers for something to mend with. The match walks it only in a mode with supply, as what it has paid for.</summary>
     internal bool AsksToMend { get; set; }

@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -55,18 +57,47 @@ public sealed partial class Match
             || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
             || !HasRoomFor(building.Side, record.Unit)
-            || !HasFood(building.Side))
+            || !HasFood(building.Side)
+            || ArrivalSpeedOf(building.Side) is not (> 0f and float speed))
         {
             return;
         }
 
         PayForArrival(building, arrivals, record);
-        if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building), record.Seconds))
+        if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building) * speed, record.Seconds))
         {
             if (!TryArriveAtHero(building, record.Unit))
             {
                 SpawnBeside(building, record.Unit);
             }
         }
+    }
+
+    /// <summary>
+    /// How fast newcomers come to <paramref name="side"/>, as its mood has it. A Side with fewer Workers than a match begins with gets some at the usual speed however
+    /// low its mood is: with too few to stock a shelf or grant a wish it could never lift that again.
+    /// </summary>
+    private float ArrivalSpeedOf(SideId side)
+    {
+        if (MoodStepOf(side) is not MoodStepRecord step)
+        {
+            return 1f;
+        }
+
+        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood![MoodStep.Normal].ArrivalSpeed : step.ArrivalSpeed;
+    }
+
+    private int CountWorkers(SideId side)
+    {
+        int count = 0;
+        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        {
+            foreach (UnitState unit in units)
+            {
+                count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
+            }
+        }
+
+        return count;
     }
 }

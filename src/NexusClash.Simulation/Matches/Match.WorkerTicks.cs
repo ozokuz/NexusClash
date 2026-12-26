@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 
@@ -56,6 +57,14 @@ public sealed partial class Match
         else if (unit.Refuge is RefugeState refuge)
         {
             TickRefuge(unit, refuge);
+        }
+        else if (unit.Hurt is { Bed.IsNone: false } hurt)
+        {
+            TickWayToBed(unit, hurt);
+        }
+        else if (unit.Protest is ProtestState protest)
+        {
+            TickProtest(unit, protest);
         }
     }
 

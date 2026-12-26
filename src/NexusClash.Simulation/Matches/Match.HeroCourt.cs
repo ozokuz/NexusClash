@@ -123,7 +123,7 @@ public sealed partial class Match
             for (int i = 0; i < steps; i++)
             {
                 if (TrySampleNavMesh(unit.Position + (Heading(i, steps) * ring), StepAsideOnNavMesh, out place)
-                    && Pathfinder.IsStraightWalkable(unit.Position, place) && IsBodyClear(place, radius) && !IsCrowdedByUnits(place, 2f * radius))
+                    && Pathfinder.IsStraightWalkable(unit.Position, place, ClosedTo(unit.Side)) && IsBodyClear(place, radius) && !IsCrowdedByUnits(place, 2f * radius))
                 {
                     place.Y = GroundHeightAt(place);
                     return true;

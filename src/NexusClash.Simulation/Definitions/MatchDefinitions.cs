@@ -259,12 +259,17 @@ public sealed partial class MatchDefinitions
             ValidatePower(building);
             ValidateWeather(building);
             ValidateCharging(building);
+            ValidateCare(building);
+            ValidateWatchAndGate(building);
+            ValidateCovers($"building \"{building.Id}\"", building.Covers);
+            ValidatePlanting(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
 
         ValidateRecipes();
         ValidateHqFootprints();
+        ValidateGoodCovers();
         ValidateFactions();
         ValidateMarket();
         ValidateModes();
@@ -311,9 +316,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0 && building.ForecastSeconds <= 0)
+        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null })
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, that needs one.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch or gate, that needs one.");
         }
 
         HashSet<DefinitionId> members = [];

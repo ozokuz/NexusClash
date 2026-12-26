@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Factions.Rules;
+using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 
@@ -81,6 +82,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What power means for it, where a Match mode has it; null when its people only work faster with it.</summary>
     [Export] public FactionPowerDefinition? Power { get; set; }
 
+    /// <summary>Its own mood in a Match mode with people; null for the one living people share, if it eats.</summary>
+    [Export] public MoodDefinition? Mood { get; set; }
+
     /// <summary>What differs for it at a Tier, where a Match mode has them.</summary>
     [Export] public FactionTierDefinition[] Tiers { get; set; } = [];
 
@@ -106,6 +110,7 @@ public sealed partial class FactionDefinition : Resource
         Neighbours = Neighbours?.ToRecord(),
         Roads = Roads?.ToRecord(),
         Power = Power?.ToRecord(),
+        Mood = Mood?.ToRecord(),
         Tiers = [.. Array.ConvertAll(Tiers, tier => tier.ToRecord())],
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };

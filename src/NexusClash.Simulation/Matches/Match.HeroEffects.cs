@@ -202,14 +202,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The nearest Deposit with Yield left that the Hero may haul from where it stands, of the Good it already hauls if any.</summary>
+    /// <summary>The nearest Deposit with Yield left that the Hero may haul from where it stands, of the Good it already hauls if any. Like a Worker it leaves young and planted ones alone.</summary>
     private DepositState? NearestDepositFor(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
         DepositState? nearest = null;
         float best = hauling.PickupRange;
         foreach (DepositState deposit in _deposits)
         {
-            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
+            if (deposit.IsLeftAlone || !IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
             {
                 continue;
             }

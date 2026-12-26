@@ -155,6 +155,7 @@ public sealed partial class Match
         EndProduction(building);
         building.CancelDeconstruct();
         building.StopCrank();
+        building.Commons = null; // The new owner's people like other things.
         if (UsesClaim(building))
         {
             LandOf(before)?.AddClaims(-1);
@@ -165,6 +166,7 @@ public sealed partial class Match
         TakeCartsFrom(building.Id);
         building.PassTo(side);
         _stores?.PassTo(building.Id, side);
+        SizeTrays(building);
         NoteHqStands(building);
         ForgetBuildingIndex(); // It hangs in the network of its new Side now.
         OpenPower(building);

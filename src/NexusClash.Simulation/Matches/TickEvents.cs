@@ -142,6 +142,10 @@ public sealed record ShelterBroken(long Tick, SideId Side, Vector3 Position, Ent
 public sealed record StormPassed(long Tick, SideId Side, Vector3 Position, int Number, int Caught)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/>'s <paramref name="Watchtower"/> saw <paramref name="Count"/> enemies come, the first at <paramref name="Position"/> and facing <paramref name="Yaw"/>. Only its own Team is told.</summary>
+public sealed record EnemySighted(long Tick, SideId Side, Vector3 Position, EntityId Watchtower, int Count, float Yaw)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
@@ -191,4 +195,20 @@ public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, 
 
 /// <summary>What lay in <paramref name="Side"/>'s <paramref name="Building"/> went up in flames when it was destroyed, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
 public sealed record BuildingBurned(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> people of a Side left their work and stand at its HQ. They ask for <paramref name="Amount"/> of <paramref name="Good"/>, null when there is nothing they could.</summary>
+public sealed record PeopleWalkedOut(long Tick, SideId Side, Vector3 Position, int Count, DefinitionId? Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What <paramref name="Count"/> people who walked out asked for was brought to them, and they went back to work.</summary>
+public sealed record WishGranted(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> people who walked out left their Side for good, and <paramref name="Joined"/> of them went to rivals.</summary>
+public sealed record PeopleLeft(long Tick, SideId Side, Vector3 Position, int Count, int Joined)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> people who left <paramref name="From"/> arrived at this Side.</summary>
+public sealed record PeopleJoined(long Tick, SideId Side, Vector3 Position, SideId From, int Count)
     : TickEvent(Tick, Side, Position);

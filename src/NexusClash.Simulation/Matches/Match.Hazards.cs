@@ -37,15 +37,8 @@ public sealed partial class Match
     private int MudTicksOf(WeatherState weather) =>
         MudOf(Environment.Storm!) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
 
-    /// <summary>
-    /// True where something keeps this Storm off open ground, so that who stands there comes to no harm and Carts go on. Nothing does yet: cover
-    /// by area (#181) answers here, for people and Carts alike.
-    /// </summary>
-#pragma warning disable CA1822, S2325 // Cover will ask the match.
-    private bool IsCovered(Vector3 place) => false;
-#pragma warning restore CA1822, S2325
-
-    internal bool WaitsOutStorm(CartState cart) => !IsCovered(cart.Position);
+    /// <summary>True for a Cart that has to stand still while a Storm is on: one that isn't under cover from all of it. Mud is mud there too.</summary>
+    internal bool WaitsOutStorm(CartState cart) => !IsSafeFromStorm(cart.Position, cart.Side);
 
     private void TickHazards(WeatherState weather)
     {
@@ -74,20 +67,9 @@ public sealed partial class Match
     /// <summary>What <paramref name="step"/> number so many takes off everyone a Storm finds in the open: whole HP, so that a full Storm adds up to what the Hazards say.</summary>
     private void HarmThoseOutside(WeatherState weather, int step)
     {
-        long perMinute = 0;
-        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
-        {
-            perMinute += (long)hazard.HarmPerMinute * StormStrength;
-        }
-
-        if (perMinute == 0)
-        {
-            return;
-        }
-
         foreach (UnitState unit in new List<UnitState>(_units))
         {
-            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || IsCovered(unit.Position))
+            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || HarmPerMinuteAt(unit.Position, unit.Side) is not (> 0 and long perMinute))
             {
                 continue;
             }
@@ -95,8 +77,8 @@ public sealed partial class Match
             SideWeather side = weather.Sides[(int)unit.Side];
             if (!side.Caught.Contains(unit.Id))
             {
-                // Whoever makes people hurt (#184) begins here: this one was caught in the open.
                 side.Caught.Add(unit.Id);
+                Hurt(unit, HurtCause.Storm);
             }
 
             long HarmBy(int steps) => unit.MaxHp * perMinute * steps * HarmSeconds / (100L * 100L * 60L);
@@ -108,16 +90,30 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>What a minute at <paramref name="place"/> takes off one of <paramref name="side"/> now, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
+    private long HarmPerMinuteAt(Vector3 place, SideId side)
+    {
+        long harm = 0;
+        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        {
+            harm += hazard.HarmPerMinute > 0 && !IsCovered(hazard.CoveredBy, place, side) ? (long)hazard.HarmPerMinute * StormStrength : 0;
+        }
+
+        return harm;
+    }
+
     /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall.</summary>
     private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true };
 
-    private static StrikesRecord? StrikesOf(StormRecord storm)
+    private static StrikesRecord? StrikesOf(StormRecord storm) => StrikingHazardOf(storm)?.Strikes;
+
+    private static HazardRecord? StrikingHazardOf(StormRecord storm)
     {
         foreach (HazardRecord hazard in storm.Hazards)
         {
             if (hazard.Strikes != null)
             {
-                return hazard.Strikes;
+                return hazard;
             }
         }
 
@@ -162,14 +158,17 @@ public sealed partial class Match
     /// <summary>Something that reaches up: a building with an <see cref="ExposureRecord"/>, or a Deposit of a Good with a height.</summary>
     private readonly record struct Tall(EntityId Id, Vector3 Place, float Height, bool IsMetal, float Distance);
 
+    /// <summary>What a strike could hit there. A building under cover isn't among it, unless it is there to be hit; a young Deposit isn't tall yet.</summary>
     private List<Tall> TallThingsNear(Vector3 place, float radius)
     {
         // The distance first: every view of an Omen looks through all of them, and few are near.
         List<Tall> found = [];
+        DefinitionId? coveredBy = StrikingHazardOf(Environment.Storm!)?.CoveredBy;
         foreach (BuildingState building in _buildings)
         {
             float distance = UnitMover.FlatDistance(building.Position, place);
-            if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure)
+            if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
+                && (exposure.IsGrounded || !IsCovered(coveredBy, building)))
             {
                 found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
             }
@@ -178,7 +177,7 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits)
         {
             float distance = UnitMover.FlatDistance(deposit.Position, place);
-            if (distance <= radius && !deposit.IsDepleted && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
+            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
             {
                 found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
             }

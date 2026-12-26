@@ -65,6 +65,8 @@ public static class StatusText
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             UnitActivityKind.GoingInside => subject != null ? $"Going into the {subject}, out of the Storm" : "Going inside, out of the Storm",
             UnitActivityKind.WaitingForPlace => "Looks for a place inside",
+            UnitActivityKind.GoingToProtest => subject != null ? $"Walked out, on the way to the {subject}" : "Walked out",
+            UnitActivityKind.Protesting => "Walked out, and waits for what they asked for",
             UnitActivityKind.MovingToCharge => subject != null ? $"Going to charge at {subject}" : "Going to charge",
             UnitActivityKind.WaitingToCharge => subject != null ? $"Waiting to charge at {subject}" : "Waiting to charge",
             UnitActivityKind.Charging => "Charging",
@@ -76,6 +78,8 @@ public static class StatusText
             UnitActivityKind.Resting => "Rests after a long shift",
             UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
             UnitActivityKind.Eating => "Having a meal",
+            UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
+            UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
             _ => "Idle",
         };
     }
@@ -164,6 +168,7 @@ public static class StatusText
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
+            (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];

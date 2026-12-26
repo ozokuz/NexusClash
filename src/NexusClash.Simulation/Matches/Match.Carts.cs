@@ -47,7 +47,7 @@ public sealed partial class Match
     private readonly List<int> _way = [];
 
     /// <summary>The ways from building to building over the roads as they are; null when there is none. Worked out from the roads, so not walked.</summary>
-    private readonly Dictionary<(EntityId From, EntityId To), int[]?> _cartWays = [];
+    private readonly Dictionary<(EntityId From, EntityId To, SideId Side), int[]?> _cartWays = [];
     private int _cartWaysVersion;
     private int _waysLeft;
 
@@ -107,6 +107,7 @@ public sealed partial class Match
 
         fleet.Traffic.StandsStill = IsStormOn ? WaitsOutStorm : null;
         fleet.Traffic.Mud = MudNow;
+        fleet.Traffic.Gates = GateSpeeds();
         HoldUpCarts(fleet);
         TickLines(fleet);
         TickYards(fleet);
@@ -225,7 +226,7 @@ public sealed partial class Match
     /// <summary>Looks for the way from the last cell a Cart on the road holds to its goal, into <see cref="_way"/>.</summary>
     private bool TryFindWayOnRoad(CartState cart, int avoid = -1) =>
         _buildingsById.TryGetValue(cart.Goal, out BuildingState? goal)
-        && _roads!.TryFindRoute([cart.Route[cart.Reserved / 2]], _roads.DoorsOf(goal.NavFootprint), _way, avoid);
+        && _roads!.TryFindRoute([cart.Route[cart.Reserved / 2]], _roads.DoorsOf(goal.NavFootprint), _way, avoid, ShutCellsFor(cart.Side));
 
     /// <summary>A Cart on the road goes on along <see cref="_way"/>, which begins at the last cell it holds. One that has to turn round for it pulls over first, once it stands still; false until then.</summary>
     private bool TakeWay(CartFleet fleet, CartState cart)
@@ -378,8 +379,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The way from one building to another over the roads; null when there is none.</summary>
-    private int[]? CartWay(EntityId from, EntityId to)
+    /// <summary>The way for a Cart of <paramref name="side"/> from one building to another over the roads; null when there is none.</summary>
+    private int[]? CartWay(SideId side, EntityId from, EntityId to)
     {
         if (_cartWaysVersion != _roads!.Version)
         {
@@ -387,12 +388,12 @@ public sealed partial class Match
             _cartWays.Clear();
         }
 
-        if (!_cartWays.TryGetValue((from, to), out int[]? way))
+        if (!_cartWays.TryGetValue((from, to, side), out int[]? way))
         {
             List<int> found = [];
             way = _buildingsById.TryGetValue(from, out BuildingState? start) && _buildingsById.TryGetValue(to, out BuildingState? end)
-                && _roads.TryFindRoute(_roads.DoorsOf(start.NavFootprint), _roads.DoorsOf(end.NavFootprint), found) ? [.. found] : null;
-            _cartWays.Add((from, to), way);
+                && _roads.TryFindRoute(_roads.DoorsOf(start.NavFootprint), _roads.DoorsOf(end.NavFootprint), found, shut: ShutCellsFor(side)) ? [.. found] : null;
+            _cartWays.Add((from, to, side), way);
         }
 
         return way;

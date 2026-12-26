@@ -316,7 +316,8 @@
       "DepthCells": 4,
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "kobold_worker", "Seconds": 50 }
+      "Arrivals": { "Unit": "kobold_worker", "Seconds": 50 },
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "volcano_nest",

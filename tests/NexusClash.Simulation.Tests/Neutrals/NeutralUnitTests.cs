@@ -80,7 +80,8 @@ public sealed class NeutralUnitTests
     public void EveryShippedUnitAndBuildingThatNeedsNoSideStandsAndFallsAsNeutral()
     {
         MatchDefinitions definitions = TestDamage.WithAttackers(ShippedDefinitions.Create());
-        foreach (BuildingRecord record in definitions.Buildings.Where(building => !building.IsHq && building.HeroHome == null))
+        // One that plants something is gone once it is finished: nothing of it stands.
+        foreach (BuildingRecord record in definitions.Buildings.Where(building => !building.IsHq && building.HeroHome == null && building.Plants == null))
         {
             Match match = TestMatches.OnFlatGround(definitions: definitions);
             Fell(match, match.AddBuilding(SideId.Neutral, record.Id, Vector3.Zero));

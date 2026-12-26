@@ -21,10 +21,13 @@
 [ext_resource type="PackedScene" path="res://Game/Cards/Props/card_props.tscn" id="cards"]
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/broken_beams.tscn" id="broken_beams"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 [ext_resource type="PackedScene" path="res://Game/World/Storm/storm_weather.tscn" id="storm"]
+[ext_resource type="PackedScene" path="res://Game/World/Cover/lee_overlay.tscn" id="lee"]
+[ext_resource type="PackedScene" path="res://Game/World/Growth/tree_stumps.tscn" id="stumps"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer", "_shockWeather", "_stormWeather")]
 script = ExtResource("1")
@@ -92,6 +95,10 @@ _matchController = NodePath("../MatchController")
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
+[node name="BrokenBeams" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("broken_beams")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
 [node name="Carts" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("carts")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
@@ -115,6 +122,16 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="StormWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("storm")]
+_matchController = NodePath("../MatchController")
+
+[node name="LeeOverlay" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_placement", "_playerInput") instance=ExtResource("lee")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+_placement = NodePath("../BuildingPlacementController")
+_playerInput = NodePath("../HumanPlayerInput")
+
+[node name="TreeStumps" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("stumps")]
+unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
 [node name="Explosions" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("16")]

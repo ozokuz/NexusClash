@@ -283,9 +283,9 @@ public sealed partial class Match
 
     private void NoteLost(SideId side)
     {
-        if (WeatherOf(side) is SideWeather weather)
+        if (MoodOf(side) is People.SideMood mood)
         {
-            weather.Lost++;
+            mood.Lost++;
         }
 
         if (Counting(side, OathTask.LoseNobody) is SideOaths state)

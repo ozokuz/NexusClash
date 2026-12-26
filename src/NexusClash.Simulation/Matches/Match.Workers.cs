@@ -212,6 +212,11 @@ public sealed partial class Match
         unit.Crewing = EntityId.None;
         unit.Meal = null;
         unit.Refuge = null;
+        if (unit.Hurt is HurtState hurt)
+        {
+            hurt.Bed = EntityId.None;
+        }
+
         unit.Escort?.End();
         unit.Stealing?.End();
         if (unit.Gathering is not GatheringState job)
@@ -379,7 +384,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (!IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
+            if (deposit.IsLeftAlone || !IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
             {
                 continue;
             }

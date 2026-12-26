@@ -27,12 +27,12 @@ public sealed partial class Match
     /// Validates sending Unit <paramref name="unit"/> to <paramref name="target"/>: the navmesh
     /// point there and the path to it, without moving it.
     /// </summary>
-    public bool TryValidateDestination(EntityId unit, Vector3 target, out Vector3 sampled, out Vector3[]? path, float maxSampleDistance = -1f)
+    public bool TryValidateDestination(EntityId unit, Vector3 target, out Vector3 sampled, out Vector3[]? path, float maxSampleDistance = -1f, bool waitsAtGates = false)
     {
         sampled = target;
         path = null;
         return _unitsById.TryGetValue(unit, out UnitState? state)
-            && state.Mover.TryValidateDestination(this, target, out sampled, out path, maxSampleDistance);
+            && state.Mover.TryValidateDestination(this, target, out sampled, out path, maxSampleDistance, waitsAtGates);
     }
 
     /// <summary>The offsets around a group move's point that its Units are offered, nearest first.</summary>

@@ -123,7 +123,10 @@ public sealed partial class PlacementHintChip : Node
         float natural = font.GetStringSize(_detailLabel.Text, HorizontalAlignment.Left, -1f, fontSize).X;
         float room = Mathf.Floor(Mathf.Min(Mathf.Ceil(natural) + 1f, width - padding));
         _detailLabel.CustomMinimumSize = new Vector2(room, font.GetMultilineStringSize(_detailLabel.Text, HorizontalAlignment.Left, room, fontSize).Y);
-        return _panel.GetCombinedMinimumSize();
+
+        // Until the next layout the label counts its lines at the width it had before.
+        Vector2 size = _panel.GetCombinedMinimumSize();
+        return _detailLabel.Visible ? size with { Y = size.Y - _detailLabel.GetCombinedMinimumSize().Y + _detailLabel.CustomMinimumSize.Y } : size;
     }
 
     public void Hide()

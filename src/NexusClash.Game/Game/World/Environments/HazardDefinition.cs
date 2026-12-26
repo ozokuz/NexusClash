@@ -15,8 +15,14 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>What it does and what helps against it, in a sentence or two.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
 
+    /// <summary>The id of the kind of cover that keeps it off a place; empty when only being inside helps.</summary>
+    [Export] public string CoveredBy { get; set; } = string.Empty;
+
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP.</summary>
     [Export] public int HarmPerMinute { get; set; }
+
+    /// <summary>How far a Watchtower without a lit lamp still sees in it, in percent.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int WatchPercent { get; set; } = 100;
 
     [ExportGroup("Mud")]
     /// <summary>The kind of road that turns to mud; None for no mud.</summary>
@@ -41,7 +47,9 @@ public sealed partial class HazardDefinition : Resource
     public HazardRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
+        CoveredBy = CoveredBy.Length > 0 ? new DefinitionId(CoveredBy) : null,
         HarmPerMinute = HarmPerMinute,
+        WatchPercent = WatchPercent,
         Mud = MudRoad != RoadKind.None ? new MudRecord(MudRoad, MudCartSpeed, MudDrySeconds) : null,
         Strikes = StrikeEverySeconds > 0f
             ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm }

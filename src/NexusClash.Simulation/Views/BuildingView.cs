@@ -43,8 +43,14 @@ public sealed record BuildingView(
     /// <summary>Its lamps, its fire and its part in a network; null for one that has none, is being built or is only remembered, and in a mode without power.</summary>
     public BuildingPowerView? Power { get; init; }
 
+    /// <summary>Its shelf when it is a Commons; null for any other, for one that is being built or is only remembered, and in a mode without people.</summary>
+    public CommonsView? Commons { get; init; }
+
     /// <summary>The number of the Tier it looks like, 0 for the first: that of its Side for a main HQ, the first for any other. Null for anything but an HQ and in a mode without Tiers.</summary>
     public int? Tier { get; init; }
+
+    /// <summary>The work of a building with beds, a watch or a gate; null for any other, while it is built, and for a remembered one.</summary>
+    public PostView? Post { get; init; }
 
     /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
     public StoreView? StoreFor(StoreRole role)
@@ -131,6 +137,12 @@ public sealed record BuildingDetail(
 
     /// <summary>Who charges there; null for a building where nobody can.</summary>
     public ChargingView? Charging { get; init; }
+
+    /// <summary>Its beds for the hurt; null without any.</summary>
+    public CareView? Care { get; init; }
+
+    /// <summary>What its player set on a building with a watch or a gate: the lamp is to be lit, or the gate stays open. Null where there is nothing to set.</summary>
+    public bool? PostSwitch { get; init; }
 
     /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
     public CartYardView? CartYard { get; init; }

@@ -1,3 +1,4 @@
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -8,19 +9,22 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.SelectionPanel;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud;
 
-/// <summary>In Long Combined the player sees for how long the food lasts, and gives a House its one upgrade from its Info card.</summary>
+/// <summary>In Long Combined the player sees for how long the food lasts, and gives a House its one upgrade from its Info card, sees how people feel, and stocks a Commons.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class PeopleHudTests
 {
     private static readonly DefinitionId _elarans = new("elarans");
     private static readonly DefinitionId _clankers = new("clankers");
+    private static readonly DefinitionId _bread = new("bread");
 
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
@@ -58,10 +62,10 @@ public sealed class PeopleHudTests
         AssertThat(_match.TryGetBuilding(id, out Building? added)).IsTrue();
         Building house = added!;
 
-        HomeBar bar = Select(house);
+        HomeBar bar = Select(house).HomeBar;
         bar.ButtonOf(UpgradeKind.UpperFloor)!.InvokeClick();
         _match.RunTicks(1);
-        AssertThat(Select(house).StatusText).Contains("0/20");
+        AssertThat(Select(house).HomeBar.StatusText).Contains("0/20");
         AssertThat(bar.ButtonOf(UpgradeKind.Stove)!.IsVisibleInTree()).IsFalse();
 
         MatchStaging.AddGoods(_match, id, StoreRole.Bill, _match.Simulation!.Mode.People!.HomeUpgradeOf(UpgradeKind.UpperFloor)!.Cost);
@@ -70,7 +74,55 @@ public sealed class PeopleHudTests
         AssertThat(house.HomeVisuals!.Shows(UpgradeKind.UpperFloor)).IsFalse();
         _match.RunTicks((_match.Simulation!.Mode.People.HomeUpgradeOf(UpgradeKind.UpperFloor)!.Seconds + 1) * TickRate.TicksPerSecond);
         AssertThat(house.HomeVisuals.Shows(UpgradeKind.UpperFloor)).IsTrue();
-        AssertThat(Select(house).Visible).IsFalse();
+        AssertThat(Select(house).HomeBar.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public void AWalkoutOpensThePanelThatSaysWhyAndLetsThePlayerHaveTheWishBrought()
+    {
+        Begin(_elarans);
+        AssertThat(_nav.Hud!.StockpileBar.MoodWord).IsNotEmpty();
+        AssertThat(_nav.Hud.Mood.Visible).IsFalse();
+        MatchStaging.SetTier(_match, SideId.Cyan, 3);
+        MatchStaging.AddGoods(_match, _match.PlayerHq!.Id, StoreRole.Depot, [new GoodAmount(_bread, 60)]);
+        _match.RunTicks(12 * TickRate.TicksPerSecond);
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 0.05f);
+        _match.RunTicks(3);
+
+        _nav.Hud.Mood.Refresh();
+        AssertThat(_nav.Hud.Mood.Visible).IsTrue();
+        AssertThat(_nav.Hud.Mood.CausesText).IsNotEmpty();
+        AssertThat(_nav.Hud.Mood.WishText).IsNotEmpty();
+        _nav.Hud.Mood.AnswerButton.InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(_match.LastView!.SideOf(SideId.Cyan)!.Mood!.Wish!.IsPromised).IsTrue();
+    }
+
+    [TestCase]
+    public void AFactionWithoutAMoodSeesNothingOfIt()
+    {
+        Begin(_clankers);
+        _nav.Hud!.Mood.Toggle();
+        AssertThat(_nav.Hud.StockpileBar.MoodWord).IsEmpty();
+        AssertThat(_nav.Hud.Mood.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public void ThePlayerPutsAComfortOnTheShelfAndLocksTheDoor()
+    {
+        Begin(_elarans);
+        Vector3 hq = _match.PlayerHq!.GlobalPosition;
+        EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("commons"), hq + new Vector3(hq.X < 0f ? 9f : -9f, 0f, 0f));
+        _match.RunTicks(1);
+        AssertThat(_match.TryGetBuilding(id, out Building? commons)).IsTrue();
+
+        CommonsBar bar = Select(commons!).CommonsBar;
+        bar.ButtonOf(_bread)!.InvokeClick();
+        bar.DoorButton.InvokeClick();
+        _match.RunTicks(1);
+        CommonsView shelf = _match.LastView!.Buildings.Single(building => building.Id == id).Commons!;
+        AssertThat(shelf.Rows).ContainsExactly(_bread);
+        AssertThat(shelf.IsLocked).IsTrue();
     }
 
     private void Begin(DefinitionId faction)
@@ -82,11 +134,11 @@ public sealed class PeopleHudTests
         _match.RunTicks(1);
     }
 
-    private HomeBar Select(Building building)
+    private SelectionPanelView Select(Building building)
     {
         _nav.PlayerInput.Selection.SelectSingleBuilding(building);
         SelectionPanelView panel = _nav.Hud!.SelectionView;
         panel.Refresh(_nav.PlayerInput.Selection, _match.GetSide(SideId.Cyan), _match);
-        return panel.HomeBar;
+        return panel;
     }
 }

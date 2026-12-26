@@ -133,6 +133,19 @@ mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
 vertical_alignment = 1
 
+[node name="Mood" type="PanelContainer" parent="Margin/Content/People"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"StockpileEntry"
+
+[node name="Word" type="Label" parent="Margin/Content/People/Mood"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+vertical_alignment = 1
+
 [node name="Claims" type="Label" parent="Margin/Content"]
 visible = false
 layout_mode = 2
@@ -140,7 +153,7 @@ mouse_filter = 2
 theme_type_variation = &"StockpileCapLabel"
 vertical_alignment = 1
 
-[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_unshown", "_groupsRoot", "_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax", "_booksEntry", "_credits", "_upkeep", "_claims", "_foodEntry", "_food")]
+[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_unshown", "_groupsRoot", "_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax", "_booksEntry", "_credits", "_upkeep", "_claims", "_foodEntry", "_food", "_moodEntry", "_mood")]
 script = ExtResource("3")
 _entryScene = ExtResource("2")
 _groupScene = ExtResource("5")
@@ -153,6 +166,8 @@ _unitCapMax = NodePath("../Margin/Content/People/UnitCap/Row/Numbers/Cap")
 _claims = NodePath("../Margin/Content/Claims")
 _foodEntry = NodePath("../Margin/Content/People/Food")
 _food = NodePath("../Margin/Content/People/Food/Row/Lasts")
+_moodEntry = NodePath("../Margin/Content/People/Mood")
+_mood = NodePath("../Margin/Content/People/Mood/Word")
 _booksEntry = NodePath("../Margin/Content/Books")
 _credits = NodePath("../Margin/Content/Books/Row/Credits")
 _upkeep = NodePath("../Margin/Content/Books/Row/Upkeep")

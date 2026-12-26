@@ -59,7 +59,7 @@ public abstract partial class WeatherVisuals : Node
     protected abstract void Show(WeatherView weather, BuildingView building, MatchView view);
 
     /// <summary>Darkens every lamp of <paramref name="part"/>, or lights them again.</summary>
-    protected static void Light(Node part, bool isLit, Material dark)
+    internal static void Light(Node part, bool isLit, Material dark)
     {
         foreach (Node lamp in part.FindChildren("Lamp", nameof(MeshInstance3D), owned: false))
         {

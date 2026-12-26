@@ -42,6 +42,7 @@ public sealed partial class Match
             throw new InvalidOperationException("A tick is already running.");
         }
 
+        RefreshCover();
         _inStep = true;
         _shownDebtLimits.Clear();
         ISimulationProfiler? profiler = _profiler;

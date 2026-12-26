@@ -59,6 +59,9 @@ public static class WeatherText
         return string.Join("\n", lines);
     }
 
+    /// <summary>"people outside", or "outside, 4 in the lee".</summary>
+    public static string OutsideOf(int inTheLee) => inTheLee <= 0 ? "people outside" : $"outside, {inTheLee} in the lee";
+
     /// <summary>"3 have no place. Worker is the farthest"; empty while there is a place for everybody.</summary>
     public static string NoPlace(int withoutPlace, string farthest) =>
         withoutPlace <= 0 ? string.Empty : $"{withoutPlace} {(withoutPlace == 1 ? "has" : "have")} no place. {farthest} is the farthest";

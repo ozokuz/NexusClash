@@ -26,19 +26,20 @@ public interface IPathfinder
     IReadOnlyCollection<EntityId> PendingRemovals { get; }
 
     /// <summary>The path from <paramref name="from"/> to <paramref name="to"/>, both snapped onto the navmesh.</summary>
-    NavPath FindPath(Vector3 from, Vector3 to);
+    /// <param name="closed">Whose shut ways are closed to whoever asks: bit n for those with <see cref="NavFootprint.Keeper"/> n.</param>
+    NavPath FindPath(Vector3 from, Vector3 to, ushort closed = 0);
 
     /// <summary>
     /// The number of the part of the navmesh that <paramref name="point"/> lies on: a path between two points with the same number is always complete.
     /// 0 when it isn't known. A number means nothing once the navmesh has changed.
     /// </summary>
-    int IslandAt(Vector3 point);
+    int IslandAt(Vector3 point, ushort closed = 0);
 
     /// <summary>
     /// The point on the navmesh nearest <paramref name="point"/>, searching up to
     /// <paramref name="halfExtents"/> away along each axis (a default reach when null); false when there is none.
     /// </summary>
-    bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null);
+    bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null, ushort closed = 0);
 
     /// <summary>
     /// True when a Unit can walk straight from <paramref name="from"/> to <paramref name="to"/> on the
@@ -46,7 +47,7 @@ public interface IPathfinder
     /// navmesh (a footprint, a cliff) stands across the way, or nothing is near <paramref name="from"/>.
     /// A walk that runs along an edge, as a Unit pressed against a wall slides along it, is walkable.
     /// </summary>
-    bool IsStraightWalkable(Vector3 from, Vector3 to);
+    bool IsStraightWalkable(Vector3 from, Vector3 to, ushort closed = 0);
 
     /// <summary>
     /// The edges of the Map's own walkable ground (Cliffs, the Map's edge, Obstacles), eroded by the agent radius

@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>What is done to a Unit now, for everyone who sees it.</summary>
 [System.Flags]
-public enum UnitConditionFlags : uint
+public enum UnitConditionFlags : ulong
 {
     None = 0,
     MovesFaster = 1,
@@ -91,6 +91,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It went without its meal for too long and works slower. Only its own Team is told.</summary>
     Hungry = 1u << 31,
+
+    /// <summary>It is hurt: it walks slowly and does no work until it has rested.</summary>
+    Hurt = 1ul << 32,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>

@@ -77,6 +77,9 @@ public sealed record MatchView(
     /// </summary>
     public ValueList<System.Numerics.Vector3> Smokes { get; init; } = [];
 
+    /// <summary>The beams of broken gates that lie on the ground the viewer's Team sees now.</summary>
+    public ValueList<BrokenBeamView> BrokenBeams { get; init; } = [];
+
     /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
     public WeatherView? Weather { get; init; }
 

@@ -112,6 +112,7 @@ public sealed partial class BuildingPlacementController
         ClearDepotCircle();
         ClearPower();
         ClearChargeReach();
+        LeeText = string.Empty;
         SiteRecipe = null;
     }
 }

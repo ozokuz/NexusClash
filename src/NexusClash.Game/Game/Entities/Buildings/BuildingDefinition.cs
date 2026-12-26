@@ -4,6 +4,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
+using NexusClash.World.Environments;
 
 namespace NexusClash.Entities.Buildings;
 
@@ -107,6 +108,10 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int HeapRoom { get; set; }
     /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
     [Export] public int FoodRoom { get; set; }
+    /// <summary>How many kinds of comfort have a row on its shelf at once, in a Match mode with people; 0 for all but a Commons.</summary>
+    [Export] public int ShelfRows { get; set; }
+    /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
+    [Export] public int ShelfBatch { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
@@ -142,6 +147,14 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The places it has for people in a Storm, in a Match mode with a Weather cycle; null for none. An HQ has those the mode says.</summary>
     [Export] public ShelterDefinition? Shelter { get; set; }
 
+    /// <summary>The cover it gives, such as the lee behind a hall.</summary>
+    [Export] public CoverDefinition[] Covers { get; set; } = [];
+
+    /// <summary>The id of the Good a young Deposit of which takes its place once it is finished; empty for a building that stays.</summary>
+    [Export] public string PlantedGood { get; set; } = string.Empty;
+    /// <summary>What that Deposit gives once it is full, as a share of one of the Map. Unused without a <see cref="PlantedGood"/>.</summary>
+    [Export] public float PlantedYieldShare { get; set; }
+
     /// <summary>How high it reaches over the ground, in metres, for Lightning; 0 for a building that is never struck.</summary>
     [Export] public float Height { get; set; }
     /// <summary>On when Lightning hits it before what isn't metal. Unused without a <see cref="Height"/>.</summary>
@@ -150,6 +163,12 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool IsGrounded { get; set; }
     /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
     [Export] public ChargingDefinition? Charging { get; set; }
+    /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null without any.</summary>
+    [Export] public CareDefinition? Care { get; set; }
+    /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
+    [Export] public WatchDefinition? Watch { get; set; }
+    /// <summary>The gate in it; null when there is no way through.</summary>
+    [Export] public GateDefinition? Gate { get; set; }
 
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
@@ -209,6 +228,8 @@ public sealed partial class BuildingDefinition : Resource
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
         FoodRoom = FoodRoom,
+        ShelfRows = ShelfRows,
+        ShelfBatch = ShelfBatch,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,
@@ -224,7 +245,12 @@ public sealed partial class BuildingDefinition : Resource
         Magazine = Magazine,
         Power = Power?.ToRecord(),
         Shelter = Shelter?.ToRecord(),
+        Covers = CoverDefinition.ToRecords(Covers),
+        Plants = PlantedGood.Length > 0 ? new PlantingRecord(new DefinitionId(PlantedGood), PlantedYieldShare) : null,
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
         Charging = Charging?.ToRecord(),
+        Care = Care?.ToRecord(),
+        Watch = Watch?.ToRecord(),
+        Gate = Gate?.ToRecord(),
     };
 }
