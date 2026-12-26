@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -94,7 +95,7 @@ public sealed class LaterClockTests
         EntityId relic = Assert.Single(TestPerils.Burdens(match)).Id;
         DefinitionId good = match.Market!.Goods[0].Id;
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.UseRelic(Cyan, relic, good: good)).Rejection);
-        var price = match.Market.PriceOf(good);
+        Credits price = match.Market.PriceOf(good);
         match.Market.Take(good, match.Market.ShelfOf(good) / 2);
         Assert.Equal(price, match.Market.PriceOf(good));
         TestMatches.RunTicks(match, 31 * TickRate.TicksPerSecond);
