@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/leaked_books.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/reading_desk_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ReadBooksDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "leaked_books"
+DisplayName = "Leaked Books"
+Description = "For {Seconds} seconds you read the Credits, Stockpile, automatic lines, contract and Schemes of one rival."
+StatusText = "Somebody reads its books"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 3
+Effects = [SubResource("effect_1")]
+Seconds = 120
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 80
+Tell = 2
+Answer = "They can leave a line that is a trap. A lamp burns at their HQ meanwhile: a click on it exposes you."

@@ -22,6 +22,7 @@ public sealed partial class PlacementHintChip : Node
     public const string ReadyText = "Left-click to place";
     public const string DrawText = "Drag to draw";
     public const string StakeText = "Left-click to set a stake";
+    public const string MoveText = "Left-click to fold it up and open it there";
 
     [Export] private UiPanel _panel = null!;
     [Export] private Label _placingPrefixLabel = null!;
@@ -55,9 +56,10 @@ public sealed partial class PlacementHintChip : Node
 
     /// <param name="setsStake">A click sends a Worker to set a stake, whatever the Stockpile holds.</param>
     /// <param name="freight">What bringing Goods from there costs; empty where nothing does.</param>
+    /// <param name="isMove">It is a building the player has, which costs nothing to move.</param>
     /// <param name="costEffect">What paying for it would do to the player's Side, when it can.</param>
     /// <param name="spot">What it would get from the buildings it touches there and the Deposit under it.</param>
-    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "", string spot = "", bool setsStake = false, string freight = "")
+    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "", string spot = "", bool setsStake = false, string freight = "", bool isMove = false)
     {
         _buildingName = (config?.Buildings ?? BuildingCatalog.Default).GetDisplayName(type);
         _missingGoods = missing ?? string.Empty;
@@ -66,7 +68,8 @@ public sealed partial class PlacementHintChip : Node
 
         ShowFirstKey("Shift", "keep placing");
         bool waiting = _missingGoods.Length > 0;
-        UiKit.SetText(_actionLabel, setsStake ? StakeText : waiting ? $"waiting for {_missingGoods}" : ReadyText);
+        UiKit.SetText(_placingPrefixLabel, isMove ? "Moving" : "Placing");
+        UiKit.SetText(_actionLabel, isMove ? MoveText : setsStake ? StakeText : waiting ? $"waiting for {_missingGoods}" : ReadyText);
         string payment = !waiting ? (setsStake ? string.Empty : costEffect) : setsStake ? $"then waiting for {_missingGoods}" : string.Empty;
         UiKit.SetText(_detailLabel, string.Join(" · ", new[] { payment, spot, freight }.Where(part => part.Length > 0)));
         _detailLabel.Visible = _detailLabel.Text.Length > 0;

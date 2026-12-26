@@ -10,8 +10,8 @@ namespace NexusClash.Simulation.Views;
 /// <summary>What neighbours do in a Match mode, and what a viewer knows of trades over the fence: the two Sides their own, Spectators all of them, nobody else any.</summary>
 public static partial class Observer
 {
-    private static UpgradeView? UpgradeOf(BuildingState building) =>
-        building.Works.Upgrade != UpgradeKind.None ? new UpgradeView(building.Works.Upgrade, building.Works.SecondsClosed) : null;
+    private static UpgradeView? UpgradeOf(Match match, BuildingState building) =>
+        building.Works.Upgrade != UpgradeKind.None ? new UpgradeView(building.Works.Upgrade, match.FoldOf(building.Id) != null ? 0f : building.Works.SecondsClosed) : null;
 
     private static WorkshopView? WorkshopOf(Match match, BuildingState building)
     {
@@ -19,6 +19,9 @@ public static partial class Observer
         bool usesTools = match.CanUseTools(building);
         return overworks || usesTools ? new WorkshopView(overworks, building.Works.IsLongShift, usesTools, building.Works.UsesTools, building.Works.ToolBatches) : null;
     }
+
+    private static FoldingView? FoldingOf(Match match, BuildingState building, bool isOurs) =>
+        match.FoldOf(building.Id) is BuildingFold fold ? new FoldingView(building.Works.SecondsClosed, isOurs ? fold.To : null) : null;
 
     private static NeighbourhoodView? NeighbourhoodOf(Match match, BuildingState building)
     {

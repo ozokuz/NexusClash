@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>Something a Side pays in Credits, in time or in speed, which a Hero can lower. Resources hold the numbers: append only.</summary>
+/// <summary>Something a Side pays in Credits, in time or in speed, which a Hero or a card can lower. Resources hold the numbers: append only.</summary>
 public enum LoweredCost
 {
     /// <summary>The interest on its Debt.</summary>
@@ -17,6 +17,9 @@ public enum LoweredCost
 
     /// <summary>What a chimney takes off the speed of a building beside it.</summary>
     Smoke = 4,
+
+    /// <summary>What its Debt takes off its Worth, which is never less than the Debt itself.</summary>
+    DebtInWorth = 5,
 }
 
 /// <summary>Passive: the Hero's own Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>; at a building only within <paramref name="Radius"/> of the Hero, unless that is 0.</summary>

@@ -8,9 +8,12 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
+using NexusClash.Tools;
 using NexusClash.Ui.Hud.Hints;
+using NexusClash.World;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Hints;
@@ -51,6 +54,47 @@ public sealed class FirstMatchTests
         // The next match, after a restart of the game.
         GameSettings.From(null)!.Reload();
         AssertThat(PlayThroughTheMoments().Any(title => title.Length > 0)).IsFalse();
+    }
+
+    /// <summary>Of a Scheme that is still to be found the player hears nothing, as a hint would give it away.</summary>
+    [TestCase]
+    public void TheFirstTellAuctionAndForecastAreExplainedButNoHiddenScheme()
+    {
+        NavSceneRoot nav = Start();
+        MatchController match = nav.MatchController;
+        FirstMatchHints hints = nav.Hud!.Hints;
+        DefinitionId strike = new("strike");
+        DefinitionId books = new("leaked_books");
+        EntityId factory = match.Simulation!.AddBuilding(SideId.Cyan, BuildingIds.RobotFactory, match.PlayerHq!.GlobalPosition.ToNumerics() + new System.Numerics.Vector3(9f, 0f, 0f));
+        match.RunTicks(1);
+        hints.CloseButton.InvokeClick(); // The factory took a Claim.
+        match.Simulation.GiveScheme(SideId.Orange, books);
+        match.Simulation.GiveScheme(SideId.Orange, strike);
+
+        match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, books, SideId.Cyan));
+        match.RunTicks(2);
+        AssertThat(match.LastView!.Tells.Count).IsEqual(1);
+        AssertThat(hints.Title).IsEmpty();
+
+        MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.Worker, match.PlayerHq.GlobalPosition + new Vector3(13f, 0f, 0f));
+        match.RunTicks(1);
+        match.Submit(MatchOrder.PlayScheme(SideId.Orange, strike, factory));
+        match.RunTicks(2);
+        AssertThat(hints.Title).IsEqual("The first Tell");
+        hints.CloseButton.InvokeClick();
+
+        HashSet<string> later = [];
+        for (int second = 0; second < 700 && later.Count < 2; second++)
+        {
+            match.RunTicks(TickRate.TicksPerSecond);
+            if (hints.IsVisible)
+            {
+                later.Add(hints.Title);
+                hints.CloseButton.InvokeClick();
+            }
+        }
+
+        AssertThat(later).ContainsExactlyInAnyOrder("The first auction", "The first forecast");
     }
 
     [TestCase]

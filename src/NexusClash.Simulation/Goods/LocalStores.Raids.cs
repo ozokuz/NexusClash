@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -110,6 +111,21 @@ public sealed partial class LocalStores
         Array.Clear(_available);
         at.PassTo(side);
         ForgetCircles();
+    }
+
+    /// <summary>
+    /// <paramref name="building"/> stands at <paramref name="position"/> now, with all that lies in it, and in the circle of whatever Depot serves
+    /// that place. Whoever was on the way to it with Goods or for some lets go of them, and its haulers do too: they were near where it stood.
+    /// </summary>
+    internal void MoveTo(EntityId building, Vector3 position)
+    {
+        if (At(building) is BuildingStores at)
+        {
+            CancelHaulsAt(building);
+            LetHaulersGo(building);
+            at.MoveTo(position);
+            ForgetCircles();
+        }
     }
 
     /// <summary>Takes <paramref name="amount"/> of what is promised in <paramref name="store"/> away from those on their way to it, whoever has the highest id first.</summary>

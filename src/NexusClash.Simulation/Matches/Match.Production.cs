@@ -120,11 +120,12 @@ public sealed partial class Match
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
-            queue.SetBlock(StandstillOf(building) is ProductionBlock.NoPower and var dark ? dark : IsCrewResting(building) ? ProductionBlock.CrewResting : ProductionBlock.Resting, default);
+            // One that asks for no crew lacks none: whatever else has no name of its own is a rest.
+            queue.SetBlock(StandstillOf(building) is not ProductionBlock.NoCrew and var why ? why : ProductionBlock.Resting, default);
             return;
         }
 
-        if (queue.Block is ProductionBlock.Resting or ProductionBlock.NoPower or ProductionBlock.CrewResting)
+        if (queue.Block is ProductionBlock.Resting or ProductionBlock.Stopped or ProductionBlock.NoPower or ProductionBlock.CrewResting)
         {
             queue.SetBlock(ProductionBlock.None, default);
         }
@@ -265,7 +266,8 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
     private ProductionBlock StandstillOf(BuildingState building) =>
-        building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower
+        IsClosedByCard(building) ? ProductionBlock.Stopped
+            : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower
             : IsCrewResting(building) ? ProductionBlock.CrewResting : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)

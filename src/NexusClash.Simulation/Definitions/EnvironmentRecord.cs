@@ -28,6 +28,9 @@ public sealed record EnvironmentRecord
     /// <summary>The most Elevation levels its Maps may have above the base; 0 allows only Flat ones.</summary>
     public int MaxElevationLevels { get; init; }
 
+    /// <summary>The shocks that can hit its Market, in a Match mode that has rules for them (<see cref="ShocksRecord"/>).</summary>
+    public ValueList<ShockRecord> Shocks { get; init; } = [];
+
     /// <summary>
     /// This Environment as a match in <paramref name="mode"/> is played in it, with that mode's Raw resources. Everything
     /// that asks an Environment what its Maps hold asks this one.

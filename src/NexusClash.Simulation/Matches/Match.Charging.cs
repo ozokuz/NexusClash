@@ -398,6 +398,21 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Has all who charge at <paramref name="station"/>, or wait there, go to where it was moved.</summary>
+    private void FollowCharger(BuildingState station)
+    {
+        foreach (UnitState unit in _units)
+        {
+            if (unit is { IsAlive: true, Battery: { IsCharging: true } battery } && battery.Station == station.Id)
+            {
+                StopCharging(unit);
+                battery.Phase = ChargePhase.Going;
+                battery.Station = station.Id;
+                unit.RepathCooldown = 0f;
+            }
+        }
+    }
+
     /// <summary><paramref name="unit"/> no longer charges or goes there: it stands on ground it can walk on, and its Order queue goes on.</summary>
     private void StopCharging(UnitState unit)
     {

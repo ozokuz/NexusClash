@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="NamingGood" type="Button"]
+custom_minimum_size = Vector2(26, 26)
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+icon_alignment = 1
+expand_icon = true

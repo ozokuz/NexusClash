@@ -42,6 +42,7 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Environment \"{environment.Id}\" allows {environment.MaxElevationLevels} Elevation levels; a Map has 0 to {MapSettings.MaxElevationLevels}.");
             }
 
+            ValidateShocks(environment);
             HashSet<DefinitionId> modes = [];
             foreach (EnvironmentModeRecord own in environment.Modes)
             {

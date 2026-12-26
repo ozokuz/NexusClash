@@ -55,10 +55,12 @@ public sealed class DealsPanelTests
     }
 
     [TestCase]
-    public void AContractIsSignedAndDeliveredFromTheBoard()
+    public void AContractIsSignedFromTheOpenBoardAndDeliveredFromTheClosedOne()
     {
         DealsPanelView deals = _nav.Hud!.Deals;
         PlayTo(EconomyOf().Contracts!.OpensAtSeconds * TickRate.TicksPerSecond);
+        AssertThat(deals.ContractRows.Count).IsEqual(0);
+        deals.BoardHead.EmitSignal(BaseButton.SignalName.Pressed);
         int offers = deals.ContractRows.Count;
         AssertThat(offers).IsGreater(0);
 
@@ -69,12 +71,17 @@ public sealed class DealsPanelTests
         AssertThat(own.WhoText).IsEqual("You");
         AssertThat(deals.ContractRows.Skip(1).Any(row => row.Button.Interactable)).IsFalse();
 
+        deals.BoardHead.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(deals.ContractRows.Count).IsEqual(1);
+        own = deals.ContractRows[0];
         MatchStaging.SetGoods(_match, _match.LocalSide, [new GoodAmount(signed.Good, signed.Amount)]);
         Play(1);
         AssertThat(own.Button.Interactable).IsTrue();
         own.Button.InvokeClick();
         Play(1);
         AssertThat(_match.Simulation.ContractOf(_match.LocalSide)).IsNull();
+        AssertThat(deals.ContractRows.Count).IsEqual(0);
+        deals.BoardHead.EmitSignal(BaseButton.SignalName.Pressed);
         AssertThat(deals.ContractRows.Count).IsEqual(offers - 1);
     }
 

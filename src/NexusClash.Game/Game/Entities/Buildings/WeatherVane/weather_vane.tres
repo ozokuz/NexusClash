@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/weather_vane.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherVane/weather_vane.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+Id = "weather_vane"
+DisplayName = "Weather Vane"
+Description = "Shows you the next shock {ForecastSeconds} seconds before anybody else, with the buildings it will hit, so you can read it and Cover them first. Needs one Worker inside."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 25, "ore": 15})
+ConstructionSeconds = 12.0
+MaxHp = 160
+SightRange = 10.0
+FootprintCells = Vector2i(2, 2)
+MaxPerSide = 1
+Places = 1
+SharedCrew = ExtResource("4")
+ForecastSeconds = 45
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

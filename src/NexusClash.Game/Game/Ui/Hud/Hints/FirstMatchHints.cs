@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -13,7 +15,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Hints;
 
 /// <summary>
-/// Explains land, selling and buying out to a player at the moment each first happens to them, once ever on this machine. Authored in
+/// Explains land, selling, buying out, Schemes, auctions and shocks to a player at the moment each first happens to them, once ever on this machine. Authored in
 /// first_match_hint.tscn: one hint at a time, until it is closed or its time is up. Spectators and Replays get none.
 /// </summary>
 public sealed partial class FirstMatchHints : Node
@@ -22,9 +24,12 @@ public sealed partial class FirstMatchHints : Node
     public const string Sale = "sale";
     public const string Charter = "charter";
     public const string FinalCall = "final_call";
+    public const string Tell = "tell";
+    public const string Auction = "auction";
+    public const string Forecast = "forecast";
 
     /// <summary>Every hint there is.</summary>
-    public static readonly IReadOnlyList<string> All = [Claim, Sale, Charter, FinalCall];
+    public static readonly IReadOnlyList<string> All = [Claim, Sale, Charter, FinalCall, Tell, Auction, Forecast];
 
     private const float DurationSeconds = 30f;
 
@@ -56,6 +61,7 @@ public sealed partial class FirstMatchHints : Node
         {
             _match.ViewUpdated -= Follow;
             _match.BuyoutNews -= Hear;
+            _match.AuctionNews -= HearAuction;
             _match.EffectsCleared -= Clear;
             _match.MatchEnded -= ClearAtEnd;
         }
@@ -66,13 +72,14 @@ public sealed partial class FirstMatchHints : Node
         {
             match.ViewUpdated += Follow;
             match.BuyoutNews += Hear;
+            match.AuctionNews += HearAuction;
             match.EffectsCleared += Clear;
             match.MatchEnded += ClearAtEnd;
         }
     }
 
     /// <summary>The player sold something, or set a line that will.</summary>
-    public void HearSale() => Tell(Sale, "Your first sale",
+    public void HearSale() => Explain(Sale, "Your first sale",
         "Every Good you sell lowers its price, which only climbs back slowly. Sell some of this and some of that. A line under the Good sells for you, whenever the price is above yours.");
 
     public override void _Process(double delta)
@@ -83,8 +90,46 @@ public sealed partial class FirstMatchHints : Node
         }
     }
 
-    /// <summary>Follows the player's own Claims, which no event tells of.</summary>
     private void Follow(MatchView view)
+    {
+        FollowLand(view);
+        FollowSchemes(view);
+        if (view.Shocks?.Forecast is ForecastView forecast && _match!.ControlledSeat != null)
+        {
+            Explain(Forecast, "The first forecast",
+                $"In {BuyoutText.Clock((long)(forecast.HitsInSeconds * TickRate.TicksPerSecond))} a shock hits everybody. Pay to read how hard it will be, or wait and see. Select a building it would slow to put Cover on it.");
+        }
+    }
+
+    /// <summary>A Tell at a building where the player already sees what was done to it. Of any other the hint would give away that it is there.</summary>
+    private void FollowSchemes(MatchView view)
+    {
+        if (_match!.ControlledSeat == null)
+        {
+            return;
+        }
+
+        foreach (TellView tell in view.Tells)
+        {
+            if (tell.Place == TellPlace.Building && view.Cards.Any(card => card.Id == tell.Id))
+            {
+                Explain(Tell, "The first Tell",
+                    $"Somebody played {MatchConfig.GetCardDisplayName(tell.Scheme)} on you and left something behind. Click it within {BuyoutText.Clock((long)(tell.SecondsLeft * TickRate.TicksPerSecond))} to find out who: they pay you what it cost. Of some Schemes nobody tells you, so look around.");
+            }
+        }
+    }
+
+    private void HearAuction(TickEvent news)
+    {
+        if (news is AuctionOpened && _match!.ControlledSeat != null)
+        {
+            Explain(Auction, "The first auction",
+                $"Everybody bids for the same lot, and {ControlBindings.KeyLabel(ControlBindings.Bid)} bids for you. Only the winner pays. A Patent is a rule that holds for its owner alone.");
+        }
+    }
+
+    /// <summary>Follows the player's own Claims, which no event tells of.</summary>
+    private void FollowLand(MatchView view)
     {
         SideLandView? before = _landBefore;
         SideLandView? now = view.Land != null && _match!.ControlledSeat is SideId player ? view.SideOf(player)?.Land : null;
@@ -96,17 +141,17 @@ public sealed partial class FirstMatchHints : Node
 
         if (now.ClaimsInUse > before.ClaimsInUse)
         {
-            Tell(Claim, "Your first Claim",
+            Explain(Claim, "Your first Claim",
                 $"This place is yours, and nobody else can build on it. You use {now.ClaimsInUse} of your {now.Claims} Claims. Taking the building down or selling it frees its Claim. A stake without a building is only safe for {BuyoutText.Clock(rules.StakeSeconds * TickRate.TicksPerSecond)}.");
         }
 
         if (now.Charters > before.Charters)
         {
-            Tell(Charter, "Your first Charter", $"It brought you {rules.ClaimsPerCharter} more Claims. The next Charter costs more, so also look at what others have for sale: your HQ lists it.");
+            Explain(Charter, "Your first Charter", $"It brought you {rules.ClaimsPerCharter} more Claims. The next Charter costs more, so also look at what others have for sale: your HQ lists it.");
         }
         else if (now.ClaimsInUse >= now.Claims && now.Charters < rules.Charters.Count)
         {
-            Tell(Charter, "No Claim is free", $"Select your HQ and raise a Charter there. It brings {rules.ClaimsPerCharter} more Claims. Or take down a building that no longer pays.");
+            Explain(Charter, "No Claim is free", $"Select your HQ and raise a Charter there. It brings {rules.ClaimsPerCharter} more Claims. Or take down a building that no longer pays.");
         }
     }
 
@@ -118,14 +163,14 @@ public sealed partial class FirstMatchHints : Node
         }
 
         string shares = $"{rules.SharesNeeded} of the Shares of {SideNames.Of(call.Side)}";
-        Tell(FinalCall, "The first Final Call", call.Side == player
+        Explain(FinalCall, "The first Final Call", call.Side == player
             ? $"{SideNames.Of(call.Buyer)} has {rules.SharesNeeded} of your Shares. Take one back in the list of Sides before the clock runs out, or you become its Branch."
             : call.Buyer == player
                 ? $"You have {shares}. Keep them until the clock runs out and it becomes your Branch. Anyone can stop it by taking one from you."
                 : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you.");
     }
 
-    private void Tell(string hint, string title, string text)
+    private void Explain(string hint, string title, string text)
     {
         if (_match is not { IsSpectating: false, EffectsSuppressed: false } || GameSettings.From(this) is not GameSettings settings || settings.HasSeenHint(hint))
         {
