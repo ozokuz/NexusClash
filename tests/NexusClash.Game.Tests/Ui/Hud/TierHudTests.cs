@@ -45,6 +45,7 @@ public sealed class TierHudTests
     [TestCase]
     public void ThePlayerPutsABillOnTheHqChoosesALineAndSeesItCloseAndGrow()
     {
+        _match.Simulation!.StageSafeStorms(SideId.Cyan, storms: 1);
         TierBar bar = Select();
         TierLook before = _hq.TierLook!;
         bar.StartButton.InvokeClick();
