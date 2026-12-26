@@ -23,11 +23,19 @@ public sealed class PackTests
     /// <summary>Far from everything Cyan has.</summary>
     private static readonly Vector3 _front = new(12f, 0f, 0f);
 
+    /// <summary>A colony that ate what it started with.</summary>
+    private static Match BeginWithoutFood(params string[] changes)
+    {
+        Match match = TestColonies.Begin(changes: changes);
+        TestColonies.Empty(match, TestColonies.HqOf(match), _rations);
+        return match;
+    }
+
     /// <summary>A Mage and a Guard attack a wall of a building with nothing at home for them: shots go first, then food. Then a Depot gets some of both.</summary>
     [Fact]
     public void AnArmyCutOffRunsDownInOrderNeverDiesOfItAndRecovers()
     {
-        Match match = TestColonies.Begin(changes: "modes.long_combined.Supply.MealSeconds=40");
+        Match match = BeginWithoutFood("modes.long_combined.Supply.MealSeconds=40");
         TestColonies.Empty(match, TestColonies.HqOf(match), ShippedGoods.Mana);
         EntityId wall = match.AddBuilding(SideId.Orange, ShippedElarans.Barracks, _front + new Vector3(7f, 0f, 0f));
         EntityId mage = match.SpawnUnit(SideId.Cyan, ShippedElarans.Mage, _front);
@@ -65,7 +73,7 @@ public sealed class PackTests
     [Fact]
     public void AHungryFighterAttacksSlowlyAndDoesNotRecover()
     {
-        Match match = TestColonies.Begin();
+        Match match = BeginWithoutFood();
         EntityId wall = match.AddBuilding(SideId.Orange, ShippedElarans.Barracks, _front + new Vector3(7f, 0f, 0f));
         EntityId guard = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, _front + new Vector3(2.5f, 0f, 0f));
         int DamageIn(int seconds)
@@ -118,7 +126,7 @@ public sealed class PackTests
     [Fact]
     public void WhoComesTooLateForAMealDoesNotWalkToAndFro()
     {
-        Match match = TestColonies.Begin(changes: "modes.long_combined.Supply.WaitSeconds=60");
+        Match match = BeginWithoutFood("modes.long_combined.Supply.WaitSeconds=60");
         EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, new Vector3(0f, 0f, 0f));
         match.StageGoods(depot, StoreRole.Depot, [new GoodAmount(_rations, 1)]);
         Vector3 post = new(14f, 0f, 0f);
@@ -138,7 +146,7 @@ public sealed class PackTests
         }
     }
 
-    /// <summary>Whoever its Faction is, a new shooter, a new melee fighter and a Hero find what they fire and eat in the stores of their HQ. The Clankers eat nothing.</summary>
+    /// <summary>Whoever its Faction is, a new shooter, a new melee fighter and a Hero find what they fire and eat in the stores of their HQ. The Clankers eat nothing, and go on for as long as their batteries last.</summary>
     [Theory]
     [MemberData(nameof(ShippedFactionIds))]
     public void FightersAndHeroesOfEveryFactionFillUpAtTheirHq(string id)
@@ -158,7 +166,9 @@ public sealed class PackTests
             .Select((unit, i) => match.SpawnUnit(SideId.Cyan, unit.Id, beside + new Vector3((i % 4) * 1.5f, 0f, (i / 4) * 1.5f)))];
 
         Assert.True(TestMatches.RunUntil(match, () => units.All(unit => match.IsSupplied(match.GetUnit(unit))), 60f));
-        Assert.All(units, unit => Assert.Equal(food != null, match.SecondsOfSupplyOf(match.GetUnit(unit)) != null));
+        Assert.All(units.Select(match.GetUnit), unit => Assert.Equal(
+            unit.Battery != null ? (int)unit.Battery.SecondsLeft : food != null ? unit.Pack!.TicksOfFood / TickRate.TicksPerSecond : null,
+            match.SecondsOfSupplyOf(unit)));
     }
 
     public static TheoryData<string> ShippedFactionIds() => [.. ShippedDefinitions.Create().Factions.Select(faction => faction.Id.Value)];
@@ -182,7 +192,7 @@ public sealed class PackTests
     [Fact]
     public void ItsSideSeesHowLongAFighterCanStayOut()
     {
-        Match match = TestColonies.Begin();
+        Match match = BeginWithoutFood();
         EntityId guard = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, _front);
         match.SetFed(guard, 90f);
 

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 120;
+    public const int Current = 122;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -115,8 +115,10 @@ public static class SimulationVersion
         "115: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
         "116: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
         "117: a Match mode may slow its fights down, give fighters Packs with meals and a stick when their Magazine is empty, which they fill at Out-trays and Depots, let buildings mend only with Goods from their own trays, and fill Depots at the front with what fighters need first (#173)",
-        "118: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
-        "119: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
-        "120: a world may have cover by area, which trees, halls and High ground give from the wind of a Storm: it spares who and what stands in it, and Carts go on there; felled trees come back young, and saplings can be planted (#181)",
+        "118: a Match mode may give Robots batteries, which they charge at Charging Stations and HQs, and a flat one stands on the road until somebody pushes it aside or an enemy carries it off (#175)",
+        "119: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
+        "120: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
+        "121: a Match mode may have people who eat one meal at a time from HQs, Depots and Granaries, work slower and stay away without, and whose homes can be upgraded once; Tiers count beds, meals and upgraded homes (#179)",
+        "122: a world may have cover by area, which trees, halls and High ground give from the wind of a Storm: it spares who and what stands in it, and Carts go on there; felled trees come back young, and saplings can be planted (#181)",
     ];
 }

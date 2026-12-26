@@ -15,7 +15,7 @@ public sealed partial class LocalStores
 {
     /// <summary>
     /// Takes up to <paramref name="most"/> of the Good <paramref name="building"/> holds most of, the first of equals in the match's order, out
-    /// of its Out-tray, its Depot or heap and last its In-tray; waste only where there is nothing better, and null when they are empty. What nobody was promised goes first. The caller has it in hand then.
+    /// of its Out-tray, its Depot, heap or Granary and last its In-tray; waste only where there is nothing better, and null when they are empty. What nobody was promised goes first. The caller has it in hand then.
     /// </summary>
     internal GoodAmount? Rob(EntityId building, int most)
     {
@@ -24,7 +24,7 @@ public sealed partial class LocalStores
             return null;
         }
 
-        GoodsStore[] stores = [.. new[] { at.OutTray, at.Depot, at.Heap, at.InTray }.OfType<GoodsStore>()];
+        GoodsStore[] stores = [.. new[] { at.OutTray, at.Depot, at.Heap, at.Larder, at.InTray }.OfType<GoodsStore>()];
         int good = -1;
         int held = 0;
         for (int i = 0; i < _goods.Length; i++)
@@ -99,7 +99,7 @@ public sealed partial class LocalStores
 
         CancelHaulsAt(building);
         LetHaulersGo(building);
-        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Heap })
+        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Heap, at.Larder })
         {
             for (int good = 0; store != null && good < _goods.Length; good++)
             {

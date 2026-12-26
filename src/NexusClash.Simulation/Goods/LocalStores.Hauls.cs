@@ -124,7 +124,7 @@ public sealed partial class LocalStores
     {
         BuildingStores? stores = At(building);
         return stores?.OutTray is GoodsStore tray && tray.Fetchable(good) > 0 ? tray
-            : stores?.Depot ?? stores?.Heap ?? stores?.InTray;
+            : stores?.Table ?? stores?.Heap ?? stores?.InTray;
     }
 
     private GoodsStore? ReceivingStore(EntityId building, int good, bool gathered)
@@ -132,7 +132,7 @@ public sealed partial class LocalStores
         BuildingStores? stores = At(building);
         return gathered && stores is { IsStation: true, OutTray: GoodsStore tray } && tray.LimitOf(good) > 0 ? tray
             : stores?.Bill is GoodsStore bill && bill.RoomFor(good) > 0 ? bill
-            : stores?.Site ?? stores?.Depot ?? stores?.Heap ?? stores?.InTray;
+            : stores?.Site ?? stores?.Table ?? stores?.Heap ?? stores?.InTray;
     }
 
     private void WalkHauls(IStateWalker walker)

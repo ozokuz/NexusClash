@@ -49,12 +49,12 @@ internal static class TestColonies
     }
 
     /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>, at the last Tier unless <paramref name="tier"/> says otherwise.</summary>
-    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, int tier = LongTiers.Capital)
+    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, int tier = LongTiers.Capital, float depositYield = 1f)
     {
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world);
         MapGenerationRules rules = played.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped());
         GeneratedMap map = TestMaps.Generate(played.Fit(TestMapSettings.Default, Mode), 4242, rules).Map!;
-        Match match = new(SettingsOf(played, faction) with { Map = map }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
+        Match match = new(SettingsOf(played, faction) with { Map = map, DepositYieldMultiplier = depositYield }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
         StageTier(match, tier);
         return match;
     }

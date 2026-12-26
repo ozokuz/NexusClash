@@ -65,7 +65,17 @@ public static class StatusText
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             UnitActivityKind.GoingInside => subject != null ? $"Going into the {subject}, out of the Storm" : "Going inside, out of the Storm",
             UnitActivityKind.WaitingForPlace => "Looks for a place inside",
+            UnitActivityKind.MovingToCharge => subject != null ? $"Going to charge at {subject}" : "Going to charge",
+            UnitActivityKind.WaitingToCharge => subject != null ? $"Waiting to charge at {subject}" : "Waiting to charge",
+            UnitActivityKind.Charging => "Charging",
+            UnitActivityKind.Flat => "Flat: stands here until another gives it some charge",
+            UnitActivityKind.MovingToRobot => "Going to a Robot",
+            UnitActivityKind.PushingRobot => "Pushing a Robot out of the way",
+            UnitActivityKind.WaitingToCarryRobot => "Waiting for a second one to carry the Robot",
+            UnitActivityKind.CarryingRobot => "Carrying a Robot home",
             UnitActivityKind.Resting => "Rests after a long shift",
+            UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
+            UnitActivityKind.Eating => "Having a meal",
             _ => "Idle",
         };
     }
@@ -149,9 +159,11 @@ public static class StatusText
             (UnitConditionFlags.Drumming, "Drumming"),
             (UnitConditionFlags.OnGuard, "On guard: turns the next hit away"),
             (UnitConditionFlags.CarriesStolenGoods, "Carries stolen Goods"),
+            (UnitConditionFlags.Hungry, "Hungry: works slower until it eats"),
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
+            (UnitConditionFlags.Flat, "Flat battery"),
         ];
         UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];
@@ -255,7 +267,8 @@ public static class StatusText
         }
 
         string unit = MatchConfig.DisplayNameOf(arrivals.Unit, config);
-        string next = arrivals.IsAtUnitCap
+        string next = arrivals.LacksFood ? $"No food, so no new {unit} comes"
+            : arrivals.IsAtUnitCap
             ? $"Unit cap reached, next {unit} waits"
             : $"Next {unit} in {Mathf.CeilToInt(arrivals.RemainingSeconds)}s";
         return room.Length > 0 ? $"{room}  •  {next}" : next;

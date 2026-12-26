@@ -50,6 +50,8 @@ public sealed partial class SelectionPanelView
         int sheltering = interior!.Units.Count(unit => unit.IsSheltering);
         string crewLine = interior.CrewSpeed is float speed ? $"Crew {interior.Units.Count - sheltering}/{interior.Places}, speed {Mathf.RoundToInt(speed * 100f)}%" : string.Empty;
         string text = interior.ShelterPlaces > 0 ? $"{crewLine}{(crewLine.Length > 0 ? "\n" : string.Empty)}Sheltering {sheltering}/{interior.ShelterPlaces}" : crewLine;
+        int hungry = interior.Units.Count(unit => unit.IsHungry);
+        text = hungry > 0 ? $"{text}\n{hungry} hungry, {(hungry == 1 ? "who works" : "who work")} slower" : text;
         UiKit.SetText(_crewText, interior.IsClosed ? $"{text}\n{ClosedText()}" : text);
         EntityId[] inside = [.. interior.Units.Select(unit => unit.Id)];
         if (!inside.SequenceEqual(_shownCrew))

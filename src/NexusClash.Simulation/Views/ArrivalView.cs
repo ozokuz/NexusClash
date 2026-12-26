@@ -8,6 +8,9 @@ namespace NexusClash.Simulation.Views;
 /// <summary>The next <paramref name="Unit"/> a finished building brings: how far its countdown is, and whether the Side's Unit cap pauses it. <paramref name="Paid"/> is null when nothing makes it shorter.</summary>
 public sealed record ArrivalView(DefinitionId Unit, float Progress, float RemainingSeconds, bool IsAtUnitCap, PaidArrivalView? Paid = null)
 {
+    /// <summary>True while nobody comes because the Side has nothing for them to eat.</summary>
+    public bool LacksFood { get; init; }
+
     /// <summary>The arrivals at <paramref name="building"/>; null when it brings nobody, or not while it is built or taken down.</summary>
     internal static ArrivalView? Of(Match match, BuildingState building)
     {
@@ -22,6 +25,9 @@ public sealed record ArrivalView(DefinitionId Unit, float Progress, float Remain
             SimMath.Clamp(state.Elapsed / arrivals.Seconds, 0f, 1f),
             SimMath.Max(0f, arrivals.Seconds - state.Elapsed),
             !match.HasRoomFor(building.Side, arrivals.Unit),
-            PaidArrivalView.Of(arrivals, state));
+            PaidArrivalView.Of(arrivals, state))
+        {
+            LacksFood = !match.HasFood(building.Side),
+        };
     }
 }

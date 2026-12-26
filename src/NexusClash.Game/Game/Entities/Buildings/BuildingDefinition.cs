@@ -106,6 +106,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool FrontDepot { get; set; }
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell.</summary>
     [Export] public int HeapRoom { get; set; }
+    /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
+    [Export] public int FoodRoom { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
@@ -155,6 +157,9 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool IsMetal { get; set; }
     /// <summary>On when Lightning does it no harm. Unused without a <see cref="Height"/>.</summary>
     [Export] public bool IsGrounded { get; set; }
+    /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
+    [Export] public ChargingDefinition? Charging { get; set; }
+
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
 
@@ -212,6 +217,7 @@ public sealed partial class BuildingDefinition : Resource
         DepotRoom = DepotRoom,
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
+        FoodRoom = FoodRoom,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,
@@ -230,5 +236,6 @@ public sealed partial class BuildingDefinition : Resource
         Covers = CoverDefinition.ToRecords(Covers),
         Plants = PlantedGood.Length > 0 ? new PlantingRecord(new DefinitionId(PlantedGood), PlantedYieldShare) : null,
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
+        Charging = Charging?.ToRecord(),
     };
 }

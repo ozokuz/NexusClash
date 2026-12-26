@@ -260,4 +260,30 @@ public sealed class ShelterTests
 
         return [];
     }
+
+    /// <summary>Inside a battery loses nothing, so a Robot whose battery is low goes in first and charges after the Storm. A flat one can't, until somebody helps it.</summary>
+    [Fact]
+    public void ALowRobotGoesInsideBeforeItChargesAndAFlatOneOnceItHasSomeCharge()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId low = TestColonies.WorkersOf(match)[0];
+        EntityId flat = TestColonies.WorkersOf(match)[1];
+        TestOrders.Move(match, [low], new Vector3(20f, 0f, 0f));
+        match.SetBattery(flat, 0);
+        match.StageWeather(WeatherPhase.Omen);
+        TestMatches.RunTicks(match, 2);
+        match.SetBattery(low, 150);
+
+        TestWeather.RingAndWait(match);
+
+        Assert.Contains(match.UnitsInside, unit => unit.Id == low);
+        Assert.True(match.GetUnit(flat) is { IsFlat: true, Refuge: null });
+
+        match.SetBattery(flat, 150);
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Any(unit => unit.Id == flat), 30f));
+
+        Assert.True(TestWeather.AllClear(match).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(low).Battery is { IsCharging: true }, 5f));
+        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(match.GetUnit(low).Position, new Vector3(20f, 0f, 0f)) < 2f, 120f));
+    }
 }

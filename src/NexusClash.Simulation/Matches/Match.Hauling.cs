@@ -67,7 +67,7 @@ public sealed partial class Match
         List<(float Distance, UnitState Unit)> idle = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.Side == depot.Side && unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true, TicksToRest: 0 } && _stores!.DepotOfHauler(unit.Id).IsNone && IsUnitIdle(unit.Id))
+            if (unit.Side == depot.Side && unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true, TicksToRest: 0 } && !IsAboutToCharge(unit) && _stores!.DepotOfHauler(unit.Id).IsNone && IsUnitIdle(unit.Id))
             {
                 float distance = Movement.UnitMover.FlatDistance(unit.Position, depot.Position);
                 if (distance <= reach)
@@ -111,17 +111,32 @@ public sealed partial class Match
         profiler?.BeginSection(SimulationProfileSection.Hauling);
         LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
         List<GroundPile> crates = CratesIn(circle);
-        Haul? trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+        Haul? trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
         if (trip is { IsFromGround: true } fetch && !TryPlanWalkTo(hauler, crates.Find(crate => crate.Id == fetch.From)!, out _, out _))
         {
             // One failed search a look is enough: the next look passes over this crate and tries another.
             NoteNoWayToCrate(hauler, circle.Depot, fetch.From);
             crates.Clear();
-            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
         }
 
         profiler?.EndSection(SimulationProfileSection.Hauling);
         return trip;
+    }
+
+    /// <summary>How much of <paramref name="good"/> haulers leave in <paramref name="depot"/> when a Granary would take it: what its Side wants to stay there, and a load for the Carts of a line that fetches it.</summary>
+    private int KeptAtHub(BuildingStores depot, DefinitionId good)
+    {
+        int kept = depot.KeepOf(_stores!.IndexOf(good));
+        foreach (Carts.CartLine line in _fleet?.Lines ?? [])
+        {
+            if (line.OtherEnd(depot.Building) is { IsNone: false } end && line.EndFor(good) == end)
+            {
+                return kept + Mode.Carts!.Capacity;
+            }
+        }
+
+        return kept;
     }
 
     /// <summary>True for a Unit that hauls for an HQ or a Depot, also while it waits for something to carry.</summary>

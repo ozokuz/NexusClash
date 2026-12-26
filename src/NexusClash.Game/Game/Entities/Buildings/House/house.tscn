@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
@@ -7,13 +7,17 @@
 [ext_resource type="PrismMesh" path="res://Game/Entities/Buildings/Meshes/unit_prism.tres" id="5"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_cyan.tres" id="6"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/wood_accent.tres" id="7"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/House/HomeVisuals.cs" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_upper_floor.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/House/house_stove.tscn" id="10"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(3, 3, 3)
 
-[node name="House" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+[node name="House" node_paths=PackedStringArray("_sideMaterialSlots", "_home") instance=ExtResource("1")]
 _footprintSize = Vector2(3, 3)
-_sideMaterialSlots = [NodePath("OperationalVisuals/Roof")]
+_sideMaterialSlots = [NodePath("OperationalVisuals/Roof"), NodePath("OperationalVisuals/UpperFloor/Model/SideColor")]
+_home = NodePath("HomeVisuals")
 
 [node name="CollisionShape3D" parent="HitBody" index="0"]
 shape = SubResource("BoxShape3D_hit")
@@ -50,6 +54,20 @@ mesh = ExtResource("2")
 transform = Transform3D(0.36, 0, 0, 0, 1.1, 0, 0, 0, 0.36, 0.62, 2.05, -0.6)
 material_override = ExtResource("3")
 mesh = ExtResource("2")
+
+[node name="UpperFloor" parent="OperationalVisuals" instance=ExtResource("9")]
+visible = false
+
+[node name="Stove" parent="OperationalVisuals" instance=ExtResource("10")]
+visible = false
+
+[node name="HomeVisuals" type="Node" parent="." node_paths=PackedStringArray("_roof", "_chimney", "_upperFloor", "_stove", "_healthBarAnchor")]
+script = ExtResource("8")
+_roof = NodePath("../OperationalVisuals/Roof")
+_chimney = NodePath("../OperationalVisuals/Chimney")
+_upperFloor = NodePath("../OperationalVisuals/UpperFloor")
+_stove = NodePath("../OperationalVisuals/Stove")
+_healthBarAnchor = NodePath("../HealthBarAnchor")
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)

@@ -56,7 +56,7 @@ public sealed partial class Match
         {
             if (unit.Inside == building.Id && unit.Refuge == null && !IsRestingIn(building, unit))
             {
-                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) / CrewTimesOf(building);
+                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) / CrewTimesOf(building);
             }
         }
 
@@ -100,8 +100,8 @@ public sealed partial class Match
             QueuedOrder entry = new(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(order.StoppingDistance));
             OrderRejection result = joinsQueue ? OrderRejections.From(QueueRejectionOf(unit, entry)) : CanCrew(unit.Definition, building);
 
-            // One already on its way keeps its place, so sending it again never frees that for another.
-            bool hasPlace = !joinsQueue && unit.Crewing == building.Id;
+            // One already on its way or out for a meal keeps its place, so sending it again never frees that for another.
+            bool hasPlace = !joinsQueue && (unit.Crewing == building.Id || unit.Meal?.Crew == building.Id);
             if (result == OrderRejection.None && !hasPlace && sent >= (joinsQueue ? places : freeNow))
             {
                 result = OrderRejection.CrewFull;
@@ -165,6 +165,16 @@ public sealed partial class Match
             }
         }
 
+        // One of them may be out for a meal: it eats that and doesn't come back in.
+        foreach (UnitState unit in _units)
+        {
+            if (unit.Meal is MealTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
+            {
+                unit.Meal = new MealTrip(trip.At);
+                tally.Accept();
+            }
+        }
+
         // Whoever is left in the set was not inside.
         for (int i = 0; i < named.Count; i++)
         {
@@ -209,13 +219,13 @@ public sealed partial class Match
         return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
     });
 
-    /// <summary>How many Units are on their way to crew <paramref name="building"/>.</summary>
+    /// <summary>How many Units are on their way to crew <paramref name="building"/>, those included who only went out for a meal.</summary>
     internal int CountGoingToCrew(EntityId building)
     {
         int count = 0;
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Crewing == building)
+            if (unit.IsAlive && (unit.Crewing == building || unit.Meal?.Crew == building))
             {
                 count++;
             }

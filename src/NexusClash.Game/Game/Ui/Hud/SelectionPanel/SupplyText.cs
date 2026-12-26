@@ -10,10 +10,10 @@ public static class SupplyText
 {
     private const int SecondsPerMinute = 60;
 
-    /// <summary>"Supply for 8 min  •  1 meal in its Pack", or what a hungry fighter is missing.</summary>
+    /// <summary>"Supply for 8 min  •  1 meal in its Pack", or what a hungry fighter is missing. Empty for a Robot, whose battery has a bar of its own.</summary>
     public static string Of(UnitDetail detail)
     {
-        if (detail.Supply is not SupplyView supply)
+        if (detail.Supply is not SupplyView supply || (detail.Battery != null && !supply.IsHungry && supply.Meals == 0))
         {
             return string.Empty;
         }
@@ -23,11 +23,12 @@ public static class SupplyText
             : $"Supply for {Left(supply.SecondsLeft)}  •  {(supply.Meals == 1 ? "1 meal" : $"{supply.Meals} meals")} in its Pack";
     }
 
-    /// <summary>"Supply for 8 min  •  2 hungry  •  1 without shots": what the worst supplied of those who aren't out yet has left, and how many are.</summary>
+    /// <summary>"Supply for 8 min  •  2 hungry  •  1 flat  •  1 without shots": what the worst supplied of those who aren't out yet has left, and how many are.</summary>
     public static string Of(IReadOnlyList<UnitView> units)
     {
         int? least = null;
         int hungry = 0;
+        int flat = 0;
         int empty = 0;
         foreach (UnitView unit in units)
         {
@@ -39,6 +40,10 @@ public static class SupplyText
             if (supply.IsHungry)
             {
                 hungry++;
+            }
+            else if (unit.Detail.Battery is { IsFlat: true })
+            {
+                flat++;
             }
             else
             {
@@ -57,6 +62,11 @@ public static class SupplyText
         if (hungry > 0)
         {
             parts.Add($"{hungry} hungry");
+        }
+
+        if (flat > 0)
+        {
+            parts.Add($"{flat} flat");
         }
 
         if (empty > 0)

@@ -54,7 +54,7 @@ public sealed partial class Match
             }
         }
 
-        return order.Target != order.CarryFrom && _stores?.At(order.Target) is { } at && (at.Site ?? at.Depot ?? at.Heap ?? at.InTray) != null && !at.IsShut
+        return order.Target != order.CarryFrom && _stores?.At(order.Target) is { } at && (at.Site ?? at.Table ?? at.Heap ?? at.InTray ?? at.Bill) != null && !at.IsShut
             ? OrderRejection.None
             : OrderRejection.TakesNoGoods;
     }
@@ -453,11 +453,11 @@ public sealed partial class Match
             && (!isHauler || _tick >= _stores.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
     }
 
-    /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot or a heap comes from trays, waste for a heap also from a Depot; for a Bill it comes from anywhere, the HQ itself too.</summary>
+    /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot, a heap or a Granary comes from trays, for the last two also from a Depot; for a Bill it comes from anywhere, the HQ itself too.</summary>
     private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to, bool evenWithoutRoad) =>
         TryFindNearestStore(unit, building => _stores!.FetchableAt(building, good) > 0
             && (_stores.BillLacks(to, good) || (building != to
-                && (_stores.At(to), _stores.At(building)) is not (({ Depot: not null }, { Depot: not null } or { Heap: not null }) or ({ Heap: not null }, { Heap: not null }))))
+                && (_stores.At(to), _stores.At(building)) is not (({ Depot: not null }, { Depot: not null } or { Heap: not null } or { Larder: not null }) or ({ Heap: not null }, { Heap: not null }) or ({ Larder: not null }, { Larder: not null }))))
             && (evenWithoutRoad || !LacksRoad(unit.Side, building, to)), out BuildingState? source) ? source.Id : EntityId.None;
 
     private bool TryFindNearestStore(UnitState unit, System.Func<EntityId, bool> counts, [NotNullWhen(true)] out BuildingState? nearest)

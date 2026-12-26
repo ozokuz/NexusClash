@@ -19,6 +19,7 @@ internal static class ArrivalViewCodec
         writer.Write(arrivals.Progress);
         writer.Write(arrivals.RemainingSeconds);
         writer.Write(arrivals.IsAtUnitCap);
+        writer.Write(arrivals.LacksFood);
         writer.Write(arrivals.Paid != null);
         if (arrivals.Paid is PaidArrivalView paid)
         {
@@ -30,9 +31,16 @@ internal static class ArrivalViewCodec
         }
     }
 
-    public static ArrivalView? Read(PacketReader reader) => reader.ReadBool()
-        ? new ArrivalView(reader.ReadDefinitionId(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadBool(), ReadPaid(reader))
-        : null;
+    public static ArrivalView? Read(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        ArrivalView arrivals = new(reader.ReadDefinitionId(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadBool()) { LacksFood = reader.ReadBool() };
+        return arrivals with { Paid = ReadPaid(reader) };
+    }
 
     private static PaidArrivalView? ReadPaid(PacketReader reader) => reader.ReadBool()
         ? new PaidArrivalView(new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32()), reader.ReadSingle(), reader.ReadBool(), reader.ReadBool())

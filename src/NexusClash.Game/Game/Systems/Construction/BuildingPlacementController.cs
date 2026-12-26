@@ -351,6 +351,7 @@ public sealed partial class BuildingPlacementController : Node
         ShowNeighbours(match, localSide);
         ShowDepotCircle(match, localSide);
         ShowPower(match, localSide);
+        ShowChargeReach(match, localSide, _lastValidation.PlacementPosition);
         ShowLee(match);
         SiteRecipe = SiteRecipeOf(match);
 

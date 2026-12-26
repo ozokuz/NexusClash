@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.World;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
@@ -16,11 +17,20 @@ public sealed partial class Building
     /// <summary>What lies on it, for a heap; null for any other.</summary>
     [Export] private WasteHeap.WasteHeapVisuals? _wasteHeap;
 
+    /// <summary>The food in it, for a Granary; null for any other.</summary>
+    [Export] private Granary.GranaryVisuals? _granary;
+
+    /// <summary>What it was made as a home; null for one that shows no such upgrade.</summary>
+    [Export] private House.HomeVisuals? _home;
+
     /// <summary>The smoke everyone sees while it burns; null for one without any of its own.</summary>
     [Export] private GpuParticles3D? _smoke;
 
     /// <summary>What shows that it was made Bigger or Cleaner or is folded; null on one that wasn't.</summary>
     public UpgradeVisuals? UpgradeVisuals => _upgradeVisuals;
+
+    /// <summary>What shows an upper floor or a stove; null for any building but a home that has them.</summary>
+    public House.HomeVisuals? HomeVisuals => _home;
 
     /// <summary>The Goods that lie here; null where Goods lie in a Stockpile.</summary>
     public GoodsPallets? GoodsPallets { get; private set; }
@@ -70,6 +80,12 @@ public sealed partial class Building
             return;
         }
 
+        if (_granary != null)
+        {
+            _granary.Show(stores, Definition?.FoodRoom ?? 0);
+            return;
+        }
+
         if (stores.Count > 0 || GoodsPallets != null)
         {
             GoodsPallets ??= GoodsPallets.Create(this);
@@ -106,6 +122,7 @@ public sealed partial class Building
 
     private void ShowUpgrade(UpgradeView? upgrade, bool isFolded)
     {
+        _home?.Show(upgrade is { IsClosed: false } ? upgrade.Kind : UpgradeKind.None);
         if (upgrade != null || isFolded)
         {
             _upgradeVisuals ??= UpgradeVisuals.Create(this, _footprintSize);

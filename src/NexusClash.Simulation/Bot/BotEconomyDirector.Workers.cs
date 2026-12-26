@@ -109,6 +109,7 @@ internal sealed partial class BotEconomyDirector
             CountStaff(w, assigned!);
         }
 
+        LeaveHaulersFree(w);
         if (_constructionSitesBuffer.Count > 0)
         {
             AssignIdleWorkersToSites(w, maxPerSite: 1);

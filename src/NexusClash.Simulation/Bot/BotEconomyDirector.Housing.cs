@@ -24,7 +24,7 @@ internal sealed partial class BotEconomyDirector
         {
             if (building.IsAlive && !building.IsDeconstructing)
             {
-                housing += w.Match.Definitions.GetBuilding(building.Definition).Housing;
+                housing += w.Match.HousingOf(building);
             }
         }
 

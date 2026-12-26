@@ -92,6 +92,9 @@ public sealed record BuildingRecord
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell. A mark is there at once and costs no work.</summary>
     public int HeapRoom { get; init; }
 
+    /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
+    public int FoodRoom { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 
@@ -145,6 +148,9 @@ public sealed record BuildingRecord
 
     /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
     public ExposureRecord? Exposure { get; init; }
+
+    /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
+    public ChargingRecord? Charging { get; init; }
 
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);

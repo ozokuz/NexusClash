@@ -709,7 +709,7 @@ _Avoid_: Resupply, reload (as the order or state name)
 A **Combat unit**'s setting to go and **Rearm** by itself when its **Magazine** runs empty, then carry on with its **Orders**. When it is off, the Unit stops and waits. In Long Combined it is on from the start, and a fighter goes for food too when it is **Hungry**.
 
 **Pack**:
-The meals a fighter carries in a **Match mode** without a **Stockpile**, besides its **Magazine**. It eats one every few minutes and fills the Pack where it **Rearms**, or beside any building of its **Side** that has the food in a tray. What it eats depends on its **Faction**; Clankers eat nothing, so their Packs hold none. Those who have no weapon have no Pack.
+The meals a fighter carries in a **Match mode** without a **Stockpile**, besides its **Magazine**. It eats one every few minutes and fills the Pack where it **Rearms**, or beside any building of its **Side** that has the food in a tray. What it eats depends on its **Faction**; Clankers eat nothing, so their Packs hold none. In a building it eats from its Pack too, and then what is brought. Those who have no weapon have no Pack.
 _Avoid_: Rations (that is a Good), backpack, supplies
 
 **Hungry**:
@@ -919,6 +919,18 @@ The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages*
 The **Elaran** stationary defense building, which consumes **Mana** to fire.
 _Avoid_: Turret (that is the Clankers' building), mage tower
 
+**Meal**:
+What one person eats every few minutes in Long Combined: a Bread, a Rations or a Paste, or two pieces of raw food. **Workers** walk to it at the nearest **HQ**, **Depot** or **Granary**; a fighter has it in its **Pack**. Who went without for a minute is **hungry** and works at half speed until the next one, and with no Meal in store nobody new arrives. Nobody dies of it. Clankers eat none.
+_Avoid_: Upkeep (that is what a Side with a Market uses up), ration (when meaning a Meal of any kind)
+
+**Granary**:
+A store for food and nothing else in Long Combined. People eat there, fighters fill their **Packs** there, and **Haulers** bring it the food its **Depot** has too much of.
+_Avoid_: Warehouse (that makes room in a Stockpile), larder, silo
+
+**Home upgrade**:
+What a **House** or another home can be made once, from the second **Tier** on: an **Upper floor**, which gives more **Housing**, or a **Stove**, which keeps its people warm in a Storm. Its **Bill** is hauled to it, and people live on in it meanwhile.
+_Avoid_: Renovation, extension
+
 **Hovel**:
 A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.
 _Avoid_: House (that is the Elarans' building), hut, shack
@@ -1068,6 +1080,18 @@ A building that burns fuel from its **In-tray** and makes **Power** while its fi
 
 **Cold start**:
 What a **Generator** needs after its fire went out: two **Workers** who turn its wheel for a while. A new one lights by itself with its first fuel.
+
+**Battery**:
+What a **Clanker Unit** works on in a **Match mode** with batteries. It empties with work, twice as fast with a load, and more slowly at rest. With a fifth left the Unit goes to charge by itself and comes back to its job, unless its **Auto-charge** is off or it was told to *Go on*: then it finishes its job whatever is left.
+_Avoid_: fuel, energy, charge (that is what is in it)
+
+**Charging Station**:
+A **Clanker** building with two pads where **Batteries** are filled with **Power**. Others wait beside it, off the road. The Clanker **HQ** has two slower pads of its own. Its **charge reach** is how far away a Unit can turn low and still get there.
+_Avoid_: charger, dock
+
+**Flat**:
+A **Unit** whose **Battery** is empty. It stands where it stopped and everybody sees it. Another gives it a little charge, anybody pushes it off the road, and two enemies carry it home for **Goods**. On a road it blocks **Carts** until it was pushed aside.
+_Avoid_: dead, disabled, empty
 
 **Pylon**:
 Carries **Power** to the next Pylon and feeds the buildings near it. The **Clanker HQ** does the same work.

@@ -234,6 +234,24 @@ public enum MatchOrderKind : ushort
     /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
     StartGenerator = 206,
 
+    /// <summary>Whether the Units go to charge by themselves when their battery is low, in Value.</summary>
+    SetAutoCharge = 229,
+
+    /// <summary>The Units go to charge now, at a building of their Side or where it is done soonest without one.</summary>
+    GoCharge = 230,
+
+    /// <summary>The Units go on until their job is done, however low their battery is.</summary>
+    GoOn = 231,
+
+    /// <summary>The nearest of the Units with enough charge gives a Unit of its Team a little.</summary>
+    GiveCharge = 232,
+
+    /// <summary>The nearest of the Units pushes a flat one off the road.</summary>
+    PushAside = 233,
+
+    /// <summary>Two of the Units carry a flat one of an enemy home.</summary>
+    CarryOff = 234,
+
     /// <summary>The crew of a building works a long shift (Value 1), or no longer does (0).</summary>
     SetLongShift = 236,
 
@@ -251,6 +269,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>What the Side pays a line of the next Bill with: the line's number in Value, and one of its Goods. It may choose before it starts and until the HQ closes.</summary>
     ChooseBillLine = 302,
+
+    /// <summary>The Goods to make a home more than it is are brought there, and then it is built: the <see cref="Buildings.UpgradeKind"/> in Value.</summary>
+    UpgradeHome = 310,
+
+    /// <summary>The Side calls the upgrade of a home off before everything for it is there. What was brought goes back.</summary>
+    CancelHomeUpgrade = 311,
 
     /// <summary>The Side rings its bell: everyone who isn't in a crew goes to the nearest free place inside. From its Omen until the Storm is over.</summary>
     RingBell = 320,

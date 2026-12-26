@@ -39,7 +39,7 @@ public sealed partial class Match
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {
         float multiplier = Settings.StartingResourcesMultiplier;
-        return [.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)];
+        return [.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier), .. OpeningFoodOf(faction).Scaled(multiplier)];
     }
 
     /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>
@@ -68,7 +68,7 @@ public sealed partial class Match
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
         bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null));
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
-        if (depotRoom <= 0 && record.HeapRoom <= 0 && !hasInTray && !hasOutTray)
+        if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
         {
             return;
         }
@@ -79,6 +79,13 @@ public sealed partial class Match
             at.Heap = stores.NewStore(StoreRole.Heap);
             at.Heap.Room = record.HeapRoom;
             stores.LimitWaste(at.Heap, record.HeapRoom);
+        }
+
+        if (record.FoodRoom > 0)
+        {
+            at.Larder = stores.NewStore(StoreRole.Larder);
+            at.Larder.Room = record.FoodRoom;
+            stores.LimitFood(at.Larder, building.Side);
         }
 
         at.IsStation = record.StationGood != null;

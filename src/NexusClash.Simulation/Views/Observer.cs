@@ -84,6 +84,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
+                Food = mine ? match.FoodOf(each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
             });
         }
@@ -283,7 +284,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BellRung or StormPassed:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -368,9 +369,6 @@ public static partial class Observer
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
         new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null) { Tier = memory.Tier };
 
-    private static bool IsTeam(Match match, SideId? viewer, SideId owner) =>
-        viewer == null || match.AreAllies(viewer.Value, owner);
-
     private static UnitDetail DetailOf(Match match, UnitState unit, bool withRoute, SideId? viewer)
     {
         GatheringState? gathering = unit.Gathering;
@@ -399,7 +397,8 @@ public static partial class Observer
             HeroPartOf(match, unit, isOwn: withRoute))
         {
             HaulsFor = match.Stores?.DepotOfHauler(unit.Id) ?? EntityId.None,
-            Supply = match.SecondsOfSupplyOf(unit) is int left ? new SupplyView(left, (unit.Pack?.Meals ?? 0) + (unit.Pack?.OtherMeals ?? 0), match.IsHungry(unit)) : null,
+            Battery = BatteryOf(match, unit),
+            Supply = SupplyOf(match, unit),
             CanRearm = match.CanRearm(unit),
         };
     }
@@ -434,9 +433,14 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
+        }
+
+        if (unit.Meal is MealTrip meal)
+        {
+            return new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

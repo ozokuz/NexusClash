@@ -53,6 +53,12 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
 
+    /// <summary>Meals, hunger and what homes can become; null for a mode where nobody wants anything.</summary>
+    [Export] public PeopleDefinition? People { get; set; }
+
+    /// <summary>How batteries work; null in a mode where no Unit has any.</summary>
+    [Export] public BatteriesDefinition? Batteries { get; set; }
+
     /// <summary>The Packs of fighters, what buildings mend with and how a Depot at the front is filled; null for a mode without those.</summary>
     [Export] public SupplyDefinition? Supply { get; set; }
 
@@ -102,6 +108,8 @@ public sealed partial class MatchModeDefinition : Resource
         Weather = Weather?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
+        People = People?.ToRecord(),
+        Batteries = Batteries?.ToRecord(),
         Supply = Supply?.ToRecord(),
         Pace = Pace?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),

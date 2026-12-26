@@ -42,7 +42,7 @@ internal sealed partial class BotWorld
     public BotTuningRecord Tuning { get; }
     public BotRoster Roster { get; }
 
-    /// <summary>The Side's Units, dead ones not yet removed included, in entity-id order.</summary>
+    /// <summary>The Side's Units, dead ones not yet removed included and without those that charge or are flat, in entity-id order.</summary>
     public IReadOnlyList<UnitState> Units => _units;
 
     /// <summary>The Side's buildings, destroyed ones not yet removed included, in entity-id order.</summary>
@@ -60,7 +60,8 @@ internal sealed partial class BotWorld
         _units.Clear();
         foreach (UnitState unit in Match.Units)
         {
-            if (unit.Side == Side)
+            // One that charges comes back by itself, and nobody can tell a flat one anything.
+            if (unit.Side == Side && unit.Battery is not ({ IsFlat: true } or { IsCharging: true }))
             {
                 _units.Add(unit);
             }

@@ -53,7 +53,7 @@ It is Short Combat with the same Units, Heroes and Orders, about a fifth slower.
 Units walk at about four fifths of their Short Combat speed and have about a quarter more health. So a fight lasts long enough for someone who was busy with a Bakery to notice it and come.
 
 - **How it works:** fighters carry a **Pack**: a full Magazine and two meals, enough for ten minutes. An empty Pack doesn't kill anyone. A hungry fighter doesn't recover health and hits at half speed. An empty Magazine is just a person with a stick.
-- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building don't get hungry. Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
+- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building get hungry too, and eat what is brought from a store nearby, or one of the crew goes for it (see Food). Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
 - **You decide:** how long to stay. A fight that you could win in minute eleven isn't worth starting in minute nine. Turning around in time is a skill in this mode, and running away works, because a retreating army isn't much slower than its hunters.
 - **A rival's answer:** wait. Give up a Watchtower, then another, and let the clock in their Packs do the work.
 
@@ -110,7 +110,7 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
 - **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, half of what lay on its bill falls as crates, like that of any other store, and the rest is lost. If you dismantle it, all of it lies there as crates. Raiders can rob the HQ's own store, also while it is closed, but not the bill.
-- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. A need that the match doesn't count yet is met: beds, meals, Storms, comforts and the rest come with their own tickets. The panel already lists them.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses and safe Storms are counted. A need that the match doesn't count yet is met: comforts and the rest come with their own tickets. The panel already lists them.
 - **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
 - **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
 
@@ -124,7 +124,7 @@ A tent on a floor, and that floor is the luxury. Everyone is close enough to sho
 - **Needs:** a bed and a meal for everyone. For Clankers, charge and a dry place.
 - **Opens:** Depot, Granary, Shelter, Watchtower, Road Gate, Dirt roads, Wood, Ore and other stations, Planks, Metal, Tools, Ammo and Mana, the first fighters, and the Study Hall. Clankers also start with small Generators, Pylons and Charging Stations.
 - **The choice:** the first Tools. They pay for the Settlement, or they make your buildings faster. If you hold them back you are late. If you don't, you are slow.
-- **As built:** the start has no crates of food until people eat.
+- **As built:** the crates hold 40 Rations, which is about 25 minutes for eight people. Clankers get none.
 - **Rivals see:** a small camp. The only useful secret now is where you gather, so expect a visitor with a stick.
 
 ### Settlement
@@ -279,11 +279,11 @@ A Clanker building without power stands still. A living crew can always work by 
 
 ### Batteries
 
-Each Robot has a battery for about eight minutes of work, or twelve of standing around. Driving with a load costs double. At a fifth, it leaves for the nearest Charging Station by itself, unless you turn that off, exactly like Auto-rearm.
+Each Robot has a battery for about eight minutes of work, or twelve of standing around. Driving with a load costs double. At a fifth, it leaves for the nearest Charging Station by itself, unless you turn that off, exactly like Auto-rearm. One with a load brings it in first, as long as a tenth is left. The dynamo of the HQ has two pads at its wall, a little slower than a station, so a new colony is never stranded, and a Bot gets by without a station. Who waits for a pad uses nothing.
 
-- **You see:** a thin bar over a Robot only when it is under a half. The ground shows how far each Charging Station reaches when you place a building or a road.
+- **You see:** a thin bar over a Robot only when it is under a half. A sign when it won't get to a station in time, and why. The ground shows how far each Charging Station and the HQ reach when you place a building or a road.
 - **You decide:** the last trip. *Go on* gives an Order that ignores the battery. The Robot finishes the job and stops where it stands.
-- **Goes wrong:** a **flat** Robot isn't destroyed. It stands there, in the way, and everyone can see it. A friend can give it a tenth of their own battery. An enemy can carry it off with two people, and get Metal and Parts for it at home. A road with three flat Robots on it is a jam, and it is also a shop.
+- **Goes wrong:** a **flat** Robot isn't destroyed. It stands there, in the way, and everyone can see it. A friend with enough can give it a tenth of their own battery, and then it goes on with what it did. Anybody can push it off the road in ten seconds, and a Cart that wants to pass does that by itself. An enemy can carry it off with two people, and get Metal and Parts for it at home. A road with three flat Robots on it is a jam, and it is also a shop.
 
 For a Clanker army the battery is the Pack. A siege needs a row of Pylons to the front, or a Charging Station with an Accumulator that is filled at home. Both can be seen from far away. An army of Robots is never lost in one big battle. It is lost because someone found the plug.
 
@@ -299,7 +299,12 @@ One meal per person every five minutes. One Rations or one Paste is one meal, an
 - **You decide:** how many minutes are enough. Before a Storm, everyone goes for twelve. A Side with twenty minutes has too many people in the kitchen. A Side with six is brave, or was robbed.
 - **Goes wrong:** at zero nobody dies. People work at half speed and look for food themselves, in the Berries, in the Omen. Nobody arrives. Morale falls a step every cycle.
 
-Fighters eat from their Packs. A house where nobody has come home for a while still gets its meals carried in. Some Workers claim they don't know about this.
+- **As built:** food counts once it lies at an HQ, a Depot or a Granary. The number is shown on the bar with your Goods, and is red at zero. Below three minutes you get an alarm, which says what is behind it: no kitchen, a kitchen without Grain, food that nobody hauls.
+- **As built:** everybody has their own clock, so meals are spread over the five minutes, and at most a quarter of your Workers is away for one at the same time. A Worker walks to the nearest food and then goes on with what it did. A crew near an HQ, a Depot or a Granary gets its meals brought. Elsewhere one of them goes, and the others work on. In a Storm no crew goes, and while the bell is on nobody does: they'd rather be hungry.
+- **As built:** a Worker is hungry a minute after its meal was due. Bread is eaten first, so that Rations are left for the Packs, then Rations and Paste, and raw food last. When no store has a meal, the hungry pick Berries at a Deposit you have found.
+- **As built:** an HQ that is closed for its next Tier feeds nobody, like one that burns. Its food still counts, and people wait or go elsewhere.
+
+Fighters eat from their Packs, which they fill at a Granary too. **As built:** they live by that alone, so nobody eats twice. In a tower or another building they eat what is in the Pack, then what is brought. A house where nobody has come home for a while still gets its meals carried in. Some Workers claim they don't know about this.
 
 ### Houses
 
@@ -307,6 +312,8 @@ People arrive for free while there is Housing, as in Short Combat. A plain House
 
 - **You see:** a second floor, or a chimney with smoke. You can read a rival's plan from their roofs.
 - **You decide:** *Upper floor:* sleeps eight. More hands for the same ground, and these people need one comfort more than others to be content; *Stove:* still four. It counts as a comfort, and the family stays at home in a Storm, so it needs no place in a Shelter.
+- **As built:** the Goods are a bill that haulers bring to the House: 20 Planks for the upper floor, 10 Stone and 5 Metal for the stove. Then it takes 30 seconds. People live on in it meanwhile, and you can call it off and get the Goods back. Every living Faction can upgrade its own homes, but only the Elaran House shows it on its roof so far. The panel says it for all of them.
+- **As built:** a House with a stove has four places in a Storm for whoever is near, not only for its own family. The comforts of both upgrades come with their own ticket.
 - **Goes wrong:** a colony of upper floors looks wonderful for twenty minutes. Then comes the Capital, which expects two comforts, and yours expects three.
 
 ### Comforts and habits
@@ -410,7 +417,7 @@ Tall jars in a shed. They hum, and one is always a little louder.
 
 A roof, two pads and a cable. For a Clanker it is lunch, bed and a place to meet people.
 
-- **Does:** charges two Robots at a time, in about thirty seconds each. The roof keeps four more dry. With Maintenance Kits in its tray it repairs them as well.
+- **Does:** charges two Robots at a time, in about thirty seconds each. Those who wait stand beside it, off the road, the longest waiting first. The roof keeps four more dry. With Maintenance Kits in its tray it repairs them as well.
 - **Costs:** 10 Metal, 5 Stone and a place on the network.
 - **Choice:** the queue. If you put it at the centre, then forty Robots arrive in the same minute, and so does your whole traffic. Three small ones at the edges cost more Pylons and never have a line.
 - **Raided:** nothing happens for five minutes. Then all Robots who counted on it stop, one after the other, each a little farther away.
@@ -423,6 +430,7 @@ A store on stone feet, so that mice can't get in. The cat is for the mice who ha
 
 - **Does:** holds 300 food, and only food. Everyone within its circle eats from it without a hauler. Berries and Meat in it don't go bad when a Storm ends.
 - **Costs:** 20 Planks, 10 Stone.
+- **As built:** it takes no hauler to eat there, but one brings the food: what the Depot has beyond what it keeps, and what the kitchens make. Factions that don't eat can't build it. Nothing goes bad yet.
 - **Choice:** *Near the Houses:* short walks, and everything is in one place; *Near the farms:* the harvest is safe quickly, and your people walk for each meal. Two Granaries solve it, and then you have two to guard.
 - **Raided:** the worst loss in the match. Thieves can take only four each, so they usually burn it. Your counter jumps from fourteen minutes to two, and everybody sees the smoke. Expect offers of Bread, at new prices.
 

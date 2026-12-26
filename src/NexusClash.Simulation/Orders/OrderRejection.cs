@@ -523,6 +523,35 @@ public enum OrderRejection : ushort
     /// <summary>The building has nothing the Unit lacks.</summary>
     NoSupplyThere = 482,
 
+    // Batteries.
+
+    /// <summary>The Unit's battery is empty: it does nothing until somebody gives it some charge.</summary>
+    IsFlat = 490,
+
+    /// <summary>The Unit has no battery.</summary>
+    HasNoBattery = 491,
+
+    /// <summary>The battery is full already.</summary>
+    BatteryFull = 492,
+
+    /// <summary>The Unit gets to no building where it could charge.</summary>
+    NoStationInReach = 493,
+
+    /// <summary>Nobody charges at the building.</summary>
+    NotAChargingStation = 494,
+
+    /// <summary>The Unit still has some charge.</summary>
+    NotFlat = 495,
+
+    /// <summary>It takes two Units that are no Heroes to carry a flat one.</summary>
+    NeedsTwoCarriers = 496,
+
+    /// <summary>The flat Unit stands on no road.</summary>
+    NotInTheWay = 497,
+
+    /// <summary>The Unit needs what charge it has itself.</summary>
+    TooLittleCharge = 498,
+
     // Long shifts, Tools, waste and upgrades.
 
     /// <summary>Nobody works in the building whose shift could be longer.</summary>
@@ -562,6 +591,17 @@ public enum OrderRejection : ushort
 
     /// <summary>The Bill has no such line, or the line can't be paid with that Good.</summary>
     NotOnTheBill = 606,
+
+    // People and their homes.
+
+    /// <summary>The building is no home that can be made that.</summary>
+    NoSuchHomeUpgrade = 610,
+
+    /// <summary>The home was upgraded already, or will be: each can be once.</summary>
+    HomeAlreadyUpgraded = 611,
+
+    /// <summary>Nothing is being brought to the home for an upgrade.</summary>
+    NoHomeUpgradePlanned = 612,
 
     // Weather.
 

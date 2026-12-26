@@ -25,7 +25,8 @@ public sealed partial class Match
     /// <summary>
     /// How much of its pace <paramref name="unit"/> has left with what it carries. Whatever else is to slow a loaded Unit down belongs here.
     /// </summary>
-    private float LoadFactorOf(UnitState unit) => unit.Stolen == null ? 1f : Definitions.GetUnit(unit.Definition).Stealing?.LoadedSpeed ?? 1f;
+    private float LoadFactorOf(UnitState unit) =>
+        CarryPaceOf(unit) * (unit.Stolen == null ? 1f : Definitions.GetUnit(unit.Definition).Stealing?.LoadedSpeed ?? 1f);
 
     /// <summary>
     /// Why nobody can raid <paramref name="target"/>: a Cart has to be in sight, but a building only known. One out of sight may be gone

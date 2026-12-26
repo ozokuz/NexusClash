@@ -73,9 +73,10 @@ public sealed partial class Match
         work(building.Works);
     }
 
-    /// <summary>One tick of what <paramref name="building"/> is closed for, which waits while it is being taken down.</summary>
+    /// <summary>One tick of what <paramref name="building"/> is closed for, which waits while it is being taken down. A home whose upgrade is paid closes for it first.</summary>
     private void TickClosed(BuildingState building)
     {
+        TickHomeUpgrade(building);
         if (building.Works.IsClosed && building.IsOperational && (!building.Works.IsAboutToOpen || TryUnfold(building)))
         {
             bool usedNone = PowerUseOf(building).Amount == 0;
@@ -117,7 +118,7 @@ public sealed partial class Match
             UpgradeKind.Bigger when record.Shelter is ShelterRecord shelter => shelter.BiggerCost,
             UpgradeKind.Bigger => Mode.Bigger?.GoodsFor(record) ?? default,
             UpgradeKind.Cleaner => Mode.Workshops?.Cleaner?.GoodsFor(record) ?? default,
-            _ => default,
+            _ => Mode.People?.HomeUpgradeOf(upgrade)?.Cost ?? default,
         };
     }
 

@@ -51,6 +51,7 @@ public sealed partial class SelectionPanelView
                 _powerBar.Clear();
                 _workshopBar.Clear();
                 _tierBar.Clear();
+                _homeBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -58,6 +59,7 @@ public sealed partial class SelectionPanelView
 
             Show();
             RefreshAutoRearmButton(null);
+            _batteryBar.Clear();
             RefreshRetrainButtons(null);
             RefreshAbilities(null);
             ShowBuilding(building, view);
@@ -67,9 +69,11 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
                 AddDetailsLine(StatusText.Folded(building.Folding));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
+                AddDetailsLine(BatteryText.Of(building.Detail?.Charging));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
                 AddDetailsLine(NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
+                AddDetailsLine(HomeText.Of(building.Upgrade, _match?.Config));
                 AddDetailsLine(NeighbourhoodText.Status(building.Detail?.Neighbourhood, ModeRules?.Economy?.Neighbourhood, Goods));
                 AddDetailsLine(StockpileText(view, building.Side));
             }
@@ -90,6 +94,7 @@ public sealed partial class SelectionPanelView
             _powerBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _workshopBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _tierBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
+            _homeBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -113,6 +118,7 @@ public sealed partial class SelectionPanelView
         _powerBar.Clear();
         _workshopBar.Clear();
         _tierBar.Clear();
+        _homeBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
@@ -131,6 +137,7 @@ public sealed partial class SelectionPanelView
 
         Show();
         RefreshAutoRearmButton(_selectedViews);
+        _batteryBar.Refresh(_selectedViews, _match, _side != null);
         if (_selectedViews.Count == 1)
         {
             ShowUnit(_selectedViews[0]);
@@ -192,7 +199,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_titleText, name);
         SideId? controlledSide = _side == null ? null : _match != null ? _match.ControlledSide : _side.Side;
         bool mine = building.Side == controlledSide;
-        string housing = StatusText.Housing(definition?.Housing ?? 0, detail?.Arrivals, _match?.Config);
+        string housing = StatusText.Housing(detail?.Home?.Housing ?? definition?.Housing ?? 0, detail?.Arrivals, _match?.Config);
         if (mine && _side != null && detail?.ProductionBuilding != null && _selection.SelectedBuilding?.ProductionBuilding is { } productionBuilding)
         {
             ResetSections(true, false, false, false, false, true, false, details: housing.Length > 0);

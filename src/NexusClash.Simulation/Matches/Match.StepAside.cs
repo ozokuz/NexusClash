@@ -100,6 +100,12 @@ public sealed partial class Match
             return false;
         }
 
+        if (IsBusyWithBattery(unit))
+        {
+            // Who waits for a pad goes back to its place afterwards.
+            return unit.Battery is { Phase: ChargePhase.Waiting };
+        }
+
         if (unit.Retraining is { Phase: RetrainPhase.Waiting })
         {
             // It walks back to the building when its turn comes.

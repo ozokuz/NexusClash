@@ -21,6 +21,7 @@
 script = ExtResource("power")
 StandsStillWithout = true
 Accumulator = "clanker_accumulator"
+ChargingStation = "charging_station"
 
 [sub_resource type="Resource" id="dirt_price"]
 script = ExtResource("road_price")

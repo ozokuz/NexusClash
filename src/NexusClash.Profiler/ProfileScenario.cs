@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Profiling;
 
 namespace NexusClash.Profiler;
@@ -47,6 +48,9 @@ public sealed record ScenarioReport(
 {
     /// <summary>What it costs to copy or send the match as it stands after the last tick.</summary>
     public StateReport? States { get; init; }
+
+    /// <summary>The longest ticks, longest first, each with the time of its sections.</summary>
+    public IReadOnlyList<SlowTickReport> SlowestTicks { get; init; } = [];
 
     /// <summary>Builds a <see cref="ScenarioReport"/> from a <see cref="SimulationProfileSnapshot"/>.</summary>
     public static ScenarioReport FromSnapshot(
@@ -96,9 +100,21 @@ public sealed record ScenarioReport(
             finalUnits,
             finalBuildings,
             $"0x{finalStateHash:x16}",
-            sections);
+            sections)
+        {
+            SlowestTicks = [.. snapshot.SlowestTicks.Select(slow => new SlowTickReport(
+                slow.Tick,
+                slow.Ms,
+                slow.SectionMs.Select((ms, section) => ((SimulationProfileSection)section, ms)).ToDictionary(pair => pair.Item1.ToString(), pair => pair.ms),
+                slow.AllocatedBytes,
+                slow.Collections,
+                slow.CollectionPauseMs))],
+        };
     }
 }
+
+/// <summary>JSON metrics for one of the longest ticks.</summary>
+public sealed record SlowTickReport(long Tick, double Ms, IReadOnlyDictionary<string, double> SectionMs, long AllocatedBytes, int Collections, double CollectionPauseMs);
 
 /// <summary>
 /// What the match as it stands costs to put into a Keyframe (its state hash included), to compress for a file and to restore, and what a
