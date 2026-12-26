@@ -69,7 +69,7 @@ LeastSpacing = 16
 [sub_resource type="Resource" id="bridge"]
 script = ExtResource("closed_ramp")
 Use = "half_a_bridge"
-UnfairPerMille = 400
+UnfairPerMille = 350
 LeastCells = 150
 LeastGainPerMille = 100
 MostDetourPerMille = 50
