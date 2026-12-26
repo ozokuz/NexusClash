@@ -26,12 +26,16 @@ public sealed class TierUpgradeTests
         EntityId hq = TestColonies.HqOf(match);
 
         Assert.Equal(OrderRejection.None, TestTiers.Start(match));
+        Assert.NotNull(HqSeenBy(SideId.Cyan).StoreFor(StoreRole.Bill));
+        Assert.Null(HqSeenBy(SideId.Orange).StoreFor(StoreRole.Bill)); // Nothing lies there that would give the upgrade away.
         TestTiers.RunUntilClosed(match);
 
         Assert.Equal([new GoodAmount(ShippedGoods.Metal, 20)], TestColonies.In(match, hq, StoreRole.Depot)); // The choice it didn't pay with.
         Assert.False(match.GetBuilding(hq).IsOperational);
         Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Total); // What lies in it is out of reach.
         Assert.Equal(OrderRejection.HqIsClosed, TestTiers.Give(match, MatchOrder.CancelUpgrade(SideId.Cyan, hq)));
+        Assert.Equal(OrderRejection.HqIsClosed, TestTiers.Give(match, MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, SideId.Cyan, hq)));
+        Assert.Equal(OrderRejection.HqIsClosed, RemovalCheck.Of(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, SideId.Cyan, MatchOrderKind.Deconstruct, hq));
         Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
 
         TestMatches.RunUntil(match, () => !TestTiers.IsClosed(match), 100f);
@@ -39,6 +43,8 @@ public sealed class TierUpgradeTests
         Assert.Equal(LongTiers.Settlement, TestTiers.TierOf(match));
         Assert.True(match.GetBuilding(hq).IsOperational);
         Assert.Equal(20, TestMatches.GoodsOf(match, SideId.Cyan).Total);
+
+        BuildingView HqSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Buildings.Single(building => building.Id == hq);
     }
 
     [Fact]

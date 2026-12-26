@@ -33,6 +33,7 @@ public static class RemovalCheck
         {
             MatchOrderKind.Deconstruct => deconstructing ? OrderRejection.AlreadyDeconstructing
                 : underAttack ? OrderRejection.UnderAttack
+                : shown.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? OrderRejection.HqIsClosed
                 : isHq && !HasAnotherStandingHq(view, definitions, shown) ? OrderRejection.HqNeedsAnotherHq
                 : OrderRejection.None,
             MatchOrderKind.CancelDeconstruct => deconstructing ? OrderRejection.None : OrderRejection.NotDeconstructing,
