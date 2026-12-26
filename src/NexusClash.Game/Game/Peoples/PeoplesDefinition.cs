@@ -30,8 +30,14 @@ public sealed partial class PeoplesDefinition : Resource
     /// <summary>The Renown an attack on them costs.</summary>
     [Export] public int AttackRenown { get; set; }
 
+    /// <summary>How much less they all like a Side that is the first to cross the border of another.</summary>
+    [Export] public int BorderLiking { get; set; }
+
     /// <summary>How many of the last changes of a liking one can read.</summary>
     [Export] public int NotesKept { get; set; } = 1;
+
+    /// <summary>How a match is won by Renown; null when it can't be.</summary>
+    [Export] public RenownVictoryDefinition? Victory { get; set; }
 
     [Export] public NeutralPeopleDefinition[] Catalogue { get; set; } = [];
 
@@ -44,7 +50,9 @@ public sealed partial class PeoplesDefinition : Resource
         FlagRenown = FlagRenown,
         GrudgeCycles = GrudgeCycles,
         AttackRenown = AttackRenown,
+        BorderLiking = BorderLiking,
         NotesKept = NotesKept,
+        Victory = Victory?.ToRecord(),
         Catalogue = [.. Array.ConvertAll(Catalogue, each => each.ToRecord())],
     };
 }

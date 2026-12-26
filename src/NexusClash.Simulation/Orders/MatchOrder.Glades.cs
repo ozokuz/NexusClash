@@ -26,6 +26,14 @@ public sealed partial record MatchOrder
     /// <summary><paramref name="side"/> gives answer <paramref name="choice"/> at <paramref name="mapEvent"/>, about <paramref name="point"/> where that matters.</summary>
     public static MatchOrder ChooseAtEvent(SideId side, EntityId mapEvent, int choice, Vector3 point = default) => new(MatchOrderKind.ChooseAtEvent, side, Array.Empty<EntityId>(), mapEvent, point, Value: choice);
 
+    /// <summary><paramref name="unit"/> brings <paramref name="amount"/> of <paramref name="good"/> to <paramref name="people"/> as a gift, and stays there as an envoy.</summary>
+    public static MatchOrder SendEnvoy(SideId side, EntityId unit, EntityId people, DefinitionId good, int amount) => new(MatchOrderKind.SendEnvoy, side, [unit], people, Value: amount, Definition: good);
+
+    /// <summary>The envoy of <paramref name="side"/> at <paramref name="people"/> asks for a favour.</summary>
+    /// <param name="against">Whom a <see cref="Peoples.FavourKind.Gate"/> is shut to.</param>
+    public static MatchOrder AskFavour(SideId side, EntityId people, Peoples.FavourKind kind, SideId? against = null) =>
+        new(MatchOrderKind.AskFavour, side, Array.Empty<EntityId>(), people, Value: Peoples.FavourAsk.Of(kind, against));
+
     /// <summary><paramref name="side"/> offers <paramref name="price"/> at the open Map event <paramref name="mapEvent"/>.</summary>
     public static MatchOrder BidAtEvent(SideId side, EntityId mapEvent, Credits price) => new(MatchOrderKind.BidAtEvent, side, Array.Empty<EntityId>(), mapEvent) { Price = price };
 

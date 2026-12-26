@@ -50,7 +50,7 @@ public sealed class LanMatchSettingsMessageTests
                             Environment = mode == 0 ? MatchSettings.ForestWorld : new DefinitionId("other_world"),
                             Seats = allSeats[mode],
                             HiddenMap = ((int)shape + (int)yield) % 2 == 0,
-                            Economy = new EconomySettings { Events = new MapEventSettings { HasNoPeoples = mode == 1 } },
+                            Economy = new EconomySettings { Events = new MapEventSettings { Peoples = mode == 1 ? PeoplesChoice.None : PeoplesChoice.LiveHere } },
                             MapPresetName = shape == MapShape.Round ? string.Empty : $"Highlands {(int)shape} – Größe",
                             MatchPresetName = allSeats[mode].HasGuest ? $"Friday night {(int)yield}" : string.Empty,
                             MapSeed = -1_000_003 * ((int)starting + 1) * (mode + 1)

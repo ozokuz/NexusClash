@@ -40,7 +40,10 @@ public static partial class Observer
             Open = match.LongEvents is not LongEventState open ? null : new OpenCountryView(
                 [.. open.Rings.Select(ring => new RingView(ring.Center, ring.Radius, ring.IsArena, ring.Until == 0 ? 0f : SecondsUntil(match, ring.Until)))],
                 [.. open.Renown],
-                [.. open.Carts.Where(carts => seat is SideId player && match.Control.MayOrder(player, carts.Side)).Select(carts => new EventCartsView(carts.Side, carts.Event, carts.Good, carts.Count))]),
+                [.. open.Carts.Where(carts => seat is SideId player && match.Control.MayOrder(player, carts.Side)).Select(carts => new EventCartsView(carts.Side, carts.Event, carts.Good, carts.Count))])
+            {
+                WinsIn = match.RenownRule == null ? [] : [.. MatchFormats.Sides(match.Settings.Format).Select(match.RenownWinsIn)],
+            },
         };
     }
 
@@ -50,6 +53,16 @@ public static partial class Observer
         if (match.DeliveryOf(unit.Id) is DeliveryErrand delivery)
         {
             return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+        }
+
+        if (match.EnvoyErrandOf(unit.Id) is Peoples.EnvoyErrand envoy)
+        {
+            return new UnitActivity(UnitActivityKind.MovingAsEnvoy, null, envoy.Good);
+        }
+
+        if (match.HostOf(unit.Id) != null)
+        {
+            return new UnitActivity(UnitActivityKind.StayingAsEnvoy);
         }
 
         if (match.FetchOf(unit.Id) is FetchErrand fetch)

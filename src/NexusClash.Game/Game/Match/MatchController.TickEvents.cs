@@ -74,6 +74,9 @@ public sealed partial class MatchController
     /// <summary>Raised for what the local player hears of a neutral people.</summary>
     public event Action<PeopleTurned>? NeutralNews;
 
+    /// <summary>Raised when a Side is about to win by Renown, or no longer.</summary>
+    public event Action<RenownStretch>? RenownNews;
+
     /// <summary>Raised for news of a Glade: it is called, opened, blown open or answered.</summary>
     public event Action<TickEvent>? GladeNews;
 
@@ -239,6 +242,9 @@ public sealed partial class MatchController
                 break;
             case MapEventTurned:
                 MapEventNews?.Invoke(tickEvent);
+                break;
+            case RenownStretch stretch:
+                RenownNews?.Invoke(stretch);
                 break;
             case PeopleTurned people:
                 NeutralNews?.Invoke(people);

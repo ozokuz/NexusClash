@@ -124,6 +124,14 @@ public sealed partial class Match
             }
         }
 
+        foreach (EnvoyErrand errand in _envoyErrands)
+        {
+            if (errand.HasGift)
+            {
+                yield return new GoodAmount(errand.Good, errand.Amount);
+            }
+        }
+
         foreach (FetchErrand errand in _fetchErrands)
         {
             if (errand.Load is GoodAmount load)

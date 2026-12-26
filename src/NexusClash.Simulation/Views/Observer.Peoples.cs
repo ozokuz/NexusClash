@@ -22,6 +22,8 @@ public static partial class Observer
         people.IsRobbed)
     {
         Foreseen = HasFlag(match, people, seat) ? people.Foreseen : null,
+        Envoy = people.Envoy is Envoy envoy ? new EnvoyView(envoy.Side, envoy.Unit, envoy.Good, envoy.Amount, envoy.FavoursLeft) : null,
+        Favours = [.. people.Favours.Select(favour => new FavourView(favour.Kind, favour.For, favour.Against == SideId.Neutral ? null : favour.Against, favour.Until + 1 - match.WeatherCycle))],
         Court = people.Court is Court court ? CourtOf(match, people, court, seat) : null,
         Truce = people.Valley is Valley valley && people.Gift<StandBetween>() != null
             ? new TruceView(people.Flag != null && !valley.HasStood, valley.ComesAt > 0 ? valley.Place : null, SecondsUntil(match, valley.ComesAt), SecondsUntil(match, valley.LeavesAt))
@@ -61,7 +63,10 @@ public static partial class Observer
             tie.Liking,
             tie.AngryUntil == 0 ? 0 : SimMath.Max(1, tie.AngryUntil - match.WeatherCycle),
             [.. tie.Notes],
-            isKnown ? [.. people.Record.Wishes.Select(wish => wish.ProgressOf(match, people, side))] : []);
+            isKnown ? [.. people.Record.Wishes.Select(wish => wish.ProgressOf(match, people, side))] : [])
+        {
+            LastGift = tie.LastGift,
+        };
     }
 
     /// <summary>True for a player who gives Orders for the Side with the flag.</summary>

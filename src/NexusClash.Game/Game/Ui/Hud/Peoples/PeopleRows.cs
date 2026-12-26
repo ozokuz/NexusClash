@@ -20,11 +20,11 @@ public sealed record PeopleRow(EventRowText Text, string Tip = "");
 
 /// <summary>All there is to read and to do about one neutral people. It goes by what its view has and by its texts, never by which people it is.</summary>
 /// <param name="Input">Null for a viewer who can't give Orders.</param>
-public sealed record PeopleRows(PeopleView View, NeutralPeopleDefinition Words, PeoplesRecord Rules, MatchController Match, HumanPlayerInput? Input)
+public sealed partial record PeopleRows(PeopleView View, NeutralPeopleDefinition Words, PeoplesRecord Rules, MatchController Match, HumanPlayerInput? Input)
 {
     private LikingView? Own => View.Likings.FirstOrDefault(liking => liking.Side == Match.LocalSide && Match.ControlledSeat != null);
 
-    public IEnumerable<PeopleRow> All() => [FlagRow(), .. Wishes(), .. Gifts(), .. Matters(), .. Sides()];
+    public IEnumerable<PeopleRow> All() => [FlagRow(), .. Wishes(), .. Gifts(), .. Matters(), .. Envoys(), .. Sides(), .. Renown()];
 
     private PeopleRow FlagRow() => new(View.Flag is SideId holder
         ? new EventRowText("Flag", $"{SideNames.Of(holder)}'s, which is worth {Rules.FlagRenown} Renown while it flies", Side: holder, IsStrong: true)
@@ -166,6 +166,23 @@ public sealed record PeopleRows(PeopleView View, NeutralPeopleDefinition Words, 
             yield return new PeopleRow(
                 new EventRowText(SideNames.Of(liking.Side), $"{PeopleText.Feeling(liking, Rules.FlagLiking)}{why}", $"{liking.Liking}/{Rules.MostLiking}", Side: liking.Side, IsStrong: isOwn),
                 PeopleText.History(liking, Words, isOwn));
+        }
+    }
+
+    /// <summary>What everybody has of it, where a match can be won by it. It is the same for every people.</summary>
+    private IEnumerable<PeopleRow> Renown()
+    {
+        if (Rules.Victory is not RenownVictoryRecord rule || Match.LastView?.Events?.Open is not OpenCountryView open)
+        {
+            yield break;
+        }
+
+        string why = $"Whoever has {rule.Renown} Renown or more, and more than every rival, for {(rule.Cycles == 1 ? "one whole Weather cycle" : $"{rule.Cycles} whole Weather cycles")} wins the match. It comes from flags and from Map events.";
+        for (int i = 0; i < open.Renown.Count; i++)
+        {
+            SideId side = (SideId)i;
+            int winsIn = i < open.WinsIn.Count ? open.WinsIn[i] : 0;
+            yield return new PeopleRow(new EventRowText(i == 0 ? "Renown" : string.Empty, winsIn > 0 ? $"{SideNames.Of(side)} wins {PeopleText.WinsAt(winsIn)}" : SideNames.Of(side), $"{open.Renown[i]}/{rule.Renown}", Side: side, IsStrong: winsIn > 0), why);
         }
     }
 }

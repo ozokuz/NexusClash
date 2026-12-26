@@ -36,6 +36,7 @@ public sealed partial class ArenaHudController
         if (_peoplesOf != null && IsInstanceValid(_peoplesOf))
         {
             _peoplesOf.NeutralNews -= HearPeople;
+            _peoplesOf.RenownNews -= HearRenown;
         }
 
         _peoplesOf = match;
@@ -43,6 +44,7 @@ public sealed partial class ArenaHudController
         if (match != null)
         {
             match.NeutralNews += HearPeople;
+            match.RenownNews += HearRenown;
         }
     }
 
@@ -72,10 +74,16 @@ public sealed partial class ArenaHudController
         NexusClashAudio.PlayCue(this, news.News switch
         {
             PeopleNews.RiverBack => AudioCue.StormBreaks,
-            PeopleNews.Attacked or PeopleNews.Grudge => AudioCue.RivalTier,
+            PeopleNews.Attacked or PeopleNews.Grudge or PeopleNews.EnvoyThrownOut or PeopleNews.GateShut => AudioCue.RivalTier,
             _ => AudioCue.Forecast,
         });
         ShowNotice(text);
         _minimapView.Ping(news.Position.ToGodot());
+    }
+
+    private void HearRenown(RenownStretch stretch)
+    {
+        NexusClashAudio.PlayCue(this, stretch.Cycles > 0 ? AudioCue.RivalTier : AudioCue.Forecast);
+        ShowNotice(PeopleText.Renown(stretch, _peoplesOf!.ControlledSeat == null ? null : _peoplesOf.LocalSide));
     }
 }

@@ -48,7 +48,11 @@ public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId
 /// <param name="Rings">For everybody.</param>
 /// <param name="Renown">What each Side has by events, in the order of the Sides, for everybody.</param>
 /// <param name="Carts">What the viewer's own Carts bring; empty for a Spectator.</param>
-public sealed record OpenCountryView(ValueList<RingView> Rings, ValueList<int> Renown, ValueList<EventCartsView> Carts);
+public sealed record OpenCountryView(ValueList<RingView> Rings, ValueList<int> Renown, ValueList<EventCartsView> Carts)
+{
+    /// <summary>At the end of how many Weather cycles each Side wins by Renown, the one that is on counted; 0 for one that isn't about to. Empty in a match that isn't won by it.</summary>
+    public ValueList<int> WinsIn { get; init; } = [];
+}
 
 /// <summary>White stones, among which nobody fights, or an arena.</summary>
 /// <param name="SecondsLeft">Until its last stone turns grey; 0 while its event is open.</param>

@@ -19,6 +19,7 @@ public sealed class VictoryContext
         IReadOnlyList<SideId> surrenders,
         IReadOnlyList<SideId> boughtOut,
         bool isClosingBell,
+        IReadOnlyList<SideId> renowned,
         Action<IReadOnlyList<SideId>, MatchEndReason> defeat,
         Action<IReadOnlyList<SideId>, MatchEndReason> placeOut,
         Action<TeamId?, MatchEndReason> end)
@@ -27,6 +28,7 @@ public sealed class VictoryContext
         Surrenders = surrenders;
         BoughtOut = boughtOut;
         IsClosingBell = isClosingBell;
+        Renowned = renowned;
         _defeat = defeat;
         _placeOut = placeOut;
         _end = end;
@@ -43,6 +45,9 @@ public sealed class VictoryContext
 
     /// <summary>True when the Closing Bell rings: the match has to end now.</summary>
     public bool IsClosingBell { get; }
+
+    /// <summary>Sides that have kept enough Renown for as long as it takes.</summary>
+    public IReadOnlyList<SideId> Renowned { get; }
 
     /// <summary>Defeats <paramref name="sides"/> together: they share a placing, and everything they have is destroyed.</summary>
     public void Defeat(IReadOnlyList<SideId> sides, MatchEndReason reason) => _defeat(sides, reason);

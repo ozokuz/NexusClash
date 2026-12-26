@@ -426,7 +426,7 @@ public static partial class Observer
                     break;
                 case PeopleTurned people:
                     // What peoples think of whom is public. A complaint is between two Sides.
-                    if (people.News is not (PeopleNews.Accused or PeopleNews.CaseWon or PeopleNews.CaseLost or PeopleNews.Settled or PeopleNews.Withdrawn) || isTeam(people.Side))
+                    if (people.News is not (PeopleNews.Accused or PeopleNews.CaseWon or PeopleNews.CaseLost or PeopleNews.Settled or PeopleNews.Withdrawn or PeopleNews.EnvoyRefused) || isTeam(people.Side))
                     {
                         visible.Add(tickEvent);
                     }

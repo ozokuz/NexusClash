@@ -475,7 +475,29 @@ public enum PeopleNews
 
     /// <summary>It left the Side's town.</summary>
     MovedOut = 13,
+
+    /// <summary>An envoy of the Side stays there now.</summary>
+    EnvoyCame = 14,
+
+    /// <summary>The envoy of the Side goes home, as somebody brought a richer gift.</summary>
+    EnvoyOutdone = 15,
+
+    /// <summary>The Side attacked them or their friends, and has no envoy there any more.</summary>
+    EnvoyThrownOut = 16,
+
+    /// <summary>The envoy of the Side came too late: one is there who brought as much.</summary>
+    EnvoyRefused = 17,
+
+    /// <summary>The envoy of the Side goes home, as a law says so.</summary>
+    EnvoyRecalled = 18,
+
+    /// <summary>Its gate is shut to the Side.</summary>
+    GateShut = 19,
 }
+
+/// <summary>The Side is about to win by Renown, or no longer.</summary>
+/// <param name="Cycles">At the end of how many Weather cycles it wins, the one that is on counted; 0 when it lost its lead.</param>
+public sealed record RenownStretch(long Tick, SideId Side, Vector3 Position, int Cycles) : TickEvent(Tick, Side, Position);
 
 /// <summary>Something happened between neutral people <paramref name="People"/> and a Side, or to that people alone.</summary>
 public sealed record PeopleTurned(long Tick, SideId Side, Vector3 Position, DefinitionId People, PeopleNews News)

@@ -21,6 +21,7 @@ public sealed partial class Match
             return;
         }
 
+        OffendHosts(side, victim);
         foreach (PeopleState people in _peoples)
         {
             if (people.Valley is { StruckFirst: null } valley && people.Record.WishOf<KeepQuiet>() is KeepQuiet quiet && UnitMover.FlatDistance(PlaceOf(people), place) <= quiet.Range)

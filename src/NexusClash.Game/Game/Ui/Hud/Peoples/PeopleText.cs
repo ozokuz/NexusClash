@@ -33,6 +33,7 @@ public static class PeopleText
             LikingReason.Insult => InsultOf(note, words, isOwn),
             LikingReason.AttackedThem => "it attacked them",
             LikingReason.AttackedOthers => "it attacked another people, and they heard of it",
+            LikingReason.CrossedBorder => "its fighters were the first across a border",
             LikingReason.Forgave => "they got over it",
             _ => string.Empty,
         };
@@ -70,6 +71,39 @@ public static class PeopleText
             PeopleNews.StoodUp => $"{people} stood up for {(isOwn ? "you" : side)}. They sit down there soon",
             PeopleNews.MovedIn => isOwn ? $"{people} moved into your town" : $"{people} moved into {side}'s town",
             PeopleNews.MovedOut => isOwn ? $"{people} left your town" : $"{people} left {side}'s town",
+            PeopleNews.EnvoyCame => isOwn ? $"Your envoy is at {people}" : $"{side} has an envoy at {people}",
+            PeopleNews.EnvoyOutdone => isOwn ? $"{people} got a richer gift. Your envoy goes home" : string.Empty,
+            PeopleNews.EnvoyThrownOut => isOwn ? $"{people} threw your envoy out" : $"{people} threw {side}'s envoy out",
+            PeopleNews.EnvoyRefused => $"{people} have an envoy who brought as much. Yours goes home",
+            PeopleNews.EnvoyRecalled => isOwn ? $"Your envoy at {people} goes home" : string.Empty,
+            PeopleNews.GateShut => isOwn ? $"{people} shut their gate to you" : $"{people} shut their gate to {side}",
+            _ => string.Empty,
+        };
+    }
+
+    /// <summary>What everybody hears of a Side that is about to win by Renown, or no longer.</summary>
+    /// <param name="viewer">The player's Side; null for a Spectator.</param>
+    public static string Renown(RenownStretch stretch, SideId? viewer)
+    {
+        ArgumentNullException.ThrowIfNull(stretch);
+        string who = stretch.Side == viewer ? "You" : SideNames.Of(stretch.Side);
+        return stretch.Cycles > 0
+            ? $"{who} {(stretch.Side == viewer ? "win" : "wins")} by Renown {WinsAt(stretch.Cycles)}, unless {(stretch.Side == viewer ? "you lose" : "it loses")} the lead"
+            : $"{who} lost the lead in Renown";
+    }
+
+    /// <summary>When a Side with the lead in Renown wins.</summary>
+    public static string WinsAt(int cycles) => cycles == 1 ? "at the end of this Weather cycle" : cycles == 2 ? "at the end of the next Weather cycle" : $"in {cycles} Weather cycles";
+
+    public static string Favour(FavourView favour)
+    {
+        ArgumentNullException.ThrowIfNull(favour);
+        string side = SideNames.Of(favour.For);
+        return favour.Kind switch
+        {
+            FavourKind.Shelter => $"{side}'s Units are dry here in the Storm",
+            FavourKind.Guide => $"{side} sees who comes and goes at every settlement",
+            FavourKind.Gate when favour.Against is SideId shut => $"The gate is shut to {SideNames.Of(shut)}",
             _ => string.Empty,
         };
     }

@@ -34,6 +34,7 @@ public static partial class Observer
         UnitOrderKind.DeliverToEvent => MatchOrderKind.DeliverToEvent,
         UnitOrderKind.AttendEvent => MatchOrderKind.AttendEvent,
         UnitOrderKind.FetchFromEvent => MatchOrderKind.FetchFromEvent,
+        UnitOrderKind.SendEnvoy => MatchOrderKind.SendEnvoy,
         _ => (MatchOrderKind)kind,
     };
 
@@ -76,6 +77,11 @@ public static partial class Observer
         {
             return delivery.Load == 0 && match.TryGetBuilding(delivery.Source, out BuildingState source) ? new RoutePoint(MatchOrderKind.DeliverToEvent, source.Position)
                 : match.GroundOfDeliveryBy(unit) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
+        }
+
+        if (match.EnvoyErrandOf(unit.Id) is Peoples.EnvoyErrand envoy)
+        {
+            return new RoutePoint(MatchOrderKind.SendEnvoy, !envoy.HasGift && match.TryGetBuilding(envoy.Source, out BuildingState gift) ? gift.Position : match.PlaceOfPeople(envoy.People));
         }
 
         if (match.FetchOf(unit.Id) is Events.FetchErrand fetch)

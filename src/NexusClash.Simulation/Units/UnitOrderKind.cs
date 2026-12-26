@@ -42,4 +42,7 @@ public enum UnitOrderKind : byte
 
     /// <summary>Goes on carrying things home from the Map event, remembered in the same way.</summary>
     FetchFromEvent = 243,
+
+    /// <summary>Goes on to a settlement as an envoy, with a gift of Spot of the Good. Nobody queues it: a Unit that is called away remembers it.</summary>
+    SendEnvoy = 247,
 }

@@ -61,6 +61,7 @@ public sealed partial class Match
         {
             rejection = TakerOf(order.Target)?.Taker is not ITakesDeliveries contest ? OrderRejection.EventNotOpen
                 : order.Definition is not DefinitionId good || !contest.Wants(this, good) ? OrderRejection.NotWantedThere
+                : PeopleOf(order.Target)?.IsShutTo(issuer) == true ? OrderRejection.PeopleShutGate
                 : Hosted(TakerOf(order.Target)!, () => contest.RoomFor(this, issuer, good)) < contest.LeastPerTrip ? OrderRejection.EventHasEnough
                 : !HasForEvent(issuer, good, contest.LeastPerTrip) && !units.Exists(unit => DeliveryOf(unit.Id) is { } running && running.Good == good && running.Event == order.Target) ? OrderRejection.NotEnoughGoods
                 : OrderRejection.None;

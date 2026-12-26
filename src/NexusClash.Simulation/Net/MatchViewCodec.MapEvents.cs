@@ -89,6 +89,7 @@ public static partial class MatchViewCodec
                 writer.Write(carts.Good);
                 writer.Write(carts.Count);
             });
+            WriteAll(writer, open.WinsIn, writer.Write);
         }
     }
 
@@ -126,7 +127,10 @@ public static partial class MatchViewCodec
             Open = !reader.ReadBool() ? null : new OpenCountryView(
                 ReadAll(reader, () => new RingView(reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool(), reader.ReadSingle())),
                 ReadAll(reader, reader.ReadInt32),
-                ReadAll(reader, () => new EventCartsView(reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()))),
+                ReadAll(reader, () => new EventCartsView(reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32())))
+            {
+                WinsIn = ReadAll(reader, reader.ReadInt32),
+            },
         };
     }
 

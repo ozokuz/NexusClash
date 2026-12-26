@@ -137,8 +137,8 @@ public sealed partial class Match
     /// <summary>No Map has Glades yet. What is about them is defined all the same and hidden until this says otherwise (#134), which has to go into the key of <see cref="ShownTo"/> if it can change during a match.</summary>
     private static bool HasGlades => false;
 
-    /// <summary>No Map has settlements that belong to nobody yet, which hides envoys in the same way (#134).</summary>
-    private static bool HasSettlements => false;
+    /// <summary>Whether neutral peoples live on the Map, without whom nobody needs an envoy.</summary>
+    private bool HasSettlements => _peoples.Count > 0;
 
     /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
     private void SendIdleWorkersBack(SideId side)

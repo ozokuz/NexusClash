@@ -125,6 +125,8 @@ public sealed class GladeKnowledgeTests
         MatchDefinitions definitions = shipped.ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, world);
         definitions = definitions.With(modes: [.. definitions.Modes.Select(mode => mode.Glades is not GladesRecord glades ? mode : mode with
         {
+            // Who else lives here is drawn with the Event seed too, and no secret.
+            Events = mode.Events! with { Peoples = null },
             Glades = glades with { Catalogue = [.. glades.Catalogue, glades.Catalogue[0] with { Id = new DefinitionId("test_glade"), Sign = new DefinitionId("test_sign") }] },
         })]);
         MatchModeRecord mode = definitions.ModeOrDefault(TestColonies.Mode);

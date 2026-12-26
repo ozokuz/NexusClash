@@ -2,6 +2,7 @@ using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Research;
 using NexusClash.Simulation.Statecraft;
 
@@ -10,7 +11,8 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// The Assembly (<see cref="CallAssembly"/>). Every Side that isn't Defeated has one vote, whether it knows the technology or not, and may change it until the vote closes: when all have voted,
 /// or time is up. A law needs more yes than no; whoever says nothing doesn't count. It holds for all until the next Storm breaks, or another takes its place. Nothing keeps a Side from breaking
-/// it, but everybody hears of it, and it counts like a broken deal with each of them. Settlements get their votes with #134.
+/// it, but everybody hears of it, and it counts like a broken deal with each of them. A neutral people votes with the Side
+/// whose flag it flies.
 /// </summary>
 public sealed partial class Match
 {
@@ -125,6 +127,11 @@ public sealed partial class Match
             }
         }
 
+        foreach (PeopleState people in _peoples)
+        {
+            balance += people.Flag is SideId friend ? assembly.VoteOf(friend) switch { true => 1, false => -1, _ => 0 } : 0;
+        }
+
         bool isOff = IsStormOn || (open.Named is SideId named && IsOutOfPlay(named));
         if (!isOff && votes < voters && _tick < open.EndsAt)
         {
@@ -142,6 +149,7 @@ public sealed partial class Match
         assembly.Pass(passed);
         LayLawOnAll();
         SendAllBackForLaw();
+        SendEnvoysHomeForLaw();
         NoteMotion(passed, StatecraftNewsKind.LawPassed);
     }
 

@@ -1,11 +1,17 @@
 using System.Linq;
+using Godot;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Peoples.Wishes;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Views;
+using NexusClash.World;
 
 namespace NexusClash.Player;
 
@@ -54,4 +60,26 @@ public sealed partial class HumanPlayerInput
         DefinitionId[] goods = [.. wish.AnyOf.Select(good => new DefinitionId(good))];
         return new BringWork(goods.FirstOrDefault(good => stock is GoodAmounts held && held[good] > 0, goods[0]), people.Id);
     }
+
+    /// <summary>The selected Worker nearest to <paramref name="people"/> takes them <paramref name="gift"/> and stays there as an envoy.</summary>
+    public void SendEnvoy(PeopleView people, GoodAmount gift)
+    {
+        if (ActiveMatch is not MatchController match || match.LastView?.Events is not MapEventsView events)
+        {
+            return;
+        }
+
+        Vector3 there = events.Grounds[people.Ground].Position.ToGodot();
+        if (SelectedWorkers(match).MinBy(unit => unit.GlobalPosition.DistanceSquaredTo(there)) is not Unit worker)
+        {
+            match.ReportRefusal("Select the Worker to send first");
+            return;
+        }
+
+        OrderForEvent(MatchOrder.SendEnvoy(LocalSide, worker.Id, people.Id, gift.Good, gift.Amount));
+    }
+
+    /// <summary>The envoy at <paramref name="people"/> asks for a favour.</summary>
+    /// <param name="against">Whom a gate shall be shut to.</param>
+    public void AskFavour(PeopleView people, FavourKind kind, SideId? against = null) => OrderForEvent(MatchOrder.AskFavour(LocalSide, people.Id, kind, against));
 }

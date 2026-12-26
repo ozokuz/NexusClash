@@ -7,19 +7,25 @@
 
 [sub_resource type="Resource" id="deed_1"]
 script = ExtResource("deed")
-Text = "Help a settlement when it asks"
+Text = "Do all that a people asks for in one Weather cycle"
 Kind = 42
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
 Gift = 6
+Goods = PackedStringArray("bread", "honey", "brandy", "cloth", "clothes", "tools", "medicine", "glass", "instruments", "jewels")
 Favours = 1
+Voice = 1
+ShelterRange = 8.0
+GuideRange = 14.0
+GuideCycles = 2
+GateCycles = 2
 
 [resource]
 script = ExtResource("1")
 Id = "envoys"
 DisplayName = "Envoys"
-Description = "You can send a Worker with a gift to a settlement: as your envoy they speak well of you there, and can ask for one favour."
+Description = "You can send a Worker with a gift to a settlement: as your envoy they speak well of you there, and can ask for one favour: shelter in the Storm, a guide, or a gate shut to a rival. A richer gift from a rival sends them home."
 Icon = ExtResource("2")
 Branch = 4
 Tier = 1

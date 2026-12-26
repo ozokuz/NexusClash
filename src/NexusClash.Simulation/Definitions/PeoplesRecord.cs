@@ -33,6 +33,12 @@ public sealed record PeoplesRecord
     /// <summary>The Renown it costs to attack a people, once in each cycle.</summary>
     public int AttackRenown { get; init; }
 
+    /// <summary>How much less every people likes a Side whose fighters are the first to cross the border of another.</summary>
+    public int BorderLiking { get; init; }
+
+    /// <summary>How a match is won by Renown; null for one in which it is only fame.</summary>
+    public RenownVictoryRecord? Victory { get; init; }
+
     /// <summary>How many of the last changes of a liking everybody can read, for each people and Side.</summary>
     public int NotesKept { get; init; }
 
@@ -61,8 +67,13 @@ public sealed record PeoplesRecord
         return isForPeople;
     }
 
-    internal bool IsSane => Places.IsSound && Count >= 1 && MostLiking >= 1 && FlagLiking >= 1 && FlagLiking <= MostLiking && FlagRenown >= 0 && GrudgeCycles >= 0 && AttackRenown >= 0 && NotesKept >= 1;
+    internal bool IsSane => Places.IsSound && Count >= 1 && MostLiking >= 1 && FlagLiking >= 1 && FlagLiking <= MostLiking && FlagRenown >= 0 && GrudgeCycles >= 0 && AttackRenown >= 0 && BorderLiking >= 0 && NotesKept >= 1 && Victory is null or { Renown: > 0, Cycles: > 0 };
 }
+
+/// <summary>The victory by Renown.</summary>
+/// <param name="Renown">How much of it a Side needs. It must be more than every rival has, too.</param>
+/// <param name="Cycles">For how many whole Weather cycles it has to stay so.</param>
+public sealed record RenownVictoryRecord(int Renown, int Cycles);
 
 /// <summary>
 /// A neutral people: where it lives, what it wants of a Side in each Weather cycle and what the Side with its flag gets. It is put together from parts, so a new one is data wherever its parts exist; nothing compares

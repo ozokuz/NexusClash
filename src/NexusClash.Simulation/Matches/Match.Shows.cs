@@ -209,6 +209,11 @@ public sealed partial class Match
     /// <summary>True when <paramref name="viewer"/>'s Team is among the guests of a show, and <paramref name="place"/> is in sight of a building of the town.</summary>
     internal bool IsSeenByGuests(SideId viewer, Vector3 place)
     {
+        if (_peoples.Count > 0 && IsSeenByGuide(viewer, place))
+        {
+            return true;
+        }
+
         foreach (PeopleState people in _peoples)
         {
             if (people.Stage is not { IsShow: true, Host: SideId host } || people.Gift<BringJoy>() is not BringJoy joy || !HasGuest(people, viewer, joy.GuestLiking))

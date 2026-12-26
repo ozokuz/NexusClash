@@ -136,7 +136,7 @@ public static partial class LanMessages
         writer.Write((byte)settings.Economy.Events.Prizes);
         writer.Write(settings.Economy.Events.IsCallOnly);
         writer.Write((byte)settings.Glades);
-        writer.Write(settings.Economy.Events.HasNoPeoples);
+        writer.Write((byte)settings.Economy.Events.Peoples);
     }
 
     private static void WriteOptional(PacketWriter writer, int? value)
@@ -251,7 +251,7 @@ public static partial class LanMessages
         GladeAmount glades = format >= MatchSettingsFormat.WithGlades ? ReadLevel<GladeAmount>(reader) : GladeAmount.Off;
         if (format >= MatchSettingsFormat.Current)
         {
-            economy = economy with { Events = economy.Events with { HasNoPeoples = reader.ReadBool() } };
+            economy = economy with { Events = economy.Events with { Peoples = ReadLevel<PeoplesChoice>(reader) } };
         }
         return new MatchSettings(startingResources, depositYield, map)
         {

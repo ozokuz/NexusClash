@@ -17,6 +17,12 @@ public sealed record PeopleView(EntityId Id, DefinitionId People, int Ground, En
     /// <summary>The Map event that comes after the one that is on or next, for the Side with the flag of a people that sees ahead; null for everybody else, Spectators too.</summary>
     public DefinitionId? Foreseen { get; init; }
 
+    /// <summary>Who stays there and speaks for a Side; null for nobody.</summary>
+    public EnvoyView? Envoy { get; init; }
+
+    /// <summary>What it does for the Sides whose envoys asked for it.</summary>
+    public ValueList<FavourView> Favours { get; init; } = [];
+
     /// <summary>What the viewer knows of the complaints it hears; null for a people that hears none.</summary>
     public CourtView? Court { get; init; }
 
@@ -34,7 +40,20 @@ public sealed record PeopleView(EntityId Id, DefinitionId People, int Ground, En
 /// <param name="GrudgeCycles">In how many Weather cycles it gets over its grudge; 0 without one.</param>
 /// <param name="Notes">The last changes and why, the newest at the end.</param>
 /// <param name="Wishes">How far the Side is in this cycle with each wish, in their order; empty for a viewer who can't know.</param>
-public sealed record LikingView(SideId Side, int Liking, int GrudgeCycles, ValueList<PeopleNote> Notes, ValueList<WishProgress> Wishes);
+public sealed record LikingView(SideId Side, int Liking, int GrudgeCycles, ValueList<PeopleNote> Notes, ValueList<WishProgress> Wishes)
+{
+    /// <summary>What its last envoy brought, which they don't want again; null when none came.</summary>
+    public DefinitionId? LastGift { get; init; }
+}
+
+/// <summary>For everybody, so that a rival knows what it takes to outdo it.</summary>
+/// <param name="Good">What the envoy brought, and how much.</param>
+/// <param name="FavoursLeft">How many favours it can still ask for.</param>
+public sealed record EnvoyView(SideId Side, EntityId Unit, DefinitionId Good, int Amount, int FavoursLeft);
+
+/// <param name="Against">The rival a gate is shut to; null for the other favours.</param>
+/// <param name="Cycles">For how many Weather cycles still, the one that is on counted.</param>
+public sealed record FavourView(FavourKind Kind, SideId For, SideId? Against, int Cycles);
 
 /// <summary>The dry river of a people, from edge to edge of the Map.</summary>
 /// <param name="IsBack">True while the water is there.</param>

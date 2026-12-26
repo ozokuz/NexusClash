@@ -24,7 +24,8 @@ public static class LawText
     public static string Votes(AssemblyView assembly)
     {
         string For(bool isYes) => string.Join(", ", assembly.Votes.Where(vote => vote.IsYes == isYes).Select(vote => SideNames.Of(vote.Side)));
-        return string.Join(". ", new[] { ("Yes", For(true)), ("No", For(false)) }.Where(part => part.Item2.Length > 0).Select(part => $"{part.Item1}: {part.Item2}"));
+        string[] peoples = [.. assembly.Peoples.Select(people => $"{MatchConfig.GetPeopleDisplayName(people.People)} with {SideNames.Of(people.With)}")];
+        return string.Join(". ", new[] { ("Yes", For(true)), ("No", For(false)), ("Peoples vote", string.Join(", ", peoples)) }.Where(part => part.Item2.Length > 0).Select(part => $"{part.Item1}: {part.Item2}"));
     }
 
     /// <summary>"Broken by Orange, 2 times by Lime"; empty while nobody has.</summary>

@@ -945,6 +945,27 @@ public enum OrderRejection : ushort
     /// <summary>That is too far from the Side's buildings to be in its town.</summary>
     TooFarFromTown = 837,
 
+    /// <summary>A law keeps all envoys at home.</summary>
+    NoEnvoysNow = 838,
+
+    /// <summary>The people got the same Good from the Side the last time.</summary>
+    SameGiftAgain = 839,
+
+    /// <summary>The gift is smaller than it has to be, or no richer than that of the envoy who is there.</summary>
+    GiftTooSmall = 840,
+
+    /// <summary>The Side has an envoy there.</summary>
+    EnvoyIsThere = 841,
+
+    /// <summary>An envoy of a rival had the gate shut to the Side.</summary>
+    PeopleShutGate = 842,
+
+    /// <summary>The Side has no envoy there who could ask.</summary>
+    NoEnvoyThere = 843,
+
+    /// <summary>The envoy has asked for all it could.</summary>
+    NoFavourLeft = 844,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 

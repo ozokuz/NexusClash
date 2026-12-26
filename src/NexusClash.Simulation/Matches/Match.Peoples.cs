@@ -203,6 +203,7 @@ public sealed partial class Match : IPeopleHost
 
         foreach (PeopleState people in _peoples)
         {
+            people.Favours.RemoveAll(favour => favour.Until < WeatherCycle);
             people.Court?.EndCycle(this, people);
             EndShows(people);
             if (people.Valley is Valley valley)
@@ -218,12 +219,14 @@ public sealed partial class Match : IPeopleHost
                 settlement.Repair(settlement.MaxHp);
             }
         }
+
+        WatchRenown(isNewCycle: true);
     }
 
     private void Judge(PeoplesRecord rules, PeopleState people, SideId side)
     {
         PeopleTie tie = people.Of(side);
-        bool areMet = true;
+        bool areMet = !people.IsShutTo(side);
         for (int i = 0; i < people.Record.Wishes.Count; i++)
         {
             WishAnswer answer = people.Record.Wishes[i].Judge(this, people, side);
@@ -234,6 +237,11 @@ public sealed partial class Match : IPeopleHost
             }
 
             areMet &= answer == WishAnswer.Met;
+        }
+
+        if (areMet)
+        {
+            NoteDeed(side, DeedKind.HelpSettlement, of: people.Id.Value);
         }
 
         if (tie.AngryUntil > 0)
@@ -263,6 +271,11 @@ public sealed partial class Match : IPeopleHost
         bool isNew = tie.AngryUntil == 0;
         tie.AngryUntil = SimMath.Max(tie.AngryUntil, until);
         tie.Liking = 0;
+        if (people.Envoy?.Side == side)
+        {
+            SendEnvoyHome(people, PeopleNews.EnvoyThrownOut);
+        }
+
         if (isNew)
         {
             Note(rules, tie, reason, wish);
@@ -288,7 +301,7 @@ public sealed partial class Match : IPeopleHost
         bool isTie = false;
         foreach (SideId side in _sides)
         {
-            if (IsOutOfPlay(side) || people.Of(side).Liking < rules.FlagLiking)
+            if (IsOutOfPlay(side) || people.StandingOf(side) < rules.FlagLiking)
             {
                 continue;
             }
@@ -330,7 +343,7 @@ public sealed partial class Match : IPeopleHost
     private static int IsLikedMore(PeopleState people, SideId one, SideId other)
     {
         (PeopleTie a, PeopleTie b) = (people.Of(one), people.Of(other));
-        return a.Liking != b.Liking ? a.Liking.CompareTo(b.Liking)
+        return people.StandingOf(one) != people.StandingOf(other) ? people.StandingOf(one).CompareTo(people.StandingOf(other))
             : people.Flag == one ? 1
             : people.Flag == other ? -1
             : a.BroughtInAll.CompareTo(b.BroughtInAll);
@@ -349,6 +362,11 @@ public sealed partial class Match : IPeopleHost
             foreach (SideId side in group)
             {
                 people.Of(side).Liking = IsOutOfPlay(side) ? 0 : people.Of(side).Liking;
+            }
+
+            if (people.Envoy is Envoy envoy && IsOutOfPlay(envoy.Side))
+            {
+                SendEnvoyHome(people, PeopleNews.EnvoyRecalled);
             }
 
             RaiseFlag(rules, people);
@@ -385,6 +403,21 @@ public sealed partial class Match : IPeopleHost
         }
     }
 
+    /// <summary>The fighters of <paramref name="side"/> were the first across the border of another: every people likes it less.</summary>
+    private void NoteBorderBroken(SideId side)
+    {
+        foreach (PeopleState people in _peoples)
+        {
+            PeopleTie tie = people.Of(side);
+            if (tie.Liking > 0 && PeopleRules is { BorderLiking: > 0 } rules)
+            {
+                tie.Liking = SimMath.Max(0, tie.Liking - rules.BorderLiking);
+                Note(rules, tie, LikingReason.CrossedBorder);
+                RaiseFlag(rules, people);
+            }
+        }
+    }
+
     /// <summary>How much of <paramref name="amount"/> damage a building takes: all of it, unless a people lives there. That is laid low at 1 HP, and what it had falls out of it, once.</summary>
     private int SpareSettlement(BuildingState building, int amount)
     {
@@ -413,6 +446,8 @@ public sealed partial class Match : IPeopleHost
         }
     }
 
+    internal Vector3 PlaceOfPeople(EntityId people) => PlaceOf(PeopleOf(people)!);
+
     private Vector3 PlaceOf(PeopleState people) => _eventGrounds[people.Ground].Position;
 
     private void WalkPeoples(IStateWalker walker)
@@ -422,6 +457,7 @@ public sealed partial class Match : IPeopleHost
             return;
         }
 
+        WalkRenown(walker);
         int count = _peoples.Count;
         walker.Walk(ref count);
         if (walker.IsReading)
@@ -438,6 +474,8 @@ public sealed partial class Match : IPeopleHost
             people.Walk(walker, rules);
             WalkGround(walker, people);
         }
+
+        WalkList<EnvoyErrand>(walker, _envoyErrands, errand => EnvoyErrand.Walk(walker, errand));
     }
 
     /// <summary>Its place follows from no Map: it was drawn, and one that moves has another by now.</summary>

@@ -5343,7 +5343,19 @@
                 "Goods": []
               }
             ],
-            "Effects": [{ "$type": "SendEnvoys", "Gift": 6, "Favours": 1 }]
+            "Effects": [
+              {
+                "$type": "SendEnvoys",
+                "Gift": 6,
+                "Goods": ["bread", "honey", "brandy", "cloth", "clothes", "tools", "medicine", "glass", "instruments", "jewels"],
+                "Favours": 1,
+                "Voice": 1,
+                "ShelterRange": 8,
+                "GuideRange": 14,
+                "GuideCycles": 2,
+                "GateCycles": 2
+              }
+            ]
           },
           {
             "Id": "paid_ears",
@@ -5468,7 +5480,8 @@
                   { "Id": "no_trade", "Effects": [{ "$type": "ShunSide" }], "NamesSide": true },
                   { "Id": "shared_food", "Effects": [{ "$type": "ShareTables" }], "NamesSide": false },
                   { "Id": "empty_roads", "Effects": [{ "$type": "LimitCarts", "Most": 6 }], "NamesSide": false },
-                  { "Id": "dig_on", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 400 }], "NamesSide": false }
+                  { "Id": "dig_on", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 400 }], "NamesSide": false },
+                  { "Id": "no_envoys", "Effects": [{ "$type": "KeepEnvoysHome" }], "NamesSide": false }
                 ],
                 "VoteSeconds": 45,
                 "CycleSeconds": 600,
@@ -5812,6 +5825,8 @@
           "FlagRenown": 3,
           "GrudgeCycles": 3,
           "AttackRenown": 2,
+          "BorderLiking": 1,
+          "Victory": { "Renown": 12, "Cycles": 1 },
           "NotesKept": 6,
           "Catalogue": [
             {

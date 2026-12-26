@@ -18,6 +18,7 @@ internal sealed class PeopleTie
     private int _broughtInAll;
     private int _attackedIn;
     private bool _wasServed;
+    private DefinitionId? _lastGift;
 
     /// <summary>From 0 to <see cref="PeoplesRecord.MostLiking"/>.</summary>
     public int Liking { get => _liking; set => _liking = value; }
@@ -37,6 +38,9 @@ internal sealed class PeopleTie
     /// <summary>True when it brought all that was asked for in the cycle before this one.</summary>
     public bool WasServed { get => _wasServed; set => _wasServed = value; }
 
+    /// <summary>What its last envoy brought them: they remember, and don't want it again. Null when none ever came.</summary>
+    public DefinitionId? LastGift { get => _lastGift; set => _lastGift = value; }
+
     /// <summary>The last changes of <see cref="Liking"/>, the newest at the end.</summary>
     public List<PeopleNote> Notes { get; } = [];
 
@@ -48,6 +52,7 @@ internal sealed class PeopleTie
         walker.Walk(ref _broughtInAll);
         walker.Walk(ref _attackedIn);
         walker.Walk(ref _wasServed);
+        walker.Walk(ref _lastGift);
         Match.WalkList<PeopleNote>(walker, Notes, note =>
         {
             (int cycle, LikingReason reason, int liking, int wish) = note;
@@ -134,6 +139,18 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
         set => _flag = (int)(value ?? SideId.Neutral);
     }
 
+    /// <summary>Who stays there and speaks for a Side; null for nobody.</summary>
+    public Envoy? Envoy { get; set; }
+
+    /// <summary>What it does for Sides whose envoys asked for it.</summary>
+    public List<Favour> Favours { get; } = [];
+
+    /// <summary>True while its gate is shut to <paramref name="side"/>: it takes nothing from it, and likes it no more after the cycle.</summary>
+    public bool IsShutTo(SideId side) => Favours.Exists(favour => favour.Kind == FavourKind.Gate && favour.Against == side);
+
+    /// <summary>How well it thinks of <paramref name="side"/> when it is about its flag: an envoy speaks for its Side.</summary>
+    public int StandingOf(SideId side) => Of(side).Liking + (Envoy is Envoy envoy && envoy.Side == side && Of(side).AngryUntil == 0 ? envoy.Voice : 0);
+
     /// <summary>True once its crates fell out.</summary>
     public bool IsRobbed { get => _isRobbed; set => _isRobbed = value; }
 
@@ -186,7 +203,7 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
     public bool Wants(IEventHost host, DefinitionId good) => Asked!.AnyOf.Contains(good);
 
     /// <summary>Nothing while it bears a grudge against <paramref name="side"/>: it takes no presents.</summary>
-    public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Of(side).AngryUntil > 0 || !Wants(host, good) ? 0 : SimMath.Max(0, Asked!.Amount - Of(side).Brought);
+    public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Of(side).AngryUntil > 0 || IsShutTo(side) || !Wants(host, good) ? 0 : SimMath.Max(0, Asked!.Amount - Of(side).Brought);
 
     public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {
@@ -221,6 +238,8 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
             tie.Walk(walker);
         }
 
+        Envoy = Peoples.Envoy.Walk(walker, Envoy);
+        Match.WalkList<Favour>(walker, Favours, favour => Favour.Walk(walker, favour));
         Court?.Walk(walker);
         Valley?.Walk(walker);
         Stage?.Walk(walker);

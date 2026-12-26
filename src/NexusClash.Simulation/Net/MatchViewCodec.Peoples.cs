@@ -37,9 +37,27 @@ public static partial class MatchViewCodec
                 writer.Write(wish.Want);
                 writer.Write(wish.IsMet);
             });
+            writer.WriteOptional(liking.LastGift);
         });
         writer.Write(people.IsRobbed);
         writer.WriteOptional(people.Foreseen);
+        writer.Write(people.Envoy != null);
+        if (people.Envoy is EnvoyView envoy)
+        {
+            writer.Write(envoy.Side);
+            writer.Write(envoy.Unit);
+            writer.Write(envoy.Good);
+            writer.Write(envoy.Amount);
+            writer.Write(envoy.FavoursLeft);
+        }
+
+        WriteAll(writer, people.Favours, favour =>
+        {
+            writer.Write((int)favour.Kind);
+            writer.Write(favour.For);
+            writer.Write(favour.Against);
+            writer.Write(favour.Cycles);
+        });
         writer.Write(people.Court != null);
         if (people.Court is CourtView court)
         {
@@ -110,10 +128,15 @@ public static partial class MatchViewCodec
             reader.ReadInt32(),
             reader.ReadInt32(),
             ReadAll(reader, () => new PeopleNote(reader.ReadInt32(), (LikingReason)reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())),
-            ReadAll(reader, () => new WishProgress(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool())))),
+            ReadAll(reader, () => new WishProgress(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool())))
+        {
+            LastGift = reader.ReadOptionalDefinitionId(),
+        }),
         reader.ReadBool())
     {
         Foreseen = reader.ReadOptionalDefinitionId(),
+        Envoy = reader.ReadBool() ? new EnvoyView(reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32()) : null,
+        Favours = ReadAll(reader, () => new FavourView((FavourKind)reader.ReadInt32(), reader.ReadSide(), reader.ReadOptionalSide(), reader.ReadInt32())),
         Court = reader.ReadBool()
             ? new CourtView(
                 ReadAll(reader, () => ReadOffence(reader)),

@@ -23,7 +23,7 @@ public sealed partial class Match
     }
 
     /// <summary>True for one that a Map event gave a dry place, or that stands in light no Storm comes into.</summary>
-    private bool IsDryAtEvent(UnitState unit) => (_long is { Dry.Count: > 0 } && _long.Dry.Contains(unit.Id)) || IsInOwnLight(unit.Position, unit.Side) || IsInShelteredTown(unit.Position, unit.Side);
+    private bool IsDryAtEvent(UnitState unit) => (_long is { Dry.Count: > 0 } && _long.Dry.Contains(unit.Id)) || IsInOwnLight(unit.Position, unit.Side) || IsInShelteredTown(unit.Position, unit.Side) || IsAtShelterOf(unit.Side, unit.Position) || HostOf(unit.Id) != null;
 
     IReadOnlyList<EntityId> IEventHost.LoadedCartsNear(Vector3 at, float radius) =>
         [.. (_fleet?.Carts ?? []).Where(cart => cart.Place == CartPlace.Road && cart.Load != null && UnitMover.FlatDistance(cart.Position, at) <= radius).Select(cart => cart.Id).OrderBy(id => id.Value)];
