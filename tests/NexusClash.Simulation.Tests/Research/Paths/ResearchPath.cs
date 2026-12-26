@@ -20,11 +20,17 @@ internal sealed record ResearchPath(string Name, DefinitionId Faction, string[][
     public ColonyPlan Plan()
     {
         var plan = ColonyPlan.Of(Faction, _world);
-        // In a Town the studies ask for Parts, so those who make them and the Steel and Metal for them come first.
-        ColonyPlan.Job[] Study(int people, ColonyPlan.Job[] jobs) =>
-        [
-            jobs[0], new("study_hall", people), new("observatory", 2), new("testing_range", 2), new("field_laboratory", 2), new("coal", 2, 40), new("smelter", 3, 20, "metal"), new("steelworks", 4, 8, "steel"), new("parts_workshop", 2, 8, "parts"), .. jobs[1..],
-        ];
+        // In a Town the studies ask for Parts, so those who make them and the Steel and Metal for them come first, right after those who feed everybody.
+        ColonyPlan.Job[] Study(int people, ColonyPlan.Job[] jobs)
+        {
+            int fed = System.Math.Max(0, System.Array.FindIndex(jobs, job => job.Place == "bakery")) + 1;
+            return
+            [
+                jobs[0], new("study_hall", people), new("observatory", 2), new("testing_range", 2), new("field_laboratory", 2), .. jobs[1..fed],
+                new("coal", 2, 40), new("smelter", 3, 20, "metal"), new("steelworks", 4, 8, "steel"), new("parts_workshop", 2, 8, "parts"), .. jobs[fed..],
+            ];
+        }
+
         int saw = System.Array.FindIndex(plan.Builds[0], build => build.Building == "sawmill");
         // Those who don't live by power have none otherwise, and a Great Study Hall needs it. Parts are what the third Tier is paid with.
         ColonyPlan.Build[] power = plan.Builds.Any(builds => builds.Any(build => build.Building == "generator")) ? [] : [new("generator", 1, "generator_coal")];

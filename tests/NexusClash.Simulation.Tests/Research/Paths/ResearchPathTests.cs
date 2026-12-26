@@ -22,6 +22,49 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
 
     private static ResearchPath PathOf(string name) => name switch { "storm" => ResearchPath.StormEaters, "fist" => ResearchPath.LongFist, _ => ResearchPath.GoodNeighbour };
 
+    private static ScenarioBuilder Colony(ResearchPath path, ColonyPlayer player) => ScenarioBuilder.OnGeneratedMap(_seed).WithChangedDefinitions(ResearchPlay.Changed)
+        .WithMapSettings(TestMapSettings.Standard(MapShape.Square, 96, 96) with { ElevationLevels = 0, ObstacleDensity = 15 })
+        .InMode(LargeLongMatch.Mode).InWorld(new DefinitionId("forest_world")).WithFactions(path.Faction, new DefinitionId(path.Faction.Value == "elarans" ? "clankers" : "elarans"))
+        .WithoutFogOfWar().WithDriver(() => player);
+
+    /// <summary>The three paths from the first minute to two hours and a half, side by side.</summary>
+    [Fact]
+    public void ThePathsEndAsDifferentColonies()
+    {
+        Assert.SkipUnless(_only is null or "whole", "Another stage is played.");
+        string[] names = ["storm", "fist", "neighbour"];
+        (ColonyPlayer Player, StagedMatch Colony, List<string> Log)[] runs = [.. names.AsParallel().AsOrdered().Select(name =>
+        {
+            ResearchPath path = PathOf(name);
+            ColonyPlayer player = new(SideId.Cyan, path.Plan()) { Path = path };
+            StagedMatch colony = Colony(path, player).Build();
+            List<string> log = [];
+            for (int minute = 10; minute <= 150; minute += 10)
+            {
+                int due = Array.FindLastIndex(ResearchPaceTests.TierMinutes, time => time <= minute - 10);
+                if (colony.Match.TierStateOf(SideId.Cyan)!.Tier < due)
+                {
+                    colony.Match.StageTier(SideId.Cyan, due);
+                    log.Add($"HELPED {name}: Tier {due} at {minute - 10}");
+                }
+
+                colony.RunFor(600f, _ => Assert.Null(colony.Match.FindGoodsError()));
+                log.Add($"AT {name} {minute}: {player.State().ReplaceLineEndings(" ")}");
+            }
+
+            return (player, colony, log);
+        })];
+        foreach ((string name, (ColonyPlayer player, StagedMatch colony, List<string> log)) in names.Zip(runs))
+        {
+            log.ForEach(output.WriteLine);
+            output.WriteLine($"TIERS {name}: {string.Join(", ", player.Reached.Select(each => $"{each.Tier} at {each.Tick / TickRate.TicksPerSecond / 60f:0.0} ({each.Waited})"))}");
+            output.WriteLine($"LEARNED {name}: {string.Join(", ", player.Learned.Select(each => $"{each.Technology} {each.Tick / TickRate.TicksPerSecond / 60f:0.0}"))}");
+            output.WriteLine($"HALLTIME {name}: {player.HallTime}");
+            output.WriteLine($"USED {name}: {string.Join(", ", player.Used.Select(each => $"{each.Key} {each.Value}"))}");
+            output.WriteLine($"END {name}: {player.FighterCount} fighters, {colony.Match.Fleet!.Carts.Count(cart => cart.Side == SideId.Cyan)} Carts, {string.Join(", ", colony.Match.Buildings.Where(building => building.Side == SideId.Cyan).CountBy(building => building.Definition).Select(each => $"{each.Key} {each.Value}"))}");
+        }
+    }
+
     /// <summary>Each Tier of a path by itself, from the colony it would have by then, until the time the page has for the next one; a Capital until two hours and a half.</summary>
     [Theory]
     [InlineData("storm", 0)]
@@ -41,10 +84,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
         Assert.SkipUnless(_only == null || _only == $"{name} {tier}", "Another stage is played.");
         ResearchPath path = PathOf(name);
         ColonyPlayer player = new(SideId.Cyan, path.Plan()) { Path = path };
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(_seed).WithChangedDefinitions(ResearchPlay.Changed)
-            .WithMapSettings(TestMapSettings.Standard(MapShape.Square, 96, 96) with { ElevationLevels = 0, ObstacleDensity = 15 })
-            .InMode(LargeLongMatch.Mode).InWorld(new DefinitionId("forest_world")).WithFactions(path.Faction, new DefinitionId(path.Faction.Value == "elarans" ? "clankers" : "elarans"))
-            .WithoutFogOfWar().WithDriver(() => player);
+        ScenarioBuilder builder = Colony(path, player);
         if (tier > 0)
         {
             builder.WithStep(match =>
@@ -56,7 +96,7 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
 
         StagedMatch colony = builder.Build();
         int start = ResearchPaceTests.TierMinutes[tier];
-        int end = tier < 3 ? ResearchPaceTests.TierMinutes[tier + 1] + 30 : 150;
+        int end = tier < 3 ? ResearchPaceTests.TierMinutes[tier + 1] + 45 : 150;
         string[] wanted = path.Technologies[tier];
         for (int minute = start; minute < end && !wanted.All(id => player.Learned.Any(each => each.Technology.Value == id)); minute += 5)
         {

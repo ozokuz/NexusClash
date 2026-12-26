@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Research;
 using NexusClash.Simulation.Tests.Research;
 using NexusClash.Simulation.Units;
@@ -40,7 +41,9 @@ internal sealed partial class ColonyPlayer
 
     private long Second => _match.Tick / TickRate.TicksPerSecond;
 
-    /// <summary>It begins with what the Tiers below <paramref name="tier"/> of its path taught it.</summary>
+    /// <summary>
+    /// It begins with what the Tiers below <paramref name="tier"/> of its path taught it. A Town also has its workshops for Parts already, and some Parts as it has of everything it makes: how long it takes to pay for them is a matter of the economy and not of what it studies.
+    /// </summary>
     public void StageLearned(Match match, int tier)
     {
         DefinitionId[] known = [.. Path!.Technologies.Take(tier).SelectMany(each => each).Select(id => new DefinitionId(id))];
@@ -49,6 +52,19 @@ internal sealed partial class ColonyPlayer
         foreach (BuildingState hall in Own().Where(building => tier > 1 && building.Definition == _hall).Take(1).ToArray())
         {
             hall.Works.Begin(UpgradeKind.Bigger, 1);
+        }
+
+        if (tier == 2)
+        {
+            _isStaging = true;
+            foreach (string workshop in new[] { "steelworks", "parts_workshop" })
+            {
+                _ = TryBuild(plan.Builds[tier].First(build => build.Building == workshop));
+            }
+
+            StagePylons();
+            _match.StageGoods(Hq.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("steel"), InStore), new GoodAmount(new DefinitionId("parts"), InStore)]);
+            _isStaging = false;
         }
     }
 
@@ -142,12 +158,15 @@ internal sealed partial class ColonyPlayer
     }
 
     /// <summary>Those who are free: who carries nothing for an Order first, and of them the nearest to <paramref name="near"/>. A dark hall is worth more than what the others carry.</summary>
-    private IEnumerable<UnitState> Hands(Vector3 near) => People().Where(unit => _jobs.TryGetValue(unit.Id, out Post post) && post.Name == ColonyPlan.Free && !IsBusy(unit) && !unit.IsFlat && unit is { Hurt: null, Protest: null, HasSeized: false }
+    private IEnumerable<UnitState> Hands(Vector3 near) => People().Where(unit => _jobs.TryGetValue(unit.Id, out Post post) && (post.Name == ColonyPlan.Free || _lent.Contains(unit.Id)) && !IsBusy(unit) && !unit.IsFlat && unit is { Hurt: null, Protest: null, HasSeized: false }
         && unit.Inside.IsNone && _match.WheelOf(unit.Id).IsNone && _match.Tick - _hurried.GetValueOrDefault(unit.Id, -10_000) > 30 * TickRate.TicksPerSecond)
         .OrderBy(unit => Distance(unit.Position, near) + (_match.Stores!.AskOf(unit.Id) == null ? 0f : 40f));
 
     /// <summary>Whom it sent for its halls, and when: nobody is called away from that again.</summary>
     private readonly Dictionary<EntityId, long> _hurried = [];
+
+    /// <summary>The crew of a dark hall, who have nothing to do there until it has power again.</summary>
+    private readonly HashSet<EntityId> _lent = [];
 
     private void Hurry(MatchOrder order, params UnitState[] units)
     {
@@ -157,11 +176,37 @@ internal sealed partial class ColonyPlayer
         }
 
         Order(order, units);
+        foreach (UnitState unit in units.Where(unit => _lent.Contains(unit.Id)))
+        {
+            KeepOut(unit.Id);
+        }
     }
 
-    /// <summary>A dark hall learns nothing, so whoever hauls goes to the wheel first.</summary>
+    /// <summary>Nobody sends it back to its post for a while.</summary>
+    private void KeepOut(EntityId unit) => _told[unit] = _match.Tick + (30 * TickRate.TicksPerSecond);
+
+    /// <summary>Calls <paramref name="count"/> of those who sit in a dark hall out of it.</summary>
+    private void LendCrew(int count)
+    {
+        BuildingState[] dark = [.. Standing(_hall.Value).Where(IsDark)];
+        foreach (UnitState unit in dark.SelectMany(hall => People().Where(unit => CrewOf(unit) == hall.Id && _jobs.TryGetValue(unit.Id, out Post post) && post.At == hall.Id)).Take(count - _lent.Count).ToArray())
+        {
+            _lent.Add(unit.Id);
+            Submit(MatchOrder.ReleaseCrew(side, CrewOf(unit), [unit.Id]));
+            KeepOut(unit.Id);
+        }
+    }
+
+    private bool IsDark(BuildingState hall) => _match.WhyStopped(hall)?.Steps[0].Kind == ReasonKind.NoPower;
+
+    /// <summary>A dark hall learns nothing, so whoever hauls or sat in it goes to the wheel first.</summary>
     private void LightGenerators()
     {
+        if (!Standing("generator").Any(building => building.Power.IsCold))
+        {
+            _lent.Clear();
+        }
+
         int needed = _match.Mode.Power!.WheelWorkers;
         foreach (BuildingState generator in Standing("generator").Where(building => building.Power.IsCold && !building.Conditions.IsBroken).ToArray())
         {
@@ -171,6 +216,10 @@ internal sealed partial class ColonyPlayer
             if (lacking > 0 && hands.Length == lacking)
             {
                 Hurry(MatchOrder.ForUnits(MatchOrderKind.StartGenerator, side, [.. hands.Select(unit => unit.Id)], generator.Id), hands);
+            }
+            else if (lacking > 0)
+            {
+                LendCrew(lacking - hands.Length);
             }
         }
     }
@@ -286,8 +335,8 @@ internal sealed partial class ColonyPlayer
         }
     }
 
-    /// <summary>True when it can pay for a building of its path and still go on with its plan. In a Town the Parts for the next studies come before all that.</summary>
-    private bool CanSpare(DefinitionId building) => (Tier < 2 || Standing("parts_workshop").Any()) && Own().Count(each => each.IsUnderConstruction) < MostSites
+    /// <summary>True when it can pay for a building of its path and still go on with its plan. In a Town the Parts for the next studies come before a second one of anything.</summary>
+    private bool CanSpare(DefinitionId building) => (Tier < 2 || Standing("parts_workshop").Any() || Own().All(each => each.Definition != building)) && Own().Count(each => each.IsUnderConstruction) < MostSites
         && _match.Definitions.GetBuilding(building).Cost.All(cost => Stock(cost.Good) - Own().Sum(site => DueAt(site)[cost.Good]) >= cost.Amount + 10);
 
     /// <summary>Has <paramref name="count"/> of a building that <paramref name="technology"/> opens, as near to <paramref name="near"/> as it goes.</summary>

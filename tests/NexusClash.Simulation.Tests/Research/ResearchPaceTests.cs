@@ -19,13 +19,19 @@ namespace NexusClash.Simulation.Tests.Research;
 /// How much of the tree a Side can have at most, by the shipped numbers. It does nothing but study from the first minute, lacks nothing, is a Settlement, a Town and a Capital as early as the pages want
 /// anybody to be, and learns from everything there is: as many halls as it may have, the sky, tests, and every strange place of the Map, as if the way there and back took no time.
 /// </summary>
+[Trait("Category", "Soak")]
 public sealed class ResearchPaceTests(ITestOutputHelper output)
 {
     /// <summary>When <c>docs/ideas/modes/long-combined.md</c> has a Side reach each Tier, in minutes.</summary>
     public static readonly int[] TierMinutes = [0, 20, 50, 90];
 
-    /// <summary>In a match of two hours and a half, a Side that also has to live finishes about 20 in two hours, and so nobody finishes more than this many of those it could.</summary>
-    private const int MostTechnologies = 25;
+    /// <summary>
+    /// The page has a Side that also has to live finish about 20 in two hours. One that only studies stays near that: it must be able to have them, and even half an hour later
+    /// it lacks a third of the tree.
+    /// </summary>
+    private const int FewestInTwoHours = 20;
+
+    private const int MostInTwoHours = 25;
 
     private const int Minutes = 150;
 
@@ -57,7 +63,8 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
         }
 
         output.WriteLine($"{found} samples. {string.Join(", ", learned.Select(each => $"{each.Technology} {each.Minute}"))}");
-        Assert.InRange(learned.Count, 0, MostTechnologies);
+        Assert.InRange(learned.Count(each => each.Minute < 120), FewestInTwoHours, MostInTwoHours);
+        Assert.True(learned.Count * 3 <= research.Tree.Technologies.Count * 2, $"{learned.Count} of {research.Tree.Technologies.Count} technologies are learned.");
     }
 
     /// <summary>Power and batteries are two of the things this Side doesn't lack.</summary>

@@ -1051,6 +1051,7 @@
     {
       "Id": "study_hall",
       "Buildable": true,
+      "MaxPerSide": 2,
       "Cost": { "planks": 20, "stone": 10 },
       "ConstructionSeconds": 25,
       "MaxHp": 300,
@@ -1342,9 +1343,9 @@
       "Study": {
         "KnowledgePerMinute": 0,
         "Tests": [
-          { "Good": "ammo", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
-          { "Good": "mana", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
-          { "Good": "engines", "Amount": 1, "Seconds": 60, "Knowledge": 10 }
+          { "Good": "ammo", "Amount": 10, "Seconds": 40, "Knowledge": 2 },
+          { "Good": "mana", "Amount": 10, "Seconds": 40, "Knowledge": 2 },
+          { "Good": "engines", "Amount": 1, "Seconds": 60, "Knowledge": 4 }
         ]
       }
     },
@@ -3330,6 +3331,7 @@
           {
             "Id": "swing_crews",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "StandWithoutGoods",
@@ -3347,6 +3349,7 @@
           {
             "Id": "second_seam",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "EmptyDeposit",
@@ -3427,6 +3430,7 @@
             "Id": "waystations",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "CarryFar",
@@ -3444,7 +3448,7 @@
           {
             "Id": "standard_patterns",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["swing_crews", "waystations"],
             "ForkPartner": "master_works",
@@ -3474,6 +3478,7 @@
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "LoseLoadedCart",
@@ -3513,7 +3518,7 @@
             "Id": "cargo_balloons",
             "Branch": "Logistics",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["cliff_hoists"],
             "ForkPartner": "buried_pipes",
@@ -3535,7 +3540,7 @@
             "Id": "buried_pipes",
             "Branch": "Logistics",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["blasting_powder"],
             "ForkPartner": "cargo_balloons",
@@ -3640,7 +3645,7 @@
             "Id": "common_store",
             "Branch": "Logistics",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["waystations", "ration_cards"],
             "Breakthrough": [
@@ -3823,7 +3828,7 @@
           {
             "Id": "master_works",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["swing_crews", "standing_contracts"],
             "ForkPartner": "standard_patterns",
@@ -3983,7 +3988,7 @@
             "Id": "stretcher_teams",
             "Branch": "Survival",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["ration_cards", "field_camps"],
             "Breakthrough": [
@@ -4013,7 +4018,7 @@
             "Id": "storm_harvest",
             "Branch": "Survival",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["ration_cards", "storm_cellars"],
             "Breakthrough": [
@@ -4076,7 +4081,7 @@
             "Id": "tame_guardians",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["careful_hands"],
             "Breakthrough": [
@@ -4097,7 +4102,7 @@
             "Id": "waking_the_ruins",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["sounding_line"],
             "Breakthrough": [
@@ -4160,7 +4165,7 @@
             "Id": "letters_of_marque",
             "Branch": "Statecraft",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["paid_ears"],
             "ForkPartner": "free_port",
@@ -4182,7 +4187,7 @@
             "Id": "free_port",
             "Branch": "Statecraft",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["envoys"],
             "ForkPartner": "letters_of_marque",
@@ -4294,7 +4299,7 @@
         "OldAfterTiers": 2,
         "OldSpeedPerMille": 2000,
         "CopySeconds": 30,
-        "Samples": { "Good": "sample", "Knowledge": 5, "Room": 2 }
+        "Samples": { "Good": "sample", "Knowledge": 4, "Room": 2 }
       },
       "Weather": {
         "CalmSeconds": 360,
