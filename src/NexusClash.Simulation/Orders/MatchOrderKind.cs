@@ -287,6 +287,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>In building Target the remedy goes to fighters first, or with Value 1 to Workers.</summary>
     SetTreatFirst = 360,
+
+    /// <summary>The lamp of Watchtower Target is lit from now on, or with Value 0 put out.</summary>
+    LightLamp = 361,
 }
 
 /// <summary>

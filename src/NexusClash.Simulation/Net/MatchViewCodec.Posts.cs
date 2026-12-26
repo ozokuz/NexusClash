@@ -10,13 +10,22 @@ public static partial class MatchViewCodec
     private const byte Lit = 4;
     private const byte Shut = 8;
 
-    private static void WritePost(PacketWriter writer, PostView? post) => writer.Write((byte)(post == null ? 0
-        : Post | (post.IsManned ? Manned : 0) | (post.IsLampLit ? Lit : 0) | (post.IsShut ? Shut : 0)));
+    private const byte Watching = 16;
+
+    private static void WritePost(PacketWriter writer, PostView? post)
+    {
+        writer.Write((byte)(post == null ? 0
+            : Post | (post.IsManned ? Manned : 0) | (post.IsLampLit ? Lit : 0) | (post.IsShut ? Shut : 0) | (post.WatchRange > 0f ? Watching : 0)));
+        if (post is { WatchRange: > 0f })
+        {
+            writer.Write(post.WatchRange);
+        }
+    }
 
     private static PostView? ReadPost(PacketReader reader)
     {
         byte flags = reader.ReadByte();
-        return flags == 0 ? null : new PostView((flags & Manned) != 0, (flags & Lit) != 0, (flags & Shut) != 0);
+        return flags == 0 ? null : new PostView((flags & Manned) != 0, (flags & Lit) != 0, (flags & Shut) != 0, (flags & Watching) != 0 ? reader.ReadSingle() : 0f);
     }
 
     private static void WriteCare(PacketWriter writer, CareView? care)

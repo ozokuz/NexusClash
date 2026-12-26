@@ -389,6 +389,9 @@ public sealed record MatchOrder(
     public static MatchOrder TreatFirst(SideId side, EntityId building, bool workers) =>
         new(MatchOrderKind.SetTreatFirst, side, Array.Empty<EntityId>(), building, Value: workers ? 1 : 0);
 
+    /// <summary>The lamp of <paramref name="tower"/> is lit from now on, or put out.</summary>
+    public static MatchOrder LightLamp(SideId side, EntityId tower, bool lit) => ForBuilding(MatchOrderKind.LightLamp, side, tower, lit ? 1 : 0);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

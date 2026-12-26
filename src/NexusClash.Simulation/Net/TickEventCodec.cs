@@ -46,6 +46,7 @@ public static class TickEventCodec
         BellRung = 77,
         ShelterBroken = 78,
         StormPassed = 79,
+        EnemySighted = 88,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -125,6 +126,10 @@ public static class TickEventCodec
             case StormPassed passed:
                 writer.Write(passed.Number);
                 writer.Write(passed.Caught);
+                break;
+            case EnemySighted sighted:
+                writer.Write(sighted.Watchtower);
+                writer.Write(sighted.Count);
                 break;
             case TierUpgradeBegan began:
                 writer.Write(began.Hq);
@@ -255,6 +260,7 @@ public static class TickEventCodec
             Kind.BellRung => new BellRung(tick, side, position),
             Kind.ShelterBroken => new ShelterBroken(tick, side, position, reader.ReadEntityId(), reader.ReadSide()),
             Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
+            Kind.EnemySighted => new EnemySighted(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -294,6 +300,7 @@ public static class TickEventCodec
         HqDamaged => Kind.HqDamaged,
         LightningStruck => Kind.LightningStruck,
         BellRung => Kind.BellRung,
+        EnemySighted => Kind.EnemySighted,
         ShelterBroken => Kind.ShelterBroken,
         StormPassed => Kind.StormPassed,
         TierUpgradeBegan => Kind.TierUpgradeBegan,

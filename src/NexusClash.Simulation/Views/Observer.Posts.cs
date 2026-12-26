@@ -12,7 +12,7 @@ public static partial class Observer
     {
         BuildingRecord record = match.Definitions.GetBuilding(building.Definition);
         return building.IsUnderConstruction || (record.Watch == null && record.Gate == null && (record.Care == null || match.Mode.Hurt == null)) ? null
-            : new PostView(match.IsManned(building));
+            : new PostView(match.IsManned(building), match.IsLampLit(building), WatchRange: match.WatchRangeOf(building) ?? 0f);
     }
 
     private static CareView? CareOf(Match match, BuildingState building)

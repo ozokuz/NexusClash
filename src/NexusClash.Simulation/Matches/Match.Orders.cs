@@ -201,6 +201,7 @@ public sealed partial class Match
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
             MatchOrderKind.TakeShelter => SubmitTakeShelter(issuer, order, tag),
             MatchOrderKind.SetTreatFirst => SubmitTreatFirst(issuer, order, tag),
+            MatchOrderKind.LightLamp => SubmitLightLamp(issuer, order, tag),
             MatchOrderKind.RingBell or MatchOrderKind.SoundAllClear => SubmitBell(issuer, order, tag),
             MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),
             MatchOrderKind.GiveCharge or MatchOrderKind.PushAside or MatchOrderKind.CarryOff => SubmitRobotErrand(issuer, order, tag),

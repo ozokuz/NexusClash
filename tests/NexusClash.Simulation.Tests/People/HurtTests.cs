@@ -90,7 +90,7 @@ public sealed class HurtTests
         Match match = TestColonies.Begin();
         EntityId infirmary = TestInfirmaries.AddInfirmary(match, _place);
         EntityId worker = TestColonies.WorkerBeside(match, infirmary, new Vector3(3f, 0f, 1f));
-        EntityId fighter = match.SpawnUnit(SideId.Cyan, FighterOf(match), _place + new Vector3(-3f, 0f, 1f));
+        EntityId fighter = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place + new Vector3(-3f, 0f, 1f));
         Assert.Equal(OrderRejection.TreatsNobody, TestMatches.Order(match, SideId.Cyan, MatchOrder.TreatFirst(SideId.Cyan, TestColonies.HqOf(match), workers: true)).Rejection);
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.TreatFirst(SideId.Cyan, infirmary, workers: true)).Succeeded);
         TestInfirmaries.Wound(match, fighter);
@@ -130,7 +130,7 @@ public sealed class HurtTests
         TestInfirmaries.Wound(match, patient);
         Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, infirmary, patient), 30f));
 
-        EntityId attacker = match.SpawnUnit(SideId.Orange, FighterOf(match), _place + new Vector3(4f, 0f, 0f));
+        EntityId attacker = match.SpawnUnit(SideId.Orange, TestWatches.FighterOf(match), _place + new Vector3(4f, 0f, 0f));
         match.GetBuilding(infirmary).TakeDamage((int)(match.GetBuilding(infirmary).Hp * 0.7f), 0f);
         Assert.True(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Orange, [attacker], infirmary).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.UnitsInsideOf(infirmary).Count == 0, 20f));
@@ -145,8 +145,8 @@ public sealed class HurtTests
     {
         Match match = TestColonies.Begin();
         Vector3 wall = new(10f, 0f, 0f);
-        EntityId fighter = match.SpawnUnit(SideId.Cyan, FighterOf(match), wall);
-        EntityId enemy = match.SpawnUnit(SideId.Orange, FighterOf(match), wall + new Vector3(4f, 0f, 0f));
+        EntityId fighter = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), wall);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestWatches.FighterOf(match), wall + new Vector3(4f, 0f, 0f));
         match.GetUnit(fighter).TakeDamage(match.GetUnit(fighter).MaxHp / 2);
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(fighter).Hurt != null, 30f), "Nothing hurt it.");
         Assert.Equal((HurtCause.Fight, EntityId.None), (match.GetUnit(fighter).Hurt!.Cause, match.GetUnit(fighter).Hurt!.Bed));
@@ -194,6 +194,4 @@ public sealed class HurtTests
             return match;
         }
     }
-
-    private static DefinitionId FighterOf(Match match) => match.Definitions.Units.First(unit => unit.Weapon != null && unit.Gathering == null && unit.Hero == null).Id;
 }

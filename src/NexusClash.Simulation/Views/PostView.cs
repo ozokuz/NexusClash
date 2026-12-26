@@ -4,7 +4,8 @@ namespace NexusClash.Simulation.Views;
 /// <param name="IsManned">True while somebody does it, or it runs by itself.</param>
 /// <param name="IsLampLit">True for a Watchtower with its lamp on.</param>
 /// <param name="IsShut">True while its beam keeps enemies out.</param>
-public sealed record PostView(bool IsManned, bool IsLampLit = false, bool IsShut = false);
+/// <param name="WatchRange">How far those on watch see from there now, in metres; 0 when nobody is.</param>
+public sealed record PostView(bool IsManned, bool IsLampLit = false, bool IsShut = false, float WatchRange = 0f);
 
 /// <summary>What its Team knows of the beds in a building.</summary>
 /// <param name="Beds">How many hurt it has room for; 0 for an HQ, where there is always some.</param>

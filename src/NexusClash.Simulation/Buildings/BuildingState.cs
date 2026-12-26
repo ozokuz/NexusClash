@@ -146,6 +146,9 @@ public sealed class BuildingState
     /// <summary>What it keeps for the rules of a mode with an economy.</summary>
     public WorksState Works { get; } = new();
 
+    /// <summary>What it keeps for its watch.</summary>
+    public PostState Post { get; } = new();
+
     /// <summary>What it keeps for the rules of a mode with power.</summary>
     public PowerState Power { get; } = new();
 

@@ -630,4 +630,7 @@ public enum OrderRejection : ushort
 
     /// <summary>The building has no beds for the hurt.</summary>
     TreatsNobody = 661,
+
+    /// <summary>The building has no lamp, or nothing in this world makes one worth lighting.</summary>
+    NeedsNoLamp = 662,
 }

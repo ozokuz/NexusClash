@@ -97,7 +97,7 @@ internal sealed class SideWeather
         WalkIds(walker, _caught);
     }
 
-    private static void WalkIds(IStateWalker walker, List<EntityId> ids)
+    internal static void WalkIds(IStateWalker walker, List<EntityId> ids)
     {
         int count = ids.Count;
         walker.Walk(ref count);
