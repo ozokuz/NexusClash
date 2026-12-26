@@ -70,6 +70,11 @@ public static partial class Observer
                 : match.GroundOfEventFor(unit.Side, unit.Position) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
         }
 
+        if (match.FetchOf(unit.Id) is Events.FetchErrand fetch)
+        {
+            return new RoutePoint(MatchOrderKind.FetchFromEvent, fetch.Load != null && match.TryGetBuilding(fetch.Home, out BuildingState home) ? home.Position : fetch.At.Center);
+        }
+
         if (match.PostOf(unit.Id) is Events.EventPost post)
         {
             return new RoutePoint(MatchOrderKind.AttendEvent, post.Place);

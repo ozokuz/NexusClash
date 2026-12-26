@@ -64,6 +64,16 @@ internal interface ITakesDeliveries
     void Take(SideId side, DefinitionId good, int amount);
 }
 
+/// <summary>A contest Workers carry something home from (Match.EventFetches.cs).</summary>
+internal interface IHandsOut
+{
+    /// <summary>Whether <paramref name="side"/> may fetch something at <paramref name="spot"/> now, or why not.</summary>
+    OrderRejection MayFetch(IEventHost host, SideId side, int spot);
+
+    /// <summary>What a Worker of <paramref name="side"/> that is there for <paramref name="spot"/> takes with it; null when nothing is left.</summary>
+    GoodAmount? HandOut(IEventHost host, SideId side, int spot);
+}
+
 /// <summary>A contest that has spots where Workers are sent to stay (Match.EventPosts.cs).</summary>
 internal interface IHasSpots
 {

@@ -33,6 +33,14 @@ internal interface IEventHost
     /// <summary>Plays <paramref name="card"/>, which names <paramref name="good"/>, on <paramref name="side"/>. It has to be among the <see cref="EventEffect.Cards"/> too.</summary>
     void PlayCard(CardRecord card, SideId side, DefinitionId good);
 
+    /// <summary>Plays <paramref name="card"/>, which has no time of its own, on <paramref name="good"/> until the event closes or <see cref="EndCard"/>. It has to be among the <see cref="ContestRules.Cards"/>.</summary>
+    EntityId PlayCardMeanwhile(CardRecord card, DefinitionId good);
+
+    void EndCard(EntityId card);
+
+    /// <summary>The Goods <paramref name="side"/> sold on the Market in the last <paramref name="seconds"/>, in the Market's order.</summary>
+    IReadOnlyList<DefinitionId> SoldLately(SideId side, int seconds);
+
     /// <summary>What one <paramref name="good"/> costs on the Market when nobody trades.</summary>
     Credits NormalPriceOf(DefinitionId good);
 

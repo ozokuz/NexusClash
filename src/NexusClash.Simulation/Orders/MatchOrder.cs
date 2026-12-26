@@ -436,6 +436,9 @@ public sealed record MatchOrder(
     public static MatchOrder DeliverToEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, DefinitionId good) =>
         new(MatchOrderKind.DeliverToEvent, side, units, mapEvent, Definition: good);
 
+    /// <summary><paramref name="units"/> carry home what there is at <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/>, trip after trip.</summary>
+    public static MatchOrder FetchFromEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.FetchFromEvent, side, units, mapEvent, Value: spot);
+
     /// <summary><paramref name="units"/> go to <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/> and stay there.</summary>
     public static MatchOrder AttendEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.AttendEvent, side, units, mapEvent, Value: spot);
 

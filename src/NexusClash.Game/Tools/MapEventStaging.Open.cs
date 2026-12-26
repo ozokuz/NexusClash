@@ -24,6 +24,7 @@ internal static partial class MapEventStaging
     private static readonly SortedDictionary<string, Func<MatchController, SideId[], Vector3>> _open = new(StringComparer.Ordinal)
     {
         ["auditor"] = PlayAuditor,
+        ["burning_warehouse"] = PlayWarehouse,
         ["exhibition"] = PlayExhibition,
         ["locked_crate"] = PlayLockedCrate,
         ["pack_train"] = PlayPackTrain,
@@ -116,6 +117,16 @@ internal static partial class MapEventStaging
         }
 
         match.RunTicks(12 * TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static Vector3 PlayWarehouse(MatchController match, SideId[] sides)
+    {
+        Vector3 place = PlacesOf(match)[0];
+        EntityId id = match.LastView!.Events!.Current!.Id;
+        match.Submit(MatchOrder.FetchFromEvent(sides[0], WorkersAt(match, sides[0], place, 4), id, 1));
+        match.Submit(MatchOrder.FetchFromEvent(sides[1], WorkersAt(match, sides[1], place, 3), id, 0));
+        match.RunTicks(26 * TickRate.TicksPerSecond);
         return place;
     }
 

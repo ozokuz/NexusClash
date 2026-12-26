@@ -211,6 +211,7 @@ public sealed partial class Match
         LeaveRace(unit.Id);
         DropDelivery(unit.Id);
         DropPost(unit.Id);
+        DropFetch(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.Meal = null;

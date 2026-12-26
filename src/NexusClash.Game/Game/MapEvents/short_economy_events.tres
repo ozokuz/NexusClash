@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/exhibition.tres" id="exhibition"]
 [ext_resource type="Resource" path="res://Game/MapEvents/pact_of_silence.tres" id="pact_of_silence"]
 [ext_resource type="Resource" path="res://Game/MapEvents/pack_train.tres" id="pack_train"]
+[ext_resource type="Resource" path="res://Game/MapEvents/burning_warehouse.tres" id="burning_warehouse"]
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("2")
@@ -78,4 +79,4 @@ QuietSeconds = 10
 ClearBeforeBellSeconds = 60
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence"), ExtResource("pack_train")]
+Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence"), ExtResource("pack_train"), ExtResource("burning_warehouse")]

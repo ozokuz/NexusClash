@@ -13,6 +13,9 @@ public sealed record BringWork(DefinitionId Good) : EventWork;
 /// <param name="Food">Which food, by its number; negative for the cheapest that will do.</param>
 public sealed record FeedWork(int Beast = -1, int Food = -1) : EventWork;
 
+/// <summary>Carry home what there is at <paramref name="Spot"/>, trip after trip.</summary>
+public sealed record FetchWork(int Spot, DefinitionId Good) : EventWork;
+
 /// <summary>Go to <paramref name="Spot"/> of the contest and stay.</summary>
 /// <param name="Does">What one does there, as in "hold this stake".</param>
 public sealed record AttendWork(int Spot, string Does) : EventWork;

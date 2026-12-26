@@ -58,7 +58,7 @@ public static class StatusText
             UnitActivityKind.PullingStake => "Going to pull out a stake",
             UnitActivityKind.Racing => "Running to the Trader with a bill",
             UnitActivityKind.DeliveringToEvent => cargo != null ? $"Bringing {cargo} to a Map event" : "Fetching Goods for a Map event",
-            UnitActivityKind.MovingToEvent => "Going to a Map event",
+            UnitActivityKind.MovingToEvent => cargo != null ? $"Carrying {cargo} home from a Map event" : "Going to a Map event",
             UnitActivityKind.AttendingEvent => "Staying at a Map event",
             UnitActivityKind.WaitingInLine => "Waiting for its turn at the Trader",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",

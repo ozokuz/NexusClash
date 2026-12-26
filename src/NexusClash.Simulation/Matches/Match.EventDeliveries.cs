@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -151,7 +152,7 @@ public sealed partial class Match
 
         if (errand.Load > 0)
         {
-            if (!StepTo(unit, ground.Footprint))
+            if (!StepTo(unit, ground.Footprint, FinishDelivery))
             {
                 return;
             }
@@ -175,7 +176,7 @@ public sealed partial class Match
             SetDelivery(errand with { Source = source.Id });
         }
 
-        if (!StepTo(unit, source.NavFootprint))
+        if (!StepTo(unit, source.NavFootprint, FinishDelivery))
         {
             return;
         }
@@ -190,8 +191,8 @@ public sealed partial class Match
         SetDelivery(errand with { Source = source.Id, Load = load });
     }
 
-    /// <summary>True once <paramref name="unit"/> stands at <paramref name="ground"/>; until then it walks there, and gives up when there is no way.</summary>
-    private bool StepTo(UnitState unit, NavFootprint ground)
+    /// <summary>True once <paramref name="unit"/> stands at <paramref name="ground"/>; until then it walks there, and <paramref name="giveUp"/> is what it does when there is no way.</summary>
+    private bool StepTo(UnitState unit, NavFootprint ground, Action<UnitState> giveUp)
     {
         float reach = InteractionReachOf(unit);
         if (IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), reach))
@@ -213,7 +214,7 @@ public sealed partial class Match
         }
         else
         {
-            FinishDelivery(unit);
+            giveUp(unit);
         }
 
         return false;

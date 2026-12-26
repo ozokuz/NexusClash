@@ -317,6 +317,7 @@ public sealed partial class Match
             TickRace(unit);
             TickDelivery(unit);
             TickPost(unit);
+            TickFetch(unit);
             TickRobotErrand(unit);
         }
 

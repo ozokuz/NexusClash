@@ -335,6 +335,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side offers the Price at the open Map event in Target: what it would pay, or what it would do the job for. 0 takes its offer back where that is allowed.</summary>
     BidAtEvent = 502,
+
+    /// <summary>The Units carry home what there is at spot Value of the open Map event in Target, trip after trip.</summary>
+    FetchFromEvent = 503,
 }
 
 /// <summary>

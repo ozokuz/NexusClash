@@ -265,7 +265,7 @@ public enum UnitActivityKind
     /// <summary>Bringing Goods to a Map event, or on its way back for more.</summary>
     DeliveringToEvent = 230,
 
-    /// <summary>On its way to a spot of a Map event.</summary>
+    /// <summary>On its way to a spot of a Map event, or with a Good on its way home from one.</summary>
     MovingToEvent = 242,
 
     /// <summary>Staying at a spot of a Map event.</summary>

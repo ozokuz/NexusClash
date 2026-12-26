@@ -745,4 +745,7 @@ public enum OrderRejection : ushort
 
     /// <summary>The bid is below the least that counts, or above the most.</summary>
     BidOutOfRange = 805,
+
+    /// <summary>There is nothing left to carry away from that spot of the Map event.</summary>
+    NothingLeftThere = 806,
 }

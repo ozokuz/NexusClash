@@ -484,6 +484,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
         }
 
+        if (match.FetchOf(unit.Id) is Events.FetchErrand fetch)
+        {
+            return new UnitActivity(UnitActivityKind.MovingToEvent, null, fetch.Load?.Good);
+        }
+
         if (match.PostOf(unit.Id) is Events.EventPost post)
         {
             return new UnitActivity(post.IsThere ? UnitActivityKind.AttendingEvent : UnitActivityKind.MovingToEvent);

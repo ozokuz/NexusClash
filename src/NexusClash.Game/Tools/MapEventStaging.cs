@@ -34,6 +34,9 @@ internal static partial class MapEventStaging
 
     private static readonly DefinitionId _mode = new("short_economy");
 
+    /// <summary>From what a shot shows to its middle, so that the event's card doesn't lie over it.</summary>
+    private static readonly Vector3 _besideTheCard = new(13f, 0f, -5f);
+
     public static string[] Shots => [RumourShot, OpenShot, OpenWithGoodShot, OverShot, DeckShot, ResultShot, .. _open.Keys.Select(id => OpenPrefix + id)];
 
     /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two in <paramref name="environment"/>.</summary>
@@ -73,7 +76,7 @@ internal static partial class MapEventStaging
             }
 
             PlayUntil(match, events => events.Current is { IsOpen: true });
-            return _open[shotId[OpenPrefix.Length..]](match, sides) + new Vector3(0f, 0f, -5f);
+            return _open[shotId[OpenPrefix.Length..]](match, sides) + _besideTheCard;
         }
 
         PlayUntil(match, events => events.Current != null);

@@ -119,6 +119,7 @@ public sealed partial class Match
 
         TickDeliveries();
         TickPosts();
+        TickFetches();
         run.Contest.Tick(this);
         if (_tick >= run.CloseAt || run.Contest.IsDecided)
         {
@@ -177,6 +178,15 @@ public sealed partial class Match
             if (group.Contains(post.Side) && _unitsById.TryGetValue(post.Unit, out UnitState? unit))
             {
                 DropPost(post.Unit);
+                unit.Mover.Stop(this);
+            }
+        }
+
+        foreach (FetchErrand errand in _fetchErrands.ToArray())
+        {
+            if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
+            {
+                DropFetch(errand.Unit);
                 unit.Mover.Stop(this);
             }
         }
@@ -329,6 +339,7 @@ public sealed partial class Match
         walker.Walk(ref _spareClaimPrice);
         WalkList<DeliveryErrand>(walker, _deliveryErrands, errand => DeliveryErrand.Walk(walker, errand));
         WalkEventSales(walker);
+        WalkList<FetchErrand>(walker, _fetchErrands, errand => FetchErrand.Walk(walker, errand));
     }
 
     private static MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)
