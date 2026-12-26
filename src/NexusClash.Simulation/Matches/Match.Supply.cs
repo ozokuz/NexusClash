@@ -138,7 +138,7 @@ public sealed partial class Match
         PackState pack = unit.Pack!;
         if (!TryFindSupply(unit, combat, within, out EntityId place, out bool inReach, out Vector3 point, out Vector3[]? path))
         {
-            pack.LookAgain = _tick + (long)(Mode.Supply!.WaitSeconds * TickRate.TicksPerSecond);
+            LookAgainLater(pack);
             return false;
         }
 
@@ -159,6 +159,8 @@ public sealed partial class Match
 
         return true;
     }
+
+    private void LookAgainLater(PackState pack) => pack.LookAgain = _tick + (long)(Mode.Supply!.WaitSeconds * TickRate.TicksPerSecond);
 
     /// <summary>The nearest building within <paramref name="within"/> metres that <paramref name="unit"/> can reach and that has what it is out of, or what it lacks when it is out of nothing.</summary>
     private bool TryFindSupply(UnitState unit, WeaponState combat, float within, out EntityId place, out bool inReach, out Vector3 point, out Vector3[]? path)
@@ -244,13 +246,20 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// A fighter with a Pack stands at the building it was going to: it takes what is there and goes on. Without a shot one that came by itself tries
-    /// the next building and then goes on by hand; one its player sent waits.
+    /// A fighter with a Pack stands at the building it was going to: it takes what is there and goes on. One that came by itself and is still out of shots
+    /// or food tries the next building, and then goes on as it is; one its player sent waits for shots. Whoever came for nothing doesn't look again for a
+    /// while: a hungry army would walk to and fro after every single meal otherwise.
     /// </summary>
     private void FillPackOnTrip(UnitState unit, WeaponState combat, PackState pack)
     {
+        if (pack.IsOwnTrip && !(_buildingsById.TryGetValue(combat.RearmStation, out BuildingState? place) && HasSupplyFor(unit, place, onlyUrgent: false)))
+        {
+            LookAgainLater(pack);
+        }
+
         FillPack(unit, combat, combat.RearmStation);
-        if (IsRearmSatisfied(combat) || (pack.IsOwnTrip && combat.IsLoaded))
+        bool goesOn = pack.IsOwnTrip ? !NeedsSupply(unit) || (combat.IsLoaded && !combat.ResumeTarget.IsNone) : IsRearmSatisfied(combat);
+        if (goesOn)
         {
             ResumeAfterRearm(unit, combat);
         }

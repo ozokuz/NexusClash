@@ -70,6 +70,23 @@ public sealed class RaidTests
         Assert.Equal((0, 4), (PlanksIn(match, depot), PlanksIn(match, hq) - planks));
     }
 
+    /// <summary>One that is attacked while it robs strikes back where it stands. It neither leaves its raid for that nor goes after anybody.</summary>
+    [Fact]
+    public void ARaiderFightsBackWhileItRobs()
+    {
+        Match match = TestColonies.Begin(changes: "modes.long_combined.Stores.RaidSeconds=20");
+        EntityId mill = Mill(match, planks: 10);
+        EntityId raider = Raider(match, new Vector3(-4f, 0f, 0f));
+        Raid(match, raider, mill);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(raider).Stealing!.Phase == StealingPhase.Robbing, 20f));
+        EntityId guard = match.SpawnUnit(SideId.Cyan, match.GetUnit(raider).Definition, match.GetUnit(raider).Position + new Vector3(1f, 0f, 0f));
+        TestOrders.For(match, MatchOrderKind.Attack, [guard], raider);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(guard).IsDamaged, 5f));
+        Assert.True(match.GetUnit(raider).IsDamaged);
+        Assert.Equal(StealingPhase.Robbing, match.GetUnit(raider).Stealing!.Phase);
+    }
+
     /// <summary>What a raider dies with lies there. The owner's haulers bring it in without an Order when it lies in their circle, and elsewhere it is gone after a while.</summary>
     [Theory]
     [InlineData(true)]

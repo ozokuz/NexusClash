@@ -204,6 +204,7 @@ public sealed partial class Match
     {
         if (!MayPickTarget(unit, combat))
         {
+            FightBackOnRaid(unit, combat);
             return;
         }
 

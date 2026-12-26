@@ -114,6 +114,30 @@ public sealed class PackTests
         Assert.True(Vector3.Distance(match.GetUnit(outpost).Position, far) < 2f);
     }
 
+    /// <summary>Two hungry fighters set off for the only meal. The one that comes too late goes back and stays there a while, though more is cooked meanwhile.</summary>
+    [Fact]
+    public void WhoComesTooLateForAMealDoesNotWalkToAndFro()
+    {
+        Match match = TestColonies.Begin(changes: "modes.long_combined.Supply.WaitSeconds=60");
+        EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, new Vector3(0f, 0f, 0f));
+        match.StageGoods(depot, StoreRole.Depot, [new GoodAmount(_rations, 1)]);
+        Vector3 post = new(14f, 0f, 0f);
+        EntityId first = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, new Vector3(9f, 0f, 0f));
+        EntityId late = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, post);
+        match.SetFed(first, 0f);
+        match.SetFed(late, 0f);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(late).Weapon!.Order == CombatOrder.Rearming, 5f));
+        Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(late), 40f));
+        Assert.True(match.IsHungry(match.GetUnit(late)) && !match.IsHungry(match.GetUnit(first)));
+
+        match.StageGoods(depot, StoreRole.Depot, [new GoodAmount(_rations, 1)]);
+        for (int tick = 0; tick < 10 * TickRate.TicksPerSecond; tick++)
+        {
+            ScenarioKeyframes.Step(match);
+            Assert.True(Vector3.Distance(match.GetUnit(late).Position, post) < 2f);
+        }
+    }
+
     /// <summary>Whoever its Faction is, a new shooter, a new melee fighter and a Hero find what they fire and eat in the stores of their HQ. The Clankers eat nothing.</summary>
     [Theory]
     [MemberData(nameof(ShippedFactionIds))]
