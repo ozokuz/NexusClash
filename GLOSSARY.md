@@ -103,7 +103,7 @@ The rules a match is played by: how it is won, how **Goods** are stored and move
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
 **Environment**:
-The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. It can also swap one Good for another in every price, as Petrified Wood takes the place of **Wood** on the Mineral Planet in Long Combined. The **Host** chooses one in **Match setup**.
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
 **Format**:
@@ -252,7 +252,7 @@ _Avoid_: Nectar, food, wax
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once. In Long Combined there is none: each Good lies in an **In-tray**, an **Out-tray** or a **Depot**, and the numbers at the top of the screen add these up.
 
 **Depot**:
-A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there.
+A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there. It keeps some of its room for each Good that comes to it again and again, so that no Good crowds out the others.
 _Avoid_: Warehouse (that adds room to a Stockpile), storage, storehouse
 
 **Front**:
@@ -587,7 +587,7 @@ A **Good** that comes out of a recipe beside what it is made for: Slag, Sawdust 
 _Avoid_: Trash, garbage, by-product (that may be wanted)
 
 **Waste heap**:
-A cell its player marks for one kind of **Waste** at a time. It costs nothing and is there at once. Haulers fill it and take from it for recipes that want the waste. It can't be taken away while anything lies on it, and a heap of Sawdust that is destroyed burns what stands beside it.
+A cell its player marks for one kind of **Waste** at a time. It costs nothing and is there at once, but only a few may lie empty. Haulers fill it and take from it for recipes that want the waste. It can't be taken away while anything lies on it, and a heap of Sawdust that is destroyed burns what stands beside it.
 _Avoid_: Dump, landfill, tip
 
 **Long shift**:

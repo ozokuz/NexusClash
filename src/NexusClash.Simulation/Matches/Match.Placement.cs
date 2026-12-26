@@ -108,6 +108,11 @@ public sealed partial class Match
             return PlacementRejection.BuildingLimitReached;
         }
 
+        if (!isMove && record.MaxEmpty > 0 && CountEmptyHeaps(side, record.Id) >= record.MaxEmpty)
+        {
+            return PlacementRejection.HeapsLieEmpty;
+        }
+
         PlacementRejection heroBuilding = isMove ? PlacementRejection.None : CheckHeroBuilding(side, record);
         if (heroBuilding != PlacementRejection.None)
         {

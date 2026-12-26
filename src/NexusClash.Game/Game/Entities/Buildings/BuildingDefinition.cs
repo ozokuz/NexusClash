@@ -35,6 +35,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool Buildable { get; set; }
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     [Export] public int MaxPerSide { get; set; }
+    /// <summary>How many of this heap a Side may have with nothing on them; 0 means no limit.</summary>
+    [Export] public int MaxEmpty { get; set; }
     /// <summary>The amount of each Good, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> Cost { get; set; } = new();
     [Export] public float ConstructionSeconds { get; set; }
@@ -169,6 +171,7 @@ public sealed partial class BuildingDefinition : Resource
         Id = DefinitionId,
         Buildable = Buildable,
         MaxPerSide = MaxPerSide,
+        MaxEmpty = MaxEmpty,
         Cost = GetCost(),
         ConstructionSeconds = ConstructionSeconds,
         MaxHp = MaxHp,

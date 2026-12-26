@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
@@ -26,6 +27,30 @@ public sealed partial class MatchDefinitions
         return _environmentsById.TryGetValue(named, out EnvironmentRecord? environment)
             ? environment
             : throw new ArgumentException($"The match has no Environment \"{named}\".", nameof(id));
+    }
+
+    /// <summary>
+    /// These definitions with the costs of buildings, Units and Retraining as <paramref name="played"/> has them: where no
+    /// Wood grows, a House stands on Petrified Wood.
+    /// </summary>
+    public MatchDefinitions WithCostsIn(EnvironmentRecord played)
+    {
+        ArgumentNullException.ThrowIfNull(played);
+        ValueList<CostSwap> swaps = played.CostSwaps;
+        return swaps.Count == 0 ? this : new MatchDefinitions(
+            Rules,
+            BotTuning,
+            Goods,
+            [.. Units.Select(unit => unit with { BuildCost = CostSwap.In(unit.BuildCost, swaps) })],
+            [.. Buildings.Select(building => building with
+            {
+                Cost = CostSwap.In(building.Cost, swaps),
+                Retrains = [.. building.Retrains.Select(change => change with { Cost = CostSwap.In(change.Cost, swaps) })],
+            })],
+            Recipes,
+            Factions,
+            Modes,
+            Environments);
     }
 
     private void ValidateEnvironments()

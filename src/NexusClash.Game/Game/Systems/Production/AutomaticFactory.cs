@@ -87,8 +87,7 @@ public sealed partial class AutomaticFactory : Node
             return $"{StatusText.Working(recipe, GoodsOf(match ?? MatchController.FindFor(this)))}  {pct}% ({RemainingSeconds:0.0}s left)";
         }
 
-        string reason = BlockReason;
-        return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
+        return StatusText.Standing(BlockReason);
     }
 
     private static MatchGoods GoodsOf(MatchController? match) => match?.Config?.Goods ?? MatchGoods.Shipped;

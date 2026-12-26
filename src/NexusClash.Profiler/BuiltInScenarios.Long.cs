@@ -12,6 +12,7 @@ using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Views;
 
@@ -26,7 +27,12 @@ public static partial class BuiltInScenarios
     /// <summary>Until the armies are about to meet in the middle of the largest Map.</summary>
     private const int BattleWarmupTicks = 900;
 
+    private const int TownWarmupTicks = 3 * 60 * TickRate.TicksPerSecond;
+
     private const int StateSamples = 9;
+
+    /// <summary>In thousandths, just under where a Robot leaves to charge.</summary>
+    private const int LowBattery = 190;
 
     private static IEnumerable<ProfileScenario> LongMatches()
     {
@@ -38,13 +44,24 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_power", "4 Sides of 80 Units and 15 Carts, with Generators, Pylons and an Accumulator in every Capital", MatchFormat.FreeForAllFour, full with { HasPower = true });
         yield return Long("long_4_battle", "4 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllFour, full with { IsBattle = true });
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
+        yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
         yield return Long("long_3", "3 Sides of 80 Units and 15 Carts", MatchFormat.FreeForAllThree, full);
         yield return Long("long_3_battle", "3 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllThree, full with { IsBattle = true });
         yield return Long("long_2", "2 Sides of 80 Units and 15 Carts", MatchFormat.OneVsOne, full);
         yield return Long("long_2_battle", "2 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.OneVsOne, full with { IsBattle = true });
+        yield return Town("town_forest", LargeLongMatch.Forest);
+        yield return Town("town_mineral", LargeLongMatch.MineralPlanet);
     }
 
-    private static ProfileScenario Long(string name, string what, MatchFormat format, LargeLongMatchSize size, DefinitionId? world = null)
+    /// <summary>The towns that work by themselves for an hour (<see cref="RunningColony"/>), measured once their trays are full.</summary>
+    private static ProfileScenario Town(string name, DefinitionId world)
+    {
+        string description = $"Long Combined: two towns with power and Rail-bed in the {world}";
+        return new ProfileScenario(name, description, DefaultTicks: 1800, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
+            ExecuteMeasured(name, description, seed, ticks, Math.Max(warmup, TownWarmupTicks), 0, 0, RunningColony.Town(world).Build().Runner, onTick: null));
+    }
+
+    private static ProfileScenario Long(string name, string what, MatchFormat format, LargeLongMatchSize size, DefinitionId? world = null, Action<Match>? stage = null)
     {
         string description = $"Long Combined on the largest Map: {what}";
         return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
@@ -60,9 +77,19 @@ public static partial class BuiltInScenarios
             _ = new DotRecastPathfinder(map.Terrain);
             double navInitMs = Stopwatch.GetElapsedTime(navStart).TotalMilliseconds;
 
+            stage?.Invoke(staged.Match);
             int settle = Math.Max(warmup, size.IsBattle ? BattleWarmupTicks : LongWarmupTicks);
             return ExecuteMeasured(name, description, seed, ticks, settle, mapGenMs, navInitMs, staged.Runner, onTick: null);
         });
+    }
+
+    /// <summary>The worst a tick with batteries gets: every Robot looks for a place to charge from the next tick on.</summary>
+    private static void EmptyBatteries(Match match)
+    {
+        foreach (UnitState unit in match.Units)
+        {
+            match.SetBattery(unit.Id, LowBattery);
+        }
     }
 
     /// <summary>

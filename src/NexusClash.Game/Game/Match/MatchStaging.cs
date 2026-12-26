@@ -11,6 +11,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Units;
 using NexusClash.Data;
 using NexusClash.World;
@@ -233,6 +234,13 @@ public static class MatchStaging
         EntityId added = SimulationOf(match).AddLine(side, from, to, good, back, carts);
         match.RedrawStaged();
         return added;
+    }
+
+    /// <summary>Lays a finished stretch of road from cell to cell along X or Z, in a Match mode with roads.</summary>
+    public static void AddRoad(MatchController match, RoadKind kind, (int X, int Z) from, (int X, int Z) to)
+    {
+        SimulationOf(match).StageRoad(kind, from, to);
+        match.RedrawStaged();
     }
 
     /// <summary>Stands a Cart of <paramref name="side"/> in the yard of <paramref name="building"/>.</summary>

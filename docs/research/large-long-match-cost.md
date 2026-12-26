@@ -10,8 +10,9 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 - **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, played at 4x at about
   68 frames a second after #166, and 13 before it. The tree with all systems up to #171 played at
   [39 to 50](#the-whole-tree-with-real-carts-171), and at [87](#leaving-what-stands-still-alone-171) at version 118.
-- **All systems still to come share 0.8 ms per tick** ([the split](#the-budget-for-the-systems-to-come)). With that spent, four Sides
-  should still draw nearly 60 frames a second at 4x.
+  With all of spec #130 it plays at [84](#the-finished-tree-177).
+- **The systems of #130 use about 0.25 of the 0.8 ms per tick** they had to share ([the split](#the-budget-for-the-systems-to-come)). The
+  rest is for Bots that run a colony, Weather and needs.
 - **The game draws once a frame**, however many ticks fall in it. Until then it redrew every Unit, building and fog cell for ticks nobody
   saw, which took 28% of a frame at 4x.
 - The largest Map generates for four Sides on both worlds, 10 seeds of 10, in about 1 s (worst 2.8 s), and its navmesh takes 0.2 s.
@@ -26,6 +27,43 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 | A frame at 1x | 16.4 | 7.7 | 8.0 |
 | A frame at 4x | 78.8 | 19.4 | 14.7 |
 
+## The finished tree (#177)
+
+Measured on 26 December 2026 on titan as above at simulation version 119, the last of spec #130. Medians of three runs, in milliseconds.
+The two towns are those that run for an hour in the Soak tests: two Sides with 52 to 56 buildings and 68 to 76 Units in all, with power, Rail-bed,
+Lines and haulers at work, measured after three minutes.
+
+| Scenario | Tick, mean | p95 | p99 | Longest | View | Tick + view | Movement | Path queries | Fog | Hauling | Carts | Power |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `long_4` | 1.91 | 2.26 | 2.85 | 3.5 | 0.51 | **2.48** | 0.50 | 0.08 | 0.71 | 0.048 | 0.023 | 0.004 |
+| `long_4_battle` | 2.33 | 2.47 | 4.97 | 11.7 | 0.46 | **2.83** | 0.36 | 0.15 | 1.09 | 0.039 | 0.015 | 0.003 |
+| `long_4_low` | 2.15 | 3.29 | 4.48 | 9.9 | 0.42 | **2.60** | 0.71 | 0.36 | 0.64 | 0.004 | 0.012 | 0.002 |
+| `town_forest` | 0.22 | 0.27 | 0.31 | 0.9 | 0.10 | **0.34** | 0.05 | 0.03 | 0.06 | 0.003 | 0.004 | 0.001 |
+| `town_mineral` | 0.20 | 0.25 | 0.32 | 0.7 | 0.09 | **0.32** | 0.04 | 0.03 | 0.06 | 0.003 | 0.005 | 0.001 |
+
+Hauling took 0.022 before #177. A Depot now keeps room for each Good that comes to it, and mending comes before other trays. That is still a
+quarter of its 0.20.
+
+| Scenario | Keyframe | Size | Compressed | Restore | View sent |
+| --- | --- | --- | --- | --- | --- |
+| `long_4` | 2.1 | 328 KiB | 25 KiB | 2.1 | 28.5 KiB |
+| `town_forest` | 0.8 | 92 KiB | 8.4 KiB | 0.6 | 14.8 KiB |
+| `town_mineral` | 0.5 | 87 KiB | 7.6 KiB | 0.8 | 13.7 KiB |
+
+These are the times once the code has run a few times. The first Keyframe of a town in a fresh process takes 18 ms, and its restore into a new match, with a new
+navmesh, about 100 ms. `TownKeyframeTests` checks that the restored town goes on the same way.
+
+Drawing `long_4`, one run of 12 s for each speed: 3.5 a frame paused, 6.0 at 1x and 11.9 at 4x (p95 4.0, 10.8 and 15.6), so 84 frames a
+second at 4x. That is within noise of version 118.
+
+**LAN.** The budget for each Guest is 1 MiB a second at normal speed. The loopback town of `tools/run_lan_loopback.py --scenario long-combined`, 26 buildings and
+41 Units, takes 411 KiB a second: 30 views of 13.7 KiB. A view of all of `long_4` is 28.5 KiB, or 855 KiB a second, but only a Spectator sees that much.
+
+**The longest ticks of `long_4_low`.** In some runs one or two ticks take 9 to 10, of which 7 to 8 are movement; in others none does, and none longer
+than 5.6, with the same states and Orders. With tiered compilation off (`DOTNET_TieredCompilation=0`) they are gone in three runs of three, and the rest
+is slower. So it is most likely the .NET runtime compiling the movement code once more after it has run for a while, and not our work. A build with
+`PublishReadyToRun` may shorten it.
+
 ## Batteries (#175)
 
 Measured on 26 December 2026 on titan at simulation version 108, five runs each, one after the other: `long_4` as it is, and with the batteries
@@ -35,13 +73,14 @@ taken out of its mode. Its 320 Clankers all have one. Medians, in milliseconds.
 | --- | --- |
 | Without batteries | 1.99 |
 | With | **2.01** |
-| Every Robot turns low in the same tick | 3.27 |
+| Every Robot turns low in the same tick | 2.15 to 2.47 |
 
 So a battery costs next to nothing until its Robot goes to charge. No Robot looks for a station before it is low, and then once, or every 5 s when it
 found none. The last row is a worst case that a match hardly reaches: all 320 leave their posts for the HQs at once, and what it costs is walks and ways for them.
-It was measured with two Robots looking for a way in each tick. Since then it is one, and a place to wait is looked up in the navmesh only when no
-Robot stands there. The new worst case was measured only in a busy container, where numbers are far higher than on titan: 4.7 to 6.2 ms in three
-runs, 8.2 before the change to the places to wait, and 2.6 with full batteries.
+The first two rows are from version 108. The last is `long_4_low` at versions 118 and 119, and was 3.27 while two Robots looked for a way in each tick. Now it is
+one, and a place to wait is looked up in the navmesh only when no Robot stands there. Two limits follow from that. A Robot tries only its three
+best stations, so it can say that there is no way though a fourth could be reached. And as one Robot a tick may search, more than a hundred stranded
+Robots of one Side would delay the searches of all others.
 
 ## The whole tree with real Carts (#171)
 
@@ -147,6 +186,7 @@ buildings and 80 Units each (what follows was so until #168). Of those 80, 40 wa
 | `long_4_half` | 40 Units a Side |
 | `long_4_battle` and the like | the 26 fighters meet in the middle |
 | `long_4_mineral` | the Mineral Planet |
+| `long_4_low` | every battery is low at once (from #177 on) |
 
 `bot_ffa4` is the largest match measured until now: four Bots on 128 x 128 m, 16 Units at its end.
 
@@ -164,11 +204,11 @@ Milliseconds per tick, mean, for the whole match of four Sides. Measure with `lo
 
 | System | Budget | Notes |
 | --- | --- | --- |
-| Hauler jobs | 0.20 | Uses 0.008 ([#168](#with-real-haulers-168)). Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
-| Carts | 0.15 | Uses 0.017 for 60 Carts ([#171](#the-whole-tree-with-real-carts-171)). They go from cell to cell with cached paths over the roads, without navmesh or avoidance. Their pullers cost as much as other Units do. |
+| Hauler jobs | 0.20 | Uses 0.048 ([#177](#the-finished-tree-177)). Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
+| Carts | 0.15 | Uses 0.023 for 60 Carts ([#171](#the-whole-tree-with-real-carts-171)). They go from cell to cell with cached paths over the roads, without navmesh or avoidance. Their pullers cost as much as other Units do. |
 | Roads and path cost | 0.15 | Spread over many ticks. Each navmesh change costs 2 to 4 ms, and in the next tick everybody who moves looks for a new path (3.1 ms in all). Lay a dragged road as one change, and don't cut the navmesh for roads at all if a cost by cell can do it. |
-| Reason chain | 0.10 | Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
-| Power | 0.05 | Recompute a grid only when it changes. |
+| Reason chain | 0.10 | Uses 0.042 (#169). Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
+| Power | 0.05 | Uses 0.004 to 0.007 ([below](#power)). Recompute a grid only when it changes. |
 | Bots | 0.15 | Three Bots in Solo, with their thinking spread over ticks. Four small Bots cost 0.1 to 0.2 today, so this needs care. |
 | **All** | **0.80** | t = 3.2: nearly 60 frames a second at 4x |
 

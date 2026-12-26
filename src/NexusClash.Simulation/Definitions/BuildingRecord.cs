@@ -10,6 +10,9 @@ public sealed record BuildingRecord
 
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     public int MaxPerSide { get; init; }
+
+    /// <summary>How many of this heap a Side may have with nothing on them: a mark is free, and more would do as walls and lookouts. 0 means no limit.</summary>
+    public int MaxEmpty { get; init; }
     public GoodAmounts Cost { get; init; } = [];
 
     /// <summary>What it costs in Credits as well; 0 for all but a Hero building in a Match mode that says so (<see cref="HeroRulesRecord"/>).</summary>

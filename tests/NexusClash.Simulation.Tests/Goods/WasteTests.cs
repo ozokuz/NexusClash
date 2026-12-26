@@ -76,6 +76,21 @@ public sealed class WasteTests
         Assert.True(TestMatches.GoodsOf(match, SideId.Cyan)[_slag] > 50);
     }
 
+    /// <summary>Marks are free, so only so many may lie empty, or they would do as walls and lookouts.</summary>
+    [Fact]
+    public void NobodyMarksHeapAfterHeapWhileTheyLieEmpty()
+    {
+        Match match = TestColonies.Begin();
+        int most = match.Definitions.GetBuilding(_heap).MaxEmpty;
+        EntityId[] heaps = [.. Enumerable.Range(0, most).Select(heap => MarkHeap(match, new Vector3(-20f + (2f * heap), 0f, 12f)))];
+        Vector3 next = new(-20f, 0f, 15f);
+        Assert.Equal(PlacementRejection.HeapsLieEmpty, PlacementPreview.Check(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, _heap, next).Rejection);
+        Assert.Equal(OrderRejection.HeapsLieEmpty, TestMatches.Place(match, SideId.Cyan, _heap, next).Rejection);
+
+        match.StageGoods(heaps[0], StoreRole.Heap, [new GoodAmount(_slag, 1)]);
+        MarkHeap(match, next);
+    }
+
     /// <summary>One heap takes one kind of waste, and nobody can wish it away.</summary>
     [Fact]
     public void AHeapOfSlagBecomesBricksAndThenTakesOtherWaste()

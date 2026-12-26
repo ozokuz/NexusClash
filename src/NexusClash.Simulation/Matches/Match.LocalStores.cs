@@ -35,11 +35,16 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode.</summary>
+    /// <summary>How much more of <paramref name="good"/> haulers, Carts and gatherers may bring to <paramref name="depot"/> (<see cref="LocalStores.RoomsToBring"/>).</summary>
+    internal int RoomToBring(EntityId depot, DefinitionId good, bool gathered = false) => _stores?.RoomToBring(depot, good, Mode.Stores!, CartLines, gathered) ?? 0;
+
+    private IReadOnlyList<Carts.CartLine> CartLines => _fleet?.Lines ?? [];
+
+    /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode, which are what buildings cost in its world.</summary>
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {
         float multiplier = Settings.StartingResourcesMultiplier;
-        return [.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)];
+        return [.. faction.OpeningGoodsAt(multiplier), .. CostSwap.In(Mode.OpeningGoods.Scaled(multiplier), Environment.CostSwaps)];
     }
 
     /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>

@@ -85,6 +85,9 @@ public sealed partial class SelectionPanelView : Node
     /// <summary>The Build bar the panel stays above while that shows; without one it sits at the screen's edge.</summary>
     public BuildBarView? BuildBar { get; set; }
 
+    /// <summary>What lists the Goods at the top: the panel ends below it where that reaches over the panel's place, as in the modes with many Goods.</summary>
+    public Control? StockpileBar { get; set; }
+
     public UiPanel Panel => _panel;
     public Label TitleLabel => _titleText;
     public Label DetailsLabel => _detailsText;
@@ -188,7 +191,11 @@ public sealed partial class SelectionPanelView : Node
     {
         float bottom = BuildBar is { Panel.Visible: true } bar ? bar.TopEdge + BuildBarGap : ScreenMargin;
         float fixedHeight = _panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y;
-        float room = _panel.GetViewportRect().Size.Y - ReservedTop - bottom - fixedHeight;
+        Vector2 screen = _panel.GetViewportRect().Size;
+        float top = StockpileBar is { Visible: true } goods && goods.GetGlobalRect().End.X > screen.X - ScreenMargin - PanelWidth
+            ? Mathf.Max(ReservedTop, goods.GetGlobalRect().End.Y + BuildBarGap)
+            : ReservedTop;
+        float room = screen.Y - top - bottom - fixedHeight;
         float needed = _sections.GetCombinedMinimumSize().Y;
 
         // While the panel grows, a scroll bar would narrow the text, which could then wrap once more and keep the bar there.

@@ -63,6 +63,21 @@ public sealed class RoadTests
         Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
     }
 
+    /// <summary>One price is for four cells: who takes them back one at a time gets all of it, and no more.</summary>
+    [Fact]
+    public void RailBedTakenBackCellByCellIsPaidBackOnce()
+    {
+        Match match = TestColonies.Begin();
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(TestRoads.Steel, 5), new GoodAmount(TestColonies.Planks, 5)]);
+        GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
+        Vector3[] cells = [.. Enumerable.Range(0, 4).Select(cell => new Vector3(0.5f, 0f, -20.5f + cell))];
+        Assert.True(TestRoads.Place(match, RoadKind.RailBed, cells[0], cells[3]).Succeeded);
+        Assert.NotEqual(before, TestMatches.GoodsOf(match, SideId.Cyan));
+
+        Assert.All(cells, cell => Assert.True(TestRoads.TearUp(match, cell, cell).Succeeded));
+        Assert.Equal(before, TestMatches.GoodsOf(match, SideId.Cyan));
+    }
+
     [Fact]
     public void RailBedStandsInTheWayAllAtOnceUntilARoadCrossesIt()
     {

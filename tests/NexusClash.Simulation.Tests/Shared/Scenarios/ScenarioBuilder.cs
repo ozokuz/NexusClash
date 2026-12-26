@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -30,6 +31,7 @@ internal sealed class ScenarioBuilder
     private DefinitionId? _mode;
     private DefinitionId? _world;
     private bool _fogOfWar = true;
+    private (int Width, int Depth)? _flatGround;
     private DefinitionId[] _factions = [];
 
     private ScenarioBuilder(int seed, MatchFormat format)
@@ -57,6 +59,13 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder WithMapSettings(MapSettings settings)
     {
         _mapSettings = settings;
+        return this;
+    }
+
+    /// <summary>Plays on flat, open ground without Deposits or HQs instead of a generated Map: the steps put both there.</summary>
+    public ScenarioBuilder OnFlatGround(int width, int depth)
+    {
+        _flatGround = (width, depth);
         return this;
     }
 
@@ -183,7 +192,7 @@ internal sealed class ScenarioBuilder
             definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode);
         }
 
-        GeneratedMap map = TestMaps.Generate(mapSettings, Seed, mapRules).Map
+        GeneratedMap? map = _flatGround != null ? null : TestMaps.Generate(mapSettings, Seed, mapRules).Map
             ?? throw new InvalidOperationException($"Seed {Seed} made no {Format} Map.");
         MatchStartSettings settings = new(Format, Seed)
         {
@@ -194,7 +203,12 @@ internal sealed class ScenarioBuilder
             SidesKnowingEnemyHqs = Sides,
             Factions = [.. _factions],
         };
-        Match match = new(settings, definitions, TestMaps.Pathfinder(map.Terrain));
+        if (_flatGround is (int width, int depth))
+        {
+            settings = settings with { MapSize = new Vector2(width, depth) };
+        }
+
+        Match match = new(settings, definitions, StagedMatch.PathfinderFor(settings));
         foreach (Action<Match> step in _steps)
         {
             step(match);
