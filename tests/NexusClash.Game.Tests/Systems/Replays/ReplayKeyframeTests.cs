@@ -193,11 +193,12 @@ public sealed class ReplayKeyframeTests
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
     }
 
-    /// <summary>Orange buys a Scheme that needs no building, and uses it on Cyan or on a Good.</summary>
+    /// <summary>Orange buys a Scheme that needs no building, and uses it on Cyan or on a Good. The Bots stand still, or Orange's would use it first and Cyan's might find the Tell.</summary>
     private static DefinitionId BuyAndPlayAScheme(MatchController match)
     {
         string[] forSides = ["planted_rumour", "leaked_books"];
         string[] forGoods = ["false_shortage", "phantom_ship"];
+        match.SetBotEnabled(false);
         match.RunTicks(1);
         StallSlot slot = match.Simulation!.BackMarket!.Slots.FirstOrDefault(each => each.Scheme is DefinitionId id && forSides.Concat(forGoods).Contains(id.Value));
         AssertThat(slot.Scheme).OverrideFailureMessage("The stall has none of them with this Event seed: take another.").IsNotNull();
