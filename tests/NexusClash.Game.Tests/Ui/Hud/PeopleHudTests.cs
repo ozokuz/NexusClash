@@ -85,7 +85,7 @@ public sealed class PeopleHudTests
         AssertThat(_nav.Hud.Mood.Visible).IsFalse();
         MatchStaging.SetTier(_match, SideId.Cyan, 3);
         MatchStaging.AddGoods(_match, _match.PlayerHq!.Id, StoreRole.Depot, [new GoodAmount(_bread, 60)]);
-        _match.RunTicks(1);
+        _match.RunTicks(12 * TickRate.TicksPerSecond);
         MatchStaging.SetWeather(_match, WeatherPhase.Storm, 0.05f);
         _match.RunTicks(3);
 
