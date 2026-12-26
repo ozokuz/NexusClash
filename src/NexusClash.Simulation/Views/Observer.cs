@@ -493,14 +493,9 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
         }
 
-        if (match.GladeErrandOf(unit.Id) is Glades.GladeErrand errand)
+        if (GladeActivityOf(match, unit) is UnitActivity atGlade)
         {
-            return new UnitActivity(errand.Kind == Glades.GladeErrandKind.Open ? UnitActivityKind.OpeningGlade : UnitActivityKind.ListeningAtGlade);
-        }
-
-        if (match.SurveyOf(unit.Id) is Glades.SurveyParty party)
-        {
-            return new UnitActivity(party.HasArrived ? UnitActivityKind.WaitingAtGlade : UnitActivityKind.Surveying, null, party.Good);
+            return atGlade;
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

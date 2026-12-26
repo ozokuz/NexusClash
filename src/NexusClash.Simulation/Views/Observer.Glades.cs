@@ -3,6 +3,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
@@ -71,4 +72,10 @@ public static partial class Observer
             [.. there.Concat(match.PartiesTo(glade).Where(party => !party.HasArrived)).Select(party =>
                 new SurveyPartyView(party.Side, party.Unit, party.Good, party.Load, party.HasArrived, party.TurnEndsAt > 0 ? SecondsUntil(match, party.TurnEndsAt) : null))]);
     }
+
+    /// <summary>What <paramref name="unit"/> does at a Glade or on the way to one; null when it does something else.</summary>
+    private static UnitActivity? GladeActivityOf(Match match, UnitState unit) =>
+        match.GladeErrandOf(unit.Id) is GladeErrand errand ? new UnitActivity(errand.Kind == GladeErrandKind.Open ? UnitActivityKind.OpeningGlade : UnitActivityKind.ListeningAtGlade)
+        : match.SurveyOf(unit.Id) is SurveyParty party ? new UnitActivity(party.HasArrived ? UnitActivityKind.WaitingAtGlade : UnitActivityKind.Surveying, null, party.Good)
+        : null;
 }

@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_slider_row.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_toggle_row.tscn" id="10"]
 [ext_resource type="Script" path="res://Game/Ui/Screens/Title/MapSettingsControls.cs" id="11"]
-[ext_resource type="Script" path="res://Game/Ui/Screens/Title/MapSeedField.cs" id="12"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seed_row.tscn" id="12"]
 [ext_resource type="Script" path="res://Game/Ui/Screens/Title/MapPreviewView.cs" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/preset_row.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/preset_name_dialog.tscn" id="15"]
@@ -241,37 +241,8 @@ theme_type_variation = &"SectionCaptionLabel"
 text = "Map seed"
 vertical_alignment = 1
 
-[node name="SeedRow" type="HBoxContainer" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_seedEdit", "_rerollButton", "_copyButton")]
-custom_minimum_size = Vector2(0, 36)
+[node name="SeedRow" parent="Center/Card/Margin/Content/Columns/PlayersSection" instance=ExtResource("12")]
 layout_mode = 2
-theme_override_constants/separation = 6
-script = ExtResource("12")
-_seedEdit = NodePath("SeedEdit")
-_rerollButton = NodePath("RerollButton")
-_copyButton = NodePath("CopyButton")
-
-[node name="SeedEdit" type="LineEdit" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"UiLineEdit"
-placeholder_text = "Map seed"
-max_length = 11
-select_all_on_focus = true
-
-[node name="RerollButton" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" instance=ExtResource("5")]
-custom_minimum_size = Vector2(84, 36)
-layout_mode = 2
-
-[node name="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton/Content"]
-text = "Re-roll"
-
-[node name="CopyButton" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" instance=ExtResource("5")]
-custom_minimum_size = Vector2(76, 36)
-layout_mode = 2
-
-[node name="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton/Content"]
-text = "Copy"
 
 [node name="Preview" type="Control" parent="Center/Card/Margin/Content/Columns/PlayersSection" node_paths=PackedStringArray("_overlayLabel")]
 custom_minimum_size = Vector2(0, 56)
@@ -585,9 +556,6 @@ layout_mode = 1
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/GladesRow" to="." method="OnGladesChosen"]
 [connection signal="ToggleChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow" to="." method="OnHiddenMapChosen"]
-[connection signal="text_changed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/SeedEdit" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnSeedTextChanged"]
-[connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnRerollPressed"]
-[connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnCopyPressed"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Actions/StartButton" to="." method="StartMatch"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Actions/CancelButton" to="." method="Cancel"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton" to="." method="CopyHostAddress"]
@@ -602,5 +570,3 @@ layout_mode = 1
 [editable path="Center/Card"]
 [editable path="Center/Card/Margin/Content/Actions/CancelButton"]
 [editable path="Center/Card/Margin/Content/Actions/StartButton"]
-[editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton"]
-[editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton"]
