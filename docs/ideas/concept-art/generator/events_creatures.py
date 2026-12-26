@@ -169,8 +169,8 @@ def oak_felled():
 @pinned(0.0)
 def boar():
     """One of a great many, 0.7 high and 1.1 long: few triangles, for they come as a herd."""
-    ball("boar", (0, 0.08, 0.42), (0.21, 0.45, 0.25), sub=1)
-    ball("boardark", (0, -0.15, 0.52), (0.19, 0.27, 0.22))
+    ball("boar", (0, 0.08, 0.42), (0.235, 0.45, 0.25), sub=1)
+    ball("boardark", (0, -0.15, 0.52), (0.21, 0.27, 0.22))
     limb("boar", (0, -0.3, 0.45), (0, -0.62, 0.3), 0.16, 0.08, n=6)
     for i in range(4):
         cone("boardark", (0, -0.3 + 0.17 * i, 0.72 - 0.03 * i), 0.06, 0, 0.14, rot=(-0.5, 0, 0), n=4)
