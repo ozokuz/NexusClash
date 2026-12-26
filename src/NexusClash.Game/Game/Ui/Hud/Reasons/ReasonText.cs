@@ -94,7 +94,7 @@ public static class ReasonText
         [ReasonKind.FaultyPattern] = told => told.Step.Other == told.Step.At ? $"The {told.At} is badly damaged, and that stops every building of its pattern: repair it"
             : $"Another {told.Other} is badly damaged, and a fault in one is a fault in all: repair it",
         [ReasonKind.CrewNextDoor] = told => $"The crew it shares with the {told.Other} works there",
-        [ReasonKind.FallsIn] = told => $"Nothing holds the roof of the {told.At} up: without {told.Good} it falls in in {told.Amount} s",
+        [ReasonKind.FallsIn] = told => $"The {told.At} has no {told.Good} left: without any it is lost for good in {told.Amount} s",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 

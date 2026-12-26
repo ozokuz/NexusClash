@@ -23,7 +23,12 @@ public sealed partial class Match
 
         if (record.KnowHow?.Pit is PitRecord pit)
         {
-            TickPit(building, pit);
+            TickPit(building, pit.Props, pit.FallsInAfterSeconds);
+        }
+
+        if (record.KnowHow?.Furnace is FurnaceRecord furnace)
+        {
+            TickPit(building, KeptBy(building), furnace.CracksAfterSeconds);
         }
 
         if (record.Power?.Drive is DriveRecord drive && building.IsAlive)

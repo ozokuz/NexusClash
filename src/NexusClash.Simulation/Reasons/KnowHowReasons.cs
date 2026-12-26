@@ -12,7 +12,7 @@ internal static class KnowHowReasons
     /// <summary>Whatever else it lacks, this is what it is lost by.</summary>
     private static Answer? FallsIn(ReasonSearch search, Question question) =>
         search.BuildingAt(question.At) is BuildingState pit && search.Match.SecondsToFallIn(pit) is int left
-            && search.Match.Definitions.GetBuilding(pit.Definition).KnowHow?.Pit?.Props is DefinitionId props
+            && search.Match.KeptBy(pit) is DefinitionId props
             ? new Answer(new ReasonStep(ReasonKind.FallsIn, pit.Id) { Good = props, Amount = left }, new Question(QuestionKind.Lacks, pit.Id, props))
             : null;
 

@@ -16,9 +16,13 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>For a charge that blows up rocks; null for any other building.</summary>
     [Export] public RockChargeDefinition? RockCharge { get; set; }
 
+    /// <summary>For a furnace that may never go cold, how long it stays warm without fuel; 0 for any other building.</summary>
+    [Export] public int CracksAfterSeconds { get; set; }
+
     public KnowHowRecord ToRecord() => new()
     {
         RockCharge = RockCharge?.ToRecord(),
+        Furnace = CracksAfterSeconds > 0 ? new FurnaceRecord(CracksAfterSeconds) : null,
         Pit = PitProps.Length > 0 ? new PitRecord(new DefinitionId(PitProps), FallsInAfterSeconds) : null,
     };
 }

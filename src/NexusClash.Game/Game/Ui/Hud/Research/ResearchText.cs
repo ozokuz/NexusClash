@@ -93,6 +93,7 @@ public static class ResearchText
         StudyBegan began when !isMine => $"{SideNames.Of(began.Side)} has begun to study {config.TechnologyNameOf(began.Technology)}",
         BreakthroughMade made => $"{(isMine ? "A Breakthrough" : $"{SideNames.Of(made.Side)} has a Breakthrough")}: {config.TechnologyNameOf(made.Technology)} costs {(isMine ? "you " : string.Empty)}less now",
         HearsayGained gained when isMine => $"Hearsay from {SideNames.Of(gained.From)}: {config.TechnologyNameOf(gained.Technology)} costs you less now",
+        PitFellIn { WentCold: true } when isMine => "Your Everburning Furnace went cold and cracked",
         PitFellIn when isMine => "Your Deep Pit has fallen in. Nobody can dig there again",
         RockBlownUp when isMine => "Your charge went off: the rock is gone",
         RockBlownUp blast => $"{SideNames.Of(blast.Side)} has blown up a rock: there is a new way through",

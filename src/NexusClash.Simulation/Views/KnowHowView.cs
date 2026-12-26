@@ -12,7 +12,7 @@ public sealed record KnowHowView
     /// <summary>True while that crew is over there.</summary>
     public bool RestsForPartner { get; init; }
 
-    /// <summary>How long until a pit falls in that nothing holds up; null while something does, and for any other building.</summary>
+    /// <summary>How long until a pit falls in that nothing holds up, or a furnace cracks that has no fuel; null while there is some, and for any other building.</summary>
     public int? SecondsToFallIn { get; init; }
 
     /// <summary>How fast the drive beside it makes it go, in percent; 0 while none drives it.</summary>

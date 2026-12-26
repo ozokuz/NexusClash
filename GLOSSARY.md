@@ -1347,6 +1347,10 @@ _Avoid_: Eureka, achievement, quest, **Oath** (that is a promise to the public)
 One crew that serves two buildings close to each other, once a **Side** knows Swing Crews. One of them works and the other rests; the crew goes over when it has nothing left to work on. Buildings that need no crew share their power in the same way.
 _Avoid_: Shift, swing shift, tied buildings
 
+**Everburning Furnace**:
+A furnace that makes Metal, Glass and Steel in one batch for the fuel of a single Smelter. Once lit it may not go without fuel for a minute, or it cracks and is gone.
+_Avoid_: Blast furnace, eternal furnace
+
 **Deep Pit**:
 A building over a used-up **Deposit** that goes on giving a little of its **Good** for ever, as long as Planks hold its roof up. When they stop coming it falls in, and nobody can dig there again.
 _Avoid_: Mine, second Deposit

@@ -217,6 +217,7 @@ public static class TickEventCodec
                 break;
             case PitFellIn fell:
                 writer.Write(fell.Pit);
+                writer.Write(fell.WentCold);
                 break;
             case PostTaken taken:
                 writer.Write(taken.Post);
@@ -377,7 +378,7 @@ public static class TickEventCodec
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
             Kind.RockBlownUp => new RockBlownUp(tick, side, position),
-            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
+            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),

@@ -303,7 +303,7 @@ One fire, lit once. Somebody's grandmother will have to keep it going.
 - **Tier:** IV
 - **Needs:** Blasting Powder, Common Store
 - **Instead of:** None
-- **Does:** adds a huge furnace that makes Metal, Glass and Steel at the same time from one fire, for no more fuel than a single Smelter. Each side has its own door for its own Goods.
+- **Does:** adds a huge furnace that makes Metal, Glass and Steel at the same time from one fire, for no more fuel than a single Smelter. Each side has its own door for its own Goods. It takes Ore and Stone, and pours part of its own Metal into Steel. While there is fuel but nothing to melt, the fire waits and burns none.
 - **Breakthrough:** keep one production building working without a pause through a whole Weather cycle.
 - **The choice:** it may never go cold. If the fuel is late by one minute, it cracks and must be rebuilt from the ground. A rival with six fighters and a gap in your road can do that. Careful players love it, and so do their enemies.
 

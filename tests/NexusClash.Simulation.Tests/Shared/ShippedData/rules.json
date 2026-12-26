@@ -1170,6 +1170,30 @@
           "Leaves": { "Good": "stone", "Amount": 30 }
         }
       }
+    },
+    {
+      "Id": "everburning_furnace",
+      "Buildable": true,
+      "Cost": { "planks": 60, "stone": 120, "metal": 60, "glass": 10 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 460,
+      "SightRange": 10,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Places": 4,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "KnowHow": { "Furnace": { "CracksAfterSeconds": 60 } }
     }
   ],
   "Recipes": [
@@ -1592,6 +1616,42 @@
       "Outputs": { "maintenance_kits": 2 },
       "Inputs": { "metal": 2, "crystal": 1 },
       "CycleSeconds": 20,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_coal",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_gas",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_sulphur",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_wood",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
       "Modes": ["long_combined"]
     },
     {
@@ -3205,6 +3265,26 @@
             "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
           },
           {
+            "Id": "everburning_furnace",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["blasting_powder", "common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "KeepWorking",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["everburning_furnace"] }]
+          },
+          {
             "Id": "rush_order",
             "Branch": "Logistics",
             "Tier": 3,
@@ -3430,7 +3510,8 @@
         "boiler_house",
         "great_wheel",
         "deep_pit",
-        "powder_charge"
+        "powder_charge",
+        "everburning_furnace"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

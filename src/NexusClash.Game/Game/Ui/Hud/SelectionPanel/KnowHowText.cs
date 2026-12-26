@@ -44,7 +44,8 @@ public static class KnowHowText
 
         if (now.SecondsToFallIn is int left)
         {
-            lines.Add($"Nothing holds it up: it falls in in {Clock(left)}");
+            bool isFurnace = match?.Definitions?.GetBuilding(building.Definition).KnowHow?.Furnace != null;
+            lines.Add(isFurnace ? $"No fuel: it cracks in {Clock(left)}" : $"Nothing holds it up: it falls in in {Clock(left)}");
         }
 
         if (now.DrivenPercent > 0)

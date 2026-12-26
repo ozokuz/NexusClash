@@ -133,8 +133,8 @@ public sealed record BreakthroughMade(long Tick, SideId Side, Vector3 Position, 
 public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, DefinitionId Technology, SideId From)
     : TickEvent(Tick, Side, Position);
 
-/// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in. Its own Team is told, and who sees it.</summary>
-public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit)
+/// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in; when it <paramref name="WentCold"/>, it was a furnace without fuel, and cracked. Its own Team is told, and who sees it.</summary>
+public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit, bool WentCold = false)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Side"/> blew up the rock that stood at <paramref name="Position"/>. The whole Map hears it.</summary>

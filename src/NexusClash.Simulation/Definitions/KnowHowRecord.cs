@@ -10,6 +10,8 @@ public sealed record KnowHowRecord
 {
     public PitRecord? Pit { get; init; }
 
+    public FurnaceRecord? Furnace { get; init; }
+
     public RockChargeRecord? RockCharge { get; init; }
 }
 
@@ -20,6 +22,13 @@ public sealed record KnowHowRecord
 /// <param name="Props">The Good that holds the roof up, which each of its recipes takes some of.</param>
 /// <param name="FallsInAfterSeconds">How long it stands without any.</param>
 public sealed record PitRecord(DefinitionId Props, int FallsInAfterSeconds);
+
+/// <summary>
+/// A furnace that may never go cold. From its first batch on it needs the fuel of its recipe in its In-tray or in use. Without any it cracks and is lost. A fire with fuel but nothing to melt waits,
+/// and burns none.
+/// </summary>
+/// <param name="CracksAfterSeconds">How long it stays warm without any.</param>
+public sealed record FurnaceRecord(int CracksAfterSeconds);
 
 /// <summary>
 /// A charge is set beside a rock and goes off as soon as it is finished: the rock is gone for good, and where it stood lies a pile. A rock is an Obstacle no longer than

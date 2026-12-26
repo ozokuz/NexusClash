@@ -198,7 +198,7 @@ public enum ReasonKind : ushort
     /// <summary>The crew it shares with <see cref="ReasonStep.Other"/> works there.</summary>
     CrewNextDoor = 102,
 
-    /// <summary>Nothing holds its roof up: without <see cref="ReasonStep.Good"/> it falls in in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    /// <summary>A pit that nothing holds up, or a furnace that goes cold: without <see cref="ReasonStep.Good"/> it is lost in <see cref="ReasonStep.Amount"/> seconds.</summary>
     FallsIn = 103,
 
     /// <summary><see cref="ReasonStep.Other"/> is badly damaged, and it was built after the same pattern. It may be this one itself.</summary>
