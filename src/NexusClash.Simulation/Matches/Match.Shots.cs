@@ -113,22 +113,11 @@ public sealed partial class Match
     /// <summary>The nearest visible enemy Unit that can be hit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
     private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
     {
-        // More than what a target may lie past the range below, and than rounding can add.
-        const float margin = 0.1f;
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            // Nearly everybody in a large match is out of range, and every idle fighter and turret asks in every tick, so this comes before all else.
-            float dx = candidate.Position.X - from.X;
-            float dz = candidate.Position.Z - from.Z;
-            float reach = range + candidate.CollisionRadius + margin;
-            if (dx * dx + dz * dz > reach * reach)
-            {
-                continue;
-            }
-
-            if (!candidate.CanBeHit || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || !IsHostile(candidate, side))
+            if (IsFarBeyond(range + candidate.CollisionRadius, candidate.Position, from) || !candidate.CanBeHit || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || !IsHostile(candidate, side))
             {
                 continue;
             }
@@ -144,6 +133,18 @@ public sealed partial class Match
         }
 
         return nearest;
+    }
+
+    /// <summary>
+    /// True when <paramref name="target"/> is more than <paramref name="reach"/> away, by more than what a shot is allowed or rounding can add. Nearly
+    /// everything in a large match is, and every fighter and turret looks for a target in every tick, so they ask this before all else.
+    /// </summary>
+    private static bool IsFarBeyond(float reach, Vector3 target, Vector3 from)
+    {
+        const float margin = 0.1f;
+        float dx = target.X - from.X;
+        float dz = target.Z - from.Z;
+        return dx * dx + dz * dz > (reach + margin) * (reach + margin);
     }
 
     private bool IsVisibleTo(SideId side, EntityId id) => Fog.IsVisibleTo(side, id);
