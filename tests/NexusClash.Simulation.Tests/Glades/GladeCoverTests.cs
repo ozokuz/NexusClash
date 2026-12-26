@@ -74,15 +74,16 @@ public sealed class GladeCoverTests
         Assert.Null(match.FindGoodsError());
     }
 
-    /// <summary>Whoever lives beside a Perilous Glade has time to come and see: no crew, fire or blast is through sooner.</summary>
+    /// <summary>Whoever lives beside a Perilous Glade has time to come and see: no crew, fire, blast or gate lets anybody through sooner.</summary>
     [Theory]
     [InlineData("thicket", "fell")]
     [InlineData("thicket", "burn")]
     [InlineData("rockfall", "blast")]
+    [InlineData("old_wall", "gate")]
     public void NoWayIntoAPerilousGladeIsQuick(string cover, string opening)
     {
         Match match = TestGlades.BeginWith(new DefinitionId("weaver"), cover: new DefinitionId(cover), faction: new DefinitionId("clankers"));
-        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(ShippedGoods.Ammo, 10)]);
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(ShippedGoods.Ammo, 10), new GoodAmount(_tools, 1)]);
         Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, TestGlades.Workers(match, SideId.Cyan, 4), new DefinitionId(opening)));
         Assert.False(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 119f));
         Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 60f));

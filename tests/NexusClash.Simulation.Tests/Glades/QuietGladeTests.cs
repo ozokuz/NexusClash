@@ -120,15 +120,21 @@ public sealed class QuietGladeTests
         Assert.Equal((before, true), (match.Goods.Available(Cyan, GoodsContext.SideWide, new("fibre")), match.Goods.Available(SideId.Orange, GoodsContext.SideWide, new("fibre")) > before));
     }
 
-    /// <summary>The noise of a hunt starts the clock of a Perilous Glade that nobody has opened.</summary>
+    /// <summary>The noise of a hunt starts the clock of a Perilous Glade that nobody has opened, and whoever opens it then has only what is left.</summary>
     [Fact]
     public void AHuntWakesAPerilousGlade()
     {
         Match match = TestGlades.BeginWith(new("quiet_herd"));
-        match.AddGlade(new(6f, 0f, 22f), new("stuck_merchant"), TestGlades.Thicket, danger: GladeDanger.Perilous);
+        match.AddGlade(new(6f, 0f, 22f), new("weaver"), TestGlades.Thicket, danger: GladeDanger.Perilous);
         Assert.Null(match.Glades[1].ClockEndsAt);
         TestGlades.Answer(match, new("hunt"));
         Assert.Equal((true, false), (match.Glades[1].ClockEndsAt > match.Tick, match.Glades[1].IsOpen));
+
+        long? end = match.Glades[1].ClockEndsAt;
+        EntityId[] workers = [.. Enumerable.Range(0, 4).Select(i => match.SpawnUnit(Cyan, TestColonies.WorkerOf(match), new(4.5f + i, 0f, 14f)))];
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.OpenGlade(Cyan, workers, match.Glades[1].Id, new(6f, 0f, 14f), new("fell"))).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[1].IsOpen, 200f));
+        Assert.Equal(end, match.Glades[1].ClockEndsAt);
     }
 
     /// <summary>Whoever reads the floor can still do the next thing there. Whoever mends the instrument knows two Storms ahead in the Calm, one of them on, and nobody else does.</summary>

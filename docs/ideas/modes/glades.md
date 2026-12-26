@@ -85,7 +85,7 @@ A crew that fails gets **hurt**, not killed: it walks home slowly and rests, as 
 - **You decide:** nothing here. This is the generator's job.
 - **Rivals can:** guess. Near Glades are drawn from the same small hand of contents, shuffled per Side. If you found the Kettle Spring, your rival has one too, probably unopened. That is worth a visit.
 
-Two more promises. No Choice needs a Good that this Map can't make. And every Side gets at least one Glade it can answer without fighting.
+Two more promises. No Choice needs a Good that this Map can't make. Where one of the Factions can't make the Good, the same Choice asks everybody for one that all of them can make. And every Side gets at least one Glade it can answer without fighting.
 
 ### Short Economy and Long Combined
 

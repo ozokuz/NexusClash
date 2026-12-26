@@ -75,6 +75,9 @@ public sealed class GladeGroundTests
 
             Assert.All(match.Glades, glade => Assert.False(glade.IsOpen));
 
+            // Nobody just walks into one that has to give its neighbours time to come.
+            Assert.DoesNotContain(match.Glades, glade => mode.Glades!.LeastOpenSecondsOf(glade.Danger) > 0 && mode.Glades.GetCover(glade.Cover).CarriesPeople);
+
             // With every Cover standing, all HQs still have a way to each other.
             BuildingState[] hqs = [.. match.Buildings.Where(building => match.Definitions.GetBuilding(building.Definition).IsHq)];
             Assert.All(hqs, hq => LengthOf(match, hqs[0].Position, hq.Position, name));

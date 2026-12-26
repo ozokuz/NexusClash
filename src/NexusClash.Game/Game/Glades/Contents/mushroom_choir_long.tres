@@ -133,6 +133,8 @@ Effects = [SubResource("burn_effect_0"), SubResource("burn_effect_1"), SubResour
 script = ExtResource("price")
 Good = "instruments"
 Amount = 3
+OtherwiseGood = "glass"
+OtherwiseAmount = 8
 
 [sub_resource type="Resource" id="teach_effect_0"]
 script = ExtResource("EndRepeats")

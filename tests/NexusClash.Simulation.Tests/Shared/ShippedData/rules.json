@@ -4446,7 +4446,7 @@
                 "Id": "valves",
                 "Crew": 4,
                 "Seconds": 90,
-                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "metal", "Amount": 12 } }],
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "smelter" }]
               },
               {
@@ -4464,7 +4464,7 @@
                 "Id": "burst",
                 "Crew": 1,
                 "Seconds": 20,
-                "Price": [{ "Good": "ammo", "Amount": 10, "Otherwise": { "Good": "sulphur", "Amount": 8 } }],
+                "Price": [{ "Good": "ammo", "Amount": 10, "Otherwise": { "Good": "coal", "Amount": 10 } }],
                 "Effects": [
                   { "$type": "HurtCrew" },
                   { "$type": "Blast", "Cells": 4, "Damage": 40, "BurnsCover": false },
@@ -4491,7 +4491,7 @@
                 "Id": "ground",
                 "Crew": 3,
                 "Seconds": 90,
-                "Price": [{ "Good": "metal", "Amount": 12 }],
+                "Price": [{ "Good": "metal", "Amount": 12, "Otherwise": { "Good": "ore", "Amount": 24 } }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "storm_ground" }]
               },
               {
@@ -4570,7 +4570,7 @@
                 "Id": "work",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "tools", "Amount": 12 }],
+                "Price": [{ "Good": "tools", "Amount": 12, "Otherwise": { "Good": "planks", "Amount": 20 } }],
                 "Effects": [{ "$type": "GivePeople", "Count": 6, "Whose": "Winner", "AreHurt": false, "UntilStorm": true }]
               },
               {
@@ -4749,7 +4749,7 @@
                 "Id": "teach",
                 "Crew": 1,
                 "Seconds": 120,
-                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 8 } }],
                 "Effects": [
                   { "$type": "EndRepeats" },
                   {
@@ -5041,7 +5041,7 @@
                 "Id": "send_metal",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "metal", "Amount": 10 }],
+                "Price": [{ "Good": "metal", "Amount": 10, "Otherwise": { "Good": "glass", "Amount": 10 } }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "ore": 30 } }]
               },
@@ -5049,7 +5049,7 @@
                 "Id": "send_bricks",
                 "Crew": 1,
                 "Seconds": 10,
-                "Price": [{ "Good": "bricks", "Amount": 10 }],
+                "Price": [{ "Good": "bricks", "Amount": 10, "Otherwise": { "Good": "glass", "Amount": 10 } }],
                 "LeavesOthers": true,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "clay": 30 } }]
               },
@@ -5107,7 +5107,7 @@
                 "Id": "people",
                 "Crew": 3,
                 "Seconds": 90,
-                "Price": [{ "Good": "tools", "Amount": 3 }],
+                "Price": [{ "Good": "tools", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 6 } }],
                 "Effects": [{ "$type": "GivePeople", "Count": 5, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
               },
               {
