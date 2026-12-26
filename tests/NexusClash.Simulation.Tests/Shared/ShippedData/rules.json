@@ -1208,7 +1208,8 @@
       "DepthCells": 4,
       "ShinesForAll": true,
       "Power": { "Makes": 400, "WireReach": 10, "FeedReach": 6 }
-    }
+    },
+    { "Id": "giant_shelter", "MaxHp": 900, "SightRange": 8, "WidthCells": 6, "DepthCells": 4, "Shelter": { "Places": 40 } }
   ],
   "Recipes": [
     {
@@ -3736,6 +3737,29 @@
                 ]
               }
             ]
+          },
+          {
+            "Id": "old_shoulder",
+            "Danger": "Forbidden",
+            "Sign": "ground_breathes",
+            "WidthCells": 6,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "mine",
+                "LeavesOthers": true,
+                "Times": 99,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "crystal": 6 } },
+                  {
+                    "$type": "StirSleeper",
+                    "PerMille": 220,
+                    "QuietPerMinute": 60,
+                    "Woken": [{ "$type": "ClearMiddle" }, { "$type": "HoldUpBuildings", "Whose": "Winner", "Count": 1, "Seconds": 120 }]
+                  }
+                ]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -4325,7 +4349,8 @@
         "herd_pen",
         "steam_pipe",
         "spring_bathhouse",
-        "bound_star"
+        "bound_star",
+        "giant_shelter"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6158,6 +6183,53 @@
                 { "$type": "TellOfRelics", "Whose": "Nearest" }
               ]
             }
+          },
+          {
+            "Id": "old_shoulder",
+            "Danger": "Forbidden",
+            "Sign": "ground_breathes",
+            "WidthCells": 6,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "mine",
+                "Crew": 1,
+                "Seconds": 30,
+                "MostCrew": 4,
+                "LeavesOthers": true,
+                "Times": 99,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "crystal": 15 } },
+                  {
+                    "$type": "StirSleeper",
+                    "PerMille": 180,
+                    "QuietPerMinute": 100,
+                    "Woken": [{ "$type": "SendGiant", "IsTurned": false, "Damage": 120, "WarnSeconds": 60 }]
+                  }
+                ]
+              },
+              {
+                "Id": "wash",
+                "Crew": 6,
+                "Seconds": 180,
+                "Price": [{ "Good": "water", "Amount": 60 }, { "Good": "salt", "Amount": 20 }],
+                "Effects": [{ "$type": "SendGiant", "IsTurned": false, "Damage": 120, "WarnSeconds": 60 }]
+              },
+              {
+                "Id": "turn",
+                "Crew": 6,
+                "Seconds": 300,
+                "Price": [{ "Good": "water", "Amount": 60 }, { "Good": "salt", "Amount": 20 }, { "Good": "clothes", "Amount": 20 }],
+                "Effects": [{ "$type": "SendGiant", "IsTurned": true, "Damage": 120, "WarnSeconds": 60 }]
+              },
+              {
+                "Id": "chain",
+                "Crew": 6,
+                "Seconds": 240,
+                "Price": [{ "Good": "steel", "Amount": 20 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "giant_shelter" }]
+              }
+            ]
           }
         ],
         "ListenSeconds": 30,

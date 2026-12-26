@@ -87,6 +87,8 @@ public sealed partial class Match
         WalkCourt(walker);
         WalkList<StoppedTime>(walker, _stoppedTimes, stopped => StoppedTime.Walk(walker, stopped));
         walker.Walk(ref _toldOfRelics);
+        WalkList<Sleeper>(walker, _sleepers, sleeper => Sleeper.Walk(walker, sleeper));
+        WalkList<GiantWalk>(walker, _giants, giant => GiantWalk.Walk(walker, giant));
         WalkList<LooseStar>(walker, _looseStars, star => LooseStar.Walk(walker, star));
         WalkList<PassedStar>(walker, _passedStars, star => PassedStar.Walk(walker, star));
     }

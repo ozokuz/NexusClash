@@ -43,5 +43,9 @@ internal partial interface IEventHost
 
     void OpenLock(ContestResult result, Effects.OpenLock opened);
 
+    void StirSleeper(ContestResult result, Effects.StirSleeper stir);
+
+    void SendGiant(ContestResult result, bool isTurned, int damage, int warnSeconds);
+
     void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
 }

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Glades/stopped_time.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/star_adrift.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/ChainedStar/star_fire.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant_walking.tscn" id="6"]
 
 [node name="GladePlaces" type="Node3D"]
 script = ExtResource("1")
@@ -12,3 +13,4 @@ _placeScene = ExtResource("2")
 _stoppedTimeScene = ExtResource("3")
 _starScene = ExtResource("4")
 _fireScene = ExtResource("5")
+_giantScene = ExtResource("6")

@@ -31,6 +31,9 @@ public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestVi
     /// <summary>Every star, bound, loose or in a lantern; everybody sees those.</summary>
     public ValueList<StarView> Stars { get; init; } = [];
 
+    /// <summary>Every giant that is up, and in open Glades those that sleep; everybody sees where they look.</summary>
+    public ValueList<GiantView> Giants { get; init; } = [];
+
     public GladeView? Find(EntityId id)
     {
         foreach (GladeView glade in All)
@@ -103,6 +106,9 @@ public sealed record GladeContentView(
 {
     /// <summary>The Perilous Glade that what is inside shows the way to; none when it shows none.</summary>
     public EntityId PointsTo { get; init; }
+
+    /// <summary>How near to waking what sleeps there is, in thousandths; null when nothing does.</summary>
+    public int? Unrest { get; init; }
 }
 
 /// <summary>A Choice as it is on this Map.</summary>
@@ -168,6 +174,10 @@ public readonly record struct CourtCaseView(SideId By, int Amount);
 
 /// <summary>A star, or a spark of one.</summary>
 public readonly record struct StarView(Vector3 Position, StarKind Kind);
+
+/// <summary>A giant at <paramref name="Position"/> that walks, or would walk, straight to <paramref name="End"/>, where the Map ends.</summary>
+/// <param name="Seconds">Until it sets off; 0 while it walks and null while it sleeps.</param>
+public readonly record struct GiantView(Vector3 Position, Vector3 End, float? Seconds);
 
 /// <summary>A circle in which everything stands still for so long.</summary>
 public readonly record struct StoppedTimeView(Vector3 Position, float Radius, float SecondsLeft);

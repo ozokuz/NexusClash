@@ -44,6 +44,9 @@ public enum ForbiddenNewsKind
 
     /// <summary>The Side knows from now on where all Relics are.</summary>
     RelicsTold = 12,
+
+    /// <summary>A giant is up because of the Side, and sets off in so many seconds.</summary>
+    GiantAwake = 13,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

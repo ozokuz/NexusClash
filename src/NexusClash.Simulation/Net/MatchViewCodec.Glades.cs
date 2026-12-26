@@ -57,6 +57,12 @@ public static partial class MatchViewCodec
             writer.Write(star.Position);
             writer.Write((byte)star.Kind);
         });
+        WriteAll(writer, glades.Giants, giant =>
+        {
+            writer.Write(giant.Position);
+            writer.Write(giant.End);
+            writer.Write(giant.Seconds ?? -1f);
+        });
     }
 
     private static GladesView? ReadGlades(PacketReader reader) => reader.ReadBool()
@@ -75,6 +81,7 @@ public static partial class MatchViewCodec
             TruceSeconds = reader.ReadSingle(),
             StoppedTimes = ReadAll(reader, () => new StoppedTimeView(reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle())),
             Stars = ReadAll(reader, () => new StarView(reader.ReadVector3(), reader.ReadEnum<StarKind>())),
+            Giants = ReadAll(reader, () => new GiantView(reader.ReadVector3(), reader.ReadVector3(), Known(reader.ReadSingle()))),
         }
         : null;
 
@@ -109,6 +116,7 @@ public static partial class MatchViewCodec
             writer.Write(content.HasCentre);
             writer.Write(content.KeepsPerMille);
             writer.Write(content.IsOver);
+            writer.Write(content.Unrest ?? -1);
         }
 
         WriteAll(writer, glade.Gone, writer.Write);
@@ -200,8 +208,10 @@ public static partial class MatchViewCodec
         ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()));
         ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide()));
         EntityId pointsTo = reader.ReadEntityId();
-        return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo };
+        return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo, Unrest = KnownCount(reader.ReadInt32()) };
     }
+
+    private static int? KnownCount(int count) => count < 0 ? null : count;
 
     private static float? Known(float seconds) => seconds < 0f ? null : seconds;
 

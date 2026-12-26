@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/ground_breathes.tres" id="ground_breathes"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/shoulder_prop.tscn" id="shoulder_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/StirSleeperDefinition.cs" id="StirSleeper"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendGiantDefinition.cs" id="SendGiant"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"crystal": 15})
+
+[sub_resource type="Resource" id="choices_0_effects_1_woken_0"]
+script = ExtResource("SendGiant")
+IsTurned = false
+Damage = 120
+WarnSeconds = 60
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("StirSleeper")
+PerMille = 180
+QuietPerMinute = 100
+Woken = [SubResource("choices_0_effects_1_woken_0")]
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "mine"
+DisplayName = "Mine it asleep"
+Description = "{Effects.0.Goods.crystal} Crystal for each load, but each load wakes it a little. Quiet minutes let it sleep again. Awake, it walks where it looks now, through everything."
+Crew = 1
+Seconds = 30
+MostCrew = 4
+LeavesOthers = true
+Times = 99
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "water"
+Amount = 60
+
+[sub_resource type="Resource" id="choices_1_price_1"]
+script = ExtResource("GladePrice")
+Good = "salt"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("SendGiant")
+IsTurned = false
+Damage = 120
+WarnSeconds = 60
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "wash"
+DisplayName = "Wash it and wake it"
+Description = "It gets up and stretches. In {Effects.0.WarnSeconds} seconds it walks where it looks now, to the edge of the Map, through everything."
+Crew = 6
+Seconds = 180
+Price = [SubResource("choices_1_price_0"), SubResource("choices_1_price_1")]
+Effects = [SubResource("choices_1_effects_0")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "water"
+Amount = 60
+
+[sub_resource type="Resource" id="choices_2_price_1"]
+script = ExtResource("GladePrice")
+Good = "salt"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_2_price_2"]
+script = ExtResource("GladePrice")
+Good = "clothes"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("SendGiant")
+IsTurned = true
+Damage = 120
+WarnSeconds = 60
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "turn"
+DisplayName = "Turn its head first"
+Description = "Ropes, and many hands. In {Effects.0.WarnSeconds} seconds it walks at the nearest rival, to the edge of the Map, through everything."
+Crew = 6
+Seconds = 300
+Price = [SubResource("choices_2_price_0"), SubResource("choices_2_price_1"), SubResource("choices_2_price_2")]
+Effects = [SubResource("choices_2_effects_0")]
+
+[sub_resource type="Resource" id="choices_3_price_0"]
+script = ExtResource("GladePrice")
+Good = "steel"
+Amount = 20
+
+[sub_resource type="Resource" id="choices_3_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "giant_shelter"
+
+[sub_resource type="Resource" id="choices_3"]
+script = ExtResource("GladeChoice")
+Id = "chain"
+DisplayName = "Chain it down"
+Description = "It sleeps for good, and the space below its ribs is yours: the best shelter on the Map, for 40 people."
+Crew = 6
+Seconds = 240
+Price = [SubResource("choices_3_price_0")]
+Effects = [SubResource("choices_3_effects_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "old_shoulder"
+DisplayName = "The Old Shoulder"
+Description = "A giant as big as a base lies on its side, asleep, with Crystal along its spine. One eye is not quite shut."
+Danger = 3
+Sign = ExtResource("ground_breathes")
+FootprintCells = Vector2i(6, 4)
+Prop = ExtResource("shoulder_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2"), SubResource("choices_3")]

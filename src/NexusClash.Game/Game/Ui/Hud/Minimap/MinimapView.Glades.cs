@@ -38,6 +38,15 @@ public sealed partial class MinimapView
             }
         }
 
+        foreach (GiantView giant in glades.Giants)
+        {
+            // Asleep it only looks there: the line is thin until it is up.
+            Vector2 at = NormToLocal(WorldToNormalizedMapPoint(giant.Position.ToGodot()), size);
+            Vector2 end = NormToLocal(WorldToNormalizedMapPoint(giant.End.ToGodot()), size);
+            DrawDashedLine(at, end, _starColor, giant.Seconds == null ? 1f : 2.5f, 5f);
+            DrawCircle(at, giant.Seconds == null ? 2.5f : 4.5f, _starColor);
+        }
+
         foreach (StarView star in glades.Stars)
         {
             DrawCircle(NormToLocal(WorldToNormalizedMapPoint(star.Position.ToGodot()), size), 4f, _starColor);

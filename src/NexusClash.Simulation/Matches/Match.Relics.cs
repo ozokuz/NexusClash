@@ -88,6 +88,7 @@ public sealed partial class Match
     {
         TickStoppedTimes();
         TickStars();
+        TickGiants();
         if (_burdens.Count == 0 || _tick % RelicBeat != 0)
         {
             return;

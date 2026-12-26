@@ -53,6 +53,7 @@ internal static class GladeStaging
         ("hud_glade_heart", "green_heart", "thicket", true, null),
         ("hud_glade_star", "chained_star", "thicket", true, null),
         ("hud_glade_door", "door_husks", "thicket", true, null),
+        ("hud_glade_shoulder", "old_shoulder", "thicket", true, null),
         ("hud_glade_court", "empty_court", "thicket", true, null),
     ];
 

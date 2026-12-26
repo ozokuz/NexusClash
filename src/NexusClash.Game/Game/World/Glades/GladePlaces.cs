@@ -38,6 +38,11 @@ public sealed partial class GladePlaces : Node3D
 
     private readonly List<(StarKind Kind, Node3D Node)> _stars = [];
 
+    /// <summary>A giant that is up, and the line it walks along.</summary>
+    [Export] private PackedScene _giantScene = null!;
+
+    private readonly List<GiantLook> _giants = [];
+
     public IReadOnlyDictionary<EntityId, GladePlace> Places => _places;
 
     /// <summary>What was taken out of a Glade, where it lies or in the arms of whoever carries it.</summary>
@@ -95,6 +100,24 @@ public sealed partial class GladePlaces : Node3D
         if (glades.Stars.Count > 0 || _stars.Count > 0)
         {
             ShowStars([.. glades.Stars.Where(star => star.Kind is StarKind.Adrift or StarKind.Fire)]);
+        }
+
+        GiantView[] giants = [.. glades.Giants.Where(giant => giant.Seconds != null)];
+        while (_giants.Count > giants.Length)
+        {
+            _giants[^1].QueueFree();
+            _giants.RemoveAt(_giants.Count - 1);
+        }
+
+        for (int i = 0; i < giants.Length; i++)
+        {
+            if (i == _giants.Count)
+            {
+                _giants.Add(_giantScene.Instantiate<GiantLook>());
+                AddChild(_giants[i]);
+            }
+
+            _giants[i].Show(giants[i]);
         }
 
         if (!glades.Guests.Equals(_shownGuests))

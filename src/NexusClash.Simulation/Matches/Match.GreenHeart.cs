@@ -77,25 +77,33 @@ public sealed partial class Match
                 continue;
             }
 
-            int before = glade.Cuts.Count;
-            for (int cell = 0; cell < glade.Screen.Count; cell++)
-            {
-                if (glade.Screen[cell] && !glade.Screen.IsWithinRing(cell, cells))
-                {
-                    ((IGladeHost)this).Clear(glade, cell);
-                }
-            }
-
-            if (glade.Cuts.Count > before)
-            {
-                PushCover(i);
-                if (!glade.IsOpen && HasWayIn(glade.Screen, cell => glade.Screen[cell]))
-                {
-                    OpenGlade(glade, by);
-                }
-            }
+            BreakCover(glade, cell => !glade.Screen.IsWithinRing(cell, cells), by);
         }
 
         TellEverybody(ForbiddenNewsKind.CoversThinned, by, heart, amount: cells);
+    }
+
+    /// <summary>Takes away every cell of the Cover for which <paramref name="falls"/> is true. A Glade that has a way in then is open, by <paramref name="by"/>.</summary>
+    private void BreakCover(GladeState glade, System.Func<int, bool> falls, SideId by)
+    {
+        int before = glade.Cuts.Count;
+        for (int cell = 0; cell < glade.Screen.Count; cell++)
+        {
+            if (glade.Screen[cell] && falls(cell))
+            {
+                ((IGladeHost)this).Clear(glade, cell);
+            }
+        }
+
+        if (glade.Cuts.Count == before)
+        {
+            return;
+        }
+
+        PushCover(_glades.IndexOf(glade));
+        if (!glade.IsOpen && HasWayIn(glade.Screen, cell => glade.Screen[cell]))
+        {
+            OpenGlade(glade, by);
+        }
     }
 }

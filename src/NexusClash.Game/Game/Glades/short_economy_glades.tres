@@ -30,6 +30,7 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/green_heart_short.tres" id="green_heart_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/chained_star_short.tres" id="chained_star_short"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/knocking_door_short.tres" id="knocking_door_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/old_shoulder_short.tres" id="old_shoulder_short"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -136,5 +137,5 @@ ClearBeforeBellSeconds = 60
 script = ExtResource("1")
 Sets = [SubResource("set_2"), SubResource("set_3"), SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall")]
-Catalogue = [ExtResource("warm_stove_short"), ExtResource("lamp_mother_short"), ExtResource("weaver_short"), ExtResource("old_foundry_short"), ExtResource("penned_storm_short"), ExtResource("roll_call_short"), ExtResource("mushroom_choir_short"), ExtResource("toll_king_short"), ExtResource("answering_well_short"), ExtResource("courier_ship_short"), ExtResource("kettle_spring_short"), ExtResource("stuck_merchant_short"), ExtResource("quiet_herd_short"), ExtResource("star_floor_short"), ExtResource("orchard_short"), ExtResource("unfinished_bridge_short"), ExtResource("lost_colony_short"), ExtResource("empty_court_short"), ExtResource("later_clock_short"), ExtResource("green_heart_short"), ExtResource("chained_star_short"), ExtResource("knocking_door_short")]
+Catalogue = [ExtResource("warm_stove_short"), ExtResource("lamp_mother_short"), ExtResource("weaver_short"), ExtResource("old_foundry_short"), ExtResource("penned_storm_short"), ExtResource("roll_call_short"), ExtResource("mushroom_choir_short"), ExtResource("toll_king_short"), ExtResource("answering_well_short"), ExtResource("courier_ship_short"), ExtResource("kettle_spring_short"), ExtResource("stuck_merchant_short"), ExtResource("quiet_herd_short"), ExtResource("star_floor_short"), ExtResource("orchard_short"), ExtResource("unfinished_bridge_short"), ExtResource("lost_colony_short"), ExtResource("empty_court_short"), ExtResource("later_clock_short"), ExtResource("green_heart_short"), ExtResource("chained_star_short"), ExtResource("knocking_door_short"), ExtResource("old_shoulder_short")]
 Survey = SubResource("answer")

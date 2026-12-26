@@ -187,6 +187,7 @@ public static class GladeText
             ForbiddenNewsKind.CoversThinned => told.Amount > 0 ? $"{who} put the forest to sleep: the Cover of every Glade is thin now" : $"{who} salted the ground: no Cover stands round the Glades near there",
             ForbiddenNewsKind.StarLoose => $"A star is loose and drifts to {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName}. It burns what is below",
             ForbiddenNewsKind.RelicsTold => $"{who} know{(told.Side == reader ? string.Empty : "s")} from now on where every Relic is",
+            ForbiddenNewsKind.GiantAwake => $"{who} woke the giant. In {told.Amount} seconds it walks straight ahead, through everything on the line on the Map",
             ForbiddenNewsKind.StormEnded => $"{who} used up a star, and the Storm is over",
             ForbiddenNewsKind.StarPassed => $"{who} had to buy the star from {other} for {told.Amount} Credits",
             ForbiddenNewsKind.StarPaid => $"The last chain broke: {who} had the star and paid {told.Amount} Credits for the damage",
