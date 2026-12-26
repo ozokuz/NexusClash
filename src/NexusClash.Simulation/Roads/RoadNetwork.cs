@@ -115,9 +115,7 @@ public sealed partial class RoadNetwork
     };
 
     /// <summary>What <paramref name="side"/> has planned, in cell order.</summary>
-    public IReadOnlyDictionary<int, RoadPlan> PlansOf(SideId side) => side == SideId.Neutral ? _none : _plans[(int)side];
-
-    private static readonly Dictionary<int, RoadPlan> _none = [];
+    public IReadOnlyDictionary<int, RoadPlan> PlansOf(SideId side) => side == SideId.Neutral ? System.Collections.Immutable.ImmutableDictionary<int, RoadPlan>.Empty : _plans[(int)side];
 
     internal void SetPlan(SideId side, int cell, RoadPlan plan)
     {

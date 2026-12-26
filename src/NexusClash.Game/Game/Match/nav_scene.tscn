@@ -82,6 +82,7 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="Roads" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("roads")]
+unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
 [node name="SelectedDepotCircle" parent="MatchSystems" node_paths=PackedStringArray("_matchController", "_playerInput") instance=ExtResource("depot_circle")]
