@@ -44,7 +44,13 @@ public sealed class PackTrainTests
         Assert.Null(Seen(match, SideId.Cyan).Beasts[1].Load);
         Assert.Equal(40 + Load, match.Goods.Available(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ore));
         Assert.True(match.Goods.Available(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood) < 40);
-        Assert.Equal(TestMatches.Worker, Assert.Single(match.Units, unit => unit.Side == SideId.Neutral).Definition);
+        UnitState other = Assert.Single(match.Units, unit => unit.Side == SideId.Neutral);
+        Assert.Equal(TestMatches.Worker, other.Definition);
+
+        // One that dies is nobody's, and with none left it is over.
+        other.TakeDamage(other.Hp);
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal([(SideId.Orange, 1)], match.LastEvent!.Sides.Select(share => (share.Side, share.Score)));
     }
 
     /// <summary>What Orange fed Wood turns round for Cyan's Ore, and not for Cyan's Wood.</summary>

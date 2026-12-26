@@ -72,7 +72,10 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
     private SideId _side = SideId.Neutral;
     private Credits _price;
     private bool _isDelivering;
-    private bool _isOff;
+
+    /// <summary>True when nobody took the job, who had it left, or its time is up.</summary>
+    private bool _isOver;
+
     private long _until;
     private long _latest;
 
@@ -80,7 +83,7 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
 
     public bool IsPaidByBidder => false;
 
-    public override bool IsDecided => _isOff || (_isDelivering && IsDone);
+    public override bool IsDecided => _isOver || (_isDelivering && IsDone);
 
     private bool IsDone => rules.Wants.All(want => BroughtOf(want.Good) >= want.Amount);
 
@@ -103,8 +106,12 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
         if (!_isDelivering && host.Tick >= _until)
         {
             _isDelivering = true;
-            _isOff = _side == SideId.Neutral;
+            _isOver = _side == SideId.Neutral;
             _until = host.Tick + (rules.DeliverSeconds * TickRate.TicksPerSecond);
+        }
+        else if (host.Tick >= _until)
+        {
+            _isOver = true;
         }
     }
 
@@ -148,7 +155,7 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
         if (side == _side)
         {
             _side = SideId.Neutral;
-            _isOff = _isDelivering;
+            _isOver = _isDelivering;
             _until = _isDelivering ? _until : SimMath.Max(_until, host.Tick + (rules.LateSeconds * TickRate.TicksPerSecond));
             foreach ((SideId from, DefinitionId good, int count) in _brought)
             {
@@ -191,7 +198,7 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
         walker.Walk(ref _side);
         walker.Walk(ref _price);
         walker.Walk(ref _isDelivering);
-        walker.Walk(ref _isOff);
+        walker.Walk(ref _isOver);
         walker.Walk(ref _until);
         walker.Walk(ref _latest);
         Match.WalkList<Credits>(walker, _prices, price =>

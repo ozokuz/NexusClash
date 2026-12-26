@@ -61,7 +61,7 @@ public sealed class ShippedGladesTests
                 match.StageWeather(WeatherPhase.Storm);
             }
 
-            Assert.True(TestMatches.RunUntil(match, () => TestPerils.Inside(match).Answers.Count > 0 || TestPerils.Inside(match).HasClockRun, 400f), $"\"{choice.Id}\" was never answered.");
+            Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Count > 0 || match.Glades[0].HasClockRun, 400f), $"\"{choice.Id}\" was never answered.");
             Assert.Contains(TestPerils.Inside(match).Answers, answer => answer.Choice == choice.Id);
             Check(match, () => TestPerils.Closed(id, fogOfWar: true), choice.Id);
         }

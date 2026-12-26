@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Events;
 /// </summary>
 /// <param name="Place">Where it walks to: a spot may move.</param>
 /// <param name="IsThere">True while it stands at the spot.</param>
-internal readonly record struct EventPost(EntityId Unit, SideId Side, int Spot, Vector3 Place, bool IsThere)
+internal readonly record struct EventPost(EntityId Unit, SideId Side, int Spot, Vector3 Place, bool IsThere) : IEventErrand
 {
     public static EventPost Walk(IStateWalker walker, EventPost post)
     {

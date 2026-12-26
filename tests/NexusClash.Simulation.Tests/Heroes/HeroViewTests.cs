@@ -225,11 +225,7 @@ public sealed class HeroViewTests
     public void HeroesAreThreeQuartersOfACellWideAndOtherUnitsOfASideAtMostHalf()
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        HashSet<DefinitionId> creatures =
-        [
-            .. shipped.Modes.SelectMany(mode => mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Units),
-            .. shipped.Modes.SelectMany(mode => mode.Events?.Catalogue ?? []).SelectMany(each => each.Contest.Walkers),
-        ];
+        HashSet<DefinitionId> creatures = [.. shipped.Modes.SelectMany(mode => mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Units)];
         foreach (UnitRecord unit in shipped.Units.Where(unit => !creatures.Contains(unit.Id)))
         {
             Assert.True(TestHeroes.IsHeroBody(shipped, unit) ? unit.Radius == 0.375f : unit.Radius <= 0.25f, $"{unit.Id} is {unit.Radius * 2f} m wide.");

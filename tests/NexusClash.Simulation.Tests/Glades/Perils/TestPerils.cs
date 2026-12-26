@@ -54,9 +54,9 @@ internal static class TestPerils
     public static GladeContentView Inside(Match match) => TestGlades.Seen(match).Content!;
 
     public static void WaitForAnswer(Match match, string choice, float seconds) =>
-        Assert.True(TestMatches.RunUntil(match, () => Inside(match).Answers.Any(answer => answer.Choice.Value == choice), seconds), $"Nobody ever answered \"{choice}\".");
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Exists(answer => answer.Choice.Value == choice), seconds), $"Nobody ever answered \"{choice}\".");
 
-    public static void WaitForClock(Match match) => Assert.True(TestMatches.RunUntil(match, () => Inside(match).HasClockRun, 400f), "The clock never ran out.");
+    public static void WaitForClock(Match match) => Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].HasClockRun, 400f), "The clock never ran out.");
 
     public static UnitState TheOnly(Match match, string unit) => match.Units.Single(each => each.Definition.Value == unit);
 
