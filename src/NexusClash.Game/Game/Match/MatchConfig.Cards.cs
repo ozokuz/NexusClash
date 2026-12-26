@@ -23,9 +23,6 @@ public sealed partial class MatchConfig
     /// <summary>The shock's name for the player, or its id when this build doesn't have it.</summary>
     public static string GetShockDisplayName(DefinitionId id) => FindShock(id)?.DisplayName ?? id.Value;
 
-    /// <summary>What a building is covered with against shocks in this match's Match mode; null in one without them.</summary>
-    public CardDefinition? PlayedCover => AvailableModes.FirstOrDefault(mode => mode.Id == PlayedMode.Value)?.Economy?.Shocks?.Cover;
-
     /// <summary>The card's name for the player, or its id when this build doesn't have it.</summary>
     public static string GetCardDisplayName(DefinitionId id) => FindCard(id)?.DisplayName ?? id.Value;
 }

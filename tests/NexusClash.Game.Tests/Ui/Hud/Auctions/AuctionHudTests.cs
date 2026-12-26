@@ -1,7 +1,9 @@
+using System;
 using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Cards.Effects;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -27,8 +29,9 @@ namespace NexusClash.Tests.Ui.Hud.Auctions;
 [RequireGodotRuntime]
 public sealed class AuctionHudTests
 {
-    private const int MostSeconds = 400;
+    private const int MostSeconds = 60;
 
+    private IDisposable? _early;
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
@@ -38,6 +41,7 @@ public sealed class AuctionHudTests
     [BeforeTest]
     public void SetUp()
     {
+        _early = EarlyEvents.Install();
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }, new DefinitionId("short_economy")));
         _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);
         _host = created;
@@ -55,6 +59,7 @@ public sealed class AuctionHudTests
         }
 
         _host = null;
+        _early?.Dispose();
         TestSceneRoutes.Reset();
     }
 
@@ -135,7 +140,7 @@ public sealed class AuctionHudTests
         {
             AssertThat(_match.LastView!.TryGetBuilding(ids[i], out BuildingView building)).IsTrue();
             bar.Refresh(building, _match);
-            return bar.StatusText.Contains("Cold Crucible", System.StringComparison.Ordinal);
+            return bar.StatusText.Contains("Cold Crucible", StringComparison.Ordinal);
         })];
         AssertThat(shown).ContainsExactly(BuildingIds.MetalFactory);
     }
@@ -167,7 +172,7 @@ public sealed class AuctionHudTests
         AssertThat(bar.MoveButton.Visible).IsFalse();
         AssertThat(building.GlobalPosition).IsEqual(before);
 
-        _match.RunTicks(21 * TickRate.TicksPerSecond);
+        _match.RunTicks((MatchConfig.FindCard(new DefinitionId("folding_walls"))!.Effects.OfType<FoldBuildingsDefinition>().Single().Seconds + 1) * TickRate.TicksPerSecond);
         AssertThat(building.GlobalPosition.DistanceTo(to)).IsLess(0.1f);
         AssertThat(building.BiggerVisuals).IsNull();
         Select(building);
@@ -241,7 +246,7 @@ public sealed class AuctionHudTests
             }
         }
 
-        throw new System.InvalidOperationException("No free place to move to");
+        throw new InvalidOperationException("No free place to move to");
     }
 
     private void Refresh() => _nav.Hud!.Deals.Refresh();
