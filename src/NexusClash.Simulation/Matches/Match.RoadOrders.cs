@@ -14,8 +14,8 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The Orders about roads. A road is drawn along cells, and its Goods are paid at once from wherever the Side has them: Depots first. Those
-/// that can't take it are left out. Workers then lay it cell by cell, or it lies there at once for a Faction that does it so. Tearing up is
+/// The Orders about roads. A road is drawn along cells, and its Goods are paid at once by the nearest HQs and Depots (Match.RoadPayments.cs).
+/// Cells that can't take it are left out. Workers then lay it cell by cell, or it lies there at once for a Faction that does it so. Tearing up is
 /// Workers' work for every Faction, as anyone's road may go, and gives nothing back; a cell that was paid and never laid does.
 /// </summary>
 public sealed partial class Match
@@ -74,13 +74,6 @@ public sealed partial class Match
         return ground.Draft(kind, cells);
     }
 
-    /// <summary>What <paramref name="side"/> has to pay for <paramref name="draft"/>: a price for the road, by its number from 1, and what it and its crossings cost together; 0 when it can pay none of them.</summary>
-    private (int Paid, GoodAmounts Cost) PriceRoad(SideId side, RoadKind kind, IReadOnlyList<DraftCell> draft)
-    {
-        ArgumentNullException.ThrowIfNull(draft);
-        return RoadPrices.Choose(_roads!.Rules, FactionOf(side), kind, draft, cell => RoadOrPlanAt(side, cell), cost => Goods.CanAfford(side, GoodsContext.SideWide, cost));
-    }
-
     /// <summary>The roads as <paramref name="side"/> knows them: what an Order costs and does must not tell it more.</summary>
     private ReadOnlySpan<byte> KnownRoads(SideId side) => Fog.Enabled ? _roads!.SeenBy(Fog.TeamOf(side).Team.Index) : _roads!.Codes;
 
@@ -116,15 +109,15 @@ public sealed partial class Match
             return OrderRejection.RailShutsIn;
         }
 
-        (int paid, GoodAmounts cost) = PriceRoad(side, kind, laid);
-        if (paid == 0 || !Goods.TryCharge(side, GoodsContext.SideWide, cost))
+        // A road over Rail-bed that lies there or is planned only adds the crossing to it.
+        List<int> bought = [.. laid.Where(cell => RoadOrPlanAt(side, cell.Cell).Kind != cell.Becomes.Kind).Select(cell => cell.Cell)];
+        bool atOnce = LaysAtOnce(side);
+        if (!TryPayRoad(side, kind, laid, bought.Count, atOnce, out int payment, out int crossingPayment, out OrderRejection unpaid))
         {
-            return OrderRejection.NotAffordable;
+            return unpaid;
         }
 
-        // A road over Rail-bed that is planned only adds the crossing to it.
-        CancelPlans(side, [.. laid.Where(cell => RoadOrPlanAt(side, cell.Cell).Kind != cell.Becomes.Kind).Select(cell => cell.Cell)]);
-        bool atOnce = LaysAtOnce(side);
+        CancelPlans(side, bought);
         foreach (DraftCell cell in laid)
         {
             // What the fog hides may stand there: then that cell isn't laid, and its price is lost with the news.
@@ -134,9 +127,8 @@ public sealed partial class Match
             }
             else if (!atOnce)
             {
-                bool isKept = roads.PlansOf(side).TryGetValue(cell.Cell, out RoadPlan kept);
-                int paidFor = isKept ? kept.Paid : RoadOrPlanAt(side, cell.Cell).Kind == cell.Becomes.Kind ? 0 : paid;
-                roads.SetPlan(side, cell.Cell, new RoadPlan(cell.Becomes, paidFor, cell.Becomes.IsCrossing, 0f));
+                int paidBy = bought.Contains(cell.Cell) ? payment : roads.PlansOf(side).GetValueOrDefault(cell.Cell).Payment;
+                roads.SetPlan(side, cell.Cell, new RoadPlan(cell.Becomes, paidBy, cell.Becomes.IsCrossing ? crossingPayment : 0, 0f));
             }
         }
 
@@ -165,46 +157,6 @@ public sealed partial class Match
 
     private List<int> LineOf(MatchOrder order) =>
         RoadGround.CellsBetween(BuildGrid, (order.Placement.GridX, order.Placement.GridZ), order.RoadEnd, order.RoadGoesAlongXFirst);
-
-    /// <summary>Takes back what <paramref name="side"/> has planned on <paramref name="cells"/> with what was paid for it, and says on how many that was. A price is for a lot of cells, so it comes back for as many whole lots as there are fewer planned now.</summary>
-    private int CancelPlans(SideId side, IReadOnlyList<int> cells)
-    {
-        RoadNetwork roads = _roads!;
-        if (cells.Count == 0)
-        {
-            return 0;
-        }
-
-        Dictionary<(RoadKind Kind, int Paid), int> planned = PaidPlansOf(side);
-        List<RoadPlan> cancelled = [];
-        foreach (int cell in cells)
-        {
-            if (roads.PlansOf(side).TryGetValue(cell, out RoadPlan plan))
-            {
-                cancelled.Add(plan);
-                roads.RemovePlan(side, cell);
-            }
-        }
-
-        Dictionary<(RoadKind Kind, int Paid), int> left = PaidPlansOf(side);
-        foreach (((RoadKind Kind, int Paid) price, int before) in planned.OrderBy(entry => entry.Key))
-        {
-            ValueList<RoadPriceRecord> prices = RoadPrices.Of(roads.Rules, FactionOf(side), price.Kind);
-            int after = left.GetValueOrDefault(price);
-            if (after < before && prices.Count > 0)
-            {
-                RoadPriceRecord paid = prices[price.Paid - 1];
-                Goods.Deposit(side, GoodsContext.At(roads.CenterOf(cells[0])), paid.Goods.Times(paid.LotsIn(before) - paid.LotsIn(after)));
-            }
-        }
-
-        Goods.Deposit(side, GoodsContext.At(roads.CenterOf(cells[0])), roads.Rules.Crossing.Back(cancelled.Count(plan => plan.PaidCrossing)));
-        return cancelled.Count;
-    }
-
-    /// <summary>On how many cells <paramref name="side"/> has something planned for each kind and price it paid.</summary>
-    private Dictionary<(RoadKind Kind, int Paid), int> PaidPlansOf(SideId side) =>
-        _roads!.PlansOf(side).Values.Where(plan => plan.Paid > 0).CountBy(plan => (plan.Becomes.Kind, plan.Paid)).ToDictionary();
 
     /// <summary>Sends those of <paramref name="units"/> that can build to what is planned near <paramref name="near"/>; false when there is nothing.</summary>
     private bool SendToRoads(SideId side, List<UnitState> units, int near)
@@ -283,7 +235,7 @@ public sealed partial class Match
             return;
         }
 
-        roads.RemovePlan(unit.Side, job.Cell);
+        roads.FinishPlan(unit.Side, job.Cell, plan);
         roads.Set(job.Cell, plan.Becomes);
         GoOnWithRoads(unit, job.Cell);
     }
@@ -297,7 +249,7 @@ public sealed partial class Match
         RoadCell now = _roads!.At(cell);
         return plan.IsTearUp ? now.Kind != RoadKind.None
             : IsRoadGroundFree(cell) && now != plan.Becomes && !now.IsCrossing
-            && (plan.Paid > 0 || now.Kind == plan.Becomes.Kind) // A crossing alone was paid for: the Rail-bed under it is gone.
+            && (plan.Payment > 0 || now.Kind == plan.Becomes.Kind) // A crossing alone was paid for: the Rail-bed under it is gone.
             && (now.Kind != RoadKind.RailBed || plan.Becomes.IsCrossing)
             && (now.Kind is RoadKind.None or RoadKind.RailBed || plan.Becomes.IsCrossing || (plan.Becomes.Kind != RoadKind.RailBed && plan.Becomes.Kind > now.Kind));
     }

@@ -478,6 +478,9 @@ public enum OrderRejection : ushort
     /// <summary>A building can't be placed on Rail-bed.</summary>
     OnRailBed = 427,
 
+    /// <summary>The HQs and Depots a Worker can walk from to the road can't pay it, but the others of the Side could.</summary>
+    NoDepotForRoad = 428,
+
     // Carts and lines.
 
     /// <summary>A line begins and ends at two different Depots.</summary>
