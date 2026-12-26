@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 131;
+    public const int Current = 132;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -129,5 +129,6 @@ public static class SimulationVersion
         "129: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
         "130: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew; a bad mood no longer sends Robots to charge early (#187)",
         "131: guests share a building's fate when it loses its places, a Tier waits for guests to leave, a building stays manned while its only Worker eats, places paid for with Goods are one deal, a Storm that couldn't harm anybody opens no Tier, a Side without Workers gets one newcomer without a meal in store, beds of rivals don't count, buildings give shade, who walks out is drawn, and a Hero's repair outlasts a Walkout (#131)",
+        "132: a Walkout leaves one Worker at work and a habit goes with those who leave, the badly hurt run inside in a Storm without a bell, rain harms Robots less, a broken building gets the Goods it mends with, the fire of a struck tree goes over to those beside it, and an HQ of Long Combined has more room and haulers, Bills of a Town and a Capital are smaller, bricks need less slag, and the Mineral Planet has more ice and a quicker stone saw (#187)",
     ];
 }
