@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
@@ -127,6 +128,7 @@ public static class PlacementPreview
         }
 
         bool isCamp = rules.Camp?.Building == building;
+        var rebuilt = definitions.GetBuilding(building).Ruin as Rebuilt;
         foreach (GladeView glade in glades.All)
         {
             if (!FootprintsOverlap(center, halfX, halfZ, glade.Position, glade.Size))
@@ -137,14 +139,18 @@ public static class PlacementPreview
             NavFootprint? centre = glade.Content is { HasCentre: true } content && rules.Get(content.Id) is { WidthCells: > 0, DepthCells: > 0 } inside
                 ? GladeSites.CentreOf(grid, glade.Position, inside.WidthCells, inside.DepthCells)
                 : null;
-            if (GladeSites.Check(glade.Screen(), isCamp, glade.IsOpen && glade.Content?.IsOver != true, glade.Camps.Any(camp => camp.Side == side), centre, center, halfX, halfZ) is PlacementRejection answer)
+            if (GladeSites.Check(glade.Screen(), isCamp, glade.IsOpen && glade.Content?.IsOver != true, glade.Camps.Any(camp => camp.Side == side), centre, center, halfX, halfZ,
+                rebuilt == null ? null : CanWakeIn(view, definitions, glade, rebuilt)) is PlacementRejection answer)
             {
                 return answer;
             }
         }
 
-        return isCamp ? PlacementRejection.NeedsOpenGlade : PlacementRejection.None;
+        return isCamp ? PlacementRejection.NeedsOpenGlade : rebuilt != null ? PlacementRejection.NeedsEmptiedGlade : PlacementRejection.None;
     }
+
+    private static bool CanWakeIn(MatchView view, MatchDefinitions definitions, GladeView glade, Rebuilt rebuilt) => glade.IsOpen && glade.Danger == rebuilt.Danger && glade.Content is { IsOver: true }
+        && !view.Buildings.Any(building => definitions.GetBuilding(building.Definition).Ruin is Rebuilt && FootprintsOverlap(building.Position, 0f, 0f, glade.Position, glade.Size));
 
     /// <summary>
     /// True when a footprint of half-extents <paramref name="halfX"/> by <paramref name="halfZ"/> at

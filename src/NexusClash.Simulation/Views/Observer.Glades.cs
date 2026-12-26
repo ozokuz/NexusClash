@@ -18,6 +18,10 @@ public static partial class Observer
             [.. match.GladeGuests.Where(guest => SeesGuest(match, guest, side)).Select(guest => new GladeGuestView(guest.Side, guest.Guest))],
             [.. match.GladeGrudges.Where(grudge => grudge.Side == side).Select(grudge => grudge.People)])
         {
+            Way = side is SideId learner && match.GladeWayOf(learner) is AddGladeWay way ? new GladeWayView(match.TechnologyBehind(learner, way), way.TimePercent, way.Choices, way.RewardPercent, way.IsFree, way.Wakes) : null,
+            HearsAll = side is SideId ear && match.HearsAllOfGlades(ear),
+            Guardians = match.Guardians.Count == 0 ? [] : [.. match.Guardians.Where(guardian => (side is not SideId keeper || match.AreAllies(keeper, guardian.Side)) && match.TryGetUnit(guardian.Unit, out _)).Select(guardian =>
+                new GuardianView(guardian.Unit, match.GetUnit(guardian.Unit).Definition, guardian.Side, guardian.Post, guardian.Meal, guardian.Power, match.SecondsToTurning(guardian)))],
             Burdens = match.Burdens.Count == 0 ? [] : [.. match.Burdens.Where(burden => side is not SideId asker || match.KnowsOfBurden(asker, burden)).Select(burden => new GladeBurdenView(
                 burden.Id, burden.Kind, burden.Glade, burden.Side, burden.IsHeld ? burden.Carrier : EntityId.None, burden.Position, burden.IsThere ? burden.To : EntityId.None,
                 burden.HatchesAt > 0 ? SecondsUntil(match, burden.HatchesAt) : null)
@@ -74,10 +78,13 @@ public static partial class Observer
     private static GladeContentView ContentViewOf(Match match, GladeState glade, SideId? side, bool isOpen)
     {
         GladeRecord content = match.ContentOf(glade);
-        ValueList<GladeChoiceView> choices = [.. content.Choices.Select(choice => new GladeChoiceView(
-            choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone))];
+        ValueList<GladeChoiceView> choices = [.. content.Choices.Where(choice => side is not SideId reader || match.IsKnownTo(reader, choice)).Select(choice => new GladeChoiceView(
+            choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
+        {
+            BlockedByWay = isOpen && choice.IsPeaceful && side is SideId learner ? match.CheckChoiceByWay(glade, choice, learner) : OrderRejection.InvalidOrder,
+        })];
         GladeContentView view = isOpen
-            ? new GladeContentView(content.Id, choices, [.. glade.Answers], match.ClockEndOf(glade) is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver) { Unrest = match.UnrestIn(glade) }
+            ? new GladeContentView(content.Id, choices, [.. glade.Answers], match.ClockEndOf(glade) is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver) { Unrest = match.UnrestIn(glade), IsAsleep = glade.IsAsleep }
             : new GladeContentView(content.Id, choices, [], null, false, true, 1000, false);
         return content.PointsToPeril ? view with { PointsTo = match.NearestGlade(glade.Position, GladeDanger.Perilous)?.Id ?? EntityId.None } : view;
     }
@@ -89,7 +96,10 @@ public static partial class Observer
         match.FilledOf(glade, camp),
         match.CrewAt(camp),
         [.. match.CampNeedsOf(match.GetBuilding(camp.Building))],
-        match.TryGetBuilding(camp.Partner, out Buildings.BuildingState partner) ? partner.Side : null);
+        match.TryGetBuilding(camp.Partner, out Buildings.BuildingState partner) ? partner.Side : null)
+    {
+        IsByWay = camp.IsByWay,
+    };
 
     private static GladeCallView CallOf(Match match, GladeSurveyRecord rules, GladeState glade, SideId? side)
     {

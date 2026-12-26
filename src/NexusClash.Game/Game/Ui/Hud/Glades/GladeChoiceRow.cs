@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.Cards.Effects;
 using NexusClash.Glades;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Research;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
@@ -26,6 +28,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     [Export] private VBoxContainer _bars = null!;
     [Export] private UiButton _choose = null!;
     [Export] private UiButton _share = null!;
+    [Export] private UiButton _byWay = null!;
     [Export] private PackedScene _barScene = null!;
 
     private readonly List<GladeBar> _shownBars = [];
@@ -42,6 +45,9 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     public string NoteText => _note.Visible ? _note.Text : string.Empty;
     public UiButton ChooseButton => _choose;
     public UiButton ShareButton => _share;
+
+    /// <summary>Chooses it in the way the crews of the Side have learned.</summary>
+    public UiButton WayButton => _byWay;
     public IEnumerable<GladeBar> Bars => _shownBars.Where(bar => bar.Visible);
 
     /// <summary>Shows <paramref name="choice"/> of <paramref name="glade"/> for the player's Side; without buttons for a Spectator, and with what it gives only on the buttons where there is no room.</summary>
@@ -76,7 +82,8 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         note = isFree ? chosen : note;
         UiKit.SetActive(_note, note.Length > 0);
         UiKit.SetText(_note, note);
-        UiKit.SetActive(_choose, isFree && side != null && !definition.BeatsCreatures && (_isByForce ? sendFighters != null : (own != null && own.Value.Choice != choice.Id) || turn != null));
+        UiKit.SetActive(_choose, isFree && side != null && !definition.BeatsCreatures && (_isByForce ? sendFighters != null : (own is GladeCampView camp && (camp.Choice != choice.Id || camp.IsByWay)) || turn != null));
+        ShowWay(match.LastView?.Glades?.Way, definition, choice, isFree && own is GladeCampView mine && (mine.Choice != choice.Id || !mine.IsByWay));
         _choose.Text = _isByForce ? "Send" : "Choose";
         _partner = isFree && definition.CanShare && own is { Partner: null } ? camps.Where(camp => camp.Side != side && camp.Partner == null).Select(camp => (SideId?)camp.Side).FirstOrDefault() : null;
         UiKit.SetActive(_share, _partner != null);
@@ -86,6 +93,24 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         }
 
         ShowBars([.. camps.Where(camp => camp.Choice == choice.Id && !IsShownByPartner(camp, side))], [.. glade.Forces.Where(force => force.Choice == choice.Id)], side);
+    }
+
+    private void ShowWay(GladeWayView? way, GladeChoiceDefinition definition, GladeChoiceView choice, bool canChoose)
+    {
+        TechnologyDefinition? technology = way == null ? null : _match.Config.TechnologyOf(way.Technology);
+        bool isShown = canChoose && technology != null && definition is { Fighters: 0, BeatsCreatures: false };
+        UiKit.SetActive(_byWay, isShown);
+        if (isShown)
+        {
+            bool isPossible = choice.BlockedByWay == OrderRejection.None;
+            _byWay.Disabled = !isPossible;
+            _byWay.Text = technology!.Effects.OfType<AddGladeWayDefinition>().FirstOrDefault()?.ButtonText ?? technology.DisplayName;
+            UiKit.AddTooltip(_byWay, new TooltipContent
+            {
+                Title = technology.DisplayName,
+                Body = isPossible ? $"{GladeText.ByWay(definition, choice.Price, way!, _match.Config)}\n\n{technology.Describe()}" : GladeText.Blocked(choice.BlockedByWay, definition),
+            });
+        }
     }
 
     /// <summary>Two Camps that share a Choice fill one bar: the player's own shows it, or that of the first Side.</summary>
@@ -108,7 +133,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
             UiKit.SetActive(_shownBars[i], i < count);
             if (i < camps.Length)
             {
-                _shownBars[i].Show(camps[i], side, _match.Config);
+                _shownBars[i].Show(camps[i], side, _match.Config, camps[i].IsByWay && _match.LastView?.Glades?.Way is GladeWayView way ? _match.Config.TechnologyOf(way.Technology)?.DisplayName : null);
             }
             else if (i < count)
             {
@@ -118,16 +143,21 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     }
 
     /// <summary>Connected in glade_choice_row.tscn: the Camp works for it from now on, or the Survey party takes it.</summary>
-    public void OnChoosePressed()
+    public void OnChoosePressed() => Choose(byWay: false);
+
+    /// <summary>Connected in glade_choice_row.tscn: the same in the way the crew has learned.</summary>
+    public void OnWayPressed() => Choose(byWay: true);
+
+    private void Choose(bool byWay)
     {
-        if (_isByForce)
+        if (_isByForce && !byWay)
         {
             _sendFighters?.Invoke(_glade.Id, _choice);
         }
         else if (_match.ControlledSeat is SideId side)
         {
             EntityId at = _glade.Camps.Where(camp => camp.Side == side).Select(camp => camp.Building).FirstOrDefault(_glade.Id);
-            HudOrders.Give(this, _match, MatchOrder.ChooseInGlade(side, at, _choice));
+            HudOrders.Give(this, _match, MatchOrder.ChooseInGlade(side, at, _choice, byWay));
         }
     }
 

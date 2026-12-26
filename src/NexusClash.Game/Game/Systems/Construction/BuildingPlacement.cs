@@ -301,6 +301,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.InGlade => "A Glade is there: only a Camp stands in one",
         PlacementRejection.NeedsOpenGlade => "Only inside an open Glade with something left to choose",
+        PlacementRejection.NeedsEmptiedGlade => "Only inside an emptied Glade as dangerous as its description says, one in each",
         PlacementRejection.NeedsUsedUpDeposit => "Needs a used-up Deposit under all of it, where no pit has fallen in",
         PlacementRejection.NeedsHighGround => "Needs High ground",
         PlacementRejection.NeedsDriveSpot => "Nothing turns it here: put it beside Water or Gas, or at the top of a Cliff",

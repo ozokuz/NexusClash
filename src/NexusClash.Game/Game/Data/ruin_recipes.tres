@@ -37,6 +37,30 @@ Inputs = Dictionary[String, int]({"coal": 1})
 CycleSeconds = 60.0
 Modes = PackedStringArray("long_combined")
 
+[sub_resource type="Resource" id="ruin_well"]
+script = ExtResource("2")
+Factory = "ruin_well"
+OutputGood = "water"
+OutputAmount = 2
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ruin_garden"]
+script = ExtResource("2")
+Factory = "ruin_garden"
+OutputGood = "berries"
+OutputAmount = 2
+CycleSeconds = 15.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ruin_machine"]
+script = ExtResource("2")
+Factory = "ruin_machine"
+OutputGood = "instruments"
+OutputAmount = 1
+CycleSeconds = 90.0
+Modes = PackedStringArray("long_combined")
+
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("mould_steel"), SubResource("mould_clothes"), SubResource("mould_engines"), SubResource("road_lamp")])
+Recipes = Array[Resource]([SubResource("mould_steel"), SubResource("mould_clothes"), SubResource("mould_engines"), SubResource("road_lamp"), SubResource("ruin_well"), SubResource("ruin_garden"), SubResource("ruin_machine")])

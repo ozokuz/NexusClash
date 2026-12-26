@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/ruin_well.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/Glades/Ruins/RebuiltDefinition.cs" id="ruin"]
+
+[sub_resource type="Resource" id="ruin"]
+script = ExtResource("ruin")
+Danger = 1
+TakenPercent = 30
+
+[resource]
+script = ExtResource("1")
+Id = "ruin_well"
+DisplayName = "Old Well"
+Description = "In an emptied Quiet Glade. Gives Water all the time, without anybody. Whoever brings it down has it."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 10, "stone": 10})
+ConstructionSeconds = 20.0
+MaxHp = 250
+SightRange = 8.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 10
+IsAutomaticFactory = true
+Ruin = SubResource("ruin")
+Scene = ExtResource("scene")

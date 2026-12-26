@@ -14,13 +14,14 @@ Kind = 38
 script = ExtResource("3")
 TimePercent = 200
 Choices = 2
+ButtonText = "Carefully"
 
 [resource]
 script = ExtResource("1")
 Id = "careful_hands"
 ForkPartner = "crowbars"
 DisplayName = "Careful Hands"
-Description = "Crews can deal with a Glade slowly: twice the time, but it stays asleep, its clock doesn't start, and you may take two of its Choices."
+Description = "Crews can deal with a Glade slowly, in {Effects.0.TimePercent}% of the time. A Glade you open stays asleep and its clock stands while nobody is loud there, and you may take {Effects.0.Choices} of its Choices. A crew that leaves halfway starts over."
 Icon = ExtResource("2")
 Branch = 3
 Tier = 1

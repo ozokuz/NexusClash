@@ -30,4 +30,7 @@ public enum BuildGroup
 
     /// <summary>What keeps a Storm off, catches it or changes it.</summary>
     Weather,
+
+    /// <summary>What stands only in Glades.</summary>
+    Glades,
 }

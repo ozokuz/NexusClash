@@ -156,6 +156,7 @@ public sealed partial class Match
             }
             else if (isAt == true && TryLift(unit, burden))
             {
+                NoteTakenFromGlade(unit);
                 EntityId goal = IsStealing(unit, burden) ? HomeOf(unit.Side, unit.Position)?.Id ?? EntityId.None : burden.To;
                 SetBurden(burden with { IsHeld = true, Side = unit.Side, Position = unit.Position, To = goal, IsThere = false, LiftAt = 0 });
             }

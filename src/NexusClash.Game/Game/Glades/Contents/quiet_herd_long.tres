@@ -36,6 +36,7 @@ AtHome = [SubResource("lead_effect_0_home_0")]
 [sub_resource type="Resource" id="lead"]
 script = ExtResource("choice")
 Id = "lead"
+TalksTo = "creatures"
 DisplayName = "Lead them home"
 Description = "{Effects.0.Count} Mosshorns walk to your HQ, very slowly. Each one that arrives pulls a Cart of yours: {Effects.0.AtHome.0.LoadPerMille:change} more on it, and no Worker for it any more."
 Crew = 1

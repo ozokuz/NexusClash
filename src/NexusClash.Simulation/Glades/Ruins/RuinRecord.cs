@@ -3,7 +3,7 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Glades.Ruins;
 
-/// <summary>What makes a building a Ruin: it was in a Glade, so nobody builds one, and where it stands it changes a rule. Each kind is a record of its own; what it does is in Match.Ruins.cs and the files beside it.</summary>
+/// <summary>What makes a building a Ruin: it was in a Glade, so nobody builds one but on an emptied one (<see cref="Rebuilt"/>), and where it stands it changes a rule. Each kind is a record of its own; what it does is in Match.Ruins.cs and the files beside it.</summary>
 public abstract record RuinRecord
 {
     internal abstract bool IsSane { get; }
@@ -45,4 +45,12 @@ public sealed record ShareGoods(int Cells, int EverySeconds, int GonePerMille) :
 public sealed record LightWay(int Cells, int PacePerMille) : RuinRecord
 {
     internal override bool IsSane => Cells >= 1 && PacePerMille >= 1000;
+}
+
+/// <summary>
+/// It is built on an emptied Glade as dangerous as <paramref name="Danger"/>, over what stood in the middle, and works for whoever has it: a rival that brings it down takes it as it stands, with <paramref name="TakenPercent"/> % of its HP.
+/// </summary>
+public sealed record Rebuilt(GladeDanger Danger, int TakenPercent) : RuinRecord
+{
+    internal override bool IsSane => Enum.IsDefined(Danger) && TakenPercent is >= 1 and <= 100;
 }

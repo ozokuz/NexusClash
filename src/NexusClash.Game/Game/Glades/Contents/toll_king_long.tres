@@ -82,6 +82,7 @@ Parts = [SubResource("recognise_effect_1_part_0")]
 [sub_resource type="Resource" id="recognise"]
 script = ExtResource("choice")
 Id = "recognise"
+TalksTo = "creatures"
 DisplayName = "Recognise him"
 Description = "He guards this place against everybody but your Team. After each Storm he asks for {Effects.1.Parts.0.Amount} of whatever you have most of, and if you don't have it, that was all."
 Crew = 1
@@ -160,6 +161,7 @@ Parts = [SubResource("toll_effect_1_part_0")]
 [sub_resource type="Resource" id="toll"]
 script = ExtResource("choice")
 Id = "toll"
+TalksTo = "creatures"
 DisplayName = "Pay the toll"
 Description = "He opens {Effects.0.Count} Crystal Deposits with {Effects.0.Yield} each. After each Storm he takes {Effects.1.Parts.0.Amount} of whatever you have most of, and if you don't have it, he declares war."
 Crew = 1

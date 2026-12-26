@@ -24,6 +24,28 @@ public static partial class MatchViewCodec
             writer.Write(guest.Guest);
         });
         WriteAll(writer, glades.Grudges, writer.Write);
+        writer.Write(glades.Way != null);
+        if (glades.Way is GladeWayView learned)
+        {
+            writer.Write(learned.Technology);
+            writer.Write(learned.TimePercent);
+            writer.Write(learned.Choices);
+            writer.Write(learned.RewardPercent);
+            writer.Write(learned.IsFree);
+            writer.Write(learned.Wakes);
+        }
+
+        writer.Write(glades.HearsAll);
+        WriteAll(writer, glades.Guardians, guardian =>
+        {
+            writer.Write(guardian.Unit);
+            writer.Write(guardian.Definition);
+            writer.Write(guardian.Side);
+            writer.Write(guardian.Post);
+            WriteAmounts(writer, guardian.Meal is GoodAmount meal ? [meal] : []);
+            writer.Write(guardian.Power);
+            writer.Write(guardian.SecondsLeft ?? -1f);
+        });
         WriteAll(writer, glades.Burdens, burden =>
         {
             writer.Write(burden.Id);
@@ -73,6 +95,10 @@ public static partial class MatchViewCodec
     private static GladesView? ReadGlades(PacketReader reader) => reader.ReadBool()
         ? new GladesView(ReadAll(reader, () => ReadGlade(reader)), ReadAll(reader, () => new GladeGuestView(reader.ReadSide(), reader.ReadDefinitionId())), ReadAll(reader, reader.ReadDefinitionId))
         {
+            Way = reader.ReadBool() ? new GladeWayView(reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool(), reader.ReadBool()) : null,
+            HearsAll = reader.ReadBool(),
+            Guardians = ReadAll(reader, () => new GuardianView(
+                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadEntityId(), ReadAmounts(reader) is { Count: > 0 } meal ? meal[0] : null, reader.ReadInt32(), Known(reader.ReadSingle()))),
             Burdens = ReadAll(reader, () => new GladeBurdenView(
                 reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadEntityId(), reader.ReadSide(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEntityId(), Known(reader.ReadSingle()))
             {
@@ -109,12 +135,14 @@ public static partial class MatchViewCodec
                 writer.Write(choice.Id);
                 WriteAmounts(writer, choice.Price);
                 writer.Write((int)choice.Blocked);
+                writer.Write((int)choice.BlockedByWay);
             });
             WriteAll(writer, content.Answers, answer =>
             {
                 writer.Write(answer.Choice);
                 writer.Write(answer.Side);
                 writer.Write(answer.Partner);
+                writer.Write(answer.IsByWay);
             });
             writer.Write(content.PointsTo);
             writer.Write(content.SecondsLeft ?? -1f);
@@ -123,6 +151,7 @@ public static partial class MatchViewCodec
             writer.Write(content.KeepsPerMille);
             writer.Write(content.IsOver);
             writer.Write(content.Unrest ?? -1);
+            writer.Write(content.IsAsleep);
         }
 
         WriteAll(writer, glade.Gone, writer.Write);
@@ -145,6 +174,7 @@ public static partial class MatchViewCodec
             writer.Write(camp.Crew);
             WriteAmounts(writer, camp.Needs);
             writer.Write(camp.Partner);
+            writer.Write(camp.IsByWay);
         });
         writer.Write(glade.ShutSeconds);
         WriteAll(writer, glade.Forces, force =>
@@ -198,7 +228,7 @@ public static partial class MatchViewCodec
             Gate = reader.ReadEnum<GladeGate>(),
             Lanes = ReadAll(reader, () => new GladeLaneView(reader.ReadSide(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadInt32(), reader.ReadBool())),
             Camps = ReadAll(reader, () => new GladeCampView(
-                reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide())),
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide()) { IsByWay = reader.ReadBool() }),
             ShutSeconds = reader.ReadSingle(),
             Forces = ReadAll(reader, () => new GladeForceView(reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32())),
             Call = reader.ReadBool()
@@ -211,10 +241,10 @@ public static partial class MatchViewCodec
     private static GladeContentView ReadGladeContent(PacketReader reader)
     {
         DefinitionId id = reader.ReadDefinitionId();
-        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()));
-        ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide()));
+        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()) { BlockedByWay = (OrderRejection)reader.ReadInt32() });
+        ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide(), reader.ReadBool()));
         EntityId pointsTo = reader.ReadEntityId();
-        return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo, Unrest = KnownCount(reader.ReadInt32()) };
+        return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo, Unrest = KnownCount(reader.ReadInt32()), IsAsleep = reader.ReadBool() };
     }
 
     private static int? KnownCount(int count) => count < 0 ? null : count;

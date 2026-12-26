@@ -27,6 +27,7 @@ public sealed partial class Match
         if (Mode.Hurt is HurtRecord rules && unit is { IsAlive: true, Hurt: null, Hero: null, Neutral: null } && unit.Side != SideId.Neutral && rules.Causes.Contains(cause))
         {
             unit.Hurt = new HurtState(cause, rules.RestSeconds);
+            NoteHarmInGlade(unit);
         }
     }
 

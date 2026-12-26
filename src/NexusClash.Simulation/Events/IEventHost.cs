@@ -115,7 +115,7 @@ internal partial interface IEventHost
     void TellOfGlades(ContestResult result, SideId side, int count, bool waitsForCalm);
 
     /// <summary>What stands in the middle of the Glade of <paramref name="result"/> becomes a <paramref name="building"/> of <paramref name="side"/>.</summary>
-    void SettleInGlade(ContestResult result, SideId side, DefinitionId building);
+    void SettleInGlade(ContestResult result, SideId side, DefinitionId building, int healthPercent);
 
     /// <summary><paramref name="guest"/> lives on the steps of <paramref name="side"/>'s HQ and lowers its mood until it finishes a home.</summary>
     void LeaveGuest(SideId side, DefinitionId guest, int moodSteps);

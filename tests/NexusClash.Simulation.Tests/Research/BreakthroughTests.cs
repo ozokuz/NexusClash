@@ -52,7 +52,7 @@ public sealed class BreakthroughTests
         Assert.Equal(50, NoteOf(match, First).Price);
     }
 
-    /// <summary>Coal lies only in the Forest World and Gas only on the Mineral Planet. Where neither deed can be done, nobody is told of one.</summary>
+    /// <summary>Coal lies only in the Forest World and Gas only on the Mineral Planet, and this match has no Glades. Where neither deed can be done, nobody is told of one.</summary>
     [Theory]
     [InlineData("forest_world", 0)]
     [InlineData("mineral_planet", 1)]
@@ -60,7 +60,7 @@ public sealed class BreakthroughTests
     {
         DeedRecord coal = new(DeedKind.EmptyDeposit) { Goods = [new("coal")] };
         Match match = TestColonies.BeginWith(
-            whole => With(whole, [Technology(First, Granary) with { Breakthrough = [coal, _loseTwo] }, Technology(Second, Shelter) with { Breakthrough = [new(DeedKind.OpenGlade)] }]),
+            whole => With(whole.With(modes: [.. whole.Modes.Select(mode => mode with { Glades = null })]), [Technology(First, Granary) with { Breakthrough = [coal, _loseTwo] }, Technology(Second, Shelter) with { Breakthrough = [new(DeedKind.OpenGlade)] }]),
             world: new DefinitionId(world));
 
         Assert.Equal((counts, (int?)null), (NoteOf(match, First).Deed, NoteOf(match, Second).Deed));

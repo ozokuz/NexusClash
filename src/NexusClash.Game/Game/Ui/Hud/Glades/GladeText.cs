@@ -50,8 +50,9 @@ public static class GladeText
         ArgumentNullException.ThrowIfNull(glade);
         return CallClock(glade) is { Length: > 0 } call ? call
             : glade.ShutSeconds > 0f ? $"nobody gets through for {ShockText.Clock(glade.ShutSeconds)}"
+            : glade.Content?.SecondsLeft is float left ? $"{ShockText.Clock(left)} left"
             : glade.Content is { IsOver: true } ? "over"
-            : glade.Content?.SecondsLeft is float left ? $"{ShockText.Clock(left)} left" : string.Empty;
+            : glade.Content is { IsAsleep: true } ? "asleep" : string.Empty;
     }
 
     private static string CallClock(GladeView glade) => glade.Call switch
@@ -84,6 +85,17 @@ public static class GladeText
         return parts.Count > 0 ? string.Join(", ", parts) : "free";
     }
 
+    /// <summary>What a crew takes for <paramref name="choice"/> in the way it has learned, and what that is worth.</summary>
+    public static string ByWay(GladeChoiceDefinition choice, ValueList<GoodAmount> price, GladeWayView way, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(way);
+        ArgumentNullException.ThrowIfNull(config);
+        string takes = Takes(choice, way.IsFree ? [] : price, hasCrew: true, config);
+        takes = choice.HoldsToClock ? takes : takes.Replace($"for {choice.Seconds} s", $"for {Math.Max(1, choice.Seconds * way.TimePercent / 100)} s", StringComparison.Ordinal);
+        return $"{takes}, for {(way.RewardPercent < 100 ? $"{way.RewardPercent} % of" : string.Empty)} this: {choice.Describe()}".Replace(", for  this", ", for this", StringComparison.Ordinal);
+    }
+
     /// <summary>What another Side offers with its half of a Choice.</summary>
     public static string Shared(DefinitionId choice, GladeView glade, MatchConfig config)
     {
@@ -102,15 +114,18 @@ public static class GladeText
         OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
         OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
         OrderRejection.NoPatentLeft => "No Patent is left",
+        OrderRejection.KeepsEnough => "You keep as many guardians as you can",
+        OrderRejection.CannotBreakIn => "Nobody gets that with a Crowbar",
         OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };
 
     /// <summary>"Your Camp: 40 %, 2 inside. Needs 3 Bread more".</summary>
-    public static string Of(GladeCampView camp, SideId? reader, MatchConfig config)
+    /// <param name="way">The technology whose way its crew works in; null for the plain one.</param>
+    public static string Of(GladeCampView camp, SideId? reader, MatchConfig config, string? way = null)
     {
         ArgumentNullException.ThrowIfNull(config);
-        string whose = camp.Side == reader ? "Your Camp" : $"{SideNames.Of(camp.Side)}'s Camp";
+        string whose = camp.Side == reader ? way == null ? "Your Camp" : $"Your Camp, {way}" : $"{SideNames.Of(camp.Side)}'s Camp";
         string partner = camp.Partner is SideId with ? $" with {(with == reader ? "you" : SideNames.Of(with))}" : string.Empty;
         string needs = camp.Side == reader && camp.Needs.Any(need => need.Amount > 0) ? $". Has to lie there: {config.Goods.Format([.. camp.Needs.Where(need => need.Amount > 0)])}" : string.Empty;
         return $"{whose}{partner}: {camp.FilledPerMille / 10} %, {camp.Crew} at work{needs}";
@@ -189,6 +204,9 @@ public static class GladeText
             ForbiddenNewsKind.RelicsTold => $"{who} know{(told.Side == reader ? string.Empty : "s")} from now on where every Relic is",
             ForbiddenNewsKind.GiantAwake => $"{who} woke the giant. In {told.Amount} seconds it walks straight ahead, through everything on the line on the Map",
             ForbiddenNewsKind.StormsCameBack => $"The Nail of {SideNames.Of(told.Side)} is out: every Storm it kept away came down there at once",
+            ForbiddenNewsKind.GladeWoke => "A Glade woke up: somebody was too loud in there",
+            ForbiddenNewsKind.GuardianHungry => $"{UnitName(told, config)} has nothing to live on at its post",
+            ForbiddenNewsKind.GuardianTurned => $"{UnitName(told, config)} went without for too long and turned on you",
             ForbiddenNewsKind.CoatMoved => $"The Empty Coat works in {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName} now",
             ForbiddenNewsKind.StormEnded => $"{who} used up a star, and the Storm is over",
             ForbiddenNewsKind.StarPassed => $"{who} had to buy the star from {other} for {told.Amount} Credits",
@@ -197,6 +215,8 @@ public static class GladeText
             _ => string.Empty,
         };
     }
+
+    private static string UnitName(ForbiddenNews told, MatchConfig config) => config.Units.Find(told.Thing ?? default)?.DisplayName ?? "Your guardian";
 
     private static string BurdenName(DefinitionId kind, MatchConfig config) => config.FindBurden(kind)?.DisplayName ?? kind.Value;
 }

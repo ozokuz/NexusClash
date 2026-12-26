@@ -5,6 +5,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Weather;
 
@@ -173,7 +174,7 @@ public sealed partial class Match
                 TickCamps(glade);
             }
 
-            if (!glade.IsOver)
+            if (!glade.IsOver || glade.IsRoused)
             {
                 // The clock of one that was woken runs before anybody opens it.
                 TickGladeClock(glade);
@@ -188,6 +189,7 @@ public sealed partial class Match
 
         TellGladeNews();
         TickQuietGlades();
+        TickGuardians();
     }
 
     /// <summary>Starts the clock of <paramref name="glade"/>, which only ever runs once: of one that was woken it runs already when somebody opens it.</summary>
@@ -230,14 +232,14 @@ public sealed partial class Match
 
         glade.ClockEndsAt = null;
         glade.HasClockRun = true;
-        if (AnswerHeldToClock(glade))
+        if (!glade.IsOver && AnswerHeldToClock(glade))
         {
             return;
         }
 
-        ApplyInGlade(glade, content.Clock.AtEnd, winner: null);
+        ApplyInGlade(glade, AtEndOf(glade).ToArray(), winner: null);
 
-        if (!content.Choices.Any(choice => CanStillChoose(glade, choice.Id)))
+        if (!glade.IsOver && !content.Choices.Any(choice => CanStillChoose(glade, choice.Id)))
         {
             EndGlade(glade);
         }
@@ -245,12 +247,13 @@ public sealed partial class Match
         DropGoneChoices(glade);
     }
 
-    /// <summary>True while nobody gave <paramref name="choice"/> in <paramref name="glade"/> and its clock left it.</summary>
-    internal bool CanStillChoose(GladeState glade, DefinitionId choice) =>
-        !glade.IsOver && IsLeftToChoose(glade, choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+    /// <summary>True while <paramref name="side"/>, or anybody when that is null, can give <paramref name="choice"/> in <paramref name="glade"/> after what was answered, and its clock left it.</summary>
+    internal bool CanStillChoose(GladeState glade, DefinitionId choice, SideId? side = null) =>
+        !glade.IsOver && IsLeftToChoose(glade, choice, side) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
 
     /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
-    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner)
+    /// <param name="way">In which other way than the plain one; null for that.</param>
+    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner, AddGladeWay? way = null)
     {
         List<ContestStanding> standings = [new(side, 1, 1)];
         if (partner is SideId other)
@@ -258,17 +261,28 @@ public sealed partial class Match
             standings.Add(new ContestStanding(other, 1, 1));
         }
 
-        glade.Answers.Add(new GladeAnswer(choice.Id, side, partner));
+        glade.Answers.Add(new GladeAnswer(choice.Id, side, partner, way != null));
         int perMille = glade.KeepsPerMille / standings.Count;
-        foreach (EventEffect effect in choice.Effects)
+        foreach (EventEffect effect in way is { RewardPercent: < 100 } ? choice.Effects.Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : choice.Effects)
         {
             effect.Apply(this, new ContestResult(standings) { Glade = glade, PerMille = perMille });
+        }
+
+        if (way is { Wakes: true })
+        {
+            Rouse(glade, way, side);
         }
 
         _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
         if ((GladeRules.Survey != null && glade.Answers.Count >= MostAnswersOf(glade)) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
         {
             EndGlade(glade);
+        }
+
+        GoodAmounts paid = way is { IsFree: true } ? [] : [.. PriceOf(choice)];
+        foreach (ContestStanding standing in standings)
+        {
+            NoteGladeAnswered(glade, choice, standing.Side, paid);
         }
     }
 
@@ -277,7 +291,7 @@ public sealed partial class Match
     private void EndGlade(GladeState glade)
     {
         glade.IsOver = true;
-        glade.ClockEndsAt = null;
+        glade.ClockEndsAt = glade.IsRoused ? glade.ClockEndsAt : null;
         glade.Forces.Clear();
         CloseCamps(glade);
         EndSurveyOf(glade);

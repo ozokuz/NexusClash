@@ -281,6 +281,11 @@ public sealed partial class Match
             }
 
             NoteHurt(attacker, unit.Side, toHp);
+            if (toHp > 0)
+            {
+                NoteHarmInGlade(unit);
+            }
+
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
             Carts.CartState? pulled = _fleet?.CartOf(target);

@@ -28,9 +28,7 @@ public sealed partial class Match
     internal GladeCamp? CampOf(GladeState glade, SideId side) => glade.Camps.Find(camp => _buildingsById.TryGetValue(camp.Building, out BuildingState? building) && building.IsAlive && building.Side == side);
 
     /// <summary>How full the bar of <paramref name="camp"/> is, in thousandths.</summary>
-    internal int FilledOf(GladeState glade, GladeCamp camp) => ContentOf(glade).Find(camp.Choice) is GladeChoiceRecord choice ? (int)((long)camp.Work * 1000 / WorkOf(choice)) : 0;
-
-    private static int WorkOf(GladeChoiceRecord choice) => SimMath.Max(1, choice.Seconds * TickRate.TicksPerSecond) * WorkPerTick;
+    internal int FilledOf(GladeState glade, GladeCamp camp) => ContentOf(glade).Find(camp.Choice) is GladeChoiceRecord choice ? (int)((long)camp.Work * 1000 / WorkOf(glade, camp, choice)) : 0;
 
     private void NoteCamp(BuildingState building)
     {
@@ -62,13 +60,14 @@ public sealed partial class Match
         }
 
         GladeCamp camp = glade.CampAt(order.Target)!;
-        rejection = !choice.IsPeaceful ? OrderRejection.InvalidOrder
+        bool byWay = order.Value == 1;
+        rejection = !choice.IsPeaceful || order.Value is < 0 or > 1 ? OrderRejection.InvalidOrder
             : !building!.IsOperational ? OrderRejection.NotOperational
-            : camp.Choice == choice.Id ? OrderRejection.AlreadySet
-            : CheckChoice(glade, choice, issuer);
+            : camp.Choice == choice.Id && camp.IsByWay == byWay ? OrderRejection.AlreadySet
+            : byWay ? CheckChoiceByWay(glade, choice, issuer) : CheckChoice(glade, choice, issuer);
         if (rejection == OrderRejection.None)
         {
-            ChooseAt(glade, camp, choice.Id);
+            ChooseAt(glade, camp, choice.Id, byWay);
         }
 
         return rejection;
@@ -76,16 +75,16 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="side"/> can't give the answer <paramref name="choice"/> in <paramref name="glade"/> whatever it brings; none when it can.</summary>
     internal OrderRejection CheckChoice(GladeState glade, GladeChoiceRecord choice, SideId side) =>
-        !CanStillChoose(glade, choice.Id) ? OrderRejection.ChoiceGone
+        !CanStillChoose(glade, choice.Id, side) ? OrderRejection.ChoiceGone
         : choice.TalksTo is DefinitionId people && _gladeGrudges.Exists(grudge => grudge.Side == side && grudge.People == people) ? OrderRejection.TheyWontTalk
         : choice.NeedsSecondLane && !HasSecondLane(glade) ? OrderRejection.NeedsSecondLane
         : choice.Effects.Select(effect => effect.Check(this, side)).FirstOrDefault(why => why != OrderRejection.None);
 
     /// <summary>Sets what <paramref name="camp"/> is for. A partner goes on alone, and what the new Choice doesn't need can be fetched again.</summary>
-    private void ChooseAt(GladeState glade, GladeCamp camp, DefinitionId? choice)
+    private void ChooseAt(GladeState glade, GladeCamp camp, DefinitionId? choice, bool byWay = false)
     {
         LeavePartner(glade, camp);
-        camp.Choose(choice);
+        camp.Choose(choice, byWay);
         BuildingState building = _buildingsById[camp.Building];
         FitTrays(building);
     }
@@ -111,13 +110,13 @@ public sealed partial class Match
             return [];
         }
 
-        return [.. PriceOf(choice).Select(price => price with { Amount = ShareOf(price.Amount, camp) - DueAt(ShareOf(price.Amount, camp), camp.Work, WorkOf(choice)) })];
+        return [.. PriceAt(camp, choice).Select(price => price with { Amount = ShareOf(price.Amount, camp) - DueAt(ShareOf(price.Amount, camp), camp.Work, WorkOf(glade, camp, choice)) })];
     }
 
     private static int ShareOf(int amount, GladeCamp camp) => camp.Partner.IsNone ? amount : (amount + 1) / 2;
 
     /// <summary>How much of <paramref name="amount"/> a bar at <paramref name="work"/> of <paramref name="total"/> has used up: always enough for what it is.</summary>
-    private static int DueAt(int amount, int work, int total) => (int)((((long)amount * work) + total - 1) / total);
+    private static int DueAt(int amount, int work, int total) => (int)((((long)amount * SimMath.Min(work, total)) + total - 1) / total);
 
     /// <summary>How many of those inside <paramref name="camp"/> work.</summary>
     internal int CrewAt(GladeCamp camp)
@@ -160,7 +159,15 @@ public sealed partial class Match
 
             int crew = CrewAt(camp) + (partner == null ? 0 : CrewAt(partner));
             int least = SimMath.Max(1, choice.Crew);
-            if (crew < least && choice.KeepsCrew && camp.Work > 0)
+            AddGladeWay? way = WayOf(camp);
+            if (crew < least && IsQuiet(way) && camp.Work > 0 && crew + AwayFrom(camp) >= least)
+            {
+                // It waits for those who are at their meal.
+                camp.LeftAt = _tick;
+                continue;
+            }
+
+            if (crew < least && (choice.KeepsCrew || IsQuiet(way)) && camp.Work > 0)
             {
                 Fill(camp, partner, 0);
                 SizeTraysOf(camp, partner);
@@ -191,8 +198,14 @@ public sealed partial class Match
                 continue;
             }
 
+            if (glade.IsAsleep && !IsQuiet(way))
+            {
+                WakeUp(glade);
+                return;
+            }
+
             GoOnFromOther(glade, camp, partner);
-            int total = WorkOf(choice);
+            int total = WorkOf(glade, camp, choice);
             int next = SimMath.Min(total, camp.Work + (WorkPerTick * SimMath.Min(crew, choice.KeepsCrew ? least : SimMath.Max(least, GladeRules!.Camp!.MostAtWork)) / least));
             Fill(camp, partner, TryPayUpTo(choice, camp, partner, next, total, out bool hasPaid) ? next : camp.Work);
             if (hasPaid)
@@ -201,9 +214,9 @@ public sealed partial class Match
                 SizeTraysOf(camp, partner);
             }
 
-            if (camp.Work >= total && !choice.HoldsToClock)
+            if (camp.Work >= total && IsAnsweredWhenFull(glade, choice))
             {
-                AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner == null ? null : _buildingsById[partner.Building].Side);
+                AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner == null ? null : _buildingsById[partner.Building].Side, way);
                 if (!glade.IsOver)
                 {
                     // It can be given again, for the same price.
@@ -254,7 +267,7 @@ public sealed partial class Match
         GladeCamp? left = null;
         foreach (GladeCamp other in glade.Camps)
         {
-            if (other != camp && other != partner && other.Choice == camp.Choice && other.LeftAt < _tick - 1 && other.Work > (left?.Work ?? camp.Work))
+            if (other != camp && other != partner && other.Choice == camp.Choice && other.IsByWay == camp.IsByWay && !IsQuiet(WayOf(camp)) && other.LeftAt < _tick - 1 && other.Work > (left?.Work ?? camp.Work))
             {
                 left = other;
             }
@@ -289,7 +302,7 @@ public sealed partial class Match
     private bool TryPayUpTo(GladeChoiceRecord choice, GladeCamp camp, GladeCamp? partner, int next, int total, out bool hasPaid)
     {
         hasPaid = false;
-        ValueList<GoodAmount> price = PriceOf(choice);
+        ValueList<GoodAmount> price = PriceAt(camp, choice);
         GoodAmounts due = [.. price.Select(each => each with { Amount = DueAt(ShareOf(each.Amount, camp), next, total) - DueAt(ShareOf(each.Amount, camp), camp.Work, total) }).Where(each => each.Amount > 0)];
         if (due.Count == 0)
         {
@@ -339,7 +352,7 @@ public sealed partial class Match
     {
         foreach (GladeCamp camp in glade.Camps)
         {
-            if (camp.Choice is DefinitionId choice && !CanStillChoose(glade, choice))
+            if (camp.Choice is DefinitionId choice && !CanStillChoose(glade, choice, _buildingsById.TryGetValue(camp.Building, out BuildingState? building) ? building.Side : null))
             {
                 ChooseAt(glade, camp, null);
             }
@@ -373,7 +386,7 @@ public sealed partial class Match
         GladeCamp[] camps = [CampOf(glade, side)!, CampOf(glade, other)!];
         foreach (GladeCamp camp in camps)
         {
-            if (camp.Choice != choice)
+            if (camp.Choice != choice || camp.IsByWay)
             {
                 ChooseAt(glade, camp, choice);
             }

@@ -18,9 +18,9 @@ public sealed partial class GladeBar : VBoxContainer
     public string Text => _text.Text;
     public double FilledPerMille => _bar.Value;
 
-    public void Show(GladeCampView camp, SideId? reader, MatchConfig config)
+    public void Show(GladeCampView camp, SideId? reader, MatchConfig config, string? way = null)
     {
-        UiKit.SetText(_text, GladeText.Of(camp, reader, config));
+        UiKit.SetText(_text, GladeText.Of(camp, reader, config, way));
         Fill(camp.FilledPerMille, camp.Side);
     }
 

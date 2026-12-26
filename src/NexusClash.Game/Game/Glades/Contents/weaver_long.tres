@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/KeepGuardianDefinition.cs" id="KeepGuardian"]
 
 [sub_resource type="Resource" id="open_0_task"]
 script = ExtResource("task")
@@ -58,6 +59,7 @@ Count = 1
 [sub_resource type="Resource" id="feed"]
 script = ExtResource("choice")
 Id = "feed"
+TalksTo = "creatures"
 DisplayName = "Feed her"
 Description = "She lets one person go each time."
 Crew = 1
@@ -150,6 +152,39 @@ Seconds = 300
 Leaves = PackedStringArray("fight")
 AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1"), SubResource("clock_end_2")]
 
+[sub_resource type="Resource" id="lead_price_0"]
+script = ExtResource("price")
+Good = "meat"
+Amount = 10
+OtherwiseGood = "rations"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="lead_meal"]
+script = ExtResource("price")
+Good = "meat"
+Amount = 4
+OtherwiseGood = "rations"
+OtherwiseAmount = 4
+
+[sub_resource type="Resource" id="lead_effect_0"]
+script = ExtResource("KeepGuardian")
+Unit = "weaver"
+Meal = SubResource("lead_meal")
+MealSeconds = 300
+Radius = 9.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="lead"]
+script = ExtResource("choice")
+Id = "lead"
+TalksTo = "creatures"
+DisplayName = "Lead her home"
+Description = "She lets all three go, who walk off, and comes with you. She holds one post for you, and eats {Effects.0.Meal.Amount} Meat or Rations there every {Effects.0.MealSeconds} seconds."
+Crew = 1
+Seconds = 45
+Price = [SubResource("lead_price_0")]
+Effects = [SubResource("lead_effect_0")]
+
 [resource]
 script = ExtResource("1")
 Id = "weaver"
@@ -161,5 +196,5 @@ Sign = ExtResource("still_air")
 Prop = ExtResource("weaver_web_prop")
 ClockText = "She wakes hungry, spins over your lane for {Clock.AtEnd.1.WeatherCycles} Weather cycle and attacks whoever comes near. With the next Storm she moves to the busiest road nearby."
 AtOpen = [SubResource("open_0")]
-Choices = [SubResource("cut"), SubResource("feed"), SubResource("smoke"), SubResource("fight")]
+Choices = [SubResource("cut"), SubResource("feed"), SubResource("smoke"), SubResource("fight"), SubResource("lead")]
 Clock = SubResource("clock")
