@@ -42,18 +42,20 @@ public sealed partial class BuildingPowerVisuals : Node3D
     public PowerLook? Look => _shown?.Look;
 
     /// <summary>Puts the visuals at a building of <paramref name="footprint"/> whose finished meshes hang under <paramref name="operational"/>.</summary>
-    public static BuildingPowerVisuals Create(Node3D operational, Vector2 footprint)
+    /// <param name="lamp">The lamp of its own model; null for one that needs the post.</param>
+    /// <param name="wirePoint">Where wires reach its own model; null for the top of the post.</param>
+    /// <param name="smokePoint">Where its smoke rises; null for one without a fire.</param>
+    public static BuildingPowerVisuals Create(Node3D operational, Vector2 footprint, MeshInstance3D? lamp, Node3D? wirePoint, Node3D? smokePoint)
     {
         BuildingPowerVisuals visuals = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<BuildingPowerVisuals>();
         visuals._operational = operational;
         operational.AddChild(visuals);
-        MeshInstance3D? own = operational.GetNodeOrNull<MeshInstance3D>("Model/Lamp");
         visuals._post.Position = new Vector3((footprint.X * 0.5f) - 0.12f, 0f, (footprint.Y * -0.5f) + 0.12f);
-        visuals._lamp = own ?? visuals._postLamp;
-        visuals._wirePoint = operational.GetNodeOrNull<Node3D>("WirePoint") ?? visuals._postWirePoint;
-        if (operational.GetNodeOrNull<Node3D>("SmokePoint") is Node3D chimney)
+        visuals._lamp = lamp ?? visuals._postLamp;
+        visuals._wirePoint = wirePoint ?? visuals._postWirePoint;
+        if (smokePoint != null)
         {
-            visuals._smoke.Position = chimney.Position;
+            visuals._smoke.Position = smokePoint.Position;
         }
 
         return visuals;
