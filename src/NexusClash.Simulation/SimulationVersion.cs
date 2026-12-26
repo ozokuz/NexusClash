@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 142;
+    public const int Current = 143;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -140,5 +140,6 @@ public static class SimulationVersion
         "140: ears in rivals' buildings, letters of marque, free ports, an Assembly whose laws hold until the next Storm, and a second HQ that is a colony with a Tier and a way of its own (#193)",
         "141: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
         "142: a Side has two Study Halls at most, the third Tier's technologies cost more and tests and samples cost less, four technologies of the first Tier ask for Planks, and Robots in a mode without batteries keep the same after a Keyframe (#194)",
+        "143: whoever watches a match no longer changes when a border begins to count or what lies under a rock that is gone, shared crews stay under a shut hatch, notes that fall back to a copy cost what they would without one, each Side of Hearsay takes a quarter of the first price, guests eat only at tables they know, harm to a post by the road breaks the law of safe roads, a building that is sold rids itself of ears, and an offer can name the free port to meet at (#132)",
     ];
 }

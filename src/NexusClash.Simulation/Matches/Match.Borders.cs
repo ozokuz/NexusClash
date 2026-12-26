@@ -20,9 +20,12 @@ public sealed partial class Match
     /// <summary>Where each Unit of <see cref="_movingUnits"/> stood before it moved this tick; empty while nobody has a border.</summary>
     private readonly List<Vector3> _placesBefore = [];
 
-    /// <summary>What <see cref="BordersNow"/> found, and when: every viewer and the rules ask in every tick. It follows from the buildings, so it is no state.</summary>
+    /// <summary>
+    /// What <see cref="BordersNow"/> found, and whose each of <see cref="BorderStones"/> was then and whether it stood. Views ask too, and at other times than the rules, so this may never
+    /// be older than the stones. It follows from them, so it is no state.
+    /// </summary>
     private readonly List<Border> _borders = [];
-    private (long Tick, int Buildings) _bordersAt = (-1, 0);
+    private readonly List<(SideId Side, bool Stands)> _bordersFrom = [];
 
     /// <summary>The border of one Side, with the box round it, out of which nobody can cross it.</summary>
     private sealed class Border(SideId side)
@@ -56,30 +59,44 @@ public sealed partial class Match
 
     private List<Border> BordersNow()
     {
-        if (_bordersAt == (_tick, _buildings.Count))
+        if (_borderStones != null && AreBordersCurrent(_borderStones))
         {
             return _borders;
         }
 
-        _bordersAt = (_tick, _buildings.Count);
         _borders.Clear();
-        foreach (BuildingState building in HasKnowHow ? _buildings : [])
+        _bordersFrom.Clear();
+        foreach (BuildingState stone in BorderStones)
         {
-            if (!building.IsOperational || Definitions.GetBuilding(building.Definition).KnowHow?.Border is not BorderRecord record)
+            _bordersFrom.Add((stone.Side, stone.IsOperational));
+            if (!stone.IsOperational)
             {
                 continue;
             }
 
-            Border? border = _borders.Find(each => each.Side == building.Side);
+            Border? border = _borders.Find(each => each.Side == stone.Side);
             if (border == null)
             {
-                _borders.Add(border = new Border(building.Side));
+                _borders.Add(border = new Border(stone.Side));
             }
 
-            border.Add(building, record.Reach);
+            border.Add(stone, Definitions.GetBuilding(stone.Definition).KnowHow!.Border!.Reach);
         }
 
         return _borders;
+    }
+
+    private bool AreBordersCurrent(List<BuildingState> stones)
+    {
+        for (int i = 0; i < stones.Count; i++)
+        {
+            if (_bordersFrom[i] != (stones[i].Side, stones[i].IsOperational))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>True for a while after <paramref name="side"/> was warned.</summary>
@@ -146,11 +163,11 @@ public sealed partial class Match
 
     private long QuietTicksOf(SideId side)
     {
-        foreach (BuildingState building in _buildings)
+        foreach (BuildingState stone in BorderStones)
         {
-            if (building.Side == side && Definitions.GetBuilding(building.Definition).KnowHow?.Border is BorderRecord border)
+            if (stone.Side == side)
             {
-                return TicksOf(border.QuietSeconds);
+                return TicksOf(Definitions.GetBuilding(stone.Definition).KnowHow!.Border!.QuietSeconds);
             }
         }
 
