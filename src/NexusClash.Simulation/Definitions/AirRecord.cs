@@ -22,6 +22,9 @@ public sealed record AirRecord
     /// <summary>From what share of its tank on, in percent, the way to a job and back uses it up: such a job is given up, as it would never get anywhere.</summary>
     public int TooFarPercent { get; init; }
 
+    /// <summary>How near the place it was sent to, in metres, somebody who turned back counts as still there when it is told to go on.</summary>
+    public float ThereMetres { get; init; }
+
     /// <summary>At how many buildings with air, the nearest first, somebody looks for a way back.</summary>
     public int SourcesTried { get; init; } = 1;
 

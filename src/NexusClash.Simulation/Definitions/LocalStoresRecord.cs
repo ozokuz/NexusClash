@@ -30,6 +30,9 @@ public sealed record LocalStoresRecord
     /// </summary>
     public int RoomPerGood { get; init; }
 
+    /// <summary>While a circle has less of a food than this share of <see cref="RoomPerGood"/>, in percent, its haulers bring that before they clear anything else.</summary>
+    public int ToLiveByPercent { get; init; }
+
     /// <summary>How far, in metres from its middle, the buildings stand that belong to an HQ or a Depot.</summary>
     public float DepotReach { get; init; }
 

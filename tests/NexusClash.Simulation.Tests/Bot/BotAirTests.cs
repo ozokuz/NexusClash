@@ -12,6 +12,7 @@ namespace NexusClash.Simulation.Tests.Bot;
 public sealed class BotAirTests
 {
     [Fact]
+    [Trait("Category", "Soak")]
     public void ABotOfALivingFactionLosesNobodyForWantOfAirAndGathersAllTheSame()
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)

@@ -26,6 +26,7 @@
         "Choices": [],
         "Seconds": 0,
         "GraceSeconds": 0,
+        "EarlyPercent": 0,
         "MissingPercent": 10,
         "AddsUp": false,
         "IsTakenForGranted": false
@@ -35,6 +36,7 @@
         "Choices": [],
         "Seconds": 0,
         "GraceSeconds": 0,
+        "EarlyPercent": 0,
         "MissingPercent": 20,
         "AddsUp": false,
         "IsTakenForGranted": false
@@ -45,13 +47,19 @@
         "FromTier": "settlement",
         "Seconds": 600,
         "GraceSeconds": 120,
+        "EarlyPercent": 50,
         "MissingPercent": 10,
         "AddsUp": true,
         "IsTakenForGranted": false
       }
     ],
     "Mood": {
-      "Steps": [{ "WorkSpeed": 0.75, "SeizePercent": 20 }, { "WorkSpeed": 0.75 }, {}, { "LastCallSeconds": 10, "WorkSpeed": 1.1 }],
+      "Steps": [
+        { "AfterWholeCycle": true, "WorkSpeed": 0.75, "SeizePercent": 20 },
+        { "WorkSpeed": 0.75 },
+        { "IsContent": true },
+        { "IsContent": true, "TakesLeavers": true, "LastCallSeconds": 10, "WorkSpeed": 1.1 }
+      ],
       "WholePercent": 90
     },
     "Tiers": [
@@ -89,7 +97,7 @@
       "DepositHeight": 5,
       "DepositKind": "Renewable",
       "GrowsUp": true,
-      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }],
+      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }, { "Kind": "shade", "Share": 34, "Reach": 10, "Spread": 3.5 }],
       "Price": 10,
       "NormalShelf": 160
     },
@@ -349,7 +357,8 @@
       "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
-        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
+        { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true },
+        { "Kind": "shade", "Share": 100, "Reach": 5 }
       ],
       "Charging": { "Pads": 2, "Seconds": 40 }
     },

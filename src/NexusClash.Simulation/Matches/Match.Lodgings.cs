@@ -16,15 +16,20 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private void BeginLodging(OfferBook book, SideId from, OfferTerms terms)
+    /// <summary>Keeps the places <paramref name="terms"/> name, and returns the lodging; none for an offer without any.</summary>
+    private EntityId BeginLodging(OfferBook book, SideId from, OfferTerms terms)
     {
         int given = OfferTerms.PlacesIn(terms.Gives);
         (SideId host, SideId guest) = given > 0 ? (from, terms.To) : (terms.To, from);
         int places = given + OfferTerms.PlacesIn(terms.Asks);
         if (places > 0 && FindRooms(host, guest, places) is List<(EntityId, int)> rooms)
         {
-            book.Lodgings.Add(new LodgingState(AllocateId(), host, guest, rooms));
+            LodgingState lodging = new(AllocateId(), host, guest, rooms);
+            book.Lodgings.Add(lodging);
+            return lodging.Id;
         }
+
+        return EntityId.None;
     }
 
     /// <summary>Free places of <paramref name="host"/> for <paramref name="places"/> guests, those nearest to the HQ of <paramref name="guest"/> first; null when there are too few.</summary>
@@ -71,26 +76,16 @@ public sealed partial class Match
     /// <summary>True while <paramref name="building"/> has places that are kept for guests.</summary>
     internal bool HasRoomsForGuests(EntityId building) => _offers?.Lodgings.Exists(lodging => !lodging.IsOver && lodging.PlacesIn(building) > 0) == true;
 
-    private OrderRejection GiveUpLodging(OfferBook book, SideId side, LodgingState lodging)
+    /// <summary>Its guests come out, or look for another place while their bell is on, and are left in peace for a while. Before the Storm the Goods for the places are off with it.</summary>
+    /// <param name="isTold">True when it ends with those Goods, and both Sides hear and remember that as one deal.</param>
+    private void EndLodging(LodgingState lodging, DealEnd end, SideId? by, bool isTold = false)
     {
-        if (side != lodging.Guest && side != lodging.Host)
+        if (!IsStormOn && PaymentFor(_offers!, lodging) is DealState payment)
         {
-            return OrderRejection.DealIsOver;
+            CallOff(_offers!, payment, end, by);
+            return;
         }
 
-        if (side == lodging.Host && IsStormOn)
-        {
-            return OrderRejection.HasGuests;
-        }
-
-        EndLodging(lodging, DealEnd.CalledOff, side);
-        book.Of(lodging.OtherThan(side), side).Broken += side == lodging.Host ? 1 : 0;
-        return OrderRejection.None;
-    }
-
-    /// <summary>Its guests come out, or look for another place while their bell is on, and are left in peace for a while.</summary>
-    private void EndLodging(LodgingState lodging, DealEnd end, SideId? by)
-    {
         foreach (List<UnitState> units in new[] { new List<UnitState>(_unitsInside), new List<UnitState>(_units) })
         {
             foreach (UnitState unit in units)
@@ -103,7 +98,7 @@ public sealed partial class Match
                 // Whoever is only on the way there is among the people of the Host as well.
                 lodging.Leaving.Remove(unit.Id);
                 lodging.Leaving.Add(unit.Id);
-                refuge.Building = EntityId.None;
+                unit.Refuge = refuge with { Building = EntityId.None };
                 if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
                 {
                     LeaveBuilding(unit, building);
@@ -112,12 +107,26 @@ public sealed partial class Match
         }
 
         lodging.Until = _tick + (Mode.Offers!.WayHomeSeconds * TickRate.TicksPerSecond);
-        foreach (SideId side in new[] { lodging.Host, lodging.Guest })
+        foreach (SideId side in isTold ? [] : new[] { lodging.Host, lodging.Guest })
         {
             SideId other = lodging.OtherThan(side);
             _offers!.Of(side, other).Kept += end == DealEnd.Kept ? 1 : 0;
             _tickEvents.Add(new DealEnded(_tick, side, HqPlaceOf(side), lodging.Id, other, end, by));
         }
+    }
+
+    /// <summary>Its place in <paramref name="refuge"/> can't keep <paramref name="unit"/> any longer, whether it is there or on its way. A guest is still left in peace.</summary>
+    private void LosePlace(UnitState unit, RefugeState refuge)
+    {
+        foreach (LodgingState lodging in _offers?.Lodgings ?? [])
+        {
+            if (lodging.Guest == unit.Side && !lodging.IsOver && lodging.PlacesIn(refuge.Building) > 0 && !lodging.Leaving.Contains(unit.Id))
+            {
+                lodging.Leaving.Add(unit.Id);
+            }
+        }
+
+        unit.Refuge = refuge with { Building = EntityId.None };
     }
 
     /// <summary>The people of <paramref name="side"/> come out before the Storm is over: those who are guests are still left in peace.</summary>
@@ -195,7 +204,7 @@ public sealed partial class Match
             EndLodging(lodging, DealEnd.Kept, null);
             foreach (EntityId id in lodging.Leaving)
             {
-                if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.Refuge is { Orders.Count: 0 } && _buildingsById.TryGetValue(StartingHqOf(unit.Side), out BuildingState? hq)
+                if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.Refuge is { Work.Orders.Count: 0 } && _buildingsById.TryGetValue(StartingHqOf(unit.Side), out BuildingState? hq)
                     && TryPlanWalkTo(unit, hq, out System.Numerics.Vector3 point, out System.Numerics.Vector3[]? path))
                 {
                     unit.Refuge = null;

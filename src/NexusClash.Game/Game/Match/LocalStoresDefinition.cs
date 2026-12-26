@@ -31,6 +31,9 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>How many of each Good that comes to an HQ or a Depot it keeps room for, whatever the others do.</summary>
     [Export] public int RoomPerGood { get; set; }
 
+    /// <summary>While a circle has less of a food than this share of that room, in percent, its haulers bring it before they clear anything else.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int ToLiveByPercent { get; set; }
+
     /// <summary>How far, in metres from its middle, the buildings stand that take from an HQ or a Depot.</summary>
     [Export] public float DepotReach { get; set; }
 
@@ -86,6 +89,7 @@ public sealed partial class LocalStoresDefinition : Resource
         HqRoom = HqRoom,
         WasteShare = WasteShare,
         RoomPerGood = RoomPerGood,
+        ToLiveByPercent = ToLiveByPercent,
         DepotReach = DepotReach,
         HandLoad = HandLoad,
         MaxHaulers = MaxHaulers,

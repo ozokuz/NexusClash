@@ -22,6 +22,12 @@ public sealed partial class AirDefinition : Resource
     /// <summary>From what share of its tank on, in percent, the way to a job and back uses it up: such a job is given up, as it would never get anywhere.</summary>
     [Export] public int TooFarPercent { get; set; }
 
+    /// <summary>How near the place it was sent to, in metres, somebody who turned back counts as still there when it is told to go on.</summary>
+    [Export] public float ThereMetres { get; set; }
+
+    /// <summary>From how few seconds on its bar is red.</summary>
+    [Export] public int LowSeconds { get; set; }
+
     /// <summary>At how many buildings with air, the nearest first, somebody looks for a way back.</summary>
     [Export] public int SourcesTried { get; set; } = 1;
 
@@ -40,6 +46,7 @@ public sealed partial class AirDefinition : Resource
         SpareSeconds = SpareSeconds,
         HarmPerMinute = HarmPerMinute,
         TooFarPercent = TooFarPercent,
+        ThereMetres = ThereMetres,
         SourcesTried = SourcesTried,
         OpeningPost = AuthoredGoods.ToOptionalId(OpeningPost),
         PostFromMetres = PostFromMetres,

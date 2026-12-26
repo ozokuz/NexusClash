@@ -51,7 +51,7 @@ public sealed class GuestTests
         Assert.Equal(1, OffersOf(match, Cyan).Partners.Single().Kept);
     }
 
-    /// <summary>A Storm goes on when the Shelter breaks: its guests are outside, and nobody shoots at them on the way to another place.</summary>
+    /// <summary>A Storm goes on when the Shelter breaks: its guests are outside, and nobody shoots at them on the way to another place, neither when it lets them out nor once it is gone.</summary>
     [Fact]
     public void WhenTheHostLosesTheShelterItsGuestsAreOut()
     {
@@ -62,15 +62,26 @@ public sealed class GuestTests
         TestWeather.RingAndWait(match);
         match.StageWeather(WeatherPhase.Storm);
 
-        match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+        BuildingState building = match.GetBuilding(shelter);
+        building.TakeDamage(building.Hp - (int)(building.MaxHp * match.Definitions.Rules.EvacuateBelowHpShare) - 1, 0f);
+        EntityId[] guests = [.. match.UnitsInsideOf(shelter).Select(unit => unit.Id)];
+        EntityId raider = TestCaster.Shooter(match, Cyan, new Vector3(-8f, 0f, -2f));
+        TestMatches.Order(match, Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, Cyan, [raider], shelter));
+        Assert.True(TestMatches.RunUntil(match, () => building.IsClosedToUnits, 5f), "Nothing drove them out.");
         List<DealEnded> heard = [];
-        for (int i = 0; i < TickRate.TicksPerSecond; i++)
+        for (int i = 0; i < 3 * TickRate.TicksPerSecond; i++)
         {
+            if (i == 2 * TickRate.TicksPerSecond)
+            {
+                match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+            }
+
             TickResult tick = match.Step();
             heard.AddRange(tick.Events.OfType<DealEnded>());
-            Assert.DoesNotContain(tick.Events.OfType<ShotFired>(), shot => shot.Side == Orange);
+            Assert.DoesNotContain(tick.Events.OfType<ShotFired>(), shot => guests.Contains(shot.Target));
         }
 
+        Assert.All(guests, guest => Assert.False(match.IsHostile(match.GetUnit(guest), Orange)));
         Assert.Equal([(Orange, DealEnd.PlaceLost), (Cyan, DealEnd.PlaceLost)], heard.Select(ended => (ended.Side, ended.End)));
     }
 
@@ -97,6 +108,64 @@ public sealed class GuestTests
         Assert.True(match.IsHostile(match.GetUnit(fighter), Orange));
     }
 
+    /// <summary>Places paid for with Goods are one deal: whoever calls off either part before the Storm calls off both, and is remembered for it once.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CallingOffPlacesForGoodsBeforeTheStormEndsBothParts(bool byPlaces)
+    {
+        var trade = TestOffers.Begin();
+        trade.Match.StageWeather(WeatherPhase.Omen);
+        EntityId goods = trade.Agree(WoodForPlaces);
+        EntityId places = trade.OffersOf(Cyan).Lodgings.Single().Id;
+
+        Assert.Equal(OrderRejection.None, TestMatches.Order(trade.Match, Orange, MatchOrder.EndDeal(Orange, byPlaces ? places : goods)).Rejection);
+
+        OffersView left = trade.OffersOf(Cyan);
+        Assert.DoesNotContain(left.Deals, deal => deal.End == null);
+        Assert.Empty(left.Lodgings);
+        Assert.Equal((0, 1), (left.Partners.Single().Kept, left.Partners.Single().Broken));
+    }
+
+    /// <summary>Once the Storm is on the places are used, so nobody gets out of the deal by then, and what was promised for them is brought when Carts drive again.</summary>
+    [Fact]
+    public void FromTheStormOnThePlacesAreKeptAndTheGoodsAreOwed()
+    {
+        var trade = TestOffers.Begin();
+        Match match = trade.Match;
+        match.StageWeather(WeatherPhase.Omen);
+        EntityId goods = trade.Agree(WoodForPlaces);
+        EntityId places = trade.OffersOf(Cyan).Lodgings.Single().Id;
+        int theirs = trade.Has(Orange, TestCarts.Wood);
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 2f);
+
+        Assert.False(trade.OffersOf(Cyan).Deals.Single().CanCallOff);
+        Assert.All(new[] { Cyan, Orange }, side => Assert.All(new[] { goods, places }, part => Assert.Equal(OrderRejection.PaysForPlaces, CallOff(side, part))));
+        Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
+        Assert.Equal(OrderRejection.PaysForPlaces, CallOff(Cyan, goods));
+
+        trade.RunUntil(() => trade.OffersOf(Cyan).Deals.Count == 0, 200f);
+        Assert.Equal(theirs + 10, trade.Has(Orange, TestCarts.Wood));
+
+        OrderRejection CallOff(SideId side, EntityId part) => TestMatches.Order(match, side, MatchOrder.EndDeal(side, part)).Rejection;
+    }
+
+    /// <summary>A host can't take the Goods and then the places.</summary>
+    [Fact]
+    public void AHostThatWasPaidCannotTakeThePlacesBack()
+    {
+        var trade = TestOffers.Begin();
+        trade.Match.StageWeather(WeatherPhase.Omen);
+        trade.Agree(WoodForPlaces);
+        trade.RunUntil(() => trade.OffersOf(Cyan).Deals.Count == 0, 80f);
+        EntityId places = trade.OffersOf(Cyan).Lodgings.Single().Id;
+
+        Assert.Equal(OrderRejection.PaysForPlaces, TestMatches.Order(trade.Match, Orange, MatchOrder.EndDeal(Orange, places)).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(trade.Match, Cyan, MatchOrder.EndDeal(Cyan, places)).Rejection);
+    }
+
+    private static OfferTerms WoodForPlaces => new(Orange, [OfferItem.Of(TestCarts.Wood, 10)], [OfferItem.Places(2)], 1, OfferRisk.Sender);
+
     /// <summary>A Side sees its own people inside, and nobody else there, and calls out whom it wants.</summary>
     [Fact]
     public void AGuestCallsItsPeopleOutOneByOne()
@@ -120,6 +189,26 @@ public sealed class GuestTests
         Assert.True(TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [])).Succeeded);
         Assert.Empty(OffersOf(match, Cyan).Lodgings.Single().Lodgers);
         Assert.Equal(OrderRejection.NotInCrew, TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [])).Rejection);
+    }
+
+    /// <summary>A hurt guest whose Side sounds the all-clear early rests at home, and takes no bed of its rival.</summary>
+    [Fact]
+    public void AHurtGuestGoesHomeAtAnEarlyAllClear()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId theirs = match.AddBuilding(Orange, match.FactionOf(Orange).Hq, new Vector3(6f, 0f, 0f));
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 2);
+        EntityId guest = TestColonies.WorkersOf(match)[0];
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.TakeShelter(Cyan, [guest], theirs)).Succeeded);
+        TestInfirmaries.Wound(match, guest);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, theirs, [guest]), 40f), "It never came.");
+        TestMatches.Order(match, Cyan, MatchOrder.Bell(Cyan, rings: true));
+
+        TestWeather.AllClear(match);
+
+        Assert.Empty(match.UnitsInsideOf(theirs));
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, TestColonies.HqOf(match), guest), 60f), "It never got to a bed of its own.");
     }
 
     /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>

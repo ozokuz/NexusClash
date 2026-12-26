@@ -89,8 +89,8 @@ public sealed class NeedTests
         List<TickEvent> events = Seize(match);
 
         UnitState[] seized = [.. match.Units.Where(unit => unit.HasSeized)];
-        Assert.Equal(2, seized.Length);
-        Assert.Equal(2, Assert.Single(events.OfType<UnitsSeized>(), seen => seen.Side == SideId.Cyan).Count);
+        Assert.Equal(ShareThatSeizes(match, 10), seized.Length);
+        Assert.Equal(seized.Length, Assert.Single(events.OfType<UnitsSeized>(), seen => seen.Side == SideId.Cyan).Count);
         Vector3 at = seized[0].Position;
         Assert.Equal(OrderRejection.HasSeized, TestOrders.Move(match, [seized[0].Id], Vector3.Zero).Rejection);
 
@@ -129,7 +129,7 @@ public sealed class NeedTests
         Match match = Begin(robots: 20);
         Seize(match);
         UnitState[] seized = [.. match.Units.Where(unit => unit.HasSeized)];
-        Assert.Equal(4, seized.Length);
+        Assert.Equal(ShareThatSeizes(match, 20), seized.Length);
         foreach (UnitState other in match.Units.Where(unit => unit.Side == SideId.Cyan && !unit.HasSeized).ToArray())
         {
             TestHeroes.Kill(match, other.Id);
@@ -230,12 +230,13 @@ public sealed class NeedTests
         EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-6f, 0f, 9f));
         Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [worker.Id], sawmill).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => worker.Inside == sawmill, 30f));
-        Assert.True(TestMatches.RunUntil(match, () => worker.Meal is { IsForCare: true } trip && trip.Crew == sawmill, 40f));
+        Assert.True(TestMatches.RunUntil(match, () => worker.NeedTrip is { Need: NeedKind.Care } trip && trip.Crew == sawmill, 40f));
         Assert.True(TestMatches.RunUntil(match, () => worker.Inside == sawmill && worker.TicksOfCare > 0, 40f));
     }
 
     /// <summary>It has the Goods but no building for the kits, no road and no kits. The factory that makes them makes Ammo, for itself, until then, and may not fill the HQ with it.</summary>
     [Fact]
+    [Trait("Category", "Soak")]
     public void ABotGivesItsRobotsKitsBeforeTheyStop()
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
@@ -248,6 +249,8 @@ public sealed class NeedTests
         stage.RunFor(1300f);
         Assert.DoesNotContain(stage.Match.MoodCausesOf(SideId.Cyan), cause => cause is { Wants: NeedKind.Care, Steps: < 0 });
     }
+
+    private static int ShareThatSeizes(Match match, int robots) => robots * match.FactionOf(SideId.Cyan).Mood![MoodStep.Worst].SeizePercent / 100;
 
     private static Match Begin(int robots = 4, int haulers = 0)
     {

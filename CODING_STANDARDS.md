@@ -58,7 +58,7 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 
 - **No Godot.** The project has no Godot reference and no `using Godot`. Use `System.Numerics` types.
 - **Fixed tick.** Gameplay advances only in whole ticks. A tick has no notion of real time: no frame `delta`, clocks, timers or `DateTime` in simulation code. Orders apply only on tick boundaries.
-- **Two seeded RNGs.** Gameplay randomness comes only from the match RNG (`Match.Random`), seeded from the Map seed, or, for neutral things and events, from `Match.EventRandom`, seeded from the Event seed. The Event seed stays secret while the match runs: never put it in a view, a LAN packet, a log or `MatchSettings`. No `Random.Shared`, `new Random()` or `Guid.NewGuid()`. Cosmetic randomness belongs to the game.
+- **Two seeded RNGs.** Gameplay randomness comes only from the match RNG (`Match.Random`), seeded from the Map seed, or, for neutral things and events such as a Walkout, from `Match.EventRandom`, seeded from the Event seed. The Event seed stays secret while the match runs: never put it in a view, a LAN packet, a log or `MatchSettings`. No `Random.Shared`, `new Random()` or `Guid.NewGuid()`. Cosmetic randomness belongs to the game.
 - **Ordered iteration.** Every tick phase iterates in a documented order: Sides in Seat order, then entity id. Never let `Dictionary`/`HashSet` enumeration order, hash codes or reference identity decide an outcome. Avoidance keeps its own fixed order.
 - **One maths class.** Gameplay maths goes through the simulation's maths class, so transcendental functions can be swapped for deterministic ones in one place.
 - **No statics.** The library holds no static mutable state, so many matches run in parallel in one process. Static members are pure functions or immutable constants.
@@ -91,6 +91,10 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
     Exchange/       the Exchange in the middle of the Map
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
+    Storm/          the weather of an Omen and a Storm, and lightning; Cover/ shows what is in the lee or has air
+    Growth/         stumps and trees that grow back
+    Landmarks/ Traders/  the towers in the fog, and where traders land
+    Carts/ Roads/ Depots/ Power/ Stakes/  Carts, roads, networks and claims on the ground
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
                 HumanWorker/, Guard/, Mage/
@@ -106,7 +110,8 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
                 Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
     Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
-                Schemes/ Auctions/ Shocks/ Effects/
+                Schemes/ Auctions/ Shocks/ Effects/ Weather/ Mood/ Trade/ Flow/ IdleFinder/ Reasons/ RuleStates/
+                Hints/ Playback/ Spectator/
     World/      health bars, placement hint chip and cursor message box
     Dialogs/    Settings/ Controls/ FieldGuide/
   Data/         catalog .tres files

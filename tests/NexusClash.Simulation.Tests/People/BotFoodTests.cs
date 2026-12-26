@@ -11,6 +11,7 @@ namespace NexusClash.Simulation.Tests.People;
 public sealed class BotFoodTests
 {
     [Fact]
+    [Trait("Category", "Soak")]
     public void ABotWithoutFoodLivesOnWhatGrowsWild()
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)

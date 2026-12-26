@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/kobold_hq.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/kobold_hq.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
+[ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_hall.tres" id="shade"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_hall.tres" id="air"]
 
 [resource]
@@ -24,4 +25,4 @@ ArrivingUnit = "kobold_worker"
 ArrivalSeconds = 50.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee"), ExtResource("air")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]
