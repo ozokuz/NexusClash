@@ -61,6 +61,12 @@ public sealed partial class Match
                 break;
         }
 
+        // Only the first two put the clock somewhere else.
+        if (lever is WeatherLever.Now or WeatherLever.Back)
+        {
+            FollowWeather();
+        }
+
         CustomsState customs = CustomsOf(issuer)!;
         (customs.LeverCycle, customs.Lever) = (weather.Number, lever);
         _tickEvents.Add(new LeverPulled(_tick, issuer, building!.Position, building.Id, lever));

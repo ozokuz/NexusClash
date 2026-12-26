@@ -218,7 +218,11 @@ LONG_EVENTS: tuple[Model, ...] = (
         f"{EVENTS}/People",
         *("bandit", "paymaster", "pay_guard", "refugee_a", "refugee_b"),
     ),
-    *props("events", f"{EVENTS}/Paymaster", {"pay_wagon": 5.1, "pay_chest": 1}),
+    *people("events", f"{EVENTS}/Colossus", "colossus"),
+    *people("events", f"{EVENTS}/WalkingOak", "walking_oak"),
+    *people("events", f"{EVENTS}/BoarYear", "boar"),
+    *people("events", f"{EVENTS}/Paymaster", "pay_wagon"),
+    *props("events", f"{EVENTS}/Paymaster", {"pay_chest": 1}),
     *props("events", f"{EVENTS}/ChampionsRing", {"ring_rope": 7.2}),
     *props("events", f"{EVENTS}/Refugees", {"handcart": 1.8, "refugee_tent": 2}),
     *props("events", f"{EVENTS}/QuestionMachine", {"question_machine": 4, "machine_jam": 1}),
@@ -242,18 +246,18 @@ LONG_EVENTS: tuple[Model, ...] = (
     *props(
         "events",
         f"{EVENTS}/Colossus",
-        {"colossus_stalled": 5, "colossus": 5, "colossus_legs_a": 3, "colossus_legs_b": 3}
+        {"colossus_stalled": 5, "colossus_legs_a": 3, "colossus_legs_b": 3}
         | {"colossus_ladder": 1, "colossus_wreck": 6.4},
     ),
     *props(
         "events",
         f"{EVENTS}/WalkingOak",
-        {"walking_oak": 5, "walking_oak_legs_a": 5, "walking_oak_legs_b": 4, "oak_felled": 6.8},
+        {"walking_oak_legs_a": 5, "walking_oak_legs_b": 4, "oak_felled": 6.8},
     ),
     *props(
         "events",
         f"{EVENTS}/BoarYear",
-        {"boar": 1.4, "boar_legs_a": 1, "boar_legs_b": 1, "eaten_field": 1},
+        {"boar_legs_a": 1, "boar_legs_b": 1, "eaten_field": 1},
     ),
     *props(
         "events",

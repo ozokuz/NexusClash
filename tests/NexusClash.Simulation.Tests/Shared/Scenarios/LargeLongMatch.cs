@@ -34,6 +34,9 @@ internal sealed record LargeLongMatchSize
     /// <summary>True when every Capital has Generators with fuel for the whole measurement, a net of Pylons and an Accumulator.</summary>
     public bool HasPower { get; init; }
 
+    /// <summary>The Map event that comes first, where it matters which one does.</summary>
+    public DefinitionId? FirstEvent { get; init; }
+
     /// <summary>True when every fighter attacks towards the middle of the Map; else they stand by their HQ.</summary>
     public bool IsBattle { get; init; }
 
@@ -85,6 +88,11 @@ internal static partial class LargeLongMatch
         if (size.Faction is DefinitionId faction)
         {
             builder.WithFactions([.. builder.Sides.Select(_ => faction)]);
+        }
+
+        if (size.FirstEvent is DefinitionId mapEvent)
+        {
+            builder.WithFirstEvent(mapEvent);
         }
 
         Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;

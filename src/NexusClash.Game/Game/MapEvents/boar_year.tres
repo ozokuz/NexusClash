@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/TurnHerdDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/boar_year.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/BoarYear/boar.tres" id="boar"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/BoarYear/eaten_field.tscn" id="eaten_field"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="drive"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "Turn the herd"
+Text = "with {Line} Workers in line"
+Button = "Drive"
+Hint = "Then click where it shall run, {DriveMetres} metres at most. It looks for the nearest food again from there, whosever that is. Needs {Line} of your Workers at the herd."
+Value = 0
+NeedsPlace = true
+
+[sub_resource type="Resource" id="bare"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("eaten_field")
+Part = -2
+States = Array[int]([1])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Beast = ExtResource("boar")
+Count = 7
+Food = "berries"
+EatSeconds = 20
+SharePerMille = 333
+BareSeconds = 300
+Line = 4
+DriveMetres = 35.0
+DriveSeconds = 12
+HomeRadius = 24.0
+CatchSeconds = 5
+Catch = Dictionary[String, int]({"meat": 60})
+Carcass = Dictionary[String, int]({"meat": 4})
+PhaseTexts = PackedStringArray("it goes for the next farm", "it eats", "it runs from the line", "it is caught", "it left")
+PartNames = PackedStringArray("The herd", "Eaten bare")
+StateTexts = PackedStringArray("hungry", "eats", "runs", "caught", "left")
+PointsText = "turns"
+Does = "stand in line behind it"
+Answers = [SubResource("drive")]
+Looks = [SubResource("bare")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "boar_year"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Boar Year"
+RumourText = "There were too many acorns last autumn. A herd of boars stands at the edge, and looks at the farms."
+TaskText = "It eats the nearest farm or Berries bare, then goes to the next, until a third of all is gone. {Contest.Line} Workers of one Side in line at the herd turn it, wherever they like."
+PrizeText = "{Contest.Catch.meat} Meat to whoever stands in line behind it for {Contest.CatchSeconds} seconds where it ate, within {Contest.HomeRadius} metres of the own HQ. It costs a field first. A boar that is killed leaves {Contest.Carcass.meat} Meat."
+NobodyText = "They eat about a third of all farms and leave. Nothing grows there for {Contest.BareSeconds:minutes} minutes, and that does a tired field good."
+ScoreText = "turns"
+Kind = 4
+RumourSeconds = 60
+StaySeconds = 360
+Places = Array[int]([0, 2])
+Environments = PackedStringArray("forest_world")
+RoughWorth = 300
+RoughWorkers = 4
+RoughCost = 0
+Contest = SubResource("contest")

@@ -114,10 +114,10 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        // An offer nobody made comes from an event, which says itself what a yes does (#134).
+        // An offer nobody made comes from an event that needs help (Match.EventHelp.cs).
         if (card.From is not SideId from)
         {
-            return OrderRejection.InvalidOrder;
+            return AcceptEvent(book, card, side);
         }
 
         OffersRecord rules = Mode.Offers!;
@@ -138,6 +138,7 @@ public sealed partial class Match
             ShareChoice(from, side, choice, glade);
         }
 
+        TakePromises(from, card.Terms);
         BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
         NoteAgreed(from, side);
         EndOffer(book, card, OfferEnd.Accepted);
@@ -183,7 +184,7 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="side"/> can't say yes to <paramref name="card"/> as things are; none when it can.</summary>
     internal OrderRejection CanAccept(OfferCard card, SideId side) =>
-        card.From is SideId from ? CanKeep(_offers!, Mode.Offers!, side, from, card.Terms) : OrderRejection.InvalidOrder;
+        card.From is SideId from ? CanKeep(_offers!, Mode.Offers!, side, from, card.Terms) : CheckHelp(side, card.Terms.Asks);
 
     /// <summary>What ends <paramref name="card"/> without an answer now; null while it stays open. That the one it is for can't keep it isn't said: that one finds out by its yes.</summary>
     private OfferEnd? FateOf(OfferCard card)
@@ -192,7 +193,7 @@ public sealed partial class Match
         return _tick >= card.EndsAt ? OfferEnd.Lapsed
             : isForStorm && IsStormOn ? OfferEnd.StormBegan
             : IsOutOfPlay(card.Terms.To) || (card.From is SideId from && (IsOutOfPlay(from) || CanKeep(_offers!, Mode.Offers!, from, from, card.Terms) != OrderRejection.None)) ? OfferEnd.CannotBeKept
-            : null;
+            : HelpFate(card);
     }
 
     private bool IsTradePartner(SideId side, SideId other) => side != other && other != SideId.Neutral && Contains(_sides, other) && !IsBranch(other);
@@ -223,6 +224,7 @@ public sealed partial class Match
                     OfferItemKind.Goods => item.Good is DefinitionId good && _stores!.Has(good) && item.Amount >= 1 && item.Amount <= rules.MostGoods && goodsHere++ == 0,
                     OfferItemKind.Shelter => _weather != null && item.Good == null && item.Amount is >= 1 and <= byte.MaxValue && terms.Times == 1 && places++ == 0,
                     OfferItemKind.SharedChoice => _glades.Count > 0 && item is { Good: not null, Amount: >= 1 } && terms.Times == 1 && shares++ == 0,
+                    OfferItemKind.Help => item.Good == null && AskerOf(new EntityId(item.Amount)) != null && terms.Times == 1,
                     _ => false,
                 };
                 if (!isProper || (item.Good is DefinitionId named && goods.Contains(named)))
@@ -258,6 +260,11 @@ public sealed partial class Match
         if (terms.SharedChoice is (DefinitionId choice, EntityId glade) && CheckShare(side, other, choice, glade) is not OrderRejection.None and OrderRejection unshared)
         {
             return unshared;
+        }
+
+        if (CheckHelp(side, own) is not OrderRejection.None and OrderRejection noHelp)
+        {
+            return noHelp;
         }
 
         GoodAmount? gives = OfferTerms.GoodOf(terms.Gives);

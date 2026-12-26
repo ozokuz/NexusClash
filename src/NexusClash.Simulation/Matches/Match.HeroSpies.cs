@@ -131,7 +131,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in _units)
         {
-            if (CanHarm(area.Side, unit) && UnitEdgeDistance(unit, area.Position) <= storm.Radius)
+            if (CanHarm(area.Side, unit) && UnitEdgeDistance(unit, area.Position) <= storm.Radius && MayHarm(area.Caster, null, unit))
             {
                 unit.Conditions.Give(new UnitCondition(UnitConditionKind.AttackSpeed, OneTickOfCondition, storm.AttackFactor), area.Side);
             }

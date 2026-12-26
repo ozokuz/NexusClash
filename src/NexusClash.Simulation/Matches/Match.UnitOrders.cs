@@ -349,7 +349,7 @@ public sealed partial class Match
             case UnitOrderKind.DeliverToEvent:
                 return TakerOf(order.Target) is { } taker && order.Definition is DefinitionId brought && SendWithGoods(unit, taker, brought) == OrderRejection.None;
             case UnitOrderKind.AttendEvent:
-                return _event?.Id == order.Target && _event.Contest is IHasSpots spots && spots.MayGoTo(this, unit.Side, order.Spot) == OrderRejection.None && SendToSpot(unit, spots, order.Spot) == OrderRejection.None;
+                return SpotsOf(order.Target) is { Contest: IHasSpots spots } attended && Hosted(attended, () => spots.MayGoTo(this, unit.Side, order.Spot)) == OrderRejection.None && SendToSpot(unit, attended, order.Spot) == OrderRejection.None;
             case UnitOrderKind.FetchFromEvent:
                 return _event?.Id == order.Target && _event.Contest is IHandsOut hands && hands.MayFetch(this, unit.Side, order.Spot) == OrderRejection.None && SendToFetch(unit, order.Spot) == OrderRejection.None;
             case UnitOrderKind.CarryBurden:

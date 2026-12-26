@@ -252,6 +252,9 @@ public enum KnowledgeSource : byte
 
     /// <summary>A building where people studied is lost, and what was begun there goes on from the copies in the Archive Vault.</summary>
     SavedByCopy = 5,
+
+    /// <summary>Something at a Map event explained the technology.</summary>
+    Explained = 6,
 }
 
 /// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in; when it <paramref name="WentCold"/>, it was a furnace without fuel, and cracked. Its own Team is told, and who sees it.</summary>

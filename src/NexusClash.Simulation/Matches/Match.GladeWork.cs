@@ -420,9 +420,10 @@ public sealed partial class Match
 
     private void NoteUsedFromHand(GoodAmount goods) => _stores?.Note(GoodsFlow.Used, [goods]);
 
-    /// <summary>What Workers at Glades and Survey parties carry.</summary>
+    /// <summary>What Workers at Glades and Map events and Survey parties carry.</summary>
     private IEnumerable<GoodAmount> GoodsInHand() =>
-        _gladeErrands.Where(errand => errand.Load > 0).Select(errand => new GoodAmount(GoodOf(errand), errand.Load)).Concat(_surveys.Select(party => new GoodAmount(party.Good, party.Load)));
+        _gladeErrands.Where(errand => errand.Load > 0).Select(errand => new GoodAmount(GoodOf(errand), errand.Load)).Concat(_surveys.Select(party => new GoodAmount(party.Good, party.Load)))
+            .Concat(_stores == null ? [] : GoodsForEvents());
 
     private DefinitionId GoodOf(GladeErrand errand) => errand.Kind == GladeErrandKind.Name || FindGlade(errand.Glade) is not GladeState glade
         ? GladeRules!.NamePrice!.Value.Good

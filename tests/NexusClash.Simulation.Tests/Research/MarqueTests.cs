@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
@@ -53,6 +54,19 @@ public sealed class MarqueTests
         (Match match, _, EntityId cart, _, EntityId fighter) = Begin(knows: false);
 
         Assert.Equal(OrderRejection.NeedsTechnology, Take(match, fighter, cart));
+    }
+
+    /// <summary>Among the white stones of a Map event nobody touches a Cart.</summary>
+    [Fact]
+    public void NobodyTakesACartAmongWhiteStones()
+    {
+        (Match match, _, EntityId cart, _, EntityId fighter) = Begin(knows: true);
+        Assert.Equal(OrderRejection.None, Take(match, fighter, cart));
+        match.LongEvents!.Rings.Add(new PeaceRing(EntityId.None, TestCarts.CartOf(match, cart).Position, 40f, Until: 0, IsArena: false));
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+
+        Assert.Equal(SideId.Cyan, TestCarts.CartOf(match, cart).Side);
+        Assert.Equal(OrderRejection.KeptApartThere, Take(match, fighter, cart));
     }
 
     /// <summary>A match in which a loaded Cart of Cyan's is on the road past a Depot of Orange's, with a fighter of Orange's beside it.</summary>

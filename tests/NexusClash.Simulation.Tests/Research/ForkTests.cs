@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -30,6 +31,22 @@ public sealed class ForkTests
         Give(match, MatchOrder.DebugDestroy(SideId.Cyan, hall));
         Assert.Null(StudyOf(match, First));
         Assert.Equal([OrderRejection.OtherWayTaken, OrderRejection.OtherWayTaken], [Queue(match, Second), Queue(match, Third)]);
+    }
+
+    /// <summary>What somebody was told of both ways at a Map event decides nothing: the first step does, and then what it was told of the other is worth nothing.</summary>
+    [Fact]
+    public void WhoeverWasToldOfBothWaysStillGoesOnlyOne()
+    {
+        Match match = Begin(Fork());
+        EntityId hall = CrewedHall(match);
+        ((IEventHost)match).Teach(SideId.Cyan, First, 75);
+        ((IEventHost)match).Teach(SideId.Cyan, Second, 75);
+        Assert.True(NotesOf(match).OutOfReach.IsEmpty);
+
+        Assert.Equal(OrderRejection.None, Study(match, hall, First));
+        Assert.True(StudyOf(match, First)!.Knowledge >= Knowledge * 0.75f);
+        Assert.Null(StudyOf(match, Second));
+        Assert.Equal(OrderRejection.OtherWayTaken, Study(match, hall, Second));
     }
 
     /// <summary>A queue decides nothing until its turn comes, but holds only one of the two; to begin with the other takes this one out, with what comes after it.</summary>

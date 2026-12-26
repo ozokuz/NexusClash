@@ -131,7 +131,7 @@ public sealed partial class Match
             }
 
             float distance = UnitEdgeDistance(candidate, from);
-            if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id))
+            if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id) || !MayHarm(EntityId.None, from, candidate))
             {
                 continue;
             }
@@ -236,9 +236,14 @@ public sealed partial class Match
             return false;
         }
 
-        if (IsKeptByPort(source, target))
+        if (IsKeptByPort(source, target) || (!source.IsNone && !MayHarm(source, null, _unitsById.GetValueOrDefault(target))))
         {
             return false;
+        }
+
+        if (!source.IsNone && SideOf(source) != SideOf(target))
+        {
+            NoteAttack(source);
         }
 
         amount = DamageWithBonuses(amount, source, target, by);

@@ -160,8 +160,10 @@ public sealed partial class Match
         {
             study = new Study { Technology = technology };
             research.Studies.Add(study);
-            CloseOtherWay(building.Side, research, technology);
         }
+
+        // A Side may have been told of a technology before it began with it.
+        CloseOtherWay(building.Side, research, technology);
 
         BuildingState? before = study.IsOpen && study.Building != building.Id ? _buildingsById.GetValueOrDefault(study.Building) : null;
         study.Building = building.Id;
@@ -185,6 +187,8 @@ public sealed partial class Match
         if (research.Tree.OtherWayOf(technology) is int other && !research.Closed.Contains(other) && ShownTo(side).Contains(other))
         {
             research.Close(other);
+            TechnologySet never = OutOfReachOf(side);
+            research.Studies.RemoveAll(study => never.Contains(study.Technology));
             SizeStudies(side);
         }
     }

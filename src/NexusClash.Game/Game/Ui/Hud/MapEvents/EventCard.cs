@@ -30,6 +30,7 @@ public sealed partial class EventCard : PanelContainer
     [Export] private Label _task = null!;
     [Export] private Label _prize = null!;
     [Export] private Label _nobody = null!;
+    [Export] private ScrollContainer _scroll = null!;
     [Export] private Container _boardRoot = null!;
     /// <summary>How long it says how an event ended, in seconds.</summary>
     [Export] private float _endSeconds = 15f;
@@ -71,6 +72,20 @@ public sealed partial class EventCard : PanelContainer
         }
     }
 
+    /// <summary>How low it may reach on the screen, in pixels; what is longer scrolls.</summary>
+    public float Lowest { get; set; } = float.MaxValue;
+
+    /// <summary>Takes the height that what it shows needs, up to <see cref="Lowest"/>.</summary>
+    public void Fit()
+    {
+        float needed = _boardRoot.GetCombinedMinimumSize().Y;
+        float room = Lowest - GlobalPosition.Y - (GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(needed, room)));
+        UiKit.SetActive(_scroll, _boardRoot.Visible && needed > 0f);
+        ResetSize();
+    }
+
     public override void _Ready() => UiKit.AddTooltip(_head, () => new TooltipContent
     {
         Title = _title.Text,
@@ -89,6 +104,11 @@ public sealed partial class EventCard : PanelContainer
         if (_match != null && IsInstanceValid(_match) && !ReferenceEquals(_match.LastView, _shown))
         {
             Refresh();
+        }
+
+        if (Visible)
+        {
+            Fit();
         }
     }
 

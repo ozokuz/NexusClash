@@ -11,6 +11,9 @@ public sealed partial class ArenaHudController
     private const float LeastHintWidth = 400f;
     private const float HintGap = 10f;
 
+    /// <summary>How tall the mood panel is when it says everything.</summary>
+    private float _wholeMoodHeight;
+
     private void MakeRoomForPlacementHint()
     {
         foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
@@ -29,6 +32,7 @@ public sealed partial class ArenaHudController
         float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
         float top = PlacementHintChip.TopOffset + down;
         float belowHint = down;
+        float buildBar = _buildBar.Panel.GetGlobalRect().Position.Y;
         if (_placementController is { IsPlacing: true })
         {
             belowHint = PlacePlacementHint(top) + HintGap - PlacementHintChip.TopOffset;
@@ -42,6 +46,9 @@ public sealed partial class ArenaHudController
 
         if (_mood.Visible)
         {
+            _wholeMoodHeight = _mood.HasRoom ? _mood.Size.Y : _wholeMoodHeight;
+            float below = PlacementHintChip.TopOffset + belowHint + _wholeMoodHeight + HintGap + _offerCard.Size.Y + HintGap;
+            _mood.HasRoom = !_offerCard.Visible || below <= buildBar;
             _mood.OffsetTop = _mood.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
             belowHint += _mood.Size.Y + HintGap;
         }
@@ -63,7 +70,7 @@ public sealed partial class ArenaHudController
         float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + MarketGap : 0f;
         _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
         _theftNotice.PlaceUnderAlert(belowHint);
-        _newsNotice.PlaceUnderAlerts(belowHint);
+        _newsNotice.PlaceUnderAlerts(belowHint, buildBar - HintGap);
         _buyoutNotice.PlaceUnderAlerts(belowHint, belowDeals);
     }
 

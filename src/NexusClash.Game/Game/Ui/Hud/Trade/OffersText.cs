@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
@@ -13,26 +14,43 @@ using NexusClash.Ui.Hud.Shocks;
 
 namespace NexusClash.Ui.Hud.Trade;
 
-/// <summary>The words for offers, deals and guests. A new kind of thing to offer adds its line to <see cref="Of(OfferItem, MatchGoods, int)"/>.</summary>
+/// <summary>The words for offers, deals and guests. A new kind of thing to offer adds its line to <see cref="Of(OfferItem, MatchGoods, int, MatchView?)"/>.</summary>
 public static class OffersText
 {
     private const string NoPost = "Goods for Goods needs a Market Post of one of you, or a rival's port that roads lead to. Without it you can only give something away";
 
     /// <summary>"30 Wood", or for more than one round "30 Wood, 5 times (150)".</summary>
-    public static string Of(OfferItem item, MatchGoods goods, int times = 1)
+    /// <param name="view">Where an event that needs help is looked up.</param>
+    public static string Of(OfferItem item, MatchGoods goods, int times = 1, MatchView? view = null)
     {
-        string text = item.Kind == OfferItemKind.SharedChoice ? "half of a Choice in a Glade, for half its price: both crews fill one bar"
+        string text = item.Kind == OfferItemKind.Help ? $"help at {NameOf(new EntityId(item.Amount), view)}"
+            : item.Kind == OfferItemKind.SharedChoice ? "half of a Choice in a Glade, for half its price: both crews fill one bar"
             : item.Kind == OfferItemKind.Shelter ? $"{item.Amount} {(item.Amount == 1 ? "place" : "places")} in a Shelter until the Storm is over"
             : $"{item.Amount} {(item.Good is { } good ? goods.GetDisplayName(good) : string.Empty)}";
         return times > 1 ? $"{text}, {times} times ({item.Amount * times})" : text;
     }
 
     /// <summary>All of one side of an offer; "nothing" when that is what it is.</summary>
-    public static string Of(IEnumerable<OfferItem> items, MatchGoods goods, int times = 1)
+    public static string Of(IEnumerable<OfferItem> items, MatchGoods goods, int times = 1, MatchView? view = null)
     {
-        string text = string.Join(" and ", items.Select(item => Of(item, goods, times)));
+        string text = string.Join(" and ", items.Select(item => Of(item, goods, times, view)));
         return text.Length > 0 ? text : "nothing";
     }
+
+    /// <summary>What the Map event <paramref name="mapEvent"/> is called.</summary>
+    public static string NameOf(EntityId mapEvent, MatchView? view) =>
+        new[] { view?.Events?.Current, view?.Events?.LeftOpen }.FirstOrDefault(each => each?.Id == mapEvent) is MapEventView known ? MatchConfig.GetMapEventDisplayName(known.Event) : "a Map event";
+
+    /// <summary>The Map event that Sides can promise to help at now; null when there is none.</summary>
+    public static MapEventView? AskerOf(MatchController match)
+    {
+        MapEventsRecord? rules = match.Definitions?.ModeOrDefault(match.Config.Mode).Events;
+        return new[] { match.LastView?.Events?.Current, match.LastView?.Events?.LeftOpen }.FirstOrDefault(each => each is { Contest: FieldView { Phase: 0 } } && rules?.Get(each.Event).Contest.AsksForHelp == true);
+    }
+
+    /// <summary>What a promise of help means.</summary>
+    public static string Promise(MatchController match) =>
+        $"Everybody hears the promise. Whoever gives no help until the event closes loses {match.Definitions?.ModeOrDefault(match.Config.Mode).Events?.Open?.BrokenPledgeRenown ?? 0} Renown";
 
     /// <summary>"30 Wood for 40 Bread, 5 times", what the reader gives first.</summary>
     public static string Short(GoodAmount gives, GoodAmount? gets, int times, MatchGoods goods) =>

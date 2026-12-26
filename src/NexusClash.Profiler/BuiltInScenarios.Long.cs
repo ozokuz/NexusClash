@@ -6,6 +6,7 @@ using System.Numerics;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
@@ -52,6 +53,9 @@ public static partial class BuiltInScenarios
         yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Carts on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
         yield return Long("long_4_low", "4 Sides of 80 Robots and 15 Carts, every battery low at once", MatchFormat.FreeForAllFour, full, stage: EmptyBatteries);
         yield return Long("long_4_glades", "4 Sides of 80 Units and 15 Carts, every Glade open and awake", MatchFormat.FreeForAllFour, full, stage: WakeGlades);
+        LargeLongMatchSize boars = full with { FirstEvent = new DefinitionId("boar_year") };
+        yield return Long("long_4_event", "4 Sides of 80 Units and 15 Carts, with a Map event that sends out a herd, and 12 Workers of each Side after it", MatchFormat.FreeForAllFour, boars, stage: match => CrowdAnEvent(match, takesPart: true));
+        yield return Long("long_4_event_idle", "the same event and Workers, who only stand there", MatchFormat.FreeForAllFour, boars, stage: match => CrowdAnEvent(match, takesPart: false));
         yield return Long("long_4_elarans", "4 Sides of 80 Elarans, who eat, with crews in their machines, and 15 Carts", MatchFormat.FreeForAllFour, LivingLongMatch.Size);
         foreach ((string name, DefinitionId world) in new[] { ("long_4_people", LargeLongMatch.Forest), ("long_4_people_mineral", LargeLongMatch.MineralPlanet) })
         {
@@ -128,6 +132,21 @@ public static partial class BuiltInScenarios
             }
 
             match.StageWeather(WeatherPhase.Omen, 90f, number: 3);
+        }
+    }
+
+    /// <summary>Opens the first Map event of <paramref name="match"/> with a dozen Workers of every Side around its first place.</summary>
+    private static void CrowdAnEvent(Match match, bool takesPart)
+    {
+        ScenarioStaging.CallNextEvent(match);
+        MapEventRun run = match.CurrentEvent!;
+        foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+        {
+            IReadOnlyList<EntityId> people = ScenarioStaging.SpawnNear(match, side, LargeLongMatch.WorkerOf(match, side), 12, match.GroundsForEvents[run.Grounds[0]].Position, 2.5f);
+            if (takesPart)
+            {
+                match.Submit(side, MatchOrder.AttendEvent(side, people, run.Id, 0));
+            }
         }
     }
 

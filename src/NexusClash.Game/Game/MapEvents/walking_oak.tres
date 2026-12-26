@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/TendWalkerDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/walking_oak.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/WalkingOak/walking_oak.tres" id="walking_oak"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/WalkingOak/oak_felled.tscn" id="oak_felled"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="felled"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("oak_felled")
+Part = 0
+States = Array[int]([3])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Walker = ExtResource("walking_oak")
+Gifts = PackedStringArray("water", "herbs")
+PerTrip = 5
+ListenSeconds = 150
+Stops = 3
+Near = 15.0
+Grows = "wood"
+Radius = 18.0
+PerMille = 333
+Under = "herbs"
+Grove = 3
+Felled = Dictionary[String, int]({"wood": 200})
+PhaseTexts = PackedStringArray("it stands and listens", "it walks", "it took root", "it was felled")
+PartNames = PackedStringArray("The Oak", "Water", "Herbs")
+StateTexts = PackedStringArray("listens", "walks", "took root", "felled")
+PointsText = "gifts"
+TakesGoods = true
+Looks = [SubResource("felled")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "walking_oak"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Walking Oak"
+RumourText = "All the birds have left the forest at once. Its oldest tree is getting up."
+TaskText = "Bring it Water or Herbs. {Contest.ListenSeconds} seconds into each Calm it walks to the colony that brought most since it last walked, but never to one that struck it. In Storms it stands."
+PrizeText = "Where it rests, every Wood Deposit nearby fills up by a third. After rest {Contest.Stops} it takes root there, with {Contest.Grove} new Deposits of Wood and one of Herbs. Or fell it: that is {Contest.Felled.wood} Wood on the ground, and everybody sees it."
+NobodyText = "It takes root in the middle of the Map, and a new wood starts there."
+ScoreText = "gifts"
+Kind = 4
+RumourSeconds = 60
+StaySeconds = 420
+StaysOpen = true
+Places = Array[int]([0])
+Environments = PackedStringArray("forest_world")
+RoughWorth = 350
+RoughWorkers = 3
+RoughCost = 120
+Contest = SubResource("contest")

@@ -250,7 +250,7 @@ public sealed partial class Match
         foreach (UnitState other in _units)
         {
             if (other.CanBeForced && !AreAllies(other.Side, hero.Side)
-                && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id))
+                && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id) && MayHarm(hero.Id, null, other))
             {
                 other.Forced.Drag(hero.Id, pull.Speed, pull.Seconds);
                 any = true;

@@ -61,6 +61,12 @@ internal enum GoodsFlow
 
     /// <summary>It was ripe, and nobody brought it in before it rotted.</summary>
     Rotted = 18,
+
+    /// <summary>Water took it off the ground (<see cref="Events.IEventHost.Flood"/>).</summary>
+    WashedAway = 19,
+
+    /// <summary>Something of a Map event took it off a Cart: bandits, or what ate the road with the Cart on it. What bandits had lies there again as a gift.</summary>
+    TakenByEvent = 20,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

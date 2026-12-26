@@ -43,6 +43,7 @@ public sealed partial class Match
         {
             return AreAllies(cart.Side, issuer) ? OrderRejection.FriendlyTarget
                 : !Fog.IsVisibleTo(issuer, target) ? OrderRejection.TargetNotVisible
+                : IsShelteredAt(cart.Position) ? OrderRejection.KeptApartThere
                 : cart.Load == null ? OrderRejection.NothingToSteal
                 : OrderRejection.None;
         }
@@ -207,7 +208,7 @@ public sealed partial class Match
         {
             isThere = Fog.IsVisibleTo(unit.Side, target);
             isInReach = UnitMover.FlatDistance(unit.Position, cart.Position) <= CartRobReach;
-            return !isThere || cart.Load != null;
+            return !isThere || (cart.Load != null && !IsShelteredAt(cart.Position));
         }
 
         if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive)

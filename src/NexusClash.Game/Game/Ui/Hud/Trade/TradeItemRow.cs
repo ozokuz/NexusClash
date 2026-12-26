@@ -3,14 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Offers;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Trade;
 
-/// <summary>One side of an offer the player puts together, authored in trade_item_row.tscn: a Good, or places in a Shelter while an Omen is on, and how much.</summary>
+/// <summary>One side of an offer the player puts together, authored in trade_item_row.tscn: a Good, places in a Shelter while an Omen is on, or help at a Map event that asks for it, and how much.</summary>
 public sealed partial class TradeItemRow : HBoxContainer
 {
     private const int IconWidth = 18;
@@ -25,6 +27,7 @@ public sealed partial class TradeItemRow : HBoxContainer
 
     private readonly List<DefinitionId> _goods = [];
     private bool _hasPlaces;
+    private MapEventView? _asker;
     private int _amount = FirstAmount;
     private int _most = FirstAmount;
 
@@ -36,9 +39,11 @@ public sealed partial class TradeItemRow : HBoxContainer
     public string AmountText => _amountLabel.Text;
 
     /// <summary>What is chosen; nothing for the first line of the list.</summary>
-    public ValueList<OfferItem> Items => _choice.Selected <= 0 ? [] : IsPlaces ? [OfferItem.Places(_amount)] : [OfferItem.Of(_goods[_choice.Selected - 1], _amount)];
+    public ValueList<OfferItem> Items => _choice.Selected <= 0 ? [] : IsHelp ? [OfferItem.HelpAt(_asker!.Id)] : IsPlaces ? [OfferItem.Places(_amount)] : [OfferItem.Of(_goods[_choice.Selected - 1], _amount)];
 
-    private bool IsPlaces => _choice.Selected > _goods.Count;
+    private bool IsHelp => _asker != null && _choice.Selected == _choice.ItemCount - 1;
+
+    private bool IsPlaces => _choice.Selected > _goods.Count && !IsHelp;
 
     /// <summary>True for places and for papers, of which nobody needs five.</summary>
     private bool IsOneByOne => IsPlaces || (_choice.Selected > 0 && MatchDefinitions.TechnologyOn(_goods[_choice.Selected - 1]) != null);
@@ -50,19 +55,21 @@ public sealed partial class TradeItemRow : HBoxContainer
     /// <param name="offered">What there is to choose from.</param>
     /// <param name="hasPlaces">Whether places are.</param>
     /// <param name="most">The most of a Good in one round.</param>
-    public void Bind(MatchGoods goods, IReadOnlyList<DefinitionId> offered, bool hasPlaces, int most)
+    /// <param name="asker">The Map event that asks for help now; null when none does.</param>
+    public void Bind(MatchGoods goods, IReadOnlyList<DefinitionId> offered, bool hasPlaces, int most, MapEventView? asker = null)
     {
         _most = most;
-        if (_goods.SequenceEqual(offered) && _hasPlaces == hasPlaces && _choice.ItemCount > 0)
+        if (_goods.SequenceEqual(offered) && _hasPlaces == hasPlaces && _asker?.Id == asker?.Id && _choice.ItemCount > 0)
         {
             return;
         }
 
         // A paper comes and goes with the last of it.
-        int chosen = _choice.Selected <= 0 ? 0 : IsPlaces ? (hasPlaces ? offered.Count + 1 : 0) : offered.ToList().IndexOf(_goods[_choice.Selected - 1]) + 1;
+        bool isHelp = IsHelp;
+        int chosen = _choice.Selected <= 0 || isHelp ? 0 : IsPlaces ? (hasPlaces ? offered.Count + 1 : 0) : offered.ToList().IndexOf(_goods[_choice.Selected - 1]) + 1;
         _goods.Clear();
         _goods.AddRange(offered);
-        _hasPlaces = hasPlaces;
+        (_hasPlaces, _asker) = (hasPlaces, asker);
         _choice.Clear();
         _choice.AddItem("Nothing");
         foreach (DefinitionId good in _goods)
@@ -76,7 +83,12 @@ public sealed partial class TradeItemRow : HBoxContainer
             _choice.AddItem("Places in a Shelter");
         }
 
-        _choice.Selected = chosen;
+        if (asker != null)
+        {
+            _choice.AddItem($"Help at {MatchConfig.GetMapEventDisplayName(asker.Event)}");
+        }
+
+        _choice.Selected = isHelp && asker != null ? _choice.ItemCount - 1 : chosen;
         ShowAmount();
     }
 
@@ -85,6 +97,14 @@ public sealed partial class TradeItemRow : HBoxContainer
     {
         _choice.Selected = good is DefinitionId named ? _goods.IndexOf(named) + 1 : _goods.Count + 1;
         _amount = amount;
+        ShowAmount();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Chooses help at the event that asks for it.</summary>
+    public void ChooseHelp()
+    {
+        _choice.Selected = _choice.ItemCount - 1;
         ShowAmount();
         Changed?.Invoke();
     }
@@ -108,7 +128,7 @@ public sealed partial class TradeItemRow : HBoxContainer
 
     private void ShowAmount()
     {
-        bool isAny = _choice.Selected > 0;
+        bool isAny = _choice.Selected > 0 && !IsHelp;
         UiKit.SetText(_amountLabel, isAny ? _amount.ToString() : "–");
         _fewerButton.Interactable = isAny;
         _moreButton.Interactable = isAny;

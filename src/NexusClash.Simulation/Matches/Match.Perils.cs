@@ -23,8 +23,8 @@ public sealed partial class Match
     /// <summary>The buildings that stand still, in the order it came to that.</summary>
     private readonly List<HeldUp> _stalled = [];
 
-    /// <summary>True while something from a Glade keeps <paramref name="building"/> from working.</summary>
-    internal bool IsHeldUp(BuildingState building) => _stalled.Count > 0 && _stalled.Exists(held => held.Building == building.Id && held.Until > _tick);
+    /// <summary>True while something from a Glade or a Map event keeps <paramref name="building"/> from working.</summary>
+    internal bool IsHeldUp(BuildingState building) => (_stalled.Count > 0 && _stalled.Exists(held => held.Building == building.Id && held.Until > _tick)) || _long?.IsSpoiled(building.Id, _tick) == true;
 
     private void HoldUp(EntityId building, long until)
     {
@@ -138,7 +138,7 @@ public sealed partial class Match
             GladeChoiceRecord? choice = glade != null && KnowsOpen(issuer, glade) && KnowsContent(issuer, glade) ? ContentOf(glade).Find(order.Definition) : null;
             number = choice == null ? -1 : ContentOf(glade!).NumberOf(choice.Id);
             rejection = choice is not { Fighters: > 0 } ? OrderRejection.InvalidOrder
-                : !units.Exists(IsFighter) ? OrderRejection.NeedsFighters
+                : !units.Exists(MayUseForce) ? OrderRejection.NeedsFighters
                 : CheckChoice(glade!, choice, issuer);
         }
 

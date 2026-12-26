@@ -95,6 +95,11 @@ public sealed partial class Match
     /// <summary>What a minute where it is takes off <paramref name="unit"/> now, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
     private long HarmPerMinuteAt(UnitState unit)
     {
+        if (IsDryAtEvent(unit))
+        {
+            return 0;
+        }
+
         long harm = 0;
         bool mindsRain = MindsRain(unit);
         int strength = StormStrengthAt(unit.Position);
@@ -131,7 +136,7 @@ public sealed partial class Match
     /// <summary>True while the rain has <paramref name="unit"/> standing still: a few seconds at a time in the open, not everybody at once. Under cover it goes on.</summary>
     internal bool IsShorted(UnitState unit)
     {
-        if (!IsStormOn || !unit.Inside.IsNone || !MindsRain(unit) || !MindsStorm(unit))
+        if (!IsStormOn || !unit.Inside.IsNone || !MindsRain(unit) || !MindsStorm(unit) || IsDryAtEvent(unit))
         {
             return false;
         }

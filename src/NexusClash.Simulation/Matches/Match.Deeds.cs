@@ -137,6 +137,11 @@ public sealed partial class Match
                 NoteDeed(side, DeedKind.HoldGoods, _stores?.KindsHeldBy(side) ?? 0);
             }
 
+            if (research.Wants(DeedKind.LeadRenown) && _sides.All(other => other == side || RenownOf(other) < RenownOf(side)))
+            {
+                NoteDeed(side, DeedKind.LeadRenown);
+            }
+
             if (research.Wants(DeedKind.JoinLevels))
             {
                 NoteDeed(side, DeedKind.JoinLevels, LevelsJoinedBy(side));

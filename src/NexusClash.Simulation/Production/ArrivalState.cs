@@ -42,6 +42,9 @@ public sealed class ArrivalState
         _isPaid = true;
     }
 
+    /// <summary>Somebody is at the door: the countdown is as good as over.</summary>
+    internal void Hurry(float seconds) => _elapsed = SimMath.Max(_elapsed, seconds);
+
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _elapsed);

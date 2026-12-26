@@ -68,10 +68,10 @@ public sealed record SideView(
     public OffersView? Offers { get; init; }
 
     /// <summary>How far it has come, for the question what it may build and make (<see cref="BuildRights.Of"/>).</summary>
-    public SideProgress Progress => new(Tier?.Tier ?? 0, Research?.Notes?.Known ?? default);
+    public SideProgress Progress => new(Tier?.Tier ?? 0, Research?.Notes?.Known ?? default) { Learned = Tier?.Learned ?? [] };
 
     /// <summary>How far its colony has come (<see cref="ColonyPlaces"/>); null without one.</summary>
     /// <param name="tree">What its Faction can learn.</param>
     public SideProgress? ColonyProgress(ResearchTree? tree) => Tier?.Colony is not SideTierView colony ? null
-        : new(colony.Tier, colony.OpenHere is DefinitionId open && tree?.NumberOf(open) is int number ? Progress.Known.With(number) : Progress.Known);
+        : new(colony.Tier, colony.OpenHere is DefinitionId open && tree?.NumberOf(open) is int number ? Progress.Known.With(number) : Progress.Known) { Learned = Progress.Learned };
 }

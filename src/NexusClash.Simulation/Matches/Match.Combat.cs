@@ -86,7 +86,7 @@ public sealed partial class Match
 
     /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order, nor drums, nor breaks a building (<see cref="GutBuilding"/>). One driven out of its Shelter defends itself while it waits for another place. A neutral one attacks only for its goal.</summary>
     private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
-        combat.PicksTargets && unit.Neutral == null && combat.Order == CombatOrder.Idle && (!unit.IsWorking || unit.Refuge is { Building.IsNone: true }) && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
+        combat.PicksTargets && unit.Neutral == null && unit.Ring != RingKind.WhiteStones && combat.Order == CombatOrder.Idle && (!unit.IsWorking || unit.Refuge is { Building.IsNone: true }) && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
@@ -263,7 +263,7 @@ public sealed partial class Match
         {
             // A target that went inside a building or took to the air got away; it is not destroyed.
             combat.Target = !combat.Target.IsLive ? combat.Target
-                : IsInsideBuilding(target) || IsInFlight(target) ? CombatTarget.None
+                : IsInsideBuilding(target) || IsInFlight(target) || _unitsById.GetValueOrDefault(target) is { IsAlive: true } ? CombatTarget.None
                 : new CombatTarget(target, TargetStatus.Destroyed);
             unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
@@ -271,7 +271,7 @@ public sealed partial class Match
         }
 
         bool isInRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
-        if (!Fog.CanTarget(unit.Side, target) || IsAtPeace(target) || (isInRange && IsInPort(unit.Position)))
+        if (!Fog.CanTarget(unit.Side, target) || IsAtPeace(target) || !MayHarm(unit.Id, null, _unitsById.GetValueOrDefault(target)) || (isInRange && IsInPort(unit.Position)))
         {
             combat.Target = CombatTarget.None;
             unit.Mover.Stop(this);
@@ -517,6 +517,7 @@ public sealed partial class Match
 
         combat.ShotCooldown = combat.ShotInterval;
         NoteStrike(unit, target);
+        NoteAttack(unit.Id);
         int damage = combat.DamagePerShot + TakeHitBonus(unit, target);
         if (!combat.IsRanged)
         {

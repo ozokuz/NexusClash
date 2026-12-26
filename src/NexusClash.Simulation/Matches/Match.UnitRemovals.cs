@@ -9,7 +9,7 @@ public sealed partial class Match
     /// <param name="mayLieWounded">True when one whose Side carries off its wounded doesn't die of it yet.</param>
     private bool DamageUnit(EntityId id, int amount, bool mayLieWounded = false)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(amount))
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(IsSparedInArena(unit, amount) ? unit.Hp - 1 : amount))
         {
             return false;
         }

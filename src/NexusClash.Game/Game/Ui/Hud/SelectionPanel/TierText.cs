@@ -76,38 +76,39 @@ public static class TierText
 
         BuildRights rights = definitions.RightsOf(match.Config.FactionOf(side).Id, match.Config.Mode);
         IReadOnlyList<DefinitionId> buildings = match.Config.PlayedFactionOf(side).Buildings;
-        return string.Join(", ", rights.OpensAt.Where(opened => opened.Value == tier).Select(opened => NameOf(opened.Key)).OfType<string>().Distinct());
+        return string.Join(", ", rights.OpensAt.Where(opened => opened.Value == tier).Select(opened => NameOf(match, opened.Key, buildings)).OfType<string>().Distinct());
+    }
 
-        string? NameOf(DefinitionId id)
+    /// <summary>The name of something that a Tier opens; null for a building or a recipe that isn't among <paramref name="buildings"/>, where that is asked.</summary>
+    public static string? NameOf(MatchController match, DefinitionId id, IReadOnlyList<DefinitionId>? buildings = null)
+    {
+        if (id == BuildRights.Bigger || id == BuildRights.Cleaner)
         {
-            if (id == BuildRights.Bigger || id == BuildRights.Cleaner)
-            {
-                return id == BuildRights.Bigger ? "Bigger buildings" : "Cleaner buildings";
-            }
-
-            if (HomeText.NameOf(id, match.Config) is string home)
-            {
-                return $"{home} for a House";
-            }
-
-            if (RoadTools.IsTool(id))
-            {
-                return RoadTools.ShownAs(id, match.Config)?.DisplayName;
-            }
-
-            if (match.Config.Buildings.Find(id) is { } building)
-            {
-                return buildings.Contains(id) ? building.DisplayName : null;
-            }
-
-            if (match.Config.Units.Find(id) is { } unit)
-            {
-                return unit.DisplayName;
-            }
-
-            return definitions.Recipes.FirstOrDefault(recipe => recipe.Id == id && buildings.Contains(recipe.Factory)) is { Outputs.Count: > 0 } made
-                ? match.Config.Goods.GetDisplayName(made.Outputs[0].Good)
-                : null;
+            return id == BuildRights.Bigger ? "Bigger buildings" : "Cleaner buildings";
         }
+
+        if (HomeText.NameOf(id, match.Config) is string home)
+        {
+            return $"{home} for a House";
+        }
+
+        if (RoadTools.IsTool(id))
+        {
+            return RoadTools.ShownAs(id, match.Config)?.DisplayName;
+        }
+
+        if (match.Config.Buildings.Find(id) is { } building)
+        {
+            return buildings?.Contains(id) != false ? building.DisplayName : null;
+        }
+
+        if (match.Config.Units.Find(id) is { } unit)
+        {
+            return unit.DisplayName;
+        }
+
+        return match.Definitions?.Recipes.FirstOrDefault(recipe => recipe.Id == id && buildings?.Contains(recipe.Factory) != false) is { Outputs.Count: > 0 } made
+            ? match.Config.Goods.GetDisplayName(made.Outputs[0].Good)
+            : null;
     }
 }

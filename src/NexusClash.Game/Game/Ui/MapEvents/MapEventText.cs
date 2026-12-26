@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.MapEvents;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
@@ -82,7 +83,20 @@ public static class MapEventText
             parts.Add(share.Claims == 1 ? "gets a Claim" : $"gets {share.Claims} Claims");
         }
 
+        if (share.Renown != 0)
+        {
+            parts.Add($"{(share.Renown > 0 ? "wins" : "loses")} {Math.Abs(share.Renown)} Renown");
+        }
+
         return parts.Count == 0 ? $"{share.Rank}. {SideNames.Of(share.Side)}" : $"{share.Rank}. {SideNames.Of(share.Side)}: {string.Join(", ", parts)}";
+    }
+
+    /// <summary>What each Side has by events so far, the most first; empty where nobody has any.</summary>
+    public static string Renown(MapEventsView events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        string[] all = [.. (events.Open?.Renown ?? []).Select((renown, side) => (Side: (SideId)side, Renown: renown)).Where(each => each.Renown != 0).OrderByDescending(each => each.Renown).Select(each => $"{SideNames.Of(each.Side)} {each.Renown}")];
+        return all.Length == 0 ? string.Empty : $"Renown: {string.Join(", ", all)}.";
     }
 
     private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];

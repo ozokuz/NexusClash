@@ -18,6 +18,7 @@ public static partial class Observer
 
         return TierViewOf(match, state, mine ? state.Tier : state.Heard, mine ? TierUpgradeOf(match, side, state, null) : null) with
         {
+            Learned = mine ? match.TaughtTo(side) : [],
             Colony = match.ColonyOf(side) is ColonyState colony
                 ? TierViewOf(match, colony.Growth, colony.Growth.Tier, mine ? TierUpgradeOf(match, side, colony.Growth, match.LifeAt(colony)) : null) with
                 {

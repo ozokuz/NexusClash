@@ -129,6 +129,7 @@ public static class ResearchText
             KnowledgeSource.SamplesFound => $"Your laboratory has found {gained.Amount} samples. Have them carried to a Study Hall",
             KnowledgeSource.Omen => $"Your Observatory has watched the Omen: {gained.Amount} Knowledge",
             KnowledgeSource.Storm => $"Your Observatory has watched the Storm: {gained.Amount} Knowledge",
+            KnowledgeSource.Explained => $"{name} was explained to you: {gained.Amount} Knowledge",
             KnowledgeSource.SavedByCopy => $"Your notes on {name} are safe: a copy was in the Archive Vault",
             _ => string.Empty,
         };

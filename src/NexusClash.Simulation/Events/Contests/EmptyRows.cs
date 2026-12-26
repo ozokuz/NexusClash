@@ -139,7 +139,7 @@ internal sealed class EmptyRowsContest(EmptyRows rules) : Contest, IHandsOut, IT
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => IsDecided ? 0 : rules.BucketAmount;
 
-    public void Take(SideId side, DefinitionId good, int amount)
+    public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
     {
         if (amount >= rules.BucketAmount)
         {

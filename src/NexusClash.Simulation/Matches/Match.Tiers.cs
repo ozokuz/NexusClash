@@ -30,8 +30,8 @@ public sealed partial class Match
     {
         TechnologySet known = ResearchOf(side)?.Known ?? default;
         return place is Vector3 at && ColonyAt(side, at) is ColonyState colony
-            ? new(colony.Growth.Tier, colony.Open is int open ? known.With(open) : known)
-            : new(TierStateOf(side)?.Tier ?? 0, known);
+            ? new(colony.Growth.Tier, colony.Open is int open ? known.With(open) : known) { Learned = TaughtTo(side) }
+            : new(TierStateOf(side)?.Tier ?? 0, known) { Learned = TaughtTo(side) };
     }
 
     /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> at <paramref name="place"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>

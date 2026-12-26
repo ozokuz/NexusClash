@@ -18,6 +18,9 @@ public enum OfferItemKind
 
     /// <summary>The Choice named instead of a Good, which both answer a Glade with together: half the price and half of what it gives for each. The amount is the entity id of the Glade.</summary>
     SharedChoice = 3,
+
+    /// <summary>Help at a Map event that nobody can answer alone: a promise everybody hears, and that costs Renown when it isn't kept. The amount is the entity id of the event.</summary>
+    Help = 4,
 }
 
 /// <summary>Who bears it when Goods are lost on their way. Sent over LAN and kept in Replays and Keyframes: append only.</summary>
@@ -40,6 +43,8 @@ public readonly record struct OfferItem(OfferItemKind Kind, DefinitionId? Good, 
     public static OfferItem Places(int amount) => new(OfferItemKind.Shelter, null, amount);
 
     public static OfferItem Share(DefinitionId choice, EntityId glade) => new(OfferItemKind.SharedChoice, choice, glade.Value);
+
+    public static OfferItem HelpAt(EntityId mapEvent) => new(OfferItemKind.Help, null, mapEvent.Value);
 }
 
 /// <summary>What an offer says: this for that, so many times, and who bears a loss on the way. Whoever reads it knows all there is to the deal.</summary>
@@ -116,6 +121,20 @@ public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList
 
             return null;
         }
+    }
+
+    /// <summary>The event at which the one who gives <paramref name="items"/> promises to help; null when it doesn't.</summary>
+    public static EntityId? HelpIn(ValueList<OfferItem> items)
+    {
+        foreach (OfferItem item in items)
+        {
+            if (item.Kind == OfferItemKind.Help)
+            {
+                return new EntityId(item.Amount);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>One form for the state of a match, the wire and Replays.</summary>

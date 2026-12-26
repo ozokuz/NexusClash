@@ -210,6 +210,32 @@ public sealed class HudLayoutTests
         }
     }
 
+    [TestCase]
+    public async Task TheButtonsMakeRoomForTheStockpileBarOfLongCombined()
+    {
+        NavSceneRoot nav = Start(Elarans.Id, 1f, new DefinitionId("long_combined"));
+        ArenaHudController hud = nav.Hud!;
+        nav.MatchController.RunTicks(1);
+        await LayOut();
+        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.TradeButton.IsVisibleInTree() && hud.ResearchButton.IsVisibleInTree()).IsTrue();
+        AssertClear();
+
+        // With more numbers in it the bar is wider, and the buttons stand in two rows.
+        hud.StockpileBar.Panel.CustomMinimumSize = hud.StockpileBar.Panel.Size + new Vector2(80f, 0f);
+        await LayOut();
+        AssertThat(hud.TopLeftButtons.Columns).IsEqual(3);
+        AssertClear();
+
+        void AssertClear()
+        {
+            Rect2 bar = hud.StockpileBar.Panel.GetGlobalRect();
+            foreach (Control other in new Control[] { hud.StockpileBar.Panel, hud.HudRoot.GetNode<Control>("IdleFinder"), hud.Power })
+            {
+                AssertThat(hud.TopLeftButtons.GetGlobalRect().Intersects(other.GetGlobalRect())).OverrideFailureMessage($"The buttons {hud.TopLeftButtons.GetGlobalRect()} cover {other.Name} {other.GetGlobalRect()}; the bar is {bar}.").IsFalse();
+            }
+        }
+    }
+
     [TestCase(1f)]
     [TestCase(1.5f)]
     public async Task TheControlsOverlayKeepsItsTitleAndCloseButtonOnScreen(float uiScale)
