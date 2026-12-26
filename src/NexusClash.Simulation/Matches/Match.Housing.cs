@@ -55,13 +55,14 @@ public sealed partial class Match
             || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
             || !HasRoomFor(building.Side, record.Unit)
-            || !HasFood(building.Side))
+            || !HasFood(building.Side)
+            || MoodStepOf(building.Side) is { ArrivalSpeed: <= 0f })
         {
             return;
         }
 
         PayForArrival(building, arrivals, record);
-        if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building), record.Seconds))
+        if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building) * (MoodStepOf(building.Side)?.ArrivalSpeed ?? 1f), record.Seconds))
         {
             if (!TryArriveAtHero(building, record.Unit))
             {

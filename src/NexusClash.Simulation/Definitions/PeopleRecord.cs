@@ -45,6 +45,9 @@ public sealed record PeopleRecord
     /// <summary>What a home can be made, once.</summary>
     public ValueList<HomeUpgradeRecord> HomeUpgrades { get; init; } = [];
 
+    /// <summary>The mood of living people, for each Faction that eats and has none of its own; null when nobody has one.</summary>
+    public MoodRecord? Mood { get; init; }
+
     public HomeUpgradeRecord? HomeUpgradeOf(UpgradeKind kind)
     {
         foreach (HomeUpgradeRecord upgrade in HomeUpgrades)

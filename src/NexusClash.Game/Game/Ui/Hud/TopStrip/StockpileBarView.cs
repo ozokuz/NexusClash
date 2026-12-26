@@ -82,6 +82,8 @@ public sealed partial class StockpileBarView : Node
         UiKit.AddTooltip(_booksEntry, BooksTooltip);
         _ = new UiHoverHighlight(_foodEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
         UiKit.AddTooltip(_foodEntry, FoodTooltip);
+        _ = new UiHoverHighlight(_moodEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
+        _moodEntry.GuiInput += ReadMoodClick;
     }
 
     /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, none of which shows yet.</summary>
@@ -264,6 +266,7 @@ public sealed partial class StockpileBarView : Node
         RefreshBooks();
         RefreshLand();
         RefreshFood();
+        RefreshMood();
         UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
         UiKit.SetText(_unitCapMax, "/" + UnitCap);
         string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;

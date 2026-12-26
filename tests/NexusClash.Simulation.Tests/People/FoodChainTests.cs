@@ -5,6 +5,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.People;
@@ -19,7 +20,7 @@ public sealed class FoodChainTests
     [Fact]
     public void AColonyWhoseFoodRoadIsCutSlowsDownAndRecoversAndNobodyDies()
     {
-        Match match = TestColonies.Begin(changes:
+        Match match = TestColonies.Begin(tier: LongTiers.Settlement, changes:
         [
             $"modes.long_combined.People.MealSeconds={MealSeconds}", "modes.long_combined.People.HungryAfterSeconds=20", "buildings.elaran_hq.Housing=8",
         ]);

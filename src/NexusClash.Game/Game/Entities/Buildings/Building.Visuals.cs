@@ -20,6 +20,9 @@ public sealed partial class Building
     /// <summary>The food in it, for a Granary; null for any other.</summary>
     [Export] private Granary.GranaryVisuals? _granary;
 
+    /// <summary>The shelf of a Commons; null for every other building.</summary>
+    [Export] private Commons.CommonsVisuals? _commons;
+
     /// <summary>What it was made as a home; null for one that shows no such upgrade.</summary>
     [Export] private House.HomeVisuals? _home;
 
@@ -72,8 +75,17 @@ public sealed partial class Building
     }
 
     /// <summary>Puts what lies in the building on pallets in front of it; a Match mode with a Stockpile never has any.</summary>
-    private void ShowGoods(ValueList<StoreView> stores)
+    private void ShowGoods(BuildingView view)
     {
+        ValueList<StoreView> stores = view.Stores;
+        if (_commons != null && view.IsUnderConstruction != true)
+        {
+            MatchConfig? config = MatchController.FindFor(this)?.Config;
+            _commons.Show(view.Commons, stores, config?.MoodOf(view.Side), config?.Goods ?? MatchGoods.Shipped);
+            GoodsPallets?.Show([], _footprintSize, MatchGoods.Shipped);
+            return;
+        }
+
         if (_wasteHeap != null)
         {
             _wasteHeap.Show(stores, Definition?.HeapRoom ?? 0, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);

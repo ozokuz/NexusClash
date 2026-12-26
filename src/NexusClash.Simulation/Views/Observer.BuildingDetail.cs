@@ -103,7 +103,7 @@ public static partial class Observer
     private static Standstill? StandstillOf(Match match, BuildingState building, bool isOwn) =>
         match.ShownReasonOf(building) is Standstill why ? (isOwn ? why : why with { Helps = [] }) : null;
 
-    /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits. Others see what was brought for a Bill, but not that one waits there with nothing on it yet.</summary>
+    /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits. Others see what was brought for a Bill, but not that one waits there with nothing on it yet, and nothing of a shelf behind a locked door.</summary>
     private static ValueList<StoreView> StoresOf(Match match, BuildingState building, bool team)
     {
         if (match.Stores is not LocalStores stores || stores.At(building.Id) is not BuildingStores at)
@@ -114,7 +114,8 @@ public static partial class Observer
         List<StoreView> views = [];
         foreach (GoodsStore store in at.All)
         {
-            if (!team && store.Role == StoreRole.Bill && store.TotalHeld() == 0)
+            bool isLocked = store.Role == StoreRole.InTray && match.CommonsOf(building) is { IsLocked: true };
+            if (!team && (isLocked || (store.Role == StoreRole.Bill && store.TotalHeld() == 0)))
             {
                 continue;
             }

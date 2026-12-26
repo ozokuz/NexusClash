@@ -46,6 +46,10 @@ public static class TickEventCodec
         BellRung = 77,
         ShelterBroken = 78,
         StormPassed = 79,
+        PeopleWalkedOut = 82,
+        WishGranted = 83,
+        PeopleLeft = 84,
+        PeopleJoined = 85,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -121,6 +125,22 @@ public static class TickEventCodec
             case ShelterBroken broken:
                 writer.Write(broken.Building);
                 writer.Write(broken.By);
+                break;
+            case PeopleWalkedOut left:
+                writer.Write(left.Count);
+                writer.WriteOptional(left.Good);
+                writer.Write(left.Amount);
+                break;
+            case WishGranted granted:
+                writer.Write(granted.Count);
+                break;
+            case PeopleLeft gone:
+                writer.Write(gone.Count);
+                writer.Write(gone.Joined);
+                break;
+            case PeopleJoined joined:
+                writer.Write(joined.From);
+                writer.Write(joined.Count);
                 break;
             case StormPassed passed:
                 writer.Write(passed.Number);
@@ -254,6 +274,10 @@ public static class TickEventCodec
             Kind.LightningStruck => new LightningStruck(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.BellRung => new BellRung(tick, side, position),
             Kind.ShelterBroken => new ShelterBroken(tick, side, position, reader.ReadEntityId(), reader.ReadSide()),
+            Kind.PeopleWalkedOut => new PeopleWalkedOut(tick, side, position, reader.ReadInt32(), reader.ReadOptionalDefinitionId(), reader.ReadInt32()),
+            Kind.WishGranted => new WishGranted(tick, side, position, reader.ReadInt32()),
+            Kind.PeopleLeft => new PeopleLeft(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
+            Kind.PeopleJoined => new PeopleJoined(tick, side, position, reader.ReadSide(), reader.ReadInt32()),
             Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -296,6 +320,10 @@ public static class TickEventCodec
         BellRung => Kind.BellRung,
         ShelterBroken => Kind.ShelterBroken,
         StormPassed => Kind.StormPassed,
+        PeopleWalkedOut => Kind.PeopleWalkedOut,
+        WishGranted => Kind.WishGranted,
+        PeopleLeft => Kind.PeopleLeft,
+        PeopleJoined => Kind.PeopleJoined,
         TierUpgradeBegan => Kind.TierUpgradeBegan,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,

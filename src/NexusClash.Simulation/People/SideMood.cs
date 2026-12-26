@@ -1,0 +1,176 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.People;
+
+/// <summary>
+/// The mood of one Side: the step it is at, what its people had in this cycle and are used to, whom it lost, and what they ask for in a Walkout. Kept in samples,
+/// one for each time the match looked.
+/// </summary>
+internal sealed class SideMood
+{
+    private readonly ComfortState[] _comforts;
+    private int _step = (int)MoodStep.Normal;
+    private int _samples;
+    private int _lowSamples;
+    private int _hungrySamples;
+    private int _hungryCycles;
+    private int _lost;
+    private int _lostBefore;
+    private int _leftOutside;
+    private int _soleLuxury = -1;
+    private int _wholeHalves;
+    private int _dullMeals;
+    private int _otherMeals;
+    private bool _isDull;
+    private bool _hasEndedWell = true;
+    private int _ticksLate;
+    private int _cycleTicks;
+    private int _walkouts;
+    private bool _isWalkout;
+    private int _wishGood = -1;
+    private int _wishAmount;
+    private int _wishTicks;
+    private bool _isPromised;
+
+    public SideMood(int comforts)
+    {
+        _comforts = new ComfortState[comforts];
+        for (int i = 0; i < comforts; i++)
+        {
+            _comforts[i] = new ComfortState();
+        }
+    }
+
+    public MoodStep Step { get => (MoodStep)_step; set => _step = (int)value; }
+
+    /// <summary>One for each comfort of its mood, in their order.</summary>
+    public IReadOnlyList<ComfortState> Comforts => _comforts;
+
+    /// <summary>How often the match looked in this cycle, and how often it found the lowest step due, and people hungry.</summary>
+    public int Samples { get => _samples; set => _samples = value; }
+    public int LowSamples { get => _lowSamples; set => _lowSamples = value; }
+    public int HungrySamples { get => _hungrySamples; set => _hungrySamples = value; }
+
+    /// <summary>How many whole cycles in a row people have been hungry.</summary>
+    public int HungryCycles { get => _hungryCycles; set => _hungryCycles = value; }
+
+    /// <summary>How many of its Units it lost in this cycle, and lost or left outside in the last.</summary>
+    public int Lost { get => _lost; set => _lost = value; }
+    public int LostBefore { get => _lostBefore; set => _lostBefore = value; }
+
+    /// <summary>How many the last Storm caught in the open.</summary>
+    public int LeftOutside { get => _leftOutside; set => _leftOutside = value; }
+
+    /// <summary>The only luxury people had the last time they had any for a whole cycle; -1 when there were several, or none so far.</summary>
+    public int SoleLuxury { get => _soleLuxury; set => _soleLuxury = value; }
+
+    /// <summary>What was brought to people for all of the last cycle, in half comforts.</summary>
+    public int WholeHalves { get => _wholeHalves; set => _wholeHalves = value; }
+
+    /// <summary>How many meals of this cycle were of the dull kind, and of any other.</summary>
+    public int DullMeals { get => _dullMeals; set => _dullMeals = value; }
+    public int OtherMeals { get => _otherMeals; set => _otherMeals = value; }
+
+    /// <summary>True after a whole cycle of nothing but dull food, until people get something else.</summary>
+    public bool IsDull { get => _isDull; set => _isDull = value; }
+
+    /// <summary>True when nobody grumbled as the last cycle ended.</summary>
+    public bool HasEndedWell { get => _hasEndedWell; set => _hasEndedWell = value; }
+
+    /// <summary>For how many more ticks crews do nothing after the Storm.</summary>
+    public int TicksLate { get => _ticksLate; set => _ticksLate = value; }
+
+    /// <summary>How far the cycle is, in ticks, where no Storm ends it.</summary>
+    public int CycleTicks { get => _cycleTicks; set => _cycleTicks = value; }
+
+    /// <summary>How many Walkouts there have been: chance in the next one comes from this number.</summary>
+    public int Walkouts { get => _walkouts; set => _walkouts = value; }
+
+    public bool IsWalkout { get => _isWalkout; set => _isWalkout = value; }
+
+    /// <summary>What those who walked out ask for, by its position in the match's list; -1 when they ask for nothing.</summary>
+    public int WishGood { get => _wishGood; set => _wishGood = value; }
+    public int WishAmount { get => _wishAmount; set => _wishAmount = value; }
+
+    /// <summary>For how many more ticks they wait.</summary>
+    public int WishTicks { get => _wishTicks; set => _wishTicks = value; }
+
+    /// <summary>True while their Side has it brought to the HQ.</summary>
+    public bool IsPromised { get => _isPromised; set => _isPromised = value; }
+
+    /// <summary>What moved it the last time the match looked, for whoever watches; null before that and after a restore. Follows from the rest, so not walked.</summary>
+    public IReadOnlyList<MoodCause>? Causes { get; set; }
+
+    public void EndWalkout()
+    {
+        _isWalkout = false;
+        _wishGood = -1;
+        _wishAmount = 0;
+        _wishTicks = 0;
+        _isPromised = false;
+        _lowSamples = 0;
+    }
+
+    public void Walk(IStateWalker walker)
+    {
+        walker.Walk(ref _step);
+        walker.Walk(ref _samples);
+        walker.Walk(ref _lowSamples);
+        walker.Walk(ref _hungrySamples);
+        walker.Walk(ref _hungryCycles);
+        walker.Walk(ref _lost);
+        walker.Walk(ref _lostBefore);
+        walker.Walk(ref _leftOutside);
+        walker.Walk(ref _soleLuxury);
+        walker.Walk(ref _wholeHalves);
+        walker.Walk(ref _dullMeals);
+        walker.Walk(ref _otherMeals);
+        walker.Walk(ref _isDull);
+        walker.Walk(ref _hasEndedWell);
+        walker.Walk(ref _ticksLate);
+        walker.Walk(ref _cycleTicks);
+        walker.Walk(ref _walkouts);
+        walker.Walk(ref _isWalkout);
+        walker.Walk(ref _wishGood);
+        walker.Walk(ref _wishAmount);
+        walker.Walk(ref _wishTicks);
+        walker.Walk(ref _isPromised);
+        foreach (ComfortState comfort in _comforts)
+        {
+            comfort.Walk(walker);
+        }
+
+        Causes = walker.IsReading ? null : Causes;
+    }
+}
+
+/// <summary>What one comfort is to the people of a Side.</summary>
+internal sealed class ComfortState
+{
+    private bool _isHad;
+    private int _samples;
+    private int _cycles;
+    private bool _isHabit;
+
+    /// <summary>True while it reaches enough of them.</summary>
+    public bool IsHad { get => _isHad; set => _isHad = value; }
+
+    /// <summary>How often the match found them to have it in this cycle.</summary>
+    public int Samples { get => _samples; set => _samples = value; }
+
+    /// <summary>For how many whole cycles in a row they had it.</summary>
+    public int Cycles { get => _cycles; set => _cycles = value; }
+
+    /// <summary>True once they expect it for good.</summary>
+    public bool IsHabit { get => _isHabit; set => _isHabit = value; }
+
+    public void Walk(IStateWalker walker)
+    {
+        walker.Walk(ref _isHad);
+        walker.Walk(ref _samples);
+        walker.Walk(ref _cycles);
+        walker.Walk(ref _isHabit);
+    }
+}

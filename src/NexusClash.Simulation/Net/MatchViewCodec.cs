@@ -212,6 +212,7 @@ public static partial class MatchViewCodec
         WriteTotals(writer, side.Power);
         WriteTier(writer, side.Tier);
         WriteFood(writer, side.Food);
+        WriteMood(writer, side.Mood);
         WriteShelter(writer, side.Shelter);
     }
 
@@ -237,6 +238,7 @@ public static partial class MatchViewCodec
             Power = ReadTotals(reader),
             Tier = ReadTier(reader),
             Food = ReadFood(reader),
+            Mood = ReadMood(reader),
             Shelter = ReadShelter(reader),
         };
     }
@@ -419,6 +421,7 @@ public static partial class MatchViewCodec
         WriteFolding(writer, building.Folding);
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
+        WriteCommons(writer, building.Commons);
         writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
@@ -472,6 +475,7 @@ public static partial class MatchViewCodec
         FoldingView? folding = ReadFolding(reader);
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
+        CommonsView? commons = ReadCommons(reader);
         int tier = reader.ReadByte() - 1;
         BuildingDetail? detail = null;
         if (reader.ReadBool())
@@ -495,6 +499,7 @@ public static partial class MatchViewCodec
         {
             Stores = stores,
             Power = power,
+            Commons = commons,
             Tier = tier < 0 ? null : tier,
         };
     }

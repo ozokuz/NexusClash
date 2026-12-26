@@ -34,10 +34,11 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Weather/WeatherPanel.cs" id="weather"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Weather/weather_panel.tscn" id="weather_panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Weather/storm_board.tscn" id="storm_board"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Mood/mood_panel.tscn" id="mood_panel"]
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -72,6 +73,7 @@ _idleFinderRoot = NodePath("ArenaHUD/IdleFinder")
 _theftNotice = NodePath("ArenaHUD/TheftNotice/TheftNoticeLogic")
 _tierNotice = NodePath("ArenaHUD/TierNotice/TierNoticeLogic")
 _weather = NodePath("Weather")
+_mood = NodePath("ArenaHUD/MoodPanel")
 _rivals = NodePath("ArenaHUD/RivalsPanel/RivalsLogic")
 _deals = NodePath("ArenaHUD/DealsPanel/DealsLogic")
 _effects = NodePath("ArenaHUD/EffectsList/EffectsLogic")
@@ -248,6 +250,9 @@ vertical_alignment = 1
 layout_mode = 1
 
 [node name="StormBoard" parent="ArenaHUD" instance=ExtResource("storm_board")]
+layout_mode = 1
+
+[node name="MoodPanel" parent="ArenaHUD" instance=ExtResource("mood_panel")]
 layout_mode = 1
 
 [node name="CursorMessage" parent="ArenaHUD" instance=ExtResource("8")]

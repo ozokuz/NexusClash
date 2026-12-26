@@ -32,6 +32,11 @@ public sealed partial class MatchDefinitions
     private static FactionRecord WithNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods) => faction with
     {
         Needs = people == null || faction.Food is not UpkeepRecord food ? [] : [new NeedRecord(NeedKind.Food, [.. MealsAtHome(people, food).Where(choice => goods.Contains(choice.Good))])],
+        Mood = people == null || (faction.Mood ?? (faction.Food != null ? people.Mood : null)) is not MoodRecord mood ? null : mood with
+        {
+            Comforts = [.. mood.Comforts.Where(comfort => goods.Contains(comfort.Good))],
+            DullFood = mood.DullFood is DefinitionId dull && goods.Contains(dull) ? dull : null,
+        },
     };
 
     private static IEnumerable<GoodAmount> MealsAtHome(PeopleRecord people, UpkeepRecord food) =>
@@ -51,6 +56,12 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} need stores to eat from, workshops to upgrade homes, and a meal, hunger and a table with numbers that make sense.");
         }
 
+        ValidateMood(people.Mood, mode, owner);
+        foreach (FactionRecord faction in Factions)
+        {
+            ValidateMood(faction.Mood, mode, $"Faction \"{faction.Id}\"");
+        }
+
         RequireGoods([.. people.OpeningFood, .. people.FreshFood, .. people.RawFood], owner);
         foreach (HomeUpgradeRecord upgrade in people.HomeUpgrades)
         {
@@ -61,5 +72,24 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} have a home upgrade that is none, costs nothing, takes no time or is there twice.");
             }
         }
+    }
+
+    private void ValidateMood(MoodRecord? mood, MatchModeRecord mode, string owner)
+    {
+        if (mood == null)
+        {
+            return;
+        }
+
+        if (mode.Weather == null || mood.Steps.Count != (int)MoodStep.Best + 1 || mood is not
+            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, WishSeconds: > 0, AtHqSeconds: >= 0 }
+            || new[] { mood.HungryPercent, mood.ReachedPercent, mood.HomesPercent }.Any(percent => percent is < 0 or > 100)
+            || mood.Steps.Any(step => step is not { ArrivalSpeed: >= 0f, LateStartSeconds: >= 0, LastCallSeconds: >= 0, WalkoutPercent: >= 0 and <= 100 })
+            || mood.Comforts.Any(comfort => comfort.PeoplePerGood <= 0 || mood.Comforts.Count(other => other.Good == comfort.Good) > 1))
+        {
+            throw new ArgumentException($"The mood of {owner} needs four steps, a mode that knows how long a Weather cycle is, each comfort once, and numbers that make sense.");
+        }
+
+        RequireGoods([.. mood.Comforts.Select(comfort => new GoodAmount(comfort.Good, 1)), .. mood.DullFood is DefinitionId dull ? new[] { new GoodAmount(dull, 1) } : []], owner);
     }
 }

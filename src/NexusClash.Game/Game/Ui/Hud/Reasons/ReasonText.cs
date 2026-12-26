@@ -78,6 +78,7 @@ public static class ReasonText
         [ReasonKind.Brownout] = told => $"The {told.At} gets {told.Amount}% of its power, like all on the {PowerText.NameOf((PowerCircuit)told.Step.OutOf)} circuit",
         [ReasonKind.WasteUnwanted] = told => $"The {told.At} takes no more waste ({told.Amount} of {told.Step.OutOf}): use the {told.Good}, or mark a Waste heap near it",
         [ReasonKind.CrewRests] = told => $"The crew of the {told.At} rests for {told.Amount} s more after a long shift",
+        [ReasonKind.CrewStartsLate] = told => $"People grumble: the crew of the {told.At} starts in {told.Amount} s",
         [ReasonKind.BillLacks] = told => $"The Bill on the {told.At} still wants {told.Amount} {told.Good}",
         [ReasonKind.NoFood] = told => told.Amount > 0 ? $"The food lasts only {told.Amount} s more" : "Nobody has anything to eat: people work slower, and no new ones come",
         [ReasonKind.WaitsOutStorm] = _ => "Nobody carries it until the Storm has passed",

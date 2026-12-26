@@ -13,7 +13,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPlacementHint()
     {
-        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board })
+        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _rivals.Panel, _weather.Board, _mood })
         {
             panel.ItemRectChanged += PlaceUnderStockpileBar;
             panel.VisibilityChanged += PlaceUnderStockpileBar;
@@ -24,6 +24,8 @@ public sealed partial class ArenaHudController
     private void PlaceUnderStockpileBar()
     {
         UiPanel bar = _stockpileBar.Panel;
+        // The bar tells how long the food lasts and how people feel, so a tall panel scrolls before it covers that.
+        _selectionView.TopRoom = bar.Visible && bar.GetGlobalRect().End.X > _selectionView.Panel.GetGlobalRect().Position.X ? bar.GetGlobalRect().End.Y + HqAlertGap : 0f;
         float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
         float top = PlacementHintChip.TopOffset + down;
         float belowHint = down;
@@ -36,6 +38,12 @@ public sealed partial class ArenaHudController
         {
             _weather.Board.OffsetTop = _weather.Board.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
             belowHint += _weather.Board.Size.Y + HintGap;
+        }
+
+        if (_mood.Visible)
+        {
+            _mood.OffsetTop = _mood.OffsetBottom = PlacementHintChip.TopOffset + belowHint;
+            belowHint += _mood.Size.Y + HintGap;
         }
 
         // What the deals panel and the effects show can be clicked, so nothing hangs over it.

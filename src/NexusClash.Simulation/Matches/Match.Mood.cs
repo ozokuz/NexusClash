@@ -1,0 +1,342 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.People;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The mood of each Side whose Faction has one (<see cref="MoodRecord"/>). Once a second the match looks at what the Side's people have and miss, and from that
+/// follows the step it is at; what a step does is asked of <see cref="MoodStepOf"/> wherever it matters. Every cycle ends with a Storm, or after the same time in a
+/// world without any: then habits form and a Walkout may begin (Match.Walkouts.cs). Comforts come from the shelf of a Commons (Match.Commons.cs).
+/// </summary>
+public sealed partial class Match
+{
+    private const int HalvesPerComfort = 2;
+
+    /// <summary>One for each Seat, null for one whose Faction has no mood; null in a mode without people.</summary>
+    private readonly SideMood?[]? _moods;
+
+    private SideMood?[]? CreateMoods() => Mode.People == null ? null : [.. _sides.Select(side => FactionOf(side).Mood is MoodRecord mood ? new SideMood(mood.Comforts.Count) : null)];
+
+    internal SideMood? MoodOf(SideId side) => side == SideId.Neutral ? null : _moods?[(int)side];
+
+    /// <summary>What the step <paramref name="side"/> is at does; null for a Side without a mood. The one thing a rule asks.</summary>
+    internal MoodStepRecord? MoodStepOf(SideId side) => MoodOf(side) is SideMood mood ? FactionOf(side).Mood![mood.Step] : null;
+
+    /// <summary>What moves the mood of <paramref name="side"/> now, the worst first.</summary>
+    internal IReadOnlyList<MoodCause> MoodCausesOf(SideId side) => MoodOf(side) is not SideMood mood ? [] : mood.Causes ??= Judge(side, mood).Causes;
+
+    /// <summary>Puts <paramref name="step"/> and nothing else on <paramref name="side"/> until the match looks again.</summary>
+    internal void StageMood(SideId side, MoodStep step) => MoodOf(side)!.Step = step;
+
+    /// <summary>Says that people of <paramref name="side"/> had <paramref name="comforts"/> for the whole of the last cycle, for whoever stages a colony that wants to grow.</summary>
+    public void StageComforts(SideId side, params DefinitionId[] comforts)
+    {
+        if (MoodOf(side) is SideMood mood)
+        {
+            foreach (DefinitionId good in comforts)
+            {
+                mood.Comforts[FactionOf(side).Mood!.ComfortOf(good)].Cycles = 1;
+            }
+
+            mood.WholeHalves = comforts.Length * HalvesPerComfort;
+        }
+    }
+
+    private int CycleTicks => (Mode.Weather!.CalmSeconds + Mode.Weather.OmenSeconds + Mode.Weather.StormSeconds) * TickRate.TicksPerSecond;
+
+    private void TickMood()
+    {
+        foreach (SideId side in _moods == null ? [] : _sides)
+        {
+            if (MoodOf(side) is not SideMood mood || IsOutOfPlay(side))
+            {
+                continue;
+            }
+
+            mood.TicksLate = SimMath.Max(0, mood.TicksLate - 1);
+            if ((_tick + (int)side) % TickRate.TicksPerSecond == 0)
+            {
+                UseComforts(side, mood);
+                LookAtMood(side, mood);
+            }
+
+            TickWalkout(side, mood);
+            if (_weather == null && ++mood.CycleTicks >= CycleTicks)
+            {
+                mood.CycleTicks = 0;
+                EndMoodCycle(side, caught: 0);
+            }
+        }
+    }
+
+    private void LookAtMood(SideId side, SideMood mood)
+    {
+        (int level, IReadOnlyList<MoodCause> causes) = Judge(side, mood);
+        mood.Causes = causes;
+        mood.Samples++;
+        mood.LowSamples += level <= (int)MoodStep.Worst ? 1 : 0;
+        mood.HungrySamples += IsHungry(side) ? 1 : 0;
+        mood.Step = mood.IsWalkout ? MoodStep.Worst : (MoodStep)SimMath.Clamp(level, (int)MoodStep.Low, (int)MoodStep.Best);
+    }
+
+    /// <summary>What the mood of <paramref name="side"/> would be if it followed at once, and why. The lowest step takes a whole cycle to come.</summary>
+    private (int Level, IReadOnlyList<MoodCause> Causes) Judge(SideId side, SideMood mood)
+    {
+        MoodRecord rules = FactionOf(side).Mood!;
+        List<MoodCause> causes = [];
+        int expected = 0;
+        foreach (TierNeedRecord need in TierOf(side)?.Needs ?? [])
+        {
+            if (!rules.Expects.Contains(need.Kind) || need.Kind == TierNeedKind.Meals)
+            {
+                continue;
+            }
+
+            if (need.Kind == TierNeedKind.Comforts)
+            {
+                expected = need.Amount * HalvesPerComfort;
+            }
+            else if (!IsMet(side, need))
+            {
+                causes.Add(new MoodCause(MoodCauseKind.NeedNotMet, -1, null, ProvidedFor(side, need) ?? 0, WantedFor(side, need), need.Kind));
+            }
+        }
+
+        if (FoodOf(side) is { Hungry: > 0 } food)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Hungry, IsHungry(side) ? -1 - mood.HungryCycles : 0, null, food.Hungry, food.Eaters));
+        }
+
+        bool hasMore = JudgeComforts(side, mood, rules, expected, causes);
+        int losses = SimMath.Max(mood.LostBefore, mood.Lost + CountCaught(side));
+        if (losses > 0 && rules.LossesPerStep > 0)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Losses, -(losses / rules.LossesPerStep), null, losses, rules.LossesPerStep));
+        }
+
+        if (mood.LeftOutside > 0)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.LeftOutside, 0, null, mood.LeftOutside));
+        }
+
+        int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
+        bool isBest = hasMore && missing == 0 && mood.LeftOutside == 0;
+        causes.Sort((a, b) => a.Steps != b.Steps ? a.Steps.CompareTo(b.Steps) : a.Kind.CompareTo(b.Kind));
+        int lost = rules.LossesPerStep > 0 ? losses / rules.LossesPerStep : 0;
+        return ((int)(isBest ? MoodStep.Best : MoodStep.Normal) - missing - lost, causes);
+    }
+
+    /// <summary>Counts comforts against what people expect; true when they have one more than that. A habit or an empty row that is missing isn't counted again as a comfort too few.</summary>
+    private bool JudgeComforts(SideId side, SideMood mood, MoodRecord rules, int expected, List<MoodCause> causes)
+    {
+        if (rules.Comforts.Count == 0)
+        {
+            return false;
+        }
+
+        int had = CountHalves(mood, rules, comfort => comfort.IsHad);
+        int only = SoleLuxury(mood, rules, comfort => comfort.IsHad);
+        if (only >= 0 && only == mood.SoleLuxury)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.OldLuxury, 0, rules.Comforts[only].Good));
+        }
+
+        (int homes, int stoves, int floors) = CountUpgrades(side);
+        if (rules.HomesPercent > 0 && homes > 0 && stoves * 100 >= homes * rules.HomesPercent)
+        {
+            had += HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.Stoves, 0, null, stoves, homes));
+        }
+
+        if (rules.HomesPercent > 0 && homes > 0 && floors * 100 >= homes * rules.HomesPercent)
+        {
+            expected += HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.UpperFloors, 0, null, floors, homes));
+        }
+
+        if (mood.IsDull)
+        {
+            had -= HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.DullFood, 0, rules.DullFood));
+        }
+
+        int missed = 0;
+        for (int i = 0; i < rules.Comforts.Count; i++)
+        {
+            ComfortState comfort = mood.Comforts[i];
+            if (!comfort.IsHad && (comfort.IsHabit || HasEmptyRow(side, i)))
+            {
+                missed++;
+                causes.Add(new MoodCause(comfort.IsHabit ? MoodCauseKind.HabitMissing : MoodCauseKind.EmptyRow, -1, rules.Comforts[i].Good));
+            }
+        }
+
+        int tooFew = SimMath.Max(0, (expected - had + HalvesPerComfort - 1) / HalvesPerComfort);
+        if (tooFew > 0)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.TooFewComforts, -SimMath.Max(0, tooFew - missed), null, SimMath.Max(0, had) / HalvesPerComfort, expected / HalvesPerComfort));
+        }
+
+        bool hasMore = had >= expected + HalvesPerComfort;
+        if (hasMore)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.MoreComforts, 1, null, had / HalvesPerComfort, expected / HalvesPerComfort));
+        }
+
+        return hasMore;
+    }
+
+    /// <summary>How much the comforts that <paramref name="counts"/> are worth together: two each, and one for a luxury that has been the only one for longer than a cycle.</summary>
+    private static int CountHalves(SideMood mood, MoodRecord rules, System.Func<ComfortState, bool> counts)
+    {
+        int only = SoleLuxury(mood, rules, counts);
+        return (mood.Comforts.Count(counts) * HalvesPerComfort) - (only >= 0 && only == mood.SoleLuxury ? 1 : 0);
+    }
+
+    /// <summary>The luxury among the comforts that <paramref name="counts"/> when it is the only one; -1 for none or several.</summary>
+    private static int SoleLuxury(SideMood mood, MoodRecord rules, System.Func<ComfortState, bool> counts)
+    {
+        int found = -1;
+        for (int i = 0; i < rules.Comforts.Count; i++)
+        {
+            if (rules.Comforts[i].IsLuxury && counts(mood.Comforts[i]))
+            {
+                if (found >= 0)
+                {
+                    return -1;
+                }
+
+                found = i;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>True when so many are hungry that meals count as missing.</summary>
+    private bool IsHungry(SideId side) => FoodOf(side) is { Hungry: > 0 } food && food.Hungry * 100 >= food.Eaters * FactionOf(side).Mood!.HungryPercent;
+
+    /// <summary>Those the Storm that is on caught in the open and who live.</summary>
+    private int CountCaught(SideId side)
+    {
+        int count = 0;
+        foreach (EntityId id in WeatherOf(side)?.Caught ?? [])
+        {
+            count += _unitsById.ContainsKey(id) || IsInsideBuilding(id) ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    private (int Homes, int Stoves, int Floors) CountUpgrades(SideId side)
+    {
+        (int homes, int stoves, int floors) = (0, 0, 0);
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building is { IsAlive: true, IsUnderConstruction: false } && Definitions.CanUpgradeHome(building.Definition, Mode))
+            {
+                homes++;
+                UpgradeKind? kind = HomeUpgradeOf(building)?.Kind;
+                stoves += kind == UpgradeKind.Stove ? 1 : 0;
+                floors += kind == UpgradeKind.UpperFloor ? 1 : 0;
+            }
+        }
+
+        return (homes, stoves, floors);
+    }
+
+    /// <summary>
+    /// A cycle is over for <paramref name="side"/>, whose people are all out again, and <paramref name="caught"/> of them were left outside: habits form, what goes
+    /// flat is poured away, crews of a Side that grumbles start late, and where the lowest step was due all along some walk out.
+    /// </summary>
+    private void EndMoodCycle(SideId side, int caught)
+    {
+        if (MoodOf(side) is not SideMood mood || IsOutOfPlay(side))
+        {
+            return;
+        }
+
+        MoodRecord rules = FactionOf(side).Mood!;
+        LookAtMood(side, mood);
+        bool IsWhole(int samples) => samples * 100 >= mood.Samples * rules.WholePercent;
+        mood.WholeHalves = CountHalves(mood, rules, comfort => IsWhole(comfort.Samples));
+        int only = SoleLuxury(mood, rules, comfort => IsWhole(comfort.Samples));
+        bool hadLuxury = false;
+        for (int i = 0; i < rules.Comforts.Count; i++)
+        {
+            ComfortState comfort = mood.Comforts[i];
+            bool isWhole = IsWhole(comfort.Samples);
+            hadLuxury |= isWhole && rules.Comforts[i].IsLuxury;
+            comfort.Cycles = isWhole ? comfort.Cycles + 1 : 0;
+            comfort.IsHabit |= rules.HabitCycles > 0 && comfort.Cycles >= rules.HabitCycles;
+            comfort.Samples = 0;
+            if (rules.Comforts[i].GoesFlat)
+            {
+                _stores!.PourAway(side, rules.Comforts[i].Good);
+            }
+        }
+
+        mood.SoleLuxury = hadLuxury ? only : mood.SoleLuxury;
+        mood.IsDull = mood.DullMeals > 0 && mood.OtherMeals == 0 && !hadLuxury;
+        mood.HungryCycles = IsWhole(mood.HungrySamples) ? mood.HungryCycles + 1 : 0;
+        mood.HasEndedWell = mood.Step >= MoodStep.Normal;
+        bool walksOut = !mood.IsWalkout && IsWhole(mood.LowSamples);
+        mood.LostBefore = mood.Lost + CountCaught(side);
+        mood.LeftOutside = caught;
+        (mood.Samples, mood.LowSamples, mood.HungrySamples, mood.Lost, mood.DullMeals, mood.OtherMeals) = (0, 0, 0, 0, 0, 0);
+        mood.TicksLate = rules[mood.Step].LateStartSeconds * TickRate.TicksPerSecond;
+        if (walksOut && UnitCountOf(side) > 0)
+        {
+            BeginWalkout(side, mood, rules);
+        }
+    }
+
+    /// <summary>True for somebody in a crew who doesn't begin yet, because the mood is low after a Storm. Fighters at a weapon don't wait.</summary>
+    internal bool StartsLate(UnitState unit) => unit.Gathering != null && MoodOf(unit.Side) is { TicksLate: > 0 };
+
+    private void NoteMeal(SideId side, DefinitionId good)
+    {
+        if (MoodOf(side) is SideMood mood)
+        {
+            bool isDull = FactionOf(side).Mood!.DullFood == good;
+            mood.DullMeals += isDull ? 1 : 0;
+            mood.OtherMeals += isDull ? 0 : 1;
+            mood.IsDull &= isDull;
+        }
+    }
+
+    /// <summary>The mood of each Side, the shelf of each Commons and those who walked out, in Seat and entity-id order. Nothing at all in a mode without people.</summary>
+    private void WalkMood(IStateWalker walker)
+    {
+        if (_moods == null)
+        {
+            return;
+        }
+
+        foreach (SideMood? mood in _moods)
+        {
+            mood?.Walk(walker);
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            CommonsOf(building)?.Walk(walker);
+        }
+
+        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        {
+            foreach (UnitState unit in units)
+            {
+                bool isOut = unit.Protest != null;
+                walker.Walk(ref isOut);
+                unit.Protest = isOut ? unit.Protest ?? new ProtestState() : null;
+                unit.Protest?.Walk(walker);
+            }
+        }
+    }
+}
