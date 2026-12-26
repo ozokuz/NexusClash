@@ -104,6 +104,11 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
+- **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, what lay on its bill is lost with it. If you dismantle it, that goes to the nearest Depot.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. A need that the match doesn't count yet is met: beds, meals, Storms, comforts and the rest come with their own tickets. The panel already lists them.
+- **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
+- **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
+
 ### Outpost
 
 ![A canvas hall on a plank floor, with crates, a camp fire and the signal mast](art/long-combined/hq_outpost.webp)
@@ -114,6 +119,7 @@ A tent on a floor, and that floor is the luxury. Everyone is close enough to sho
 - **Needs:** a bed and a meal for everyone. For Clankers, charge and a dry place.
 - **Opens:** Depot, Granary, Shelter, Watchtower, Road Gate, Dirt roads, Wood, Ore and other stations, Planks, Metal, Tools, Ammo and Mana, the first fighters, and the Study Hall. Clankers also start with small Generators, Pylons and Charging Stations.
 - **The choice:** the first Tools. They pay for the Settlement, or they make your buildings faster. If you hold them back you are late. If you don't, you are slow.
+- **As built:** the start has no crates of food until people eat.
 - **Rivals see:** a small camp. The only useful secret now is where you gather, so expect a visitor with a stick.
 
 ### Settlement
@@ -125,6 +131,7 @@ The hall has walls, a bell and an opinion about noise. The old tent is now the s
 - **Bill:** 40 Planks **or** 20 Metal, 40 Stone, 10 Tools.
 - **Needs:** all of the above, and one Storm in which nobody was left outside.
 - **Opens:** Cart Yard and more Carts, Paved roads, small Generators, Pylons and Accumulators for everyone, Bricks, Glass, farms and Bread, Medicine, Commons and Infirmary, Market Post, the second HQ, and Hero Homes.
+- **As built:** also the Hothouse, the Boar Pen, the Weaver, the Still and the Fizz Works. On the Mineral Planet nothing else gives Wood, so there the opening Wood has to last until Settlement. Clothes wait for Town, although the Weaver doesn't.
 - **The choice:** Metal is quicker to find in one place, but it is also your first four fighters. Paying in Planks says that you feel safe. A rival who counts your Guards will know which one you did.
 - **Rivals see:** a bell and a mark. For the next 90 seconds your HQ helps nobody. Many first raids start exactly now.
 
@@ -139,6 +146,7 @@ There is a clock, so people can now be late. A Town no longer fits into your hea
 - **Opens:** Rail-bed, large Generators, High Pylons, the *Bigger* and *Cleaner* upgrades of [Production chains](production-chains.md), Parts, Steel, Engines, Instruments and Clothes.
 - **The choice:** the Glass must travel, and one in five breaks on a Dirt road. So you pay in Stone for a Paved road first, or pay for 36 Glass and use 30.
 - **Rivals see:** the bell, and from now on your clock tower through the Fog of war, on High ground or not. A Town can't hide.
+- **As built:** the Minimap shows the HQ of a Town or a Capital to everybody from the moment it is one, wherever it stands. The world itself still shows a building only while somebody of yours sees it.
 
 ### Capital
 
@@ -321,7 +329,7 @@ One word for the whole Side, not a percentage: **Proud**, **Steady**, **Grumblin
 
 ### Those who don't eat
 
-More than a dozen Factions have nobody who eats. They don't get a free match. They get another bill, with the same four steps under other names. Here are four of them. The rest are in the Faction economies [1](faction-economies-1.md), [2](faction-economies-2.md), [3](faction-economies-3.md) and [4](faction-economies-4.md).
+More than a dozen Factions have nobody who eats. They don't get a free match. They get another bill, with the same four steps under other names. (As built, a Clanker Side goes from Version 1.0 to 4.0 with a cap of 15, 30, 45 and 60 Units. It needs charge and dry places first, then a Storm with nobody outside, then Maintenance, and for Version 4.0 nobody Grumbling.) Here are four of them. The rest are in the Faction economies [1](faction-economies-1.md), [2](faction-economies-2.md), [3](faction-economies-3.md) and [4](faction-economies-4.md).
 
 | Faction | Instead of food | Instead of a bed | Instead of comforts |
 | --- | --- | --- | --- |

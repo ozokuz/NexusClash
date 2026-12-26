@@ -9,6 +9,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 using Xunit;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
@@ -26,15 +27,17 @@ internal static class TestColonies
     /// <summary>
     /// A match on 64 m of flat ground between two of <paramref name="faction"/> (the Elarans by default), without Deposits. Cyan has its HQ
     /// in the west, with four Workers beside it and its opening Goods in it. Nobody hauls by itself
-    /// unless <paramref name="haulers"/> says how many do; null leaves the number a new HQ has.
+    /// unless <paramref name="haulers"/> says how many do; null leaves the number a new HQ has. Both Sides are at the last Tier,
+    /// where everything is open, unless <paramref name="tier"/> says otherwise.
     /// </summary>
     /// <param name="changes">Numbers to change, as <see cref="DefinitionOverrides"/> reads them.</param>
-    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, params string[] changes)
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, params string[] changes)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
         EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
         MatchStartSettings settings = SettingsOf(world, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
         Match match = new(settings, DefinitionOverrides.With(DefinitionsOf(world, seat), changes), TestMaps.FlatPathfinder(64, 64));
+        StageTier(match, tier);
         EntityId hq = match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
         match.Stores!.At(hq)!.Haulers = haulers ?? match.Stores.At(hq)!.Haulers;
         for (int i = 0; i < 4; i++)
@@ -45,13 +48,21 @@ internal static class TestColonies
         return match;
     }
 
-    /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>.</summary>
-    public static Match BeginOnMap(DefinitionId world, DefinitionId faction)
+    /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>, at the last Tier unless <paramref name="tier"/> says otherwise.</summary>
+    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, int tier = LongTiers.Capital)
     {
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world);
         MapGenerationRules rules = played.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped());
         GeneratedMap map = TestMaps.Generate(played.Fit(TestMapSettings.Default, Mode), 4242, rules).Map!;
-        return new Match(SettingsOf(played, faction) with { Map = map }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
+        Match match = new(SettingsOf(played, faction) with { Map = map }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
+        StageTier(match, tier);
+        return match;
+    }
+
+    private static void StageTier(Match match, int tier)
+    {
+        match.StageTier(SideId.Cyan, tier);
+        match.StageTier(SideId.Orange, tier);
     }
 
     private static MatchStartSettings SettingsOf(EnvironmentRecord world, DefinitionId faction) => new(MatchFormat.OneVsOne, 7)

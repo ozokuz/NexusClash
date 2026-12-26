@@ -29,6 +29,8 @@ public sealed partial class BuildCard : Node
     [Export] private UiCostRow _moreCostRow = null!;
     /// <summary>The cost of what is paid for in Credits.</summary>
     [Export] private Label _creditsCost = null!;
+    /// <summary>The name of the Tier it waits for.</summary>
+    [Export] private Label _lock = null!;
     [Export] private float _costLineHeight = 16f;
     [Export] private Panel _ring = null!;
     [Export] private float _narrowCostIconSize = 8f;
@@ -51,10 +53,12 @@ public sealed partial class BuildCard : Node
     public UiCostRow CostRow => _costRow;
     public UiCostRow MoreCostRow => _moreCostRow;
     public string CreditsText => _creditsCost.Visible ? _creditsCost.Text : string.Empty;
+    /// <summary>What the Tier is called that opens it; empty when it is open.</summary>
+    public string LockText => _lock.Visible ? _lock.Text : string.Empty;
     public Panel Ring => _ring;
     public UiTooltipTrigger Tooltip { get; private set; } = null!;
     public bool IsAffordable { get; private set; } = true;
-    /// <summary>False while the Side already has as many of this building as it may (e.g. two HQs).</summary>
+    /// <summary>False while the Side already has as many of this building as it may (e.g. two HQs), or it is for a higher Tier.</summary>
     public bool IsAvailable { get; private set; } = true;
     public bool IsActive { get; private set; }
 
@@ -97,11 +101,14 @@ public sealed partial class BuildCard : Node
 
     /// <summary>
     /// Shows the cost against the Stockpile, and whether this building is being placed. A card past
-    /// its building limit (<paramref name="withinLimit"/> false) is muted like an unaffordable one.
+    /// its building limit (<paramref name="withinLimit"/> false) is muted like an unaffordable one, and so is one that waits for <paramref name="neededTier"/>, whose name it shows.
     /// </summary>
-    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null, int credits = 0)
+    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null, int credits = 0, string? neededTier = null)
     {
         IsAffordable = affordable;
+        UiKit.SetActive(_lock, neededTier != null);
+        UiKit.SetText(_lock, neededTier);
+        withinLimit &= neededTier == null;
         IsAvailable = withinLimit;
         IsActive = active;
         affordable = affordable && withinLimit;

@@ -98,6 +98,11 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
+        if (!MayMake(side, BuildRights.IdOf(kind)).IsAllowed)
+        {
+            return OrderRejection.NeedsTier;
+        }
+
         if (Fog.Enabled)
         {
             // What it sees now, and not a few ticks ago.

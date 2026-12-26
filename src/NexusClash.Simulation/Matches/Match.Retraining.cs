@@ -59,6 +59,11 @@ public sealed partial class Match
             return OrderRejection.JobNotTrainedHere;
         }
 
+        if (!MayMake(issuer, to).IsAllowed)
+        {
+            return OrderRejection.NeedsTier;
+        }
+
         return building.IsOperational ? OrderRejection.None : OrderRejection.NotOperational;
     }
 

@@ -27,7 +27,7 @@ internal sealed partial class BotEconomyDirector
             return null;
         }
 
-        BuildingRecord? heap = w.Match.Definitions.Buildings.FirstOrDefault(building => building.HeapRoom > 0 && w.Roster.Faction.CanPlace(building.Id));
+        BuildingRecord? heap = w.Match.Definitions.Buildings.FirstOrDefault(building => building.HeapRoom > 0 && w.MayPlace(building.Id));
         return heap != null && w.CountBuildings(heap.Id) < heap.MaxPerSide ? heap : null;
     }
 }

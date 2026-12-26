@@ -35,6 +35,11 @@ public sealed partial class Match
             return building.Works.IsEnlarged ? OrderRejection.AlreadyBigger : OrderRejection.AlreadyCleaner;
         }
 
+        if (!MayMake(building.Side, BuildRights.IdOf(upgrade)).IsAllowed)
+        {
+            return OrderRejection.NeedsTier;
+        }
+
         if (!building.IsOperational)
         {
             return OrderRejection.NotOperational;

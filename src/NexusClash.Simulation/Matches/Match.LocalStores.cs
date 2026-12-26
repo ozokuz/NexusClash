@@ -101,6 +101,7 @@ public sealed partial class Match
         {
             stores.Note(GoodsFlow.Used, stores.Close(building.Id));
             OpenStores(building);
+            NoteHqStands(building);
             if (stores.At(building.Id)?.InTray == null)
             {
                 DropFirstCall(building);
@@ -294,9 +295,9 @@ public sealed partial class Match
         int[] coming = new int[count];
         foreach (BuildingStores at in stores.Buildings)
         {
-            foreach (GoodsStore? store in at.All)
+            foreach (GoodsStore store in at.All)
             {
-                for (int good = 0; store != null && good < count; good++)
+                for (int good = 0; good < count; good++)
                 {
                     found[good] += store.Held(good);
                     leaving[good] += store.Leaving(good);

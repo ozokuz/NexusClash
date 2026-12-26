@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Orders;
 
-/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN: append only.</summary>
-public enum MatchOrderKind : byte
+/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN, in two bytes: append only.</summary>
+public enum MatchOrderKind : ushort
 {
     Move = 1,
     AssignWorker = 2,
@@ -194,6 +194,15 @@ public enum MatchOrderKind : byte
 
     /// <summary>A factory is made Cleaner, in place of <see cref="MakeBigger"/>.</summary>
     MakeCleaner = 238,
+
+    /// <summary>The Side puts the Bill of its next Tier on its main HQ. Haulers bring what it asks for.</summary>
+    StartUpgrade = 300,
+
+    /// <summary>The Side calls the upgrade of its HQ off before that closes. What was brought goes back into its stores.</summary>
+    CancelUpgrade = 301,
+
+    /// <summary>What the Side pays a line of the next Bill with: the line's number in Value, and one of its Goods. It may choose before it starts and until the HQ closes.</summary>
+    ChooseBillLine = 302,
 }
 
 /// <summary>

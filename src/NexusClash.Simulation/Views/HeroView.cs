@@ -125,6 +125,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>It smokes, for all to see: a Charcoal clamp that burns.</summary>
     Smokes = 1024,
+
+    /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
+    ClosedForTier = 2048,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

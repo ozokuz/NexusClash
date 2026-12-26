@@ -2110,6 +2110,78 @@
         "BurstDamage": 120,
         "Accumulator": "accumulator"
       },
+      "Tiers": {
+        "Steps": [
+          { "Id": "outpost", "UnitCap": 20, "Needs": [{ "Kind": "Beds", "Amount": 0 }, { "Kind": "Meals", "Amount": 0 }] },
+          {
+            "Id": "settlement",
+            "UnitCap": 40,
+            "Bill": [
+              { "Choices": [{ "Good": "planks", "Amount": 40 }, { "Good": "metal", "Amount": 20 }] },
+              { "Choices": [{ "Good": "stone", "Amount": 40 }] },
+              { "Choices": [{ "Good": "tools", "Amount": 10 }] }
+            ],
+            "Needs": [{ "Kind": "StormsWithNobodyOutside", "Amount": 1 }],
+            "Opens": [
+              "cart_yard",
+              "road_paved",
+              "generator",
+              "pylon",
+              "accumulator",
+              "brickworks",
+              "glassworks",
+              "farm",
+              "boar_pen",
+              "bakery",
+              "apothecary",
+              "weaver",
+              "still",
+              "fizz_works",
+              "hothouse"
+            ],
+            "OpensHqs": true,
+            "OpensHeroHomes": true
+          },
+          {
+            "Id": "town",
+            "UnitCap": 60,
+            "Bill": [
+              { "Choices": [{ "Good": "bricks", "Amount": 60 }] },
+              { "Choices": [{ "Good": "glass", "Amount": 30 }] },
+              { "Choices": [{ "Good": "tools", "Amount": 20 }] }
+            ],
+            "Needs": [{ "Kind": "Comforts", "Amount": 1 }, { "Kind": "UpgradedHouses", "Amount": 50 }],
+            "Opens": [
+              "road_rail_bed",
+              "generator_large",
+              "pylon_high",
+              "bigger",
+              "cleaner",
+              "parts_workshop",
+              "steelworks",
+              "engine_works",
+              "instrument_maker",
+              "weaver_clothes",
+              "jeweller"
+            ],
+            "IsSeenThroughFog": true
+          },
+          {
+            "Id": "capital",
+            "UnitCap": 80,
+            "Bill": [
+              { "Choices": [{ "Good": "steel", "Amount": 20 }] },
+              { "Choices": [{ "Good": "engines", "Amount": 4 }] },
+              { "Choices": [{ "Good": "clothes", "Amount": 20 }, { "Good": "instruments", "Amount": 10 }] }
+            ],
+            "Needs": [{ "Kind": "Comforts", "Amount": 2 }, { "Kind": "NoGrumbling", "Amount": 0 }],
+            "Opens": ["core_foundry"],
+            "IsSeenThroughFog": true
+          }
+        ],
+        "UpgradeSeconds": 90
+      },
+      "OpeningWorkers": 8,
       "Workshops": {
         "LongShiftSpeed": 1.5,
         "Tools": "tools",

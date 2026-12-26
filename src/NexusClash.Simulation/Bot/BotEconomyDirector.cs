@@ -28,6 +28,7 @@ internal sealed partial class BotEconomyDirector
     {
         IsOpeningComplete = false;
         _isSavingForHero = false;
+        StartUpgradeWhenPayable(w);
         if (HeapDue(w) is BuildingRecord heap && _placement.TryPlaceNearHq(w, heap.Id, w.Hq))
         {
             return;
@@ -35,7 +36,7 @@ internal sealed partial class BotEconomyDirector
 
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            if (!w.Roster.Faction.CanPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building))
+            if (!w.MayPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building))
             {
                 continue;
             }
@@ -98,7 +99,7 @@ internal sealed partial class BotEconomyDirector
     {
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            if (w.Roster.Faction.CanPlace(building) && !IsStanding(w, building) && !w.RunsOnlyOnDeposits(building))
+            if (w.MayPlace(building) && !IsStanding(w, building) && !w.RunsOnlyOnDeposits(building))
             {
                 return false;
             }
@@ -128,7 +129,7 @@ internal sealed partial class BotEconomyDirector
     private bool IsExpansionDue(BotWorld w, BotExpansionRecord expansion, GoodAmounts stockpile)
     {
         BotRoster roster = w.Roster;
-        if (!roster.Faction.CanPlace(expansion.Building) || w.CountBuildings(expansion.Building) >= expansion.MaxCount)
+        if (!w.MayPlace(expansion.Building) || w.CountBuildings(expansion.Building) >= expansion.MaxCount)
         {
             return false;
         }

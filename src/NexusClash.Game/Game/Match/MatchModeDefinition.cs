@@ -41,6 +41,12 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
     [Export] public PowerDefinition? Power { get; set; }
 
+    /// <summary>The Tiers its HQs grow through; null for a mode without any.</summary>
+    [Export] public TiersDefinition? Tiers { get; set; }
+
+    /// <summary>How many Workers each Side starts with; 0 to leave that to its Faction.</summary>
+    [Export] public int OpeningWorkers { get; set; }
+
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
 
@@ -83,6 +89,8 @@ public sealed partial class MatchModeDefinition : Resource
         Roads = Roads?.ToRecord(),
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
+        Tiers = Tiers?.ToRecord(),
+        OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,

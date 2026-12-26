@@ -235,7 +235,7 @@ public sealed partial class FogOfWar
     {
         foreach (TeamFog team in _teams)
         {
-            team.Walk(walker);
+            team.Walk(walker, _match.Mode.Tiers != null);
         }
     }
 
@@ -304,10 +304,40 @@ public sealed partial class FogOfWar
                 discovered[building.Id] = Remember(building);
             }
         }
+
+        // A clock tower stands out of the Fog wherever it is.
+        foreach (BuildingState hq in _match.LandmarkHqs())
+        {
+            if (!AreAllies(hq.Side, viewer))
+            {
+                discovered[hq.Id] = Remember(hq);
+            }
+        }
     }
 
-    private static RememberedBuilding Remember(BuildingState building) =>
-        new(building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp);
+    /// <summary>Everyone hears that <paramref name="hq"/> has a new Tier: who knew it knows what it looks like now.</summary>
+    internal void NoteNewTier(BuildingState hq)
+    {
+        foreach (TeamFog team in _teams)
+        {
+            if (team.MutableDiscoveredBuildings.ContainsKey(hq.Id))
+            {
+                team.MutableDiscoveredBuildings[hq.Id] = Remember(hq);
+            }
+        }
+    }
+
+    /// <summary>Everyone sees that <paramref name="building"/> is gone, wherever it stood.</summary>
+    internal void Forget(EntityId building)
+    {
+        foreach (TeamFog team in _teams)
+        {
+            team.MutableDiscoveredBuildings.Remove(building);
+        }
+    }
+
+    private RememberedBuilding Remember(BuildingState building) =>
+        new(building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp) { Tier = _match.TierShownAt(building) };
 
     private void AdvanceReveals(TeamFog team, float seconds)
     {

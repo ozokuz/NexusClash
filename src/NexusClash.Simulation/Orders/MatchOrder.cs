@@ -288,6 +288,16 @@ public sealed record MatchOrder(
         new(order, side, units ?? Array.Empty<EntityId>(), Placement: new BuildPlacement(from.X, from.Z), Value:
             (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));
 
+    /// <summary><paramref name="side"/> puts the Bill of its next Tier on its main <paramref name="hq"/>.</summary>
+    public static MatchOrder StartUpgrade(SideId side, EntityId hq) => ForBuilding(MatchOrderKind.StartUpgrade, side, hq);
+
+    /// <summary><paramref name="side"/> takes the Bill off its main <paramref name="hq"/> again.</summary>
+    public static MatchOrder CancelUpgrade(SideId side, EntityId hq) => ForBuilding(MatchOrderKind.CancelUpgrade, side, hq);
+
+    /// <summary><paramref name="side"/> pays line <paramref name="line"/> of the next Bill of its main <paramref name="hq"/> with <paramref name="good"/>.</summary>
+    public static MatchOrder ChooseBillLine(SideId side, EntityId hq, int line, DefinitionId good) =>
+        new(MatchOrderKind.ChooseBillLine, side, Array.Empty<EntityId>(), hq, Definition: good, Value: line);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

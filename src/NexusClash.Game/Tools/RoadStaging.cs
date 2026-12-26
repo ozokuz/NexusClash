@@ -125,6 +125,7 @@ internal static class RoadStaging
     /// <summary>Has Cyan draw a road from <paramref name="from"/> to <paramref name="to"/>, or tear one up for <see cref="RoadKind.None"/>, with whoever is Idle.</summary>
     public static void Lay(MatchController match, RoadKind kind, Vector3 from, Vector3 to)
     {
+        MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
         var grid = BuildGrid.For(match.StartSettings());
         grid.TryCellAt(from.ToNumerics(), out int fromX, out int fromZ);
         grid.TryCellAt(to.ToNumerics(), out int toX, out int toZ);

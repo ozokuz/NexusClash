@@ -3,8 +3,8 @@
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
 Planet, production.blend the production buildings all Factions share and logistics.blend what Long
-Combined hauls and powers with, which are nobody's. A model
-from another .blend names that file. Add a line per model to MODELS; its target is relative to
+Combined hauls and powers with, which are nobody's. tiers.blend holds the HQs of its four Tiers. A
+model from another .blend names that file. Add a line per model to MODELS; its target is relative to
 src/NexusClash.Game/Game, without the ending.
 """
 
@@ -395,6 +395,14 @@ MODELS: tuple[Model, ...] = (
     *(
         prop(f"logistics_upgrade_{kind}", f"Entities/Buildings/Upgrades/{kind}", widest=1.4)
         for kind in ("bigger", "cleaner")
+    ),
+    *(
+        building(f"tiers_{look}", f"Entities/Buildings/TierLooks/{look}", 4, 3.8)
+        for look in ("outpost", "settlement", "town", "capital")
+    ),
+    *(
+        building(f"tiers_version_{n}", f"Entities/Buildings/TierLooks/version_{n}", 4, 3.8)
+        for n in (1, 2, 3, 4)
     ),
     *(
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)

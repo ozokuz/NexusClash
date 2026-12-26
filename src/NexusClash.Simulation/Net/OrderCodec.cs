@@ -23,7 +23,7 @@ public static class OrderCodec
         System.ArgumentNullException.ThrowIfNull(writer);
         MatchOrder order = tagged.Order ?? throw new System.ArgumentException("No order.", nameof(tagged));
         writer.Write(tagged.Tag.Value);
-        writer.Write((byte)order.Kind);
+        writer.Write((ushort)order.Kind);
         writer.Write(order.Side);
         writer.WriteCount(order.Units.Count);
         foreach (EntityId unit in order.Units)
@@ -50,7 +50,7 @@ public static class OrderCodec
     {
         System.ArgumentNullException.ThrowIfNull(reader);
         OrderTag tag = new(reader.ReadUInt32());
-        MatchOrderKind kind = reader.ReadEnum<MatchOrderKind>();
+        MatchOrderKind kind = reader.ReadWideEnum<MatchOrderKind>();
         SideId side = reader.ReadSide();
         var units = new EntityId[reader.ReadCount(MaxUnits)];
         for (int i = 0; i < units.Length; i++)

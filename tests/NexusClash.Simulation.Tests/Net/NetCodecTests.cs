@@ -95,6 +95,7 @@ public sealed class NetCodecTests
             MatchOrder.SetBuyLine(SideId.Cyan, new DefinitionId("wood"), 20, new Credits(1250)),
             MatchOrder.Carry(SideId.Cyan, [new(3), new(5)], to: new EntityId(12), from: new EntityId(8), new DefinitionId("planks")),
             MatchOrder.Surrender(SideId.Magenta),
+            MatchOrder.ChooseBillLine(SideId.Cyan, new EntityId(3), 2, new DefinitionId("metal")), // A kind past 255.
         ];
 
         uint tag = 40;

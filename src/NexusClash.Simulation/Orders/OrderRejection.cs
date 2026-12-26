@@ -430,4 +430,27 @@ public enum OrderRejection : ushort
 
     /// <summary>Tools don't make the building faster.</summary>
     UsesNoTools = 504,
+
+    // Tiers.
+
+    /// <summary>It is for a higher Tier than the Side has.</summary>
+    NeedsTier = 600,
+
+    /// <summary>Only the main HQ of a Side has a Tier, and only in a Match mode with Tiers.</summary>
+    NotTheMainHq = 601,
+
+    /// <summary>There is no higher Tier.</summary>
+    HighestTier = 602,
+
+    /// <summary>The Bill is on the HQ already.</summary>
+    AlreadyUpgrading = 603,
+
+    /// <summary>No Bill is on the HQ.</summary>
+    NotUpgrading = 604,
+
+    /// <summary>The HQ is closed for its next Tier: it can't be stopped, taken down or paid in another way any more.</summary>
+    HqIsClosed = 605,
+
+    /// <summary>The Bill has no such line, or the line can't be paid with that Good.</summary>
+    NotOnTheBill = 606,
 }

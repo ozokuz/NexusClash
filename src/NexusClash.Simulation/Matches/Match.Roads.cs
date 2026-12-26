@@ -32,7 +32,7 @@ public sealed partial class Match
     /// joins the two buildings, and its Faction carries on roads only (<see cref="FactionRoadsRecord.CarriesOnRoadsOnly"/>).
     /// </summary>
     public bool LacksRoad(SideId side, EntityId from, EntityId to) =>
-        _roads is RoadNetwork roads && side != SideId.Neutral && FactionOf(side).Roads is { CarriesOnRoadsOnly: true }
+        from != to && _roads is RoadNetwork roads && side != SideId.Neutral && FactionOf(side).Roads is { CarriesOnRoadsOnly: true }
         && _buildingsById.TryGetValue(from, out BuildingState? source) && _buildingsById.TryGetValue(to, out BuildingState? target)
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
 

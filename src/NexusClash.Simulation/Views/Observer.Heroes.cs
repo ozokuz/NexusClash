@@ -120,6 +120,7 @@ public static partial class Observer
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
         | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0)
         | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0)
+        | (building.IsShut ? BuildingConditionFlags.ClosedForTier : 0)
         | (match.SmokesFar(building) && !building.Power.IsLit ? BuildingConditionFlags.Smokes : 0);
 
     /// <summary>

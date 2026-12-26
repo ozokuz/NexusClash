@@ -104,6 +104,7 @@ public sealed class RoadDrawingTests
     {
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, _longCombined) with { MapSeed = 4242, Factions = [faction, new DefinitionId("clankers")] });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+        MatchStaging.SetTier(nav.MatchController, SideId.Cyan, 3);
         MatchStaging.SetGoods(nav.MatchController, SideId.Cyan, [.. new[] { "steel", "planks", "stone", "ore" }.Select(good => new GoodAmount(new DefinitionId(good), 50))]);
         nav.MatchController.RunTicks(2);
         return nav;

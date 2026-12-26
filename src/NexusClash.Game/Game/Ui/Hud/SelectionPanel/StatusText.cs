@@ -183,6 +183,11 @@ public static class StatusText
             parts.Add("Broken: does no work until it is back at full HP");
         }
 
+        if (conditions.HasFlag(BuildingConditionFlags.ClosedForTier))
+        {
+            parts.Add("It grows: stores nothing, heals nobody, shelters nobody");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Kicked))
         {
             parts.Add("Cranked by a Hero: works faster, loses no HP");

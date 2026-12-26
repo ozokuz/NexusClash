@@ -50,6 +50,9 @@ public sealed class WorkshopBarTests
     {
         Building mill = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("sawmill"), Beside(9f)));
         Select(mill);
+        AssertThat(_panel.WorkshopBar.ButtonOf(UpgradeKind.Cleaner).Interactable).IsFalse();
+        MatchStaging.SetTier(_match, SideId.Cyan, 3);
+        Select(mill);
         WorkshopBar bar = _panel.WorkshopBar;
         AssertThat(bar.Visible).IsTrue();
 

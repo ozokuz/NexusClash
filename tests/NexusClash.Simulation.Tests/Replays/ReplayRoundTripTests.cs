@@ -114,6 +114,31 @@ public sealed class ReplayRoundTripTests
         Assert.Equal(expected, seeking.Match.ComputeStateHash());
     }
 
+    /// <summary>A Replay file written by the build of simulation version 104, whose Orders name their kind in one byte (format 5).</summary>
+    private const string FormatFiveFile =
+        "UkNSUAUAAAA6AAAAaAAAAAkAAAAMMS4yLjMrc2ltMTA0AACzpp6h2ggDAAAAAQIDhAMAAAAAAAABAQEBAAAAAAAAs////wMAAAAFAAAAAAAAAAEQAgIAAAAD" +
+        "AAAACQAAAAwAAAAAAMA/AAAAwAAAUEDNzMw/AAAAQAcAAAAGdHVycmV0/P///zkAAAABBgAAAAAAAAAAJCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+        "FAAAAANvcmUAAAAAAAAAAADSBAAAAAAAAAcAAAAAAAAAAM4AAQAAAAQAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAABAAAA" +
+        "HgAAAAAAAADvvq3eAAAAAAAAAAAAAAAA";
+
+    [Fact]
+    public void AReplayThatNamesItsOrdersInOneByteIsStillRead()
+    {
+        Replay old = ReplayCodec.Decode(Convert.FromBase64String(FormatFiveFile));
+
+        Assert.Equal((104, "1.2.3+sim104", 900L), (old.Header.SimulationVersion, old.Header.GameVersion, old.Header.LengthTicks));
+        Assert.Equal([MatchOrderKind.AttackMove, MatchOrderKind.SetBuyLine, MatchOrderKind.StartGenerator], old.Orders.Select(order => order.Order.Kind));
+        Assert.Equal([5L, 6L, 7L], old.Orders.Select(order => order.Tick));
+        Assert.Equal((SideId.Lime, new EntityId(12), 7), (old.Orders[0].Order.Side, old.Orders[0].Order.Target, old.Orders[0].Order.Value));
+        Assert.Equal([new EntityId(3), new EntityId(9)], old.Orders[0].Order.Units);
+        Assert.Equal((SideId.Orange, 1234L), (old.Orders[1].OtherSeat, old.Orders[1].Order.Price.Hundredths));
+        Assert.Equal([new StateHashEntry(30, 0xDEADBEEFUL)], old.Hashes);
+
+        Replay written = ReplayCodec.Decode(ReplayCodec.Encode(old));
+        Assert.Equal(old.Orders.Select(order => order.Order.Kind), written.Orders.Select(order => order.Order.Kind));
+        Assert.Equal(old.Hashes, written.Hashes);
+    }
+
     [Fact]
     public void TheCodecRoundTripsEveryField()
     {

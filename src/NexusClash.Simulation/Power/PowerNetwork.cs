@@ -36,8 +36,8 @@ internal sealed class PowerNetwork
         {
             if (power is { HasWires: true })
             {
-                _wired.Add((building, building.IsOperational));
-                if (building.IsOperational)
+                _wired.Add((building, building.IsStanding));
+                if (building.IsStanding)
                 {
                     nodes.Add(new PowerNode(ground, power.WireReach, power.FeedReach));
                 }
@@ -95,7 +95,7 @@ internal sealed class PowerNetwork
         {
             foreach ((BuildingState building, bool works) in _wired)
             {
-                if (building.IsOperational != works)
+                if (building.IsStanding != works)
                 {
                     return false;
                 }

@@ -153,8 +153,8 @@ public sealed partial class Match
         int AbleTo(BuildingState store, int holds) => !store.IsOperational ? 0 : surplus > 0 ? holds - store.Power.Charge : store.Power.Charge;
     }
 
-    /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns.</summary>
-    internal bool MakesPower(BuildingState maker) => maker.IsOperational && (!IsGenerator(maker) || maker.Power.IsLit);
+    /// <summary>True while <paramref name="maker"/> makes power: a Generator only while its fire burns, an HQ also while it is closed for a new Tier.</summary>
+    internal bool MakesPower(BuildingState maker) => maker.IsStanding && (!IsGenerator(maker) || maker.Power.IsLit);
 
     private bool IsGenerator(BuildingState building) => Mode.Power != null && Definitions.IsGenerator(building.Definition);
 

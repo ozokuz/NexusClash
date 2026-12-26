@@ -30,6 +30,12 @@ public sealed record MatchModeRecord
     /// <summary>Who uses power and how it is spread; null in a mode without any, where nothing needs it.</summary>
     public PowerRecord? Power { get; init; }
 
+    /// <summary>The Tiers an HQ grows through and what each opens; null in a mode where everything is open from the start.</summary>
+    public TiersRecord? Tiers { get; init; }
+
+    /// <summary>How many Workers each Side starts with, in place of its Faction's own number; 0 for that.</summary>
+    public int OpeningWorkers { get; init; }
+
     /// <summary>Long shifts, Tools and upgrades of buildings with trays; null in a mode without them.</summary>
     public WorkshopsRecord? Workshops { get; init; }
 

@@ -120,14 +120,15 @@ public sealed partial class LocalStores
         EntityId firstCall = FirstCallOf(circle.Depot.Side);
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
-        foreach (BuildingStores at in circle.Served)
+        // The HQ itself lacks what its Bill asks for: haulers bring it from its own store too, so it stands in its own line.
+        foreach (BuildingStores at in circle.Depot.Bill == null ? circle.Served : [circle.Depot, .. circle.Served])
         {
             if (tick < at.UnreachableUntil || !isOpen(at.Building))
             {
                 continue;
             }
 
-            if ((at.Site ?? at.InTray) is GoodsStore taker)
+            if (at.Taker is GoodsStore taker)
             {
                 JobRank rank = at.Building == firstCall ? JobRank.FirstCall : JobRank.EmptyTray;
                 for (int good = 0; good < _goods.Length; good++)
@@ -142,14 +143,14 @@ public sealed partial class LocalStores
                     if (Beats((rank, filled), best) && SourceIn(circle, at, good, tick, isOpen, lacksRoad) is BuildingStores source)
                     {
                         // A walk with one plank to a tray that is nearly full would keep hands from the rest.
-                        bool isWorthIt = rank == JobRank.FirstCall || taker.Role == StoreRole.Site || filled < rules.LowTrayShare
+                        bool isWorthIt = rank == JobRank.FirstCall || taker.IsSpokenFor || filled < rules.LowTrayShare
                             || SimMath.Min(room, FetchableAt(source.Building, _goods[good])) >= rules.HandLoad;
                         (best, job) = isWorthIt ? ((rank, filled), (source.Building, at.Building, good)) : (best, job);
                     }
                 }
             }
 
-            if (best.Rank < JobRank.FullTray)
+            if (at == circle.Depot || best.Rank < JobRank.FullTray)
             {
                 continue;
             }

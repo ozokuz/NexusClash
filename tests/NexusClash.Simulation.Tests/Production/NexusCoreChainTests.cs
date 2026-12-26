@@ -5,6 +5,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Production;
 
@@ -57,6 +58,7 @@ public sealed class NexusCoreChainTests
             MapSize = new Vector2(64f, 64f),
         };
         Match match = new(settings, shipped.ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), _longCombined), TestMaps.FlatPathfinder(64, 64));
+        match.StageTier(SideId.Cyan, LongTiers.Capital);
         match.AddBuilding(SideId.Cyan, new DefinitionId("depot"), new Vector3(24f, 0f, -4f));
         return match;
     }

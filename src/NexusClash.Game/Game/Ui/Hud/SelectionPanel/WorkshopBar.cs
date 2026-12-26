@@ -50,11 +50,13 @@ public sealed partial class WorkshopBar : VBoxContainer
         {
             Title = "Make Bigger",
             Body = $"×{_rules?.Bigger?.Times} in and out, ×{_rules?.Bigger?.CrewTimes} places for a crew. It doesn't run without power any more. Can't be undone, and rules out Cleaner.\n{CostText(UpgradeKind.Bigger)}",
+            Warning = LockTextOf(UpgradeKind.Bigger),
         });
         UiKit.AddTooltip(_cleanerButton, () => new TooltipContent
         {
             Title = "Make Cleaner",
             Body = $"No waste, and one fuel less in every {_rules?.Cleaner?.FuelSavedEvery} batches. As fast as before. Can't be undone, and rules out Bigger.\n{CostText(UpgradeKind.Cleaner)}",
+            Warning = LockTextOf(UpgradeKind.Cleaner),
         });
     }
 
@@ -128,8 +130,11 @@ public sealed partial class WorkshopBar : VBoxContainer
     private void ShowUpgrade(UiButton button, UpgradeKind upgrade, bool isOffered)
     {
         UiKit.SetActive(button, isOffered);
-        button.Interactable = isOffered && _match!.LastView?.SideOf(_building!.Side)?.Goods is GoodAmounts stored && stored.Covers(CostOf(upgrade));
+        button.Interactable = isOffered && LockTextOf(upgrade) == null && _match!.LastView?.SideOf(_building!.Side)?.Goods is GoodAmounts stored && stored.Covers(CostOf(upgrade));
     }
+
+    /// <summary>"Needs Town"; null once the Side may do it.</summary>
+    private string? LockTextOf(UpgradeKind upgrade) => _building is BuildingView building ? _match?.LockTextOf(building.Side, BuildRights.IdOf(upgrade)) : null;
 
     private GoodAmounts CostOf(UpgradeKind upgrade)
     {

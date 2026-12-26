@@ -336,7 +336,7 @@ public sealed partial class StockpileBarView : Node
 
         (StoreRole Role, string Place)[] places =
         [
-            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"),
+            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"), (StoreRole.Bill, "on the Bill of the HQ"),
         ];
         string[] parts = [.. places.Where(place => held.GetValueOrDefault(place.Role) > 0).Select(place => $"{held[place.Role]} {place.Place}")];
         return parts.Length > 0 ? string.Join(", ", parts) + "." : string.Empty;
@@ -349,7 +349,7 @@ public sealed partial class StockpileBarView : Node
         int building = _side != null ? _side.ReservedUnitSlots : 0;
         FactionRecord? faction = _side != null && _match?.Config is MatchConfig config ? config.FactionOf(_side.Side) : null;
         string source = faction != null && _match?.Definitions?.HasHousing(faction) == true
-            ? $"Your finished buildings have Housing for {UnitCap}; {faction.UnitCap} is the most you can have."
+            ? $"Your finished buildings have Housing for {UnitCap}; {_match.MostUnitsOf(_side!.Side)} is the most you can have{(_match.LastView?.SideOf(_side.Side)?.Tier != null ? " at this Tier" : string.Empty)}."
             : "Units waiting in a Production queue do not count.";
         int units = alive + inside + building;
         int halfPlaces = HalfPlacesUsed();

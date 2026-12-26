@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/cinderhoard.png" id="guide_picture"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/hoard.png" id="icon_hoard"]
+[ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
 
 [sub_resource type="Resource" id="status_hoard"]
 script = ExtResource("7")
@@ -96,6 +97,26 @@ Vexarra grows with the Hoard, and can fly. Skitch turns it into armour, and lays
 Weakness: early on, and after spending, their fighters are weaker than most."
 Picture = ExtResource("guide_picture")
 
+[sub_resource type="Resource" id="tier_outpost"]
+script = ExtResource("faction_tier")
+Tier = "outpost"
+DisplayName = "Burrow"
+
+[sub_resource type="Resource" id="tier_settlement"]
+script = ExtResource("faction_tier")
+Tier = "settlement"
+DisplayName = "Den"
+
+[sub_resource type="Resource" id="tier_town"]
+script = ExtResource("faction_tier")
+Tier = "town"
+DisplayName = "Lair"
+
+[sub_resource type="Resource" id="tier_capital"]
+script = ExtResource("faction_tier")
+Tier = "capital"
+DisplayName = "Dynasty"
+
 [resource]
 script = ExtResource("1")
 Id = "cinderhoard"
@@ -113,4 +134,5 @@ UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 2
 Hoard = SubResource("hoard")
+Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

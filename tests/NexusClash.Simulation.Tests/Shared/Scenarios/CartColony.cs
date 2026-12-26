@@ -31,7 +31,7 @@ internal static class CartColony
     private static ScenarioBuilder Declare(int seed, int depots, int carts, bool isTrunk)
     {
         var builder = ScenarioBuilder.OnGeneratedMap(seed);
-        return builder.InMode(LargeLongMatch.Mode).InWorld(LargeLongMatch.Forest).ForEachSide((b, side) => b.WithStep(match =>
+        return builder.InMode(LargeLongMatch.Mode).InWorld(LargeLongMatch.Forest).ForEachSide((b, side) => b.AtTier(side, LongTiers.Capital).WithStep(match =>
         {
             for (int i = 0; i < depots; i++)
             {

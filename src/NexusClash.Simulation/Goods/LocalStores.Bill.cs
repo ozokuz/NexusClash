@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Goods;
+
+/// <summary>
+/// The Bill on an HQ: a store that takes just what its Side chose to pay with. Everything that is brought to the HQ goes to the Bill first
+/// while that lacks it, and haulers take what the HQ holds already over to it as well. While the HQ is closed afterwards nothing goes in or out.
+/// </summary>
+public sealed partial class LocalStores
+{
+    /// <summary>True while the Bill on <paramref name="building"/> has room for <paramref name="good"/>.</summary>
+    internal bool BillLacks(EntityId building, DefinitionId good) => At(building)?.Bill?.RoomFor(IndexOf(good)) > 0;
+
+    /// <summary>True while the Bill on <paramref name="building"/> lacks a Good that lies somewhere in its Side's stores.</summary>
+    internal bool BillLacksWhatLies(EntityId building)
+    {
+        if (At(building) is not { Bill: GoodsStore bill } at)
+        {
+            return false;
+        }
+
+        int[] usable = _usable[IndexOf(at.Side)];
+        for (int good = 0; good < usable.Length; good++)
+        {
+            if (usable[good] > 0 && bill.RoomFor(good) > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Makes <paramref name="due"/> what the Bill on <paramref name="building"/> asks for. What was brought and it doesn't ask for any more
+    /// goes back to the HQ, or wherever its Side has room, and nobody walks on for it.
+    /// </summary>
+    internal void SetBill(EntityId building, GoodAmounts due)
+    {
+        BuildingStores at = At(building)!;
+        GoodsStore bill = at.Bill ??= NewStore(StoreRole.Bill);
+        SetLimits(bill, due);
+        for (int good = 0; good < _goods.Length; good++)
+        {
+            if (bill.Held(good) + bill.Coming(good) <= bill.LimitOf(good))
+            {
+                continue;
+            }
+
+            CancelHaulsTo(building, StoreRole.Bill, _goods[good]);
+            int over = bill.Held(good) - bill.LimitOf(good);
+            if (over > 0)
+            {
+                Change(at, bill, good, held: -over);
+                PutAway(at.Side, new GoodsContext(building, at.Position), _goods[good], over);
+            }
+        }
+    }
+
+    /// <summary>Takes the Bill off <paramref name="building"/> with everything on it going back, as when its Side calls the upgrade off.</summary>
+    internal void DropBill(EntityId building)
+    {
+        SetBill(building, []);
+        At(building)!.Bill = null;
+    }
+
+    /// <summary>Takes the paid Bill off <paramref name="building"/>: what is on it is used up.</summary>
+    internal void UseBill(EntityId building)
+    {
+        BuildingStores at = At(building)!;
+        for (int good = 0; at.Bill is GoodsStore bill && good < _goods.Length; good++)
+        {
+            Ledger.Note(GoodsFlow.Used, good, bill.Held(good));
+            Change(at, bill, good, held: -bill.Held(good));
+        }
+
+        at.Bill = null;
+    }
+
+    /// <summary>True when everything the Bill on <paramref name="building"/> asks for is there.</summary>
+    internal bool IsBillPaid(EntityId building)
+    {
+        GoodsStore? bill = At(building)?.Bill;
+        for (int good = 0; bill != null && good < _goods.Length; good++)
+        {
+            if (bill.Held(good) < bill.LimitOf(good))
+            {
+                return false;
+            }
+        }
+
+        return bill != null;
+    }
+
+    /// <summary>Closes the stores of <paramref name="building"/> or opens them again. What lies there stays, but counts for nobody meanwhile; every Haul to it and from it ends, and its haulers work for nobody.</summary>
+    internal void SetShut(EntityId building, bool isShut)
+    {
+        if (At(building) is not BuildingStores at || at.IsShut == isShut)
+        {
+            return;
+        }
+
+        CancelHaulsAt(building);
+        LetHaulersGo(building);
+        int side = IndexOf(at.Side);
+        foreach (GoodsStore store in at.All)
+        {
+            for (int good = 0; !store.IsSpokenFor && good < _goods.Length; good++)
+            {
+                _usable[side][good] += isShut ? -store.Usable(good) : store.Usable(good);
+            }
+        }
+
+        at.IsShut = isShut;
+        _available[side] = null;
+    }
+
+    private void CancelHaulsTo(EntityId building, StoreRole role, DefinitionId good)
+    {
+        List<EntityId> carriers = [];
+        foreach (Haul haul in _hauls.Values)
+        {
+            if (haul.To == building && haul.ToRole == role && haul.Good == good)
+            {
+                carriers.Add(haul.Carrier);
+            }
+        }
+
+        foreach (EntityId carrier in carriers)
+        {
+            Cancel(carrier);
+        }
+    }
+}

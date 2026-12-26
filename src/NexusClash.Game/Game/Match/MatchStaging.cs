@@ -220,6 +220,13 @@ public static class MatchStaging
         match.RedrawStaged();
     }
 
+    /// <summary>Gives <paramref name="side"/> Tier number <paramref name="tier"/> at once, in a Match mode with Tiers.</summary>
+    public static void SetTier(MatchController match, SideId side, int tier)
+    {
+        SimulationOf(match).StageTier(side, tier);
+        match.RedrawStaged();
+    }
+
     /// <summary>Draws a line for <paramref name="side"/> with room for <paramref name="carts"/> Carts, in a Match mode with Carts.</summary>
     public static EntityId AddLine(MatchController match, SideId side, EntityId from, EntityId to, DefinitionId good, DefinitionId? back, int carts)
     {

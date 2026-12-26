@@ -68,15 +68,16 @@ public sealed partial class GoodsPallets : Node3D
 
         _shown = stores;
         int places = Mathf.Max(2, Mathf.FloorToInt(footprint.X / _pitch));
-        bool hasBothTrays = stores.Any(store => store.Role == StoreRole.InTray) && stores.Any(store => store.Role == StoreRole.OutTray);
+        static bool IsOnTheRight(StoreView store) => store.Role is StoreRole.OutTray or StoreRole.Bill;
+        bool hasBothSides = stores.Any(IsOnTheRight) && !stores.All(IsOnTheRight);
         List<(int Place, DefinitionId Good, int Parcels)> stacks = [];
         foreach (StoreView store in stores)
         {
-            int room = hasBothTrays ? places / 2 : places;
+            int room = hasBothSides ? places / 2 : places;
             DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && store.Role != StoreRole.Depot)).OrderByDescending(good => store.Held[good]).Take(room)];
             for (int i = 0; i < shown.Length; i++)
             {
-                int place = store.Role == StoreRole.OutTray ? places - 1 - i : i;
+                int place = IsOnTheRight(store) ? places - 1 - i : i;
                 stacks.Add((place, shown[i], Mathf.Min(Mathf.CeilToInt(store.Held[shown[i]] / (float)_goodsPerParcel), ParcelsPerLayer * _mostLayers)));
             }
         }

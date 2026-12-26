@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/TierLook.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/outpost.glb" id="2"]
+
+[node name="Outpost" type="Node3D" node_paths=PackedStringArray("SideMeshes")]
+script = ExtResource("1")
+SideMeshes = [NodePath("Model/SideColor")]
+HealthBarHeight = 3.2
+
+[node name="Model" parent="." instance=ExtResource("2")]
