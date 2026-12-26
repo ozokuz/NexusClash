@@ -24,7 +24,7 @@ public sealed partial class LocalStores
             return null;
         }
 
-        GoodsStore[] stores = [.. new[] { at.OutTray, at.Depot, at.Heap, at.Larder, at.Counter, at.Guests, at.InTray }.OfType<GoodsStore>()];
+        GoodsStore[] stores = [.. new[] { at.OutTray, at.Depot, at.Heap, at.Larder, at.OnShelf, at.Counter, at.Guests, at.InTray }.OfType<GoodsStore>()];
         int good = -1;
         int held = 0;
         for (int i = 0; i < _goods.Length; i++)
@@ -99,7 +99,7 @@ public sealed partial class LocalStores
 
         CancelHaulsAt(building);
         LetHaulersGo(building);
-        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Heap, at.Larder })
+        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Heap, at.Larder, at.OnShelf })
         {
             for (int good = 0; store != null && good < _goods.Length; good++)
             {

@@ -347,6 +347,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The pressure of building Target goes into the red with Value 1 and into the green with 0.</summary>
     SetPressure = 410,
+
+    /// <summary>The post Target holds the Good in Definition with Value 1, and no longer with 0.</summary>
+    StockShelf = 411,
 }
 
 /// <summary>

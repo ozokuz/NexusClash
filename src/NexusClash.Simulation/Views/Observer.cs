@@ -320,6 +320,13 @@ public static partial class Observer
                     }
 
                     break;
+                case PostTaken taken:
+                    if (isTeam(taken.Side) || isTeam(taken.By) || Saw(taken.Post))
+                    {
+                        visible.Add(taken);
+                    }
+
+                    break;
                 case DriveInDanger danger:
                     if (isTeam(danger.Side) || Saw(danger.Building))
                     {

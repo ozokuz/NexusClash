@@ -238,7 +238,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         UpkeepRecord? food = FactionOf(side).Food;
-        return at.Depot != null || (at.Larder != null && food != null) || Fits(record.RearmGood) || (at.OutTray != null && _stores.LimitsOf(at.OutTray).Any(limit => Fits(limit.Good)));
+        return at.Depot != null || at.OnShelf != null || (at.Larder != null && food != null) || Fits(record.RearmGood) || (at.OutTray != null && _stores.LimitsOf(at.OutTray).Any(limit => Fits(limit.Good)));
 
         bool Fits(DefinitionId? good) => good != null && (good == job.Weapon?.Magazine?.Good || good == food?.Good || good == food?.OtherGood);
     }

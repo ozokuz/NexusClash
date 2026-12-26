@@ -740,6 +740,9 @@ public enum OrderRejection : ushort
     /// <summary>That building has no wheel to lock, or no pressure to set.</summary>
     NothingToSet = 712,
 
+    /// <summary>The shelf holds as many Goods as it can.</summary>
+    ShelfFull = 713,
+
     /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself.</summary>
     NeedsUsedUpDeposit = 716,
 

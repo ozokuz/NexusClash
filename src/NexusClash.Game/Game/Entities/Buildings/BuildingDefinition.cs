@@ -110,6 +110,9 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int HeapRoom { get; set; }
     /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
     [Export] public int FoodRoom { get; set; }
+
+    /// <summary>The shelf of a post by the road; null for all but one.</summary>
+    [Export] public ShelfDefinition? Shelf { get; set; }
     /// <summary>How many kinds of comfort have a row on its shelf at once, in a Match mode with people; 0 for all but a Commons.</summary>
     [Export] public int ShelfRows { get; set; }
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
@@ -243,6 +246,7 @@ public sealed partial class BuildingDefinition : Resource
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
         FoodRoom = FoodRoom,
+        Shelf = Shelf?.ToRecord(),
         ShelfRows = ShelfRows,
         ShelfBatch = ShelfBatch,
         CareBatch = CareBatch,

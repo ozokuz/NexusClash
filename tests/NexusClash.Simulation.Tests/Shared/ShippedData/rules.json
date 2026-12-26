@@ -1073,7 +1073,7 @@
       "SightRange": 6,
       "WidthCells": 2,
       "DepthCells": 2,
-      "DepotRoom": 40,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "TakenAfterSeconds": 8 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     },
     {

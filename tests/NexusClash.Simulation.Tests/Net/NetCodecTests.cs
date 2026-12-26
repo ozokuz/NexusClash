@@ -76,6 +76,7 @@ public sealed class NetCodecTests
             new StudiesLost(16, SideId.Orange, Vector3.UnitZ, 2),
             new PitFellIn(16, SideId.Orange, Vector3.UnitZ, new EntityId(19)),
             new DriveInDanger(16, SideId.Orange, Vector3.UnitZ, new EntityId(20), HasCracked: true),
+            new PostTaken(16, SideId.Orange, Vector3.UnitZ, new EntityId(21), SideId.Cyan),
         ];
 
         using PacketWriter writer = new();

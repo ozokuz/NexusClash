@@ -18,6 +18,8 @@ public sealed class KnowHowState
     private int _pressureTicks;
     private int _ticksInRed;
     private int _ticksToBurst;
+    private int _ticksTaken;
+    private int _takenBy;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -57,6 +59,11 @@ public sealed class KnowHowState
     /// <summary>How long a cracked one still holds, in ticks; 0 for one without a crack.</summary>
     internal int TicksToBurst { get => _ticksToBurst; set => _ticksToBurst = value; }
 
+    /// <summary>For how long <see cref="TakenBy"/> has stood at a post that nobody defends, in ticks.</summary>
+    internal int TicksTaken { get => _ticksTaken; set => _ticksTaken = value; }
+
+    internal SideId TakenBy { get => (SideId)_takenBy; set => _takenBy = (int)value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -81,5 +88,7 @@ public sealed class KnowHowState
         walker.Walk(ref _pressureTicks);
         walker.Walk(ref _ticksInRed);
         walker.Walk(ref _ticksToBurst);
+        walker.Walk(ref _ticksTaken);
+        walker.Walk(ref _takenBy);
     }
 }

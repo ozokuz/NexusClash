@@ -320,9 +320,9 @@ A roof, a shelf and a sign that says how far it still is.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** adds a small roadside post that holds a little of up to three Goods you choose. Haulers drop loads there and turn back, and others carry them on. Builders and fighters nearby can take from it.
+- **Does:** adds a small roadside post that holds a little of up to three Goods you choose. It hangs on every HQ, Depot and post close enough to it. Haulers drop loads there and turn back, and others carry them on, from where there is more to where there is less. Buildings and building sites near it are supplied from it, also outside every circle, and fighters fill up at it.
 - **Breakthrough:** have one Worker carry one load across half the Map.
-- **The choice:** a shelf without a lock. Everything in it can be seen and taken by whoever stands next to it. A line of posts is a supply line for the army that captures it.
+- **The choice:** a shelf without a lock. Everything in it can be seen and stolen, and enemy fighters who stand there alone for eight seconds have the whole post. A line of posts is a supply line for the army that captures it.
 
 ### Rough Tracks
 

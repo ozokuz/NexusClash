@@ -19,6 +19,8 @@ public sealed partial class LocalStores : ILogistics
     private readonly bool[] _isWaste;
     private readonly bool _hasFronts;
     private readonly bool _hasOffers;
+    private readonly bool _hasShelves;
+    private readonly Func<EntityId, ShelfRecord?> _shelfOf;
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
@@ -29,7 +31,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, Func<EntityId, ShelfRecord?> shelfOf)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
@@ -43,6 +45,8 @@ public sealed partial class LocalStores : ILogistics
         Rules = rules;
         _hasFronts = hasFronts;
         _hasOffers = hasOffers;
+        _hasShelves = hasShelves;
+        _shelfOf = shelfOf;
         _usable = new int[_sides.Length][];
         for (int i = 0; i < _usable.Length; i++)
         {
@@ -310,7 +314,7 @@ public sealed partial class LocalStores : ILogistics
 
         foreach (BuildingStores stores in _buildings)
         {
-            stores.Walk(walker, _goods.Length, _hasFronts, _hasOffers);
+            stores.Walk(walker, _goods.Length, _hasFronts, _hasOffers, _hasShelves);
         }
 
         WalkHauls(walker);
@@ -398,6 +402,7 @@ public sealed partial class LocalStores : ILogistics
             AddSources(side, StoreRole.OutTray);
             AddSources(side, StoreRole.Heap);
             AddSources(side, StoreRole.Larder);
+            AddSources(side, StoreRole.Shelf);
             AddSources(side, StoreRole.InTray);
             return;
         }

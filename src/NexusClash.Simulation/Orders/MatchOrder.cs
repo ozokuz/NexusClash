@@ -458,6 +458,10 @@ public sealed record MatchOrder(
     /// <summary>Sets the pressure of <paramref name="building"/> to the red, or back to the green.</summary>
     public static MatchOrder SetPressure(SideId side, EntityId building, bool isRed) => ForBuilding(MatchOrderKind.SetPressure, side, building, isRed ? 1 : 0);
 
+    /// <summary>Puts <paramref name="good"/> on the list of what lies on the shelf of <paramref name="building"/>, or takes it off.</summary>
+    public static MatchOrder StockShelf(SideId side, EntityId building, DefinitionId good, bool isOn) =>
+        ForBuilding(MatchOrderKind.StockShelf, side, building, isOn ? 1 : 0) with { Definition = good };
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>
