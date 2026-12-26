@@ -162,7 +162,8 @@ public sealed partial class Match
         }
 
         own.Staying.Clear();
-        if (MoodStepOf(side) is { LastCallSeconds: > 0 })
+        // Nobody stays behind where that could cost them their place.
+        if (MoodStepOf(side) is { LastCallSeconds: > 0 } && SheltersFor(side).Sum(FreeShelterIn) >= called.Count)
         {
             own.Staying.AddRange(called.Where(unit => !IsUnitIdle(unit.Id)).Select(unit => unit.Id));
             called.RemoveAll(unit => own.Staying.Contains(unit.Id));
