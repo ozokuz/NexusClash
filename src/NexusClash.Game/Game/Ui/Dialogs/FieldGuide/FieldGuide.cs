@@ -83,6 +83,18 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Click a Good in the Market on the left to trade it. Every sale lowers its price for a while, so vary what you sell. A line under the Good trades for you at your price. Your Units use up Goods at every settlement, as the top strip shows.\n\n"
             + "On the right are each Side’s Worth and ten Shares. Holding more than half starts a Final Call. Unless somebody takes one back in time, that Side becomes the buyer’s Branch. Each call others stop leaves less time for the next. Buy out every rival to win. At the Closing Bell the highest Worth wins.",
             "ShortEconomy"),
+        new("Schemes and Tells",
+            "In Short Economy the Back Market beside the Exchange sells Schemes. You can hold two. Click one in the panel at the top, then click what it is for: a building, a Good, a Side or a place.\n\n"
+            + "Everybody hears what was sold, but not to whom. Watch whose Worth drops.\n\n"
+            + "Most Schemes leave a Tell: a brazier by the door, straw at the Exchange, a lamp at your HQ or a mistake in the news. Click it in time and everyone reads who it was, and they pay you what it cost. Some Schemes you are never told of, so look.\n\n"
+            + "Below that panel stands what affects your buildings, and for how long. Click an entry to go there; the Info panel says how to end it. A Watchman guards against the next one.",
+            "Schemes"),
+        new("Auctions, Patents and shocks",
+            "From the fifth minute on, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. G bids what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"
+            + "A Patent is a rule for its owner alone, until the end or until its owner is bought. Hold the mouse over its icon in the panel at the top to read it. Its owner can offer you a licence for Credits every minute.\n\n"
+            + "A shock slows some Stations and moves prices for everyone. The forecast names it a while before. Pay to read whether it will be mild or hard, and sell or store Goods in time.\n\n"
+            + "Select a Station that it would slow to put Cover on it for a few Goods. It then works through the shock.",
+            "Auctions"),
     ];
 
     /// <summary>The pages about fighting, after those of the Factions.</summary>
