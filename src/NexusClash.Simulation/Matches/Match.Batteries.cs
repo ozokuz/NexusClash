@@ -234,22 +234,18 @@ public sealed partial class Match
             return false;
         }
 
+        // In a crowd most cells are taken, and asking the navmesh is the dear part.
         Vector3 middle = BuildGrid.CellCenter(x, z);
-        if (!TrySampleNavMesh(middle with { Y = GroundHeightAt(middle) }, 0.2f, out place))
-        {
-            return false;
-        }
-
         foreach (UnitState other in _units)
         {
             if (other != unit && other.IsAlive
-                && (UnitMover.FlatDistance(other.Position, place) < 0.8f || (other.Battery is { Phase: ChargePhase.Waiting } waiting && UnitMover.FlatDistance(waiting.Place, place) < 0.8f)))
+                && (UnitMover.FlatDistance(other.Position, middle) < 0.8f || (other.Battery is { Phase: ChargePhase.Waiting } waiting && UnitMover.FlatDistance(waiting.Place, middle) < 0.8f)))
             {
                 return false;
             }
         }
 
-        return true;
+        return TrySampleNavMesh(middle with { Y = GroundHeightAt(middle) }, 0.2f, out place);
     }
 
     /// <summary>Moves <paramref name="unit"/> straight to <paramref name="place"/>, over whatever is there; true once it is there.</summary>
