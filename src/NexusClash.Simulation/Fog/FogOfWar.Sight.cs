@@ -308,6 +308,7 @@ public sealed partial class FogOfWar
 
             fingerprint = (fingerprint ^ (uint)building.Id.Value) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(SightRangeOf(building))) * prime;
+            fingerprint = (fingerprint ^ (uint)LevelsUpOf(building)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.X)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.Z)) * prime;
         }

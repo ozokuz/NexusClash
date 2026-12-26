@@ -60,6 +60,24 @@ public sealed class WeatherEngineTests
         Assert.Equal(match.Mode.Weather!.OmenSeconds, match.SecondsToStormOrEnd, 0.1f);
     }
 
+    /// <summary>With a Weather Vane a Side rings its bell while it is still Calm for the others. When that Storm is held back, its people come out as well.</summary>
+    [Fact]
+    public void WhoeverWasWarnedEarlyComesOutWhenTheStormIsHeldBack()
+    {
+        Match match = TestColonies.Begin();
+        EntityId engine = match.AddBuilding(SideId.Cyan, _engine, new Vector3(14f, 0f, 0f));
+        match.AddBuilding(SideId.Cyan, TestPower.Pylon, new Vector3(18f, 0f, 6f));
+        match.GetBuilding(match.AddBuilding(SideId.Cyan, new DefinitionId("accumulator"), new Vector3(18f, 0f, 9f))).Power.Charge = 1_000_000;
+        EntityId vane = match.AddBuilding(SideId.Cyan, TestWeather.Vane, new Vector3(-10f, 0f, 14f));
+        EntityId watcher = TestColonies.WorkersOf(match)[0];
+        TestOrders.For(match, MatchOrderKind.Crew, [watcher], vane);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, vane, [watcher]), 20f));
+        match.StageWeather(WeatherPhase.Calm, match.Definitions.GetBuilding(TestWeather.Vane).ForecastSeconds - 1);
+        Assert.True(TestWeather.Ring(match).Succeeded);
+        Assert.Equal(OrderRejection.None, Pull(match, engine, WeatherLever.Back));
+        Assert.Equal((WeatherPhase.Calm, false), (match.PhaseFor(SideId.Cyan), match.IsBellOn(SideId.Cyan)));
+    }
+
     [Fact]
     public void AStormMadeWorseHarmsMoreInThatHalfOnly()
     {

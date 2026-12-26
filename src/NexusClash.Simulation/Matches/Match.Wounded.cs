@@ -55,7 +55,7 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> lost its last HP. If its Side cares for such, it isn't dead yet, and remembers its work before that is taken from it.</summary>
     private void FallWounded(UnitState unit)
     {
-        if (unit is not { Hero: null, Neutral: null } || RescueOf(unit.Side) is not RescueWounded rule)
+        if (unit is not { Hero: null, Neutral: null } || IsOutOfPlay(unit.Side) || RescueOf(unit.Side) is not RescueWounded rule)
         {
             return;
         }

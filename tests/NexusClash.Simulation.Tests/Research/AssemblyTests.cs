@@ -8,6 +8,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
@@ -88,6 +89,30 @@ public sealed class AssemblyTests
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
         Assert.Null(Seen(match).Law);
         Assert.Equal(OrderRejection.NoVoteNow, Call(match, table, _food));
+    }
+
+    /// <summary>A Keyframe under a law that lets people dig on brings back a Worker that stands idle as it stood, though there would be work for it by now.</summary>
+    [Fact]
+    public void AKeyframeUnderALawSetsNobodyToWork()
+    {
+        (Match match, EntityId table) = Begin();
+        BuildingRecord station = match.FactionOf(SideId.Cyan).Buildings.Select(match.Definitions.GetBuilding).First(building => building.StationGood != null);
+        match.AddDeposit(station.StationGood!.Value, new Vector3(0f, 0f, 36f), 100);
+        Assert.Equal(OrderRejection.None, Call(match, table, new DefinitionId("dig_on")));
+        Assert.Equal(OrderRejection.None, Vote(match, SideId.Lime, isYes: true));
+        Assert.Equal(OrderRejection.None, Vote(match, SideId.Orange, isYes: true));
+        Assert.Equal(OrderRejection.None, Vote(match, SideId.Magenta, isYes: true));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.NotNull(Seen(match).Law);
+
+        EntityId worker = match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(0f, 0f, 6f));
+        match.GetUnit(worker).Gathering!.Station = match.AddBuilding(SideId.Cyan, station.Id, new Vector3(0f, 0f, 0f));
+        match.AddDeposit(station.StationGood!.Value, new Vector3(0f, 0f, 12f), 100);
+
+        (Match resumed, _) = Begin();
+        resumed.RestoreKeyframe(match.CaptureKeyframe());
+        Assert.Equal(GatheringPhase.Idle, resumed.GetUnit(worker).Gathering!.Phase);
+        Assert.Equal(match.ComputeStateHash(), resumed.ComputeStateHash());
     }
 
     private static EntityId HqOf(Match match, SideId side) => match.Buildings.Single(building => building.Side == side && building.Definition == match.FactionOf(side).Hq).Id;

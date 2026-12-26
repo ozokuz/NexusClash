@@ -32,6 +32,11 @@ public sealed class CatcherTests
         Assert.Equal(pylon, match.StrikeTarget(99).Target);
         Assert.Equal(0, match.GetBuilding(pole).Power.Charge);
 
+        // Nor is there anything to study where it draws strikes to, at its owner's door.
+        int hp = match.GetBuilding(pylon).Hp;
+        Assert.True(TestMatches.RunUntil(match, () => match.Buildings.All(building => building.Id != pylon) || match.GetBuilding(pylon).Hp < hp, 60f), "Nothing hit the pylon.");
+        Assert.DoesNotContain(match.StrangePlaces, place => place.Kind == StrangePlaceKind.LightningScar);
+
         // Nobody came, so nothing is left of it.
         match.StageWeather(WeatherPhase.Calm);
         TestMatches.RunTicks(match, 2);

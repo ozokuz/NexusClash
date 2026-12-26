@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 139;
+    public const int Current = 140;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -137,5 +137,6 @@ public static class SimulationVersion
         "137: seven technologies of Industry and Logistics: charges that blow up rocks, buildings after patterns whose faults stop the whole type, a Master's workshop, a furnace that may never go cold, and hoists, balloons and pipes that carry Goods without a road (#192)",
         "138: a Weather Engine brings the next Storm on, holds it back or makes it worse in one half of the Map, and a Great Dome on posts keeps every Storm off what stands under it, and stormweed grows only in a Storm, is ripe when it ends and rots soon after, and Units at zero health lie wounded until a Worker has carried them to a bed (#192)",
         "139: ears in rivals' buildings, letters of marque, free ports, an Assembly whose laws hold until the next Storm, and a second HQ that is a colony with a Tier and a way of its own (#193)",
+        "140: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
     ];
 }

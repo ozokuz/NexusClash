@@ -260,8 +260,9 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
-        if (!isGrounded)
+        if (!isGrounded && CatcherDrawing(place) == null)
         {
+            // What a catcher draws, full or not, leaves nothing to study: nobody gets samples at its own door that way.
             AddStrangePlace(StrangePlaceKind.LightningScar, place);
         }
 

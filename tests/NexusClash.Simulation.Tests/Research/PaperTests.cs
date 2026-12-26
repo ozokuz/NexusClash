@@ -98,6 +98,22 @@ public sealed class PaperTests
         Assert.Null(trade.Match.FindGoodsError());
     }
 
+    /// <summary>The Breakthrough of Standing Contracts asks for different Goods, and one paper is as good as another.</summary>
+    [Fact]
+    public void PapersOnDifferentTechnologiesCountAsOneTradedGood()
+    {
+        var trade = TestOffers.Begin();
+        foreach (GoodRecord paper in trade.Match.Definitions.Goods.Where(good => good.IsPaper && MatchDefinitions.TechnologyOn(good.Id) != null).Take(2).ToArray())
+        {
+            trade.Match.StageGoods(trade.Store, StoreRole.Depot, [new(paper.Id, 1)]);
+            trade.Agree(new OfferTerms(SideId.Orange, [OfferItem.Of(paper.Id, 1)], [OfferItem.Of(TestCarts.Ore, 10)], 1, OfferRisk.Sender));
+            trade.RunUntil(() => trade.OffersOf(SideId.Cyan).Deals.Count == 0, 120f);
+            Assert.Equal(1, trade.Has(SideId.Orange, paper.Id));
+        }
+
+        Assert.Equal(1, NoteOf(trade.Match, new("standing_contracts")).Progress);
+    }
+
     private static DefinitionId PaperOn(DefinitionId technology) => MatchDefinitions.PaperOn(technology);
 
     private static OrderRejection Copy(Match match, EntityId hall, DefinitionId? technology) => Give(match, MatchOrder.CopyPaper(SideId.Cyan, hall, technology));

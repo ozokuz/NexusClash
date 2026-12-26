@@ -154,6 +154,7 @@ public static partial class ParityShotStaging
         ResearchScreenStaging.RivalShot,
         ResearchScreenStaging.HallShot,
         ResearchScreenStaging.ShippedShot,
+        ResearchScreenStaging.SpectatorShot,
         KnowHowStaging.DrivesShot,
         KnowHowStaging.RoadsShot,
         SettlementStaging.StormShot,
