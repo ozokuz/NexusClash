@@ -5,6 +5,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;

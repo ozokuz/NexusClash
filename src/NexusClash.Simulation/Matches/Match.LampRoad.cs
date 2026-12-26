@@ -5,6 +5,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;

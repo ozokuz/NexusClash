@@ -7,6 +7,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;

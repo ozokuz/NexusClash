@@ -1,7 +1,7 @@
 using System;
 using NexusClash.Simulation.Definitions;
 
-namespace NexusClash.Simulation.Glades;
+namespace NexusClash.Simulation.Glades.Relics;
 
 /// <summary>
 /// What makes something out of a Glade a Relic (<see cref="BurdenRecord.Relic"/>): one of a kind, and while it sits in a building of a Side it changes a rule for that Side. A Side may own several, but only the one it put down last works.

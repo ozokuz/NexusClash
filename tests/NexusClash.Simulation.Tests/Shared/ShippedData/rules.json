@@ -2178,31 +2178,6 @@
       "Modes": ["long_combined"]
     },
     {
-      "Id": "mould_steel",
-      "Factory": "mould_steel",
-      "Outputs": { "steel": 1 },
-      "Inputs": { "ore": 4, "coal": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "mould_clothes",
-      "Factory": "mould_clothes",
-      "Outputs": { "clothes": 1 },
-      "Inputs": { "fibre": 3, "herbs": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "mould_engines",
-      "Factory": "mould_engines",
-      "Outputs": { "engines": 1 },
-      "Inputs": { "ore": 6, "coal": 3, "crystal": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] },
-    {
       "Id": "smelter_vent",
       "Factory": "smelter",
       "Outputs": { "metal": 2, "slag": 1 },
@@ -2899,7 +2874,32 @@
       "Inputs": { "stormweed": 4 },
       "CycleSeconds": 30,
       "Modes": ["long_combined"]
-    }
+    },
+    {
+      "Id": "mould_steel",
+      "Factory": "mould_steel",
+      "Outputs": { "steel": 1 },
+      "Inputs": { "ore": 4, "coal": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_clothes",
+      "Factory": "mould_clothes",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "fibre": 3, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_engines",
+      "Factory": "mould_engines",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "ore": 6, "coal": 3, "crystal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] }
   ],
   "Modes": [
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },

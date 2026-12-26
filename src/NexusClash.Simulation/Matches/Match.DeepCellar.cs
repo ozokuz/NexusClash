@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Matches;

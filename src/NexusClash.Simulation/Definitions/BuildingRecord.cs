@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;

@@ -1,6 +1,6 @@
 using NexusClash.Simulation.Definitions;
 
-namespace NexusClash.Simulation.Glades;
+namespace NexusClash.Simulation.Glades.Relics;
 
 /// <summary>It makes <paramref name="Power"/> power and burns nothing. The building it is in feeds what stands within <paramref name="Reach"/> cells, and carries power to Pylons as far off, as a Pylon does.</summary>
 public sealed record GivePower(int Power, int Reach) : RelicPower

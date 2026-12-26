@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;

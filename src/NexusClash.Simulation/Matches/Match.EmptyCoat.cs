@@ -2,6 +2,7 @@ using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 
 namespace NexusClash.Simulation.Matches;
 

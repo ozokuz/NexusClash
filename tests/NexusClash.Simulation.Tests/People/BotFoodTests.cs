@@ -14,8 +14,8 @@ public sealed class BotFoodTests
     [Fact]
     public void ABotShortOfFoodSendsSomebodyToGatherWhatGrowsWild()
     {
-        // A Map with Berries 31 m from the HQ: what is tested is that it goes for them, not how far they are.
-        StagedMatch stage = WithoutFood(wood: 500, ore: 400, StageScenarios.DefaultSeed + 1);
+        // A Map with Berries 19 m from the HQ: what is tested is that it goes for them, not how far they are.
+        StagedMatch stage = WithoutFood(wood: 500, ore: 400, StageScenarios.DefaultSeed + 9);
         DefinitionId[] eats = [.. stage.Match.FactionOf(SideId.Cyan).NeedFor(NeedKind.Food)!.Choices.Select(choice => choice.Good)];
 
         Assert.True(stage.RunUntil(() => stage.Match.Units.Any(unit => unit.Side == SideId.Cyan && unit.Gathering is { Station.IsNone: false } job
