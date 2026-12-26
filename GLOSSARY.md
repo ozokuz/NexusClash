@@ -1207,7 +1207,7 @@ What a **Map event** asks of the **Sides** and how it is decided: deliver, hold 
 _Avoid_: Minigame, challenge, task
 
 **Renown**:
-What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. It can be below zero. To have the most is a **Breakthrough**, and it wins nothing yet.
+What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. The **Flag** of a **People** is worth some for as long as it flies. It can be below zero. To have the most is a **Breakthrough**, and whoever has enough of it, and more than everyone else, for a whole **Weather cycle** wins the match.
 _Avoid_: Reputation, fame, score, honour
 
 **White stones**:
@@ -1225,6 +1225,14 @@ _Avoid_: Reputation, relations, friendship points
 **Flag**:
 The sign of a **Side** at the settlement of the **People** that likes it best, from a **Liking** of 3 on. It is worth **Renown** and that People's gift for as long as it flies.
 _Avoid_: Alliance, capture, ownership
+
+**Envoy**:
+A **Worker** who took a gift of Goods to a **People** and stays there as its guest. It speaks well of its **Side**, which counts as one more **Liking** when the People chooses its **Flag**, and can ask for a **Favour**. A People has one Envoy at a time, and a richer gift from another Side sends it home.
+_Avoid_: Ambassador, diplomat, spy
+
+**Favour**:
+What an **Envoy** may ask of its hosts, once in a **Weather cycle**: a roof in the **Storm**, a guide who shows the land around all settlements, or a gate that stays shut for one rival.
+_Avoid_: Ability, perk, quest reward
 
 **Story**:
 Three **Map events** of one match that tell one tale, such as The Egg. What was done at one decides which comes next, two or three others later, and its card repeats who did what. A Story goes on when the **Side** that began it is **Defeated** or leaves. The ideas pages call it a chain.

@@ -80,7 +80,7 @@ Some Long events need enemies to stand next to each other. This is the tool that
 | Warning | Rumour and Call, or Call only | Rumour and Call |
 | Event seed | Drawn, or typed in | Drawn |
 
-If **Renown** is a Victory condition, peoples can't be turned off. Match setup says so rather than letting you find out after an hour.
+If **Renown** is a Victory condition, peoples can't be turned off. Match setup has one choice for both: *Renown can win*, *Live here* or *None*.
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
@@ -223,7 +223,7 @@ An old warehouse is on fire. Sixty crates and a crowd with different ideas about
 
 Here people may fight about it. Each card says plainly whether it is won by **force**, by **Goods** or by **rivals helping each other**. Goods must really travel there, by Worker or by Cart, and the road is where most of these are lost. Renown numbers show proportions: 1 is small, 3 is large.
 
-As built, Long Combined has no Credits, Market or Traders yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and to have the most is the Breakthrough for The Assembly. It wins nothing until its Victory condition exists. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
+As built, Long Combined has no Credits, Market or Traders yet. So a prize in Credits is a heap of Goods on the ground, where anybody can fetch it. Renown is counted and shown, and to have the most is the Breakthrough for The Assembly. It wins the match too, as [Long Combined](long-combined.md#renown) says. Workers bring what is asked for on foot, and Carts as far as a road leads. An event that nobody could answer now, such as the Road Eater without a road, waits in the deck.
 
 ### The Stalled Colossus
 
@@ -588,7 +588,7 @@ They came for one night, some years ago. They will leave as soon as everything i
 - **The dilemma:** a circus is open to the public. While it plays, every Side that also likes it sees your whole town, as a guest. The clever ones will attack during the show, and the very clever ones have bought tickets.
 - **As built:** any Side without a grudge can invite them while they are in nobody's town. They stay for 3 cycles, leave as friends, and let others ask first for a cycle. Their comfort begins after a full house. A Side that has no Cart loses none.
 
-**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. The Host can leave them out in Match setup ([ADR 0045](../../adr/0045-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
+**As built** for all of them: there are six, and a match has up to three. A liking of 3 raises the flag, of 5 is the most, and a flag is worth 3 Renown while it flies. They judge when a Weather cycle ends. A grudge lasts 3 cycles. An attack on one costs 2 Renown and brings a grudge of all of them. A settlement can't be destroyed, only robbed, and only once. An [envoy](research.md#envoys) speaks for its Side there. The Host can leave them out in Match setup ([ADR 0045](../../adr/0045-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)).
 
 ## Chains of events
 

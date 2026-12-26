@@ -16,6 +16,10 @@ The neutral peoples of Long Combined ([map events](../ideas/modes/map-events.md#
 
 **What a player says to a people is an Order that existed.** Goods come by `DeliverToEvent` and `CartsToEvent`, everything else by `ChooseAtEvent`, with the people's id where an event's would be.
 
+**An envoy is a Worker at work, not a new kind of Unit.** It has an errand like a hauler and an activity like a guest, so any Order calls it home and its death ends it. What it does for its Side is one number, `PeopleState.StandingOf`, that only the choice of the flag reads. The liking itself stays what the Side earned. A favour is asked for by the rule it changes, like a gift.
+
+**Renown wins beside the mode's own Victory condition.** `RenownVictory` is a second rule that ends the match when a Side had enough Renown, and more than every rival, for whole Weather cycles. It is there only when the match has peoples and the Host wants it, so other modes are judged as before.
+
 **A story is state of the match, not of an event.** `StoryRules` makes a `Story`, which is called into being by the Call of its first event and turned by the Close of each. It says which event is next and hands its own knowledge to that event's contest (`IEventHost.StoryAs<T>`). The later steps are no cards of the **Deck**: they take the place of the next card when it is their turn, and come last when the deck runs out. `Story.Leave` tells it that a Side is out, and each story has an ending without an owner.
 
 **What a story knows and players don't, it keeps.** A view has its notes (which event, what was done, by whom) and what lies on the ground. #213's second part needs this for the Heir, who is real or not from the start.
