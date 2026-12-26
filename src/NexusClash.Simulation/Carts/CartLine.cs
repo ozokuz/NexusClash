@@ -36,7 +36,7 @@ internal sealed class CartLine
     public SideId Side => _side;
     public EntityId From => _from;
     public EntityId To => _to;
-    public DefinitionId Good => _good;
+    public DefinitionId Good { get => _good; set => _good = value; }
 
     /// <summary>What its Carts bring back; null when they come back empty.</summary>
     public DefinitionId? ReturnGood { get => _returnGood; set => _returnGood = value; }

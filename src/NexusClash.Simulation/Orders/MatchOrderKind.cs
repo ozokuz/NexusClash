@@ -176,6 +176,9 @@ public enum MatchOrderKind : byte
 
     /// <summary>The nearest of the named Workers pulls a Cart of its Side, in place of whoever does.</summary>
     PullCart = 192,
+
+    /// <summary>What the Carts of a line bring there. What is on them already goes to the nearest Depot with room.</summary>
+    SetLineGood = 193,
 }
 
 /// <summary>

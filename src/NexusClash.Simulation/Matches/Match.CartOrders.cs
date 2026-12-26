@@ -26,7 +26,7 @@ public sealed partial class Match
         OrderRejection rejection = order.Kind switch
         {
             MatchOrderKind.DrawLine => DrawLine(fleet, issuer, order, out created),
-            MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.RemoveLine => ChangeLine(fleet, issuer, order),
+            MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine => ChangeLine(fleet, issuer, order),
             MatchOrderKind.SetKeep => SetKeep(issuer, order),
             MatchOrderKind.SetRightOfWay => SetRightOfWay(fleet, issuer, order),
             MatchOrderKind.SetCartQueue => SetCartQueue(fleet, issuer, order),
@@ -59,20 +59,15 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
+        if (HasLine(fleet, issuer, order.Target, to, good))
+        {
+            return OrderRejection.LineIsThere;
+        }
+
         int count = 0;
         foreach (CartLine line in fleet.Lines)
         {
-            if (line.Side != issuer)
-            {
-                continue;
-            }
-
-            if (line.From == order.Target && line.To == to && line.Good == good)
-            {
-                return OrderRejection.LineIsThere;
-            }
-
-            count++;
+            count += line.Side == issuer ? 1 : 0;
         }
 
         if (count >= fleet.Rules.MaxLines)
@@ -83,6 +78,19 @@ public sealed partial class Match
         created = AllocateId();
         fleet.Add(new CartLine(created, issuer, order.Target, to, good, wanted: 1));
         return OrderRejection.None;
+    }
+
+    private static bool HasLine(CartFleet fleet, SideId side, EntityId from, EntityId to, DefinitionId good)
+    {
+        foreach (CartLine line in fleet.Lines)
+        {
+            if (line.Side == side && line.From == from && line.To == to && line.Good == good)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Draws a line for <paramref name="side"/> without asking whether it may: how a test or a screenshot stages one.</summary>
@@ -118,9 +126,17 @@ public sealed partial class Match
             case MatchOrderKind.SetLineCarts when order.Value < 0 || order.Value > fleet.Rules.MaxPerSide:
             case MatchOrderKind.SetLineReturn when order.Definition is DefinitionId good && (!Definitions.HasGood(good) || good == line.Good):
                 return OrderRejection.InvalidOrder;
+            case MatchOrderKind.SetLineGood when order.Definition is not DefinitionId other || !Definitions.HasGood(other) || other == line.ReturnGood:
+                return OrderRejection.InvalidOrder;
+            case MatchOrderKind.SetLineGood when order.Definition == line.Good:
             case MatchOrderKind.SetLineCarts when order.Value == line.Wanted:
             case MatchOrderKind.SetLineReturn when order.Definition == line.ReturnGood:
                 return OrderRejection.AlreadySet;
+            case MatchOrderKind.SetLineGood when HasLine(fleet, issuer, line.From, line.To, order.Definition!.Value):
+                return OrderRejection.LineIsThere;
+            case MatchOrderKind.SetLineGood:
+                line.Good = order.Definition!.Value;
+                return OrderRejection.None;
             case MatchOrderKind.SetLineCarts:
                 line.Wanted = order.Value;
                 return OrderRejection.None;

@@ -144,6 +144,10 @@ public sealed record MatchOrder(
     public static MatchOrder SetLineReturn(SideId side, EntityId line, DefinitionId? good) =>
         new(MatchOrderKind.SetLineReturn, side, [], line, Definition: good);
 
+    /// <summary>The Carts of <paramref name="line"/> bring <paramref name="good"/> there from now on.</summary>
+    public static MatchOrder SetLineGood(SideId side, EntityId line, DefinitionId good) =>
+        new(MatchOrderKind.SetLineGood, side, [], line, Definition: good);
+
     /// <summary>The HQ or Depot <paramref name="depot"/> keeps <paramref name="amount"/> of <paramref name="good"/>.</summary>
     public static MatchOrder SetKeep(SideId side, EntityId depot, DefinitionId good, int amount) =>
         new(MatchOrderKind.SetKeep, side, [], depot, Value: amount, Definition: good);
