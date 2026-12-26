@@ -171,6 +171,9 @@ public enum UnitActivityKind
 
     /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
     StartingGenerator = 180,
+
+    /// <summary>Stands about after a long shift, as long as that was.</summary>
+    Resting = 170,
 }
 
 /// <summary>

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 103;
+    public const int Current = 104;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -101,5 +101,6 @@ public static class SimulationVersion
         "101: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
         "102: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
         "103: a Match mode may have power, which Generators make out of fuel, Pylons carry and Accumulators store (#174)",
+        "104: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
     ];
 }

@@ -177,11 +177,17 @@ public sealed partial class Match
         PowerUseRecord use = building.Turret != null ? power.Turrets
             : record.HasMachines ? power.Machines
             : _usesNoPower;
-        return CrewOf(building) != null || NeedsPower(building) ? use : _usesNoPower;
+        if (ActiveRecipeOf(building) is { NeedsPower: true } && use.Amount == 0)
+        {
+            use = power.Machines;
+        }
+
+        return CrewOf(building) == null && !NeedsPower(building) ? _usesNoPower : use with { Amount = use.Amount * PowerTimesOf(building) };
     }
 
-    /// <summary>True when nobody works in <paramref name="building"/> and its Faction's buildings then stand still without power.</summary>
-    internal bool NeedsPower(BuildingState building) => FactionOf(building.Side).Power is { StandsStillWithout: true } && CrewOf(building) == null;
+    /// <summary>True when <paramref name="building"/> stands still without power: nobody works there and its Faction needs it then, its recipe does, or it is a Bigger one.</summary>
+    internal bool NeedsPower(BuildingState building) =>
+        (FactionOf(building.Side).Power is { StandsStillWithout: true } && CrewOf(building) == null) || HasMachinesOnPower(building);
 
     /// <summary>
     /// The power <paramref name="building"/> wants now: nothing while it has no work, or a whole crew does it. A building that takes power for
@@ -201,7 +207,7 @@ public sealed partial class Match
         }
 
         float hands = CrewSpeedOf(building);
-        return hands > 0f && hands < FullSpeedOf(building, crew) ? amount : 0;
+        return hands > 0f && (hands < FullSpeedOf(building, crew) || NeedsPower(building)) ? amount : 0;
     }
 
     /// <summary>True when <paramref name="building"/> would do something if it had power and people.</summary>
@@ -230,7 +236,8 @@ public sealed partial class Match
 
         float share = building.Power.Share / (float)PowerState.Full;
         return CrewOf(building) is CrewRecord crew
-            ? SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * (1f + ((power.HandsPerWorker - 1f) * share))))
+            ? NeedsPower(building) ? SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * power.HandsPerWorker)) * share
+            : SimMath.Max(hands, SimMath.Min(FullSpeedOf(building, crew), hands * (1f + ((power.HandsPerWorker - 1f) * share))))
             : NeedsPower(building) ? hands * share
             : hands;
     }
@@ -244,6 +251,7 @@ public sealed partial class Match
             best = SimMath.Max(best, member.Speed);
         }
 
+        // Twice the crew at half the speed each comes to the same.
         return crew.EmptySpeed + (best * Definitions.GetBuilding(building.Definition).Places);
     }
 

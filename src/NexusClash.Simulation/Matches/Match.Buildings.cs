@@ -299,7 +299,7 @@ public sealed partial class Match
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);
-            TickBigger(building);
+            TickUpgrade(building);
         }
 
         if (!building.IsDamaged)

@@ -26,7 +26,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="building"/> takes one more Unit in now: it is finished, open and has a free place.</summary>
     private bool HasFreePlace(BuildingState building) =>
         building.IsOperational && !building.IsClosedToUnits
-        && CountInside(building.Id) < Definitions.GetBuilding(building.Definition).Places;
+        && CountInside(building.Id) < PlacesOf(building);
 
     /// <summary>True while <paramref name="unit"/> is alive inside a building.</summary>
     private bool IsInsideBuilding(EntityId unit)

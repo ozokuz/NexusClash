@@ -384,7 +384,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.DeconstructProgress);
         writer.Write((uint)building.Conditions);
         WriteSwitch(writer, building.Switching);
-        WriteOptional(writer, building.Bigger?.SecondsLeft);
+        WriteUpgrade(writer, building.Upgrade);
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
         writer.Write(building.Detail != null);
@@ -413,6 +413,7 @@ public static partial class MatchViewCodec
             writer.Write(detail.RetrainDiscount);
             WriteNeighbourhood(writer, detail.Neighbourhood);
             WriteStoresDetail(writer, detail);
+            WriteWorkshop(writer, detail.Workshop);
         }
     }
 
@@ -433,7 +434,7 @@ public static partial class MatchViewCodec
         float? deconstructProgress = ReadOptionalFloat(reader);
         var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         RecipeSwitchView? switching = ReadSwitch(reader);
-        BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
+        UpgradeView? upgrade = ReadUpgrade(reader);
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
         BuildingDetail? detail = null;
@@ -449,12 +450,12 @@ public static partial class MatchViewCodec
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
-            detail = ReadStoresDetail(reader, detail);
+            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader) };
         }
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger)
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, upgrade)
         {
             Stores = stores,
             Power = power,

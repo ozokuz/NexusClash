@@ -15,11 +15,11 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what Heroes' abilities, its Crank, its neighbours and their smoke do.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what Heroes' abilities, its Crank, its neighbours and their smoke, a long shift and Tools do.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
         float crew = WithPower(building, CrewSpeedOf(building));
-        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) : 0f;
+        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) * WorkshopFactorOf(building) : 0f;
     }
 
     /// <summary>
@@ -49,9 +49,9 @@ public sealed partial class Match
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id)
+            if (unit.Inside == building.Id && !IsRestingIn(building, unit))
             {
-                speed += CrewMemberOf(building, unit.Definition)?.Speed ?? 0f;
+                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) / CrewTimesOf(building);
             }
         }
 
@@ -82,7 +82,7 @@ public sealed partial class Match
         }
 
         BuildingState building = GetBuilding(order.Target);
-        int places = Definitions.GetBuilding(building.Definition).Places;
+        int places = PlacesOf(building);
         int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);

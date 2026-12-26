@@ -34,6 +34,7 @@ public sealed partial class LocalStores
         EmptyTray,
         FullTray,
         Leftover,
+        Waste,
         None,
     }
 
@@ -105,16 +106,17 @@ public sealed partial class LocalStores
 
     /// <summary>
     /// What a hauler of <paramref name="circle"/> should carry next, not reserved yet; null when nothing needs carrying or nobody can.
-    /// First what the building with First call lacks, then the emptiest In-tray or bill, then the fullest Out-tray, and last what an
-    /// In-tray no longer takes. What a building lacks comes from the Depot, or straight from an Out-tray in the circle when the Depot has
-    /// none; everything else goes to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
+    /// First what the building with First call lacks, then the emptiest In-tray or bill, then the fullest Out-tray, then what an
+    /// In-tray no longer takes, and last the waste in the Depot. What a building lacks comes from the Depot, or straight from an Out-tray or
+    /// a heap in the circle when the Depot has none; waste goes to a heap as long as one has room, everything else to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
     /// </summary>
     /// <param name="isOpen">Whether Goods can be brought to a building and fetched from it now.</param>
     /// <param name="lacksRoad">Whether nothing may be carried between two buildings because no road joins them.</param>
     internal Haul? NextJob(EntityId carrier, Circle circle, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         GoodsStore hub = circle.Depot.Depot!;
-        int hubRoom = hub.RoomFor(0);
+        int hubRoom = hub.FreeRoom;
+        int hubWasteRoom = SimMath.Min(hubRoom, RoomForWasteIn(hub));
         EntityId firstCall = FirstCallOf(circle.Depot.Side);
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
@@ -147,33 +149,74 @@ public sealed partial class LocalStores
                 }
             }
 
-            if (hubRoom <= 0 || best.Rank < JobRank.FullTray || lacksRoad(at.Building, circle.Depot.Building))
+            if (best.Rank < JobRank.FullTray)
             {
                 continue;
             }
 
+            bool reachesHub = !lacksRoad(at.Building, circle.Depot.Building);
+
             for (int good = 0; good < _goods.Length; good++)
             {
+                bool hasHubRoom = reachesHub && (_isWaste[good] ? hubWasteRoom : hubRoom) > 0;
+
                 // Fullest first, so the order counts down.
                 if (at.OutTray is GoodsStore full && full.Fetchable(good) > 0
                     && (JobRank.FullTray, -full.Fetchable(good) / (float)SimMath.Max(1, full.LimitOf(good))) is var clearing && Beats(clearing, best))
                 {
-                    (best, job) = (clearing, (at.Building, circle.Depot.Building, good));
+                    EntityId to = _isWaste[good] ? HeapFor(circle, at, good, tick, isOpen, lacksRoad) : EntityId.None;
+                    if (!to.IsNone || hasHubRoom)
+                    {
+                        (best, job) = (clearing, (at.Building, to.IsNone ? circle.Depot.Building : to, good));
+                    }
                 }
-                else if (at.InTray?.Fetchable(good) > 0 && Beats((JobRank.Leftover, 0f), best) && at.OutTray?.Fetchable(good) is null or 0)
+                else if (hasHubRoom && at.InTray?.Fetchable(good) > 0 && Beats((JobRank.Leftover, 0f), best) && at.OutTray?.Fetchable(good) is null or 0)
                 {
                     (best, job) = ((JobRank.Leftover, 0f), (at.Building, circle.Depot.Building, good));
                 }
             }
         }
 
+        for (int good = 0; best.Rank == JobRank.None && good < _goods.Length; good++)
+        {
+            if (_isWaste[good] && hub.Fetchable(good) > 0 && HeapFor(circle, circle.Depot, good, tick, isOpen, lacksRoad) is { IsNone: false } heap)
+            {
+                (best, job) = ((JobRank.Waste, 0f), (circle.Depot.Building, heap, good));
+            }
+        }
+
         return best.Rank == JobRank.None ? null : new Haul(carrier, _goods[job.Good], rules.HandLoad, job.From, default, job.To, default);
+    }
+
+    /// <summary>How much more waste <paramref name="hub"/> takes, whatever else it holds.</summary>
+    private int RoomForWasteIn(GoodsStore hub)
+    {
+        int waste = System.Array.IndexOf(_isWaste, true);
+        return waste < 0 ? 0 : hub.RoomFor(waste);
+    }
+
+    /// <summary>True when a heap in the circle of <paramref name="depot"/> takes <paramref name="good"/>.</summary>
+    internal bool HasHeapFor(EntityId depot, int good) =>
+        Circles.Find(circle => circle.Depot.Building == depot)?.Served.Exists(each => each.Heap?.RoomFor(good) > 0) == true;
+
+    /// <summary>The heap in <paramref name="circle"/> nearest to its Depot that takes <paramref name="good"/> from <paramref name="source"/>; none without one.</summary>
+    private static EntityId HeapFor(Circle circle, BuildingStores source, int good, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
+    {
+        foreach (BuildingStores each in circle.Served)
+        {
+            if (each.Heap?.RoomFor(good) > 0 && tick >= each.UnreachableUntil && isOpen(each.Building) && !lacksRoad(source.Building, each.Building))
+            {
+                return each.Building;
+            }
+        }
+
+        return EntityId.None;
     }
 
     private static bool Beats((JobRank Rank, float Order) job, (JobRank Rank, float Order) best) =>
         job.Rank < best.Rank || (job.Rank == best.Rank && job.Order < best.Order);
 
-    /// <summary>Where in <paramref name="circle"/> a hauler gets <paramref name="good"/> for <paramref name="taker"/>: its Depot, else the Out-tray with the most; null when there is none that may be carried from there.</summary>
+    /// <summary>Where in <paramref name="circle"/> a hauler gets <paramref name="good"/> for <paramref name="taker"/>: its Depot, else the Out-tray with the most, else the heap with the most; null when there is none that may be carried from there.</summary>
     private static BuildingStores? SourceIn(Circle circle, BuildingStores taker, int good, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         if (circle.Depot.Depot!.Fetchable(good) > 0 && !lacksRoad(circle.Depot.Building, taker.Building))
@@ -182,13 +225,14 @@ public sealed partial class LocalStores
         }
 
         BuildingStores? richest = null;
-        int most = 0;
+        (bool IsTray, int Amount) most = default;
         foreach (BuildingStores each in circle.Served)
         {
-            if (each != taker && each.OutTray?.Fetchable(good) is int amount && amount > most && tick >= each.UnreachableUntil && isOpen(each.Building)
+            (bool IsTray, int Amount) has = (each.OutTray != null, (each.OutTray ?? each.Heap)?.Fetchable(good) ?? 0);
+            if (each != taker && has.Amount > 0 && has.CompareTo(most) > 0 && tick >= each.UnreachableUntil && isOpen(each.Building)
                 && !lacksRoad(each.Building, taker.Building))
             {
-                (richest, most) = (each, amount);
+                (richest, most) = (each, has);
             }
         }
 

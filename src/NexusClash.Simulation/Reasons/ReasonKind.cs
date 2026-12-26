@@ -122,4 +122,13 @@ public enum ReasonKind : ushort
 
     /// <summary>It works at <see cref="ReasonStep.Amount"/> percent, as there is too little power for its circuit, <see cref="ReasonStep.OutOf"/>.</summary>
     Brownout = 67,
+
+    /// <summary>The Depot keeps no more waste: it has <see cref="ReasonStep.Amount"/>, and lets in <see cref="ReasonStep.OutOf"/>. Nobody uses the Good fast enough, and no heap has room for it.</summary>
+    WasteUnwanted = 80,
+
+    /// <summary>Everybody inside rests after a long shift; the first of them is done in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    CrewRests = 81,
+
+    /// <summary>It works without the Good its player wants it to use, as none is there.</summary>
+    NoTools = 82,
 }

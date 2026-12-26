@@ -73,9 +73,9 @@ public sealed class NeighbourhoodForecastTests
         TestOrders.OnBuilding(match, MatchOrderKind.MakeBigger, kitchen);
         TestMatches.RunTicks(match, CycleTicks - 1);
 
-        Assert.Equal(BiggerSeconds - 1, Seen(match).Buildings.Single().Bigger!.SecondsLeft, 0.01f);
+        Assert.Equal(BiggerSeconds - 1, Seen(match).Buildings.Single().Upgrade!.SecondsLeft, 0.01f);
         TestMatches.RunTicks(match, BiggerSeconds * CycleTicks);
-        Assert.False(Seen(match).Buildings.Single().Bigger!.IsClosed);
+        Assert.False(Seen(match).Buildings.Single().Upgrade!.IsClosed);
     }
 
     private static MatchView Seen(Match match) =>

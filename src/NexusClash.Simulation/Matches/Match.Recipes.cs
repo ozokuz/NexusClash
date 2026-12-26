@@ -46,11 +46,13 @@ public sealed partial class Match
         {
             // The fire burns on, and takes the other fuel next.
             cycle.GoOnWith(named);
+            ForgetPowerUse(building);
             SizeTrays(building);
             return OrderRejection.None;
         }
 
         cycle.SwitchTo(named, Mode.RecipeSwitchSeconds * CostPerMilleOf(building.Side, LoweredCost.RecipeSwitch, building) / 1000f);
+        ForgetPowerUse(building);
         SizeTrays(building);
         return OrderRejection.None;
     }
