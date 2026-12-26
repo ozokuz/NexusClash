@@ -162,11 +162,15 @@ internal sealed partial class ColonyPlayer
     /// <summary>A dark hall learns nothing, so whoever hauls goes to the wheel first.</summary>
     private void LightGenerators()
     {
-        foreach (BuildingState generator in Standing("generator").Where(building => building.Power.IsCold && !building.Conditions.IsBroken && _match.CountAtWheel(building, withComing: true) == 0).ToArray())
+        int needed = _match.Mode.Power!.WheelWorkers;
+        foreach (BuildingState generator in Standing("generator").Where(building => building.Power.IsCold && !building.Conditions.IsBroken).ToArray())
         {
-            if (Hands(generator.Position).Take(2).ToArray() is { Length: 2 } pair)
+            // One alone waits at the wheel for good, so whoever was called away gets a replacement.
+            int lacking = needed - _match.CountAtWheel(generator, withComing: true);
+            UnitState[] hands = [.. Hands(generator.Position).Take(lacking)];
+            if (lacking > 0 && hands.Length == lacking)
             {
-                Hurry(MatchOrder.ForUnits(MatchOrderKind.StartGenerator, side, [pair[0].Id, pair[1].Id], generator.Id), pair);
+                Hurry(MatchOrder.ForUnits(MatchOrderKind.StartGenerator, side, [.. hands.Select(unit => unit.Id)], generator.Id), hands);
             }
         }
     }
