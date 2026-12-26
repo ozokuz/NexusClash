@@ -49,6 +49,7 @@ internal static class GladeStaging
         ("hud_glade_wall", "warm_stove", "old_wall", false, null),
         (CrustShot, "star_floor", "salt_crust", false, null),
         ("hud_glade_lost_colony", "lost_colony", "thicket", true, null),
+        ("hud_glade_later", "later_clock", "thicket", true, null),
         ("hud_glade_court", "empty_court", "thicket", true, null),
     ];
 

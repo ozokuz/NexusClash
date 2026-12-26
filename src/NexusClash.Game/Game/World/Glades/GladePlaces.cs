@@ -26,6 +26,11 @@ public sealed partial class GladePlaces : Node3D
     private readonly Dictionary<EntityId, Node3D> _burdens = [];
     private ValueList<GladeGuestView> _shownGuests = [];
 
+    /// <summary>The circle in which time stands still, 1 m in radius.</summary>
+    [Export] private PackedScene _stoppedTimeScene = null!;
+
+    private readonly List<Node3D> _stoppedTimes = [];
+
     public IReadOnlyDictionary<EntityId, GladePlace> Places => _places;
 
     /// <summary>What was taken out of a Glade, where it lies or in the arms of whoever carries it.</summary>
@@ -75,6 +80,11 @@ public sealed partial class GladePlaces : Node3D
             ShowBurdens(glades);
         }
 
+        if (glades.StoppedTimes.Count > 0 || _stoppedTimes.Count > 0)
+        {
+            ShowStoppedTimes(glades.StoppedTimes);
+        }
+
         if (!glades.Guests.Equals(_shownGuests))
         {
             ShowGuests(glades.Guests);
@@ -103,6 +113,27 @@ public sealed partial class GladePlaces : Node3D
                 Vector3 at = _matchController!.TryGetUnit(burden.Carrier, out Unit? carrier) ? carrier.GlobalPosition + (Vector3.Up * CarryHeight) : burden.Position.ToGodot();
                 node.GlobalPosition = at;
             }
+        }
+    }
+
+    private void ShowStoppedTimes(ValueList<StoppedTimeView> stopped)
+    {
+        while (_stoppedTimes.Count > stopped.Count)
+        {
+            _stoppedTimes[^1].QueueFree();
+            _stoppedTimes.RemoveAt(_stoppedTimes.Count - 1);
+        }
+
+        for (int i = 0; i < stopped.Count; i++)
+        {
+            if (i == _stoppedTimes.Count)
+            {
+                _stoppedTimes.Add(_stoppedTimeScene.Instantiate<Node3D>());
+                AddChild(_stoppedTimes[i]);
+            }
+
+            _stoppedTimes[i].GlobalPosition = stopped[i].Position.ToGodot();
+            _stoppedTimes[i].Scale = new Vector3(stopped[i].Radius, 1f, stopped[i].Radius);
         }
     }
 

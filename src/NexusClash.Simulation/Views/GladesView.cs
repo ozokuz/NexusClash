@@ -25,6 +25,9 @@ public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestVi
     /// <summary>For how long all attacks are still forbidden; 0 when they aren't.</summary>
     public float TruceSeconds { get; init; }
 
+    /// <summary>Where everything stands still; everybody sees that.</summary>
+    public ValueList<StoppedTimeView> StoppedTimes { get; init; } = [];
+
     public GladeView? Find(EntityId id)
     {
         foreach (GladeView glade in All)
@@ -159,3 +162,6 @@ public readonly record struct SurveyPartyView(SideId Side, EntityId Unit, Defini
 
 /// <summary>What <paramref name="By"/> did to the viewer's Side that a court could judge: so many Goods, or hundredths of a Credit where Goods can't be stolen.</summary>
 public readonly record struct CourtCaseView(SideId By, int Amount);
+
+/// <summary>A circle in which everything stands still for so long.</summary>
+public readonly record struct StoppedTimeView(Vector3 Position, float Radius, float SecondsLeft);

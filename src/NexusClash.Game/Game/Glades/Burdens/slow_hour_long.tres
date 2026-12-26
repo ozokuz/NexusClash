@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="Burden"]
+[ext_resource type="Script" path="res://Game/Glades/RelicDefinition.cs" id="Relic"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/StopTimeDefinition.cs" id="StopTime"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/slow_hour.tscn" id="slow_hour"]
+
+[sub_resource type="Resource" id="relic_powers_0"]
+script = ExtResource("StopTime")
+Cells = 6
+Seconds = 60
+
+[sub_resource type="Resource" id="relic"]
+script = ExtResource("Relic")
+Powers = [SubResource("relic_powers_0")]
+StealSeconds = 20
+
+[resource]
+script = ExtResource("Burden")
+Id = "slow_hour"
+DisplayName = "Slow Hour"
+Description = "An hourglass, and the sand falls when it feels like it. Once in a Weather cycle you stop everything within {Relic.Powers.0.Cells} cells of a place for {Relic.Powers.0.Seconds} seconds: people, buildings, damage and the clock of a Glade. Your HQ stands still for as long, and everybody hears of it."
+Pace = 0.6
+Relic = SubResource("relic")
+Scene = ExtResource("slow_hour")
+UseText = "Stop time"

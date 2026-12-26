@@ -19,5 +19,15 @@ internal partial interface IEventHost
 
     void KeepCrew(ContestResult result, int count);
 
+    void RetireCrews(ContestResult result);
+
+    bool HasRunningDanger(SideId side);
+
+    void EndDanger(ContestResult result);
+
+    void GiveFreePatent(ContestResult result);
+
+    bool HasFreePatent();
+
     void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
 }

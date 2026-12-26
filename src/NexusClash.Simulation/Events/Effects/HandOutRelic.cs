@@ -10,6 +10,8 @@ public sealed record HandOutRelic(ValueList<BurdenRecord> Relics) : EventEffect
 {
     internal override IEnumerable<BurdenRecord> Burdens => Relics;
 
+    internal override IEnumerable<CardRecord> Cards => Relics.SelectMany(relic => relic.Relic?.Powers ?? []).Select(power => power.Plays).OfType<CardRecord>();
+
     internal override void Apply(IEventHost host, ContestResult result) => host.HandOutRelic(result, Relics);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && Relics.Count > 0 && Relics.All(relic => relic.IsSane && relic.Relic != null), owner);

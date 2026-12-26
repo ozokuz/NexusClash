@@ -30,6 +30,7 @@ public static partial class Observer
             Cases = side is SideId victim ? [.. match.CasesOf(victim).Select(found => new CourtCaseView(found.By, found.Amount))] : [],
             ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
             TruceSeconds = match.TruceSeconds,
+            StoppedTimes = [.. match.StoppedTimes.Select(stopped => new StoppedTimeView(stopped.Position, stopped.Radius, SecondsUntil(match, stopped.Until)))],
         };
 
     /// <summary>Whoever sits on the steps of an HQ tells what was inside a Glade, so only its Team knows, and who sees that HQ now.</summary>

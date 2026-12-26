@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using NexusClash.Cards;
 using NexusClash.Simulation.Glades;
 
 namespace NexusClash.Glades.Relics;
@@ -7,5 +9,8 @@ namespace NexusClash.Glades.Relics;
 [GlobalClass]
 public abstract partial class RelicPowerDefinition : Resource
 {
+    /// <summary>The cards it plays.</summary>
+    public virtual IEnumerable<CardDefinition> Cards => [];
+
     public abstract RelicPower ToRecord();
 }

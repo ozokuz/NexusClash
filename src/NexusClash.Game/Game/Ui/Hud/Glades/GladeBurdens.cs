@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Glades;
+using NexusClash.Glades.Relics;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -87,6 +88,11 @@ public sealed partial class GladeBurdens : VBoxContainer
         if (burden.At.IsNone)
         {
             return;
+        }
+
+        if (burden.Side == own && burden.IsAtWork && Array.Exists(relic.Powers, power => power is StopTimeDefinition or PlayOnGoodDefinition))
+        {
+            AddButton(burden.RestSeconds > 0f ? $"Use it again in {ShockText.Clock(burden.RestSeconds)}" : definition.UseText, definition, () => input.AimRelic(burden.Id));
         }
 
         bool isTraded = match.Config.GladesPlayed?.Survey != null;

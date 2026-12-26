@@ -39,6 +39,11 @@ public sealed partial class ArenaHudController
             return input.SchemeHintAt(pointer);
         }
 
+        if (input.RelicHint() is { Length: > 0 } relic)
+        {
+            return relic;
+        }
+
         if (input.TellHintAt(pointer) is { Length: > 0 } tell)
         {
             return tell;

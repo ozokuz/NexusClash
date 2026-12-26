@@ -25,6 +25,9 @@ public sealed class Market
     /// <summary>How many more pieces than there are the price of each Good goes by, below 0 for fewer, which then aren't for sale. It follows from the cards in play and is no state of its own.</summary>
     private readonly int[] _imagined;
 
+    /// <summary>The Shelf the price of each Good is held at, whatever is there; null for none. It follows from the cards in play.</summary>
+    private readonly int?[] _held;
+
     /// <summary>How far each Shelf is on its way to drift by one piece, towards more above 0 and towards less below, in thousandths of a piece times the ticks between two settlements.</summary>
     private readonly long[] _drift;
 
@@ -44,6 +47,7 @@ public sealed class Market
         _shelves = Array.ConvertAll(_goods, good => good.NormalShelf);
         _lent = new int[_goods.Length];
         _imagined = new int[_goods.Length];
+        _held = new int?[_goods.Length];
         _drift = new long[_goods.Length];
     }
 
@@ -55,8 +59,8 @@ public sealed class Market
     /// <summary>How many of <paramref name="good"/> the Exchange has to sell.</summary>
     public int ShelfOf(DefinitionId good) => SimMath.Max(0, _shelves[Known(good)] + SimMath.Min(0, _imagined[Known(good)]) - _lent[Known(good)]);
 
-    /// <summary>How many of <paramref name="good"/> its price goes by: those on the Shelf, those lent from it and those a card makes everybody believe in.</summary>
-    public int PricedShelfOf(DefinitionId good) => SimMath.Max(0, _shelves[Known(good)] + _imagined[Known(good)]);
+    /// <summary>How many of <paramref name="good"/> its price goes by: those on the Shelf, those lent from it and those a card makes everybody believe in, or as many as there were when a card froze it.</summary>
+    public int PricedShelfOf(DefinitionId good) => _held[Known(good)] ?? SimMath.Max(0, _shelves[Known(good)] + _imagined[Known(good)]);
 
     /// <summary>How many of <paramref name="good"/> its price would go by without cards.</summary>
     public int PlainShelfOf(DefinitionId good) => _shelves[Known(good)];
@@ -103,6 +107,9 @@ public sealed class Market
 
     /// <summary>Has the price of <paramref name="good"/> go by <paramref name="pieces"/> more than there are.</summary>
     internal void Imagine(DefinitionId good, int pieces) => _imagined[Known(good)] = pieces;
+
+    /// <summary>Has the price of <paramref name="good"/> stay as it is with <paramref name="pieces"/> on its Shelf; null lets it go.</summary>
+    internal void Hold(DefinitionId good, int? pieces) => _held[Known(good)] = pieces;
 
     /// <summary>One tick of every Shelf's way back to normal: a share of the gap between two settlements, piece by piece.</summary>
     internal void Drift(int ticksPerSettlement)

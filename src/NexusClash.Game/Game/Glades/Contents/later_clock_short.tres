@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/old_footprints.tres" id="old_footprints"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LaterClock/later_prop.tscn" id="later_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="Card"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/self_winding_engine.svg" id="self_winding_engine"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ChangeSpeedDefinition.cs" id="ChangeSpeed"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePatentDefinition.cs" id="GivePatent"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/slow_hour_short.tres" id="slow_hour_short"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 2
+OtherwiseGood = "planks"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="choices_0_effects_0_card_effects_0"]
+script = ExtResource("ChangeSpeed")
+PerMille = 3000
+AfterPerMille = 500
+
+[sub_resource type="Resource" id="choices_0_effects_0_card"]
+script = ExtResource("Card")
+Id = "later_hours"
+DisplayName = "Later hours"
+Description = "Works at three times its speed for {Seconds} seconds, then at half for {AfterSeconds} seconds, as it is worn out."
+StatusText = "Stands where it is later: three times as fast, then worn out"
+Icon = ExtResource("self_winding_engine")
+Target = 1
+Effects = [SubResource("choices_0_effects_0_card_effects_0")]
+Seconds = 240
+AfterSeconds = 120
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("PlayCardFor")
+Whose = 0
+Card = SubResource("choices_0_effects_0_card")
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "settle"
+DisplayName = "Put a building in it"
+Description = "Your nearest building that makes something works at three times its speed for {Effects.0.Card.Seconds} seconds. Then it is worn out, and works at half for {Effects.0.Card.AfterSeconds} seconds."
+Crew = 0
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "rations"
+Amount = 15
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("GivePatent")
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "scholars"
+DisplayName = "Send the scholars"
+Description = "They come out old, with a Patent nobody has yet."
+Crew = 0
+Price = [SubResource("choices_1_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("HandOutRelic")
+Relics = [ExtResource("slow_hour_short")]
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "stop"
+DisplayName = "Stop the clock"
+Description = "The Slow Hour is yours: a Relic that freezes the price of a Good now and then."
+Crew = 0
+Price = [SubResource("choices_2_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_2_effects_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "later_clock"
+DisplayName = "Where It Is Later"
+Description = "A stone clock you can walk through. A Worker went in this morning, and comes out with a beard."
+Danger = 3
+Sign = ExtResource("old_footprints")
+FootprintCells = Vector2i(4, 2)
+Prop = ExtResource("later_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2")]

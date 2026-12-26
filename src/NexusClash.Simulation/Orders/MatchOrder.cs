@@ -472,6 +472,10 @@ public sealed record MatchOrder(
     /// <summary>Uses <paramref name="burden"/>, which lies at the Side's own building, for the Goods in it.</summary>
     public static MatchOrder UseBurden(SideId side, EntityId burden) => new(MatchOrderKind.UseBurden, side, Array.Empty<EntityId>(), burden);
 
+    /// <param name="place">Where, for a Relic that works on a place.</param>
+    /// <param name="good">On which Good, for one that works on the Market.</param>
+    public static MatchOrder UseRelic(SideId side, EntityId relic, Vector3? place = null, DefinitionId? good = null) => new(MatchOrderKind.UseRelic, side, [], relic, Point: place ?? default, Definition: good);
+
     public static MatchOrder OfferRelic(SideId side, EntityId relic, bool isForSale) => new(MatchOrderKind.OfferRelic, side, [], relic, Value: isForSale ? 1 : 0);
 
     public static MatchOrder BuyRelic(SideId side, EntityId relic) => new(MatchOrderKind.BuyRelic, side, [], relic);

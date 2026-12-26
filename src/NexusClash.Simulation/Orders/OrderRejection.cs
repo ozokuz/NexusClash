@@ -816,4 +816,10 @@ public enum OrderRejection : ushort
 
     /// <summary>It was used not long ago.</summary>
     StillResting = 787,
+
+    /// <summary>The Side knows of no open Glade whose clock runs.</summary>
+    NoDangerRuns = 788,
+
+    /// <summary>Every Patent has an owner or is about to be sold.</summary>
+    NoPatentLeft = 789,
 }

@@ -187,6 +187,7 @@ public sealed partial class Match
             MatchOrderKind.ListenAtGlade => SubmitListen(issuer, order, tag),
             MatchOrderKind.CarryBurden => SubmitCarryBurden(issuer, order, tag),
             MatchOrderKind.UseBurden => SubmitUseBurden(issuer, order, tag),
+            MatchOrderKind.UseRelic => SubmitUseRelic(issuer, order, tag),
             MatchOrderKind.OfferRelic => SubmitOfferRelic(issuer, order, tag),
             MatchOrderKind.BuyRelic => SubmitBuyRelic(issuer, order, tag),
             MatchOrderKind.CallTruce => SubmitCallTruce(issuer, order, tag),

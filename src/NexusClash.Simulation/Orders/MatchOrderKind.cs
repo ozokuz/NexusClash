@@ -363,6 +363,9 @@ public enum MatchOrderKind : ushort
     /// <summary>The fighters give the answer in Definition in the Glade in Target, which takes force.</summary>
     ForceGlade = 477,
 
+    /// <summary>The Side uses the Relic in Target that works for it: at Point, or on the Good in Definition, as the Relic asks for.</summary>
+    UseRelic = 485,
+
     /// <summary>The Relic in Target, which sits in the Side's own building, is for sale from now on, for Value 1, or no longer, for 0.</summary>
     OfferRelic = 486,
 

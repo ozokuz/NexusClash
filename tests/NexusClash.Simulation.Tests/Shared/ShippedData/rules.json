@@ -3545,6 +3545,68 @@
                 ]
               }
             ]
+          },
+          {
+            "Id": "later_clock",
+            "Danger": "Forbidden",
+            "Sign": "old_footprints",
+            "WidthCells": 4,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "settle",
+                "Price": [{ "Good": "tools", "Amount": 2, "Otherwise": { "Good": "planks", "Amount": 8 } }],
+                "LeavesOthers": true,
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "later_hours",
+                      "Target": "OwnBuilding",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 3000, "AfterPerMille": 500 }],
+                      "Seconds": 240,
+                      "AfterSeconds": 120
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              {
+                "Id": "scholars",
+                "Price": [{ "Good": "rations", "Amount": 15 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GivePatent" }]
+              },
+              {
+                "Id": "stop",
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "LeavesOthers": true,
+                "Effects": [
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "slow_hour",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": {
+                          "Powers": [
+                            {
+                              "$type": "PlayOnGood",
+                              "Card": { "Id": "slow_hour", "Target": "Good", "Effects": [{ "$type": "FreezePrice" }], "Seconds": 30 },
+                              "EverySeconds": 240
+                            }
+                          ],
+                          "StealSeconds": 20,
+                          "SalePrice": 300
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -5552,6 +5614,61 @@
                         "Gives": {},
                         "HatchCycles": 1,
                         "Relic": { "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }], "StealSeconds": 20 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "later_clock",
+            "Danger": "Forbidden",
+            "Sign": "old_footprints",
+            "WidthCells": 4,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "settle",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "planks", "Amount": 20 }],
+                "LeavesOthers": true,
+                "Times": 4,
+                "Effects": [
+                  { "$type": "HurryBuildings", "PerMille": 3000 },
+                  { "$type": "Repeat", "On": "StormEnd", "EverySeconds": 0, "Times": 0, "Parts": [{ "$type": "RetireCrews" }] }
+                ]
+              },
+              {
+                "Id": "scholars",
+                "Crew": 4,
+                "Seconds": 30,
+                "Price": [{ "Good": "rations", "Amount": 30 }],
+                "LeavesOthers": true,
+                "Times": 2,
+                "Effects": [
+                  { "$type": "KeepCrew", "Count": 4 },
+                  { "$type": "GiveGoods", "Amounts": { "instruments": 12, "medicine": 20 } }
+                ]
+              },
+              { "Id": "dump", "Crew": 2, "Seconds": 30, "LeavesOthers": true, "Times": 99, "Effects": [{ "$type": "EndDanger" }] },
+              {
+                "Id": "stop",
+                "Crew": 4,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 5 }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "slow_hour",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "StopTime", "Cells": 6, "Seconds": 60 }], "StealSeconds": 20 }
                       }
                     ]
                   }

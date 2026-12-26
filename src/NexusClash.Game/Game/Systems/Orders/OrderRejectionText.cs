@@ -330,6 +330,8 @@ public static class OrderRejectionText
             OrderRejection.CannotBeShared => "That can't be shared",
             OrderRejection.BurdenTaken => "Somebody else has it",
             OrderRejection.NeedsSecondLane => "Cut a second lane into the Glade first",
+            OrderRejection.StillResting => "Not again so soon",
+            OrderRejection.NobodyInTheChair => "Nobody of yours sits in the chair",
             OrderRejection.NeedsFighters => "Select fighters to send first",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

@@ -63,7 +63,8 @@ public sealed partial class HumanPlayerInput
     /// <summary>Puts the Scheme that waits for its target back; false when none did.</summary>
     public bool PutSchemeBack()
     {
-        bool waited = AimedScheme != null;
+        bool waited = AimedScheme != null || !AimedRelic.IsNone;
+        AimedRelic = default;
         SetScheme(null);
         return waited;
     }

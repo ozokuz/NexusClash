@@ -135,11 +135,13 @@ public sealed partial class Match
     {
         DefinitionId[] left =
         [
-            .. PatentRules!.Catalogue.Where(IsOfUse).Select(card => card.Id)
-                .Where(id => house.Current?.Patent != id && house.Patents.All(held => held.Patent != id) && house.Upcoming.All(lot => lot.Patent != id)),
+            .. PatentRules!.Catalogue.Where(card => IsFree(house, card)).Select(card => card.Id),
         ];
         return left.Length > 0 ? EventRandom.Pick(left) : null;
     }
+
+    private bool IsFree(AuctionHouse house, CardRecord card) =>
+        IsOfUse(card) && house.Current?.Patent != card.Id && house.Patents.All(held => held.Patent != card.Id) && house.Upcoming.All(lot => lot.Patent != card.Id);
 
     /// <summary>
     /// The leader pays what it bid, whether or not it still has it, and gets the lot. Part of the bid goes evenly to those who didn't win: the rivals of the winner that have a purse of

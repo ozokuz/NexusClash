@@ -45,6 +45,13 @@ public sealed class ShippedGladesTests
                 match.StageHarm(Orange, Cyan, ShippedGoods.Wood, 5);
             }
 
+            if (choice.Effects.Any(effect => effect is EndDanger))
+            {
+                match.AddGlade(new Vector3(-24f, 0f, -20f), new("old_foundry"), TestGlades.Thicket, ring: 2);
+                match.Glades[1].Open(match.Tick, Cyan);
+                match.Glades[1].ClockEndsAt = match.Tick + (400 * TickRate.TicksPerSecond);
+            }
+
             if (choice.Fighters > 0)
             {
                 EntityId[] force = [.. Enumerable.Range(0, choice.Fighters).Select(i => match.SpawnUnit(Cyan, TestPerils.Guard, TestGlades.Edge(Cyan) + new Vector3(-1f, 0f, i - 2f)))];

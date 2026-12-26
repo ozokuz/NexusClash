@@ -14,6 +14,18 @@ public enum ForbiddenNewsKind
 
     /// <summary>The Side forbade all attacks for so many seconds.</summary>
     TruceCalled = 2,
+
+    /// <summary>So many of the Side's crews grew old where time runs faster, and left.</summary>
+    CrewRetired = 3,
+
+    /// <summary>The Side ended the danger of another Glade, whose contents are the thing.</summary>
+    DangerEnded = 4,
+
+    /// <summary>The Side stopped everything round the place for so many seconds, with the Relic that is the thing.</summary>
+    TimeStopped = 5,
+
+    /// <summary>The Side froze the price of the Good for so many seconds.</summary>
+    PriceFrozen = 6,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>

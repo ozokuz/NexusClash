@@ -100,6 +100,8 @@ public static class GladeText
         OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
         OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
+        OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
+        OrderRejection.NoPatentLeft => "No Patent is left",
         OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };
@@ -179,6 +181,10 @@ public static class GladeText
             ForbiddenNewsKind.Confessed when told.Amount == 0 => $"{who} confessed, and has nothing to confess",
             ForbiddenNewsKind.Confessed => $"{who} confessed: {(told.Thing is DefinitionId good ? $"{told.Amount} {config.Goods.GetDisplayName(good)}" : "a Scheme")}, taken from {other}. The court forgave it",
             ForbiddenNewsKind.TruceCalled => $"{who} forbade all attacks for {told.Amount} seconds",
+            ForbiddenNewsKind.CrewRetired => $"{told.Amount} of {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} Workers grew old in a Glade and went home for good",
+            ForbiddenNewsKind.DangerEnded => $"{who} ended a danger: {config.FindGlade(told.Thing ?? default)?.DisplayName}",
+            ForbiddenNewsKind.TimeStopped => $"{who} stopped time in one place for {told.Amount} seconds. {(told.Side == reader ? "Your" : "Its")} HQ stands still as well",
+            ForbiddenNewsKind.PriceFrozen => $"{who} froze the price of {config.Goods.GetDisplayName(told.Thing ?? default)} for {told.Amount} seconds",
             _ => string.Empty,
         };
     }

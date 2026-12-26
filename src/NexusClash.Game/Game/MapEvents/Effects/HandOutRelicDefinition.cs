@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Glades;
 using NexusClash.Simulation.Events;
@@ -13,6 +14,8 @@ public sealed partial class HandOutRelicDefinition : EventEffectDefinition
     [Export] public BurdenDefinition[] Relics { get; set; } = [];
 
     public override System.Collections.Generic.IEnumerable<BurdenDefinition> Burdens => Relics;
+
+    public override System.Collections.Generic.IEnumerable<Cards.CardDefinition> Cards => Relics.SelectMany(relic => relic.Relic?.Powers ?? []).SelectMany(power => power.Cards);
 
     public override EventEffect ToRecord() => new HandOutRelic([.. Array.ConvertAll(Relics, relic => relic.ToRecord())]);
 }

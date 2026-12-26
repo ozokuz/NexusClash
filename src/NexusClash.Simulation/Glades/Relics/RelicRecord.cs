@@ -48,6 +48,9 @@ public sealed record RelicRecord
 /// <summary>One thing a Relic does for its owner, or to them. Each is a record of its own; what it does is in Match.Relics.cs and the files beside it.</summary>
 public abstract record RelicPower
 {
+    /// <summary>The card it plays, so that the match knows it; null for none.</summary>
+    internal virtual CardRecord? Plays => null;
+
     internal abstract void RequireSane(string owner, MatchModeRecord mode);
 
     private protected static void Require(bool isSane, string owner)
