@@ -140,8 +140,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The generated Map the match is played on, if it has one.</summary>
-    public GeneratedMap? Map => Settings.Map;
+    /// <summary>The Map the match is played on as it is now, without the rocks that are gone, if it has one. <see cref="MatchStartSettings.Map"/> is the one it began on.</summary>
+    public GeneratedMap? Map => _openedMap ?? Settings.Map;
 
     /// <summary>The Faction <paramref name="side"/> plays: what it may place and grow to.</summary>
     public FactionRecord FactionOf(SideId side)

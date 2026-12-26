@@ -131,6 +131,8 @@ public static class PlacementPreview
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
         BuildPlacement placement, Vector3 position, List<EntityId>? moving, PlacementPurpose purpose, DefinitionId? partOf = null)
     {
+        GeneratedMap? begun = settings.Map;
+        settings = view.AsNow(settings);
         if (!record.Buildable)
         {
             return PlacementRejection.InvalidBuildingType;
@@ -162,7 +164,10 @@ public static class PlacementPreview
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
         MapTerrain? terrain = settings.Map?.Terrain;
-        float margin = rules.PlacementBoundsMargin;
+        RockChargeRecord? charge = record.KnowHow?.RockCharge;
+        // A charge lies right against its rock.
+        float margin = charge != null ? 0f : rules.PlacementBoundsMargin;
+        float clearance = charge != null ? 0f : rules.PlacementObstacleClearancePadding;
         if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
         {
             return PlacementRejection.OutOfBounds;
@@ -250,8 +255,8 @@ public static class PlacementPreview
 
         if (settings.Map != null)
         {
-            float reachX = halfX + rules.PlacementObstacleClearancePadding;
-            float reachZ = halfZ + rules.PlacementObstacleClearancePadding;
+            float reachX = halfX + clearance;
+            float reachZ = halfZ + clearance;
             foreach (GeneratedObstacle obstacle in settings.Map.Obstacles)
             {
                 if (Overlaps(new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)), position, reachX, reachZ))
@@ -259,6 +264,11 @@ public static class PlacementPreview
                     return PlacementRejection.BlockedByObstacle;
                 }
             }
+        }
+
+        if (charge != null && Rocks.At(charge, begun, view.GoneRocks, position, footprint) == null)
+        {
+            return PlacementRejection.NeedsRock;
         }
 
         if (!OpenGround.Suits(
@@ -281,7 +291,7 @@ public static class PlacementPreview
         }
 
         bool isPaidAtOnce = definitions.ModeOrDefault(settings.Mode).Stores == null;
-        return isPaidAtOnce && !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
+        return isPaidAtOnce && !goods.Covers(BuildBill.For(record, goods)) ? PlacementRejection.InsufficientResources
             : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }

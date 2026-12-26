@@ -137,6 +137,10 @@ public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, Def
 public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/> blew up the rock that stood at <paramref name="Position"/>. The whole Map hears it.</summary>
+public sealed record RockBlownUp(long Tick, SideId Side, Vector3 Position)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/>'s <paramref name="Building"/>, which drives others, runs wild in a Storm or has cracked and is about to blow up. Its own Team is told, and who sees it.</summary>
 public sealed record DriveInDanger(long Tick, SideId Side, Vector3 Position, EntityId Building, bool HasCracked)
     : TickEvent(Tick, Side, Position);

@@ -66,6 +66,7 @@ public static class TickEventCodec
         PitFellIn = 105,
         DriveInDanger = 106,
         PostTaken = 107,
+        RockBlownUp = 114,
         NetworkBurnedOut = 98,
     }
 
@@ -375,6 +376,7 @@ public static class TickEventCodec
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
+            Kind.RockBlownUp => new RockBlownUp(tick, side, position),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
@@ -438,6 +440,7 @@ public static class TickEventCodec
         BreakthroughMade => Kind.BreakthroughMade,
         HearsayGained => Kind.HearsayGained,
         PitFellIn => Kind.PitFellIn,
+        RockBlownUp => Kind.RockBlownUp,
         DriveInDanger => Kind.DriveInDanger,
         PostTaken => Kind.PostTaken,
         TierReached => Kind.TierReached,

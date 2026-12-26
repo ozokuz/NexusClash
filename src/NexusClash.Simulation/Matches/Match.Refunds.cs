@@ -7,6 +7,12 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What a Side gets back of what a building cost it.</summary>
 public sealed partial class Match
 {
+    /// <summary>What <paramref name="building"/> costs or did cost its Side.</summary>
+    internal GoodAmounts BillOf(BuildingState building) => building.KnowHow.Bill ?? Definitions.GetBuilding(building.Definition).Cost;
+
+    /// <summary>What <paramref name="record"/> would cost <paramref name="side"/> if it placed one now.</summary>
+    private GoodAmounts BillFor(SideId side, BuildingRecord record) => HasKnowHow ? BuildBill.For(record, Goods.Available(side, GoodsContext.SideWide)) : record.Cost;
+
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, or of what was brought to a site that is paid that way, and of what making it Bigger did, each Good rounded down, back into its Side's Goods there, and of a site as much of its Credits.</summary>
     private void Refund(BuildingState building, float fraction)
     {

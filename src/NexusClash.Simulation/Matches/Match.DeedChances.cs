@@ -46,11 +46,14 @@ public sealed partial class Match
         DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))),
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),
         DeedKind.LoseToFire => CanPlaceAny(side, building => building.Crank != null) || Mode.Workshops?.BurningWaste != null || Mode.Power != null,
-        DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null)),
+        DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => StormsHitBuildings(),
         DeedKind.LoseBuildingToEnemy => HasEnemies(side),
+        DeedKind.HaveBuildingDamaged => HasEnemies(side) || StormsHitBuildings(),
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };
+
+    private bool StormsHitBuildings() => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null));
 
     private bool HasEnemies(SideId side) => !Mode.IsCombatOff && _sides.Any(other => !AreAllies(side, other));
 

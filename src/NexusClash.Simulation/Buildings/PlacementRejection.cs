@@ -67,4 +67,7 @@ public enum PlacementRejection
 
     /// <summary>Nothing there would turn it (<see cref="Definitions.DriveRecord.Spots"/>). The number is that of <see cref="Orders.OrderRejection.NeedsDriveSpot"/>.</summary>
     NeedsDriveSpot = 717,
+
+    /// <summary>A charge goes only beside a rock that it can blow up. The number is that of <see cref="Orders.OrderRejection.NeedsRock"/>.</summary>
+    NeedsRock = 733,
 }

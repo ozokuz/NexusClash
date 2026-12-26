@@ -10,6 +10,12 @@ public sealed partial class MatchDefinitions
         foreach (BuildingRecord building in Buildings)
         {
             string owner = $"building \"{building.Id}\"";
+            if (building.KnowHow?.RockCharge is RockChargeRecord charge && (charge.Reach < 0f || charge.LargestRock <= 0f || charge.Leaves.Amount < 0 || building.ConstructionSeconds <= 0f))
+            {
+                throw new ArgumentException($"{owner} is no charge: it needs a time to be set in and a size of rock.");
+            }
+
+            RequireGoods(building.KnowHow?.RockCharge?.Powders ?? [], owner);
             if (building.KnowHow?.Pit is PitRecord pit)
             {
                 RequireGood(pit.Props, owner);

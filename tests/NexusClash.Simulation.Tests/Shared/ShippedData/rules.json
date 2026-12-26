@@ -1153,6 +1153,23 @@
       "DepotRoom": 400,
       "Sharing": { "Reach": 12 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+    },
+    {
+      "Id": "powder_charge",
+      "Buildable": true,
+      "ConstructionSeconds": 60,
+      "MaxHp": 60,
+      "SightRange": 4,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "KnowHow": {
+        "RockCharge": {
+          "Reach": 0.5,
+          "LargestRock": 4,
+          "Powders": { "sulphur": 6, "ammo": 12, "mana": 12, "embers": 12, "scrap": 12, "coal": 20 },
+          "Leaves": { "Good": "stone", "Amount": 30 }
+        }
+      }
     }
   ],
   "Recipes": [
@@ -2965,6 +2982,26 @@
             "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }]
           },
           {
+            "Id": "blasting_powder",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["second_seam"],
+            "Breakthrough": [
+              {
+                "Kind": "HaveBuildingDamaged",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 30,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["powder_charge"] }]
+          },
+          {
             "Id": "wind_and_water",
             "Tier": 1,
             "Knowledge": 45,
@@ -3332,7 +3369,8 @@
         "common_store",
         "boiler_house",
         "great_wheel",
-        "deep_pit"
+        "deep_pit",
+        "powder_charge"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

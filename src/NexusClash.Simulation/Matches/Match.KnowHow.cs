@@ -23,6 +23,7 @@ public sealed partial class Match
             building.KnowHow.Walk(walker);
         }
 
+        WalkGoneRocks(walker);
         foreach (RushState rush in _rushes)
         {
             rush.Walk(walker);

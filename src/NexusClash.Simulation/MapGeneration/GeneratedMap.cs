@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 using System.Numerics;
 
@@ -34,6 +35,48 @@ public sealed class GeneratedMap
         ExtraHqs = extraHqs ?? System.Array.Empty<Vector3>();
         Fairness = fairness;
         Fingerprint = MapFingerprint.Compute(this);
+    }
+
+    private GeneratedMap(GeneratedMap whole, IReadOnlyCollection<int> gone)
+    {
+        Settings = whole.Settings;
+        Seed = whole.Seed;
+        Attempt = whole.Attempt;
+        Terrain = whole.Terrain.With(gone.Select(number => whole.Obstacles[number]));
+        PlayerHq = whole.PlayerHq;
+        OrangeHq = whole.OrangeHq;
+        Clusters = whole.Clusters;
+        Obstacles = [.. whole.Obstacles.Where((_, number) => !gone.Contains(number))];
+        ExtraHqs = whole.ExtraHqs;
+        Fairness = whole.Fairness;
+        Fingerprint = whole.Fingerprint;
+    }
+
+    /// <summary>What <see cref="Without"/> gave last, as a match and its views ask for the same again and again.</summary>
+    private volatile Opened? _lastOpened;
+
+    private sealed record Opened(int[] Gone, GeneratedMap Map);
+
+    /// <summary>
+    /// This Map as it is once the Obstacles numbered <paramref name="gone"/> are, with open ground where they stood; itself when none is. It keeps the
+    /// <see cref="Fingerprint"/> of the whole Map, which tells what was generated. Numbers always count the Obstacles of the whole Map.
+    /// </summary>
+    public GeneratedMap Without(IReadOnlyCollection<int> gone)
+    {
+        System.ArgumentNullException.ThrowIfNull(gone);
+        if (gone.Count == 0)
+        {
+            return this;
+        }
+
+        if (_lastOpened is Opened last && last.Gone.SequenceEqual(gone))
+        {
+            return last.Map;
+        }
+
+        GeneratedMap opened = new(this, gone);
+        _lastOpened = new Opened([.. gone], opened);
+        return opened;
     }
 
     public MapSettings Settings { get; }

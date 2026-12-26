@@ -131,7 +131,10 @@ public sealed partial class Match
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
         MapTerrain? terrain = Map?.Terrain;
-        float margin = rules.PlacementBoundsMargin;
+        RockChargeRecord? charge = record.KnowHow?.RockCharge;
+        // A charge lies right against its rock.
+        float margin = charge != null ? 0f : rules.PlacementBoundsMargin;
+        float clearance = charge != null ? 0f : rules.PlacementObstacleClearancePadding;
         if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
         {
             return PlacementRejection.OutOfBounds;
@@ -193,9 +196,14 @@ public sealed partial class Match
             return PlacementRejection.NeedsDriveSpot;
         }
 
-        if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
+        if (OverlapsStaticObstacle(position, halfX + clearance, halfZ + clearance))
         {
             return PlacementRejection.BlockedByObstacle;
+        }
+
+        if (charge != null && Rocks.At(charge, Settings.Map, _goneRocks, position, footprint) == null)
+        {
+            return PlacementRejection.NeedsRock;
         }
 
         if (!OpenGround.Suits(
@@ -221,7 +229,7 @@ public sealed partial class Match
             return PlacementRejection.None;
         }
 
-        return !HasSiteBills && !Goods.CanAfford(side, GoodsContext.At(position), record.Cost) ? PlacementRejection.InsufficientResources
+        return !HasSiteBills && !Goods.CanAfford(side, GoodsContext.At(position), BillFor(side, record)) ? PlacementRejection.InsufficientResources
             : CheckPay(side, Credits.Of(record.Credits), record.Cost) != OrderRejection.None ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }
@@ -306,7 +314,8 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
-        return IsBuildableGround(position, halfX, halfZ) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
+        // Right against a rock only the middle of a charge is ground that Units walk on.
+        return (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>

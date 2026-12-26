@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -7,6 +9,8 @@ namespace NexusClash.Simulation.Definitions;
 public sealed record KnowHowRecord
 {
     public PitRecord? Pit { get; init; }
+
+    public RockChargeRecord? RockCharge { get; init; }
 }
 
 /// <summary>
@@ -16,3 +20,13 @@ public sealed record KnowHowRecord
 /// <param name="Props">The Good that holds the roof up, which each of its recipes takes some of.</param>
 /// <param name="FallsInAfterSeconds">How long it stands without any.</param>
 public sealed record PitRecord(DefinitionId Props, int FallsInAfterSeconds);
+
+/// <summary>
+/// A charge is set beside a rock and goes off as soon as it is finished: the rock is gone for good, and where it stood lies a pile. A rock is an Obstacle no longer than
+/// <paramref name="LargestRock"/>; the ridges that part a Map are longer, and nothing moves them or a Cliff.
+/// </summary>
+/// <param name="Reach">How far from the rock it may lie, in metres.</param>
+/// <param name="LargestRock">The longest side of what it can blow up, in metres.</param>
+/// <param name="Powders">What it is made of: one of these, the first that the Side has enough of (<see cref="Buildings.BuildBill"/>). A match has those whose Good it has.</param>
+/// <param name="Leaves">What the pile is made of. It is left out of a match without that Good.</param>
+public sealed record RockChargeRecord(float Reach, float LargestRock, GoodAmounts Powders, GoodAmount Leaves);

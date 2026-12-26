@@ -76,6 +76,11 @@ public static partial class MatchViewCodec
         WriteSmokes(writer, view.Smokes);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
+        writer.WriteCount(view.GoneRocks.Count);
+        foreach (int rock in view.GoneRocks)
+        {
+            writer.Write(rock);
+        }
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -139,7 +144,19 @@ public static partial class MatchViewCodec
             Smokes = ReadSmokes(reader),
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
+            GoneRocks = ReadGoneRocks(reader),
         };
+    }
+
+    private static ValueList<int> ReadGoneRocks(PacketReader reader)
+    {
+        int[] gone = new int[reader.ReadCount()];
+        for (int i = 0; i < gone.Length; i++)
+        {
+            gone[i] = reader.ReadInt32();
+        }
+
+        return [.. gone];
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)

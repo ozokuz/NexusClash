@@ -1,5 +1,7 @@
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Power;
+using NexusClash.Simulation.Production;
 
 namespace NexusClash.Simulation.Buildings;
 
@@ -21,6 +23,8 @@ public sealed class KnowHowState
     private int _ticksTaken;
     private int _takenBy;
     private long _placedAt;
+    private bool _hasBill;
+    private GoodAmounts _bill;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -68,6 +72,13 @@ public sealed class KnowHowState
     /// <summary>The tick it was placed at.</summary>
     internal long PlacedAt { get => _placedAt; set => _placedAt = value; }
 
+    /// <summary>What it costs its Side, where that isn't what its record says; null else. What comes back of it is a share of this.</summary>
+    internal GoodAmounts? Bill
+    {
+        get => _hasBill ? _bill : null;
+        set => (_hasBill, _bill) = (value != null, value ?? default);
+    }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -95,5 +106,10 @@ public sealed class KnowHowState
         walker.Walk(ref _ticksTaken);
         walker.Walk(ref _takenBy);
         walker.Walk(ref _placedAt);
+        walker.Walk(ref _hasBill);
+        if (_hasBill)
+        {
+            ProductionWalks.Walk(walker, ref _bill);
+        }
     }
 }

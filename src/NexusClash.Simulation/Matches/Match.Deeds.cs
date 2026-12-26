@@ -136,10 +136,14 @@ public sealed partial class Match
         NoteDeed(side, DeedKind.WorkWithoutGenerators, burns ? 0 : withPower);
     }
 
+    /// <summary>Who did it when a Storm damages a building; a Side is its number plus one.</summary>
+    private const int ByStorm = -1;
+
     /// <summary>The Storm did <paramref name="harm"/> to <paramref name="building"/>, which may be the end of it.</summary>
     private void HarmByStorm(BuildingState building, int harm)
     {
         DealDamage(building.Id, SimMath.Max(1, harm), EntityId.None);
+        NoteDeed(building.Side, DeedKind.HaveBuildingDamaged, of: ByStorm, what: building.Id.Value);
         NoteDeed(building.Side, building.IsAlive ? DeedKind.HaveBuildingHitByStorm : DeedKind.LoseBuildingToStorm, what: building.Id.Value);
     }
 

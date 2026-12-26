@@ -44,7 +44,7 @@ internal static class WorkReasons
         }
 
         List<GoodAmount> missing = [];
-        foreach (GoodAmount amount in search.Match.Definitions.GetBuilding(site.Definition).Cost)
+        foreach (GoodAmount amount in search.Match.BillOf(site))
         {
             missing.Add(new GoodAmount(amount.Good, amount.Amount - brought.Held(search.Stores.IndexOf(amount.Good))));
         }
