@@ -47,18 +47,16 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> puts down what it does, comes out if it is in a crew, and remembers both.</summary>
     private void WalkOut(UnitState unit)
     {
-        List<QueuedOrder> orders = [];
-        EntityId served = default;
         if (unit.NeedTrip is { Crew.IsNone: false } trip)
         {
             EndNeedTrip(unit, trip); // It is out of its crew only to eat.
         }
 
+        InterruptedWork work;
         if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
         {
             // The building it lies in is not where it works.
-            orders.AddRange(hurt.Work?.Orders ?? []);
-            served = hurt.Work?.Served ?? served;
+            work = hurt.Work ?? new InterruptedWork([]);
             hurt.Work = null;
             if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
             {
@@ -67,20 +65,18 @@ public sealed partial class Match
         }
         else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
         {
-            orders.Add(new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f)));
+            work = new InterruptedWork([new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f))]);
             LeaveBuilding(unit, building);
         }
         else
         {
-            Weather.RefugeState work = RememberWork(unit);
-            orders.AddRange(work.Orders);
-            served = work.Served;
+            work = RememberWork(unit);
         }
 
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
-        unit.Protest = new ProtestState(orders, served);
+        unit.Protest = new ProtestState(work);
     }
 
     /// <summary>One tick of somebody who walked out: to the HQ, and after a while on to a Commons if there is one.</summary>
@@ -178,17 +174,14 @@ public sealed partial class Match
     private void GoBack(UnitState unit, ProtestState protest)
     {
         unit.Protest = null;
-        if (unit.Refuge is Weather.RefugeState refuge)
+        if (unit.Refuge != null)
         {
             // The bell has it inside already: it goes back to work after the all-clear.
-            unit.Refuge = new Weather.RefugeState(protest.Orders, 0f) { Building = refuge.Building, Served = protest.Served };
+            unit.Refuge = unit.Refuge with { Work = protest.Work };
             return;
         }
 
-        ClearOrders(unit);
-        unit.Mover.Stop(this);
-        unit.Queue.Restore(protest.Orders);
-        Serve(unit, protest.Served);
+        TakeUp(unit, protest.Work);
     }
 
     /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those whose mood takes them.</summary>

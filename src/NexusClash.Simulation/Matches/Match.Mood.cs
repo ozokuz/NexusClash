@@ -385,7 +385,7 @@ public sealed partial class Match
         {
             bool isOut = unit.Protest != null;
             walker.Walk(ref isOut);
-            unit.Protest = isOut ? unit.Protest ?? new ProtestState() : null;
+            unit.Protest = isOut ? unit.Protest ?? new ProtestState(new InterruptedWork([])) : null;
             unit.Protest?.Walk(walker);
         }
     }

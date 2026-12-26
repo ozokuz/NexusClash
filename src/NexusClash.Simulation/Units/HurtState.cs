@@ -1,6 +1,5 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Units;
 
@@ -39,7 +38,7 @@ public sealed class HurtState
     internal bool IsOver => _left <= 0;
 
     /// <summary>What it goes back to once it is well; null when a player gave it something else since, or it did nothing.</summary>
-    internal RefugeState? Work { get; set; }
+    internal InterruptedWork? Work { get; set; }
 
     /// <summary>One tick of rest at <paramref name="speed"/>; returns the share of the rest that was left which that is.</summary>
     internal float Rest(float speed)
@@ -60,7 +59,6 @@ public sealed class HurtState
         walker.Walk(ref _isNew);
         bool hasWork = Work != null;
         walker.Walk(ref hasWork);
-        Work = hasWork ? Work ?? new RefugeState() : null;
-        Work?.Walk(walker);
+        Work = hasWork ? InterruptedWork.Walk(walker, Work) : null;
     }
 }

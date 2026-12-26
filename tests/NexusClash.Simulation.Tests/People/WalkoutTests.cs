@@ -81,7 +81,7 @@ public sealed class WalkoutTests
 
         UnitState unit = TestInfirmaries.Anywhere(match, hurt);
         Assert.Equal((true, EntityId.None), (unit.Hurt != null, unit.Inside));
-        Assert.Equal(sawmill, Assert.Single(unit.Protest!.Orders).Target);
+        Assert.Equal(sawmill, Assert.Single(unit.Protest!.Work.Orders).Target);
 
         for (int i = 0; i < 3; i++)
         {

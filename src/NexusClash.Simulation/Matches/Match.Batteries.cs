@@ -61,11 +61,9 @@ public sealed partial class Match
             {
                 GoFlat(unit, battery);
             }
-            else if (!battery.Served.IsNone && !battery.IsCharging && unit.Refuge == null && !IsAboutToCharge(unit))
+            else if (!unit.Served.IsNone && !battery.IsCharging && unit.Refuge == null && !IsAboutToCharge(unit))
             {
-                EntityId served = battery.Served;
-                battery.Served = EntityId.None;
-                Serve(unit, served);
+                ServeAgain(unit);
             }
         }
         else if (battery is { IsSliding: true, Place: Vector3 aside })
@@ -108,7 +106,7 @@ public sealed partial class Match
             orders.Add(job);
         }
 
-        orders.AddRange(unit.Refuge?.Orders ?? unit.Queue.Entries);
+        orders.AddRange(unit.Refuge?.Work.Orders ?? unit.Queue.Entries);
         if (unit.Refuge != null && WeatherOf(unit.Side) is { IsBellOn: true } own && !own.WithoutPlace.Contains(unit.Id))
         {
             // The bell finds it a place again as soon as it can walk.
@@ -123,14 +121,9 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Restore(orders);
         unit.Mover.Stop(this);
-        if (unit.Battery is BatteryState battery)
+        if (unit.Battery != null || unit.Air != null)
         {
-            battery.Served = served;
-        }
-
-        if (unit.Air is AirState air)
-        {
-            air.Served = served;
+            unit.Served = served;
         }
     }
 
@@ -304,7 +297,11 @@ public sealed partial class Match
                 unit.Battery = unit.Side != SideId.Neutral && Definitions.GetUnit(unit.Definition).Battery is BatteryRecord record ? new BatteryState(record) : null;
             }
 
-            unit.Battery?.Walk(walker);
+            if (unit.Battery is BatteryState battery)
+            {
+                battery.Walk(walker);
+                unit.WalkServed(walker);
+            }
         }
 
         WalkList(walker, _robotErrands, errand => RobotErrand.Walk(walker, errand));

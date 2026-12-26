@@ -35,6 +35,7 @@ public sealed class UnitState
     private int _inside;
     private int _crewing;
     private bool _hasAura;
+    private int _served;
     private RefugeState? _refuge;
     private HurtState? _hurt;
     private NeedTrip? _needTrip;
@@ -187,6 +188,12 @@ public sealed class UnitState
     /// <summary>Its tank in a world without air; null for one that needs none, and in every other world. The match gives it one, and walks it, only there.</summary>
     public AirState? Air { get; internal set; }
 
+    /// <summary>
+    /// The Cart it pulled or the HQ or Depot it hauled for when it left that to charge or for air, or went flat; none for one that did neither. Its Orders wait in its
+    /// <see cref="Queue"/> meanwhile, where its player sees them and can add to them. The match walks it only with a battery or a tank.
+    /// </summary>
+    internal EntityId Served { get => new(_served); set => _served = value.Value; }
+
     /// <summary>True for one whose battery is empty or that has seized: it stands where it stopped and does nothing.</summary>
     public bool IsFlat => HasSeized || Battery is { IsFlat: true };
 
@@ -255,13 +262,6 @@ public sealed class UnitState
             _refuge = value;
             _places.Change();
         }
-    }
-
-    /// <summary>Gives it the place to shelter in <paramref name="building"/>, or with none takes the one it had. The bell called it before.</summary>
-    internal void TakePlace(EntityId building)
-    {
-        _refuge!.Building = building;
-        _places.Change();
     }
 
     /// <summary>How it is hurt; null while it is well. The match walks it only in a mode where Units get hurt.</summary>
@@ -509,6 +509,8 @@ public sealed class UnitState
             Neutral!.Walk(walker);
         }
     }
+
+    internal void WalkServed(IStateWalker walker) => walker.Walk(ref _served);
 
     internal void WalkPack(IStateWalker walker)
     {

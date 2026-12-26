@@ -78,12 +78,10 @@ public sealed partial class Match
             return;
         }
 
-        if (!air.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null })
+        if (!unit.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null })
         {
             // Whoever put it down for the bell or a bed as well has it served again already.
-            EntityId served = air.Served;
-            air.Served = EntityId.None;
-            Serve(unit, served);
+            ServeAgain(unit);
         }
 
         AirRecord rules = Environment.Air!;
@@ -444,7 +442,11 @@ public sealed partial class Match
                 unit.Air = NewTankOf(unit);
             }
 
-            unit.Air?.Walk(walker);
+            if (unit.Air is AirState air)
+            {
+                air.Walk(walker);
+                unit.WalkServed(walker);
+            }
         }
 
         foreach (BuildingState building in _buildings)

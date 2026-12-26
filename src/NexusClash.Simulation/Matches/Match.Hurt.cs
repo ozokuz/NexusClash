@@ -204,7 +204,7 @@ public sealed partial class Match
             EndNeedTrip(unit, trip);
         }
 
-        if (hurt.Work is null or { Orders.Count: 0, Served.IsNone: true })
+        if (hurt.Work is null or { IsNothing: true })
         {
             hurt.Work = RememberWork(unit);
         }
@@ -256,7 +256,7 @@ public sealed partial class Match
         {
             if (TryPlanWalkTo(unit, _beds[i].Building, out Vector3 point, out Vector3[]? path))
             {
-                hurt.Work ??= unit.Gathering == null ? new RefugeState([new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance)], 0f) : null;
+                hurt.Work ??= unit.Gathering == null ? new InterruptedWork([new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance)]) : null;
                 ClearOrders(unit);
                 unit.TakeBed(_beds[i].Building.Id);
                 unit.RepathCooldown = 0f;
@@ -295,10 +295,9 @@ public sealed partial class Match
         }
 
         unit.Hurt = null;
-        if (unit.Refuge == null && unit.Inside.IsNone && hurt.Work is RefugeState work && unit.Queue.Count == 0 && !HasCurrentOrder(unit))
+        if (unit.Refuge == null && unit.Inside.IsNone && hurt.Work is InterruptedWork work && unit.Queue.Count == 0 && !HasCurrentOrder(unit))
         {
-            unit.Refuge = work;
-            GoBackToWork(unit);
+            TakeUp(unit, work);
         }
     }
 

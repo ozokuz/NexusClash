@@ -190,8 +190,7 @@ public sealed partial class Match
         {
             bool isCalled = unit.Refuge != null;
             walker.Walk(ref isCalled);
-            unit.Refuge = isCalled ? unit.Refuge ?? new RefugeState() : null;
-            unit.Refuge?.Walk(walker);
+            unit.Refuge = isCalled ? RefugeState.Walk(walker, unit.Refuge) : null;
         }
     }
 }

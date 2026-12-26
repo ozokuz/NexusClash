@@ -98,7 +98,7 @@ public sealed partial class Match
                 // Whoever is only on the way there is among the people of the Host as well.
                 lodging.Leaving.Remove(unit.Id);
                 lodging.Leaving.Add(unit.Id);
-                unit.TakePlace(EntityId.None);
+                unit.Refuge = refuge with { Building = EntityId.None };
                 if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
                 {
                     LeaveBuilding(unit, building);
@@ -126,7 +126,7 @@ public sealed partial class Match
             }
         }
 
-        unit.TakePlace(EntityId.None);
+        unit.Refuge = refuge with { Building = EntityId.None };
     }
 
     /// <summary>The people of <paramref name="side"/> come out before the Storm is over: those who are guests are still left in peace.</summary>
@@ -204,7 +204,7 @@ public sealed partial class Match
             EndLodging(lodging, DealEnd.Kept, null);
             foreach (EntityId id in lodging.Leaving)
             {
-                if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.Refuge is { Orders.Count: 0 } && _buildingsById.TryGetValue(StartingHqOf(unit.Side), out BuildingState? hq)
+                if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.Refuge is { Work.Orders.Count: 0 } && _buildingsById.TryGetValue(StartingHqOf(unit.Side), out BuildingState? hq)
                     && TryPlanWalkTo(unit, hq, out System.Numerics.Vector3 point, out System.Numerics.Vector3[]? path))
                 {
                     unit.Refuge = null;
