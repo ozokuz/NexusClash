@@ -19,7 +19,7 @@ public sealed class StageScenarioCatalogueTests
     public void TheCatalogueNamesEveryStageOnce()
     {
         Assert.Equal(
-            ["EarlyEconomy", "BaseExpansion", "MidGameCombat", "LateGameAssault", "LargeLongMatch", "BotDecisions", "SmallCartColony", "JammedCartColony"],
+            ["EarlyEconomy", "BaseExpansion", "MidGameCombat", "LateGameAssault", "LargeLongMatch", "BotDecisions", "SmallCartColony", "JammedCartColony", "Town"],
             StageScenarios.All.Select(stage => stage.Name));
     }
 

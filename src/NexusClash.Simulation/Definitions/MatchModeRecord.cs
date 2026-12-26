@@ -45,6 +45,9 @@ public sealed record MatchModeRecord
     /// <summary>How living Units eat and what their homes can become; null in a mode where nobody wants anything.</summary>
     public PeopleRecord? People { get; init; }
 
+    /// <summary>Offers between Sides; null in a mode where nobody makes any.</summary>
+    public OffersRecord? Offers { get; init; }
+
     /// <summary>How long batteries last and what one does about a flat one; null in a mode where no Unit has any.</summary>
     public BatteriesRecord? Batteries { get; init; }
 

@@ -8,6 +8,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Carts;
@@ -34,6 +35,7 @@ public sealed class CartJamTests
     private static void RunRing(int seed, float patience, int minutes)
     {
         Match match = TestCarts.Ring(Carts, patience);
+        match.StageWeather(WeatherPhase.Calm, (minutes + 1) * 60f); // Carts wait out a Storm, which would hide a ring that locks.
         System.Random random = new(seed);
         System.Random flats = new(seed);
         int most = 0;

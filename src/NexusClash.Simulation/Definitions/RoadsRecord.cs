@@ -65,7 +65,10 @@ public sealed record RoadPriceRecord
     public GoodAmounts For(int cells) => cells <= 0 ? [] : Goods.Times((cells + Cells - 1) / Cells);
 
     /// <summary>What comes back for <paramref name="cells"/> that were paid and never laid: never more than they cost.</summary>
-    public GoodAmounts Back(int cells) => cells < Cells ? [] : Goods.Times(cells / Cells);
+    public GoodAmounts Back(int cells) => cells < Cells ? [] : Goods.Times(LotsIn(cells));
+
+    /// <summary>How many whole lots <paramref name="cells"/> are.</summary>
+    public int LotsIn(int cells) => cells / Cells;
 }
 
 /// <summary>How the Units of a Faction treat roads, in a Match mode that has them.</summary>

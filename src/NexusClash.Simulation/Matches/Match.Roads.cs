@@ -27,6 +27,19 @@ public sealed partial class Match
     /// <summary>The roads of the match; null in a mode without any.</summary>
     public RoadNetwork? Roads => _roads;
 
+    /// <summary>Lays a finished stretch along X or Z, for nothing: how a test or a screenshot stages a colony.</summary>
+    public void StageRoad(RoadKind kind, (int X, int Z) from, (int X, int Z) to)
+    {
+        RoadNetwork roads = _roads ?? throw new System.InvalidOperationException("This Match mode has no roads.");
+        for (int z = SimMath.Min(from.Z, to.Z); z <= SimMath.Max(from.Z, to.Z); z++)
+        {
+            for (int x = SimMath.Min(from.X, to.X); x <= SimMath.Max(from.X, to.X); x++)
+            {
+                roads.Set(roads.IndexOf(x, z), RoadCell.Of(kind));
+            }
+        }
+    }
+
     /// <summary>
     /// True when Units of <paramref name="side"/> can't carry Goods from <paramref name="from"/> to <paramref name="to"/> because no road
     /// joins the two buildings, and its Faction carries on roads only (<see cref="FactionRoadsRecord.CarriesOnRoadsOnly"/>).
@@ -37,7 +50,7 @@ public sealed partial class Match
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
-    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * HurtPaceOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
+    internal float PaceOf(UnitState unit) => IsShorted(unit) ? 0f : MoodSpeedOf(unit) * LoadFactorOf(unit) * HurtPaceOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
 
     private float GroundSpeed(SideId side, RoadCell road) =>
         road.IsForFeet ? _roads!.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
@@ -60,7 +73,7 @@ public sealed partial class Match
     /// <summary>The way <paramref name="unit"/> walks: over roads where that is quicker.</summary>
     internal Vector3[] FindPath(UnitState unit, Vector3 from, Vector3 to)
     {
-        ushort closed = ClosedTo(unit.Side);
+        ushort closed = ClosedTo(unit);
         Vector3[] direct = FindPath(from, to, closed);
         if (_roads is not { Count: > 0 } roads || direct.Length == 0)
         {
@@ -70,7 +83,7 @@ public sealed partial class Match
         float offRoad = OffRoadSpeedOf(unit.Side);
         Vector3 end = direct[^1];
         float time = WalkTime(unit.Side, from, direct);
-        IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad, ShutCellsFor(unit.Side));
+        IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad, ShutCellsFor(closed));
         if (over.Count < 2)
         {
             return direct;

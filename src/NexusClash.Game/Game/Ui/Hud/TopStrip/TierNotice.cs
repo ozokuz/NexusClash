@@ -6,6 +6,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Ui.Hud.Mood;
+using NexusClash.Ui.Hud.Trade;
 using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
@@ -13,7 +14,7 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// Rings the bell for everybody when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people and when they walk out, and everybody who drove people out of a
+/// Rings the bell for everybody when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, and everybody who drove people out of a
 /// Shelter. Authored in tier_notice.tscn. A click takes the camera there; the newest news replaces the one before.
 /// </summary>
 public sealed partial class TierNotice : Node
@@ -47,6 +48,7 @@ public sealed partial class TierNotice : Node
             _match.TierNews -= Tell;
             _match.WeatherNews -= Tell;
             _match.PeopleNews -= Tell;
+            _match.OfferNews -= Tell;
             _match.EffectsCleared -= Hide;
         }
 
@@ -57,6 +59,7 @@ public sealed partial class TierNotice : Node
             _match.TierNews += Tell;
             _match.WeatherNews += Tell;
             _match.PeopleNews += Tell;
+            _match.OfferNews += Tell;
             _match.EffectsCleared += Hide;
         }
     }
@@ -90,6 +93,7 @@ public sealed partial class TierNotice : Node
             TierTakenOver taken => (taken.Side, taken.Position, $"{(IsMine(taken.Side) ? "Your" : $"{SideNames.Of(taken.Side)}'s")} other HQ takes over, as a {config.TierNameOf(taken.Side, taken.Tier)}"),
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
+            OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -100,7 +104,7 @@ public sealed partial class TierNotice : Node
 
         if (news is not StormPassed)
         {
-            NexusClashAudio.PlayCue(this, news is TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft ? AudioCue.Alert : AudioCue.Bell);
+            NexusClashAudio.PlayCue(this, news is TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
         }
 
         _at = at.ToGodot();

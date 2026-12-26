@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -106,6 +107,27 @@ public sealed class ShelterTests
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 60f), "The Builder didn't go back to its site.");
         Assert.Empty(match.UnitsInsideOf(TestColonies.HqOf(match)));
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>An HQ takes only haulers who stand near it, so those who come out of a far Shelter have to know for whom they hauled.</summary>
+    [Fact]
+    public void HaulersComeBackToTheirHqFromAFarShelter()
+    {
+        Match match = TestColonies.Begin(haulers: 2, changes: "modes.long_combined.Weather.HqPlaces=0");
+        EntityId hq = TestColonies.HqOf(match);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        List<EntityId> haulers = match.Stores!.HaulersOf(hq);
+        Assert.Equal(2, haulers.Count);
+        EntityId shelter = match.AddBuilding(SideId.Cyan, TestWeather.Shelter, match.GetBuilding(hq).Position + new Vector3(match.Mode.Stores!.DepotReach + 14f, 0f, 0f));
+        match.StageWeather(WeatherPhase.Omen);
+        TestWeather.RingAndWait(match);
+        Assert.True(TestColonies.AreInside(match, shelter, [.. haulers]));
+        Assert.Empty(match.Stores.HaulersOf(hq));
+
+        TestWeather.AllClear(match);
+        TestMatches.RunTicks(match, 3 * TickRate.TicksPerSecond);
+
+        Assert.Equal(haulers, match.Stores.HaulersOf(hq));
     }
 
     /// <summary>All without a bell: it moves to another building, loses its place there, finds the next, and builds on after the Storm.</summary>
@@ -265,7 +287,7 @@ public sealed class ShelterTests
     [Fact]
     public void ALowRobotGoesInsideBeforeItChargesAndAFlatOneOnceItHasSomeCharge()
     {
-        Match match = TestColonies.Begin(TestFactions.Clankers);
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["factions.clankers.Mood.Steps.3.LastCallSeconds=0"]); // Else a Tuned Robot works on after the bell.
         EntityId low = TestColonies.WorkersOf(match)[0];
         EntityId flat = TestColonies.WorkersOf(match)[1];
         TestOrders.Move(match, [low], new Vector3(20f, 0f, 0f));

@@ -213,12 +213,14 @@ public sealed partial class Match
             walker.Walk(ref price);
         }
 
+        NexusClash.Simulation.Offers.OfferTerms? offer = ((MatchOrderKind)kind).HasOffer() ? NexusClash.Simulation.Offers.OfferTerms.Walk(walker, order?.Offer) : null;
+
         return walker.IsReading
             ? new MatchOrder(
                 (MatchOrderKind)kind, (SideId)side, units, new EntityId(target), point, spacing, stopping, value,
                 definition.Length == 0 ? null : new DefinitionId(definition),
                 new Buildings.BuildPlacement(gridX, gridZ, (Buildings.BuildRotation)rotation))
-            { Price = new Economy.Credits(price) }
+            { Price = new Economy.Credits(price), Offer = offer }
             : order!;
     }
 

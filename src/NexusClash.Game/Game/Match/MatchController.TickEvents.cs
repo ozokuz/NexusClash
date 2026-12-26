@@ -74,6 +74,9 @@ public sealed partial class MatchController
     /// <summary>Raised when people of the viewer's Side walk out, go back to work, leave for good, or come to it from a rival.</summary>
     public event Action<TickEvent>? PeopleNews;
 
+    /// <summary>Raised when the viewer's Side gets an offer, when one of its offers ends, and when a deal of its is over.</summary>
+    public event Action<TickEvent>? OfferNews;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -206,8 +209,11 @@ public sealed partial class MatchController
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
                 break;
-            case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined:
+            case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn:
                 PeopleNews?.Invoke(tickEvent);
+                break;
+            case OfferMade or OfferEnded or DealEnded:
+                OfferNews?.Invoke(tickEvent);
                 break;
             case LightningStruck or BellRung or ShelterBroken or StormPassed:
                 WeatherNews?.Invoke(tickEvent);

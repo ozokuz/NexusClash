@@ -42,7 +42,7 @@ public enum ReasonKind : ushort
     /// <summary>The Team knows no Deposit with anything left for the Station.</summary>
     NoDepositLeft = 12,
 
-    /// <summary>Nobody who could work there is idle.</summary>
+    /// <summary>Nobody is idle who could be sent there.</summary>
     NobodyIdle = 13,
 
     /// <summary><see cref="ReasonStep.Amount"/> of the Good are on their way there.</summary>
@@ -98,6 +98,9 @@ public enum ReasonKind : ushort
 
     /// <summary>No road joins it with <see cref="ReasonStep.Other"/>, and its Side carries on roads only.</summary>
     NoRoad = 40,
+
+    /// <summary>The Depot has <see cref="ReasonStep.Amount"/> of the Good and keeps the rest of its room for others.</summary>
+    EnoughThere = 42,
 
     /// <summary>Carts stand and wait at the crossing at <see cref="ReasonStep.Place"/>, by <see cref="ReasonStep.Other"/>.</summary>
     CrossingJammed = 50,
@@ -179,4 +182,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The mood is low, so the crew starts late after the Storm: in <see cref="ReasonStep.Amount"/> seconds.</summary>
     CrewStartsLate = 94,
+
+    /// <summary><see cref="ReasonStep.Amount"/> of <see cref="ReasonStep.OutOf"/> Units went without the Good that is used on them for too long. <see cref="ReasonStep.Other"/> is where they get it, none when no building does that.</summary>
+    NoCare = 95,
 }

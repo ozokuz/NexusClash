@@ -19,7 +19,8 @@ public sealed partial class MatchConfig
     /// </summary>
     public MatchDefinitions BuildMatchDefinitions() =>
         BuildDefinitions().ReachableBy(
-            SideFactions, PlayedEnvironmentRecord.RawResources.Select(resource => resource.Good).Where(good => MapSettings.ClustersOf(good) > 0), Mode);
+            SideFactions, PlayedEnvironmentRecord.RawResources.Select(resource => resource.Good).Where(good => MapSettings.ClustersOf(good) > 0), Mode)
+            .WithCostsIn(PlayedEnvironmentRecord);
 
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:

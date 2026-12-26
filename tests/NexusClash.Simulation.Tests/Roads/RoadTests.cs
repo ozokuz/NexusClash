@@ -23,11 +23,11 @@ public sealed class RoadTests
     private static readonly Vector3 _west = new(-12f, 0f, 10f);
     private static readonly Vector3 _east = new(14f, 0f, 10f);
 
-    /// <summary>The road lies aside of the straight line, so whoever uses it has gone there for it.</summary>
+    /// <summary>The road lies aside of the straight line, so whoever uses it has gone there for it. The enemy has no HQ to charge at, which slows nobody here.</summary>
     [Fact]
     public void EveryoneTakesARoadThatIsQuicker()
     {
-        Match match = TestRoads.BeginAtOnce();
+        Match match = TestRoads.BeginAtOnce(changes: ["factions.clankers.Mood.Steps.1.WorkSpeed=1"]);
         TestRoads.Lay(match, RoadKind.Paved, new(-12f, 0f, 12.5f), new(14f, 0f, 12.5f));
         DefinitionId fighter = TestMatches.CombatRobot;
         EntityId friend = match.SpawnUnit(SideId.Cyan, fighter, _west);
@@ -61,6 +61,21 @@ public sealed class RoadTests
         Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
         Assert.True(TestMatches.RunUntil(match, () => match.Roads.Count == 0 && workers.All(match.IsUnitIdle), 40f));
         Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+    }
+
+    /// <summary>One price is for four cells: who takes them back one at a time gets all of it, and no more.</summary>
+    [Fact]
+    public void RailBedTakenBackCellByCellIsPaidBackOnce()
+    {
+        Match match = TestColonies.Begin();
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(TestRoads.Steel, 5), new GoodAmount(TestColonies.Planks, 5)]);
+        GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
+        Vector3[] cells = [.. Enumerable.Range(0, 4).Select(cell => new Vector3(0.5f, 0f, -20.5f + cell))];
+        Assert.True(TestRoads.Place(match, RoadKind.RailBed, cells[0], cells[3]).Succeeded);
+        Assert.NotEqual(before, TestMatches.GoodsOf(match, SideId.Cyan));
+
+        Assert.All(cells, cell => Assert.True(TestRoads.TearUp(match, cell, cell).Succeeded));
+        Assert.Equal(before, TestMatches.GoodsOf(match, SideId.Cyan));
     }
 
     [Fact]

@@ -21,10 +21,14 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>How far apart the centres of two Clusters stay in that mode, in metres; 0 for the Map generator's own distance. Closer Clusters leave room for more of them.</summary>
     [Export] public float ClusterSpacing { get; set; }
 
+    /// <summary>By the id of a Good that buildings and Units cost elsewhere, the id of the one they cost here in its place.</summary>
+    [Export] public Godot.Collections.Dictionary<string, string> CostSwaps { get; set; } = [];
+
     public EnvironmentModeRecord ToRecord() => new()
     {
         Mode = new DefinitionId(Mode),
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
         ClusterSpacing = ClusterSpacing,
+        CostSwaps = [.. CostSwaps.Select(swap => new CostSwap(new DefinitionId(swap.Key), new DefinitionId(swap.Value)))],
     };
 }

@@ -425,6 +425,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>
     /// Builds the tiles numbered <paramref name="indices"/>, side by side on several threads. A tile follows from the geometry, which nobody changes
     /// meanwhile, and its own place, so it is the same whichever thread builds it and whenever.
+    /// That holds because DotRecast 2026.3.1 keeps no pool or scratch buffer between tiles and only reads the geometry it is given: check it again when
+    /// upgrading DotRecast, as a tile that came out different would put a match out of sync.
     /// </summary>
     private void BuildTiles(int[] indices)
     {

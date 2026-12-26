@@ -35,20 +35,7 @@ internal sealed partial class BotEconomyDirector
             return null;
         }
 
-        int places = 0;
-        foreach (BuildingState building in w.Buildings)
-        {
-            places += building.IsAlive && !building.IsDeconstructing ? w.Match.ShelterPlacesOf(building) : 0;
-        }
-
-        int people = 0;
-        foreach (UnitState unit in w.Units)
-        {
-            people += unit.IsAlive ? 1 : 0;
-        }
-
-        // Those who are sheltered already stand on neither list and hold a place each.
-        if (people + w.Match.CountSheltered(w.Side) <= places)
+        if (SparePlaces(w, isPlanned: true) >= 0)
         {
             return null;
         }
@@ -63,6 +50,29 @@ internal sealed partial class BotEconomyDirector
         }
 
         return null;
+    }
+
+    /// <summary>How many more places the Bot has inside than people who aren't in a crew and guests, with those of Shelters it still builds when <paramref name="isPlanned"/>.</summary>
+    private static int SparePlaces(BotWorld w, bool isPlanned)
+    {
+        int places = 0;
+        foreach (BuildingState building in w.Buildings)
+        {
+            places += building.IsAlive && !building.IsDeconstructing && (isPlanned || !building.IsUnderConstruction) ? w.Match.ShelterPlacesOf(building) : 0;
+        }
+
+        foreach (UnitState unit in w.Units)
+        {
+            places -= unit.IsAlive ? 1 : 0;
+        }
+
+        foreach (Offers.LodgingState lodging in w.Match.Dealings?.Lodgings ?? [])
+        {
+            places -= !lodging.IsOver && lodging.Host == w.Side ? lodging.Places : 0;
+        }
+
+        // Those who are sheltered already stand on neither list and hold a place each.
+        return places - w.Match.CountSheltered(w.Side);
     }
 
     private static bool IsStormClose(BotWorld w) => w.Match.SecondsToStorm <= ShelterFirstSeconds;

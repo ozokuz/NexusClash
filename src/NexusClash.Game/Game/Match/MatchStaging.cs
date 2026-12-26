@@ -11,8 +11,9 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Weather;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 using NexusClash.Data;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
@@ -235,6 +236,9 @@ public static class MatchStaging
         match.RunTicks(1);
     }
 
+    /// <summary>Says for how many more <paramref name="seconds"/> the Units of <paramref name="side"/> have been looked after, less than 0 for how long they have gone without.</summary>
+    public static void SetCare(MatchController match, SideId side, int seconds) => SimulationOf(match).StageCare(side, seconds);
+
     /// <summary>Leaves Unit <paramref name="unit"/> hurt with <paramref name="hp"/> HP, in a Match mode where people can be.</summary>
     public static void Hurt(MatchController match, EntityId unit, int hp)
     {
@@ -255,6 +259,13 @@ public static class MatchStaging
         EntityId added = SimulationOf(match).AddLine(side, from, to, good, back, carts);
         match.RedrawStaged();
         return added;
+    }
+
+    /// <summary>Lays a finished stretch of road from cell to cell along X or Z, in a Match mode with roads.</summary>
+    public static void AddRoad(MatchController match, RoadKind kind, (int X, int Z) from, (int X, int Z) to)
+    {
+        SimulationOf(match).StageRoad(kind, from, to);
+        match.RedrawStaged();
     }
 
     /// <summary>Stands a Cart of <paramref name="side"/> in the yard of <paramref name="building"/>.</summary>

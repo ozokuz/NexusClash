@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -33,6 +34,8 @@ public sealed partial class LocalStores
         FirstCall,
         Crate,
         Supply,
+        Mending,
+        ToLiveBy,
         EmptyTray,
         FullTray,
         Leftover,
@@ -108,7 +111,7 @@ public sealed partial class LocalStores
 
     /// <summary>
     /// What a hauler of <paramref name="circle"/> should carry next, not reserved yet; null when nothing needs carrying or nobody can.
-    /// First what the building with First call lacks, then the nearest crate on the ground, which will be gone soon, then for a Depot at the front what fighters need (<see cref="FrontNeeds"/>), then the emptiest In-tray or
+    /// First what the building with First call lacks, then the nearest crate on the ground, which will be gone soon, then for a Depot at the front what fighters need (<see cref="FrontNeeds"/>), then what mends a broken Cart, then what people live by while there is little of it, then the emptiest In-tray or
     /// bill, then the fullest Out-tray, then what an In-tray no longer takes, and last the waste and the food in the Depot. What a building lacks comes from the
     /// Depot, or straight from an Out-tray, a heap or a Granary in the circle when the Depot has none; waste goes to a heap and food to a Granary as long as one has room,
     /// everything else to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
@@ -116,13 +119,16 @@ public sealed partial class LocalStores
     /// <param name="crates">The crates in the circle its Side sees.</param>
     /// <param name="isOpen">Whether Goods can be brought to a building and fetched from it now.</param>
     /// <param name="front">What fighters need, when the Depot is at the front; everything else then gets only the rest of its room.</param>
+    /// <param name="lines">The lines of the match, some of which end here (<see cref="RoomsToBring"/>).</param>
+    /// <param name="mends">How much of a Good a building has to have to mend a Cart that is broken now.</param>
     /// <param name="lacksRoad">Whether nothing may be carried between two buildings because no road joins them.</param>
     /// <param name="keptAtHub">How much of a Good stays in the Depot itself, for its Side or for the Carts that fetch it there.</param>
-    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, FrontNeeds? front, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad, Func<DefinitionId, int> keptAtHub)
+    /// <param name="livesBy">Whether the people of the Side eat a Good or are cared for with it.</param>
+    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, FrontNeeds? front, IReadOnlyList<CartLine> lines, Func<EntityId, int, int> mends, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad, Func<DefinitionId, int> keptAtHub, Func<DefinitionId, bool> livesBy)
     {
         GoodsStore hub = circle.Depot.Depot!;
-        int hubRoom = front == null ? hub.FreeRoom : RoomForTheRest(hub, front);
-        int hubWasteRoom = SimMath.Min(hubRoom, RoomForWasteIn(hub));
+        int[] hubRooms = RoomsToBring(circle, rules, lines);
+        int mostOfTheRest = front == null ? int.MaxValue : RoomForTheRest(hub, front);
         EntityId firstCall = FirstCallOf(circle.Depot.Side);
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
@@ -136,27 +142,33 @@ public sealed partial class LocalStores
 
             if (at.Taker is GoodsStore taker)
             {
-                JobRank rank = at.Building == firstCall ? JobRank.FirstCall : JobRank.EmptyTray;
                 for (int good = 0; good < _goods.Length; good++)
                 {
+                    JobRank rank = at.Building == firstCall ? JobRank.FirstCall : JobRank.EmptyTray;
                     int room = taker.RoomFor(good);
                     if (room <= 0)
                     {
                         continue;
                     }
 
+                    // Without its Carts a colony doesn't get what the others lack, so a scarce Good goes there first.
+                    if (rank > JobRank.Mending && taker.Held(good) + taker.Coming(good) < mends(at.Building, good))
+                    {
+                        rank = JobRank.Mending;
+                    }
+
                     float filled = 1f - (room / (float)taker.LimitOf(good));
                     if (Beats((rank, filled), best) && SourceIn(circle, at, good, tick, isOpen, lacksRoad) is BuildingStores source)
                     {
                         // A walk with one plank to a tray that is nearly full would keep hands from the rest.
-                        bool isWorthIt = rank == JobRank.FirstCall || taker.IsSpokenFor || filled < rules.LowTrayShare
+                        bool isWorthIt = rank < JobRank.EmptyTray || taker.IsSpokenFor || filled < rules.LowTrayShare
                             || SimMath.Min(room, FetchableAt(source.Building, _goods[good])) >= rules.HandLoad;
                         (best, job) = isWorthIt ? ((rank, filled), (source.Building, at.Building, good)) : (best, job);
                     }
                 }
             }
 
-            if (at == circle.Depot || best.Rank < JobRank.FullTray)
+            if (at == circle.Depot || best.Rank < JobRank.ToLiveBy)
             {
                 continue;
             }
@@ -165,11 +177,11 @@ public sealed partial class LocalStores
 
             for (int good = 0; good < _goods.Length; good++)
             {
-                bool hasHubRoom = reachesHub && (_isWaste[good] ? hubWasteRoom : hubRoom) > 0 && front?.Has(_goods[good]) != true;
+                bool hasHubRoom = reachesHub && SimMath.Min(hubRooms[good], mostOfTheRest) > 0 && front?.Has(_goods[good]) != true;
 
                 // Fullest first, so the order counts down.
                 if (at.OutTray is GoodsStore full && full.Fetchable(good) > 0
-                    && (JobRank.FullTray, -full.Fetchable(good) / (float)SimMath.Max(1, full.LimitOf(good))) is var clearing && Beats(clearing, best))
+                    && (ClearingRank(good), -full.Fetchable(good) / (float)SimMath.Max(1, full.LimitOf(good))) is var clearing && Beats(clearing, best))
                 {
                     EntityId to = KeeperFor(circle, at, good, tick, isOpen, lacksRoad);
                     to = !to.IsNone && hasHubRoom && !_isWaste[good] && hub.Held(good) + hub.Coming(good) < keptAtHub(_goods[good]) ? EntityId.None : to;
@@ -206,6 +218,22 @@ public sealed partial class LocalStores
         }
 
         return best.Rank == JobRank.None ? null : new Haul(carrier, _goods[job.Good], rules.HandLoad, job.From, default, job.To, default);
+
+        // With more trays than hands, the one farthest away would never be cleared, and people would starve beside their food.
+        JobRank ClearingRank(int good) =>
+            livesBy(_goods[good]) && HeldToLiveBy(circle, good) < rules.RoomPerGood / 2 ? JobRank.ToLiveBy : JobRank.FullTray;
+    }
+
+    /// <summary>How much of <paramref name="good"/> the Depot and the Granaries of <paramref name="circle"/> hold, with what is on its way there.</summary>
+    private static int HeldToLiveBy(Circle circle, int good)
+    {
+        int held = circle.Depot.Depot!.Held(good) + circle.Depot.Depot.Coming(good);
+        foreach (BuildingStores each in circle.Served)
+        {
+            held += each.Larder is GoodsStore larder ? larder.Held(good) + larder.Coming(good) : 0;
+        }
+
+        return held;
     }
 
     /// <summary>The crate nearest to the Depot that it has room for and that isn't promised to its Side's haulers already; null without one.</summary>
@@ -223,13 +251,6 @@ public sealed partial class LocalStores
         }
 
         return nearest;
-    }
-
-    /// <summary>How much more waste <paramref name="hub"/> takes, whatever else it holds.</summary>
-    private int RoomForWasteIn(GoodsStore hub)
-    {
-        int waste = System.Array.IndexOf(_isWaste, true);
-        return waste < 0 ? 0 : hub.RoomFor(waste);
     }
 
     /// <summary>True when a heap in the circle of <paramref name="depot"/> takes <paramref name="good"/>.</summary>

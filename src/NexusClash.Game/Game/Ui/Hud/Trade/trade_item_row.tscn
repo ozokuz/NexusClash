@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Trade/TradeItemRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="TradeItemRow" type="HBoxContainer" node_paths=PackedStringArray("_caption", "_choice", "_amountLabel", "_fewerButton", "_moreButton")]
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_caption = NodePath("Caption")
+_choice = NodePath("Choice")
+_amountLabel = NodePath("Amount")
+_fewerButton = NodePath("Fewer")
+_moreButton = NodePath("More")
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+custom_minimum_size = Vector2(58, 0)
+vertical_alignment = 1
+
+[node name="Choice" type="OptionButton" parent="."]
+custom_minimum_size = Vector2(150, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"HudDropdown"
+fit_to_longest_item = false
+clip_text = true
+
+[node name="Fewer" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Fewer/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "−"
+
+[node name="Amount" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+custom_minimum_size = Vector2(34, 0)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="More" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="More/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "+"
+
+[connection signal="item_selected" from="Choice" to="." method="OnChosen"]
+[connection signal="pressed" from="Fewer" to="." method="OnAmountPressed" binds= [-1]]
+[connection signal="pressed" from="More" to="." method="OnAmountPressed" binds= [1]]
+
+[editable path="Fewer"]
+[editable path="More"]

@@ -35,7 +35,8 @@
     { "Id": "manure", "IsWaste": true },
     { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
-    { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
+    { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 },
+    { "Id": "maintenance_kits", "HoardWeight": 4 }
   ],
   "Buildings": [
     {
@@ -827,6 +828,7 @@
       "Id": "waste_heap",
       "Buildable": true,
       "MaxPerSide": 16,
+      "MaxEmpty": 3,
       "MaxHp": 60,
       "SightRange": 3,
       "WidthCells": 1,
@@ -888,7 +890,9 @@
       "SightRange": 8,
       "WidthCells": 4,
       "DepthCells": 3,
+      "CareBatch": 5,
       "Power": { "Uses": { "Amount": 10, "Circuit": "Vital" } },
+      "Shelter": { "Places": 4 },
       "Charging": { "Pads": 2, "Seconds": 30, "PadSpacing": 2.4 }
     },
     {
@@ -1003,6 +1007,17 @@
         ]
       },
       "Gate": { "PassWidth": 1.5, "CartSeconds": 3 }
+    },
+    {
+      "Id": "market_post",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10, "glass": 5 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "IsMarketPost": true
     }
   ],
   "Recipes": [
@@ -1417,6 +1432,14 @@
       "Inputs": { "wood": 3 },
       "CycleSeconds": 60,
       "SmokesFar": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "maintenance_kits",
+      "Factory": "munitions_factory",
+      "Outputs": { "maintenance_kits": 2 },
+      "Inputs": { "metal": 2, "crystal": 1 },
+      "CycleSeconds": 20,
       "Modes": ["long_combined"]
     },
     {
@@ -2506,6 +2529,7 @@
         "TurretBatch": 4,
         "HqRoom": 400,
         "WasteShare": 0.5,
+        "RoomPerGood": 40,
         "DepotReach": 12,
         "HandLoad": 4,
         "MaxHaulers": 6,
@@ -2598,7 +2622,8 @@
               "upper_floor",
               "stove",
               "infirmary",
-              "service_bay"
+              "service_bay",
+              "market_post"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2709,6 +2734,17 @@
           "AtHqSeconds": 60
         }
       },
+      "Offers": {
+        "AnswerSeconds": 60,
+        "PatienceSeconds": 240,
+        "MostGoods": 200,
+        "MostTimes": 10,
+        "MostDeals": 4,
+        "MostCarts": 3,
+        "WayHomeSeconds": 90,
+        "GrudgeSeconds": 1800,
+        "BotGainPerMille": 1100
+      },
       "Batteries": {
         "LowPerMille": 200,
         "UrgentPerMille": 100,
@@ -2802,7 +2838,8 @@
         "infirmary",
         "service_bay",
         "watchtower",
-        "road_gate"
+        "road_gate",
+        "market_post"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -2882,7 +2919,15 @@
         "StepPercent": 10,
         "MostPercent": 150,
         "Hazards": [
-          { "Id": "rain", "CoveredBy": "lee", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
+          {
+            "Id": "rain",
+            "CoveredBy": "lee",
+            "HarmPerMinute": 40,
+            "WetHarmPerMinute": 20,
+            "ShortSeconds": 3,
+            "ShortEverySeconds": 15,
+            "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 }
+          },
           {
             "Id": "lightning",
             "CoveredBy": "lee",
@@ -3023,7 +3068,8 @@
               "DefaultClusters": 8
             }
           ],
-          "ClusterSpacing": 9
+          "ClusterSpacing": 9,
+          "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
         }
       ],
       "MaxElevationLevels": 3,

@@ -270,6 +270,7 @@ public sealed partial class Match
             {
                 victim = cart.Side;
                 taken = load with { Amount = SimMath.Min(record.Amount, load.Amount) };
+                NoteLostOnTheWay(cart, taken.Value.Amount, unit.Side);
                 _stores!.Shorten(cart.Id, taken.Value.Amount);
                 cart.SetLoad(load.Good, load.Amount - taken.Value.Amount);
                 _tickEvents.Add(new GoodsStolen(_tick, cart.Side, cart.Position, cart.Id, load.Good, taken.Value.Amount));
@@ -282,11 +283,13 @@ public sealed partial class Match
             if (taken is GoodAmount stolen)
             {
                 _tickEvents.Add(new GoodsStolen(_tick, victim, building.Position, target, stolen.Good, stolen.Amount));
+                NoteMarketRobbed(target, unit.Side);
             }
         }
 
         if (taken is GoodAmount armful)
         {
+            ForfeitPassage(unit.Id, victim);
             unit.Stolen = new StolenGoods(armful.Good, armful.Amount, victim);
             theft.Building = record.GoesBack ? target : EntityId.None;
             CarryHome(unit, theft);

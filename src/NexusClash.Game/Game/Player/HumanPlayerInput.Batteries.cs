@@ -20,6 +20,9 @@ public sealed partial class HumanPlayerInput
     /// <summary>A Robot with less than this left gets charge with a right-click, and charges at an HQ that is clicked.</summary>
     private const int LowPerMille = 500;
 
+    /// <summary>What has a Robot standing in the way, for want of charge or of care.</summary>
+    private const UnitConditionFlags StandsStill = UnitConditionFlags.Flat | UnitConditionFlags.Seized;
+
     /// <summary>What a right-click on <paramref name="unit"/> does for its battery; empty when nothing.</summary>
     public string RobotHintFor(Unit unit)
     {
@@ -81,7 +84,7 @@ public sealed partial class HumanPlayerInput
 
         bool isFlat = robot.Conditions.HasFlag(UnitConditionFlags.Flat);
         List<UnitView> others = [.. _selection.SelectedUnits.Select(unit => unit.Shown).OfType<UnitView>()
-            .Where(unit => unit.Id != robot.Id && unit.Side == LocalSide && !unit.Conditions.HasFlag(UnitConditionFlags.Flat))];
+            .Where(unit => unit.Id != robot.Id && unit.Side == LocalSide && (unit.Conditions & StandsStill) == 0)];
         if (!MatchController.AreAllied(match, robot.Side, LocalSide))
         {
             // Those with weapons shoot at it, unless they are told otherwise.
@@ -97,7 +100,7 @@ public sealed partial class HumanPlayerInput
         }
 
         able = [.. others.Select(unit => unit.Id)];
-        return isFlat && able.Count > 0 ? MatchOrderKind.PushAside : null;
+        return (robot.Conditions & StandsStill) != 0 && able.Count > 0 ? MatchOrderKind.PushAside : null;
     }
 
     /// <summary>Who of the selected would charge at <paramref name="building"/>. An HQ is clicked for other things too: there only those with little left do.</summary>

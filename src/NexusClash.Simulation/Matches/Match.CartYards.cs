@@ -110,6 +110,26 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>How much of <paramref name="good"/> <paramref name="building"/> has to have to mend a Cart: nothing but for a Cart Yard while one of its Side is broken.</summary>
+    private int MendsWith(EntityId building, int good)
+    {
+        if (_fleet is not CartFleet fleet || fleet.YardOf(building) == null)
+        {
+            return 0;
+        }
+
+        SideId side = _buildingsById[building].Side;
+        foreach (CartState cart in fleet.Carts)
+        {
+            if (cart.Side == side && cart.IsBroken && cart.RepairLeft <= 0f)
+            {
+                return fleet.Rules.RepairPrice[_stores!.Goods[good]];
+            }
+        }
+
+        return 0;
+    }
+
     /// <summary>What a Cart Yard wants in its In-tray: for the Carts it still has to make, as many as its trays are set to, and for mending one.</summary>
     private IEnumerable<GoodAmount> CartYardNeeds(EntityId building, int batches)
     {

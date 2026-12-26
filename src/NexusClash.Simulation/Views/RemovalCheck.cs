@@ -29,17 +29,18 @@ public static class RemovalCheck
         bool isHq = definitions.GetBuilding(shown.Definition).IsHq;
         bool underAttack = shown.Detail is { UnderAttackSeconds: > 0f };
         bool deconstructing = shown.IsDeconstructing == true;
+        OrderRejection guests = view.SideOf(issuer)?.Offers?.KeptForGuests(building) ?? OrderRejection.None;
         return kind switch
         {
             MatchOrderKind.Deconstruct => deconstructing ? OrderRejection.AlreadyDeconstructing
                 : underAttack ? OrderRejection.UnderAttack
                 : shown.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier) ? OrderRejection.HqIsClosed
                 : isHq && !HasAnotherStandingHq(view, definitions, shown) ? OrderRejection.HqNeedsAnotherHq
-                : OrderRejection.None,
+                : guests,
             MatchOrderKind.CancelDeconstruct => deconstructing ? OrderRejection.None : OrderRejection.NotDeconstructing,
             MatchOrderKind.Demolish => isHq ? OrderRejection.CannotDemolishHq
                 : underAttack ? OrderRejection.UnderAttack
-                : OrderRejection.None,
+                : guests,
             _ => OrderRejection.InvalidOrder,
         };
     }

@@ -10,6 +10,7 @@ internal sealed class RefugeState
     private readonly UnitOrderQueue _orders = new();
     private float _repairHpPerSecond;
     private int _building;
+    private int _served;
 
     internal RefugeState()
     {
@@ -24,6 +25,9 @@ internal sealed class RefugeState
     /// <summary>The building it has a place in; none while it waits outside for one, after its own had to let it out.</summary>
     public EntityId Building { get => new(_building); set => _building = value.Value; }
 
+    /// <summary>The Cart it pulled or the HQ or Depot it hauled for; none for one that did neither.</summary>
+    public EntityId Served { get => new(_served); init => _served = value.Value; }
+
     /// <summary>The Orders it had, its current one first.</summary>
     public IReadOnlyList<QueuedOrder> Orders => _orders.Entries;
 
@@ -33,6 +37,7 @@ internal sealed class RefugeState
     public void Walk(IStateWalker walker)
     {
         walker.Walk(ref _building);
+        walker.Walk(ref _served);
         _orders.Walk(walker);
         walker.Walk(ref _repairHpPerSecond);
     }

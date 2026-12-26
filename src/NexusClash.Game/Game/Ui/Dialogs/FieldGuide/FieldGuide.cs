@@ -39,7 +39,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
         new("Match modes and worlds",
-            "Match setup asks for a Match mode and an Environment. In Short Combat you gather, build an army and destroy every enemy HQ. In Short Economy nobody fights: you trade, and buy the other Sides out. It has a page of its own in this guide. Long Combined is still being built.\n\n"
+            "Match setup asks for a Match mode and an Environment. In Short Combat you gather, build an army and destroy every enemy HQ. In Short Economy nobody fights: you trade, and buy the other Sides out. It has a page of its own in this guide. Long Combined is a match about a colony and its roads; it has several pages here. It isn’t finished, so only the debug menu (F3) starts it.\n\n"
             + "The Environment is the world the match takes place in, and decides which Deposits its Map has. The Forest World has Wood, Ore and Crystal. On the Mineral Planet petrified trees stand where Wood would, and Workers need longer to cut them.\n\n"
             + "The Mineral Planet also has Gas Vents. In Short Combat nobody gathers from them, but a building that makes Metal or Scrap may stand on one if it covers it whole. There it needs no Wood to run. The placement preview shows what it would make.",
             "MineralPlanet"),
@@ -72,17 +72,63 @@ public sealed partial class FieldGuide : CanvasLayer
             + "A recipe for a Deposit runs only where the factory stands on one.",
             "MineralPlanet"),
         new("What the longer modes add",
-            "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy differs, and so will Long Combined.\n\n"
+            "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy and Long Combined differ.\n\n"
             + "There living Deposits such as Wood and Berries grow back, faster while enough is left. An emptied one stays gone for a long while, then comes back small if nothing stands in its place. Water and Gas never run out, but give only so much a minute.\n\n"
             + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. The Stockpile groups them by how much work is in them.\n\n"
             + "Grey Units and buildings are neutral: they belong to no Side. Click a neutral Unit to read what it does. Your Units leave it alone until it attacks your Team or you order them to attack. No Map has any yet.",
             "StationOrders"),
-        new("Goods in Long Combined",
-            "There is no Stockpile: every Good lies somewhere. The HQ and Depots hold a mix. A factory works from its In-tray, puts what it makes in its Out-tray, and stops when that is full. A Station has only an Out-tray. The numbers at the top are your totals.\n\n"
-            + "Placing a building is free, but its Goods have to be brought to the site. Right-click a site with Workers selected: they bring what it lacks, then build.\n\n"
-            + "Alt-right-click a building to have Workers carry Goods to it. On a Depot they clear the fullest Out-trays, and on a Station they bring its Goods to the nearest Depot.\n\n"
-            + "Select a factory to choose Lean, Normal or Hoard trays. Goods in a building that is destroyed are lost.",
+        new("Long Combined: where Goods lie",
+            "There is no Stockpile: every Good lies somewhere, and somebody has to carry it. The numbers at the top are your totals. The HQ and Depots hold a mix, up to a limit for each Good.\n\n"
+            + "A factory works from its In-tray and puts what it makes in its Out-tray. A Station has only an Out-tray. When that is full, the work stops. Select it to choose Lean, Normal or Hoard trays: more lasts longer, but is lost if the building falls.\n\n"
+            + "Placing a building is free, but its Goods have to be brought to the site. The last short walk sorts itself out: idle Workers near an HQ or Depot become its haulers and serve every building in its circle. An Order takes a hauler away until it is idle there again.\n\n"
+            + "To help by hand, right-click a site with Workers: they bring what it lacks, then build. Alt-right-click a building to only carry Goods.",
             "Construction"),
+        new("Long Combined: the first minutes",
+            "1. Place a Station for Wood (on the Mineral Planet for Petrified Wood) and one for Ore close to the HQ, and give each a Worker or two. Leave two Workers idle: they haul.\n\n"
+            + "2. Clankers: drag a Dirt road from the HQ to every building, as Robots carry only on roads. The others need none yet.\n\n"
+            + "3. Get more Workers before anything else. For Clankers that is a Robot Factory, then a Metal Factory, as a Robot takes Metal and Crystal. For the others it is a House: people come by themselves while there is Housing.\n\n"
+            + "If two sites want the same Wood, press Give First call on the one that matters. Haulers fill it first, and everything else waits.",
+            "LongFirstMinutes"),
+        new("Long Combined: the colony grows",
+            "4. Then build what makes Metal, and send Workers in if it needs a crew. It burns Wood too, so keep somebody at the trees. On the Mineral Planet a furnace may start out set to Gas: click the card with a fuel you have.\n\n"
+            + "5. Next come a Sawmill, a Stone Station, food for the living and a Toolmaker. Stone and Planks pay for your first Depot, and Tools for a Cart Yard.\n\n"
+            + "6. When a Deposit is used up, or you need Clay, Coal or Crystal from further away, build a Depot there and a road to it. Never leave the HQ without idle Workers: add haulers in its panel when Goods lie around, up to six.\n\n"
+            + "The HQ takes only so much of each Good, so a Station that says full is no trouble. Send its Workers where something is missing.",
+            "LongStandstill"),
+        new("Long Combined: why has it stopped?",
+            "A building that stands still has one small sign. Amber wants something from you. Grey will pass, or you wanted it so: a Station that says full only means that the HQ has enough.\n\n"
+            + "Select the building to read the whole reason, from what is missing to who should bring it. Show moves the camera there, and a button such as Add a hauler does what would help. The list at the left counts the causes; click one to go there.\n\n"
+            + "The most common ones: no idle Worker to haul, no road for Robots, no crew inside, an Out-tray nobody empties, or a building in no Depot’s circle.\n\n"
+            + "Hold F for the flow view. Buildings turn grey, Goods become dots on the roads, and crossings turn yellow and red where Carts wait.",
+            "LongStandstill"),
+        new("Long Combined: roads",
+            "Roads are on the Logistics page of the build bar. Drag one from door to door; Workers lay it piece by piece.\n\n"
+            + "Dirt roads cost only work, except for Clankers, who pay a little Ore and have them at once. Paved roads take a Stone or Brick a cell and are faster. Rail-bed is the fastest for Carts, but nobody can walk across it except at a crossing: draw a road straight over it.\n\n"
+            + "One Cart at a time passes a crossing. If they jam, move the crossing, build a way around it, or put up a Right of way sign.\n\n"
+            + "Everyone can use a road or tear it up, enemies too. Think about where a good one leads.",
+            "LongRoads"),
+        new("Long Combined: Depots, Carts and Lines",
+            "Haulers don’t leave their circle. Further out, build a Depot and join it to the HQ with a road. Where circles overlap, a building belongs to the nearest Depot.\n\n"
+            + "Drag a Line from one Depot to the other, or start it with Draw a line from here. Choose its Good, how many Carts drive, and what they bring back. Without that they come back empty.\n\n"
+            + "Each Cart takes twenty Goods and one idle Worker to pull it. You start with one Cart, and a Cart Yard makes more and mends broken ones.\n\n"
+            + "With the Keep slider a Depot holds back some of a Good from its Lines, for the buildings around it.",
+            "LongRoads"),
+        new("Long Combined: power and batteries",
+            "Machines of the Clankers stand still without power. A living crew works without, but with power half of it is enough.\n\n"
+            + "Generators make power while they burn fuel. Pylons carry it: each reaches the next and feeds what stands close. The Clanker HQ makes enough for four machines beside it. A Generator that went out needs two Workers at its wheel, so right-click it with them. When power runs short, Rest goes dark first, then Work, and Vital last. You choose the circuit of each building.\n\n"
+            + "Robots have batteries for about eight minutes of work. At a fifth they go to a Charging Station or the HQ by themselves. A flat Robot stands where it stopped until another gives it charge: right-click it. Build stations where they work and fight.",
+            "LongPower"),
+        new("Long Combined: food and raids",
+            "Fighters of the living Factions carry a Pack with two meals and eat one every five minutes. A hungry one attacks slowly and doesn’t recover. They fill it at the HQ or a Depot. For a long fight build a Front Depot near it, and send shots and food there with a Line.\n\n"
+            + "Buildings mend only with Goods: Planks, Bricks or Metal.\n\n"
+            + "Any fighter can steal. Alt-right-click an enemy building or Cart: each takes an armful and carries it home slowly. A notice tells you who is robbed; click it to go there. A thief who dies drops its load as a crate.\n\n"
+            + "Crates also lie where a building or Cart was destroyed. Haulers fetch those near them, and anybody can by right-click. After two minutes they are gone.",
+            "LongRaid"),
+        new("Long Combined: waste and faster work",
+            "Many factories leave waste such as Slag or Sawdust. Haulers bring it to the Depot, and when that takes no more, the factory stops. Mark a Waste heap nearby (free, on the Logistics page), or build something that uses it: a Generator can burn Sawdust. A heap of Sawdust burns what stands around it, so keep it apart.\n\n"
+            + "Three things make a factory faster. A Long shift costs nothing now, but its crew must rest as long afterwards. Tools are used up slowly. Make Bigger costs the building once more and closes it for a while. Make Cleaner leaves no waste instead; you can’t have both.\n\n"
+            + "Make Planks, Bricks and Metal first, then Tools and Glass, then Steel and Engines. You win by destroying every enemy HQ.",
+            "Production"),
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"

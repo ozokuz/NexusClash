@@ -10,6 +10,9 @@ public sealed record BuildingRecord
 
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     public int MaxPerSide { get; init; }
+
+    /// <summary>How many of this heap a Side may have with nothing on them: a mark is free, and more would do as walls and lookouts. 0 means no limit.</summary>
+    public int MaxEmpty { get; init; }
     public GoodAmounts Cost { get; init; } = [];
 
     /// <summary>What it costs in Credits as well; 0 for all but a Hero building in a Match mode that says so (<see cref="HeroRulesRecord"/>).</summary>
@@ -100,6 +103,12 @@ public sealed record BuildingRecord
 
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     public int ShelfBatch { get; init; }
+
+    /// <summary>How many of what is used on its Side's Units (<see cref="NeedKind.Care"/>) it keeps for each batch its In-tray is sized for; 0 for all but such as a Charging Station.</summary>
+    public int CareBatch { get; init; }
+
+    /// <summary>True for a Market Post, where a Side trades Goods with others where the Match mode has offers (<see cref="OffersRecord"/>).</summary>
+    public bool IsMarketPost { get; init; }
 
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }

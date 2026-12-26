@@ -103,7 +103,7 @@ The rules a match is played by: how it is won, how **Goods** are stored and move
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
 **Environment**:
-The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. It can also swap one Good for another in every price, as Petrified Wood takes the place of **Wood** on the Mineral Planet in Long Combined. The **Host** chooses one in **Match setup**.
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
 **Format**:
@@ -252,7 +252,7 @@ _Avoid_: Nectar, food, wax
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once. In Long Combined there is none: each Good lies in an **In-tray**, an **Out-tray** or a **Depot**, and the numbers at the top of the screen add these up.
 
 **Depot**:
-A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there.
+A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there. It keeps some of its room for each Good that comes to it again and again, so that no Good crowds out the others.
 _Avoid_: Warehouse (that adds room to a Stockpile), storage, storehouse
 
 **Front**:
@@ -587,7 +587,7 @@ A **Good** that comes out of a recipe beside what it is made for: Slag, Sawdust 
 _Avoid_: Trash, garbage, by-product (that may be wanted)
 
 **Waste heap**:
-A cell its player marks for one kind of **Waste** at a time. It costs nothing and is there at once. Haulers fill it and take from it for recipes that want the waste. It can't be taken away while anything lies on it, and a heap of Sawdust that is destroyed burns what stands beside it.
+A cell its player marks for one kind of **Waste** at a time. It costs nothing and is there at once, but only a few may lie empty. Haulers fill it and take from it for recipes that want the waste. It can't be taken away while anything lies on it, and a heap of Sawdust that is destroyed burns what stands beside it.
 _Avoid_: Dump, landfill, tip
 
 **Long shift**:
@@ -937,7 +937,16 @@ _Avoid_: Amenity, entertainment, happiness Good
 
 **Habit**:
 A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
-_Avoid_: Addiction, need (that is a **Meal** or a bed)
+_Avoid_: Addiction, need
+
+**Need**:
+What the **Units** of a **Faction** can't do without in Long Combined: **Meals** and beds for living people; charge, a dry place and **Maintenance Kits** for Robots. A Need that is missing costs **Morale**, and a **Tier** may ask for it.
+_Avoid_: Demand (that is what a Market has), want, requirement
+
+**Maintenance Kit**:
+A **Good** that is used up on a Robot at a **Charging Station**, from **Settlement** on. One lasts about a **Weather cycle**. A Robot without one makes its **Side** Worn.
+_Avoid_: Repair kit, spare parts, Upkeep
+
 
 **Morale**:
 How the people of a **Side** feel, as one of four steps. Those of living people are Proud, Steady, Grumbling and **Walkout**; a **Faction** may have its own names, causes and effects. The game shows the word of the step and what moves it, never a number. "Mood" means the same in code and running text.
@@ -946,6 +955,10 @@ _Avoid_: Happiness, loyalty, satisfaction
 **Walkout**:
 The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
 _Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
+
+**Seized**:
+The lowest step of **Morale** of the **Clankers**, below Tuned, Fair and Worn. One in five Robots stops where it is, also on a road, and takes no **Orders**. They go on by themselves once their **Side** is off that step.
+_Avoid_: **Flat** (that is an empty **Battery**), broken, on strike
 
 **Hurt**:
 What a **Unit** of Long Combined is that a **Storm** caught outside or that lost most of its HP in a fight: it walks slowly and does no work until it has rested. It rests in a bed at home, in the **HQ**, or sooner in an **Infirmary** or a **Service Bay**. It keeps no place in a crew meanwhile. **Heroes** are never hurt.
@@ -1287,6 +1300,26 @@ _Avoid_: Alarm, siren, **Closing Bell** (that ends a Short Economy match)
 **Lightning Rod**:
 A bare pole that takes the strikes of Lightning meant for lower things around it, and takes no harm.
 _Avoid_: Pylon, antenna, conductor
+
+## Trade between Sides
+
+Terms of Long Combined. What Short Economy trades is under **Market**.
+
+**Offer**:
+This for that, so many times, from one **Side** to another, with yes or no as the only answers and a minute to give one. It can hold **Goods**, or places in a **Shelter** during an **Omen**. It says who bears it when Goods are lost on the way.
+_Avoid_: Bid, contract, treaty, proposal
+
+**Deal**:
+An **Offer** about **Goods** that got its yes. The **Carts** of one **Side** drive for it, round after round, until both have what was agreed or it is called off.
+_Avoid_: Trade route, **Contract** (that is a Short Economy job), alliance
+
+**Market Post**:
+The building of Long Combined where two **Sides** give **Goods** for Goods. The part of its owner waits on the counter until the **Carts** of the other bring theirs, and a flag shows who comes there. Goods can be given away without one.
+_Avoid_: Market (that is Short Economy's), shop, trading post
+
+**Lodging**:
+Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home.
+_Avoid_: **Guest** (that is a player who joined a **Host**), asylum, garrison
 
 ## Simulation
 

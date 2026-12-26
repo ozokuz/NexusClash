@@ -97,7 +97,7 @@ public sealed partial class Match
     private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits
         && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || care.ForRobots == (unit.Battery != null))
         && BedsIn(building) > 0
-        && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building) : BedsIn(building)) > BedsTakenIn(building.Id);
+        && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
 
     private void TickHurt()
     {
@@ -225,7 +225,7 @@ public sealed partial class Match
             EndMealTrip(unit, trip);
         }
 
-        if (hurt.Work is null or { Orders.Count: 0 })
+        if (hurt.Work is null or { Orders.Count: 0, Served.IsNone: true })
         {
             hurt.Work = RememberWork(unit);
         }

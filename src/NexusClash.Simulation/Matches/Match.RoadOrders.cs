@@ -171,7 +171,7 @@ public sealed partial class Match
     private List<int> LineOf(MatchOrder order) =>
         RoadGround.CellsBetween(BuildGrid, (order.Placement.GridX, order.Placement.GridZ), order.RoadEnd, order.RoadGoesAlongXFirst);
 
-    /// <summary>Takes back what <paramref name="side"/> has planned on <paramref name="cells"/> with what was paid for it, and says on how many that was. Plans paid by one Order come back in whole lots only.</summary>
+    /// <summary>Takes back what <paramref name="side"/> has planned on <paramref name="cells"/> with what was paid for it, and says on how many that was. A price is for a lot of cells, so it comes back for as many whole lots as there are fewer planned now.</summary>
     private int CancelPlans(SideId side, IReadOnlyList<int> cells)
     {
         RoadNetwork roads = _roads!;
@@ -180,6 +180,7 @@ public sealed partial class Match
             return 0;
         }
 
+        Dictionary<(RoadKind Kind, int Paid), int> planned = PaidPlansOf(side);
         List<RoadPlan> cancelled = [];
         foreach (int cell in cells)
         {
@@ -190,18 +191,25 @@ public sealed partial class Match
             }
         }
 
-        foreach (IGrouping<(RoadKind Kind, int Paid), RoadPlan> paid in cancelled.Where(plan => plan.Paid > 0).GroupBy(plan => (plan.Becomes.Kind, plan.Paid)).OrderBy(group => group.Key))
+        Dictionary<(RoadKind Kind, int Paid), int> left = PaidPlansOf(side);
+        foreach (((RoadKind Kind, int Paid) price, int before) in planned.OrderBy(entry => entry.Key))
         {
-            ValueList<RoadPriceRecord> prices = RoadPrices.Of(roads.Rules, FactionOf(side), paid.Key.Kind);
-            if (prices.Count > 0)
+            ValueList<RoadPriceRecord> prices = RoadPrices.Of(roads.Rules, FactionOf(side), price.Kind);
+            int after = left.GetValueOrDefault(price);
+            if (after < before && prices.Count > 0)
             {
-                Goods.Deposit(side, GoodsContext.At(roads.CenterOf(cells[0])), prices[paid.Key.Paid - 1].Back(paid.Count()));
+                RoadPriceRecord paid = prices[price.Paid - 1];
+                Goods.Deposit(side, GoodsContext.At(roads.CenterOf(cells[0])), paid.Goods.Times(paid.LotsIn(before) - paid.LotsIn(after)));
             }
         }
 
         Goods.Deposit(side, GoodsContext.At(roads.CenterOf(cells[0])), roads.Rules.Crossing.Back(cancelled.Count(plan => plan.PaidCrossing)));
         return cancelled.Count;
     }
+
+    /// <summary>On how many cells <paramref name="side"/> has something planned for each kind and price it paid.</summary>
+    private Dictionary<(RoadKind Kind, int Paid), int> PaidPlansOf(SideId side) =>
+        _roads!.PlansOf(side).Values.Where(plan => plan.Paid > 0).CountBy(plan => (plan.Becomes.Kind, plan.Paid)).ToDictionary();
 
     /// <summary>Sends those of <paramref name="units"/> that can build to what is planned near <paramref name="near"/>; false when there is nothing.</summary>
     private bool SendToRoads(SideId side, List<UnitState> units, int near)

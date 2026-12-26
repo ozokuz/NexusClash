@@ -6,6 +6,12 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ChargingDefinition.cs" id="5"]
 
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelterDefinition.cs" id="6"]
+
+[sub_resource type="Resource" id="roof"]
+script = ExtResource("6")
+Places = 4
+
 [sub_resource type="Resource" id="charging"]
 script = ExtResource("5")
 Pads = 2
@@ -21,7 +27,7 @@ OwnCircuit = 0
 script = ExtResource("1")
 Id = "charging_station"
 DisplayName = "Charging Station"
-Description = "Robots with a low battery come here by themselves. {Charging.Pads} charge at once, in up to {Charging.Seconds} seconds each, and the others wait beside the road. It needs power for each Robot on a pad."
+Description = "Robots with a low battery come here by themselves. {Charging.Pads} charge at once, in up to {Charging.Seconds} seconds each, and the others wait beside the road. It needs power for each Robot on a pad. Haulers fill its tray with Maintenance Kits, which it uses on Robots that come by, and its roof keeps {Shelter.Places} dry in a Storm."
 Buildable = true
 Cost = Dictionary[String, int]({"metal": 10, "stone": 5})
 ConstructionSeconds = 15.0
@@ -29,6 +35,8 @@ MaxHp = 200
 SightRange = 8.0
 FootprintCells = Vector2i(4, 3)
 BuildGroup = 6
+CareBatch = 5
+Shelter = SubResource("roof")
 Power = SubResource("power")
 Charging = SubResource("charging")
 PreviewIcon = ExtResource("2")

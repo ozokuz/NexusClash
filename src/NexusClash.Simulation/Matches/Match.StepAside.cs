@@ -91,7 +91,7 @@ public sealed partial class Match
 
     /// <summary>
     /// True when <paramref name="unit"/> has nothing to do but stand, leaving any walk aside out of
-    /// it: Idle, or waiting for Ammo at a Munitions Factory or for its turn to Retrain or steal, which it still gets wherever it stands.
+    /// it: Idle, or waiting for Ammo at a Munitions Factory, for room for its load, for its wish after a Walkout or for its turn to Retrain or steal, which it still gets wherever it stands.
     /// </summary>
     private bool HasNothingToDo(UnitState unit)
     {
@@ -114,6 +114,18 @@ public sealed partial class Match
 
         if (unit.Stealing is { Phase: StealingPhase.WaitingForTurn })
         {
+            return true;
+        }
+
+        if (WaitsForRoom(unit))
+        {
+            // It unloads from wherever it stands then.
+            return true;
+        }
+
+        if (unit is { Protest.TicksThere: > 0, Refuge: null, Meal: null, Hurt: null })
+        {
+            // Whoever walked out stands there for minutes, and near the building is as good as at it.
             return true;
         }
 
@@ -223,7 +235,7 @@ public sealed partial class Match
             _stepAsideCandidates.Sort(static (a, b) => b.ClearOfPaths.CompareTo(a.ClearOfPaths));
             foreach ((_, Vector3 candidate) in _stepAsideCandidates)
             {
-                Vector3[] found = FindPath(unit.Position, candidate, ClosedTo(unit.Side));
+                Vector3[] found = FindPath(unit.Position, candidate, ClosedTo(unit));
                 if (found.Length > 0 && UnitMover.FlatDistance(found[^1], candidate) <= StepAsideOnNavMesh
                     && PathLength(unit.Position, found) <= ring * rules.StepAsideDetour
                     && IsPathClearOfMovingTeammates(unit, found))

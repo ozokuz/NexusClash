@@ -8,7 +8,11 @@ namespace NexusClash.Simulation.People;
 /// <param name="Amount">How many, as the kind says.</param>
 /// <param name="OutOf">Of how many.</param>
 /// <param name="Need">For <see cref="MoodCauseKind.NeedNotMet"/> which need of the Tier.</param>
-public readonly record struct MoodCause(MoodCauseKind Kind, int Steps, DefinitionId? Good = null, int Amount = 0, int OutOf = 0, TierNeedKind Need = TierNeedKind.None);
+public readonly record struct MoodCause(MoodCauseKind Kind, int Steps, DefinitionId? Good = null, int Amount = 0, int OutOf = 0, TierNeedKind Need = TierNeedKind.None)
+{
+    /// <summary>For <see cref="MoodCauseKind.NeedMissing"/> what they want.</summary>
+    public NeedKind Wants { get; init; }
+}
 
 /// <summary>What can move a mood. Sent over LAN: append only, and give each its words in the game's MoodText.</summary>
 public enum MoodCauseKind : byte
@@ -50,4 +54,10 @@ public enum MoodCauseKind : byte
 
     /// <summary>There was nothing to eat but the Good for a whole cycle: that takes a comfort away.</summary>
     DullFood = 12,
+
+    /// <summary>Only <see cref="MoodCause.Amount"/> of the <see cref="MoodCause.OutOf"/> who want it have <see cref="MoodCause.Wants"/>.</summary>
+    NeedMissing = 13,
+
+    /// <summary>Everybody has all they want, where nobody asks for comforts.</summary>
+    AllCaredFor = 14,
 }

@@ -200,6 +200,8 @@ public sealed class MatchBot : IOrderSource
         _economy.TickWorkers(w);
         _economy.TickFood(w);
         BotEconomyDirector.TickMood(w);
+        BotEconomyDirector.TickCare(w);
+        BotEconomyDirector.TickOffers(w);
         _economy.TickCrews(w);
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));

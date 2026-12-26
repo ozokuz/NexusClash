@@ -78,6 +78,9 @@ public static class StatusText
             UnitActivityKind.Resting => "Rests after a long shift",
             UnitActivityKind.MovingToMeal => subject != null ? $"Going to eat at the {subject}" : "Going to look for something to eat",
             UnitActivityKind.Eating => "Having a meal",
+            UnitActivityKind.MovingToCare => subject != null ? $"Going to be looked after at the {subject}" : "Going to be looked after",
+            UnitActivityKind.GettingCare => "Being looked after",
+            UnitActivityKind.Seized => "Stopped here for lack of care: goes on by itself once its Side does better",
             UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
             UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
             _ => "Idle",
@@ -168,6 +171,7 @@ public static class StatusText
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
+            (UnitConditionFlags.Seized, "Seized: standing still"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
@@ -345,6 +349,10 @@ public static class StatusText
         }
 
         string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);
-        return string.IsNullOrEmpty(reason) ? "Idle" : $"Waiting: {reason}";
+        return Standing(reason);
     }
+
+    /// <summary>What a factory that runs no cycle says for <paramref name="reason"/>: "Waiting for 2 Ore", "Waiting: Under construction", or "Idle" without one.</summary>
+    public static string Standing(string reason) =>
+        string.IsNullOrEmpty(reason) ? "Idle" : reason.StartsWith("Waiting", System.StringComparison.Ordinal) ? reason : $"Waiting: {reason}";
 }

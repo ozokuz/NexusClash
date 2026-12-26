@@ -43,7 +43,7 @@ public sealed partial class Match
 
         bool pulls = PullsNow(unit);
         bool moves = pulls || unit.Mover.IsMoving;
-        if (!moves && !unit.IsWorking && !HasCurrentOrder(unit))
+        if (!moves && (WaitsForRoom(unit) || (!unit.IsWorking && !HasCurrentOrder(unit))))
         {
             return battery.IdleDrain;
         }
@@ -60,12 +60,18 @@ public sealed partial class Match
             return;
         }
 
-        if (!battery.IsFlat)
+        if (!unit.IsFlat)
         {
             battery.Charge -= DrainOf(unit, battery, rules);
             if (battery.IsFlat)
             {
                 GoFlat(unit, battery);
+            }
+            else if (!battery.Served.IsNone && !battery.IsCharging && unit.Refuge == null && !IsAboutToCharge(unit))
+            {
+                EntityId served = battery.Served;
+                battery.Served = EntityId.None;
+                Serve(unit, served);
             }
         }
         else if (battery.IsSliding)
@@ -101,6 +107,7 @@ public sealed partial class Match
     /// </summary>
     private void RememberJob(UnitState unit, bool comesBack)
     {
+        EntityId served = ServedBy(unit);
         List<QueuedOrder> orders = [];
         if (unit.Battery is not { IsCharging: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
         {
@@ -122,6 +129,10 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Restore(orders);
         unit.Mover.Stop(this);
+        if (unit.Battery is BatteryState battery)
+        {
+            battery.Served = served;
+        }
     }
 
     /// <summary><see cref="CurrentOrderOf"/>, and what else a Unit with a battery can be at.</summary>
@@ -145,7 +156,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _units)
         {
-            if (unit is { IsAlive: true, Battery: { IsFlat: true, IsAside: false, Carrier.IsNone: true } } && BuildGrid.TryCellAt(unit.Position, out int x, out int z))
+            if (unit is { IsAlive: true, IsFlat: true, Battery: { IsAside: false, Carrier.IsNone: true } } && BuildGrid.TryCellAt(unit.Position, out int x, out int z))
             {
                 fleet.Traffic.AddFlat(_roads!.IndexOf(x, z), unit.Id);
             }

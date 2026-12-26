@@ -64,11 +64,15 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     /// <summary>The food in a Granary.</summary>
     public GoodsStore? Larder { get; set; }
 
+    /// <summary>What the Side of a Market Post has ready for its deals, and what lies there for guests.</summary>
+    public GoodsStore? Counter { get; set; }
+    public GoodsStore? Guests { get; set; }
+
     /// <summary>Where people eat; null for one that doesn't feed anybody.</summary>
     public GoodsStore? Table => Depot ?? Larder;
 
     /// <summary>Where it lacks something that haulers bring; null when nothing is ever brought to it but to keep.</summary>
-    public GoodsStore? Taker => Bill ?? Site ?? InTray;
+    public GoodsStore? Taker => Bill ?? Site ?? Counter ?? InTray;
 
     /// <summary>True while an HQ is closed for its next Tier: nothing is brought to it, fetched from it or paid out of it.</summary>
     public bool IsShut { get => _isShut; set => _isShut = value; }
@@ -78,7 +82,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     {
         get
         {
-            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill, Larder })
+            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill, Larder, Counter, Guests })
             {
                 if (store != null)
                 {
@@ -96,13 +100,16 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         StoreRole.Bill => Bill,
         StoreRole.Heap => Heap,
         StoreRole.Larder => Larder,
+        StoreRole.Counter => Counter,
+        StoreRole.Guests => Guests,
         _ => Site,
     };
 
     /// <param name="walker">Reads or writes it.</param>
     /// <param name="goodCount">How many Goods the match has.</param>
     /// <param name="hasFronts">Whether a Depot can be at the front in this Match mode; in any other that is no part of the state.</param>
-    public void Walk(IStateWalker walker, int goodCount, bool hasFronts)
+    /// <param name="hasOffers">The same for Market Posts.</param>
+    public void Walk(IStateWalker walker, int goodCount, bool hasFronts, bool hasOffers)
     {
         int id = _building.Value;
         walker.Walk(ref id);
@@ -134,6 +141,11 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         walker.Walk(ref _isShut);
         Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
         Larder = Walk(walker, Larder, StoreRole.Larder, goodCount);
+        if (hasOffers)
+        {
+            Counter = Walk(walker, Counter, StoreRole.Counter, goodCount);
+            Guests = Walk(walker, Guests, StoreRole.Guests, goodCount);
+        }
     }
 
     /// <summary>True while haulers of this Depot leave <paramref name="crate"/> alone, as one of them found no way to it a while ago.</summary>

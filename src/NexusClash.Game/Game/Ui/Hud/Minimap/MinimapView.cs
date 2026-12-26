@@ -250,6 +250,8 @@ public sealed partial class MinimapView : Control
         _pixelLift = new float[pixelCount];
         _pixelCliffs = new bool[pixelCount];
         _lastPixelVisibility = new VisibilityState[pixelCount];
+        _pixelRoads = new bool[pixelCount];
+        _drawnRoads = null;
 
         MapTerrain? terrain = _match?.Map?.Terrain;
         Color unexplored = MapColor("unexplored");
@@ -304,7 +306,7 @@ public sealed partial class MinimapView : Control
         }
 
         int currentFogVersion = fog.VisualVersion;
-        if (currentFogVersion == _lastFogVisualVersion)
+        if (!LookAtRoads() && currentFogVersion == _lastFogVisualVersion)
         {
             return;
         }
@@ -350,7 +352,7 @@ public sealed partial class MinimapView : Control
                 col = MinimapTerrainShading.Shade(col, _pixelLift[pixel], _pixelCliffs[pixel]);
             }
 
-            WritePixel(pixel, col);
+            WritePixel(pixel, _pixelRoads[pixel] ? RoadOver(col, visibility) : col);
         }
 
         if (changed)

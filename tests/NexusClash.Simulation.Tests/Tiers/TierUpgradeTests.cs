@@ -30,6 +30,7 @@ public sealed class TierUpgradeTests
         Assert.Null(HqSeenBy(SideId.Orange).StoreFor(StoreRole.Bill)); // Nothing lies there that would give the upgrade away.
         TestTiers.RunUntilClosed(match);
 
+        Assert.NotEmpty(match.Stores!.HaulersOf(hq)); // Else Carts take them, and nobody near the HQ is left to haul for it.
         Assert.Equal([new GoodAmount(ShippedGoods.Metal, 20)], TestColonies.In(match, hq, StoreRole.Depot)); // The choice it didn't pay with.
         Assert.False(match.GetBuilding(hq).IsOperational);
         Assert.Equal(0, TestTiers.GoodsBesideMeals(match).Total); // What lies in it is out of reach.

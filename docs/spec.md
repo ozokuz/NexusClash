@@ -21,7 +21,7 @@ A Match mode sets how a match is won, how Goods are stored and moved, how long a
 
 - **Short Combat** is won by destroying the enemy HQs. Everything below describes it unless it says otherwise.
 - **[Short Economy](#short-economy)** has no fighting. It is won by buying the other Sides out, or by the highest Worth when its time is up.
-- **Long Combined** is still being built and isn't offered in Match setup; only the debug menu starts it. It is won by destroying the enemy HQs, with one Stockpile per Side, until its own rules are built.
+- **[Long Combined](#long-combined)** is a colony with hauling, roads and power, and is won by destroying the enemy HQs. It isn't finished, so Match setup doesn't offer it; only the debug menu starts it.
 
 Short Economy and Long Combined have their own Deposits, Goods, recipes and [shared buildings](#shared-buildings-and-the-goods-of-the-longer-modes), and their [Deposits grow back](#gathering-and-construction).
 
@@ -32,7 +32,7 @@ An Environment sets which Raw resources a Map has, how many Elevation levels it 
 - The **Forest World** has green ground with Wood, Ore and Crystal.
 - The **Mineral Planet** is grey dust under a black sky. Petrified trees stand where Wood would and give Wood too, but take longer to gather. Ore and Crystal are as in the Forest World. It also has contested **Gas Vents**, which nobody gathers from in Short Combat: they are places to build. A building that makes Metal or Scrap may stand on one, and needs no Wood to run there. It has no air or weather to fight yet.
 
-In Short Economy and Long Combined each world has a longer list of Raw resources. The Forest World adds Stone, Coal, Berries and Herbs, and in Long Combined Clay and Water. The Mineral Planet adds Stone, Salt, Ice and Sulphur, and has Petrified Wood, a Good of its own that a Sawmill cuts into Planks, in place of Wood. Its Gas Vents can also be gathered from there.
+In Short Economy and Long Combined each world has a longer list of Raw resources. The Forest World adds Stone, Coal, Berries and Herbs, and in Long Combined Clay and Water. The Mineral Planet adds Stone, Salt, Ice and Sulphur, and has Petrified Wood, a Good of its own in place of Wood. A Stone saw cuts it into Planks, and in Long Combined buildings cost it wherever they would cost Wood. Its Gas Vents can also be gathered from there.
 
 ![The Mineral Planet from above](images/mineral-planet/rocks_high.webp)
 
@@ -300,7 +300,7 @@ They lead from the Raw resources of either world to Nexus Cores, in Steps:
 | Wonder | Nexus Cores |
 | By-products and luxuries | Slag, Sawdust and Manure; Brandy, Fizz and Jewels |
 
-Short Economy has fewer of these than Long Combined, and some of its recipes differ. Where a furnace burns Coal, it has other recipes that burn Gas or Sulphur. A Farm's field tires after many harvests without a rest and then gives less, until the Farm has stood still for a while. No Bot builds shared buildings, and nothing but other recipes uses the new Goods yet.
+Short Economy has fewer of these than Long Combined, and some of its recipes differ. Where a furnace burns Coal, it has other recipes that burn Gas or Sulphur. A Farm's field tires after many harvests without a rest and then gives less, until the Farm has stood still for a while. Bots build few or none of the shared buildings. Besides recipes, Upkeep and the Market of Short Economy and the buildings, roads, Packs and Generators of [Long Combined](#long-combined) use up these Goods.
 
 ## Combat and recovery
 
@@ -567,6 +567,28 @@ In Match setup the mode has settings of its own: the match length, the opening C
 
 The first time a player takes a Claim, sells something, needs or raises a Charter, or sees a Final Call, an auction, a forecast or a Tell of what was done to a building of theirs, a short hint explains it. Each comes once on a machine, and never to a Spectator or in a Replay.
 
+## Long Combined
+
+A colony that lives from its roads. There is no Stockpile: every Good lies in one building or in somebody's hands, and it moves only when somebody carries it ([ADR 0024](adr/0024-goods-are-reserved-at-both-ends.md)). The match is won by destroying the enemy HQs. The ideas pages explain the rules at length: [Long Combined](ideas/modes/long-combined.md) and [Production chains](ideas/modes/production-chains.md). HQ Tiers, needs and Weather, other ways to win and Bots that run a colony aren't built. The Bots of Short Combat play it for now.
+
+The mode's numbers are in `Game/Match/Modes/long_combined.tres` and are still being tuned.
+
+- **Pace:** Units and weapons are slower and Units tougher than in the short modes, so that an attack can be answered.
+- **Trays:** a factory works from its **In-tray** and puts what it makes in its **Out-tray**; a Station has only an Out-tray. A full Out-tray stops the work. The player chooses Lean, Normal or Hoard trays for each building: 2, 5 or 15 batches.
+- **Depots:** the HQ (400 Goods) and Depots hold a mix. Of its room a Depot keeps 40 for each Good that comes to it again and again, so that one Good can't crowd out the rest. Waste may fill half of it. A building belongs to the nearest HQ or Depot within twelve cells, its **Depot circle**.
+- **Haulers:** idle Workers in a circle carry Goods between its buildings by themselves, four at a time. A Depot has none to six of them, two at first. **First call** puts one building of the Side before all others. After it come crates, what fighters need, what a damaged building needs to mend, food and what cares for people while the Depot has little of it, the emptiest In-tray and the fullest Out-tray, and last waste. Who hauled or pulled a Cart before the bell, a charge or a Walkout goes back to that afterwards.
+- **Construction:** a site costs nothing to place. Haulers or the builders bring its Goods, and work starts when they are there. Where the world has no Wood, whatever costs Wood costs as much Petrified Wood.
+- **Roads:** Dirt, Paved and **Rail-bed**, drawn by dragging and laid cell by cell by Workers. They make walking and Carts faster, for enemies too, and anyone can tear them up. Rail-bed is for Carts alone and can be walked across only at a crossing. Clankers are slow off the road and haul only where a road joins two buildings; they pay for Dirt, and all their roads are there at once.
+- **Carts and Lines:** a **Cart** takes twenty Goods along roads and needs a Worker to pull it. A **Line** sends a Good from one Depot to another on a number of Carts, and perhaps another Good back. With **Keep** a Depot holds back some of a Good from its Lines. One Cart at a time passes a crossing, and a Right of way sign lets one road go first. Carts can jam but not lock for ever ([ADR 0027](adr/0027-carts-hold-places-on-the-road.md)). Cart Yards make Carts, up to 60 a Side, and mend them.
+- **Power:** Generators burn fuel, and Pylons carry the power to the machines around them. Clanker machines stand still without it, and a living crew needs only half its people with it. The Clanker HQ makes enough for four machines. Short of power, the **Rest** circuit goes dark first, then **Work**, then **Vital**. Accumulators store it. A Generator that went out needs an Order for two Workers to turn its wheel.
+- **Batteries:** a Robot works for about eight minutes, then charges at a Charging Station or the HQ, by itself unless told otherwise. A **flat** one stands where it stopped until another gives it charge. Enemies can carry it off for its Metal and Parts.
+- **Packs:** a fighter of a living Faction carries two meals and eats one every five minutes. A hungry one attacks slowly and doesn't recover. Packs and Magazines are filled at an HQ or Depot, and a **Front Depot** gets shots and food first. Damaged buildings mend from Planks, Bricks or Metal brought to them.
+- **Raids and crates:** any fighter can **Steal** an armful from an enemy's building or Cart, and carries it home slowly. The owner is told when it begins. A destroyed building or Cart leaves half of what it held as **crates**, and a dead carrier all of it. They lie for two minutes for anyone to take.
+- **Waste:** many recipes leave Slag, Sawdust or Manure, which other recipes and Generators can use. The rest goes to a Depot and then to **Waste heaps**, free cells that hold 40 of one kind. Three empty ones at a time are allowed. Sawdust burns when its heap is destroyed.
+- **Faster work:** a **Long shift** speeds up a crew, who then owe as much rest. **Tools** in the In-tray speed up a machine and wear out. **Bigger** and **Cleaner** are upgrades for good, and a building can have one of them.
+- **Why it stands still:** a building that stopped has one sign with the first reason: amber when the player has to act, grey when it will pass or was meant so. Selected, it tells the whole chain, with buttons that jump to a place or give the helping Order. The list at the left counts the causes. A site that merely waits for a builder has a sign but isn't on that list.
+- **Flow view:** while `F` is held, buildings are grey, Goods are dots on the roads, each Line says what it brought in its last cycle, and crossings are coloured by how long Carts wait. Roads are also on the Minimap.
+
 ## Player controls
 
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
@@ -584,6 +606,7 @@ All controls are listed in the Controls overlay (`F1`), and the Field Guide expl
 - **Oaths:** with a Moot Stone, click one of the offered Oaths in the panel at the top left to swear it.
 - **Crank:** with a building that has one selected, turn its Crank on or off in the selection panel.
 - **Crew:** with Units selected, the cursor says when a right-click would send them into the building under it. Release one or all of them in the building's selection panel.
+- **Long Combined:** right-click a Construction site to bring its Goods and build, a Cart to pull it, a Generator that went out to turn its wheel, a flat Robot to give it charge, or a crate to fetch it. Alt-right-click a building to carry Goods to it, or an enemy's to steal from it. Roads, Lines and the Right of way sign are on the Logistics page of the build bar: drag a road or Line. Hold `F` for the flow view.
 - **Camera:** pan with WASD, the arrow keys or the screen edges, zoom with the wheel, and turn by dragging the middle mouse button or holding comma or period. Home returns to the Start heading. Space centers once on the selection, or on the nearer HQ when nothing is selected. Pressing it again switches to the other HQ.
 
 The camera is pitched 55° and starts over the player's own HQ, facing the Map centre. It stays within the Map, zooms between 14 and 56 m, and keeps its height over Cliffs.
@@ -634,6 +657,7 @@ The Replays screen lists them newest first. The newest 30 are kept, along with a
 - A player who leaves the match, or a seated Guest who loses their connection, Surrenders, and the match goes on for the others. A Spectator leaving changes nothing. If the Host leaves or drops while the match is undecided, it ends for everyone as interrupted.
 - The session lasts across matches ([ADR 0007](adr/0007-lan-session-spans-match-setup-and-consecutive-matches.md)). After a match the Host can take everyone back to Match setup, still connected. The Host's Cancel and a Guest's Leave ask for confirmation while connected, and Guests sent back to the title are told why.
 - LAN matches always run at normal speed.
+- A Guest in a town of Long Combined may be sent up to 1 MiB a second. A town of 26 buildings and 41 Units took 411 KiB a second, 13.7 KiB a snapshot; the loopback scenario `long-combined` checks it.
 
 Check LAN changes with `tools/run_lan_loopback.py`. Before a release, also play on separate machines with internet access off. From both the Host and a Guest, check gathering, delivery, construction, production, combat, healing, the camera, the Minimap and the result. Then check that a Guest dropping out mid-match Surrenders, that the Host dropping out interrupts the match, that everyone can go back to Match setup for a rematch, and that a Solo match against a Bot still works.
 

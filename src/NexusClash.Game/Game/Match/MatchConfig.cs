@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
+using NexusClash.World.Environments;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
@@ -26,6 +27,8 @@ public sealed partial class MatchConfig : Resource
 
     /// <summary>The match rules this config was built from.</summary>
     private MatchRulesResource? _rules;
+    private (EnvironmentDefinition World, DefinitionId Mode)? _costsOf;
+    private ValueList<CostSwap> _costSwaps = [];
 
     /// <summary>The Goods of the match: names, icons and definitions, in display order.</summary>
     public MatchGoods Goods { get; private set; }
@@ -235,7 +238,7 @@ public sealed partial class MatchConfig : Resource
     public Vector2 GetBuildingFootprint(DefinitionId id) => Buildings.Find(id)?.FootprintSize ?? Vector2.Zero;
 
     /// <summary>What building <paramref name="id"/> costs in Goods; nothing for one paid for in Credits (<see cref="GetBuildingCredits"/>), or when the match has no such building.</summary>
-    public GoodAmounts GetBuildingCost(DefinitionId id) => GetBuildingCredits(id) > 0 ? default : Buildings.Find(id)?.GetCost() ?? default;
+    public GoodAmounts GetBuildingCost(DefinitionId id) => GetBuildingCredits(id) > 0 ? default : CostHere(Buildings.Find(id)?.GetCost());
 
     /// <summary>The Yield each new Deposit of <paramref name="good"/> holds, after the Deposit yield multiplier.</summary>
     public int GetDepositYield(DefinitionId good)
@@ -255,5 +258,17 @@ public sealed partial class MatchConfig : Resource
         : (config?.Units ?? UnitCatalog.Default).GetDisplayName(id);
 
     /// <summary>What Unit <paramref name="id"/> costs to build; nothing when the match has no such Unit.</summary>
-    public GoodAmounts GetUnitBuildCost(DefinitionId id) => Units.Find(id)?.GetBuildCost() ?? default;
+    public GoodAmounts GetUnitBuildCost(DefinitionId id) => CostHere(Units.Find(id)?.GetBuildCost());
+
+    /// <summary><paramref name="cost"/> in the Goods of this match's Environment.</summary>
+    public GoodAmounts CostHere(GoodAmounts? cost)
+    {
+        EnvironmentDefinition world = PlayedEnvironment;
+        if (_costsOf != (world, PlayedMode))
+        {
+            (_costsOf, _costSwaps) = ((world, PlayedMode), PlayedEnvironmentRecord.CostSwaps);
+        }
+
+        return _costSwaps.Count == 0 ? cost ?? default : CostSwap.In(cost ?? default, _costSwaps);
+    }
 }

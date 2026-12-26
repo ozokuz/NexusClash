@@ -47,7 +47,7 @@ You make a plan, and the plan happens. This is a joy for eleven minutes and a tr
 ```chain
 2 Ore + 1 Wood -> Metal Factory -> 2 Metal
 1 Parts + 1 Crystal -> Cell Plant -> 2 Cells
-1 Parts + 1 Tools -> Service Bay -> 3 Maintenance Kits
+2 Metal + 1 Crystal -> Munitions Factory -> 2 Maintenance Kits
 1 Steel + 2 Cells -> Heavy Works -> 1 Engines
 ```
 

@@ -205,16 +205,11 @@ public sealed class MoodTests
     }
 
     [Fact]
-    public void HungryPeopleGrumbleAndWhoeverEatsNothingHasNoMood()
+    public void HungryPeopleGrumble()
     {
         (Match match, _) = TestMoods.Begin();
         TestMatches.SetGoods(match, SideId.Cyan, []);
         Assert.True(TestMatches.RunUntil(match, () => match.MoodOf(SideId.Cyan)!.Step == MoodStep.Low, 420f));
         Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.Hungry);
-
-        match = TestColonies.Begin(TestFactions.Clankers);
-        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 2);
-        Assert.Null(match.MoodStepOf(SideId.Cyan));
-        Assert.Empty(match.MoodCausesOf(SideId.Cyan));
     }
 }

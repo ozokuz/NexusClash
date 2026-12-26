@@ -26,6 +26,7 @@ public sealed class BatteryState
     private int _pushed;
     private bool _isAside;
     private int _carrier;
+    private int _served;
 
     internal BatteryState(BatteryRecord record)
     {
@@ -96,6 +97,9 @@ public sealed class BatteryState
     /// <summary>The Unit of an enemy that carries a flat one off, with another behind; none while it lies on the ground.</summary>
     public EntityId Carrier { get => new(_carrier); internal set => _carrier = value.Value; }
 
+    /// <summary>The Cart it pulled or the HQ or Depot it hauled for when it left to charge or went flat, which it goes back to; none for one that did neither.</summary>
+    internal EntityId Served { get => new(_served); set => _served = value.Value; }
+
     /// <summary>True when it lasts as long as <paramref name="record"/> says, so that a Unit with another job may keep it.</summary>
     internal bool IsOf(BatteryRecord record) => _record == record;
 
@@ -138,6 +142,7 @@ public sealed class BatteryState
         walker.Walk(ref _pushed);
         walker.Walk(ref _isAside);
         walker.Walk(ref _carrier);
+        walker.Walk(ref _served);
     }
 }
 

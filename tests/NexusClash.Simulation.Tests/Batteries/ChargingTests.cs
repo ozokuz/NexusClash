@@ -79,13 +79,13 @@ public sealed class ChargingTests
         Assert.True(lies.X > 5f);
     }
 
-    /// <summary>With batteries that last a minute the far end of the map is out of reach: it says so when it turns low, not when it lies there.</summary>
+    /// <summary>With batteries that last a minute the far end of the map is out of reach: it says so when it turns low, not when it lies there. The pads are too few for such batteries, which slows nobody here.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void ARobotThatCantGetToAStationSaysSoBeforeItIsFlat(bool goesByItself)
     {
-        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["units.combat_robot.Battery.WorkSeconds=60", "units.combat_robot.Battery.IdleSeconds=60"]);
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["units.combat_robot.Battery.WorkSeconds=60", "units.combat_robot.Battery.IdleSeconds=60", "factions.clankers.Mood.Steps.1.WorkSpeed=1"]);
         EntityId robot = TestBatteries.Robot(match, 28f, 0f);
         TestOrders.Submit(match, MatchOrderKind.SetAutoCharge, SideId.Cyan, [robot]);
         if (goesByItself)
@@ -155,6 +155,25 @@ public sealed class ChargingTests
 
         Assert.All(robots, robot => Assert.Equal((TestColonies.HqOf(match), false), (TestBatteries.Of(match, robot).Station, TestBatteries.Of(match, robot).IsOnPad)));
         Assert.True(TestMatches.RunUntil(match, () => robots.All(robot => TestBatteries.Of(match, robot) is { IsCharging: false, PerMille: > 500 }), 240f));
+    }
+
+    /// <summary>One where nobody waits is no help to a Robot that goes flat on the way there.</summary>
+    [Fact]
+    public void ARobotPrefersABusyStationToOneItCantGetTo()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["units.combat_robot.Battery.WorkSeconds=60", "units.combat_robot.Battery.IdleSeconds=60"]);
+        TestMatches.RunTicks(match, 1);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestBatteries.Station, new Vector3(28f, 0f, 0f));
+        TestPower.AddGenerator(match, 20f, 8f);
+        TestPower.Add(match, TestPower.Pylon, 24f, 5f);
+        EntityId[] waiting = [.. Enumerable.Range(0, 12).Select(i => TestBatteries.Robot(match, 24f + (i % 4), -5f - (i / 4), perMille: 100))];
+        TestOrders.For(match, MatchOrderKind.GoCharge, waiting, station);
+        TestMatches.RunTicks(match, 60);
+
+        EntityId robot = TestBatteries.Robot(match, 20f, 0f, perMille: 190);
+        TestMatches.RunTicks(match, 2);
+
+        Assert.Equal(station, TestBatteries.Of(match, robot).Station);
     }
 
     [Fact]

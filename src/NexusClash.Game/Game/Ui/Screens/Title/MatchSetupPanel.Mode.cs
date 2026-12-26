@@ -19,6 +19,9 @@ public sealed partial class MatchSetupPanel
 
     public MatchDropdownRow ModeRow => _modeRow;
 
+    /// <summary>Has the Host play with <paramref name="settings"/>, also in a Match mode the row doesn't offer yet: how the LAN loopback starts one.</summary>
+    internal void PlayUnlisted(MatchSettings settings) => Choose(settings, click: false);
+
     private void ShowModeChoices()
     {
         _modeChoices = IsGuestView ? MatchConfig.AvailableModes : MatchConfig.OfferedModes;

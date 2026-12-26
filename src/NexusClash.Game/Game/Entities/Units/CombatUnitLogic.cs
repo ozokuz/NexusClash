@@ -72,12 +72,10 @@ public sealed partial class CombatUnitLogic : Node
     /// <summary>The Unit got its definition, which sizes the Magazine outside a match: raises <see cref="AmmoChanged"/>.</summary>
     public void Configure() => AmmoChanged?.Invoke(this);
 
-    /// <summary>The Unit view redrew from the match: raises <see cref="AmmoChanged"/> when the Magazine changed.</summary>
-    internal void ObserveSync() => NotifyAmmo();
-
-    private void NotifyAmmo()
+    /// <summary>The Unit view redrew from the match, where its Team knows <paramref name="detail"/> of it: raises <see cref="AmmoChanged"/> when the Magazine changed.</summary>
+    internal void ObserveSync(UnitDetail? detail)
     {
-        int ammo = CurrentAmmo;
+        int ammo = detail is { CombatOrder: not null, Ammo: int left } ? left : 0;
         if (ammo != _lastSyncedAmmo)
         {
             _lastSyncedAmmo = ammo;

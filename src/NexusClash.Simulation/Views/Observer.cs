@@ -87,6 +87,7 @@ public static partial class Observer
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
+                Offers = mine ? OffersViewOf(match, each) : null,
             });
         }
 
@@ -158,6 +159,7 @@ public static partial class Observer
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
                     Commons = CommonsViewOf(match, building, team),
+                    Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
                 });
@@ -288,15 +290,15 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or EnemySighted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled:
-                    // A Stockpile is private, so not even an ally hears of it.
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded:
+                    // A Stockpile is private and so is what a Side agrees with another, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
                         visible.Add(tickEvent);
@@ -444,7 +446,9 @@ public static partial class Observer
 
         if (unit.Meal is MealTrip meal)
         {
-            return new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
+            return meal.IsForCare
+                ? new UnitActivity(meal.IsEating ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(meal.At))
+                : new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

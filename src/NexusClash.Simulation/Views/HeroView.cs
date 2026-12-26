@@ -94,6 +94,9 @@ public enum UnitConditionFlags : ulong
 
     /// <summary>It is hurt: it walks slowly and does no work until it has rested.</summary>
     Hurt = 1ul << 32,
+
+    /// <summary>It stopped for lack of care, not for its battery, and goes on once its Side does better.</summary>
+    Seized = 1ul << 33,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>

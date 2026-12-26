@@ -4,11 +4,13 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Gates;
@@ -126,6 +128,25 @@ public sealed class RoadGateTests
 
         TestMatches.Order(match, SideId.Orange, MatchOrder.HoldGate(SideId.Orange, gate, open: true));
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) > 0, 90f), TestCarts.Describe(TestCarts.CartOf(match, cart)));
+    }
+
+    /// <summary>One of Orange has a place in a Shelter behind the wall, and nobody else of Orange gets in with it.</summary>
+    [Fact]
+    public void AGuestWithAPlaceInAShelterBehindItGetsThrough()
+    {
+        (Match match, EntityId gate) = Walled();
+        TestWatches.Man(match, gate);
+        match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(24f, 0f, -16f));
+        EntityId shelter = match.AddBuilding(SideId.Cyan, TestWeather.Shelter, new Vector3(-8f, 0f, 8f));
+        EntityId guest = match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), new Vector3(5f, 0f, 4f));
+        match.StageWeather(WeatherPhase.Omen);
+        OrderOutcome made = TestMatches.Order(match, SideId.Orange, MatchOrder.MakeOffer(SideId.Orange, new OfferTerms(SideId.Cyan, [], [OfferItem.Places(1)])));
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.AnswerOffer(SideId.Cyan, made.Created, isYes: true)).Succeeded);
+
+        TestMatches.Order(match, SideId.Orange, MatchOrder.Bell(SideId.Orange, rings: true));
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, shelter, [guest]), 30f));
+        Assert.True(PostOf(match, SideId.Cyan, gate).IsShut);
+        Assert.False(GetsThrough(match, SideId.Orange));
     }
 
     /// <summary>A Cart keeps the cells it has passed on its route until it arrives. That doesn't hold the gate behind it open.</summary>

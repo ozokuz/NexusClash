@@ -89,7 +89,7 @@ public sealed partial class HomeBar : VBoxContainer
     {
         GoodAmounts brought = _building?.StoreFor(StoreRole.Bill)?.Held ?? [];
         MatchGoods goods = _match!.Config.Goods;
-        return $"{planned.DisplayName}: haulers bring " + string.Join(", ", planned.ToRecord().Cost.Select(due => $"{brought[due.Good]}/{due.Amount} {goods.GetDisplayName(due.Good)}"));
+        return $"{planned.DisplayName}: haulers bring " + string.Join(", ", _match.Config.CostHere(planned.ToRecord().Cost).Select(due => $"{brought[due.Good]}/{due.Amount} {goods.GetDisplayName(due.Good)}"));
     }
 
     private string? LockText(HomeUpgradeDefinition upgrade) => _match!.LockTextOf(_building!.Side, BuildRights.IdOf(upgrade.Kind));
@@ -107,7 +107,7 @@ public sealed partial class HomeBar : VBoxContainer
             : new TooltipContent
             {
                 Title = upgrade.DisplayName,
-                Body = $"{upgrade.Describe()} A House gets one upgrade, and it can't be undone.\nHaulers bring {_match.Config.Goods.Format(upgrade.ToRecord().Cost)}, then it takes {upgrade.Seconds}s. People go on living here.",
+                Body = $"{upgrade.Describe()} A House gets one upgrade, and it can't be undone.\nHaulers bring {_match.Config.Goods.Format(_match.Config.CostHere(upgrade.ToRecord().Cost))}, then it takes {upgrade.Seconds}s. People go on living here.",
                 Warning = LockText(upgrade)!,
             };
     }

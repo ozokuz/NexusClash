@@ -212,3 +212,24 @@ public sealed record PeopleLeft(long Tick, SideId Side, Vector3 Position, int Co
 /// <summary><paramref name="Count"/> people who left <paramref name="From"/> arrived at this Side.</summary>
 public sealed record PeopleJoined(long Tick, SideId Side, Vector3 Position, SideId From, int Count)
     : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> Units of a Side stopped where they stood, as it was at the lowest step for a whole cycle.</summary>
+public sealed record UnitsSeized(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The Side is off the lowest step, and <paramref name="Count"/> Units that had seized go on.</summary>
+public sealed record UnitsGoOn(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="From"/> made offer <paramref name="Offer"/> to this Side. An event that makes one names nobody.</summary>
+public sealed record OfferMade(long Tick, SideId Side, Vector3 Position, EntityId Offer, SideId? From)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Offer <paramref name="Offer"/> between this Side and <paramref name="Other"/> isn't open any more. Whoever ended it with an answer isn't told again.</summary>
+public sealed record OfferEnded(long Tick, SideId Side, Vector3 Position, EntityId Offer, SideId Other, Offers.OfferEnd End)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The deal or lodging <paramref name="Deal"/> between this Side and <paramref name="Other"/> is over. Both sides of it get one, each with its own HQ as the place.</summary>
+/// <param name="By">Whose doing that was; null for nobody's.</param>
+public sealed record DealEnded(long Tick, SideId Side, Vector3 Position, EntityId Deal, SideId Other, Offers.DealEnd End, SideId? By)
+    : TickEvent(Tick, Side, Position);

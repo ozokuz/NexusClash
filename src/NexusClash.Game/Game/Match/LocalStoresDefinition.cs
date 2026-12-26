@@ -28,6 +28,9 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>The share of an HQ or a Depot that waste may fill.</summary>
     [Export(PropertyHint.Range, "0.01,1")] public float WasteShare { get; set; } = 1f;
 
+    /// <summary>How many of each Good that comes to an HQ or a Depot it keeps room for, whatever the others do.</summary>
+    [Export] public int RoomPerGood { get; set; }
+
     /// <summary>How far, in metres from its middle, the buildings stand that take from an HQ or a Depot.</summary>
     [Export] public float DepotReach { get; set; }
 
@@ -76,6 +79,7 @@ public sealed partial class LocalStoresDefinition : Resource
         TurretBatch = TurretBatch,
         HqRoom = HqRoom,
         WasteShare = WasteShare,
+        RoomPerGood = RoomPerGood,
         DepotReach = DepotReach,
         HandLoad = HandLoad,
         MaxHaulers = MaxHaulers,

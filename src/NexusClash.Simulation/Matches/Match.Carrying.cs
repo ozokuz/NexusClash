@@ -15,6 +15,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>How near its Station a Worker waits for room for its load, in metres: near enough that it may step out of the way of others.</summary>
+    private const float WaitingReach = 3f;
+
     private OrderOutcome SubmitCarry(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out System.Collections.Generic.List<UnitState> units);
@@ -403,6 +406,10 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>True for a Worker that holds a full load and stands beside its Station, as no place has room for it.</summary>
+    private bool WaitsForRoom(UnitState unit) => _stores != null && !(unit.Mover.IsMoving && !unit.Mover.IsSteppingAside)
+        && unit.Gathering is { HasCargo: true, Phase: GatheringPhase.MovingToStation } && _stores.HaulOf(unit.Id) == null;
+
     /// <summary>
     /// Looks once per repath time for the nearest place with room for its cargo, or else its own Station, and reserves it. A one-time delivery
     /// goes only where it was sent. With no room anywhere, one with a Station waits there and any other is done, still holding what it has.
@@ -435,7 +442,8 @@ public sealed partial class Match
         }
 
         job.Phase = GatheringPhase.MovingToStation;
-        if (!worker.Mover.IsMoving && TryPlanWalkTo(worker, _buildingsById[job.Station], out Vector3 beside, out Vector3[]? way))
+        BuildingState station = _buildingsById[job.Station];
+        if (!worker.Mover.IsMoving && DistanceToEdge(station, worker.Position) > WaitingReach && TryPlanWalkTo(worker, station, out Vector3 beside, out Vector3[]? way))
         {
             WalkPlanned(worker, beside, way);
         }
@@ -445,12 +453,12 @@ public sealed partial class Match
     private bool IsOpenForGoods(EntityId building) =>
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.IsShut && !state.Conditions.IsBroken;
 
-    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one. A hauler passes over those that haulers found no way to.</summary>
+    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one, and leaves a Depot the room it keeps for other Goods. A hauler passes over those that haulers found no way to.</summary>
     private EntityId NearestTakerOf(UnitState unit, DefinitionId good, EntityId from = default)
     {
         bool isHauler = IsHauler(unit.Id);
-        return TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0 && !LacksRoad(unit.Side, from, building)
-            && (!isHauler || _tick >= _stores.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
+        return TryFindNearestStore(unit, building => (from.IsNone ? _stores!.RoomAt(building, good, gathered: true) : RoomToBring(building, good, gathered: true)) > 0 && !LacksRoad(unit.Side, from, building)
+            && (!isHauler || _tick >= _stores!.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
     }
 
     /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot, a heap or a Granary comes from trays, for the last two also from a Depot; for a Bill it comes from anywhere, the HQ itself too.</summary>

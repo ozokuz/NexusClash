@@ -188,7 +188,7 @@ public sealed partial class Match
 
         if (isInside)
         {
-            return table != null && LeaveCrewFor(unit, table);
+            return table != null && LeaveCrewFor(unit, _buildingsById[table.Building], isForCare: false);
         }
 
         EntityId at = table?.Building ?? (IsHungry(unit) ? NearestForage(unit) : EntityId.None);
@@ -209,18 +209,18 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>One of a crew that no meal is brought to goes for its own, while the others work on.</summary>
-    private bool LeaveCrewFor(UnitState unit, BuildingStores table)
+    /// <summary>One of a crew that no meal is brought to, or that is due for care, goes to <paramref name="table"/> for its own, while the others work on.</summary>
+    private bool LeaveCrewFor(UnitState unit, BuildingState table, bool isForCare)
     {
         BuildingState building = _buildingsById[unit.Inside];
         LeaveBuilding(unit, building);
-        if (!TryPlanWalkTo(unit, _buildingsById[table.Building], out Vector3 point, out Vector3[]? path))
+        if (!TryPlanWalkTo(unit, table, out Vector3 point, out Vector3[]? path))
         {
             StartCrew(unit, building.Id);
             return false;
         }
 
-        unit.Meal = new MealTrip(table.Building) { Crew = building.Id };
+        unit.Meal = new MealTrip(table.Id) { Crew = building.Id, IsForCare = isForCare };
         WalkPlanned(unit, point, path);
         return true;
     }
@@ -272,7 +272,9 @@ public sealed partial class Match
     {
         bool isForage = _depositsById.TryGetValue(trip.At, out DepositState? deposit);
         BuildingStores? table = isForage ? null : _stores!.At(trip.At);
-        if (isForage ? !IsGatherable(deposit!) || HasFood(unit.Side, isOpen: true) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
+        NeedRecord? care = trip.IsForCare ? CareOf(unit.Side) : null;
+        if (trip.IsForCare ? care == null || !_buildingsById.TryGetValue(trip.At, out BuildingState? keeper) || !keeper.IsOperational || !HasCareFor(keeper, care)
+            : isForage ? !IsGatherable(deposit!) || HasFood(unit.Side, isOpen: true) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
         {
             EndMealTrip(unit, trip);
             return;
@@ -304,7 +306,11 @@ public sealed partial class Match
             return;
         }
 
-        if (isForage)
+        if (care != null)
+        {
+            UseCareOn(unit, _buildingsById[trip.At], care);
+        }
+        else if (isForage)
         {
             EatAt(unit, deposit!);
         }
