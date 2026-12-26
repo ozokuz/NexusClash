@@ -158,7 +158,7 @@ public sealed partial class Match
             return price * 3;
         }
 
-        bool isMissed = MoodOf(side) is SideMood mood && FactionOf(side).Mood!.ComfortOf(good) is >= 0 and int comfort && !mood.Comforts[comfort].IsHad && mood.Step < MoodStep.Best;
+        bool isMissed = MoodOf(side) is SideMood mood && FactionOf(side).Mood!.ComfortOf(good) is >= 0 and int comfort && !mood.Comforts[comfort].IsHad && (int)mood.Step < FactionOf(side).Mood!.Steps.Count - 1;
         bool isFood = FactionOf(side).NeedFor(NeedKind.Food)?.Choices.Any(meal => meal.Good == good) == true && FoodOf(side)?.Seconds < Mode.People!.LowFoodSeconds;
         return isMissed || isFood ? price * 2 : price;
     }

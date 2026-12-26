@@ -104,9 +104,10 @@ public sealed partial class MatchDefinitions
         }
 
         if (mode.Weather == null || mood.Steps.Count != (int)MoodStep.Best + 1 || mood is not
-            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, WishSeconds: >= 0, AtHqSeconds: >= 0 }
+            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, FewWorkersArrivalSpeed: >= 0f, WishSeconds: >= 0, AtHqSeconds: >= 0 }
             || new[] { mood.HungryPercent, mood.ReachedPercent, mood.HomesPercent }.Any(percent => percent is < 0 or > 100)
             || mood.Steps.Any(step => step is not { ArrivalSpeed: >= 0f, LateStartSeconds: >= 0, LastCallSeconds: >= 0, WalkoutPercent: >= 0 and <= 100, WorkSpeed: > 0f, SeizePercent: >= 0 and <= 100 })
+            || mood.Steps[^1].AfterWholeCycle
             || (mood.WishSeconds == 0 && mood.Steps.Any(step => step.WalkoutPercent > 0))
             || mood.Comforts.Any(comfort => comfort.PeoplePerGood <= 0 || mood.Comforts.Count(other => other.Good == comfort.Good) > 1))
         {

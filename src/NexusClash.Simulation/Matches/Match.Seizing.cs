@@ -7,7 +7,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// What a low mood does to Units that don't walk out: all of them work and walk slower (<see cref="MoodStepRecord.WorkSpeed"/>), and after a whole cycle at the lowest step a
+/// What a low mood does to Units that don't walk out: all of them work and walk slower (<see cref="MoodStepRecord.WorkSpeed"/>), and after a whole cycle at a step that says so a
 /// share of them (<see cref="MoodStepRecord.SeizePercent"/>) stops where it is. They stand there like flat ones, also on a road, until their Side is off that step again: then all
 /// go on by themselves, so no Side gets stuck with them. No more than that share ever stands at once, never the last one who can work, and the rain does them no harm.
 /// </summary>
@@ -16,9 +16,9 @@ public sealed partial class Match
     /// <summary>How fast <paramref name="unit"/> works and walks for the mood of its Side, as a share of its own speed. Heroes are above such things.</summary>
     private float MoodSpeedOf(UnitState unit) => _moods != null && unit.Hero == null ? MoodStepOf(unit.Side)?.WorkSpeed ?? 1f : 1f;
 
-    private void BeginSeizing(SideId side, SideMood mood, MoodRecord rules)
+    private void BeginSeizing(SideId side, SideMood mood, MoodRecord rules, MoodStep at)
     {
-        int percent = rules[MoodStep.Worst].SeizePercent;
+        int percent = rules[at].SeizePercent;
         if (percent == 0)
         {
             return;
@@ -49,18 +49,18 @@ public sealed partial class Match
         }
 
         mood.HasSeized = true;
-        mood.Step = MoodStep.Worst;
+        (mood.StopsAt, mood.Step) = (at, at);
         _tickEvents.Add(new UnitsSeized(_tick, side, able[0].Position, count));
     }
 
     /// <summary>When others are lost, some of those who seized go on, so that never more than their share stands still, and somebody is left who can work.</summary>
-    private void EaseSeizing(SideId side, MoodRecord rules)
+    private void EaseSeizing(SideId side, SideMood mood)
     {
         bool IsMine(UnitState unit) => unit.Side == side && unit is { IsAlive: true, Hero: null };
         List<UnitState> seized = _units.FindAll(unit => IsMine(unit) && unit.HasSeized);
         bool worksAny = _units.Exists(unit => IsMine(unit) && unit is { Gathering: not null, HasSeized: false }) || _unitsInside.Exists(unit => IsMine(unit) && unit.Gathering != null);
         int left = seized.Count;
-        int most = SimMath.Max(1, UnitCountOf(side) * rules[MoodStep.Worst].SeizePercent / 100);
+        int most = SimMath.Max(1, UnitCountOf(side) * FactionOf(side).Mood![mood.StopsAt].SeizePercent / 100);
         seized.Sort((a, b) => (a.Gathering == null) != (b.Gathering == null) ? (a.Gathering == null).CompareTo(b.Gathering == null) : a.Id.CompareTo(b.Id));
         foreach (UnitState unit in seized)
         {
@@ -73,7 +73,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Everybody who seized goes on with what they did: their Side is off the lowest step.</summary>
+    /// <summary>Everybody who seized goes on with what they did: their Side is off the step they stopped at.</summary>
     private void EndSeizing(SideId side, SideMood mood)
     {
         int count = 0;
@@ -87,7 +87,7 @@ public sealed partial class Match
         }
 
         mood.HasSeized = false;
-        mood.LowSamples = 0;
+        mood.ForgetDue();
         if (count > 0)
         {
             _tickEvents.Add(new UnitsGoOn(_tick, side, HqPlaceOf(side), count));

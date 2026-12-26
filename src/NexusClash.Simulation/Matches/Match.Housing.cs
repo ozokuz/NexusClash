@@ -136,7 +136,7 @@ public sealed partial class Match
             return 1f;
         }
 
-        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood![MoodStep.Normal].ArrivalSpeed : step.ArrivalSpeed;
+        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood!.FewWorkersArrivalSpeed : step.ArrivalSpeed;
     }
 
     /// <summary>Nobody comes to an empty table but to a Side with next to no Workers left, or it could never fill that again.</summary>

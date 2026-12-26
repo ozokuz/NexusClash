@@ -22,7 +22,7 @@ public static class TierText
             TierNeedKind.StormsWithNobodyOutside => need.Amount == 1 ? "a Storm with nobody outside" : $"{need.Amount} Storms with nobody outside",
             TierNeedKind.Comforts => "Comforts for a whole Weather cycle",
             TierNeedKind.UpgradedHouses => $"{need.Amount}% of the Houses upgraded",
-            TierNeedKind.NoGrumbling => $"nobody {config.MoodOf(side)?.Steps[(int)MoodStep.Low].DisplayName ?? "unhappy"} after the last Storm",
+            TierNeedKind.NoGrumbling => $"nobody {config.MoodOf(side)?.Steps.LastOrDefault(step => !step.IsContent)?.DisplayName ?? "unhappy"} after the last Storm",
             TierNeedKind.NoGuests => "the guests of another Side gone, after the Storm",
             TierNeedKind.Charge => OwnWords(NeedKind.Charge),
             TierNeedKind.DryPlaces => OwnWords(NeedKind.DryPlace),

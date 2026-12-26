@@ -78,7 +78,7 @@ public static class MoodText
         WishGranted => "They got what they asked for, and go back to work",
         PeopleLeft { Joined: > 0 } gone => $"{People(gone.Count)} left you for good: {(gone.Joined == gone.Count ? "all" : gone.Joined)} of them for a rival with happier people",
         PeopleLeft gone => $"{People(gone.Count)} left you for good",
-        UnitsSeized seized when config.MoodOf(seized.Side) is MoodDefinition rules => $"{seized.Count} of your {config.PeopleOf(seized.Side)} stopped on the spot: they are {rules.Steps[(int)MoodStep.Worst].DisplayName}. See in the mood panel what they lack",
+        UnitsSeized seized when config.MoodOf(seized.Side) is MoodDefinition rules => $"{seized.Count} of your {config.PeopleOf(seized.Side)} stopped on the spot: they are {rules.Steps.FirstOrDefault(step => step.SeizePercent > 0)?.DisplayName}. See in the mood panel what they lack",
         UnitsGoOn on => $"Your {config.PeopleOf(on.Side)} that had stopped go on",
         PeopleJoined joined => $"{People(joined.Count)} left {SideNames.Of(joined.From)} and came to live with you",
         _ => string.Empty,

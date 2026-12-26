@@ -12,6 +12,9 @@ public sealed record MoodRecord
     /// <summary>What each step does, in the order of <see cref="MoodStep"/>: the worst first.</summary>
     public ValueList<MoodStepRecord> Steps { get; init; } = [];
 
+    /// <summary>How fast newcomers arrive at a Side with fewer Workers than a match begins with when its step brings nobody.</summary>
+    public float FewWorkersArrivalSpeed { get; init; } = 1f;
+
     /// <summary>Which needs of its Tier a Side has to go on meeting: each it doesn't costs a step.</summary>
     public ValueList<TierNeedKind> Expects { get; init; } = [];
 
@@ -85,6 +88,15 @@ public enum MoodStep : byte
 /// <summary>What one step of a mood does. Another effect is another part here and one rule in the match.</summary>
 public sealed record MoodStepRecord
 {
+    /// <summary>True for one that comes only when it was due for a whole cycle, and with those who leave their work or stop for it. Until then the Side is at the step above.</summary>
+    public bool AfterWholeCycle { get; init; }
+
+    /// <summary>True when a cycle that ends at it counts as one in which nobody grumbled.</summary>
+    public bool IsContent { get; init; }
+
+    /// <summary>True when those who leave another Side for good come to one at this step.</summary>
+    public bool TakesLeavers { get; init; }
+
     /// <summary>How fast newcomers arrive; 0 when nobody comes.</summary>
     public float ArrivalSpeed { get; init; } = 1f;
 
@@ -94,7 +106,7 @@ public sealed record MoodStepRecord
     /// <summary>With how many seconds to spare those with work go inside after the bell, in place of at once; 0 for at once.</summary>
     public int LastCallSeconds { get; init; }
 
-    /// <summary>How many of its Units leave their work, stand at the HQ and name a wish, in percent; 0 when nobody does.</summary>
+    /// <summary>How many of its Units leave their work after a whole cycle at this step, stand at the HQ and name a wish, in percent; 0 when nobody does.</summary>
     public int WalkoutPercent { get; init; }
 
     /// <summary>What it multiplies the speed by at which its Units work and walk.</summary>
@@ -102,6 +114,9 @@ public sealed record MoodStepRecord
 
     /// <summary>How many of its Units stop where they are after a whole cycle at this step, until the Side is off it, in percent; 0 when none do.</summary>
     public int SeizePercent { get; init; }
+
+    /// <summary>True when some leave their work or stop after a whole cycle at it.</summary>
+    public bool StopsPeople => WalkoutPercent > 0 || SeizePercent > 0;
 }
 
 /// <summary>A Good that is a comfort where people live near a Commons that has it.</summary>

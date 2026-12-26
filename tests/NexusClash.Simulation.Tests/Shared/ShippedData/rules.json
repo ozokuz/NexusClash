@@ -2750,10 +2750,10 @@
         ],
         "Mood": {
           "Steps": [
-            { "ArrivalSpeed": 0, "LateStartSeconds": 30, "WalkoutPercent": 20 },
+            { "AfterWholeCycle": true, "ArrivalSpeed": 0, "LateStartSeconds": 30, "WalkoutPercent": 20 },
             { "ArrivalSpeed": 0, "LateStartSeconds": 30 },
-            {},
-            { "ArrivalSpeed": 2, "LastCallSeconds": 10 }
+            { "IsContent": true },
+            { "IsContent": true, "TakesLeavers": true, "ArrivalSpeed": 2, "LastCallSeconds": 10 }
           ],
           "Expects": ["Beds", "Meals", "Comforts", "UpgradedHouses"],
           "LossesPerStep": 5,

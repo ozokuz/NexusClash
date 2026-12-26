@@ -50,6 +50,21 @@ public sealed class WalkoutTests
         Assert.Equal(OrderRejection.NobodyWishes, TestTiers.Give(match, MatchOrder.AnswerWish(SideId.Cyan, isGranted: true)));
     }
 
+    /// <summary>What a step of the mood does is up to its numbers: with a share there, people walk out of one that comes at once, too, after a whole cycle at it.</summary>
+    [Fact]
+    public void PeopleWalkOutAtWhicheverStepSaysSo()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Town, people: 20, changes: "factions.elarans.Mood.Steps.1.WalkoutPercent=50");
+        Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
+
+        TestMoods.RunCycle(match);
+
+        Assert.Equal((10, MoodStep.Low), (TestMoods.WhoWalkedOut(match).Length, TestMoods.StepOf(match)));
+        match.MoodOf(SideId.Cyan)!.WishTicks = 1;
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal((10, MoodStep.Low), (match.UnitCountOf(SideId.Cyan), TestMoods.StepOf(match)));
+    }
+
     /// <summary>The nurse lies in the bed of her own Infirmary when all walk out, and is still hurt when they go back: she keeps her work, but goes to bed first.</summary>
     [Fact]
     public void TheHurtWhoWalkOutKeepTheirWorkAndRestBeforeTheyGoBackToIt()

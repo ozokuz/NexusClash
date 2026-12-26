@@ -79,22 +79,35 @@ public sealed partial class Match
         (int level, IReadOnlyList<MoodCause> causes) = Judge(side, mood);
         mood.Causes = causes;
         mood.Samples++;
-        mood.LowSamples += level <= (int)MoodStep.Worst ? 1 : 0;
+        mood.NoteDue(level);
         mood.HungrySamples += IsHungry(side) ? 1 : 0;
         NoteNeeds(side, mood);
-        if (mood.HasSeized && level > (int)MoodStep.Worst)
+        if (mood.HasSeized && level > (int)mood.StopsAt)
         {
             EndSeizing(side, mood);
         }
         else if (mood.HasSeized)
         {
-            EaseSeizing(side, FactionOf(side).Mood!);
+            EaseSeizing(side, mood);
         }
 
-        mood.Step = mood.IsWalkout || mood.HasSeized ? MoodStep.Worst : (MoodStep)SimMath.Clamp(level, (int)MoodStep.Low, (int)MoodStep.Best);
+        MoodStep due = AtOnce(FactionOf(side).Mood!, level);
+        mood.Step = (mood.IsWalkout || mood.HasSeized) && mood.StopsAt < due ? mood.StopsAt : due;
     }
 
-    /// <summary>What the mood of <paramref name="side"/> would be if it followed at once, and why. The lowest step takes a whole cycle to come.</summary>
+    /// <summary>The step for <paramref name="level"/> that comes without waiting for the end of a cycle.</summary>
+    private static MoodStep AtOnce(MoodRecord rules, int level)
+    {
+        int step = SimMath.Clamp(level, 0, rules.Steps.Count - 1);
+        while (rules.Steps[step].AfterWholeCycle)
+        {
+            step++;
+        }
+
+        return (MoodStep)step;
+    }
+
+    /// <summary>What the mood of <paramref name="side"/> would be if it followed at once, and why.</summary>
     private (int Level, IReadOnlyList<MoodCause> Causes) Judge(SideId side, SideMood mood)
     {
         MoodRecord rules = FactionOf(side).Mood!;
@@ -268,7 +281,7 @@ public sealed partial class Match
 
     /// <summary>
     /// A cycle is over for <paramref name="side"/>, whose people are all out again, and <paramref name="caught"/> of them were left outside: habits form, what goes
-    /// flat is poured away, crews of a Side that grumbles start late, and where the lowest step was due all along some walk out.
+    /// flat is poured away, crews of a Side that grumbles start late, and where a step was due all along at which people stop, some do.
     /// </summary>
     private void EndMoodCycle(SideId side, int caught)
     {
@@ -301,17 +314,32 @@ public sealed partial class Match
         mood.IsDull = mood.DullMeals > 0 && mood.OtherMeals == 0 && !hadLuxury;
         mood.HungryCycles = IsWhole(mood.HungrySamples) ? mood.HungryCycles + 1 : 0;
         mood.EndCycleOfNeeds(IsWhole);
-        mood.HasEndedWell = mood.Step >= MoodStep.Normal;
-        bool walksOut = !mood.IsWalkout && !mood.HasSeized && IsWhole(mood.LowSamples);
+        mood.HasEndedWell = rules[mood.Step].IsContent;
+        MoodStep? stopsAt = mood.IsWalkout || mood.HasSeized ? null : WholeCycleAt(mood, rules, IsWhole);
         mood.LostBefore = mood.Lost + CountCaught(side);
         mood.LeftOutside = caught;
-        (mood.Samples, mood.LowSamples, mood.HungrySamples, mood.Lost, mood.DullMeals, mood.OtherMeals) = (0, 0, 0, 0, 0, 0);
+        mood.ForgetDue();
+        (mood.Samples, mood.HungrySamples, mood.Lost, mood.DullMeals, mood.OtherMeals) = (0, 0, 0, 0, 0);
         mood.TicksLate = rules[mood.Step].LateStartSeconds * TickRate.TicksPerSecond;
-        if (walksOut && UnitCountOf(side) > 0)
+        if (stopsAt is MoodStep at && UnitCountOf(side) > 0)
         {
-            BeginWalkout(side, mood, rules);
-            BeginSeizing(side, mood, rules);
+            BeginWalkout(side, mood, rules, at);
+            BeginSeizing(side, mood, rules, at);
         }
+    }
+
+    /// <summary>The worst step at which people leave their work or stop that was due, or a worse one, for the whole cycle that ends now; null for none.</summary>
+    private static MoodStep? WholeCycleAt(SideMood mood, MoodRecord rules, System.Func<int, bool> isWhole)
+    {
+        for (int step = 0; step < rules.Steps.Count; step++)
+        {
+            if (rules.Steps[step].StopsPeople && isWhole(mood.DueSamples((MoodStep)step)))
+            {
+                return (MoodStep)step;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>True for somebody in a crew who doesn't begin yet, because the mood is low after a Storm. Fighters at a weapon don't wait.</summary>

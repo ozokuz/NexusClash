@@ -14,7 +14,6 @@ internal sealed class SideMood
     private readonly ComfortState[] _comforts;
     private int _step = (int)MoodStep.Normal;
     private int _samples;
-    private int _lowSamples;
     private int _hungrySamples;
     private int _hungryCycles;
     private int _lost;
@@ -34,6 +33,8 @@ internal sealed class SideMood
     private int _wishTicks;
     private bool _isPromised;
 
+    private readonly int[] _dueSamples = new int[(int)MoodStep.Best + 1];
+    private int _stopsAt;
     private readonly int[] _lackSamples;
     private readonly int[] _lackCycles;
     private bool _hasSeized;
@@ -54,10 +55,25 @@ internal sealed class SideMood
     /// <summary>One for each comfort of its mood, in their order.</summary>
     public IReadOnlyList<ComfortState> Comforts => _comforts;
 
-    /// <summary>How often the match looked in this cycle, and how often it found the lowest step due, and people hungry.</summary>
+    /// <summary>How often the match looked in this cycle, and how often it found people hungry.</summary>
     public int Samples { get => _samples; set => _samples = value; }
-    public int LowSamples { get => _lowSamples; set => _lowSamples = value; }
     public int HungrySamples { get => _hungrySamples; set => _hungrySamples = value; }
+
+    /// <summary>In how many samples of this cycle <paramref name="step"/> or a worse one was due.</summary>
+    public int DueSamples(MoodStep step) => _dueSamples[(int)step];
+
+    public void NoteDue(int level)
+    {
+        for (int step = SimMath.Max(0, level); step < _dueSamples.Length; step++)
+        {
+            _dueSamples[step]++;
+        }
+    }
+
+    public void ForgetDue() => System.Array.Clear(_dueSamples);
+
+    /// <summary>The step at which some of its people left their work or stopped, for as long as they do.</summary>
+    public MoodStep StopsAt { get => (MoodStep)_stopsAt; set => _stopsAt = (int)value; }
 
     /// <summary>How many whole cycles in a row people have been hungry.</summary>
     public int HungryCycles { get => _hungryCycles; set => _hungryCycles = value; }
@@ -134,14 +150,13 @@ internal sealed class SideMood
         _wishAmount = 0;
         _wishTicks = 0;
         _isPromised = false;
-        _lowSamples = 0;
+        ForgetDue();
     }
 
     public void Walk(IStateWalker walker)
     {
         walker.Walk(ref _step);
         walker.Walk(ref _samples);
-        walker.Walk(ref _lowSamples);
         walker.Walk(ref _hungrySamples);
         walker.Walk(ref _hungryCycles);
         walker.Walk(ref _lost);
@@ -171,6 +186,12 @@ internal sealed class SideMood
             walker.Walk(ref _lackCycles[i]);
         }
 
+        for (int i = 0; i < _dueSamples.Length; i++)
+        {
+            walker.Walk(ref _dueSamples[i]);
+        }
+
+        walker.Walk(ref _stopsAt);
         walker.Walk(ref _hasSeized);
         (Causes, Near) = walker.IsReading ? (null, null) : (Causes, Near);
     }

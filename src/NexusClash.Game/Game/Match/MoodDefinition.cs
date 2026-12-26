@@ -11,6 +11,9 @@ public sealed partial class MoodDefinition : Resource
     /// <summary>The four steps, the worst first.</summary>
     [Export] public MoodStepDefinition[] Steps { get; set; } = [];
 
+    /// <summary>How fast newcomers arrive at a Side with fewer Workers than a match begins with when its step brings nobody.</summary>
+    [Export] public float FewWorkersArrivalSpeed { get; set; } = 1f;
+
     /// <summary>Which needs of its Tier a Side has to go on meeting: each it doesn't costs a step. The numbers of <see cref="TierNeedKind"/>.</summary>
     [Export] public int[] Expects { get; set; } = [];
 
@@ -52,6 +55,7 @@ public sealed partial class MoodDefinition : Resource
     public MoodRecord ToRecord() => new()
     {
         Steps = [.. Array.ConvertAll(Steps, step => step.ToRecord())],
+        FewWorkersArrivalSpeed = FewWorkersArrivalSpeed,
         Expects = [.. Array.ConvertAll(Expects, kind => (TierNeedKind)kind)],
         LossesPerStep = LossesPerStep,
         HungryPercent = HungryPercent,
