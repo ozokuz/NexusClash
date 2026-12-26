@@ -45,6 +45,9 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     /// <summary>What an HQ was brought for its next Tier; null while its Side pays no Bill.</summary>
     public GoodsStore? Bill { get; set; }
 
+    /// <summary>Where it lacks something that haulers bring; null when nothing is ever brought to it but to keep.</summary>
+    public GoodsStore? Taker => Bill ?? Site ?? InTray;
+
     /// <summary>True while an HQ is closed for its next Tier: nothing is brought to it, fetched from it or paid out of it.</summary>
     public bool IsShut { get => _isShut; set => _isShut = value; }
 

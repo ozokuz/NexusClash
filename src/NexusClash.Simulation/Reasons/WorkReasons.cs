@@ -179,13 +179,13 @@ internal static class WorkReasons
             && search.Stores.At(turret.Id)?.InTray is GoodsStore tray && tray.Held(search.Stores.IndexOf(good)) == 0 ? good : null;
 
     /// <summary>Names one of the <paramref name="missing"/> Goods: the first that nobody brings, else the first.</summary>
-    private static Answer? Lacking(ReasonSearch search, BuildingState building, GoodAmounts missing)
+    internal static Answer? Lacking(ReasonSearch search, BuildingState building, GoodAmounts missing, ReasonKind kind = ReasonKind.LacksGood)
     {
         GoodAmount? worst = null;
         BuildingStores? at = search.Stores.At(building.Id);
         foreach (GoodAmount amount in missing)
         {
-            if (amount.Amount > 0 && (at?.Site ?? at?.InTray)?.Coming(search.Stores.IndexOf(amount.Good)) is null or 0)
+            if (amount.Amount > 0 && at?.Taker?.Coming(search.Stores.IndexOf(amount.Good)) is null or 0)
             {
                 worst = amount;
                 break;
@@ -196,7 +196,7 @@ internal static class WorkReasons
 
         return worst is GoodAmount lacks
             ? new Answer(
-                new ReasonStep(ReasonKind.LacksGood, building.Id) { Good = lacks.Good, Amount = lacks.Amount },
+                new ReasonStep(kind, building.Id) { Good = lacks.Good, Amount = lacks.Amount },
                 new Question(QuestionKind.Lacks, building.Id, lacks.Good))
             : null;
     }

@@ -57,6 +57,23 @@ public sealed class StandstillTests
         Assert.True(TestMatches.RunUntil(match, () => Why(match, mill) == null, 40f));
     }
 
+    /// <summary>What the Bill lacks lies in the HQ itself, and somebody still has to bring it over.</summary>
+    [Fact]
+    public void AnHqWithABillSaysWhatThatLacksAndWhy()
+    {
+        Match match = TestColonies.Begin(haulers: 0, tier: TestColonies.Outpost);
+        EntityId hq = TestColonies.HqOf(match);
+        TestMatches.SetGoods(match, SideId.Cyan, TestTiers.SettlementGoods);
+        Assert.Null(Why(match, hq));
+
+        TestTiers.Start(match);
+
+        AssertChain(Why(match, hq)!, (ReasonKind.BillLacks, hq), (ReasonKind.LiesAt, hq), (ReasonKind.NoHaulersWanted, hq));
+        GiveHelp(match, Why(match, hq)!);
+        TestTiers.RunUntilClosed(match);
+        Assert.Null(Why(match, hq));
+    }
+
     /// <summary>The Workers of the colony are all far away, so its Depot wants haulers and gets none.</summary>
     [Fact]
     public void AFullTrayWithoutAHaulerOffersToSendAnIdleWorker()

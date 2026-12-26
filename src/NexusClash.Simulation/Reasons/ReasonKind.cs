@@ -158,4 +158,7 @@ public enum ReasonKind : ushort
 
     /// <summary>It works without the Good its player wants it to use, as none is there.</summary>
     NoTools = 82,
+
+    /// <summary>The Bill on the HQ still lacks <see cref="ReasonStep.Amount"/> of the Good.</summary>
+    BillLacks = 90,
 }

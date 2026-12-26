@@ -41,7 +41,7 @@ internal static class SupplyReasons
     }
 
     private static Answer? OnItsWay(ReasonSearch search, Question question) =>
-        search.Stores.At(question.At) is { } at && (at.Site ?? at.InTray)?.Coming(search.Stores.IndexOf(question.Good!.Value)) is int coming and > 0
+        search.Stores.At(question.At) is { } at && at.Taker?.Coming(search.Stores.IndexOf(question.Good!.Value)) is int coming and > 0
             ? new Answer(new ReasonStep(ReasonKind.OnItsWay, question.At) { Good = question.Good, Amount = coming }, Weight: StandstillWeight.Passing)
             : null;
 
@@ -60,7 +60,7 @@ internal static class SupplyReasons
         (int Rank, float Order) lowest = (int.MaxValue, 0f);
         foreach (BuildingStores each in stores.Buildings)
         {
-            if (each.Side != taker.Side || each == taker || (each.Depot ?? each.OutTray ?? each.Heap) is not GoodsStore store || store.Fetchable(good) <= 0)
+            if (each.Side != taker.Side || (each == taker && taker.Bill == null) || (each.Depot ?? each.OutTray ?? each.Heap) is not GoodsStore store || store.Fetchable(good) <= 0)
             {
                 continue;
             }

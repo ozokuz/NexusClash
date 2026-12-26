@@ -128,7 +128,7 @@ public sealed partial class LocalStores
                 continue;
             }
 
-            if ((at.Bill ?? at.Site ?? at.InTray) is GoodsStore taker)
+            if (at.Taker is GoodsStore taker)
             {
                 JobRank rank = at.Building == firstCall ? JobRank.FirstCall : JobRank.EmptyTray;
                 for (int good = 0; good < _goods.Length; good++)
