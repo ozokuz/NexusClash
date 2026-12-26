@@ -253,7 +253,7 @@ public sealed partial class Match
             return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(fleet, cart, load.Good);
         }
 
-        return line == null ? (IsAbroad(cart) ? NearestDepotWhere(cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
+        return line == null ? (IsAbroad(cart) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
     }
 
     /// <summary>
@@ -268,17 +268,33 @@ public sealed partial class Match
             return known.To;
         }
 
+        EntityId nearest = QuickestDepotFor(fleet, cart, at => stores.RoomAt(at.Building, good) > 0, out bool hasRoom);
+        cart.Activity = hasRoom ? CartActivity.NoRoad : CartActivity.WaitsForRoom;
+        if (!nearest.IsNone)
+        {
+            stores.Reserve(cart.Id, good, EntityId.None, nearest, cart.Amount);
+        }
+
+        return nearest;
+    }
+
+    /// <summary>
+    /// The HQ or Depot of its Side, among those <paramref name="isFit"/> says yes to, to which the road leads <paramref name="cart"/> the quickest; none when it leads to none of
+    /// them. Then it looks again only after a while. <paramref name="hasAny"/> says whether there is one at all.
+    /// </summary>
+    private EntityId QuickestDepotFor(CartFleet fleet, CartState cart, System.Func<BuildingStores, bool> isFit, out bool hasAny)
+    {
         List<int> doors = [];
         Dictionary<int, EntityId> depotAt = [];
-        bool hasRoom = false;
-        foreach (BuildingStores at in stores.Buildings)
+        hasAny = false;
+        foreach (BuildingStores at in fleet.Stores.Buildings)
         {
-            if (at.Side != cart.Side || at.Depot == null || !IsOpenForGoods(at.Building) || stores.RoomAt(at.Building, good) <= 0)
+            if (at.Side != cart.Side || at.Depot == null || !IsOpenForGoods(at.Building) || !isFit(at))
             {
                 continue;
             }
 
-            hasRoom = true;
+            hasAny = true;
             foreach (int door in fleet.Roads.DoorsOf(_buildingsById[at.Building].NavFootprint))
             {
                 if (depotAt.TryAdd(door, at.Building))
@@ -288,7 +304,6 @@ public sealed partial class Match
             }
         }
 
-        cart.Activity = hasRoom ? CartActivity.NoRoad : CartActivity.WaitsForRoom;
         if (doors.Count == 0)
         {
             return EntityId.None;
@@ -301,9 +316,7 @@ public sealed partial class Match
             return EntityId.None;
         }
 
-        EntityId nearest = depotAt[_way[^1]];
-        stores.Reserve(cart.Id, good, EntityId.None, nearest, cart.Amount);
-        return nearest;
+        return depotAt[_way[^1]];
     }
 
     /// <summary>Finds the way to where <paramref name="cart"/> goes; the traffic lets it onto the road as soon as there is room.</summary>

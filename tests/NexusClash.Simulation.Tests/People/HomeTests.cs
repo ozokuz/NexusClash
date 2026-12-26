@@ -60,6 +60,26 @@ public sealed class HomeTests
         Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.UpgradeHome(SideId.Cyan, house, UpgradeKind.UpperFloor)));
     }
 
+    /// <summary>What lies at a home far from every Depot stays there: Goods never cross the Map by themselves.</summary>
+    [Fact]
+    public void WhatWasBroughtToAHomeNoDepotServesLiesThereOnceItIsCalledOff()
+    {
+        (Match match, _) = Begin([new(TestColonies.Stone, 40)]);
+        Vector3 farAway = new(20f, 0f, 9f);
+        EntityId house = match.AddBuilding(SideId.Cyan, _house, farAway);
+        TestTiers.Give(match, MatchOrder.UpgradeHome(SideId.Cyan, house, UpgradeKind.Stove));
+        match.StageGoods(house, StoreRole.Bill, [new(TestColonies.Stone, 3)]);
+        int before = TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot)[TestColonies.Stone];
+
+        Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.CancelHomeUpgrade(SideId.Cyan, house)));
+
+        GroundPile crate = Assert.Single(match.Piles);
+        Assert.Equal((TestColonies.Stone, 3), (crate.Good, crate.Amount));
+        Assert.True(Vector3.Distance(farAway, crate.Position) < 3f);
+        Assert.Equal(before, TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot)[TestColonies.Stone]);
+        Assert.Null(match.FindGoodsError());
+    }
+
     [Fact]
     public void AStoveKeepsFourPeopleSafeAtHomeInAStorm()
     {

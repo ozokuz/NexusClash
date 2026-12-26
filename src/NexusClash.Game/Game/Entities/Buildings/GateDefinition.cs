@@ -13,5 +13,8 @@ public sealed partial class GateDefinition : Resource
     /// <summary>How long a Cart waits before the shut beam until it is up, in seconds.</summary>
     [Export] public float CartSeconds { get; set; }
 
-    public GateRecord ToRecord() => new() { PassWidth = PassWidth, CartSeconds = CartSeconds };
+    /// <summary>How far around the way through no enemy may be for the beam to come down, in metres.</summary>
+    [Export] public float ClearRoom { get; set; }
+
+    public GateRecord ToRecord() => new() { PassWidth = PassWidth, CartSeconds = CartSeconds, ClearRoom = ClearRoom };
 }

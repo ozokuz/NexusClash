@@ -20,9 +20,6 @@ public sealed partial class Match
     /// <summary>How often the bell looks for places for those it found none for, in ticks.</summary>
     private const int ShelterLookTicks = 15;
 
-    /// <summary>How much longer than the straight line a way inside is taken to be.</summary>
-    private const float DetourFactor = 1.5f;
-
     /// <summary>How many people <paramref name="building"/> keeps safe in a Storm besides its crew; 0 where there is no Weather cycle.</summary>
     internal int ShelterPlacesOf(BuildingState building) =>
         _weather == null || building.Side == SideId.Neutral ? 0
@@ -389,7 +386,7 @@ public sealed partial class Match
             }
 
             float distance = shelters.Count == 0 ? 0f : shelters.Min(building => DistanceToEdge(building, unit.Position));
-            if (SecondsToStorm <= spare + (DetourFactor * distance / Definitions.GetUnit(unit.Definition).Speed))
+            if (SecondsToStorm <= spare + (Mode.Weather!.DetourFactor * distance / Definitions.GetUnit(unit.Definition).Speed))
             {
                 own.Staying.RemoveAt(i);
                 called.Add(unit);

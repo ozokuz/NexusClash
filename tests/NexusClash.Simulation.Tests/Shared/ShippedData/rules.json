@@ -1016,7 +1016,7 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       },
-      "Gate": { "PassWidth": 1.5, "CartSeconds": 3 }
+      "Gate": { "PassWidth": 1.5, "CartSeconds": 3, "ClearRoom": 0.5 }
     },
     {
       "Id": "market_post",
@@ -2712,7 +2712,8 @@
         "StrikesShown": 3,
         "VaneMarkSeconds": 60,
         "VaneMarkRadius": 25,
-        "VaneOpenRadius": 6
+        "VaneOpenRadius": 6,
+        "DetourFactor": 1.5
       },
       "OpeningWorkers": 8,
       "Workshops": {
@@ -2809,7 +2810,8 @@
         "OpenSpeed": 0.5,
         "FightPercent": 40,
         "QuietSeconds": 5,
-        "LookSeconds": 2
+        "LookSeconds": 2,
+        "BedsTried": 3
       },
       "Supply": {
         "Meals": 2,
@@ -3123,7 +3125,11 @@
             "FillSeconds": 8,
             "SpareSeconds": 8,
             "HarmPerMinute": 150,
-            "OpeningPost": "air_post"
+            "TooFarPercent": 90,
+            "SourcesTried": 3,
+            "OpeningPost": "air_post",
+            "PostFromMetres": 3,
+            "PostToMetres": 9
           },
           "Covers": [{ "Id": "air" }],
           "CostSwaps": [{ "Good": "wood", "By": "petrified_wood" }]
@@ -3363,7 +3369,12 @@
     "NeighbourWalkPenalty": 0.01,
     "NeighbourOpenSpots": 5,
     "NeighbourSitesTried": 12,
-    "NeedStaffingMargin": 20
+    "NeedStaffingMargin": 20,
+    "BillCarriers": 2,
+    "EatersPerGatherer": 5,
+    "StormBellSeconds": 60,
+    "StormShelterSeconds": 240,
+    "OfferStockFactor": 2
   },
   "StandardMap": {
     "Shape": "Square",

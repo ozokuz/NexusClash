@@ -14,9 +14,6 @@ namespace NexusClash.Simulation.Bot;
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
-    /// <summary>One gatherer of wild food for so many who eat.</summary>
-    private const int EatersPerGatherer = 5;
-
     /// <summary>Takes as many of the idle Workers as the HQ wants haulers off the list of those that get another job: nothing is built or made without them.</summary>
     private void LeaveHaulersFree(BotWorld w)
     {
@@ -64,7 +61,7 @@ internal sealed partial class BotEconomyDirector
             if (w.FindBestOperationalStationWithDeposits(good) is BuildingState station)
             {
                 int gatherers = _gatheringWorkersBuffer.FindAll(unit => unit.Gathering!.Station == station.Id).Count;
-                if (gatherers * EatersPerGatherer < w.Match.FoodOf(w.Side)!.Value.Eaters && NearestFreeGatherer(w, station, good) is UnitState worker)
+                if (gatherers * w.Tuning.EatersPerGatherer < w.Match.FoodOf(w.Side)!.Value.Eaters && NearestFreeGatherer(w, station, good) is UnitState worker)
                 {
                     w.ForUnit(MatchOrderKind.AssignWorker, worker.Id, station.Id);
                 }

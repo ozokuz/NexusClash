@@ -11,10 +11,6 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Buildings that make air out of a Good (<see cref="AirSupplyRecord"/>): what they use, and the first one of each Side.</summary>
 public sealed partial class Match
 {
-    /// <summary>How far from the Deposits it is for the first Air Post stands at least and at most, in metres.</summary>
-    private const int NearestOpeningPost = 3;
-    private const int FurthestOpeningPost = 9;
-
     private bool HasAirToGive(BuildingState building) => building.AirTicks > 0
         || (Definitions.GetBuilding(building.Definition).AirSupply is AirSupplyRecord supply && _stores?.At(building.Id)?.InTray is GoodsStore tray && tray.Usable(_stores.IndexOf(supply.Good)) > 0);
 
@@ -92,7 +88,7 @@ public sealed partial class Match
         {
             Vector3 home = hq.Position - deposit.Position;
             double towards = SimMath.Atan2(home.Z, home.X);
-            for (int ring = NearestOpeningPost; ring <= FurthestOpeningPost; ring++)
+            for (int ring = Environment.Air!.PostFromMetres; ring <= Environment.Air.PostToMetres; ring++)
             {
                 for (int step = 0; step < 16; step++)
                 {

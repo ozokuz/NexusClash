@@ -197,7 +197,18 @@ public sealed partial class Match
             ReleasePuller(fleet, cart);
         }
 
-        if (at.IsNone || !TryPlanWalkToMeal(unit, at, out Vector3 point, out Vector3[]? path))
+        Vector3 point;
+        Vector3[]? path;
+        if (table != null)
+        {
+            // The nearest may be where it finds no way to.
+            at = NearestBuilding(unit, building => _stores!.At(building.Id) is BuildingStores other && FeedsPeople(other) && _stores.HasMeal(other), withWay: true, out point, out path)?.Id ?? EntityId.None;
+            if (at.IsNone)
+            {
+                return false;
+            }
+        }
+        else if (at.IsNone || !TryPlanWalkToMeal(unit, at, out point, out path))
         {
             return false;
         }

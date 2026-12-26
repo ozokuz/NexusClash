@@ -116,20 +116,8 @@ public sealed partial class Match
         }
     }
 
-    private BuildingState? NearestOwn(UnitState unit, System.Func<BuildingState, bool> counts)
-    {
-        BuildingState? nearest = null;
-        foreach (BuildingState building in _buildings)
-        {
-            if (building.Side == unit.Side && building.IsAlive && !building.IsUnderConstruction && counts(building)
-                && (nearest == null || DistanceToEdge(building, unit.Position) < DistanceToEdge(nearest, unit.Position)))
-            {
-                nearest = building;
-            }
-        }
-
-        return nearest;
-    }
+    private BuildingState? NearestOwn(UnitState unit, System.Func<BuildingState, bool> counts) =>
+        NearestBuilding(unit, building => building.IsAlive && !building.IsUnderConstruction && counts(building), withWay: false, out _, out _);
 
     /// <summary>True for one that walked out, inside a building or not.</summary>
     internal bool HasWalkedOut(EntityId id) => (_unitsById.TryGetValue(id, out UnitState? unit) ? unit : _unitsInside.Find(inside => inside.Id == id)) is { Protest: not null };

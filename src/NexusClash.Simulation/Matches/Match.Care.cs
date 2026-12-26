@@ -120,7 +120,7 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> could do with care: it gets it where it is, or sets off once it is due; true when it did that. Nobody sets off while the bell or a Storm is on.</summary>
     private bool LookForCare(UnitState unit, NeedRecord need, bool mayLeave)
     {
-        BuildingState? nearest = null;
+        bool HasPlace(BuildingState building) => building.IsOperational && HasCareFor(building, need) && CountComingForCare(building) < CareLeftAt(building, need);
         foreach (BuildingState building in _buildings)
         {
             if (building.Side != unit.Side || !building.IsOperational || !HasCareFor(building, need))
@@ -133,11 +133,9 @@ public sealed partial class Match
                 UseCareOn(unit, building, need);
                 return false;
             }
-
-            nearest = CountComingForCare(building) < CareLeftAt(building, need) && (nearest == null || DistanceToEdge(building, unit.Position) < DistanceToEdge(nearest, unit.Position)) ? building : nearest;
         }
 
-        if (nearest == null || !mayLeave || unit.TicksOfCare > 0 || IsBellOn(unit.Side) || IsStormOn)
+        if (!mayLeave || unit.TicksOfCare > 0 || IsBellOn(unit.Side) || IsStormOn || NearestBuilding(unit, HasPlace, withWay: false, out _, out _) is not BuildingState nearest)
         {
             return false;
         }
@@ -157,14 +155,14 @@ public sealed partial class Match
             ReleasePuller(fleet, cart);
         }
 
-        if (!TryPlanWalkTo(unit, nearest, out System.Numerics.Vector3 point, out System.Numerics.Vector3[]? path))
+        if (NearestBuilding(unit, HasPlace, withWay: true, out System.Numerics.Vector3 point, out System.Numerics.Vector3[]? path) is not BuildingState keeper)
         {
             return false;
         }
 
         bool hasWork = unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id);
         PutWorkDown(unit);
-        unit.Meal = new MealTrip(nearest.Id) { IsForCare = true, Back = hasWork ? null : unit.Position };
+        unit.Meal = new MealTrip(keeper.Id) { IsForCare = true, Back = hasWork ? null : unit.Position };
         WalkPlanned(unit, point, path);
         return true;
     }

@@ -49,7 +49,7 @@ public sealed partial class Match
             }
         }
 
-        _stores.SetDue(at, counter, [.. due]);
+        Spill(_stores.SetDue(at, counter, [.. due]), at.Position);
     }
 
     private void TickDeals(OfferBook book)

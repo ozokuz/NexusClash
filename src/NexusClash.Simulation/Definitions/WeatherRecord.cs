@@ -26,6 +26,9 @@ public sealed record WeatherRecord
 
     /// <summary>How far from the edge of a Weather Vane that doesn't stand on High ground nothing tall may grow, in metres.</summary>
     public float VaneOpenRadius { get; init; }
+
+    /// <summary>How much longer than the straight line a way inside is taken to be, when somebody goes on until the last moment.</summary>
+    public float DetourFactor { get; init; } = 1f;
 }
 
 /// <summary>What the Storms of a world are like: how strong the first is, how much each later one adds, and which Hazards they bring.</summary>

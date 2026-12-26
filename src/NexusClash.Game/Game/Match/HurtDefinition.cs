@@ -28,6 +28,9 @@ public sealed partial class HurtDefinition : Resource
     /// <summary>How often one without a bed looks for one, in seconds.</summary>
     [Export] public float LookSeconds { get; set; }
 
+    /// <summary>How many beds it then tries to find a way to, the best first.</summary>
+    [Export] public int BedsTried { get; set; } = 1;
+
     public HurtRecord ToRecord() => new()
     {
         Causes = [.. System.Array.ConvertAll(Causes, cause => (HurtCause)cause)],
@@ -37,5 +40,6 @@ public sealed partial class HurtDefinition : Resource
         FightPercent = FightPercent,
         QuietSeconds = QuietSeconds,
         LookSeconds = LookSeconds,
+        BedsTried = BedsTried,
     };
 }

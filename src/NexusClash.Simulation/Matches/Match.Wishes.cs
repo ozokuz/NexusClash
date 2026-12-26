@@ -121,11 +121,11 @@ public sealed partial class Match
         GoodAmounts due = BillOf(side);
         if (!due.IsEmpty)
         {
-            _stores.SetBill(state.Hq, due);
+            Spill(_stores.SetBill(state.Hq, due), at.Position);
         }
         else if (at.Bill != null)
         {
-            _stores.DropBill(state.Hq);
+            Spill(_stores.DropBill(state.Hq), at.Position);
         }
     }
 

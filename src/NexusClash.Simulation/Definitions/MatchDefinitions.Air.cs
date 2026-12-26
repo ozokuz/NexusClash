@@ -11,8 +11,9 @@ public sealed partial class MatchDefinitions
         foreach (EnvironmentModeRecord mode in environment.Modes)
         {
             // The opening building may be missing: definitions narrowed to a mode without air have dropped it.
-            if (mode.Air is AirRecord air && (air is not { TankSeconds: > 0, FillSeconds: > 0, SpareSeconds: >= 0, HarmPerMinute: > 0 } || !environment.Covers.Concat(mode.Covers).Any(kind => kind.Id == air.Kind)
-                || (air.OpeningPost is DefinitionId post && Buildings.Any(building => building.Id == post && building.AirSupply == null))))
+            if (mode.Air is AirRecord air && (air is not { TankSeconds: > 0, FillSeconds: > 0, SpareSeconds: >= 0, HarmPerMinute: > 0, TooFarPercent: > 0, SourcesTried: > 0 } || !environment.Covers.Concat(mode.Covers).Any(kind => kind.Id == air.Kind)
+                || (air.OpeningPost is DefinitionId post && Buildings.Any(building => building.Id == post && building.AirSupply == null))
+                || air.PostFromMetres > air.PostToMetres))
             {
                 throw new ArgumentException($"The air of Environment \"{environment.Id}\" in \"{mode.Mode}\" is no kind of cover there, or has a number or an opening building that makes no sense.");
             }

@@ -12,9 +12,6 @@ namespace NexusClash.Simulation.Bot;
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
-    /// <summary>It keeps at least as much of a Good as it gives away over a whole deal, times this.</summary>
-    private const int KeptPerGiven = 1;
-
     public static void TickOffers(BotWorld w)
     {
         if (w.Match.Dealings is not { Cards.Count: > 0 } book)
@@ -50,6 +47,6 @@ internal sealed partial class BotEconomyDirector
 
         long worth = OfferTerms.GoodOf(card.Terms.Gives) is GoodAmount gets ? (long)w.Match.ValueTo(w.Side, gets.Good) * gets.Amount : 0;
         return worth * 1000 >= (long)w.Match.ValueTo(w.Side, gives.Good) * gives.Amount * w.Match.Mode.Offers!.BotGainPerMille
-            && w.Stockpile[gives.Good] >= gives.Amount * card.Terms.Times * (1 + KeptPerGiven);
+            && w.Stockpile[gives.Good] >= gives.Amount * card.Terms.Times * w.Tuning.OfferStockFactor;
     }
 }

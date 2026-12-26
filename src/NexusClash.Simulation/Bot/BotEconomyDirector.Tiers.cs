@@ -12,8 +12,6 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Grows the HQ in a Match mode with Tiers, simply: the Bot starts an upgrade once it has everything on the Bill, and sends a few Workers to bring it.</summary>
 internal sealed partial class BotEconomyDirector
 {
-    private const int BillCarriers = 2;
-
     /// <summary>Puts the next Bill on the HQ when the Side can pay it now, each line with what it has most of to spare.</summary>
     private static void StartUpgradeWhenPayable(BotWorld w)
     {
@@ -54,7 +52,7 @@ internal sealed partial class BotEconomyDirector
         int carriers = w.Units.Count(unit => unit.IsAlive && IsPayingBill(w, unit));
         foreach (UnitState worker in (UnitState[])[.. _idleWorkersBuffer, .. _gatheringWorkersBuffer])
         {
-            if (carriers >= BillCarriers)
+            if (carriers >= w.Tuning.BillCarriers)
             {
                 return;
             }

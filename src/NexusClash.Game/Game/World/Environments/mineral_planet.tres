@@ -171,6 +171,10 @@ Kind = "air"
 TankSeconds = 120
 FillSeconds = 8
 SpareSeconds = 8
+TooFarPercent = 90
+SourcesTried = 3
+PostFromMetres = 3
+PostToMetres = 9
 HarmPerMinute = 150
 OpeningPost = "air_post"
 

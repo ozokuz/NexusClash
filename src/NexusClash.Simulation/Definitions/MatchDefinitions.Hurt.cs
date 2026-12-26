@@ -8,7 +8,7 @@ public sealed partial class MatchDefinitions
 {
     private static void ValidateHurt(MatchModeRecord mode)
     {
-        if (mode.Hurt is not (null or { WalkSpeed: > 0f and <= 1f, RestSeconds: > 0, OpenSpeed: > 0f, FightPercent: >= 0 and < 100, QuietSeconds: >= 0f, LookSeconds: > 0f })
+        if (mode.Hurt is not (null or { WalkSpeed: > 0f and <= 1f, RestSeconds: > 0, OpenSpeed: > 0f, FightPercent: >= 0 and < 100, QuietSeconds: >= 0f, LookSeconds: > 0f, BedsTried: > 0 })
             || mode.Hurt?.Causes.Any(cause => cause == HurtCause.None || !Enum.IsDefined(cause)) == true)
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" hurts people so that they never get well, or by nothing.");
@@ -41,7 +41,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"building \"{building.Id}\" keeps watch without seeing anything.");
         }
 
-        if (building.Gate is { } gate && (gate is not { PassWidth: > 0f, CartSeconds: >= 0f } || gate.PassWidth >= building.WidthCells || building.WidthCells % 2 == 0 || building.WidthCells <= building.DepthCells))
+        if (building.Gate is { } gate && (gate is not { PassWidth: > 0f, CartSeconds: >= 0f, ClearRoom: >= 0f } || gate.PassWidth >= building.WidthCells || building.WidthCells % 2 == 0 || building.WidthCells <= building.DepthCells))
         {
             throw new ArgumentException($"building \"{building.Id}\" has a gate that leaves nothing standing beside it, or no road through its middle.");
         }

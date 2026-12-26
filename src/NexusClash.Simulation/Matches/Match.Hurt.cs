@@ -17,9 +17,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How many beds one that looks for one tries to find a way to.</summary>
-    private const int BedsTried = 3;
-
     private readonly List<UnitState> _hurt = [];
     private readonly List<(float Seconds, BuildingState Building)> _beds = [];
 
@@ -276,7 +273,7 @@ public sealed partial class Match
         }
 
         _beds.Sort(static (a, b) => a.Seconds != b.Seconds ? a.Seconds.CompareTo(b.Seconds) : a.Building.Id.CompareTo(b.Building.Id));
-        for (int i = 0; i < _beds.Count && i < BedsTried; i++)
+        for (int i = 0; i < _beds.Count && i < rules.BedsTried; i++)
         {
             if (TryPlanWalkTo(unit, _beds[i].Building, out Vector3 point, out Vector3[]? path))
             {

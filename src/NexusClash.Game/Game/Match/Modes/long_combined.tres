@@ -145,6 +145,7 @@ OpenSpeed = 0.5
 FightPercent = 40
 QuietSeconds = 5.0
 LookSeconds = 2.0
+BedsTried = 3
 
 [sub_resource type="Resource" id="batteries"]
 script = ExtResource("batteries")
@@ -497,6 +498,7 @@ StrikesShown = 3
 VaneMarkSeconds = 60
 VaneMarkRadius = 25.0
 VaneOpenRadius = 6.0
+DetourFactor = 1.5
 
 [resource]
 script = ExtResource("1")
