@@ -11,6 +11,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Hints;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -27,6 +28,7 @@ internal static class WeatherStaging
     public const string BellShot = "hud_long_weather_bell";
     public const string StormShot = "hud_long_weather_storm";
     public const string ShelterShot = "hud_long_weather_shelter";
+    public const string HintShot = "hud_long_weather_hint";
 
     private const int MapSeed = 4242;
     private const int StrongStorm = 7;
@@ -66,6 +68,15 @@ internal static class WeatherStaging
         for (int i = 0; i < 9; i++)
         {
             MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), At(4f + (i * 1.3f), 14f));
+        }
+
+        if (shotId == HintShot && GameSettings.From(match) is GameSettings settings)
+        {
+            settings.ForgetHints();
+            foreach (string other in FirstMatchHints.All.Where(hint => hint != FirstMatchHints.Omen))
+            {
+                settings.SetHintSeen(other);
+            }
         }
 
         // A Storm that is on has been through its Omen, with the bell on.

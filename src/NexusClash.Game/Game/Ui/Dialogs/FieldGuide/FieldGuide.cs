@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Ui.Dialogs.Controls;
@@ -25,7 +26,10 @@ public sealed partial class FieldGuide : CanvasLayer
 
     public new event System.Action<bool>? VisibilityChanged;
 
-    /// <summary>One page; its picture is loaded when it is shown. Numbers of the match rules, and of the first Faction where most have the same, go into its body as <see cref="DataText"/> says.</summary>
+    /// <summary>
+    /// One page; its picture is loaded when it is shown. Numbers of the match rules, and of the first Faction where most have the same, go into its body as <see cref="DataText"/> says,
+    /// and those of a mode, a world, a Faction or a building after its name in <see cref="NumbersOf"/>.
+    /// </summary>
     private sealed record Page(string Title, string Body, string Image = "", Texture2D? Picture = null);
 
     /// <summary>The pages about giving Orders, before those of the Factions.</summary>
@@ -92,7 +96,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Long Combined: the colony grows",
             "4. Then build what makes Metal, and send Workers in if it needs a crew. It burns Wood too, so keep somebody at the trees. On the Mineral Planet a furnace may start out set to Gas: click the card with a fuel you have.\n\n"
             + "5. Next come a Sawmill, a Stone Station, food for the living and a Toolmaker. Stone and Planks pay for your first Depot, and Tools for a Cart Yard.\n\n"
-            + "6. When a Deposit is used up, or you need Clay, Coal or Crystal from further away, build a Depot there and a road to it. Never leave the HQ without idle Workers: add haulers in its panel when Goods lie around, up to six.\n\n"
+            + "6. When a Deposit is used up, or you need Clay, Coal or Crystal from further away, build a Depot there and a road to it. Never leave the HQ without idle Workers: add haulers in its panel when Goods lie around, up to {Colony.Stores.MaxHaulers}.\n\n"
             + "The HQ takes only so much of each Good, so a Station that says full is no trouble. Send its Workers where something is missing.",
             "LongStandstill"),
         new("Long Combined: why has it stopped?",
@@ -110,25 +114,57 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Long Combined: Depots, Carts and Lines",
             "Haulers don’t leave their circle. Further out, build a Depot and join it to the HQ with a road. Where circles overlap, a building belongs to the nearest Depot.\n\n"
             + "Drag a Line from one Depot to the other, or start it with Draw a line from here. Choose its Good, how many Carts drive, and what they bring back. Without that they come back empty.\n\n"
-            + "Each Cart takes twenty Goods and one idle Worker to pull it. You start with one Cart, and a Cart Yard makes more and mends broken ones.\n\n"
+            + "Each Cart takes {Colony.Carts.Capacity} Goods and one idle Worker to pull it. You start with one Cart, and a Cart Yard makes more and mends broken ones.\n\n"
             + "With the Keep slider a Depot holds back some of a Good from its Lines, for the buildings around it.",
             "LongRoads"),
         new("Long Combined: power and batteries",
             "Machines of the Clankers stand still without power. A living crew works without, but with power half of it is enough.\n\n"
-            + "Generators make power while they burn fuel. Pylons carry it: each reaches the next and feeds what stands close. The Clanker HQ makes enough for four machines beside it. A Generator that went out needs two Workers at its wheel, so right-click it with them. When power runs short, Rest goes dark first, then Work, and Vital last. You choose the circuit of each building.\n\n"
-            + "Robots have batteries for about eight minutes of work. At a fifth they go to a Charging Station or the HQ by themselves. A flat Robot stands where it stopped until another gives it charge: right-click it. Build stations where they work and fight.",
+            + "Generators make power while they burn fuel. Pylons carry it: each reaches the next and feeds what stands close. The Clanker HQ makes enough for four machines beside it. A Generator that went out needs {Colony.Power.WheelWorkers} Workers at its wheel, so right-click it with them. When power runs short, Rest goes dark first, then Work, and Vital last. You choose the circuit of each building.\n\n"
+            + "Robots have batteries for about eight minutes of work. At {Colony.Batteries.LowPerMille:permille} they go to a Charging Station or the HQ by themselves. A flat Robot stands where it stopped until another gives it charge: right-click it. Build stations where they work and fight.",
             "LongPower"),
         new("Long Combined: food and raids",
-            "Fighters of the living Factions carry a Pack with two meals and eat one every five minutes. A hungry one attacks slowly and doesn’t recover. They fill it at the HQ or a Depot. For a long fight build a Front Depot near it, and send shots and food there with a Line.\n\n"
+            "Fighters of the living Factions carry a Pack with {Colony.Supply.Meals} meals and eat one every {Colony.Supply.MealSeconds:minutes} minutes. A hungry one attacks slowly and doesn’t recover. They fill it at the HQ or a Depot. For a long fight build a Front Depot near it, and send shots and food there with a Line.\n\n"
             + "Buildings mend only with Goods: Planks, Bricks or Metal.\n\n"
             + "Any fighter can steal. Alt-right-click an enemy building or Cart: each takes an armful and carries it home slowly. A notice tells you who is robbed; click it to go there. A thief who dies drops its load as a crate.\n\n"
-            + "Crates also lie where a building or Cart was destroyed. Haulers fetch those near them, and anybody can by right-click. After two minutes they are gone.",
+            + "Crates also lie where a building or Cart was destroyed. Haulers fetch those near them, and anybody can by right-click. After {Colony.Stores.CrateSeconds:minutes} minutes they are gone.",
             "LongRaid"),
         new("Long Combined: waste and faster work",
             "Many factories leave waste such as Slag or Sawdust. Haulers bring it to the Depot, and when that takes no more, the factory stops. Mark a Waste heap nearby (free, on the Logistics page), or build something that uses it: a Generator can burn Sawdust. A heap of Sawdust burns what stands around it, so keep it apart.\n\n"
             + "Three things make a factory faster. A Long shift costs nothing now, but its crew must rest as long afterwards. Tools are used up slowly. Make Bigger costs the building once more and closes it for a while. Make Cleaner leaves no waste instead; you can’t have both.\n\n"
             + "Make Planks, Bricks and Metal first, then Tools and Glass, then Steel and Engines. You win by destroying every enemy HQ.",
             "Production"),
+        new("Long Combined: Tiers",
+            "An HQ grows from an Outpost to a Settlement, a Town and a Capital. For the Clankers these are Version 1.0 to 4.0. Each lets you have more Units, up to {Colony.Tiers.Steps.3.UnitCap} at the last, and more to build. A card on the build bar names the Tier that opens it.\n\n"
+            + "Select the HQ to read what the next Tier costs and needs, and start it there. Haulers bring this Bill before anything else. For a Settlement it is {Colony.Tiers.Steps.1.Bill.0.Choices.planks} Planks or {Colony.Tiers.Steps.1.Bill.0.Choices.metal} Metal, {Colony.Tiers.Steps.1.Bill.1.Choices.stone} Stone and {Colony.Tiers.Steps.1.Bill.2.Choices.tools} Tools. It also takes one Storm in which nobody was left outside.\n\n"
+            + "Then the HQ closes for {Colony.Tiers.UpgradeSeconds} seconds. It feeds, heals and shelters nobody, and every rival hears it. Don’t start this shortly before a Storm.\n\n"
+            + "Your people expect more at each Tier. Everyone sees the tower of a Town or a Capital, even through the Fog of war. If you lose the main HQ, a second one takes over one Tier lower.",
+            "LongTiers"),
+        new("Long Combined: people and their mood",
+            "The living need beds and a meal every {Colony.People.MealSeconds:minutes} minutes. New people come while a bed is free. They eat at the HQ, a Depot or a Granary close by; the top strip says for how long there is food. The hungry work at {Colony.People.HungrySpeed:share} of their speed.\n\n"
+            + "From Town on they also expect comforts. Put Bread, Clothes or Brandy on the shelf of a Commons near their Houses. What they had for {Colony.People.Mood.HabitCycles} Storms in a row becomes a habit, and they miss it when it runs out.\n\n"
+            + "Click their mood in the top strip to read what moves it. Some show it: a star when Proud, a rain cloud when Grumbling. Proud people arrive {Colony.People.Mood.Steps.3.ArrivalSpeed} times as fast. While they grumble, nobody new comes.\n\n"
+            + "In a Walkout {Colony.People.Mood.Steps.0.WalkoutPercent}% stand at your HQ and ask for one thing. Click Bring it, or they leave after {Colony.People.Mood.WishSeconds:minutes} minutes.",
+            "LongPeople"),
+        new("Long Combined: Robots and what they need",
+            "Robots don’t eat, but need three things. The top strip says how they are: Tuned, Fair, Worn or Seized. Click it to read what is missing.\n\n"
+            + "Charge: enough pads with power for all of them, at the HQ and at Charging Stations.\n"
+            + "A dry place: rain harms them more than people, and stops them for {WithAir.Storm.Hazards.0.ShortSeconds} seconds now and then. A Charging Station keeps {charging_station.Shelter.Places} dry, a Shelter {shelter.Shelter.Places}.\n"
+            + "Maintenance: from Version 2.0 on, each uses a Maintenance Kit every {Robots.Needs.2.Seconds:minutes} minutes. The Munitions Factory makes them, and haulers bring them to the Charging Stations.\n\n"
+            + "Tuned Robots work {Robots.Mood.Steps.3.WorkSpeed:%} faster. Worn ones squeak and work at {Robots.Mood.Steps.1.WorkSpeed:share} of their speed. If they stay Seized until after a Storm, {Robots.Mood.Steps.0.SeizePercent}% stop where they stand, also on a road, until things are better.",
+            "LongRobots"),
+        new("Long Combined: the weather",
+            "After {Colony.Weather.CalmSeconds:minutes} minutes of Calm comes an Omen of {Colony.Weather.OmenSeconds} seconds, then a Storm of {Colony.Weather.StormSeconds:minutes} minutes. The first Storm has {WithAir.Storm.FirstPercent}% of its force, and each later one {WithAir.Storm.StepPercent}% more, up to {WithAir.Storm.MostPercent}%.\n\n"
+            + "Ring the bell in the Omen: everyone outside goes to the nearest free place, and afterwards back to work. The HQ has {Colony.Weather.HqPlaces} places and a Shelter {shelter.Shelter.Places}. A crew is safe where it works. Those left outside are hurt and have to rest; an Infirmary makes that faster.\n\n"
+            + "In the Forest World, rain harms whoever is out and turns Dirt roads to mud, but not Paved ones. Lightning Rods take the lightning. The Omen marks the lee on the ground, behind high ground, halls and groups of trees: no Storm gets there.\n\n"
+            + "A Weather Vane with a Worker in it tells you {weather_vane.ForecastSeconds} seconds before the others.",
+            "LongWeather"),
+        new("Long Combined: a world without air",
+            "On the Mineral Planet the living carry air for {Air.Air.TankSeconds:minutes} minutes, and breathe again at an HQ, a Depot or a home. They turn back in time, unless you click Go on in their panel. Without air they soon die. Robots don’t need any.\n\n"
+            + "To work further out, build an Air Post. It uses one Ice for every {air_post.AirSupply.Seconds} seconds that somebody breathes there.\n\n"
+            + "Most Storms are Flares. They burn everyone who is not in the shade of high ground, and the weakest point of any power network that runs. Switch it off in time.\n\n"
+            + "The others are Dust. Only a Watchtower with its lamp lit sees far, and everybody sees it. "
+            + "There is no Wood: Petrified Wood takes its place.",
+            "LongAir"),
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
@@ -246,11 +282,27 @@ public sealed partial class FieldGuide : CanvasLayer
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
+    /// <summary>What a page may name: the mode with a colony ("Colony"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building by its id.</summary>
+    private static List<(string Name, GodotObject Source)> NumbersOf()
+    {
+        List<(string Name, GodotObject? Source)> named =
+        [
+            ("Colony", MatchConfig.AvailableModes.FirstOrDefault(mode => mode.Tiers != null)),
+            ("Robots", MatchConfig.AvailableFactions.FirstOrDefault(faction => faction.Mood != null)),
+            ("WithAir", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Storm != null && !world.Modes.Any(mode => mode.Air != null))),
+            ("Air", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Air != null)),
+            .. BuildingCatalog.Default.All.Select(building => (building.Id, (GodotObject?)building)),
+        ];
+        return [.. named.Where(entry => entry.Source != null).Select(entry => (entry.Name, entry.Source!))];
+    }
+
     private void AddPages(Page[] pages)
     {
+        List<(string Name, GodotObject Source)> numbers = NumbersOf();
         foreach (Page page in pages)
         {
-            string body = DataText.Fill(page.Body, MatchConfig.LoadDefaultRules());
+            string body = numbers.Aggregate(page.Body, (text, entry) => DataText.FillNamed(text, entry.Name, entry.Source));
+            body = DataText.Fill(body, MatchConfig.LoadDefaultRules());
             _pages.Add(page with { Body = DataText.Fill(body, MatchConfig.AvailableFactions[0]) });
         }
     }
