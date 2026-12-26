@@ -155,6 +155,8 @@ public sealed partial class Match
         }
 
         building.PassTo(side);
+        ForgetBuildingIndex(); // It hangs in the network of its new Side now.
+        OpenPower(building);
         Fog.NoteNewOwner(building, before);
         foreach (UnitState unit in people)
         {
@@ -163,8 +165,9 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Order <paramref name="unit"/> carries out is about building <paramref name="building"/>.</summary>
-    private static bool WorksFor(UnitState unit, EntityId building) =>
+    private bool WorksFor(UnitState unit, EntityId building) =>
         unit.Crewing == building
+        || WheelOf(unit.Id) == building
         || unit.Retraining?.Building == building
         || unit.Builder?.ConstructionSite == building
         || (unit.Gathering is { } job && (job.Station == building || job.StationAfterUnload == building));

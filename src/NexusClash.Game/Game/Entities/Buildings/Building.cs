@@ -48,6 +48,15 @@ public sealed partial class Building : SideEntity
     [Export] private Node3D[] _levelVisuals = [];
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
+
+    /// <summary>The lamp of its own model that shows its power; none for a building that gets a post with one.</summary>
+    [Export] private MeshInstance3D? _powerLamp;
+
+    /// <summary>Where wires reach its own model.</summary>
+    [Export] private Node3D? _wirePoint;
+
+    /// <summary>The top of its chimney, which smokes while its fire burns.</summary>
+    [Export] private Node3D? _smokePoint;
     [Export] private AutomaticFactory? _automaticFactory;
     [Export] private ProductionBuilding? _productionBuilding;
     [Export] private TurretBehavior? _turretBehavior;

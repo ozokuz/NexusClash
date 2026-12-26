@@ -6,9 +6,11 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(2, 2, 2)
 
-[node name="Accumulator" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+[node name="Accumulator" node_paths=PackedStringArray("_sideMaterialSlots", "_powerLamp", "_wirePoint") instance=ExtResource("1")]
 _footprintSize = Vector2(2, 2)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_powerLamp = NodePath("OperationalVisuals/Model/Lamp")
+_wirePoint = NodePath("OperationalVisuals/WirePoint")
 
 [node name="HitBody" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
