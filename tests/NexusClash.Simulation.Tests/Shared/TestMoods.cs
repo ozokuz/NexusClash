@@ -31,7 +31,7 @@ internal static class TestMoods
         }
 
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(Rations, 400)]);
-        return (match, match.AddBuilding(SideId.Cyan, Commons, new Vector3(-20f, 0f, 12f)));
+        return (match, match.AddBuilding(SideId.Cyan, Commons, new Vector3(-20f, 0f, 9f)));
     }
 
     public static OrderRejection SetRow(Match match, EntityId commons, DefinitionId good, bool isOn = true) =>

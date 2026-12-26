@@ -155,6 +155,7 @@ public sealed partial class Match
         EndProduction(building);
         building.CancelDeconstruct();
         building.StopCrank();
+        building.Commons = null; // The new owner's people like other things.
         if (UsesClaim(building))
         {
             LandOf(before)?.AddClaims(-1);

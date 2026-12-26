@@ -91,4 +91,18 @@ public class WalkoutTests
         GoodAmount wish = match.WishOf(SideId.Cyan)!.Value;
         Assert.True(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, wish.Good) >= wish.Amount);
     }
+
+    [Fact]
+    public void ABotGrantsAWishItCanPayBeforeItsPeopleLeave()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(ShippedElarans.Id, TestFactions.Clankers).AtTier(SideId.Cyan, LongTiers.Capital)
+            .WithGoods(SideId.Cyan, [new(TestMoods.Rations, 200), new(TestColonies.Planks, 60), new(TestColonies.Stone, 40), new(TestMoods.Bread, 40)]).WithBot(SideId.Cyan).Build();
+        TestMoods.StepOf(stage.Match);
+        TestMoods.RunCycle(stage.Match);
+        Assert.NotEmpty(TestMoods.WhoWalkedOut(stage.Match));
+
+        Assert.True(stage.RunUntil(() => TestMoods.WhoWalkedOut(stage.Match).Length == 0, stage.Match.FactionOf(SideId.Cyan).Mood!.WishSeconds - 30f));
+        Assert.Null(stage.Match.FindGoodsError());
+    }
 }

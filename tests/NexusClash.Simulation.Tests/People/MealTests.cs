@@ -6,6 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -23,7 +24,7 @@ public class MealTests
     /// <summary>A colony where a meal lasts one minute, with exactly <paramref name="goods"/> in its HQ.</summary>
     private static Match Begin(GoodAmounts goods, DefinitionId? faction = null, params string[] changes)
     {
-        Match match = TestColonies.Begin(faction, changes: [$"modes.long_combined.People.MealSeconds={MealSeconds}", "modes.long_combined.People.HungryAfterSeconds=20", .. changes]);
+        Match match = TestColonies.Begin(faction, tier: LongTiers.Settlement, changes: [$"modes.long_combined.People.MealSeconds={MealSeconds}", "modes.long_combined.People.HungryAfterSeconds=20", .. changes]);
         TestMatches.SetGoods(match, SideId.Cyan, goods);
         return match;
     }

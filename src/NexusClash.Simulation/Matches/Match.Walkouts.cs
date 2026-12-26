@@ -109,6 +109,8 @@ public sealed partial class Match
     /// <summary>True for one that walked out, inside a building or not.</summary>
     internal bool HasWalkedOut(EntityId id) => (_unitsById.TryGetValue(id, out UnitState? unit) ? unit : _unitsInside.Find(inside => inside.Id == id)) is { Protest: not null };
 
+    internal int CountWalkedOut(SideId side) => _units.Concat(_unitsInside).Count(unit => unit.Side == side && unit.IsAlive && unit.Protest != null);
+
     /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out.</summary>
     private MatchOrder? ForThoseAtWork(MatchOrder order)
     {

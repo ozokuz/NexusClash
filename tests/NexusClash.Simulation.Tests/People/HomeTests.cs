@@ -102,7 +102,7 @@ public class HomeTests
     [Fact]
     public void HaulersFillAGranaryWithFoodAloneAndItFeedsWhoeverIsNear()
     {
-        Match match = TestColonies.Begin(haulers: 2, changes: "modes.long_combined.People.MealSeconds=60");
+        Match match = TestColonies.Begin(haulers: 2, tier: LongTiers.Settlement, changes: "modes.long_combined.People.MealSeconds=60");
         TestMatches.SetGoods(match, SideId.Cyan, _goods);
         EntityId granary = match.AddBuilding(SideId.Cyan, _granary, new Vector3(-20f, 0f, 9f));
 
