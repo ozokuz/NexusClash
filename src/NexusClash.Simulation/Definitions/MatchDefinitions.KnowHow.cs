@@ -26,6 +26,20 @@ public sealed partial class MatchDefinitions
                     }
                 }
             }
+
+            if (building.KnowHow?.Catcher is CatcherRecord catcher)
+            {
+                if (catcher.Good is DefinitionId good)
+                {
+                    RequireGood(good, owner);
+                }
+
+                if (catcher is not { Room: > 0, EmptySeconds: > 0, PerStrike: >= 0, PerSurgeMinute: >= 0, PerRainMinute: >= 0, DrawsFrom: >= 0f } || catcher.PerStrike + catcher.PerSurgeMinute + catcher.PerRainMinute == 0
+                    || (catcher.Good == null && building.Power is not { Stores: > 0 }))
+                {
+                    throw new ArgumentException($"{owner} catches nothing, or has no store for what it catches.");
+                }
+            }
         }
     }
 }

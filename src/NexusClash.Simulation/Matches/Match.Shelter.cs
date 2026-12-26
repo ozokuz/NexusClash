@@ -462,6 +462,7 @@ public sealed partial class Match
     /// </summary>
     private OrderOutcome ApplyToThoseInside(SideId side, MatchOrder order, OrderTag tag)
     {
+        order = order is { Kind: MatchOrderKind.EmptyCatcher, Units.Count: 0 } ? WithNearestHand(side, order) : order;
         if (order.Units.Count == 0 || order.Kind == MatchOrderKind.ReleaseCrew || (Mode.Hurt == null && WeatherOf(side) == null))
         {
             return ValidateAndApply(side, order, tag);

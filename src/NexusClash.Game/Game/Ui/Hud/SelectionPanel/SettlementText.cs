@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using NexusClash.Cards.Effects;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -26,6 +28,12 @@ public static class SettlementText
         {
             lines.Add(now.DiggingSeconds > 0 ? $"People dig a cellar, {KnowHowText.Clock(now.DiggingSeconds)} left"
                 : now.IsHatchShut ? "The hatch is shut: nobody gets out before the Storm is over" : $"A cellar with room for {now.CellarPlaces}");
+        }
+
+        if (now.CaughtPercent is int full && match.Definitions?.GetBuilding(building.Definition).KnowHow?.Catcher is CatcherRecord catcher)
+        {
+            string what = catcher.Good is DefinitionId good ? $"{now.Caught} {match.Config.Goods.GetDisplayName(good)}" : $"{now.Caught} power";
+            lines.Add(full == 0 ? "Empty: it fills in a Storm" : full >= 100 ? $"Full: {what} to take out before the Storm ends" : $"{what} caught, {full}% full");
         }
 
         return string.Join("\n", lines);

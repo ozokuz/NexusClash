@@ -365,6 +365,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>People dig a cellar under building Target.</summary>
     DigCellar = 416,
+
+    /// <summary>Units go to catcher Target and empty it by hand; without any the nearest Worker with nothing to do goes (<see cref="Definitions.CatcherRecord"/>).</summary>
+    EmptyCatcher = 417,
 }
 
 /// <summary>

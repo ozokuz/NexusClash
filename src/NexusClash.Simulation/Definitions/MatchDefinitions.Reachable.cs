@@ -307,6 +307,7 @@ public sealed partial class MatchDefinitions
             BuildingRecord building = all.GetBuilding(id);
             AddGoods(Goods, building.Cost);
             AddGood(Goods, building.StationGood);
+            AddGood(Goods, building.KnowHow?.Catcher?.Good);
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);

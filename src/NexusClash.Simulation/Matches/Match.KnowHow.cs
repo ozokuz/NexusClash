@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -24,6 +25,7 @@ public sealed partial class Match
         }
 
         WalkCustoms(walker);
+        SideWeather.WalkIds(walker, _sentOut);
 
         foreach (RushState rush in _rushes)
         {

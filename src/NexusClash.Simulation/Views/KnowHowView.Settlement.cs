@@ -15,6 +15,12 @@ public sealed partial record KnowHowView
     /// <summary>True while the hatch is shut for a Storm: nobody gets out, even of a building that falls.</summary>
     public bool IsHatchShut { get; init; }
 
+    /// <summary>How full a catcher is that somebody has to empty, in percent; null for any other building.</summary>
+    public int? CaughtPercent { get; init; }
+
+    /// <summary>What is in it: pieces of its Good, or power for one second.</summary>
+    public int Caught { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
     public bool HasSign => Rations != null;
 }

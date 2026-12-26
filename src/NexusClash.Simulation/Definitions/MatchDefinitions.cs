@@ -144,6 +144,7 @@ public sealed partial class MatchDefinitions
     private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building, bool isCombatOff)
     {
         AddGood(used, building.StationGood);
+        AddGood(used, building.KnowHow?.Catcher?.Good);
         AddGood(used, building.DeliveryGood);
         AddGood(used, building.RearmGood);
         AddGood(used, building.WeaponGood);

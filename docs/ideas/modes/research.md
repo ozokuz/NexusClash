@@ -467,9 +467,9 @@ Free power from the sky, delivered all at once and to the wrong address.
 - **Tier:** II
 - **Needs:** Storm Cellars
 - **Instead of:** Lee Walls
-- **Does:** adds poles, basins and nets that catch what the Storm brings: power from lightning, Water from rain, Crystal dust from the Mineral Planet's winds. A full catcher must be emptied by hand *during* the Storm.
+- **Does:** adds poles and basins that catch what the Storm brings: power from Lightning or from the Mineral Planet's Flares, and Water from rain. A full catcher holds no more and must be emptied by hand *during* the Storm: what is left in it when the Storm ends is lost. Whoever is sent out for it loses health like anybody in the open, but doesn't get Hurt by the Storm on that way. Each Storm is stronger than the one before, and so brings more. Nets for Crystal dust wait until a world has such winds.
 - **Breakthrough:** have a building of yours hit by the Storm and still standing when it ends.
-- **The choice:** you will want bad weather, and you will send people out in it. Each catcher also draws the Storm toward itself, so place it well away from the Houses. A colony that hides can't use this.
+- **The choice:** you will want bad weather, and you will send people out in it. A pole also draws Lightning toward itself, and a full one still does, but then it hits what stands beside it. So place it well away from the Houses. A colony that hides can't use this.
 
 ### Lee Walls
 
@@ -480,9 +480,9 @@ The wind comes from the west. So we put a wall in the west. It took a committee.
 - **Tier:** II
 - **Needs:** Storm Cellars
 - **Instead of:** Storm Catchers
-- **Does:** adds tall slanted walls. The Omen now shows which side the Storm comes from, and the strip behind a wall is calm. Work, hauling and markets go on there as if nothing were happening.
+- **Does:** adds tall slanted walls. The strip behind a wall, sixteen metres deep, is calm. Work, hauling and markets go on there as if nothing were happening. Everybody sees in the Omen which way the wind will blow, with or without walls. On the Mineral Planet the strip is the shade from the Flares, and always on the same side.
 - **Breakthrough:** lose a building to a Storm.
-- **The choice:** the walls are long, use much Stone, and cover one side only. The Storm sometimes turns, and the Omen tells you just in time to regret it. They are in the way of your own roads. Against a Flood they work as a dam. Against a Quake they are only tall.
+- **The choice:** the walls are long, use much Stone, and cover one side only. Each Storm has a wind of its own, and the Omen tells you just in time to regret it. They are in the way of your own roads. Against a Flood they work as a dam. Against a Quake they are only tall.
 
 ### Stretcher Teams
 

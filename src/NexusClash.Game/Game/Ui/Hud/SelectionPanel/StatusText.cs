@@ -43,6 +43,7 @@ public static class StatusText
             UnitActivityKind.PullingCart => "Pulling a Cart",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
+            UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",

@@ -3,9 +3,11 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Buildings.StormCatchers;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
@@ -59,6 +61,32 @@ public sealed class SettlementHudTests
         MatchStaging.SetWeather(_match, WeatherPhase.Storm, 60f);
         _match.RunTicks(1);
         AssertThat(hq.Cellar.IsShut).IsTrue();
+    }
+
+    [TestCase]
+    public void ABasinShowsThatItIsFullAndItsButtonSendsSomebodyToEmptyIt()
+    {
+        Begin("storm_catchers");
+        Building basin = Add("storm_basin");
+        CatcherVisuals visuals = basin.GetNode<CatcherVisuals>("CatcherVisuals");
+        AssertThat(Select(basin).Actions.Count).IsEqual(0);
+        AssertThat(visuals.IsFull).IsFalse();
+
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 0f);
+        _match.RunTicks(80 * TickRate.TicksPerSecond);
+        AssertThat(visuals.IsFull).IsTrue();
+        AssertThat(Select(basin).StatusText).Contains("Water");
+        Select(basin).ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(_match.LastView!.Units.Any(unit => unit.Detail?.Activity.Kind == UnitActivityKind.EmptyingCatcher)).IsTrue();
+    }
+
+    private Building Add(string building)
+    {
+        NexusClash.Simulation.Matches.EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId(building), OpenGround.Near(_match, _match.PlayerHq!.GlobalPosition + new Vector3(9f, 0f, 0f), 2f));
+        _match.RunTicks(1);
+        AssertThat(_match.TryGetBuilding(id, out Building? added)).IsTrue();
+        return added!;
     }
 
     private void Begin(params string[] technologies)

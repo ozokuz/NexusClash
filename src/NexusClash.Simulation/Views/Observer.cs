@@ -488,7 +488,7 @@ public static partial class Observer
 
         if (match.WheelOf(unit.Id) is { IsNone: false } generator)
         {
-            return new UnitActivity(UnitActivityKind.StartingGenerator, Subject(generator));
+            return new UnitActivity(match.IsCatcher(generator) ? UnitActivityKind.EmptyingCatcher : UnitActivityKind.StartingGenerator, Subject(generator));
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)

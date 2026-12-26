@@ -22,6 +22,9 @@ public sealed class KnowHowState
     private int _takenBy;
     private int _cellarPlaces;
     private int _ticksDigging;
+    private int _caught;
+    private int _caughtRest;
+    private int _ticksEmptied;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -77,6 +80,15 @@ public sealed class KnowHowState
 
     internal void BeginCellar(int places, int ticks) => (_cellarPlaces, _ticksDigging) = (places, ticks);
 
+    /// <summary>What a catcher holds until somebody empties it (<see cref="Definitions.CatcherRecord.Room"/>).</summary>
+    internal int Caught { get => _caught; set => _caught = value; }
+
+    /// <summary>What has come of the next piece, in parts of a full Storm's minute.</summary>
+    internal int CaughtRest { get => _caughtRest; set => _caughtRest = value; }
+
+    /// <summary>For how long somebody has been emptying it, in ticks.</summary>
+    internal int TicksEmptied { get => _ticksEmptied; set => _ticksEmptied = value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -105,5 +117,8 @@ public sealed class KnowHowState
         walker.Walk(ref _takenBy);
         walker.Walk(ref _cellarPlaces);
         walker.Walk(ref _ticksDigging);
+        walker.Walk(ref _caught);
+        walker.Walk(ref _caughtRest);
+        walker.Walk(ref _ticksEmptied);
     }
 }

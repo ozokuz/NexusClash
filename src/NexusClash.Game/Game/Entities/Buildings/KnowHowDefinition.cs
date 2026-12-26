@@ -13,8 +13,12 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>How long a pit stands without any.</summary>
     [Export] public int FallsInAfterSeconds { get; set; }
 
+    /// <summary>What a catcher keeps of a Storm; null for any other building.</summary>
+    [Export] public CatcherDefinition? Catcher { get; set; }
+
     public KnowHowRecord ToRecord() => new()
     {
         Pit = PitProps.Length > 0 ? new PitRecord(new DefinitionId(PitProps), FallsInAfterSeconds) : null,
+        Catcher = Catcher?.ToRecord(),
     };
 }

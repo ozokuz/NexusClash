@@ -775,4 +775,7 @@ public enum OrderRejection : ushort
 
     /// <summary>There is a cellar under it already, or people dig one.</summary>
     HasCellar = 721,
+
+    /// <summary>Nothing has been caught there that anybody could take out.</summary>
+    NothingCaught = 722,
 }

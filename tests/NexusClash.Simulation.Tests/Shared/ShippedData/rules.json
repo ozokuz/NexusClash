@@ -1151,6 +1151,41 @@
       "DepotRoom": 400,
       "Sharing": { "Reach": 12 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+    },
+    {
+      "Id": "storm_pole",
+      "Buildable": true,
+      "Cost": { "metal": 8, "planks": 4 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 160,
+      "SightRange": 4,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 9000 },
+      "Exposure": { "Height": 5.5, "IsMetal": true, "IsGrounded": true },
+      "KnowHow": { "Catcher": { "Room": 3000, "PerStrike": 1500, "PerSurgeMinute": 3000, "DrawsFrom": 24, "EmptySeconds": 5 } }
+    },
+    {
+      "Id": "storm_basin",
+      "Buildable": true,
+      "Cost": { "stone": 6, "planks": 4 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 4,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "KnowHow": { "Catcher": { "Good": "water", "Room": 20, "PerRainMinute": 40, "EmptySeconds": 5 } }
+    },
+    {
+      "Id": "lee_wall",
+      "Buildable": true,
+      "Cost": { "stone": 24 },
+      "ConstructionSeconds": 16,
+      "MaxHp": 350,
+      "SightRange": 3,
+      "WidthCells": 4,
+      "DepthCells": 1,
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 16 }, { "Kind": "shade", "Share": 100, "Reach": 16 }]
     }
   ],
   "Recipes": [
@@ -3121,6 +3156,50 @@
               }
             ],
             "Effects": [{ "$type": "DigCellars", "Places": 4, "Cost": { "stone": 12 }, "Seconds": 30 }]
+          },
+          {
+            "Id": "storm_catchers",
+            "Branch": "Survival",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["storm_cellars"],
+            "ForkPartner": "lee_walls",
+            "Breakthrough": [
+              {
+                "Kind": "HaveBuildingHitByStorm",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "StormSurvived",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["storm_pole", "storm_basin"] }]
+          },
+          {
+            "Id": "lee_walls",
+            "Branch": "Survival",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["storm_cellars"],
+            "ForkPartner": "storm_catchers",
+            "Breakthrough": [
+              {
+                "Kind": "LoseBuildingToStorm",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["lee_wall"] }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3320,7 +3399,10 @@
         "common_store",
         "boiler_house",
         "great_wheel",
-        "deep_pit"
+        "deep_pit",
+        "storm_pole",
+        "storm_basin",
+        "lee_wall"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

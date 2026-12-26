@@ -52,13 +52,14 @@ public static class OrderRejectionText
             OrderRejection.MatchEnded => "Match has ended",
             OrderRejection.SideDefeated => "You have been Defeated",
             OrderRejection.NotOwned => NotOwned(kind),
+            OrderRejection.NoUnits when kind == MatchOrderKind.EmptyCatcher => "No Worker is free to empty it",
             OrderRejection.NoUnits when kind == MatchOrderKind.SetStake => CannotBuild,
             OrderRejection.NoUnits => "No valid Units selected",
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
-                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
+                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher
                     or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
@@ -288,6 +289,7 @@ public static class OrderRejectionText
             OrderRejection.NeedsNoLamp => "It has no lamp to light",
             OrderRejection.NothingSurges => "No Storm harms power networks in this world",
             OrderRejection.IsNoGate => "That is no gate",
+            OrderRejection.NothingCaught => "There is nothing in it to take out",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             OrderRejection.OfferIsGone => "That offer is over",
             OrderRejection.TakesNoOffers => "It takes no offers from you",
@@ -342,7 +344,7 @@ public static class OrderRejectionText
             or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine
             or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate or MatchOrderKind.Study or MatchOrderKind.StopStudy or MatchOrderKind.ShareCrew
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
-            or MatchOrderKind.Rush or MatchOrderKind.DigCellar => "Cannot control an enemy building",
+            or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

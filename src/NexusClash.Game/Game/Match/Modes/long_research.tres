@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/rush_order.tres" id="rush_order"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/ration_cards.tres" id="ration_cards"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/storm_cellars.tres" id="storm_cellars"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/storm_catchers.tres" id="storm_catchers"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/lee_walls.tres" id="lee_walls"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 
 [sub_resource type="Resource" id="hearsay_1"]
@@ -23,7 +25,7 @@ Sides = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("ration_cards"), ExtResource("storm_cellars")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("ration_cards"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

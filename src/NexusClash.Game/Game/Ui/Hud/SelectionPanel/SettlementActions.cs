@@ -21,6 +21,7 @@ public static class SettlementActions
         {
             AddRations(actions, building, match);
             AddCellar(actions, building, match);
+            AddCatcher(actions, building);
         }
 
         return actions;
@@ -35,6 +36,14 @@ public static class SettlementActions
 
         string text = $"Costs {Goods(rule.Cost, match)} from close by. {rule.Places} more people can hide there in a Storm, and the crew has its meals brought from below. Nobody gets out before the Storm is over, even if the building falls.";
         actions.Add(new BarAction("Dig a cellar", text, MatchOrder.DigCellar(building.Side, building.Id)));
+    }
+
+    private static void AddCatcher(List<BarAction> actions, BuildingView building)
+    {
+        if (building.KnowHow?.CaughtPercent is > 0)
+        {
+            actions.Add(new BarAction("Empty it", "Sends the nearest Worker with nothing to do, out of a shelter too. You can also right-click it with Workers selected.", MatchOrder.EmptyCatcher(building.Side, building.Id)));
+        }
     }
 
     /// <summary>"12 Stone and 4 Planks".</summary>

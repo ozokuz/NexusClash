@@ -328,6 +328,7 @@ public sealed partial class Match
             TickDrive(building);
             TickPost(building);
             TickCellar(building);
+            TickCatcher(building);
         }
     }
 

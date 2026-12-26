@@ -466,7 +466,7 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
-            if (!altHeld && !shiftHeld && TryRightClickColdGenerator(hitBuilding))
+            if (!altHeld && !shiftHeld && TryRightClickHandWork(hitBuilding))
             {
                 return;
             }

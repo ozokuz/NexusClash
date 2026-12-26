@@ -477,6 +477,9 @@ public sealed record MatchOrder(
     /// <summary>People of <paramref name="side"/> dig a cellar under <paramref name="building"/>.</summary>
     public static MatchOrder DigCellar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.DigCellar, side, building);
 
+    /// <summary>Sends the nearest Worker with nothing to do to empty a catcher.</summary>
+    public static MatchOrder EmptyCatcher(SideId side, EntityId catcher) => ForBuilding(MatchOrderKind.EmptyCatcher, side, catcher);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>
