@@ -75,7 +75,7 @@ internal sealed class SiteSearch
         List<(float Way, DepositState Deposit)> free = [];
         foreach (DepositState deposit in world.Match.Deposits)
         {
-            if (!station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherable(deposit)
+            if (!station.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherableBy(home.Side, deposit)
                 || home.Buildings.Exists(other => home.RecordOf(other).StationGood == station.StationGood && BotWorld.HorizontalSqrDistance(other.Position, deposit.Position) <= range * range))
             {
                 continue;

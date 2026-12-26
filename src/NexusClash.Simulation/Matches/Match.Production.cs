@@ -117,11 +117,11 @@ public sealed partial class Match
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
-            queue.SetBlock(ProductionBlock.Resting, default);
+            queue.SetBlock(IsClosedByCard(building) ? ProductionBlock.Stopped : ProductionBlock.Resting, default);
             return;
         }
 
-        if (queue.Block == ProductionBlock.Resting)
+        if (queue.Block is ProductionBlock.Resting or ProductionBlock.Stopped)
         {
             queue.SetBlock(ProductionBlock.None, default);
         }
@@ -247,8 +247,9 @@ public sealed partial class Match
     }
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
-    private static ProductionBlock StandstillOf(BuildingState building) =>
-        building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
+    private ProductionBlock StandstillOf(BuildingState building) =>
+        IsClosedByCard(building) ? ProductionBlock.Stopped
+        : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {

@@ -59,6 +59,10 @@ public sealed partial class MatchDefinitions
             ValidateLand(mode);
             ValidateNeighbourhood(mode);
             ValidateDeals(mode);
+            ValidateSchemes(mode);
+            ValidatePatents(mode);
+            ValidateShockRules(mode);
+            RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
         }
     }

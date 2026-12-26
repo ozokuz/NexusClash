@@ -125,6 +125,18 @@ public static class MatchSettingsDescriptions
         "Traders",
         "Every few minutes a Trader lands somewhere on the Map and pays more than the Market, or sells for less, to the Workers who get there first.");
 
+    public static TooltipContent Schemes => Tooltip(
+        "Schemes",
+        "The Back Market sells Schemes, which trouble a rival or help you. Most of those against a rival leave a Tell. Whoever finds it learns who sent the Scheme and gets paid by them.");
+
+    public static TooltipContent Patents => Tooltip(
+        "Patents",
+        "A few times in a match the Auction House sells a Patent, which changes one rule for its owner, or a spare Claim. Without it neither is sold.");
+
+    public static TooltipContent Shocks => Tooltip(
+        "Shocks",
+        "Bad weather and other shocks make some Goods scarce for everybody for a while. A forecast names each before it comes.");
+
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",
         "Hides the Map preview from both players, so you go into the match without having seen the Map. The Map seed stays visible.");

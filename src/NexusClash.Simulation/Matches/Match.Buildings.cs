@@ -85,7 +85,7 @@ public sealed partial class Match
             return room;
         }
 
-        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
+        if (!ChargeForBuilding(side, GoodsContext.At(check.Position), record.Cost))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -94,7 +94,8 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
-        BuildOverStakes(side, site.NavFootprint);
+        NoteBuiltIn(side, site.Id, record.Cost);
+        BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
@@ -268,7 +269,7 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && !IsHeld(building.Id))
         {
             if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {
@@ -292,7 +293,7 @@ public sealed partial class Match
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);
-            TickBigger(building);
+            TickClosed(building);
         }
 
         if (!building.IsDamaged)
@@ -333,6 +334,7 @@ public sealed partial class Match
             }
 
             _buildingsById.Remove(building.Id);
+            _sales?.ForgetBuilt(building.Id);
             if (building.IsDestroyed)
             {
                 LeaveWreckOf(building);
@@ -341,6 +343,7 @@ public sealed partial class Match
         }
 
         ForgetBuildingIndex(isChanged: kept < _buildings.Count);
+        DropFoldsOfLostBuildings();
         _buildings.RemoveRange(kept, _buildings.Count - kept);
         // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together, and Deposits that came back enter it.
         Pathfinder.ApplyChanges();

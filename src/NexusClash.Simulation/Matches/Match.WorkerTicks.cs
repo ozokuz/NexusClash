@@ -55,7 +55,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!TryGetLiveDeposit(job.Deposit, out DepositState? deposit))
+        if (!TryGetLiveDeposit(worker.Side, job.Deposit, out DepositState? deposit))
         {
             RecoverAfterDepositUnavailable(worker);
             return;
@@ -93,7 +93,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!TryGetLiveDeposit(job.Deposit, out DepositState? deposit))
+        if (!TryGetLiveDeposit(worker.Side, job.Deposit, out DepositState? deposit))
         {
             RecoverAfterDepositUnavailable(worker);
             return;
@@ -113,10 +113,11 @@ public sealed partial class Match
         }
 
         // A Station that leaves the Deposit's own Good alone gathers at its usual speed.
-        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f);
-        while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
+        bool wasEmpty = deposit.IsDepleted;
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * CardFactorOf(_buildingsById[job.Station]) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f) * (wasEmpty ? EmptyDepositSpeedOf(worker.Side) : 1f);
+        while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && deposit.IsDepleted == wasEmpty)
         {
-            if (good == deposit.Good && !deposit.HasSomethingReady)
+            if (good == deposit.Good && !wasEmpty && !deposit.HasSomethingReady)
             {
                 // A Steady Deposit sets the pace: the Worker waits for the next one with its own work done.
                 job.GatherUnitTimer = secondsPerUnit;
@@ -124,7 +125,7 @@ public sealed partial class Match
             }
 
             int wanted = SimMath.Min(times, capacity - job.CargoAmount);
-            int extracted = good == deposit.Good ? Extract(deposit, wanted) : wanted;
+            int extracted = good == deposit.Good && !wasEmpty ? Extract(deposit, wanted) : wanted;
 
             // One that gives less than was asked for takes only that share of the work, so a Bigger Station gets all a Steady Deposit gives.
             job.GatherUnitTimer -= extracted < wanted ? secondsPerUnit * extracted / wanted : secondsPerUnit;
@@ -143,7 +144,7 @@ public sealed partial class Match
             return;
         }
 
-        if (deposit.IsDepleted)
+        if (deposit.IsDepleted && !wasEmpty)
         {
             if (job.CargoAmount > 0)
             {

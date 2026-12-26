@@ -40,7 +40,7 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
         RacePlace? place = RacePlaceOf(order.Target);
-        if (rejection == OrderRejection.None && place == null)
+        if (rejection == OrderRejection.None && (place == null || (_trader?.Id == order.Target && TraderKnownTo(issuer) == null)))
         {
             rejection = OrderRejection.InvalidTarget;
         }

@@ -681,6 +681,29 @@
       "IsBrokersOffice": true
     },
     {
+      "Id": "weather_vane",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "wood": 25, "ore": 15 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "ForecastSeconds": 45
+    },
+    {
       "Id": "warehouse",
       "Buildable": true,
       "Cost": { "wood": 50, "ore": 20 },
@@ -1299,6 +1322,7 @@
       "Buildings": [
         "warehouse",
         "brokers_office",
+        "weather_vane",
         "sawmill",
         "smelter",
         "toolmaker",
@@ -1424,7 +1448,195 @@
         },
         "Heroes": { "HomeCredits": 400, "FromSeconds": 180, "SupportCooldownSeconds": 120, "RaceWeight": 2, "AreSeenByAll": true },
         "Partners": { "SendFeePerMille": 100 },
-        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
+        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 },
+        "Schemes": {
+          "Catalogue": [
+            {
+              "Card": { "Id": "strike", "Effects": [{ "$type": "StopWork" }], "NoticeSeconds": 10, "Seconds": 45 },
+              "Credits": 140,
+              "BuyOffCredits": 60
+            },
+            {
+              "Card": { "Id": "watchman", "Target": "OwnBuilding", "Effects": [{ "$type": "GuardBuilding", "SeenWithin": 12 }] },
+              "Credits": 90
+            },
+            {
+              "Card": {
+                "Id": "false_shortage",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 900 }],
+                "Seconds": 45,
+                "AfterSeconds": 15
+              },
+              "Credits": 170,
+              "Tell": "Exchange"
+            },
+            {
+              "Card": {
+                "Id": "phantom_ship",
+                "Target": "Good",
+                "Effects": [
+                  { "$type": "MovePrice", "PerMille": 667, "AfterPerMille": 1200 },
+                  { "$type": "SpreadFalseNews", "Kind": "ShipComing" }
+                ],
+                "Seconds": 60,
+                "AfterSeconds": 15
+              },
+              "Credits": 130,
+              "Tell": "News"
+            },
+            {
+              "Card": {
+                "Id": "planted_rumour",
+                "Target": "RivalSide",
+                "Effects": [{ "$type": "MoveSharePrice", "PerMille": 750 }, { "$type": "SpreadFalseNews", "Kind": "SideInTrouble" }],
+                "Seconds": 45
+              },
+              "Credits": 200,
+              "OpenBooksSeconds": 60,
+              "Tell": "News"
+            },
+            {
+              "Card": { "Id": "leaked_books", "Target": "RivalSide", "Effects": [{ "$type": "ReadBooks" }], "Seconds": 120 },
+              "Credits": 80,
+              "Tell": "Hq"
+            },
+            {
+              "Card": { "Id": "straw_buyer", "Target": "OwnSide", "Effects": [{ "$type": "HideTrades", "Trades": 3, "TellSeconds": 60 }] },
+              "Credits": 100,
+              "Tell": "Exchange"
+            },
+            {
+              "Card": {
+                "Id": "forged_claim",
+                "Target": "RivalPlace",
+                "Effects": [{ "$type": "HoldPlace" }, { "$type": "EndWhenRead", "WorkerSeconds": 10, "HeroSeconds": 5, "Within": 3 }],
+                "Seconds": 60
+              },
+              "Credits": 90
+            },
+            {
+              "Card": {
+                "Id": "toll_gate",
+                "Target": "Ground",
+                "Effects": [
+                  { "$type": "TollFreight", "ExtraPerMille": 1000, "Width": 3 },
+                  { "$type": "EndWhenRead", "WorkerSeconds": 15, "HeroSeconds": 5, "Within": 3 }
+                ],
+                "Seconds": 90
+              },
+              "Credits": 110,
+              "Tell": "Ground"
+            },
+            {
+              "Card": {
+                "Id": "inspector",
+                "Target": "RivalSide",
+                "Effects": [{ "$type": "TakeHeldScheme", "NoneCredits": 80 }],
+                "NoticeSeconds": 20,
+                "Seconds": 5
+              },
+              "Credits": 80,
+              "Tell": "Hq"
+            },
+            {
+              "Card": { "Id": "lost_paperwork", "Target": "AnySide", "Effects": [{ "$type": "CloseShareTrade" }], "Seconds": 40 },
+              "Credits": 180,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "paid_up_policy",
+                "Target": "OwnSide",
+                "Effects": [{ "$type": "InsureClosings", "Credits": 180 }],
+                "Seconds": 300
+              },
+              "Credits": 100,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "lights_on",
+                "Target": "OwnBuilding",
+                "Effects": [{ "$type": "ChangeSpeed", "PerMille": 2000, "AfterPerMille": 0 }],
+                "Seconds": 60,
+                "AfterSeconds": 30
+              },
+              "Credits": 60,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "open_day",
+                "Target": "OwnSide",
+                "Effects": [
+                  { "$type": "MoveSharePrice", "PerMille": 1250 },
+                  { "$type": "ChangeSpeed", "PerMille": 500, "AfterPerMille": 1000 }
+                ],
+                "Seconds": 90
+              },
+              "Credits": 70,
+              "Tell": "None"
+            }
+          ],
+          "Offers": 4,
+          "MostHeld": 2,
+          "RefillSeconds": 45,
+          "RichestPerMille": 1250,
+          "PoorestPerMille": 750,
+          "BuildingRestSeconds": 90,
+          "SameSchemeRestSeconds": 180
+        },
+        "Patents": {
+          "Catalogue": [
+            {
+              "Id": "cold_crucible",
+              "Target": "OwnSide",
+              "Effects": [{ "$type": "WaiveInputs", "Making": "metal", "Goods": ["coal", "gas", "sulphur", "wood"] }]
+            },
+            {
+              "Id": "double_entry",
+              "Target": "OwnSide",
+              "Effects": [
+                { "$type": "LowerSideCost", "Cost": "Interest", "PerMille": 500 },
+                { "$type": "LowerSideCost", "Cost": "DebtInWorth", "PerMille": 500 }
+              ]
+            },
+            { "Id": "deep_drill", "Target": "OwnSide", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 333 }] },
+            { "Id": "pneumatic_post", "Target": "OwnSide", "Effects": [{ "$type": "LowerSideCost", "Cost": "Freight", "PerMille": 0 }] },
+            { "Id": "folding_walls", "Target": "OwnSide", "Effects": [{ "$type": "FoldBuildings", "Seconds": 20 }] },
+            { "Id": "fast_telegraph", "Target": "OwnSide", "Effects": [{ "$type": "HearNewsEarly", "Seconds": 60 }] },
+            { "Id": "good_enough", "Target": "OwnSide", "Effects": [{ "$type": "ReplaceRawGoods", "EverySeconds": 60 }] },
+            { "Id": "delayed_ledger", "Target": "OwnSide", "Effects": [{ "$type": "DelaySales", "Seconds": 30 }] },
+            { "Id": "party_wall", "Target": "OwnSide", "Effects": [{ "$type": "WelcomeRivalNeighbours" }] },
+            { "Id": "makers_mark", "Target": "OwnSide", "Effects": [{ "$type": "BrandGood", "PerMille": 100 }] },
+            { "Id": "golden_clause", "Target": "OwnSide", "Effects": [{ "$type": "RaiseHeldSharePrice", "PerMille": 1500 }] },
+            { "Id": "self_winding_engine", "Target": "OwnSide", "Effects": [{ "$type": "RunWithoutCrew", "Buildings": 3 }] }
+          ],
+          "Lots": [
+            { "AtSeconds": 300, "Kind": "Patent" },
+            { "AtSeconds": 540, "Kind": "Patent" },
+            { "AtSeconds": 540, "Kind": "Claim" },
+            { "AtSeconds": 780, "Kind": "Patent" },
+            { "AtSeconds": 1020, "Kind": "Patent" },
+            { "AtSeconds": 1020, "Kind": "Claim" },
+            { "AtSeconds": 1260, "Kind": "Patent" }
+          ],
+          "OpenSeconds": 20,
+          "BidSeconds": 8,
+          "BidStep": 20,
+          "LosersPerMille": 500,
+          "LicenceSeconds": 60,
+          "MostLicenceCredits": 100
+        },
+        "Shocks": {
+          "Times": { "FirstAtSeconds": 540, "EverySeconds": 240, "NoticeSeconds": 120, "StaySeconds": 90 },
+          "HardPerMille": 450,
+          "ReadCredits": 60,
+          "ClearBeforeBellSeconds": 120,
+          "Cover": { "Id": "cover", "Target": "OwnBuilding", "Effects": [{ "$type": "WorkThroughShocks" }] },
+          "CoverPrices": [{ "Good": "planks", "Amount": 6 }, { "Good": "stone", "Amount": 6 }]
+        }
       },
       "BusinessBot": {
         "DecisionSeconds": 0.5,
@@ -1494,6 +1706,41 @@
         "SmallSharePerMille": 120,
         "RescueLastSeconds": 8,
         "InvestmentReservePerMille": 1500,
+        "LookSeconds": 1,
+        "TellLeastSeconds": 5,
+        "TellMostSeconds": 40,
+        "DoubtLeastSeconds": 8,
+        "DoubtMostSeconds": 25,
+        "AnswerLeastSeconds": 2,
+        "AnswerMostSeconds": 5,
+        "LeaderHarmPerMille": 600,
+        "OthersHarmPerMille": 300,
+        "RivalPacePerMille": 600,
+        "ReadGain": 250,
+        "TollGain": 40,
+        "StrawPerMille": 400,
+        "GuardPerMille": 450,
+        "SchemeMemorySeconds": 180,
+        "SchemeHurrySeconds": 120,
+        "VisitSeconds": 90,
+        "VisitMeters": 8,
+        "CoverGainPerMille": 1300,
+        "ReadForecastTimes": 3,
+        "ShockTradeSeconds": 25,
+        "PatentMinutes": 8,
+        "SaveForLotSeconds": 45,
+        "LicenceCredits": 40,
+        "EarlyNewsCredits": 20,
+        "SharesTaken": 2,
+        "RefusedSchemeSeconds": 15,
+        "LeastPausePerMille": 670,
+        "MostPausePerMille": 1340,
+        "GatePlaces": 6,
+        "GateSeconds": 10,
+        "ErrandWayPerMille": 1500,
+        "NewChoicePerMille": 1500,
+        "SpareClaimPerMille": 500,
+        "ExpectedDebtPerMille": 500,
         "Characters": [
           {
             "Id": "miller",
@@ -1511,7 +1758,14 @@
             "MostRescues": 1,
             "ContractGainPerMille": 250,
             "ContractHopePerMille": 500,
-            "MostRunners": 3
+            "MostRunners": 3,
+            "TellPerMille": 600,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 420,
+            "SchemePauseSeconds": 240,
+            "SchemeNervePerMille": 700,
+            "SchemePursePerMille": 250,
+            "BidPerMille": 900
           },
           {
             "Id": "shark",
@@ -1529,7 +1783,14 @@
             "MostRescues": 1,
             "ContractGainPerMille": 200,
             "ContractHopePerMille": 500,
-            "MostRunners": 3
+            "MostRunners": 3,
+            "TellPerMille": 500,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 300,
+            "SchemePauseSeconds": 180,
+            "SchemeNervePerMille": 1000,
+            "SchemePursePerMille": 300,
+            "BidPerMille": 700
           },
           {
             "Id": "gambler",
@@ -1548,7 +1809,14 @@
             "MostRescues": 2,
             "ContractHopePerMille": 900,
             "SignsLargest": true,
-            "MostRunners": 4
+            "MostRunners": 4,
+            "TellPerMille": 350,
+            "MostSchemes": 1,
+            "SchemesFromSeconds": 240,
+            "SchemePauseSeconds": 150,
+            "SchemeNervePerMille": 1200,
+            "SchemePursePerMille": 500,
+            "BidPerMille": 1400
           },
           {
             "Id": "gossip",
@@ -1569,7 +1837,14 @@
             "ContractHopePerMille": 600,
             "MostRunners": 6,
             "RumourCredits": 250,
-            "RumourSeconds": 75
+            "RumourSeconds": 75,
+            "TellPerMille": 800,
+            "MostSchemes": 2,
+            "SchemesFromSeconds": 150,
+            "SchemePauseSeconds": 90,
+            "SchemeNervePerMille": 1500,
+            "SchemePursePerMille": 500,
+            "BidPerMille": 800
           }
         ]
       }
@@ -1687,7 +1962,70 @@
           "ClusterSpacing": 9
         }
       ],
-      "MaxElevationLevels": 3
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "wet_week",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "wet_week_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["wood"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "wet_week_mild_dear",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["wood"]
+            },
+            {
+              "Card": {
+                "Id": "wet_week_mild_cheap",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 750, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["grain", "berries"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "wet_week_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["wood"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "wet_week_hard_dear",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["wood"]
+            },
+            {
+              "Card": {
+                "Id": "wet_week_hard_cheap",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 500, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["grain", "berries"]
+            }
+          ]
+        }
+      ]
     },
     {
       "Id": "mineral_planet",
@@ -1759,7 +2097,72 @@
           "ClusterSpacing": 9
         }
       ],
-      "MaxElevationLevels": 3
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "flare",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "flare_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ice", "gas"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "flare_mild_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "flare_mild_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "flare_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ice", "gas"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "flare_hard_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "flare_hard_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1450, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ]
+        }
+      ]
     }
   ],
   "Rules": {

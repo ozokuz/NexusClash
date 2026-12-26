@@ -41,10 +41,57 @@ public static class LandPreview
         }
 
         WalkingGround ground = GroundOf(settings, SolidsOf(view, settings).Append(building));
-        return freight.CostOf(ground.WayBetween(
-            building,
-            view.Buildings.Where(each => each.Side == side && each.IsUnderConstruction == false && definitions.GetBuilding(each.Definition).IsStore).Select(FootprintOf)));
+        int[] ways = ground.DistancesFrom(StoresOf(view, definitions, side));
+        Credits full = freight.CostOf(ground.WayFrom(ways, building));
+        Credits usual = new(full.Hundredths * SideCards.CostPerMilleOf(view, definitions.ModeOrDefault(settings.Mode).Economy, side, LoweredCost.Freight) / 1000);
+        Credits toll = default;
+        foreach (CardView card in view.Cards)
+        {
+            if (card.IsWorking && card.Target.Ground is Vector3 gate && EffectOf<TollFreight>(definitions, settings, card) is TollFreight rule && ground.WayPasses(ways, building, gate, rule.Width))
+            {
+                toll = rule.TollOn(usual) is Credits asked && asked > toll ? asked : toll;
+            }
+        }
+
+        return usual + toll;
     }
+
+    /// <summary>
+    /// Of how many buildings the Freight would pass a gate of <paramref name="width"/> at <paramref name="place"/>, those of <paramref name="side"/> and of everybody else apart, as far as the viewer knows the buildings and stores.
+    /// </summary>
+    public static (int Own, int Others) FreightPassing(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, Vector3 place, float width)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        System.ArgumentNullException.ThrowIfNull(settings);
+        WalkingGround ground = GroundOf(settings, SolidsOf(view, settings));
+        int own = 0;
+        int others = 0;
+        foreach (IGrouping<SideId, BuildingView> each in view.Buildings.Where(building => building.Side != SideId.Neutral).GroupBy(building => building.Side))
+        {
+            int[] ways = ground.DistancesFrom(StoresOf(view, definitions, each.Key));
+            int passing = each.Count(building => building.IsUnderConstruction == false && HasFreight(definitions.GetBuilding(building.Definition), definitions) && ground.WayPasses(ways, FootprintOf(building), place, width));
+            own += each.Key == side ? passing : 0;
+            others += each.Key == side ? 0 : passing;
+        }
+
+        return (own, others);
+    }
+
+    /// <summary>True while a card holds up work at <paramref name="stake"/>.</summary>
+    public static bool IsHeld(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, EntityId stake)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        return view.Cards.Any(card => card.IsWorking && card.Target.Stake == stake && EffectOf<HoldPlace>(definitions, settings, card) != null);
+    }
+
+    private static bool HasFreight(BuildingRecord building, MatchDefinitions definitions) => !building.IsStore && (building.StationGood != null || definitions.RecipesOf(building.Id).Any());
+
+    private static T? EffectOf<T>(MatchDefinitions definitions, MatchStartSettings settings, CardView card)
+        where T : CardEffect => definitions.ModeOrDefault(settings.Mode).Economy?.FindCard(card.Card)?.EffectOf<T>();
+
+    private static IEnumerable<NavFootprint> StoresOf(MatchView view, MatchDefinitions definitions, SideId side) =>
+        view.Buildings.Where(each => each.Side == side && each.IsUnderConstruction == false && definitions.GetBuilding(each.Definition).IsStore).Select(FootprintOf);
 
     /// <summary>What Claims, stakes and open ways say about a building on a place that is free otherwise, as the match's own check answers.</summary>
     internal static PlacementRejection Check(
@@ -58,6 +105,11 @@ public static class LandPreview
                 if (stake.Side != side || purpose == PlacementPurpose.Stake)
                 {
                     return PlacementRejection.Staked;
+                }
+
+                if (IsHeld(view, definitions, settings, stake.Id))
+                {
+                    return PlacementRejection.PlaceHeld;
                 }
 
                 own = true;

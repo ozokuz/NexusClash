@@ -47,6 +47,21 @@ public sealed record MatchView(
     /// <summary>The Final Calls, the buyouts so far and the Closing Bell, which everyone knows; null in a Match mode without buyouts.</summary>
     public BuyoutsView? Buyouts { get; init; }
 
+    /// <summary>The stall that sells Schemes, which everyone sees alike; null in a Match mode without one.</summary>
+    public BackMarketView? BackMarket { get; init; }
+
+    /// <summary>The cards the viewer sees at work or about to be, in the order they were played. None says who played it.</summary>
+    public ValueList<CardView> Cards { get; init; } = [];
+
+    /// <summary>The Tells the viewer can look into; a Spectator gets every one, with the sender.</summary>
+    public ValueList<TellView> Tells { get; init; } = [];
+
+    /// <summary>The Auction House, its lots and who owns which Patent; null in a Match mode without one.</summary>
+    public AuctionHouseView? AuctionHouse { get; init; }
+
+    /// <summary>The forecast and the shock that is on; null in a match without shocks.</summary>
+    public ShocksView? Shocks { get; init; }
+
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 
@@ -90,6 +105,9 @@ public sealed record MatchView(
     /// <summary>True while a cast of <paramref name="ability"/> sends what <paramref name="side"/> has out already to another point, whatever the cooldown (<see cref="DamageStorm.MoveSpeed"/>).</summary>
     public bool CanSendOn(SideId side, AbilityRecord ability) =>
         ability is { Effect: DamageStorm { MoveSpeed: > 0f } } && Areas.Any(area => area.Side == side && area.Ability == ability.Id);
+
+    /// <summary>Whoever <paramref name="side"/> belongs to: itself unless somebody bought it.</summary>
+    public SideId OwnerOf(SideId side) => SideOf(side)?.Owner ?? side;
 
     public SideView? SideOf(SideId side)
     {

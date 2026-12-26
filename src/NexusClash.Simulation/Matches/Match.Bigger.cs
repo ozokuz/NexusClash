@@ -35,7 +35,7 @@ public sealed partial class Match
             return OrderRejection.AlreadyBigger;
         }
 
-        if (!building.IsOperational)
+        if (!building.IsOperational || building.Works.IsClosed)
         {
             return OrderRejection.NotOperational;
         }
@@ -53,17 +53,24 @@ public sealed partial class Match
             return payment;
         }
 
-        Goods.TryCharge(building.Side, at, cost);
-        building.StopCrank();
-        building.AutomaticFactory?.Close();
-        building.Works.Enlarge(rule.Seconds);
+        ChargeForBuilding(building.Side, at, cost);
+        NoteBuiltIn(building.Side, building.Id, cost);
+        CloseFor(building, works => works.Enlarge(rule.Seconds));
         return OrderRejection.None;
     }
 
-    /// <summary>One tick of making <paramref name="building"/> Bigger, which waits while it is being taken down.</summary>
-    private static void TickBigger(BuildingState building)
+    /// <summary>Stops everything in <paramref name="building"/> for what <paramref name="work"/> does to it.</summary>
+    private static void CloseFor(BuildingState building, System.Action<WorksState> work)
     {
-        if (building.Works.IsClosed && building.IsOperational)
+        building.StopCrank();
+        building.AutomaticFactory?.Close();
+        work(building.Works);
+    }
+
+    /// <summary>One tick of what <paramref name="building"/> is closed for, which waits while it is being taken down.</summary>
+    private void TickClosed(BuildingState building)
+    {
+        if (building.Works.IsClosed && building.IsOperational && (!building.Works.IsAboutToOpen || TryUnfold(building)))
         {
             building.Works.Tick();
             if (!building.Works.IsClosed)

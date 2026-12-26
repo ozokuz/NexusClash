@@ -76,6 +76,7 @@ public static class OrderRejections
         PlacementRejection.InsufficientResources => OrderRejection.NotAffordable,
         PlacementRejection.TooEarlyForHero => OrderRejection.TooEarlyForHero,
         PlacementRejection.NotEnoughCredits => OrderRejection.NotEnoughCredits,
+        PlacementRejection.PlaceHeld => OrderRejection.PlaceHeld,
         _ => (OrderRejection)(70 + (int)rejection),
     };
 
@@ -86,6 +87,7 @@ public static class OrderRejections
         OrderRejection.NotAffordable => PlacementRejection.InsufficientResources,
         OrderRejection.TooEarlyForHero => PlacementRejection.TooEarlyForHero,
         OrderRejection.NotEnoughCredits => PlacementRejection.NotEnoughCredits,
+        OrderRejection.PlaceHeld => PlacementRejection.PlaceHeld,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,
         OrderRejection.DepositNotCovered or OrderRejection.NeedsStake or OrderRejection.NoClaimFree or OrderRejection.Staked or OrderRejection.ClosesLastWay

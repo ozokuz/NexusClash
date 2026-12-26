@@ -339,7 +339,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (!IsGatherable(deposit) || !record.GathersAt(deposit.Good))
+            if (!IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
             {
                 continue;
             }
@@ -352,9 +352,14 @@ public sealed partial class Match
             }
         }
 
-        // A stable sort, so equally near Deposits keep entity-id order.
+        // A stable sort, so equally near Deposits keep entity-id order. Empty ones come last, for those who can go on there.
         candidates.Sort((a, b) =>
         {
+            if (a.IsDepleted != b.IsDepleted)
+            {
+                return a.IsDepleted ? 1 : -1;
+            }
+
             int byDistance = SimMath.LengthSquared(a.Position - unitPosition).CompareTo(SimMath.LengthSquared(b.Position - unitPosition));
             return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
         });
@@ -376,9 +381,9 @@ public sealed partial class Match
     private bool IsStationStanding(EntityId station) =>
         _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && (building.IsDeconstructing || building.Conditions.IsBroken)));
 
-    private bool TryGetLiveDeposit(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
+    private bool TryGetLiveDeposit(SideId side, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit) && IsGatherable(deposit);
+        return _depositsById.TryGetValue(id, out deposit) && IsGatherableBy(side, deposit);
     }
 
     private bool TryGetStationGood(BuildingState building, out DefinitionId good)

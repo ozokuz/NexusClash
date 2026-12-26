@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.World;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Buildings;
@@ -8,8 +9,9 @@ namespace NexusClash.Entities.Buildings;
 public sealed partial class Building
 {
     private BiggerVisuals? _biggerVisuals;
+    private (System.Numerics.Vector3 Position, float Yaw)? _shownAt;
 
-    /// <summary>What shows that it was made Bigger; null on one that wasn't.</summary>
+    /// <summary>What shows that it was made Bigger or is folded; null on one that wasn't.</summary>
     public BiggerVisuals? BiggerVisuals => _biggerVisuals;
 
     /// <summary>Applies the owning side's material to all authored side material slots and the construction core.</summary>
@@ -42,16 +44,28 @@ public sealed partial class Building
         }
     }
 
-    private void ShowBigger(BiggerView? bigger)
+    /// <summary>Stands the building where <paramref name="view"/> has it, once that is somewhere else than before: it was folded and opened there.</summary>
+    private void ShowPlace(BuildingView view)
     {
-        if (bigger != null)
+        if (_shownAt is { } before && before != (view.Position, view.Yaw))
+        {
+            Position = view.Position.ToGodot();
+            Rotation = new Vector3(0f, view.Yaw, 0f);
+        }
+
+        _shownAt = (view.Position, view.Yaw);
+    }
+
+    private void ShowChanges(BiggerView? bigger, bool isFolded)
+    {
+        if (bigger != null || isFolded)
         {
             _biggerVisuals ??= BiggerVisuals.Create(this, _footprintSize);
-            _biggerVisuals.Show(bigger, _operationalVisuals);
+            _biggerVisuals.Show(bigger, isFolded, _operationalVisuals);
         }
         else if (_biggerVisuals != null)
         {
-            // A Replay went back to before it was made Bigger.
+            // It was folded and has opened, or a Replay went back to before it was made Bigger.
             _biggerVisuals.QueueFree();
             _biggerVisuals = null;
             if (_operationalVisuals != null)

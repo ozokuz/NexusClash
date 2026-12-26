@@ -49,6 +49,9 @@ public sealed class StakeState
     /// <summary>The first tick in which it is no longer its Side's alone.</summary>
     public long ExpiresAt => _expiresAt;
 
+    /// <summary>Has it stay its Side's alone for a tick longer.</summary>
+    internal void PutOff() => _expiresAt++;
+
     /// <summary>True when a footprint of these half-extents round <paramref name="center"/> would take some of its ground.</summary>
     internal bool Overlaps(Vector3 center, float halfX, float halfZ) => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, _position, _footprint);
 

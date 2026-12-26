@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/CoverBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/cover_button.tscn" id="2"]
+
+[node name="CoverBar" type="VBoxContainer" node_paths=PackedStringArray("_statusLabel", "_prices")]
+visible = false
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_statusLabel = NodePath("StatusLabel")
+_prices = NodePath("Prices")
+_buttonScene = ExtResource("2")
+
+[node name="StatusLabel" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+autowrap_mode = 3
+
+[node name="Prices" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6

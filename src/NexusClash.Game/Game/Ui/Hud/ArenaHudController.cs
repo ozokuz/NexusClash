@@ -107,6 +107,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForMarket();
         MakeRoomForRivals();
         MakeRoomForDeals();
+        MakeRoomForEffects();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
@@ -115,6 +116,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _buildBar.BuildingPicked += OnBuildButtonClicked;
         _selectionView.BuildBar = _buildBar;
         _selectionView.RemovalBar.RefusedAtCursor += RefuseAtCursor;
+        _selectionView.CardBar.MoveAsked += building => _placementController?.BeginMove(building);
 
         UiKit.AddTooltip(_hudPauseButton, new TooltipContent
         {
@@ -201,6 +203,9 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMarket(match);
         _rivals.Bind(match);
         BindFences(match);
+        BindCardNews(match);
+        BindAuctionNews(match);
+        _effects.Bind(match);
         _deals.Bind(match);
         _theftNotice.Bind(match);
         BindBuyouts(match);
@@ -300,6 +305,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
             UnbindHero();
+            UnbindSchemes();
         }
 
         _boundInput = input;
@@ -316,6 +322,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             BindCrewReleases();
             BindRetrainJobs();
             BindHero();
+            BindSchemes();
         }
 
         _idleFinder.Bind(_boundMatch, _boundInput);
@@ -428,7 +435,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         MatchConfig? config = match?.Config;
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        DefinitionId? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
+        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
 
         _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
 
@@ -437,9 +444,9 @@ public sealed partial class ArenaHudController : CanvasLayer
             if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
-                    _placementController!.SetsStake, _placementController!.FreightText);
+                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }
             else
             {

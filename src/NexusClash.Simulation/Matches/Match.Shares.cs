@@ -19,10 +19,43 @@ public sealed partial class Match
     public SideShares? SharesOf(SideId side) => Array.Find(_shares, shares => shares.Side == side);
 
     /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares. For <paramref name="trader"/> when it is the Side itself or its partner that may differ.</summary>
-    public SharePrices? SharePricesOf(SideId side, SideId? trader = null) =>
+    public SharePrices? SharePricesOf(SideId side, SideId? trader = null) => SharePricesOf(side, trader, SharePricePerMilleOf(side));
+
+    private SharePrices? SharePricesOf(SideId side, SideId? trader, int perMille) =>
         SharesOf(side) is SideShares shares
-            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open)
+            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, perMille, SalePerMilleOf(shares, trader, perMille))
             : null;
+
+    /// <summary>
+    /// What a Share <paramref name="seller"/> puts back brings, in thousandths of the plain price, while cards make it <paramref name="perMille"/>. One that was bought cheaply because of a card brings no more than
+    /// the part that was paid then: growth of the Side earns something, a rumour alone doesn't.
+    /// </summary>
+    private static int SalePerMilleOf(SideShares shares, SideId? seller, int perMille)
+    {
+        const int Plain = 1000;
+        int bought = shares.BoughtPerMilleOf(seller);
+        return perMille < Plain ? SimMath.Min(bought, perMille) : perMille * bought / Plain;
+    }
+
+    /// <summary>
+    /// What <paramref name="buyer"/> pays for a Share of <paramref name="side"/> that <paramref name="holder"/> has, null for an open one: more when a card of the holder's makes it dearer.
+    /// Who takes one from a gentleman, which <see cref="SideId.Neutral"/> stands for, pays what any held one costs, or the price would tell whose it is.
+    /// </summary>
+    public Credits? SharePriceOf(SideId side, SideId? holder, SideId? buyer = null) => SharePricesOf(side, buyer) is not SharePrices prices ? null
+        : holder is not SideId from ? prices.Open
+        : prices.HeldAt(HeldShareRaiseOf(from));
+
+    /// <summary>What a Share <paramref name="holder"/> has costs whoever takes it, in thousandths of what any held one does. Those of several cards are multiplied.</summary>
+    private int HeldShareRaiseOf(SideId holder)
+    {
+        int perMille = 1000;
+        foreach (RaiseHeldSharePrice raise in EffectsFor<RaiseHeldSharePrice>(holder))
+        {
+            perMille = perMille * raise.PerMille / 1000;
+        }
+
+        return perMille;
+    }
 
     /// <summary>What a Share that somebody holds costs now, as a share of the plain price, in thousandths: less late in the match. 0 in a mode without Shares.</summary>
     public int HeldSharePricePerMille => Mode.Economy?.Shares is ShareRecord rules ? HeldPriceAt(rules, _tick) : 0;
@@ -70,10 +103,12 @@ public sealed partial class Match
     /// <summary>Nobody trades in the Shares of a Branch, which its owner has all of, or of a Defeated Side: neither is worth anything.</summary>
     private OrderOutcome SubmitShareTrade(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        Credits before = BooksOf(issuer)?.Credits ?? default;
         OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares || IsDefeated(shares.Side) ? OrderRejection.InvalidOrder
+            : IsShareTradeClosed(shares.Side) ? OrderRejection.SharesClosed
             : order.Kind == MatchOrderKind.BuyShare ? BuyShare(issuer, shares, order.ShareHolder, order.Price)
             : SellShare(issuer, shares, order.Price);
-        return OrderOutcome.Of(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection) with { Sum = SumSince(issuer, before) };
     }
 
     /// <summary>
@@ -87,7 +122,9 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (shares.HeldBy(holder) == 0)
+        // The buyer names whom it sees, which may be a gentleman. One it names rightly by a guess is nobody it could know of.
+        bool isFromDisguised = holder == SideId.Neutral;
+        if (holder is SideId named ? (holder = shares.FindHolder(named, buyer)) == null : shares.Open == 0)
         {
             return OrderRejection.ShareNotHeld;
         }
@@ -97,8 +134,7 @@ public sealed partial class Match
             return OrderRejection.ShareWait;
         }
 
-        SharePrices prices = SharePricesOf(shares.Side, buyer)!.Value;
-        Credits price = holder == null ? prices.Open : prices.Held;
+        Credits price = SharePriceOf(shares.Side, isFromDisguised ? SideId.Neutral : holder, buyer)!.Value;
         if (price > most)
         {
             return OrderRejection.PriceChanged;
@@ -110,20 +146,24 @@ public sealed partial class Match
             return rejection;
         }
 
+        // One that somebody held may still have cost all of its plain price, or more.
+        Credits plain = SharePricesOf(shares.Side, buyer, 1000)!.Value.Open;
+        int boughtPerMille = SharePricePerMilleOf(shares.Side) < 1000 ? (int)SimMath.Min(1000L, price.Hundredths * 1000 / plain.Hundredths) : 1000;
         ShareRecord rules = Mode.Economy!.Shares!;
         if (holder is SideId seller)
         {
             BooksOf(seller)!.Receive(new Credits(price.Hundredths * rules.HolderPerMille / 1000));
         }
 
-        shares.TryPass(holder, buyer);
+        shares.TryPass(holder, buyer, fromDisguised: isFromDisguised, HidesTrades(buyer), boughtPerMille);
         shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
-        _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true));
+        ReportByHand(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true) { IsFromDisguised = isFromDisguised });
         CheckFinalCalls(buyer);
         return OrderRejection.None;
     }
 
-    /// <summary><paramref name="seller"/> puts one of <paramref name="shares"/> back on the open pile, for no less than <paramref name="least"/>.</summary>
+    /// <summary><paramref name="seller"/> puts one of <paramref name="shares"/> back on the open pile, for no less than <paramref name="least"/>.
+    /// What a card adds to the usual price, the Side itself pays: one that lifts its own Shares can't make Credits out of nothing with them, alone or with others.</summary>
     private OrderRejection SellShare(SideId seller, SideShares shares, Credits least)
     {
         if (shares.HeldBy(seller) == 0)
@@ -137,9 +177,11 @@ public sealed partial class Match
             return OrderRejection.PriceChanged;
         }
 
-        BooksOf(seller)!.Receive(price);
+        Credits usual = SharePricesOf(shares.Side, seller, SimMath.Min(1000, SharePricePerMilleOf(shares.Side)))!.Value.Sale;
+        BooksOf(seller)!.Receive(usual);
+        PassCredits(BooksOf(shares.Side)!, BooksOf(seller)!, price - usual);
         shares.TryPass(seller, null);
-        _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
+        ReportByHand(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
         CheckFinalCalls();
         return OrderRejection.None;
     }
