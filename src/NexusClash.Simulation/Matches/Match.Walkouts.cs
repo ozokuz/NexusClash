@@ -160,18 +160,20 @@ public sealed partial class Match
 
         if (--mood.WishTicks <= 0)
         {
-            ForgetHabitAskedFor(side, mood);
+            ForgetMissingHabit(side, mood);
             EndWalkout(side, mood);
             Leave(side, people);
         }
     }
 
-    /// <summary>Those who leave for want of a habit were the ones who couldn't do without it: whoever stays no longer misses it.</summary>
-    private void ForgetHabitAskedFor(SideId side, SideMood mood)
+    /// <summary>Those who leave were the ones who couldn't do without a habit: the one they asked for, or else the first of those that are missing, which nobody asks for when it can't be had. Whoever stays no longer misses it.</summary>
+    private void ForgetMissingHabit(SideId side, SideMood mood)
     {
-        if (mood.WishGood >= 0 && FactionOf(side).Mood!.ComfortOf(Definitions.Goods[mood.WishGood].Id) is >= 0 and int comfort && !mood.Comforts[comfort].IsHad)
+        int asked = mood.WishGood < 0 ? -1 : FactionOf(side).Mood!.ComfortOf(Definitions.Goods[mood.WishGood].Id);
+        ComfortState? missing = asked >= 0 && mood.Comforts[asked] is { IsHabit: true, IsHad: false } wished ? wished : mood.Comforts.FirstOrDefault(comfort => comfort is { IsHabit: true, IsHad: false });
+        if (missing != null)
         {
-            mood.Comforts[comfort].IsHabit = false;
+            missing.IsHabit = false;
         }
     }
 

@@ -133,15 +133,28 @@ public sealed class WalkoutTests
     }
 
     /// <summary>Otherwise two missing habits, which cost two steps for the rest of the match, would drive people out in every cycle of it.</summary>
-    [Fact]
-    public void WhoLeavesForWantOfAHabitTakesItAlong()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhoLeavesForWantOfAHabitTakesItAlong(bool canBeHad)
     {
         (Match match, EntityId commons) = TestMoods.Begin(people: 20);
-        TestMoods.Stock(match, commons, TestMoods.Bread, TestMoods.Brandy);
-        TestMoods.RunCycle(match);
-        TestMoods.RunCycle(match);
-        TestMoods.SetRow(match, commons, TestMoods.Bread, isOn: false);
-        TestMoods.SetRow(match, commons, TestMoods.Brandy, isOn: false);
+        if (canBeHad)
+        {
+            TestMoods.Stock(match, commons, TestMoods.Bread, TestMoods.Brandy);
+            TestMoods.RunCycle(match);
+            TestMoods.RunCycle(match);
+            TestMoods.SetRow(match, commons, TestMoods.Bread, isOn: false);
+            TestMoods.SetRow(match, commons, TestMoods.Brandy, isOn: false);
+        }
+        else
+        {
+            // Nothing here to make them from, and none left: they ask for something else.
+            MoodRecord rules = match.FactionOf(SideId.Cyan).Mood!;
+            match.MoodOf(SideId.Cyan)!.Comforts[rules.ComfortOf(TestMoods.Bread)].IsHabit = true;
+            match.MoodOf(SideId.Cyan)!.Comforts[rules.ComfortOf(TestMoods.Brandy)].IsHabit = true;
+        }
+
         TestMoods.RunCycle(match);
         Assert.NotEmpty(TestMoods.WhoWalkedOut(match));
 
@@ -150,6 +163,7 @@ public sealed class WalkoutTests
         TestMoods.RunCycle(match);
 
         Assert.Empty(TestMoods.WhoWalkedOut(match));
+        Assert.Equal(canBeHad, match.WishOf(SideId.Cyan)!.Value.Good is var wish && (wish == TestMoods.Bread || wish == TestMoods.Brandy));
         Assert.Equal(MoodStep.Low, match.MoodStepIs());
         Assert.Single(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.HabitMissing);
     }
