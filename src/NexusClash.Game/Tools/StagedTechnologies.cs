@@ -13,6 +13,7 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// A whole tree for screenshots and tests of the research screen, as wide as the one that is planned: the technologies that ship and the names of the others, with texts as long as theirs.
+/// Those that ship but are hidden without Glades have a stand-in too, so that the tree is as full as it gets.
 /// Those others all do the same and never ship. Disposing it takes them out of the Match mode again.
 /// </summary>
 public sealed class StagedTechnologies : IDisposable
@@ -90,19 +91,21 @@ public sealed class StagedTechnologies : IDisposable
     private readonly FactionDefinition _faction = GD.Load<FactionDefinition>(FactionPath);
     private readonly TechnologyDefinition[] _shippedShared;
     private readonly TechnologyDefinition[] _shippedOwn;
+    private readonly TechnologyDefinition[] _kept;
 
     /// <summary>Puts them into Long Combined for every match that starts from now on, and with <paramref name="withOwn"/> five more for the Elarans.</summary>
     public StagedTechnologies(bool withOwn = false)
     {
         (_shippedShared, _shippedOwn) = (_research.Technologies, _faction.Technologies);
-        _research.Technologies = [.. _shippedShared, .. _shared.Where(row => !_shippedShared.Any(shipped => shipped.Id == row.Id)).Select(row => Make(IsForkWhole(row) ? row : row with { ForkPartner = string.Empty }, FactionPlace.None))];
+        _kept = [.. _shippedShared.Where(shipped => !shipped.Effects.Any(effect => effect is ReadClosedGladesDefinition or AddGladeWayDefinition))];
+        _research.Technologies = [.. _kept, .. _shared.Where(row => !_kept.Any(shipped => shipped.Id == row.Id)).Select(row => Make(IsForkWhole(row) ? row : row with { ForkPartner = string.Empty }, FactionPlace.None))];
         _faction.Technologies = withOwn ? [.. _own.Select(own => Make(own.Row, own.Place))] : _shippedOwn;
     }
 
     public void Dispose() => (_research.Technologies, _faction.Technologies) = (_shippedShared, _shippedOwn);
 
     /// <summary>False for a row whose other way ships already, but doesn't name it yet: both ways of a fork have to.</summary>
-    private bool IsForkWhole(Row row) => !_shippedShared.Any(shipped => shipped.Id == row.ForkPartner && shipped.ForkPartner != row.Id);
+    private bool IsForkWhole(Row row) => !_kept.Any(shipped => shipped.Id == row.ForkPartner && shipped.ForkPartner != row.Id);
 
     private static TechnologyDefinition Make(Row row, FactionPlace place) => new()
     {
