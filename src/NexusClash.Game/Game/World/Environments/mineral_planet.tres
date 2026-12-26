@@ -10,6 +10,11 @@
 [ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
 [ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
 [ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/flare_dust.tscn" id="flare_dust"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="dust_wind"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_storm.tscn" id="dust_storm"]
+[ext_resource type="Material" path="res://Game/World/Roads/dusty_road.tres" id="dusty_road"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -174,6 +179,38 @@ script = ExtResource("cover")
 Id = "shade"
 YawDegrees = 35.0
 GroundReach = 8.0
+Place = "in the shade"
+SignTitle = "The shade in a Flare"
+SignText = "What stands behind high ground is in its shade, which always falls this way: people there aren't burnt, Carts go on and no part of a power network burns out. The Omen marks that ground."
+CoveredText = "In the shade: no Flare gets to it"
+UncoveredText = "In the light of the Flares"
+
+[sub_resource type="Resource" id="flare_omen"]
+script = ExtResource("look")
+SunColor = Color(1, 0.86, 0.62, 1)
+SunShare = 1.35
+AmbientShare = 1.1
+
+[sub_resource type="Resource" id="flare_look"]
+script = ExtResource("look")
+SunColor = Color(1, 0.78, 0.48, 1)
+SunShare = 2.0
+AmbientShare = 1.35
+Weather = ExtResource("flare_dust")
+
+[sub_resource type="Resource" id="dust_omen"]
+script = ExtResource("look")
+SunColor = Color(0.82, 0.74, 0.62, 1)
+SunShare = 0.75
+AmbientShare = 0.95
+Weather = ExtResource("dust_wind")
+
+[sub_resource type="Resource" id="dust_look"]
+script = ExtResource("look")
+SunColor = Color(0.7, 0.62, 0.5, 1)
+SunShare = 0.42
+AmbientShare = 0.8
+Weather = ExtResource("dust_storm")
 
 [sub_resource type="Resource" id="flare"]
 script = ExtResource("hazard")
@@ -186,6 +223,8 @@ HarmPerMinute = 20
 LivingHarmPerMinute = 25
 SurgeEverySeconds = 50
 SurgeHarm = 40
+OmenLook = SubResource("flare_omen")
+StormLook = SubResource("flare_look")
 
 [sub_resource type="Resource" id="dust"]
 script = ExtResource("hazard")
@@ -198,6 +237,11 @@ WatchPercent = 35
 MudRoad = 1
 MudCartSpeed = 0.6
 MudDrySeconds = 30
+MudText = "Dirt roads are full of dust."
+MudLook = ExtResource("dusty_road")
+OmenLook = SubResource("dust_omen")
+StormLook = SubResource("dust_look")
+Sound = 2
 
 [sub_resource type="Resource" id="storm"]
 script = ExtResource("storm")

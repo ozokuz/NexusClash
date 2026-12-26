@@ -48,6 +48,9 @@ public sealed partial class EnvironmentDefinition : Resource
 
     [Export] public EnvironmentLook? Look { get; set; }
 
+    /// <summary>The kind of cover that helps against Storm number <paramref name="number"/> here; null when only being inside does.</summary>
+    public CoverKindDefinition? CoverIn(int number) => Storm?.HazardsOf(number).Select(hazard => System.Array.Find(Covers, kind => kind.Id == hazard.CoveredBy)).FirstOrDefault(kind => kind != null);
+
     /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
     public RawResourceDefinition[] RawResourcesIn(DefinitionId mode) => FindMode(mode)?.RawResources ?? RawResources;
 

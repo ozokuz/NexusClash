@@ -16,7 +16,8 @@ namespace NexusClash.World.Cover;
 
 /// <summary>
 /// Shows what lies in the lee of the coming Storm, authored in lee_overlay.tscn: the covered ground from the Omen on, what the building in hand would cover, and an outline on the
-/// trees that keep the Storm off a building, while the player places one or has Workers selected who could fell them. All of it comes from the local viewer's view.
+/// trees that keep the Storm off a building, while the player places one or has Workers selected who could fell them. A second one, air_overlay.tscn, shows in the same way where people
+/// can breathe. All of it comes from the local viewer's view.
 /// </summary>
 public sealed partial class LeeOverlay : Node3D
 {
@@ -29,7 +30,10 @@ public sealed partial class LeeOverlay : Node3D
     [Export] private CoverGround _ground = null!;
     [Export] private CoverGround _gained = null!;
     [Export] private CoverGround _shared = null!;
-    [Export] private Material _outline = null!;
+    [Export] private Material? _outline;
+
+    /// <summary>On for the overlay of the air to breathe, which shows only while the player places something; off for that of the cover from the coming Storm.</summary>
+    [Export] private bool _isOfAir;
 
     /// <summary>How strongly the covered ground shows while the Storm is on and nobody places anything.</summary>
     [Export] private float _stormStrength = 0.6f;
@@ -76,12 +80,14 @@ public sealed partial class LeeOverlay : Node3D
         }
     }
 
+    private KnownCover? CoverShown => _isOfAir ? _matchController?.AirCover : _matchController?.Cover;
+
     private bool IsPlacing => _placement is { IsPlacing: true, IsDrawingRoad: false };
 
     private void Draw(MatchView view)
     {
-        KnownCover? cover = _matchController!.Cover;
-        bool isShown = cover is { IsKnown: true } && (IsPlacing || view.Weather is { Phase: WeatherPhase.Omen or WeatherPhase.Storm });
+        KnownCover? cover = CoverShown;
+        bool isShown = cover is { IsKnown: true } && (IsPlacing || (!_isOfAir && view.Weather is { Phase: WeatherPhase.Omen or WeatherPhase.Storm }));
         if (!isShown)
         {
             _ground.Clear();
@@ -90,27 +96,33 @@ public sealed partial class LeeOverlay : Node3D
         else if (_drawn != cover || _drawnVersion != cover!.Map.Version)
         {
             (_drawn, _drawnVersion) = (cover, cover!.Map.Version);
-            _ground.Draw(Enumerable.Range(0, cover.Map.CellsX * cover.Map.CellsZ).Where(cell => cover.ShareAt(cell) >= CoverMap.Full), cover.Map, _matchController.Map?.Terrain);
+            _ground.Draw(Enumerable.Range(0, cover.Map.CellsX * cover.Map.CellsZ).Where(cell => cover.ShareAt(cell) >= CoverMap.Full), cover.Map, _matchController!.Map?.Terrain);
         }
 
         if (isShown)
         {
-            float strength = IsPlacing || view.Weather!.Phase != WeatherPhase.Storm ? 1f : _stormStrength;
+            float strength = IsPlacing || view.Weather is not { Phase: WeatherPhase.Storm } ? 1f : _stormStrength;
+            float yaw = (_isOfAir ? null : Kind(view)?.YawIn(view.Weather?.WindYaw)) ?? 0f;
             foreach (ShaderMaterial look in new[] { _ground, _gained, _shared }.Select(ground => ground.MaterialOverride).OfType<ShaderMaterial>())
             {
-                look.SetShaderParameter(_yaw, view.Weather!.WindYaw ?? 0f);
+                look.SetShaderParameter(_yaw, yaw);
                 look.SetShaderParameter(_strength, look == _ground.MaterialOverride ? strength : 1f);
             }
         }
 
         DrawPlanned();
-        DrawOutlines(view, cover);
+        if (_outline != null)
+        {
+            DrawOutlines(view, cover);
+        }
     }
+
+    private Environments.CoverKindDefinition? Kind(MatchView view) => view.Weather is { } weather ? _matchController!.Config.PlayedEnvironment.CoverIn(weather.Number) : null;
 
     /// <summary>What the building in hand would cover where its ghost stands.</summary>
     private void DrawPlanned()
     {
-        if (!IsPlacing || _matchController is not { Cover: { IsKnown: true } cover, Definitions: { } definitions } match || _placement!.PreviewState == Entities.Buildings.PlacementPreviewState.Invalid)
+        if (!IsPlacing || _matchController is not { Definitions: { } definitions } match || CoverShown is not { IsKnown: true } cover || _placement!.PreviewState == Entities.Buildings.PlacementPreviewState.Invalid)
         {
             _planned = null;
             _gained.Clear();

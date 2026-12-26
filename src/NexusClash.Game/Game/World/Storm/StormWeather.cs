@@ -51,6 +51,7 @@ public sealed partial class StormWeather : Node3D
     private (Color Color, float Sun, float Ambient) _clear;
     private WeatherPhase _phase;
     private ShockLook? _look;
+    private StormSound[] _sounds = [];
     private float _flashLeft;
     private bool _isKnown;
     private float _windYaw;
@@ -114,8 +115,8 @@ public sealed partial class StormWeather : Node3D
         _flashLeft = Mathf.Max(0f, _flashLeft - seconds);
         ApplyLight();
         BlowAir(step, strength);
-        Sound(_wind, _phase == WeatherPhase.Omen, step);
-        Sound(_rain, _phase == WeatherPhase.Storm, step);
+        Sound(_wind, _phase switch { WeatherPhase.Omen => _sounds.Any(sound => sound != StormSound.None), WeatherPhase.Storm => _sounds.Contains(StormSound.Wind), _ => false }, step);
+        Sound(_rain, _phase == WeatherPhase.Storm && _sounds.Contains(StormSound.Rain), step);
     }
 
     private void Follow(MatchView view)
@@ -131,7 +132,8 @@ public sealed partial class StormWeather : Node3D
             bool isNews = _isKnown && _matchController is { EffectsSuppressed: false };
             (_phase, _isKnown) = (weather.Phase, true);
             StormDefinition? storm = _matchController?.Config?.PlayedEnvironment.Storm;
-            Wear(_phase switch { WeatherPhase.Omen => storm?.OmenLook, WeatherPhase.Storm => storm?.StormLook, _ => null });
+            _sounds = [.. (storm?.HazardsOf(weather.Number) ?? []).Select(hazard => hazard.Sound)];
+            Wear(storm?.LookOf(_phase, weather.Number));
             if (isNews && _phase != WeatherPhase.Calm)
             {
                 NexusClashAudio.PlayCue(this, _phase == WeatherPhase.Omen ? AudioCue.Omen : AudioCue.StormBreaks);

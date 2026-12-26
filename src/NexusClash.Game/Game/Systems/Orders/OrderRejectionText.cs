@@ -285,6 +285,7 @@ public static class OrderRejectionText
             OrderRejection.IsHurt => "Hurt: it has to rest first",
             OrderRejection.TreatsNobody => "Nobody is treated there",
             OrderRejection.NeedsNoLamp => "It has no lamp to light",
+            OrderRejection.NothingSurges => "No Storm harms power networks in this world",
             OrderRejection.IsNoGate => "That is no gate",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",

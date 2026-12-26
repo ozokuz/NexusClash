@@ -23,7 +23,7 @@ public static class WeatherText
     public static string Title(WeatherView weather, StormDefinition? storm)
     {
         ArgumentNullException.ThrowIfNull(weather);
-        string name = storm?.DisplayName ?? "Storm";
+        string name = storm?.NameOf(weather.Number) ?? "Storm";
         return weather.Phase == WeatherPhase.Storm ? $"{name}, {ShockText.Clock(weather.SecondsLeft)} left" : $"{name} in {ShockText.Clock(weather.SecondsLeft)}";
     }
 
@@ -49,10 +49,10 @@ public static class WeatherText
 
         if (weather.IsMuddy)
         {
-            lines.Add("Dirt roads are muddy.");
+            lines.Add(storm?.Hazards.FirstOrDefault(hazard => hazard.MudText.Length > 0)?.MudText ?? "Dirt roads are slow.");
         }
 
-        lines.AddRange((storm?.Hazards ?? []).Select(hazard =>
+        lines.AddRange((storm?.HazardsOf(weather.Number) ?? []).Select(hazard =>
             $"{hazard.DisplayName}: {hazard.Description}{(hazard.WetDescription.Length > 0 && IsWetHarmful(match) ? " " + hazard.WetDescription : string.Empty)}"));
         if (match.IsSpectating && match.LastView is MatchView view)
         {
@@ -67,8 +67,8 @@ public static class WeatherText
         ? match.Config.NeedOf(seat, NeedKind.DryPlace) != null
         : match.LastView?.Sides.Any(side => match.Config.NeedOf(side.Side, NeedKind.DryPlace) != null) == true;
 
-    /// <summary>"people outside", or "outside, 4 in the lee".</summary>
-    public static string OutsideOf(int inTheLee) => inTheLee <= 0 ? "people outside" : $"outside, {inTheLee} in the lee";
+    /// <summary>"people outside", or "outside, 4 in the lee", with what the cover of this Storm is called.</summary>
+    public static string OutsideOf(int covered, CoverKindDefinition? kind) => covered <= 0 || kind == null ? "people outside" : $"outside, {covered} {kind.Place}";
 
     /// <summary>"3 have no place. Worker is the farthest"; empty while there is a place for everybody.</summary>
     public static string NoPlace(int withoutPlace, string farthest) =>

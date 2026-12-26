@@ -1,6 +1,8 @@
+using System.Linq;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
 
@@ -15,20 +17,33 @@ public sealed partial class PowerPanel : PanelContainer
     [Export] private Label _made = null!;
     [Export] private Label _used = null!;
     [Export] private Label _stored = null!;
+    [Export] private UiButton _switch = null!;
 
     private MatchController? _match;
 
     /// <summary>Whose power it shows; none for a Spectator.</summary>
     private SideId? _side;
+    private bool _isOff;
+
+    /// <summary>The main switch; hidden in a world whose Storms harm no power network.</summary>
+    public UiButton SwitchButton => _switch;
 
     /// <summary>"90 / 60 of 80 / 25%", as the columns stand.</summary>
     public string Text => $"{_made.Text} / {_used.Text} / {_stored.Text}";
 
-    public override void _Ready() => UiKit.AddTooltip(this, () => new TooltipContent
+    public override void _Ready()
     {
-        Title = "Power",
-        Body = "Generators make it and Pylons carry it. What nobody uses is lost, unless an Accumulator stores it. Pylons that don't hang together don't share.",
-    });
+        UiKit.AddTooltip(this, () => new TooltipContent
+        {
+            Title = "Power",
+            Body = "Generators make it and Pylons carry it. What nobody uses is lost, unless an Accumulator stores it. Pylons that don't hang together don't share.",
+        });
+        UiKit.AddTooltip(_switch, () => new TooltipContent
+        {
+            Title = _isOff ? "Switch the power on" : "Switch the power off",
+            Body = "A Flare burns out the weakest point of every network that runs. While your power is off nothing of yours has any, and no Flare harms it.",
+        });
+    }
 
     public void Bind(MatchController? match, SideId? side)
     {
@@ -48,6 +63,10 @@ public sealed partial class PowerPanel : PanelContainer
             return;
         }
 
+        _isOff = power.IsSwitchedOff;
+        UiKit.SetActive(_switch, _match!.ControlledSide == _side && _match.Config.PlayedEnvironment.Storm?.Hazards.Any(hazard => hazard.SurgeEverySeconds > 0) == true);
+        _switch.Text = _isOff ? "Switch on" : "Switch off";
+        _switch.ThemeTypeVariation = _isOff ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
         UiKit.SetText(_made, power.Made.ToString());
         UiKit.SetText(_used, power.IsShort ? $"{power.Used} of {power.Wanted}" : power.Used.ToString());
         UiKit.SetText(_stored, power.Room > 0 ? $"{Mathf.CeilToInt(100f * power.Stored / power.Room)}%" : "0");
@@ -55,6 +74,15 @@ public sealed partial class PowerPanel : PanelContainer
         if (_used.ThemeTypeVariation != variation)
         {
             _used.ThemeTypeVariation = variation;
+        }
+    }
+
+    /// <summary>Connected to the main switch.</summary>
+    public void OnSwitchPressed()
+    {
+        if (_match != null && _side is SideId side)
+        {
+            HudOrders.Give(this, _match, MatchOrder.SwitchPower(side, on: _isOff));
         }
     }
 }

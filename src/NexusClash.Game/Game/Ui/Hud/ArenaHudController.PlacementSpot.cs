@@ -31,6 +31,7 @@ public sealed partial class ArenaHudController
         string power = _placementController?.PowerHint ?? string.Empty;
         string charge = _placementController?.ChargeHint ?? string.Empty;
         string lee = _placementController?.LeeText ?? string.Empty;
-        return string.Join(" · ", new[] { deposit, neighbours, hauling, power, charge, lee }.Where(part => part.Length > 0));
+        string air = _placementController?.AirText ?? string.Empty;
+        return string.Join(" · ", new[] { deposit, neighbours, hauling, power, charge, air, lee }.Where(part => part.Length > 0));
     }
 }

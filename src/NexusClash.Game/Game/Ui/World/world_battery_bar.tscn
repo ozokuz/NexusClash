@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Ui/World/WorldBatteryBar.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/battery_low.svg" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/air_low.svg" id="3"]
 
 [sub_resource type="QuadMesh" id="bar"]
 
@@ -14,6 +15,11 @@ albedo_color = Color(0.05490196, 0.08627451, 0.11764706, 1)
 cull_mode = 2
 shading_mode = 0
 albedo_color = Color(0.36, 0.78, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="air"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.86, 0.94, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="trouble"]
 cull_mode = 2
@@ -29,6 +35,9 @@ _fill = NodePath("Bar/Fill")
 _warning = NodePath("Warning")
 _enough = SubResource("enough")
 _trouble = SubResource("trouble")
+_air = SubResource("air")
+_batteryWarning = ExtResource("2")
+_airWarning = ExtResource("3")
 
 [node name="Bar" type="Node3D" parent="."]
 

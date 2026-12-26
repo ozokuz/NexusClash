@@ -30,6 +30,12 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>How far everybody still sees in it, in percent.</summary>
     [Export(PropertyHint.Range, "1,100,1")] public int SightPercent { get; set; } = 100;
 
+    [ExportGroup("Look")]
+    /// <summary>What the light and the air are like in an Omen and a Storm that it gives its name to; without one they are the Storm's own.</summary>
+    [Export] public ShockLook? OmenLook { get; set; }
+    [Export] public ShockLook? StormLook { get; set; }
+    [Export] public StormSound Sound { get; set; }
+
     [ExportGroup("Surge")]
     /// <summary>The time between two overloads of every running power network, in seconds; 0 for none.</summary>
     [Export] public int SurgeEverySeconds { get; set; }
@@ -55,6 +61,10 @@ public sealed partial class HazardDefinition : Resource
     [Export] public float MudCartSpeed { get; set; }
     /// <summary>How long after the Storm it is dry again, in seconds.</summary>
     [Export] public int MudDrySeconds { get; set; }
+    /// <summary>What the Weather panel says while such roads are slow.</summary>
+    [Export] public string MudText { get; set; } = string.Empty;
+    /// <summary>What such roads look like then.</summary>
+    [Export] public Material? MudLook { get; set; }
 
     [ExportGroup("Strikes")]
     /// <summary>The time between two strikes, in seconds; 0 for no strikes.</summary>
@@ -86,4 +96,12 @@ public sealed partial class HazardDefinition : Resource
             ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm }
             : null,
     };
+}
+
+/// <summary>What a Hazard sounds like while its Storm is on.</summary>
+public enum StormSound
+{
+    None = 0,
+    Rain = 1,
+    Wind = 2,
 }

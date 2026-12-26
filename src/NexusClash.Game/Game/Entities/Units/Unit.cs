@@ -225,6 +225,16 @@ public sealed partial class Unit : SideEntity
         }
     }
 
+    /// <summary>The same for the air it carries. Nobody has both: machines need none.</summary>
+    private void ShowAir(AirView air)
+    {
+        if (BatteryBar != null || WorldBatteryBar.IsWorthShowing(air))
+        {
+            BatteryBar ??= WorldBatteryBar.Create(_healthBarAnchor ?? this, HealthBarWidth);
+            BatteryBar.Show(air);
+        }
+    }
+
     public override Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)
     {
         Vector3 center = IsInsideTree() ? GlobalPosition : Position;

@@ -188,7 +188,7 @@ public sealed partial class MatchController
             case RobberyStarted robbery:
                 RobberyStartedSeen?.Invoke(robbery);
                 break;
-            case BatteryLow or RobotFlat:
+            case BatteryLow or RobotFlat or AirLow or OutOfAir or NetworkBurnedOut:
                 BatteryNews?.Invoke(tickEvent);
                 break;
             case BatchSpoiled spoiled:
