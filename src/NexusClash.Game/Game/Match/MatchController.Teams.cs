@@ -65,6 +65,9 @@ public sealed partial class MatchController
     /// <summary>How trays, Depots and haulers work in the match's mode; null where Goods lie in a Stockpile.</summary>
     public LocalStoresRecord? StoreRules => Definitions?.ModeOrDefault(Config.Mode).Stores;
 
+    /// <summary>What charge does to the Units of this match; null when none has a battery.</summary>
+    public BatteriesRecord? BatteryRules => Definitions?.ModeOrDefault(Config.Mode).Batteries;
+
     /// <summary>What partners may do for each other in the match's mode; null for nothing.</summary>
     public PartnersRecord? PartnerRules => Definitions?.ModeOrDefault(Config.Mode).Economy?.Partners;
 }

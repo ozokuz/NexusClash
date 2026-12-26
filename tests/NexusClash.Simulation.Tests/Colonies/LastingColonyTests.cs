@@ -92,6 +92,9 @@ public sealed class LastingColonyTests(ITestOutputHelper output)
         Assert.All(match.Units.Concat(match.UnitsInside), unit => Assert.Equal(0, unit.TicksToRest));
         Assert.True(match.Piles.Count < 10, State());
 
+        string People() => string.Join(", ", match.Fleet!.Lines.Select(line => line.Side).Distinct().Order().Select(side => $"{side} at Tier {match.TierOf(side)?.Id}, "
+            + $"mood {match.MoodOf(side)?.Step} for {string.Join(" and ", match.MoodCausesOf(side).Where(cause => cause.Steps < 0).Select(cause => $"{cause.Kind} {cause.Good} {cause.Steps}"))}, {match.Units.Concat(match.UnitsInside).Count(unit => unit.Side == side)} people of whom {match.Units.Concat(match.UnitsInside).Count(unit => unit.Side == side && unit.Hurt != null)} are hurt"));
+
         long Made(int kind) => stores.Ledger[GoodsFlow.Deposited, kind];
 
         void LookForStuck()
@@ -105,10 +108,10 @@ public sealed class LastingColonyTests(ITestOutputHelper output)
             Dictionary<EntityId, (Haul Haul, long Since)> before = loads;
             loads = stores.Hauls.Where(haul => match.Fleet.Find(haul.Carrier) == null).ToDictionary(
                 haul => haul.Carrier, haul => before.TryGetValue(haul.Carrier, out (Haul Haul, long Since) load) && load.Haul == haul ? load : (haul, match.Tick));
-            Assert.All(loads.Values, load => Assert.True(match.Tick - load.Since < LongestTicks, $"{load.Haul} takes for ever. {State()}"));
+            Assert.All(loads.Values, load => Assert.True(match.Tick - load.Since < LongestTicks, $"{load.Haul} takes for ever. {match.Units.Concat(match.UnitsInside).FirstOrDefault(unit => unit.Id == load.Haul.Carrier)?.Position} {State()}"));
         }
 
-        string State() => $"{match.Units.Count(unit => unit.IsFlat)} flat, {match.Units.Concat(match.UnitsInside).Count(unit => unit.TicksToRest > 0)} tired, {match.Piles.Count} crates, {stores.Hauls.Count} loads, Carts "
+        string State() => $"{People()}, {match.Units.Count(unit => unit.IsFlat)} flat, {match.Units.Concat(match.UnitsInside).Count(unit => unit.TicksToRest > 0)} tired, {match.Piles.Count} crates, {stores.Hauls.Count} loads, Carts "
             + $"{string.Join(", ", match.Fleet!.Carts.CountBy(cart => cart.Activity).Select(each => $"{each.Value} {each.Key}"))}. Stands still: "
             + string.Join("; ", match.Buildings.Select(building => (building, Why: match.WhyStopped(building))).Where(each => each.Why != null)
                 .Select(each => $"{each.building.Side} {each.building.Definition} {string.Join(" < ", each.Why!.Steps.Select(step => $"{step.Kind} {step.Good}"))}"));

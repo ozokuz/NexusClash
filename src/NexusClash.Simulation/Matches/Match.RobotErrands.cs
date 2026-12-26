@@ -13,15 +13,11 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// What Units do about each other's batteries: one with charge gives a friend a little of it, anybody pushes a flat one off the road, and two
 /// carry a flat one of an enemy home, where its Side gets something for it. The first of the two walks, and the flat one and the second go
-/// where he goes; when either of them lets go it lies there.
+/// where he goes; when either of them lets go it lies there, and the other is done with it too.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How near one has to be to another Unit to do something about its battery, in metres from edge to edge.</summary>
-    private const float ErrandReach = 0.6f;
-
-    /// <summary>How many it takes to carry a flat Unit, and how far behind the first it hangs and the second walks, in metres.</summary>
-    private const int Carriers = 2;
+    /// <summary>How far behind the first of its carriers a flat Unit hangs and the second walks, in metres.</summary>
     private const float CarriedBehind = 0.6f;
 
     /// <summary>In entity-id order of the Units that go, each once.</summary>
@@ -43,10 +39,10 @@ public sealed partial class Match
 
     /// <summary>True for the second of two who carry a flat Unit.</summary>
     private bool IsCarryingBehind(UnitState unit) => _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Kind: RobotErrandKind.Carry, Home.IsNone: false } errand
-        && _unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery!.Carrier != unit.Id;
+        && _unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery is BatteryState battery && battery.Carrier != unit.Id;
 
     /// <summary>How much slower <paramref name="unit"/> goes because of what it carries off.</summary>
-    private float CarryPaceOf(UnitState unit) => _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? Mode.Batteries!.CarrySpeed : 1f;
+    private float CarryPaceOf(UnitState unit) => Mode.Batteries is BatteriesRecord rules && _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? rules.CarrySpeed : 1f;
 
     private void SendOnErrand(UnitState unit, RobotErrandKind kind, UnitState robot)
     {
@@ -73,16 +69,16 @@ public sealed partial class Match
         }
 
         PutOnGround(unit);
-        if (_unitsById.TryGetValue(errand.Robot, out UnitState? robot))
+        if (_unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery is BatteryState battery)
         {
-            PutDown(robot);
+            PutDown(robot, battery);
         }
     }
 
-    /// <summary>Nobody carries <paramref name="robot"/> any more; whoever still holds it waits for another to help.</summary>
-    private void PutDown(UnitState robot)
+    /// <summary>Nobody carries <paramref name="robot"/> any more; whoever is still at it picks it up again when there are two, or else is done with it.</summary>
+    private void PutDown(UnitState robot, BatteryState battery)
     {
-        robot.Battery!.Carrier = EntityId.None;
+        battery.Carrier = EntityId.None;
         PutOnGround(robot);
         for (int i = 0; i < _robotErrands.Count; i++)
         {
@@ -112,20 +108,20 @@ public sealed partial class Match
     /// <summary>One tick of a Unit that goes to another for its battery: it walks there and does what it came for.</summary>
     private void TickRobotErrand(UnitState unit)
     {
-        if (_robotErrands.Count == 0 || RobotErrandOf(unit.Id) is not RobotErrand errand)
+        if (_robotErrands.Count == 0 || Mode.Batteries is not BatteriesRecord rules || RobotErrandOf(unit.Id) is not RobotErrand errand)
         {
             return;
         }
 
-        if (!_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || !robot.IsAlive || !StillApplies(errand.Kind, unit, robot))
+        if (!_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || !robot.IsAlive || robot.Battery is not BatteryState battery || !StillApplies(errand.Kind, unit, robot, battery, rules))
         {
             EndRobotErrand(unit);
         }
         else if (!errand.Home.IsNone)
         {
-            TickCarryingHome(unit, robot, errand);
+            TickCarryingHome(unit, robot, battery, errand, rules);
         }
-        else if (!IsAtRobot(unit, robot))
+        else if (!IsAtRobot(unit, robot, rules))
         {
             KeepWalkingToRobot(unit, robot);
         }
@@ -134,34 +130,38 @@ public sealed partial class Match
             unit.Mover.Stop(this);
             switch (errand.Kind)
             {
-                case RobotErrandKind.Give:
-                    GiveCharge(unit, unit.Battery!, robot, robot.Battery!);
+                case RobotErrandKind.Give when unit.Battery is BatteryState own:
+                    GiveCharge(own, robot, battery, rules);
                     EndRobotErrand(unit);
                     break;
                 case RobotErrandKind.Push:
-                    robot.Battery!.Pushed++;
+                    battery.Pushed++;
                     break;
                 default:
-                    TryLift(unit, robot);
+                    TryLift(unit, robot, battery, rules);
                     break;
             }
         }
     }
 
-    private bool StillApplies(RobotErrandKind kind, UnitState unit, UnitState robot) => robot.Battery is BatteryState battery && kind switch
+    private bool StillApplies(RobotErrandKind kind, UnitState unit, UnitState robot, BatteryState battery, BatteriesRecord rules) => kind switch
     {
-        RobotErrandKind.Give => battery.Charge < battery.Full && battery.Carrier.IsNone && unit.Battery is BatteryState own && CanGive(own),
+        RobotErrandKind.Give => battery.Charge < battery.Full && battery.Carrier.IsNone && unit.Battery is BatteryState own && CanGive(own, rules),
         RobotErrandKind.Push => robot.IsFlat && battery is { IsAside: false, Carrier.IsNone: true } && IsOnRoad(robot),
-        _ => battery.IsFlat && !AreAllies(unit.Side, robot.Side),
+        _ => battery.IsFlat && !AreAllies(unit.Side, robot.Side) && HasMate(unit, robot),
     };
+
+    /// <summary>True while somebody else of its Side is still to carry <paramref name="robot"/> off with <paramref name="unit"/>. Who lost all charge on the way won't come.</summary>
+    private bool HasMate(UnitState unit, UnitState robot) => _robotErrands.Exists(other => other.Unit != unit.Id && other.Kind == RobotErrandKind.Carry && other.Robot == robot.Id
+        && _unitsById.TryGetValue(other.Unit, out UnitState? mate) && mate is { IsAlive: true, IsFlat: false } && mate.Side == unit.Side);
 
     private bool IsOnRoad(UnitState unit) => _roads is Roads.RoadNetwork roads && roads.At(unit.Position).Code != 0;
 
     /// <summary>True for one that has more than its gift over what makes it leave for a station itself.</summary>
-    private bool CanGive(BatteryState battery) => battery.Charge > ShareOf(battery, Mode.Batteries!.LowPerMille + Mode.Batteries.GiftPerMille);
+    private bool CanGive(BatteryState battery, BatteriesRecord rules) => battery.Charge > ShareOf(battery, rules.LowPerMille + rules.GiftPerMille);
 
-    private bool IsAtRobot(UnitState unit, UnitState robot) =>
-        UnitMover.FlatDistance(unit.Position, robot.Position) <= RadiusOf(unit) + RadiusOf(robot) + ErrandReach;
+    private bool IsAtRobot(UnitState unit, UnitState robot, BatteriesRecord rules) =>
+        UnitMover.FlatDistance(unit.Position, robot.Position) <= RadiusOf(unit) + RadiusOf(robot) + rules.HelpReach;
 
     private void KeepWalkingToRobot(UnitState unit, UnitState robot)
     {
@@ -179,26 +179,26 @@ public sealed partial class Match
         }
     }
 
-    private void GiveCharge(UnitState unit, BatteryState from, UnitState robot, BatteryState to)
+    private void GiveCharge(BatteryState from, UnitState robot, BatteryState to, BatteriesRecord rules)
     {
-        int gift = ShareOf(from, Mode.Batteries!.GiftPerMille);
+        int gift = ShareOf(from, rules.GiftPerMille);
         bool wasFlat = to.IsFlat;
         from.Charge -= gift;
         to.Charge += gift;
         if (wasFlat)
         {
             to.StandUp();
-            to.Place = Vector3.Zero;
+            to.Place = null;
             PutOnGround(robot);
         }
     }
 
     /// <summary>Two are at a flat Unit of an enemy: they pick it up, and the first of them leads the way to the nearest HQ or Depot.</summary>
-    private void TryLift(UnitState unit, UnitState robot)
+    private void TryLift(UnitState unit, UnitState robot, BatteryState battery, BatteriesRecord rules)
     {
         int other = _robotErrands.FindIndex(errand => errand.Unit != unit.Id && errand is { Kind: RobotErrandKind.Carry, Home.IsNone: true } && errand.Robot == robot.Id
-            && _unitsById.TryGetValue(errand.Unit, out UnitState? mate) && mate is { IsAlive: true, CanWork: true } && mate.Side == unit.Side && IsAtRobot(mate, robot));
-        if (other < 0 || !robot.Battery!.Carrier.IsNone)
+            && _unitsById.TryGetValue(errand.Unit, out UnitState? mate) && mate is { IsAlive: true, CanWork: true } && mate.Side == unit.Side && IsAtRobot(mate, robot, rules));
+        if (other < 0 || !battery.Carrier.IsNone)
         {
             return;
         }
@@ -209,18 +209,22 @@ public sealed partial class Match
             return;
         }
 
-        robot.Battery.Carrier = unit.Id;
+        battery.Carrier = unit.Id;
         int own = _robotErrands.FindIndex(errand => errand.Unit == unit.Id);
         _robotErrands[own] = _robotErrands[own] with { Home = home.Id };
         _robotErrands[other] = _robotErrands[other] with { Home = home.Id };
         unit.RepathCooldown = 0f;
     }
 
-    private bool TryFindHomeFor(UnitState unit, [NotNullWhen(true)] out BuildingState? home) => TryFindNearestStore(unit, id => _stores!.At(id)?.Depot != null, out home);
-
-    private void TickCarryingHome(UnitState unit, UnitState robot, RobotErrand errand)
+    private bool TryFindHomeFor(UnitState unit, [NotNullWhen(true)] out BuildingState? home)
     {
-        if (robot.Battery!.Carrier != unit.Id)
+        home = null;
+        return _stores is LocalStores stores && TryFindNearestStore(stores, unit, id => stores.At(id)?.Depot != null, out home);
+    }
+
+    private void TickCarryingHome(UnitState unit, UnitState robot, BatteryState battery, RobotErrand errand, BatteriesRecord rules)
+    {
+        if (battery.Carrier != unit.Id)
         {
             return;
         }
@@ -229,11 +233,11 @@ public sealed partial class Match
             && _unitsById.TryGetValue(other.Unit, out UnitState? mate) && mate is { IsAlive: true, CanWork: true });
         if (!isHelped || !_buildingsById.TryGetValue(errand.Home, out BuildingState? home) || !home.IsOperational)
         {
-            PutDown(robot);
+            PutDown(robot, battery);
         }
         else if (IsAtBuilding(unit, home))
         {
-            BringIn(robot, home);
+            BringIn(robot, battery, home, rules);
         }
         else if (!TryKeepWalkingTo(unit, home))
         {
@@ -242,12 +246,12 @@ public sealed partial class Match
     }
 
     /// <summary><paramref name="robot"/> is taken apart at <paramref name="home"/>: what it held falls there, and it leaves no wreck.</summary>
-    private void BringIn(UnitState robot, BuildingState home)
+    private void BringIn(UnitState robot, BatteryState battery, BuildingState home, BatteriesRecord rules)
     {
-        PutDown(robot);
-        robot.Battery!.Carrier = home.Id;
+        PutDown(robot, battery);
+        battery.Carrier = home.Id;
         DamageUnit(robot.Id, robot.Hp);
-        Goods.Deposit(home.Side, new GoodsContext(home.Id, home.Position), Mode.Batteries!.Prize);
+        Goods.Deposit(home.Side, new GoodsContext(home.Id, home.Position), rules.Prize);
     }
 
     /// <summary>True for one that an enemy took apart: nothing of it is left where it died.</summary>
@@ -258,7 +262,8 @@ public sealed partial class Match
     {
         foreach (RobotErrand errand in _robotErrands)
         {
-            if (errand.Home.IsNone || !_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || !_unitsById.TryGetValue(robot.Battery!.Carrier, out UnitState? first))
+            if (errand.Home.IsNone || !_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || robot.Battery is not BatteryState battery
+                || !_unitsById.TryGetValue(battery.Carrier, out UnitState? first))
             {
                 continue;
             }
@@ -297,18 +302,19 @@ public sealed partial class Match
         };
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
         UnitState? robot = null;
+        BatteriesRecord? rules = Mode.Batteries;
         if (rejection == OrderRejection.None)
         {
-            rejection = Mode.Batteries == null ? OrderRejection.HasNoBattery : ValidateErrand(issuer, kind, order.Target, out robot);
+            rejection = rules == null ? OrderRejection.HasNoBattery : ValidateErrand(issuer, kind, order.Target, out robot);
         }
 
-        if (rejection == OrderRejection.None && kind == RobotErrandKind.Carry)
+        if (rejection == OrderRejection.None && rules != null && kind == RobotErrandKind.Carry)
         {
             units.RemoveAll(unit => unit.Hero != null);
-            rejection = units.Count < Carriers ? OrderRejection.NeedsTwoCarriers : TryFindHomeFor(units[0], out _) ? OrderRejection.None : OrderRejection.NotADepot;
+            rejection = units.Count < rules.Carriers ? OrderRejection.NeedsTwoCarriers : TryFindHomeFor(units[0], out _) ? OrderRejection.None : OrderRejection.NotADepot;
         }
 
-        if (robot == null || rejection != OrderRejection.None)
+        if (robot == null || rules == null || rejection != OrderRejection.None)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
         }
@@ -319,7 +325,7 @@ public sealed partial class Match
         units.Sort((a, b) => UnitMover.FlatDistance(a.Position, at) is float one && UnitMover.FlatDistance(b.Position, at) is float two && one != two ? one.CompareTo(two) : a.Id.CompareTo(b.Id));
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
-        int wanted = kind == RobotErrandKind.Carry ? Carriers : 1;
+        int wanted = kind == RobotErrandKind.Carry ? rules.Carriers : 1;
         OrderRejection unfit = OrderRejection.None;
         foreach (UnitState unit in units)
         {
@@ -328,7 +334,7 @@ public sealed partial class Match
                 break;
             }
 
-            if (kind == RobotErrandKind.Give && (unit.Battery is not BatteryState battery || !CanGive(battery)))
+            if (kind == RobotErrandKind.Give && (unit.Battery is not BatteryState battery || !CanGive(battery, rules)))
             {
                 unfit = unit.Battery == null ? OrderRejection.HasNoBattery : OrderRejection.TooLittleCharge;
                 continue;

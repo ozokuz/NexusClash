@@ -152,9 +152,9 @@ public sealed partial class Match
             return false;
         }
 
-        if (_fleet?.CartOf(unit.Id) is CartState cart)
+        if (_fleet is Carts.CartFleet fleet && fleet.CartOf(unit.Id) is CartState cart)
         {
-            ReleasePuller(cart);
+            ReleasePuller(fleet, cart);
         }
 
         if (!TryPlanWalkTo(unit, nearest, out System.Numerics.Vector3 point, out System.Numerics.Vector3[]? path))

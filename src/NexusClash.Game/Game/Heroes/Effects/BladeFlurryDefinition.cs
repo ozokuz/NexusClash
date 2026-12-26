@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -8,9 +9,9 @@ namespace NexusClash.Heroes.Effects;
 public sealed partial class BladeFlurryDefinition : AbilityEffectDefinition
 {
     [Export] public float Radius { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     /// <summary>What the one with the least HP then takes on top.</summary>
-    [Export] public int WeakestDamage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int WeakestDamage { get; set; }
 
     public override float Reach => Radius;
 

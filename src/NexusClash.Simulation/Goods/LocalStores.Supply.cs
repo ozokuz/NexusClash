@@ -8,8 +8,8 @@ namespace NexusClash.Simulation.Goods;
 /// <summary>What fighters take for themselves, what buildings mend with, and how a Depot at the front is filled.</summary>
 public sealed partial class LocalStores
 {
-    /// <summary>What the haulers of a Depot at the front bring before anything else, and up to what share of its room: what the weapons of its Side fire, then food.</summary>
-    internal sealed record FrontNeeds(ValueList<DefinitionId> Shots, float ShotShare, ValueList<DefinitionId> Food, float FoodShare)
+    /// <summary>What the haulers of a Depot at the front bring before anything else, and up to what share of its room: what the weapons of its Side fire, then food. They fetch that from an HQ or Depot within <paramref name="Reach"/> metres too.</summary>
+    internal sealed record FrontNeeds(ValueList<DefinitionId> Shots, float ShotShare, ValueList<DefinitionId> Food, float FoodShare, float Reach)
     {
         internal bool Has(DefinitionId good) => Shots.Contains(good) || Food.Contains(good);
     }
@@ -26,12 +26,17 @@ public sealed partial class LocalStores
     {
         int index = IndexOf(good);
         int left = most;
-        foreach (GoodsStore? store in At(building) is BuildingStores at ? new[] { at.OutTray, at.Depot, at.Larder } : [])
+        if (At(building) is not BuildingStores at)
+        {
+            return 0;
+        }
+
+        foreach (GoodsStore? store in new[] { at.OutTray, at.Depot, at.Larder })
         {
             int taken = SimMath.Min(left, store?.Usable(index) ?? 0);
-            if (taken > 0)
+            if (store != null && taken > 0)
             {
-                Change(At(building)!, store!, index, held: -taken);
+                Change(at, store, index, held: -taken);
                 left -= taken;
             }
         }
@@ -39,8 +44,27 @@ public sealed partial class LocalStores
         return most - left;
     }
 
-    /// <summary>How much more of <paramref name="goods"/> together a Depot at the front takes before they have their <paramref name="share"/> of its room.</summary>
-    private int RoomForShare(GoodsStore hub, ValueList<DefinitionId> goods, float share)
+    /// <summary>What part of the room of a Depot at the front some Goods have together: <paramref name="There"/> of <paramref name="Most"/> are there or on their way, and <paramref name="Left"/> more fit.</summary>
+    internal readonly record struct ShareOfFront(int There, int Most, int Left);
+
+    /// <summary>The share that <paramref name="good"/> has at a Depot at the front: that of the shots, that of the food, or the rest for everything its fighters don't need.</summary>
+    internal ShareOfFront ShareOf(GoodsStore hub, FrontNeeds needs, DefinitionId good)
+    {
+        if (needs.Has(good))
+        {
+            return needs.Shots.Contains(good) ? RoomForShare(hub, needs.Shots, needs.ShotShare) : RoomForShare(hub, needs.Food, needs.FoodShare);
+        }
+
+        int there = hub.TotalHeld();
+        for (int each = 0; each < _goods.Length; each++)
+        {
+            there += hub.Coming(each) - (needs.Has(_goods[each]) ? hub.Held(each) + hub.Coming(each) : 0);
+        }
+
+        return ShareWith(hub, there, 1f - needs.ShotShare - needs.FoodShare);
+    }
+
+    private ShareOfFront RoomForShare(GoodsStore hub, ValueList<DefinitionId> goods, float share)
     {
         int there = 0;
         foreach (DefinitionId good in goods)
@@ -48,31 +72,25 @@ public sealed partial class LocalStores
             there += hub.Held(IndexOf(good)) + hub.Coming(IndexOf(good));
         }
 
-        return SimMath.Clamp((int)(hub.Room * share) - there, 0, hub.FreeRoom);
+        return ShareWith(hub, there, share);
     }
 
-    /// <summary>How much more a Depot at the front takes of everything its fighters don't need.</summary>
-    private int RoomForTheRest(GoodsStore hub, FrontNeeds needs)
+    private static ShareOfFront ShareWith(GoodsStore hub, int there, float share)
     {
-        int there = hub.TotalHeld();
-        for (int good = 0; good < _goods.Length; good++)
-        {
-            there += hub.Coming(good) - (needs.Has(_goods[good]) ? hub.Held(good) + hub.Coming(good) : 0);
-        }
-
-        return SimMath.Clamp((int)(hub.Room * (1f - needs.ShotShare - needs.FoodShare)) - there, 0, hub.FreeRoom);
+        int most = (int)(hub.Room * share);
+        return new ShareOfFront(there, most, SimMath.Clamp(most - there, 0, hub.FreeRoom));
     }
 
     /// <summary>
     /// What the haulers of the Depot at the front in <paramref name="circle"/> bring it next: of the Goods in <paramref name="needs"/>, in their
-    /// order, the first that lacks some of its share and lies in an Out-tray of the circle, or in the Depot of the next circle, which keeps what
+    /// order, the first that lacks some of its share and lies in an Out-tray of the circle, or in the nearest other HQ or Depot, which keeps what
     /// it is to keep. Null when there is none.
     /// </summary>
-    private (EntityId From, int Good, int Amount)? NextSupply(Circle circle, FrontNeeds needs, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
+    private (EntityId From, int Good, int Amount)? NextSupply(Circle circle, FrontNeeds needs, JobConditions now)
     {
         foreach ((ValueList<DefinitionId> goods, float share) in new[] { (needs.Shots, needs.ShotShare), (needs.Food, needs.FoodShare) })
         {
-            int most = SimMath.Min(rules.HandLoad, RoomForShare(circle.Depot.Depot!, goods, share));
+            int most = SimMath.Min(Rules.HandLoad, RoomForShare(circle.Hub, goods, share).Left);
             foreach (DefinitionId wanted in most > 0 ? goods : [])
             {
                 int good = IndexOf(wanted);
@@ -84,27 +102,27 @@ public sealed partial class LocalStores
                     }
                 }
 
-                if (NextDepotWith(good) is BuildingStores depot)
+                if (NextDepotWith(good) is ({ } depot, GoodsStore held))
                 {
-                    return (depot.Building, good, SimMath.Min(most, depot.Depot!.Fetchable(good) - depot.KeepOf(good)));
+                    return (depot.Building, good, SimMath.Min(most, held.Fetchable(good) - depot.KeepOf(good)));
                 }
             }
         }
 
         return null;
 
-        bool IsReachable(BuildingStores at) => tick >= at.UnreachableUntil && isOpen(at.Building) && !lacksRoad(at.Building, circle.Depot.Building);
+        bool IsReachable(BuildingStores at) => now.IsReachable(at) && !now.LacksRoad(at.Building, circle.Depot.Building);
 
-        BuildingStores? NextDepotWith(int good)
+        (BuildingStores Depot, GoodsStore Held)? NextDepotWith(int good)
         {
-            BuildingStores? nearest = null;
-            float closest = 4f * _depotReach * _depotReach;
+            (BuildingStores Depot, GoodsStore Held)? nearest = null;
+            float closest = needs.Reach * needs.Reach;
             foreach (BuildingStores each in _buildings)
             {
                 if (each.Side == circle.Depot.Side && each is { IsFront: false, Depot: GoodsStore held } && held.Fetchable(good) > each.KeepOf(good)
                     && FlatDistanceSquared(each.Position, circle.Depot.Position) is float distance && distance <= closest && IsReachable(each))
                 {
-                    (nearest, closest) = (each, distance);
+                    (nearest, closest) = ((each, held), distance);
                 }
             }
 

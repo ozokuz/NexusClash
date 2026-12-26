@@ -54,20 +54,27 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>A hit of <paramref name="source"/> landed on <paramref name="target"/> of <paramref name="victim"/>: a Hero that steals takes its Goods. What is neutral has none.</summary>
+    /// <summary>A hit of <paramref name="source"/> landed on <paramref name="target"/> of <paramref name="victim"/>: a Hero that steals takes its Goods. What is neutral has none. Where Goods lie in stores he gets only what lies at the building he hits, or in the Depot that serves the place where a Unit stands.</summary>
     private void StealWithHit(EntityId source, EntityId target, SideId victim, Vector3 at)
     {
         if (victim == SideId.Neutral || !_unitsById.TryGetValue(source, out UnitState? thief) || thief.Hero == null
             || HeroRecordOf(thief).EffectOf<StealOnHit>() is not StealOnHit steal
-            || AreAllies(thief.Side, victim) || MostStoredGood(victim, GoodsContext.SideWide) is not DefinitionId good)
+            || AreAllies(thief.Side, victim))
         {
             return;
         }
 
-        int amount = SimMath.Min(steal.Amount, Goods.Available(victim, GoodsContext.SideWide, good));
-        if (amount > 0 && Goods.TryCharge(victim, GoodsContext.SideWide, good, amount))
+        GoodsContext from = new(target, at) { Reach = _buildingsById.ContainsKey(target) ? GoodsReach.Building : GoodsReach.WithDepot };
+        if (MostStoredGood(victim, from) is not DefinitionId good)
         {
-            Goods.Deposit(thief.Side, GoodsContext.At(thief.Position), GoodOnceStolen(thief.Side, good), amount);
+            return;
+        }
+
+        int amount = SimMath.Min(steal.Amount, Goods.Available(victim, from, good));
+        if (amount > 0 && Goods.TryCharge(victim, from, good, amount))
+        {
+            // Everybody has a use for every Good where they lie in stores.
+            LeaveAt(thief.Side, GoodsContext.At(thief.Position), _stores == null ? GoodOnceStolen(thief.Side, good) : good, amount);
             _tickEvents.Add(new GoodsStolen(_tick, victim, at, target, good, amount));
         }
     }

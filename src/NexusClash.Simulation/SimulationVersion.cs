@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 129;
+    public const int Current = 130;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -117,15 +117,16 @@ public static class SimulationVersion
         "117: a Match mode may slow its fights down, give fighters Packs with meals and a stick when their Magazine is empty, which they fill at Out-trays and Depots, let buildings mend only with Goods from their own trays, and fill Depots at the front with what fighters need first (#173)",
         "118: a Match mode may give Robots batteries, which they charge at Charging Stations and HQs, and a flat one stands on the road until somebody pushes it aside or an enemy carries it off (#175)",
         "119: an HQ or Depot keeps room for each Good that lines, Stations or workshops bring to it, so that none crowds out the others; Workers waiting with a full load make way and charge, Robots go to Charging stations they can reach, and what mends a broken Cart is brought first, no more than three heaps lie empty, Rail-bed taken back cell by cell is paid back, and on the Mineral Planet buildings cost Petrified Wood in place of Wood (#177)",
-        "120: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
-        "121: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
-        "122: a Match mode may have people who eat one meal at a time from HQs, Depots and Granaries, work slower and stay away without, and whose homes can be upgraded once; Tiers count beds, meals and upgraded homes (#179)",
-        "123: a world may have cover by area, which trees, halls and High ground give from the wind of a Storm: it spares who and what stands in it, and Carts go on there; felled trees come back young, and saplings can be planted (#181)",
-        "124: people may have a mood of four steps, which follows from meals, beds, losses and the comforts on the shelf of a Commons, and sets how fast others arrive, when crews start and who walks out with a wish; Tiers count comforts and the mood (#182)",
-        "125: a Match mode may have hurt people, who walk home slowly and rest in a bed, sooner in an Infirmary or Service Bay with its remedy; a Watchtower with somebody in it sees far and warns, and a Road Gate keeps enemies off a road (#184)",
-        "126: a Faction may want other things than food, such as charge, a dry place and Goods used on its Units at Charging Stations, with a mood of its own from them that slows its Units and stops some; rain harms those who want a dry place more and stops them for seconds, and Tiers count all of it (#183)",
-        "127: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
-        "128: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
-        "129: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew (#187)",
+        "120: a loaded Cart without a line goes only to a Depot its road leads to, two who carry a Robot off give up when one of them is lost, a road is paid from the nearest Depots a Worker can walk from and paid back there, what comes back of a building or is stolen by a hit stays where it is, and only a Depot that has its share of a Good leaves it where it is (#130)",
+        "121: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
+        "122: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
+        "123: a Match mode may have people who eat one meal at a time from HQs, Depots and Granaries, work slower and stay away without, and whose homes can be upgraded once; Tiers count beds, meals and upgraded homes (#179)",
+        "124: a world may have cover by area, which trees, halls and High ground give from the wind of a Storm: it spares who and what stands in it, and Carts go on there; felled trees come back young, and saplings can be planted (#181)",
+        "125: people may have a mood of four steps, which follows from meals, beds, losses and the comforts on the shelf of a Commons, and sets how fast others arrive, when crews start and who walks out with a wish; Tiers count comforts and the mood (#182)",
+        "126: a Match mode may have hurt people, who walk home slowly and rest in a bed, sooner in an Infirmary or Service Bay with its remedy; a Watchtower with somebody in it sees far and warns, and a Road Gate keeps enemies off a road (#184)",
+        "127: a Faction may want other things than food, such as charge, a dry place and Goods used on its Units at Charging Stations, with a mood of its own from them that slows its Units and stops some; rain harms those who want a dry place more and stops them for seconds, and Tiers count all of it (#183)",
+        "128: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
+        "129: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
+        "130: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew (#187)",
     ];
 }

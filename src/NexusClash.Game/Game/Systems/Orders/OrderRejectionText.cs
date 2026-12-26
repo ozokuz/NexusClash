@@ -237,6 +237,7 @@ public static class OrderRejectionText
             OrderRejection.RoadIsThere => "There is a road already",
             OrderRejection.RailShutsIn => "Would shut a building or a Deposit in: leave a gap, or draw a road across",
             OrderRejection.NoRoadThere => "No road to tear up there",
+            OrderRejection.NoDepotForRoad => "Nobody can walk there from a Depot with the Goods for it",
             OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
             OrderRejection.NotADepot when kind == MatchOrderKind.CarryOff => "You have no HQ or Depot they could carry it to",

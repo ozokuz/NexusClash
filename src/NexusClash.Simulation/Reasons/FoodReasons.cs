@@ -10,10 +10,10 @@ internal static class FoodReasons
     public static ImmutableArray<ReasonRule> Rules { get; } =
     [
         new(QuestionKind.StandsStill, NoFood),
-        new(QuestionKind.Unfed, SupplyReasons.OnItsWay),
-        new(QuestionKind.Unfed, SupplyReasons.LiesElsewhere),
-        new(QuestionKind.Unfed, SupplyReasons.MadeSomewhere),
-        new(QuestionKind.Unfed, SupplyReasons.NoStation),
+        ReasonRule.OfGood(QuestionKind.Unfed, SupplyReasons.OnItsWay),
+        ReasonRule.OfGood(QuestionKind.Unfed, SupplyReasons.LiesElsewhere),
+        ReasonRule.OfGood(QuestionKind.Unfed, SupplyReasons.MadeSomewhere),
+        ReasonRule.OfGood(QuestionKind.Unfed, SupplyReasons.NoStation),
         new(QuestionKind.Unfed, SupplyReasons.NobodyMakes),
     ];
 

@@ -113,7 +113,7 @@ public sealed partial class LocalStores
         return bill != null;
     }
 
-    /// <summary>Closes the stores of <paramref name="building"/> or opens them again. What lies there stays, but counts for nobody meanwhile; every Haul to it and from it ends, and its haulers work for nobody.</summary>
+    /// <summary>Closes the stores of <paramref name="building"/> or opens them again. What lies there stays, but counts for nobody meanwhile; every Haul to it and from it ends. Its haulers wait until it opens: Carts would take them for good.</summary>
     internal void SetShut(EntityId building, bool isShut)
     {
         if (At(building) is not BuildingStores at || at.IsShut == isShut)
@@ -122,7 +122,6 @@ public sealed partial class LocalStores
         }
 
         CancelHaulsAt(building);
-        LetHaulersGo(building);
         int side = IndexOf(at.Side);
         foreach (GoodsStore store in at.All)
         {

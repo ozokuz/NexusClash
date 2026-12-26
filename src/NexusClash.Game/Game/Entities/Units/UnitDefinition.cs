@@ -39,8 +39,8 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>The amount of each Good, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> BuildCost { get; set; } = new();
     [Export] public float BuildSeconds { get; set; }
-    [Export] public int MaxHp { get; set; }
-    [Export] public float Speed { get; set; }
+    [Export, Paced(PacedBy.Hp)] public int MaxHp { get; set; }
+    [Export, Paced(PacedBy.Speed)] public float Speed { get; set; }
     [Export] public float SightRange { get; set; }
 
     /// <summary>The Unit cap it takes, in half places: 2 for a whole one, 1 when two of its size share one.</summary>
@@ -67,7 +67,7 @@ public sealed partial class UnitDefinition : Resource
     [Export] public int ThievesPerBuilding { get; set; }
 
     [ExportGroup("Weapon")]
-    [Export] public int WeaponDamage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int WeaponDamage { get; set; }
     [Export] public float AttackInterval { get; set; }
     [Export] public float AttackRange { get; set; }
     /// <summary>How far away it goes for enemies while it picks targets, longer than <see cref="AttackRange"/>, in metres; 0 when it only fights those in range.</summary>

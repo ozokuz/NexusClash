@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -14,7 +15,7 @@ public sealed partial class RocketVolleyDefinition : AbilityEffectDefinition
     [Export] public float SpreadRadius { get; set; }
     /// <summary>How far around where it lands each one hurts, in metres.</summary>
     [Export] public float BlastRadius { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
 
     public override float Reach => SpreadRadius;
 

@@ -50,6 +50,7 @@ public sealed partial class Match
     private void WalkOut(UnitState unit)
     {
         List<QueuedOrder> orders = [];
+        EntityId served = default;
         if (unit.Meal is { Crew.IsNone: false } trip)
         {
             EndMealTrip(unit, trip); // It is out of its crew only to eat.
@@ -59,6 +60,7 @@ public sealed partial class Match
         {
             // The building it lies in is not where it works.
             orders.AddRange(hurt.Work?.Orders ?? []);
+            served = hurt.Work?.Served ?? served;
             hurt.Work = null;
             if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
             {
@@ -72,13 +74,15 @@ public sealed partial class Match
         }
         else
         {
-            orders.AddRange(RememberWork(unit).Orders);
+            Weather.RefugeState work = RememberWork(unit);
+            orders.AddRange(work.Orders);
+            served = work.Served;
         }
 
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
-        unit.Protest = new ProtestState(orders);
+        unit.Protest = new ProtestState(orders, served);
     }
 
     /// <summary>One tick of somebody who walked out: to the HQ, and after a while on to a Commons if there is one.</summary>
@@ -91,13 +95,19 @@ public sealed partial class Match
             protest.TicksThere = 0;
         }
 
-        if (at == null || (!IsAtBuilding(unit, at) && TryKeepWalkingTo(unit, at)))
+        // One that made way for others stays there: back at the wall it would only be in their way again.
+        bool stands = at != null && (IsAtBuilding(unit, at) || (protest.TicksThere > 0 && DistanceToEdge(at, unit.Position) <= Definitions.Rules.StepAsideLookout));
+        if (at == null || (!stands && TryKeepWalkingTo(unit, at)))
         {
             return;
         }
 
-        unit.Mover.Stop(this);
-        FaceUnit(unit.Id, at.Position);
+        if (!unit.Mover.IsSteppingAside)
+        {
+            unit.Mover.Stop(this);
+            FaceUnit(unit.Id, at.Position);
+        }
+
         protest.TicksThere++;
         if (protest.TicksThere == TicksIn(FactionOf(unit.Side).Mood!.AtHqSeconds) && IsHq(at) && NearestOwn(unit, building => CommonsOf(building) != null) is BuildingState commons)
         {
@@ -185,13 +195,14 @@ public sealed partial class Match
         if (unit.Refuge is Weather.RefugeState refuge)
         {
             // The bell has it inside already: it goes back to work after the all-clear.
-            unit.Refuge = new Weather.RefugeState(protest.Orders, 0f) { Building = refuge.Building };
+            unit.Refuge = new Weather.RefugeState(protest.Orders, 0f) { Building = refuge.Building, Served = protest.Served };
             return;
         }
 
         ClearOrders(unit);
         unit.Mover.Stop(this);
         unit.Queue.Restore(protest.Orders);
+        Serve(unit, protest.Served);
     }
 
     /// <summary><paramref name="people"/> of <paramref name="side"/> leave the match, and arrive one by one at the rival with the most room of those who are at the best step.</summary>

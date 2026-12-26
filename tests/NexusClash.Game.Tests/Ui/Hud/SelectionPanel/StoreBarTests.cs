@@ -48,7 +48,7 @@ public sealed class StoreBarTests
     [TestCase]
     public void TheTraysOfASelectedFactoryShowAndTakeASize()
     {
-        EntityId mill = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("sawmill"), Beside(8f));
+        EntityId mill = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("sawmill"), _match.BesideHq(8f));
         MatchStaging.AddGoods(_match, mill, StoreRole.OutTray, [new GoodAmount(_planks, 7)]);
         Select(BuildingOf(mill));
         StoreBar bar = _panel.StoreBar;
@@ -74,7 +74,7 @@ public sealed class StoreBarTests
     [TestCase]
     public void ARightClickOnASiteHasWorkersBringItsGoodsAndBuildIt()
     {
-        EntityId id = MatchStaging.AddSite(_match, SideId.Cyan, new DefinitionId("depot"), Beside(8f));
+        EntityId id = MatchStaging.AddSite(_match, SideId.Cyan, new DefinitionId("depot"), _match.BesideHq(8f));
         Building site = BuildingOf(id);
         // Clankers carry only where a road leads.
         RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, site.GlobalPosition);
@@ -89,12 +89,6 @@ public sealed class StoreBarTests
 
         AssertThat(site.IsUnderConstruction).IsFalse();
         AssertThat(_input.CarryHintFor(site)).IsEqual("Alt+right-click to carry Goods to the Depot");
-    }
-
-    private Vector3 Beside(float distance)
-    {
-        Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        return hq + new Vector3(hq.X < 0f ? distance : -distance, 0f, 0f);
     }
 
     private Building BuildingOf(EntityId id) => _match.GetBuildings(SideId.Cyan).First(building => building.Id == id);

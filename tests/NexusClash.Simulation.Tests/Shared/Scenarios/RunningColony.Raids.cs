@@ -21,6 +21,7 @@ internal static partial class RunningColony
         .WithStep(match => Settle(match, SideId.Cyan, world, isTown: false, isRaided: true))
         .WithStep(match => AddHq(match, SideId.Orange))
         .WithDriver(() => new Household())
+        .WithDriver(() => new Elder())
         .WithDriver(() => new Raids())
         .WithDriver(() => new Caretaker());
 
@@ -94,7 +95,7 @@ internal static partial class RunningColony
             int people = match.Units.Concat(match.UnitsInside).Count(unit => unit.Side == Side && unit.Gathering != null);
             int wanted = own.Sum(PlacesAt) + own.Sum(building => match.Stores!.At(building.Id)?.Haulers ?? 0) + match.Fleet!.Lines.Count;
             Come(match.FactionOf(Side).OpeningUnits[0].Unit, wanted - people);
-            Come(new DefinitionId("guard"), _guards - match.Units.Count(unit => unit.Side == Side && unit.Gathering == null));
+            Come(new DefinitionId("guard"), _guards - match.Units.Concat(match.UnitsInside).Count(unit => unit.Side == Side && unit.Gathering == null));
 
             Queue<EntityId> idle = new(match.Units.Where(unit => unit.Side == Side && unit.Gathering != null && match.IsUnitIdle(unit.Id) && !match.IsHauler(unit.Id)).Select(unit => unit.Id));
             foreach ((DefinitionId building, Vector3 at) in _buildings)

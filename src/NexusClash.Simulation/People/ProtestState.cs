@@ -10,13 +10,15 @@ internal sealed class ProtestState
     private readonly UnitOrderQueue _orders = new();
     private int _at;
     private int _ticksThere;
+    private int _served;
 
     internal ProtestState()
     {
     }
 
-    public ProtestState(IEnumerable<QueuedOrder> orders)
+    public ProtestState(IEnumerable<QueuedOrder> orders, EntityId served)
     {
+        _served = served.Value;
         _orders.Restore(orders);
     }
 
@@ -26,6 +28,9 @@ internal sealed class ProtestState
     /// <summary>For how long it has stood there.</summary>
     public int TicksThere { get => _ticksThere; set => _ticksThere = value; }
 
+    /// <summary>The Cart it pulled or the HQ or Depot it hauled for; none for one that did neither.</summary>
+    public EntityId Served => new(_served);
+
     /// <summary>The Orders it had, its current one first.</summary>
     public IReadOnlyList<QueuedOrder> Orders => _orders.Entries;
 
@@ -33,6 +38,7 @@ internal sealed class ProtestState
     {
         walker.Walk(ref _at);
         walker.Walk(ref _ticksThere);
+        walker.Walk(ref _served);
         _orders.Walk(walker);
     }
 }

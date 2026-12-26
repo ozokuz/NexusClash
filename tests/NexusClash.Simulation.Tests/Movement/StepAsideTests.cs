@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using Xunit;
@@ -103,6 +104,30 @@ public sealed class StepAsideTests
 
         TestColonies.Empty(match, station);
         Assert.True(TestMatches.RunUntil(match, () => !match.GetUnit(waits).Gathering!.HasCargo, 15f));
+    }
+
+    /// <summary>Whoever walked out stands before a building for minutes, and would shut everybody else out of the only way past it.</summary>
+    [Fact]
+    public void WhoWalkedOutMakesRoomForOthers()
+    {
+        Match match = TestColonies.Begin();
+        EntityId at = match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, 2.5f));
+        match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(0.5f, 0f, -1.5f));
+        UnitState[] angry = [.. new[] { -0.6f, 0.5f, 1.6f }.Select(x => match.GetUnit(match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(x, 0f, 0.5f))))];
+        Assert.All(angry, unit => unit.Protest = new ProtestState([], EntityId.None) { At = at });
+        TestMatches.RunTicks(match, 5);
+        Assert.All(angry, unit => Assert.False(unit.Mover.IsMoving));
+
+        EntityId[] others = [.. Enumerable.Range(0, 10).Select(i => match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), new Vector3(-6f - (i / 2), 0f, i % 2)))];
+        TestOrders.Move(match, others, new Vector3(8f, 0f, 0.5f));
+        bool madeWay = false;
+        Assert.True(TestMatches.RunUntil(match, () =>
+        {
+            madeWay |= angry.Any(unit => unit.Mover.IsSteppingAside);
+            Assert.DoesNotContain(angry, unit => unit.Mover is { IsMoving: true, IsSteppingAside: false });
+            return others.All(id => match.GetUnit(id).Position.X > 2f);
+        }, 15f));
+        Assert.True(madeWay, "They only pushed it along.");
     }
 
     /// <summary>Spawns an unarmed Combat robot, so Units of the two Sides walk past each other without fighting.</summary>

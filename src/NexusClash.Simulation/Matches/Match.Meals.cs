@@ -115,14 +115,14 @@ public sealed partial class Match
         foreach (UnitState unit in _unitsInside)
         {
             int ticks = IsOverworked(unit) && _buildingsById[unit.Inside].Works.HasWorked ? 2 : 1;
-            if (!IsFed(unit))
+            if (FedBy(unit) is not (PackState pack, UpkeepRecord food))
             {
                 unit.TicksToMeal -= ticks;
                 continue;
             }
 
-            unit.Pack!.Digest(ticks);
-            EatWhenHungry(unit, unit.Pack);
+            pack.Digest(ticks);
+            EatWhenHungry(_stores!, pack, food);
         }
 
         foreach (UnitState unit in _units)
@@ -192,9 +192,9 @@ public sealed partial class Match
         }
 
         EntityId at = table?.Building ?? (IsHungry(unit) ? NearestForage(unit) : EntityId.None);
-        if (!at.IsNone && _fleet?.CartOf(unit.Id) is CartState cart)
+        if (!at.IsNone && _fleet is Carts.CartFleet fleet && fleet.CartOf(unit.Id) is CartState cart)
         {
-            ReleasePuller(cart);
+            ReleasePuller(fleet, cart);
         }
 
         if (at.IsNone || !TryPlanWalkToMeal(unit, at, out Vector3 point, out Vector3[]? path))
@@ -350,7 +350,7 @@ public sealed partial class Match
     {
         if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.Meal != null)
         {
-            FillPack(unit, weapon, table.Building);
+            FillPack(_stores!, unit, weapon, table.Building);
             if (!unit.Pack!.IsHungry)
             {
                 return;

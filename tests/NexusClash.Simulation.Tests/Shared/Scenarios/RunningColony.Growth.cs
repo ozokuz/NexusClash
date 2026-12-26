@@ -42,8 +42,8 @@ internal static partial class RunningColony
             }
         }
 
-        ground.Gather(near, -Out, trade.Near);
-        ground.Gather(hq, 10f, ["ore", trade.Fuel]);
+        ground.Gather(-Out, trade.Near);
+        ground.Gather(10f, ["ore", trade.Fuel]);
         ground.LayRoads(hasRails: false);
         foreach (string good in trade.Near)
         {

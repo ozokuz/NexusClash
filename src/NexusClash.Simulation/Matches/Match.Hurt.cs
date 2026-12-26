@@ -228,7 +228,7 @@ public sealed partial class Match
             EndMealTrip(unit, trip);
         }
 
-        if (hurt.Work is null or { Orders.Count: 0 })
+        if (hurt.Work is null or { Orders.Count: 0, Served.IsNone: true })
         {
             hurt.Work = RememberWork(unit);
         }

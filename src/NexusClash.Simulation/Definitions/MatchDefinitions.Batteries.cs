@@ -98,6 +98,7 @@ public sealed partial class MatchDefinitions
         }
 
         if (batteries is not { UrgentPerMille: > 0, LowPerMille: < 1000, LoadFactor: >= 1, GiftPerMille: > 0 and < 1000, LookSeconds: > 0f, PushSeconds: > 0f, CarrySpeed: > 0f and <= 1f, DetourFactor: >= 1f }
+            || batteries is not { HelpPerMille: > 0, HelpReach: > 0f, Carriers: > 0, PushCells: > 0, SlideSpeed: > 0f, StationReach: > 0f, WaitFromCells: > 0, StationsTried: > 0 } || batteries.WaitToCells < batteries.WaitFromCells
             || batteries.UrgentPerMille > batteries.LowPerMille)
         {
             throw new ArgumentException($"{owner} are never low, give or hold nothing, or take no time to push.");

@@ -32,6 +32,9 @@ public sealed partial class RoadsDefinition : Resource
     /// <summary>How often new Rail-bed starts to stand in the way, in seconds. Each time changes the navmesh.</summary>
     [Export] public float RailBatchSeconds { get; set; }
 
+    /// <summary>How close to the middle of a cell a Worker walks to work on it, in metres.</summary>
+    [Export] public float StandReach { get; set; }
+
     /// <summary>How <paramref name="kind"/> is shown; null for no road.</summary>
     public RoadKindDefinition? Of(RoadKind kind) => kind switch
     {
@@ -51,5 +54,6 @@ public sealed partial class RoadsDefinition : Resource
         DoorReach = DoorReach,
         WorkReach = WorkReach,
         RailBatchSeconds = RailBatchSeconds,
+        StandReach = StandReach,
     };
 }
