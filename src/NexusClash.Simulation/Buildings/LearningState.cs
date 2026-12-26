@@ -14,6 +14,10 @@ public sealed class LearningState
     private float _testSeconds;
     private int _place;
     private float _surveyed;
+    private bool _isPacking;
+    private int _packedForX;
+    private int _packedForZ;
+    private int _packedForRotation;
 
     /// <summary>How much longer the last comfort lasts its crew, in seconds of study.</summary>
     internal float ComfortSeconds { get => _comfortSeconds; set => _comfortSeconds = value; }
@@ -39,8 +43,21 @@ public sealed class LearningState
     /// <summary>The strange place it looks at, by its number in the match; 0 for none.</summary>
     internal int Place { get => _place; set => _place = value; }
 
-    /// <summary>How long it has looked, in seconds of a whole crew.</summary>
+    /// <summary>How long it has looked, in seconds of a whole crew; or how long they have been packing.</summary>
     internal float Surveyed { get => _surveyed; set => _surveyed = value; }
+
+    /// <summary>True while its crew packs it, to carry it to <see cref="PackedFor"/>.</summary>
+    internal bool IsPacking => _isPacking;
+
+    internal BuildPlacement PackedFor => new(_packedForX, _packedForZ, (BuildRotation)_packedForRotation);
+
+    internal void Pack(BuildPlacement to)
+    {
+        _surveyed = _isPacking ? _surveyed : 0f;
+        (_isPacking, _place, _packedForX, _packedForZ, _packedForRotation) = (true, 0, to.GridX, to.GridZ, (int)to.Rotation);
+    }
+
+    internal void StopPacking() => (_isPacking, _surveyed) = (false, 0f);
 
     internal void Walk(IStateWalker walker)
     {
@@ -53,5 +70,9 @@ public sealed class LearningState
         walker.Walk(ref _testSeconds);
         walker.Walk(ref _place);
         walker.Walk(ref _surveyed);
+        walker.Walk(ref _isPacking);
+        walker.Walk(ref _packedForX);
+        walker.Walk(ref _packedForZ);
+        walker.Walk(ref _packedForRotation);
     }
 }

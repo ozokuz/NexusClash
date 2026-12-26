@@ -217,6 +217,7 @@ public sealed partial class Match
         if (extracted > 0 && deposit.IsDepleted)
         {
             Pathfinder.RemoveFootprint(deposit.Id);
+            AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
         }
 
         return extracted;

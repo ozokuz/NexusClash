@@ -274,11 +274,11 @@ public sealed partial class Match
         return left <= step * step;
     }
 
-    /// <summary>True for a Unit that charges or goes to, gets air, or does something about another's battery: it neither fights nor counts as idle.</summary>
-    private bool IsAwayForItself(UnitState unit) => unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
+    /// <summary>True for a Unit that charges or goes to, gets air, does something about another's battery or carries a laboratory: it neither fights nor counts as idle.</summary>
+    private bool IsAwayForItself(UnitState unit) => IsCarryingLaboratory(unit) || unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
 
     /// <summary>True for a Unit that something else moves, or that stands inside a building on a pad: avoidance knows nothing of it.</summary>
-    private bool IsOffItsFeet(UnitState unit) => IsHarnessed(unit)
+    private bool IsOffItsFeet(UnitState unit) => IsHarnessed(unit) || IsSecondCarrier(unit)
         || (Mode.Batteries != null && (unit.Battery is { IsOnPad: true } or { Carrier.IsNone: false } or { IsSliding: true } || IsCarryingBehind(unit)));
 
     /// <summary>What Units keep about their batteries, in entity-id order, then who gives charge, pushes and carries. Nothing at all in a mode without batteries.</summary>

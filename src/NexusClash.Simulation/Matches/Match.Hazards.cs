@@ -239,6 +239,11 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
+        if (!isGrounded)
+        {
+            AddStrangePlace(StrangePlaceKind.LightningScar, place);
+        }
+
         if (building != null && !isGrounded)
         {
             HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L));

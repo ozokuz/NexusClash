@@ -45,7 +45,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        if (record.Buildable && purpose != PlacementPurpose.Move && MayMake(side, definition, isBuilding: true, position) is { IsAllowed: false } locked)
+        if (record.Buildable && purpose is not (PlacementPurpose.Move or PlacementPurpose.Carry) && MayMake(side, definition, isBuilding: true, position) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(PlacementPreview.RejectionOf(locked), position, placement);
         }
@@ -104,7 +104,7 @@ public sealed partial class Match
             return PlacementRejection.InvalidBuildingType;
         }
 
-        bool isMove = purpose == PlacementPurpose.Move;
+        bool isMove = purpose is PlacementPurpose.Move or PlacementPurpose.Carry;
         if (!isMove && record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
@@ -151,7 +151,7 @@ public sealed partial class Match
         }
 
         // Sight before anything that could reveal what the fog hides.
-        if (!Fog.IsFootprintVisible(side, position, halfX, halfZ))
+        if (purpose == PlacementPurpose.Carry ? !IsExplored(side, position) : !Fog.IsFootprintVisible(side, position, halfX, halfZ))
         {
             return PlacementRejection.InFogOfWar;
         }
@@ -191,6 +191,11 @@ public sealed partial class Match
             _deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(deposit => (deposit.Good, deposit.Position)), Settings.DepositFootprint) == DriveSpot.None)
         {
             return PlacementRejection.NeedsDriveSpot;
+        }
+
+        if (record.NeedsHighGround && terrain is { MaxLevel: > 0 } && terrain.LevelAt(position) == 0)
+        {
+            return PlacementRejection.NeedsHighGround;
         }
 
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))

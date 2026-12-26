@@ -91,6 +91,7 @@ public sealed partial class Match
         }
 
         LookForDeeds();
+        TickStrangePlaces();
         TickPapers();
         foreach (BuildingState building in _buildings)
         {
@@ -272,5 +273,7 @@ public sealed partial class Match
         }
 
         WalkLoads(walker);
+
+        WalkStrangePlaces(walker);
     }
 }

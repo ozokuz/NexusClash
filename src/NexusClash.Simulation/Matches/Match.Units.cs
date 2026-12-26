@@ -420,6 +420,7 @@ public sealed partial class Match
         }
 
         MoveCarried();
+        TickLaboratoriesOnTheWay();
         TickCarts();
         ApplyUnitRemovals();
         ApplyInsideRemovals();

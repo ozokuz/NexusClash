@@ -36,7 +36,9 @@
     { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 },
-    { "Id": "maintenance_kits", "HoardWeight": 4 }
+    { "Id": "maintenance_kits", "HoardWeight": 4 },
+    { "Id": "paper", "IsPaper": true },
+    { "Id": "sample" }
   ],
   "Buildings": [
     {
@@ -1064,7 +1066,19 @@
         ]
       },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
-      "Study": { "KnowledgePerMinute": 2 }
+      "Study": {
+        "KnowledgePerMinute": 2,
+        "Greater": {
+          "Cost": { "stone": 40, "metal": 10, "glass": 6 },
+          "Seconds": 40,
+          "KnowledgePerMinute": 5,
+          "Places": 5,
+          "Desks": 2,
+          "ComfortSeconds": 120,
+          "DullPerMille": 400
+        },
+        "Tests": []
+      }
     },
     {
       "Id": "waystation",
@@ -1139,6 +1153,99 @@
           "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
         }
       }
+    },
+    {
+      "Id": "observatory",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "stone": 30, "metal": 10, "glass": 6 },
+      "ConstructionSeconds": 35,
+      "MaxHp": 350,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Sky": { "OmenKnowledge": 10, "StormKnowledge": 25, "HitPerMille": 350, "HitHarm": 40 },
+      "NeedsHighGround": true
+    },
+    {
+      "Id": "field_laboratory",
+      "Buildable": true,
+      "Cost": { "planks": 15 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 120,
+      "SightRange": 9,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 },
+          { "Unit": "worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Expedition": { "Reach": 5, "Seconds": 120, "PackSeconds": 10, "CarrySpeed": 0.6 }
+    },
+    {
+      "Id": "testing_range",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "stone": 40, "steel": 4, "bricks": 20 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 500,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 4,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Study": {
+        "KnowledgePerMinute": 0,
+        "Tests": [
+          { "Good": "ammo", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
+          { "Good": "mana", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
+          { "Good": "engines", "Amount": 1, "Seconds": 60, "Knowledge": 10 }
+        ]
+      }
+    },
+    {
+      "Id": "archive_vault",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "stone": 40, "steel": 10 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 900,
+      "SightRange": 6,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Archive": { "Knowledge": 100 }
     }
   ],
   "Recipes": [
@@ -2868,7 +2975,9 @@
               "stove",
               "infirmary",
               "service_bay",
-              "market_post"
+              "market_post",
+              "great_study_hall",
+              "observatory"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2895,7 +3004,9 @@
               "weaver_clothes",
               "jeweller",
               "hothouse_fibre",
-              "hothouse_herbs"
+              "hothouse_herbs",
+              "testing_range",
+              "archive_vault"
             ],
             "IsSeenThroughFog": true
           },
@@ -3030,7 +3141,9 @@
         "BreakthroughPerMille": 500,
         "Hearsay": { "Seconds": 60, "PerMille": 250, "Sides": 2 },
         "OldAfterTiers": 2,
-        "OldSpeedPerMille": 2000
+        "OldSpeedPerMille": 2000,
+        "CopySeconds": 30,
+        "Samples": { "Good": "sample", "Knowledge": 5, "Room": 2 }
       },
       "Weather": {
         "CalmSeconds": 360,
@@ -3228,7 +3341,11 @@
         "waystation",
         "boiler_house",
         "great_wheel",
-        "deep_pit"
+        "deep_pit",
+        "observatory",
+        "field_laboratory",
+        "testing_range",
+        "archive_vault"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -3324,6 +3441,12 @@
           }
         ]
       },
+      "StrangePlaces": [
+        { "Kind": "LightningScar", "Samples": 4, "Most": 2, "Spacing": 12 },
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+      ],
       "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
       "Shocks": [
@@ -3498,6 +3621,12 @@
         ],
         "Round": 3
       },
+      "StrangePlaces": [
+        { "Kind": "BurntNetwork", "Samples": 4, "Most": 2, "Spacing": 12 },
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+      ],
       "Covers": [{ "Id": "shade", "Yaw": 0.61086524, "GroundReach": 8 }],
       "MaxElevationLevels": 3,
       "Shocks": [

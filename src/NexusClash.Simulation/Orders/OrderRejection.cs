@@ -767,7 +767,7 @@ public enum OrderRejection : ushort
     /// <summary>The Side neither knows that technology nor has notes on it in that building.</summary>
     NothingToCopy = 726,
 
-    /// <summary>It goes only on High ground.</summary>
+    /// <summary>It goes only on High ground, on a Map that has some.</summary>
     NeedsHighGround = 727,
 
     /// <summary>That building has no dome.</summary>

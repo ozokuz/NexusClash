@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/archive_vault.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ArchiveVault/archive_vault.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+
+[resource]
+script = ExtResource("1")
+Id = "archive_vault"
+DisplayName = "Archive Vault"
+Description = "Keeps a copy of the notes on everything its Side has begun, once somebody has copied them and brought them here. When a building with notes is lost, they go on from the copy. It also keeps up to {ArchiveKnowledge} Knowledge while nobody has chosen what to study."
+MaxPerSide = 1
+Cost = Dictionary[String, int]({"stone": 40, "steel": 10})
+ConstructionSeconds = 45.0
+MaxHp = 900
+SightRange = 6.0
+FootprintCells = Vector2i(4, 3)
+ArchiveKnowledge = 100
+Buildable = true
+BuildGroup = 7
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]
