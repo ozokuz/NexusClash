@@ -64,7 +64,7 @@ public sealed class EventGroundTests
                 _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id),
                 new DotRecastPathfinder(map.Terrain));
             string name = $"{c.Preset}, seed {c.Seed}";
-            Assert.True(match.GroundsForEvents.Count > 0, $"{worldId}, {format}, {name} has no ground.");
+            Assert.True(match.GroundsForEvents.Count > match.Peoples.Count, $"{worldId}, {format}, {name} has no ground.");
             int sets = 0;
             float least = 1f;
             foreach (IGrouping<int, ReservedPlace> set in match.GroundsForEvents.GroupBy(ground => ground.Set))
