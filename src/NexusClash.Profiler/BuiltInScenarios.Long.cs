@@ -58,7 +58,9 @@ public static partial class BuiltInScenarios
             yield return People(name + "_storm", "in a Storm, nearly everybody inside", world, WeatherPhase.Omen, 62f, 70 * TickRate.TicksPerSecond);
         }
 
-        yield return Long("long_4_research", "long_4_power, with every Side studying and using what it knows", MatchFormat.FreeForAllFour, full with { HasPower = true, HasResearch = true });
+        LargeLongMatchSize research = full with { HasPower = true, HasResearch = true };
+        yield return Long("long_4_research", "long_4_power, with every Side studying and using what it knows", MatchFormat.FreeForAllFour, research);
+        yield return Long("long_4_power_more", "long_4_power, with as many buildings and Units as long_4_research but no research", MatchFormat.FreeForAllFour, full with { HasPower = true, AsManyAs = research });
         yield return Long("long_3", "3 Sides of 80 Units and 15 Carts", MatchFormat.FreeForAllThree, full);
         yield return Long("long_3_battle", "3 Sides of 80 Units and 15 Carts, every fighter in one battle", MatchFormat.FreeForAllThree, full with { IsBattle = true });
         yield return Long("long_2", "2 Sides of 80 Units and 15 Carts", MatchFormat.OneVsOne, full);
