@@ -89,6 +89,7 @@ public sealed partial class Match
         weather.Turn(phase, secondsLeft > 0f ? (int)(secondsLeft * TickRate.TicksPerSecond) : TicksOf(phase));
         weather.MudTicks = phase == WeatherPhase.Storm ? MudTicksOf(weather) : 0;
         weather.Strikes = StrikesDue(weather);
+        FollowWeather();
     }
 
     /// <summary>Says that <paramref name="side"/> came through <paramref name="storms"/> Storms with nobody left outside, for whoever stages a colony that wants to grow.</summary>

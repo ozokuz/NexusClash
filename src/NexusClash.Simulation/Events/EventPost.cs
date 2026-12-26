@@ -8,9 +8,10 @@ namespace NexusClash.Simulation.Events;
 /// </summary>
 /// <param name="Place">Where it walks to: a spot may move.</param>
 /// <param name="IsThere">True while it stands at the spot.</param>
-internal readonly record struct EventPost(EntityId Unit, SideId Side, int Spot, Vector3 Place, bool IsThere) : IEventErrand
+/// <param name="Event">Which event: one that is over may go on beside the open one. Only a match with open country walks it.</param>
+internal readonly record struct EventPost(EntityId Unit, SideId Side, int Spot, Vector3 Place, bool IsThere, EntityId Event) : IEventErrand
 {
-    public static EventPost Walk(IStateWalker walker, EventPost post)
+    public static EventPost Walk(IStateWalker walker, EventPost post, EntityId? open)
     {
         EntityId unit = post.Unit;
         SideId side = post.Side;
@@ -22,6 +23,16 @@ internal readonly record struct EventPost(EntityId Unit, SideId Side, int Spot, 
         walker.Walk(ref spot);
         walker.Walk(ref place);
         walker.Walk(ref isThere);
-        return new EventPost(unit, side, spot, place, isThere);
+        EntityId mapEvent = post.Event;
+        if (open is EntityId only)
+        {
+            mapEvent = only;
+        }
+        else
+        {
+            walker.Walk(ref mapEvent);
+        }
+
+        return new EventPost(unit, side, spot, place, isThere, mapEvent);
     }
 }

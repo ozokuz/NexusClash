@@ -799,6 +799,9 @@ public enum OrderRejection : ushort
     /// <summary>That answer takes fighters, and there is none among the Units.</summary>
     NeedsFighters = 776,
 
+    /// <summary>No road leads to the ground of that event.</summary>
+    NoRoadToEvent = 815,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 }

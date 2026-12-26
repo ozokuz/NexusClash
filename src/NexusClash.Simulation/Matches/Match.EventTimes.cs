@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -14,6 +15,11 @@ public sealed partial class Match
     /// <summary>The tick of the next Call if <paramref name="record"/> is what comes: its usual time, or the first after it at which nothing else is loud. Null when that is too late.</summary>
     private long? CallAtOf(MapEventsRecord rules, MapEventRecord record)
     {
+        if (_weather != null && rules.Times.FirstCycle > 0)
+        {
+            return CallInCycle(rules, record);
+        }
+
         long rumour = TicksOf(record.RumourSeconds);
         long stay = TicksOf(record.StaySeconds);
         long quiet = TicksOf(rules.QuietSeconds);
@@ -62,6 +68,18 @@ public sealed partial class Match
         foreach (LotRecord lot in PatentRules?.Lots ?? [])
         {
             yield return (TicksOf(lot.AtSeconds), TicksOf(lot.AtSeconds + PatentRules!.OpenSeconds));
+        }
+
+        if (_weather != null && HasCallsByWeather)
+        {
+            // The horns of the Weather itself.
+            for (int cycle = SimMath.Max(1, CycleAt(from)); StartOf(WeatherPhase.Calm, cycle) <= to; cycle++)
+            {
+                foreach (WeatherPhase phase in System.Enum.GetValues<WeatherPhase>())
+                {
+                    yield return (StartOf(phase, cycle), StartOf(phase, cycle));
+                }
+            }
         }
 
         if (Mode.Economy?.Buyouts is BuyoutRecord buyouts)

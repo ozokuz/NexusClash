@@ -442,6 +442,9 @@ public sealed record MatchOrder(
     /// <summary><paramref name="units"/> go to <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/> and stay there.</summary>
     public static MatchOrder AttendEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.AttendEvent, side, units, mapEvent, Value: spot);
 
+    /// <summary><paramref name="count"/> Carts of <paramref name="side"/> bring <paramref name="good"/> to <paramref name="mapEvent"/>; 0 calls them off.</summary>
+    public static MatchOrder CartsToEvent(SideId side, EntityId mapEvent, DefinitionId good, int count) => new(MatchOrderKind.CartsToEvent, side, Array.Empty<EntityId>(), mapEvent, Value: count, Definition: good);
+
     /// <summary><paramref name="side"/> offers <paramref name="price"/> at the open Map event <paramref name="mapEvent"/>.</summary>
     public static MatchOrder BidAtEvent(SideId side, EntityId mapEvent, Credits price) => new(MatchOrderKind.BidAtEvent, side, Array.Empty<EntityId>(), mapEvent) { Price = price };
 

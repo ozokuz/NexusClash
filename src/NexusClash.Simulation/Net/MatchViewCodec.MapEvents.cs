@@ -53,6 +53,7 @@ public static partial class MatchViewCodec
                 writer.Write(share.Paid.Hundredths);
                 writer.Write(share.Goods);
                 writer.Write(share.Claims);
+                writer.Write(share.Renown);
             });
             writer.Write(last.Contest != null);
             if (last.Contest is ContestView ended)
@@ -89,7 +90,7 @@ public static partial class MatchViewCodec
             ? new MapEventEnd(
                 reader.ReadDefinitionId(),
                 reader.ReadInt64(),
-                ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32())),
+                ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())),
                 reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
             : null;
         return new MapEventsView(deck, grounds, played, current, last)

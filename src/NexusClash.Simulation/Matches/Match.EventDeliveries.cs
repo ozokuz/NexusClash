@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Workers that bring Goods to an open Map event whose contest takes them (<see cref="ITakesDeliveries"/>). One goes to the building of its Side nearest the ground, takes a load out of the Stockpile there, carries it over
-/// and goes again, until the Good is no longer wanted, none is left or it gets another Order. A load that doesn't get there is back in the Stockpile, so no Goods are lost.
+/// and goes again, until the Good is no longer wanted, none is left or it gets another Order. A load that doesn't get there is back in the Stockpile, or lies where it was dropped where Goods lie somewhere, so no Goods are lost.
 /// </summary>
 public sealed partial class Match
 {
@@ -61,8 +61,8 @@ public sealed partial class Match
         {
             rejection = TakerOf(order.Target)?.Contest is not ITakesDeliveries contest ? OrderRejection.EventNotOpen
                 : order.Definition is not DefinitionId good || !contest.Wants(this, good) ? OrderRejection.NotWantedThere
-                : contest.RoomFor(this, issuer, good) < contest.LeastPerTrip ? OrderRejection.EventHasEnough
-                : Goods.Available(issuer, GoodsContext.SideWide, good) < contest.LeastPerTrip && !units.Exists(unit => DeliveryOf(unit.Id) is { } running && running.Good == good && running.Event == order.Target) ? OrderRejection.NotEnoughGoods
+                : Hosted(TakerOf(order.Target)!, () => contest.RoomFor(this, issuer, good)) < contest.LeastPerTrip ? OrderRejection.EventHasEnough
+                : !HasForEvent(issuer, good, contest.LeastPerTrip) && !units.Exists(unit => DeliveryOf(unit.Id) is { } running && running.Good == good && running.Event == order.Target) ? OrderRejection.NotEnoughGoods
                 : OrderRejection.None;
         }
 
@@ -99,7 +99,7 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        if (SourceFor(unit, to) is not BuildingState source || !TryPlanWalkTo(unit, source, out Vector3 point, out Vector3[]? path))
+        if (SourceFor(unit, to, good) is not BuildingState source || !TryPlanWalkTo(unit, source, out Vector3 point, out Vector3[]? path))
         {
             return OrderRejection.DestinationUnreachable;
         }
@@ -111,15 +111,16 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary>The finished building of its Side that lies nearest the ground <paramref name="unit"/> brings Goods to; null without one.</summary>
-    private BuildingState? SourceFor(UnitState unit, MapEventRun to)
+    /// <summary>The finished building of its Side that lies nearest the ground <paramref name="unit"/> brings Goods to, where Goods lie somewhere one that has some of <paramref name="good"/>; null without one.</summary>
+    private BuildingState? SourceFor(UnitState unit, MapEventRun to, DefinitionId good)
     {
         BuildingState? nearest = null;
         if (GroundOf(to, unit.Side, unit.Position) is ReservedPlace ground)
         {
             foreach (BuildingState building in _buildings)
             {
-                if (building.Side == unit.Side && building.IsOperational && (nearest == null || DistanceToEdge(building, ground.Position) < DistanceToEdge(nearest, ground.Position)))
+                if (building.Side == unit.Side && building.IsOperational && (nearest == null || DistanceToEdge(building, ground.Position) < DistanceToEdge(nearest, ground.Position))
+                    && (_stores == null || AvailableAt(unit.Side, building, good) > 0))
                 {
                     nearest = building;
                 }
@@ -137,7 +138,7 @@ public sealed partial class Match
             return;
         }
 
-        if (TakerOf(errand.Event) is not { Contest: ITakesDeliveries contest } run || contest.RoomFor(this, unit.Side, errand.Good) < contest.LeastPerTrip || GroundOf(run, unit.Side, unit.Position) is not ReservedPlace ground)
+        if (TakerOf(errand.Event) is not { Contest: ITakesDeliveries contest } run || Hosted(run, () => contest.RoomFor(this, unit.Side, errand.Good)) is var room && room < contest.LeastPerTrip || GroundOf(run, unit.Side, unit.Position) is not ReservedPlace ground)
         {
             FinishDelivery(unit);
             return;
@@ -150,16 +151,17 @@ public sealed partial class Match
                 return;
             }
 
-            int taken = SimMath.Min(errand.Load, contest.RoomFor(this, unit.Side, errand.Good));
-            contest.Take(unit.Side, errand.Good, taken);
+            int taken = SimMath.Min(errand.Load, room);
+            Hosted(run, () => contest.Take(unit.Side, errand.Good, taken));
+            NoteUsedFromHand(new GoodAmount(errand.Good, taken));
             SetDelivery(errand with { Load = 0 });
-            Refund(errand with { Load = errand.Load - taken });
+            Refund(errand with { Load = errand.Load - taken }, unit.Position);
             return;
         }
 
-        if (!_buildingsById.TryGetValue(errand.Source, out BuildingState? source) || !source.IsOperational || source.Side != unit.Side)
+        if (!_buildingsById.TryGetValue(errand.Source, out BuildingState? source) || !source.IsOperational || source.Side != unit.Side || (_stores != null && AvailableAt(unit.Side, source, errand.Good) == 0))
         {
-            source = SourceFor(unit, run);
+            source = SourceFor(unit, run, errand.Good);
             if (source == null)
             {
                 FinishDelivery(unit);
@@ -174,8 +176,8 @@ public sealed partial class Match
             return;
         }
 
-        int load = SimMath.Min(SimMath.Min(contest.PerTrip, contest.RoomFor(this, unit.Side, errand.Good)), Goods.Available(unit.Side, GoodsContext.SideWide, errand.Good));
-        if (load < contest.LeastPerTrip || !Goods.TryCharge(unit.Side, GoodsContext.SideWide, errand.Good, load))
+        int load = SimMath.Min(SimMath.Min(EventLoadOf(contest.PerTrip), room), AvailableAt(unit.Side, source, errand.Good));
+        if (load < contest.LeastPerTrip || !TryLoadForEvent(unit.Side, source, errand.Good, load))
         {
             FinishDelivery(unit);
             return;
@@ -210,11 +212,11 @@ public sealed partial class Match
 
     private void SetDelivery(DeliveryErrand errand) => _deliveryErrands[_deliveryErrands.IndexOf(errand.Unit)] = errand;
 
-    private void Refund(DeliveryErrand errand)
+    private void Refund(DeliveryErrand errand, Vector3 at)
     {
         if (errand.Load > 0)
         {
-            Goods.Deposit(errand.Side, GoodsContext.SideWide, errand.Good, errand.Load);
+            GiveBack(errand.Side, new GoodAmount(errand.Good, errand.Load), at);
         }
     }
 
@@ -224,7 +226,7 @@ public sealed partial class Match
         if (_deliveryErrands.Count > 0 && DeliveryOf(unit) is DeliveryErrand errand)
         {
             _deliveryErrands.Remove(errand);
-            Refund(errand);
+            Refund(errand, _unitsById.TryGetValue(unit, out UnitState? carrier) ? carrier.Position : default);
         }
     }
 

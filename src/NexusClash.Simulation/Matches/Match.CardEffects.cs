@@ -52,12 +52,12 @@ public sealed partial class Match
         MoveShelves();
     }
 
-    /// <summary>Tells the Market what the cards in play add up to. It follows from them alone, so a Keyframe needs only the cards.</summary>
+    /// <summary>Tells the Market what the cards in play add up to. It follows from them alone, so a Keyframe needs only the cards. A mode without a Market has none to tell.</summary>
     private void MoveShelves()
     {
-        foreach (GoodRecord good in _market!.Goods)
+        foreach (GoodRecord good in _market?.Goods ?? [])
         {
-            _market.Imagine(good.Id, _cards.Sum(card => card.Target.Good == good.Id ? card.Imagined : 0));
+            _market!.Imagine(good.Id, _cards.Sum(card => card.Target.Good == good.Id ? card.Imagined : 0));
         }
     }
 

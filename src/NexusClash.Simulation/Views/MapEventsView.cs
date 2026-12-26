@@ -77,7 +77,8 @@ public sealed record MapEventEnd(DefinitionId Event, long ClosedAt, ValueList<Ma
 /// <param name="Paid">The Credits it got, below zero for what it had to pay.</param>
 /// <param name="Goods">How many Goods it got, below zero for what it lost.</param>
 /// <param name="Claims">How many Claims it got.</param>
-public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid, int Goods = 0, int Claims = 0);
+/// <param name="Renown">How much Renown it won, below zero for what it lost.</param>
+public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid, int Goods = 0, int Claims = 0, int Renown = 0);
 
 /// <summary>What a viewer may know of an open contest. Each kind has its own, beside its rules in Events/Contests, and a line in <see cref="Net.ContestViewCodec"/>.</summary>
 public abstract record ContestView;

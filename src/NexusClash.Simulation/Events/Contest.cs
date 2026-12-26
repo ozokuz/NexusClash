@@ -78,6 +78,9 @@ internal interface IHandsOut
 /// <summary>A contest that has spots where Workers are sent to stay (Match.EventPosts.cs).</summary>
 internal interface IHasSpots
 {
+    /// <summary>True when anybody who can fight or work may go there, Heroes too, and not only Workers.</summary>
+    bool TakesFighters => false;
+
     /// <summary>Whether <paramref name="side"/> may send somebody to <paramref name="spot"/> now, or why not.</summary>
     OrderRejection MayGoTo(IEventHost host, SideId side, int spot);
 

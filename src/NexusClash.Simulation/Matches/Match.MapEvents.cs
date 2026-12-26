@@ -116,46 +116,50 @@ public sealed partial class Match
 
         if (_leftOpen is { Contest: Contest left } old)
         {
-            left.Tick(this);
+            TickPosts();
+            Hosted(old, () => left.Tick(this));
             if (left.IsDecided)
             {
-                CloseEvent(rules.Get(old.Event), old, left.Result(this));
+                CloseEvent(rules.Get(old.Event), old, Hosted(old, () => left.Result(this)));
             }
         }
 
         TickDeliveries();
+        TickEventCountry();
         if (_event is not MapEventRun run || _tick < run.CallAt)
         {
             return;
         }
 
-        if (run.Contest == null)
+        bool isCall = run.Contest == null;
+        Contest contest = run.Contest ??= rules.Get(run.Event).Contest.Create();
+        if (isCall)
         {
-            run.Contest = rules.Get(run.Event).Contest.Create();
-            run.Contest.Open(this);
+            Hosted(run, () => contest.Open(this));
             _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
         }
 
         TickPosts();
         TickFetches();
-        run.Contest.Tick(this);
-        if (_tick >= run.CloseAt || run.Contest.IsDecided)
+        Hosted(run, () => contest.Tick(this));
+        if (_tick >= run.CloseAt || contest.IsDecided)
         {
-            CloseEvent(rules.Get(run.Event), run, run.Contest.Result(this));
+            CloseEvent(rules.Get(run.Event), run, Hosted(run, () => contest.Result(this)));
         }
     }
 
     private void CloseEvent(MapEventRecord record, MapEventRun run, ContestResult result)
     {
         _eventGains.Clear();
-        ContestView shown = run.Contest!.View(this, null);
+        Contest contest = run.Contest!;
+        ContestView shown = Hosted(run, () => contest.View(this, null));
         foreach (EventEffect effect in (result.Standings.Count > 0 ? record.Rewards : []).Concat(result.Standings.Count == 0 || result.IsFailed ? record.Unanswered : []))
         {
-            effect.Apply(this, result);
+            Hosted(run, () => effect.Apply(this, result));
         }
 
         bool isLate = run == _leftOpen;
-        bool goesOn = !isLate && record.StaysOpen && !run.Contest.IsDecided;
+        bool goesOn = !isLate && record.StaysOpen && !contest.IsDecided;
         if (isLate)
         {
             _leftOpen = null;
@@ -171,17 +175,32 @@ public sealed partial class Match
         _lastEvent = new MapEventEnd(run.Event, _tick, [.. result.Standings.Select(standing =>
         {
             EventGain gain = _eventGains.GetValueOrDefault(standing.Side);
-            return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims);
+            return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims, gain.Renown);
         })], shown);
         _eventGains.Clear();
         EndDeliveries();
         _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
+        if (!goesOn)
+        {
+            EndRings(run);
+            SendCartsOff(run.Id);
+        }
+
         if (isLate)
         {
+            SendWalkersAway(_long?.LeftWalkers ?? []);
+            EndPosts();
             return;
         }
 
-        SendWalkersAway();
+        NoteAnswer(record, goesOn || (result.Standings.Count > 0 && !result.IsFailed));
+        if (goesOn && _long != null)
+        {
+            _long.LeftWalkers.AddRange(_eventWalkers);
+            _eventWalkers.Clear();
+        }
+
+        SendWalkersAway(_eventWalkers);
         EndPosts();
         _lastEventWinners.Clear();
         if (goesOn)
@@ -231,8 +250,13 @@ public sealed partial class Match
 
         foreach (SideId side in group)
         {
-            _event?.Contest?.Leave(this, side);
-            _leftOpen?.Contest?.Leave(this, side);
+            foreach (MapEventRun? run in new[] { _event, _leftOpen })
+            {
+                if (run?.Contest is Contest contest)
+                {
+                    Hosted(run, () => contest.Leave(this, side));
+                }
+            }
         }
     }
 
@@ -240,11 +264,11 @@ public sealed partial class Match
     private MapEventRun? PlanEvent(MapEventsRecord rules)
     {
         var random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
-        foreach (MapEventRecord record in _deck)
+        foreach (MapEventRecord record in _deck.OrderByDescending(IsBack))
         {
-            if (!_playedEvents.Contains(record.Id) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)
+            if (MayCome(record) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)
             {
-                return new MapEventRun(AllocateId(), record.Id, grounds, callAt - TicksOf(record.RumourSeconds), callAt, callAt + TicksOf(record.StaySeconds), random);
+                return new MapEventRun(AllocateId(), record.Id, grounds, RumourOf(record, callAt), callAt, CloseOf(record, callAt), random);
             }
         }
 
@@ -390,15 +414,16 @@ public sealed partial class Match
             walker.Walk(ref each);
             return each;
         });
-        WalkList<EventPost>(walker, _eventPosts, post => EventPost.Walk(walker, post));
+        WalkList<EventPost>(walker, _eventPosts, post => EventPost.Walk(walker, post, _long == null ? _event?.Id ?? default : null));
         walker.Walk(ref _spareClaims);
         walker.Walk(ref _spareClaimPrice);
         WalkList<DeliveryErrand>(walker, _deliveryErrands, errand => DeliveryErrand.Walk(walker, errand));
         WalkEventSales(walker);
         WalkList<FetchErrand>(walker, _fetchErrands, errand => FetchErrand.Walk(walker, errand));
+        WalkLongEvents(walker);
     }
 
-    private static MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)
+    private MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)
     {
         DefinitionId played = end?.Event ?? default;
         long closedAt = end?.ClosedAt ?? 0;
@@ -413,13 +438,19 @@ public sealed partial class Match
             long paid = share.Paid.Hundredths;
             int goods = share.Goods;
             int claims = share.Claims;
+            int renown = share.Renown;
             walker.Walk(ref side);
             walker.Walk(ref score);
             walker.Walk(ref rank);
             walker.Walk(ref paid);
             walker.Walk(ref goods);
             walker.Walk(ref claims);
-            return new MapEventShare((SideId)side, score, rank, new Economy.Credits(paid), goods, claims);
+            if (_long != null)
+            {
+                walker.Walk(ref renown);
+            }
+
+            return new MapEventShare((SideId)side, score, rank, new Economy.Credits(paid), goods, claims, renown);
         });
         return new MapEventEnd(played, closedAt, [.. sides], Net.ContestViewCodec.Walk(walker, end?.Contest));
     }
