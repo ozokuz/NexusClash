@@ -47,12 +47,27 @@ public sealed partial class GladeCard : PanelContainer
     private MatchView? _shown;
     private DefinitionId _openingsOf;
     private bool _isWide;
+    private bool _hasRoom = true;
 
     /// <summary>Raised when the camera shall go there.</summary>
     public event Action<Vector3>? LookAsked;
 
     /// <summary>The Glade it is about; null while hidden.</summary>
     public GladeView? Glade { get; private set; }
+
+    /// <summary>False while something else needs the room of its longer texts: the buttons still tell them.</summary>
+    public bool HasRoom
+    {
+        get => _hasRoom;
+        set
+        {
+            if (_hasRoom != value)
+            {
+                _hasRoom = value;
+                Refresh();
+            }
+        }
+    }
 
     public string Title => _title.Text;
     public string Clock => _clock.Text;
@@ -125,8 +140,8 @@ public sealed partial class GladeCard : PanelContainer
         Say(_stones, inside == null ? GladeText.Stones(glade.Danger) : string.Empty);
         GladeSignDefinition? sign = inside == null && glade.Sign is DefinitionId heard ? match.Config.FindGladeSign(heard) : null;
         Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
-        Say(_story, inside?.Description ?? string.Empty);
-        Say(_after, AfterText(glade, inside));
+        Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);
+        Say(_after, _hasRoom ? AfterText(glade, inside) : string.Empty);
 
         ShowTools(match, rules, glade, side != null && _input != null && rules.Survey == null);
         Say(_campHint, side != null && rules.Camp != null && glade is { IsOpen: true, Content: not { IsOver: true } } && glade.Camps.All(camp => camp.Side != side)
@@ -167,7 +182,10 @@ public sealed partial class GladeCard : PanelContainer
         _width.Text = _isWide ? "Lane: 3 wide" : "Lane: 1 wide";
         UiKit.SetActive(_listen, glade is { Sign: null, Content: null } && rules.ListenSeconds > 0);
         UiKit.SetActive(_name, glade.Content == null && rules.NameAmount > 0);
-        _name.Text = $"Name ({rules.NameAmount} {match.Config.Goods.GetDisplayName(new DefinitionId(rules.NameGood))})";
+        if (rules.NameAmount > 0)
+        {
+            _name.Text = $"Name ({rules.NameAmount} {match.Config.Goods.GetDisplayName(new DefinitionId(rules.NameGood))})";
+        }
     }
 
     private void ListOpenings(GladeOpeningDefinition[] openings, MatchConfig config)
@@ -202,7 +220,7 @@ public sealed partial class GladeCard : PanelContainer
             UiKit.SetActive(_rows[i], i < choices.Length);
             if (i < choices.Length)
             {
-                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match);
+                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match, _hasRoom);
             }
         }
     }

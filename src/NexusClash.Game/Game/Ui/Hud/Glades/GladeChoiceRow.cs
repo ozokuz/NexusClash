@@ -42,8 +42,8 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     public UiButton ShareButton => _share;
     public IEnumerable<GladeBar> Bars => _shownBars.Where(bar => bar.Visible);
 
-    /// <summary>Shows <paramref name="choice"/> of <paramref name="glade"/> for the player's Side; without buttons for a Spectator.</summary>
-    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match)
+    /// <summary>Shows <paramref name="choice"/> of <paramref name="glade"/> for the player's Side; without buttons for a Spectator, and with what it gives only on the buttons where there is no room.</summary>
+    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match, bool hasRoom)
     {
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(definition);
@@ -56,6 +56,8 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         UiKit.SetText(_name, definition.DisplayName);
         UiKit.SetText(_takes, GladeText.Takes(definition, choice.Price, match.Config.GladesPlayed?.Camp != null, match.Config));
         UiKit.SetText(_gives, definition.Describe());
+        UiKit.SetActive(_gives, hasRoom);
+        UiKit.AddTooltip(_choose, new TooltipContent { Title = definition.DisplayName, Body = definition.Describe() });
 
         GladeAnswer? answer = glade.Content!.Answers.Where(each => each.Choice == choice.Id).Select(each => (GladeAnswer?)each).FirstOrDefault();
         string note = answer is GladeAnswer given ? $"Chosen by {(given.Side == side ? "you" : SideNames.Of(given.Side))}" : GladeText.Blocked(choice.Blocked, definition);
@@ -72,11 +74,14 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         UiKit.SetActive(_share, _partner != null);
         if (_partner is SideId with)
         {
-            _share.Text = $"Share with {SideNames.Of(with)}";
+            UiKit.AddTooltip(_share, new TooltipContent { Title = $"Share with {SideNames.Of(with)}", Body = "Offers them half of it for half its price. If they agree, both crews fill one bar." });
         }
 
-        ShowBars([.. camps.Where(camp => camp.Choice == choice.Id)], side);
+        ShowBars([.. camps.Where(camp => camp.Choice == choice.Id && !IsShownByPartner(camp, side))], side);
     }
+
+    /// <summary>Two Camps that share a Choice fill one bar: the player's own shows it, or that of the first Side.</summary>
+    private static bool IsShownByPartner(GladeCampView camp, SideId? side) => camp.Partner is SideId partner && camp.Side != side && (partner == side || partner < camp.Side);
 
     private static bool CanPay(SurveyPartyView party, GladeChoiceView choice) => choice.Price.All(price => price.Good == party.Good && price.Amount <= party.Load);
 

@@ -70,6 +70,15 @@ public static class GladeText
         return parts.Count > 0 ? string.Join(", ", parts) : "free";
     }
 
+    /// <summary>What another Side offers with its half of a Choice.</summary>
+    public static string Shared(DefinitionId choice, GladeView glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        ArgumentNullException.ThrowIfNull(config);
+        string name = glade.Content is { } content ? config.FindGlade(content.Id)?.Find(choice)?.DisplayName ?? choice.Value : choice.Value;
+        return $"half of \"{name}\" at {Title(glade, config)} for half its price: both crews fill one bar";
+    }
+
     /// <summary>Why nobody of the viewer's Side can choose it; empty when somebody can.</summary>
     public static string Blocked(OrderRejection why, GladeChoiceDefinition choice) => why switch
     {

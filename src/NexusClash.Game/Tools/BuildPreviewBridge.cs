@@ -19,10 +19,11 @@ namespace NexusClash.Tools;
 /// </summary>
 public sealed partial class BuildPreviewBridge : Node
 {
+    /// <summary>What players build, and what else has a picture, as a house that somebody left them.</summary>
     public Godot.Collections.Array<string> GetBuildableNames()
     {
         Godot.Collections.Array<string> names = new();
-        foreach (DefinitionId type in BuildingCatalog.Default.Buildable)
+        foreach (DefinitionId type in BuildingCatalog.Default.Buildable.Union(BuildingCatalog.Default.All.Where(building => building.PreviewIcon != null).Select(building => building.DefinitionId)))
         {
             names.Add(type.ToString());
         }

@@ -24,6 +24,12 @@ public sealed partial class ArenaHudController
         _eventCard.ItemRectChanged += PlaceGladeCard;
         _eventCard.VisibilityChanged += PlaceGladeCard;
         _gladeCard.VisibilityChanged += PlaceEventCard;
+        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel })
+        {
+            panel.ItemRectChanged += PlaceGladeCard;
+            panel.VisibilityChanged += PlaceGladeCard;
+        }
+
         PlaceGladeCard();
     }
 
@@ -42,8 +48,18 @@ public sealed partial class ArenaHudController
         }
     }
 
+    /// <summary>Below the card of a Map event beside the Market's list. Without a list it takes that place, below the alarms, so that the Glade and an offer about it stay in sight.</summary>
     private void PlaceGladeCard()
     {
+        bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
+        _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
+        if (isAtSide)
+        {
+            Rect2 alarms = _alarms.GetGlobalRect();
+            MoveTo(_gladeCard, _alarms.Visible ? new Vector2(alarms.Position.X, alarms.End.Y + EffectsGap) : alarms.Position);
+            return;
+        }
+
         Rect2 above = _eventCard.GetGlobalRect();
         MoveTo(_gladeCard, _eventCard.Visible ? new Vector2(above.Position.X, above.End.Y + EffectsGap) : BelowStockpileBar(above.Position, _gladeCard));
     }

@@ -37,7 +37,7 @@ clip_text = true
 text_overrun_behavior = 3
 
 [node name="Share" parent="Head" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(122, 22)
+custom_minimum_size = Vector2(62, 22)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -47,7 +47,7 @@ theme_type_variation = &"HudSmallButton"
 offset_left = 0.0
 offset_right = 0.0
 theme_type_variation = &"ButtonLabelSmall"
-text = "Share with Orange"
+text = "Share"
 
 [node name="Choose" parent="Head" instance=ExtResource("btn")]
 custom_minimum_size = Vector2(62, 22)

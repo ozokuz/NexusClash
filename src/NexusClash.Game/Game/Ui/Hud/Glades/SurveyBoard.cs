@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -90,7 +91,6 @@ public sealed partial class SurveyBoard : VBoxContainer
     /// <summary>The Goods that can pay in some Glade of the mode: which of them pays in this one, its sign may tell.</summary>
     private void List(GladesDefinition rules, MatchController match)
     {
-        int chosen = Mathf.Max(0, _good.Selected);
         _goods.Clear();
         _goods.AddRange(rules.Catalogue.SelectMany(glade => glade.Choices).SelectMany(choice => choice.Price).SelectMany(price => new[] { price.Good, price.OtherwiseGood })
             .Where(good => good.Length > 0).Distinct().Select(good => new DefinitionId(good)).Where(good => match.Config.Goods.All.Contains(good)));
@@ -101,6 +101,8 @@ public sealed partial class SurveyBoard : VBoxContainer
             _good.GetPopup().SetItemIconMaxWidth(_good.ItemCount - 1, IconWidth);
         }
 
-        _good.Selected = _goods.Count == 0 ? -1 : Mathf.Min(chosen, _goods.Count - 1);
+        // One that lies ready, if any does.
+        GoodAmounts own = match.ControlledSeat is SideId side ? match.GoodsOf(side) : default;
+        _good.Selected = _goods.Count == 0 ? -1 : Mathf.Max(0, _goods.FindIndex(good => own[good] >= Step));
     }
 }
