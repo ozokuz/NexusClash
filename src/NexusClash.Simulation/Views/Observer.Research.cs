@@ -61,7 +61,7 @@ public static partial class Observer
     private static StudyView StudyViewOf(Match match, Study study)
     {
         float speed = study.IsOpen && match.TryGetBuilding(study.Building, out BuildingState building) && building.IsStanding
-            ? match.StudySpeedOf(building, match.ResearchOf(building.Side)!, study.Technology) * match.Definitions.GetBuilding(building.Definition).Study!.KnowledgePerMinute
+            ? match.PerMinuteOf(building, match.ResearchOf(building.Side)!, study)
             : 0f;
         return new StudyView(study.Technology, study.Knowledge, study.Building, study.IsOpen, speed);
     }

@@ -74,9 +74,9 @@ public sealed partial class Match
 
         LocalStoresRecord rules = stores.Rules;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || (record.Archive != null && HasPapers) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool isMarketPost = record.IsMarketPost && _offers != null;
-        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || (IsStudyBuilding(building) && HasPapers) || record.StationGood != null || isMarketPost);
+        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || (IsStudyBuilding(building) && HasPapers) || (record.Expedition != null && Mode.Research?.Samples != null) || record.StationGood != null || isMarketPost);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && record.Shelf == null && !hasInTray && !hasOutTray)
         {
             return;

@@ -766,4 +766,19 @@ public enum OrderRejection : ushort
 
     /// <summary>The Side neither knows that technology nor has notes on it in that building.</summary>
     NothingToCopy = 726,
+
+    /// <summary>It goes only on High ground.</summary>
+    NeedsHighGround = 727,
+
+    /// <summary>That building has no dome.</summary>
+    HasNoDome = 728,
+
+    /// <summary>Nothing of that is tested there.</summary>
+    NotTestedThere = 729,
+
+    /// <summary>That building can't be packed and carried.</summary>
+    NotALaboratory = 730,
+
+    /// <summary>A Field Laboratory is carried by two, and they aren't in it.</summary>
+    NeedsWholeCrew = 731,
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -13,15 +14,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>True for a building where anybody learns something, whatever from.</summary>
-    internal bool IsLearningBuilding(BuildingState building) => IsStudyBuilding(building);
-
-    /// <summary>True while those in <paramref name="building"/> have something to do.</summary>
-    internal bool IsLearningAt(BuildingState building) => ResearchOf(building.Side) is SideResearch research && (research.OpenAt(building.Id) != null || research.CopyAt(building.Id) != null);
-
     private bool HasPapers => Mode.Research is { CopySeconds: > 0, Hearsay: not null };
 
-    /// <summary>All that <paramref name="building"/> wants in its In-tray to learn from: what its technologies use up, and papers.</summary>
+    /// <summary>All that <paramref name="building"/> wants in its In-tray to learn from: what its technologies use up, papers, samples, what it tests and what keeps its crew awake; and all that an Archive Vault keeps a copy of.</summary>
     private List<GoodAmount> GoodsToLearnFrom(BuildingState building)
     {
         List<GoodAmount> wanted = [];
@@ -29,6 +24,20 @@ public sealed partial class Match
         {
             wanted.AddRange(GoodsStudiedAt(building));
             wanted.AddRange(PapersToRead(building.Side));
+            wanted.AddRange(GoodsToTest(building));
+            if (SamplesWantedAt(building) is > 0 and int samples)
+            {
+                wanted.Add(new GoodAmount(Mode.Research!.Samples!.Good, samples));
+            }
+
+            if (GreatNow(building) != null && StudiesAt(building).Count > 0)
+            {
+                wanted.AddRange(ComfortsLikedAt(building).Select(comfort => new GoodAmount(comfort.Good, 1)));
+            }
+        }
+        else if (HasPapers && Definitions.GetBuilding(building.Definition).Archive != null)
+        {
+            wanted.AddRange(CopiesWantedAt(building));
         }
 
         return wanted;
@@ -70,7 +79,7 @@ public sealed partial class Match
     {
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == side && building.IsStanding && IsStudyBuilding(building))
+            if (building.Side == side && building.IsStanding && Definitions.GetBuilding(building.Definition).IsForLearning)
             {
                 SizeTrays(building);
             }
@@ -84,8 +93,21 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        OrderRejection rejection = CheckStudyBuilding(issuer, order, out BuildingState? building);
-        return rejection != OrderRejection.None ? rejection : CopyPaper(research, building!, order);
+        if (order.Kind == MatchOrderKind.CopyPaper)
+        {
+            OrderRejection rejection = CheckStudyBuilding(issuer, order, out BuildingState? hall);
+            return rejection != OrderRejection.None ? rejection : CopyPaper(research, hall!, order);
+        }
+
+        OrderRejection owned = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        return owned != OrderRejection.None ? owned
+            : !building!.IsStanding ? OrderRejection.NotOperational
+            : order.Kind switch
+            {
+                MatchOrderKind.SetDome => SetDome(building, order.Value != 0),
+                MatchOrderKind.SetTest => SetTest(building, order),
+                _ => MoveLaboratory(building, order),
+            };
     }
 
     private OrderRejection CopyPaper(SideResearch research, BuildingState building, MatchOrder order)
@@ -178,7 +200,7 @@ public sealed partial class Match
     {
         research.Copies.Remove(copy);
         DefinitionId about = research.Tree[copy.Technology].Id;
-        research.Written = research.Written.With(copy.Technology);
+        research.NoteCopied(copy.Technology);
         _stores!.Bring(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.Building }, MatchDefinitions.PaperOn(about), 1, GoodsFlow.Written);
         _tickEvents.Add(new KnowledgeGained(_tick, building.Side, building.Position, KnowledgeSource.PaperCopied, about, 1));
         SizeStudies(building.Side);

@@ -453,6 +453,21 @@ public sealed record MatchOrder(
     public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>
         new(MatchOrderKind.CopyPaper, side, Array.Empty<EntityId>(), building, Definition: technology);
 
+    /// <summary>The dome of <paramref name="building"/> opens, or shuts.</summary>
+    public static MatchOrder SetDome(SideId side, EntityId building, bool isOpen) => ForBuilding(MatchOrderKind.SetDome, side, building, isOpen ? 1 : 0);
+
+    /// <summary><paramref name="building"/> tests <paramref name="good"/> from now on.</summary>
+    public static MatchOrder SetTest(SideId side, EntityId building, DefinitionId good) =>
+        new(MatchOrderKind.SetTest, side, Array.Empty<EntityId>(), building, Definition: good);
+
+    /// <summary>The crew of <paramref name="building"/> takes it to <paramref name="placement"/>.</summary>
+    public static MatchOrder MoveLaboratory(SideId side, EntityId building, BuildPlacement placement) =>
+        new(MatchOrderKind.MoveLaboratory, side, Array.Empty<EntityId>(), building, Placement: placement);
+
+    /// <summary><paramref name="building"/> stops with <paramref name="technology"/>, and goes on with whatever else it studies.</summary>
+    public static MatchOrder StopStudy(SideId side, EntityId building, DefinitionId technology) =>
+        new(MatchOrderKind.StopStudy, side, Array.Empty<EntityId>(), building, Definition: technology);
+
     /// <summary><paramref name="building"/> shares one crew with <paramref name="partner"/>, or with none has its own again.</summary>
     public static MatchOrder ShareCrew(SideId side, EntityId building, EntityId partner) => ForBuilding(MatchOrderKind.ShareCrew, side, building, partner.Value);
 

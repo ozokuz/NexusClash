@@ -66,6 +66,7 @@ public static class TickEventCodec
         PitFellIn = 105,
         DriveInDanger = 106,
         PostTaken = 107,
+        TestHeard = 111,
         KnowledgeGained = 112,
         NetworkBurnedOut = 98,
     }
@@ -224,6 +225,15 @@ public static class TickEventCodec
                 }
 
                 writer.Write(gained.Amount);
+                break;
+            case TestHeard heard:
+                writer.Write(heard.Range);
+                writer.Write(heard.Good != null);
+                if (heard.Good is DefinitionId tested)
+                {
+                    writer.Write(tested);
+                }
+
                 break;
             case PitFellIn fell:
                 writer.Write(fell.Pit);
@@ -387,6 +397,7 @@ public static class TickEventCodec
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
             Kind.KnowledgeGained => new KnowledgeGained(tick, side, position, reader.ReadEnum<KnowledgeSource>(), reader.ReadBool() ? reader.ReadDefinitionId() : null, reader.ReadInt32()),
+            Kind.TestHeard => new TestHeard(tick, side, position, reader.ReadEntityId(), reader.ReadBool() ? reader.ReadDefinitionId() : null),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
@@ -450,6 +461,7 @@ public static class TickEventCodec
         BreakthroughMade => Kind.BreakthroughMade,
         HearsayGained => Kind.HearsayGained,
         KnowledgeGained => Kind.KnowledgeGained,
+        TestHeard => Kind.TestHeard,
         PitFellIn => Kind.PitFellIn,
         DriveInDanger => Kind.DriveInDanger,
         PostTaken => Kind.PostTaken,

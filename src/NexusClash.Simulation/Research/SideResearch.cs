@@ -42,19 +42,22 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     public Study? StudyOf(int technology) => Studies.Find(study => study.Technology == technology);
 
-    /// <summary>What the crew of <paramref name="building"/> studies; null for nothing.</summary>
-    public Study? OpenAt(EntityId building)
+    /// <summary>What the crew of <paramref name="building"/> studies, in the order it was begun; hardly ever more than one.</summary>
+    public List<Study> OpenAt(EntityId building)
     {
+        List<Study> open = [];
         foreach (Study study in Studies)
         {
             if (study.IsOpen && study.Building == building)
             {
-                return study;
+                open.Add(study);
             }
         }
 
-        return null;
+        return open;
     }
+
+    public bool IsOpenAt(EntityId building, int technology) => StudyOf(technology) is { IsOpen: true } study && study.Building == building;
 
     /// <summary>What it will know one day without another Order: what it knows, studies or has in its queue.</summary>
     public TechnologySet Expected

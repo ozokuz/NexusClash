@@ -308,6 +308,10 @@ public static partial class Observer
                     }
 
                     break;
+                case TestHeard heard:
+                    // Everybody hears where it is; what it is, who sees the building.
+                    visible.Add(isTeam(heard.Side) || Saw(heard.Range) ? heard : heard with { Range = EntityId.None, Good = null });
+                    break;
                 case TechnologyFinished finished:
                     visible.Add(finished.Side == viewer.Side ? finished : AsRivalsHear(finished));
                     break;

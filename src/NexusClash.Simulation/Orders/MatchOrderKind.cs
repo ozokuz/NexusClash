@@ -336,7 +336,7 @@ public enum MatchOrderKind : ushort
     /// <summary>The technology in Definition goes to place Value of the queue, 0 for the front.</summary>
     MoveStudy = 403,
 
-    /// <summary>A building stops with what it studies, which keeps its Knowledge.</summary>
+    /// <summary>A building stops with the technology in Definition, or without one with all it studies. That keeps its Knowledge.</summary>
     StopStudy = 404,
 
     /// <summary>Building Target shares one crew with the building in Value, or with 0 has its own again.</summary>
@@ -359,6 +359,15 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Those who study in building Target copy the paper on the technology in Definition, or without one stop copying.</summary>
     CopyPaper = 422,
+
+    /// <summary>The dome of Observatory Target opens with Value 1 and shuts with 0.</summary>
+    SetDome = 423,
+
+    /// <summary>Testing Range Target tests the Good in Definition from now on.</summary>
+    SetTest = 424,
+
+    /// <summary>The crew of Field Laboratory Target packs it, carries it to Placement and sets it up there.</summary>
+    MoveLaboratory = 425,
 }
 
 /// <summary>

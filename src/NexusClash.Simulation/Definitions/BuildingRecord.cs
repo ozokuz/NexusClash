@@ -182,6 +182,21 @@ public sealed record BuildingRecord
     /// <summary>What its crew learns there, in a Match mode with research; null for a building nobody studies in.</summary>
     public StudyRecord? Study { get; init; }
 
+    /// <summary>What its crew learns from the Weather, in a Match mode with research; null for any but an Observatory.</summary>
+    public SkyRecord? Sky { get; init; }
+
+    /// <summary>What an Archive Vault keeps, in a Match mode with research; null for any other building.</summary>
+    public ArchiveRecord? Archive { get; init; }
+
+    /// <summary>How it looks for samples at strange places, in a Match mode with research; null for any but a Field Laboratory.</summary>
+    public ExpeditionRecord? Expedition { get; init; }
+
+    /// <summary>True when somebody learns, looks for something to learn from, or keeps what was learned in it.</summary>
+    public bool IsForLearning => Study != null || Sky != null || Archive != null || Expedition != null;
+
+    /// <summary>True when it stands only on High ground, above the lowest level of the Map.</summary>
+    public bool NeedsHighGround { get; init; }
+
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
     public WatchRecord? Watch { get; init; }
 

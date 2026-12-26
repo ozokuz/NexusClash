@@ -140,6 +140,11 @@ public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, Def
 public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, KnowledgeSource Source, DefinitionId? Technology, int Amount)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/> tests something so loudly that everybody hears where.</summary>
+/// <param name="Good">What it tests, which only who sees it is told.</param>
+public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityId Range, DefinitionId? Good)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>What a <see cref="KnowledgeGained"/> tells of. On the wire: append only.</summary>
 public enum KnowledgeSource : byte
 {
@@ -157,6 +162,9 @@ public enum KnowledgeSource : byte
 
     /// <summary>An Observatory has watched a Storm.</summary>
     Storm = 4,
+
+    /// <summary>A building where people studied is lost, and what was begun there goes on from the copies in the Archive Vault.</summary>
+    SavedByCopy = 5,
 }
 
 /// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in. Its own Team is told, and who sees it.</summary>

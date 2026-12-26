@@ -18,7 +18,7 @@ internal sealed class Study
     /// <summary>Where it was last studied, and what it is lost with; none once that building was taken down in peace.</summary>
     public EntityId Building { get => _building; set => _building = value; }
 
-    /// <summary>True while it is what the crew of <see cref="Building"/> studies; a building has one such at most.</summary>
+    /// <summary>True while it is what the crew of <see cref="Building"/> studies.</summary>
     public bool IsOpen { get => _isOpen; set => _isOpen = value; }
 
     public void Walk(IStateWalker walker)

@@ -22,6 +22,12 @@ internal static class TestResearch
     public static readonly DefinitionId Second = new("second");
     public static readonly DefinitionId Third = new("third");
 
+    public static readonly DefinitionId Observatory = new("observatory");
+    public static readonly DefinitionId Range = new("testing_range");
+    public static readonly DefinitionId Vault = new("archive_vault");
+    public static readonly DefinitionId Laboratory = new("field_laboratory");
+    public static readonly DefinitionId Sample = new("sample");
+
     /// <summary>The Knowledge of each technology here: with the test's pace, that of this many seconds with a whole crew.</summary>
     public const int Knowledge = 10;
 
@@ -34,6 +40,7 @@ internal static class TestResearch
         OldAfterTiers = 2,
         OldSpeedPerMille = 2000,
         CopySeconds = 5,
+        Samples = new SampleRecord(Sample, Knowledge: 4, Room: 3),
     };
 
     /// <summary>What every paper is like.</summary>
@@ -56,10 +63,22 @@ internal static class TestResearch
         TestColonies.BeginWith(whole => With(whole, technologies, own), tier: tier, fogOfWar: fogOfWar);
 
     public static MatchDefinitions With(MatchDefinitions whole, IReadOnlyList<TechnologyRecord> technologies, IReadOnlyList<TechnologyRecord>? own = null) => whole.With(
-        goods: [.. whole.Goods.Where(good => !good.IsPaper), _paper],
-        buildings: [.. whole.Buildings.Select(building => building.Id == Hall ? building with { Study = new StudyRecord(60f) } : building)],
-        modes: [.. whole.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Research = Rules with { Technologies = [.. technologies] } } : mode)],
+        goods: [.. whole.Goods.Where(good => !good.IsPaper && good.Id != Sample), _paper, new GoodRecord { Id = Sample }],
+        buildings: [.. whole.Buildings.Where(building => building.Id != Hall && !_learning.Contains(building.Id)), .. LearningBuildings(whole.GetBuilding(Hall))],
+        modes: [.. whole.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Buildings = [.. mode.Buildings.Where(id => !_learning.Contains(id)), .. _learning], Research = Rules with { Technologies = [.. technologies] } } : mode)],
         factions: [.. whole.Factions.Select(faction => faction.Id == ShippedElarans.Id ? faction with { Technologies = [.. own ?? []] } : faction)]);
+
+    private static readonly DefinitionId[] _learning = [Observatory, Range, Vault, Laboratory];
+
+    /// <summary>A hall that a whole crew learns a Knowledge a second in, twice that when it is great, and the other buildings to learn from, made of the hall with numbers of their own.</summary>
+    private static BuildingRecord[] LearningBuildings(BuildingRecord hall) =>
+    [
+        hall with { Study = new StudyRecord(60f) { Greater = new GreatStudyRecord { Seconds = 1, KnowledgePerMinute = 120f, Places = 2, Desks = 2, ComfortSeconds = 4, DullPerMille = 500 } } },
+        hall with { Id = Observatory, Study = null, Sky = new SkyRecord(OmenKnowledge: 6, StormKnowledge: 20, HitPerMille: 1000, HitHarm: 40) },
+        hall with { Id = Range, Study = new StudyRecord(0f) { Tests = [new(ShippedGoods.Mana, 5, Seconds: 5, Knowledge: 5), new(ShippedGoods.Metal, 1, Seconds: 5, Knowledge: 20)] } },
+        hall with { Id = Vault, Study = null, Crew = null, Places = 0, Archive = new ArchiveRecord(8) },
+        hall with { Id = Laboratory, Study = null, Expedition = new ExpeditionRecord(Reach: 6f, Seconds: 5, PackSeconds: 1, CarrySpeed: 0.6f) },
+    ];
 
     /// <summary>A finished hall of Cyan's with a whole crew in it.</summary>
     public static EntityId CrewedHall(Match match, float z = 0f, float x = -4f)
