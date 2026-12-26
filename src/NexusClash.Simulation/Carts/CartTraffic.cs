@@ -307,7 +307,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
                 return false;
             }
 
-            if (_claims[place] is not 0 and int claimer && claimer != cart.Id.Value)
+            if (_claims[place] is not 0 and int claimer && claimer != cart.Id.Value && !StandsInClaimOf(cart, claimer))
             {
                 return false;
             }
@@ -321,8 +321,23 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         return true;
     }
 
+    /// <summary>True when <paramref name="cart"/> holds one of the places kept for <paramref name="claimer"/>: it has to get through the others to leave it.</summary>
+    private bool StandsInClaimOf(CartState cart, int claimer)
+    {
+        for (int step = SimMath.Max(0, cart.Front - CartState.Length + 1); cart.IsOnRoad && step <= cart.Reserved; step++)
+        {
+            if (_claims[PlaceOf(cart, step)] == claimer)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
-    /// Keeps the places a Cart beside the road needs for it, until they are free. The crossings among them only once everything else is free:
+    /// Keeps the places a Cart beside the road needs for it, until they are free: nobody drives in any more, and whoever is there drives out.
+    /// The crossings among them only once everything else is free:
     /// what blocks the rest may have to come through there first. Whoever is on a crossing leaves it by itself.
     /// </summary>
     private void Claim(CartState cart, int from, int to)

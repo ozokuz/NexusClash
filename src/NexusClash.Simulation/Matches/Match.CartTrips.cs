@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>How far around a Cart beside the road it looks for the road to get back on, in metres.</summary>
-    private static readonly float[] _roadLookouts = [0.5f, 2f, 5f, 12f, 24f];
+    private static readonly float[] _roadLookouts = [0.5f, 2f, 4f];
 
     /// <summary>One tick of a Cart, before the traffic moves it.</summary>
     private void TickCart(CartFleet fleet, CartState cart)
@@ -44,6 +44,12 @@ public sealed partial class Match
         {
             // It waits for a place on the road, which the traffic gives it.
             cart.Activity = !cart.IsHarnessed ? CartActivity.NeedsPuller : cart.Waited > CartLookTicks ? CartActivity.InQueue : CartActivity.Driving;
+            return;
+        }
+
+        if (!cart.IsHarnessed)
+        {
+            cart.Activity = NeedsPuller(cart) ? CartActivity.NeedsPuller : CartActivity.Free;
             return;
         }
 
@@ -85,12 +91,6 @@ public sealed partial class Match
     /// <summary>A Cart that stands in a yard or beside the road does the next thing it can: put down, take on, or set off.</summary>
     private void Decide(CartFleet fleet, CartState cart)
     {
-        if (!cart.IsHarnessed)
-        {
-            cart.Activity = NeedsPuller(cart) ? CartActivity.NeedsPuller : CartActivity.Free;
-            return;
-        }
-
         if (!cart.At.IsNone && IsOpenForGoods(cart.At) && TryHandleHere(fleet, cart))
         {
             return;

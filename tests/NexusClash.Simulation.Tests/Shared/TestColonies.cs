@@ -26,14 +26,16 @@ internal static class TestColonies
     /// <summary>
     /// A match on 64 m of flat ground between two of <paramref name="faction"/> (the Elarans by default), without Deposits. Cyan has its HQ
     /// in the west, with four Workers beside it and its opening Goods in it. Nobody hauls by itself
-    /// unless <paramref name="haulers"/> says how many do; null leaves the number a new HQ has.
+    /// unless <paramref name="haulers"/> says how many do; null leaves the number a new HQ has. <paramref name="carts"/> changes the numbers of the Carts.
     /// </summary>
-    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0)
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, System.Func<CartsRecord, CartsRecord>? carts = null)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
         EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
         MatchStartSettings settings = SettingsOf(world, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
-        Match match = new(settings, DefinitionsOf(world, seat), TestMaps.FlatPathfinder(64, 64));
+        MatchDefinitions definitions = DefinitionsOf(world, seat);
+        definitions = carts == null ? definitions : definitions.With(modes: [.. definitions.Modes.Select(mode => mode.Carts == null ? mode : mode with { Carts = carts(mode.Carts) })]);
+        Match match = new(settings, definitions, TestMaps.FlatPathfinder(64, 64));
         EntityId hq = match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
         match.Stores!.At(hq)!.Haulers = haulers ?? match.Stores.At(hq)!.Haulers;
         for (int i = 0; i < 4; i++)
@@ -71,9 +73,10 @@ internal static class TestColonies
     /// <summary>A Worker of Cyan's Faction standing <paramref name="aside"/> of <paramref name="building"/>'s middle.</summary>
     public static EntityId WorkerBeside(Match match, EntityId building, Vector3 aside)
     {
-        DefinitionId worker = match.Definitions.Units.First(unit => unit.Gathering != null && unit.Hero == null).Id;
-        return match.SpawnUnit(SideId.Cyan, worker, match.GetBuilding(building).Position + aside);
+        return match.SpawnUnit(SideId.Cyan, WorkerOf(match), match.GetBuilding(building).Position + aside);
     }
+
+    public static DefinitionId WorkerOf(Match match) => match.Definitions.Units.First(unit => unit.Gathering != null && unit.Hero == null).Id;
 
     /// <summary>What lies in the <paramref name="role"/> store of <paramref name="building"/>; nothing when it has none.</summary>
     public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>

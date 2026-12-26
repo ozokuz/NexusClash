@@ -1,0 +1,154 @@
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Carts;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Carts;
+
+/// <summary>Carts that a player puts on a line between two Depots, and what becomes of them and their Goods. The conservation check of <see cref="ScenarioKeyframes"/> runs after every tick here too.</summary>
+public sealed class CartTests
+{
+    [Fact]
+    public void ALineBringsWhatADepotDoesNotKeepAndTakesSomethingBack()
+    {
+        (Match match, EntityId west, EntityId east, _) = TestCarts.TwoDepots();
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.SetKeep(SideId.Cyan, west, TestCarts.Wood, 50));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.SetKeep(SideId.Cyan, east, TestCarts.Ore, 90));
+        EntityId line = TestCarts.Draw(match, west, east, TestCarts.Wood, back: TestCarts.Ore);
+
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == 50, 240f), TestCarts.Describe(TestCarts.CartsOf(match).First()));
+
+        Assert.Equal(50, TestCarts.HeldAt(match, west, TestCarts.Wood));
+        Assert.Equal((90, 10), (TestCarts.HeldAt(match, east, TestCarts.Ore), TestCarts.HeldAt(match, west, TestCarts.Ore)));
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartsOf(match).Single(cart => cart.Line == line).Activity == CartActivity.WaitsForKeep, 60f));
+    }
+
+    public enum Accident
+    {
+        RoadCut,
+        TargetGone,
+        SourceGone,
+        PullerGone,
+        LineGone,
+        CartGone,
+    }
+
+    /// <summary>Whatever happens to a loaded Cart on its way: its Goods come in somewhere, but for those that burn with it.</summary>
+    [Theory]
+    [InlineData(Accident.RoadCut)]
+    [InlineData(Accident.TargetGone)]
+    [InlineData(Accident.SourceGone)]
+    [InlineData(Accident.PullerGone)]
+    [InlineData(Accident.LineGone)]
+    [InlineData(Accident.CartGone)]
+    public void ALoadedCartBringsItsGoodsInWhateverHappens(Accident accident)
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        EntityId line = TestCarts.Draw(match, west, east, TestCarts.Wood);
+        CartState state = TestCarts.CartOf(match, cart);
+        Assert.True(TestMatches.RunUntil(match, () => state.Load != null && state.Position.X > 2f, 60f), TestCarts.Describe(state));
+        Assert.True(state.IsOnRoad);
+        TestColonies.WorkerBeside(match, west, new Vector3(0f, 0f, 3f));
+
+        EntityId goal = accident is Accident.TargetGone ? west : east;
+        switch (accident)
+        {
+            case Accident.RoadCut:
+                for (float ahead = -1f; ahead <= 8f; ahead++)
+                {
+                    (int x, int z) = TestRoads.CellOf(match, state.Position with { X = state.Position.X + ahead });
+                    match.Roads!.Set(match.Roads.IndexOf(x, z), default);
+                }
+
+                TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+                Assert.True(state is { IsOnRoad: false, Amount: 20 }, $"The Cart is on the {state.Place} with {state.Amount}.");
+                TestRoads.Lay(match, Simulation.Roads.RoadKind.Dirt, new Vector3(-7.5f, 0f, 14.5f), new Vector3(15.5f, 0f, 14.5f));
+                break;
+            case Accident.LineGone:
+                TestMatches.Order(match, SideId.Cyan, MatchOrder.ForBuilding(MatchOrderKind.RemoveLine, SideId.Cyan, line));
+                break;
+            case Accident.CartGone:
+                EntityId robot = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, state.Position + new Vector3(6f, 0f, -6f));
+                match.GetUnit(robot).Weapon!.Ammo = 10;
+                Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Orange, [robot], cart)).Rejection);
+                Assert.True(TestMatches.RunUntil(match, () => !state.IsAlive, 30f), TestCarts.Describe(state));
+                break;
+            default:
+                EntityId victim = accident switch { Accident.TargetGone => east, Accident.SourceGone => west, _ => state.Puller };
+                TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, victim));
+                break;
+        }
+
+        int before = accident == Accident.TargetGone ? TestCarts.HeldAt(match, west, TestCarts.Wood) : 0;
+        if (accident == Accident.CartGone)
+        {
+            Assert.Equal(20, match.Stores!.Ledger[GoodsFlow.LostWithCart, match.Stores.IndexOf(TestCarts.Wood)]);
+            Assert.Equal(1, TestColonies.WorkersOf(match).Count(id => (match.GetUnit(id).Position with { Y = 0f } - state.Position with { Y = 0f }).Length() < 3f));
+            return;
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, goal, TestCarts.Wood) == before + 20, 90f),
+            TestCarts.Describe(state));
+        Assert.True(TestMatches.RunUntil(match, () => state.Load == null, 1f));
+    }
+
+    /// <summary>A Cart Yard makes what its Side asks for from its tray, and what breaks on the road is pushed aside by whoever pulls it and mended.</summary>
+    [Fact]
+    public void ACartYardMakesCartsAndMendsBrokenOnes()
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        EntityId yard = match.AddBuilding(SideId.Cyan, TestCarts.CartYard, new Vector3(4f, 0f, -14f));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.ForBuilding(MatchOrderKind.SetCartQueue, SideId.Cyan, yard, 1));
+        GoodAmounts wanted = match.Stores!.LimitsOf(match.Stores.At(yard)!.InTray!);
+        Assert.True(wanted[TestColonies.Planks] >= match.Mode.Carts!.Price[TestColonies.Planks]);
+        match.StageGoods(yard, StoreRole.InTray, wanted);
+        int carts = match.Fleet!.Carts.Count;
+        Assert.True(TestMatches.RunUntil(match, () => match.Fleet.Carts.Count == carts + 1, match.Mode.Carts.BuildSeconds + 2f));
+
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        CartState state = TestCarts.CartOf(match, cart);
+        Assert.True(TestMatches.RunUntil(match, () => state.Load != null && state.Position.X > 0f, 60f), TestCarts.Describe(state));
+        state.BreakIn = 0.1f;
+        Assert.True(TestMatches.RunUntil(match, () => state.IsBroken, 5f));
+        Assert.True(TestMatches.RunUntil(match, () => !state.IsOnRoad, match.Mode.Carts.PushSeconds + 1f));
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == 20, 60f), TestCarts.Describe(state));
+    }
+
+    /// <summary>A rival sees a Cart that its Team sees, with what is on it, and nothing of where it goes, what its Side keeps or where it waits.</summary>
+    [Fact]
+    public void ARivalSeesACartButNothingOfItsLine()
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots(fogOfWar: true);
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.SetKeep(SideId.Cyan, west, TestCarts.Wood, 5));
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        Assert.Empty(Sent(match, SideId.Orange).Carts!.Carts);
+
+        Vector3 at = TestCarts.CartOf(match, cart).Position;
+        match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), at + new Vector3(0f, 0f, 2f));
+        TestMatches.RunTicks(match, 2);
+
+        MatchView theirs = Sent(match, SideId.Orange);
+        Assert.Null(Assert.Single(theirs.Carts!.Carts).Detail);
+        Assert.Empty(theirs.Carts.Lines);
+        Assert.Empty(theirs.Buildings.SelectMany(building => building.Stores).SelectMany(store => store.Keeps));
+        MatchView ours = Sent(match, SideId.Cyan);
+        Assert.Equal(west, Assert.Single(ours.Carts!.Lines).From);
+        Assert.Equal(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Carts, ours.Carts);
+    }
+
+    private static MatchView Sent(Match match, SideId to)
+    {
+        using PacketWriter writer = new();
+        MatchViewCodec.Write(writer, Observer.Observe(match, Viewer.Of(to)));
+        using PacketReader reader = new(writer.ToArray());
+        return MatchViewCodec.Read(reader);
+    }
+}

@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Roads;
@@ -32,6 +33,11 @@ public sealed partial class Match
     /// <summary>How far beside its file a Cart stands that pulled over, and how much further each next one there.</summary>
     private const float VergeDistance = 0.55f;
     private const float VergeStep = 0.55f;
+
+    /// <summary>How many Carts stand beside each other there, how long each row is, and for how many it looks for a free place at all.</summary>
+    private const int VergeRow = 3;
+    private const float VergeLength = 1.3f;
+    private const int MostOnVerge = 9;
 
     /// <summary>How big a Cart is to whoever attacks it, in metres.</summary>
     private const float CartRadius = 0.4f;
@@ -241,22 +247,27 @@ public sealed partial class Match
     /// </summary>
     private void PullOver(CartFleet fleet, CartState cart, List<int>? route = null)
     {
+        // One that has only just set off is still half in the yard.
+        Vector3 from = cart.IsOnRoad && cart.Front < CartState.Length ? _roads!.CenterOf(cart.Route[0]) : cart.Position;
         fleet.Traffic.Leave(cart);
         cart.Place = CartPlace.Verge;
         cart.At = EntityId.None;
         cart.NeedsRoute = route == null;
         cart.Route.AddRange(route ?? []);
         Vector3 right = new((float)SimMath.Cos(cart.Yaw), 0f, -(float)SimMath.Sin(cart.Yaw));
-        Vector3 spot = cart.Position - (right * VergeDistance);
-        foreach (CartState other in fleet.Carts)
+        Vector3 back = new(-(float)SimMath.Sin(cart.Yaw), 0f, -(float)SimMath.Cos(cart.Yaw));
+        Vector3 spot = from;
+        for (int i = 0; i < MostOnVerge; i++)
         {
-            if (other != cart && other.Place == CartPlace.Verge && Movement.UnitMover.FlatDistance(other.Spot, spot) < VergeStep * 0.9f)
+            // Rows beside the road, each behind the one before.
+            Vector3 place = from - (right * (VergeDistance + (i % VergeRow * VergeStep))) + (back * (i / VergeRow * VergeLength));
+            if (TrySampleNavMesh(place, 0.4f, out Vector3 free) && !HasCartAt(free, except: cart))
             {
-                spot -= right * VergeStep;
+                spot = free;
+                break;
             }
         }
 
-        spot = TrySampleNavMesh(spot, 2f, out Vector3 free) ? free : cart.Position;
         cart.Spot = spot with { Y = GroundHeightAt(spot) };
         cart.SpotYaw = cart.Yaw;
     }
@@ -275,7 +286,7 @@ public sealed partial class Match
         (cart.Spot, cart.SpotYaw) = YardSpotOf(_buildingsById[cart.At], door, except: cart);
     }
 
-    /// <summary>Where a Cart stands at <paramref name="building"/>: at the wall next to the road it came by, facing out, beside those that are there.</summary>
+    /// <summary>Where a Cart stands at <paramref name="building"/>: at its wall, as near to the road it came by as there is room, facing out. When it is full they stand in each other.</summary>
     private (Vector3 Spot, float Yaw) YardSpotOf(BuildingState building, int doorCell, CartState? except = null)
     {
         const float width = 0.7f;
@@ -286,25 +297,31 @@ public sealed partial class Match
         }
 
         Vector2 half = building.Footprint * 0.5f;
-        Vector3 door = doorCell >= 0 ? _roads!.CenterOf(doorCell) : building.Position + new Vector3(0f, 0f, half.Y + 0.5f);
-        Vector3 edge = ClosestEdgePoint(building.Position, building.Footprint, door);
-        bool isAlongX = SimMath.Abs(door.Z - building.Position.Z) - half.Y > SimMath.Abs(door.X - building.Position.X) - half.X;
-        float yaw = (float)(isAlongX ? SimMath.Atan2(0f, door.Z - building.Position.Z) : SimMath.Atan2(door.X - building.Position.X, 0f));
-        Vector3 along = isAlongX ? Vector3.UnitX : Vector3.UnitZ;
-        float reach = (isAlongX ? half.X : half.Y) - (width * 0.5f);
-        for (int i = 0; i < 64; i++)
+        Vector3 door = doorCell >= 0 ? _roads!.CenterOf(doorCell) : building.Position + new Vector3(0f, 0f, half.Y);
+        (Vector3 Spot, float Yaw) nearest = default;
+        float closest = float.PositiveInfinity;
+        foreach (bool evenIfTaken in new[] { false, true })
         {
-            float shift = ((i + 1) / 2) * width * (i % 2 == 0 ? 1f : -1f);
-            Vector3 spot = edge + (along * shift);
-            Vector3 from = spot - building.Position;
-            bool isAtWall = SimMath.Abs(isAlongX ? from.X : from.Z) <= reach + 0.01f;
-            if ((isAtWall || i > 24) && !HasCartAt(spot, except))
+            for (int side = 0; side < 4 && (!evenIfTaken || float.IsPositiveInfinity(closest)); side++)
             {
-                return (spot with { Y = GroundHeightAt(spot) }, yaw);
+                bool isAlongX = side < 2;
+                float away = side % 2 == 0 ? 1f : -1f;
+                float reach = (isAlongX ? half.X : half.Y) - (width * 0.5f);
+                for (float along = -reach; along <= reach; along += width)
+                {
+                    Vector3 offset = isAlongX ? new Vector3(along, 0f, half.Y * away) : new Vector3(half.X * away, 0f, along);
+                    Vector3 spot = building.Position + offset;
+                    float distance = Movement.UnitMover.FlatDistance(spot, door);
+                    if (distance < closest && (evenIfTaken || !HasCartAt(spot, except)))
+                    {
+                        float yaw = (float)(isAlongX ? SimMath.Atan2(0f, away) : SimMath.Atan2(away, 0f));
+                        (nearest, closest) = ((spot, yaw), distance);
+                    }
+                }
             }
         }
 
-        return (edge with { Y = GroundHeightAt(edge) }, yaw);
+        return (nearest.Spot with { Y = GroundHeightAt(nearest.Spot) }, nearest.Yaw);
     }
 
     private bool HasCartAt(Vector3 spot, CartState? except)
@@ -394,9 +411,9 @@ public sealed partial class Match
     private void LoseCart(CartState cart)
     {
         _stores!.Cancel(cart.Id);
-        if (cart.Load is Goods.GoodAmount load)
+        if (cart.Load is GoodAmount load)
         {
-            _stores.Note(Goods.GoodsFlow.LostWithCart, [load]);
+            _stores.Note(GoodsFlow.LostWithCart, [load]);
         }
 
         _fleet!.Remove(cart);

@@ -16,9 +16,9 @@ internal static class TestRoads
     public static readonly DefinitionId Bricks = new("bricks");
 
     /// <summary>A match between two Clankers, whose roads are there at once, with Goods for plenty of every kind.</summary>
-    public static Match BeginAtOnce(bool fogOfWar = false)
+    public static Match BeginAtOnce(bool fogOfWar = false, System.Func<CartsRecord, CartsRecord>? carts = null)
     {
-        Match match = TestColonies.Begin(TestFactions.Clankers, fogOfWar);
+        Match match = TestColonies.Begin(TestFactions.Clankers, fogOfWar, carts: carts);
         match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, [new(TestColonies.Stone, 200), new(Steel, 100), new(TestColonies.Planks, 100)]);
         return match;
     }
