@@ -94,7 +94,7 @@ public sealed class LeeOverlayTests
 
         AssertThat(_match.Deposits.Count).IsEqual(before + 1);
         Deposit planted = _match.Deposits[^1];
-        AssertThat(planted.GrowthStep).IsEqual("SaplingPlanted");
+        AssertThat(planted.GrowthStep).IsEqual(TreeStep.SaplingPlanted);
         AssertThat(_match.LastView!.TryGetDeposit(planted.Id, out DepositView? shown)).IsTrue();
         AssertThat(_nav.PlayerInput.DepositHintFor(shown)).StartsWith("Planted wood");
     }

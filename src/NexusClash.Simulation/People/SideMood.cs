@@ -141,7 +141,7 @@ internal sealed class SideMood
     public IReadOnlyList<MoodCause>? Causes { get; set; }
 
     /// <summary>For how many people each open Commons cared the last time the match looked; for views, like <see cref="Causes"/>.</summary>
-    public List<(BuildingState Commons, int People)>? Near { get; set; }
+    public List<(EntityId Commons, int People)>? Near { get; set; }
 
     public void EndWalkout()
     {

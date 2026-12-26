@@ -17,7 +17,7 @@ public sealed partial class Match
 {
     /// <summary>The shelf of <paramref name="building"/>; null for anything but a finished Commons, and in a mode without people.</summary>
     internal CommonsState? CommonsOf(BuildingState building) =>
-        _moods == null || building.IsUnderConstruction || Definitions.GetBuilding(building.Definition).ShelfRows <= 0 ? null : building.Commons ??= new CommonsState();
+        _moods == null || building.IsUnderConstruction || Definitions.GetBuilding(building.Definition).ShelfRows <= 0 ? null : building.Commons;
 
     /// <summary>What the In-tray of <paramref name="building"/> takes for its shelf: the bigger its trays, the longer it lasts and the more there is to rob.</summary>
     private IEnumerable<GoodAmount> ShelfNeedsOf(BuildingState building, int batches)
@@ -91,7 +91,9 @@ public sealed partial class Match
 
     /// <summary>For how many people <paramref name="commons"/> cares, as views show it: worked out with the rest of the mood, once a second and not for every view.</summary>
     internal int ShownPeopleNear(BuildingState commons) =>
-        MoodOf(commons.Side) is SideMood mood ? (mood.Near ??= PeopleNearCommons(commons.Side).Near).Find(near => near.Commons == commons).People : 0;
+        MoodOf(commons.Side) is SideMood mood ? (mood.Near ??= ByIdOf(PeopleNearCommons(commons.Side).Near)).Find(near => near.Commons == commons.Id).People : 0;
+
+    private static List<(EntityId Commons, int People)> ByIdOf(List<(BuildingState Commons, int People)> near) => near.ConvertAll(one => (one.Commons.Id, one.People));
 
     /// <summary>One second of what people use from the shelves, and which comforts reach enough of them.</summary>
     private void UseComforts(SideId side, SideMood mood)
@@ -104,10 +106,10 @@ public sealed partial class Match
 
         int[] reached = new int[rules.Comforts.Count];
         (List<(BuildingState Commons, int People)> near, int all) = PeopleNearCommons(side);
-        mood.Near = near;
+        mood.Near = ByIdOf(near);
         foreach ((BuildingState building, int people) in near)
         {
-            foreach (ShelfRow row in building.Commons!.Rows)
+            foreach (ShelfRow row in building.Commons.Rows)
             {
                 ComfortRecord comfort = rules.Comforts[row.Comfort];
                 row.TicksLeft = SimMath.Max(0, row.TicksLeft - TickRate.TicksPerSecond);

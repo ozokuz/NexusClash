@@ -79,8 +79,8 @@ public sealed partial class Deposit : Node3D
 
     public bool IsRenderedForPlayer => !IsShownDepleted && !_isBuiltOver && (_revealToPlayer || IsDiscoveredByPlayer);
 
-    /// <summary>The step of its growth it is drawn as; empty once it is grown.</summary>
-    public string GrowthStep => _youngLook?.Name ?? string.Empty;
+    /// <summary>The step of its growth it is drawn as.</summary>
+    public TreeStep GrowthStep { get; private set; }
 
     /// <summary>Drawn round it, as over a tree that keeps the Storm off somebody; null for none.</summary>
     public Material? Outline
@@ -294,16 +294,17 @@ public sealed partial class Deposit : Node3D
     /// <summary>Puts the step of its growth in the place of the grown prop, while it is young.</summary>
     private void ShowGrowth()
     {
-        string step = _growth == null || _youth is not (DepositYouth.Regrown or DepositYouth.Planted) ? string.Empty
-            : _remainingYield >= _maxYield * _growthSteps.Y ? "HalfGrown"
-            : _remainingYield >= _maxYield * _growthSteps.X ? "Young"
-            : _youth == DepositYouth.Planted ? "SaplingPlanted" : "Sapling";
+        TreeStep step = _growth == null || _youth is not (DepositYouth.Regrown or DepositYouth.Planted) ? TreeStep.Grown
+            : _remainingYield >= _maxYield * _growthSteps.Y ? TreeStep.HalfGrown
+            : _remainingYield >= _maxYield * _growthSteps.X ? TreeStep.Young
+            : _youth == DepositYouth.Planted ? TreeStep.SaplingPlanted : TreeStep.Sapling;
         if (step == GrowthStep)
         {
             return;
         }
 
-        bool isYoung = step.Length > 0;
+        GrowthStep = step;
+        bool isYoung = step != TreeStep.Grown;
         _youngLook?.Free();
         _youngLook = null;
         foreach (Node3D part in _prop.GetChildren().OfType<Node3D>())
@@ -313,11 +314,9 @@ public sealed partial class Deposit : Node3D
 
         if (isYoung)
         {
-            Node library = _growth!.Instantiate();
-            _youngLook = library.GetNode<Node3D>(step);
-            library.RemoveChild(_youngLook);
+            var library = _growth!.Instantiate<TreeGrowth>();
+            _youngLook = library.Take(step);
             library.Free();
-            _youngLook.Owner = null;
             _youngLook.Transform = Transform3D.Identity;
             _prop.AddChild(_youngLook);
         }
