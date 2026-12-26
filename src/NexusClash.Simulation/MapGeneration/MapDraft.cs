@@ -49,6 +49,9 @@ public sealed class MapDraft
     /// <summary>The number of the next set of <see cref="Reserved"/> places.</summary>
     public int NextReservedSet { get; private set; }
 
+    /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer, so that a Map never fails for them.</summary>
+    public int ClosedPerMille { get; init; } = 1000;
+
     /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
     public PlaceShortage Shortage { get; set; }
 
@@ -116,7 +119,7 @@ public sealed class MapDraft
     {
         foreach (ReservedPlace place in _reserved)
         {
-            if (place.Overlaps(center, halfX, halfZ))
+            if (place.Overlaps(center, halfX + place.WayRound, halfZ + place.WayRound))
             {
                 return true;
             }

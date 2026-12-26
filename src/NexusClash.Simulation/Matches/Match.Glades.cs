@@ -1,0 +1,264 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.MapGeneration;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The Glades of a mode that has them (<see cref="GladesRecord"/>). Where they are and what grows round them comes from the Map, what is inside from the Event seed. The Cover is in Match.GladeCovers.cs, what Workers do at its edge in
+/// Match.GladeWork.cs, answers from a Camp in Match.Camps.cs and by Survey parties in Match.Surveys.cs, and who knows what in Match.GladeKnowledge.cs. A mode without Glades holds and walks none of this.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly List<GladeState> _glades = [];
+
+    /// <summary>The Workers at the edge of a Glade or on their way there, in Unit id order.</summary>
+    private readonly List<GladeErrand> _gladeErrands = [];
+
+    /// <summary>The Survey parties, in Seat order.</summary>
+    private readonly List<SurveyParty> _surveys = [];
+
+    /// <summary>What Sides will be told, in the order they earned it.</summary>
+    private readonly List<GladeNews> _gladeNews = [];
+
+    /// <summary>The people from Glades who live on somebody's steps, in the order they came.</summary>
+    private readonly List<GladeGuest> _gladeGuests = [];
+
+    /// <summary>What every Side can make on this Map as it was at first; null without a Map, where everything counts as makeable.</summary>
+    private HashSet<DefinitionId>? _makeable;
+
+    private GladesRecord? GladeRules => Mode.Glades;
+
+    /// <summary>Every Glade, in entity-id order.</summary>
+    internal IReadOnlyList<GladeState> Glades => _glades;
+
+    internal GladeState? FindGlade(EntityId id) => _glades.Find(glade => glade.Id == id);
+
+    /// <summary>What is inside <paramref name="glade"/>: only for whoever may know (<see cref="KnowsContent"/>).</summary>
+    internal GladeRecord ContentOf(GladeState glade) => GladeRules!.Get(glade.Content);
+
+    /// <summary>Puts a closed Glade with <paramref name="content"/> on the cells nearest <paramref name="position"/>, for a match without a Map.</summary>
+    /// <param name="cells">How many cells it is wide, with its Cover.</param>
+    public EntityId AddGlade(Vector3 position, DefinitionId content, DefinitionId cover, int cells = 14, int ring = 2)
+    {
+        Vector3 spot = BuildGrid.SnapFootprint(position, new Vector2(cells * BuildGrid.CellSize));
+        GladeState glade = PlantGlade(new CoverScreen(spot, cells, ring), cover, GladeRules!.Get(content).Danger, [.. _sides], content);
+        PlanGladeCalls();
+        Pathfinder.ApplyChanges();
+        return glade.Id;
+    }
+
+    private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
+    {
+        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };
+        _glades.Add(glade);
+        _screens.Add(screen);
+        PushCover(_glades.Count - 1);
+        return glade;
+    }
+
+    /// <summary>Plants the Glades where the Map has room for them. Sides whose Glades are matched get the same hand, each in an order of its own.</summary>
+    private void OpenGlades(GeneratedMap map)
+    {
+        if (GladeRules is not GladesRecord rules)
+        {
+            return;
+        }
+
+        foreach (CardRecord card in rules.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards))
+        {
+            _eventCards.Add(card.Id, card);
+        }
+
+        List<HashSet<DefinitionId>> made = MakeableBySide();
+        _makeable = [.. made[0].Where(good => made.TrueForAll(side => side.Contains(good)))];
+        var contents = MatchRandom.ForGlades(Settings.EventSeed);
+        var looks = MatchRandom.ForGlades(Settings.MapSeed);
+        GladeCoverRecord[] covers = [.. rules.Covers.Where(cover => cover.Environments.Count == 0 || cover.Environments.Contains(Environment.Id))];
+        Dictionary<GladeDanger, GladeDeck> decks = [];
+        foreach (GladeSetRecord kind in rules.Sets)
+        {
+            if (!decks.TryGetValue(kind.Danger, out GladeDeck? deck))
+            {
+                deck = new GladeDeck([.. rules.Catalogue.Where(each => each.Danger == kind.Danger && each.Fits(Environment.Id, Settings.Format)).Select(each => each.Id)], contents);
+                decks.Add(kind.Danger, deck);
+            }
+
+            ReservedPlace[][] sets = [.. map.Reserved.Where(place => place.Use == kind.Places.Use).GroupBy(place => place.Set).Select(set => set.ToArray())];
+            if (deck.IsEmpty || covers.Length == 0 || sets.Length == 0)
+            {
+                continue;
+            }
+
+            DefinitionId[] hand = [.. sets.Select(_ => deck.Draw())];
+            Dictionary<SideId, DefinitionId[]> hands = [];
+            foreach (SideId side in kind.Places.Sharing == PlaceSharing.OnePerSide ? _sides : [])
+            {
+                hands.Add(side, GladeDeck.Shuffled(hand, contents));
+            }
+
+            for (int i = 0; i < sets.Length; i++)
+            {
+                DefinitionId cover = looks.Pick(covers).Id;
+                foreach (ReservedPlace place in sets[i])
+                {
+                    int cells = (int)SimMath.Round(place.Size.X / BuildGrid.CellSize);
+                    PlantGlade(new CoverScreen(place.Position, cells, kind.Ring), cover, kind.Danger, place.For, hands.Count > 0 ? hands[place.For[0]][i] : hand[i], place.Set);
+                }
+            }
+        }
+    }
+
+    /// <summary>One tick of all Glades, once everybody's turn is over: what opens by itself or by hand, bars, turns, clocks and news.</summary>
+    private void TickGlades()
+    {
+        if (_glades.Count == 0)
+        {
+            return;
+        }
+
+        DropGladeErrandsOfDead();
+        for (int i = 0; i < _glades.Count; i++)
+        {
+            GladeState glade = _glades[i];
+            TickLanes(glade);
+            TickSurveyOf(glade);
+            if (glade.IsOpen && !glade.IsOver)
+            {
+                TickCamps(glade);
+                TickGladeClock(glade);
+            }
+
+            if ((_tick + i) % TickRate.TicksPerSecond == 0)
+            {
+                LookIntoGlade(glade);
+            }
+        }
+
+        TellGladeNews();
+    }
+
+    private void StartGladeClock(GladeState glade)
+    {
+        if (ContentOf(glade).Clock is GladeClockRecord clock)
+        {
+            glade.ClockEndsAt = _tick + TicksOf(clock.Seconds) + (clock.WeatherCycles * (Mode.Weather == null ? 0 : CycleTicks));
+        }
+    }
+
+    private void TickGladeClock(GladeState glade)
+    {
+        if (glade.ClockEndsAt is not long end || _tick < end)
+        {
+            return;
+        }
+
+        GladeRecord content = ContentOf(glade);
+        glade.ClockEndsAt = null;
+        glade.HasClockRun = true;
+        foreach (EventEffect effect in content.Clock!.AtEnd)
+        {
+            effect.Apply(this, new ContestResult([]) { Glade = glade });
+        }
+
+        if (!content.Choices.Any(choice => CanStillChoose(glade, choice.Id)))
+        {
+            EndGlade(glade);
+        }
+
+        DropGoneChoices(glade);
+    }
+
+    /// <summary>True while nobody gave <paramref name="choice"/> in <paramref name="glade"/> and its clock left it.</summary>
+    internal bool CanStillChoose(GladeState glade, DefinitionId choice) =>
+        !glade.IsOver && !glade.Answers.Exists(answer => answer.Choice == choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+
+    /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
+    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner)
+    {
+        List<ContestStanding> standings = [new(side, 1, 1)];
+        if (partner is SideId other)
+        {
+            standings.Add(new ContestStanding(other, 1, 1));
+        }
+
+        glade.Answers.Add(new GladeAnswer(choice.Id, side, partner));
+        int perMille = glade.KeepsPerMille / standings.Count;
+        foreach (EventEffect effect in choice.Effects)
+        {
+            effect.Apply(this, new ContestResult(standings) { Glade = glade, PerMille = perMille });
+        }
+
+        _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
+        if (glade.Answers.Count >= (GladeRules.Survey?.MostAnswers ?? 1) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
+        {
+            EndGlade(glade);
+        }
+    }
+
+    private void EndGlade(GladeState glade)
+    {
+        glade.IsOver = true;
+        glade.ClockEndsAt = null;
+        CloseCamps(glade);
+        EndSurveyOf(glade);
+    }
+
+    /// <summary>What each price of <paramref name="choice"/> is on this Map: the certain second Good where not everybody can make the first.</summary>
+    internal ValueList<GoodAmount> PriceOf(GladeChoiceRecord choice) => [.. choice.Price.Select(price =>
+        price.Otherwise is GoodAmount certain && _makeable is HashSet<DefinitionId> all && !all.Contains(price.Good) ? certain : new GoodAmount(price.Good, price.Amount))];
+
+    /// <summary>The Glades, then who is on the way to one, then what Sides will be told and who lives on their steps. Nothing at all in a mode without Glades.</summary>
+    private void WalkGlades(IStateWalker walker)
+    {
+        if (GladeRules == null)
+        {
+            return;
+        }
+
+        if (Settings.Map == null)
+        {
+            // Those of a Map follow from it; here they were put down one by one.
+            WalkList<GladeState>(walker, _glades, glade => WalkPlanted(walker, glade));
+            if (walker.IsReading)
+            {
+                _screens.Clear();
+                _screens.AddRange(_glades.Select(glade => glade.Screen));
+                PlanGladeCalls();
+            }
+        }
+
+        foreach (GladeState glade in _glades)
+        {
+            glade.Walk(walker);
+        }
+
+        // What was worked out from the Cover before may not be so any more.
+        _coverVersion += walker.IsReading ? 1 : 0;
+        WalkList<GladeErrand>(walker, _gladeErrands, errand => GladeErrand.Walk(walker, errand));
+        WalkList<SurveyParty>(walker, _surveys, party => SurveyParty.Walk(walker, party));
+        WalkList<GladeNews>(walker, _gladeNews, news => GladeNews.Walk(walker, news));
+        WalkList<GladeGuest>(walker, _gladeGuests, guest => GladeGuest.Walk(walker, guest));
+        WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
+    }
+
+    private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)
+    {
+        Vector3 position = glade?.Position ?? default;
+        int cells = glade?.Screen.Cells ?? 0;
+        int ring = glade?.Screen.Ring ?? 0;
+        DefinitionId cover = glade?.Cover ?? default;
+        int danger = (int)(glade?.Danger ?? default);
+        walker.Walk(ref position);
+        walker.Walk(ref cells);
+        walker.Walk(ref ring);
+        walker.Walk(ref cover);
+        walker.Walk(ref danger);
+        return walker.IsReading ? new GladeState(EntityId.None, new CoverScreen(position, cells, ring), cover, (GladeDanger)danger, [.. _sides], default, SideIds.All.Count) : glade!;
+    }
+}

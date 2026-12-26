@@ -38,6 +38,9 @@ public sealed partial class PlaceSetDefinition : Resource
     /// <summary>The least distance from one to another, in metres.</summary>
     [Export] public int LeastSpacing { get; set; }
 
+    /// <summary>True when something solid will stand on them, so that a way round is kept free.</summary>
+    [Export] public bool IsClosed { get; set; }
+
     public PlaceSetRules ToRecord() => new()
     {
         Use = new DefinitionId(Use),
@@ -50,5 +53,6 @@ public sealed partial class PlaceSetDefinition : Resource
         LeastWayPerMille = LeastWayPerMille,
         MostWayPerMille = MostWayPerMille,
         LeastSpacing = LeastSpacing,
+        IsClosed = IsClosed,
     };
 }

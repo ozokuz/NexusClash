@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
@@ -115,6 +116,34 @@ public static class PlacementPreview
         return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null, PlacementPurpose.Cell, building);
     }
 
+    /// <summary>Why no <paramref name="building"/> can stand here because of the Glades in the view.</summary>
+    private static PlacementRejection CheckGlades(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, BuildGrid grid, SideId side, DefinitionId building, Vector3 center, float halfX, float halfZ)
+    {
+        if (view.Glades is not GladesView glades || definitions.ModeOrDefault(settings.Mode).Glades is not GladesRecord rules)
+        {
+            return PlacementRejection.None;
+        }
+
+        bool isCamp = rules.Camp?.Building == building;
+        foreach (GladeView glade in glades.All)
+        {
+            if (!FootprintsOverlap(center, halfX, halfZ, glade.Position, glade.Size))
+            {
+                continue;
+            }
+
+            NavFootprint? centre = glade.Content is { HasCentre: true } content && rules.Get(content.Id) is { WidthCells: > 0, DepthCells: > 0 } inside
+                ? GladeSites.CentreOf(grid, glade.Position, inside.WidthCells, inside.DepthCells)
+                : null;
+            if (GladeSites.Check(glade.Screen(), isCamp, glade.IsOpen && glade.Content?.IsOver != true, glade.Camps.Any(camp => camp.Side == side), centre, center, halfX, halfZ) is PlacementRejection answer)
+            {
+                return answer;
+            }
+        }
+
+        return isCamp ? PlacementRejection.NeedsOpenGlade : PlacementRejection.None;
+    }
+
     /// <summary>
     /// True when a footprint of half-extents <paramref name="halfX"/> by <paramref name="halfZ"/> at
     /// <paramref name="center"/> shares ground with one of <paramref name="otherFootprint"/> at
@@ -212,6 +241,11 @@ public static class PlacementPreview
         if (view.Events is MapEventsView events && events.Grounds.Any(ground => FootprintsOverlap(position, halfX, halfZ, ground.Position, ground.Size)))
         {
             return PlacementRejection.BlockedByBuilding;
+        }
+
+        if (CheckGlades(view, definitions, settings, grid, side, partOf ?? record.Id, position, halfX, halfZ) is var inGlade and not PlacementRejection.None)
+        {
+            return inGlade;
         }
 
         foreach (BuildingView building in view.Buildings)

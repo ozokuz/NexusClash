@@ -69,6 +69,7 @@ public sealed partial class HumanPlayerInput
             : PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing ? LandingHintFor(landing)
             : PlayerWorldPicking.FindAncestor<EventPlace>(hitNode) is EventPlace place && EventHintFor(place, point) is { Length: > 0 } wanted ? wanted
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
+            : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && GladeHintAt(point) is { Length: > 0 } glade ? glade
             : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && RoadHintAt(point) is { Length: > 0 } road ? road
             : PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit robot ? RobotHintFor(robot)
             : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode)) is { Length: > 0 } hint ? hint

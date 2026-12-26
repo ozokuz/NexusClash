@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using NexusClash.Data;
 using NexusClash.Factions;
@@ -136,6 +137,15 @@ public static class MatchSettingsDescriptions
     public static TooltipContent Patents => Tooltip(
         "Patents",
         "A few times in a match the Auction House sells a Patent, which changes one rule for its owner, or a spare Claim. Without it neither is sold.");
+
+    /// <summary>The numbers of Glades in the order Match setup shows them.</summary>
+    public static ImmutableArray<GladeAmount> GladeAmounts { get; } = [GladeAmount.Off, GladeAmount.Few, GladeAmount.Normal, GladeAmount.Many];
+
+    public static TooltipContent Glades(GladeAmount amount) => Tooltip(
+        amount.ToString(),
+        amount == GladeAmount.Off
+            ? "The Map has no Glades."
+            : $"The Map has {(amount == GladeAmount.Few ? "few" : amount == GladeAmount.Many ? "many" : "some")} closed places with something inside. Every side has as many at about the same distance, as far as there is room.");
 
     public static TooltipContent Shocks => Tooltip(
         "Shocks",

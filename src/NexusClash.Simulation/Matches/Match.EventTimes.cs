@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Glades;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -46,6 +47,15 @@ public sealed partial class Match
                     yield return (times.AnnouncedAt(round), times.AnnouncedAt(round));
                     yield return (times.ComesAt(round), times.ComesAt(round));
                 }
+            }
+        }
+
+        foreach (GladeState glade in _glades)
+        {
+            if (glade is { CallAt: long callAt, NoticeAt: long notice })
+            {
+                yield return (notice, notice);
+                yield return (callAt, callAt);
             }
         }
 

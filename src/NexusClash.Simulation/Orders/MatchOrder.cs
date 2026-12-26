@@ -436,6 +436,21 @@ public sealed record MatchOrder(
     public static MatchOrder DeliverToEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, DefinitionId good) =>
         new(MatchOrderKind.DeliverToEvent, side, units, mapEvent, Definition: good);
 
+    /// <summary>Opens <paramref name="glade"/> from its edge nearest <paramref name="point"/>.</summary>
+    /// <param name="opening">By which way; null for the plain one.</param>
+    /// <param name="width">1 or 3 cells.</param>
+    public static MatchOrder OpenGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, Vector3 point, DefinitionId? opening = null, int width = 1) =>
+        new(MatchOrderKind.OpenGlade, side, units, glade, point, Value: width, Definition: opening);
+
+    /// <summary>Listens for the second sign of <paramref name="glade"/>, or names what is inside with what the mode asks for that.</summary>
+    public static MatchOrder ListenAtGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, bool names = false) =>
+        new(MatchOrderKind.ListenAtGlade, side, units, glade, Value: names ? 1 : 0);
+
+    /// <param name="at">The Camp, or the Glade a Survey party is at.</param>
+    public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice) => new(MatchOrderKind.ChooseInGlade, side, [], at, Definition: choice);
+
+    public static MatchOrder SendSurvey(SideId side, EntityId unit, EntityId glade, DefinitionId good, int amount) => new(MatchOrderKind.SendSurvey, side, [unit], glade, Value: amount, Definition: good);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

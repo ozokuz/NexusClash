@@ -60,4 +60,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>Everybody has all they want, where nobody asks for comforts.</summary>
     AllCaredFor = 14,
+
+    /// <summary>Somebody from a Glade lives on the steps of the HQ and complains, until there is one more home.</summary>
+    Guest = 15,
 }

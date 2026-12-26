@@ -21,4 +21,10 @@ public enum UnitOrderKind : byte
 
     /// <summary>Goes on bringing the Good to the Map event. Nobody queues it: a Unit that is called away remembers it.</summary>
     DeliverToEvent = 230,
+
+    /// <summary>Goes on with the lane into the Glade whose front is nearest the point. Nobody queues it: a Unit that is called away remembers it.</summary>
+    OpenGlade = 231,
+
+    /// <summary>Listens at the Glade, or names what is inside with the Good. Nobody queues it: a Unit that is called away remembers it.</summary>
+    ListenAtGlade = 232,
 }

@@ -118,6 +118,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int CareBatch { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
+    /// <summary>On for a Camp, whose crew answers a Glade in a Match mode that has them.</summary>
+    [Export] public bool IsCamp { get; set; }
 
     /// <summary>True for a Market Post, where Sides trade Goods with each other.</summary>
     [Export] public bool IsMarketPost { get; set; }
@@ -243,6 +245,7 @@ public sealed partial class BuildingDefinition : Resource
         ShelfBatch = ShelfBatch,
         CareBatch = CareBatch,
         IsCartYard = IsCartYard,
+        IsCamp = IsCamp,
         IsMarketPost = IsMarketPost,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,

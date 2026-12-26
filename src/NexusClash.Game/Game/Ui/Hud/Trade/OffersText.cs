@@ -21,7 +21,8 @@ public static class OffersText
     /// <summary>"30 Wood", or for more than one round "30 Wood, 5 times (150)".</summary>
     public static string Of(OfferItem item, MatchGoods goods, int times = 1)
     {
-        string text = item.Kind == OfferItemKind.Shelter ? $"{item.Amount} {(item.Amount == 1 ? "place" : "places")} in a Shelter until the Storm is over"
+        string text = item.Kind == OfferItemKind.SharedChoice ? "half of a Choice in a Glade, for half its price: both crews fill one bar"
+            : item.Kind == OfferItemKind.Shelter ? $"{item.Amount} {(item.Amount == 1 ? "place" : "places")} in a Shelter until the Storm is over"
             : $"{item.Amount} {(item.Good is { } good ? goods.GetDisplayName(good) : string.Empty)}";
         return times > 1 ? $"{text}, {times} times ({item.Amount * times})" : text;
     }
