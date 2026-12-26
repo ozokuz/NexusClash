@@ -37,7 +37,7 @@ public sealed partial class MatchDefinitions
             Units,
             Buildings,
             Recipes,
-            [.. Factions.Select(faction => faction with { Buildings = [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode)))] })],
+            [.. Factions.Select(faction => faction with { Buildings = WithOwnAccumulator(faction, mode, [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode)))]) })],
             Modes,
             Environments);
     }
@@ -50,7 +50,7 @@ public sealed partial class MatchDefinitions
 
     /// <summary>What <paramref name="factories"/> are for in <paramref name="mode"/>, by-products aside.</summary>
     private HashSet<DefinitionId> MadeIn(IEnumerable<DefinitionId> factories, MatchModeRecord mode) =>
-        [.. factories.SelectMany(RecipesOf).Where(recipe => recipe.IsPartOf(mode)).Select(recipe => recipe.MainGood)];
+        [.. factories.SelectMany(RecipesOf).Where(recipe => recipe.IsPartOf(mode) && !recipe.Outputs.IsEmpty).Select(recipe => recipe.MainGood)];
 
     private MatchDefinitions WithoutCombat(MatchModeRecord mode)
     {

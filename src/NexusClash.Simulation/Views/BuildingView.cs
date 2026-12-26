@@ -36,6 +36,9 @@ public sealed record BuildingView(
     /// <summary>What lies in its trays, in its Depot or at the site, for everyone who sees it. Empty for one that is only remembered, and in a mode with a Stockpile.</summary>
     public ValueList<StoreView> Stores { get; init; } = [];
 
+    /// <summary>Its lamps, its fire and its part in a network; null for one that has none, is being built or is only remembered, and in a mode without power.</summary>
+    public BuildingPowerView? Power { get; init; }
+
     /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
     public StoreView? StoreFor(StoreRole role)
     {

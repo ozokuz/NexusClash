@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/pylon_high.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Pylon/pylon_high.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+WireReach = 16
+FeedReach = 8
+StandsOnCliffs = true
+
+[resource]
+script = ExtResource("1")
+Id = "pylon_high"
+DisplayName = "High Pylon"
+Description = "Carries power to the next Pylon within {Power.WireReach} cells and feeds every building within {Power.FeedReach}. It may stand across a Cliff."
+Buildable = true
+Cost = Dictionary[String, int]({"parts": 2})
+ConstructionSeconds = 10.0
+MaxHp = 160
+SightRange = 6.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 6
+Power = SubResource("power")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Power/PowerReachView.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Depots/depot_circle.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="feeds"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.72, 0.25, 0.85)
+
+[sub_resource type="StandardMaterial3D" id="joins"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.35, 0.8, 1, 0.75)
+
+[node name="PowerReach" type="Node3D" node_paths=PackedStringArray("_feeds", "_joins")]
+visible = false
+script = ExtResource("1")
+_feeds = NodePath("Feeds")
+_joins = NodePath("Joins")
+
+[node name="Feeds" parent="." instance=ExtResource("2")]
+material_override = SubResource("feeds")
+
+[node name="Joins" parent="." instance=ExtResource("2")]
+material_override = SubResource("joins")

@@ -24,6 +24,9 @@ public sealed record MatchModeRecord
     /// <summary>The roads one can build; null in a mode without any.</summary>
     public RoadsRecord? Roads { get; init; }
 
+    /// <summary>Who uses power and how it is spread; null in a mode without any, where nothing needs it.</summary>
+    public PowerRecord? Power { get; init; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 

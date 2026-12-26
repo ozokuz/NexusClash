@@ -1,10 +1,11 @@
 using Godot;
 using NexusClash.Ui.Hud.RuleStates;
+using NexusClash.Ui.Hud.TopStrip;
 
 namespace NexusClash.Ui.Hud;
 
 /// <summary>
-/// Rule states in the HUD: what each Faction's own rule has going, and its choices. They stand below the Idle finder,
+/// Rule states in the HUD: what each Faction's own rule has going, and its choices. They stand below the Idle finder and the power,
 /// or below the Spectator's panel. Where the other Sides' panel would reach the Minimap or the Build bar there, with
 /// three or four Sides at a large UI scale, it stands beside the player's own panel, or for a Spectator right of the Minimap.
 /// In a match with a Market they stand beside its panel.
@@ -17,14 +18,18 @@ public sealed partial class ArenaHudController
     [Export] private Control _ruleStatesRoot = null!;
     [Export] private BoxContainer _ruleStatesSpots = null!;
 
+    /// <summary>The Side's power, below the Idle finder in a Match mode that has any.</summary>
+    [Export] private PowerPanel _power = null!;
+
     private Vector2 _ruleStatesCorner;
 
     public RuleStatesView RuleStates => _ruleStates;
+    public PowerPanel Power => _power;
 
     private void KeepRuleStatesClear()
     {
         _ruleStatesCorner = new Vector2(_ruleStatesRoot.OffsetLeft, _ruleStatesRoot.OffsetTop);
-        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _market.Panel })
+        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _market.Panel, _power })
         {
             panel.Resized += PlaceRuleStates;
             panel.VisibilityChanged += PlaceRuleStates;
@@ -42,6 +47,11 @@ public sealed partial class ArenaHudController
         if (spectator.Visible)
         {
             spot.Y = Mathf.Max(spot.Y, spectator.Position.Y + spectator.Size.Y + RuleStatesGap);
+        }
+
+        if (_power.Visible)
+        {
+            spot.Y = Mathf.Max(spot.Y, _power.Position.Y + _power.Size.Y + RuleStatesGap);
         }
 
         Control own = _ruleStates.OwnPanel;

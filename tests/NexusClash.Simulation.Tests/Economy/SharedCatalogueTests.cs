@@ -125,7 +125,7 @@ public sealed class SharedCatalogueTests
     public void EveryShippedRecipeOfTradedGoodsEarnsMoreThanItUsesAfterTheFee()
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        FactoryRecipeRecord[] traded = [.. shipped.Recipes.Where(recipe => recipe.Outputs.Concat(recipe.Inputs).All(amount => shipped.GetGood(amount.Good).IsOnMarket))];
+        FactoryRecipeRecord[] traded = [.. shipped.Recipes.Where(recipe => !recipe.Outputs.IsEmpty && recipe.Outputs.Concat(recipe.Inputs).All(amount => shipped.GetGood(amount.Good).IsOnMarket))];
 
         Assert.NotEmpty(traded);
         foreach (EconomyRecord economy in shipped.Modes.Select(mode => mode.Economy).OfType<EconomyRecord>())

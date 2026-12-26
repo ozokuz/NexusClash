@@ -54,6 +54,12 @@ public sealed record MatchView(
     public RoadsView? Roads { get; init; }
 
     /// <summary>
+    /// Roughly where smoke of a running Generator rises out of the Fog, on ground the viewer's Team has explored: not what stands there, how many, or whose.
+    /// None for a spectator, and in a mode without power.
+    /// </summary>
+    public ValueList<System.Numerics.Vector3> Smokes { get; init; } = [];
+
+    /// <summary>
     /// What the viewer's Side trades over the fence, is offered or could offer; a Spectator gets every trade offered or running. Nobody else is
     /// told of one, not even an ally.
     /// </summary>

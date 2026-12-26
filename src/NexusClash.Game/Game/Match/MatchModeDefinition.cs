@@ -35,6 +35,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The roads one can build in it; null for a mode without any.</summary>
     [Export] public RoadsDefinition? Roads { get; set; }
 
+    /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
+    [Export] public PowerDefinition? Power { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -72,6 +75,7 @@ public sealed partial class MatchModeDefinition : Resource
         Logistics = Logistics,
         Stores = Stores?.ToRecord(),
         Roads = Roads?.ToRecord(),
+        Power = Power?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

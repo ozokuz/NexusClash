@@ -94,7 +94,7 @@ public sealed partial class MatchDefinitions
                 }
             }
 
-            if (recipe.Outputs.IsEmpty)
+            if (recipe.Outputs.IsEmpty && (recipe.Inputs.IsEmpty || !IsGenerator(recipe.Factory)))
             {
                 throw new ArgumentException($"{owner} makes nothing.");
             }

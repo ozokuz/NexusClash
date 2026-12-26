@@ -66,6 +66,7 @@ public static partial class MatchViewCodec
         WriteBuyouts(writer, view.Buyouts);
         WriteFences(writer, view.Fences);
         WriteRoads(writer, view.Roads);
+        WriteSmokes(writer, view.Smokes);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -119,6 +120,7 @@ public static partial class MatchViewCodec
             Buyouts = ReadBuyouts(reader),
             Fences = ReadFences(reader),
             Roads = ReadRoads(reader),
+            Smokes = ReadSmokes(reader),
         };
     }
 
@@ -190,6 +192,7 @@ public static partial class MatchViewCodec
         WriteSideLand(writer, side.Land);
         WriteBroker(writer, side.Broker);
         WriteLines(writer, side.MarketLines);
+        WriteTotals(writer, side.Power);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -210,6 +213,7 @@ public static partial class MatchViewCodec
             Land = ReadSideLand(reader),
             Broker = ReadBroker(reader),
             MarketLines = ReadLines(reader),
+            Power = ReadTotals(reader),
         };
     }
 
@@ -382,6 +386,7 @@ public static partial class MatchViewCodec
         WriteSwitch(writer, building.Switching);
         WriteOptional(writer, building.Bigger?.SecondsLeft);
         WriteStores(writer, building.Stores);
+        WritePower(writer, building.Power);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -430,6 +435,7 @@ public static partial class MatchViewCodec
         RecipeSwitchView? switching = ReadSwitch(reader);
         BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
         ValueList<StoreView> stores = ReadStores(reader);
+        BuildingPowerView? power = ReadPower(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -451,6 +457,7 @@ public static partial class MatchViewCodec
             underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger)
         {
             Stores = stores,
+            Power = power,
         };
     }
 

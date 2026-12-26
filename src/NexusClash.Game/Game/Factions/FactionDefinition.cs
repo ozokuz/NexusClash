@@ -75,6 +75,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>How its Units treat roads, where a Match mode has them; null when they walk anywhere and dig them.</summary>
     [Export] public FactionRoadsDefinition? Roads { get; set; }
 
+    /// <summary>What power means for it, where a Match mode has it; null when its people only work faster with it.</summary>
+    [Export] public FactionPowerDefinition? Power { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
@@ -96,6 +99,7 @@ public sealed partial class FactionDefinition : Resource
         Hoard = Hoard?.ToRecord(),
         Neighbours = Neighbours?.ToRecord(),
         Roads = Roads?.ToRecord(),
+        Power = Power?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

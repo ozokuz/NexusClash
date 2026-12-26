@@ -62,6 +62,9 @@ public sealed record BuildingRecord
     public ValueList<DefinitionId> Produces { get; init; } = [];
     public bool IsProductionBuilding => Produces.Count > 0;
 
+    /// <summary>True when machines run in it, which power can drive. A field or a pen needs hands and time.</summary>
+    public bool HasMachines => (IsAutomaticFactory && Field == null) || IsProductionBuilding;
+
     /// <summary>How many Units fit inside at once; 0 when none can go in.</summary>
     public int Places { get; init; }
 
@@ -112,6 +115,9 @@ public sealed record BuildingRecord
 
     /// <summary>The shots it stands with, all it ever fires: it leaves once they are gone; 0 when it fires the Side's Goods.</summary>
     public int Magazine { get; init; }
+
+    /// <summary>What it does in a power network where the Match mode has those (<see cref="PowerRecord"/>); null when it only uses power, if that.</summary>
+    public BuildingPowerRecord? Power { get; init; }
 
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);

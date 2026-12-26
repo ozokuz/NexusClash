@@ -42,6 +42,14 @@ public sealed partial class Match
             return OrderRejection.RecipeNeedsDeposit;
         }
 
+        if (IsGenerator(building))
+        {
+            // The fire burns on, and takes the other fuel next.
+            cycle.GoOnWith(named);
+            SizeTrays(building);
+            return OrderRejection.None;
+        }
+
         cycle.SwitchTo(named, Mode.RecipeSwitchSeconds * CostPerMilleOf(building.Side, LoweredCost.RecipeSwitch, building) / 1000f);
         SizeTrays(building);
         return OrderRejection.None;

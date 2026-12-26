@@ -19,6 +19,9 @@ internal enum QuestionKind
 
     /// <summary>Why does nobody go to work at <see cref="Question.At"/>?</summary>
     NobodyComes,
+
+    /// <summary>Why does no power come to <see cref="Question.At"/>?</summary>
+    Unpowered,
 }
 
 /// <summary>A question about a building; two equal ones in a chain mean that it goes round in a circle.</summary>

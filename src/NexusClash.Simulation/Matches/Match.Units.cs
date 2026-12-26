@@ -143,7 +143,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
+    /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, shares out its power (<see cref="TickPower"/>), then its
     /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
@@ -177,6 +177,7 @@ public sealed partial class Match
                 HeroOf(side).Tick(TickRate.TickSeconds);
             }
 
+            TickPower(side);
             TickBuildingsOf(side, matchEnded);
             if (!matchEnded)
             {
@@ -274,6 +275,7 @@ public sealed partial class Match
         {
             TickStakeErrand(unit);
             TickRoadWork(unit);
+            TickWheelWork(unit);
             TickRace(unit);
         }
 
@@ -417,6 +419,7 @@ public sealed partial class Match
             LeaveWreckOf(unit);
             DropCarried(unit);
             _roads?.EndJob(unit.Id);
+            DropWheelJob(unit.Id);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 
@@ -492,6 +495,7 @@ public sealed partial class Match
                 || unit.IsWorking
                 || HasStakeErrand(unit.Id)
                 || HasRoadJob(unit.Id)
+                || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }

@@ -255,6 +255,7 @@ public sealed partial class MatchDefinitions
             ValidateGathersAroundDeposits(building);
             ValidateSmoke(building);
             ValidateField(building);
+            ValidatePower(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
@@ -376,6 +377,7 @@ public sealed partial class MatchDefinitions
             RequireGoods(faction.OpeningGoods, owner);
             ValidateHousing(faction);
             ValidateRoads(faction, owner);
+            ValidatePower(faction, owner);
             ValidateWreckage(faction);
             ValidateOaths(faction);
             ValidateStealing(faction);

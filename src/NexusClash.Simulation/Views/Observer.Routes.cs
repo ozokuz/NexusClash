@@ -45,6 +45,11 @@ public static partial class Observer
             return new RoutePoint(MatchOrderKind.WorkOnRoads, match.Roads!.CenterOf(cell));
         }
 
+        if (match.WheelOf(unit.Id) is { IsNone: false } wheel && match.TryGetBuilding(wheel, out BuildingState generator))
+        {
+            return new RoutePoint(MatchOrderKind.StartGenerator, generator.Position);
+        }
+
         if (match.RaceOf(unit.Id) is Events.RaceEntry race && match.RacePlaceOf(race.Place) is Events.RacePlace place)
         {
             return new RoutePoint(MatchOrderKind.JoinRace, place.Ground.Center);

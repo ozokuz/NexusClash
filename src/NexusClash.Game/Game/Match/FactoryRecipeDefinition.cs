@@ -15,7 +15,7 @@ public sealed partial class FactoryRecipeDefinition : Resource
 
     /// <summary>The definition id of the building that runs this recipe.</summary>
     [Export] public string Factory { get; set; } = string.Empty;
-    /// <summary>The id of the Good the recipe is for.</summary>
+    /// <summary>The id of the Good the recipe is for; empty for the fire of a Generator, which makes power.</summary>
     [Export] public string OutputGood { get; set; } = string.Empty;
     [Export] public int OutputAmount { get; set; }
     /// <summary>What a cycle makes besides, by Good id.</summary>
@@ -34,7 +34,7 @@ public sealed partial class FactoryRecipeDefinition : Resource
     {
         Id = new DefinitionId(string.IsNullOrEmpty(Id) ? Factory : Id),
         Factory = new DefinitionId(Factory),
-        Outputs = [new GoodAmount(new DefinitionId(OutputGood), OutputAmount), .. AuthoredGoods.ToAmounts(ByProducts)],
+        Outputs = AuthoredGoods.ToOptionalId(OutputGood) is DefinitionId good ? [new GoodAmount(good, OutputAmount), .. AuthoredGoods.ToAmounts(ByProducts)] : [],
         Inputs = AuthoredGoods.ToAmounts(Inputs),
         CycleSeconds = CycleSeconds,
         OnDeposit = AuthoredGoods.ToOptionalId(OnDeposit),

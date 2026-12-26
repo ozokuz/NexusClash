@@ -232,6 +232,9 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/>'s <paramref name="building"/> gets First call, or loses it.</summary>
     public static MatchOrder SetFirstCall(SideId side, EntityId building, bool has) => ForBuilding(MatchOrderKind.SetFirstCall, side, building, has ? 1 : 0);
 
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> gets its power on <paramref name="circuit"/> from now on.</summary>
+    public static MatchOrder SetCircuit(SideId side, EntityId building, Power.PowerCircuit circuit) => ForBuilding(MatchOrderKind.SetCircuit, side, building, (int)circuit);
+
     /// <summary><paramref name="side"/> draws a road of <paramref name="kind"/> from one cell to another, with one turn; <paramref name="units"/> go and lay it, if any.</summary>
     public static MatchOrder PlaceRoad(SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst = true, IReadOnlyList<EntityId>? units = null) =>
         ForRoad(MatchOrderKind.PlaceRoad, side, kind, from, to, alongXFirst, units);

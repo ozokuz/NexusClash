@@ -69,6 +69,7 @@ public sealed partial class HumanPlayerInput
     }
 
     private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal
+        : ColdStartHintFor(building) is { Length: > 0 } coldStart ? coldStart
         : CrewHintFor(building) is { Length: > 0 } crew ? crew : CarryHintFor(building);
 
     /// <summary>The hint of <see cref="RightClickHintAt"/> for <paramref name="building"/> under the cursor.</summary>
