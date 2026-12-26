@@ -305,9 +305,9 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True for a Worker the Storm hurt so much that it leaves its work for a place inside, with or without a bell.</summary>
+    /// <summary>True for a Worker the Storm hurt so much that it leaves its work for a place inside, with or without a bell. It still gets to where its player sent it.</summary>
     private bool Flees(UnitState unit) => IsStormOn && unit is { Refuge: null, Gathering: not null, Hero: null } && unit.Crewing.IsNone
-        && unit.Hp * 100 < unit.MaxHp * Mode.Weather!.FleePercent && HarmPerMinuteAt(unit) > 0;
+        && unit.Hp * 100 < unit.MaxHp * Mode.Weather!.FleePercent && HarmPerMinuteAt(unit) > 0 && (unit.NeedTrip != null || !IsSent(JobOf(unit)));
 
     /// <summary>Those of <paramref name="side"/> who went on with their work after the bell and have to go now to be inside before the Storm. They stay no longer.</summary>
     private List<UnitState> LastCalled(SideId side, SideWeather own)

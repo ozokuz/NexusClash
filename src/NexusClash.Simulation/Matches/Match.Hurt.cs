@@ -154,7 +154,7 @@ public sealed partial class Match
         }
 
         QueuedOrder? job = JobOf(unit);
-        if ((hurt.IsNew || job != null) && !IsAwayForItself(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
+        if ((hurt.IsNew || job != null) && !IsAwayForItself(unit) && !IsBusyWithLoad(unit) && !IsSent(job))
         {
             // Work may come back to it later too: after a Walkout, or a while as a fighter.
             // It still gets to where it was sent, and drops the work it was to do there. A Cart it pulls it doesn't leave on the road, nor before the load is where it belongs.
@@ -177,6 +177,9 @@ public sealed partial class Match
 
         RestInTheOpen(unit, hurt, rules);
     }
+
+    /// <summary>True for an Order that says where to go or whom to fight, not what to work at.</summary>
+    private static bool IsSent(QueuedOrder? job) => job is { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove };
 
     /// <summary>A tick of rest without a bed. In a Storm it takes cover from it.</summary>
     private void RestInTheOpen(UnitState unit, HurtState hurt, HurtRecord rules)

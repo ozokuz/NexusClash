@@ -54,6 +54,13 @@ public sealed class ShelterTests
         TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
         Assert.Empty(match.UnitsInsideOf(shelter));
         Assert.True(TestMatches.RunUntil(match, () => match.UnitsInsideOf(shelter).Any(), 120f), "They stay out until the Storm kills them.");
+
+        // Its player may send it out again all the same.
+        UnitState sent = match.UnitsInsideOf(shelter).First();
+        Vector3 place = match.GetBuilding(shelter).Position + new Vector3(8f, 0f, 0f);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [sent.Id], place).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(sent.Position, place) < 1.5f, 15f), "It never went where it was sent.");
+        Assert.True(TestMatches.RunUntil(match, () => sent.Inside == shelter, 30f), "It stayed out.");
         Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.All(unit => unit.Refuge == null), 160f), "They stayed in after the Storm.");
     }
 
