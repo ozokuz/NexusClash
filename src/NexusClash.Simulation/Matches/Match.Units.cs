@@ -224,6 +224,7 @@ public sealed partial class Match
             TickCare();
             TickAirSupplies();
             TickMood();
+            TickStudies();
             TickOffers();
             TickEconomy();
         }

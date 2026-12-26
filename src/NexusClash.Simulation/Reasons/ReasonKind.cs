@@ -191,4 +191,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The player has switched off the power of all buildings, for a Storm that overloads what runs.</summary>
     SwitchedOff = 98,
+
+    /// <summary>People could study there, but its player hasn't chosen a technology.</summary>
+    NothingToStudy = 100,
 }

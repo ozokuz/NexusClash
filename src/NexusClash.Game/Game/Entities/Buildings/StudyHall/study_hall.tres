@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/study_hall.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StudyHall/study_hall.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+
+[resource]
+script = ExtResource("1")
+Id = "study_hall"
+DisplayName = "Study Hall"
+Description = "Its crew turns time and Goods into {KnowledgePerMinute} Knowledge a minute, of one technology at a time. If it is destroyed, all that was begun there is lost."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 20, "stone": 10})
+ConstructionSeconds = 25.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(4, 3)
+BuildGroup = 7
+Places = 2
+SharedCrew = ExtResource("crew")
+KnowledgePerMinute = 2.0
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

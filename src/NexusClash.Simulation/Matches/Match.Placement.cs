@@ -44,7 +44,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        if (record.Buildable && purpose != PlacementPurpose.Move && MayMake(side, definition, isBuilding: true) is { IsAllowed: false } locked)
+        if (record.Buildable && purpose != PlacementPurpose.Move && MayMake(side, definition, isBuilding: true, position) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(PlacementPreview.RejectionOf(locked), position, placement);
         }

@@ -25,6 +25,7 @@ internal static class WorkReasons
         .. WorkshopReasons.Rules,
         .. MoodReasons.Rules,
         new(QuestionKind.StandsStill, NoCrew),
+        .. StudyReasons.Rules,
         new(QuestionKind.StandsStill, OutTrayFull),
         new(QuestionKind.StandsStill, UnitCapReached),
         new(QuestionKind.StandsStill, LacksGood),
@@ -122,11 +123,11 @@ internal static class WorkReasons
             : new Answer(step) { Helps = [MatchOrder.ForUnits(MatchOrderKind.Crew, search.Side, [member], building.Id)] };
     }
 
-    /// <summary>A crew has something to do in a factory with a recipe, in a Turret and in a Production building with something in its queue; a Charging Station is to be ready at any time.</summary>
+    /// <summary>A crew has something to do in a factory with a recipe, in a Turret, where a technology is studied and in a Production building with something in its queue; a Charging Station is to be ready at any time.</summary>
     internal static bool HasWork(ReasonSearch search, BuildingState building) =>
         building.AutomaticFactory != null ? search.Match.ActiveRecipeOf(building) != null
             : building.ProductionBuilding is ProductionBuildingState queue ? queue.HasActiveBuild || queue.Waiting.Count > 0
-            : building.Turret != null || search.Match.IsCharger(building);
+            : building.Turret != null || search.Match.IsCharger(building) || search.Match.StudyAt(building) != null;
 
     private static Answer? OutTrayFull(ReasonSearch search, Question question)
     {
@@ -170,6 +171,7 @@ internal static class WorkReasons
             { AutomaticFactory: { IsProducing: false, Block: ProductionBlock.MissingGoods } cycle } => cycle.Missing,
             { ProductionBuilding: { HasActiveBuild: false, Block: ProductionBlock.MissingGoods, Waiting.Count: > 0 } queue } => queue.Missing,
             _ when search.Match.IsOutOfAir(building) => [new GoodAmount(search.Match.Definitions.GetBuilding(building.Definition).AirSupply!.Good, 1)],
+            _ when search.Match.IsStudyBuilding(building) => search.Match.GoodsStudyWaitsFor(building),
             { Turret: TurretState } when EmptyTurretsGood(search, building) is DefinitionId shot => [new GoodAmount(shot, 1)],
             _ => [],
         };

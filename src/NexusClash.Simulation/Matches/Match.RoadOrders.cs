@@ -95,9 +95,9 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (!MayMake(side, BuildRights.IdOf(kind)).IsAllowed)
+        if (MayMake(side, BuildRights.IdOf(kind)) is { IsAllowed: false } locked)
         {
-            return OrderRejection.NeedsTier;
+            return OrderRejections.Of(locked);
         }
 
         if (Fog.Enabled)

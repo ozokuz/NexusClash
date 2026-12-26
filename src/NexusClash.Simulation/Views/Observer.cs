@@ -84,6 +84,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
+                Research = ResearchViewOf(match, each, mine),
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
@@ -290,7 +291,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
+                case StudiesLost or CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -304,6 +305,12 @@ public static partial class Observer
                         visible.Add(tickEvent);
                     }
 
+                    break;
+                case TechnologyFinished finished:
+                    visible.Add(finished.Side == viewer.Side ? finished : AsRivalsHear(finished));
+                    break;
+                case StudyBegan study:
+                    visible.Add(study.Side == viewer.Side ? study : study with { Position = default });
                     break;
                 case BuildingExploded exploded:
                     if (isTeam(exploded.Side) || Saw(exploded.Building))

@@ -713,4 +713,24 @@ public enum OrderRejection : ushort
 
     /// <summary>No Storm of this world overloads power networks, so there is no reason to switch them off.</summary>
     NothingSurges = 685,
+
+    // Research.
+
+    /// <summary>The Side's tree has no such technology in this match.</summary>
+    UnknownTechnology = 700,
+
+    /// <summary>The Side knows it already.</summary>
+    TechnologyKnown = 701,
+
+    /// <summary>The Side needs to know another technology first.</summary>
+    NeedsOtherTechnology = 702,
+
+    /// <summary>Nobody can study in that building.</summary>
+    NotAStudyBuilding = 703,
+
+    /// <summary>It is in the queue already or being studied, isn't in it, or is at that place.</summary>
+    QueueUnchanged = 704,
+
+    /// <summary>A technology the Side doesn't know opens it.</summary>
+    NeedsTechnology = 705,
 }

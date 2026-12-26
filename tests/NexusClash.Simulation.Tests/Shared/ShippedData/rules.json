@@ -1040,6 +1040,41 @@
       "DepthCells": 2,
       "AirSupply": { "Good": "ice", "Seconds": 120, "Batch": 3 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "NeedsWork": true, "IsForTeam": true }]
+    },
+    {
+      "Id": "study_hall",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Study": { "KnowledgePerMinute": 2 }
+    },
+    {
+      "Id": "waystation",
+      "Buildable": true,
+      "Cost": { "planks": 6 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 120,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "DepotRoom": 40,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     }
   ],
   "Recipes": [
@@ -2704,6 +2739,24 @@
         ],
         "UpgradeSeconds": 90
       },
+      "Research": {
+        "Technologies": [
+          {
+            "Id": "second_seam",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 250 }]
+          },
+          {
+            "Id": "waystations",
+            "Branch": "Logistics",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
+          }
+        ],
+        "AnnouncedFromTier": 3
+      },
       "Weather": {
         "CalmSeconds": 360,
         "OmenSeconds": 90,
@@ -2889,7 +2942,9 @@
         "watchtower",
         "road_gate",
         "air_post",
-        "market_post"
+        "market_post",
+        "study_hall",
+        "waystation"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

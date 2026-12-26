@@ -58,6 +58,9 @@ public static class TickEventCodec
         DealEnded = 94,
         AirLow = 96,
         OutOfAir = 97,
+        TechnologyFinished = 100,
+        StudyBegan = 101,
+        StudiesLost = 102,
         NetworkBurnedOut = 98,
     }
 
@@ -185,6 +188,18 @@ public static class TickEventCodec
                 writer.Write(began.Hq);
                 writer.Write(began.Tier);
                 writer.Write(began.EndsAt);
+                break;
+            case TechnologyFinished finished:
+                writer.WriteOptional(finished.Technology);
+                writer.Write((byte)finished.Branch);
+                writer.Write(finished.Tier);
+                writer.Write(finished.IsAnnounced);
+                break;
+            case StudyBegan study:
+                writer.Write(study.Technology);
+                break;
+            case StudiesLost lost:
+                writer.Write(lost.Count);
                 break;
             case TierReached reached:
                 writer.Write(reached.Hq);
@@ -331,6 +346,9 @@ public static class TickEventCodec
             Kind.StormPassed => new StormPassed(tick, side, position, reader.ReadInt32(), reader.ReadInt32()),
             Kind.EnemySighted => new EnemySighted(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.TierUpgradeBegan => new TierUpgradeBegan(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt64()),
+            Kind.TechnologyFinished => new TechnologyFinished(tick, side, position, reader.ReadOptionalDefinitionId(), reader.ReadEnum<Definitions.ResearchBranch>(), reader.ReadInt32(), reader.ReadBool()),
+            Kind.StudyBegan => new StudyBegan(tick, side, position, reader.ReadDefinitionId()),
+            Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -385,6 +403,9 @@ public static class TickEventCodec
         OfferEnded => Kind.OfferEnded,
         DealEnded => Kind.DealEnded,
         TierUpgradeBegan => Kind.TierUpgradeBegan,
+        TechnologyFinished => Kind.TechnologyFinished,
+        StudyBegan => Kind.StudyBegan,
+        StudiesLost => Kind.StudiesLost,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,
         UnitProduced => Kind.UnitProduced,

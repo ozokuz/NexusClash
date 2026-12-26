@@ -9,7 +9,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Cards that work for a whole Side and its Branches, whatever they came from, and the one place that says how several effects on the same thing combine:
+/// Cards that work for a whole Side and its Branches, whatever they came from, the technologies it knows, which do the same things, and the one place that says how several effects on the same thing combine:
 /// <list type="bullet">
 /// <item>Thousandths of a cost, of Heroes and cards alike, are multiplied: two that halve it leave a quarter (<see cref="CostPerMilleOf"/>).</item>
 /// <item>Goods that aren't needed add up (<see cref="InputsOf"/>).</item>
@@ -39,13 +39,21 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>Every effect of type <typeparamref name="T"/> of the cards that work for <paramref name="side"/> now, in the order they were played.</summary>
+    /// <summary>Every effect of type <typeparamref name="T"/> that works for <paramref name="side"/> now: of cards in the order they were played, then of the technologies it knows.</summary>
     private IEnumerable<T> EffectsFor<T>(SideId side)
         where T : CardEffect
     {
         foreach (CardInPlay card in _cards)
         {
             if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<T>() is T effect)
+            {
+                yield return effect;
+            }
+        }
+
+        foreach (CardEffect learned in LearnedBy(side))
+        {
+            if (learned is T effect)
             {
                 yield return effect;
             }
@@ -69,6 +77,11 @@ public sealed partial class Match
             }
         }
 
+        foreach (CardEffect effect in LearnedBy(side))
+        {
+            perMille = effect is LowerSideCost lower ? lower.Lower(cost, perMille) : perMille;
+        }
+
         return perMille;
     }
 
@@ -82,6 +95,11 @@ public sealed partial class Match
         foreach (CardInPlay card in _cards)
         {
             inputs = WorksFor(card, side) ? CardRecordOf(card.Card).InputsLeftOf(recipe, inputs) : inputs;
+        }
+
+        foreach (CardEffect effect in LearnedBy(side))
+        {
+            inputs = effect is WaiveInputs waive ? waive.LeftOf(recipe, inputs) : inputs;
         }
 
         return inputs;
@@ -99,16 +117,23 @@ public sealed partial class Match
             }
         }
 
+        foreach (CardEffect effect in LearnedBy(side))
+        {
+            best = effect is DigEmptyDeposits dig ? SimMath.Max(best, dig.SpeedPerMille) : best;
+        }
+
         return best / 1000f;
     }
 
     /// <summary>Whether <paramref name="card"/> does anything for anybody with the rules, the Map and the Factions of this match.</summary>
     internal bool IsOfUse(CardRecord card)
     {
-        MatchFacts facts = new(
-            Definitions, Mode, [.. MatchFormats.Sides(Settings.Format).Select(FactionOf)], _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks);
+        MatchFacts facts = FactsFor([.. MatchFormats.Sides(Settings.Format).Select(FactionOf)]);
         return card.Effects.Any(effect => effect.IsOfUse(facts));
     }
+
+    private MatchFacts FactsFor(IReadOnlyList<FactionRecord> factions) =>
+        new(Definitions, Mode, factions, _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks);
 
     /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
     private void SendIdleWorkersBack(SideId side)

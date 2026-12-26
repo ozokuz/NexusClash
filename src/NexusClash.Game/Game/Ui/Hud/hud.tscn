@@ -37,11 +37,12 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Mood/mood_panel.tscn" id="mood_panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_panel.tscn" id="trade_panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/offer_card.tscn" id="offer_card"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Research/research_screen.tscn" id="research"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Mood/SqueakSounds.cs" id="squeaks"]
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_research", "_researchButton")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -81,6 +82,8 @@ _squeaks = NodePath("SqueakSounds")
 _trade = NodePath("ArenaHUD/TradePanel")
 _offerCard = NodePath("ArenaHUD/OfferCard")
 _tradeButton = NodePath("ArenaHUD/TopLeftButtons/HudTradeButton")
+_research = NodePath("ArenaHUD/ResearchScreen")
+_researchButton = NodePath("ArenaHUD/TopLeftButtons/HudResearchButton")
 _rivals = NodePath("ArenaHUD/RivalsPanel/RivalsLogic")
 _deals = NodePath("ArenaHUD/DealsPanel/DealsLogic")
 _effects = NodePath("ArenaHUD/EffectsList/EffectsLogic")
@@ -186,7 +189,7 @@ text = "?"
 
 [node name="HudTradeButton" parent="ArenaHUD/TopLeftButtons" instance=ExtResource("6")]
 visible = false
-custom_minimum_size = Vector2(76, 42)
+custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"PanelButton"
@@ -194,7 +197,21 @@ theme_type_variation = &"PanelButton"
 [node name="Label" parent="ArenaHUD/TopLeftButtons/HudTradeButton/Content" index="1"]
 offset_left = 0.0
 offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
 text = "Trade"
+
+[node name="HudResearchButton" parent="ArenaHUD/TopLeftButtons" instance=ExtResource("6")]
+visible = false
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"PanelButton"
+
+[node name="Label" parent="ArenaHUD/TopLeftButtons/HudResearchButton/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Study"
 
 [node name="IdleFinder" parent="ArenaHUD" instance=ExtResource("15")]
 layout_mode = 0
@@ -280,6 +297,9 @@ layout_mode = 1
 [node name="OfferCard" parent="ArenaHUD" instance=ExtResource("offer_card")]
 layout_mode = 1
 
+[node name="ResearchScreen" parent="ArenaHUD" instance=ExtResource("research")]
+layout_mode = 1
+
 [node name="CursorMessage" parent="ArenaHUD" instance=ExtResource("8")]
 visible = false
 layout_mode = 0
@@ -352,6 +372,7 @@ script = ExtResource("squeaks")
 [editable path="ArenaHUD/TopLeftButtons/HudPauseButton"]
 [editable path="ArenaHUD/TopLeftButtons/HudControlsButton"]
 [editable path="ArenaHUD/TopLeftButtons/HudTradeButton"]
+[editable path="ArenaHUD/TopLeftButtons/HudResearchButton"]
 [editable path="ArenaHUD/MatchTimer"]
 [editable path="ArenaHUD/CursorHint"]
 [editable path="ArenaHUD/MatchResultBanner"]

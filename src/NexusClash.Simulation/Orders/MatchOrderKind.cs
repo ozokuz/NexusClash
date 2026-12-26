@@ -323,6 +323,21 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side has its power on from now on, or with Value 0 nowhere, where Storms overload what runs.</summary>
     SwitchPower = 385,
+
+    /// <summary>A building studies the technology in Definition from now on. What it studied before keeps its Knowledge and comes next.</summary>
+    Study = 400,
+
+    /// <summary>The technology in Definition goes to the end of the Side's queue.</summary>
+    QueueStudy = 401,
+
+    /// <summary>The technology in Definition leaves the queue.</summary>
+    UnqueueStudy = 402,
+
+    /// <summary>The technology in Definition goes to place Value of the queue, 0 for the front.</summary>
+    MoveStudy = 403,
+
+    /// <summary>A building stops with what it studies, which keeps its Knowledge.</summary>
+    StopStudy = 404,
 }
 
 /// <summary>

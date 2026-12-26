@@ -16,7 +16,7 @@ public sealed partial class BuildBarView
     {
         IReadOnlyList<RoadPriceRecord> prices = PricesOf(card.Type, match, side);
         bool affordable = available is not GoodAmounts have || RoadTools.IsAffordable(prices, have);
-        card.Refresh(ShownPrice(prices, available)?.Goods ?? [], available, affordable, activeType == card.Type, goods: match?.Config.Goods, neededTier: LockedTier(match, side, card.Type));
+        card.Refresh(ShownPrice(prices, available)?.Goods ?? [], available, affordable, activeType == card.Type, goods: match?.Config.Goods, neededTier: LockOf(match, side, card.Type));
     }
 
     private static TooltipContent RoadTooltip(DefinitionId tool, GoodAmounts? available, MatchController? match)
