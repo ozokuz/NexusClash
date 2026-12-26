@@ -49,7 +49,7 @@ public sealed class HurtState
     public bool NeedsRemedy => _needsRemedy;
 
     /// <summary>How long a wounded one still lives where it lies, in seconds; the time stands still while somebody carries it.</summary>
-    public float SecondsToLive => TickRate.SecondsOf(_ticksToLive);
+    public int SecondsToLive => (_ticksToLive + TickRate.TicksPerSecond - 1) / TickRate.TicksPerSecond;
 
     /// <summary>The Side that shot it down; null when that was nobody's.</summary>
     internal SideId? DownedBy => _downedBy < 0 ? null : (SideId)_downedBy;

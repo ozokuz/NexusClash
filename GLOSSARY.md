@@ -1431,6 +1431,10 @@ _Avoid_: Weed, storm crop, harvest (that is a Farm's)
 A roof of glass on posts over a piece of a colony. **Units**, roads and other buildings have the ground under it, and no **Storm** gets in while it has **Power** and its glass is whole.
 _Avoid_: Shield, bubble, **Shelter** (nobody goes into a dome)
 
+**Wounded**:
+A **Unit** at zero health that still lives for a minute where it fell, once its **Side** knows Stretcher Teams. Nobody can order it, shoot at it or see through its eyes. A **Worker** can carry it to a free bed, where Medicine makes it whole, or Parts if it is a Robot. It counts as lost only when its time is up. Heroes are never wounded.
+_Avoid_: Downed, unconscious, dead, hurt (that one still walks, and gets well by resting)
+
 **Catcher**:
 A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
 _Avoid_: Collector, harvester, trap

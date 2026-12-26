@@ -19,10 +19,12 @@ using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.IdleFinder;
 using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
 using NexusClash.World.Borders;
+using NexusClash.World.Wounded;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Research;
@@ -237,6 +239,34 @@ public sealed class SettlementHudTests
         camera.GlobalPosition = dome.GlobalPosition + new Vector3(0f, 14f, 0f);
         fade._Process(0d);
         AssertThat(fade.Faded).IsGreater(0.5f);
+    }
+
+    /// <summary>The button by the Idle counts sends who has nothing to do, and the one who fell hangs on a stretcher behind them.</summary>
+    [TestCase]
+    public void TheWoundedLieOnTheMapUntilTheirButtonSendsWorkersWithAStretcher()
+    {
+        Begin("stretcher_teams");
+        Add("field_camp", 12f, 0f);
+        Vector3 place = OpenGround.Near(_match, _match.PlayerHq!.GlobalPosition + new Vector3(14f, 0f, 8f), 2f);
+        EntityId fallen = MatchStaging.SpawnUnit(_match, SideId.Cyan, new DefinitionId("human_worker"), place);
+        MatchStaging.Hurt(_match, fallen, 0);
+        _match.RunTicks(1);
+        WoundedViews wounded = WoundedViews.FindFor(_match)!;
+        wounded.Refresh();
+        AssertThat(!wounded.Shown[fallen].IsOnStretcher && wounded.Shown[fallen].CountdownText.EndsWith(" s")).IsTrue();
+
+        MatchStaging.SpawnUnit(_match, SideId.Cyan, new DefinitionId("human_worker"), place + new Vector3(2f, 0f, 0f));
+        _match.RunTicks(1);
+        IdleFinderView finder = _nav.Hud!.IdleFinder;
+        finder.Refresh();
+        AssertThat(finder.Wounded.Button.Visible && finder.Wounded.CountText == "1").IsTrue();
+        finder.Wounded.Button.InvokeClick();
+        _match.RunTicks(TickRate.TicksPerSecond);
+        finder.Refresh();
+        AssertThat(finder.Wounded.Button.Interactable).IsFalse();
+        wounded.Refresh();
+        AssertThat(wounded.Shown[fallen].IsOnStretcher).IsTrue();
+        AssertThat(wounded.Shown[fallen].CountdownText).IsEmpty();
     }
 
     private Building Add(string building, float x = 9f, float z = 0f)

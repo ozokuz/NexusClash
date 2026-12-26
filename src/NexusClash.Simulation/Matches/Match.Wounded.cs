@@ -116,6 +116,9 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>The Good that alone gets <paramref name="patient"/> out of bed; null for one that gets well by resting.</summary>
+    internal DefinitionId? RemedyAwaitedBy(UnitState patient) => patient.Hurt is { NeedsRemedy: true } && RescueOf(patient.Side) != null ? RemedyOfWounded(patient.Side, patient.Battery != null).Good : null;
+
     /// <summary>What makes a wounded one of <paramref name="side"/> whole.</summary>
     private GoodAmount RemedyOfWounded(SideId side, bool isRobot)
     {

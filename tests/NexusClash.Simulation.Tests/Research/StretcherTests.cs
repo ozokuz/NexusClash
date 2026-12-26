@@ -59,7 +59,7 @@ public sealed class StretcherTests
 
         TestResearch.Run(match, 60);
         Assert.True(TestInfirmaries.LiesIn(match, infirmary, fallen), "It got well without Medicine.");
-        Assert.True(Received(match).Buildings.Single(building => building.Id == infirmary).Detail!.Interior!.Units.Single(unit => unit.Id == fallen).NeedsRemedy);
+        Assert.Equal(TestInfirmaries.Medicine, Received(match).Buildings.Single(building => building.Id == infirmary).Detail!.Interior!.Units.Single(unit => unit.Id == fallen).WaitsFor);
         match.StageGoods(infirmary, StoreRole.InTray, [new GoodAmount(TestInfirmaries.Medicine, 1)]);
         TestMatches.RunTicks(match, 2);
         UnitState whole = match.GetUnit(fallen);

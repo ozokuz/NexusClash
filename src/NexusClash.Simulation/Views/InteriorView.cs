@@ -44,8 +44,8 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
 /// </summary>
 public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f, bool IsHungry = false, bool IsSheltering = false, float? HurtSeconds = null)
 {
-    /// <summary>True for one that was carried in wounded: it lies there until it gets its remedy, however long that takes.</summary>
-    public bool NeedsRemedy { get; init; }
+    /// <summary>The Good that one who was carried in wounded lies there for, however long that takes; null for anybody else.</summary>
+    public DefinitionId? WaitsFor { get; init; }
 
     /// <summary>True for one of another Side, who has a place there and goes when its own Side calls.</summary>
     public bool IsGuest { get; init; }
@@ -53,5 +53,5 @@ public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp
     internal static InsideUnitView Of(Match match, UnitState unit) => new(
         unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
         unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f,
-        TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, unit.IsPatient ? match.SecondsInBedOf(unit) : null) { NeedsRemedy = unit.Hurt is { NeedsRemedy: true } };
+        TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, unit.IsPatient ? match.SecondsInBedOf(unit) : null) { WaitsFor = match.RemedyAwaitedBy(unit) };
 }

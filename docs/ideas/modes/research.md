@@ -502,8 +502,8 @@ Nobody is dead until we have looked properly.
 - **Tier:** III
 - **Needs:** Ration Cards, Field Camps
 - **Instead of:** None
-- **Does:** your Units don't die at zero health. They lie wounded for a short time, and a Worker can carry them to an Infirmary or a Camp. There they need Medicine and come back whole.
-- **Breakthrough:** lose ten Units in one fight.
+- **Does:** your Units don't die at zero health. They lie wounded for a minute, and a Worker can carry them, one at a time and slowly, to a free bed in an Infirmary, a Service Bay or a Field Camp, which has four for this. Time stands still for them on the way. There each needs one Medicine, or one Parts if it is a Robot, and comes back whole at once. Without it they lie there until some arrives. Only those who die for want of help count as lost. Heroes are left out.
+- **Breakthrough:** lose ten Units to enemies within a minute.
 - **The choice:** someone has to run into the fight with a stretcher and no weapon, and can fall there too. It costs Medicine that your sick people wanted. Skip it if your fighters are cheap. They know what you think of them anyway.
 
 ### Storm Harvest

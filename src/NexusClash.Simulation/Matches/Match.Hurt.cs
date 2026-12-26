@@ -35,7 +35,14 @@ public sealed partial class Match
     {
         UnitState unit = GetUnit(id);
         unit.TakeDamage(unit.Hp - hp);
-        Hurt(unit, HurtCause.Fight);
+        if (unit.IsAlive)
+        {
+            Hurt(unit, HurtCause.Fight);
+        }
+        else
+        {
+            FallWounded(unit);
+        }
     }
 
     /// <summary>A hit of a fight hurts <paramref name="unit"/> once it has lost enough HP.</summary>

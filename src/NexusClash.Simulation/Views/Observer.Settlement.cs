@@ -28,7 +28,7 @@ public static partial class Observer
             {
                 EntityId fetcher = match.FetcherOf(unit.Id);
                 bool isCarried = !unit.Hurt!.Bed.IsNone;
-                wounded.Add(new WoundedView(unit.Id, unit.Side, unit.Definition, unit.Position, unit.Yaw, (int)SimMath.Ceiling(unit.Hurt.SecondsToLive), isCarried ? fetcher : EntityId.None, isCarried || (team && !fetcher.IsNone)));
+                wounded.Add(new WoundedView(unit.Id, unit.Side, unit.Definition, unit.Position, unit.Yaw, unit.Hurt.SecondsToLive, isCarried ? fetcher : EntityId.None, isCarried || (team && !fetcher.IsNone)));
             }
         }
 

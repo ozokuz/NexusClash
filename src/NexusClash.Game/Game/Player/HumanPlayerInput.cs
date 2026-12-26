@@ -21,6 +21,7 @@ using NexusClash.World.Carts;
 using NexusClash.World.Links;
 using NexusClash.World.Stakes;
 using NexusClash.World.Traders;
+using NexusClash.World.Wounded;
 
 namespace NexusClash.Player;
 
@@ -431,6 +432,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<BalloonVisual>(hitNode) is BalloonVisual balloon && TryRightClickBalloon(balloon))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<WoundedVisual>(hitNode) is WoundedVisual wounded && TryRightClickWounded(wounded))
         {
             return;
         }

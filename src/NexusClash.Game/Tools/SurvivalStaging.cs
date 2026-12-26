@@ -19,6 +19,8 @@ internal static class SurvivalStaging
     public const string DomeShot = "hud_long_survival_dome";
     public const string HarvestShot = "hud_long_survival_harvest";
 
+    public const string StretcherShot = "hud_long_survival_stretcher";
+
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
         MatchController match = arena.MatchController;
@@ -26,7 +28,7 @@ internal static class SurvivalStaging
         Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
         EntityId Add(string id, float x, float z) => MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId(id), At(x, z));
-        MatchStaging.SetTier(match, SideId.Cyan, shotId == HarvestShot ? 1 : 3);
+        MatchStaging.SetTier(match, SideId.Cyan, shotId == HarvestShot ? 1 : shotId == StretcherShot ? 2 : 3);
         MatchStaging.SetWeather(match, WeatherPhase.Calm, 200f);
         if (shotId == DomeShot)
         {
@@ -46,6 +48,29 @@ internal static class SurvivalStaging
             match.RunTicks(4 * TickRate.TicksPerSecond);
             Select(dome);
             return At(17f, 4f);
+        }
+
+        if (shotId == StretcherShot)
+        {
+            Learn("stretcher_teams");
+            Add("infirmary", 20f, 8f);
+            EntityId camp = Add("field_camp", 15f, 3f);
+            EntityId inBed = MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("guard"), At(14f, 5f));
+            MatchStaging.Hurt(match, inBed, 0);
+            match.RunTicks(1);
+            Give(MatchOrder.FetchWounded(SideId.Cyan, [MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), At(14f, 6f))], inBed));
+            match.RunTicks(8 * TickRate.TicksPerSecond);
+            EntityId carried = MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("guard"), At(25f, 4f));
+            foreach (EntityId fallen in new[] { carried, MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("guard"), At(23f, 1f)), MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), At(20f, 1f)) })
+            {
+                MatchStaging.Hurt(match, fallen, 0);
+            }
+
+            match.RunTicks(1);
+            Give(MatchOrder.FetchWounded(SideId.Cyan, [MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), At(25f, 5f))], carried));
+            match.RunTicks(TickRate.TicksPerSecond);
+            Select(camp);
+            return At(20f, 3f);
         }
 
         if (shotId == HarvestShot)
