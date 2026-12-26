@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/TwoKeys/vault.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TwoKeys/vault_door.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(4, 2, 1.6)
+
+[node name="Vault" type="Node3D"]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="ContentPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.8)
+
+[node name="Door" type="Node3D" parent="."]
+position = Vector3(-0.74, 0.99, 0.59)
+
+[node name="Model" parent="Door" instance=ExtResource("2")]
+position = Vector3(0.74, -0.8, 0)

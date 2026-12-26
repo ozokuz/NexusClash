@@ -5,7 +5,7 @@ public static partial class ParityShotStaging
 {
     /// <summary>Every parity shot, in capture order; each is saved as <c>&lt;id&gt;.png</c>.</summary>
     public static readonly string[] Shots =
-    {
+    [
         "entity_worker_idle",
         "entity_worker_carrying_wood",
         "entity_worker_carrying_ore",
@@ -47,6 +47,7 @@ public static partial class ParityShotStaging
         ColonyStaging.MineralShot,
         ColonyStaging.StatesShot,
         ColonyStaging.CloseShot,
+        .. PlacesStaging.Shots,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -271,5 +272,5 @@ public static partial class ParityShotStaging
         "screen_field_guide_cinderhoard",
         "screen_field_guide_blackquill",
         "screen_field_guide_combhold"
-    };
+    ];
 }
