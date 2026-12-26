@@ -108,21 +108,25 @@ public sealed partial class Match
 
     void IEventHost.WakeGlade(ContestResult result, GladeDanger danger)
     {
-        Vector3 from = result.Glade?.Position ?? default;
+        if (NearestGlade(result.Glade?.Position ?? default, danger, glade => glade is { IsOver: false, ClockEndsAt: null, HasClockRun: false } && ContentOf(glade).Clock != null) is GladeState nearest)
+        {
+            StartGladeClock(nearest);
+        }
+    }
+
+    /// <summary>The Glade with <paramref name="danger"/> nearest to <paramref name="from"/>, of those that <paramref name="fits"/>; null without one.</summary>
+    internal GladeState? NearestGlade(Vector3 from, GladeDanger danger, System.Predicate<GladeState>? fits = null)
+    {
         GladeState? nearest = null;
         foreach (GladeState glade in _glades)
         {
-            if (glade.Danger == danger && glade is { IsOver: false, ClockEndsAt: null, HasClockRun: false } && ContentOf(glade).Clock != null
-                && (nearest == null || SimMath.DistanceSquared(glade.Position, from) < SimMath.DistanceSquared(nearest.Position, from)))
+            if (glade.Danger == danger && fits?.Invoke(glade) != false && (nearest == null || SimMath.DistanceSquared(glade.Position, from) < SimMath.DistanceSquared(nearest.Position, from)))
             {
                 nearest = glade;
             }
         }
 
-        if (nearest != null)
-        {
-            StartGladeClock(nearest);
-        }
+        return nearest;
     }
 
     private void WalkQuietGlades(IStateWalker walker)

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PointingProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Orchard/orchard_rows.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Orchard/orchard_marker.glb" id="3"]
+
+[node name="OrchardProp" type="Node3D" node_paths=PackedStringArray("_pointer")]
+script = ExtResource("1")
+_pointer = NodePath("Marker")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Marker" parent="." instance=ExtResource("3")]
+position = Vector3(-0.5, 0, 1.5)

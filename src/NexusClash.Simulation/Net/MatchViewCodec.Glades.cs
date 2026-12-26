@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 
@@ -54,6 +55,7 @@ public static partial class MatchViewCodec
                 writer.Write(answer.Side);
                 writer.Write(answer.Partner);
             });
+            writer.Write(content.PointsTo);
             writer.Write(content.SecondsLeft ?? -1f);
             writer.Write(content.HasClockRun);
             writer.Write(content.HasCentre);
@@ -124,15 +126,14 @@ public static partial class MatchViewCodec
         };
     }
 
-    private static GladeContentView ReadGladeContent(PacketReader reader) => new(
-        reader.ReadDefinitionId(),
-        ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32())),
-        ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide())),
-        Known(reader.ReadSingle()),
-        reader.ReadBool(),
-        reader.ReadBool(),
-        reader.ReadInt32(),
-        reader.ReadBool());
+    private static GladeContentView ReadGladeContent(PacketReader reader)
+    {
+        DefinitionId id = reader.ReadDefinitionId();
+        ValueList<GladeChoiceView> choices = ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32()));
+        ValueList<GladeAnswer> answers = ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide()));
+        EntityId pointsTo = reader.ReadEntityId();
+        return new GladeContentView(id, choices, answers, Known(reader.ReadSingle()), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadBool()) { PointsTo = pointsTo };
+    }
 
     private static float? Known(float seconds) => seconds < 0f ? null : seconds;
 

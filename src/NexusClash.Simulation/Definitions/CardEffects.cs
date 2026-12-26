@@ -16,6 +16,12 @@ public abstract record CardEffect
     /// <summary>Whether it does nothing at a building that makes and gathers nothing, so that no card with it can be put there.</summary>
     public virtual bool NeedsWork => false;
 
+    /// <summary>Whether it works in a mode without an economy too.</summary>
+    internal virtual bool WorksWithoutEconomy => false;
+
+    /// <summary>What it has buildings make that they wouldn't without it, so that the match knows those Goods.</summary>
+    internal virtual GoodAmount? Makes => null;
+
     /// <summary>Whether its aftermath (<see cref="CardRecord.AfterSeconds"/>) does something to the building or Side that whoever sees the card has to know of. That of a moved price is only a price.</summary>
     internal virtual bool ShowsAfter => false;
 
@@ -166,4 +172,21 @@ public sealed record DigEmptyDeposits(int SpeedPerMille) : CardEffect
     internal override bool IsOfUse(MatchFacts match) => match.HasDepositsThatRunOut;
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(SpeedPerMille is >= 1 and <= 1000, owner);
+}
+
+/// <summary>Every <paramref name="Building"/> of the Side makes <paramref name="Amount"/> of <paramref name="Good"/> beside whatever else it makes in a batch, however big it is. Several such cards add up.</summary>
+public sealed record AddByProduct(DefinitionId Building, DefinitionId Good, int Amount) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.Id == Building;
+
+    internal override bool WorksWithoutEconomy => true;
+
+    internal override GoodAmount? Makes => new(Good, Amount);
+
+    /// <summary>What a batch of <paramref name="outputs"/> in <paramref name="building"/> is with it.</summary>
+    public GoodAmounts AddTo(DefinitionId building, GoodAmounts outputs) => building == Building && !outputs.IsEmpty ? [.. outputs, new GoodAmount(Good, Amount)] : outputs;
+
+    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction => faction.Buildings.Contains(Building));
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Amount >= 1, owner);
 }

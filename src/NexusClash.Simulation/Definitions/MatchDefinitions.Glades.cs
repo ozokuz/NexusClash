@@ -94,6 +94,11 @@ public sealed partial class MatchDefinitions
             {
                 effect.RequireSane(name, mode);
                 RequireSane(effect.Units.All(unit => Units.Any(each => each.Id == unit && each.Hero == null)), name);
+                foreach (GoodAmount good in effect.Goods)
+                {
+                    RequireGood(good.Good, name);
+                }
+
                 if (effect is Events.Effects.SettleInGlade settle)
                 {
                     BuildingRecord building = GetBuilding(settle.Building);

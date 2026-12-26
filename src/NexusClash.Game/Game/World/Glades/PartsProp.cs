@@ -7,7 +7,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.World.Glades;
 
 /// <summary>What stands in the middle of a Glade and only changes with its answer or its clock: which parts are there then is data (<see cref="PropPart"/>).</summary>
-public sealed partial class PartsProp : GladeProp
+public partial class PartsProp : GladeProp
 {
     [Export] private PropPart[] _parts = [];
 

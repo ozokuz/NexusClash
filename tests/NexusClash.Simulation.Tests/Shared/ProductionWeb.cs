@@ -25,12 +25,13 @@ internal sealed class ProductionWeb
     /// <param name="raw">The Raw resources of the world.</param>
     /// <param name="bought">The Goods it buys.</param>
     /// <param name="isOpen">Which buildings and recipes count; all of them when null.</param>
-    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought, Func<DefinitionId, bool>? isOpen = null)
+    /// <param name="found">Buildings that nobody places but that may stand in a Glade.</param>
+    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought, Func<DefinitionId, bool>? isOpen = null, IEnumerable<DefinitionId>? found = null)
     {
         _definitions = definitions;
         _mode = mode;
         _isOpen = isOpen ?? (_ => true);
-        _buildings = [.. faction.Buildings.Union(mode.Buildings)];
+        _buildings = [.. faction.Buildings.Union(mode.Buildings).Union(found ?? [])];
         _raw = [.. raw];
         _goods = [.. _raw, .. bought];
         int before;

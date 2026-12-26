@@ -23,13 +23,24 @@ public static class SideCards
         }
     }
 
-    /// <summary><paramref name="recipe"/> as <paramref name="side"/> runs it: without the inputs its cards waive.</summary>
-    public static FactoryRecipeRecord RecipeFor(MatchView view, EconomyRecord? economy, SideId side, FactoryRecipeRecord recipe)
+    /// <summary><paramref name="recipe"/> as <paramref name="side"/> runs it: without the inputs its cards waive, and with what they add.</summary>
+    public static FactoryRecipeRecord RecipeFor(MatchView view, MatchModeRecord mode, SideId side, FactoryRecipeRecord recipe)
+    {
+        System.ArgumentNullException.ThrowIfNull(mode);
+        return RecipeFor(view, id => FindCard(mode, id), side, recipe);
+    }
+
+    /// <summary>The same as far as the cards of the <paramref name="economy"/> go.</summary>
+    public static FactoryRecipeRecord RecipeFor(MatchView view, EconomyRecord? economy, SideId side, FactoryRecipeRecord recipe) => RecipeFor(view, id => economy?.FindCard(id), side, recipe);
+
+    private static CardRecord? FindCard(MatchModeRecord mode, DefinitionId id) => mode.Economy?.FindCard(id) ?? mode.Glades?.FindCard(id);
+
+    private static FactoryRecipeRecord RecipeFor(MatchView view, System.Func<DefinitionId, CardRecord?> find, SideId side, FactoryRecipeRecord recipe)
     {
         System.ArgumentNullException.ThrowIfNull(recipe);
-        foreach (CardRecord card in WorkingFor(view, economy, side))
+        foreach (CardRecord card in WorkingFor(view, find, side))
         {
-            recipe = recipe with { Inputs = card.InputsLeftOf(recipe, recipe.Inputs) };
+            recipe = recipe with { Inputs = card.InputsLeftOf(recipe, recipe.Inputs), Outputs = card.OutputsWith(recipe.Factory, recipe.Outputs) };
         }
 
         return recipe;
@@ -107,7 +118,7 @@ public static class SideCards
     {
         System.ArgumentNullException.ThrowIfNull(mode);
         int perMille = 1000;
-        foreach (CardRecord card in WorkingFor(view, id => mode.Economy?.FindCard(id) ?? mode.Glades?.FindCard(id), side))
+        foreach (CardRecord card in WorkingFor(view, id => FindCard(mode, id), side))
         {
             foreach (CardEffect effect in card.Effects)
             {

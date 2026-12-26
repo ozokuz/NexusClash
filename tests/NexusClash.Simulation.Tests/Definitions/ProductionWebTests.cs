@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Definitions;
@@ -37,7 +38,7 @@ public sealed class ProductionWebTests
     public void AMatchHoldsExactlyTheRecipesThatCanRunOnItsWorld() =>
         Assert.Empty(ForEveryMatch((faction, world, mode) =>
         {
-            DefinitionId[] offered = [.. _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id).Recipes.Select(recipe => recipe.Id)];
+            DefinitionId[] offered = [.. _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id, world).Recipes.Select(recipe => recipe.Id)];
             DefinitionId[] runnable = [.. WebOf(_shipped, faction, world, mode).Runnable];
             return offered.Except(runnable).Select(id => $"{id} can't run").Concat(runnable.Except(offered).Select(id => $"{id} is missing"));
         }));
@@ -120,7 +121,9 @@ public sealed class ProductionWebTests
         IEnumerable<DefinitionId> bought = mode.Economy != null ? played.Goods.Where(good => good.IsOnMarket).Select(good => good.Id)
             : mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value).Select(good => new DefinitionId(good))
             : [];
-        return new ProductionWeb(played, played.GetFaction(faction.Id), mode, RawOf(world, mode), bought);
+        IEnumerable<DefinitionId> found = (mode.Glades?.Catalogue ?? []).Where(glade => glade.Environments.Count == 0 || glade.Environments.Contains(world.Id))
+            .SelectMany(glade => glade.Choices).SelectMany(choice => choice.Effects).OfType<SettleInGlade>().Select(settle => settle.Building);
+        return new ProductionWeb(played, played.GetFaction(faction.Id), mode, RawOf(world, mode), bought, found: found);
     }
 
     /// <summary>What the Faction can make in a match in <paramref name="mode"/> from what it gathers itself and <paramref name="bought"/>, though it could buy more.</summary>

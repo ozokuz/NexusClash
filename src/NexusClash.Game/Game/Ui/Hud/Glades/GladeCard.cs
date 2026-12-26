@@ -141,7 +141,7 @@ public sealed partial class GladeCard : PanelContainer
         GladeSignDefinition? sign = inside == null && glade.Sign is DefinitionId heard ? match.Config.FindGladeSign(heard) : null;
         Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
         Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);
-        Say(_after, _hasRoom ? AfterText(glade, inside) : string.Empty);
+        Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
 
         ShowTools(match, rules, glade, side != null && _input != null && rules.Survey == null);
         Say(_campHint, side != null && rules.Camp != null && glade is { IsOpen: true, Content: not { IsOver: true } } && glade.Camps.All(camp => camp.Side != side)
@@ -150,7 +150,7 @@ public sealed partial class GladeCard : PanelContainer
         _survey.Show(glade, rules, match, side == null ? null : _input);
     }
 
-    private static string AfterText(GladeView glade, GladeDefinition? inside)
+    private static string AfterText(GladeView glade, GladeDefinition? inside, GladesView all)
     {
         if (inside == null || glade.Content is not GladeContentView content || content.IsOver)
         {
@@ -159,7 +159,8 @@ public sealed partial class GladeCard : PanelContainer
 
         string clock = content.HasClockRun ? string.Empty : inside.DescribeClock();
         string burnt = content.KeepsPerMille < 1000 ? $"The fire left {content.KeepsPerMille / 10} % of everything." : string.Empty;
-        return string.Join(' ', new[] { clock, burnt }.Where(text => text.Length > 0));
+        string way = all.Find(content.PointsTo) is GladeView peril ? $"It points {GladeText.WayTo(glade.Position, peril.Position)}, at a Perilous Glade." : string.Empty;
+        return string.Join(' ', new[] { way, clock, burnt }.Where(text => text.Length > 0));
     }
 
     private void ShowTools(MatchController match, GladesDefinition rules, GladeView glade, bool isPlaying)

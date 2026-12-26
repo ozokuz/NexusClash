@@ -72,7 +72,11 @@ public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Rin
 /// <param name="KeepsPerMille">What Choices still give here, in thousandths.</param>
 /// <param name="IsOver">True once nothing is left to choose.</param>
 public sealed record GladeContentView(
-    DefinitionId Id, ValueList<GladeChoiceView> Choices, ValueList<GladeAnswer> Answers, float? SecondsLeft, bool HasClockRun, bool HasCentre, int KeepsPerMille, bool IsOver);
+    DefinitionId Id, ValueList<GladeChoiceView> Choices, ValueList<GladeAnswer> Answers, float? SecondsLeft, bool HasClockRun, bool HasCentre, int KeepsPerMille, bool IsOver)
+{
+    /// <summary>The Perilous Glade that what is inside shows the way to; none when it shows none.</summary>
+    public EntityId PointsTo { get; init; }
+}
 
 /// <summary>A Choice as it is on this Map.</summary>
 /// <param name="Price">What it costs for a Side alone.</param>

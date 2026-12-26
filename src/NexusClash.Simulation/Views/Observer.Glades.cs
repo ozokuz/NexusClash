@@ -52,9 +52,10 @@ public static partial class Observer
         GladeRecord content = match.ContentOf(glade);
         ValueList<GladeChoiceView> choices = [.. content.Choices.Select(choice => new GladeChoiceView(
             choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone))];
-        return isOpen
+        GladeContentView view = isOpen
             ? new GladeContentView(content.Id, choices, [.. glade.Answers], glade.ClockEndsAt is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver)
             : new GladeContentView(content.Id, choices, [], null, false, true, 1000, false);
+        return content.PointsToPeril ? view with { PointsTo = match.NearestGlade(glade.Position, GladeDanger.Perilous)?.Id ?? EntityId.None } : view;
     }
 
     private static GladeCampView CampOf(Match match, GladeState glade, GladeCamp camp) => new(

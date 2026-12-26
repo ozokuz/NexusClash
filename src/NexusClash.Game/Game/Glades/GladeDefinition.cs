@@ -37,6 +37,9 @@ public sealed partial class GladeDefinition : Resource
     [Export] public GladeChoiceDefinition[] Choices { get; set; } = [];
     [Export] public GladeClockDefinition? Clock { get; set; }
 
+    /// <summary>On when what is inside shows the way to the nearest Perilous Glade.</summary>
+    [Export] public bool PointsToPeril { get; set; }
+
     /// <summary>The ids of the Environments it is in; empty for all.</summary>
     [Export] public string[] Environments { get; set; } = [];
 
@@ -63,6 +66,7 @@ public sealed partial class GladeDefinition : Resource
         DepthCells = FootprintCells.Y,
         Choices = [.. Array.ConvertAll(Choices, choice => choice.ToRecord())],
         Clock = Clock?.ToRecord(),
+        PointsToPeril = PointsToPeril,
         Environments = AuthoredIds.ToIds(Environments),
         Formats = [.. Formats],
     };

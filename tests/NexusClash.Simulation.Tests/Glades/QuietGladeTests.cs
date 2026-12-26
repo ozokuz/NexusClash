@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -9,6 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.People;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -18,6 +20,7 @@ namespace NexusClash.Simulation.Tests.Glades;
 public sealed class QuietGladeTests
 {
     private const SideId Cyan = SideId.Cyan;
+    private static readonly DefinitionId _berries = new("berries");
 
     /// <summary>The baths are a comfort without anything on a shelf, as long as they are enough for the colony.</summary>
     [Fact]
@@ -143,5 +146,31 @@ public sealed class QuietGladeTests
         Assert.Empty(Observed(SideId.Orange));
 
         int[] Observed(SideId side) => [.. TestDeals.Seen(match, side).Weather!.Coming.Select(storm => storm.Number)];
+    }
+
+    /// <summary>With cuttings from the old orchard every Farm of the Side grows Berries beside its crop, those that stand already as well, and nobody else's does or hears of it.</summary>
+    [Fact]
+    public void CuttingsMakeEveryFarmGrowBerriesAsWell()
+    {
+        Match match = TestGlades.BeginWith(new("orchard"));
+        DefinitionId farm = new("farm");
+        EntityId own = match.AddBuilding(Cyan, farm, new Vector3(-20f, 0f, 16f));
+        EntityId theirs = match.AddBuilding(SideId.Orange, farm, new Vector3(24f, 0f, 16f));
+        TestGlades.Answer(match, new("cuttings"));
+        FactoryRecipeRecord grain = match.Definitions.RecipesOf(farm)[0];
+        match.StageGoods(own, StoreRole.InTray, grain.Inputs);
+        TestColonies.Crew(match, own);
+        TestMatches.RunUntil(match, () => TestColonies.In(match, own, StoreRole.OutTray)[grain.MainGood] > 0, 180f);
+        Assert.True(TestColonies.In(match, own, StoreRole.OutTray)[_berries] > 0);
+        Assert.Equal(0, match.OutputsOf(match.GetBuilding(theirs), grain)[_berries]);
+        Assert.Equal((1, 0), (Observer.Observe(match, Viewer.Of(Cyan)).Cards.Count, Observer.Observe(match, Viewer.Of(SideId.Orange)).Cards.Count));
+    }
+
+    /// <summary>The Orchard grows in the Forest World alone, so nobody on the Mineral Planet can count on its Berries.</summary>
+    [Fact]
+    public void NobodyMakesBerriesWithoutAnOrchard()
+    {
+        Match match = TestColonies.Begin(world: TestColonies.MineralPlanet);
+        Assert.DoesNotContain(match.Definitions.Recipes, recipe => recipe.MainGood == _berries);
     }
 }

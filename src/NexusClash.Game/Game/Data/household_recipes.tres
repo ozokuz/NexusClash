@@ -292,6 +292,14 @@ Inputs = Dictionary[String, int]({"grain": 2})
 CycleSeconds = 12.0
 Modes = PackedStringArray("long_combined")
 
+[sub_resource type="Resource" id="old_orchard"]
+script = ExtResource("2")
+Factory = "old_orchard"
+OutputGood = "berries"
+OutputAmount = 4
+CycleSeconds = 12.0
+Modes = PackedStringArray("long_combined")
+
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("farm"), SubResource("farm_manure"), SubResource("farm_fibre"), SubResource("farm_economy"), SubResource("farm_fibre_economy"), SubResource("boar_pen"), SubResource("cookhouse"), SubResource("cookhouse_meat"), SubResource("cookhouse_grain"), SubResource("bakery"), SubResource("bakery_sawdust"), SubResource("weaver"), SubResource("weaver_clothes"), SubResource("weaver_economy"), SubResource("apothecary"), SubResource("apothecary_salt"), SubResource("paste_vats"), SubResource("paste_vats_economy"), SubResource("hothouse_wood"), SubResource("hothouse_fibre"), SubResource("hothouse_herbs"), SubResource("hothouse_wood_economy"), SubResource("hothouse_fibre_economy"), SubResource("hothouse_herbs_economy"), SubResource("still"), SubResource("fizz_works"), SubResource("fizz_works_economy"), SubResource("jeweller"), SubResource("apothecary_brandy"), SubResource("herd_pen")])
+Recipes = Array[Resource]([SubResource("farm"), SubResource("farm_manure"), SubResource("farm_fibre"), SubResource("farm_economy"), SubResource("farm_fibre_economy"), SubResource("boar_pen"), SubResource("cookhouse"), SubResource("cookhouse_meat"), SubResource("cookhouse_grain"), SubResource("bakery"), SubResource("bakery_sawdust"), SubResource("weaver"), SubResource("weaver_clothes"), SubResource("weaver_economy"), SubResource("apothecary"), SubResource("apothecary_salt"), SubResource("paste_vats"), SubResource("paste_vats_economy"), SubResource("hothouse_wood"), SubResource("hothouse_fibre"), SubResource("hothouse_herbs"), SubResource("hothouse_wood_economy"), SubResource("hothouse_fibre_economy"), SubResource("hothouse_herbs_economy"), SubResource("still"), SubResource("fizz_works"), SubResource("fizz_works_economy"), SubResource("jeweller"), SubResource("apothecary_brandy"), SubResource("herd_pen"), SubResource("old_orchard")])

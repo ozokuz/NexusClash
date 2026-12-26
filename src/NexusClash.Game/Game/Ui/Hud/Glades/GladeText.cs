@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Hud.Shocks;
 
 namespace NexusClash.Ui.Hud.Glades;
@@ -30,6 +31,9 @@ public static class GladeText
         string clock = CallClock(glade);
         return clock.Length > 0 ? $"{Title(glade, config)}\n{clock}" : glade.Content is { IsOver: false } ? Title(glade, config) : string.Empty;
     }
+
+    /// <summary>"north-east": which way it is from one place to another.</summary>
+    public static string WayTo(System.Numerics.Vector3 from, System.Numerics.Vector3 to) => WeatherText.Compass(Godot.Mathf.Atan2(to.X - from.X, to.Z - from.Z));
 
     /// <summary>What the white stones at its edge say.</summary>
     public static string Stones(GladeDanger? danger) => danger switch

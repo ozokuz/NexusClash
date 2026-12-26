@@ -52,6 +52,12 @@ public sealed partial class Match
     {
         CardInPlay card = _cards[index];
         CardRecord record = CardRecordOf(card.Card);
+        if (record.EffectOf<AddByProduct>() is AddByProduct more)
+        {
+            // Room for it in the trays.
+            _buildings.FindAll(building => building.Definition == more.Building).ForEach(SizeTrays);
+        }
+
         if (record.EffectOf<MovePrice>() is MovePrice price)
         {
             MovePriceBy(index, price.PerMille);
@@ -168,10 +174,10 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The cards in play, in a mode that has any kind of them.</summary>
+    /// <summary>The cards in play, in a mode that has any kind of them. Where only Glades have some, nothing else of the economy goes with them.</summary>
     private void WalkCards(IStateWalker walker)
     {
-        if (HasCards)
+        if (HasCards || GladeRules != null)
         {
             WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
             WalkCardEffects(walker);
