@@ -451,3 +451,22 @@ the machine was too busy for times; 32.8 of them took about 2.6 ms there. Play i
 - **Combat** asked who is visible before who is in range. Fighters at posts look for enemies in every tick, so this part was the rules.
 - **Path queries** are what the rules still cost. Fighters posted at one building all go to the same place at its door, push each other aside, and are sent back.
   Asking whether a place is free is cheaper now, but only another rule for where they stand would end it, and that changes play.
+
+### What the rest of Survival, Exploration and Statecraft cost at first (#192, #193)
+
+These added 0.2 ms a tick to every large Long match on the titan laptop, also where nobody researches. Again in million instructions a tick, at
+61bd4fa7 (before them), at 42ebb51e5 (with them) and after what is told below, with every state hash as it was:
+
+| | `power` | `idle` | `research` |
+| --- | --- | --- | --- |
+| Before #192 and #193 | 18.1 | 19.7 | 21.4 |
+| With them | 20.6 | 24.4 | 25.6 |
+| Now | 18.1 | 19.5 | 21.8 |
+| The view: before, with them, now | 3.8, 4.0, 4.0 | 4.9, 5.5, 5.3 | 5.1, 6.7, 6.3 |
+
+- **Looking for rivals' buildings** (`LookIntoColonies`, for the Breakthrough of Paid Ears) gathered all sight sources of the Team anew for each building of a rival, once a second for each Side. It was nearly all of
+  the growth, and no profiler section had it. More than one question about sight in a row belongs inside `Fog.WhileNothingMoves()`.
+- **Hauling** summed up a whole store for the room of each Good. With papers, every technology is a Good, so that grew with their number squared. A store now keeps its sums.
+- **The view** worked out each need of a colony's next Tier up to four times, and which laws are of use every time. What is left of its growth is what there is more to show: a colony, ports and the wounded.
+
+The profiler has the sections `UnitSteps`, `WeatherAndNeeds`, `Research` and `Dealings` since, so little of a tick is outside all of them.

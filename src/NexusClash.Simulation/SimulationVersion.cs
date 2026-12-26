@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 147;
+    public const int Current = 149;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -145,5 +145,7 @@ public static class SimulationVersion
         "145: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
         "146: a Walkout leaves one Worker at work and a habit goes with those who leave, the badly hurt run inside in a Storm without a bell, rain harms Robots less, a broken building gets the Goods it mends with, the fire of a struck tree goes over to those beside it, and an HQ of Long Combined has more room and haulers, Bills of a Town and a Capital are smaller, bricks need less slag, and the Mineral Planet has more ice and a quicker stone saw, whoever turned the wheel of a Generator goes back to its hauling or its Cart, and Bots carry Goods by hand to sites no hauler serves (#187)",
         "147: Long Combined has thirteen Map events that go by the Weather: Goods are brought to them by Workers and Carts and lie on the ground until fetched, nobody fights among white stones, some end or go on with a Storm, some ask for help with an offer, and they give Renown, which wins nothing yet; a colossus walks over buildings, a flood runs down a valley, a worm eats roads, a machine teaches what another Side can build, and an oak, a herd and a seam change the land (#212)",
+        "148: a Side has two Study Halls at most, the third Tier's technologies cost more and tests and samples cost less, four technologies of the first Tier ask for Planks, and Robots in a mode without batteries keep the same after a Keyframe (#194)",
+        "149: whoever watches a match no longer changes when a border begins to count or what lies under a rock that is gone, shared crews stay under a shut hatch, notes that fall back to a copy are paid for as far as the copy goes and no further, each Side of Hearsay takes a quarter of the first price, guests eat only at tables they know, harm to a post by the road breaks the law of safe roads, ears that were found in a building are hidden from its next owner, whether an open dome is hit has a stream of its own, an Archive Vault keeps up to 150 Knowledge, and an offer can name the free port to meet at (#132)",
     ];
 }

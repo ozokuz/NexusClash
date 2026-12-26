@@ -206,6 +206,11 @@ public sealed partial class Match
             return false;
         }
 
+        if (terms.Port is SideId host && (!CanMeetAtPort(terms) || host == terms.To || !IsTradePartner(from, host)))
+        {
+            return false;
+        }
+
         if (terms.IsPromise && (terms.Times != 1 || _weather == null || terms.Gives.Count != 1 || terms.Asks.Count != 1 || OfferTerms.GoodOf(terms.Gives) == null || OfferTerms.GoodOf(terms.Asks) is not { Amount: > 1 }))
         {
             return false;
@@ -299,6 +304,11 @@ public sealed partial class Match
         if (PortFor(from, terms) != null)
         {
             return HasCart(side) ? OrderRejection.None : OrderRejection.HasNoCart;
+        }
+
+        if (terms.Port != null)
+        {
+            return OrderRejection.NoRoadBetween;
         }
 
         if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place))

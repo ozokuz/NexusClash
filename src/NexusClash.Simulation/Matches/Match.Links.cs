@@ -21,9 +21,6 @@ public sealed partial class Match
     /// <summary>How high a balloon flies over its line, in metres.</summary>
     private const float BalloonHeight = 5f;
 
-    /// <summary>How far from its middle a balloon is hit.</summary>
-    private const float BalloonRadius = 0.8f;
-
     private readonly List<GoodsLink> _links = [];
 
     internal IReadOnlyList<GoodsLink> Links => _links;
@@ -120,7 +117,7 @@ public sealed partial class Match
             : !IsEndOpen(link.A) || !IsEndOpen(link.B) ? LinkTrouble.EndClosed
             : null;
 
-    private bool IsEndOpen(EntityId end) => IsOpenForGoods(end) && !_buildingsById[end].IsUnderConstruction;
+    private bool IsEndOpen(EntityId end) => IsOpenForGoods(end) && _buildingsById[end].IsOperational;
 
     private int TripTicksOf(GoodsLink link, LinkRecord rule) =>
         SimMath.Max(1, (int)TicksOf(rule.TripSeconds + (rule.Speed > 0f ? LengthOf(link) / rule.Speed : 0f)));
@@ -157,11 +154,11 @@ public sealed partial class Match
     private GoodsLink? NearestEnemyBalloon(SideId side, Vector3 from, float range)
     {
         GoodsLink? nearest = null;
-        float closest = range + BalloonRadius;
+        float closest = range;
         foreach (GoodsLink link in _links)
         {
             if (link is { Kind: LinkKind.Balloon, IsMoving: true } && IsHostile(link, side)
-                && Movement.UnitMover.FlatDistance(PlaceOf(link), from) is float distance && distance <= closest && IsVisibleTo(side, link.Id))
+                && Movement.UnitMover.FlatDistance(PlaceOf(link), from) - LinkRuleOf(link).BalloonRadius is float distance && distance <= closest && IsVisibleTo(side, link.Id))
             {
                 (nearest, closest) = (link, distance);
             }

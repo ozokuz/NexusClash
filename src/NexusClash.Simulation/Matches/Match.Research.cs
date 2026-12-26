@@ -32,7 +32,7 @@ public sealed partial class Match
             return default;
         }
 
-        int key = (HasDepositsThatRunOut ? 1 : 0) | (_landings.Count > 0 ? 2 : 0) | (HasShocks ? 4 : 0);
+        int key = FactsNow;
         if (research.Shown is not { } shown || shown.Facts != key)
         {
             research.Shown = shown = (key, research.Tree.UsefulIn(FactsFor([FactionOf(side)])));
@@ -246,6 +246,7 @@ public sealed partial class Match
             if (research.KeptOf(study.Technology) is > 0f and float kept)
             {
                 study.Knowledge = SimMath.Min(study.Knowledge, kept);
+                research.PriceAnew(study.Technology, Mode.Research!);
                 saved++;
                 continue;
             }

@@ -12,21 +12,21 @@ script = ExtResource("TestDefinition")
 Good = "ammo"
 Amount = 10
 Seconds = 40
-Knowledge = 4
+Knowledge = 2
 
 [sub_resource type="Resource" id="mana"]
 script = ExtResource("TestDefinition")
 Good = "mana"
 Amount = 10
 Seconds = 40
-Knowledge = 4
+Knowledge = 2
 
 [sub_resource type="Resource" id="engines"]
 script = ExtResource("TestDefinition")
 Good = "engines"
 Amount = 1
 Seconds = 60
-Knowledge = 10
+Knowledge = 4
 
 [resource]
 script = ExtResource("1")

@@ -291,13 +291,14 @@ public sealed partial class Match
     /// <summary>Burns a part of <paramref name="struck"/>, and of each tall Deposit the fire goes over to from one that burns.</summary>
     private void Burn(StrikesRecord strikes, DepositState struck)
     {
-        List<DepositState> burning = [struck];
+        // Fire keeps off what a roof keeps the strikes off, too.
         List<BuildingState> roofs = _buildings.FindAll(building => !building.IsSolid && GivesCoverByWork(building));
+        List<DepositState> burning = [struck];
         for (int i = 0; i < burning.Count; i++)
         {
             foreach (DepositState next in _deposits)
             {
-                if (!burning.Contains(next) && IsTall(next, out _) && !IsUnderRoof(next, roofs) && UnitMover.FlatDistance(next.Position, burning[i].Position) <= strikes.FireReach && EventRandom.Next(0, 100) < strikes.FirePercent)
+                if (!burning.Contains(next) && IsTall(next, out _) && UnitMover.FlatDistance(next.Position, burning[i].Position) <= strikes.FireReach && !IsUnderRoof(next, roofs) && EventRandom.Next(0, 100) < strikes.FirePercent)
                 {
                     burning.Add(next);
                 }

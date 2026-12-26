@@ -64,7 +64,7 @@ public sealed class FlareAndDustTests
         match.StageWeather(WeatherPhase.Storm, secondsLeft: 2f, number: storm);
         Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
 
-        Assert.Equal(safe, match.ProvidedFor(SideId.Cyan, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1)));
+        Assert.Equal(safe, match.StandingOn(SideId.Cyan, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1))?.Have);
     }
 
     /// <summary>A Flare burns out the weakest part of a network that runs. A Side that switches its power off has none meanwhile, and all of it after the Flare.</summary>

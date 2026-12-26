@@ -390,11 +390,13 @@ public sealed partial class Match
         return PlacementRejection.None;
     }
 
-    private bool OverlapsStaticObstacle(Vector3 center, float reachX, float reachZ)
+    private bool OverlapsStaticObstacle(Vector3 center, float reachX, float reachZ) => OverlapsObstacleOf(Map, center, reachX, reachZ);
+
+    private static bool OverlapsObstacleOf(GeneratedMap? map, Vector3 center, float reachX, float reachZ)
     {
-        if (Map != null)
+        if (map != null)
         {
-            foreach (GeneratedObstacle obstacle in Map.Obstacles)
+            foreach (GeneratedObstacle obstacle in map.Obstacles)
             {
                 if (Overlaps(new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)), center, reachX, reachZ))
                 {

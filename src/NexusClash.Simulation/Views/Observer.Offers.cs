@@ -69,7 +69,7 @@ public static partial class Observer
             if (other != side && !match.IsOutOfPlay(other) && !match.IsBranch(other))
             {
                 SideTies ties = book.Of(side, other);
-                partners.Add(new PartnerView(other, match.HasMarketPost(other), ties.IsMuted, ties.Kept, ties.Broken, match.BearsGrudge(side, other)) { Distrusts = match.Distrusts(other, side), HasCrossed = ties.HasCrossed, Port = SideOfPort(match, match.PortFor(side, other)), WasCrossed = book.Of(other, side).HasCrossed });
+                partners.Add(new PartnerView(other, match.HasMarketPost(other), ties.IsMuted, ties.Kept, ties.Broken, match.BearsGrudge(side, other)) { Distrusts = match.Distrusts(other, side), HasCrossed = ties.HasCrossed, Port = SideOfPort(match, match.PortFor(side, other)), CommonPort = SideOfPort(match, match.PortBetween(side, other)), WasCrossed = book.Of(other, side).HasCrossed });
             }
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
@@ -92,21 +93,9 @@ public sealed partial class Match
     /// <summary>The nearest fighter without a post or anything to do for <paramref name="building"/>, or the last that got a post there.</summary>
     private UnitState? PickForPost(BuildingState building, bool takes)
     {
-        UnitState? best = null;
-        float closest = float.MaxValue;
-        foreach (UnitState unit in _units)
-        {
-            float distance = UnitMover.FlatDistance(unit.Position, building.Position);
-            if (unit.Side != building.Side || !unit.IsAlive || (takes && (distance >= closest || !unit.Post.IsNone || !IsFighter(unit) || unit is not { Hero: null, Muster: null, Refuge: null, Hurt: null } || !IsUnitIdle(unit.Id)))
-                || (!takes && unit.Post != building.Id))
-            {
-                continue;
-            }
-
-            (best, closest) = (unit, distance);
-        }
-
-        return best;
+        IEnumerable<UnitState> own = _units.Where(unit => unit.Side == building.Side && unit.IsAlive);
+        return !takes ? own.LastOrDefault(unit => unit.Post == building.Id)
+            : NearestTo(building.Position, own.Where(unit => unit.Post.IsNone && IsFighter(unit) && unit is { Hero: null, Muster: null, Refuge: null, Hurt: null } && IsUnitIdle(unit.Id)));
     }
 
     private int CountPostedAt(EntityId building)

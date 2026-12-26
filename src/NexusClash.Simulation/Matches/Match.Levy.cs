@@ -63,7 +63,7 @@ public sealed partial class Match
 
         if (HasLevied(issuer))
         {
-            return OrderRejection.AlreadyRushed;
+            return OrderRejection.AlreadyThisCycle;
         }
 
         List<(UnitState Unit, DefinitionId To)> called = [];

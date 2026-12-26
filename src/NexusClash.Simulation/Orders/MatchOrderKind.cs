@@ -366,7 +366,7 @@ public enum MatchOrderKind : ushort
     /// <summary>A building stops with the technology in Definition, or without one with all it studies. That keeps its Knowledge.</summary>
     StopStudy = 404,
 
-    /// <summary>Building Target shares one crew with the building in Value, or with 0 has its own again.</summary>
+    /// <summary>Building Target shares one crew with the building in Value, or with 0 has its own again. For the end of a Link, joins it to the end in Value.</summary>
     ShareCrew = 408,
 
     /// <summary>The wheel of building Target is locked with Value 1 and turns with 0.</summary>
@@ -375,7 +375,7 @@ public enum MatchOrderKind : ushort
     /// <summary>The pressure of building Target goes into the red with Value 1 and into the green with 0.</summary>
     SetPressure = 410,
 
-    /// <summary>The post Target holds the Good in Definition with Value 1, and no longer with 0.</summary>
+    /// <summary>The post Target holds the Good in Definition with Value 1, and no longer with 0. The end of a pipe lets that Good through.</summary>
     StockShelf = 411,
 
     /// <summary>The Carts of line Target leave together every Value seconds, or with 0 each as soon as it can.</summary>

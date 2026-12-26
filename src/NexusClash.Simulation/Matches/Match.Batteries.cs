@@ -122,8 +122,9 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Restore(orders);
         unit.Mover.Stop(this);
-        if (unit.Battery != null || unit.Air != null)
+        if ((Mode.Batteries != null && unit.Battery != null) || unit.Air != null)
         {
+            // Only the ticks of its battery and its tank give it that back.
             unit.Served = served;
         }
     }
@@ -285,6 +286,15 @@ public sealed partial class Match
     /// <summary>What Units keep about their batteries, in entity-id order, then who gives charge, pushes and carries. Nothing at all in a mode without batteries.</summary>
     private void WalkBatteries(IStateWalker walker)
     {
+        if (walker.IsReading)
+        {
+            foreach (UnitState unit in EveryUnit())
+            {
+                // Whether it has one follows from what it is, in any mode.
+                unit.Battery = unit.Side != SideId.Neutral && Definitions.GetUnit(unit.Definition).Battery is BatteryRecord record ? new BatteryState(record) : null;
+            }
+        }
+
         if (Mode.Batteries == null)
         {
             return;
@@ -292,12 +302,6 @@ public sealed partial class Match
 
         foreach (UnitState unit in EveryUnit())
         {
-            if (walker.IsReading)
-            {
-                // Whether it has one follows from what it is.
-                unit.Battery = unit.Side != SideId.Neutral && Definitions.GetUnit(unit.Definition).Battery is BatteryRecord record ? new BatteryState(record) : null;
-            }
-
             if (unit.Battery is BatteryState battery)
             {
                 battery.Walk(walker);

@@ -66,6 +66,23 @@ public sealed class RockChargeTests
         Assert.Equal(match.ComputeStateHash(), other.ComputeStateHash());
     }
 
+    /// <summary>What lies in the ground is drawn once and for all, so it is the same whether somebody asked before the rock was gone or only after.</summary>
+    [Fact]
+    public void NothingComesToLieUnderARockThatIsGone()
+    {
+        Assert.Equal(HeardAfterwards(isAskedBefore: true), HeardAfterwards(isAskedBefore: false));
+
+        static BuriedDeposit[] HeardAfterwards(bool isAskedBefore)
+        {
+            Match match = Begin("buildings.sounding_line.KnowHow.Sounder.ChancePercent=100", "buildings.sounding_line.KnowHow.Sounder.CellMetres=2");
+            BuildingState line = match.GetBuilding(match.AddBuilding(SideId.Cyan, new DefinitionId("sounding_line"), new Vector3(-10f, 0f, 9f)));
+            line.KnowHow.Strikes = 3;
+            _ = isAskedBefore ? match.HeardFrom(line) : [];
+            Set(match, []);
+            return [.. match.HeardFrom(line)];
+        }
+    }
+
     /// <summary>Of what burns, the first that the Side has enough of. What it has too little of it leaves alone.</summary>
     [Fact]
     public void AChargeIsMadeOfWhatTheSideHas()
@@ -96,9 +113,9 @@ public sealed class RockChargeTests
         }
     }
 
-    private static Match Begin()
+    private static Match Begin(params string[] changes)
     {
-        Match match = TestColonies.BeginOn(WalledMap());
+        Match match = TestColonies.BeginOn(WalledMap(), changes: changes);
         match.StageTechnologies(SideId.Cyan, [new("blasting_powder")]);
         match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(new DefinitionId("coal"), 60)]);
         TestMatches.RunTicks(match, 1);

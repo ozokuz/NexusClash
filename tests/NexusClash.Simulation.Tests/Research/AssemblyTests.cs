@@ -42,11 +42,42 @@ public sealed class AssemblyTests
         Assert.Equal(OrderRejection.None, Vote(match, SideId.Lime, isYes: true));
         runner.Run(2 * TickRate.TicksPerSecond);
         Assert.Equal((null, _food), (Seen(match).Open, Seen(match).Law?.Law));
-        Assert.Equal(OrderRejection.AlreadyRushed, Call(match, table, _roads));
+        Assert.Equal(OrderRejection.AlreadyThisCycle, Call(match, table, _roads));
 
         EntityId guest = match.SpawnUnit(SideId.Lime, TestColonies.WorkerOf(match), match.GetBuilding(HqOf(match, SideId.Cyan)).Position + new Vector3(0f, 0f, 6f));
         match.GetUnit(guest).TicksToMeal = 1;
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(guest).TicksToMeal > TickRate.TicksPerSecond, 30f));
+    }
+
+    /// <summary>The hungry walk to no table their Team never saw, which would show where it is.</summary>
+    [Fact]
+    public void NobodyFindsATableThatTheirTeamDoesNotKnow()
+    {
+        (Match match, EntityId table) = Begin(fogOfWar: true);
+        Assert.Equal(OrderRejection.None, Call(match, table, _food));
+        foreach (SideId side in new[] { SideId.Orange, SideId.Lime, SideId.Magenta })
+        {
+            Assert.Equal(OrderRejection.None, Vote(match, side, isYes: true));
+        }
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.NotNull(Seen(match).Law);
+
+        // Everybody knows the HQs of Capitals, so there is food only in a Granary of Cyan's.
+        EntityId granary = match.AddBuilding(SideId.Cyan, new DefinitionId("granary"), new Vector3(-28f, 0f, -14f));
+        match.StageGoods(granary, StoreRole.Larder, [new GoodAmount(new DefinitionId("bread"), 20)]);
+        foreach (SideId side in MatchFormats.Sides(MatchFormat.FreeForAllFour))
+        {
+            TestColonies.Empty(match, HqOf(match, side));
+        }
+
+        UnitState hungry = match.GetUnit(match.SpawnUnit(SideId.Lime, TestColonies.WorkerOf(match), match.GetBuilding(HqOf(match, SideId.Lime)).Position + new Vector3(0f, 0f, -6f)));
+        hungry.TicksToMeal = 1;
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+        Assert.Null(hungry.NeedTrip);
+
+        match.SpawnUnit(SideId.Lime, TestColonies.WorkerOf(match), match.GetBuilding(granary).Position + new Vector3(0f, 0f, 6f));
+        Assert.True(TestMatches.RunUntil(match, () => hungry.NeedTrip?.At == granary, 10f));
     }
 
     /// <summary>As many against it as for it are not enough, and a Bot says no to a law against itself. Whoever calls a vote says yes with that.</summary>
@@ -91,6 +122,36 @@ public sealed class AssemblyTests
         Assert.Equal(OrderRejection.NoVoteNow, Call(match, table, _food));
     }
 
+    /// <summary>A post by the road and whoever pulls a Cart are under the law for the roads too, from the first hit.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHitOnAPostOrAPullerBreaksTheLawForTheRoads(bool isPuller)
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        match.StageTier(SideId.Cyan, LongTiers.Capital);
+        match.StageTechnologies(SideId.Cyan, new DefinitionId("the_assembly"));
+        Assert.Equal(OrderRejection.None, Call(match, match.AddBuilding(SideId.Cyan, _table, new Vector3(-16f, 0f, -20f)), _roads));
+        Assert.Equal(OrderRejection.None, Vote(match, SideId.Orange, isYes: true));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        EntityId target = match.AddBuilding(SideId.Cyan, new DefinitionId("waystation"), new Vector3(4f, 0f, 20f));
+        if (isPuller)
+        {
+            TestCarts.Draw(match, west, east, TestCarts.Wood);
+            Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart) is { IsOnRoad: true, Load: not null }, 60f));
+            target = TestCarts.CartOf(match, cart).Puller;
+        }
+
+        AssemblyView Known() => Observer.Observe(match, Viewer.Of(SideId.Orange)).Assembly!;
+        Assert.Equal((_roads, 0), (Known().Law!.Law, Known().Breaches.Count));
+        EntityId robber = match.SpawnUnit(SideId.Orange, TestWatches.FighterOf(match), new Vector3(isPuller ? 12f : 4f, 0f, isPuller ? 17f : 26f));
+        TestMatches.RunTicks(match, 2);
+        Assert.True(TestOrders.Submit(match, MatchOrderKind.Attack, SideId.Orange, [robber], target).Succeeded);
+
+        Assert.True(TestMatches.RunUntil(match, () => Known().Breaches.Count > 0, 10f));
+        Assert.True(isPuller ? match.GetUnit(target).IsAlive : match.GetBuilding(target).Side == SideId.Cyan);
+    }
+
     /// <summary>A Keyframe under a law that lets people dig on brings back a Worker that stands idle as it stood, though there would be work for it by now.</summary>
     [Fact]
     public void AKeyframeUnderALawSetsNobodyToWork()
@@ -124,10 +185,10 @@ public sealed class AssemblyTests
 
     private static AssemblyView Seen(Match match) => Observer.Observe(match, Viewer.Of(SideId.Lime)).Assembly!;
 
-    private static (Match Match, EntityId Table) Begin()
+    private static (Match Match, EntityId Table) Begin(bool fogOfWar = false)
     {
         EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
-        MatchStartSettings settings = new(MatchFormat.FreeForAllFour, 7) { Mode = TestColonies.Mode, Environment = world.Id, Factions = [.. Enumerable.Repeat(ShippedElarans.Id, 4)], FogOfWar = false, MapSize = new Vector2(80f, 80f) };
+        MatchStartSettings settings = new(MatchFormat.FreeForAllFour, 7) { Mode = TestColonies.Mode, Environment = world.Id, Factions = [.. Enumerable.Repeat(ShippedElarans.Id, 4)], FogOfWar = fogOfWar, MapSize = new Vector2(80f, 80f) };
         Match match = new(settings, ShippedDefinitions.Create().ReachableBy([ShippedElarans.Id], world.RawResources.Select(raw => raw.Good), TestColonies.Mode, world), TestMaps.FlatPathfinder(80, 80));
         SideId[] sides = [.. MatchFormats.Sides(MatchFormat.FreeForAllFour)];
         for (int i = 0; i < sides.Length; i++)

@@ -35,11 +35,12 @@ public sealed record RunawayRecord(int EverySeconds, int Damage, float Radius);
 
 /// <summary>
 /// Pressure rises to the green part of the gauge by itself, and into the red when its player says so. Up there the drive burns its fuel faster, what it drives works faster, and each full
-/// minute may crack it. A crack can't be mended: a little later the building blows up as its recipe says (<see cref="FactoryRecipeRecord.BlastRadius"/>).
+/// stretch of that may crack it. A crack can't be mended: a little later the building blows up as its recipe says (<see cref="FactoryRecipeRecord.BlastRadius"/>).
 /// </summary>
 /// <param name="RiseSeconds">From nothing to the end of the gauge.</param>
 /// <param name="RedPercent">Where on the gauge the red begins.</param>
 /// <param name="SpeedPercent">How fast everything goes there.</param>
-/// <param name="CracksPerMille">How likely a minute there cracks it.</param>
+/// <param name="CrackEverySeconds">After how long there it may crack, each time anew.</param>
+/// <param name="CracksPerMille">How likely it does then.</param>
 /// <param name="CrackSeconds">How long it holds after that.</param>
-public sealed record PressureRecord(int RiseSeconds, int RedPercent, int SpeedPercent, int CracksPerMille, int CrackSeconds);
+public sealed record PressureRecord(int RiseSeconds, int RedPercent, int SpeedPercent, int CrackEverySeconds, int CracksPerMille, int CrackSeconds);

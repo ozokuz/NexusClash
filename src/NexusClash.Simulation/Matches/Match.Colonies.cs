@@ -135,7 +135,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The colony of <paramref name="side"/> becomes its main HQ, with the higher of the two Tiers. What was on its Bill lies there again.</summary>
+    /// <summary>The colony of <paramref name="side"/> becomes its main HQ. It keeps its Tier when that is the higher one: the Side has lost one of its own with the main HQ before this. What was on its Bill lies there again.</summary>
     private BuildingState? InheritFromColony(SideId side, SideTier main)
     {
         if (ColonyOf(side) is not ColonyState colony || !_buildingsById.TryGetValue(colony.Growth.Hq, out BuildingState? hq) || !hq.IsAlive)
@@ -152,17 +152,17 @@ public sealed partial class Match
 
     private void WalkColonies(IStateWalker walker) => WalkList(walker, _colonies, colony => ColonyState.Walked(walker, colony));
 
-    /// <summary>Counts the people of <paramref name="side"/> who are more than half the longer side of the Map away from its HQ.</summary>
+    /// <summary>Counts the people of <paramref name="side"/> who are as far away from its HQ as the deed asks for.</summary>
     private void LookFarAway(SideId side)
     {
-        if (!WantsDeed(side, DeedKind.StayFarAway))
+        if (ResearchOf(side)?.WantedDeed(DeedKind.StayFarAway) is not DeedRecord deed)
         {
             return;
         }
 
         Vector3 home = HqPlaceOf(side);
         Vector2 size = Map?.Size ?? Settings.MapSize;
-        float far = SimMath.Max(size.X, size.Y) * 0.5f;
+        float far = SimMath.Max(size.X, size.Y) * deed.AwayPercent / 100f;
         int away = 0;
         foreach (UnitState unit in EveryUnit())
         {

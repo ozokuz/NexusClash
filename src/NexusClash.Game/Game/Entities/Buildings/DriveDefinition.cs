@@ -50,7 +50,10 @@ public sealed partial class DriveDefinition : Resource
     /// <summary>How fast everything goes there, in percent.</summary>
     [Export] public int RedSpeedPercent { get; set; }
 
-    /// <summary>How likely each minute there cracks it, in thousandths.</summary>
+    /// <summary>After how long there it may crack, each time anew, in seconds.</summary>
+    [Export] public int CrackEverySeconds { get; set; }
+
+    /// <summary>How likely it does then, in thousandths.</summary>
     [Export] public int CracksPerMille { get; set; }
 
     [Export] public int CrackSeconds { get; set; }
@@ -62,7 +65,7 @@ public sealed partial class DriveDefinition : Resource
         Spots = [.. Spots()],
         SpotReachCells = SpotReachCells,
         Runaway = WildEverySeconds > 0 ? new RunawayRecord(WildEverySeconds, WildDamage, WildRadius) : null,
-        Pressure = RiseSeconds > 0 ? new PressureRecord(RiseSeconds, RedPercent, RedSpeedPercent, CracksPerMille, CrackSeconds) : null,
+        Pressure = RiseSeconds > 0 ? new PressureRecord(RiseSeconds, RedPercent, RedSpeedPercent, CrackEverySeconds, CracksPerMille, CrackSeconds) : null,
     };
 
     private IEnumerable<DriveSpotRecord> Spots()

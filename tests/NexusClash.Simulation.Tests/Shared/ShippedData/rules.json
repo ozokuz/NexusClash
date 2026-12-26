@@ -1160,6 +1160,7 @@
     {
       "Id": "study_hall",
       "Buildable": true,
+      "MaxPerSide": 2,
       "Cost": { "planks": 20, "stone": 10 },
       "ConstructionSeconds": 25,
       "MaxHp": 300,
@@ -1263,7 +1264,14 @@
         "Makes": 1,
         "Drive": {
           "ReachCells": 4,
-          "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
+          "Pressure": {
+            "RiseSeconds": 40,
+            "RedPercent": 75,
+            "SpeedPercent": 200,
+            "CrackEverySeconds": 60,
+            "CracksPerMille": 120,
+            "CrackSeconds": 8
+          }
         }
       }
     },
@@ -1424,7 +1432,7 @@
         ]
       },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
-      "Expedition": { "Reach": 5, "Seconds": 120, "PackSeconds": 10, "CarrySpeed": 0.6 }
+      "Expedition": { "Reach": 5, "Seconds": 120, "PackSeconds": 10, "CarrySpeed": 0.6, "SetUpCells": 16 }
     },
     {
       "Id": "testing_range",
@@ -1451,9 +1459,9 @@
       "Study": {
         "KnowledgePerMinute": 0,
         "Tests": [
-          { "Good": "ammo", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
-          { "Good": "mana", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
-          { "Good": "engines", "Amount": 1, "Seconds": 60, "Knowledge": 10 }
+          { "Good": "ammo", "Amount": 10, "Seconds": 40, "Knowledge": 2 },
+          { "Good": "mana", "Amount": 10, "Seconds": 40, "Knowledge": 2 },
+          { "Good": "engines", "Amount": 1, "Seconds": 60, "Knowledge": 4 }
         ]
       }
     },
@@ -1468,7 +1476,7 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
-      "Archive": { "Knowledge": 100 }
+      "Archive": { "Knowledge": 150 }
     },
     {
       "Id": "powder_charge",
@@ -1542,7 +1550,18 @@
       "WidthCells": 2,
       "DepthCells": 2,
       "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16 },
-      "KnowHow": { "Link": { "Kind": "Balloon", "Load": 6, "TripSeconds": 4, "Speed": 4, "Longest": 70, "MaxHp": 40, "RefitSeconds": 60 } }
+      "KnowHow": {
+        "Link": {
+          "Kind": "Balloon",
+          "Load": 6,
+          "TripSeconds": 4,
+          "Speed": 4,
+          "Longest": 70,
+          "MaxHp": 40,
+          "RefitSeconds": 60,
+          "BalloonRadius": 0.8
+        }
+      }
     },
     {
       "Id": "pipe_end",
@@ -4515,6 +4534,7 @@
           {
             "Id": "swing_crews",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "StandWithoutGoods",
@@ -4524,6 +4544,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4532,6 +4553,7 @@
           {
             "Id": "second_seam",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "EmptyDeposit",
@@ -4541,6 +4563,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4561,6 +4584,7 @@
                 "Seconds": 30,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4582,6 +4606,7 @@
                 "Seconds": 300,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4603,6 +4628,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4612,6 +4638,7 @@
             "Id": "waystations",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "CarryFar",
@@ -4621,6 +4648,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4629,7 +4657,7 @@
           {
             "Id": "standard_patterns",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["swing_crews", "waystations"],
             "ForkPartner": "master_works",
@@ -4642,6 +4670,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4659,6 +4688,7 @@
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,
+            "Goods": { "planks": 2 },
             "Breakthrough": [
               {
                 "Kind": "LoseLoadedCart",
@@ -4668,6 +4698,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4689,6 +4720,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4698,7 +4730,7 @@
             "Id": "cargo_balloons",
             "Branch": "Logistics",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["cliff_hoists"],
             "ForkPartner": "buried_pipes",
@@ -4711,6 +4743,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4720,7 +4753,7 @@
             "Id": "buried_pipes",
             "Branch": "Logistics",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["blasting_powder"],
             "ForkPartner": "cargo_balloons",
@@ -4733,6 +4766,7 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": ["water", "gas", "mana", "grain"]
               }
             ],
@@ -4755,6 +4789,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4777,6 +4812,7 @@
                 "Seconds": 60,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4796,6 +4832,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -4806,6 +4843,7 @@
                 "Seconds": 120,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4825,7 +4863,7 @@
             "Id": "common_store",
             "Branch": "Logistics",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["waystations", "ration_cards"],
             "Breakthrough": [
@@ -4837,6 +4875,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4857,6 +4896,7 @@
                 "Seconds": 600,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4878,6 +4918,7 @@
                 "Seconds": 180,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4897,6 +4938,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4919,6 +4961,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4941,6 +4984,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4960,6 +5004,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -4981,6 +5026,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5000,6 +5046,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5008,7 +5055,7 @@
           {
             "Id": "master_works",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["swing_crews", "standing_contracts"],
             "ForkPartner": "standard_patterns",
@@ -5021,6 +5068,7 @@
                 "Seconds": 600,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -5031,6 +5079,7 @@
                 "Seconds": 600,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5050,6 +5099,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5072,6 +5122,7 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 60,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5094,6 +5145,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5113,6 +5165,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5135,6 +5188,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5159,6 +5213,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5168,7 +5223,7 @@
             "Id": "stretcher_teams",
             "Branch": "Survival",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["ration_cards", "field_camps"],
             "Breakthrough": [
@@ -5180,6 +5235,7 @@
                 "Seconds": 60,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5198,7 +5254,7 @@
             "Id": "storm_harvest",
             "Branch": "Survival",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["ration_cards", "storm_cellars"],
             "Breakthrough": [
@@ -5210,6 +5266,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": ["berries", "meat", "wood", "coal", "gas", "sulphur"]
               }
             ],
@@ -5231,6 +5288,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5252,6 +5310,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5261,7 +5320,7 @@
             "Id": "tame_guardians",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["careful_hands"],
             "Breakthrough": [
@@ -5273,6 +5332,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5282,7 +5342,7 @@
             "Id": "waking_the_ruins",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["sounding_line"],
             "Breakthrough": [
@@ -5294,6 +5354,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5315,6 +5376,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5336,16 +5398,26 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 300,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
-            "Effects": [{ "$type": "BuyEars", "Most": 3, "Price": { "planks": 3 }, "EverySeconds": 60, "SearchCost": { "planks": 6 } }]
+            "Effects": [
+              {
+                "$type": "BuyEars",
+                "Most": 3,
+                "Price": { "planks": 3 },
+                "EverySeconds": 60,
+                "SearchCost": { "planks": 6 },
+                "MostTold": 500
+              }
+            ]
           },
           {
             "Id": "letters_of_marque",
             "Branch": "Statecraft",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["paid_ears"],
             "ForkPartner": "free_port",
@@ -5358,6 +5430,7 @@
                 "Seconds": 0,
                 "IsOfOne": true,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5367,7 +5440,7 @@
             "Id": "free_port",
             "Branch": "Statecraft",
             "Tier": 2,
-            "Knowledge": 100,
+            "Knowledge": 150,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["envoys"],
             "ForkPartner": "letters_of_marque",
@@ -5380,6 +5453,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -5390,6 +5464,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -5400,6 +5475,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5421,6 +5497,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               },
               {
@@ -5431,6 +5508,7 @@
                 "Seconds": 0,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 0,
                 "Goods": []
               }
             ],
@@ -5467,6 +5545,7 @@
                 "Seconds": 600,
                 "IsOfOne": false,
                 "SecondsApart": 0,
+                "AwayPercent": 50,
                 "Goods": []
               }
             ],
@@ -5479,7 +5558,7 @@
         "OldAfterTiers": 2,
         "OldSpeedPerMille": 2000,
         "CopySeconds": 30,
-        "Samples": { "Good": "sample", "Knowledge": 5, "Room": 2 }
+        "Samples": { "Good": "sample", "Knowledge": 4, "Room": 2 }
       },
       "Weather": {
         "CalmSeconds": 360,

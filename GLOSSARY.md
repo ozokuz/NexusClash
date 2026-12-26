@@ -1564,7 +1564,7 @@ Somebody in a rival's building who tells a **Side** what lies, is made and is st
 _Avoid_: Spy, agent, bug
 
 **Port**:
-A **Market Post** that its **Side** has opened for all, once it knows Free Port. Any two others can trade there, one piece in ten stays, and nobody does harm in its circle.
+A **Market Post** that its **Side** has opened for all, once it knows Free Port. Any two others can trade there if their offer says so or they have no other place, one piece in ten stays, and nobody does harm in its circle.
 _Avoid_: Harbour, neutral zone, market
 
 **Law**:

@@ -206,7 +206,7 @@ public enum StatecraftNewsKind : byte
     ColonyLost = 8,
 }
 
-/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs, Match.Assembly.cs, Match.Colonies.cs). Everybody hears of it.</summary>
+/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs, Match.Assembly.cs, Match.Colonies.cs). Everybody hears of it, and where only who knows the place.</summary>
 /// <param name="Other">The Side it is about; null for none.</param>
 /// <param name="About">What it is about, by id; null for nothing.</param>
 public sealed record StatecraftNews(long Tick, SideId Side, Vector3 Position, StatecraftNewsKind What, SideId? Other, DefinitionId? About)
@@ -272,7 +272,7 @@ public sealed record RockBlownUp(long Tick, SideId Side, Vector3 Position)
 public sealed record GroundStruck(long Tick, SideId Side, Vector3 Position, EntityId Building, int Strike, float Within)
     : TickEvent(Tick, Side, Position);
 
-/// <summary><paramref name="Side"/> called <paramref name="Count"/> of its Workers to arms. Everybody hears that bell.</summary>
+/// <summary><paramref name="Side"/> called <paramref name="Count"/> of its Workers to arms. Everybody hears that bell, and where only who knows its HQ.</summary>
 public sealed record LevyCalled(long Tick, SideId Side, Vector3 Position, int Count)
     : TickEvent(Tick, Side, Position);
 
@@ -291,11 +291,11 @@ public sealed record DriveInDanger(long Tick, SideId Side, Vector3 Position, Ent
 public sealed record PostTaken(long Tick, SideId Side, Vector3 Position, EntityId Post, SideId By)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>The Bill on <paramref name="Side"/>'s main HQ <paramref name="Hq"/> is paid: it is closed until tick <paramref name="EndsAt"/> and has Tier number <paramref name="Tier"/> then. Everybody hears it and sees where.</summary>
+/// <summary>The Bill on <paramref name="Side"/>'s main HQ <paramref name="Hq"/> is paid: it is closed until tick <paramref name="EndsAt"/> and has Tier number <paramref name="Tier"/> then. Everybody hears it and sees where. Of a colony only who knows it is told where.</summary>
 public sealed record TierUpgradeBegan(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier, long EndsAt)
     : TickEvent(Tick, Side, Position);
 
-/// <summary><paramref name="Side"/>'s main HQ <paramref name="Hq"/> is open again and has Tier number <paramref name="Tier"/>. Everybody hears it.</summary>
+/// <summary><paramref name="Side"/>'s main HQ <paramref name="Hq"/> is open again and has Tier number <paramref name="Tier"/>. Everybody hears it. Of a colony only who knows it is told where.</summary>
 public sealed record TierReached(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier)
     : TickEvent(Tick, Side, Position);
 

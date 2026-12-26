@@ -131,10 +131,13 @@ public sealed partial class Match
 
     private bool HasDepositsThatRunOut => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady);
 
+    /// <summary>All of <see cref="MatchFacts"/> that can change during a match, as one number: what was worked out from them holds until it is another.</summary>
+    private int FactsNow => (HasDepositsThatRunOut ? 1 : 0) | (_landings.Count > 0 ? 2 : 0) | (HasShocks ? 4 : 0);
+
     private MatchFacts FactsFor(IReadOnlyList<FactionRecord> factions) =>
         new(Definitions, Mode, factions, Settings.Map, HasDepositsThatRunOut, _landings.Count > 0, HasShocks, _sides.Count, HasGlades, HasSettlements);
 
-    /// <summary>No Map has Glades yet. What is about them is defined all the same and hidden until this says otherwise (#134), which has to go into the key of <see cref="ShownTo"/> if it can change during a match.</summary>
+    /// <summary>No Map has Glades yet. What is about them is defined all the same and hidden until this says otherwise (#134), which has to go into <see cref="FactsNow"/> if it can change during a match.</summary>
     private static bool HasGlades => false;
 
     /// <summary>No Map has settlements that belong to nobody yet, which hides envoys in the same way (#134).</summary>

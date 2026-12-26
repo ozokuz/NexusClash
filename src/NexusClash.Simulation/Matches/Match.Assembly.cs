@@ -24,13 +24,22 @@ public sealed partial class Match
 
     internal LawRecord RecordOf(Motion motion) => EffectOfMode<CallAssembly>()!.Laws.First(law => law.Id == motion.Law);
 
+    /// <summary>Kept until the facts change, as every view asks. No state: it follows from the facts.</summary>
+    private (int Facts, ValueList<DefinitionId> Laws)? _lawsOfUse;
+
     /// <summary>The laws that would change something in this match.</summary>
     internal ValueList<DefinitionId> LawsOfUse
     {
         get
         {
-            MatchFacts facts = FactsFor([.. _sides.Select(FactionOf)]);
-            return [.. EffectOfMode<CallAssembly>()!.Laws.Where(law => law.Effects.All(effect => effect.IsOfUse(facts))).Select(law => law.Id)];
+            int key = FactsNow;
+            if (_lawsOfUse is not { } known || known.Facts != key)
+            {
+                MatchFacts facts = FactsFor([.. _sides.Select(FactionOf)]);
+                _lawsOfUse = known = (key, [.. EffectOfMode<CallAssembly>()!.Laws.Where(law => law.Effects.All(effect => effect.IsOfUse(facts))).Select(law => law.Id)]);
+            }
+
+            return known.Laws;
         }
     }
 
@@ -71,7 +80,7 @@ public sealed partial class Match
 
         if (HasCalledAssembly(issuer))
         {
-            return OrderRejection.AlreadyRushed;
+            return OrderRejection.AlreadyThisCycle;
         }
 
         Motion motion = new() { Law = law.Id, By = issuer, Named = order.Named, EndsAt = _tick + TicksOf(rule.VoteSeconds) };

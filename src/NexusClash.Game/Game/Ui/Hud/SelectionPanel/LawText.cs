@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Cards.Effects;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -12,9 +13,9 @@ public static class LawText
 {
     public static LawDefinition? Find(DefinitionId law, MatchConfig config) => config.TechnologyEffect<CallAssemblyDefinition>()?.Laws.FirstOrDefault(each => each.Id == law.Value);
 
-    public static string NameOf(LawDefinition law, SideId? named) => WithSide(law.DisplayName, named);
+    public static string NameOf(LawDefinition law, SideId? named) => WithSide(DataText.Fill(law.DisplayName, law), named);
 
-    public static string Of(LawDefinition law, SideId? named) => WithSide(law.Description, named);
+    public static string Of(LawDefinition law, SideId? named) => WithSide(DataText.Fill(law.Description, law), named);
 
     public static string NameOf(MotionView motion, MatchConfig config) => Find(motion.Law, config) is LawDefinition law ? NameOf(law, motion.Named) : motion.Law.Value;
 
