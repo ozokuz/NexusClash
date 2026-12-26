@@ -148,7 +148,6 @@ public sealed partial class Match
 
         NoteExplosion(building);
         NoteDestroyed(by, building);
-        NoteDeedBy(by, building.Side, DeedKind.LoseBuildingToEnemy);
         KillUnitsInside(building, by, source);
         ReleaseFootprint(building);
         return true;

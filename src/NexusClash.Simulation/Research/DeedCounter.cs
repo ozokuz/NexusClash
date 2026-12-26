@@ -44,7 +44,8 @@ internal sealed class DeedCounter(DeedRecord deed)
         }
 
         bool isAlone = deed.SecondsApart > 0;
-        int key = deed.Tally == DeedTally.Different ? what : isAlone ? of : 0;
+        // What has to outlive the Storm is remembered one by one.
+        int key = deed.Tally == DeedTally.Different || deed.Span == DeedSpan.StormSurvived ? what : isAlone ? of : 0;
         int at = isAlone ? -1 : _entries.FindIndex(entry => entry.Of == group && entry.What == key && (deed.Span != DeedSpan.Within || deed.Tally == DeedTally.Different || entry.At == tick));
         int before = at >= 0 ? _entries[at].Amount : 0;
         var counted = new Entry(group, key, deed.Tally switch

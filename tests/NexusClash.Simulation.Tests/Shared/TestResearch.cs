@@ -25,6 +25,20 @@ internal static class TestResearch
     /// <summary>The Knowledge of each technology here: with the test's pace, that of this many seconds with a whole crew.</summary>
     public const int Knowledge = 10;
 
+    /// <summary>What makes a technology cheaper here: the shipped shares, and Hearsay after five seconds.</summary>
+    public static readonly ResearchRecord Rules = new()
+    {
+        AnnouncedFromTier = LongTiers.Capital,
+        BreakthroughPerMille = 500,
+        Hearsay = new HearsayRecord(Seconds: 5, PerMille: 250, Sides: 2),
+        OldAfterTiers = 2,
+        OldSpeedPerMille = 2000,
+    };
+
+    /// <summary>Two ways at a fork, which open a Granary and a Shelter, and a third that needs the second.</summary>
+    public static TechnologyRecord[] Fork() =>
+        [Technology(First, Granary) with { ForkPartner = Second }, Technology(Second, Shelter) with { ForkPartner = First }, Technology(Third, TestColonies.Depot, Second)];
+
     /// <summary>A technology of the first Tier that opens a <paramref name="building"/>, without Goods.</summary>
     public static TechnologyRecord Technology(DefinitionId id, DefinitionId building, params DefinitionId[] needs) =>
         new() { Id = id, Knowledge = Knowledge, Needs = [.. needs], Effects = [new OpenContent([building])] };
@@ -39,7 +53,7 @@ internal static class TestResearch
 
     public static MatchDefinitions With(MatchDefinitions whole, IReadOnlyList<TechnologyRecord> technologies, IReadOnlyList<TechnologyRecord>? own = null) => whole.With(
         buildings: [.. whole.Buildings.Select(building => building.Id == Hall ? building with { Study = new StudyRecord(60f) } : building)],
-        modes: [.. whole.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Research = new ResearchRecord { Technologies = [.. technologies], AnnouncedFromTier = LongTiers.Capital } } : mode)],
+        modes: [.. whole.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Research = Rules with { Technologies = [.. technologies] } } : mode)],
         factions: [.. whole.Factions.Select(faction => faction.Id == ShippedElarans.Id ? faction with { Technologies = [.. own ?? []] } : faction)]);
 
     /// <summary>A finished hall of Cyan's with a whole crew in it.</summary>
@@ -57,6 +71,12 @@ internal static class TestResearch
     public static OrderRejection Give(Match match, MatchOrder order) => TestMatches.Order(match, SideId.Cyan, order).Rejection;
 
     public static ResearchNotesView NotesOf(Match match) => TestTiers.SideAsSeenBy(match, SideId.Cyan).Research!.Notes!;
+
+    /// <summary>What Cyan pays for <paramref name="technology"/> and how far it is with its Breakthrough.</summary>
+    public static TechnologyNoteView NoteOf(Match match, DefinitionId technology) => NotesOf(match).Of(match.RightsOf(SideId.Cyan).Research!, NumberOf(match, technology));
+
+    /// <summary>Cyan loses one of its Workers, by nobody's hand.</summary>
+    public static void LoseWorker(Match match) => Assert.Equal(OrderRejection.None, Give(match, MatchOrder.DebugDestroy(SideId.Cyan, TestColonies.WorkersOf(match)[0])));
 
     public static bool Knows(Match match, DefinitionId technology) => NotesOf(match).Known.Contains(NumberOf(match, technology));
 

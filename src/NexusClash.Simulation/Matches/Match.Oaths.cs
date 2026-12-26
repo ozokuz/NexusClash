@@ -275,6 +275,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> destroyed <paramref name="building"/>.</summary>
     private void NoteDestroyed(SideId? by, BuildingState building)
     {
+        NoteDeedBy(by, building.Side, DeedKind.LoseBuildingToEnemy);
         if (building.Side != SideId.Neutral && Counting(by, OathTask.DestroyBuildings) is SideOaths state && !AreAllies(by!.Value, building.Side))
         {
             state.Count++;
