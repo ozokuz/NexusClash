@@ -57,5 +57,16 @@ public sealed class DepotForecast
         return index < 0 ? null : _depots[index];
     }
 
+    /// <summary>What a post with a shelf at <paramref name="place"/> would supply.</summary>
+    public IReadOnlyList<BuildingView> SuppliedFrom(Vector3 place, ShelfRecord shelf) =>
+        _others.FindAll(building => building.StoreFor(StoreRole.Shelf) == null && IsWithin(building, place, shelf.Reach));
+
+    /// <summary>Whether anybody would fill a post with a shelf at <paramref name="place"/>: an HQ, a Depot or another post is close enough.</summary>
+    public bool WouldFill(Vector3 place, ShelfRecord shelf) =>
+        _depots.Exists(depot => IsWithin(depot, place, shelf.LinkReach)) || _others.Exists(building => building.StoreFor(StoreRole.Shelf) != null && IsWithin(building, place, shelf.LinkReach));
+
+    private static bool IsWithin(BuildingView building, Vector3 place, float reach) =>
+        Vector2.Distance(new Vector2(building.Position.X, building.Position.Z), new Vector2(place.X, place.Z)) <= reach;
+
     private static bool IsDepot(BuildingView building) => building.StoreFor(StoreRole.Depot) != null;
 }
