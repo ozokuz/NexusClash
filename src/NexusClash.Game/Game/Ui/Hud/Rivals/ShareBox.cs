@@ -6,7 +6,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Rivals;
 
-/// <summary>One Share in the rivals panel, authored in share_box.tscn: filled in the colour of who holds it, or an empty frame when it is open. A click buys it, a right-click sells it.</summary>
+/// <summary>One Share in the rivals panel, authored in share_box.tscn: filled in the colour of who holds it, grey for a gentleman nobody knows, or an empty frame when it is open. A click buys it, a right-click sells it.</summary>
 public sealed partial class ShareBox : Button
 {
     private const float FrameWidth = 1f;

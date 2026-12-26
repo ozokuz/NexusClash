@@ -341,7 +341,8 @@ public sealed partial class Building : SideEntity
         _isBroken = view.Conditions.HasFlag(BuildingConditionFlags.Broken);
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
-        ShowUpgrade(view.Upgrade);
+        ShowPlace(view);
+        ShowUpgrade(view.Upgrade, view.Folding != null);
         ShowTier(view);
         if (_smoke != null)
         {

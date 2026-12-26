@@ -48,6 +48,21 @@ public sealed record LocalStoresRecord
     /// <summary>How long, in seconds, haulers leave a building alone that one of them found no way to.</summary>
     public float UnreachableSeconds { get; init; }
 
+    /// <summary>How long, in seconds, a raider stands beside an enemy tray, Depot or Cart without being hit before it has an armful (<see cref="HandLoad"/>).</summary>
+    public float RaidSeconds { get; init; }
+
+    /// <summary>The most raiders that take from one building or Cart at once.</summary>
+    public int RaidersPerTarget { get; init; }
+
+    /// <summary>How much of its speed is left to a raider who carries something.</summary>
+    public float LoadedSpeed { get; init; }
+
+    /// <summary>What share of the Goods in a destroyed building or Cart is left on the ground.</summary>
+    public float CrateShare { get; init; }
+
+    /// <summary>How long, in seconds, crates lie on the ground before they are gone.</summary>
+    public float CrateSeconds { get; init; }
+
     /// <summary>For how many batches trays of <paramref name="size"/> have room.</summary>
     public int BatchesOf(Goods.TraySize size) => size switch
     {

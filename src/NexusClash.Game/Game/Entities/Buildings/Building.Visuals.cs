@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.World;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
@@ -10,6 +11,7 @@ namespace NexusClash.Entities.Buildings;
 public sealed partial class Building
 {
     private UpgradeVisuals? _upgradeVisuals;
+    private (System.Numerics.Vector3 Position, float Yaw)? _shownAt;
 
     /// <summary>What lies on it, for a heap; null for any other.</summary>
     [Export] private WasteHeap.WasteHeapVisuals? _wasteHeap;
@@ -17,7 +19,7 @@ public sealed partial class Building
     /// <summary>The smoke everyone sees while it burns; null for one without any of its own.</summary>
     [Export] private GpuParticles3D? _smoke;
 
-    /// <summary>What shows that it was made Bigger or Cleaner; null on one that wasn't.</summary>
+    /// <summary>What shows that it was made Bigger or Cleaner or is folded; null on one that wasn't.</summary>
     public UpgradeVisuals? UpgradeVisuals => _upgradeVisuals;
 
     /// <summary>The Goods that lie here; null where Goods lie in a Stockpile.</summary>
@@ -75,6 +77,18 @@ public sealed partial class Building
         }
     }
 
+    /// <summary>Stands the building where <paramref name="view"/> has it, once that is somewhere else than before: it was folded and opened there.</summary>
+    private void ShowPlace(BuildingView view)
+    {
+        if (_shownAt is { } before && before != (view.Position, view.Yaw))
+        {
+            Position = view.Position.ToGodot();
+            Rotation = new Vector3(0f, view.Yaw, 0f);
+        }
+
+        _shownAt = (view.Position, view.Yaw);
+    }
+
     /// <summary>Shows lamps, fire and jars once it has a part in a network; a Match mode without power never makes any.</summary>
     private void ShowPower(BuildingPowerView? power)
     {
@@ -90,16 +104,16 @@ public sealed partial class Building
         PowerVisuals.Show(power, own is { Stores: > 0 }, standsStill, isWired: standsStill || power.Look != PowerLook.Dark || power.Detail?.Island != null);
     }
 
-    private void ShowUpgrade(UpgradeView? upgrade)
+    private void ShowUpgrade(UpgradeView? upgrade, bool isFolded)
     {
-        if (upgrade != null)
+        if (upgrade != null || isFolded)
         {
             _upgradeVisuals ??= UpgradeVisuals.Create(this, _footprintSize);
-            _upgradeVisuals.Show(upgrade, _operationalVisuals, stretches: Config is { Mode: DefinitionId mode } && MatchConfig.FindMode(mode)?.Economy != null);
+            _upgradeVisuals.Show(upgrade, isFolded, _operationalVisuals, stretches: Config is { Mode: DefinitionId mode } && MatchConfig.FindMode(mode)?.Economy != null);
         }
         else if (_upgradeVisuals != null)
         {
-            // A Replay went back to before it was upgraded.
+            // It was folded and has opened, or a Replay went back to before it was upgraded.
             _upgradeVisuals.QueueFree();
             _upgradeVisuals = null;
             if (_operationalVisuals != null)

@@ -21,8 +21,7 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
-    private bool GoodsLieInStores => ActiveMatch is { Definitions: MatchDefinitions definitions, Config: MatchConfig config }
-        && definitions.ModeOrDefault(config.Mode).Stores != null;
+    private bool GoodsLieInStores => ActiveMatch is { GoodsLieInStores: true };
 
     /// <summary>What a right-click on <paramref name="building"/> would have the selected Workers carry; empty when it means nothing of the kind.</summary>
     public string CarryHintFor(Building? building)

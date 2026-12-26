@@ -13,7 +13,7 @@ public sealed partial class NexusClashAudio : Node
 {
     public const string AutoloadName = "NexusClashAudio";
     public const string LibraryPath = "res://Game/App/Audio/audio_cues.tres";
-    private const int CueCount = 13;
+    private static readonly int _cueCount = Enum.GetValues<AudioCue>().Length;
     private const int PlayerPoolSize = 8;
     public const float ErrorMinInterval = 0.3f;
     public const float AlertMinInterval = 10f;
@@ -22,8 +22,8 @@ public sealed partial class NexusClashAudio : Node
     private int _nextSpeakerIndex;
     private AudioStream?[]? _clips;
     private float _libraryVolumeDb;
-    private readonly float[] _lastPlayTimes = new float[CueCount];
-    private readonly Dictionary<AudioCue, int> _playCounts = new(CueCount);
+    private readonly float[] _lastPlayTimes = new float[_cueCount];
+    private readonly Dictionary<AudioCue, int> _playCounts = new(_cueCount);
 
     public event Action<AudioCue>? CuePlayed;
 
@@ -61,7 +61,7 @@ public sealed partial class NexusClashAudio : Node
         InitializeAudio();
 
         int index = (int)cue;
-        if (index < 0 || index >= CueCount)
+        if (index < 0 || index >= _cueCount)
         {
             return;
         }
@@ -149,8 +149,8 @@ public sealed partial class NexusClashAudio : Node
             }
 
             _libraryVolumeDb = library?.VolumeDb ?? 0f;
-            _clips = new AudioStream?[CueCount];
-            for (int i = 0; i < CueCount; i++)
+            _clips = new AudioStream?[_cueCount];
+            for (int i = 0; i < _cueCount; i++)
             {
                 _clips[i] = library?.Get((AudioCue)i);
             }
@@ -173,6 +173,8 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.Alert => AlertMinInterval,
             AudioCue.Sale => 0.25f,
             AudioCue.ShareBought => 1f,
+            AudioCue.Scheme => 0.5f,
+            AudioCue.Outbid => 0.5f,
             _ => 0f
         };
     }

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/delayed_ledger.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/DelaySalesDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 30
+
+[resource]
+script = ExtResource("1")
+Id = "delayed_ledger"
+DisplayName = "Delayed Ledger"
+Description = "What you make and sell moves its price only {Effects.0.Seconds} seconds later, so you sell all of it at the top price. What you bought first doesn't count."
+StatusText = "Delayed Ledger: its sales move prices late"
+Icon = ExtResource("2")
+Target = 4
+Effects = [SubResource("effect_1")]

@@ -15,6 +15,6 @@ public readonly record struct QueuedOrder(UnitOrderKind Kind, Vector3 Point, Ent
     /// <summary>The building a Carry fetches from; none for the nearest that has something, and for any other Order.</summary>
     public EntityId From { get; init; }
 
-    /// <summary>True for an Order that never ends by itself (Assign to Station, Crew, Steal): it can only be a queue's last entry.</summary>
+    /// <summary>True for an Order that never ends by itself (Assign to Station, Crew, and Steal except for a raider): it can only be a queue's last entry.</summary>
     public bool IsLooping => Kind is UnitOrderKind.AssignWorker or UnitOrderKind.Crew or UnitOrderKind.Steal;
 }

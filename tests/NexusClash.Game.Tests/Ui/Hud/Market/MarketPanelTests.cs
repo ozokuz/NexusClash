@@ -59,7 +59,10 @@ public sealed class MarketPanelTests
         AssertThat(market.GoodPanel.Panel.Visible).IsFalse();
         row.EmitSignal(BaseButton.SignalName.Pressed);
         AssertThat(market.GoodPanel.Panel.Visible).IsTrue();
+        long credits = match.Simulation!.BooksOf(match.LocalSide)!.Credits.Hundredths;
         market.GoodPanel.BuyManyButton.InvokeClick();
+        Play(nav, 1);
+        AssertThat(market.GoodPanel.SlipText).IsEqual($"Bought 10 Wood for {CreditsText.Exact(new Credits(credits - match.Simulation.BooksOf(match.LocalSide)!.Credits.Hundredths))}");
         market.GoodPanel.SellFewButton.InvokeClick();
         Play(nav, 1);
 
@@ -69,6 +72,25 @@ public sealed class MarketPanelTests
         AssertThat(nav.Hud.StockpileBar.IsShown(_wood)).IsFalse();
         AssertThat(nav.Hud.Ticker.Entries[0].Text).Contains("you buy 10 Wood");
         AssertThat(match.FindChild("Exchange", recursive: true, owned: false) ?? nav.FindChild("Exchange", recursive: true, owned: false)).IsNotNull();
+    }
+
+    /// <summary>A Scheme or a shock can move a price a lot between a click and the trade, so only a match with either refuses one that isn't what was shown any more.</summary>
+    [TestCase(true, 0)]
+    [TestCase(false, 10)]
+    public void ATradeAtAPriceThatMovedIsRefusedOnlyWhereACardCanMoveIt(bool hasCards, int bought)
+    {
+        NavSceneRoot nav = Start(_shortEconomy, economy: hasCards ? null : economy => economy with { HasSchemes = false, HasShocks = false });
+        MatchController match = nav.MatchController;
+        nav.Hud!.Market.Pick(_wood);
+        int before = WoodOf(match);
+
+        match.Simulation!.Goods.TryCharge(SideId.Orange, GoodsContext.SideWide, _wood, 40);
+        match.Submit(MatchOrder.BuyGood(SideId.Orange, _wood, 30));
+        match.RunTicks(1);
+        nav.Hud.Market.GoodPanel.Trade(10);
+        Play(nav, 1);
+
+        AssertThat(WoodOf(match)).IsEqual(before + bought);
     }
 
     [TestCase]
@@ -216,11 +238,12 @@ public sealed class MarketPanelTests
         AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("turret"))).IsNotNull();
     }
 
-    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null, DefinitionId[]? factions = null)
+    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null, DefinitionId[]? factions = null, System.Func<EconomySettings, EconomySettings>? economy = null)
     {
         MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = seats ?? MatchSeats.HostVsBot };
         settings = factions == null ? settings : settings with { Factions = [.. factions] };
-        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? PresetLibrary.BuiltIn.ApplyMode(settings, named) : settings);
+        settings = mode is DefinitionId named ? PresetLibrary.BuiltIn.ApplyMode(settings, named) : settings;
+        SceneRoutes.UseMatchSettings(economy == null ? settings : settings with { Economy = economy(settings.Economy) });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);

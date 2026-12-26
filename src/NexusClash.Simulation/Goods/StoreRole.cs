@@ -18,6 +18,9 @@ public enum StoreRole
     /// <summary>A marked cell: waste of one kind at a time, up to its room, until somebody wants it.</summary>
     Heap = 5,
 
+    /// <summary>No store: a crate on the ground, which is where a <see cref="Haul"/> may begin.</summary>
+    Ground = 6,
+
     /// <summary>What was brought to an HQ towards the Bill of its next Tier. Nobody carries it off, but it comes back when the Side chooses otherwise.</summary>
-    Bill = 6,
+    Bill = 7,
 }

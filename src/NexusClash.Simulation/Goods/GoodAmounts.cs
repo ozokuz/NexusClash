@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using NexusClash.Simulation.Definitions;
 
@@ -158,6 +159,10 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
 
         return [.. rest];
     }
+
+    /// <summary>These and <paramref name="amount"/> of <paramref name="good"/>, at the end when there was none.</summary>
+    public GoodAmounts Plus(DefinitionId good, int amount) =>
+        this[good] > 0 ? [.. this.Select(entry => entry.Good == good ? entry with { Amount = entry.Amount + amount } : entry)] : [.. this.Where(entry => entry.Good != good), new GoodAmount(good, amount)];
 
     public override bool Equals(object? obj) => obj is GoodAmounts other && Equals(other);
 

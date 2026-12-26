@@ -86,6 +86,7 @@ public sealed partial class Match
         }
 
         _market.Lend(good, rules.LoanAmount);
+        NoteBought(desk.Side, good, rules.LoanAmount, deposit);
         Goods.Deposit(desk.Side, GoodsContext.SideWide, good, rules.LoanAmount);
         desk.Loan = new Loan(good, rules.LoanAmount, deposit, _tick + ((long)rules.ReturnSeconds * TickRate.TicksPerSecond));
         _ticker!.Add(new GoodBorrowed(_tick, desk.Side, good, rules.LoanAmount, desk.Loan.DueAt));
@@ -110,19 +111,33 @@ public sealed partial class Match
 
     /// <summary>
     /// Puts what <paramref name="loan"/> was for back on its Shelf and pays the deposit back. The match buys what the Side
-    /// lacks at today's price, whether or not it has the Credits, and what the Exchange lacks too comes from outside (<see cref="Market.Take"/>).
+    /// lacks at today's price, or the one without cards when that is higher, whether or not it has the Credits, and what the Exchange lacks too comes from outside (<see cref="Market.Take"/>).
     /// </summary>
     private void SettleLoan(BrokerDesk desk, Loan loan)
     {
         SideBooks books = BooksOf(desk.Side)!;
         int stored = SimMath.Min(loan.Amount, Goods.Available(desk.Side, GoodsContext.SideWide, loan.Good));
         int missing = loan.Amount - stored;
+        books.Owe(MarkedPriceOf(desk.Side, loan.Good, stored));
         Goods.TryCharge(desk.Side, GoodsContext.SideWide, loan.Good, stored);
-        books.Owe(_market!.Take(loan.Good, missing));
+        Credits plain = PlainCostOf(loan.Good, missing);
+        Credits cost = _market!.Take(loan.Good, missing);
+        books.Owe(cost > plain ? cost : plain);
         _market.TakeBack(loan.Good, loan.Amount);
         books.Receive(loan.Deposit);
         Report(desk.Side, loan.Good, missing, isPurchase: true);
         desk.Loan = null;
+    }
+
+    /// <summary>
+    /// What <paramref name="side"/> pays on top for <paramref name="amount"/> of <paramref name="good"/> it brings back from its Stockpile: what those that a card made cheap cost less than they do without it. Otherwise it could
+    /// sell what it borrowed, make the Good cheap and earn by bringing back others.
+    /// </summary>
+    private Credits MarkedPriceOf(SideId side, DefinitionId good, int amount)
+    {
+        NoteUsed(side, good);
+        (int marked, long cost) = _sales?.Of(good)?.BringBack(side, Goods.Available(side, GoodsContext.SideWide, good), amount) ?? default;
+        return new Credits(SimMath.Max(0, PlainCostOf(good, marked).Hundredths - cost));
     }
 
     /// <summary>Settles the loans that are due, in Seat order, and turns the desks to the rivals they were waiting for.</summary>

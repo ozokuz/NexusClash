@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
@@ -87,19 +88,95 @@ internal sealed class WalkingGround
     /// <summary>The way in tenths of a cell from <paramref name="building"/>, by the <paramref name="distances"/> from its Side's stores; null when there is none.</summary>
     public int? WayFrom(int[] distances, NavFootprint building)
     {
+        return StartOf(distances, building) is (int corner, int ring) ? distances[corner] + (ring * GroundDistanceField.StraightCost) : null;
+    }
+
+    /// <summary>
+    /// True when the way <see cref="WayFrom"/> measures comes within <paramref name="within"/> metres of <paramref name="place"/>. Of several as short it is always the same one, which turns as seldom as it can: a load goes one way.
+    /// </summary>
+    public bool WayPasses(int[] distances, NavFootprint building, Vector3 place, float within)
+    {
+        if (StartOf(distances, building) is not (int corner, _))
+        {
+            return false;
+        }
+
+        (int X, int Z) last = default;
+        while (true)
+        {
+            float x = _grid.Origin.X + (corner % _cornersX * BuildGrid.CellSize) - place.X;
+            float z = _grid.Origin.Y + (corner / _cornersX * BuildGrid.CellSize) - place.Z;
+            if ((x * x) + (z * z) <= within * within)
+            {
+                return true;
+            }
+
+            if (distances[corner] == 0)
+            {
+                return false;
+            }
+
+            last = LeadsOn(distances, corner, last.X, last.Z) ? last : NextStep(distances, corner);
+            corner += (last.Z * _cornersX) + last.X;
+        }
+    }
+
+    /// <summary>True when Units can stand at <paramref name="place"/>, by the corner nearest to it.</summary>
+    public bool IsOpenAt(Vector3 place)
+    {
+        int x = CellAt(place.X - _grid.Origin.X);
+        int z = CellAt(place.Z - _grid.Origin.Y);
+        return x > 0 && z > 0 && x < _grid.CellsX && z < _grid.CellsZ && IsOpen(x, z);
+    }
+
+    private (int X, int Z) NextStep(int[] distances, int corner)
+    {
+        for (int dz = -1; dz <= 1; dz++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (LeadsOn(distances, corner, dx, dz))
+                {
+                    return (dx, dz);
+                }
+            }
+        }
+
+        throw new InvalidOperationException("A way measured from a store leads back to it.");
+    }
+
+    /// <summary>True when a step that way is one of a shortest way to a store.</summary>
+    private bool LeadsOn(int[] distances, int corner, int dx, int dz)
+    {
+        if (dx == 0 && dz == 0)
+        {
+            return false;
+        }
+
+        int next = corner + (dz * _cornersX) + dx;
+        int step = dx != 0 && dz != 0 ? GroundDistanceField.DiagonalCost : GroundDistanceField.StraightCost;
+        return distances[next] != Unreachable && distances[next] + step == distances[corner] && CanStep(corner, dx, dz);
+    }
+
+    /// <summary>The corner a way from <paramref name="building"/> starts at, and how far out from its edge that is, in cells; null when there is no way.</summary>
+    private (int Corner, int Ring)? StartOf(int[] distances, NavFootprint building)
+    {
         CellRect cells = CellsOf(building);
         int most = SimMath.Max(_grid.CellsX, _grid.CellsZ);
         for (int ring = 0; ring < most; ring++)
         {
-            int best = Unreachable;
+            int best = -1;
             foreach (int corner in EdgeCorners(cells.Grown(ring)))
             {
-                best = SimMath.Min(best, distances[corner]);
+                if (distances[corner] != Unreachable && (best < 0 || distances[corner] < distances[best]))
+                {
+                    best = corner;
+                }
             }
 
-            if (best != Unreachable)
+            if (best >= 0)
             {
-                return best + (ring * GroundDistanceField.StraightCost);
+                return (best, ring);
             }
         }
 

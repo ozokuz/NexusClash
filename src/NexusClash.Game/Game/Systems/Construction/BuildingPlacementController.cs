@@ -73,7 +73,7 @@ public sealed partial class BuildingPlacementController : Node
 
             MatchController? match = ActiveMatch;
             SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
-            if (match == null || match.Config == null)
+            if (match == null || match.Config == null || IsMoving)
             {
                 return string.Empty;
             }
@@ -236,68 +236,6 @@ public sealed partial class BuildingPlacementController : Node
         }
     }
 
-    public void BeginPlacement(DefinitionId type)
-    {
-        if (RoadTools.IsTool(type))
-        {
-            BeginRoad(type);
-            return;
-        }
-
-        MatchController? match = ActiveMatch;
-        MatchConfig? config = match?.Config;
-        if ((config?.Buildings ?? BuildingCatalog.Default).Find(type) is not { Buildable: true } definition)
-        {
-            return;
-        }
-
-        if (match != null && (match.HasMatchEnded || match.IsSpectating))
-        {
-            return;
-        }
-
-        if (match?.ControlledSide is SideId side && RefusalFor(match, side, type) is string refusal)
-        {
-            CancelPlacement();
-            PlacementRefusedAtCursor?.Invoke(refusal, GetViewport()?.GetMousePosition() ?? Vector2.Zero);
-            return;
-        }
-
-        if (_isPlacing && _activeBuildingType == type)
-        {
-            CancelPlacement();
-            return;
-        }
-
-        ClearPreviewObject();
-        PutRoadToolDown();
-
-        _activeBuildingType = type;
-        _previewState = PlacementPreviewState.Valid;
-        _rotation = BuildRotation.Deg0;
-        _isPlacing = true;
-
-        float previewRange = 0f;
-        if (definition.IsResourceStation)
-        {
-            previewRange = config != null ? config.ResourceStationDepositRange : 12f;
-        }
-        else if (definition.IsTurret)
-        {
-            previewRange = definition.WeaponRange;
-        }
-
-        _previewObject = BuildingPlacementPreview.CreatePlacementPreview(type, definition.FootprintSize, previewRange, out _previewRenderers);
-        Node previewParent = match?.BuildingsContainer?.GetParent() ?? GetParent() ?? this;
-        previewParent.AddChild(_previewObject);
-        _previewObject.Visible = false;
-        _gridOverlay = new BuildGridOverlay();
-        previewParent.AddChild(_gridOverlay.Root);
-        _gridOverlay.Hide();
-
-        PlacementModeChanged?.Invoke(true, _activeBuildingType);
-    }
-
     /// <summary>Turns the ghost a quarter turn and re-validates it where it stands (the R key).</summary>
     public void RotatePlacement()
     {
@@ -340,6 +278,7 @@ public sealed partial class BuildingPlacementController : Node
         _isPlacing = false;
         _hasGroundPoint = false;
         SetsStake = false;
+        _moving = null;
         PutRoadToolDown();
         ClearPreviewObject();
         CursorMessageHidden?.Invoke(true);
@@ -384,9 +323,10 @@ public sealed partial class BuildingPlacementController : Node
 
         MatchController? match = ActiveMatch;
         SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
-        SetsStake = StakePlacement.IsNeeded(match, localSide, _activeBuildingType, groundPoint, _rotation);
+        SetsStake = !IsMoving && StakePlacement.IsNeeded(match, localSide, _activeBuildingType, groundPoint, _rotation);
         _lastValidation = BuildingPlacementService.ValidatePlacement(
-            localSide, _activeBuildingType, groundPoint, match, _rotation, SetsStake ? PlacementPurpose.Stake : PlacementPurpose.Site);
+            localSide, _activeBuildingType, groundPoint, match, _rotation,
+            IsMoving ? PlacementPurpose.Move : SetsStake ? PlacementPurpose.Stake : PlacementPurpose.Site);
         MarkUnitsToMove(match, _lastValidation.UnitsToMove);
 
         // Cost is checked last, so InsufficientResources means the spot itself is fine:
@@ -468,9 +408,9 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         MatchController? match = ActiveMatch;
-        if (SetsStake && match != null)
+        if (match != null && (SetsStake || IsMoving))
         {
-            return TryConfirmStake(match, screenPos, keepPlacing);
+            return IsMoving ? TryConfirmMove(match, screenPos) : TryConfirmStake(match, screenPos, keepPlacing);
         }
 
         if (lan != null && lan.IsLanGuest && match != null)
@@ -530,7 +470,7 @@ public sealed partial class BuildingPlacementController : Node
     }
 
     /// <summary>
-    /// Applies the outcome of a LAN Guest's placement order, or of anyone's Order to set a stake, as the match gave it.
+    /// Applies the outcome of a LAN Guest's placement order, or of anyone's Order to set a stake or move a building, as the match gave it.
     /// Accepted clears placement mode (unless Shift-kept); refused shows the cursor
     /// reason, leaves the Stockpile intact, and keeps the placement preview active.
     /// </summary>

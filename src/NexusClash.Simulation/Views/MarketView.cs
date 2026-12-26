@@ -16,6 +16,9 @@ public sealed record MarketView(ValueList<MarketGoodView> Goods, float SecondsTo
     /// <summary>The contracts on the board, open and signed; empty while there are none.</summary>
     public ValueList<Contract> Contracts { get; init; } = [];
 
+    /// <summary>The contracts that will be on the board next, for a viewer that hears of them before everybody does.</summary>
+    public ValueList<ComingContract> ComingContracts { get; init; } = [];
+
     /// <summary>Where Traders can land.</summary>
     public ValueList<Landing> Landings { get; init; } = [];
 
@@ -44,14 +47,24 @@ public sealed record MarketGoodView(DefinitionId Good, Credits Price, int Shelf)
     public ValueList<Credits> History { get; init; } = [];
 }
 
+/// <summary>The <paramref name="Amount"/> pieces of a Good that a Side didn't make itself. A card that delays its sales does nothing for them.</summary>
+/// <param name="Brings">What selling the first one, two and so on brings, after the fee, when a card had to do with their price; empty while they bring what the price comes to.</param>
+public sealed record BoughtSale(DefinitionId Good, int Amount, ValueList<Credits> Brings);
+
 /// <summary>One Side's books, for itself and Spectators.</summary>
 /// <param name="Credits">Its Credits, below zero when it is in Debt.</param>
 /// <param name="Upkeep">What it would use up if the settlement came now.</param>
 /// <param name="DebtLimit">How far below zero it may go by buying now; zero in a Match mode without Debt.</param>
 public sealed record SideBooksView(Credits Credits, GoodAmounts Upkeep, Credits DebtLimit)
 {
+    /// <summary>What it bid for the lot it leads, which is spoken for until the lot is sold or somebody bids more.</summary>
+    public Credits Bid { get; init; }
+
+    /// <summary>Those of its Goods that it didn't make itself and that bring something else than what it made: it sells them first.</summary>
+    public ValueList<BoughtSale> Bought { get; init; } = [];
+
     /// <summary>The most it can pay for something now, on Debt if need be.</summary>
-    public Credits SpendingRoom => Credits + DebtLimit;
+    public Credits SpendingRoom => Credits - Bid + DebtLimit;
 
     /// <summary>True when it owes all it may, or more: it can buy nothing by hand and sells part of what comes in.</summary>
     public bool IsAtDebtLimit => Credits < default(Credits) && SpendingRoom <= default(Credits);

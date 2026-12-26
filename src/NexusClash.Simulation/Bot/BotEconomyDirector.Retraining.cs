@@ -76,7 +76,7 @@ internal sealed partial class BotEconomyDirector
             foreach (UnitState unit in w.Units)
             {
                 float sqr = BotWorld.HorizontalSqrDistance(unit.Position, building.Position);
-                if (!unit.IsAlive || (!w.IsFighter(unit) && (unit.Stealing == null || IsGoingInside(w, unit))) || sqr >= nearest)
+                if (!unit.IsAlive || (!w.IsFighter(unit) && (!w.IsThief(unit) || IsGoingInside(w, unit))) || sqr >= nearest)
                 {
                     continue;
                 }

@@ -24,8 +24,11 @@ public enum ProductionBlock
     /// <summary>The factory is being set up for another recipe, which lost the cycle it was on.</summary>
     Switching = 6,
 
-    /// <summary>The building is closed while it is made Bigger, which lost the cycle it was on.</summary>
+    /// <summary>The building is closed while it is upgraded or folded up, which lost the cycle it was on.</summary>
     Closed = 7,
+
+    /// <summary>A card stopped the building, such as a Scheme. It keeps its progress.</summary>
+    Stopped = 8,
 
     /// <summary>What it made before still lies in its Out-tray, which has no room for another batch.</summary>
     OutTrayFull = 40,

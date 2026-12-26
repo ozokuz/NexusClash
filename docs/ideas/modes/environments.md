@@ -52,13 +52,16 @@ A cheap Outpost building for one Worker. It is a hut with a pole, a flag and an 
 - **Does:** your Side gets the Omen forty-five seconds earlier than the others, and sees the marks on the ground near the Vane from the last minute of Calm.
 - **The trade-off:** it works only on High ground or at the edge of open land, which is never where your guards are.
 - **A rival's answer:** watch your colony. When your Carts turn round in bright sunshine, everyone knows. A Side with a Vane can also call its people in for no reason and see who copies it.
+- **In Short Economy:** it shows each forecast forty-five seconds before the others get it, with an icon over each of your buildings that the shock will slow. That leaves time to read it and to buy before anyone knows there is something to buy. It stands anywhere, but it takes up a Claim and a Worker.
 
 ### The forecast in Short Economy
 
 There is no cycle in Short Economy. Nobody has shelters or crews to save. Instead there is a board with one forecast on it, and the weather hits prices.
 
+![Cover: a few planks, some stones, a sheet of cloth and a lot of hope](art/short-economy/covered.webp)
+
 - **The board:** about every four minutes a new forecast appears: which hazard, which Goods it touches and when it arrives, two minutes from now. It doesn't say how strong it is. It is **mild** or **hard**, and those are very different amounts of money.
-- **The shock:** it lasts ninety seconds. Claims of a certain kind stop working, or some Good is used up faster. The market does the rest.
+- **The shock:** it lasts ninety seconds. Claims of a certain kind work at half speed when it is mild and stop when it is hard, or some Good is used up faster. Prices jump at once, and the market does the rest. No shock comes in the last minutes before the Closing Bell, because nobody should lose a match to the weather.
 - **Early reading:** pay Credits to learn the strength now. Rivals see *that* you paid, not what you learned. If you then buy nothing, they will wonder about it.
 - **Cover:** pay a few Planks or Stone to Cover one building, and it works through the shock. Covering is visible too. Three Covered Ice pits say "hard" more clearly than any newspaper.
 - **You decide:** buy early on a guess, pay to know, or sell to the people who are panicking. The last one is usually right against humans and never against a Bot that can count.

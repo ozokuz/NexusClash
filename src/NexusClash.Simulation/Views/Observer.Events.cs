@@ -1,14 +1,12 @@
 using System.Collections.Generic;
-using System.Numerics;
 using NexusClash.Simulation.Buildings;
-using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>Which tick events a viewer learns of, and how much of each.</summary>
+/// <summary>Whose eyes the tick events are filtered with: those of a view, or those of a <see cref="Viewer"/> of the match itself.</summary>
 public static partial class Observer
 {
     /// <summary>
@@ -17,7 +15,7 @@ public static partial class Observer
     /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
+    /// leaving sight never looks like a destruction. Combat stops, HQ alerts, produced Units and cards that begin to work are only
     /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
     /// so an ability's blast shows only to its own Team here.
     /// </summary>
@@ -85,129 +83,5 @@ public static partial class Observer
         }
 
         return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side;
-    }
-
-    private static List<TickEvent> Filter(
-        IEnumerable<TickEvent> events,
-        Viewer viewer,
-        MatchView? before,
-        int epoch,
-        System.Func<EntityId, bool> seesNow,
-        System.Func<Vector3, bool> seesPlace,
-        System.Func<SideId, bool> isTeam,
-        System.Func<EntityId, SideId?> sideOf)
-    {
-        System.ArgumentNullException.ThrowIfNull(events);
-        List<TickEvent> visible = new();
-        if (viewer.IsSpectator)
-        {
-            visible.AddRange(events);
-            return visible;
-        }
-
-        bool Saw(EntityId id) => !id.IsNone && (seesNow(id) || (before != null && before.Epoch == epoch && before.Sees(id)));
-        foreach (TickEvent tickEvent in events)
-        {
-            switch (tickEvent)
-            {
-                case ShotFired shot:
-                    if (Saw(shot.Shooter))
-                    {
-                        visible.Add(Saw(shot.Target) ? shot : IntoTheFog(shot));
-                    }
-                    else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
-                    {
-                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result, shot.BlastRadius));
-                    }
-
-                    break;
-                case EntityDamaged damaged:
-                    if (Saw(damaged.Target))
-                    {
-                        visible.Add(damaged.Source.IsNone || Saw(damaged.Source) ? damaged : damaged with { Source = EntityId.None });
-                    }
-
-                    break;
-                case EntityDestroyed destroyed:
-                    // Its own Team's Units die inside buildings too, where no view lists them.
-                    if (Saw(destroyed.Entity) || isTeam(destroyed.Side))
-                    {
-                        visible.Add(destroyed);
-                    }
-
-                    break;
-                case CombatStopped or HqDamaged or UnitProduced or TierTakenOver:
-                    if (isTeam(tickEvent.Side))
-                    {
-                        visible.Add(tickEvent);
-                    }
-
-                    break;
-                case GoodsStolen or BatchSpoiled:
-                    // A Stockpile is private, so not even an ally hears of it.
-                    if (tickEvent.Side == viewer.Side)
-                    {
-                        visible.Add(tickEvent);
-                    }
-
-                    break;
-                case BuildingExploded exploded:
-                    if (isTeam(exploded.Side) || Saw(exploded.Building))
-                    {
-                        visible.Add(exploded);
-                    }
-
-                    break;
-                case AccumulatorBurst or BuildingBurned:
-                    if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
-                    {
-                        visible.Add(tickEvent);
-                    }
-
-                    break;
-                case AbilityBlast blast:
-                    if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
-                    {
-                        visible.Add(isTeam(blast.Side) || Saw(blast.Caster) ? blast : blast with { Caster = EntityId.None, From = blast.Position });
-                    }
-
-                    break;
-                case ConstructionFinished finished:
-                    if (isTeam(finished.Side) || Saw(finished.Building))
-                    {
-                        visible.Add(finished);
-                    }
-
-                    break;
-                case AbilityCast cast:
-                    if (isTeam(cast.Side) || (!cast.IsSecret && Saw(cast.Caster)))
-                    {
-                        // Where it was cast shows only with what it was cast on.
-                        visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)
-                            ? cast
-                            : cast with { Target = EntityId.None, Point = cast.Position });
-                    }
-
-                    break;
-                default:
-                    // Defeats, the bells of an upgrade and the match's end are public.
-                    visible.Add(tickEvent);
-                    break;
-            }
-        }
-
-        return visible;
-    }
-
-    /// <summary>
-    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
-    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
-    /// </summary>
-    private static ShotFired IntoTheFog(ShotFired shot)
-    {
-        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
-        float length = SimMath.Length(flat);
-        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 }

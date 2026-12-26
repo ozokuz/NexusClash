@@ -22,6 +22,11 @@ public sealed partial class AudioCueLibrary : Resource
     [Export] public AudioStream? ShareBought { get; set; }
     [Export] public AudioStream? Bell { get; set; }
     [Export] public AudioStream? Buyout { get; set; }
+    [Export] public AudioStream? Scheme { get; set; }
+    [Export] public AudioStream? Exposed { get; set; }
+    [Export] public AudioStream? Gavel { get; set; }
+    [Export] public AudioStream? Outbid { get; set; }
+    [Export] public AudioStream? Forecast { get; set; }
 
     public AudioStream? Get(AudioCue cue)
     {
@@ -40,6 +45,11 @@ public sealed partial class AudioCueLibrary : Resource
             AudioCue.ShareBought => ShareBought,
             AudioCue.Bell => Bell,
             AudioCue.Buyout => Buyout,
+            AudioCue.Scheme => Scheme,
+            AudioCue.Exposed => Exposed,
+            AudioCue.Gavel => Gavel,
+            AudioCue.Outbid => Outbid,
+            AudioCue.Forecast => Forecast,
             _ => null
         };
     }

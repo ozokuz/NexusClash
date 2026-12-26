@@ -237,6 +237,9 @@ internal sealed partial class BotWorld
     public bool IsFighter(UnitState unit) =>
         unit is { Muster: null, Hero: null } && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
+    /// <summary>True for a Unit that steals whenever it can (<see cref="BotRoster.IsThief"/>), and not for a fighter that may be sent on a raid.</summary>
+    public bool IsThief(UnitState unit) => BotRoster.IsThief(Match.Definitions.GetUnit(unit.Definition));
+
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
 
