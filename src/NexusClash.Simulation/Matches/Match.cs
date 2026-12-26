@@ -307,6 +307,7 @@ public sealed partial class Match
             WalkEconomy(walker);
             WalkPower(walker);
             WalkTiers(walker);
+            WalkWorkshops(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             Fog.Walk(walker);
             WalkOutcome(walker);
@@ -331,6 +332,7 @@ public sealed partial class Match
         WalkEconomy(walker);
         WalkPower(walker);
         WalkTiers(walker);
+        WalkWorkshops(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);

@@ -45,7 +45,7 @@ internal static class SupplyReasons
             ? new Answer(new ReasonStep(ReasonKind.OnItsWay, question.At) { Good = question.Good, Amount = coming }, Weight: StandstillWeight.Passing)
             : null;
 
-    /// <summary>The store its haulers would fetch it from: its Depot, then the fullest Out-tray in its circle, then the nearest anywhere.</summary>
+    /// <summary>The store its haulers would fetch it from: its Depot, then the fullest Out-tray or heap in its circle, then the nearest anywhere.</summary>
     private static Answer? LiesElsewhere(ReasonSearch search, Question question)
     {
         LocalStores stores = search.Stores;
@@ -60,7 +60,7 @@ internal static class SupplyReasons
         (int Rank, float Order) lowest = (int.MaxValue, 0f);
         foreach (BuildingStores each in stores.Buildings)
         {
-            if (each.Side != taker.Side || each == taker || (each.Depot ?? each.OutTray) is not GoodsStore store || store.Fetchable(good) <= 0)
+            if (each.Side != taker.Side || each == taker || (each.Depot ?? each.OutTray ?? each.Heap) is not GoodsStore store || store.Fetchable(good) <= 0)
             {
                 continue;
             }
@@ -76,7 +76,7 @@ internal static class SupplyReasons
 
         return best is BuildingStores source
             ? new Answer(
-                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray)!.Fetchable(good) },
+                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray ?? source.Heap)!.Fetchable(good) },
                 new Question(QuestionKind.NotCarried, taker.Building, question.Good, source.Building))
             : null;
     }
@@ -137,7 +137,7 @@ internal static class SupplyReasons
 
         if (!building.IsUnderConstruction)
         {
-            return search.Match.ActiveRecipeOf(building)?.Outputs[good] > 0;
+            return search.Match.OutputsOf(building, search.Match.ActiveRecipeOf(building))[good] > 0;
         }
 
         foreach (FactoryRecipeRecord recipe in search.Match.Definitions.RecipesOf(building.Definition))

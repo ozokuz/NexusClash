@@ -18,7 +18,7 @@ public sealed partial class Match
     public int UnitCapOf(SideId side)
     {
         FactionRecord faction = FactionOf(side);
-        int most = TierOf(side)?.UnitCap ?? faction.UnitCap;
+        int most = HighestUnitCapOf(side);
         if (!Definitions.HasHousing(faction))
         {
             return most;
@@ -35,6 +35,9 @@ public sealed partial class Match
 
         return SimMath.Min(housing, most);
     }
+
+    /// <summary>The highest cap <paramref name="side"/> can have now, with all the Housing in the world: that of its Faction, or of its Tier.</summary>
+    internal int HighestUnitCapOf(SideId side) => TierOf(side)?.UnitCap ?? FactionOf(side).UnitCap;
 
     /// <summary>The highest cap <paramref name="side"/> can have as far as everyone knows: that of its Faction, or of the Tier it was last heard to reach.</summary>
     internal int HeardUnitCapOf(SideId side) => TierStateOf(side) is { } state ? RightsOf(side).Tiers[state.Heard].UnitCap : FactionOf(side).UnitCap;

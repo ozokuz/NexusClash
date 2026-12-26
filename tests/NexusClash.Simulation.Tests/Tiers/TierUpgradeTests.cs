@@ -7,6 +7,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
 using Xunit;
 
@@ -74,15 +75,14 @@ public sealed class TierUpgradeTests
     [Fact]
     public void AnHqLostWhileItsBillIsPaidTakesTheGoodsAndTheUpgradeWithIt()
     {
-        Match match = TestTiers.Begin([new(TestColonies.Stone, 120)], TestColonies.Settlement);
+        Match match = TestTiers.Begin([new(new DefinitionId("bricks"), 60)], TestColonies.Settlement);
         EntityId second = TestTiers.SecondHq(match);
-        TestTiers.Choose(match, 0, TestColonies.Stone);
         TestTiers.Start(match);
         Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12, 60f));
 
         TestTiers.Destroy(match, TestColonies.HqOf(match));
 
-        UpgradeView upgrade = TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!;
+        TierUpgradeView upgrade = TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!;
         Assert.Equal((second, false), (upgrade.Hq, upgrade.IsRunning));
         Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
         Assert.Equal(OrderRejection.None, TestTiers.Start(match, second));
@@ -159,6 +159,19 @@ public sealed class TierUpgradeTests
         MatchView own = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         Assert.Equal(own with { Fog = null }, MatchSnapshot.Decode(MatchSnapshot.Encode(own, [])).View);
         Assert.Equal(rival with { Fog = null }, MatchSnapshot.Decode(MatchSnapshot.Encode(rival, [])).View);
+    }
+
+    /// <summary>A Bot grows once it holds all that a Bill asks for, and pays a line with what it has: here Metal.</summary>
+    [Fact]
+    public void ABotThatHasTheGoodsReachesTheNextTier()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(ShippedElarans.Id, TestFactions.Clankers)
+            .WithGoods(SideId.Cyan, TestTiers.SettlementGoods.Less(TestColonies.Planks, 40)).WithBot(SideId.Cyan).Build();
+
+        stage.RunFor(200f, _ => Assert.Null(stage.Match.FindGoodsError()));
+
+        Assert.Equal(TestColonies.Settlement, TestTiers.TierOf(stage.Match));
     }
 
     [Theory]

@@ -27,7 +27,7 @@ internal sealed class BotHoardDirector
     public void Tick(BotWorld w, BotCombatDirector combat)
     {
         Kept = 0;
-        WantsFighters = w.Roster.Faction.Hoard is HoardRecord { } full && (w.Roster.HeroHome == null || w.HasHeroBuilding()) && w.Match.HoardOf(w.Side) > full.MaxLevel * full.WeightPerLevel;
+        WantsFighters = w.Roster.Faction.Hoard is HoardRecord { } full && (w.Roster.HeroHome == null || !w.MayPlace(w.Roster.HeroHome.Id) || w.HasHeroBuilding()) && w.Match.HoardOf(w.Side) > full.MaxLevel * full.WeightPerLevel;
         if (w.Roster.Faction.Hoard is HoardRecord rule && combat.HqThreat.IsNone && !combat.IsHqRecallActive
             && BotEconomyDirector.HasOpening(w))
         {

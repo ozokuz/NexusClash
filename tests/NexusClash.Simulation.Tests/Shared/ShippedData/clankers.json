@@ -350,9 +350,17 @@
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2 },
       "CycleSeconds": 6,
-      "OnDeposit": "gas"
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
     },
-    { "Id": "metal_factory", "Factory": "metal_factory", "Outputs": { "metal": 2 }, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
+    {
+      "Id": "metal_factory",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "wood": 1, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    },
     { "Id": "munitions_factory", "Factory": "munitions_factory", "Outputs": { "ammo": 12 }, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
   ]
 }

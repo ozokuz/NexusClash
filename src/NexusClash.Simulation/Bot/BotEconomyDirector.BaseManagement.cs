@@ -53,7 +53,7 @@ internal sealed partial class BotEconomyDirector
     /// </summary>
     private bool TickSecondHq(BotWorld w, bool hasFullReserve)
     {
-        if (!hasFullReserve || !IsEconomyEstablished(w) || w.Roster.PlaceableHq is not BuildingRecord hq)
+        if (!hasFullReserve || !IsEconomyEstablished(w) || w.Roster.PlaceableHq is not BuildingRecord hq || !w.MayPlace(hq.Id))
         {
             return false;
         }

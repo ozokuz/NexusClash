@@ -73,7 +73,7 @@ public sealed partial class NeighbourhoodBar : VBoxContainer
 
     private void ShowBigger(BiggerRecord? rule, BuildingRecord record, SideView? own)
     {
-        bool canGrow = rule != null && record.CanBeBigger && _building!.Bigger == null;
+        bool canGrow = rule != null && record.CanBeBigger && _building!.Upgrade == null;
         UiKit.SetActive(_biggerButton, canGrow);
         UiKit.SetActive(_biggerCost, canGrow);
         if (!canGrow)

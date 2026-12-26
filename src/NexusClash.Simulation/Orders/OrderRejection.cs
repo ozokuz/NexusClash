@@ -414,6 +414,23 @@ public enum OrderRejection : ushort
     /// <summary>The building is no Generator, or its fire didn't go out.</summary>
     NeedsNoColdStart = 461,
 
+    // Long shifts, Tools, waste and upgrades.
+
+    /// <summary>Nobody works in the building whose shift could be longer.</summary>
+    NoCrewToOverwork = 500,
+
+    /// <summary>Nothing about the building could be made Cleaner.</summary>
+    CannotBeCleaner = 501,
+
+    /// <summary>The building was made Cleaner already, which it is for good.</summary>
+    AlreadyCleaner = 502,
+
+    /// <summary>The heap holds waste, which has to go somewhere first.</summary>
+    HeapNotEmpty = 503,
+
+    /// <summary>Tools don't make the building faster.</summary>
+    UsesNoTools = 504,
+
     // Tiers.
 
     /// <summary>It is for a higher Tier than the Side has.</summary>

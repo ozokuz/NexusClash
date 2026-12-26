@@ -19,7 +19,7 @@ public sealed record SideTierView(int Tier)
     public Vector3? ClosedAt { get; init; }
 
     /// <summary>What only the Side knows; null when hidden.</summary>
-    public UpgradeView? Upgrade { get; init; }
+    public TierUpgradeView? Upgrade { get; init; }
 }
 
 /// <summary>A Side's way to its next Tier, as it knows it itself.</summary>
@@ -27,7 +27,7 @@ public sealed record SideTierView(int Tier)
 /// <param name="IsRunning">True while the Bill is on the HQ, and until the next Tier is there.</param>
 /// <param name="Choices">Which choice each line of the next Bill is paid with; empty at the last Tier.</param>
 /// <param name="Needs">The needs of the next Tier in their order, and how far the Side is with each.</param>
-public sealed record UpgradeView(EntityId Hq, bool IsRunning, ValueList<int> Choices, ValueList<TierNeedView> Needs);
+public sealed record TierUpgradeView(EntityId Hq, bool IsRunning, ValueList<int> Choices, ValueList<TierNeedView> Needs);
 
 /// <param name="Kind">What is needed.</param>
 /// <param name="Amount">How much of it, as the kind counts.</param>

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 
@@ -73,7 +74,7 @@ public sealed partial class Match
         return any ? OrderRejection.None : OrderRejection.NothingToAffect;
     }
 
-    /// <summary>Notes that <paramref name="building"/>, just destroyed, will explode if it is Cranked, rigged or full of power.</summary>
+    /// <summary>Notes that <paramref name="building"/>, just destroyed, will explode if it is Cranked, rigged, full of power or Sawdust, or at work on something that blows up.</summary>
     private void NoteExplosion(BuildingState building)
     {
         RiggedBuildings? rigged = null;
@@ -83,9 +84,11 @@ public sealed partial class Match
             TryGetOwnHeroNear(building, out hero, out rigged, static effect => effect.Radius);
         }
 
-        if (rigged != null || building.RunsCranked || BurstOf(building) > 0)
+        int fire = FireOf(building);
+        FactoryRecipeRecord? batch = BlastingRecipeOf(building);
+        if (rigged != null || building.RunsCranked || BurstOf(building) > 0 || fire > 0 || batch != null)
         {
-            _explosions.Enqueue(new Explosion(building, building.RunsCranked ? CrankOf(building) : null, rigged, hero?.Id ?? EntityId.None));
+            _explosions.Enqueue(new Explosion(building, building.RunsCranked ? CrankOf(building) : null, rigged, hero?.Id ?? EntityId.None, fire, batch));
         }
     }
 
@@ -95,6 +98,15 @@ public sealed partial class Match
         int room = Mode.Power == null || building.IsDemolished ? 0 : Definitions.GetBuilding(building.Definition).Power?.Stores * TickRate.TicksPerSecond ?? 0;
         return room > 0 ? (int)((long)Mode.Power!.BurstDamage * building.Power.Charge / room) : 0;
     }
+
+    /// <summary>What a heap does to everything round it when it is destroyed: the more waste that burns lies on it, the more. Asked before its stores are closed.</summary>
+    private int FireOf(BuildingState building) =>
+        Mode.Workshops is { BurningWaste: DefinitionId waste } rules && !building.IsDemolished && _stores?.At(building.Id)?.Heap is GoodsStore heap
+            ? (int)((long)rules.FireDamage * heap.Held(_stores.IndexOf(waste)) / heap.Room) : 0;
+
+    /// <summary>The recipe that takes <paramref name="building"/> down with a bang; null for one that only falls.</summary>
+    private FactoryRecipeRecord? BlastingRecipeOf(BuildingState building) =>
+        building is { IsDemolished: false, IsUnderConstruction: false } && ActiveRecipeOf(building) is { BlastRadius: > 0f } recipe ? recipe : null;
 
     private void ResolveExplosions()
     {
@@ -114,6 +126,21 @@ public sealed partial class Match
                 List<EntityId> hit = NearEdgeOf(building, radius, sparesOwnTeam: false);
                 _tickEvents.Add(new AccumulatorBurst(_tick, building.Side, building.Position, building.Id, radius));
                 HurtAll(hit, burst, building.Id, building.Side);
+            }
+
+            if (explosion.Batch is FactoryRecipeRecord batch)
+            {
+                List<EntityId> hit = NearEdgeOf(building, batch.BlastRadius, sparesOwnTeam: false);
+                _tickEvents.Add(new BuildingBurned(_tick, building.Side, building.Position, building.Id, batch.BlastRadius));
+                HurtAll(hit, batch.BlastDamage, building.Id, building.Side);
+            }
+
+            if (explosion.Fire > 0)
+            {
+                float radius = Mode.Workshops!.FireRadius;
+                List<EntityId> hit = NearEdgeOf(building, radius, sparesOwnTeam: false);
+                _tickEvents.Add(new BuildingBurned(_tick, building.Side, building.Position, building.Id, radius));
+                HurtAll(hit, explosion.Fire, building.Id, building.Side);
             }
 
             if (explosion.Rigged is RiggedBuildings rigged)
@@ -166,6 +193,6 @@ public sealed partial class Match
         return SimMath.Sqrt((x * x) + (z * z));
     }
 
-    /// <summary>A destroyed building about to explode: by its Crank, by what the Hero <paramref name="Hero"/> of its Side rigs, by the power in it, or by several of them.</summary>
-    private sealed record Explosion(BuildingState Building, CrankRecord? Crank, RiggedBuildings? Rigged, EntityId Hero);
+    /// <summary>A destroyed building about to explode: by its Crank, by what the Hero <paramref name="Hero"/> of its Side rigs, by the power in it, by the waste or the Goods in it that burn, or by several of them.</summary>
+    private sealed record Explosion(BuildingState Building, CrankRecord? Crank, RiggedBuildings? Rigged, EntityId Hero, int Fire, FactoryRecipeRecord? Batch);
 }

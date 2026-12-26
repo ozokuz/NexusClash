@@ -92,6 +92,13 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, charter.Goods);
         }
 
+        if (chosen.Workshops is WorkshopsRecord workshops)
+        {
+            chosen = chosen with { Workshops = workshops with { Tools = OnlyIfThere(workshops.Tools), BurningWaste = OnlyIfThere(workshops.BurningWaste) } };
+        }
+
+        DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
+
         bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
             || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
         chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
@@ -124,6 +131,7 @@ public sealed partial class MatchDefinitions
         Carts = null,
         Power = null,
         Tiers = null,
+        Workshops = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

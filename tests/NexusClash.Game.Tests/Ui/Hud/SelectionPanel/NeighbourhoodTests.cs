@@ -106,7 +106,7 @@ public sealed class NeighbourhoodTests
 
         AssertThat(bar.BiggerButton.Visible).IsFalse();
         AssertThat(_nav.Hud!.SelectionView.DetailsLabel.Text).Contains("Closed: being made Bigger");
-        AssertThat(factory.BiggerVisuals!.ShowsScaffold).IsTrue();
+        AssertThat(factory.UpgradeVisuals!.ShowsScaffold).IsTrue();
     }
 
     private Building AddFactory()

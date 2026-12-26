@@ -350,9 +350,17 @@
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2 },
       "CycleSeconds": 6,
-      "OnDeposit": "gas"
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
     },
-    { "Id": "melting_pit", "Factory": "melting_pit", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    {
+      "Id": "melting_pit",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "wood": 2, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    },
     {
       "Id": "ember_shrine",
       "Factory": "ember_shrine",

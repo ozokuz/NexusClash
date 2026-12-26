@@ -23,7 +23,7 @@ public static partial class MatchViewCodec
         }
 
         writer.Write(tier.Upgrade != null);
-        if (tier.Upgrade is not UpgradeView upgrade)
+        if (tier.Upgrade is not TierUpgradeView upgrade)
         {
             return;
         }
@@ -78,6 +78,6 @@ public static partial class MatchViewCodec
             needs[i] = new TierNeedView(reader.ReadEnum<TierNeedKind>(), reader.ReadInt32(), ReadOptionalInt(reader), reader.ReadBool());
         }
 
-        return tier with { Upgrade = new UpgradeView(hq, isRunning, [.. choices], [.. needs]) };
+        return tier with { Upgrade = new TierUpgradeView(hq, isRunning, [.. choices], [.. needs]) };
     }
 }

@@ -11,6 +11,9 @@ public sealed record GoodRecord
     /// <summary>What becomes of its Deposits in a Match mode where they grow (<see cref="MatchModeRecord.DepositGrowth"/>).</summary>
     public DepositKind DepositKind { get; init; }
 
+    /// <summary>True for what a recipe leaves over that nobody asked for: Depots keep only some of it, and it can be dumped on a heap.</summary>
+    public bool IsWaste { get; init; }
+
     /// <summary>How much one of it adds to the Hoard of a Side whose Faction has one (<see cref="HoardRecord"/>).</summary>
     public int HoardWeight { get; init; } = 1;
 

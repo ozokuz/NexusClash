@@ -20,11 +20,11 @@ public static partial class Observer
         {
             ClosedSeconds = state.TicksClosed * TickRate.TickSeconds,
             ClosedAt = state.IsClosed && match.TryGetBuilding(state.Hq, out BuildingState hq) ? hq.Position : null,
-            Upgrade = mine ? UpgradeOf(match, side, state) : null,
+            Upgrade = mine ? TierUpgradeOf(match, side, state) : null,
         };
     }
 
-    private static UpgradeView UpgradeOf(Match match, SideId side, SideTier state)
+    private static TierUpgradeView TierUpgradeOf(Match match, SideId side, SideTier state)
     {
         TierRecord? next = match.NextTierOf(side);
         List<int> choices = [];
@@ -39,6 +39,6 @@ public static partial class Observer
             needs.Add(new TierNeedView(need.Kind, need.Amount, match.ProvidedFor(side, need), match.IsMet(side, need)));
         }
 
-        return new UpgradeView(state.Hq, state.IsUpgrading, [.. choices], [.. needs]);
+        return new TierUpgradeView(state.Hq, state.IsUpgrading, [.. choices], [.. needs]);
     }
 }

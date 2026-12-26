@@ -55,9 +55,10 @@ public sealed partial class SelectionPanelView
             MakeCrewRows(interior);
         }
 
-        foreach (UiButton row in _crewRowButtons)
+        for (int i = 0; i < _crewRowButtons.Count; i++)
         {
-            row.Interactable = isMine;
+            _crewRowButtons[i].Interactable = isMine;
+            _crewRowButtons[i].Text = WorkshopText.Release(NameOf(interior.Units[i].Definition), interior.Units[i].RestSeconds);
         }
 
         UiKit.SetActive(_releaseAllButton, isMine && crew.Length > 0);
@@ -74,11 +75,9 @@ public sealed partial class SelectionPanelView
         _crewRowButtons.Clear();
         foreach (InsideUnitView unit in interior.Units)
         {
-            string name = NameOf(unit.Definition);
             UiButton row = _crewRowScene.Instantiate<UiButton>();
             row.Name = $"CrewRow_{unit.Id}";
             _crewRows.AddChild(row);
-            row.Text = $"Release {name}";
             EntityId id = unit.Id;
             row.Pressed += () => RequestRelease([id]);
             _crewRowButtons.Add(row);

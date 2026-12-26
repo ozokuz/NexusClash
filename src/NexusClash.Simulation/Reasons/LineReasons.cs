@@ -84,7 +84,8 @@ internal static class LineReasons
 
         if (search.Stores.RoomAt(to.Building, question.Good.Value) <= 0 && to.Depot is GoodsStore full)
         {
-            return new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
+            return WorkshopReasons.WasteUnwanted(search, question with { At = to.Building })
+                ?? new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
         }
 
         return MostOf(search, fleet, cart => cart.Line == line.Id).Trouble

@@ -158,10 +158,10 @@ public static partial class Observer
                     }
 
                     break;
-                case AccumulatorBurst burst:
-                    if (isTeam(burst.Side) || Saw(burst.Building))
+                case AccumulatorBurst or BuildingBurned:
+                    if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
                     {
-                        visible.Add(burst);
+                        visible.Add(tickEvent);
                     }
 
                     break;

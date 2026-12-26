@@ -123,7 +123,8 @@ public enum BuildingConditionFlags : uint
     /// <summary>Its field is tired and gives less until it has rested.</summary>
     TiredField = 512,
 
-    // 1024 belongs to a building nobody rests in (#176).
+    /// <summary>It smokes, for all to see: a Charcoal clamp that burns.</summary>
+    Smokes = 1024,
 
     /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
     ClosedForTier = 2048,

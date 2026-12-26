@@ -79,6 +79,8 @@ public sealed partial class Match
             inputs = GoodNeighbours.Without(inputs, neighbours);
         }
 
+        bool savesFuel = SavesFuelNow(building, recipe);
+        inputs = savesFuel ? inputs.Less(recipe.Fuel!.Value, 1) : inputs;
         FenceLoad[] loads = LoadsFor(building, inputs);
         foreach (FenceLoad load in loads)
         {
@@ -102,6 +104,7 @@ public sealed partial class Match
             building.Works.Batches = isFree ? 0 : building.Works.Batches + 1;
         }
 
+        StartWorkshopBatch(building, savesFuel);
         return true;
     }
 

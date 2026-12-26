@@ -128,9 +128,10 @@ public sealed class SharedCatalogueTests
         FactoryRecipeRecord[] traded = [.. shipped.Recipes.Where(recipe => !recipe.Outputs.IsEmpty && recipe.Outputs.Concat(recipe.Inputs).All(amount => shipped.GetGood(amount.Good).IsOnMarket))];
 
         Assert.NotEmpty(traded);
-        foreach (EconomyRecord economy in shipped.Modes.Select(mode => mode.Economy).OfType<EconomyRecord>())
+        foreach (MatchModeRecord mode in shipped.Modes.Where(mode => mode.Economy != null))
         {
-            Assert.All(traded, recipe => Assert.True(
+            EconomyRecord economy = mode.Economy!;
+            Assert.All(traded.Where(recipe => recipe.IsPartOf(mode)), recipe => Assert.True(
                 Worth(recipe.Outputs) * (1000 - economy.SaleFeePerMille) > Worth(recipe.Inputs) * 1000, $"{recipe.Id} loses Credits."));
         }
 

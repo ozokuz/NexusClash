@@ -146,7 +146,7 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    BiggerOf(building))
+                    UpgradeOf(building))
                 {
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
@@ -385,7 +385,7 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.WaitingToHaul, Subject(depot));
         }
 
-        return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : UnitActivityKind.Idle);
+        return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : unit.TicksToRest > 0 ? UnitActivityKind.Resting : UnitActivityKind.Idle);
     }
 
     private static DefinitionId? DefinitionOf(Match match, EntityId id)

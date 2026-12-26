@@ -30,11 +30,13 @@ public sealed partial class GoodDefinition : Resource
     [Export] public int Price { get; set; }
     /// <summary>How many of it the Exchange has when nobody has traded, which its Shelf drifts back to. Unused without a <see cref="Price"/>.</summary>
     [Export] public int NormalShelf { get; set; }
+    /// <summary>On for what a recipe leaves over that nobody asked for: Depots keep only some of it, and it can be dumped on a heap.</summary>
+    [Export] public bool IsWaste { get; set; }
     /// <summary>What a Pile of it looks like, a scene with a Pile at its root; null for the plain heap in its <see cref="BarColor"/>.</summary>
     [Export] public PackedScene? PileScene { get; set; }
 
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);
 
-    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositKind = DepositKind, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf };
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositKind = DepositKind, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf, IsWaste = IsWaste };
 }

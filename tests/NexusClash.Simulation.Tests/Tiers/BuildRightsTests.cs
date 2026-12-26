@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Tests.Tiers;
 /// <summary>What a Side may build and make at its Tier.</summary>
 public sealed class BuildRightsTests
 {
-    /// <summary>A building, a recipe and a kind of road, each refused by the Order that starts it until its Tier.</summary>
+    /// <summary>A building, a recipe, a kind of road and an upgrade, each refused by the Order that starts it until its Tier.</summary>
     [Fact]
     public void WhatAHigherTierOpensIsRefusedUntilThen()
     {
@@ -30,6 +30,7 @@ public sealed class BuildRightsTests
             TestMatches.Place(match, SideId.Cyan, new DefinitionId("steelworks"), new Vector3(-20f, 0f, 12f)).Rejection,
             TestTiers.Give(match, MatchOrder.SwitchRecipe(SideId.Cyan, weaver, new DefinitionId("weaver_clothes"))),
             TestTiers.Give(match, MatchOrder.PlaceRoad(SideId.Cyan, RoadKind.Paved, TestRoads.CellOf(match, new Vector3(0f, 0f, 20f)), TestRoads.CellOf(match, new Vector3(6f, 0f, 20f)))),
+            TestTiers.Give(match, MatchOrder.MakeBigger(SideId.Cyan, weaver)),
         ];
     }
 

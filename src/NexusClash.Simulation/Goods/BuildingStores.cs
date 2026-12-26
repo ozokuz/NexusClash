@@ -40,6 +40,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? OutTray { get; set; }
     public GoodsStore? Depot { get; set; }
     public GoodsStore? Site { get; set; }
+    public GoodsStore? Heap { get; set; }
 
     /// <summary>What an HQ was brought for its next Tier; null while its Side pays no Bill.</summary>
     public GoodsStore? Bill { get; set; }
@@ -47,12 +48,12 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     /// <summary>True while an HQ is closed for its next Tier: nothing is brought to it, fetched from it or paid out of it.</summary>
     public bool IsShut { get => _isShut; set => _isShut = value; }
 
-    /// <summary>Every store it has.</summary>
+    /// <summary>Every store it has. Whoever counts what lies in the match goes through these.</summary>
     public IEnumerable<GoodsStore> All
     {
         get
         {
-            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Bill })
+            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill })
             {
                 if (store != null)
                 {
@@ -68,6 +69,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         StoreRole.OutTray => OutTray,
         StoreRole.Depot => Depot,
         StoreRole.Bill => Bill,
+        StoreRole.Heap => Heap,
         _ => Site,
     };
 
@@ -93,6 +95,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         Site = Walk(walker, Site, StoreRole.Site, goodCount);
         Bill = Walk(walker, Bill, StoreRole.Bill, goodCount);
         walker.Walk(ref _isShut);
+        Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
     }
 
     private void WalkKeeps(IStateWalker walker, int goodCount)

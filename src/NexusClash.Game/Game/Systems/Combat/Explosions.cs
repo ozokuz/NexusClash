@@ -35,6 +35,7 @@ public sealed partial class Explosions : Node3D
             _matchController.ShotBurstSeen += ShowShotBurst;
             _matchController.AbilityBlastSeen += ShowBlast;
             _matchController.AccumulatorBurstSeen += ShowAccumulatorBurst;
+            _matchController.BurningSeen += ShowBurning;
             _matchController.EffectsCleared += Clear;
         }
     }
@@ -47,6 +48,7 @@ public sealed partial class Explosions : Node3D
             _matchController.ShotBurstSeen -= ShowShotBurst;
             _matchController.AbilityBlastSeen -= ShowBlast;
             _matchController.AccumulatorBurstSeen -= ShowAccumulatorBurst;
+            _matchController.BurningSeen -= ShowBurning;
             _matchController.EffectsCleared -= Clear;
         }
     }
@@ -63,10 +65,19 @@ public sealed partial class Explosions : Node3D
     /// <summary>What was stored in it goes off at once.</summary>
     private void ShowAccumulatorBurst(AccumulatorBurst burst)
     {
-        float edge = _matchController!.TryGetBuilding(burst.Building, out Building? building) ? Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f : 1f;
-        Begin(_accumulatorBurstScene, burst.Position.ToGodot(), burst.Radius + edge);
+        Begin(_accumulatorBurstScene, burst.Position.ToGodot(), burst.Radius + EdgeOf(burst.Building));
         NexusClashAudio.PlayCue(this, AudioCue.Hit);
     }
+
+    /// <summary>A heap of Sawdust or a tray of blasting powder goes up.</summary>
+    private void ShowBurning(BuildingBurned burned)
+    {
+        Begin(_explosionScene, burned.Position.ToGodot(), burned.Radius + EdgeOf(burned.Building));
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    /// <summary>How far the edge of a building is from its middle, about.</summary>
+    private float EdgeOf(EntityId id) => _matchController!.TryGetBuilding(id, out Building? building) ? Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f : 1f;
 
     /// <summary>What the shot hits sounds by itself, so the burst stays silent.</summary>
     private void ShowShotBurst(Vector3 at, float radius) => Begin(_shotBurstScene, at, radius);

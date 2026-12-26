@@ -56,13 +56,13 @@ internal sealed class ProductionWeb
 
     /// <summary>
     /// The buildings and recipes that need a Good nothing here makes. A recipe that takes another world's Raw
-    /// resource is no problem: it is for that world.
+    /// resource, or what is made only of that, is no problem: it is for that world.
     /// </summary>
     public string[] Problems() =>
     [
         .. _buildings.Where(building => Recipes.Any(recipe => recipe.Factory == building) && !CanPlace(building))
             .Select(building => $"{building} costs {string.Join(", ", Missing(_definitions.GetBuilding(building).Cost))}"),
-        .. Recipes.Where(recipe => StandsHere(recipe) && Missing(recipe.Inputs) is { Length: > 0 } missing && !missing.Any(IsGathered))
+        .. Recipes.Where(recipe => StandsHere(recipe) && Missing(recipe.Inputs) is { Length: > 0 } missing && !missing.Any(good => IsOfAnotherWorld(good, [])))
             .Select(recipe => $"{recipe.Id} needs {string.Join(", ", Missing(recipe.Inputs))}"),
     ];
 
@@ -83,6 +83,13 @@ internal sealed class ProductionWeb
     private bool StandsHere(FactoryRecipeRecord recipe) => recipe.OnDeposit is not DefinitionId good || _raw.Contains(good);
 
     private bool IsGathered(DefinitionId good) => _definitions.GetGood(good).DepositYield > 0;
+
+    /// <summary>True for a Raw resource, and for what every recipe for it lacks one for.</summary>
+    private bool IsOfAnotherWorld(DefinitionId good, HashSet<DefinitionId> asked)
+    {
+        FactoryRecipeRecord[] makers = [.. Recipes.Where(recipe => recipe.Outputs[good] > 0)];
+        return IsGathered(good) || (asked.Add(good) && makers.Length > 0 && makers.All(recipe => Missing(recipe.Inputs).Any(input => IsOfAnotherWorld(input, asked))));
+    }
 
     private DefinitionId[] Missing(GoodAmounts amounts) => [.. Ids(amounts).Where(good => !_goods.Contains(good))];
 

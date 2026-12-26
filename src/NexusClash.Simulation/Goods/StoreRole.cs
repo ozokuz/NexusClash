@@ -15,7 +15,8 @@ public enum StoreRole
     /// <summary>What was brought to a Construction site towards its bill. Nobody carries it off again.</summary>
     Site = 4,
 
-    // 5 belongs to the heap that waste is put on (#176).
+    /// <summary>A marked cell: waste of one kind at a time, up to its room, until somebody wants it.</summary>
+    Heap = 5,
 
     /// <summary>What was brought to an HQ towards the Bill of its next Tier. Nobody carries it off, but it comes back when the Side chooses otherwise.</summary>
     Bill = 6,

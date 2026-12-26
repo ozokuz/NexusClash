@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Roads;
 
 namespace NexusClash.Simulation.Definitions;
@@ -101,6 +102,9 @@ public sealed class BuildRights
         RoadKind.RailBed => RailBed,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No Tier opens that."),
     };
+
+    /// <summary>What a Tier names to open <paramref name="upgrade"/>.</summary>
+    public static DefinitionId IdOf(UpgradeKind upgrade) => upgrade == UpgradeKind.Bigger ? Bigger : Cleaner;
 
     /// <summary>True for an id that names something other than a building, a Unit or a recipe.</summary>
     internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == DirtRoad || id == PavedRoad || id == RailBed;

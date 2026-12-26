@@ -36,6 +36,12 @@ public sealed record MatchModeRecord
     /// <summary>How many Workers each Side starts with, in place of its Faction's own number; 0 for that.</summary>
     public int OpeningWorkers { get; init; }
 
+    /// <summary>Long shifts, Tools and upgrades of buildings with trays; null in a mode without them.</summary>
+    public WorkshopsRecord? Workshops { get; init; }
+
+    /// <summary>What making a building Bigger takes, whether the mode has a Market or trays; null when nobody can.</summary>
+    public BiggerRecord? Bigger => Economy?.Bigger ?? Workshops?.Bigger;
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 

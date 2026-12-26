@@ -239,6 +239,15 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> makes its <paramref name="building"/> Bigger.</summary>
     public static MatchOrder MakeBigger(SideId side, EntityId building) => ForBuilding(MatchOrderKind.MakeBigger, side, building);
 
+    /// <summary><paramref name="side"/> pays to have <paramref name="building"/> made Cleaner.</summary>
+    public static MatchOrder MakeCleaner(SideId side, EntityId building) => ForBuilding(MatchOrderKind.MakeCleaner, side, building);
+
+    /// <summary>The crew of <paramref name="building"/> works a long shift from now on, or no longer.</summary>
+    public static MatchOrder SetLongShift(SideId side, EntityId building, bool isLong) => ForBuilding(MatchOrderKind.SetLongShift, side, building, isLong ? 1 : 0);
+
+    /// <summary><paramref name="building"/> gets Tools and works with them from now on, or no longer.</summary>
+    public static MatchOrder SetTools(SideId side, EntityId building, bool usesTools) => ForBuilding(MatchOrderKind.SetTools, side, building, usesTools ? 1 : 0);
+
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);

@@ -1,63 +1,7 @@
-[gd_resource type="Resource" script_class="RecipeCatalogResource" load_steps=63 format=3]
+[gd_resource type="Resource" script_class="RecipeCatalogResource" load_steps=61 format=3]
 
 [ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
-
-[sub_resource type="Resource" id="smelter_vent"]
-script = ExtResource("2")
-Id = "smelter_vent"
-Factory = "smelter"
-OutputGood = "metal"
-OutputAmount = 2
-ByProducts = Dictionary[String, int]({"slag": 1})
-Inputs = Dictionary[String, int]({"ore": 2})
-CycleSeconds = 6.0
-OnDeposit = "gas"
-Modes = PackedStringArray("long_combined")
-
-[sub_resource type="Resource" id="smelter_wood"]
-script = ExtResource("2")
-Id = "smelter_wood"
-Factory = "smelter"
-OutputGood = "metal"
-OutputAmount = 2
-ByProducts = Dictionary[String, int]({"slag": 1})
-Inputs = Dictionary[String, int]({"ore": 2, "wood": 2})
-CycleSeconds = 6.0
-Modes = PackedStringArray("long_combined")
-
-[sub_resource type="Resource" id="smelter_coal"]
-script = ExtResource("2")
-Id = "smelter_coal"
-Factory = "smelter"
-OutputGood = "metal"
-OutputAmount = 2
-ByProducts = Dictionary[String, int]({"slag": 1})
-Inputs = Dictionary[String, int]({"ore": 2, "coal": 1})
-CycleSeconds = 6.0
-Modes = PackedStringArray("long_combined")
-
-[sub_resource type="Resource" id="smelter_gas"]
-script = ExtResource("2")
-Id = "smelter_gas"
-Factory = "smelter"
-OutputGood = "metal"
-OutputAmount = 2
-ByProducts = Dictionary[String, int]({"slag": 1})
-Inputs = Dictionary[String, int]({"ore": 2, "gas": 1})
-CycleSeconds = 6.0
-Modes = PackedStringArray("long_combined")
-
-[sub_resource type="Resource" id="smelter_sulphur"]
-script = ExtResource("2")
-Id = "smelter_sulphur"
-Factory = "smelter"
-OutputGood = "metal"
-OutputAmount = 2
-ByProducts = Dictionary[String, int]({"slag": 1})
-Inputs = Dictionary[String, int]({"ore": 2, "sulphur": 1})
-CycleSeconds = 6.0
-Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="smelter_coal_economy"]
 script = ExtResource("2")
@@ -266,6 +210,7 @@ OutputGood = "bricks"
 OutputAmount = 3
 Inputs = Dictionary[String, int]({"clay": 2, "coal": 1})
 CycleSeconds = 6.0
+Fuel = "coal"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="brickworks_sawdust"]
@@ -286,6 +231,7 @@ OutputGood = "bricks"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"slag": 3, "coal": 1})
 CycleSeconds = 12.0
+Fuel = "coal"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="brickworks_slag_gas"]
@@ -296,6 +242,7 @@ OutputGood = "bricks"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"slag": 3, "gas": 1})
 CycleSeconds = 12.0
+Fuel = "gas"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="brickworks_slag_sulphur"]
@@ -306,6 +253,7 @@ OutputGood = "bricks"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"slag": 3, "sulphur": 1})
 CycleSeconds = 12.0
+Fuel = "sulphur"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="toolmaker"]
@@ -325,6 +273,7 @@ OutputGood = "glass"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"stone": 2, "coal": 1})
 CycleSeconds = 6.0
+Fuel = "coal"
 Modes = PackedStringArray("short_economy", "long_combined")
 
 [sub_resource type="Resource" id="glassworks_gas"]
@@ -335,6 +284,7 @@ OutputGood = "glass"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"stone": 2, "gas": 1})
 CycleSeconds = 6.0
+Fuel = "gas"
 Modes = PackedStringArray("short_economy", "long_combined")
 
 [sub_resource type="Resource" id="glassworks_sulphur"]
@@ -345,6 +295,7 @@ OutputGood = "glass"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"stone": 2, "sulphur": 1})
 CycleSeconds = 6.0
+Fuel = "sulphur"
 Modes = PackedStringArray("short_economy", "long_combined")
 
 [sub_resource type="Resource" id="instrument_maker"]
@@ -374,6 +325,7 @@ OutputAmount = 1
 ByProducts = Dictionary[String, int]({"slag": 1})
 Inputs = Dictionary[String, int]({"metal": 2, "coal": 2})
 CycleSeconds = 6.0
+Fuel = "coal"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="steelworks_gas"]
@@ -385,6 +337,7 @@ OutputAmount = 1
 ByProducts = Dictionary[String, int]({"slag": 1})
 Inputs = Dictionary[String, int]({"metal": 2, "gas": 2})
 CycleSeconds = 6.0
+Fuel = "gas"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="steelworks_sulphur"]
@@ -396,6 +349,7 @@ OutputAmount = 1
 ByProducts = Dictionary[String, int]({"slag": 1})
 Inputs = Dictionary[String, int]({"metal": 2, "sulphur": 2})
 CycleSeconds = 6.0
+Fuel = "sulphur"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="engine_works"]
@@ -463,6 +417,7 @@ OutputGood = "water"
 OutputAmount = 4
 Inputs = Dictionary[String, int]({"ice": 4, "gas": 1})
 CycleSeconds = 6.0
+Fuel = "gas"
 Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="gas_rig"]
@@ -579,6 +534,39 @@ Inputs = Dictionary[String, int]({"manure": 16})
 CycleSeconds = 30.0
 Modes = PackedStringArray("long_combined")
 
+[sub_resource type="Resource" id="munitions_sulphur"]
+script = ExtResource("2")
+Id = "munitions_sulphur"
+Factory = "munitions_factory"
+OutputGood = "ammo"
+OutputAmount = 20
+Inputs = Dictionary[String, int]({"metal": 1, "sulphur": 1})
+CycleSeconds = 6.0
+BlastRadius = 3.0
+BlastDamage = 80
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="ice_melter_power"]
+script = ExtResource("2")
+Id = "ice_melter_power"
+Factory = "ice_melter"
+OutputGood = "water"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"ice": 4})
+CycleSeconds = 6.0
+NeedsPower = true
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="charcoal_clamp"]
+script = ExtResource("2")
+Factory = "charcoal_clamp"
+OutputGood = "coal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"wood": 3})
+CycleSeconds = 60.0
+SmokesFar = true
+Modes = PackedStringArray("long_combined")
+
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("smelter_vent"), SubResource("smelter_wood"), SubResource("smelter_coal"), SubResource("smelter_gas"), SubResource("smelter_sulphur"), SubResource("smelter_coal_economy"), SubResource("smelter_gas_economy"), SubResource("smelter_sulphur_economy"), SubResource("metal_factory_coal_economy"), SubResource("metal_factory_gas_economy"), SubResource("metal_factory_sulphur_economy"), SubResource("forge_coal_economy"), SubResource("forge_gas_economy"), SubResource("forge_sulphur_economy"), SubResource("melting_pit_coal_economy"), SubResource("melting_pit_gas_economy"), SubResource("melting_pit_sulphur_economy"), SubResource("smithy_coal_economy"), SubResource("smithy_gas_economy"), SubResource("smithy_sulphur_economy"), SubResource("wax_smelter_coal_economy"), SubResource("wax_smelter_gas_economy"), SubResource("wax_smelter_sulphur_economy"), SubResource("sawmill"), SubResource("sawmill_economy"), SubResource("brickworks"), SubResource("brickworks_sawdust"), SubResource("brickworks_slag_coal"), SubResource("brickworks_slag_gas"), SubResource("brickworks_slag_sulphur"), SubResource("toolmaker"), SubResource("glassworks_coal"), SubResource("glassworks_gas"), SubResource("glassworks_sulphur"), SubResource("instrument_maker"), SubResource("parts_workshop"), SubResource("steelworks_coal"), SubResource("steelworks_gas"), SubResource("steelworks_sulphur"), SubResource("engine_works"), SubResource("engine_works_coal_economy"), SubResource("engine_works_gas_economy"), SubResource("engine_works_sulphur_economy"), SubResource("core_foundry"), SubResource("core_foundry_economy"), SubResource("ice_melter"), SubResource("gas_rig"), SubResource("stone_saw"), SubResource("generator_coal"), SubResource("generator_gas"), SubResource("generator_sulphur"), SubResource("generator_wood"), SubResource("generator_sawdust"), SubResource("generator_manure"), SubResource("generator_large_coal"), SubResource("generator_large_gas"), SubResource("generator_large_sulphur"), SubResource("generator_large_wood"), SubResource("generator_large_sawdust"), SubResource("generator_large_manure")])
+Recipes = Array[Resource]([SubResource("smelter_coal_economy"), SubResource("smelter_gas_economy"), SubResource("smelter_sulphur_economy"), SubResource("metal_factory_coal_economy"), SubResource("metal_factory_gas_economy"), SubResource("metal_factory_sulphur_economy"), SubResource("forge_coal_economy"), SubResource("forge_gas_economy"), SubResource("forge_sulphur_economy"), SubResource("melting_pit_coal_economy"), SubResource("melting_pit_gas_economy"), SubResource("melting_pit_sulphur_economy"), SubResource("smithy_coal_economy"), SubResource("smithy_gas_economy"), SubResource("smithy_sulphur_economy"), SubResource("wax_smelter_coal_economy"), SubResource("wax_smelter_gas_economy"), SubResource("wax_smelter_sulphur_economy"), SubResource("sawmill"), SubResource("sawmill_economy"), SubResource("brickworks"), SubResource("brickworks_sawdust"), SubResource("brickworks_slag_coal"), SubResource("brickworks_slag_gas"), SubResource("brickworks_slag_sulphur"), SubResource("toolmaker"), SubResource("glassworks_coal"), SubResource("glassworks_gas"), SubResource("glassworks_sulphur"), SubResource("instrument_maker"), SubResource("parts_workshop"), SubResource("steelworks_coal"), SubResource("steelworks_gas"), SubResource("steelworks_sulphur"), SubResource("engine_works"), SubResource("engine_works_coal_economy"), SubResource("engine_works_gas_economy"), SubResource("engine_works_sulphur_economy"), SubResource("core_foundry"), SubResource("core_foundry_economy"), SubResource("ice_melter"), SubResource("gas_rig"), SubResource("stone_saw"), SubResource("generator_coal"), SubResource("generator_gas"), SubResource("generator_sulphur"), SubResource("generator_wood"), SubResource("generator_sawdust"), SubResource("generator_manure"), SubResource("generator_large_coal"), SubResource("generator_large_gas"), SubResource("generator_large_sulphur"), SubResource("generator_large_wood"), SubResource("generator_large_sawdust"), SubResource("generator_large_manure"), SubResource("munitions_sulphur"), SubResource("ice_melter_power"), SubResource("charcoal_clamp")])
