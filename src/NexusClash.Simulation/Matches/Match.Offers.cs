@@ -171,6 +171,10 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Why <paramref name="side"/> can't say yes to <paramref name="card"/> as things are; none when it can.</summary>
+    internal OrderRejection CanAccept(OfferCard card, SideId side) =>
+        card.From is SideId from ? CanKeep(_offers!, Mode.Offers!, side, from, card.Terms) : OrderRejection.InvalidOrder;
+
     /// <summary>What ends <paramref name="card"/> without an answer now; null while it stays open. That the one it is for can't keep it isn't said: that one finds out by its yes.</summary>
     private OfferEnd? FateOf(OfferCard card)
     {

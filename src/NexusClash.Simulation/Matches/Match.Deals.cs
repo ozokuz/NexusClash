@@ -306,10 +306,9 @@ public sealed partial class Match
 
             bool isDriver = AreAllies(robber, deal.Driver);
             CallOff(book, deal, isDriver ? DealEnd.Robbed : DealEnd.PostRobbed, isDriver ? deal.Driver : robber);
-            book.Of(deal.Host, robber).RobbedAt = _tick;
-            if (!isDriver)
+            foreach (SideId side in robber == SideId.Neutral ? [] : isDriver ? new[] { deal.Host } : [deal.Host, deal.Driver])
             {
-                book.Of(deal.Driver, robber).RobbedAt = _tick;
+                book.Of(side, robber).RobbedAt = _tick;
             }
         }
 
