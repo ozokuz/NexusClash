@@ -45,7 +45,7 @@ internal static class TestLongEvents
     };
 
     /// <summary>The start of such a match: the first Calm has only just begun.</summary>
-    public static Match Begin(MapEventsRecord events, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, params Vector3[] grounds)
+    public static Match Begin(MapEventsRecord events, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, bool withGlades = false, params Vector3[] grounds)
     {
         DefinitionId faction = ShippedElarans.Id;
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
@@ -53,7 +53,7 @@ internal static class TestLongEvents
         UnitRecord person = all.GetUnit(new("auditor"));
         all = all.With(
             units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],
-            modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = null } : mode)]);
+            modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = withGlades ? mode.Glades : null } : mode)]);
         MatchDefinitions reachable = all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played);
         SideId[] sides = [.. MatchFormats.Sides(format)];
         Match match = new(
@@ -94,7 +94,7 @@ internal static class TestLongEvents
     /// <summary>The same with the event open.</summary>
     public static Match Open(MapEventRecord what, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, params Vector3[] grounds)
     {
-        Match match = Begin(With(what), fogOfWar, world, format, 5, grounds);
+        Match match = Begin(With(what), fogOfWar, world, format, grounds: grounds);
         Call(match);
         return match;
     }

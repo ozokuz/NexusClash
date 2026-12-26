@@ -44,6 +44,7 @@ public sealed partial class Match
         {
             storm.TicksLeft = 1;
             storm.Strikes = StrikesDue(storm);
+            FollowWeather();
             TellEverybody(ForbiddenNewsKind.StormEnded, result.Winners.FirstOrDefault(SideId.Neutral), result.Glade);
         }
     }

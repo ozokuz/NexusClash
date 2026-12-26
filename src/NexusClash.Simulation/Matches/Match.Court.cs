@@ -62,8 +62,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What <paramref name="victim"/> can sue others for at the court now, the worst first; nothing without a court.</summary>
-    internal IReadOnlyList<(SideId By, int Amount)> CasesOf(SideId victim) => _harms.Count == 0 || Court() is not GladeState court ? [] : CasesOf(victim, ContentOf(court).AllEffects.OfType<SettleCase>().Max(suit => suit.WithinSeconds));
+    /// <summary>What <paramref name="victim"/> can sue others for at the court now, the worst first; nothing while it knows of no way to a court, or it would learn what is inside a closed Glade.</summary>
+    internal IReadOnlyList<(SideId By, int Amount)> CasesOf(SideId victim) => _harms.Count == 0 || Court() is not GladeState court || !KnowsOpen(victim, court) ? [] : CasesOf(victim, ContentOf(court).AllEffects.OfType<SettleCase>().Max(suit => suit.WithinSeconds));
 
     private List<(SideId By, int Amount)> CasesOf(SideId victim, int withinSeconds) =>
         [.. _harms.Where(harm => harm.Victim == victim && harm.Tick >= _tick - TicksOf(withinSeconds) && !IsOutOfPlay(harm.By) && !AreAllies(harm.By, victim)).GroupBy(harm => harm.By)

@@ -159,7 +159,7 @@ public sealed partial class Match
     {
         int index = _burdens.FindIndex(burden => burden.Id == order.Target);
         OrderRejection rejection = index < 0 || GladeRules!.Survey == null || !KnowsOfBurden(issuer, _burdens[index]) || HostOf(_burdens[index]) == issuer ? OrderRejection.InvalidOrder
-            : !_burdens[index].IsForSale || HomeOf(issuer, _burdens[index].Position) == null ? OrderRejection.NotForSale : OrderRejection.None;
+            : !_burdens[index].IsForSale || HostOf(_burdens[index]) == SideId.Neutral || HomeOf(issuer, _burdens[index].Position) == null ? OrderRejection.NotForSale : OrderRejection.None;
         if (rejection == OrderRejection.None)
         {
             var price = Credits.Of(RelicOf(_burdens[index])!.SalePrice);

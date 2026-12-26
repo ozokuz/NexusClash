@@ -18,14 +18,13 @@ public sealed class EmptyCourtTests
     private const SideId Cyan = SideId.Cyan;
     private const SideId Orange = SideId.Orange;
 
-    /// <summary>Orange destroyed a building before anybody opened the court. It pays what that was made of, once, and only as far as it has it.</summary>
+    /// <summary>Orange destroyed a building before anybody opened the court, which nobody can tell while it is closed. It pays what that was made of, once, and only as far as it has it.</summary>
     [Fact]
     public void WhoeverDidHarmPaysItBack()
     {
         Match match = TestPerils.Closed("empty_court");
         EntityId camp = Ruin(match);
-        Assert.Contains(TestDeals.Seen(match, Cyan).Glades!.Cases, found => found.By == Orange);
-        Assert.Empty(TestDeals.Seen(match, Orange).Glades!.Cases);
+        Assert.Empty(TestDeals.Seen(match, Cyan).Glades!.Cases);
         GoodAmount cost = match.Definitions.GetBuilding(TestGlades.Camp).Cost[0];
         EntityId hq = match.Buildings.First(building => building.Side == Orange).Id;
         match.StageGoods(hq, StoreRole.Depot, [cost with { Amount = cost.Amount + 5 }]);
@@ -44,6 +43,8 @@ public sealed class EmptyCourtTests
     {
         Match match = TestPerils.Opened("empty_court");
         Ruin(match);
+        Assert.Contains(TestDeals.Seen(match, Cyan).Glades!.Cases, found => found.By == Orange);
+        Assert.Empty(TestDeals.Seen(match, Orange).Glades!.Cases);
         Assert.Equal(OrderRejection.None, TestGlades.Seen(match, Cyan).Content!.Choices[0].Blocked);
         EntityId camp = TestGlades.AddCamp(match, Orange);
         Assert.Equal(OrderRejection.None, TestGlades.Choose(match, Orange, camp, new("confess")));

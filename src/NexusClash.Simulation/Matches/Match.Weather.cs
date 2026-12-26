@@ -95,6 +95,7 @@ public sealed partial class Match
     {
         WeatherState weather = _weather ?? throw new System.InvalidOperationException("No Weather cycle in this match.");
         weather.Expect(number);
+        _longerStormTicks = 0;
         weather.Turn(phase, secondsLeft > 0f ? (int)(secondsLeft * TickRate.TicksPerSecond) : TicksOf(phase));
         weather.MudTicks = phase == WeatherPhase.Storm ? MudTicksOf(weather) : 0;
         weather.Strikes = StrikesDue(weather);
@@ -143,6 +144,11 @@ public sealed partial class Match
                 MeasureStorm();
                 weather.Turn(WeatherPhase.Storm, TicksOf(WeatherPhase.Storm));
                 weather.MudTicks = MudTicksOf(weather);
+                if (_longerStormTicks > 0)
+                {
+                    FollowWeather();
+                }
+
                 break;
             default:
                 EndCycle(weather);

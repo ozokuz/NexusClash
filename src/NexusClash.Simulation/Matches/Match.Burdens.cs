@@ -21,6 +21,9 @@ public sealed partial class Match
     /// <summary>All such things, in the order they came out.</summary>
     private readonly List<GladeBurden> _burdens = [];
 
+    /// <summary>The kinds of such things asked for so far. They never change in a match, so this is no part of the state.</summary>
+    private readonly Dictionary<DefinitionId, BurdenRecord> _burdenRecords = [];
+
     internal IReadOnlyList<GladeBurden> Burdens => _burdens;
 
     /// <summary>What <paramref name="unit"/> carries or comes for; null when it does something else.</summary>
@@ -30,7 +33,17 @@ public sealed partial class Match
         return index < 0 ? null : _burdens[index];
     }
 
-    internal BurdenRecord BurdenRecordOf(DefinitionId kind) => GladeRules!.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Burdens).First(burden => burden.Id == kind);
+    internal BurdenRecord BurdenRecordOf(DefinitionId kind)
+    {
+        // Every Unit asks in a Storm, and the catalogue is long.
+        if (!_burdenRecords.TryGetValue(kind, out BurdenRecord? record))
+        {
+            record = GladeRules!.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Burdens).First(burden => burden.Id == kind);
+            _burdenRecords.Add(kind, record);
+        }
+
+        return record;
+    }
 
     /// <summary>How much of its pace <paramref name="unit"/> has left with what it carries in both arms.</summary>
     private float BurdenPaceOf(UnitState unit) => _burdens.Count > 0 && BurdenOf(unit.Id) is { IsHeld: true } burden ? BurdenRecordOf(burden.Kind).PacePerMille / 1000f : 1f;
@@ -113,7 +126,7 @@ public sealed partial class Match
         }
 
         // Until somebody has taken it out of another Side's building it stays there and works.
-        SetBurden(IsStealing(unit, burden) ? burden with { Carrier = unit.Id } : burden with { Carrier = unit.Id, To = to.Id, IsThere = false, HatchesAt = 0 });
+        SetBurden(IsStealing(unit, burden) ? burden with { Carrier = unit.Id } : burden with { Carrier = unit.Id, To = to.Id, IsThere = false, HatchesAt = 0, LiftAt = 0 });
         return OrderRejection.None;
     }
 
@@ -244,7 +257,7 @@ public sealed partial class Match
             GladeBurden burden = _burdens[i];
             if (burden.IsThere && (!_buildingsById.TryGetValue(burden.To, out BuildingState? at) || !at.IsAlive))
             {
-                _burdens[i] = burden with { IsThere = false, To = EntityId.None, HatchesAt = 0, Carrier = EntityId.None, LiftAt = 0 };
+                _burdens[i] = burden with { IsThere = false, To = EntityId.None, HatchesAt = 0, Carrier = EntityId.None, LiftAt = 0, IsForSale = false };
             }
             else if (burden.HatchesAt > 0 && _tick >= burden.HatchesAt)
             {
