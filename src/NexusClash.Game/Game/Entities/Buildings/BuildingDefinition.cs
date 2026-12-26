@@ -137,6 +137,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>Its part in a power network, where the Match mode has those; null when it only uses power, if that.</summary>
     [Export] public BuildingPowerDefinition? Power { get; set; }
 
+    /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
+    [Export] public ChargingDefinition? Charging { get; set; }
+
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
 
@@ -208,5 +211,6 @@ public sealed partial class BuildingDefinition : Resource
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
         Power = Power?.ToRecord(),
+        Charging = Charging?.ToRecord(),
     };
 }

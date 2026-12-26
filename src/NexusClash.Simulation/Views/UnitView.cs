@@ -84,6 +84,9 @@ public sealed record UnitDetail(
     /// <summary>The HQ or Depot it hauls for; none when it doesn't.</summary>
     public EntityId HaulsFor { get; init; }
 
+    /// <summary>Its battery; null for a Unit without one.</summary>
+    public BatteryView? Battery { get; init; }
+
     /// <summary>What it has left to live on away from home; null for one that needs nothing.</summary>
     public SupplyView? Supply { get; init; }
 
@@ -186,6 +189,27 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a Cart to pull it.</summary>
     MovingToCart = 131,
+
+    /// <summary>On its way to a building to charge its battery.</summary>
+    MovingToCharge = 160,
+
+    /// <summary>Beside that building, until a pad is free or the power is back.</summary>
+    WaitingToCharge = 161,
+
+    Charging = 162,
+
+    /// <summary>Its battery is empty.</summary>
+    Flat = 163,
+
+    /// <summary>On its way to a Robot to give it charge, push it aside or carry it off.</summary>
+    MovingToRobot = 164,
+
+    PushingRobot = 165,
+
+    /// <summary>Beside a flat Robot of an enemy, until a second one comes to carry it off with.</summary>
+    WaitingToCarryRobot = 166,
+
+    CarryingRobot = 167,
 
     /// <summary>On its way to a building to fill its Pack.</summary>
     FetchingSupply = 150,

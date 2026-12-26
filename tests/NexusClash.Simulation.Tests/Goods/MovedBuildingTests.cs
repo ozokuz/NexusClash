@@ -5,8 +5,11 @@ using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Goods;
@@ -54,6 +57,25 @@ public sealed class MovedBuildingTests
 
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == 40, 180f), TestCarts.Describe(state));
         Assert.Equal(line, Assert.Single(match.Fleet!.Lines).Id);
+    }
+
+    [Fact]
+    public void ARobotFollowsTheChargingStationItStoodAt()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestBatteries.Station, new Vector3(20f, 0f, 0f));
+        TestPower.AddGenerator(match, 12f, 8f);
+        TestPower.Add(match, TestPower.Pylon, 16f, 5f);
+        EntityId robot = TestBatteries.Robot(match, 16f, 0f, perMille: 150);
+        TestMatches.RunTicks(match, 1);
+        TestOrders.For(match, MatchOrderKind.GoCharge, [robot], station);
+        Assert.True(TestMatches.RunUntil(match, () => TestBatteries.Of(match, robot).Phase == ChargePhase.Charging, 20f));
+
+        Move(match, station, new Vector3(20f, 0f, 10f));
+
+        Assert.False(TestBatteries.Of(match, robot).IsOnPad);
+        Assert.True(TestMatches.RunUntil(match, () => TestBatteries.Of(match, robot).Phase == ChargePhase.Charging, 20f), TestBatteries.Of(match, robot).Phase.ToString());
+        Assert.True(UnitMover.FlatDistance(TestBatteries.Unit(match, robot).Position, match.GetBuilding(station).Position) < 3f);
     }
 
     private static void Move(Match match, EntityId id, Vector3 to)

@@ -85,6 +85,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>A Hero that turns the next hit away.</summary>
     OnGuard = 1 << 29,
+
+    /// <summary>Its battery is empty: it stands where it stopped until somebody helps it.</summary>
+    Flat = 1 << 30,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>

@@ -225,6 +225,7 @@ public sealed partial class MatchDefinitions
             ValidateStealing(unit);
             ValidateKillsUser(unit);
             ValidateHomeGround(unit);
+            ValidateBattery(unit);
             ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 
@@ -256,6 +257,7 @@ public sealed partial class MatchDefinitions
             ValidateSmoke(building);
             ValidateField(building);
             ValidatePower(building);
+            ValidateCharging(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
@@ -378,6 +380,7 @@ public sealed partial class MatchDefinitions
             ValidateHousing(faction);
             ValidateRoads(faction, owner);
             ValidatePower(faction, owner);
+            ValidateBatteries(faction, owner);
             ValidateWreckage(faction);
             ValidateOaths(faction);
             ValidateStealing(faction);

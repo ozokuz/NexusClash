@@ -3,13 +3,14 @@ using System.Linq;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.World.Depots;
 
-/// <summary>Draws the circle of the player's own HQ or Depot that is selected.</summary>
+/// <summary>Draws the circle of the player's own HQ or Depot that is selected, or how far a selected Charging Station reaches.</summary>
 public sealed partial class SelectedDepotCircle : Node3D
 {
     [Export] private MatchController? _matchController;
@@ -58,7 +59,19 @@ public sealed partial class SelectedDepotCircle : Node3D
 
     private void Draw(MatchView view)
     {
-        EntityId depot = DepotOfSelection(view);
+        if (SelectedOwn(view) is { Detail: { Charging: not null, Haulers: null } } station && _matchController!.Definitions is MatchDefinitions definitions)
+        {
+            _drawn = EntityId.None;
+            float reach = definitions.ChargeReachOf(_matchController.Config.PlayedFactionOf(station.Side), definitions.ModeOrDefault(_matchController.Config.Mode));
+            if (!_circle.Visible || !_circle.IsRingAt(station.Position.ToGodot(), reach))
+            {
+                _circle.Show(station.Position.ToGodot(), reach, [], _matchController.Map?.Terrain);
+            }
+
+            return;
+        }
+
+        EntityId depot = SelectedOwn(view) is { Detail.Haulers: not null } selected ? selected.Id : EntityId.None;
         if (depot.IsNone || _matchController!.StoreRules is not { } rules)
         {
             _drawn = EntityId.None;
@@ -84,9 +97,9 @@ public sealed partial class SelectedDepotCircle : Node3D
         _circle.Show(at.Position.ToGodot(), rules.DepotReach, [.. forecast.ServedBy(depot).Select(each => each.Position.ToGodot())], _matchController.Map?.Terrain);
     }
 
-    private EntityId DepotOfSelection(MatchView view) =>
+    private BuildingView? SelectedOwn(MatchView view) =>
         _playerInput?.Selection is { HasBuildingSelection: true } selection && view.TryGetBuilding(selection.SelectedBuildingId, out BuildingView building)
-            && building.Side == _matchController?.ControlledSide && building.Detail?.Haulers != null
-            ? building.Id
-            : EntityId.None;
+            && building.Side == _matchController?.ControlledSide
+            ? building
+            : null;
 }

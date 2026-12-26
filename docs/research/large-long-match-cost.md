@@ -25,6 +25,23 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 | A frame at 1x | 16.4 | 7.7 | 8.0 |
 | A frame at 4x | 78.8 | 19.4 | 14.7 |
 
+## Batteries (#175)
+
+Measured on 26 December 2026 on titan at simulation version 108, five runs each, one after the other: `long_4` as it is, and with the batteries
+taken out of its mode. Its 320 Clankers all have one. Medians, in milliseconds.
+
+| `long_4` | Tick, mean |
+| --- | --- |
+| Without batteries | 1.99 |
+| With | **2.01** |
+| Every Robot turns low in the same tick | 3.27 |
+
+So a battery costs next to nothing until its Robot goes to charge. No Robot looks for a station before it is low, and then once, or every 5 s when it
+found none. The last row is a worst case that a match hardly reaches: all 320 leave their posts for the HQs at once, and what it costs is walks and ways for them.
+It was measured with two Robots looking for a way in each tick. Since then it is one, and a place to wait is looked up in the navmesh only when no
+Robot stands there. The new worst case was measured only in a busy container, where numbers are far higher than on titan: 4.7 to 6.2 ms in three
+runs, 8.2 before the change to the places to wait, and 2.6 with full batteries.
+
 ## The whole tree with real Carts (#171)
 
 Measured on 26 December 2026 on titan as above, at simulation version 114 (104 before a renumbering): haulers, roads, reasons, power and Carts together. The simulation is the

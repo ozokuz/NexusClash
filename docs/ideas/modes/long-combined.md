@@ -271,11 +271,11 @@ A Clanker building without power stands still. A living crew can always work by 
 
 ### Batteries
 
-Each Robot has a battery for about eight minutes of work, or twelve of standing around. Driving with a load costs double. At a fifth, it leaves for the nearest Charging Station by itself, unless you turn that off, exactly like Auto-rearm.
+Each Robot has a battery for about eight minutes of work, or twelve of standing around. Driving with a load costs double. At a fifth, it leaves for the nearest Charging Station by itself, unless you turn that off, exactly like Auto-rearm. One with a load brings it in first, as long as a tenth is left. The dynamo of the HQ has two pads at its wall, a little slower than a station, so a new colony is never stranded, and a Bot gets by without a station. Who waits for a pad uses nothing.
 
-- **You see:** a thin bar over a Robot only when it is under a half. The ground shows how far each Charging Station reaches when you place a building or a road.
+- **You see:** a thin bar over a Robot only when it is under a half. A sign when it won't get to a station in time, and why. The ground shows how far each Charging Station and the HQ reach when you place a building or a road.
 - **You decide:** the last trip. *Go on* gives an Order that ignores the battery. The Robot finishes the job and stops where it stands.
-- **Goes wrong:** a **flat** Robot isn't destroyed. It stands there, in the way, and everyone can see it. A friend can give it a tenth of their own battery. An enemy can carry it off with two people, and get Metal and Parts for it at home. A road with three flat Robots on it is a jam, and it is also a shop.
+- **Goes wrong:** a **flat** Robot isn't destroyed. It stands there, in the way, and everyone can see it. A friend with enough can give it a tenth of their own battery, and then it goes on with what it did. Anybody can push it off the road in ten seconds, and a Cart that wants to pass does that by itself. An enemy can carry it off with two people, and get Metal and Parts for it at home. A road with three flat Robots on it is a jam, and it is also a shop.
 
 For a Clanker army the battery is the Pack. A siege needs a row of Pylons to the front, or a Charging Station with an Accumulator that is filled at home. Both can be seen from far away. An army of Robots is never lost in one big battle. It is lost because someone found the plug.
 
@@ -401,7 +401,7 @@ Tall jars in a shed. They hum, and one is always a little louder.
 
 A roof, two pads and a cable. For a Clanker it is lunch, bed and a place to meet people.
 
-- **Does:** charges two Robots at a time, in about thirty seconds each. The roof keeps four more dry. With Maintenance Kits in its tray it repairs them as well.
+- **Does:** charges two Robots at a time, in about thirty seconds each. Those who wait stand beside it, off the road, the longest waiting first. The roof keeps four more dry. With Maintenance Kits in its tray it repairs them as well.
 - **Costs:** 10 Metal, 5 Stone and a place on the network.
 - **Choice:** the queue. If you put it at the centre, then forty Robots arrive in the same minute, and so does your whole traffic. Three small ones at the edges cost more Pylons and never have a line.
 - **Raided:** nothing happens for five minutes. Then all Robots who counted on it stop, one after the other, each a little farther away.

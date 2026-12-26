@@ -269,6 +269,10 @@ public static partial class ParityUiStaging
                 StagePlacementGhost(arena, cam, PowerStaging.PlacingSpot(arena), new DefinitionId("pylon"));
                 break;
 
+            case BatteryStaging.PlacingShot:
+                StagePlacementGhost(arena, cam, BatteryStaging.PlacingSpot(arena), new DefinitionId("charging_station"));
+                break;
+
             case MineralPlanetStaging.PlaceShot:
                 MineralPlanetStaging.HoldOverVent(arena, cam);
                 break;

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/charging_station.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ChargingStation/charging_station.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ChargingDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="charging"]
+script = ExtResource("5")
+Pads = 2
+Seconds = 30.0
+PadSpacing = 2.4
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+OwnUse = 10
+OwnCircuit = 0
+
+[resource]
+script = ExtResource("1")
+Id = "charging_station"
+DisplayName = "Charging Station"
+Description = "Robots with a low battery come here by themselves. {Charging.Pads} charge at once, in up to {Charging.Seconds} seconds each, and the others wait beside the road. It needs power for each Robot on a pad."
+Buildable = true
+Cost = Dictionary[String, int]({"metal": 10, "stone": 5})
+ConstructionSeconds = 15.0
+MaxHp = 200
+SightRange = 8.0
+FootprintCells = Vector2i(4, 3)
+BuildGroup = 6
+Power = SubResource("power")
+Charging = SubResource("charging")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

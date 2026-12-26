@@ -124,6 +124,8 @@ public sealed partial class UnitDefinition : Resource
     [Export] public string OnFootOf { get; set; } = string.Empty;
 
     [ExportGroup("")]
+    /// <summary>Its battery, in a Match mode that has them; null for one that never gets tired.</summary>
+    [Export] public BatteryDefinition? Battery { get; set; }
     [Export] public float InteractionReach { get; set; }
 
     /// <summary>The Unit's radius for avoidance, picking and reach, in metres.</summary>
@@ -202,6 +204,7 @@ public sealed partial class UnitDefinition : Resource
         Hero = Abilities.Length > 0 ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
         ShieldBlockChance = ShieldBlockChance,
         Aura = Aura?.ToRecord(),
+        Battery = Battery?.ToRecord(),
         HomeGround = HomeGroundRadius > 0f
             ? new HomeGroundRecord { Radius = HomeGroundRadius, DamageFactor = HomeDamageFactor, DamageTakenFactor = HomeDamageTakenFactor }
             : null,

@@ -78,6 +78,9 @@ public static class ReasonText
         [ReasonKind.Brownout] = told => $"The {told.At} gets {told.Amount}% of its power, like all on the {PowerText.NameOf((PowerCircuit)told.Step.OutOf)} circuit",
         [ReasonKind.WasteUnwanted] = told => $"The {told.At} takes no more waste ({told.Amount} of {told.Step.OutOf}): use the {told.Good}, or mark a Waste heap near it",
         [ReasonKind.CrewRests] = told => $"The crew of the {told.At} rests for {told.Amount} s more after a long shift",
+        [ReasonKind.RobotInTheWay] = _ => "A flat Robot lies in the way of a Cart",
+        [ReasonKind.RobotsFlat] = told => $"{told.Amount} of {told.Step.OutOf} Workers are flat: give them some charge",
+        [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 
@@ -97,6 +100,7 @@ public static class ReasonText
         [MatchOrderKind.PauseAutomaticFactory] = "Resume",
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
         [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
+        [MatchOrderKind.PushAside] = "Push it aside",
         [MatchOrderKind.StartGenerator] = "Send Workers to the wheel",
     };
 

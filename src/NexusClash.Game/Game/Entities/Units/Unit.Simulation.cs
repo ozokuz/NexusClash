@@ -87,6 +87,7 @@ public sealed partial class Unit
         ShowConditions(shown.Conditions);
         ShowSizeAndFlight(shown);
         ShowLoad(shown.Load?.Good);
+        ShowBattery(shown.Detail?.Battery);
         _workerBehavior?.ObserveSync(shown.Side, shown.Detail);
         _combatLogic?.ObserveSync(shown.Detail);
     }
