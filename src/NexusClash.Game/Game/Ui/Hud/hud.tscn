@@ -23,7 +23,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Deals/deals_panel.tscn" id="deals"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Effects/effects_list.tscn" id="effects"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Buyouts/buyout_notice.tscn" id="21"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/tier_notice.tscn" id="tier_notice"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/news_notice.tscn" id="news_notice"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Hints/first_match_hint.tscn" id="hint"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/EconomySounds.cs" id="sounds"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Reasons/StandstillSigns.cs" id="signs"]
@@ -41,7 +41,7 @@
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -74,7 +74,7 @@ _market = NodePath("ArenaHUD/MarketPanel/MarketLogic")
 _ticker = NodePath("ArenaHUD/Ticker/TickerLogic")
 _idleFinderRoot = NodePath("ArenaHUD/IdleFinder")
 _theftNotice = NodePath("ArenaHUD/TheftNotice/TheftNoticeLogic")
-_tierNotice = NodePath("ArenaHUD/TierNotice/TierNoticeLogic")
+_newsNotice = NodePath("ArenaHUD/NewsNotice/NewsNoticeLogic")
 _weather = NodePath("Weather")
 _mood = NodePath("ArenaHUD/MoodPanel")
 _squeaks = NodePath("SqueakSounds")
@@ -301,7 +301,7 @@ layout_mode = 1
 [node name="TheftNotice" parent="ArenaHUD" instance=ExtResource("18")]
 layout_mode = 1
 
-[node name="TierNotice" parent="ArenaHUD" instance=ExtResource("tier_notice")]
+[node name="NewsNotice" parent="ArenaHUD" instance=ExtResource("news_notice")]
 layout_mode = 1
 
 [node name="BuyoutNotice" parent="ArenaHUD" instance=ExtResource("21")]

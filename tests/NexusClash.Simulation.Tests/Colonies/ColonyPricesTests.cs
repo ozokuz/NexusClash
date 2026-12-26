@@ -51,7 +51,7 @@ public sealed class ColonyPricesTests
         Make(match, new DefinitionId("cookhouse"), new Vector3(-13f, 0f, -8f), TestMoods.Rations);
         Make(match, new DefinitionId("bakery"), new Vector3(-13f, 0f, 9f), TestMoods.Bread);
 
-        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match)[TestColonies.Planks] == 40 && TestColonies.In(match, granary, StoreRole.Larder)[TestMoods.Rations] > 0
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match)[TestColonies.Planks] == TestTiers.FirstLine.Planks.Amount && TestColonies.In(match, granary, StoreRole.Larder)[TestMoods.Rations] > 0
             && TestColonies.In(match, commons, StoreRole.InTray)[TestMoods.Bread] > 0, 120f), $"{TestTiers.Paid(match)}, {TestColonies.In(match, granary, StoreRole.Larder)}, {TestColonies.In(match, commons, StoreRole.InTray)}");
 
         match = TestColonies.Begin(TestFactions.Clankers, haulers: 4, tier: LongTiers.Settlement);

@@ -21,6 +21,9 @@ public sealed record NeedRecord(NeedKind Kind)
     /// <summary>How long after that a Unit counts as going without, in seconds: the time it has to get to the next.</summary>
     public int GraceSeconds { get; init; }
 
+    /// <summary>With how much of that time left a Unit takes the next one where it happens to be, in percent.</summary>
+    public int EarlyPercent { get; init; }
+
     /// <summary>From what share of its Units that go without the Side's mood is a step lower, in percent; 0 for from the first one on.</summary>
     public int MissingPercent { get; init; }
 

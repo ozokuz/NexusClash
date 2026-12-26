@@ -44,6 +44,7 @@ Choices = Dictionary[String, int]({"maintenance_kits": 1})
 FromTier = "settlement"
 Seconds = 600
 GraceSeconds = 120
+EarlyPercent = 50
 MissingPercent = 10
 AddsUp = true
 

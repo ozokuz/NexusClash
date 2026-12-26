@@ -13,6 +13,8 @@ public sealed class PostState
     private int _quietTicks;
     private bool _isHeldOpen;
     private int _keeper;
+    private int _keeperOut;
+    private long _keptUntil;
 
     /// <summary>True while its player wants the lamp lit; it shines while somebody keeps watch.</summary>
     public bool IsLampOn { get => _isLampOn; internal set => _isLampOn = value; }
@@ -31,6 +33,17 @@ public sealed class PostState
 
     /// <summary>How wide the way through its gate is, from its record; 0 for a building without one. Set again after a restore, so not walked.</summary>
     internal float PassWidth { get; set; }
+
+    /// <summary>Who went out of its crew last for a meal or for care, and the tick until which it counts as in there when it is the only one (<see cref="Match.IsManned"/>).</summary>
+    internal EntityId KeeperOut { get => new(_keeperOut); set => _keeperOut = value.Value; }
+
+    internal long KeptUntil { get => _keptUntil; set => _keptUntil = value; }
+
+    internal void WalkKeeper(IStateWalker walker)
+    {
+        walker.Walk(ref _keeperOut);
+        walker.Walk(ref _keptUntil);
+    }
 
     internal void WalkGate(IStateWalker walker)
     {

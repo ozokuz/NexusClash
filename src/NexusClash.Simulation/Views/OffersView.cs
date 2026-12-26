@@ -12,6 +12,13 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Partners">Every other Side of the match, in Seat order.</param>
 public sealed record OffersView(ValueList<OfferCardView> Open, ValueList<DealView> Deals, ValueList<LodgingView> Lodgings, ValueList<PartnerView> Partners)
 {
+    /// <summary>True while its Side has a Market Post that is open.</summary>
+    public bool HasMarketPost { get; init; }
+
+    /// <summary>Whose Carts would drive if <paramref name="side"/>, which this is the view of, made an offer on <paramref name="terms"/>; null when nobody's would. The match asks the same rule.</summary>
+    public SideId? DriverOf(SideId side, OfferTerms terms) =>
+        terms.DriverFrom(side, who => who == side ? HasMarketPost : System.Linq.Enumerable.Any(Partners, partner => partner.Side == who && partner.HasMarketPost));
+
     /// <summary>Why <paramref name="building"/> has to stand until guests are done with it; the match asks the same of its own state.</summary>
     public Orders.OrderRejection KeptForGuests(EntityId building)
     {
@@ -77,6 +84,9 @@ public sealed record DealView(
 
     /// <summary>True while Goods of the guest lie there, which keeps the Market Post standing.</summary>
     public bool HoldsGoods { get; init; }
+
+    /// <summary>True while the viewer can call it off.</summary>
+    public bool CanCallOff { get; init; }
 }
 
 /// <summary>Places in a Shelter one Side keeps for another.</summary>
@@ -86,6 +96,9 @@ public sealed record LodgingView(EntityId Id, SideId Other, bool IsHost, int Pla
 {
     /// <summary>Who is inside, for the guest: it doesn't see into the building, and may call its people out. Empty for the Host, who sees them there.</summary>
     public ValueList<LodgerView> Lodgers { get; init; } = [];
+
+    /// <summary>True while the viewer can call it off, with the Goods for it if there are any.</summary>
+    public bool CanCallOff { get; init; }
 }
 
 /// <summary>One of the viewer's people inside another Side's <paramref name="Building"/>.</summary>

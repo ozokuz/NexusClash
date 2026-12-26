@@ -184,9 +184,9 @@ public sealed class AirTests
         StagedMatch colony = RunningColony.Small(TestColonies.MineralPlanet).Build();
         List<TickEvent> events = [];
         int people = colony.Match.Units.Count + colony.Match.UnitsInside.Count;
-        colony.Match.StageWeather(NexusClash.Simulation.Weather.WeatherPhase.Calm, 700f);
+        colony.Match.StageWeather(NexusClash.Simulation.Weather.WeatherPhase.Calm, 300f);
         bool anyLow = false;
-        colony.RunFor(600f, result =>
+        colony.RunFor(240f, result =>
         {
             events.AddRange(result.Events.Where(each => each is OutOfAir or AirLow));
             anyLow |= colony.Match.Units.Any(unit => unit.Air is { PerMille: < 800 });

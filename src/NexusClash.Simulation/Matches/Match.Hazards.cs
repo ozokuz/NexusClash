@@ -105,6 +105,21 @@ public sealed partial class Match
         return harm;
     }
 
+    /// <summary>True when the Storm of now harms the people of <paramref name="side"/> who are in the open. One that doesn't says nothing about whether they had a place.</summary>
+    private bool CanStormHarm(SideId side)
+    {
+        FactionRecord faction = FactionOf(side);
+        foreach (HazardRecord hazard in StormNow.Hazards)
+        {
+            if (hazard.HarmPerMinute > 0 || (hazard.WetHarmPerMinute > 0 && faction.NeedFor(NeedKind.DryPlace) != null) || (hazard.LivingHarmPerMinute > 0 && faction.NeedFor(NeedKind.Air) != null))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall, nor one that has seized, in which nothing runs that rain could stop.</summary>
     private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true } && !unit.HasSeized;
 
