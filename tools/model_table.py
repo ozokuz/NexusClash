@@ -2,8 +2,8 @@
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
-Planet, production.blend the production buildings all Factions share and logistics.blend what Long
-Combined hauls and powers with, which are nobody's. A model
+Planet, production.blend the production buildings all Factions share, logistics.blend what Long
+Combined hauls and powers with and colony.blend what its people live by, which are nobody's. A model
 from another .blend names that file. Add a line per model to MODELS; its target is relative to
 src/NexusClash.Game/Game, without the ending.
 """
@@ -400,6 +400,46 @@ MODELS: tuple[Model, ...] = (
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
         for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
     ),
+    # colony.blend: what the people of Long Combined live by.
+    building("colony_granary", "Entities/Buildings/Granary/granary", 4),
+    prop("colony_granary_stock", "Entities/Buildings/Granary/granary_stock"),
+    building("colony_house_upper_floor", "Entities/Buildings/House/house_upper_floor", 3),
+    prop("colony_house_stove", "Entities/Buildings/House/house_stove", widest=3.05),
+    building("colony_shelter", "Entities/Buildings/Shelter/shelter", 4),
+    building("colony_shelter_bigger", "Entities/Buildings/Shelter/shelter_bigger", 4),
+    building("colony_shelter_rock", "Entities/Buildings/Shelter/shelter_rock", 4),
+    building("colony_shelter_rock_bigger", "Entities/Buildings/Shelter/shelter_rock_bigger", 4),
+    prop("colony_shelter_door", "Entities/Buildings/Shelter/shelter_door", widest=2.2),
+    prop("colony_bell", "Entities/Buildings/StormBell/bell", widest=0.5),
+    building("colony_storm_bell", "Entities/Buildings/StormBell/storm_bell", 1),
+    building("colony_weather_vane", "Entities/Buildings/WeatherVane/weather_vane", 2),
+    building("colony_weather_arrow", "Entities/Buildings/WeatherVane/weather_arrow", 2),
+    prop("colony_weather_cups", "Entities/Buildings/WeatherVane/weather_cups", widest=1.1),
+    *(
+        prop(f"colony_signal_{phase}", f"Entities/Buildings/WeatherVane/signal_{phase}", widest=0.5)
+        for phase in ("calm", "omen", "storm")
+    ),
+    building("colony_lightning_rod", "Entities/Buildings/LightningRod/lightning_rod", 1),
+    *(
+        prop(f"colony_tree_{step}", f"Entities/Deposits/Growth/tree_{step}", widest=1.05)
+        for step in ("stump", "sapling", "sapling_planted", "young", "half_grown")
+    ),
+    building("colony_commons", "Entities/Buildings/Commons/commons", 5),
+    prop("colony_commons_cover", "Entities/Buildings/Commons/commons_cover", widest=3.8),
+    *(
+        prop(f"colony_comfort_{kind}", f"Entities/Buildings/Commons/comfort_{kind}", widest=1.4)
+        for kind in ("loaves", "cloth", "bottles", "jars", "jewels", "crates", "blank")
+    ),
+    building("colony_infirmary", "Entities/Buildings/Infirmary/infirmary", 4),
+    building("colony_service_bay", "Entities/Buildings/Infirmary/service_bay", 4),
+    building("colony_watchtower", "Entities/Buildings/Watchtower/watchtower", 2),
+    building("colony_road_gate", "Entities/Buildings/RoadGate/road_gate", 3),
+    prop("colony_gate_beam", "Entities/Buildings/RoadGate/gate_beam", widest=2.7),
+    prop("colony_gate_beam_broken", "Entities/Buildings/RoadGate/gate_beam_broken", widest=1.2),
+    building("colony_market_post", "Entities/Buildings/MarketPost/market_post", 4),
+    building("colony_guest_flag", "Entities/Buildings/MarketPost/guest_flag", 2),
+    building("colony_air_post", "Entities/Buildings/AirPost/air_post", 2),
+    prop("colony_air_post_ice", "Entities/Buildings/AirPost/air_post_ice", widest=1.3),
 )
 
 

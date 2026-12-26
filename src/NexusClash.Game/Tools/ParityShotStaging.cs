@@ -72,6 +72,11 @@ public static class ParityShotStaging
         LogisticsStaging.MineralShot,
         LogisticsStaging.CloseShot,
         LogisticsStaging.UpgradesShot,
+        ColonyStaging.ForestShot,
+        ColonyStaging.BacksShot,
+        ColonyStaging.MineralShot,
+        ColonyStaging.StatesShot,
+        ColonyStaging.CloseShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -277,7 +282,7 @@ public static class ParityShotStaging
             return ParityUiStaging.Stage(parent, shotId);
         }
 
-        if (shotId == LogisticsStaging.MineralShot)
+        if (shotId is LogisticsStaging.MineralShot or ColonyStaging.MineralShot)
         {
             MineralPlanetStaging.ChooseEnvironment();
         }
@@ -350,6 +355,9 @@ public static class ParityShotStaging
             LogisticsStaging.ForestShot or LogisticsStaging.MineralShot => cam.CurrentZoomDistance,
             LogisticsStaging.CloseShot => 13f,
             LogisticsStaging.UpgradesShot => 40f,
+            ColonyStaging.ForestShot or ColonyStaging.BacksShot or ColonyStaging.MineralShot => cam.CurrentZoomDistance,
+            ColonyStaging.StatesShot => 28f,
+            ColonyStaging.CloseShot => 13f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -445,6 +453,19 @@ public static class ParityShotStaging
                 break;
             case LogisticsStaging.UpgradesShot:
                 LogisticsStaging.StageUpgrades(arena, container, spot);
+                break;
+            case ColonyStaging.ForestShot:
+            case ColonyStaging.BacksShot:
+                ColonyStaging.StageTown(arena, container, spot, shotId == ColonyStaging.BacksShot);
+                break;
+            case ColonyStaging.MineralShot:
+                ColonyStaging.StageMineral(arena, container, spot);
+                break;
+            case ColonyStaging.StatesShot:
+                ColonyStaging.StageStates(arena, container, spot);
+                break;
+            case ColonyStaging.CloseShot:
+                ColonyStaging.StageClose(arena, container, spot);
                 break;
         }
 

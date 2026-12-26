@@ -209,25 +209,25 @@ internal static class LogisticsStaging
         Paint(node, _loadGoods[load]);
     }
 
-    private static void Paint(Node model, string good) => Part<MeshInstance3D>(model, "Goods").MaterialOverride = new StandardMaterial3D
+    internal static void Paint(Node model, string good) => Part<MeshInstance3D>(model, "Goods").MaterialOverride = new StandardMaterial3D
     {
         AlbedoColor = GoodCatalog.GetDefinition(new DefinitionId(good))!.BarColor,
         Roughness = 0.85f,
     };
 
-    private static void SetLamp(Node3D model, bool lit)
+    internal static void SetLamp(Node3D model, bool lit)
     {
         MeshInstance3D lamp = Part<MeshInstance3D>(model, "Lamp");
         lamp.MaterialOverride = lit ? null : new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.11f, 0.13f) };
     }
 
-    private static Node3D Add(Node3D parent, string scene, Vector3 at, float yaw, SideId side)
+    internal static Node3D Add(Node3D parent, string scene, Vector3 at, float yaw, SideId side)
     {
         Node3D node = GD.Load<PackedScene>(scene).Instantiate<Node3D>();
         parent.AddChild(node);
         node.Position = at;
         node.RotationDegrees = new Vector3(0f, yaw, 0f);
-        if (node.FindChild("SideColor", owned: false) is MeshInstance3D mesh)
+        foreach (MeshInstance3D mesh in node.FindChildren("SideColor", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>())
         {
             mesh.MaterialOverride = SidePaletteResource.Default.Of(side).BuildingMaterial;
         }
@@ -236,7 +236,7 @@ internal static class LogisticsStaging
     }
 
     /// <summary>The node of that name anywhere in an exported model or its scene.</summary>
-    private static T Part<T>(Node model, string name) where T : Node => (T)model.FindChild(name, owned: false);
+    internal static T Part<T>(Node model, string name) where T : Node => (T)model.FindChild(name, owned: false);
 
     private static Vector3 WirePoint(Node3D building) => Part<Node3D>(building, "WirePoint").GlobalPosition;
 
