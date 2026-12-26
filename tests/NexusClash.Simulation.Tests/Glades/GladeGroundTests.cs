@@ -58,10 +58,16 @@ public sealed class GladeGroundTests
         (int Glades, string Line)[] found = [.. ParallelWork.Run(cases, c =>
         {
             long start = Stopwatch.GetTimestamp();
-            MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, mode.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format });
+            MapGenerationResult made = MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode));
             double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             string name = $"{worldId}, {format}, {c.Preset}, seed {c.Seed}";
-            GeneratedMap map = made.Map ?? throw new InvalidOperationException($"{name}: {made.FailureReason}");
+            if (made.Map is not GeneratedMap map)
+            {
+                // A seed that makes no Map makes none without Glades either.
+                Assert.Null(MapGenerator.Generate(c.Map, c.Seed, RulesOf(mode with { Glades = null })).Map);
+                return (0, $"{c.Preset}, seed {c.Seed}: {made.FailureReason}");
+            }
+
             Match match = new(
                 new MatchStartSettings(format, map.Seed) { Mode = mode.Id, Environment = world.Id, Map = map, FogOfWar = false, EventSeed = c.Seed },
                 _shipped.ReachableBy([], played.RawResources.Select(raw => raw.Good), mode.Id),
@@ -91,6 +97,7 @@ public sealed class GladeGroundTests
 
             return (match.Glades.Count, $"{c.Preset}, seed {c.Seed}: {match.Glades.Count} Glades, grounds {match.GroundsForEvents.GroupBy(ground => ground.Set).Count()}, attempt {map.Attempt}, {least:P0}, {milliseconds:F0} ms");
         })];
+        MapGenerationRules RulesOf(MatchModeRecord which) => which.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format };
         Assert.True(found.Any(each => each.Glades > 0), $"{modeId}, {worldId}, {format}: no Map has a Glade.");
         TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}, {format}: {found.Average(each => each.Glades):F1} Glades a Map\n{string.Join("\n", found.Select(each => each.Line))}");
     }

@@ -1,0 +1,185 @@
+using System;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+using NexusClash.World;
+
+namespace NexusClash.Tools;
+
+/// <summary>
+/// Stages Glades for the parity screenshot set (see <see cref="ParityShotStaging"/>): one that Workers cut open while they know its sign, two Camps that race inside, an offer to share a Choice, the guest it left at an HQ, and in Short
+/// Economy one that is called and one whose Survey party has its turn.
+/// </summary>
+internal static class GladeStaging
+{
+    public const string ShotPrefix = "hud_glade";
+    public const string ClosedShot = "hud_glade_closed";
+    public const string RockfallShot = "hud_glade_rockfall";
+    public const string RaceShot = "hud_glade_race";
+    public const string OfferShot = "hud_glade_offer";
+    public const string GuestShot = "hud_glade_guest";
+    public const string CallShot = "hud_glade_survey_call";
+    public const string TurnShot = "hud_glade_survey_turn";
+
+    private static readonly DefinitionId _camp = new("camp");
+    private static readonly DefinitionId _gift = new("gift");
+    private static readonly DefinitionId _moveIn = new("move_in");
+    private static readonly DefinitionId _strip = new("strip");
+
+    public static readonly string[] Shots = [ClosedShot, RockfallShot, RaceShot, OfferShot, GuestShot, CallShot, TurnShot];
+
+    public static void ChooseMatch(string shotId)
+    {
+        SceneRoutes.EventSeed = 5;
+        if (shotId is CallShot or TurnShot)
+        {
+            SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
+            return;
+        }
+
+        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: shotId == RockfallShot), LongCombinedStaging.WithoutDeposits);
+    }
+
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
+    {
+        MatchController match = arena.MatchController;
+        if (shotId is CallShot or TurnShot)
+        {
+            GladeView called = StageCall(match, isTurn: shotId == TurnShot);
+            return called.Position.ToGodot();
+        }
+
+        GladeView glade = NearestTo(match, SideId.Cyan);
+        EntityId[] workers = SpawnAtEdge(match, SideId.Cyan, glade, 4);
+        if (shotId is ClosedShot or RockfallShot)
+        {
+            match.Submit(MatchOrder.ListenAtGlade(SideId.Cyan, [workers[0]], glade.Id));
+            RunUntil(match, () => Find(match, glade).Sign != null, 60);
+            match.Submit(MatchOrder.OpenGlade(SideId.Cyan, workers, glade.Id, EdgeOf(match, SideId.Cyan, glade).ToNumerics()));
+            RunUntil(match, () => Find(match, glade).Gone.Count > 0, 90);
+            arena.PlayerInput.Selection.ReplaceWithUnits([.. match.GetUnits(SideId.Cyan).Where(unit => workers.Contains(unit.Id))]);
+            arena.PlayerInput.PickGlade(glade.Id);
+            return glade.Position.ToGodot();
+        }
+
+        OpenUp(match, SideId.Cyan, glade, workers);
+        EntityId ours = StageCamp(match, SideId.Cyan, glade, workers);
+        if (shotId == GuestShot)
+        {
+            Choose(match, SideId.Cyan, ours, _moveIn);
+            RunUntil(match, () => match.LastView!.Glades!.Guests.Count > 0, 60);
+            return match.GetHq(SideId.Cyan)!.GlobalPosition;
+        }
+
+        EntityId[] others = SpawnAtEdge(match, SideId.Orange, glade, 4);
+        EntityId theirs = StageCamp(match, SideId.Orange, glade, others);
+        arena.PlayerInput.PickGlade(glade.Id);
+        if (shotId == OfferShot)
+        {
+            match.Submit(MatchOrder.MakeOffer(SideId.Orange, new OfferTerms(SideId.Cyan, [OfferItem.Share(_gift, glade.Id)], [])));
+            match.RunTicks(TickRate.TicksPerSecond);
+            return glade.Position.ToGodot();
+        }
+
+        Choose(match, SideId.Cyan, ours, _strip);
+        match.RunTicks(15 * TickRate.TicksPerSecond);
+        Choose(match, SideId.Orange, theirs, _gift);
+        match.RunTicks(4 * TickRate.TicksPerSecond);
+        return glade.Position.ToGodot();
+    }
+
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        nav.Hud!.EventCard.Refresh();
+        nav.Hud.GladeCard.Refresh();
+    }
+
+    /// <summary>The Glade closest to the HQ of <paramref name="side"/>.</summary>
+    public static GladeView NearestTo(MatchController match, SideId side)
+    {
+        Vector3 hq = match.GetHq(side)!.GlobalPosition;
+        return match.LastView!.Glades!.All.MinBy(glade => glade.Position.ToGodot().DistanceSquaredTo(hq))!;
+    }
+
+    public static GladeView Find(MatchController match, GladeView glade) => match.LastView!.Glades!.Find(glade.Id)!;
+
+    /// <summary>So many Workers of <paramref name="side"/> at the edge that looks to its HQ.</summary>
+    public static EntityId[] SpawnAtEdge(MatchController match, SideId side, GladeView glade, int count)
+    {
+        Vector3 edge = EdgeOf(match, side, glade);
+        return [.. Enumerable.Range(0, count).Select(n => MatchStaging.SpawnUnit(match, side, UnitIds.Worker, edge + new Vector3((n % 2) - 0.5f, 0f, (n / 2) - 0.5f)))];
+    }
+
+    /// <summary>Has <paramref name="workers"/> cut a wide lane, and waits until it is through.</summary>
+    public static void OpenUp(MatchController match, SideId side, GladeView glade, EntityId[] workers)
+    {
+        match.Submit(side, MatchOrder.OpenGlade(side, workers, glade.Id, EdgeOf(match, side, glade).ToNumerics(), width: 3));
+        RunUntil(match, () => Find(match, glade) is { IsOpen: true, Lanes.Count: 0 }, 240);
+    }
+
+    /// <summary>A finished Camp of <paramref name="side"/> with all that any Choice costs in it, and <paramref name="crew"/> inside.</summary>
+    public static EntityId StageCamp(MatchController match, SideId side, GladeView glade, EntityId[] crew)
+    {
+        EntityId camp = MatchStaging.AddFinished(match, side, _camp, glade.Position.ToGodot() + new Vector3(0f, 0f, side == SideId.Cyan ? 2.6f : -2.6f));
+        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Crew, side, crew, camp));
+        RunUntil(match, () => match.Simulation!.Units.All(unit => !crew.Contains(unit.Id)), 40);
+        return camp;
+    }
+
+    public static void Choose(MatchController match, SideId side, EntityId camp, DefinitionId choice)
+    {
+        match.Submit(side, MatchOrder.ChooseInGlade(side, camp, choice));
+        match.RunTicks(1);
+        GladeContentView content = match.LastView!.Glades!.All.First(glade => glade.Camps.Any(each => each.Building == camp)).Content!;
+        if (content.Choices.First(each => each.Id == choice).Price is { Count: > 0 } price)
+        {
+            MatchStaging.AddGoods(match, camp, StoreRole.InTray, [.. price]);
+        }
+    }
+
+    /// <summary>Waits for the first call of Short Economy, and sends a party of each Side; with <paramref name="isTurn"/> until that of Cyan can choose.</summary>
+    public static GladeView StageCall(MatchController match, bool isTurn)
+    {
+        RunUntil(match, () => match.LastView!.Glades!.All.Any(each => each.Call != null), 300);
+        GladeView glade = match.LastView!.Glades!.All.First(each => each.Call != null);
+        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+        {
+            MatchStaging.SetGoods(match, side, [new GoodAmount(new DefinitionId("planks"), 60), new GoodAmount(new DefinitionId("tools"), 20)]);
+            EntityId worker = MatchStaging.SpawnUnit(match, side, UnitIds.Worker, match.GetHq(side)!.GlobalPosition + new Vector3(3f, 0f, 3f));
+            if (side == SideId.Orange || isTurn)
+            {
+                match.Submit(side, MatchOrder.SendSurvey(side, worker, glade.Id, new DefinitionId("planks"), side == SideId.Cyan ? 20 : 10));
+            }
+        }
+
+        match.RunTicks(5 * TickRate.TicksPerSecond);
+        if (isTurn)
+        {
+            RunUntil(match, () => Find(match, glade).Call is not { } call || call.Parties.Any(party => party.Side == SideId.Cyan && party.TurnSeconds != null), 200);
+        }
+
+        return Find(match, glade);
+    }
+
+    private static Vector3 EdgeOf(MatchController match, SideId side, GladeView glade)
+    {
+        Vector3 middle = glade.Position.ToGodot();
+        return middle + ((match.GetHq(side)!.GlobalPosition - middle) with { Y = 0f }).Normalized() * ((glade.Size.X * 0.5f) + 2f);
+    }
+
+    private static void RunUntil(MatchController match, Func<bool> isThere, int seconds)
+    {
+        for (int second = 0; second < seconds && !isThere(); second++)
+        {
+            match.RunTicks(TickRate.TicksPerSecond);
+        }
+    }
+}

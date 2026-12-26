@@ -24,7 +24,7 @@ public sealed partial class MatchDefinitions
 
         if (glades.Camp is GladeCampRecord camp)
         {
-            RequireSane(camp is { MostAtWork: >= 1, StandsSeconds: >= 0 } && GetBuilding(camp.Building) is { Crew: not null, IsHq: false } && mode.Stores != null, owner);
+            RequireSane(camp is { MostAtWork: >= 1, StandsSeconds: >= 0 } && GetBuilding(camp.Building) is { Crew: not null, IsCamp: true } && mode.Stores != null, owner);
         }
 
         if (glades.Survey is GladeSurveyRecord survey)

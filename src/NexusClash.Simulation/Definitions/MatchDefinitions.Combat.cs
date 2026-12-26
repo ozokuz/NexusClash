@@ -157,7 +157,7 @@ public sealed partial class MatchDefinitions
         Retrains = [.. building.Retrains.Where(change => !fighters.Contains(change.From) && !fighters.Contains(change.To))],
 
         // A crew that only served a weapon has nothing left to do.
-        Crew = building.IsAutomaticFactory || building.ForecastSeconds > 0 || Modes.Any(each => each.Glades?.Camp?.Building == building.Id) ? building.Crew : null,
+        Crew = building.IsAutomaticFactory || building.ForecastSeconds > 0 || building.IsCamp ? building.Crew : null,
         Arrivals = building.Arrivals is ArrivalRecord arrivals && fighters.Contains(arrivals.Unit) ? null : building.Arrivals,
     };
 

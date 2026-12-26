@@ -17,6 +17,7 @@ Id = "camp"
 DisplayName = "Camp"
 Description = "Stands only in an open Glade. Its crew answers what is there: pick a Choice, bring what it costs, and the bar fills. The first full bar wins. Up to 4 work faster, {Places} fit in."
 Buildable = true
+IsCamp = true
 Cost = Dictionary[String, int]({"planks": 5})
 ConstructionSeconds = 5.0
 MaxHp = 80

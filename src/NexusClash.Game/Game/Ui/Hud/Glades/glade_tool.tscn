@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
 
 [node name="GladeTool" instance=ExtResource("1")]
-custom_minimum_size = Vector2(96, 22)
+custom_minimum_size = Vector2(118, 22)
 focus_mode = 0
 theme_type_variation = &"HudSmallButton"
 

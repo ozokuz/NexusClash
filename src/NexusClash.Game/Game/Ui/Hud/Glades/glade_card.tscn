@@ -106,7 +106,7 @@ theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 
 [node name="Width" parent="Margin/Content/Tools" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(100, 22)
+custom_minimum_size = Vector2(104, 22)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -132,7 +132,7 @@ theme_type_variation = &"ButtonLabelSmall"
 text = "Listen"
 
 [node name="Name" parent="Margin/Content/Tools" instance=ExtResource("btn")]
-custom_minimum_size = Vector2(138, 22)
+custom_minimum_size = Vector2(152, 22)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0

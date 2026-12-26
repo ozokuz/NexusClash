@@ -20,9 +20,16 @@ public sealed partial class Match
             return true;
         }
 
-        float reach = (glade.Screen.Cells * 0.5f * BuildGrid.CellSize) - (0.5f * BuildGrid.CellSize);
-        return HasSeen(side, glade.Position + new Vector3(reach, 0f, 0f)) || HasSeen(side, glade.Position + new Vector3(-reach, 0f, 0f))
-            || HasSeen(side, glade.Position + new Vector3(0f, 0f, reach)) || HasSeen(side, glade.Position + new Vector3(0f, 0f, -reach));
+        float reach = (glade.Screen.Cells - 1) * 0.5f * BuildGrid.CellSize;
+        for (int i = 0; i < 8; i++)
+        {
+            if (HasSeen(side, glade.Position + (new Vector3((float)SimMath.Cos(i * SimMath.Pi / 4.0), 0f, (float)SimMath.Sin(i * SimMath.Pi / 4.0)) * reach)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>True when <paramref name="side"/> knows of a way into <paramref name="glade"/>: its Team opened it or sees the lane, or it was called.</summary>

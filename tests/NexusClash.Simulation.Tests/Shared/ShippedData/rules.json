@@ -1063,7 +1063,8 @@
           { "Unit": "bee_worker", "Speed": 0.5 },
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
-      }
+      },
+      "IsCamp": true
     },
     {
       "Id": "trapper_house",
@@ -2457,7 +2458,7 @@
               "LeastSets": 1,
               "Cells": 10,
               "ClearCells": 2,
-              "UnfairPerMille": 200,
+              "UnfairPerMille": 150,
               "LeastWayPerMille": 250,
               "MostWayPerMille": 700,
               "LeastSpacing": 14,
@@ -3134,7 +3135,7 @@
               "LeastSets": 1,
               "Cells": 14,
               "ClearCells": 2,
-              "UnfairPerMille": 200,
+              "UnfairPerMille": 150,
               "LeastWayPerMille": 200,
               "MostWayPerMille": 600,
               "LeastSpacing": 20,
