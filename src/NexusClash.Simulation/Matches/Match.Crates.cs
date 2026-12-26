@@ -132,6 +132,7 @@ public sealed partial class Match
         stores.PickUpCrate(hauler.Id, amount);
         hands.CargoType = haul.Good;
         hands.CargoAmount = amount;
+        NoteLoadTaken(hauler);
         hands.Phase = GatheringPhase.BringingGoods;
         hauler.RepathCooldown = 0f;
     }

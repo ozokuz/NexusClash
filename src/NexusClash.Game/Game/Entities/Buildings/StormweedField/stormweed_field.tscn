@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormweedField/stormweed_field.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_sown.glb" id="sown"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_growing.glb" id="growing"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_ripe.glb" id="ripe"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_rotten.glb" id="rotten"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/StormweedField/CropVisuals.cs" id="visuals"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(3, 0.8, 3)
+
+[node name="StormweedField" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(3, 3)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Sown" type="Node3D" parent="OperationalVisuals"]
+visible = false
+
+[node name="Plant1" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, -0.93)
+
+[node name="Plant2" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.93, 0, 0)
+
+[node name="Plant3" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, 0.93)
+
+[node name="Plant4" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.93)
+
+[node name="Plant5" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Plant6" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.93)
+
+[node name="Plant7" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, -0.93)
+
+[node name="Plant8" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.93, 0, 0)
+
+[node name="Plant9" parent="OperationalVisuals/Sown" instance=ExtResource("sown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, 0.93)
+
+[node name="Growing" type="Node3D" parent="OperationalVisuals"]
+visible = false
+
+[node name="Plant1" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, -0.93)
+
+[node name="Plant2" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.93, 0, 0)
+
+[node name="Plant3" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, 0.93)
+
+[node name="Plant4" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.93)
+
+[node name="Plant5" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Plant6" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.93)
+
+[node name="Plant7" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, -0.93)
+
+[node name="Plant8" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.93, 0, 0)
+
+[node name="Plant9" parent="OperationalVisuals/Growing" instance=ExtResource("growing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, 0.93)
+
+[node name="Ripe" type="Node3D" parent="OperationalVisuals"]
+
+[node name="Plant1" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, -0.93)
+
+[node name="Plant2" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.93, 0, 0)
+
+[node name="Plant3" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, 0.93)
+
+[node name="Plant4" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.93)
+
+[node name="Plant5" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Plant6" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.93)
+
+[node name="Plant7" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, -0.93)
+
+[node name="Plant8" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.93, 0, 0)
+
+[node name="Plant9" parent="OperationalVisuals/Ripe" instance=ExtResource("ripe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, 0.93)
+
+[node name="Rotten" type="Node3D" parent="OperationalVisuals"]
+visible = false
+
+[node name="Plant1" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, -0.93)
+
+[node name="Plant2" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.93, 0, 0)
+
+[node name="Plant3" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 0, 0.93)
+
+[node name="Plant4" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.93)
+
+[node name="Plant5" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Plant6" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.93)
+
+[node name="Plant7" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, -0.93)
+
+[node name="Plant8" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.93, 0, 0)
+
+[node name="Plant9" parent="OperationalVisuals/Rotten" instance=ExtResource("rotten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 0, 0.93)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.8)
+
+[node name="CropVisuals" type="Node" parent="." node_paths=PackedStringArray("_stages")]
+script = ExtResource("visuals")
+_stages = [NodePath("../OperationalVisuals/Sown"), NodePath("../OperationalVisuals/Growing"), NodePath("../OperationalVisuals/Ripe"), NodePath("../OperationalVisuals/Rotten")]
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -1.7)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, 1.7, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 3.5, -1.7, 0.06, 0)

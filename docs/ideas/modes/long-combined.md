@@ -21,6 +21,8 @@ You don't get more of the same worry. You get a new worry, and the old one stays
 
 The Units column counts Workers and fighters together, and its upper number is the Unit cap of that Tier. Every fighter is a person who isn't hauling. A Faction with few, large Units has its own numbers.
 
+The table shows what we aim at. A plan in code that only gives Orders (`GrowingColonyTests`) plays slower than that. It becomes a Settlement after 16 to 26 minutes, and as Elarans on the Mineral Planet after 25 to 48, or in one run of four not at all. It becomes a Town after 62 to 92 minutes in 10 of 16 runs, and a Capital in 1 of 16, after 152. It waits for Bricks and Glass, for Comforts through a whole cycle, for Depots and for Generators. Whether the game or these times should change is still open.
+
 Inside one Weather cycle the rhythm is always the same: plan and fight in Calm, run in the Omen, mend and think in the Storm. A two-hour match has about twelve of these, so there are twelve chances to be ready and twelve to be caught.
 
 ### An example match
@@ -146,10 +148,10 @@ The hall has walls, a bell and an opinion about noise. The old tent is now the s
 
 There is a clock, so people can now be late. A Town no longer fits into your head. You look at the flow view more often than at the houses.
 
-- **Bill:** 60 Bricks, 30 Glass, 20 Tools.
-- **Needs:** one comfort delivered for a whole Weather cycle, and half of all Houses upgraded.
+- **Bill:** 40 Bricks, 20 Glass, 15 Tools.
+- **Needs:** one comfort delivered for a whole Weather cycle (three quarters of it is enough), and half of all Houses upgraded.
 - **Opens:** Rail-bed, large Generators, High Pylons, the *Bigger* and *Cleaner* upgrades of [Production chains](production-chains.md), Parts, Steel, Engines, Instruments and Clothes.
-- **The choice:** the Glass must travel, and one in five breaks on a Dirt road. So you pay in Stone for a Paved road first, or pay for 36 Glass and use 30.
+- **The choice:** the Glass must travel, and one in five breaks on a Dirt road. So you pay in Stone for a Paved road first, or pay for 24 Glass and use 20.
 - **Rivals see:** the bell, and from now on your clock tower through the Fog of war, on High ground or not. A Town can't hide.
 - **As built:** the Minimap shows the HQ of a Town or a Capital to everybody from the moment it is one, wherever it stands. In the world its tower looks out of the Fog too, as a dark shape. It says nothing else: not what is around it, nor what the building is doing.
 
@@ -159,10 +161,10 @@ There is a clock, so people can now be late. A Town no longer fits into your hea
 
 It has columns. Nobody asked for columns, and everyone is proud of them. From here on you aren't growing, you are finishing.
 
-- **Bill:** 20 Steel, 4 Engines, and 20 Clothes **or** 10 Instruments.
+- **Bill:** 15 Steel, 3 Engines, and 12 Clothes **or** 6 Instruments.
 - **Needs:** two comforts for a whole Weather cycle, and no Grumbling when the last Storm ended.
 - **Opens:** Nexus Cores, the Nexus itself, Tier IV research, Discovery and Prosperity.
-- **The choice:** those four Engines could be a large Generator now, and Instruments are what research and Cores want next. Whatever you pay with is what you will be short of when you get there.
+- **The choice:** those three Engines could be a large Generator now, and Instruments are what research and Cores want next. Whatever you pay with is what you will be short of when you get there.
 - **Rivals see:** a bell for you, and a new line on everybody's screen: which Victory conditions you have progress in. The polite part of the match is over.
 
 ## Hauling and roads
@@ -251,7 +253,7 @@ A Generator burns what you bring it. Its fuels are in the table in [Production c
 
 - **You see:** smoke. A Generator that is running can be seen as a thin column through the Fog of war, on ground a rival has explored. They don't see what stands there. They see that someone is warm, and only roughly where.
 - **You decide:** *One big plant:* one Coal line, one crew, one very good target; *Many small ones:* each near its users, and each with its own Cart to wait for. You can also shut one down by hand to save fuel or to look poor.
-- **Goes wrong:** the fuel comes on a road that is lit, guarded and paved with the power of this same Generator. When it goes out, it needs a **cold start**: two Workers turn the wheel for 30 seconds. If all of your Workers are Robots with flat batteries, that is a longer story.
+- **Goes wrong:** the fuel comes on a road that is lit, guarded and paved with the power of this same Generator. When it goes out, it needs a **cold start**: two Workers turn the wheel for 30 seconds. Whoever hauled or pulled a Cart before goes back to that afterwards. If all of your Workers are Robots with flat batteries, that is a longer story.
 - **As built:** the cold start is an Order, never automatic. A Generator that lives from by-products such as Sawdust goes out each time they run short, and stays out until you send two Workers. Give it a fuel that keeps coming, or a Hoard tray.
 
 ### Pylons and islands
@@ -323,7 +325,7 @@ People arrive for free while there is Housing, as in Short Combat. A plain House
 Comforts are Bread, Clothes, Brandy, Fizz, Jewels, and Goods of other Factions such as Honey. They are carried to a [Commons](#commons), and people near it use them up.
 
 - **You see:** the shelf in the Commons, one row for each kind. An empty row is worse than no row.
-- **You decide:** when to begin. If your people have had a comfort for two whole Weather cycles, it becomes a **habit**. Until then you can stop it, and nobody will mind. After that, they expect it for the rest of the match, and each missing habit costs one step of morale.
+- **You decide:** when to begin. If your people have had a comfort for two whole Weather cycles, it becomes a **habit**. Until then you can stop it, and nobody will mind. After that, they expect it, for the rest of the match unless some leave for want of it, and each missing habit costs one step of morale.
 - **As built:** one Bread or Fizz does for two people for a cycle, one Clothes, Brandy or Honey for four and one Jewels for eight. The more people live near, the faster the shelf goes. Homes within 15 metres of a Commons use it, and a comfort counts for your Side while it reaches half of all your people.
 - **As built:** Brandy, Fizz, Jewels and Honey are luxuries. If people have had only one of them for a cycle, it counts half from then on, so change it now and then. Fizz left over after a Storm has gone flat. Fizz needs Gas, so nobody makes it in the Forest World.
 - **As built:** a row that ran out costs a step like a missing habit, even if it was no habit yet. Take the row off the shelf and nobody minds, as long as it is none.
@@ -344,10 +346,10 @@ One word for the whole Side, not a percentage: **Proud**, **Steady**, **Grumblin
 - **You see:** how people stand. Proud people talk on corners. Grumbling ones look at the HQ while they walk past it.
 - **You decide:** in a Walkout, whether to pay. Their wish is small and exact: *20 Bread, here, before the Omen.* If you deliver, they go back, and you are Grumbling. If you wait, they pack. Each leaver becomes a free arrival at a living rival who is Proud, if there is one with a bed.
 - **As built:** the word stands on the bar with your Goods. The mood follows at once, except for a Walkout, which needs a whole cycle at its worst. "Hungry" is one in ten of your people. Late crews start 30 seconds after the Storm. One in four of your own people shows the mood over their head: a star while they are Proud, a small rain cloud while they are Grumbling. Rivals don't see it.
-- **As built:** a colony with fewer Workers than a match begins with gets new ones at the usual speed, however low its mood is. Otherwise a raid that kills nearly everybody in a Town would be the end: nobody left to stock the shelf, so nobody would ever come.
+- **As built:** a colony with fewer Workers than a match begins with gets new ones at the usual speed, however low its mood is. Otherwise a raid that kills nearly everybody in a Town would be the end: nobody left to stock the shelf, so nobody would ever come. For the same reason the last Worker never walks out.
 - **As built:** a Settlement expects nothing yet, so one comfort there makes people Proud. A Town with all that it expects is Steady.
 - **As built:** a wish is a Good you have enough of or can make at your Tier: first a habit they miss, then another comfort, then food. You answer in the panel, and haulers bring it to your HQ like a bill. They wait six minutes, take no orders, and after a minute they go on to the Commons. If the HQ is closed for its next Tier, it takes nothing until it opens.
-- **As built:** who leaves goes to the rival with the most room of those who are Proud, never to an ally, and arrives there as one of that Faction's own Workers. That rival is told from whom they came. You are only told how many found a new home. With no such rival they are gone.
+- **As built:** who leaves goes to the rival with the most room of those who are Proud, never to an ally, and arrives there as one of that Faction's own Workers. That rival is told from whom they came. You are only told how many found a new home. With no such rival they are gone. One missing habit goes with them, the one they asked for if it was one: the others don't expect it any more, so two habits you can't make cost you people once each, not for ever.
 - **As built:** in the Omen Proud people go on working only if there is room inside for everybody, as nobody wants to be late for the last place.
 - **Goes wrong:** losses in war. Every five Units killed or left outside in one cycle cost a step. People don't hate war. They hate the list on the door of the HQ.
 
@@ -379,7 +381,7 @@ The Storm asks one question: **where is everyone?** What it does to those outsid
 
 - **You see:** two numbers in the Omen, big and in the middle: *places inside* and *people outside*. They are the only thing on the screen that matters for ninety seconds.
 - **You decide:** when to ring the bell. Everyone not in a crew then walks to the nearest free place: a Shelter, a House with a stove, or the HQ. A crew may stay in its building, safe, with its hands in its lap. Ring at the start of the Omen, and you lose a minute of work. Ring at the end, and the woodcutters are still in the woods.
-- **As built:** the board at the top of the screen shows the free places inside and the people outside, both in big numbers, and who is farthest away when places are too few. Those nearest to a free place get it. A place is kept for whoever is on the way. An Order goes before the bell: somebody inside who gets one comes out and does it. A right-click on a Shelter or the HQ sends the picked people in without the bell. The HQ has eight places at every Tier, besides anyone who retrains there.
+- **As built:** the board at the top of the screen shows the free places inside and the people outside, both in big numbers, and who is farthest away when places are too few. Those nearest to a free place get it. A place is kept for whoever is on the way. An Order goes before the bell: somebody inside who gets one comes out and does it. The same goes for who is badly hurt and would run inside by itself. A right-click on a Shelter or the HQ sends the picked people in without the bell. The HQ has eight places at every Tier, besides anyone who retrains there. When nobody rings, whoever the Storm has brought under half of their HP runs for a free place without being told, and goes back to work after it.
 - **Goes wrong:** forty people and thirty places. The game doesn't choose for you. It shows who is farthest away, and you can call a rival's Shelter with one Order: *may ten of mine come in?* They have the rest of the Omen to say yes, no, or how much. Many alliances start at such a door.
 - **As built:** you ask on the same small card that trade uses, during the Omen only, and you may offer Goods for the places. The answer is yes or no within a minute; for fewer places the other makes an offer of its own. From the yes on the places are kept, and once the Storm began they can't be taken back. Places and the Goods for them are one deal: until the Storm either of you can call off both, unless the Goods are there already, and then the host can't. From the Storm on nobody can, and the Goods are still owed when it is over. The nearest of your people go there when you ring *your* bell. The hurt among them don't stay for a bed there, unless you are allies. Nobody can attack them inside, nor for a minute and a half on the way home. They leave at the all-clear, or when their host loses the building. If fire or damage drives them out before that, they are left in peace for as long as the agreement lasts and the minute and a half after it. That never covers more people than places were agreed: when others come out after them, those who left first are fair game again. You can also select that Shelter and call them out, one by one or all at once.
 
@@ -395,7 +397,7 @@ The shared buildings that don't make a Good. Each Faction may give them another 
 
 A roof, a floor and a person with a list. It is the most common building in your colony and the first thing raiders look for.
 
-- **Does:** stores 200 Goods of any kind, sends out up to six haulers, and is the end of every line. Fighters fill their Packs here.
+- **Does:** stores 200 Goods of any kind (an HQ stores 800), sends out up to eight haulers, and is the end of every line. Fighters fill their Packs here.
 - **Costs:** 15 Planks, 10 Stone. It may be placed anywhere you can see, in enemy country too.
 - **Choice:** many small stores or few full ones. A Depot can't burn what isn't in it. A colony with six half-empty Depots is robbed often and never badly.
 - **Raided:** half of what was inside lies around it as crates for two minutes. You can save some. So can they.

@@ -46,6 +46,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>The kinds of cover that count there, such as the lee of its Storms; empty when none does.</summary>
     [Export] public CoverKindDefinition[] Covers { get; set; } = [];
 
+    /// <summary>Where a Field Laboratory finds samples there, in a Match mode with research.</summary>
+    [Export] public StrangePlaceDefinition[] StrangePlaces { get; set; } = [];
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The kind of cover that helps against Storm number <paramref name="number"/> here; null when only being inside does.</summary>
@@ -70,6 +73,7 @@ public sealed partial class EnvironmentDefinition : Resource
         ClusterSpacing = ClusterSpacing,
         Storm = Storm?.ToRecord(),
         Covers = [.. Covers.Select(kind => kind.ToRecord())],
+        StrangePlaces = [.. StrangePlaces.Select(place => place.ToRecord())],
         Modes = [.. Modes.Select(own => own.ToRecord())],
         Shocks = [.. Shocks.Select(shock => shock.ToRecord())],
     };

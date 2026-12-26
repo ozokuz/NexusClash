@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/wind_and_water.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Keep {Amount} buildings at work on power for {Seconds} s while no generator burns"
+Kind = 3
+Amount = 3
+Span = 2
+Seconds = 300
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("great_wheel")
+
+[resource]
+script = ExtResource("1")
+Id = "wind_and_water"
+ForkPartner = "boiler_houses"
+DisplayName = "Wind and Water"
+Description = "You can build the Great Wheel beside Water or Gas, or at the top of a Cliff: it drives three buildings for nothing, and has to be locked in a Storm."
+Icon = ExtResource("2")
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("swing_crews")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

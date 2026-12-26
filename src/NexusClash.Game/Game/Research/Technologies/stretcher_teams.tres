@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/stretcher_teams.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/RescueWoundedDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Lose {Amount} Units to enemies in one fight, a minute long at most"
+Kind = 21
+Amount = 10
+Span = 1
+Seconds = 60
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 60
+CarrySpeed = 0.7
+Reach = 40.0
+Living = "medicine"
+Robots = "parts"
+
+[resource]
+script = ExtResource("1")
+Id = "stretcher_teams"
+DisplayName = "Stretcher Teams"
+Description = "Your Units don't die at zero health. They lie wounded for a minute, and a Worker can carry them to a building with beds or a Field Camp. Medicine makes them whole there, or Parts if they are Robots. Whoever carries one has no weapon, and can fall too."
+Icon = ExtResource("2")
+Branch = 2
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("ration_cards", "field_camps")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

@@ -43,14 +43,21 @@ public sealed class SupplyTests
         int At(EntityId building, DefinitionId good) => TestColonies.In(match, building, StoreRole.Depot)[good];
     }
 
-    /// <summary>A damaged house has no trays: its haulers bring it something, it mends with that and wants no more afterwards.</summary>
-    [Fact]
-    public void ABuildingMendsOnlyWithWhatIsBroughtToIt()
+    /// <summary>A damaged house has no trays: its haulers bring it something, it mends with that and wants no more afterwards. One that Lightning broke is no different.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ABuildingMendsOnlyWithWhatIsBroughtToIt(bool isBroken)
     {
         Match match = TestColonies.Begin();
         EntityId hq = TestColonies.HqOf(match);
         EntityId house = match.AddBuilding(SideId.Cyan, ShippedElarans.House, match.GetBuilding(hq).Position + new Vector3(0f, 0f, 9f));
         match.GetBuilding(house).TakeDamage(60, 0f);
+        if (isBroken)
+        {
+            match.GetBuilding(house).Conditions.Break();
+        }
+
         int hurt = match.GetBuilding(house).Hp;
         TestMatches.RunTicks(match, 15 * TickRate.TicksPerSecond);
         Assert.Equal(hurt, match.GetBuilding(house).Hp);
@@ -60,6 +67,7 @@ public sealed class SupplyTests
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(house).IsDamaged, 60f));
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, house, StoreRole.InTray).Total == 0 && match.Stores.Hauls.Count == 0, 30f));
         Assert.True(TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks] < planks);
+        Assert.True(match.GetBuilding(house).IsStanding);
     }
 
     /// <summary>An HQ mends while it is hit, until it has nothing left to mend with.</summary>

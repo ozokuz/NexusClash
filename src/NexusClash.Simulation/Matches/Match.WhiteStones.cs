@@ -181,13 +181,15 @@ public sealed partial class Match
             return true;
         }
 
-        RingKind attacker = _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Ring : from is Vector3 place && state.Rings.Exists(ring => ring.IsArena && ring.Has(place)) ? RingKind.Arena : RingKind.None;
+        RingKind attacker = _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Ring : from is Vector3 place && IsInArena(place) ? RingKind.Arena : RingKind.None;
         RingKind attacked = target?.Ring ?? RingKind.None;
         return attacker != RingKind.WhiteStones && attacked != RingKind.WhiteStones && (attacker == RingKind.Arena) == (attacked == RingKind.Arena);
     }
 
     /// <summary>True for a Cart among white stones: nobody touches it there.</summary>
     private bool IsShelteredAt(Vector3 position) => _long is { Rings.Count: > 0 } state && state.Rings.Exists(ring => !ring.IsArena && ring.Has(position));
+
+    private bool IsInArena(Vector3 position) => _long is { Rings.Count: > 0 } state && state.Rings.Exists(ring => ring.IsArena && ring.Has(position));
 
     private void WalkLongEvents(IStateWalker walker)
     {

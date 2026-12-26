@@ -39,6 +39,7 @@ public sealed partial class MatchDefinitions
             foreach (BuildingRecord building in buildings.Where(building => HasAll(goods, building.Cost)))
             {
                 AddGood(goods, building.GathersAroundDeposits ? building.StationGood : null);
+                AddGood(goods, mode.Weather != null ? building.KnowHow?.Crop?.Good : null);
                 foreach (FactoryRecipeRecord recipe in RecipesOf(building.Id))
                 {
                     if (recipe.IsPartOf(mode)

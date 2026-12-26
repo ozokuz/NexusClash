@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace NexusClash.App;
@@ -13,7 +14,8 @@ public sealed partial class NexusClashAudio : Node
 {
     public const string AutoloadName = "NexusClashAudio";
     public const string LibraryPath = "res://Game/App/Audio/audio_cues.tres";
-    private static readonly int _cueCount = Enum.GetValues<AudioCue>().Length;
+    /// <summary>Room for every number a cue can have; some of them may be free.</summary>
+    private static readonly int _cueCount = (int)Enum.GetValues<AudioCue>().Max() + 1;
     private const int PlayerPoolSize = 8;
     public const float ErrorMinInterval = 0.3f;
     public const float AlertMinInterval = 10f;
@@ -176,7 +178,7 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.Scheme => 0.5f,
             AudioCue.Outbid => 0.5f,
             AudioCue.Thunder => 0.8f,
-            AudioCue.StormBell or AudioCue.AllClear or AudioCue.RivalTier or AudioCue.EventCall or AudioCue.EventOver => 1f,
+            AudioCue.StormBell or AudioCue.AllClear or AudioCue.RivalTier or AudioCue.EventCall or AudioCue.EventOver or AudioCue.GroundStrike or AudioCue.TestBang => 1f,
             _ => 0f
         };
     }

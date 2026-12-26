@@ -260,6 +260,11 @@ public sealed partial class Match
     private void GatherChargeCandidates(UnitState unit, float range, bool attackMove)
     {
         _chargeCandidates.Clear();
+        if (IsInPort(unit.Position))
+        {
+            return;
+        }
+
         foreach (UnitState candidate in _units)
         {
             if (candidate.CanBeHit && (attackMove || candidate.DrawsFire) && IsHostile(candidate, unit.Side))

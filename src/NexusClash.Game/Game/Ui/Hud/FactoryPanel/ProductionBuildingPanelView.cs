@@ -14,6 +14,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Production;
 using NexusClash.Ui.Kit;
+using NexusClash.World;
 
 namespace NexusClash.Ui.Hud.FactoryPanel;
 
@@ -270,7 +271,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
                 }
             }
 
-            content.Warning = _match?.LockTextOf(_side.Side, type) ?? content.Warning;
+            content.Warning = _match?.LockTextOf(_side.Side, type, place: _factory?.Building?.GlobalPosition.ToNumerics()) ?? content.Warning;
         }
 
         return content;

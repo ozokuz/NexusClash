@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/buried_pipes.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have one building use {Amount} of the same Good that flows, all of it carried in by hand"
+Kind = 15
+Amount = 30
+IsOfOne = true
+Goods = PackedStringArray("water", "gas", "mana", "grain")
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("pipe_end")
+
+[resource]
+script = ExtResource("1")
+Id = "buried_pipes"
+DisplayName = "Buried Pipes"
+Description = "You can lay a pipe under the ground between two buildings. It carries one Good that flows, for ever, and no Storm or robber gets at it."
+Icon = ExtResource("2")
+Branch = 1
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("blasting_powder")
+ForkPartner = "cargo_balloons"
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

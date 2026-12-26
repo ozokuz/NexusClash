@@ -43,6 +43,45 @@ public sealed class ShelterTests
         Assert.All(TestWeather.Outside(match), unit => Assert.True(unit.Hp < unit.MaxHp));
     }
 
+    /// <summary>A bell that nobody rings costs a lot, but not everybody.</summary>
+    [Fact]
+    public void WithoutABellAndABedWhoIsBadlyHurtRunsForAShelter()
+    {
+        Match match = TestColonies.Begin(changes: "modes.long_combined.Weather.HqPlaces=0");
+        EntityId shelter = TestWeather.AddShelter(match, new Vector3(-10f, 0f, 10f));
+        match.StageWeather(WeatherPhase.Storm, number: 6);
+
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+        Assert.Empty(match.UnitsInsideOf(shelter));
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInsideOf(shelter).Any(), 120f), "They stay out until the Storm kills them.");
+
+        // Its player may send it out again all the same.
+        UnitState sent = match.UnitsInsideOf(shelter).First();
+        Vector3 place = match.GetBuilding(shelter).Position + new Vector3(8f, 0f, 0f);
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [sent.Id], place).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(sent.Position, place) < 1.5f, 15f), "It never went where it was sent.");
+        Assert.True(TestMatches.RunUntil(match, () => sent.Inside == shelter, 30f), "It stayed out.");
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.All(unit => unit.Refuge == null), 160f), "They stayed in after the Storm.");
+    }
+
+    /// <summary>A meal takes it out of its crew only for a while, and so does a Storm on the way there.</summary>
+    [Fact]
+    public void WhoIsBadlyHurtOnTheWayToAMealComesBackToItsCrewAfterTheStorm()
+    {
+        Match match = TestColonies.Begin(changes: "modes.long_combined.People.MealSeconds=60");
+        TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(TestMoods.Rations, 100)]);
+        EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(4f, 0f, 0f));
+        EntityId[] crew = TestColonies.Crew(match, sawmill);
+        Assert.True(TestMatches.RunUntil(match, () => match.Units.Any(unit => crew.Contains(unit.Id) && unit.NeedTrip != null), 120f));
+        UnitState eater = match.Units.First(unit => crew.Contains(unit.Id));
+        eater.TakeDamage(eater.Hp - (eater.MaxHp * 2 / 5));
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 20f);
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.Null(eater.NeedTrip);
+        Assert.True(TestMatches.RunUntil(match, () => eater.Inside == sawmill && eater.IsOfCrew, 300f), "It forgot its crew.");
+    }
+
     [Fact]
     public void AShelterBrokenInTheStormLetsEveryoneOutIntoItAndTheBellFindsThemOtherPlaces()
     {

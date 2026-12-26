@@ -64,7 +64,7 @@ public static partial class Observer
 
         if (match.WheelOf(unit.Id) is { IsNone: false } wheel && match.TryGetBuilding(wheel, out BuildingState generator))
         {
-            return new RoutePoint(MatchOrderKind.StartGenerator, generator.Position);
+            return new RoutePoint(match.IsCatcher(wheel) ? MatchOrderKind.EmptyCatcher : MatchOrderKind.StartGenerator, generator.Position);
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race && match.RacePlaceOf(race.Place) is Events.RacePlace place)
@@ -220,6 +220,12 @@ public static partial class Observer
         if (match.Fleet?.Find(id) is Carts.CartState cart)
         {
             position = cart.Position;
+            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
+        }
+
+        if (match.FlyingBalloon(id) is Links.GoodsLink balloon)
+        {
+            position = match.PlaceOf(balloon);
             return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
         }
 

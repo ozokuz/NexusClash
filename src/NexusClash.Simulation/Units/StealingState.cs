@@ -15,6 +15,12 @@ public enum StealingPhase
     /// <summary>Beside the building, until it has been there long enough unhurt and there is something to take.</summary>
     Robbing = 3,
     CarryingHome = 4,
+
+    /// <summary>On its way to a Cart it is to take (<see cref="TakeCarts"/>).</summary>
+    MovingToTake = 5,
+
+    /// <summary>Beside that Cart and holding it up, until it has done so for long enough unhurt.</summary>
+    Taking = 6,
 }
 
 /// <summary>Goods a Unit stole and carries: they go back to <paramref name="Victim"/> when it dies.</summary>

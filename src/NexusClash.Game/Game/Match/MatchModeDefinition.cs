@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Glades;
 using NexusClash.MapEvents;
+using NexusClash.Research;
 using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -45,6 +46,9 @@ public sealed partial class MatchModeDefinition : Resource
 
     /// <summary>The Tiers its HQs grow through; null for a mode without any.</summary>
     [Export] public TiersDefinition? Tiers { get; set; }
+
+    /// <summary>What Sides can learn in it; null for a mode without research.</summary>
+    [Export] public ResearchDefinition? Research { get; set; }
 
     /// <summary>Its Weather cycle; null for a mode without one.</summary>
     [Export] public WeatherDefinition? Weather { get; set; }
@@ -119,6 +123,7 @@ public sealed partial class MatchModeDefinition : Resource
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
         Tiers = Tiers?.ToRecord(),
+        Research = Research?.ToRecord(),
         Weather = Weather?.ToRecord(),
         Offers = Offers?.ToRecord(),
         OpeningWorkers = OpeningWorkers,

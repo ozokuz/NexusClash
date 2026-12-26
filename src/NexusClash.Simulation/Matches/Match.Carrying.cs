@@ -119,7 +119,7 @@ public sealed partial class Match
     /// <summary>Reserves <paramref name="trip"/> and sends <paramref name="hands"/> on its first leg.</summary>
     private void SetOff(LocalStores stores, GatheringState hands, Haul trip)
     {
-        stores.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround);
+        stores.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround, evenNeeded: IsRushed(trip.To));
         hands.Phase = trip.IsPickedUp ? GatheringPhase.BringingGoods : GatheringPhase.FetchingGoods;
         hands.UnloadTimer = 0f;
     }
@@ -240,7 +240,7 @@ public sealed partial class Match
 
         if (haul.IsPickedUp)
         {
-            PutDownCargo(stores, hands, haul);
+            PutDownCargo(stores, unit, hands, haul);
             CarryOn(stores, unit);
             return;
         }
@@ -248,6 +248,7 @@ public sealed partial class Match
         stores.PickUp(unit.Id);
         hands.CargoType = haul.Good;
         hands.CargoAmount = haul.Amount;
+        NoteLoadTaken(unit);
         hands.Phase = GatheringPhase.BringingGoods;
         unit.RepathCooldown = 0f;
     }
@@ -288,11 +289,12 @@ public sealed partial class Match
     }
 
     /// <summary>Puts as much of its cargo as <paramref name="haul"/> has room for into the store it stands at.</summary>
-    private void PutDownCargo(LocalStores stores, GatheringState hands, Haul haul)
+    private void PutDownCargo(LocalStores stores, UnitState carrier, GatheringState hands, Haul haul)
     {
         stores.PutDown(haul.Carrier);
         hands.CargoAmount -= haul.Amount;
         LeaveScent(haul.To, haul.Good, haul.Amount);
+        NoteLoadBrought(carrier, haul);
     }
 
     /// <summary>Counts the time it takes to load or unload; true once that is over.</summary>
@@ -399,7 +401,7 @@ public sealed partial class Match
         job.Phase = GatheringPhase.Unloading;
         if (FinishHandling(worker, job))
         {
-            PutDownCargo(stores, job, haul);
+            PutDownCargo(stores, worker, job, haul);
             if (!job.HasCargo)
             {
                 GoOnAfterUnloading(worker, job);
@@ -449,9 +451,16 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True for a building that stands and isn't being taken down or closed for a new Tier: Goods can be brought there and fetched.</summary>
+    /// <summary>
+    /// True for a building that stands and isn't being taken down or closed for a new Tier: Goods can be brought there and fetched. A broken one works
+    /// with none of them, but without what is brought it would never mend; a broken Depot has that in store and stays closed.
+    /// </summary>
     private bool IsOpenForGoods(EntityId building) =>
-        _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.IsShut && !state.Conditions.IsBroken;
+        _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.IsShut
+        && (!state.Conditions.IsBroken || _stores?.At(building)?.Depot == null);
+
+    /// <summary>True for one that Goods of a deal can go to: a broken one is open only for what mends it.</summary>
+    private bool IsOpenForDeals(EntityId building) => IsOpenForGoods(building) && _buildingsById[building].IsOperational;
 
     /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one, and leaves a Depot the room it keeps for other Goods. A hauler passes over those that haulers found no way to.</summary>
     private EntityId NearestTakerOf(LocalStores stores, UnitState unit, DefinitionId good, EntityId from = default)
@@ -495,14 +504,14 @@ public sealed partial class Match
     /// The building of its Side nearest to the edge of which <paramref name="unit"/> stands, among those <paramref name="counts"/> says yes to; the first of
     /// equally near ones, null without any. Asked <paramref name="withWay"/>, one it finds no way to doesn't count, and it says the way.
     /// </summary>
-    private BuildingState? NearestBuilding(UnitState unit, System.Func<BuildingState, bool> counts, bool withWay, out Vector3 point, out Vector3[]? path)
+    private BuildingState? NearestBuilding(UnitState unit, System.Func<BuildingState, bool> counts, bool withWay, out Vector3 point, out Vector3[]? path, SideId? of = null)
     {
         BuildingState? nearest = null;
         (point, path) = (unit.Position, null);
         float closest = float.PositiveInfinity;
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.Side != unit.Side || !counts(candidate))
+            if (candidate.Side != (of ?? unit.Side) || !counts(candidate))
             {
                 continue;
             }

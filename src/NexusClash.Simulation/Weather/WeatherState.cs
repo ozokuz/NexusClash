@@ -15,6 +15,9 @@ internal sealed class WeatherState
     private int _ticksLeft;
     private int _mudTicks;
     private int _strikes;
+    private bool _isHeldBack;
+    private int _worseHalves;
+    private int _worsePercent;
 
     public WeatherState(int sides, int calmTicks)
     {
@@ -30,7 +33,7 @@ internal sealed class WeatherState
     public WeatherPhase Phase => (WeatherPhase)_phase;
 
     /// <summary>The number of the Storm that is on, or else of the next one; the first is 1.</summary>
-    public int Number { get => _number; set => _number = value; }
+    public int Number => _number;
 
     /// <summary>How long the phase still lasts, in ticks.</summary>
     public int TicksLeft { get => _ticksLeft; set => _ticksLeft = value; }
@@ -41,7 +44,22 @@ internal sealed class WeatherState
     /// <summary>How many strikes of this Storm have come down.</summary>
     public int Strikes { get => _strikes; set => _strikes = value; }
 
+    /// <summary>True once somebody has held this Storm back, which works once for each.</summary>
+    public bool IsHeldBack { get => _isHeldBack; set => _isHeldBack = value; }
+
+    /// <summary>Where somebody made this Storm stronger, and by how many percent of what it would be.</summary>
+    public MapHalves WorseHalves { get => (MapHalves)_worseHalves; set => _worseHalves = (int)value; }
+
+    public int WorsePercent { get => _worsePercent; set => _worsePercent = value; }
+
     public IReadOnlyList<SideWeather> Sides => _sides;
+
+    /// <summary>The next Storm is number <paramref name="number"/>, and nobody has done anything about it yet.</summary>
+    public void Expect(int number)
+    {
+        _number = number;
+        (_isHeldBack, _worseHalves, _worsePercent) = (false, 0, 0);
+    }
 
     public void Turn(WeatherPhase phase, int ticks)
     {
@@ -61,6 +79,14 @@ internal sealed class WeatherState
         {
             side.Walk(walker);
         }
+    }
+
+    /// <summary>What machines did to this Storm. Only a match that may have some keeps it.</summary>
+    public void WalkLevers(IStateWalker walker)
+    {
+        walker.Walk(ref _isHeldBack);
+        walker.Walk(ref _worseHalves);
+        walker.Walk(ref _worsePercent);
     }
 }
 

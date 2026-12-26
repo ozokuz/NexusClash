@@ -1,6 +1,6 @@
 """Makes the sound effects of the economy (a sale, a Share bought, the bell, a buyout, Schemes,
-auctions and forecasts), of the Weather (storm bell, its phases, thunder, wind, rain and Flares) and
-of a growing HQ.
+auctions and forecasts), of the Weather (storm bell, its phases, thunder, wind, rain and Flares),
+of a growing HQ and of a Testing Range.
 
 Each is a few struck notes, added up from decaying sine waves, and gusts of filtered noise, always
 the same noise, so every run writes the same files.
@@ -183,6 +183,16 @@ SOUNDS = {
             Gust(0.05, 0.05, 0.55, 35.0, 230.0, 4.0),
         ),
     ),
+    # A gun or a machine on a Testing Range, far off: two dull thuds that roll away.
+    "test_bang": Sound(
+        1.9,
+        0.6,
+        (Note(0.0, 62.0, 0.12, WOOD, 0.8), Note(0.55, 58.0, 0.12, WOOD, 0.6)),
+        (
+            Gust(0.0, 0.006, 0.3, 40.0, 420.0, 2.2),
+            Gust(0.55, 0.006, 0.35, 35.0, 340.0, 1.6),
+        ),
+    ),
     # A dry joint, there and back.
     "squeak": Sound(
         0.34,
@@ -251,6 +261,13 @@ SOUNDS = {
             Note(0.36, 659.3, 0.4, BELL, 0.8),
             Note(0.6, 880.0, 0.8, BELL, 0.9),
         ),
+    ),
+    # A weight falls on the ground, far away, and the ground answers.
+    "ground_strike": Sound(
+        1.6,
+        0.8,
+        (Note(0.0, 55.0, 0.16, WOOD), Note(0.42, 41.2, 0.3, WOOD, 0.45)),
+        (Gust(0.0, 0.01, 0.12, 30.0, 220.0, 2.0),),
     ),
     # Somebody else's grows: two notes of a horn, far away.
     "rival_tier": Sound(

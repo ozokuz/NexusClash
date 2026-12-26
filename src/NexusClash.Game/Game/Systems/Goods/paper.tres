@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GoodDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/paper.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "paper"
+DisplayName = "Paper"
+Step = 3
+Use = "A copy of what a Side knows of a technology, or of its notes. Whoever else brings it to where it studies pays less for that technology."
+Icon = ExtResource("2")
+BarColor = Color(0.93, 0.88, 0.72, 1)
+Parcel = 7
+IsPaper = true

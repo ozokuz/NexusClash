@@ -39,6 +39,12 @@ internal sealed record LargeLongMatchSize
 
     /// <summary>True when every fighter attacks towards the middle of the Map; else they stand by their HQ.</summary>
     public bool IsBattle { get; init; }
+
+    /// <summary>True when every Side studies and works in all the ways that research opens. Its Study Hall needs power.</summary>
+    public bool HasResearch { get; init; }
+
+    /// <summary>The same buildings and Units as with <see cref="HasResearch"/> on the same places, but no Side knows or studies anything, and nothing that research opens is asked for or supplied.</summary>
+    public bool IsResearchIdle { get; init; }
 }
 
 /// <summary>
@@ -46,7 +52,7 @@ internal sealed record LargeLongMatchSize
 /// each Side's Units haul for its HQ and Depots, which have room and Goods without end, a few gather and the others fight.
 /// Carts bring Goods from the HQ to every Depot and others back.
 /// </summary>
-internal static class LargeLongMatch
+internal static partial class LargeLongMatch
 {
     public static readonly DefinitionId Mode = new("long_combined");
     public static readonly DefinitionId Forest = new("forest_world");
@@ -54,6 +60,9 @@ internal static class LargeLongMatch
 
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;
+
+    /// <summary>Not the most a Depot of the game takes, so that the stage stays the same when that is tuned and its times can be compared.</summary>
+    private const int HaulersADepot = 6;
 
     /// <summary>What stands in a Capital besides the Stations; what the world has no work for is left out.</summary>
     private static readonly DefinitionId[] _capital =
@@ -86,6 +95,7 @@ internal static class LargeLongMatch
             builder.WithFirstEvent(mapEvent);
         }
 
+        Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
@@ -95,7 +105,9 @@ internal static class LargeLongMatch
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
                 .WithStep(match => AddHaulers(match, side, size.Units / 2))
                 .WithStep(match => AddCrews(match, side, size.Crews))
-                .WithStep(match => AddCarts(match, side, size.Carts)))
+                .WithStep(match => AddCarts(match, side, size.Carts))
+                .WithStep(match => AddResearch(match, side, size.HasResearch))
+                .WithStep(match => AddIdleResearch(match, side, atWork?.Value)))
             .WithDriver(() => new Traffic(size));
     }
 
@@ -123,8 +135,7 @@ internal static class LargeLongMatch
         }
 
         DefinitionId[] capital = [.. _capital.Where(faction.CanPlace)];
-        int most = match.Mode.Stores!.MaxHaulers;
-        int depots = ((haulers + most - 1) / most) - 1;
+        int depots = ((haulers + HaulersADepot - 1) / HaulersADepot) - 1;
         for (int i = 0; i < capital.Length; i++)
         {
             if (i * depots / capital.Length != (i - 1) * depots / capital.Length || i == 1)
@@ -163,7 +174,7 @@ internal static class LargeLongMatch
         foreach (BuildingStores at in match.Stores!.Buildings.Where(at => at.Side == side && at.Depot != null))
         {
             CartColony.Stock(match, at.Building);
-            at.Haulers = Math.Min(count, match.Mode.Stores!.MaxHaulers);
+            at.Haulers = Math.Min(count, HaulersADepot);
             ScenarioStaging.SpawnNear(match, side, WorkerOf(match, side), at.Haulers, at.Position, 2.5f);
             count -= at.Haulers;
         }

@@ -8,9 +8,9 @@ status: accepted
 
 **What is asked for is brought, and what is given is put down.** `IEventHost.Lay` puts Goods on the ground as crates, for anybody who fetches them. A Worker takes what it brings out of a building of its Side, and **Carts** go to an event by an Order of their own, as far as a road leads. So an army can take what a rich Side brought, on the way there or back, and no reward appears in a store. An event that would pay **Credits** gives Goods instead.
 
-**Renown goes through one door.** `IEventHost.GiveRenown` adds to a number for each Side in `LongEventState`, which may be negative, and `OpenCountryView.Renown` shows it. It wins nothing yet. The Victory condition of #132 reads `Match.RenownOf` or moves the number behind the same method.
+**Renown goes through one door.** `IEventHost.GiveRenown` adds to a number for each Side in `LongEventState`, which may be negative, and `OpenCountryView.Renown` shows it. Research keeps no number of its own: its deed `LeadRenown` reads `Match.RenownOf`. It wins nothing yet. A Victory condition reads the same method.
 
-**Teaching goes through one door too.** `IEventHost.Teach` puts a building or a recipe into `SideProgress.Learned`, where a **Tier** would have allowed it. When there is Knowledge to gather, that method gives it instead.
+**Teaching goes through one door too.** `IEventHost.Teach` gives part of the Knowledge of a technology, which lies there like notes from a building that is gone until somebody studies it. In a mode without research, and while nobody knows a technology that another Side could learn, it puts a building or a recipe into `SideProgress.Learned` instead, where a **Tier** would have allowed it.
 
 **An event names the phase of the Weather it opens in and what ends it.** `Opens` and `Ends` do both, so an entry says by data whether it goes on through a Storm. One that goes on for the rest of the match (`StaysOpen`) stands beside the next ones, and there is one of those at a time.
 

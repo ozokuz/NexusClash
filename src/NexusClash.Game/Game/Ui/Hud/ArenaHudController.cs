@@ -114,6 +114,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForTrade();
         MakeRoomForMapEvents();
         MakeRoomForGlades();
+        MakeRoomForResearch();
         ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
@@ -150,6 +151,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshPlacementSpot();
         RefreshTrade();
         RefreshMapEvents();
+        RefreshResearch();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -219,6 +221,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindWeather(match);
         BindMood(match);
         BindTrade(match);
+        BindResearch(match);
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);
@@ -444,7 +447,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
                     _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }

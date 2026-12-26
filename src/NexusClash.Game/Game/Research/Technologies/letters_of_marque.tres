@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/letters_of_marque.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/TakeCartsDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Destroy {Amount} loaded Carts of one rival"
+Kind = 36
+Amount = 3
+IsOfOne = true
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 8.0
+SpeedPercent = 60
+ShelfArmful = 8
+
+[resource]
+script = ExtResource("1")
+Id = "letters_of_marque"
+ForkPartner = "free_port"
+DisplayName = "Letters of Marque"
+Description = "Your fighters can take an enemy Cart and drive it home with everything on it, slowly and while its owner sees where it goes. They also carry more away from shelves by the road."
+Icon = ExtResource("2")
+Branch = 4
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("paid_ears")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

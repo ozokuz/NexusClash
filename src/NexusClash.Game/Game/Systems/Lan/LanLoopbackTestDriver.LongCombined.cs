@@ -57,14 +57,15 @@ public sealed partial class LanLoopbackTestDriver
     private MatchController? RunningLongCombined() =>
         (GetTree()?.CurrentScene as NavSceneRoot)?.Arena?.MatchController is { IsInitialized: true, LastView: not null, OrangeHq: not null } match && LanSession.From(this) is { IsGameplayReady: true } ? match : null;
 
-    /// <summary>Host: opens Match setup for a LAN match of Long Combined, on open ground so that no Deposit stands where something is to go.</summary>
-    private void HostLongCombined(TitleScreenController title)
+    /// <summary>Host: opens Match setup for a LAN match of Long Combined, on open ground so that no Deposit stands where something is to go. Each Side plays the next of <paramref name="factions"/>, if any are named.</summary>
+    private void HostLongCombined(TitleScreenController title, params DefinitionId[] factions)
     {
         title.EnsureTitleUi();
         OpenLanMatchSetup(title);
 
         // Match setup doesn't offer Long Combined yet.
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(title.MatchSetup.Settings, _longCombined);
+        settings = factions.Length > 0 ? settings with { Factions = [.. factions] } : settings;
         title.MatchSetup.PlayUnlisted(settings with { Map = settings.Fit(settings.Map) with { Clusters = [], StarterClustersPerSide = 0, ObstacleDensity = 0 } });
     }
 

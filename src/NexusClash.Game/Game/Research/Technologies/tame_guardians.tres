@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/tame_guardians.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/KeepGuardiansDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Bring food or fuel to a Perilous Glade and leave without attacking"
+Kind = 40
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Most = 2
+HungerCycles = 1
+
+[resource]
+script = ExtResource("1")
+Id = "tame_guardians"
+DisplayName = "Tame Guardians"
+Description = "What guards a Perilous Glade can be led home: it holds one gate without Ammo and eats every day. You can keep two."
+Icon = ExtResource("2")
+Branch = 3
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("careful_hands")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

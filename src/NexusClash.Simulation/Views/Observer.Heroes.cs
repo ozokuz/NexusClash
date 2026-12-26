@@ -106,6 +106,7 @@ public static partial class Observer
             | When(unit.IsFlat && !unit.HasSeized, UnitConditionFlags.Flat)
             | When(unit.HasSeized, UnitConditionFlags.Seized)
             | When(unit.Hurt != null, UnitConditionFlags.Hurt)
+            | When(team && !unit.Post.IsNone, UnitConditionFlags.Posted)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When(team && match.IsHungry(unit) && !match.IsOutOfMeals(unit), UnitConditionFlags.Hungry)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
@@ -127,6 +128,7 @@ public static partial class Observer
         | (building.IsShut ? BuildingConditionFlags.ClosedForTier : 0)
         | (match.SmokesFar(building) && !building.Power.IsLit ? BuildingConditionFlags.Smokes : 0)
         | (match.IsOutOfAir(building) ? BuildingConditionFlags.NoAir : 0)
+        | (match.IsLearningAt(building) && match.IsManned(building) ? BuildingConditionFlags.Studies : 0)
         | (match.IsHeldUp(building) ? BuildingConditionFlags.HeldUp : 0);
 
     /// <summary>

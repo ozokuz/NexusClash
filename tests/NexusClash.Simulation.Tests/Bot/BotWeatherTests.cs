@@ -38,8 +38,8 @@ public sealed class BotWeatherTests
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed + 1).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
             .WithFactions(TestFactions.Clankers, ShippedElarans.Id).AtTier(SideId.Cyan, LongTiers.Settlement)
-            // Beyond the shade of the HQ, where a flare can burn it out, and still on its wires.
-            .WithStep(match => ScenarioStaging.AddNearHq(match, SideId.Cyan, TestPower.Generator, finished: true, from: 9f)).WithBot(SideId.Cyan).Build();
+            .WithStep(match => ScenarioStaging.AddNearHq(match, SideId.Cyan, TestPower.Generator, finished: true, from: 12f)) // Out of the HQ's shade, where nothing burns out.
+            .WithBot(SideId.Cyan).Build();
         Match match = stage.Match;
         EntityId generator = match.Buildings.Single(building => building.Definition == TestPower.Generator).Id;
         FactoryRecipeRecord recipe = match.Definitions.RecipesOf(TestPower.Generator).First(recipe => recipe.MainGood == new DefinitionId("sulphur"));

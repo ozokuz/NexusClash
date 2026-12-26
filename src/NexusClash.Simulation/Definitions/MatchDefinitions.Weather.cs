@@ -10,7 +10,7 @@ public sealed partial class MatchDefinitions
 {
     private void ValidateWeather(MatchModeRecord mode)
     {
-        if (mode.Weather is not (null or { CalmSeconds: > 0, OmenSeconds: > 0, StormSeconds: > 0, HqPlaces: >= 0, StrikesShown: >= 0, VaneMarkSeconds: >= 0, VaneMarkRadius: >= 0f, VaneOpenRadius: >= 0f, DetourFactor: >= 1f })
+        if (mode.Weather is not (null or { CalmSeconds: > 0, OmenSeconds: > 0, StormSeconds: > 0, HqPlaces: >= 0, FleePercent: >= 0 and <= 100, StrikesShown: >= 0, VaneMarkSeconds: >= 0, VaneMarkRadius: >= 0f, VaneOpenRadius: >= 0f, DetourFactor: >= 1f })
             || mode.Weather is { } weather && (EarliestForecastSeconds >= weather.CalmSeconds || weather.VaneMarkSeconds > weather.CalmSeconds))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" has a Weather cycle with a time or a distance that makes no sense.");
@@ -35,7 +35,7 @@ public sealed partial class MatchDefinitions
         {
             if (!named.Add(hazard.Id) || hazard is not { HarmPerMinute: >= 0, LivingHarmPerMinute: >= 0, WatchPercent: >= 0 and <= 100, SightPercent: > 0 and <= 100, Surge: null or { EverySeconds: > 0, Harm: >= 0 } }
                 || hazard.Mud is not (null or { Road: not RoadKind.None, CartSpeed: > 0f and <= 1f, DrySeconds: >= 0 })
-                || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0 }))
+                || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0, FireReach: >= 0f, FirePercent: >= 0 and <= 100 }))
             {
                 throw new ArgumentException($"{owner} has Hazard \"{hazard.Id}\" twice, or with a number that makes no sense.");
             }

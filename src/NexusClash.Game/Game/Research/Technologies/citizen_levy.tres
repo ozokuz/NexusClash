@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/citizen_levy.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ArmWorkersDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have an enemy destroy one of your buildings"
+Kind = 34
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 120
+CycleSeconds = 600
+
+[resource]
+script = ExtResource("1")
+Id = "citizen_levy"
+ForkPartner = "standing_army"
+DisplayName = "Citizen Levy"
+Description = "Ring the bell once per Weather cycle: all Workers in the circles of your HQs and Depots are basic fighters for two minutes, and then go back to work."
+Icon = ExtResource("2")
+Branch = 4
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("border_stones")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/envoys.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SendEnvoysDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Help a settlement when it asks"
+Kind = 42
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Gift = 6
+Favours = 1
+
+[resource]
+script = ExtResource("1")
+Id = "envoys"
+DisplayName = "Envoys"
+Description = "You can send a Worker with a gift to a settlement: as your envoy they speak well of you there, and can ask for one favour."
+Icon = ExtResource("2")
+Branch = 4
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("standing_contracts")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

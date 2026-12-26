@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Statecraft/PortViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MarketPost/free_port.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MarketPost/port_marker.tscn" id="3"]
+
+[node name="Ports" type="Node3D"]
+top_level = true
+script = ExtResource("1")
+_flags = ExtResource("2")
+_marker = ExtResource("3")

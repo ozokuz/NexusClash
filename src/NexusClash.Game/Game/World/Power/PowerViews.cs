@@ -19,9 +19,14 @@ namespace NexusClash.World.Power;
 /// </summary>
 public sealed partial class PowerViews : Node3D
 {
+    /// <summary>How high over the ground belts run.</summary>
+    private const float BeltHeight = 0.75f;
+
     [Export] private MatchController? _matchController;
     [Export] private HumanPlayerInput? _playerInput;
     [Export] private PowerWireLayer _wires = null!;
+    /// <summary>The belts from a building that drives others to each of those (<see cref="DriveRecord"/>).</summary>
+    [Export] private PowerWireLayer _belts = null!;
     [Export] private PowerReachView _reach = null!;
     [Export] private PackedScene _smokeScene = null!;
 
@@ -31,6 +36,7 @@ public sealed partial class PowerViews : Node3D
     private (EntityId Pylon, int Wires) _shownReach;
 
     public PowerWireLayer Wires => _wires;
+    public PowerWireLayer Belts => _belts;
     public PowerReachView Reach => _reach;
 
     /// <summary>Where smoke rises over the Fog.</summary>
@@ -82,6 +88,11 @@ public sealed partial class PowerViews : Node3D
                 code.Add(power.Look != PowerLook.Dark);
                 code.Add(PowerForecast.Carries(building));
             }
+
+            if (building.KnowHow is { DrivenPercent: > 0 })
+            {
+                code.Add((building.Id, 1));
+            }
         }
 
         int wires = code.ToHashCode();
@@ -89,6 +100,7 @@ public sealed partial class PowerViews : Node3D
         {
             _shownWires = wires;
             DrawWires(view, match, definitions);
+            DrawBelts(view, definitions);
         }
 
         if (!view.Smokes.Equals(_shownSmokes))
@@ -117,6 +129,27 @@ public sealed partial class PowerViews : Node3D
 
         _wires.Draw(wires);
     }
+
+    /// <summary>The view tells what is driven, not by what: it is the nearest of the Side's drives, as in the match.</summary>
+    private void DrawBelts(MatchView view, MatchDefinitions definitions)
+    {
+        List<PowerWire> belts = [];
+        List<BuildingView> drives = [.. view.Buildings.Where(building => building is { IsRemembered: false, IsUnderConstruction: not true } && definitions.GetBuilding(building.Definition).Power?.Drive != null)];
+        foreach (BuildingView driven in view.Buildings.Where(building => building.KnowHow is { DrivenPercent: > 0 }))
+        {
+            if (drives.Where(drive => drive.Side == driven.Side && drive.Id != driven.Id).MinBy(drive => GapBetween(drive, driven)) is BuildingView from)
+            {
+                Vector3 start = from.Position.ToGodot() + (Vector3.Up * BeltHeight);
+                Vector3 end = driven.Position.ToGodot() + (Vector3.Up * BeltHeight);
+                belts.Add(new PowerWire(start, end, IsLive: true));
+            }
+        }
+
+        _belts.Draw(belts);
+    }
+
+    private static float GapBetween(BuildingView a, BuildingView b) => Mathf.Max(
+        Mathf.Abs(a.Position.X - b.Position.X) - ((a.Footprint.X + b.Footprint.X) * 0.5f), Mathf.Abs(a.Position.Z - b.Position.Z) - ((a.Footprint.Y + b.Footprint.Y) * 0.5f));
 
     private void DrawSmokes(ValueList<System.Numerics.Vector3> smokes, MatchController match)
     {

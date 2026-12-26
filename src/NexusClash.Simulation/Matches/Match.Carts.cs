@@ -96,6 +96,8 @@ public sealed partial class Match
 
         fleet.Traffic.Mud = MudNow;
         fleet.Traffic.Gates = GateSpeeds();
+        TickConvoys(fleet);
+        TickTakenCarts(fleet);
         HoldUpCarts(fleet);
         TickDealCarts(fleet);
         TickLines(fleet);
@@ -106,7 +108,8 @@ public sealed partial class Match
         }
 
         LookForFlatUnits(fleet);
-        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick), IsStormOn ? WaitsOutStorm : null);
+        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick),
+            IsStormOn || MudNow != null ? WaitsOutStorm : null, CartLimits());
         PushFlatUnits(fleet);
         foreach (CartState cart in fleet.Carts)
         {
@@ -398,6 +401,7 @@ public sealed partial class Match
 
         cart.Hp = SimMath.Max(0, cart.Hp - amount);
         ForfeitPassage(source, cart.Side);
+        NoteHarmOnRoad(SideOf(source), cart.Side);
         _tickEvents.Add(new EntityDamaged(_tick, cart.Side, cart.Position, id, source, amount, cart.Hp));
         if (!cart.IsAlive)
         {
@@ -411,6 +415,7 @@ public sealed partial class Match
     private void LoseCart(CartFleet fleet, CartState cart, SideId? by = null)
     {
         NoteLostOnTheWay(cart, cart.Amount, by);
+        NoteCartLost(cart, by);
         fleet.Stores.Cancel(cart.Id);
         if (cart.Load is GoodAmount load)
         {

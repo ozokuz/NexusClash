@@ -15,6 +15,7 @@ using NexusClash.World;
 using NexusClash.World.Stakes;
 using NexusClash.World.MapEvents;
 using NexusClash.World.Traders;
+using NexusClash.World.Wounded;
 
 namespace NexusClash.Player;
 
@@ -51,7 +52,7 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, a stake to pull out, a planned road to work on, or a building to rob; empty anywhere else.</summary>
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, somebody wounded to carry to a bed, a stake to pull out, a planned road to work on, or a building to rob; empty anywhere else.</summary>
     public string RightClickHintAt(Vector2 screenPos)
     {
         if (!_selection.CanTakeOrders || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
@@ -68,6 +69,7 @@ public sealed partial class HumanPlayerInput
         return PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake ? StakeHintFor(stake)
             : PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing ? LandingHintFor(landing)
             : PlayerWorldPicking.FindAncestor<EventPlace>(hitNode) is EventPlace place && EventHintFor(place, point) is { Length: > 0 } wanted ? wanted
+            : PlayerWorldPicking.FindAncestor<WoundedVisual>(hitNode) is WoundedVisual wounded ? WoundedHintFor(wounded)
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
             : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && GladeHintAt(point) is { Length: > 0 } glade ? glade
             : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && RoadHintAt(point) is { Length: > 0 } road ? road
@@ -78,7 +80,7 @@ public sealed partial class HumanPlayerInput
     }
 
     private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal
-        : ColdStartHintFor(building) is { Length: > 0 } coldStart ? coldStart
+        : HandWorkHintFor(building) is { Length: > 0 } handWork ? handWork
         : ShelterHintFor(building) is { Length: > 0 } shelter ? shelter
         : ChargeHintFor(building) is { Length: > 0 } charge ? charge
         : CrewHintFor(building) is { Length: > 0 } crew ? crew : CarryHintFor(building);

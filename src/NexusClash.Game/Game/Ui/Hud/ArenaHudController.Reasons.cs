@@ -15,7 +15,8 @@ public sealed partial class ArenaHudController
     [Export] private AlarmList _alarms = null!;
 
     private const float PlentyOfRoom = 60f;
-    private const int ButtonsInARow = 4;
+    private const int ButtonsInARow = 5;
+    private const int ButtonsWhenFolded = 3;
 
     private Vector2 _alarmsCorner;
 
@@ -75,8 +76,8 @@ public sealed partial class ArenaHudController
         float oneRow = shown.Sum(button => button.GetCombinedMinimumSize().X) + (_topLeftButtons.GetThemeConstant("h_separation") * (shown.Length - 1));
         float gap = _topLeftButtons.Columns == ButtonsInARow ? RuleStatesGap : PlentyOfRoom;
         bool isFolded = _topLeftButtons.Position.X + oneRow + gap > bar;
-        _topLeftButtons.Columns = isFolded ? ButtonsInARow / 2 : ButtonsInARow;
-        return isFolded && shown.Length > ButtonsInARow / 2;
+        _topLeftButtons.Columns = isFolded ? ButtonsWhenFolded : ButtonsInARow;
+        return isFolded && shown.Length > ButtonsWhenFolded;
     }
 
     private void PlaceAlarms()

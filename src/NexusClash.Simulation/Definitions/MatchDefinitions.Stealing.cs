@@ -5,11 +5,11 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>What can be stolen where, and checks of what the definitions say about it.</summary>
 public sealed partial class MatchDefinitions
 {
-    /// <summary>True for a building others can steal at: a Resource Station, a factory that makes a Good, an HQ and a Depot.</summary>
+    /// <summary>True for a building others can steal at: a Resource Station, a factory that makes a Good, an HQ, a Depot and a post with a shelf.</summary>
     public bool CanBeRobbed(DefinitionId building)
     {
         BuildingRecord record = GetBuilding(building);
-        return record.IsHq || record.DepotRoom > 0 || record.StationGood != null || (record.IsAutomaticFactory && RecipesOf(building).Count > 0);
+        return record.IsHq || record.DepotRoom > 0 || record.Shelf != null || record.StationGood != null || (record.IsAutomaticFactory && RecipesOf(building).Count > 0);
     }
 
     private static void ValidateStealing(UnitRecord unit)

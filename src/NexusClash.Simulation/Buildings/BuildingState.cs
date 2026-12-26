@@ -58,6 +58,7 @@ public sealed class BuildingState
         _id = id;
         _side = side;
         _definition = record.Id;
+        IsSolid = record.KnowHow?.Roof == null;
         _placement = placement;
         _position = position;
         _footprint = BuildGrid.FootprintOf(record, placement.Rotation);
@@ -156,6 +157,12 @@ public sealed class BuildingState
     /// <summary>What it keeps for the rules of a mode with power.</summary>
     public PowerState Power { get; } = new();
 
+    /// <summary>What it keeps for the ways of working that research opens.</summary>
+    public KnowHowState KnowHow { get; } = new();
+
+    /// <summary>What it keeps for how people learn there.</summary>
+    public LearningState Learning { get; } = new();
+
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();
 
@@ -167,6 +174,9 @@ public sealed class BuildingState
 
     /// <summary>The countdown to the next Unit it brings; null for a building that brings none.</summary>
     public ArrivalState? Arrivals { get; private set; }
+
+    /// <summary>False for a roof on posts (<see cref="RoofRecord"/>): it is in nobody's way, and other buildings stand under it. It follows from the definition, so it is in no Keyframe.</summary>
+    public bool IsSolid { get; internal set; }
 
     /// <summary>The hole the footprint cuts in the navmesh: its cells, so no yaw (a quarter turn is already in <see cref="Footprint"/>).</summary>
     public NavFootprint NavFootprint => new(_position, _footprint, PassWidth: Post.PassWidth, Keeper: Post.Keeper);

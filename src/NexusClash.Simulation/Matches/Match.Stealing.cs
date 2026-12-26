@@ -156,6 +156,12 @@ public sealed partial class Match
             return;
         }
 
+        if (theft.Phase is StealingPhase.MovingToTake or StealingPhase.Taking)
+        {
+            TickTakingCart(unit, theft);
+            return;
+        }
+
         if (_stores != null)
         {
             TickRaid(unit, theft);

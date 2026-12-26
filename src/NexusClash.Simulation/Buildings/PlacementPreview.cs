@@ -10,6 +10,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -54,8 +55,8 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        if (record.Buildable && purpose != PlacementPurpose.Move && view.SideOf(side) is SideView own
-            && definitions.RightsOf(own.Faction, settings.Mode).Of(definition, own.Progress, isBuilding: true) is { IsAllowed: false } locked)
+        if (record.Buildable && purpose is not (PlacementPurpose.Move or PlacementPurpose.Carry) && view.SideOf(side) is SideView own
+            && definitions.RightsOf(own.Faction, settings.Mode) is var rights && rights.Of(definition, view.ProgressAt(own, rights, position), isBuilding: true) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(RejectionOf(locked), position, placement);
         }
@@ -73,6 +74,7 @@ public static class PlacementPreview
     {
         LockReason.None => PlacementRejection.None,
         LockReason.NeedsTier => PlacementRejection.NeedsTier,
+        LockReason.NeedsTechnology => PlacementRejection.NeedsTechnology,
         _ => PlacementRejection.NotInFaction,
     };
 
@@ -158,12 +160,14 @@ public static class PlacementPreview
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
         BuildPlacement placement, Vector3 position, List<EntityId>? moving, PlacementPurpose purpose, DefinitionId? partOf = null)
     {
+        GeneratedMap? begun = settings.Map;
+        settings = settings.Without(view.GoneRocks);
         if (!record.Buildable)
         {
             return PlacementRejection.InvalidBuildingType;
         }
 
-        bool isMove = purpose == PlacementPurpose.Move;
+        bool isMove = purpose is PlacementPurpose.Move or PlacementPurpose.Carry;
         if (!isMove && record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
@@ -189,7 +193,10 @@ public static class PlacementPreview
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
         MapTerrain? terrain = settings.Map?.Terrain;
-        float margin = rules.PlacementBoundsMargin;
+        RockChargeRecord? charge = record.KnowHow?.RockCharge;
+        // A charge lies right against its rock.
+        float margin = charge != null ? 0f : rules.PlacementBoundsMargin;
+        float clearance = charge != null ? 0f : rules.PlacementObstacleClearancePadding;
         if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
         {
             return PlacementRejection.OutOfBounds;
@@ -208,12 +215,18 @@ public static class PlacementPreview
             }
         }
 
-        if (!IsFootprintVisible(view, settings, position, halfX, halfZ))
+        if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(view, definitions, settings, side, definitions.GetBuilding(foot), grid, placement, position, footprint, purpose) is not PlacementRejection.None and var below)
+        {
+            return below;
+        }
+
+        if (purpose == PlacementPurpose.Carry ? !IsExplored(view, settings, position) : !IsFootprintVisible(view, settings, position, halfX, halfZ))
         {
             return PlacementRejection.InFogOfWar;
         }
 
-        foreach (UnitView unit in purpose == PlacementPurpose.Stake || isMove ? [] : view.Units)
+        bool isRoof = Match.IsRoof(partOf is DefinitionId whole ? definitions.GetBuilding(whole) : record);
+        foreach (UnitView unit in purpose == PlacementPurpose.Stake || isMove || isRoof ? [] : view.Units)
         {
             float r = definitions.GetUnit(unit.Definition).Radius + rules.PlacementUnitClearancePadding;
             float dx = unit.Position.X - SimMath.Clamp(unit.Position.X, position.X - halfX, position.X + halfX);
@@ -250,19 +263,19 @@ public static class PlacementPreview
 
         foreach (BuildingView building in view.Buildings)
         {
-            if (FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))
+            if (Match.IsRoof(definitions.GetBuilding(building.Definition)) == isRoof && FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))
             {
                 return PlacementRejection.BlockedByBuilding;
             }
         }
 
-        if (view.Roads is RoadsView roads
+        if (!isRoof && view.Roads is RoadsView roads
             && RoadGround.CellsUnder(grid, new NavFootprint(position, footprint)).Any(cell => new RoadCell(roads.Codes[cell]).Kind == RoadKind.RailBed))
         {
             return PlacementRejection.OnRailBed;
         }
 
-        foreach (DepositView deposit in view.Deposits)
+        foreach (DepositView deposit in isRoof ? [] : view.Deposits)
         {
             if (!deposit.IsDepleted
                 && DepositSites.Check(
@@ -273,10 +286,27 @@ public static class PlacementPreview
             }
         }
 
+        if (record.KnowHow?.Pit != null && DepositSites.RecipeAt(view, definitions, settings, record.Id, position, placement) == null)
+        {
+            return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
+        if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
+            drive, terrain, new NavFootprint(position, footprint),
+            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position)), settings.DepositFootprint) == DriveSpot.None)
+        {
+            return PlacementRejection.NeedsDriveSpot;
+        }
+
+        if (record.NeedsHighGround && terrain is { MaxLevel: > 0 } && terrain.LevelAt(position) == 0)
+        {
+            return PlacementRejection.NeedsHighGround;
+        }
+
         if (settings.Map != null)
         {
-            float reachX = halfX + rules.PlacementObstacleClearancePadding;
-            float reachZ = halfZ + rules.PlacementObstacleClearancePadding;
+            float reachX = halfX + clearance;
+            float reachZ = halfZ + clearance;
             foreach (GeneratedObstacle obstacle in settings.Map.Obstacles)
             {
                 if (Overlaps(new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)), position, reachX, reachZ))
@@ -284,6 +314,17 @@ public static class PlacementPreview
                     return PlacementRejection.BlockedByObstacle;
                 }
             }
+        }
+
+        if (charge != null && Rocks.At(charge, begun, view.GoneRocks, position, footprint) == null)
+        {
+            return PlacementRejection.NeedsRock;
+        }
+
+        if (record.KnowHow?.Link?.Kind == LinkKind.Pipe && !view.Buildings.Any(host => host.Side == side && host.IsUnderConstruction != true && host.Stores.Count > 0
+            && definitions.GetBuilding(host.Definition).KnowHow?.Link == null && PipeSites.AreFlush(position, footprint, host.Position, host.Footprint)))
+        {
+            return PlacementRejection.NeedsHost;
         }
 
         if (!OpenGround.Suits(
@@ -306,9 +347,24 @@ public static class PlacementPreview
         }
 
         bool isPaidAtOnce = definitions.ModeOrDefault(settings.Mode).Stores == null;
-        return isPaidAtOnce && !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
+        return isPaidAtOnce && !goods.Covers(BuildBill.AsSeen(view, definitions, settings.Mode, side, record)) ? PlacementRejection.InsufficientResources
             : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
+    }
+
+    /// <summary>As the match answers: free level ground below the Cliff for the <paramref name="foot"/> of a hoist.</summary>
+    private static PlacementRejection CheckFoot(
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord foot, BuildGrid grid, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose)
+    {
+        MapTerrain? terrain = settings.Map?.Terrain;
+        if (HoistSites.FootOf(foot, position, footprint, placement.Rotation, terrain, grid) is not BuildPlacement place)
+        {
+            return PlacementRejection.NeedsCliff;
+        }
+
+        List<EntityId> inTheWay = [];
+        PlacementRejection rejection = Reject(view, definitions, settings, side, foot with { Buildable = true }, grid, place, terrain!.OnGround(grid.CenterOf(foot, place)), inTheWay, purpose);
+        return rejection == PlacementRejection.None && inTheWay.Count > 0 ? PlacementRejection.BlockedByUnit : rejection;
     }
 
     /// <summary>As the match answers: one Hero building per Side, and only the living Hero's, once the Match mode has them.</summary>
@@ -367,11 +423,19 @@ public static class PlacementPreview
             && IsVisible(fog, width, height, origin, center + new Vector3(-insetX, 0f, -insetZ));
     }
 
-    private static bool IsVisible(TeamFog fog, int width, int height, Vector2 origin, Vector3 point)
+    private static bool IsExplored(MatchView view, MatchStartSettings settings, Vector3 point)
+    {
+        (int width, int height, Vector2 origin) = FogOfWar.GridFor(settings.Map?.Size ?? settings.MapSize);
+        return view.Fog is not TeamFog fog || StateAt(fog, width, height, origin, point) != VisibilityState.Unexplored;
+    }
+
+    private static bool IsVisible(TeamFog fog, int width, int height, Vector2 origin, Vector3 point) => StateAt(fog, width, height, origin, point) == VisibilityState.Visible;
+
+    private static VisibilityState StateAt(TeamFog fog, int width, int height, Vector2 origin, Vector3 point)
     {
         int x = (int)SimMath.Floor((point.X - origin.X) / FogOfWar.CellSize);
         int z = (int)SimMath.Floor((point.Z - origin.Y) / FogOfWar.CellSize);
-        return x >= 0 && x < width && z >= 0 && z < height && fog.Cells[(z * width) + x] == VisibilityState.Visible;
+        return x >= 0 && x < width && z >= 0 && z < height ? fog.Cells[(z * width) + x] : VisibilityState.Unexplored;
     }
 
     internal static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)

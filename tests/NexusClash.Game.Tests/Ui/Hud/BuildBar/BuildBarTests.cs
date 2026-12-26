@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GdUnit4;
@@ -5,6 +6,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -211,6 +213,31 @@ public sealed class BuildBarTests
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
+    }
+
+    /// <summary>Whoever plays it, and in whichever world: every page says what is on it, and none runs over into a second one.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EveryFactionHasNamedPagesInEveryWorldOfLongCombined()
+    {
+        MatchSettings longCombined = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined"));
+        List<string> wrong = [];
+        foreach (DefinitionId world in new[] { new DefinitionId("forest_world"), new DefinitionId("mineral_planet") })
+        {
+            foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
+            {
+                var config = MatchConfig.LoadDefault();
+                (longCombined with { Environment = world, Factions = [new(faction.Id), new(faction.Id)] }).ApplyTo(config, MatchConfig.LoadDefaultRules());
+                IReadOnlyList<BuildPage> pages = config.BuildMenuOf(SideId.Cyan).Pages;
+                string[] titles = [.. pages.Select(page => page.Title)];
+                if (pages.Count > ControlBindings.PickBuilding.Length || titles.Any(title => title.Length == 0 || title.Any(char.IsDigit)))
+                {
+                    wrong.Add($"{faction.Id} in {world}: {string.Join(", ", pages.Select(page => $"{page.Title} {page.Buildings.Count}"))}");
+                }
+            }
+        }
+
+        AssertThat(string.Join("\n", wrong)).IsEmpty();
     }
 
     /// <summary>Short Economy has more buildings than there are keys, so B is followed by the number of a page.</summary>

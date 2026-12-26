@@ -203,6 +203,7 @@ public sealed class MatchBot : IOrderSource
         BotEconomyDirector.TickMood(w);
         BotEconomyDirector.TickCare(w);
         BotEconomyDirector.TickOffers(w);
+        BotEconomyDirector.TickAssembly(w);
         _economy.TickCrews(w);
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));

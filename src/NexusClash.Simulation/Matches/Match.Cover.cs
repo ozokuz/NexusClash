@@ -2,6 +2,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Cover;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Power;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -66,7 +67,17 @@ public sealed partial class Match
     }
 
     /// <summary>True while <paramref name="building"/> gives the cover that takes work (<see cref="CoverRecord.NeedsWork"/>). What else it may need, such as something to burn, is asked here.</summary>
-    private bool GivesCoverByWork(BuildingState building) => IsManned(building) && (Definitions.GetBuilding(building.Definition).AirSupply == null || HasAirToGive(building));
+    private bool GivesCoverByWork(BuildingState building)
+    {
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        return IsManned(building) && (record.AirSupply == null || HasAirToGive(building)) && (record.KnowHow?.Roof is not RoofRecord roof || (IsWhole(building, roof) && HasFullPower(building)));
+    }
+
+    /// <summary>False once the glass of a roof is broken.</summary>
+    internal static bool IsWhole(BuildingState building, RoofRecord roof) => (long)building.Hp * 100 >= (long)building.MaxHp * roof.WholeFromPercent;
+
+    /// <summary>True for a finished building with all the power it needs.</summary>
+    internal bool HasFullPower(BuildingState building) => building.IsOperational && (Mode.Power == null || building.Power.Share >= PowerState.Full);
 
     /// <summary>True where <paramref name="side"/>'s people have cover of <paramref name="kind"/>. Nobody has any of a kind the world doesn't have.</summary>
     internal bool IsCovered(DefinitionId? kind, Vector3 place, SideId side) => kind is DefinitionId known && _cover?.IsCovered(known, place, TeamOf(side)) == true;

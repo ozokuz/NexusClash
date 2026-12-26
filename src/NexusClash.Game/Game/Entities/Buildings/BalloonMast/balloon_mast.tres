@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/balloon_mast.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BalloonMast/balloon_mast.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/LinkDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelfDefinition.cs" id="shelf_script"]
+
+[sub_resource type="Resource" id="shelf"]
+script = ExtResource("shelf_script")
+Goods = 3
+RoomPerGood = 16
+Reach = 7.0
+LinkReach = 16.0
+TakenAfterSeconds = 0
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("5")
+Kind = 2
+Load = 6
+TripSeconds = 4.0
+Speed = 4.0
+Longest = 70.0
+MaxHp = 40
+RefitSeconds = 60
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Link = SubResource("link")
+
+[resource]
+script = ExtResource("1")
+Id = "balloon_mast"
+DisplayName = "Balloon Mast"
+Description = "A balloon goes to and fro between two of these, over Cliffs, water and enemies, with {KnowHow.Link.Load} Goods at a time. They stand up to {KnowHow.Link.Longest} m apart. It stays down from the Omen to the end of the Storm, and anything that shoots can bring it down."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 12, "tools": 1})
+ConstructionSeconds = 8.0
+MaxHp = 150
+SightRange = 8.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 8
+Shelf = SubResource("shelf")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

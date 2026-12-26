@@ -83,7 +83,7 @@ public sealed partial class Match
     {
         float share = strip.ShareLostPerSecond * TickRate.TickSeconds;
         int cost = 0;
-        foreach (GoodAmount amount in Definitions.GetBuilding(site.Definition).Cost)
+        foreach (GoodAmount amount in BillOf(site))
         {
             cost += amount.Amount;
         }

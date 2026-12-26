@@ -143,7 +143,7 @@ public sealed partial class Match
 
     /// <summary>True for a building over <paramref name="deposit"/>, and for a Station that gathers its Good and has it in reach.</summary>
     private bool IsAt(BuildingState building, DepositState deposit, System.Numerics.Vector2 half) =>
-        PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint)
+        (building.IsSolid && PlacementPreview.FootprintsOverlap(deposit.Position, half.X, half.Y, building.Position, building.Footprint))
         || (Definitions.GetBuilding(building.Definition).GathersAt(deposit.Good)
             && Movement.UnitMover.FlatDistance(building.Position, deposit.Position) <= Definitions.Rules.ResourceStationDepositRange);
 

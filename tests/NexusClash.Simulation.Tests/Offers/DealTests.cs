@@ -121,6 +121,7 @@ public sealed class DealTests
         PartGone,
         NothingToBring,
         RoadCut,
+        PostBroken,
     }
 
     /// <summary>Whatever ends a deal in the middle of a round, both hear why, and each still has all that was its own.</summary>
@@ -130,6 +131,7 @@ public sealed class DealTests
     [InlineData(Trouble.PartGone, DealEnd.GoodsMissing, SideId.Orange)]
     [InlineData(Trouble.NothingToBring, DealEnd.GoodsMissing, SideId.Cyan)]
     [InlineData(Trouble.RoadCut, DealEnd.NoCartCame, SideId.Cyan)]
+    [InlineData(Trouble.PostBroken, DealEnd.PlaceLost, SideId.Orange)]
     public void ADealThatCannotBeKeptIsCalledOffAndNobodyLosesGoods(Trouble trouble, DealEnd end, SideId by)
     {
         var trade = TestOffers.Begin(changes: "modes.long_combined.Offers.PatienceSeconds=40");
@@ -154,6 +156,11 @@ public sealed class DealTests
                 break;
             case Trouble.RoadCut:
                 trade.CutRoad();
+                break;
+            case Trouble.PostBroken:
+                match.GetBuilding(trade.Post).TakeDamage(60, 0f);
+                match.GetBuilding(trade.Post).Conditions.Break();
+                Assert.False(trade.OffersOf(SideId.Orange).HasMarketPost);
                 break;
         }
 

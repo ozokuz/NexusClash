@@ -214,7 +214,7 @@ internal sealed class ComfortState
     /// <summary>For how many whole cycles in a row they had it.</summary>
     public int Cycles { get => _cycles; set => _cycles = value; }
 
-    /// <summary>True once they expect it for good.</summary>
+    /// <summary>True once they expect it, until some leave for want of it.</summary>
     public bool IsHabit { get => _isHabit; set => _isHabit = value; }
 
     public void Walk(IStateWalker walker)

@@ -58,4 +58,7 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     /// unseen: the Bots' Sides outside LAN. Decided when the match is made.
     /// </summary>
     public IReadOnlyList<SideId> SidesKnowingEnemyHqs { get; init; } = [];
+
+    /// <summary>These settings with the Map as it is now, without the rocks in <paramref name="gone"/>.</summary>
+    public MatchStartSettings Without(ValueList<int> gone) => gone.Count == 0 || Map == null ? this : this with { Map = Map.Without(gone) };
 }

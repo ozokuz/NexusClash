@@ -272,7 +272,9 @@ public sealed partial class StormWeather : Node3D
             return 1f;
         }
 
-        return Mathf.Lerp(_weakestShare, 1f, Mathf.Clamp(Mathf.InverseLerp(storm.FirstPercent, Mathf.Max(storm.MostPercent, storm.FirstPercent + 1), weather.Strength), 0f, 1f));
+        // Where somebody made it worse it looks worse too, which shows as the camera goes there.
+        float percent = GetViewport()?.GetCamera3D() is RtsCameraController camera ? weather.StrengthAt(camera.FocusPoint.ToNumerics()) : weather.Strength;
+        return Mathf.Lerp(_weakestShare, 1f, Mathf.Clamp(Mathf.InverseLerp(storm.FirstPercent, Mathf.Max(storm.MostPercent, storm.FirstPercent + 1), percent), 0f, 1f));
     }
 
     private void Strike(TickEvent news)

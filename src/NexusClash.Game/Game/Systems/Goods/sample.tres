@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GoodDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/sample.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "sample"
+DisplayName = "Sample"
+Step = 3
+Use = "What an expedition found at a strange place. Those who study learn a lot from it, and it is used up."
+Icon = ExtResource("2")
+BarColor = Color(0.45, 0.85, 0.75, 1)
+Parcel = 8

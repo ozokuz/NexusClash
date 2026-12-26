@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/observatory.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Observatory/observatory.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+[ext_resource type="Script" path="res://Game/Research/SkyDefinition.cs" id="SkyDefinition"]
+
+[sub_resource type="Resource" id="sky"]
+script = ExtResource("SkyDefinition")
+OmenKnowledge = 10
+StormKnowledge = 25
+HitPercent = 35
+HitHarm = 40
+
+[resource]
+script = ExtResource("1")
+Id = "observatory"
+DisplayName = "Observatory"
+Description = "Learns nothing in the Calm, {Sky.OmenKnowledge} Knowledge from a whole Omen and {Sky.StormKnowledge} from a whole Storm, as long as its dome is open. A Storm may hit an open dome halfway through, and that hurts everyone inside. Stands only on High ground."
+MaxPerSide = 1
+Cost = Dictionary[String, int]({"stone": 30, "metal": 10, "glass": 6})
+ConstructionSeconds = 35.0
+MaxHp = 350
+SightRange = 10.0
+FootprintCells = Vector2i(3, 3)
+NeedsHighGround = true
+Sky = SubResource("sky")
+Buildable = true
+BuildGroup = 7
+Places = 2
+SharedCrew = ExtResource("crew")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

@@ -194,6 +194,14 @@ public sealed partial class Match
             }
         }
 
+        foreach (UnitState wounded in Wounded)
+        {
+            if (wounded.Side == side)
+            {
+                wounded.TakeDamage(wounded.Hp);
+            }
+        }
+
         if (HeroAwayOf(side) is UnitState away)
         {
             away.TakeDamage(away.Hp);

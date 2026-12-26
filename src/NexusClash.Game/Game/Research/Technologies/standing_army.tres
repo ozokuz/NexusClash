@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/standing_army.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/PostFightersDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Hold one building outside the circle of your HQ against {Amount} attacks"
+Kind = 33
+Amount = 2
+IsOfOne = true
+SecondsApart = 60
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+EatsPercent = 200
+Reach = 3.0
+
+[resource]
+script = ExtResource("1")
+Id = "standing_army"
+ForkPartner = "citizen_levy"
+DisplayName = "Standing Army"
+Description = "Fighters can have a post at a Road Gate, Waystation or Front Depot. They come back to it by themselves and get what they need there, but eat for two and can't Retrain."
+Icon = ExtResource("2")
+Branch = 4
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("border_stones")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

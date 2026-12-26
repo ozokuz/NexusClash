@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/weather_engine.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Empty {Amount} different Storm Catchers in one Storm"
+Kind = 26
+Amount = 5
+Tally = 2
+Span = 3
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("weather_engine")
+
+[resource]
+script = ExtResource("1")
+Id = "weather_engine"
+DisplayName = "Weather Engine"
+Description = "You can build a Weather Engine: once for each Storm you begin its Omen at once, hold it back two minutes, or make it worse in one half of the Map. That goes for everybody, and everybody hears who it was."
+Icon = ExtResource("2")
+Branch = 2
+Tier = 3
+Knowledge = 200
+Goods = Dictionary[String, int]({"instruments": 4})
+Needs = PackedStringArray("storm_catchers", "storm_harvest")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

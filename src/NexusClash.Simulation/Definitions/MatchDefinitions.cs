@@ -71,6 +71,9 @@ public sealed partial class MatchDefinitions
 
     public BuildingRecord GetBuilding(DefinitionId id) => Get(_buildingsById, id, "building");
 
+    /// <summary>How far a kind of building shares what it holds (<see cref="SharingRecord"/>); 0 for one that doesn't.</summary>
+    public float SharesWithin(DefinitionId building) => GetBuilding(building).Sharing?.Reach ?? 0f;
+
     public FactionRecord GetFaction(DefinitionId id) => Get(_factionsById, id, "Faction");
 
     /// <summary>True when <paramref name="id"/> names one of the match's Factions.</summary>
@@ -142,6 +145,8 @@ public sealed partial class MatchDefinitions
     private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building, bool isCombatOff)
     {
         AddGood(used, building.StationGood);
+        AddGood(used, building.KnowHow?.Catcher?.Good);
+        AddGood(used, building.KnowHow?.Crop?.Good);
         AddGood(used, building.DeliveryGood);
         AddGood(used, building.RearmGood);
         AddGood(used, building.WeaponGood);
@@ -263,6 +268,7 @@ public sealed partial class MatchDefinitions
             ValidateCharging(building);
             ValidateCare(building);
             ValidateWatchAndGate(building);
+            ValidateStudy(building);
             ValidateCovers($"building \"{building.Id}\"", building.Covers);
             ValidatePlanting(building);
             ValidateArrivalPrice(building);
@@ -270,6 +276,7 @@ public sealed partial class MatchDefinitions
         }
 
         ValidateRecipes();
+        ValidateKnowHow();
         ValidateHqFootprints();
         ValidateGoodCovers();
         ValidateFactions();
@@ -318,9 +325,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, IsCamp: false })
+        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, IsCamp: false, IsForLearning: false } && building.KnowHow?.Sounder == null)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate or Glade, that needs one.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate, Glade, study or ground to listen to, that needs one.");
         }
 
         HashSet<DefinitionId> members = [];

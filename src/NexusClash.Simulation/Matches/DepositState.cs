@@ -99,6 +99,8 @@ public sealed class DepositState
     {
         switch (_kind)
         {
+            case var _ when _youth == DepositYouth.FallenIn:
+                return false;
             case DepositKind.Steady:
                 // It saves up no more than the next one, so nobody finds a stock after a quiet while.
                 float ready = _maxYield / growth.SteadySeconds * seconds;

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Links/LinkViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Links/balloon_visual.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Links/trench_visual.tscn" id="3"]
+
+[node name="Links" type="Node3D"]
+script = ExtResource("1")
+_balloonScene = ExtResource("2")
+_trenchScene = ExtResource("3")

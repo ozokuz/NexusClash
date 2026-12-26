@@ -8,11 +8,12 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Events.Contests;
 
 /// <summary>
-/// A machine that explains one thing, which some Side can build or make already and another can't for want of a Tier. Whoever puts in <paramref name="Food"/> may do it as well after <paramref name="AnswerSeconds"/>, one Side after
+/// A machine that explains one thing: a technology that some Side knows and another doesn't, or something that one can build or make already and another can't for want of a Tier. Whoever puts in <paramref name="Food"/> gets
+/// <paramref name="KnowledgePercent"/> of the Knowledge of it, or may do it as well, after <paramref name="AnswerSeconds"/>, one Side after
 /// the other in the order in which they began. Whoever knows it already is taken nothing from. <paramref name="Jam"/> in the funnel by any one Side makes it chew for <paramref name="JamSeconds"/> on nothing else, and costs that
 /// Side <paramref name="JamRenown"/>. What is still in it at the end stays there.
 /// </summary>
-public sealed record FeedMachine(GoodAmount Food, int PerTrip, int AnswerSeconds, GoodAmount Jam, int JamSeconds, int JamRenown) : ContestRules
+public sealed record FeedMachine(GoodAmount Food, int PerTrip, int AnswerSeconds, GoodAmount Jam, int JamSeconds, int JamRenown, int KnowledgePercent) : ContestRules
 {
     internal override bool CanOpen(IEventHost host) => host.IdeasToLearn.Count > 0;
 
@@ -21,7 +22,7 @@ public sealed record FeedMachine(GoodAmount Food, int PerTrip, int AnswerSeconds
     internal override Contest Create() => new FeedMachineContest(this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
-        mode is { Events.Open: not null, Tiers: not null } && Food.Amount >= 1 && PerTrip >= 1 && AnswerSeconds >= 1 && Jam.Amount >= 1 && Jam.Good != Food.Good && JamSeconds >= 1 && JamRenown >= 0, owner);
+        mode is { Events.Open: not null, Tiers: not null } && Food.Amount >= 1 && PerTrip >= 1 && AnswerSeconds >= 1 && Jam.Amount >= 1 && Jam.Good != Food.Good && JamSeconds >= 1 && JamRenown >= 0 && KnowledgePercent is > 0 and <= 100, owner);
 }
 
 /// <summary>Its parts are the dial, with what it explains in place of a Good and whom it works for, and the two funnels, for food and for what jams it. A Side's score is how much it put in, and what it said, that it knows the answer.</summary>
@@ -62,7 +63,7 @@ internal sealed class FeedMachineContest(FeedMachine rules) : FieldContest, ITak
     public bool Wants(IEventHost host, DefinitionId good) => good == rules.Food.Good || good == rules.Jam.Good;
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Phase == Sleeps || Idea is not DefinitionId idea ? 0
-        : good == rules.Food.Good ? (host.CanLearn(side, idea) ? rules.Food.Amount - Of(side).Score : 0)
+        : good == rules.Food.Good ? (CanLearn(host, side, idea) ? rules.Food.Amount - Of(side).Score : 0)
         : Phase == Jammed ? 0 : rules.Jam.Amount - _stones[(int)side];
 
     public void Take(IEventHost host, SideId side, DefinitionId good, int amount)
@@ -96,7 +97,7 @@ internal sealed class FeedMachineContest(FeedMachine rules) : FieldContest, ITak
             return;
         }
 
-        _queue.RemoveAll(side => host.IsOut(side) || !host.CanLearn(side, idea));
+        _queue.RemoveAll(side => host.IsOut(side) || !CanLearn(host, side, idea));
         SideId? next = _queue.Exists(side => Of(side).Score >= rules.Food.Amount) ? _queue.Find(side => Of(side).Score >= rules.Food.Amount) : null;
         if (Phase == Jammed && !IsPhaseOver(host))
         {
@@ -105,7 +106,7 @@ internal sealed class FeedMachineContest(FeedMachine rules) : FieldContest, ITak
 
         if (Phase == Thinks && IsPhaseOver(host) && Parts[Dial].Side is SideId answered && _queue.Contains(answered))
         {
-            host.Teach(answered, idea);
+            host.Teach(answered, idea, rules.KnowledgePercent);
             Set(Of(answered) with { Said = Knows });
             _queue.Remove(answered);
             next = null;
@@ -113,13 +114,16 @@ internal sealed class FeedMachineContest(FeedMachine rules) : FieldContest, ITak
 
         if (Phase != Thinks || IsPhaseOver(host))
         {
-            bool isAllKnown = !host.Sides.Any(side => !host.IsOut(side) && host.CanLearn(side, idea));
+            bool isAllKnown = !host.Sides.Any(side => !host.IsOut(side) && CanLearn(host, side, idea));
             Begin(host, isAllKnown ? Sleeps : next != null ? Thinks : Waits, next != null ? rules.AnswerSeconds : 0);
             Parts[Dial] = Parts[Dial] with { State = Phase, Side = next };
         }
 
         Parts[Funnel] = Parts[Funnel] with { Side = _queue.Count > 0 ? _queue[0] : null };
     }
+
+    /// <summary>It explains it once to each Side, which may lack some of the Knowledge afterwards.</summary>
+    private bool CanLearn(IEventHost host, SideId side, DefinitionId idea) => Of(side).Said != Knows && host.CanLearn(side, idea);
 
     protected override void WalkMore(IStateWalker walker)
     {

@@ -14,3 +14,4 @@ BarColor = Color(0.6039216, 0.4235294, 0.9411765, 1)
 HoardWeight = 60
 Price = 480
 NormalShelf = 12
+IsHeavy = true

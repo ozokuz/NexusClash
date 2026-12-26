@@ -47,7 +47,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="side"/> fights <paramref name="unit"/> without being told to: any enemy's, and between a Side and what is neutral only one that attacks the other.</summary>
     internal bool IsHostile(UnitState unit, SideId side)
     {
-        if (AreAllies(unit.Side, side))
+        if (AreAllies(unit.Side, side) || IsInPort(unit.Position))
         {
             return false;
         }
@@ -59,7 +59,7 @@ public sealed partial class Match
 
     /// <summary>As <see cref="IsHostile(UnitState, SideId)"/>, for a building: a neutral one is only while its Turret aims at the Team.</summary>
     internal bool IsHostile(BuildingState building, SideId side) =>
-        !AreAllies(building.Side, side)
+        !AreAllies(building.Side, side) && PortAt(building.Id) == null
         && ((building.Side != SideId.Neutral && side != SideId.Neutral) || (building.Turret != null && IsOnTeamOf(building.Turret.Target, side)));
 
     private bool IsOnTeamOf(EntityId id, SideId side) =>
