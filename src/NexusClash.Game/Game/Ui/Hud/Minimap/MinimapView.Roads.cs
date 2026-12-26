@@ -26,7 +26,7 @@ public sealed partial class MinimapView
         }
 
         _drawnRoads = roads;
-        BuildGrid grid = BuildGrid.For(_match!.StartSettings());
+        var grid = BuildGrid.For(_match!.StartSettings());
         int side = _terrainCpuImage!.GetWidth();
         bool[] now = new bool[_pixelRoads.Length];
         for (int cell = 0; cell < roads.Codes.Length; cell++)
