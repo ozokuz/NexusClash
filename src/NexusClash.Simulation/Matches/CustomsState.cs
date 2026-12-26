@@ -7,6 +7,8 @@ internal sealed class CustomsState(int sideCount)
     private int _rations;
     private int _levyCycle;
     private int _levyTicks;
+    private int _leverCycle;
+    private int _lever;
 
     /// <summary>How many steps its rations are away from the usual ones.</summary>
     public int Rations { get => _rations; set => _rations = value; }
@@ -17,6 +19,11 @@ internal sealed class CustomsState(int sideCount)
     /// <summary>For how long they still fight, in ticks.</summary>
     public int LevyTicks { get => _levyTicks; set => _levyTicks = value; }
 
+    /// <summary>The number of the Storm for which it pulled <see cref="Lever"/>, its last one; 0 before the first time.</summary>
+    public int LeverCycle { get => _leverCycle; set => _leverCycle = value; }
+
+    public Weather.WeatherLever Lever { get => (Weather.WeatherLever)_lever; set => _lever = (int)value; }
+
     /// <summary>Until which tick it hears nothing more of <paramref name="other"/> crossing its border.</summary>
     public ref long QuietAbout(SideId other) => ref _warnedOf[(int)other];
 
@@ -25,6 +32,8 @@ internal sealed class CustomsState(int sideCount)
         walker.Walk(ref _rations);
         walker.Walk(ref _levyCycle);
         walker.Walk(ref _levyTicks);
+        walker.Walk(ref _leverCycle);
+        walker.Walk(ref _lever);
         for (int i = 0; i < _warnedOf.Length; i++)
         {
             walker.Walk(ref _warnedOf[i]);

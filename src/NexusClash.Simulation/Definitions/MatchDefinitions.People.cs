@@ -12,7 +12,7 @@ public sealed partial class MatchDefinitions
     /// <summary>False for a store of nothing but food where <paramref name="faction"/> doesn't eat, and for beds that none of its people could lie in.</summary>
     private bool HasUseFor(FactionRecord faction, DefinitionId building) => GetBuilding(building) is var record
         && (record.FoodRoom == 0 || record.Shelter != null || faction.Food != null)
-        && (record.Care is not CareRecord care || faction.OpeningUnits.Any(opening => GetUnit(opening.Unit) is { Gathering: not null } worker && worker.Battery != null == care.ForRobots));
+        && (record.Care is not CareRecord { OnlyWounded: false } care || faction.OpeningUnits.Any(opening => GetUnit(opening.Unit) is { Gathering: not null } worker && worker.Battery != null == care.ForRobots));
 
     /// <summary>True for a home that can be made something else in <paramref name="mode"/>: one that is neither an HQ nor a Hero's.</summary>
     public bool CanUpgradeHome(DefinitionId building, MatchModeRecord mode)

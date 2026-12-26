@@ -1419,6 +1419,22 @@ _Avoid_: Diet, allowance
 Places for a **Storm** under a building that stands already. Whoever is in it gets meals from the stores of the Side, but nobody comes out before the Storm is over: the hatch is shut.
 _Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
 
+**Weather Engine**:
+A building with which a **Side** changes the next **Storm** for everybody: it brings the **Omen** on, holds the Storm back or makes it worse in one half of the **Map**.
+_Avoid_: Storm machine, weather control
+
+**Stormweed**:
+A plant that grows only while a **Storm** is on, out in the open, in a Stormweed Field. All of it is ripe when the Storm ends, lies in the field like **Goods** in an Out-tray, and rots there soon after. In a store it keeps. It is raw food, and fuel for a Generator.
+_Avoid_: Weed, storm crop, harvest (that is a Farm's)
+
+**Great Dome**:
+A roof of glass on posts over a piece of a colony. **Units**, roads and other buildings have the ground under it, and no **Storm** gets in while it has **Power** and its glass is whole.
+_Avoid_: Shield, bubble, **Shelter** (nobody goes into a dome)
+
+**Wounded**:
+A **Unit** at zero health that still lives for a minute where it fell, once its **Side** knows Stretcher Teams. Nobody can order it, shoot at it or see through its eyes. A **Worker** can carry it to a free bed, where Medicine makes it whole, or Parts if it is a Robot. It counts as lost only when its time is up. Heroes are never wounded.
+_Avoid_: Downed, unconscious, dead, hurt (that one still walks, and gets well by resting)
+
 **Catcher**:
 A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
 _Avoid_: Collector, harvester, trap

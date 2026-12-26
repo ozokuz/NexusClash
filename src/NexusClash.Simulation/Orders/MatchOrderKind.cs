@@ -396,6 +396,12 @@ public enum MatchOrderKind : ushort
     /// <summary>The workshop Target is the Master's of its type with Value 1, and no longer with 0.</summary>
     NameMaster = 430,
 
+    /// <summary>Machine Target does to the next Storm what lever Value says (<see cref="Weather.WeatherLever"/>).</summary>
+    PullLever = 434,
+
+    /// <summary>Workers carry the wounded Unit Target to a bed, and then those near it. Without any named the nearest with nothing to do goes; without Target one for each that nobody is after.</summary>
+    FetchWounded = 435,
+
     /// <summary>The Side pays for an ear in rival building Target from now on.</summary>
     BuyEar = 438,
 

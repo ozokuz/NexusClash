@@ -717,6 +717,7 @@ MODELS: tuple[Model, ...] = (
         prop(f"research_stormweed_{step}", f"Entities/Crops/stormweed_{step}", widest=1.25)
         for step in ("sown", "growing", "ripe", "rotten")
     ),
+    building("research_stormweed_field", "Entities/Buildings/StormweedField/stormweed_field", 3),
     building("research_great_dome", "Entities/Buildings/GreatDome/great_dome", 11),
     prop("research_great_dome_glass", "Entities/Buildings/GreatDome/great_dome_glass", 11),
     prop(
@@ -734,6 +735,11 @@ MODELS: tuple[Model, ...] = (
     *(
         prop(f"research_lever_{lever}", f"Entities/Buildings/WeatherEngine/lever_{lever}")
         for lever in ("now", "back", "worse")
+    ),
+    prop(
+        "research_weather_engine_cloud",
+        "Entities/Buildings/WeatherEngine/weather_engine_cloud",
+        widest=2.9,
     ),
     building("research_free_port", "Entities/Buildings/MarketPost/free_port", 4),
     prop("research_port_marker", "Entities/Buildings/MarketPost/port_marker", widest=1),

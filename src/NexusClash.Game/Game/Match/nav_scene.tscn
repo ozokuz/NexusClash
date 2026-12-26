@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/World/mood_signs.tscn" id="mood_signs"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Links/link_views.tscn" id="links"]
+[ext_resource type="PackedScene" path="res://Game/World/Wounded/wounded_views.tscn" id="wounded"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
 [ext_resource type="PackedScene" path="res://Game/World/Storm/storm_weather.tscn" id="storm"]
@@ -128,6 +129,10 @@ unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 
 [node name="Carts" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("carts")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="Wounded" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("wounded")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 

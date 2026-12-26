@@ -231,6 +231,7 @@ public static partial class Observer
             Ears = EarsFor(match, Mine),
             Ports = PortsFor(match, side),
             Assembly = AssemblyOf(match),
+            Wounded = WoundedFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Links = LinksFor(match, side),
@@ -357,6 +358,9 @@ public static partial class Observer
                     break;
                 case GroundStruck struck:
                     visible.Add(isTeam(struck.Side) ? struck : FromAfar(struck));
+                    break;
+                case LeverPulled pulled:
+                    visible.Add(isTeam(pulled.Side) || Saw(pulled.Engine) ? pulled : pulled with { Engine = EntityId.None });
                     break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))

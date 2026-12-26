@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
@@ -34,7 +35,14 @@ public sealed partial class Match
     {
         UnitState unit = GetUnit(id);
         unit.TakeDamage(unit.Hp - hp);
-        Hurt(unit, HurtCause.Fight);
+        if (unit.IsAlive)
+        {
+            Hurt(unit, HurtCause.Fight);
+        }
+        else
+        {
+            FallWounded(unit);
+        }
     }
 
     /// <summary>A hit of a fight hurts <paramref name="unit"/> once it has lost enough HP.</summary>
@@ -59,9 +67,12 @@ public sealed partial class Match
     private static bool IsForTheHurt(MatchOrderKind kind) => kind is MatchOrderKind.Move or MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm
         or MatchOrderKind.SetAutoRearm or MatchOrderKind.CastAbility or MatchOrderKind.TakeShelter or MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn;
 
+    /// <summary>True when <paramref name="care"/> is for such as <paramref name="unit"/>.</summary>
+    private static bool IsCareFor(CareRecord care, UnitState unit) => care.OnlyWounded ? unit.Hurt is { IsWounded: true } or { NeedsRemedy: true } : care.ForRobots == (unit.Battery != null);
+
     /// <summary>The care <paramref name="unit"/> gets in <paramref name="building"/> now: none where nobody works, or where they know nothing of its kind.</summary>
     private CareRecord? CareFor(UnitState unit, BuildingState building) =>
-        Definitions.GetBuilding(building.Definition).Care is CareRecord care && care.ForRobots == (unit.Battery != null) && IsManned(building) ? care : null;
+        Definitions.GetBuilding(building.Definition).Care is CareRecord care && IsCareFor(care, unit) && IsManned(building) ? care : null;
 
     /// <summary>How long the patient <paramref name="unit"/> still lies there as things are, in seconds.</summary>
     internal float SecondsInBedOf(UnitState unit) => unit.Hurt!.SecondsLeft / (CareFor(unit, _buildingsById[unit.Inside])?.Speed ?? 1f);
@@ -69,7 +80,7 @@ public sealed partial class Match
     /// <summary>How many hurt Units <paramref name="building"/> has beds for, whether any is free or not; an HQ has room for all.</summary>
     internal int BedsIn(BuildingState building) => Mode.Hurt == null || building.Side == SideId.Neutral ? 0
         : IsHq(building) ? int.MaxValue
-        : Definitions.GetBuilding(building.Definition) is { HeroHome: null } record ? record.Care?.Beds ?? HousingOf(building)
+        : Definitions.GetBuilding(building.Definition) is { HeroHome: null } record ? record.Care is not CareRecord care ? HousingOf(building) : care.OnlyWounded && RescueOf(building.Side) == null ? 0 : care.Beds
         : 0;
 
     /// <summary>How many beds of <paramref name="building"/> somebody has, or is on the way to.</summary>
@@ -77,7 +88,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest: one of its own Side or of an ally. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
     private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits && AreAllies(building.Side, unit.Side)
-        && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || care.ForRobots == (unit.Battery != null))
+        && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || IsCareFor(care, unit))
         && BedsIn(building) > 0
         && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
 
@@ -107,7 +118,11 @@ public sealed partial class Match
         int look = SimMath.Max(1, TicksIn(rules.LookSeconds));
         foreach (UnitState unit in _hurt)
         {
-            if (unit.Inside.IsNone)
+            if (unit.IsWounded)
+            {
+                TickWounded(unit, unit.Hurt!);
+            }
+            else if (unit.Inside.IsNone)
             {
                 TickHurtOutside(unit, unit.Hurt!, rules, look);
             }
@@ -126,6 +141,11 @@ public sealed partial class Match
         {
             unit.TakeBed(EntityId.None);
             LeaveBuilding(unit, building);
+            return;
+        }
+
+        if (hurt.NeedsRemedy)
+        {
             return;
         }
 
@@ -252,7 +272,7 @@ public sealed partial class Match
             if (building.Side == unit.Side && HasBedFor(unit, building))
             {
                 CareRecord? care = CareFor(unit, building);
-                bool isAtOnce = care?.Remedy is GoodAmount remedy && _stores?.At(building.Id)?.InTray is GoodsStore tray && _stores.HeldIn(tray)[remedy.Good] >= remedy.Amount;
+                bool isAtOnce = care?.Remedy is GoodAmount remedy && HasRemedy(building, remedy);
                 _beds.Add(((DistanceToEdge(building, unit.Position) / pace) + (isAtOnce ? 0f : hurt.SecondsLeft / (care?.Speed ?? 1f)), building));
             }
         }
@@ -301,6 +321,13 @@ public sealed partial class Match
         }
 
         unit.Hurt = null;
+        if (unit.Battery is { IsFlat: true } battery && Mode.Batteries is BatteriesRecord rules)
+        {
+            // Only a wounded one gets here without charge. Repaired it can at least walk to a station.
+            battery.StandUp();
+            battery.Charge = ShareOf(battery, rules.GiftPerMille);
+        }
+
         if (unit.Refuge == null && unit.Inside.IsNone && hurt.Work is InterruptedWork work && unit.Queue.Count == 0 && !HasCurrentOrder(unit))
         {
             TakeUp(unit, work);
@@ -315,7 +342,7 @@ public sealed partial class Match
             UnitState? first = null;
             foreach (UnitState unit in _hurt)
             {
-                if (unit.IsPatient && unit.Hurt is { IsOver: false } && CareFor(unit, _buildingsById[unit.Inside]) is { Remedy: GoodAmount } && HasRemedy(unit)
+                if (unit.IsPatient && unit.Hurt is { IsOver: false } && RemedyFor(unit) is GoodAmount needed && HasRemedy(_buildingsById[unit.Inside], needed)
                     && (first == null || (GoesFirst(unit) && !GoesFirst(first))))
                 {
                     first = unit;
@@ -328,15 +355,19 @@ public sealed partial class Match
             }
 
             BuildingState building = _buildingsById[first.Inside];
-            GoodAmount remedy = CareFor(first, building)!.Remedy!.Value;
+            GoodAmount remedy = RemedyFor(first)!.Value;
             _ = Goods.TryCharge(first.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.InTray }, remedy.Good, remedy.Amount);
             first.Hurt!.EndRest();
             first.Heal(first.MaxHp);
         }
     }
 
-    private bool HasRemedy(UnitState patient) => Definitions.GetBuilding(_buildingsById[patient.Inside].Definition).Care!.Remedy is GoodAmount remedy
-        && _stores?.At(patient.Inside)?.InTray is GoodsStore tray && _stores.HeldIn(tray)[remedy.Good] >= remedy.Amount;
+    /// <summary>What puts <paramref name="patient"/> on its feet where it lies; null when nothing does, or nobody is there to give it.</summary>
+    private GoodAmount? RemedyFor(UnitState patient) => CareFor(patient, _buildingsById[patient.Inside]) is not CareRecord care ? null
+        : patient.Hurt!.NeedsRemedy ? RemedyOfWounded(patient.Side, patient.Battery != null) : care.Remedy;
+
+    private bool HasRemedy(BuildingState building, GoodAmount remedy) =>
+        _stores?.At(building.Id)?.InTray is GoodsStore tray && _stores.HeldIn(tray)[remedy.Good] >= remedy.Amount;
 
     private bool GoesFirst(UnitState unit) => (unit.Gathering == null) != _buildingsById[unit.Inside].Works.TreatsWorkersFirst;
 
@@ -357,8 +388,16 @@ public sealed partial class Match
     }
 
     /// <summary>What a building with beds keeps in its In-tray for those in them.</summary>
-    private GoodAmounts RemediesKeptAt(BuildingRecord record) =>
-        Mode.Hurt != null && record.Care is { Remedy: GoodAmount remedy, RemedyKept: > 0 and int kept } ? [remedy with { Amount = remedy.Amount * kept }] : [];
+    private GoodAmounts RemediesKeptAt(BuildingState building)
+    {
+        if (Mode.Hurt == null || Definitions.GetBuilding(building.Definition).Care is not { RemedyKept: > 0 and int kept } care)
+        {
+            return [];
+        }
+
+        GoodAmounts own = care.Remedy is GoodAmount remedy ? [remedy with { Amount = remedy.Amount * kept }] : [];
+        return RescueOf(building.Side) == null ? own : [.. own, .. RemediesOfWounded(building.Side, care).Where(other => own[other.Good] == 0).Select(other => other with { Amount = other.Amount * kept })];
+    }
 
     /// <summary>Who is hurt, in entity-id order, and whom each building with beds treats first. Nothing at all in a mode where nobody is.</summary>
     private void WalkHurt(IStateWalker walker)
@@ -374,6 +413,10 @@ public sealed partial class Match
             walker.Walk(ref isHurt);
             unit.Hurt = isHurt ? unit.Hurt ?? new HurtState() : null;
             unit.Hurt?.Walk(walker);
+            if (HasKnowHow)
+            {
+                unit.Hurt?.WalkWound(walker);
+            }
         }
 
         foreach (BuildingState building in _buildings)
@@ -384,6 +427,12 @@ public sealed partial class Match
                 walker.Walk(ref workersFirst);
                 building.Works.TreatsWorkersFirst = workersFirst;
             }
+        }
+
+        if (HasKnowHow && Mode.Batteries == null)
+        {
+            // They stand with the batteries elsewhere.
+            WalkList(walker, _robotErrands, errand => RobotErrand.Walk(walker, errand));
         }
     }
 }

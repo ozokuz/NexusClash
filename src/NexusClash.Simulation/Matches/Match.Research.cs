@@ -131,6 +131,10 @@ public sealed partial class Match
 
         SendIdleWorkersBack(side);
         SizeStudies(side);
+        if (research.Tree[technology].Effects.Any(effect => effect is RescueWounded))
+        {
+            OpenRemedies(side);
+        }
     }
 
     /// <summary>Whoever studies nothing in <paramref name="building"/> begins with the first of the queue that they may.</summary>

@@ -286,6 +286,16 @@ public sealed class UnitState
         _places.Change();
     }
 
+    /// <summary>True for one that lies wounded or is carried (<see cref="HurtState.IsWounded"/>).</summary>
+    internal bool IsWounded => _hurt is { IsWounded: true };
+
+    /// <summary>A hit took its last HP, but it isn't dead yet.</summary>
+    internal void LieWounded()
+    {
+        _hp = 1;
+        _places.Change();
+    }
+
     /// <summary>True for a patient: it is where its bed is.</summary>
     internal bool IsPatient => _hurt is { Bed.IsNone: false } hurt && hurt.Bed == Inside;
 

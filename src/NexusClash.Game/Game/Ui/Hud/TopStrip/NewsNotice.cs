@@ -100,6 +100,7 @@ public sealed partial class NewsNotice : Node
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
             TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or RockBlownUp or EarNews or CartTaken or StatecraftNews => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
+            LeverPulled pulled => (pulled.Side, pulled.Position, $"{(IsMine(pulled.Side) ? "Your" : $"{SideNames.Of(pulled.Side)}'s")} Weather Engine {WeatherText.Pulled(pulled.Lever, _match)}"),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -131,6 +132,7 @@ public sealed partial class NewsNotice : Node
         TestHeard => AudioCue.TestBang,
         TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
         GroundStruck => AudioCue.GroundStrike,
+        LeverPulled => AudioCue.Omen,
         BorderCrossed { IsArmed: true } => AudioCue.Alert,
         _ => AudioCue.Bell,
     };

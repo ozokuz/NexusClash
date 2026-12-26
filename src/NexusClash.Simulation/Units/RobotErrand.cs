@@ -2,7 +2,7 @@ using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Units;
 
-/// <summary>What a Unit was told to do about the battery of another.</summary>
+/// <summary>What a Unit was told to do for another that can't help itself.</summary>
 internal enum RobotErrandKind
 {
     /// <summary>Gives it a little of its own charge.</summary>
@@ -13,9 +13,12 @@ internal enum RobotErrandKind
 
     /// <summary>Carries a flat one of an enemy home, together with another.</summary>
     Carry = 2,
+
+    /// <summary>Carries a wounded one of its own Side to a bed, alone (<see cref="HurtState.IsWounded"/>).</summary>
+    Fetch = 3,
 }
 
-/// <summary>A Unit on its way to another for its battery, or at it. <paramref name="Home"/> is the building it carries it to, none before it is lifted.</summary>
+/// <summary>A Unit on its way to another for its battery or its wounds, or at it. <paramref name="Home"/> is the building it carries it to, none before it is lifted.</summary>
 internal readonly record struct RobotErrand(EntityId Unit, RobotErrandKind Kind, EntityId Robot, EntityId Home)
 {
     internal static RobotErrand Walk(IStateWalker walker, RobotErrand errand)

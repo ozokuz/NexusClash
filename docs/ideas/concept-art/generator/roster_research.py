@@ -1646,6 +1646,22 @@ def _soil():
 
 
 @research
+def stormweed_field():
+    """What stands round a field of stormweed: posts, a low rope and a flag. 3 by 3."""
+    e = 1.4
+    for x, y in ((-e, -e), (e, -e), (e, e), (-e, e), (-e, 0), (e, 0), (0, e)):
+        limb("timberdark", (x, y, 0), (x, y, 0.42), 0.045, 0.035, n=5)
+    for a, b in (((-e, -e), (-e, 0)), ((-e, 0), (-e, e)), ((-e, e), (0, e)), ((0, e), (e, e)), ((e, e), (e, 0)), ((e, 0), (e, -e))):
+        low = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.26)
+        limb("plank", (*a, 0.36), low, 0.016, n=4)
+        limb("plank", low, (*b, 0.36), 0.016, n=4)
+    limb("timber", (e, e, 0), (e, e, 1.3), 0.04, n=5)
+    box("side_color", (e - 0.27, e, 1.1), (0.48, 0.03, 0.32))
+    for x in (-e, e):
+        ball("side_color", (x, -e, 0.46), 0.075, sub=1)
+
+
+@research
 def stormweed_sown():
     """Black seeds in three furrows, on any ground at all. One cell."""
     _soil()
@@ -1814,6 +1830,14 @@ def weather_engine_fan():
     for k in range(6):
         a = k * PI / 3
         box("steel", (0.62 * math.cos(a), 0.62 * math.sin(a), 0.1), (0.95, 0.34, 0.04), (0.45, 0, a))
+
+
+@research
+@grounded
+def weather_engine_cloud():
+    """What the horn has blown up into the sky. Its origin is under its middle."""
+    for x, y, z, r in ((0, 0, 0.55, 0.62), (-0.7, 0.1, 0.45, 0.45), (0.72, -0.05, 0.42, 0.48), (0.25, 0.45, 0.4, 0.42), (-0.25, -0.42, 0.38, 0.42), (1.15, 0.1, 0.34, 0.28), (-1.12, 0, 0.36, 0.27)):
+        ball("stonedark" if z < 0.4 else "concrete", (x, y, z), (r, r, r * 0.72), sub=2)
 
 
 def _lever(knob):

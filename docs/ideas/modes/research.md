@@ -205,7 +205,7 @@ Survival is written for living Units. Those who don't eat read the same technolo
 | --- | --- | --- | --- |
 | Ration Cards | How much food each person gets | How full each battery is charged | How much upkeep is paid |
 | Stretcher Teams | Medicine heals the wounded | Parts repair the broken | Their own Good mends them |
-| Storm Harvest | A crop you can eat | A crop you burn in a Generator | A crop you sell |
+| Storm Harvest | A crop you can eat | A crop you burn in a Generator | A crop you trade to others |
 | Storm Cellars | A dry place | A dry place, which robots want even more | A dry place |
 
 ## Industry
@@ -502,8 +502,8 @@ Nobody is dead until we have looked properly.
 - **Tier:** III
 - **Needs:** Ration Cards, Field Camps
 - **Instead of:** None
-- **Does:** your Units don't die at zero health. They lie wounded for a short time, and a Worker can carry them to an Infirmary or a Camp. There they need Medicine and come back whole.
-- **Breakthrough:** lose ten Units in one fight.
+- **Does:** your Units don't die at zero health. They lie wounded for a minute, and a Worker can carry them, one at a time and slowly, to a free bed in an Infirmary, a Service Bay or a Field Camp, which has four for this. Time stands still for them on the way. There each needs one Medicine, or one Parts if it is a Robot, and comes back whole at once. Without it they lie there until some arrives. Only those who die for want of help count as lost. Heroes are left out.
+- **Breakthrough:** lose ten Units to enemies within a minute.
 - **The choice:** someone has to run into the fight with a stretcher and no weapon, and can fall there too. It costs Medicine that your sick people wanted. Skip it if your fighters are cheap. They know what you think of them anyway.
 
 ### Storm Harvest
@@ -515,8 +515,8 @@ It grows only when you can't go outside. The plant finds this funny.
 - **Tier:** III
 - **Needs:** Ration Cards, Storm Cellars
 - **Instead of:** None
-- **Does:** lets you sow **stormweed** on any bare ground, even on worlds without soil. It grows only during a Storm and gives a whole Weather cycle's worth of food or fuel at once. The crop is ripe when the Storm ends and rots within a minute or two.
-- **Breakthrough:** gather food or fuel from outside your colony while a Storm is on.
+- **Does:** lets you sow fields of **stormweed**, up to six, on any bare ground, even on worlds without soil. It grows only during a Storm and only where the Storm gets to it: not under a dome and not in the lee. A field gives food for about fifteen people for a whole Weather cycle at once, or fuel for a Generator. The crop is ripe when the Storm ends and rots in the field within a minute or two. What reached a store keeps, and the field comes up again by itself with the next Storm.
+- **Breakthrough:** gather five food or fuel in one Storm at a Deposit that no HQ of yours reaches. Those who do it are caught by the Storm, so send several.
 - **The choice:** for one minute you need every hand in the field, and every rival knows which minute. If your colony lives from it, one attack after the Storm starves you.
 
 ### Great Dome
@@ -528,9 +528,9 @@ Weather is now something that happens to other people.
 - **Tier:** IV
 - **Needs:** Lee Walls, Stretcher Teams
 - **Instead of:** None
-- **Does:** lets you raise one glass dome over a piece of your colony about ten cells wide. Under it there is never a Storm. People live and work there as in Calm, need no Shelter, and hardly remember what an Omen is.
-- **Breakthrough:** get through a Storm with no losses and no damage.
-- **The choice:** it eats power all the time and a mountain of Glass once. Roads through it need gates, and gates can be forced. If the glass breaks in a Storm, everyone inside is standing outside. Built for Prosperity, and hard to defend with a straight face.
+- **Does:** lets you raise one glass dome, eleven cells wide, over a piece of your colony. It stands on posts: put it over what you have, or build under it later. Roads and people go through as before, yours and everybody else's. Under it there is never a Storm. People live and work there as in Calm, need no Shelter, and hardly remember what an Omen is.
+- **Breakthrough:** get through a Storm with nobody caught outside and none of your buildings damaged.
+- **The choice:** it eats power all the time and a mountain of Glass once, and a Pylon outside the dome can still be struck. The gates shut out the rain and nobody else. Below half its health the glass is broken, and then everyone inside is standing outside until you mend it. Built for Prosperity, and hard to defend with a straight face.
 
 ### Weather Engine
 
@@ -541,8 +541,8 @@ It is not a weapon. It only does what the sky was going to do, later, and over t
 - **Tier:** IV
 - **Needs:** Storm Catchers, Storm Harvest
 - **Instead of:** None
-- **Does:** adds a machine with three levers, to be pulled once per Weather cycle: bring the Storm **now**, hold it **back** for two minutes, or make it **worse** in one half of the Map. The change is for everyone, and everyone gets the new Omen.
-- **Breakthrough:** empty five Storm Catchers in a single Storm.
+- **Does:** adds a machine with three levers. A Side has one and pulls one lever for each Storm, before it breaks: bring its Omen **now**, hold it **back** for two minutes, or make it half as strong again, **worse**, in one half of the Map. The change is for everyone, and a Storm always has a whole Omen: one that is held back in its Omen goes back to Calm, everybody comes out, and the Omen begins anew. A Storm can be held back once, whoever does it. The machine needs a lot of power all the time, and everybody hears who pulled what and sees on the Minimap where it stands and which half is worse.
+- **Breakthrough:** empty five different Storm Catchers in a single Storm.
 - **The choice:** you live under the same sky. It is worth a lot to those who eat Storms and nothing to those who fear them. The whole Map will also have a reason to visit you, and soon.
 
 ## Exploration

@@ -31,6 +31,7 @@ public sealed partial class Match
     private TechnologySet ShownBy(UnitState unit, ResearchTree tree)
     {
         TechnologySet shown = tree.OpenersOf(unit.Definition);
+        shown = _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Kind: RobotErrandKind.Fetch, Home.IsNone: false } ? shown.Or(tree.With<RescueWounded>()) : shown;
         shown = CarriesAlong(unit) ? shown.Or(tree.With<CarryAlong>()) : shown;
         if (_fleet?.CartOf(unit.Id) is not CartState cart)
         {

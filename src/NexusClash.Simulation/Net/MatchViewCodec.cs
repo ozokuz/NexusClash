@@ -75,6 +75,7 @@ public static partial class MatchViewCodec
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
         WriteBorders(writer, view.Borders);
+        WriteWounded(writer, view.Wounded);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
         writer.WriteCount(view.GoneRocks.Count);
@@ -148,6 +149,7 @@ public static partial class MatchViewCodec
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
             Borders = ReadBorders(reader),
+            Wounded = ReadWounded(reader),
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
             GoneRocks = ReadGoneRocks(reader),

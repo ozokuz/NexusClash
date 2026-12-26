@@ -821,6 +821,18 @@ public enum OrderRejection : ushort
     /// <summary>Nothing could go between the two: they are too far apart or no ends of one kind. The end of a pipe goes only right beside a building that holds Goods.</summary>
     CannotJoin = 736,
 
+    /// <summary>The Side has pulled a lever for this Storm.</summary>
+    LeverPulled = 737,
+
+    /// <summary>Somebody has held this Storm back, which works once.</summary>
+    HeldBackAlready = 738,
+
+    /// <summary>The Storm is on, and nobody can change it any more.</summary>
+    StormIsOn = 739,
+
+    /// <summary>The building needs all its power for that and doesn't get it.</summary>
+    LacksPower = 740,
+
     /// <summary>Nothing lies, works or studies there that an ear could tell of, or it isn't a rival's.</summary>
     NothingToHear = 741,
 

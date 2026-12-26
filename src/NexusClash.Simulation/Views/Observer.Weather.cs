@@ -31,12 +31,16 @@ public static partial class Observer
             isEarly ? match.SecondsToStormOrEnd : phase == WeatherPhase.Calm ? left - ahead : left,
             phase switch
             {
-                WeatherPhase.Calm => cycle.CalmSeconds - ahead,
+                // One that is held back may have longer to go than a whole Calm.
+                WeatherPhase.Calm => SimMath.Max(cycle.CalmSeconds, left) - ahead,
                 WeatherPhase.Omen => cycle.OmenSeconds + ahead,
                 _ => cycle.StormSeconds,
             })
         {
             Strength = knows ? match.StormStrength : 0,
+            WorseHalves = weather.WorseHalves,
+            WorsePercent = weather.WorsePercent,
+            IsHeldBack = weather.IsHeldBack,
             WindYaw = knows ? match.ComingStorm.WindYaw : null,
             IsMuddy = match.MudNow != null,
             SightPercent = match.SightPercentNow,

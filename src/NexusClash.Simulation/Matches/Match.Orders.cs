@@ -216,6 +216,8 @@ public sealed partial class Match
             MatchOrderKind.Vote => OrderOutcome.Of(tag, order.Kind, SubmitVote(issuer, order.Value != 0)),
             MatchOrderKind.SetPort => OrderOutcome.Of(tag, order.Kind, SetPort(issuer, order.Target, order.Value != 0)),
             >= MatchOrderKind.BuyEar and <= MatchOrderKind.TellEar => OrderOutcome.Of(tag, order.Kind, SubmitEarOrder(issuer, order)),
+            MatchOrderKind.FetchWounded => SubmitFetchWounded(issuer, order, tag),
+            MatchOrderKind.PullLever => OrderOutcome.Of(tag, order.Kind, PullLever(issuer, order)),
             MatchOrderKind.CallLevy => OrderOutcome.Of(tag, order.Kind, CallLevy(issuer)),
             MatchOrderKind.TakePost or MatchOrderKind.LeavePost => SubmitPostOrder(issuer, order, tag),
             MatchOrderKind.DigUp => OrderOutcome.Of(tag, order.Kind, DigUp(issuer, order)),

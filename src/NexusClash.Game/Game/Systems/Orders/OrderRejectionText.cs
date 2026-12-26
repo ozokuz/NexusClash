@@ -53,6 +53,7 @@ public static class OrderRejectionText
             OrderRejection.SideDefeated => "You have been Defeated",
             OrderRejection.NotOwned => NotOwned(kind),
             OrderRejection.NoUnits when kind == MatchOrderKind.EmptyCatcher => "No Worker is free to empty it",
+            OrderRejection.NoUnits when kind == MatchOrderKind.FetchWounded => "No Worker is free to carry them",
             OrderRejection.NoUnits when kind == MatchOrderKind.CallLevy => "No Worker at home is free to fight",
             OrderRejection.NoUnits when kind == MatchOrderKind.TakePost => "No fighter without a post has nothing to do",
             OrderRejection.NoUnits when kind == MatchOrderKind.LeavePost => "Nobody has a post there",
@@ -64,13 +65,14 @@ public static class OrderRejectionText
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
-                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
+                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp or MatchOrderKind.PullLever
                     or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly or MatchOrderKind.FoundColony
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
                 MatchOrderKind.PullCart or MatchOrderKind.TakeCart => "That Cart is gone",
+                MatchOrderKind.FetchWounded => "Nobody lies there to be carried any more",
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget when kind is MatchOrderKind.Steal or MatchOrderKind.TakeCart => "Can't steal from your own Team",
@@ -232,6 +234,7 @@ public static class OrderRejectionText
             OrderRejection.RunsByItself => "Nobody works there: it runs by itself",
             OrderRejection.CannotFold => "That building can't be folded",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
+            OrderRejection.CannotCarry when kind == MatchOrderKind.FetchWounded => "Only Workers carry the wounded",
             OrderRejection.CannotCarry => CannotCarry,
             OrderRejection.NothingToCarry => "Nothing to fetch for it",
             OrderRejection.TakesNoGoods => "Goods can't be brought there",
@@ -246,6 +249,7 @@ public static class OrderRejectionText
             OrderRejection.NoDepotForRoad => "Nobody can walk there from a Depot with the Goods for it",
             OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
+            OrderRejection.NotADepot when kind == MatchOrderKind.FetchWounded => "No free bed for them: build one, or a Field Camp nearer by",
             OrderRejection.NotADepot when kind == MatchOrderKind.CarryOff => "You have no HQ or Depot they could carry it to",
             OrderRejection.NotADepot => kind == MatchOrderKind.SetHaulers ? "Only an HQ or a Depot has haulers" : "Only at a finished HQ or Depot",
             OrderRejection.SameLineEnds => "A line needs two buildings",
@@ -332,6 +336,7 @@ public static class OrderRejectionText
             OrderRejection.AlreadyRushed when kind == MatchOrderKind.CallAssembly => "You have called one vote already: again after the next Storm",
             OrderRejection.AlreadyRushed => "You have had your Rush Order: ring again after the next Storm",
             OrderRejection.NeedsTechnology => "You need to study something first for that",
+            OrderRejection.OnlyInTheCalm when kind == MatchOrderKind.PullLever => "The Omen is on already",
             OrderRejection.OnlyInTheCalm => "That can only be changed in the Calm",
             OrderRejection.NothingToHear => "Nobody there could tell you anything",
             OrderRejection.InFreePort => "It is in a free port, or your people are: nobody does harm there",
@@ -341,6 +346,10 @@ public static class OrderRejectionText
             OrderRejection.CannotTakeCart => "Broken: nobody can drive it away",
             OrderRejection.NeedsSecondHq => "Only a second HQ can be a colony, and you can have one at a time",
             OrderRejection.TooManyEars => "You pay for as many ears as you can",
+            OrderRejection.LeverPulled => "One lever for each Storm: again after this one",
+            OrderRejection.HeldBackAlready => "Somebody has held this Storm back already",
+            OrderRejection.StormIsOn => "The Storm is on: too late to change it",
+            OrderRejection.LacksPower => "It needs all its power for that",
             OrderRejection.HatchShut => "The hatch stays shut until the Storm is over: nobody gets out",
             OrderRejection.CannotHaveCellar => "Nobody goes in there, so nobody digs a cellar",
             OrderRejection.NothingBuried => "The crew hears nothing there any more",
@@ -371,7 +380,7 @@ public static class OrderRejectionText
             or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate or MatchOrderKind.Study or MatchOrderKind.StopStudy or MatchOrderKind.ShareCrew
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
             or MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory
-            or MatchOrderKind.NameMaster or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
+            or MatchOrderKind.NameMaster or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp or MatchOrderKind.PullLever
             or MatchOrderKind.SearchForEars or MatchOrderKind.TellEar or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly or MatchOrderKind.FoundColony => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",

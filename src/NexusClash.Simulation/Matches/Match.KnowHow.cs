@@ -65,6 +65,11 @@ public sealed partial class Match
             TickSounder(building, sounder);
         }
 
+        if (record.KnowHow?.Crop is CropRecord crop)
+        {
+            TickCrop(building, crop);
+        }
+
         TickCellar(building);
     }
 

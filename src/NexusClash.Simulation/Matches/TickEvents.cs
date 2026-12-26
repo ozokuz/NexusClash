@@ -397,3 +397,7 @@ public sealed record OfferEnded(long Tick, SideId Side, Vector3 Position, Entity
 /// <param name="By">Whose doing that was; null for nobody's.</param>
 public sealed record DealEnded(long Tick, SideId Side, Vector3 Position, EntityId Deal, SideId Other, Offers.DealEnd End, SideId? By)
     : TickEvent(Tick, Side, Position);
+
+/// <summary>A Side changed the next Storm for everybody with its machine <paramref name="Engine"/>, which everybody hears.</summary>
+public sealed record LeverPulled(long Tick, SideId Side, Vector3 Position, EntityId Engine, Weather.WeatherLever Lever)
+    : TickEvent(Tick, Side, Position);
