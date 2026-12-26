@@ -353,6 +353,8 @@ public static class OrderRejectionText
             OrderRejection.BidOutOfRange => "That offer doesn't count",
             OrderRejection.CannotWorkAtGlade => "Only Workers can do that at a Glade",
             OrderRejection.NoCoverThere => "The way is open there already",
+            OrderRejection.GateIsShut => "The gate is shut already",
+            OrderRejection.NoGateThere => "There is no gate to shut",
             OrderRejection.KnownAlready => "You know that already",
             OrderRejection.ChoiceGone => "Nobody can choose that any more",
             OrderRejection.TheyWontTalk => "They don't talk to you any more",

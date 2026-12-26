@@ -16,7 +16,7 @@
 script = ExtResource("price")
 Good = "tools"
 Amount = 4
-OtherwiseGood = "metal"
+OtherwiseGood = "planks"
 OtherwiseAmount = 12
 
 [sub_resource type="Resource" id="valves_effect_0"]
@@ -79,8 +79,8 @@ Effects = [SubResource("door_effect_0")]
 script = ExtResource("price")
 Good = "ammo"
 Amount = 10
-OtherwiseGood = "sulphur"
-OtherwiseAmount = 8
+OtherwiseGood = "coal"
+OtherwiseAmount = 10
 
 [sub_resource type="Resource" id="burst_effect_0"]
 script = ExtResource("HurtCrew")

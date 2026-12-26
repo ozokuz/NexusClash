@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/steam_pipe.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/SteamPipe/steam_pipe.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+Makes = 40
+
+[resource]
+script = ExtResource("1")
+Id = "steam_pipe"
+DisplayName = "Steam pipe"
+Description = "Makes {Power.Makes} power without fuel, in a Storm as well."
+MaxHp = 200
+SightRange = 8.0
+BuildGroup = 0
+Power = SubResource("power")
+IsMetal = true
+FootprintCells = Vector2i(4, 4)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

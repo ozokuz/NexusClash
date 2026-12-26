@@ -22,6 +22,14 @@ public static partial class MatchViewCodec
         WriteOptional(writer, weather.WindYaw);
         writer.Write(weather.IsMuddy);
         writer.Write((byte)weather.SightPercent);
+        writer.WriteCount(weather.Coming.Count);
+        foreach (ComingStormView storm in weather.Coming)
+        {
+            writer.Write(storm.Number);
+            writer.Write(storm.Strength);
+            writer.Write(storm.WindYaw);
+        }
+
         writer.WriteCount(weather.Strikes.Count);
         foreach (StrikeMarkView mark in weather.Strikes)
         {
@@ -45,13 +53,19 @@ public static partial class MatchViewCodec
             IsMuddy = reader.ReadBool(),
             SightPercent = reader.ReadByte(),
         };
+        var coming = new ComingStormView[reader.ReadCount()];
+        for (int i = 0; i < coming.Length; i++)
+        {
+            coming[i] = new ComingStormView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadSingle());
+        }
+
         var strikes = new StrikeMarkView[reader.ReadCount()];
         for (int i = 0; i < strikes.Length; i++)
         {
             strikes[i] = new StrikeMarkView(reader.ReadEntityId(), reader.ReadVector3(), reader.ReadBool());
         }
 
-        return weather with { Strikes = [.. strikes] };
+        return weather with { Coming = [.. coming], Strikes = [.. strikes] };
     }
 
     private static void WriteShelter(PacketWriter writer, SideShelterView? shelter)

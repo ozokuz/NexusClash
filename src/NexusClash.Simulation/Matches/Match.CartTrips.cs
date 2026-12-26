@@ -202,9 +202,9 @@ public sealed partial class Match
         EntityId to = line.OtherEnd(cart.At);
         int lies = stores.FetchableAt(cart.At, good);
         int spare = SimMath.Max(0, lies - here.KeepOf(stores.IndexOf(good)));
-        int amount = SimMath.Min(fleet.Rules.Capacity, SimMath.Min(spare, RoomToBring(to, good)));
+        int amount = SimMath.Min(LoadOf(fleet, cart), SimMath.Min(spare, RoomToBring(to, good)));
         cart.Filling += CartLookTicks * TickRate.TickSeconds;
-        if (amount >= fleet.Rules.Capacity || (amount > 0 && (!goesThere || cart.Filling >= fleet.Rules.FillSeconds)))
+        if (amount >= LoadOf(fleet, cart) || (amount > 0 && (!goesThere || cart.Filling >= fleet.Rules.FillSeconds)))
         {
             stores.Reserve(cart.Id, good, cart.At, to, amount);
             BeginHandling(fleet, cart);

@@ -1227,7 +1227,7 @@ A hidden place on the **Map** that asks a question. A **Cover** stands around it
 _Avoid_: Clearing, dungeon, treasure, chest
 
 **Cover**:
-The closed ring of a **Glade**, such as a Thicket or a Rockfall. No sight and no way goes through it until a **Worker** has cut a lane, and then both do, for everybody. It isn't an **Obstacle**, which stays for the whole match.
+The closed ring of a **Glade**, such as a Thicket or a Rockfall. No sight and no way goes through it until a **Worker** has cut a lane, and then both do, for everybody. Two kinds differ: people walk over a Salt crust as they like, though no road can lie on it, and an Old wall has one gate that a Worker opens and anybody can shut again. It isn't an **Obstacle**, which stays for the whole match.
 _Avoid_: Wall, fence, hedge
 
 **Sign**:

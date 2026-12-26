@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 
@@ -111,8 +112,16 @@ public sealed partial class Match
     private bool HasPoweredUpgrade(BuildingState building) => GreatNow(building) != null || building.Works.IsBigger && Mode.Bigger is { PowerTimes: > 0 } && Definitions.GetBuilding(building.Definition).Shelter == null;
 
     /// <summary>What <paramref name="recipe"/> makes in <paramref name="building"/> a batch: a Bigger one more of it, a Cleaner one no waste.</summary>
-    internal GoodAmounts OutputsOf(BuildingState building, FactoryRecipeRecord? recipe) =>
-        recipe == null ? [] : AsMasterMakes(building, building.Works is { Upgrade: not UpgradeKind.None, IsClosed: false } works ? Definitions.OutputsOf(recipe, works.Upgrade, Mode) : recipe.Outputs);
+    internal GoodAmounts OutputsOf(BuildingState building, FactoryRecipeRecord? recipe)
+    {
+        GoodAmounts outputs = recipe == null ? [] : AsMasterMakes(building, building.Works is { Upgrade: not UpgradeKind.None, IsClosed: false } works ? Definitions.OutputsOf(recipe, works.Upgrade, Mode) : recipe.Outputs);
+        foreach (CardInPlay card in _cards)
+        {
+            outputs = WorksFor(card, building.Side) ? CardRecordOf(card.Card).OutputsWith(building.Definition, outputs) : outputs;
+        }
+
+        return outputs;
+    }
 
     /// <summary>What it costs to make <paramref name="building"/> what <paramref name="upgrade"/> says.</summary>
     internal GoodAmounts GoodsToMake(UpgradeKind upgrade, BuildingState building)

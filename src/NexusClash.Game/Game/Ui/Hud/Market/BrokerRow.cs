@@ -50,7 +50,7 @@ public sealed partial class BrokerRow : Node
 
         _borrow.Text = $"Borrow {rules.LoanAmount}";
         _borrow.Interactable = broker.Loan == null && good.CanBuy(own, rules.LoanAmount);
-        UiKit.SetText(_terms, broker.Loan != null ? "one loan at a time" : $"deposit {CreditsText.Whole(good.CostOf(rules.LoanAmount))}, {TickerText.Span(rules.ReturnSeconds)}");
+        UiKit.SetText(_terms, broker.Loan != null ? "one loan at a time" : $"deposit {CreditsText.Whole(good.PlainCostOf(rules.LoanAmount))}, {TickerText.Span(rules.ReturnSeconds)}");
 
         while (_rivals.Count < good.Rivals.Count)
         {

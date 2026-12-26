@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/PartsProp.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Glades/PropPart.cs" id="part"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/StarFloor/star_floor.tscn" id="2"]
+
+[sub_resource type="Resource" id="part_0"]
+script = ExtResource("part")
+Path = NodePath("Model/Brass")
+Until = PackedStringArray("brass")
+
+[node name="StarFloorProp" type="Node3D"]
+script = ExtResource("1")
+_parts = [SubResource("part_0")]
+
+[node name="Model" parent="." instance=ExtResource("2")]

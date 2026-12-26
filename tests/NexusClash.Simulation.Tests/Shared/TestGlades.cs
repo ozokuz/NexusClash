@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -22,14 +23,81 @@ internal static class TestGlades
     public static readonly DefinitionId Strip = new("strip");
     public static readonly Vector3 Middle = new(6f, 0f, 0f);
 
-    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes) => BeginWith(WarmStove, fogOfWar, cover, faction, changes);
+    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, int ring = 2, params string[] changes) => BeginWith(WarmStove, fogOfWar, cover, faction, ring, changes);
 
     /// <summary>The same with <paramref name="content"/> inside.</summary>
-    public static Match BeginWith(DefinitionId content, bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes)
+    public static Match BeginWith(DefinitionId content, bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, int ring = 2, params string[] changes)
     {
         Match match = TestColonies.Begin(faction, fogOfWar: fogOfWar, changes: changes);
-        match.AddGlade(Middle, content, cover ?? Thicket);
+        match.AddGlade(Middle, content, cover ?? Thicket, ring: ring);
         return match;
+    }
+
+    /// <summary>Cyan opens the first Glade, brings all that <paramref name="choice"/> costs into a Camp and gives that answer. Returns the Camp.</summary>
+    public static EntityId Answer(Match match, DefinitionId choice)
+    {
+        GladeChoiceRecord asked = match.ContentOf(match.Glades[0]).Find(choice)!;
+        EntityId[] crew = Workers(match, SideId.Cyan, SimMath.Max(3, asked.Crew));
+        CutIn(match, SideId.Cyan, crew);
+        EntityId camp = AddCamp(match, SideId.Cyan);
+        Assert.Equal(OrderRejection.None, Choose(match, SideId.Cyan, camp, choice));
+        foreach (GoodAmount price in match.PriceOf(asked))
+        {
+            Bring(match, camp, price.Good, price.Amount);
+        }
+
+        Crew(match, SideId.Cyan, camp, crew[..asked.Crew]);
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Count > 0, asked.Seconds + 10f), "The answer was never given.");
+        return camp;
+    }
+
+    /// <summary>Short Economy as it ships, on flat ground, with <paramref name="content"/> in the middle and called almost at once.</summary>
+    public static Match BeginShort(DefinitionId content, DefinitionId? world = null)
+    {
+        DefinitionId mode = new("short_economy");
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord played = shipped.EnvironmentOrDefault(world ?? TestColonies.ForestWorld).PlayedIn(mode);
+        MatchModeRecord economyMode = shipped.ModeOrDefault(mode);
+        GladesRecord glades = economyMode.Glades!;
+        MatchDefinitions definitions = shipped.With(modes: [economyMode with
+        {
+            Events = null,
+            Glades = glades with { Survey = glades.Survey! with { FirstSeconds = 10, NoticeSeconds = 5, EverySeconds = 300, StaySeconds = 60, OpenSeconds = 1, QuietSeconds = 1 } },
+        }]);
+        Match match = new(
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode, Environment = played.Id, Factions = [ShippedElarans.Id, ShippedElarans.Id], FogOfWar = false, MapSize = new(64f, 64f) },
+            definitions,
+            TestMaps.FlatPathfinder(64, 64));
+        match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-22f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(26f, 0f, 0f));
+        match.AddGlade(new Vector3(2f, 0f, 0f), content, Thicket, cells: 10);
+        return match;
+    }
+
+    /// <summary>A party of <paramref name="side"/> goes to the only Glade with what <paramref name="choice"/> costs, waits for its turn and gives that answer.</summary>
+    public static void AnswerShort(Match match, SideId side, DefinitionId choice) => AnswerShort(match, choice, side);
+
+    /// <summary>The same for a party of each of <paramref name="sides"/>, one after the other.</summary>
+    public static void AnswerShort(Match match, DefinitionId choice, params SideId[] sides)
+    {
+        GladeState glade = match.Glades[0];
+        GoodAmount price = match.PriceOf(match.ContentOf(glade).Find(choice)!) is [GoodAmount first] ? first : new GoodAmount(ShippedGoods.Wood, 1);
+        EntityId[] units = [.. sides.Select(side =>
+        {
+            match.Goods.Deposit(side, GoodsContext.SideWide, price.Good, price.Amount);
+            return match.SpawnUnit(side, match.Definitions.Units.First(each => each.Gathering != null && each.Hero == null).Id, new Vector3(side == SideId.Cyan ? -6f : 13f, 0f, 0f));
+        })];
+        TestMapEvents.RunTo(match, 6);
+        for (int i = 0; i < sides.Length; i++)
+        {
+            Assert.Equal(OrderRejection.None, TestMatches.Order(match, sides[i], MatchOrder.SendSurvey(sides[i], units[i], glade.Id, price.Good, price.Amount)).Rejection);
+        }
+
+        foreach (SideId side in sides)
+        {
+            Assert.True(TestMatches.RunUntil(match, () => Seen(match).Call!.Parties.Any(party => party.Side == side && party.TurnSeconds != null), 40f), "Its turn never came.");
+            Assert.Equal(OrderRejection.None, Choose(match, side, glade.Id, choice));
+        }
     }
 
     /// <summary>The first Glade as <paramref name="viewer"/> knows it, a Spectator for null.</summary>

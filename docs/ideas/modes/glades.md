@@ -14,7 +14,7 @@ Three rules hold everywhere:
 
 What a player sees, clicks and risks, from the first glimpse to the last crate. The numbers are in `long_combined_glades.tres` and `short_economy_glades.tres`.
 
-Built so far: how a Glade works in both modes, the Thicket, the Rockfall and The Warm Stove ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)), and all nine Perilous Glades with their creatures and clocks ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)).
+Built so far: how a Glade works in both modes, the Covers Thicket, Rockfall, Salt crust and Old wall, all seven Quiet Glades ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)), and all nine Perilous Glades with their creatures and clocks ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)).
 
 ### The Cover
 
@@ -33,8 +33,8 @@ The Cover is a closed ring of cells around an open space. In Long Combined a Gla
 | Blue ice | Cold worlds | Coal melts a lane in seconds. Picks are slow and give Ice | It freezes shut in the next Storm, with whoever is inside. A burning lantern keeps the lane open |
 | Fogbank | Marsh and coast | Set lanterns, one Glass each, every four cells | You never see more than four cells ahead, even after it is open. Take a lantern away and the path is gone |
 | Dune | Deserts | Dig, and shore up the lane with Planks | Each Storm moves the dune. Some Glades open by themselves, others close |
-| Salt crust | Dry seas, Mineral Planet | Walk over it. There is nothing to cut | People can cross. A loaded Cart falls through, so getting in is easy and getting rich isn't |
-| Old wall | Ruins, any world | Tools open the one gate. Or six Workers take down any part | The gate can be closed again behind you, by you or by somebody else |
+| Salt crust | Dry seas, Mineral Planet | Walk over it. There is nothing to cut | People cross it and it still hides what is inside. A Cart would fall through, so no road lies on it, and whatever a Choice costs or gives is carried by hand |
+| Old wall | Ruins, any world | One Tools opens the only gate, on the side that looks to the middle of the Map. Or Workers take a part of it down, very slowly, for Stone | Anybody can shut the gate again, and who doesn't see that finds out by walking there. From inside it opens for nothing. A gate that was taken down with the wall stays open |
 
 ### Signs
 
@@ -50,7 +50,11 @@ Signs come from what is inside, so players learn to read them:
 | --- | --- |
 | Smoke | Somebody lives there |
 | A steady hum | A machine is still running |
-| Warm ground, no snow | Heat: a spring, a fire or something worse |
+| Thin rings of light over the trees | Something that watches the sky |
+| Deep wheel tracks that go in and don't come out | A wagon is stuck |
+| The smell of berries | Fruit |
+| A road under the grass | A way through |
+| Warm ground, no snow | A hot spring |
 | Birds in a circle | Something died, or many things did |
 | Birdsong that stops when you come close | Something alive and large |
 | No birds at all | Three stones, always |
@@ -81,7 +85,7 @@ A crew that fails gets **hurt**, not killed: it walks home slowly and rests, as 
 - **You decide:** nothing here. This is the generator's job.
 - **Rivals can:** guess. Near Glades are drawn from the same small hand of contents, shuffled per Side. If you found the Kettle Spring, your rival has one too, probably unopened. That is worth a visit.
 
-Two more promises. No Choice needs a Good that this Map can't make. And every Side gets at least one Glade it can answer without fighting.
+Two more promises. No Choice needs a Good that this Map can't make. Where one of the Factions can't make the Good, the same Choice asks everybody for one that all of them can make. And every Side gets at least one Glade it can answer without fighting.
 
 ### Short Economy and Long Combined
 
@@ -124,9 +128,9 @@ A covered wagon, down to its axles in mud. The merchant has been here for a week
 
 - **You see first:** deep wheel tracks that go in and don't come out.
 - **Inside:** a Trader with a full wagon and a good memory.
-- **Choices:** *Dig out the wagon:* 10 Planks and 4 crew for 90 seconds, and this Trader visits you first for the rest of the match, with one rare Good at half price; *Buy the lot:* 40 Credits and one crew, and you get 20 random Skilled Goods now, with no friendship and no grudge; *Unload the wagon:* 4 crew for 40 seconds for the same 20 Goods for free, and every Trader on the Map visits you last and charges a quarter more.
-- **If ignored:** at the next Storm somebody else digs him out. A rival, if one was near. The notebook goes with him.
-- **In Short Economy:** *Unload* gives you the Goods, and for three minutes you pay a little more for everything you buy. Everyone sees who did it. *Dig out* lets you buy one Good at a fixed price for three minutes, whatever the market does.
+- **Choices:** *Dig out the wagon:* 10 Planks and 4 crew for 90 seconds, and the merchant brings 3 Instruments to your HQ every ten minutes for the rest of the match; *Buy the lot:* 20 Rations and one crew for 20 seconds, and you get 6 Parts, 4 Tools, 6 Glass and 4 Medicine now, with no friendship and no grudge; *Unload the wagon:* 4 crew for 40 seconds for almost the same Goods for free, and the merchant complains on your HQ steps until you finish one more home, and no merchant in this match talks to you again.
+- **If ignored:** after one Weather cycle the merchant has walked off with the notebook and everything worth having.
+- **In Short Economy:** *Dig out* costs 10 Planks or 12 Stone, and you buy everything a quarter cheaper for three minutes. *Buy the lot* costs 15 Rations. *Unload* costs 1 Tools for the same Goods, and for three minutes you pay a quarter more for everything you buy. Everyone sees who did it.
 
 ### The Kettle Spring
 
@@ -136,9 +140,9 @@ Three round pools of hot water, one above the other. Before you have read the pa
 
 - **You see first:** warm ground. Snow doesn't stay here.
 - **Inside:** endless heat. There is enough for one use.
-- **Choices:** *Bathhouse:* 20 Bricks, 10 Planks and 3 crew for two minutes, and it covers the comfort part of Needs for 20 people, but only those who live close to it by road; *Steam pipe:* 10 Metal, 5 Parts and 3 crew for 90 seconds for a small Generator that needs no fuel and doesn't stop in a Storm; *Bottle it:* 10 Glass and 2 crew, and each Glass becomes one Medicine without Herbs, up to 40, and then the spring is dry.
+- **Choices:** *Bathhouse:* 20 Bricks (or 30 Stone), 10 Planks and 3 crew for two minutes, and its baths are a comfort for 20 people that never runs out, as long as your colony is no bigger than that; *Steam pipe:* 10 Metal and 5 Parts (or 20 Stone and 8 Glass) and 3 crew for 90 seconds for a small Generator that needs no fuel and doesn't stop in a Storm; *Bottle it:* 15 Glass and 2 crew for 40 seconds for 20 Medicine without Herbs, and then the spring is dry.
 - **If ignored:** nothing. Hot water is patient. But a rival's people like baths too.
-- **In Short Economy:** *Bottle it* gives 40 Medicine once, enough to break the price or to break a rival who makes it. *Steam pipe* gives a Claim where Glass and Rations are made without fuel.
+- **In Short Economy:** *Bathhouse* costs 12 Planks or 15 Stone, and your people work 15 percent faster for four minutes. *Steam pipe* costs 10 Metal and gives two free Claims. *Bottle it* costs 10 Glass and gives 14 Medicine at once.
 
 ### The Quiet Herd
 
@@ -148,9 +152,9 @@ Five animals the size of houses, standing still. They have been standing for so 
 
 - **You see first:** birdsong that stops when you come close.
 - **Inside:** a herd of **Mosshorns**. Gentle, slow and interested in Salt.
-- **Choices:** *Lead them home:* 10 Salt and one crew who walks in front, very slowly, for about three minutes, and four Mosshorns pull your Carts, twice the load and no road needed; *Fence them in:* 15 Planks and 3 crew for 60 seconds, and the Glade gives Fibre as long as somebody brings Grain; *Hunt:* 4 crew for 30 seconds for 80 Meat, and the noise starts the clock of the nearest Perilous Glade, opened or not.
-- **If ignored:** they wander to the nearest Farm by the next Calm and stand in it.
-- **In Short Economy:** *Lead them home* is a slow walk across the whole Map with a prize at the end. A rival who also loaded Salt can walk past and take over the herd. No violence, only Salt.
+- **Choices:** *Lead them home:* 10 Salt, or 20 Grain in a world without Salt, and one crew for a minute, and four Mosshorns walk to your HQ, very slowly. Each one that arrives pulls one of your Carts, with twice the load and nobody needed to push it; *Fence them in:* 15 Planks and 3 crew for 60 seconds, and the Glade is a pen that turns Grain into a lot of Fibre; *Hunt:* 4 crew for 30 seconds for 80 Meat, and the noise starts the clock of the nearest Perilous Glade, opened or not.
+- **If ignored:** after one Weather cycle the herd has wandered off.
+- **In Short Economy:** *Lead them home* costs 10 Salt or 12 Grain and brings you 20 Fibre three times, and a second Side can have the same. *Fence them in* costs 12 Planks or 15 Stone and brings 10 Fibre every minute, eight times. *Hunt* costs 2 Tools and gives 18 Rations.
 
 ### The Star Floor
 
@@ -158,31 +162,31 @@ Five animals the size of houses, standing still. They have been standing for so 
 
 A round stone floor with a sky of brass and light set into it. The walls are mostly gone. The instrument in the middle is bent, and still turns.
 
-- **You see first:** a low hum, at night only.
+- **You see first:** thin rings of light that turn slowly above the trees.
 - **Inside:** an observatory. It knows what the sky will do, if you can read it.
-- **Choices:** *Read the floor:* 2 crew for two minutes for a good amount of Knowledge, and this is the only Choice that doesn't close the others for rivals; *Mend the instrument:* 5 Instruments and 2 crew for 60 seconds, and it names your next two Storms, in order, for the rest of the match; *Pull up the brass:* 4 crew for 60 seconds for 15 Parts, and nobody ever reads it again.
+- **Choices:** *Read the floor:* 2 crew for two minutes, and you learn exactly what is inside the two nearest closed Glades. This is the only Choice that leaves the others for everybody; *Mend the instrument:* 5 Instruments (or 12 Glass) and 2 crew for 60 seconds, and you know your next two Storms, in order, for the rest of the match; *Pull up the brass:* 4 crew for 60 seconds for 15 Parts, and nobody ever reads it again.
 - **If ignored:** nothing. That is why players forget it, and why somebody else reads it.
-- **In Short Economy:** *Mend* shows you the next two forecast shocks instead of one, for five minutes. It is probably the best Quiet Glade there is, for a player who can wait.
+- **In Short Economy:** *Read* costs 8 Rations and shows you the next three Glades. *Mend* costs 3 Instruments or 8 Glass, and for five minutes you hear every forecast 40 seconds before the others. It is probably the best Quiet Glade there is, for a player who can wait. *Brass* costs 2 Tools and gives 8 Parts.
 
 ### The Orchard in Rows
 
 Fruit bushes in straight lines, planted by somebody and forgotten for a hundred years. The rows are too straight, and they still point at something.
 
 - **You see first:** the smell of berries, half the Map away.
-- **Inside:** 40 old Berry bushes in fine health. The rows point at the nearest Perilous Glade.
-- **Choices:** *Keep it:* 5 Water and 2 crew who stay for good, and it gives Berries without ever running out; *Take cuttings:* 10 Herbs and one crew for 90 seconds, and every Farm you own can grow Berries from now on, but the old bushes die; *Harvest and fell:* 4 crew for 60 seconds for 80 Berries and 30 Wood, and that is the end of it.
-- **If ignored:** it stays. Mosshorns, if there are any, find it before you do.
-- **In Short Economy:** *Keep it* is a steady Claim, *Harvest* is 80 Berries on the market in one lump. If two Sides arrive, the second one usually gets the lump, and the price falls for the first.
+- **Inside:** old Berry bushes in fine health. The rows point at the nearest Perilous Glade.
+- **Choices:** *Keep it:* 5 Water and 2 crew for 40 seconds, and it is a building of yours that gives Berries for as long as a crew stays in it, without ever running out; *Take cuttings:* 10 Herbs and one crew for 90 seconds, and every Farm you own gives Berries with each harvest from now on, but the old bushes die; *Harvest and fell:* 4 crew for 60 seconds for 80 Berries and 30 Wood, and that is the end of it.
+- **If ignored:** it stays.
+- **In Short Economy:** *Keep it* costs 12 Planks and brings 8 Berries every minute for the rest of the match. *Take cuttings* costs 8 Herbs and does the same as above. *Harvest* costs 2 Tools and puts 80 Berries on your shelves in one lump. If two Sides arrive, the second one usually gets the lump, and the price falls for the first.
 
 ### The Unfinished Bridge
 
-Two stone piers, a stack of cut blocks and a Cliff. The builders stopped for lunch, long ago. The Glade is worth nothing. The way through it is worth a lot.
+Two stone piers and a stack of cut blocks. The builders stopped for lunch, long ago. The Glade is worth nothing. The way through it is worth a lot.
 
 - **You see first:** a road under the grass that runs straight into the Cover.
-- **Inside:** the missing half of a shortcut. The Map seed kept a Ramp free here.
-- **Choices:** *Finish it:* 30 Planks, 10 Stone and 4 crew for two minutes for a shortcut that everybody on the Map can use; *Finish it with a gate:* the same plus 15 Bricks and one crew who stays, and only your Team may pass for free, while others pay or break it down; *Sell the stones:* 4 crew for 60 seconds for 40 Stone, and the shortcut is gone for the whole match.
+- **Inside:** the missing half of a shortcut, on the line from the Glade to the middle of the Map.
+- **Choices:** *Finish it:* 30 Planks, 10 Stone and 4 crew for two minutes, and a paved road leads straight through the Glade, Cover and all, and ten cells on at both ends, for everybody on the Map; *Add a gate:* the same plus 15 Bricks (or 25 Stone), with a Road Gate of yours across it. While one of your people stands in it only your Team gets through, until others break it down; *Take the stones:* 4 crew for 60 seconds for 40 Stone, and there is no way through for the whole match.
 - **If ignored:** a shortcut to your base that you didn't build can be built by the other side.
-- **In Short Economy:** the bridge shortens the way to all later Glades on that side. With the gate, rivals pay you a few Credits for each Survey party. Selling the stones is spite, and spite has a price.
+- **In Short Economy:** *Finish it* costs 12 Planks, and your Survey parties go half as fast again to every later Glade. *Add a gate* costs 18 Planks: then all parties do, and a rival's pays you 60 Credits each time, if it can. *Take the stones* costs 1 Tools and gives 25 Stone. It is spite, and spite has a price.
 
 ## Perilous Glades
 

@@ -17,6 +17,8 @@
 script = ExtResource("price")
 Good = "metal"
 Amount = 12
+OtherwiseGood = "ore"
+OtherwiseAmount = 24
 
 [sub_resource type="Resource" id="ground_effect_0"]
 script = ExtResource("SettleInGlade")

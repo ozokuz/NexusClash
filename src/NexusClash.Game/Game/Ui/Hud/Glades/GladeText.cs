@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Hud.Shocks;
 
 namespace NexusClash.Ui.Hud.Glades;
@@ -30,6 +31,9 @@ public static class GladeText
         string clock = CallClock(glade);
         return clock.Length > 0 ? $"{Title(glade, config)}\n{clock}" : glade.Content is { IsOver: false } ? Title(glade, config) : string.Empty;
     }
+
+    /// <summary>"north-east": which way it is from one place to another.</summary>
+    public static string WayTo(System.Numerics.Vector3 from, System.Numerics.Vector3 to) => WeatherText.Compass(Godot.Mathf.Atan2(to.X - from.X, to.Z - from.Z));
 
     /// <summary>What the white stones at its edge say.</summary>
     public static string Stones(GladeDanger? danger, int leastOpenSeconds = 0) => (danger switch
@@ -130,6 +134,13 @@ public static class GladeText
         return $"{(party.Side == reader ? "You" : SideNames.Of(party.Side))}: {party.Load} {config.Goods.GetDisplayName(party.Good)}, {state}";
     }
 
+    /// <summary>"Over Orange's bridge: 50 % faster, for 30 Credits".</summary>
+    public static string Of(SurveyWayView way, SideId? reader)
+    {
+        ArgumentNullException.ThrowIfNull(way);
+        return $"Over {(way.Side == reader ? "your" : $"{SideNames.Of(way.Side)}'s")} bridge: {(way.PerMille - 1000) / 10} % faster{(way.Toll > 0 ? $", for {way.Toll} Credits" : string.Empty)}";
+    }
+
     /// <summary>What happened at a Glade, for the notice; empty when it needs no words.</summary>
     public static string News(TickEvent news, GladeView? glade, SideId? reader, MatchConfig config)
     {
@@ -141,6 +152,7 @@ public static class GladeText
             GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
             GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
             GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
+            GladeGoodsBrought brought => $"{brought.Amount} {config.Goods.GetDisplayName(brought.Good)} came to your HQ from a Glade",
             GladeAsked asked when glade != null => $"{Title(glade, config)}: {(asked.IsPaid ? "you gave" : "you had no")} {asked.Amount} {config.Goods.GetDisplayName(asked.Good)}",
             GladeBlasted { Side: SideId.Neutral } => "Something burst in a Glade",
             GladeBlasted => $"{who} blew a way into a Glade",

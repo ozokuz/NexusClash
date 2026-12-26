@@ -273,6 +273,7 @@ public sealed partial class Match
         Vector3 center = roads.CenterOf(cell);
         const float half = NexusClash.Simulation.Buildings.BuildGrid.CellSize * 0.5f;
         return (Map == null || Map.Terrain.IsWalkable(cell))
+            && !CoverStandsOn(center)
             && !OverlapsBuilding(center, half, half, _ => true)
             && !_deposits.Exists(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, Settings.DepositFootprint));
     }

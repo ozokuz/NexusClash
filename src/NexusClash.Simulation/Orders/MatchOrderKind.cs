@@ -423,6 +423,9 @@ public enum MatchOrderKind : ushort
     /// <summary>The workshop Target is the Master's of its type with Value 1, and no longer with 0.</summary>
     NameMaster = 430,
 
+    /// <summary>A Worker shuts the open gate in the Cover of the Glade in Target, from the side it is on.</summary>
+    ShutGladeGate = 470,
+
     /// <summary>One of the Units carries the thing in Target, which came out of a Glade, to the building with the id in Value, or home for 0.</summary>
     CarryBurden = 475,
 

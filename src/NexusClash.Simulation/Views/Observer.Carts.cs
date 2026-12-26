@@ -47,6 +47,7 @@ public static partial class Observer
             carts.Add(new CartView(cart.Id, cart.Side, cart.Position, cart.Yaw, cart.Hp, fleet.Rules.MaxHp, cart.Load, cart.IsBroken, waits)
             {
                 Puller = team || (seen && cart.IsHarnessed) ? cart.Puller : EntityId.None,
+                HasBeast = match.HasBeast(cart.Id),
                 Deal = deal,
                 IsInConvoy = fleet.LineOf(cart.Line) is { IsConvoy: true },
                 Detail = team ? new CartDetail(cart.Line, cart.Activity, cart.Goal, cart.WaitsAt, seconds) : null,

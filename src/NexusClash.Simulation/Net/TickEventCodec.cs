@@ -78,6 +78,7 @@ public static class TickEventCodec
         GladeAnswered = 123,
         GladeBlasted = 124,
         GladeCalled = 125,
+        GladeGoodsBrought = 126,
         GladeAsked = 127,
     }
 
@@ -378,6 +379,10 @@ public static class TickEventCodec
                 writer.Write(answer.Choice);
                 writer.Write(answer.IsLoud);
                 break;
+            case GladeGoodsBrought brought:
+                writer.Write(brought.Good);
+                writer.Write(brought.Amount);
+                break;
             case GladeCalled called:
                 writer.Write(called.Glade);
                 break;
@@ -478,6 +483,7 @@ public static class TickEventCodec
             Kind.GladeAsked => new GladeAsked(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
             Kind.GladeBlasted => new GladeBlasted(tick, side, position),
             Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
+            Kind.GladeGoodsBrought => new GladeGoodsBrought(tick, side, position, reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId(), reader.ReadBool()),
@@ -554,6 +560,7 @@ public static class TickEventCodec
         GladeBlasted => Kind.GladeBlasted,
         GladeAsked => Kind.GladeAsked,
         GladeCalled => Kind.GladeCalled,
+        GladeGoodsBrought => Kind.GladeGoodsBrought,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };

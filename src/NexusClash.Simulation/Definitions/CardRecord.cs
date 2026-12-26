@@ -79,6 +79,17 @@ public sealed record CardRecord
         return inputs;
     }
 
+    /// <summary>What a batch of <paramref name="outputs"/> in <paramref name="building"/> is on a Side this card works for.</summary>
+    public GoodAmounts OutputsWith(DefinitionId building, GoodAmounts outputs)
+    {
+        foreach (CardEffect effect in Effects)
+        {
+            outputs = effect is AddByProduct more ? more.AddTo(building, outputs) : outputs;
+        }
+
+        return outputs;
+    }
+
     /// <summary>Its effect of type <typeparamref name="T"/>; null when it has none.</summary>
     public T? EffectOf<T>()
         where T : CardEffect

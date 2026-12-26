@@ -355,7 +355,7 @@ public sealed partial class Match
             case UnitOrderKind.CarryBurden:
                 return _burdens.Find(burden => burden.Id == order.Target) is { Id.IsNone: false, Carrier.IsNone: true, IsThere: false } left && _buildingsById.TryGetValue(order.From, out BuildingState? goal)
                     && TakeBurden(unit, left, goal) == OrderRejection.None;
-            case UnitOrderKind.OpenGlade or UnitOrderKind.ListenAtGlade or UnitOrderKind.ForceGlade:
+            case UnitOrderKind.OpenGlade or UnitOrderKind.ListenAtGlade or UnitOrderKind.ForceGlade or UnitOrderKind.ShutGladeGate:
                 return GoOnAtGlade(unit, order);
             case UnitOrderKind.AttackMove:
                 if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath, waitsAtGates: true))

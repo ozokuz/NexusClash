@@ -458,6 +458,9 @@ public sealed record MatchOrder(
     public static MatchOrder ListenAtGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, bool names = false) =>
         new(MatchOrderKind.ListenAtGlade, side, units, glade, Value: names ? 1 : 0);
 
+    /// <summary>Shuts the gate in the Cover of <paramref name="glade"/>.</summary>
+    public static MatchOrder ShutGladeGate(SideId side, IReadOnlyList<EntityId> units, EntityId glade) => new(MatchOrderKind.ShutGladeGate, side, units, glade);
+
     /// <param name="at">The Camp, or the Glade a Survey party is at.</param>
     public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice) => new(MatchOrderKind.ChooseInGlade, side, [], at, Definition: choice);
 

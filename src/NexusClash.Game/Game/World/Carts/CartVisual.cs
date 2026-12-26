@@ -25,6 +25,7 @@ public sealed partial class CartVisual : Node3D
 
     /// <summary>Flies on a Cart of a line that sends convoys.</summary>
     [Export] private Node3D _pennant = null!;
+    [Export] private Node3D _beast = null!;
     [Export] private StandardMaterial3D _tint = null!;
     [Export] private Material _darkLamp = null!;
 
@@ -68,6 +69,7 @@ public sealed partial class CartVisual : Node3D
         _broken.Visible = cart.IsBroken;
         _brokenSign.Visible = cart.IsBroken;
         _pennant.Visible = cart.IsInConvoy && !cart.IsBroken;
+        _beast.Visible = cart.HasBeast;
         if (isNew)
         {
             Material? colour = SidePaletteResource.Default.Of(cart.Side).BuildingMaterial;

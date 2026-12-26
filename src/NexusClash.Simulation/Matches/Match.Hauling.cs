@@ -154,7 +154,7 @@ public sealed partial class Match
         {
             if (line.OtherEnd(depot.Building) is { IsNone: false } end && line.EndFor(good) == end)
             {
-                return kept + Mode.Carts!.Capacity;
+                return kept + MostLoadOn(_fleet!, line);
             }
         }
 

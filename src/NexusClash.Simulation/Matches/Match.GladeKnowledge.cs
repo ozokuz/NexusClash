@@ -52,7 +52,7 @@ public sealed partial class Match
     /// <summary>Notes, for each Side, which cells of the Cover it sees to be gone and whether it sees the inside. Nobody sees into a closed one, even without Fog of war.</summary>
     private void LookIntoGlade(GladeState glade)
     {
-        if (glade.Cuts.Count == 0)
+        if (glade.Cuts.Count == 0 && !glade.IsOpen)
         {
             return;
         }
@@ -65,6 +65,7 @@ public sealed partial class Match
                 known[cell] |= !known[cell] && Fog.CellAt(side, glade.Screen.CenterOf(cell)) == VisibilityState.Visible;
             }
 
+            LookAtGate(glade, side, known);
             if (glade.IsOpen && !glade.IsKnownOpenTo(side) && HasWayIn(glade.Screen, cell => glade.Screen.IsOfRing(cell) && !known[cell]))
             {
                 glade.NoteOpenTo(side);
@@ -73,6 +74,7 @@ public sealed partial class Match
             if (glade.IsOpen && !glade.WasSeenBy(side) && Fog.CellAt(side, glade.Position) == VisibilityState.Visible)
             {
                 glade.NoteSeen(side);
+                glade.NoteOpenTo(side);
             }
         }
     }

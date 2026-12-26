@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/old_road.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Bridge/bridge_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenWayDefinition.cs" id="OpenWay"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+
+[sub_resource type="Resource" id="finish_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 30
+
+[sub_resource type="Resource" id="finish_price_1"]
+script = ExtResource("price")
+Good = "stone"
+Amount = 10
+
+[sub_resource type="Resource" id="finish_effect_0"]
+script = ExtResource("OpenWay")
+Road = 2
+Beyond = 10
+
+[sub_resource type="Resource" id="finish"]
+script = ExtResource("choice")
+Id = "finish"
+DisplayName = "Finish it"
+Description = "A paved road leads straight through the Glade, and {Effects.0.Beyond} cells on at both ends. Everybody can use it."
+Crew = 4
+Seconds = 120
+Price = [SubResource("finish_price_0"), SubResource("finish_price_1")]
+Effects = [SubResource("finish_effect_0")]
+
+[sub_resource type="Resource" id="gate_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 30
+
+[sub_resource type="Resource" id="gate_price_1"]
+script = ExtResource("price")
+Good = "stone"
+Amount = 10
+
+[sub_resource type="Resource" id="gate_price_2"]
+script = ExtResource("price")
+Good = "bricks"
+Amount = 15
+OtherwiseGood = "stone"
+OtherwiseAmount = 25
+
+[sub_resource type="Resource" id="gate_effect_0"]
+script = ExtResource("OpenWay")
+Road = 2
+Beyond = 10
+Gate = "road_gate"
+
+[sub_resource type="Resource" id="gate"]
+script = ExtResource("choice")
+Id = "gate"
+DisplayName = "Add a gate"
+Description = "The same, with a Road Gate of yours across it. With somebody in it only your Team gets through, until others break it down."
+Crew = 4
+Seconds = 120
+Price = [SubResource("gate_price_0"), SubResource("gate_price_1"), SubResource("gate_price_2")]
+Effects = [SubResource("gate_effect_0")]
+
+[sub_resource type="Resource" id="sell_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"stone": 40})
+
+[sub_resource type="Resource" id="sell_effect_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="sell"]
+script = ExtResource("choice")
+Id = "sell"
+DisplayName = "Take the stones"
+Description = "{Effects.0.Goods.stone} Stone. Nobody ever gets a way through here."
+Crew = 4
+Seconds = 60
+Effects = [SubResource("sell_effect_0"), SubResource("sell_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "unfinished_bridge"
+DisplayName = "The Unfinished Bridge"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "Two stone piers and a stack of cut blocks. The builders stopped for lunch, long ago."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("finish"), SubResource("gate"), SubResource("sell")]

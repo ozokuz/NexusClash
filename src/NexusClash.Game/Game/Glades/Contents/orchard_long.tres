@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/berry_smell.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Orchard/orchard_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/AddByProductDefinition.cs" id="AddByProduct"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="keep_price_0"]
+script = ExtResource("price")
+Good = "water"
+Amount = 5
+
+[sub_resource type="Resource" id="keep_effect_0"]
+script = ExtResource("SettleInGlade")
+Building = "old_orchard"
+
+[sub_resource type="Resource" id="keep"]
+script = ExtResource("choice")
+Id = "keep"
+DisplayName = "Keep it"
+Description = "The orchard is yours. It gives Berries for as long as a crew stays in it, and never runs out."
+Crew = 2
+Seconds = 40
+Price = [SubResource("keep_price_0")]
+Effects = [SubResource("keep_effect_0")]
+
+[sub_resource type="Resource" id="cuttings_price_0"]
+script = ExtResource("price")
+Good = "herbs"
+Amount = 10
+
+[sub_resource type="Resource" id="cuttings_effect_0_card_0"]
+script = ExtResource("AddByProduct")
+Building = "farm"
+Good = "berries"
+Amount = 1
+
+[sub_resource type="Resource" id="cuttings_effect_0_card"]
+script = ExtResource("card")
+Id = "berry_cuttings"
+DisplayName = "Berry cuttings"
+Description = "Each of your Farms gives {Effects.0.Amount} Berries more with every harvest."
+StatusText = "Grows Berries as well"
+Target = 4
+Seconds = 0
+Effects = [SubResource("cuttings_effect_0_card_0")]
+
+[sub_resource type="Resource" id="cuttings_effect_0"]
+script = ExtResource("PlayCardFor")
+Card = SubResource("cuttings_effect_0_card")
+
+[sub_resource type="Resource" id="cuttings_effect_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="cuttings"]
+script = ExtResource("choice")
+Id = "cuttings"
+DisplayName = "Take cuttings"
+Description = "Each of your Farms gives {Effects.0.Card.Effects.0.Amount} Berries more with every harvest, for the rest of the match. The old bushes die."
+Crew = 1
+Seconds = 90
+Price = [SubResource("cuttings_price_0")]
+Effects = [SubResource("cuttings_effect_0"), SubResource("cuttings_effect_1")]
+
+[sub_resource type="Resource" id="harvest_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"berries": 80, "wood": 30})
+
+[sub_resource type="Resource" id="harvest_effect_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="harvest"]
+script = ExtResource("choice")
+Id = "harvest"
+DisplayName = "Harvest and fell"
+Description = "{Effects.0.Goods.berries} Berries and {Effects.0.Goods.wood} Wood, and that is the end of it."
+Crew = 4
+Seconds = 60
+Effects = [SubResource("harvest_effect_0"), SubResource("harvest_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "orchard"
+DisplayName = "The Orchard in Rows"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "Fruit bushes in straight lines, planted by somebody and forgotten for a hundred years. The rows are too straight."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("keep"), SubResource("cuttings"), SubResource("harvest")]
+Environments = PackedStringArray("forest_world")
+PointsToPeril = true

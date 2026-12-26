@@ -289,6 +289,9 @@ public enum UnitActivityKind
     /// <summary>It carries a packed Field Laboratory with another.</summary>
     CarryingLaboratory = 225,
 
+    /// <summary>On its way to shut the gate of a Glade.</summary>
+    ShuttingGladeGate = 235,
+
     /// <summary>Giving an answer by force in a Glade, or on its way there.</summary>
     ForcingGlade = 236,
 

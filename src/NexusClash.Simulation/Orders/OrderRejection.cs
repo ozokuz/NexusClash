@@ -897,6 +897,12 @@ public enum OrderRejection : ushort
     /// <summary>Nothing could go between the two: they are too far apart or no ends of one kind. The end of a pipe goes only right beside a building that holds Goods.</summary>
     CannotJoin = 736,
 
+    /// <summary>The gate of the Glade is shut already.</summary>
+    GateIsShut = 770,
+
+    /// <summary>The Cover of the Glade has no gate, or not any more.</summary>
+    NoGateThere = 771,
+
     /// <summary>Somebody else has it in their arms, or it lies at another Side's building.</summary>
     BurdenTaken = 775,
 

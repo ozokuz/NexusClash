@@ -144,7 +144,7 @@ public sealed partial class Match
 
             cart.Activity = CartActivity.WaitsForRoom;
             EntityId home = NearestDepotWhere(fleet, cart, at => RoomToBring(at.Building, waits.Good) > 0);
-            if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(RoomToBring(home, waits.Good), SimMath.Min(fleet.Rules.Capacity, waits.Amount)), outOf: StoreRole.Guests) == 0)
+            if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(RoomToBring(home, waits.Good), SimMath.Min(LoadOf(fleet, cart), waits.Amount)), outOf: StoreRole.Guests) == 0)
             {
                 return true;
             }
@@ -158,7 +158,7 @@ public sealed partial class Match
             return false;
         }
 
-        int most = SimMath.Min(fleet.Rules.Capacity, lacks);
+        int most = SimMath.Min(LoadOf(fleet, cart), lacks);
         int lies = SimMath.Min(most, stores.FetchableAt(cart.At, deal.Brings.Good));
         cart.Filling += CartLookTicks * TickRate.TickSeconds;
         if (lies == 0 || (lies < most && cart.Filling < fleet.Rules.FillSeconds))
