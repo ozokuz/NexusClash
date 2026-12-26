@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Economy;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -28,6 +30,9 @@ public sealed record EndWhenRead(int WorkerSeconds, int HeroSeconds, float Withi
 /// <param name="Width">How near a way has to come to pass it, in metres. No other is put as near as twice that.</param>
 public sealed record TollFreight(int ExtraPerMille, float Width) : CardEffect
 {
+    /// <summary>What it takes for a piece whose Freight is <paramref name="each"/>.</summary>
+    public Credits TollOn(Credits each) => new(each.Hundredths * ExtraPerMille / 1000);
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.Ground && ExtraPerMille is >= 1 and <= 10_000 && Width > 0f, owner);
 }
 
@@ -64,6 +69,8 @@ public sealed record InsureClosings(int Credits) : CardEffect
 /// <param name="AfterPerMille">In its aftermath (<see cref="CardRecord.AfterSeconds"/>).</param>
 public sealed record ChangeSpeed(int PerMille, int AfterPerMille = 1000) : CardEffect
 {
+    public override bool NeedsWork => true;
+
     internal override bool ShowsAfter => AfterPerMille != 1000;
 
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.StationGood != null || building.IsAutomaticFactory || building.IsProductionBuilding;

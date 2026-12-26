@@ -74,7 +74,7 @@ public sealed partial class Match
                 return OrderRejection.PocketFull;
             }
 
-            Credits price = SchemePriceOf(side, rules.Find(id)!);
+            Credits price = rules.Find(id)!.PriceAt(SchemePricePerMilleOf(side));
             OrderRejection rejection = Pay(side, price);
             if (rejection != OrderRejection.None)
             {
@@ -83,15 +83,13 @@ public sealed partial class Match
 
             BooksOf(side)!.HoldBack(price);
             market.PocketOf(side).Add(new HeldScheme(id, price));
-            market.SetSlot(i, new StallSlot(EntityId.None, null, _tick + ((long)rules.RefillSeconds * TickRate.TicksPerSecond)));
+            market.SetSlot(i, new StallSlot(EntityId.None, null, _tick + TicksOf(rules.RefillSeconds)));
             _ticker!.Add(new SchemeSold(_tick, id));
             return OrderRejection.None;
         }
 
         return OrderRejection.SchemeGone;
     }
-
-    private Credits SchemePriceOf(SideId side, SchemeRecord scheme) => new(Credits.Of(scheme.Credits).Hundredths * SchemePricePerMilleOf(side) / 1000);
 
     private void TickBackMarket()
     {

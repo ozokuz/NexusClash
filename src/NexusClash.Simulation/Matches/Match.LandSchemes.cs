@@ -132,7 +132,7 @@ public sealed partial class Match
         foreach (CardInPlay card in _cards)
         {
             if (card.Target.Ground is Vector3 gate && card.WorksAt(_tick) && CardRecordOf(card.Card).EffectOf<TollFreight>() is TollFreight toll
-                && new Credits(each.Hundredths * toll.ExtraPerMille / 1000) is Credits asked && (dearest == null || asked > dearest.Value.Toll)
+                && toll.TollOn(each) is Credits asked && (dearest == null || asked > dearest.Value.Toll)
                 && WaysOf(building.Side).Pass(building.NavFootprint, gate, toll.Width))
             {
                 dearest = (card, asked);

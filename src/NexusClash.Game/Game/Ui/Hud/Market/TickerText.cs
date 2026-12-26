@@ -14,9 +14,6 @@ public static class TickerText
     /// <summary><paramref name="entry"/> as <paramref name="reader"/>'s ticker has it; <paramref name="reader"/> is null for a Spectator.</summary>
     public static string Format(TickerEntry entry, MatchGoods goods, SideId? reader) => $"{Clock(entry.Tick)} {NewsOf(entry, goods, reader)}";
 
-    /// <summary>True for news of a kind that a Scheme can make up, so that looking into it may find something.</summary>
-    public static bool CanBeFalse(TickerEntry entry) => entry is TraderAnnounced or SideInTrouble;
-
     private static string NewsOf(TickerEntry entry, MatchGoods goods, SideId? reader)
     {
         bool isReader = entry.Side != null && entry.Side == reader && !entry.IsDisguised;
@@ -40,8 +37,8 @@ public static class TickerText
             PatentLicensed licence => $"{who} let{(isReader ? string.Empty : "s")} {(licence.Licensee == reader ? "you" : SideNames.Of(licence.Licensee))} use {MatchConfig.GetCardDisplayName(licence.Patent)}",
             ShockAnnounced shock => $"forecast: {MatchConfig.GetShockDisplayName(shock.Shock)}",
             ForecastRead read => $"{who} pay{(isReader ? string.Empty : "s")} to read how hard {MatchConfig.GetShockDisplayName(read.Shock)} will be",
-            PocketSearched { Found: DefinitionId found } => $"an Inspector takes a {MatchConfig.GetCardDisplayName(found)} from {who}",
-            PocketSearched => $"an Inspector finds nothing on {who}",
+            PocketSearched { Found: DefinitionId found } => $"{who} lose{(isReader ? string.Empty : "s")} a {MatchConfig.GetCardDisplayName(found)} in a search",
+            PocketSearched => $"a search finds nothing on {who}",
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
     }

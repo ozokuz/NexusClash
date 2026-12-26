@@ -66,7 +66,7 @@ internal sealed class ShockDirector
         double most = 0d;
         foreach (BuildingView building in desk.View.Buildings)
         {
-            if (desk.View.Controlled.Contains(building.Side) && ShockSources.GoodOf(building, desk.Definitions) is DefinitionId good && !Sight.IsCovered(desk, building.Id))
+            if (desk.View.Controlled.Contains(building.Side) && ShockSources.GoodOf(building, desk.Definitions) is DefinitionId good && !BuildingEffects.IsCovered(desk.View, desk.Economy, building.Id))
             {
                 most = SimMath.Max(most, (SpeedIn(shock.Hard, good) <= 0d ? hard : 0d) + (SpeedIn(shock.Mild, good) <= 0d ? 1d - hard : 0d));
             }
@@ -144,7 +144,7 @@ internal sealed class ShockDirector
     {
         foreach (BuildingView building in desk.View.Buildings)
         {
-            if (!desk.View.Controlled.Contains(building.Side) || building.Bigger?.IsClosed == true || building.IsDeconstructing == true || !ShockSources.MayHit(shock, building, desk.Definitions) || Sight.IsCovered(desk, building.Id)
+            if (!desk.View.Controlled.Contains(building.Side) || building.Bigger?.IsClosed == true || building.IsDeconstructing == true || !ShockSources.MayHit(shock, building, desk.Definitions) || BuildingEffects.IsCovered(desk.View, desk.Economy, building.Id)
                 || ShockSources.GoodOf(building, desk.Definitions) is not DefinitionId good)
             {
                 continue;

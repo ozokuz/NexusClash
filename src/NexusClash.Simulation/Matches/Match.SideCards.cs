@@ -65,7 +65,7 @@ public sealed partial class Match
 
             foreach (CardEffect effect in CardRecordOf(card.Card).Effects)
             {
-                perMille = effect is LowerSideCost lower && lower.Cost == cost ? perMille * lower.PerMille / 1000 : perMille;
+                perMille = effect is LowerSideCost lower ? lower.Lower(cost, perMille) : perMille;
             }
         }
 

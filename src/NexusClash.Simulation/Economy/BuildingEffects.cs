@@ -57,7 +57,7 @@ public static class BuildingEffects
 
         if (view.Shocks?.Current is ShockView current && definitions.EnvironmentOrDefault(settings.Environment).Shocks.FirstOrDefault(each => each.Id == current.Shock) is ShockRecord shock)
         {
-            BuildingView[] hit = [.. buildings.Where(building => ShockSources.IsHit(shock, current.IsHard, building, definitions) && !IsCovered(view, economy, building))];
+            BuildingView[] hit = [.. buildings.Where(building => ShockSources.IsHit(shock, current.IsHard, building, definitions) && !IsCovered(view, economy, building.Id))];
             if (hit.Length > 0)
             {
                 effects.Add(new BuildingEffect(shock.Id, true, [], [.. hit.Select(building => building.Id)], hit[0].Position, 0f, current.SecondsLeft));
@@ -96,8 +96,8 @@ public static class BuildingEffects
             return null;
         }
 
-        SideId owner = OwnerOf(view, whole);
-        BuildingView[] changed = [.. buildings.Where(building => OwnerOf(view, building.Side) == owner && record.Effects.Any(each => each.ShowsAt(definitions.GetBuilding(building.Definition), definitions)))];
+        SideId owner = view.OwnerOf(whole);
+        BuildingView[] changed = [.. buildings.Where(building => view.OwnerOf(building.Side) == owner && record.Effects.Any(each => each.ShowsAt(definitions.GetBuilding(building.Definition), definitions)))];
         return changed.Length > 0 ? effect with { Buildings = [.. changed.Select(building => building.Id)], Place = changed[0].Position } : null;
     }
 
@@ -115,8 +115,11 @@ public static class BuildingEffects
         effects[same] = effects[same] with { Cards = [.. effects[same].Cards, .. effect.Cards], Buildings = [.. effects[same].Buildings, .. effect.Buildings] };
     }
 
-    private static bool IsCovered(MatchView view, EconomyRecord economy, BuildingView building) =>
-        view.Cards.Any(card => card.Target.Building == building.Id && card.IsWorking && economy.FindCard(card.Card)?.EffectOf<WorkThroughShocks>() != null);
-
-    private static SideId OwnerOf(MatchView view, SideId side) => view.SideOf(side)?.Owner ?? side;
+    /// <summary>True while a card has <paramref name="building"/> work on through shocks, as the Cover does.</summary>
+    public static bool IsCovered(MatchView view, EconomyRecord economy, EntityId building)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        System.ArgumentNullException.ThrowIfNull(economy);
+        return view.Cards.Any(card => card.Target.Building == building && card.IsWorking && economy.FindCard(card.Card)?.EffectOf<WorkThroughShocks>() != null);
+    }
 }

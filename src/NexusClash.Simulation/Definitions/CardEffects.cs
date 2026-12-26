@@ -13,6 +13,9 @@ public abstract record CardEffect
     /// <summary>Whether a card with this effect that is on a whole Side shows at <paramref name="building"/>, so that whoever looks at a rival's base learns of it. Nowhere unless the effect says so, as some Schemes work in secret.</summary>
     public virtual bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => false;
 
+    /// <summary>Whether it does nothing at a building that makes and gathers nothing, so that no card with it can be put there.</summary>
+    public virtual bool NeedsWork => false;
+
     /// <summary>Whether its aftermath (<see cref="CardRecord.AfterSeconds"/>) does something to the building or Side that whoever sees the card has to know of. That of a moved price is only a price.</summary>
     internal virtual bool ShowsAfter => false;
 
@@ -36,6 +39,8 @@ public abstract record CardEffect
 /// <summary>The people of the building do no work and can't leave it. What it was making keeps its progress. A building that runs without people (<see cref="RunWithoutCrew"/>) is safe from it; a card that closes a building in another way needs an effect of its own.</summary>
 public sealed record StopWork : CardEffect
 {
+    public override bool NeedsWork => true;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding, owner);
 }
 
@@ -103,6 +108,9 @@ public enum FalseNewsKind
 /// <summary>The Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>, at every building of its own.</summary>
 public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect
 {
+    /// <summary>What a Side pays of <paramref name="cost"/> with this card as well, when it pays <paramref name="perMille"/> thousandths without it.</summary>
+    public int Lower(LoweredCost cost, int perMille) => cost == Cost ? perMille * PerMille / 1000 : perMille;
+
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
 
     internal override bool IsOfUse(MatchFacts match) => Cost switch

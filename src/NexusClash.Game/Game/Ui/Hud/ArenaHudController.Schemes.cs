@@ -72,7 +72,7 @@ public sealed partial class ArenaHudController
     private void TellOfRumour()
     {
         NexusClashAudio.PlayCue(this, AudioCue.Trick);
-        ShowNotice("A paper writes that you are in trouble: your Shares are cheap for everybody");
+        ShowNotice("Somebody makes your Shares cheap for everybody");
     }
 
     private void LookIntoNews(long tick)

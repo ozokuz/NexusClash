@@ -14,7 +14,7 @@ public static class SideCards
         System.ArgumentNullException.ThrowIfNull(view);
         foreach (CardView card in view.Cards)
         {
-            if (card.IsWorking && card.Target.Side is SideId target && OwnerOf(view, target) == OwnerOf(view, side) && economy?.FindCard(card.Card) is CardRecord record)
+            if (card.IsWorking && card.Target.Side is SideId target && view.OwnerOf(target) == view.OwnerOf(side) && economy?.FindCard(card.Card) is CardRecord record)
             {
                 yield return record;
             }
@@ -44,7 +44,7 @@ public static class SideCards
         int perMille = 1000;
         foreach (CardRecord card in WorkingFor(view, economy, from))
         {
-            perMille = card.EffectOf<RaiseHeldSharePrice>() is RaiseHeldSharePrice raise ? perMille * raise.PerMille / 1000 : perMille;
+            perMille = card.EffectOf<RaiseHeldSharePrice>()?.Raise(perMille) ?? perMille;
         }
 
         return prices.HeldAt(perMille);
@@ -71,16 +71,16 @@ public static class SideCards
     /// <summary>What rivals with a brand get of the <paramref name="earned"/> that <paramref name="seller"/> gets for <paramref name="good"/> on the Market.</summary>
     public static Credits BrandShareOf(MatchView view, EconomyRecord economy, SideId seller, DefinitionId good, Credits earned)
     {
-        long taken = 0;
+        Credits taken = default;
         foreach (CardView card in view.Cards)
         {
             if (card.Named == good && card.Target.Side is SideId owner && view.SideOf(owner)?.Team != view.SideOf(seller)?.Team && economy.FindCard(card.Card)?.EffectOf<BrandGood>() is BrandGood brand)
             {
-                taken += SimMath.Min(earned.Hundredths - taken, earned.Hundredths * brand.PerMille / 1000);
+                taken += brand.PartOf(earned, taken);
             }
         }
 
-        return new Credits(taken);
+        return taken;
     }
 
     /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/> by its cards alone, in thousandths of the usual. A Hero of its own may lower it further.</summary>
@@ -91,7 +91,7 @@ public static class SideCards
         {
             foreach (CardEffect effect in card.Effects)
             {
-                perMille = effect is LowerSideCost lower && lower.Cost == cost ? perMille * lower.PerMille / 1000 : perMille;
+                perMille = effect is LowerSideCost lower ? lower.Lower(cost, perMille) : perMille;
             }
         }
 
@@ -101,6 +101,4 @@ public static class SideCards
     /// <summary>True while a card with an effect of type <typeparamref name="T"/> works for <paramref name="side"/>.</summary>
     public static bool Has<T>(MatchView view, EconomyRecord? economy, SideId side)
         where T : CardEffect => WorkingFor(view, economy, side).Any(card => card.EffectOf<T>() != null);
-
-    private static SideId OwnerOf(MatchView view, SideId side) => view.SideOf(side)?.Owner ?? side;
 }

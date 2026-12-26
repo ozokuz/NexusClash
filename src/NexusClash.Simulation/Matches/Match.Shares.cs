@@ -155,15 +155,9 @@ public sealed partial class Match
             BooksOf(seller)!.Receive(new Credits(price.Hundredths * rules.HolderPerMille / 1000));
         }
 
-        bool isDisguised = HidesTrades(buyer);
-        shares.TryPass(holder, buyer, fromDisguised: isFromDisguised, isDisguised, boughtPerMille);
+        shares.TryPass(holder, buyer, fromDisguised: isFromDisguised, HidesTrades(buyer), boughtPerMille);
         shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
-        _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true) { IsDisguised = isDisguised, IsFromDisguised = isFromDisguised });
-        if (isDisguised)
-        {
-            CountHiddenTrade(buyer);
-        }
-
+        ReportByHand(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true) { IsFromDisguised = isFromDisguised });
         CheckFinalCalls(buyer);
         return OrderRejection.None;
     }
@@ -187,12 +181,7 @@ public sealed partial class Match
         BooksOf(seller)!.Receive(usual);
         PassCredits(BooksOf(shares.Side)!, BooksOf(seller)!, price - usual);
         shares.TryPass(seller, null);
-        _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false) { IsDisguised = HidesTrades(seller) });
-        if (HidesTrades(seller))
-        {
-            CountHiddenTrade(seller);
-        }
-
+        ReportByHand(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
         CheckFinalCalls();
         return OrderRejection.None;
     }

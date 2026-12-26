@@ -303,7 +303,7 @@ public sealed class SchemesHudTests
 
         AssertThat(hat.Position.Z).IsEqualApprox(0f, 0.1f);
         AssertThat(_nav.Hud!.Deals.BackMarket.PocketButtons.Count).IsEqual(0);
-        AssertThat(_nav.Hud.Ticker.Entries.Any(entry => entry.Text.EndsWith("an Inspector takes a Watchman from you"))).IsTrue();
+        AssertThat(_nav.Hud.Ticker.Entries.Any(entry => entry.Text.EndsWith("you lose a Watchman in a search"))).IsTrue();
     }
 
     /// <summary>Has the player hold <paramref name="scheme"/> and click it in the HUD.</summary>

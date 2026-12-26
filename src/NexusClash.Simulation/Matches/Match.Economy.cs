@@ -130,11 +130,14 @@ public sealed partial class Match
             return;
         }
 
-        bool isDisguised = isByHand && HidesTrades(side);
-        _ticker!.Add(new GoodTraded(_tick, side, good, amount, isPurchase) { IsDisguised = isDisguised });
-        if (isDisguised)
+        GoodTraded trade = new(_tick, side, good, amount, isPurchase);
+        if (isByHand)
         {
-            CountHiddenTrade(side);
+            ReportByHand(trade);
+        }
+        else
+        {
+            _ticker!.Add(trade);
         }
     }
 

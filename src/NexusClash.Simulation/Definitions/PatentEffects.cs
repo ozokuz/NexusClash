@@ -1,4 +1,5 @@
 using System.Linq;
+using NexusClash.Simulation.Economy;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -20,6 +21,9 @@ public sealed record RaiseHeldSharePrice(int PerMille) : CardEffect
 
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
 
+    /// <summary>What a held Share costs with this card as well, when it costs <paramref name="perMille"/> thousandths of the usual without it.</summary>
+    public int Raise(int perMille) => perMille * PerMille / 1000;
+
     internal override bool IsOfUse(MatchFacts match) => match.Mode.Economy?.Shares != null;
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1000 and <= Most, owner);
@@ -40,6 +44,9 @@ public sealed record DelaySales(int Seconds) : CardEffect
 public sealed record BrandGood(int PerMille) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    /// <summary>What the brand gets of a sale that brings <paramref name="earned"/> and of which other brands took <paramref name="taken"/>: together never more than there is.</summary>
+    public Credits PartOf(Credits earned, Credits taken) => new(SimMath.Min(earned.Hundredths - taken.Hundredths, earned.Hundredths * PerMille / 1000));
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1 and <= 1000, owner);
 }

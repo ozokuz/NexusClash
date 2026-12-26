@@ -156,7 +156,7 @@ public sealed partial class Match
             return OrderRejection.NotOperational;
         }
 
-        if ((card.EffectOf<StopWork>() != null || card.EffectOf<ChangeSpeed>() != null) && found.AutomaticFactory == null && found.ProductionBuilding == null)
+        if (card.Effects.Any(effect => effect.NeedsWork) && found.AutomaticFactory == null && found.ProductionBuilding == null)
         {
             return OrderRejection.NothingToAffect;
         }

@@ -82,6 +82,18 @@ public sealed partial class Match
     /// <summary>True when the next trade of <paramref name="side"/> that everybody hears of is a gentleman's.</summary>
     private bool HidesTrades(SideId side) => CardOn<HideTrades>(side) != null;
 
+    /// <summary>Puts a <paramref name="trade"/> by hand on the ticker, under a gentleman's name when its Side has one do it.</summary>
+    private void ReportByHand(TickerEntry trade)
+    {
+        SideId side = trade.Side!.Value;
+        bool isDisguised = HidesTrades(side);
+        _ticker!.Add(trade with { IsDisguised = isDisguised });
+        if (isDisguised)
+        {
+            CountHiddenTrade(side);
+        }
+    }
+
     /// <summary>Counts a trade <paramref name="side"/> had a gentleman do. He leaves a Tell each time, and after the last one is seen no more.</summary>
     private void CountHiddenTrade(SideId side)
     {

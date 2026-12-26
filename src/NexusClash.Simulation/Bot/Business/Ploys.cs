@@ -49,7 +49,7 @@ internal sealed class Ploys
     /// <summary>How much a loss of <paramref name="rival"/> counts for, as a share of what it loses.</summary>
     public static double HarmOf(IDesk desk, SideId rival)
     {
-        rival = Sight.OwnerOf(desk.View, rival);
+        rival = desk.View.OwnerOf(rival);
         List<SideView> rivals = RivalsOf(desk);
         if (rival == desk.Target || rivals.Count == 1)
         {
@@ -175,7 +175,7 @@ internal sealed class Ploys
             {
                 StopWork when !own => HarmOf(desk, building.Side) * EarningsOf(desk, building) * card.Seconds / 60d,
                 ChangeSpeed speed when own => earns * GainedMinutes(card, speed),
-                GuardBuilding when own && AroundOthers > 0 && !IsGuarded(desk, building.Id) => (earns + desk.Economy.Schemes!.Catalogue[0].Credits) * desk.Rules.GuardPerMille / 1000d,
+                GuardBuilding when own && AroundOthers > 0 && !IsGuarded(desk, building.Id) => (earns + MeanPrice(desk)) * desk.Rules.GuardPerMille / 1000d,
                 _ => 0d,
             };
         }
