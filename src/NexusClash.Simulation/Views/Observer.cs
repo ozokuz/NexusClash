@@ -164,7 +164,7 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
-                    KnowHow = KnowHowOf(match, building),
+                    KnowHow = KnowHowOf(match, building, team, side),
                     Learning = LearningOf(match, building),
                 });
             }

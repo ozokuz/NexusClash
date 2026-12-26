@@ -99,7 +99,7 @@ public sealed class ResearchViewTests
         Assert.Contains(guest.Carts.Carts, cart => cart.IsInConvoy);
         Assert.Contains(guest.Buildings, building => building.KnowHow is { RushSeconds: not null });
         Assert.Contains(guest.Buildings, building => building.KnowHow is { Pressure: not null });
-        Assert.Contains(guest.Buildings, building => building.KnowHow is { Partner.IsNone: false });
+        Assert.Contains(guest.Buildings, building => building.KnowHow is { IsTied: true, Partner.IsNone: false });
         Assert.True(guest.SideOf(SideId.Cyan)!.Research!.Notes!.HasRushed);
     }
 

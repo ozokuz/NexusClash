@@ -101,6 +101,8 @@ public sealed class DriveTests
         Assert.Equal(PowerState.Full, match.GetBuilding(mill).Power.Share);
 
         Assert.Equal(OrderRejection.None, TestResearch.Give(match, MatchOrder.SetPressure(SideId.Cyan, boiler, true)));
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal((true, false), (ShownTo(match, SideId.Cyan, boiler).KnowHow!.Pressure!.WantsRed, ShownTo(match, SideId.Orange, boiler).KnowHow!.Pressure!.WantsRed));
         Assert.True(TestMatches.RunUntil(match, () => ShownTo(match, SideId.Cyan, boiler).KnowHow!.Pressure!.IsRed, 60f));
         TestMatches.RunTicks(match, 1);
         Assert.Equal(speed * 2f, match.WorkSpeedOf(match.GetBuilding(mill)), 3);

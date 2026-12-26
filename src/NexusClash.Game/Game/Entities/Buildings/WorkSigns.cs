@@ -33,7 +33,7 @@ public sealed partial class WorkSigns : Node3D
 
     public void Show(KnowHowView? shown)
     {
-        _swing.Visible = shown is { Partner.IsNone: false };
+        _swing.Visible = shown is { IsTied: true };
         _swing.RotationDegrees = new Vector3(0f, shown is { RestsForPartner: true } ? 75f : 0f, 0f);
         _rush.Visible = shown?.RushSeconds != null;
     }

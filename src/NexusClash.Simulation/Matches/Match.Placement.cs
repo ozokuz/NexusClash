@@ -181,7 +181,7 @@ public sealed partial class Match
             return onDeposit;
         }
 
-        if (record.KnowHow?.Pit != null && !StandsOnUsedUp(record.Id, position, footprint))
+        if (record.KnowHow?.Pit != null && !StandsOnUsedUp(side, record.Id, position, footprint))
         {
             return PlacementRejection.NeedsUsedUpDeposit;
         }
@@ -317,6 +317,10 @@ public sealed partial class Match
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>
     private bool KnowsDeposit(SideId side, EntityId deposit) =>
         !Fog.Enabled || (Fog.TeamOf(side).TryGetLastSeenYield(deposit, out int yield) && yield > 0) || Fog.IsDepositVisible(side, deposit);
+
+    /// <summary>Whether <paramref name="side"/> has seen that a <paramref name="deposit"/> is used up.</summary>
+    private bool KnowsUsedUp(SideId side, EntityId deposit) =>
+        !Fog.Enabled || (Fog.TeamOf(side).TryGetLastSeenYield(deposit, out int yield) && yield <= 0) || Fog.IsDepositVisible(side, deposit);
 
     /// <summary>What the Deposits that <paramref name="counts"/> say to a footprint of <paramref name="building"/>, or to one cell of a <paramref name="partOf"/>.</summary>
     private PlacementRejection CheckDeposits(

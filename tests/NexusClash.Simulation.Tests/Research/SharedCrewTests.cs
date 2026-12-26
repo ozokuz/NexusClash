@@ -44,6 +44,30 @@ public sealed class SharedCrewTests
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, first, crew), 30f));
     }
 
+    /// <summary>The sign at a workshop tells a rival that it shares its crew, but not with which building behind the Fog.</summary>
+    [Fact]
+    public void ARivalLearnsOfTheOtherHalfOnlyOnceItSeesIt()
+    {
+        Match match = Begin(fogOfWar: true);
+        match.StageTechnologies(SideId.Cyan, [TestResearch.First]);
+        EntityId hidden = Mill(match, 6f);
+        EntityId near = Mill(match, 12f);
+        Tie(match, hidden, near);
+        KnowHowView? Seen(EntityId mill) => Observer.Observe(match, Viewer.Of(SideId.Orange)).Buildings.SingleOrDefault(building => building.Id == mill)?.KnowHow;
+        for (float z = 30f; Seen(near) == null; z -= 1f)
+        {
+            match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), match.GetBuilding(near).Position with { Z = z });
+            TestMatches.RunTicks(match, 1);
+        }
+
+        Assert.Equal((true, EntityId.None), (Seen(near)!.IsTied, Seen(near)!.Partner));
+        Assert.Null(Seen(hidden));
+        match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), match.GetBuilding(hidden).Position + new Vector3(0f, 0f, 4f));
+        TestMatches.RunTicks(match, 1);
+
+        Assert.Equal(hidden, Seen(near)!.Partner);
+    }
+
     /// <summary>Two crews never work in a tied pair: that of the second joins the first as far as there are places, and so does whoever is sent to either of them.</summary>
     [Fact]
     public void ATiedPairHasOneCrewUntilItIsUntied()
@@ -73,7 +97,7 @@ public sealed class SharedCrewTests
         TestColonies.Crew(match, second);
     }
 
-    private static Match Begin() => TestResearch.Begin([new() { Id = TestResearch.First, Knowledge = TestResearch.Knowledge, Effects = [new ShareCrews(ReachCells: 6, WaitSeconds: 3)] }]);
+    private static Match Begin(bool fogOfWar = false) => TestResearch.Begin([new() { Id = TestResearch.First, Knowledge = TestResearch.Knowledge, Effects = [new ShareCrews(ReachCells: 6, WaitSeconds: 3)] }], fogOfWar: fogOfWar);
 
     private static EntityId Mill(Match match, float z) => match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(0f, 0f, z));
 

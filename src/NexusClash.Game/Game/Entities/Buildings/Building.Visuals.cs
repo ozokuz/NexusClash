@@ -155,7 +155,7 @@ public sealed partial class Building
 
     private void ShowSigns(KnowHowView? shown)
     {
-        if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null })
+        if (WorkSigns != null || shown is { IsTied: true } or { RushSeconds: not null })
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
             WorkSigns.Show(shown);
