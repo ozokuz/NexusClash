@@ -311,15 +311,23 @@ _Avoid_: Geyser, gas node
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that.
 
 **Pile**:
-An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
+An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from. In a **Match mode** without a **Stockpile** most Piles are **Crates**.
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
+**Crate**:
+A **Pile** in a **Match mode** without a **Stockpile**: **Goods** that fell out of a building, a **Cart** or somebody's hands. A destroyed building or Cart leaves a part of what it held; a building taken down and whoever dies carrying something leave all of it. **Haulers** fetch those in their **Depot circle** by themselves, and any **Worker** or fighter of any **Side** takes an armful by **Order**. What nobody takes is gone after a while.
+_Avoid_: Loot, drop
+
+**Raid**:
+Fighters sent to **Steal** in a **Match mode** without a **Stockpile**, where every one of them can. Each takes one armful from a tray, a **Depot**, a **Waste heap** or a **Cart** of an enemy, or a **Crate**, and brings it to the nearest Depot of its own **Side** by itself, slower than it came. It doesn't go back for more. The owner's **Team** is warned when a robbery begins.
+_Avoid_: Theft, heist; attack (that is meant to destroy)
+
 **Steal**:
-A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat.
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat. Without a **Stockpile** it is the Order for a **Raid**, and only a **Unit** that lives by stealing goes again and again.
 _Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
 
 **Stolen Goods**:
-**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one.
+**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one. In a **Match mode** without a **Stockpile** they stay what they are, and fall as a **Crate** when the Unit dies.
 _Avoid_: Loot, plunder, booty, cargo (when meaning Goods that were stolen)
 
 **Scrap**:

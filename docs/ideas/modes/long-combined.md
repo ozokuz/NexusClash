@@ -58,9 +58,10 @@ Units walk at about four fifths of their Short Combat speed and have about a qua
 
 ### When a raid is worth it
 
-A **raid** is a few Units, a few minutes and one target. Raiders don't need to destroy buildings. Every Unit can pick up one armful of four Goods from a tray, a Depot or a broken Cart, and walks home slowly with it.
+A **raid** is a few Units, a few minutes and one target. Raiders don't need to destroy buildings. Every Unit can pick up one armful of four Goods from a tray, a Depot or a Cart, and walks home slowly with it.
 
 - **How it works:** what is destroyed doesn't vanish. Goods fall as crates and lie there for two minutes, and anyone may take them. A raid on a full Depot starts a race with crates in it.
+- **As built:** a destroyed building or Cart leaves half of what it held, and one that is taken down leaves all of it. Of Sawdust on a heap nothing is left, because it burns. Alt and a right-click robs, and a plain right-click attacks. It takes five seconds beside a building or a Cart without being hit, and a Cart that is robbed stands still. Raiders take what there is most of, and waste only where there is nothing else. They bring it to the nearest Depot of their own at three fifths of their speed and then wait for the next Order. Haulers fetch the crates in their circle by themselves, before nearly everything else; if a raider reaches for the same crate in the same moment, the hauler gets it. The owner is told as soon as somebody starts. A building may be raided from memory: only on the spot do you see whether it is still there. The Blackquill's Pilferers carry eight, lose no speed and go back for more.
 - **You decide:** what it is for. *Steal:* hit a Depot, and leave with your arms full; *Stop:* break one road piece at a crossing, or one Pylon, and be gone before anyone comes; *Pull:* make a noise at one end, so that the army goes there.
 - **A rival's answer:** a Watchtower that sees you coming, a Road Gate that is closed, or simply Lean trays with nothing in them. The best defence against thieves is to be poor at the right moment.
 
@@ -165,7 +166,7 @@ A Depot has a circle of about twelve cells. Every building inside is served by t
 - **You see:** one circle on the ground when you place it, and thin lines to every building it will serve. A building in no circle has a small grey hook over the door.
 - **You decide:** how many Workers haul for each Depot, from none to six, and how they work. A person on foot carries four Goods. They choose jobs by a simple rule: first the First call flag, then the emptiest in-tray, then the fullest out-tray.
 - **Goes wrong:** circles that overlap share the work and nobody feels responsible. Circles that are too large mean a long walk for every single sack. If the lines are long and thin, you need a second Depot, not more haulers.
-- **As built:** where circles overlap, a building belongs to the nearest Depot, so somebody is always responsible. Haulers are the idle Workers in the circle: a Depot takes the nearest, up to its number, and any Order takes them away. One who then stands idle in the circle again is taken again; set the number to none, or crew a building, to keep people out of it. The HQ and each new Depot start with two. When the Depot has none of a Good, a hauler takes it straight from the out-tray of a neighbour to the in-tray that wants it. An in-tray that is at least half full waits until there is a whole load for it, so nobody walks with one Plank. Goods that already hurry to a building count as there. If a hauler finds no way to a building, all of them leave it alone for ten seconds. One that can't get back to its Depot either is shut in, and somebody else takes its place. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies are lost until crates exist.
+- **As built:** where circles overlap, a building belongs to the nearest Depot, so somebody is always responsible. Haulers are the idle Workers in the circle: a Depot takes the nearest, up to its number, and any Order takes them away. One who then stands idle in the circle again is taken again; set the number to none, or crew a building, to keep people out of it. The HQ and each new Depot start with two. When the Depot has none of a Good, a hauler takes it straight from the out-tray of a neighbour to the in-tray that wants it. An in-tray that is at least half full waits until there is a whole load for it, so nobody walks with one Plank. Goods that already hurry to a building count as there. If a hauler finds no way to a building, all of them leave it alone for ten seconds. One that can't get back to its Depot either is shut in, and somebody else takes its place. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies fall to the ground as a crate.
 
 ### Lines between Depots
 
@@ -361,7 +362,7 @@ A roof, a floor and a person with a list. It is the most common building in your
 - **Does:** stores 200 Goods of any kind, sends out up to six haulers, and is the end of every line. Fighters fill their Packs here.
 - **Costs:** 15 Planks, 10 Stone. It may be placed anywhere you can see, in enemy country too.
 - **Choice:** many small stores or few full ones. A Depot can't burn what isn't in it. A colony with six half-empty Depots is robbed often and never badly.
-- **Raided:** all that was inside lies around it as crates for two minutes. You can save some. So can they.
+- **Raided:** half of what was inside lies around it as crates for two minutes. You can save some. So can they.
 
 ### Cart Yard
 
