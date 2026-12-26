@@ -34,6 +34,9 @@ public sealed partial class CartVisual : Node3D
     private float _span = 1f;
     private float _elapsed;
 
+    /// <summary>False while it stands still: moving a node moves all its parts, and a Cart has many.</summary>
+    private bool _isUnderWay;
+
     /// <summary>The Cart it draws.</summary>
     public EntityId Id { get; private set; }
 
@@ -51,6 +54,7 @@ public sealed partial class CartVisual : Node3D
         bool jumps = isNew || Position.DistanceTo(to) > LongestStep || seconds <= 0f;
         (_from, _fromYaw) = jumps ? (to, cart.Yaw) : (Position, Rotation.Y);
         (_to, _toYaw) = (to, cart.Yaw);
+        _isUnderWay = !jumps && (_from != _to || _fromYaw != _toYaw);
         (_span, _elapsed) = (Mathf.Max(seconds, 0.001f), 0f);
         if (jumps)
         {
@@ -85,7 +89,7 @@ public sealed partial class CartVisual : Node3D
 
     public override void _Process(double delta)
     {
-        if (_elapsed < _span)
+        if (_isUnderWay && _elapsed < _span)
         {
             _elapsed += (float)delta;
             Place(Mathf.Clamp(_elapsed / _span, 0f, 1f));

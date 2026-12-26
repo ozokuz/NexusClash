@@ -143,8 +143,8 @@ public sealed partial class WorldHealthBar : Node3D
             && GodotObject.IsInstanceValid(owner)
             && owner.IsAlive
             && owner.IsVisibleToPlayer
-            && owner.Visible
-            && (owner.IsSelected || owner.IsDamaged);
+            && (owner.IsSelected || owner.IsDamaged)
+            && owner.Visible;
     }
 
     private StandardMaterial3D GetFillMaterial(float fraction)

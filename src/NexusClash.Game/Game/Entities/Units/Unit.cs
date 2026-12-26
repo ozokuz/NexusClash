@@ -157,7 +157,7 @@ public sealed partial class Unit : SideEntity
             _magazineCapacity = detail.MagazineCapacity;
         }
 
-        _combatLogic?.ObserveSync();
+        _combatLogic?.ObserveSync(view.Detail);
     }
 
     /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, its size, the wall a Hero stands as and the sack a thief carries.</summary>
@@ -167,7 +167,17 @@ public sealed partial class Unit : SideEntity
         _conditionIcons?.Show(conditions);
         if (_visuals != null)
         {
-            _visuals.Scale = Vector3.One * (conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f);
+            float size = conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f;
+            if (_mover != null)
+            {
+                _mover.DrawnSize = size;
+            }
+
+            Vector3 scale = Vector3.One * size;
+            if (!_visuals.Scale.IsEqualApprox(scale))
+            {
+                _visuals.Scale = scale;
+            }
         }
 
         if (_wall != null)
