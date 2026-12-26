@@ -155,6 +155,7 @@ public static partial class ParityShotStaging
             ColonyStaging.ForestShot or ColonyStaging.BacksShot or ColonyStaging.MineralShot => cam.CurrentZoomDistance,
             ColonyStaging.StatesShot => 28f,
             ColonyStaging.CloseShot => 13f,
+            _ when ResearchStaging.DistanceOf(shotId) is float distance => distance,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -263,6 +264,9 @@ public static partial class ParityShotStaging
                 break;
             case ColonyStaging.CloseShot:
                 ColonyStaging.StageClose(arena, container, spot);
+                break;
+            default:
+                ResearchStaging.Stage(arena, container, spot, shotId);
                 break;
         }
 

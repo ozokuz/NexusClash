@@ -3,10 +3,10 @@
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
 Planet, production.blend the production buildings all Factions share, logistics.blend what Long
-Combined hauls and powers with and colony.blend what its people live by, which are nobody's.
-tiers.blend holds the HQs of its four Tiers. A model from another .blend names that file. Add a line
-per model to MODELS; its target is relative to
-src/NexusClash.Game/Game, without the ending.
+Combined hauls and powers with, colony.blend what its people live by and research.blend what it
+studies with and what its technologies build, which are nobody's. tiers.blend holds the HQs of its
+four Tiers. A model from another .blend names that file. Add a line per model to MODELS; its target
+is relative to src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations
@@ -600,6 +600,8 @@ MODELS: tuple[Model, ...] = (
     building("colony_guest_flag", "Entities/Buildings/MarketPost/guest_flag", 2),
     building("colony_air_post", "Entities/Buildings/AirPost/air_post", 2),
     prop("colony_air_post_ice", "Entities/Buildings/AirPost/air_post_ice", widest=1.3),
+    # research.blend: what Long Combined studies with, and what its technologies build.
+    building("research_study_hall", "Entities/Buildings/StudyHall/study_hall", 4),
 )
 
 

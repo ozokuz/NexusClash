@@ -8,7 +8,8 @@ The models of a Faction are the functions in roster_<faction>.py. roster_deposit
 it holds the Deposits, which are all of deposits.blend, and roster_mineral.py the Obstacles of the
 Mineral Planet. Sizes there are the sizes in the
 game, in metres, unless @model gives a height to scale to. Every build prints each model's size and
-triangles and puts two pictures of it in renders/: one like the cards, one from the game's camera.
+triangles and puts three pictures of it in renders/: one like the cards, one from the game's camera and one from
+behind, as buildings turn.
 With names, only those models are built again.
 """
 
@@ -24,8 +25,8 @@ sys.path.insert(0, str(HERE))
 import build_models as kit  # noqa: E402
 
 GAP = 0.6
-# The game looks down at 55 degrees, from in front of the models.
-VIEWS = {"": (-0.5, -1.0, 0.42), "_game": (0.0, -0.574, 0.819)}
+# The game looks down at 55 degrees, from in front of the models or from behind them.
+VIEWS = {"": (-0.5, -1.0, 0.42), "_game": (0.0, -0.574, 0.819), "_back": (0.45, 0.5, 0.74)}
 
 
 def main():

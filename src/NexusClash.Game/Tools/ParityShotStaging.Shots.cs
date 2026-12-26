@@ -47,6 +47,8 @@ public static partial class ParityShotStaging
         ColonyStaging.MineralShot,
         ColonyStaging.StatesShot,
         ColonyStaging.CloseShot,
+        ResearchStaging.StudyShot,
+        ResearchStaging.StudyBacksShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
