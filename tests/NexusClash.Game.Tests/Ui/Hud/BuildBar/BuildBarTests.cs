@@ -190,12 +190,6 @@ public sealed class BuildBarTests
     {
         var longCombined = new DefinitionId("long_combined");
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, longCombined));
-        BuildingDefinition jeweller = BuildingCatalog.Default.Find(new DefinitionId("jeweller"))!;
-        BuildingDefinition still = BuildingCatalog.Default.Find(new DefinitionId("still"))!;
-        (BuildGroup jewellerGroup, BuildGroup stillGroup) = (jeweller.BuildGroup, still.BuildGroup);
-        // Nothing of these two kinds is there yet.
-        jeweller.BuildGroup = BuildGroup.Logistics;
-        still.BuildGroup = BuildGroup.Power;
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
         {
@@ -209,13 +203,12 @@ public sealed class BuildBarTests
             int gathering = menu.PageOf(BuildingIds.WoodStation);
             AssertThat(menu.PageOf(new DefinitionId("berries_station"))).IsEqual(gathering);
             AssertThat(menu.PageOf(BuildingIds.OreStation)).IsNotEqual(gathering);
-            AssertThat(menu.PageOf(jeweller.DefinitionId)).IsNotEqual(menu.PageOf(still.DefinitionId));
+            AssertThat(menu.PageOf(new DefinitionId("depot"))).IsNotEqual(menu.PageOf(new DefinitionId("pylon")));
             AssertThat(bar.Tabs.Count).IsEqual(menu.Pages.Count);
             AssertThat(bar.Panel.GetCombinedMinimumSize().Y).IsLessEqual(bar.TopEdge - BuildBarView.BottomOffset);
         }
         finally
         {
-            (jeweller.BuildGroup, still.BuildGroup) = (jewellerGroup, stillGroup);
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
     }
