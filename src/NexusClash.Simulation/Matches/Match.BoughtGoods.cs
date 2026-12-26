@@ -73,8 +73,9 @@ public sealed partial class Match
     private SideId[] TeamAround(SideId side) => [.. _sides.Where(other => AreAllies(other, side))];
 
     /// <summary>Forgets what <paramref name="side"/> used up of <paramref name="good"/> since the last trade. Comes before anything that reads or adds to its bought Goods.</summary>
-    private void NoteUsed(SideId side, DefinitionId good, bool isBuiltIn = false) =>
-        _sales?.Of(good)?.UseDownTo(side, Goods.Available(side, GoodsContext.SideWide, good), isBuiltIn);
+    /// <param name="building">What it was used for, if that was a building.</param>
+    private void NoteUsed(SideId side, DefinitionId good, EntityId building = default) =>
+        _sales?.Of(good)?.UseDownTo(side, Goods.Available(side, GoodsContext.SideWide, good), building);
 
     /// <summary>Notes that <paramref name="amount"/> of <paramref name="good"/> that <paramref name="side"/> didn't make come to it, before they do.</summary>
     /// <param name="cost">What they cost it.</param>
@@ -85,18 +86,18 @@ public sealed partial class Match
         _sales?.Of(good)?.Add(new BoughtLot(side, amount, cost.Hundredths, isMarked));
     }
 
-    /// <summary>Notes that <paramref name="amount"/> of <paramref name="good"/> come back to <paramref name="side"/> that it gave for something, before they do. They may have been bought, and taking them back must not make them its own.</summary>
-    private void NoteBroughtBack(SideId side, DefinitionId good, int amount)
+    /// <summary>Notes that <paramref name="amount"/> of <paramref name="good"/> come back to <paramref name="side"/> from <paramref name="building"/>, before they do. They may have been bought, by it or by whoever built that, and taking them back must not make them its own.</summary>
+    private void NoteBroughtBack(SideId side, EntityId building, DefinitionId good, int amount)
     {
         NoteUsed(side, good);
         if (_sales?.Of(good) is BoughtGoods bought)
         {
-            int others = bought.TakeBackBuilt(side, amount);
+            int others = bought.TakeBackBuilt(side, building, amount);
             bought.Add(new BoughtLot(side, others, PlainCostOf(good, others).Hundredths, IsMarked: false));
         }
     }
 
-    /// <summary>Takes <paramref name="cost"/> out of the Stockpile of <paramref name="side"/> for a building, which it gets back when it takes that back. The caller has checked that it is there.</summary>
+    /// <summary>Takes <paramref name="cost"/> out of the Stockpile of <paramref name="side"/> for a building. <see cref="NoteBuiltIn"/> has to follow at once. False when it isn't there.</summary>
     private bool ChargeForBuilding(SideId side, GoodsContext at, GoodAmounts cost)
     {
         foreach (GoodAmount amount in cost)
@@ -104,13 +105,16 @@ public sealed partial class Match
             NoteUsed(side, amount.Good);
         }
 
-        bool isCharged = Goods.TryCharge(side, at, cost);
+        return Goods.TryCharge(side, at, cost);
+    }
+
+    /// <summary>Notes that <paramref name="cost"/>, which <paramref name="side"/> was just charged, went into <paramref name="building"/>: whoever takes that back gets it.</summary>
+    private void NoteBuiltIn(SideId side, EntityId building, GoodAmounts cost)
+    {
         foreach (GoodAmount amount in cost)
         {
-            NoteUsed(side, amount.Good, isBuiltIn: true);
+            NoteUsed(side, amount.Good, building);
         }
-
-        return isCharged;
     }
 
     /// <summary>What <paramref name="amount"/> of <paramref name="good"/> would cost now if no card moved the price.</summary>

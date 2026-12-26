@@ -185,12 +185,12 @@ public sealed partial class Match
         GoodsContext at = new(building.Id, building.Position);
         if (record.RetrainOf(order.To, unit.Definition) is RetrainRecord undone)
         {
-            RefundShare(unit.Side, at, undone.Cost, Definitions.Rules.DeconstructRefundFraction);
+            RefundShare(unit.Side, EntityId.None, at, undone.Cost, Definitions.Rules.DeconstructRefundFraction);
         }
 
         if (record.RetrainOf(unit.Definition, order.To) is RetrainRecord done)
         {
-            RefundShare(unit.Side, at, done.Refund, 1f);
+            RefundShare(unit.Side, EntityId.None, at, done.Refund, 1f);
         }
 
         unit.Retraining = null;

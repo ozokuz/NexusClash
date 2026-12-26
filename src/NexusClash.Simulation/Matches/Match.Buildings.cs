@@ -94,6 +94,7 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
+        NoteBuiltIn(side, site.Id, record.Cost);
         BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
@@ -333,6 +334,7 @@ public sealed partial class Match
             }
 
             _buildingsById.Remove(building.Id);
+            _sales?.ForgetBuilt(building.Id);
             if (building.IsDestroyed)
             {
                 LeaveWreckOf(building);

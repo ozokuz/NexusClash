@@ -30,6 +30,22 @@ internal readonly record struct BoughtLot(SideId Side, int Amount, long Cost, bo
     }
 }
 
+/// <summary>The marked pieces of a Good that went into a building. They stay with it when it is sold.</summary>
+/// <param name="Cost">What they cost together, in hundredths.</param>
+internal readonly record struct BuiltInLot(EntityId Building, int Amount, long Cost)
+{
+    internal static BuiltInLot Walk(IStateWalker walker, BuiltInLot lot)
+    {
+        int building = lot.Building.Value;
+        int amount = lot.Amount;
+        long cost = lot.Cost;
+        walker.Walk(ref building);
+        walker.Walk(ref amount);
+        walker.Walk(ref cost);
+        return new BuiltInLot(new EntityId(building), amount, cost);
+    }
+}
+
 /// <summary>The prices a sale of one Good goes by: what is on its Shelf, and what everybody believes is there while a card moves its price.</summary>
 internal readonly record struct SalePrices(GoodRecord Good, int Shelf, int PricedShelf, int FeePerMille)
 {
@@ -46,8 +62,8 @@ internal sealed class BoughtGoods
 {
     private readonly List<BoughtLot> _lots = [];
 
-    /// <summary>For each Side the marked pieces it built with, as one lot.</summary>
-    private readonly List<BoughtLot> _builtIn = [];
+    /// <summary>For each building the marked pieces in it, as one lot.</summary>
+    private readonly List<BuiltInLot> _builtIn = [];
 
     public int CountOf(SideId side)
     {
@@ -70,8 +86,8 @@ internal sealed class BoughtGoods
     }
 
     /// <summary>Forgets what <paramref name="side"/> used up when <paramref name="stock"/> is left of the Good: what it bought is used last, and of that what no card had to do with first.</summary>
-    /// <param name="isBuiltIn">Whether it can come back with a building.</param>
-    public void UseDownTo(SideId side, int stock, bool isBuiltIn = false)
+    /// <param name="building">What it was used for, with which it can come back; none for anything else.</param>
+    public void UseDownTo(SideId side, int stock, EntityId building = default)
     {
         int over = CountOf(side) - stock;
         foreach (bool isMarked in new[] { false, true })
@@ -87,9 +103,9 @@ internal sealed class BoughtGoods
                 int used = SimMath.Min(over, lot.Amount);
                 over -= used;
                 _lots[i] = lot.Less(used);
-                if (isBuiltIn && isMarked)
+                if (isMarked && !building.IsNone)
                 {
-                    Put(_builtIn, new BoughtLot(side, used, lot.CostOf(used), true));
+                    BuildIn(new BuiltInLot(building, used, lot.CostOf(used)));
                 }
             }
         }
@@ -97,22 +113,26 @@ internal sealed class BoughtGoods
         Merge();
     }
 
-    /// <summary><paramref name="amount"/> pieces come back to <paramref name="side"/> with a building. Returns how many of them are none it had marked.</summary>
-    public int TakeBackBuilt(SideId side, int amount)
+    /// <summary><paramref name="amount"/> pieces come back to <paramref name="side"/> from <paramref name="building"/>, those a card had to do with first. Returns how many others there are.</summary>
+    public int TakeBackBuilt(SideId side, EntityId building, int amount)
     {
-        int index = _builtIn.FindIndex(lot => lot.Side == side);
+        int index = _builtIn.FindIndex(lot => lot.Building == building);
         if (index < 0)
         {
             return amount;
         }
 
-        BoughtLot built = _builtIn[index];
+        BoughtLot built = new(side, _builtIn[index].Amount, _builtIn[index].Cost, IsMarked: true);
         int back = SimMath.Min(built.Amount, amount);
         Add(built with { Amount = back, Cost = built.CostOf(back) });
-        _builtIn[index] = built.Less(back);
+        BoughtLot left = built.Less(back);
+        _builtIn[index] = new BuiltInLot(building, left.Amount, left.Cost);
         _builtIn.RemoveAll(lot => lot.Amount == 0);
         return amount - back;
     }
+
+    /// <summary>Forgets what is in <paramref name="building"/>, which is gone.</summary>
+    public void ForgetBuilt(EntityId building) => _builtIn.RemoveAll(lot => lot.Building == building);
 
     /// <summary>What the first one, two and so on of the pieces <paramref name="side"/> didn't make bring now, in hundredths, up to all it has. <paramref name="team"/> are its partners and itself.</summary>
     public long[] SalesOf(SideId side, IReadOnlyCollection<SideId> team, SalePrices prices)
@@ -207,7 +227,7 @@ internal sealed class BoughtGoods
     public void Walk(IStateWalker walker)
     {
         Match.WalkList<BoughtLot>(walker, _lots, lot => BoughtLot.Walk(walker, lot));
-        Match.WalkList<BoughtLot>(walker, _builtIn, lot => BoughtLot.Walk(walker, lot));
+        Match.WalkList<BuiltInLot>(walker, _builtIn, lot => BuiltInLot.Walk(walker, lot));
     }
 
     private static bool IsOf(IReadOnlyCollection<SideId> team, BoughtLot lot)
@@ -223,16 +243,16 @@ internal sealed class BoughtGoods
         return false;
     }
 
-    private static void Put(List<BoughtLot> lots, BoughtLot added)
+    private void BuildIn(BuiltInLot added)
     {
-        int index = lots.FindIndex(lot => lot.Side == added.Side);
+        int index = _builtIn.FindIndex(lot => lot.Building == added.Building);
         if (index < 0)
         {
-            lots.Add(added);
+            _builtIn.Add(added);
         }
         else
         {
-            lots[index] = added with { Amount = lots[index].Amount + added.Amount, Cost = lots[index].Cost + added.Cost };
+            _builtIn[index] = added with { Amount = _builtIn[index].Amount + added.Amount, Cost = _builtIn[index].Cost + added.Cost };
         }
     }
 
