@@ -47,6 +47,6 @@ public static partial class Observer
         return new CommonsView(
             commons.IsLocked,
             team || !commons.IsLocked ? [.. commons.Rows.Select(row => mood.Comforts[row.Comfort].Good)] : [],
-            team ? match.PeopleNearCommons(building.Side).Near.Find(near => near.Commons == building).People : null);
+            team ? match.ShownPeopleNear(building) : null);
     }
 }

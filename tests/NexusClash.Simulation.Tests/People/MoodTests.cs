@@ -89,6 +89,17 @@ public sealed class MoodTests
     }
 
     [Fact]
+    public void AGrumblingColonyThatLostNearlyEverybodyGetsAsManyWorkersAsAMatchBeginsWith()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Town, people: 4);
+        Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitCountOf(SideId.Cyan) == match.Mode.OpeningWorkers, 300f));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 60);
+        Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
+        Assert.Equal(match.Mode.OpeningWorkers, match.UnitCountOf(SideId.Cyan));
+    }
+
+    [Fact]
     public void EveryFiveLostOrLeftOutsideInACycleCostAStepUntilTheNextOneIsOver()
     {
         (Match match, EntityId commons) = TestMoods.Begin(people: 24);
