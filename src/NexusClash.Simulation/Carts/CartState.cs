@@ -66,7 +66,9 @@ internal sealed class CartState
     }
 
     public EntityId Id => _id;
-    public SideId Side => _side;
+
+    /// <summary>Whose it is. Only somebody who takes it changes that.</summary>
+    public SideId Side { get => _side; set => _side = value; }
     public int Hp { get => _hp; set => _hp = value; }
     public bool IsAlive => _hp > 0;
 

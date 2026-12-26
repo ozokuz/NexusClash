@@ -76,6 +76,7 @@ public sealed class NetCodecTests
             new StudiesLost(16, SideId.Orange, Vector3.UnitZ, 2),
             new RockBlownUp(16, SideId.Orange, Vector3.UnitX),
             new PitFellIn(16, SideId.Orange, Vector3.UnitZ, new EntityId(19)),
+            new CartTaken(18, SideId.Cyan, Vector3.UnitX, new EntityId(20), SideId.Orange),
             new EarNews(18, SideId.Orange, Vector3.UnitZ, new EntityId(19), EarNewsKind.Unpaid),
             new LevyCalled(18, SideId.Orange, Vector3.UnitZ, 7),
             new BorderCrossed(17, SideId.Orange, Vector3.UnitX, SideId.Cyan, true, false),

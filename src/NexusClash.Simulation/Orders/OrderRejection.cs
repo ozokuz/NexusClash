@@ -826,4 +826,7 @@ public enum OrderRejection : ushort
 
     /// <summary>The Side pays for as many ears as it can have.</summary>
     TooManyEars = 742,
+
+    /// <summary>Nobody can drive that Cart away: it is broken.</summary>
+    CannotTakeCart = 746,
 }

@@ -130,7 +130,7 @@ public sealed partial class Match
     /// <summary>Applies an Order that came from a Seat that may give it: from here on <paramref name="issuer"/> is the Side it is for.</summary>
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm or MatchOrderKind.Steal))
+        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm or MatchOrderKind.Steal or MatchOrderKind.TakeCart))
         {
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.CombatIsOff, order.Units.Count);
         }
@@ -147,6 +147,7 @@ public sealed partial class Match
                 or MatchOrderKind.GatherPile => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
             MatchOrderKind.Steal => SubmitSteal(issuer, order, tag),
+            MatchOrderKind.TakeCart => SubmitTakeCart(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),

@@ -65,7 +65,7 @@ public sealed partial class Match
         DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
         DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq => HasEnemies(side),
-        DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
+        DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.DestroyLoadedCart or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };
 

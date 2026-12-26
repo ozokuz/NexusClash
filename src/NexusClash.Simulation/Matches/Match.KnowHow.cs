@@ -1,6 +1,7 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Statecraft;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 
@@ -86,6 +87,7 @@ public sealed partial class Match
 
         WalkCustoms(walker);
         WalkEars(walker);
+        WalkList(walker, _takenCarts, taken => TakenCart.Walked(walker, taken));
         SideWeather.WalkIds(walker, _sentOut);
         SideWeather.WalkIds(walker, _dugOpen);
 

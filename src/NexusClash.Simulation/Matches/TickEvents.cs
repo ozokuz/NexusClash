@@ -145,6 +145,10 @@ public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, K
 public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityId Range, DefinitionId? Good)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="By"/> took <paramref name="Cart"/> from <paramref name="Side"/> and drives it home (<see cref="Definitions.TakeCarts"/>).</summary>
+public sealed record CartTaken(long Tick, SideId Side, Vector3 Position, EntityId Cart, SideId By)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>What an <see cref="EarNews"/> tells of. On the wire: append only.</summary>
 public enum EarNewsKind : byte
 {

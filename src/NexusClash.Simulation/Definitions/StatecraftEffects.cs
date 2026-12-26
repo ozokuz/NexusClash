@@ -16,3 +16,18 @@ public sealed record BuyEars(int Most, GoodAmounts Price, int EverySeconds, Good
     internal override void RequireSane(string owner, CardTargetKind target) =>
         Require(target == CardTargetKind.OwnSide && Most > 0 && Price.Total > 0 && EverySeconds > 0 && SearchCost.Total > 0, owner);
 }
+
+/// <summary>
+/// The Side's fighters can take a Cart of an enemy instead of robbing it (Match.Marque.cs): they hold it up, and whoever took it pulls it home with everything on it. They also carry more away from
+/// the shelf of a post by the road.
+/// </summary>
+/// <param name="Seconds">How long they have to be at it without being hit.</param>
+/// <param name="SpeedPercent">How fast a fighter pulls a Cart, in percent of what a Worker does.</param>
+/// <param name="ShelfArmful">How much one of them takes from a shelf at a time.</param>
+public sealed record TakeCarts(float Seconds, int SpeedPercent, int ShelfArmful) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Carts != null && !match.Mode.IsCombatOff && match.Sides > 1;
+
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && Seconds > 0f && SpeedPercent is > 0 and <= 100 && ShelfArmful > 0, owner);
+}

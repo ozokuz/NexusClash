@@ -407,6 +407,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The ear in building Target that the Side in Value has there says what Value and Definition name (<see cref="MatchOrder.Story"/>).</summary>
     TellEar = 441,
+
+    /// <summary>Units take enemy Cart Target, and whoever has it first drives it home.</summary>
+    TakeCart = 442,
 }
 
 /// <summary>

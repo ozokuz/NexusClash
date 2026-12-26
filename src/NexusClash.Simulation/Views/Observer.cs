@@ -339,6 +339,13 @@ public static partial class Observer
                     }
 
                     break;
+                case CartTaken robbed:
+                    if (isTeam(robbed.Side) || isTeam(robbed.By) || Saw(robbed.Cart))
+                    {
+                        visible.Add(robbed);
+                    }
+
+                    break;
                 case DriveInDanger danger:
                     if (isTeam(danger.Side) || Saw(danger.Building))
                     {

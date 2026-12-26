@@ -295,7 +295,7 @@ public sealed partial class Match
         else if (_buildingsById.TryGetValue(target, out BuildingState? building))
         {
             victim = building.Side;
-            taken = _stores?.Rob(target, record.Amount);
+            taken = _stores?.Rob(target, ArmfulAt(building, unit.Side, record.Amount));
             if (taken is GoodAmount stolen)
             {
                 _tickEvents.Add(new GoodsStolen(_tick, victim, building.Position, target, stolen.Good, stolen.Amount));
@@ -440,7 +440,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _units)
         {
-            if (unit is { IsAlive: true, Stealing: { Phase: StealingPhase.Robbing } theft } && fleet.Find(theft.Building) is CartState robbed)
+            if (unit is { IsAlive: true, Stealing: { Phase: StealingPhase.Robbing or StealingPhase.Taking } theft } && fleet.Find(theft.Building) is CartState robbed)
             {
                 robbed.IsHeldUp = true;
             }

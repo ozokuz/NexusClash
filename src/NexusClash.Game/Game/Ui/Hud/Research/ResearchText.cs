@@ -111,6 +111,7 @@ public static class ResearchText
         DriveInDanger when isMine => "The Storm turns your Great Wheel too fast. Lock it",
         DriveInDanger danger => $"{SideNames.Of(danger.Side)}'s Great Wheel runs wild",
         TestHeard heard when !isMine => heard.Good is DefinitionId good ? $"{SideNames.Of(heard.Side)} tests {config.Goods.GetDisplayName(good)}" : $"You hear {SideNames.Of(heard.Side)} testing something",
+        CartTaken taken => $"{SideNames.Of(taken.By)} has taken {(isMine ? "one of your Carts" : $"a Cart of {SideNames.Of(taken.Side)}")}",
         EarNews ear when isMine => SelectionPanel.StatecraftText.News(ear),
         KnowledgeGained gained when isMine => Gained(gained, config),
         StudiesLost lost => $"{(isMine ? "You" : SideNames.Of(lost.Side))} lost all notes on {(lost.Count == 1 ? "a technology" : $"{lost.Count} technologies")} with that building",
