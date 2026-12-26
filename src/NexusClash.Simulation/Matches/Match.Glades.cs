@@ -318,6 +318,7 @@ public sealed partial class Match
         WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
         WalkQuietGlades(walker);
         WalkPerils(walker);
+        WalkForbidden(walker);
     }
 
     private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)

@@ -158,7 +158,7 @@ public sealed partial class Match
     {
         BurdenRecord record = BurdenRecordOf(burden.Kind);
         burden = burden with { Carrier = EntityId.None, IsHeld = false, IsThere = true, Side = to.Side };
-        if (record.Becomes is DefinitionId building && FindRoomNear(to, Definitions.GetBuilding(building)) is BuildPlacement place)
+        if (record.Becomes is DefinitionId building && FindRoomNear(to.Position, Definitions.GetBuilding(building)) is BuildPlacement place)
         {
             _burdens.RemoveAll(each => each.Id == burden.Id);
             CreateBuilding(to.Side, Definitions.GetBuilding(building), place, underConstruction: false);
@@ -246,14 +246,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Free ground for <paramref name="building"/> as near as can be to <paramref name="home"/>; null without any.</summary>
-    private BuildPlacement? FindRoomNear(BuildingState home, BuildingRecord building)
+    /// <summary>Free ground for <paramref name="building"/> as near as can be to <paramref name="spot"/>; null without any.</summary>
+    private BuildPlacement? FindRoomNear(Vector3 spot, BuildingRecord building, int nearest = 3)
     {
-        for (int ring = 3; ring <= 14; ring++)
+        for (int ring = nearest; ring <= 14; ring++)
         {
-            for (int i = 0; i < ring * 4; i++)
+            for (int i = 0; i < SimMath.Max(1, ring * 4); i++)
             {
-                BuildPlacement place = BuildGrid.Near(building, home.Position + (Direction(i * 2 * SimMath.Pi / (ring * 4)) * ring));
+                BuildPlacement place = BuildGrid.Near(building, spot + (Direction(i * 2 * SimMath.Pi / SimMath.Max(1, ring * 4)) * ring));
                 if (CheckPhysicalRoom(building, place, GroundCenterOf(building, place)) == PlacementRejection.None)
                 {
                     return place;

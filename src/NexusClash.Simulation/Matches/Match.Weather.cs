@@ -56,10 +56,10 @@ public sealed partial class Match
 
     /// <summary>What Storm number <paramref name="number"/> will be like.</summary>
     internal (int Strength, float WindYaw) StormAhead(int number) =>
-        (Environment.Storm!.StrengthOf(number), number == _weather!.Number ? ComingStorm.WindYaw : new StormPlan(Settings.MapSeed, number, Map?.Size ?? Settings.MapSize).WindYaw);
+        (Environment.Storm!.StrengthOf(number) + HarderBy(number), number == _weather!.Number ? ComingStorm.WindYaw : new StormPlan(Settings.MapSeed, number, Map?.Size ?? Settings.MapSize).WindYaw);
 
     /// <summary>The strength of the Storm that is on or comes next, in percent.</summary>
-    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number);
+    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number) + HarderBy(_weather.Number);
 
     private WeatherState? CreateWeather() =>
         Mode.Weather is WeatherRecord cycle && Environment.Storm != null ? new WeatherState(_sides.Count, cycle.CalmSeconds * TickRate.TicksPerSecond) : null;

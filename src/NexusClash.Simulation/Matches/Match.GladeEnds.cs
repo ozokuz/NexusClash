@@ -178,8 +178,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>How many steps the people of <paramref name="side"/> are gladder for what was done in Glades.</summary>
-    private int ThanksOf(SideId side) => _gladeThanks.Where(thanks => thanks.Side == side && thanks.Until > _tick).Sum(thanks => thanks.Steps);
+    /// <summary>How many steps the people of <paramref name="side"/> are gladder for what was done in Glades, or with <paramref name="isShame"/> how many less glad, below 0.</summary>
+    private int ThanksOf(SideId side, bool isShame = false) => _gladeThanks.Where(thanks => thanks.Side == side && thanks.Until > _tick && thanks.Steps < 0 == isShame).Sum(thanks => thanks.Steps);
 
     void IEventHost.HurtCrew(ContestResult result)
     {

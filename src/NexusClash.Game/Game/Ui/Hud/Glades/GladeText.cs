@@ -150,6 +150,7 @@ public static class GladeText
         {
             GladeCalled when glade != null => $"{Title(glade, config)} is called next. Load a cart",
             GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
+            GladeOpened { IsLoud: true } when glade is { Content: null } => $"{who} opened a Forbidden Glade",
             GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
             GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
             GladeGoodsBrought brought => $"{brought.Amount} {config.Goods.GetDisplayName(brought.Good)} came to your HQ from a Glade",

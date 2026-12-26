@@ -48,6 +48,7 @@ internal static class GladeStaging
         ("hud_glade_bridge_gate", "unfinished_bridge", "thicket", true, "gate"),
         ("hud_glade_wall", "warm_stove", "old_wall", false, null),
         (CrustShot, "star_floor", "salt_crust", false, null),
+        ("hud_glade_lost_colony", "lost_colony", "thicket", true, null),
     ];
 
     public const string CrustShot = "hud_glade_crust";

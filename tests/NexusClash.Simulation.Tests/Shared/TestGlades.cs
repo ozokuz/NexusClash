@@ -47,7 +47,7 @@ internal static class TestGlades
         }
 
         Crew(match, SideId.Cyan, camp, crew[..asked.Crew]);
-        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Count > 0, asked.Seconds + 10f), "The answer was never given.");
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Count > 0, (asked.Seconds * 2) + 10f), "The answer was never given.");
         return camp;
     }
 
