@@ -65,10 +65,10 @@ public sealed partial class Match
     {
         CartState? nearest = null;
         float closest = float.PositiveInfinity;
+        System.Numerics.Vector3 start = _buildingsById[line.From].Position;
         foreach (CartState cart in fleet.Carts)
         {
-            float distance = UnitMover.FlatDistance(cart.Position, _buildingsById[line.From].Position);
-            if (cart.Side == line.Side && cart.Line.IsNone && !cart.IsBroken && distance < closest)
+            if (cart.Side == line.Side && cart.Line.IsNone && !cart.IsBroken && UnitMover.FlatDistance(cart.Position, start) is float distance && distance < closest)
             {
                 (nearest, closest) = (cart, distance);
             }

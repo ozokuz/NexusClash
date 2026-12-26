@@ -76,7 +76,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="cart"/> has something to do that takes a Worker.</summary>
     private bool NeedsPuller(CartState cart) =>
-        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(cart) != null : !cart.Line.IsNone || cart.Load != null);
+        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f);
 
     private void TakePuller(CartFleet fleet, CartState cart)
     {
@@ -160,7 +160,14 @@ public sealed partial class Match
             }
 
             cart.LookAgainAt = _tick + CartLookTicks;
-            if (YardToMendAt(cart) is not BuildingState yard || !Goods.TryCharge(cart.Side, new GoodsContext(yard.Id, yard.Position), fleet.Rules.RepairPrice))
+            if (YardToMendAt(cart) is not BuildingState yard)
+            {
+                // Nobody stands beside it until there are Goods to mend it.
+                ReleasePuller(cart);
+                return;
+            }
+
+            if (!Goods.TryCharge(cart.Side, new GoodsContext(yard.Id, yard.Position), fleet.Rules.RepairPrice))
             {
                 return;
             }

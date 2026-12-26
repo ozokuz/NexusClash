@@ -148,7 +148,7 @@ public sealed partial class FlowView : Control
             }
         }
 
-        CartViews? drawn = CartViews.FindFor(match);
+        var drawn = CartViews.FindFor(match);
         foreach (CartView cart in carts.Carts)
         {
             if (cart.Detail == null)

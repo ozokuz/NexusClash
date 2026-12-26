@@ -8,7 +8,7 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 ## In short
 
 - **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, played at 4x at about
-  68 frames a second. after #166, and 13 before it. The tree with all systems up to #171 plays at [39 to 50](#the-whole-tree-with-real-carts-171).
+  68 frames a second after #166, and 13 before it. The tree with all systems up to #171 plays at [39 to 50](#the-whole-tree-with-real-carts-171).
 - **All systems still to come share 0.8 ms per tick** ([the split](#the-budget-for-the-systems-to-come)). With that spent, four Sides
   should still draw nearly 60 frames a second at 4x.
 - **The game draws once a frame**, however many ticks fall in it. Until then it redrew every Unit, building and fog cell for ticks nobody
@@ -48,7 +48,8 @@ the HQ to its Depots. All 60 are at work: after 90 s, 23 were driving and 37 loa
 
 **The Carts take 0.017 of their 0.15.** The same day's tree without #171 (version 103, one run) needed 2.00 for a tick of `long_4` with its
 stand-ins, so real Carts are 0.12 cheaper: they ask the navmesh for no paths. With their pullers, who are Units to fight and see, 15 Carts a
-Side cost 0.26 more than none. A stage of this size with long queues was not measured.
+Side cost 0.26 more than none. Queues don't make
+them dearer: the full ring of `CartJamTests`, where 45 of 72 Carts stand and wait on average, takes 0.020 a tick for its Carts.
 
 The longest ticks of the battles (30 to 60) are not from Carts: without #171 they were 59 and 60. They were not looked into.
 The Longest column of `long_4_battle` differed from 50 to 99 between runs.

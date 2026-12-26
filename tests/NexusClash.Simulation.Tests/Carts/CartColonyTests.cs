@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Tests.Shared;
@@ -17,7 +18,7 @@ public sealed class CartColonyTests
         {
             StagedMatch staged = StageScenarios.All.Single(stage => stage.Name == name).Declare().Build();
             staged.RunFor(90f);
-            var carts = staged.Match.Fleet!.Carts;
+            IReadOnlyList<CartState> carts = staged.Match.Fleet!.Carts;
             return (TestCarts.DeliveredBy(staged.Match), carts.Count(cart => cart.Activity == CartActivity.InQueue),
                 string.Join(", ", carts.GroupBy(cart => (cart.Side, cart.Place, cart.Activity)).Select(group => $"{group.Count()} {group.Key}")));
         });

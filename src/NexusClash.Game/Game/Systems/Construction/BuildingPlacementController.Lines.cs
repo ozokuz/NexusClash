@@ -181,7 +181,7 @@ public sealed partial class BuildingPlacementController
         }
 
         var grid = BuildGrid.For(match.StartSettings());
-        MatchOrder order = MatchOrder.SetRightOfWay(match.LocalSide, new BuildPlacement(_signCell % grid.CellsX, _signCell / grid.CellsX), NextSign(view, _signCell));
+        var order = MatchOrder.SetRightOfWay(match.LocalSide, new BuildPlacement(_signCell % grid.CellsX, _signCell / grid.CellsX), NextSign(view, _signCell));
         match.Submit(order, outcome =>
         {
             if (outcome.Succeeded)
