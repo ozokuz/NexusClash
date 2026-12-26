@@ -120,7 +120,7 @@ public sealed partial class Match
             : !IsEndOpen(link.A) || !IsEndOpen(link.B) ? LinkTrouble.EndClosed
             : null;
 
-    private bool IsEndOpen(EntityId end) => IsOpenForGoods(end) && !_buildingsById[end].IsUnderConstruction;
+    private bool IsEndOpen(EntityId end) => IsOpenForGoods(end) && _buildingsById[end].IsOperational;
 
     private int TripTicksOf(GoodsLink link, LinkRecord rule) =>
         SimMath.Max(1, (int)TicksOf(rule.TripSeconds + (rule.Speed > 0f ? LengthOf(link) / rule.Speed : 0f)));

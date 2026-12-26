@@ -209,13 +209,13 @@ NormalBatches = 5
 HoardBatches = 15
 StationBatch = 10
 TurretBatch = 4
-HqRoom = 400
+HqRoom = 800
 WasteShare = 0.5
 RoomPerGood = 40
 ToLiveByPercent = 50
 DepotReach = 12.0
 HandLoad = 4
-MaxHaulers = 6
+MaxHaulers = 8
 HqHaulers = 2
 DepotHaulers = 2
 HaulerLookSeconds = 0.5
@@ -465,15 +465,15 @@ OpensHeroHomes = true
 
 [sub_resource type="Resource" id="town_pay_1"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"bricks": 60})
+Choices = Dictionary[String, int]({"bricks": 40})
 
 [sub_resource type="Resource" id="town_pay_2"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"glass": 30})
+Choices = Dictionary[String, int]({"glass": 20})
 
 [sub_resource type="Resource" id="town_pay_3"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"tools": 20})
+Choices = Dictionary[String, int]({"tools": 15})
 
 [sub_resource type="Resource" id="town_need_comforts"]
 script = ExtResource("tier_need")
@@ -498,15 +498,15 @@ IsSeenThroughFog = true
 
 [sub_resource type="Resource" id="capital_pay_1"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"steel": 20})
+Choices = Dictionary[String, int]({"steel": 15})
 
 [sub_resource type="Resource" id="capital_pay_2"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"engines": 4})
+Choices = Dictionary[String, int]({"engines": 3})
 
 [sub_resource type="Resource" id="capital_pay_3"]
 script = ExtResource("bill_line")
-Choices = Dictionary[String, int]({"clothes": 20, "instruments": 10})
+Choices = Dictionary[String, int]({"clothes": 12, "instruments": 6})
 
 [sub_resource type="Resource" id="capital_need_comforts"]
 script = ExtResource("tier_need")
@@ -539,6 +539,7 @@ CalmSeconds = 360
 OmenSeconds = 90
 StormSeconds = 150
 HqPlaces = 8
+FleePercent = 50
 StrikesShown = 3
 VaneMarkSeconds = 60
 VaneMarkRadius = 25.0

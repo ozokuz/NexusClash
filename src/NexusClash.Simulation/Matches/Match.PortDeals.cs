@@ -21,7 +21,7 @@ public sealed partial class Match
         foreach (PortState port in _ports)
         {
             BuildingState post = _buildingsById[port.Building];
-            if (post.Side == side || post.Side == other || !IsOpenForGoods(post.Id))
+            if (post.Side == side || post.Side == other || !IsOpenForDeals(post.Id))
             {
                 continue;
             }

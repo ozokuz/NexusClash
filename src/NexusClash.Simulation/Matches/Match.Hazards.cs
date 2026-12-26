@@ -238,8 +238,7 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits)
         {
             float distance = UnitMover.FlatDistance(deposit.Position, place);
-            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height
-                && roofs?.Exists(roof => PlacementPreview.FootprintsOverlap(deposit.Position, 0f, 0f, roof.Position, roof.Footprint)) != true)
+            if (distance <= radius && IsTall(deposit, out float height) && !IsUnderRoof(deposit, roofs))
             {
                 found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
             }
@@ -280,7 +279,40 @@ public sealed partial class Match
         }
         else if (_depositsById.TryGetValue(target, out DepositState? deposit))
         {
-            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrengthAt(place) / 10_000L));
+            Burn(strikes, deposit);
         }
+    }
+
+    /// <summary>Burns a part of <paramref name="struck"/>, and of each tall Deposit the fire goes over to from one that burns.</summary>
+    private void Burn(StrikesRecord strikes, DepositState struck)
+    {
+        // Fire keeps off what a roof keeps the strikes off, too.
+        List<BuildingState> roofs = _buildings.FindAll(building => !building.IsSolid && GivesCoverByWork(building));
+        List<DepositState> burning = [struck];
+        for (int i = 0; i < burning.Count; i++)
+        {
+            foreach (DepositState next in _deposits)
+            {
+                if (!burning.Contains(next) && IsTall(next, out _) && UnitMover.FlatDistance(next.Position, burning[i].Position) <= strikes.FireReach && !IsUnderRoof(next, roofs) && EventRandom.Next(0, 100) < strikes.FirePercent)
+                {
+                    burning.Add(next);
+                }
+            }
+        }
+
+        foreach (DepositState deposit in burning)
+        {
+            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrengthAt(deposit.Position) / 10_000L));
+        }
+    }
+
+    private static bool IsUnderRoof(DepositState deposit, List<BuildingState>? roofs) =>
+        roofs?.Exists(roof => PlacementPreview.FootprintsOverlap(deposit.Position, 0f, 0f, roof.Position, roof.Footprint)) == true;
+
+    /// <summary>True for a grown Deposit of a Good that reaches up, which a strike or a fire finds.</summary>
+    private bool IsTall(DepositState deposit, out float height)
+    {
+        height = Definitions.GetGood(deposit.Good).DepositHeight;
+        return height > 0f && !deposit.IsDepleted && !deposit.IsYoung;
     }
 }

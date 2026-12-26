@@ -63,14 +63,17 @@ public sealed class PowerState
 }
 
 /// <summary>A Worker on its way to the wheel of a cold Generator, or at it.</summary>
-internal readonly record struct WheelJob(EntityId Unit, EntityId Generator)
+/// <param name="Served">The HQ or Depot it hauled for or the Cart it pulled before; none when it did neither.</param>
+internal readonly record struct WheelJob(EntityId Unit, EntityId Generator, EntityId Served)
 {
     internal static WheelJob Walk(IStateWalker walker, WheelJob job)
     {
         int unit = job.Unit.Value;
         int generator = job.Generator.Value;
+        int served = job.Served.Value;
         walker.Walk(ref unit);
         walker.Walk(ref generator);
-        return new WheelJob(new EntityId(unit), new EntityId(generator));
+        walker.Walk(ref served);
+        return new WheelJob(new EntityId(unit), new EntityId(generator), new EntityId(served));
     }
 }

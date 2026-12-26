@@ -14,9 +14,15 @@ public sealed partial class LocalStores
     internal bool BillLacks(EntityId building, DefinitionId good) => At(building)?.Bill?.RoomFor(IndexOf(good)) > 0;
 
     /// <summary>True while the Bill on <paramref name="building"/> lacks a Good that lies somewhere in its Side's stores.</summary>
-    internal bool BillLacksWhatLies(EntityId building)
+    internal bool BillLacksWhatLies(EntityId building) => At(building) is { Bill: GoodsStore bill } at && LacksWhatLies(at.Side, bill);
+
+    /// <summary>True while the Construction site <paramref name="building"/> lacks a Good that lies somewhere in its Side's stores, and stands in no circle, so no hauler brings it.</summary>
+    internal bool SiteWaitsForHands(EntityId building) => At(building) is { Site: GoodsStore site } at && CircleOf(building) == null && LacksWhatLies(at.Side, site);
+
+    /// <summary>True while haulers can finish the supply of the Construction site <paramref name="building"/>: it stands in a circle, and of whatever it still lacks some lies in its Side's stores.</summary>
+    internal bool HaulersCanSupply(EntityId building)
     {
-        if (At(building) is not { Bill: GoodsStore bill } at)
+        if (At(building) is not { Site: GoodsStore site } at || CircleOf(building) == null)
         {
             return false;
         }
@@ -24,7 +30,21 @@ public sealed partial class LocalStores
         int[] usable = _usable[IndexOf(at.Side)];
         for (int good = 0; good < usable.Length; good++)
         {
-            if (usable[good] > 0 && bill.RoomFor(good) > 0)
+            if (usable[good] <= 0 && site.RoomFor(good) > 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool LacksWhatLies(SideId side, GoodsStore taker)
+    {
+        int[] usable = _usable[IndexOf(side)];
+        for (int good = 0; good < usable.Length; good++)
+        {
+            if (usable[good] > 0 && taker.RoomFor(good) > 0)
             {
                 return true;
             }

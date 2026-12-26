@@ -1686,7 +1686,7 @@
       "Id": "brickworks_slag_coal",
       "Factory": "brickworks",
       "Outputs": { "bricks": 2 },
-      "Inputs": { "slag": 3, "coal": 1 },
+      "Inputs": { "slag": 1, "coal": 1 },
       "CycleSeconds": 12,
       "Fuel": "coal",
       "Modes": ["long_combined"]
@@ -1695,7 +1695,7 @@
       "Id": "brickworks_slag_gas",
       "Factory": "brickworks",
       "Outputs": { "bricks": 2 },
-      "Inputs": { "slag": 3, "gas": 1 },
+      "Inputs": { "slag": 1, "gas": 1 },
       "CycleSeconds": 12,
       "Fuel": "gas",
       "Modes": ["long_combined"]
@@ -1704,7 +1704,7 @@
       "Id": "brickworks_slag_sulphur",
       "Factory": "brickworks",
       "Outputs": { "bricks": 2 },
-      "Inputs": { "slag": 3, "sulphur": 1 },
+      "Inputs": { "slag": 1, "sulphur": 1 },
       "CycleSeconds": 12,
       "Fuel": "sulphur",
       "Modes": ["long_combined"]
@@ -1858,7 +1858,15 @@
       "Outputs": { "planks": 2 },
       "Inputs": { "petrified_wood": 3 },
       "CycleSeconds": 9,
-      "Modes": ["short_economy", "long_combined"]
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "stone_saw_colony",
+      "Factory": "stone_saw",
+      "Outputs": { "planks": 3 },
+      "Inputs": { "petrified_wood": 4 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
     },
     { "Id": "generator_coal", "Factory": "generator", "Inputs": { "coal": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
     { "Id": "generator_gas", "Factory": "generator", "Inputs": { "gas": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
@@ -3163,13 +3171,13 @@
         "HoardBatches": 15,
         "StationBatch": 10,
         "TurretBatch": 4,
-        "HqRoom": 400,
+        "HqRoom": 800,
         "WasteShare": 0.5,
         "RoomPerGood": 40,
         "ToLiveByPercent": 50,
         "DepotReach": 12,
         "HandLoad": 4,
-        "MaxHaulers": 6,
+        "MaxHaulers": 8,
         "HqHaulers": 2,
         "DepotHaulers": 2,
         "HaulerLookSeconds": 0.5,
@@ -3286,9 +3294,9 @@
             "Id": "town",
             "UnitCap": 60,
             "Bill": [
-              { "Choices": [{ "Good": "bricks", "Amount": 60 }] },
-              { "Choices": [{ "Good": "glass", "Amount": 30 }] },
-              { "Choices": [{ "Good": "tools", "Amount": 20 }] }
+              { "Choices": [{ "Good": "bricks", "Amount": 40 }] },
+              { "Choices": [{ "Good": "glass", "Amount": 20 }] },
+              { "Choices": [{ "Good": "tools", "Amount": 15 }] }
             ],
             "Needs": [{ "Kind": "Comforts", "Amount": 1 }, { "Kind": "UpgradedHouses", "Amount": 50 }],
             "Opens": [
@@ -3314,9 +3322,9 @@
             "Id": "capital",
             "UnitCap": 80,
             "Bill": [
-              { "Choices": [{ "Good": "steel", "Amount": 20 }] },
-              { "Choices": [{ "Good": "engines", "Amount": 4 }] },
-              { "Choices": [{ "Good": "clothes", "Amount": 20 }, { "Good": "instruments", "Amount": 10 }] }
+              { "Choices": [{ "Good": "steel", "Amount": 15 }] },
+              { "Choices": [{ "Good": "engines", "Amount": 3 }] },
+              { "Choices": [{ "Good": "clothes", "Amount": 12 }, { "Good": "instruments", "Amount": 6 }] }
             ],
             "Needs": [{ "Kind": "Comforts", "Amount": 2 }, { "Kind": "NoGrumbling", "Amount": 0 }],
             "Opens": ["core_foundry"],
@@ -4301,6 +4309,7 @@
         "OmenSeconds": 90,
         "StormSeconds": 150,
         "HqPlaces": 8,
+        "FleePercent": 50,
         "StrikesShown": 3,
         "VaneMarkSeconds": 60,
         "VaneMarkRadius": 25,
@@ -4357,7 +4366,7 @@
             { "Good": "honey", "PeoplePerGood": 4, "IsLuxury": true, "GoesFlat": false }
           ],
           "HabitCycles": 2,
-          "WholePercent": 90,
+          "WholePercent": 75,
           "ReachedPercent": 50,
           "HomesPercent": 50,
           "CommonsReach": 15,
@@ -4597,7 +4606,7 @@
             "Id": "rain",
             "CoveredBy": "lee",
             "HarmPerMinute": 40,
-            "WetHarmPerMinute": 20,
+            "WetHarmPerMinute": 10,
             "ShortSeconds": 3,
             "ShortEverySeconds": 15,
             "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 }
@@ -4605,7 +4614,15 @@
           {
             "Id": "lightning",
             "CoveredBy": "lee",
-            "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 }
+            "Strikes": {
+              "EverySeconds": 4,
+              "Reach": 12,
+              "LoneRadius": 8,
+              "BuildingHarm": 60,
+              "DepositHarm": 50,
+              "FireReach": 4,
+              "FirePercent": 25
+            }
           }
         ]
       },
@@ -4737,7 +4754,7 @@
             },
             { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
             { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
-            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 8 },
             { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
             { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
             {

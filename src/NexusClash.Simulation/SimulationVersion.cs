@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 140;
+    public const int Current = 141;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -129,14 +129,15 @@ public static class SimulationVersion
         "129: a world may have no air, so that whoever wants it carries a tank, turns back in time and fills it by buildings and Air Posts, which use a Good; a Storm of such a world may overload power networks, which a Side can switch off, and hide the land; Bots do so, and know what is paid there (#186)",
         "130: a Side sees its people inside another Side's Shelter, and may call them out one by one or all at once with ReleaseCrew; a bad mood no longer sends Robots to charge early (#187)",
         "131: guests share a building's fate when it loses its places, a Tier waits for guests to leave, a building stays manned while its only Worker eats, places paid for with Goods are one deal, a Storm that couldn't harm anybody opens no Tier, a Side without Workers gets one newcomer without a meal in store, beds of rivals don't count, buildings give shade, who walks out is drawn, and a Hero's repair outlasts a Walkout (#131)",
-        "132: a Match mode may have research: the crew of a Study Hall turns time and Goods into Knowledge of one technology after another, which changes numbers the rules use or opens what a Side may build (#188)",
-        "133: Breakthroughs, Hearsay and what is two Tiers old make technologies cheaper, and a fork closes its other way (#189)",
-        "134: ten technologies of Industry and Logistics: crews shared by two workshops, pits over used-up Deposits, wheels and boilers that drive what is beside them, Waystations, Tracks, convoys, Workers who carry along, a Common Store and the Rush Order (#190)",
-        "135: ten technologies of Survival, Exploration and Statecraft: rations, cellars, catchers and Lee Walls for the Storm, camps, buried Deposits, contracts between Sides, a border, fighters with a post, and a levy of Workers (#190)",
-        "136: papers and samples are Goods that teach: a Great Study Hall, an Observatory, a Field Laboratory that two carry to strange places, a Testing Range and an Archive Vault, papers that are copied, traded and stolen, and rivals who know a technology by name once they saw it used (#191)",
-        "137: seven technologies of Industry and Logistics: charges that blow up rocks, buildings after patterns whose faults stop the whole type, a Master's workshop, a furnace that may never go cold, and hoists, balloons and pipes that carry Goods without a road (#192)",
-        "138: a Weather Engine brings the next Storm on, holds it back or makes it worse in one half of the Map, and a Great Dome on posts keeps every Storm off what stands under it, and stormweed grows only in a Storm, is ripe when it ends and rots soon after, and Units at zero health lie wounded until a Worker has carried them to a bed (#192)",
-        "139: ears in rivals' buildings, letters of marque, free ports, an Assembly whose laws hold until the next Storm, and a second HQ that is a colony with a Tier and a way of its own (#193)",
-        "140: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
+        "132: a Walkout leaves one Worker at work and a habit goes with those who leave, the badly hurt run inside in a Storm without a bell, rain harms Robots less, a broken building gets the Goods it mends with, the fire of a struck tree goes over to those beside it, and an HQ of Long Combined has more room and haulers, Bills of a Town and a Capital are smaller, bricks need less slag, and the Mineral Planet has more ice and a quicker stone saw, whoever turned the wheel of a Generator goes back to its hauling or its Cart, and Bots carry Goods by hand to sites no hauler serves (#187)",
+        "133: a Match mode may have research: the crew of a Study Hall turns time and Goods into Knowledge of one technology after another, which changes numbers the rules use or opens what a Side may build (#188)",
+        "134: Breakthroughs, Hearsay and what is two Tiers old make technologies cheaper, and a fork closes its other way (#189)",
+        "135: ten technologies of Industry and Logistics: crews shared by two workshops, pits over used-up Deposits, wheels and boilers that drive what is beside them, Waystations, Tracks, convoys, Workers who carry along, a Common Store and the Rush Order (#190)",
+        "136: ten technologies of Survival, Exploration and Statecraft: rations, cellars, catchers and Lee Walls for the Storm, camps, buried Deposits, contracts between Sides, a border, fighters with a post, and a levy of Workers (#190)",
+        "137: papers and samples are Goods that teach: a Great Study Hall, an Observatory, a Field Laboratory that two carry to strange places, a Testing Range and an Archive Vault, papers that are copied, traded and stolen, and rivals who know a technology by name once they saw it used (#191)",
+        "138: seven technologies of Industry and Logistics: charges that blow up rocks, buildings after patterns whose faults stop the whole type, a Master's workshop, a furnace that may never go cold, and hoists, balloons and pipes that carry Goods without a road (#192)",
+        "139: a Weather Engine brings the next Storm on, holds it back or makes it worse in one half of the Map, and a Great Dome on posts keeps every Storm off what stands under it, and stormweed grows only in a Storm, is ripe when it ends and rots soon after, and Units at zero health lie wounded until a Worker has carried them to a bed (#192)",
+        "140: ears in rivals' buildings, letters of marque, free ports, an Assembly whose laws hold until the next Storm, and a second HQ that is a colony with a Tier and a way of its own (#193)",
+        "141: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
     ];
 }
