@@ -68,6 +68,9 @@ public sealed partial class MatchController
     /// <summary>Raised at the Call and at the Close of a Map event, which everybody hears.</summary>
     public event Action<TickEvent>? MapEventNews;
 
+    /// <summary>Raised for news of a Glade: it is called, opened, blown open or answered.</summary>
+    public event Action<TickEvent>? GladeNews;
+
     /// <summary>Raised when the local viewer sees Lightning strike, hears its bell or how a Storm went for its people, and when somebody breaks a Shelter open, which everybody hears.</summary>
     public event Action<TickEvent>? WeatherNews;
 
@@ -223,6 +226,9 @@ public sealed partial class MatchController
                 break;
             case MapEventTurned:
                 MapEventNews?.Invoke(tickEvent);
+                break;
+            case GladeCalled or GladeOpened or GladeBlasted or GladeAnswered:
+                GladeNews?.Invoke(tickEvent);
                 break;
             case EnemySighted sighted:
                 EnemySightedSeen?.Invoke(sighted);

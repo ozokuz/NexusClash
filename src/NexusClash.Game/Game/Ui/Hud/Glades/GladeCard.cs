@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Glades;
+using NexusClash.Glades.Openings;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
+using NexusClash.World;
+
+namespace NexusClash.Ui.Hud.Glades;
+
+/// <summary>
+/// The card of one Glade, authored in glade_card.tscn: what the player's Side knows of it, and buttons to open it, to listen, to answer it from a Camp or to send a Survey party. It is for the Glade that was clicked, else that of the
+/// selected Camp, else the one that is called now. Hidden without any.
+/// </summary>
+public sealed partial class GladeCard : PanelContainer
+{
+    private const int WideLane = 3;
+
+    [Export] private Label _title = null!;
+    [Export] private Label _clock = null!;
+    [Export] private Label _stones = null!;
+    [Export] private Label _sign = null!;
+    [Export] private Label _story = null!;
+    [Export] private Label _after = null!;
+    [Export] private Container _tools = null!;
+    [Export] private UiButton _width = null!;
+    [Export] private UiButton _listen = null!;
+    [Export] private UiButton _name = null!;
+    [Export] private Label _campHint = null!;
+    [Export] private Container _choices = null!;
+    [Export] private SurveyBoard _survey = null!;
+    [Export] private PackedScene _toolScene = null!;
+    [Export] private PackedScene _choiceScene = null!;
+
+    private readonly List<UiButton> _openings = [];
+    private readonly List<GladeChoiceRow> _rows = [];
+    private MatchController? _match;
+    private HumanPlayerInput? _input;
+    private MatchView? _shown;
+    private DefinitionId _openingsOf;
+    private bool _isWide;
+
+    /// <summary>Raised when the camera shall go there.</summary>
+    public event Action<Vector3>? LookAsked;
+
+    /// <summary>The Glade it is about; null while hidden.</summary>
+    public GladeView? Glade { get; private set; }
+
+    public string Title => _title.Text;
+    public string Clock => _clock.Text;
+    public string StonesText => _stones.Visible ? _stones.Text : string.Empty;
+    public string SignText => _sign.Visible ? _sign.Text : string.Empty;
+    public string Story => _story.Visible ? _story.Text : string.Empty;
+    public string CampHint => _campHint.Visible ? _campHint.Text : string.Empty;
+    public IReadOnlyList<UiButton> OpeningButtons => _openings;
+    public UiButton ListenButton => _listen;
+    public UiButton NameButton => _name;
+    public UiButton WidthButton => _width;
+    public SurveyBoard Survey => _survey;
+    public IEnumerable<GladeChoiceRow> Choices => _rows.Where(row => row.Visible);
+
+    public void Bind(MatchController? match, HumanPlayerInput? input)
+    {
+        if (_input != null && IsInstanceValid(_input))
+        {
+            _input.GladePicked -= Refresh;
+        }
+
+        (_match, _input) = (match, input);
+        if (input != null)
+        {
+            input.GladePicked += Refresh;
+        }
+
+        Refresh();
+    }
+
+    public override void _ExitTree() => Bind(null, null);
+
+    public override void _Process(double delta)
+    {
+        if (_match != null && IsInstanceValid(_match) && !ReferenceEquals(_match.LastView, _shown))
+        {
+            Refresh();
+        }
+    }
+
+    /// <summary>Redraws everything from the newest view now.</summary>
+    public void Refresh()
+    {
+        MatchController? match = _match != null && IsInstanceValid(_match) ? _match : null;
+        _shown = match?.LastView;
+        Glade = match?.LastView?.Glades is GladesView glades && match.Config.GladesPlayed != null ? GladeToShow(glades) : null;
+        if (match != null && Glade is GladeView glade)
+        {
+            ShowGlade(match, match.Config.GladesPlayed!, glade);
+        }
+
+        UiKit.SetActive(this, Glade != null);
+    }
+
+    private GladeView? GladeToShow(GladesView glades)
+    {
+        EntityId picked = _input?.PickedGlade ?? EntityId.None;
+        EntityId selected = _input?.Selection.SelectedBuildingId ?? EntityId.None;
+        return (picked.IsNone ? null : glades.Find(picked))
+            ?? (selected.IsNone ? null : glades.All.FirstOrDefault(glade => glade.Camps.Any(camp => camp.Building == selected)))
+            ?? glades.All.FirstOrDefault(glade => glade.Call != null && glade.Content is not { IsOver: true });
+    }
+
+    private void ShowGlade(MatchController match, GladesDefinition rules, GladeView glade)
+    {
+        SideId? side = match.ControlledSeat;
+        GladeDefinition? inside = glade.Content is GladeContentView known ? match.Config.FindGlade(known.Id) : null;
+        UiKit.SetText(_title, GladeText.Title(glade, match.Config));
+        UiKit.SetText(_clock, GladeText.Clock(glade));
+        Say(_stones, inside == null ? GladeText.Stones(glade.Danger) : string.Empty);
+        GladeSignDefinition? sign = inside == null && glade.Sign is DefinitionId heard ? match.Config.FindGladeSign(heard) : null;
+        Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
+        Say(_story, inside?.Description ?? string.Empty);
+        Say(_after, AfterText(glade, inside));
+
+        ShowTools(match, rules, glade, side != null && _input != null && rules.Survey == null);
+        Say(_campHint, side != null && rules.Camp != null && glade is { IsOpen: true, Content: not { IsOver: true } } && glade.Camps.All(camp => camp.Side != side)
+            ? $"Build a {match.Config.Buildings.GetDisplayName(new DefinitionId(rules.Camp!.Building))} inside, with people and what a Choice costs, to answer" : string.Empty);
+        ShowChoices(match, glade, inside);
+        _survey.Show(glade, rules, match, side == null ? null : _input);
+    }
+
+    private static string AfterText(GladeView glade, GladeDefinition? inside)
+    {
+        if (inside == null || glade.Content is not GladeContentView content || content.IsOver)
+        {
+            return string.Empty;
+        }
+
+        string clock = content.HasClockRun ? string.Empty : inside.DescribeClock();
+        string burnt = content.KeepsPerMille < 1000 ? $"The fire left {content.KeepsPerMille / 10} % of everything." : string.Empty;
+        return string.Join(' ', new[] { clock, burnt }.Where(text => text.Length > 0));
+    }
+
+    private void ShowTools(MatchController match, GladesDefinition rules, GladeView glade, bool isPlaying)
+    {
+        GladeCoverDefinition? cover = match.Config.FindGladeCover(glade.Cover);
+        if (_openingsOf != glade.Cover)
+        {
+            _openingsOf = glade.Cover;
+            ListOpenings(cover?.Openings ?? [], match.Config);
+        }
+
+        bool hasCover = glade.Gone.Count == 0 || glade.Screen() is var screen && Enumerable.Range(0, screen.Count).Any(cell => screen[cell]);
+        UiKit.SetActive(_tools, isPlaying && (hasCover || glade.Content == null));
+        foreach (UiButton opening in _openings)
+        {
+            UiKit.SetActive(opening, hasCover);
+        }
+
+        UiKit.SetActive(_width, hasCover);
+        _width.Text = _isWide ? "Lane: 3 wide" : "Lane: 1 wide";
+        UiKit.SetActive(_listen, glade is { Sign: null, Content: null } && rules.ListenSeconds > 0);
+        UiKit.SetActive(_name, glade.Content == null && rules.NameAmount > 0);
+        _name.Text = $"Name ({rules.NameAmount} {match.Config.Goods.GetDisplayName(new DefinitionId(rules.NameGood))})";
+    }
+
+    private void ListOpenings(GladeOpeningDefinition[] openings, MatchConfig config)
+    {
+        _openings.ForEach(button => button.QueueFree());
+        _openings.Clear();
+        for (int i = 0; i < openings.Length; i++)
+        {
+            GladeOpeningDefinition opening = openings[i];
+            UiButton button = _toolScene.Instantiate<UiButton>();
+            _tools.AddChild(button);
+            _tools.MoveChild(button, i);
+            button.Text = opening.PriceAmount > 0 ? $"{opening.DisplayName} ({opening.PriceAmount} {config.Goods.GetDisplayName(new DefinitionId(opening.PriceGood))})" : opening.DisplayName;
+            button.Pressed += () => OnOpeningPressed(opening.Id);
+            UiKit.AddTooltip(button, () => new TooltipContent { Title = opening.DisplayName, Body = $"{opening.Describe()}\n\nSends the selected Workers to the edge nearest them. A right-click on the Cover picks the place." });
+            _openings.Add(button);
+        }
+    }
+
+    private void ShowChoices(MatchController match, GladeView glade, GladeDefinition? inside)
+    {
+        GladeChoiceView[] choices = inside == null ? [] : [.. glade.Content!.Choices.Where(choice => inside.Find(choice.Id) != null)];
+        for (int i = 0; i < Math.Max(choices.Length, _rows.Count); i++)
+        {
+            if (i == _rows.Count)
+            {
+                GladeChoiceRow row = _choiceScene.Instantiate<GladeChoiceRow>();
+                _choices.AddChild(row);
+                _rows.Add(row);
+            }
+
+            UiKit.SetActive(_rows[i], i < choices.Length);
+            if (i < choices.Length)
+            {
+                _rows[i].Show(glade, choices[i], inside!.Find(choices[i].Id)!, match);
+            }
+        }
+    }
+
+    private static void Say(Label line, string text)
+    {
+        UiKit.SetText(line, text);
+        UiKit.SetActive(line, text.Length > 0);
+    }
+
+    private void OnOpeningPressed(string opening)
+    {
+        if (Glade is GladeView glade)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _input?.OpenGlade(glade.Id, opening, _isWide ? WideLane : 1);
+        }
+    }
+
+    /// <summary>Connected in glade_card.tscn: the next lane is one cell wide, or three.</summary>
+    public void OnWidthPressed()
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        _isWide = !_isWide;
+        Refresh();
+    }
+
+    /// <summary>Connected in glade_card.tscn, bound to false for listening and true for naming what is inside.</summary>
+    public void OnListenPressed(bool names)
+    {
+        if (Glade is GladeView glade)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            _input?.ListenAtGlade(glade.Id, names);
+        }
+    }
+
+    /// <summary>Connected in glade_card.tscn.</summary>
+    public void OnShowPressed()
+    {
+        if (Glade is GladeView glade)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            LookAsked?.Invoke(glade.Position.ToGodot());
+        }
+    }
+}

@@ -298,6 +298,8 @@ public static class PlacementRejectionText
         PlacementRejection.PlaceHeld => "This Claim is in dispute: have a Worker stand at it and read the stake",
         PlacementRejection.NeedsTier => "Your HQ needs a higher Tier for that",
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
+        PlacementRejection.InGlade => "A Glade is there: only a Camp stands in one",
+        PlacementRejection.NeedsOpenGlade => "Only inside an open Glade with something left to choose",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

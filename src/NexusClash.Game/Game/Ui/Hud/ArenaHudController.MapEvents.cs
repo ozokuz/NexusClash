@@ -61,10 +61,10 @@ public sealed partial class ArenaHudController
 
     private void RefreshMapEvents() => UiKit.SetActive(_eventsButton, _eventDeck.HasDeck);
 
-    /// <summary>Below what the deals and the effects take, and with less to read while a Good's panel is open under it.</summary>
+    /// <summary>Below what the deals and the effects take, and with less to read while a Good's panel or the card of a Glade is open under it.</summary>
     private void PlaceEventCard()
     {
-        _eventCard.HasRoom = !_market.GoodPanel.Panel.Visible;
+        _eventCard.HasRoom = !_market.GoodPanel.Panel.Visible && !_gladeCard.Visible;
         Vector2 corner = _deals.Panel.GetGlobalRect().Position;
         MoveTo(_eventCard, DealsArea() is Rect2 area ? new Vector2(corner.X, area.End.Y + EffectsGap) : corner);
     }

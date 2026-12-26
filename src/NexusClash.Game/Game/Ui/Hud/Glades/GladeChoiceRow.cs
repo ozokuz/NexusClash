@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Glades;
+using NexusClash.Match;
+using NexusClash.Player;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud.Glades;
+
+/// <summary>One Choice on a <see cref="GladeCard"/>, authored in glade_choice_row.tscn: what it takes and gives, how full the bars of the Camps are that work for it, and the buttons to choose it and to share it with another Camp.</summary>
+public sealed partial class GladeChoiceRow : VBoxContainer
+{
+    [Export] private Label _name = null!;
+    [Export] private Label _takes = null!;
+    [Export] private Label _gives = null!;
+    [Export] private Label _note = null!;
+    [Export] private VBoxContainer _bars = null!;
+    [Export] private UiButton _choose = null!;
+    [Export] private UiButton _share = null!;
+    [Export] private PackedScene _barScene = null!;
+
+    private readonly List<GladeBar> _shownBars = [];
+    private MatchController _match = null!;
+    private GladeView _glade = null!;
+    private DefinitionId _choice;
+    private SideId? _partner;
+
+    public string ChoiceName => _name.Text;
+    public string TakesText => _takes.Text;
+    public string GivesText => _gives.Text;
+    public string NoteText => _note.Visible ? _note.Text : string.Empty;
+    public UiButton ChooseButton => _choose;
+    public UiButton ShareButton => _share;
+    public IEnumerable<GladeBar> Bars => _shownBars.Where(bar => bar.Visible);
+
+    /// <summary>Shows <paramref name="choice"/> of <paramref name="glade"/> for the player's Side; without buttons for a Spectator.</summary>
+    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(match);
+        (_match, _glade, _choice) = (match, glade, choice.Id);
+        SideId? side = match.ControlledSeat;
+        GladeCampView[] camps = [.. glade.Camps];
+        GladeCampView? own = camps.Where(camp => camp.Side == side).Select(camp => (GladeCampView?)camp).FirstOrDefault();
+        SurveyPartyView? turn = glade.Call?.Parties.Where(party => party.Side == side && party.TurnSeconds != null).Select(party => (SurveyPartyView?)party).FirstOrDefault();
+        UiKit.SetText(_name, definition.DisplayName);
+        UiKit.SetText(_takes, GladeText.Takes(definition, choice.Price, match.Config.GladesPlayed?.Camp != null, match.Config));
+        UiKit.SetText(_gives, definition.Describe());
+
+        GladeAnswer? answer = glade.Content!.Answers.Where(each => each.Choice == choice.Id).Select(each => (GladeAnswer?)each).FirstOrDefault();
+        string note = answer is GladeAnswer given ? $"Chosen by {(given.Side == side ? "you" : SideNames.Of(given.Side))}" : GladeText.Blocked(choice.Blocked, definition);
+        if (note.Length == 0 && turn is SurveyPartyView at && !CanPay(at, choice))
+        {
+            note = "Your cart can't pay that";
+        }
+
+        UiKit.SetActive(_note, note.Length > 0);
+        UiKit.SetText(_note, note);
+        bool isFree = note.Length == 0 && !glade.Content.IsOver;
+        UiKit.SetActive(_choose, isFree && side != null && ((own != null && own.Value.Choice != choice.Id) || turn != null));
+        _partner = isFree && definition.CanShare && own is { Partner: null } ? camps.Where(camp => camp.Side != side && camp.Partner == null).Select(camp => (SideId?)camp.Side).FirstOrDefault() : null;
+        UiKit.SetActive(_share, _partner != null);
+        if (_partner is SideId with)
+        {
+            _share.Text = $"Share with {SideNames.Of(with)}";
+        }
+
+        ShowBars([.. camps.Where(camp => camp.Choice == choice.Id)], side);
+    }
+
+    private static bool CanPay(SurveyPartyView party, GladeChoiceView choice) => choice.Price.All(price => price.Good == party.Good && price.Amount <= party.Load);
+
+    private void ShowBars(GladeCampView[] camps, SideId? side)
+    {
+        for (int i = 0; i < Math.Max(camps.Length, _shownBars.Count); i++)
+        {
+            if (i == _shownBars.Count)
+            {
+                GladeBar bar = _barScene.Instantiate<GladeBar>();
+                _bars.AddChild(bar);
+                _shownBars.Add(bar);
+            }
+
+            UiKit.SetActive(_shownBars[i], i < camps.Length);
+            if (i < camps.Length)
+            {
+                _shownBars[i].Show(camps[i], side, _match.Config);
+            }
+        }
+    }
+
+    /// <summary>Connected in glade_choice_row.tscn: the Camp works for it from now on, or the Survey party takes it.</summary>
+    public void OnChoosePressed()
+    {
+        if (_match.ControlledSeat is SideId side)
+        {
+            EntityId at = _glade.Camps.Where(camp => camp.Side == side).Select(camp => camp.Building).FirstOrDefault(_glade.Id);
+            HudOrders.Give(this, _match, MatchOrder.ChooseInGlade(side, at, _choice));
+        }
+    }
+
+    /// <summary>Connected in glade_choice_row.tscn: the other Side gets a card with the offer.</summary>
+    public void OnSharePressed()
+    {
+        if (_match.ControlledSeat is SideId side && _partner is SideId with)
+        {
+            HudOrders.Give(this, _match, MatchOrder.MakeOffer(side, new OfferTerms(with, [OfferItem.Share(_choice, _glade.Id)], [])));
+        }
+    }
+}
