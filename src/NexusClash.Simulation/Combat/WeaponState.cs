@@ -32,6 +32,9 @@ public sealed class WeaponState
     private bool _attackMoveHalted;
     private bool _autoRearm;
 
+    /// <summary>What it does without a shot; null for one that can do nothing then. From its definition, so not walked.</summary>
+    private StickRecord? _stick;
+
     internal WeaponState()
     {
     }
@@ -54,6 +57,7 @@ public sealed class WeaponState
         _woundedAttackSpeed = record.WoundedAttackSpeed;
         _weaponRange = SimMath.Max(0.5f, record.Range);
         _rearmReach = interactionReach;
+        _stick = record.Stick;
         Charge = record.Charge is ChargeRecord charge ? new ChargeState(charge) : null;
     }
 
@@ -62,8 +66,8 @@ public sealed class WeaponState
     /// <summary>True when it picks targets by itself, while Idle and on an Attack-move.</summary>
     public bool PicksTargets => _picksTargets;
 
-    /// <summary>True when it shoots, from a Magazine or without one; false for a melee weapon.</summary>
-    public bool IsRanged => HasMagazine || _firesFreely;
+    /// <summary>True when it shoots, from a Magazine or without one; false for a melee weapon, and for one that is a stick now.</summary>
+    public bool IsRanged => (HasMagazine && !UsesStick) || _firesFreely;
 
     /// <summary>True when it shoots from a Magazine that needs Rearming.</summary>
     public bool HasMagazine => _magazineCapacity > 0;
@@ -73,14 +77,22 @@ public sealed class WeaponState
     public int Ammo { get => _ammo; internal set => _ammo = SimMath.Clamp(value, 0, _magazineCapacity); }
     public bool IsMagazineFull => _ammo >= _magazineCapacity;
 
-    /// <summary>True when it can fire or strike: a weapon without a Magazine always can.</summary>
+    /// <summary>True when it has a shot to fire or needs none.</summary>
     public bool IsLoaded => !HasMagazine || _ammo > 0;
-    public int DamagePerShot => _damagePerShot;
+
+    /// <summary>True when its Magazine is empty and it strikes with it instead.</summary>
+    public bool UsesStick => _stick != null && !IsLoaded;
+
+    /// <summary>True when it can fire or strike.</summary>
+    public bool CanStrike => IsLoaded || UsesStick;
+    public int DamagePerShot => UsesStick ? _stick!.Damage : _damagePerShot;
     public float ShotInterval => _shotInterval;
 
     /// <summary>How fast it attacks when its Unit has no HP left, as a share of its speed unhurt.</summary>
     public float WoundedAttackSpeed => _woundedAttackSpeed;
-    public float WeaponRange => _weaponRange;
+    public float WeaponRange => UsesStick ? _stick!.Range : _weaponRange;
+
+    internal void TakeStick(StickRecord? stick) => _stick = stick;
 
     /// <summary>How close to a Munitions Factory's edge it must stand to Rearm.</summary>
     public float RearmReach => _rearmReach;

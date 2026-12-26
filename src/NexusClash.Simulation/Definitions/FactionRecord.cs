@@ -49,6 +49,9 @@ public sealed record FactionRecord
     /// <summary>What its Sides use up every minute in a Match mode with an economy; null when nothing.</summary>
     public UpkeepRecord? Upkeep { get; init; }
 
+    /// <summary>What its fighters eat out of their Packs in a Match mode with supply; null when they don't eat.</summary>
+    public UpkeepRecord? Food => Upkeep is { IsFood: true } ? Upkeep : null;
+
     /// <summary>How its Units treat roads in a Match mode that has them; null when they walk anywhere and lay roads themselves.</summary>
     public FactionRoadsRecord? Roads { get; init; }
 

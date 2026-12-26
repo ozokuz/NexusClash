@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
@@ -30,6 +31,7 @@ public sealed class BuildingState
     private int _hp;
     private float _secondsSinceLastDamage;
     private float _healRemainder;
+    private int _paidToMend;
     private bool _isRemoved;
     private bool _isUnderConstruction;
     private float _constructionDuration;
@@ -249,6 +251,45 @@ public sealed class BuildingState
         {
             _healRemainder = 0f;
         }
+    }
+
+    /// <summary>
+    /// Mends as <see cref="AdvanceRecovery"/> does, but for <paramref name="share"/> of its HP a second and only as far as it is paid for:
+    /// <paramref name="pay"/> takes a Good and returns the HP that is worth, 0 when there is none.
+    /// </summary>
+    internal void AdvanceMending(float tickSeconds, float delaySeconds, float share, Func<int> pay)
+    {
+        float eligible = AdvanceRecoveryTimer(tickSeconds, delaySeconds);
+        if (_isUnderConstruction || !IsDamaged)
+        {
+            _healRemainder = 0f;
+            return;
+        }
+
+        _healRemainder += _maxHp * share * eligible;
+        for (; _healRemainder + HealRoundingEpsilon >= 1f && IsDamaged; _healRemainder = SimMath.Max(0f, _healRemainder - 1f))
+        {
+            _paidToMend = _paidToMend > 0 ? _paidToMend : pay();
+            if (_paidToMend <= 0)
+            {
+                _healRemainder = 0f;
+                return;
+            }
+
+            _paidToMend--;
+            _hp++;
+        }
+    }
+
+    /// <summary>True while it asks its haulers for something to mend with. The match walks it only in a mode with supply, as what it has paid for.</summary>
+    internal bool AsksToMend { get; set; }
+
+    internal void WalkMending(IStateWalker walker)
+    {
+        bool asks = AsksToMend;
+        walker.Walk(ref asks);
+        AsksToMend = asks;
+        walker.Walk(ref _paidToMend);
     }
 
     /// <summary>A builder puts <paramref name="hp"/> back, whole points at a time.</summary>

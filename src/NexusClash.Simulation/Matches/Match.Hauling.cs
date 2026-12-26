@@ -114,7 +114,7 @@ public sealed partial class Match
         Haul? trip;
         do
         {
-            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
         }
         while (trip is { IsFromGround: true } fetch && crates.RemoveAll(crate => crate.Id == fetch.From && !TryPlanWalkTo(hauler, crate, out _, out _)) > 0);
 
