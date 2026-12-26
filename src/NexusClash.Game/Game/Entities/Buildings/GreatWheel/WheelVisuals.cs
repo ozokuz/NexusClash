@@ -7,10 +7,10 @@ namespace NexusClash.Entities.Buildings.GreatWheel;
 /// <summary>A Great Wheel has the wheel that fits what turns it: one in Water, sails in the wind or a rotor over a vent. It turns, races in a Storm, and stands behind a bar while it is locked.</summary>
 public sealed partial class WheelVisuals : KnowHowVisuals
 {
-    /// <summary>What it is made of at each place, each with a child <c>Wheel</c> and a child <c>Lock</c>: at Water, in the wind and over a vent.</summary>
-    [Export] private Node3D _water = null!;
-    [Export] private Node3D _wind = null!;
-    [Export] private Node3D _steam = null!;
+    /// <summary>What it is made of at each place, with what turns there and the bar that locks it: at Water, in the wind and over a vent.</summary>
+    [Export] private Node3D[] _parts = [];
+    [Export] private Node3D[] _wheels = [];
+    [Export] private Node3D[] _locks = [];
 
     /// <summary>How fast it turns, in degrees each second, and how many times as fast it races.</summary>
     [Export] private float _speed = 40f;
@@ -21,7 +21,7 @@ public sealed partial class WheelVisuals : KnowHowVisuals
     /// <summary>What turns the one that is shown.</summary>
     public DriveSpot Spot { get; private set; } = DriveSpot.Water;
 
-    public bool IsLocked => LockOf(PartOf(Spot)).Visible;
+    public bool IsLocked => _locks[PlaceOf(Spot)].Visible;
     public bool IsTurning => _turning > 0f;
 
     public override void _Process(double delta)
@@ -29,7 +29,7 @@ public sealed partial class WheelVisuals : KnowHowVisuals
         if (_turning > 0f)
         {
             Vector3 axis = Spot switch { DriveSpot.Wind => Vector3.Back, DriveSpot.Steam => Vector3.Up, _ => Vector3.Right };
-            PartOf(Spot).GetNode<Node3D>("Wheel").RotateObjectLocal(axis, Mathf.DegToRad(_turning * (float)delta));
+            _wheels[PlaceOf(Spot)].RotateObjectLocal(axis, Mathf.DegToRad(_turning * (float)delta));
         }
     }
 
@@ -46,15 +46,13 @@ public sealed partial class WheelVisuals : KnowHowVisuals
     {
         Spot = spot;
         _turning = isLocked ? 0f : runsWild ? _speed * _wildFactor : _speed;
-        foreach (Node3D part in new[] { _water, _wind, _steam })
+        for (int place = 0; place < _parts.Length; place++)
         {
-            part.Visible = part == PartOf(spot);
+            _parts[place].Visible = place == PlaceOf(spot);
         }
 
-        LockOf(PartOf(spot)).Visible = isLocked;
+        _locks[PlaceOf(spot)].Visible = isLocked;
     }
 
-    private Node3D PartOf(DriveSpot spot) => spot switch { DriveSpot.Wind => _wind, DriveSpot.Steam => _steam, _ => _water };
-
-    private static Node3D LockOf(Node3D part) => part.GetNode<Node3D>("Lock");
+    private static int PlaceOf(DriveSpot spot) => spot switch { DriveSpot.Wind => 1, DriveSpot.Steam => 2, _ => 0 };
 }

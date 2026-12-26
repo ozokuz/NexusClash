@@ -21,14 +21,7 @@ public sealed partial class Match
     /// <summary>The numbers of the Obstacles of the Map that were blown up, in the order that happened.</summary>
     internal ValueList<int> GoneRocks => _goneRocks;
 
-    private void TickCharge(BuildingState building)
-    {
-        if (building.IsStanding && Definitions.GetBuilding(building.Definition).KnowHow?.RockCharge is RockChargeRecord charge)
-        {
-            BlowUpRock(building, charge);
-        }
-    }
-
+    /// <summary>What a charge does as soon as it is set.</summary>
     private void BlowUpRock(BuildingState building, RockChargeRecord charge)
     {
         Remove(building);

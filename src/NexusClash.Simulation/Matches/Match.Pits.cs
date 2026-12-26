@@ -15,9 +15,9 @@ public sealed partial class Match
     private PitRecord? PitOf(BuildingState building) => Definitions.GetBuilding(building.Definition).KnowHow?.Pit;
 
     /// <summary>One tick of a pit: it counts how long nothing has held it up, once it has had its first props, and falls in when that is too long.</summary>
-    private void TickPit(BuildingState building)
+    private void TickPit(BuildingState building, PitRecord pit)
     {
-        if (PitOf(building) is not PitRecord pit || !building.IsStanding || _stores?.At(building.Id)?.InTray is not GoodsStore tray)
+        if (!building.IsStanding || _stores?.At(building.Id)?.InTray is not GoodsStore tray)
         {
             return;
         }

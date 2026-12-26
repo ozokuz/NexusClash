@@ -76,11 +76,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.72)
 [node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0.3)
 
-[node name="WheelVisuals" type="Node" parent="." node_paths=PackedStringArray("_water", "_wind", "_steam")]
+[node name="WheelVisuals" type="Node" parent="." node_paths=PackedStringArray("_parts", "_wheels", "_locks")]
 script = ExtResource("visuals")
-_water = NodePath("../OperationalVisuals/Water")
-_wind = NodePath("../OperationalVisuals/Wind")
-_steam = NodePath("../OperationalVisuals/Steam")
+_parts = [NodePath("../OperationalVisuals/Water"), NodePath("../OperationalVisuals/Wind"), NodePath("../OperationalVisuals/Steam")]
+_wheels = [NodePath("../OperationalVisuals/Water/Wheel"), NodePath("../OperationalVisuals/Wind/Wheel"), NodePath("../OperationalVisuals/Steam/Wheel")]
+_locks = [NodePath("../OperationalVisuals/Water/Lock"), NodePath("../OperationalVisuals/Wind/Lock"), NodePath("../OperationalVisuals/Steam/Lock")]
 
 [node name="North" parent="SelectionOutline" index="0"]
 transform = Transform3D(3.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.7)
