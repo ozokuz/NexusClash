@@ -318,6 +318,36 @@ public sealed class FogOfWarTests
         ];
     }
 
+    [Fact]
+    public void WhileNothingMovesATeamSeesFromWhereItsSourcesAreByThen()
+    {
+        // Large enough that who sees one place is nowhere near the other.
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = true, MapSize = new Vector2(128f, 128f) };
+        Match match = new(settings, TestMatches.Definitions(), TestMaps.FlatPathfinder(128, 128));
+        Vector3 west = new(-50f, 0f, 0f);
+        Vector3 east = new(50f, 0f, 0f);
+        EntityId scout = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, west);
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, east);
+        Assert.Equal([(true, false), (false, true)], Seen());
+
+        TestOrders.WalkTo(match, scout, west + new Vector3(0f, 0f, 40f), maxSeconds: 60f);
+        Assert.Equal([(false, false), (false, true)], Seen());
+
+        match.ChangeOwner(match.GetBuilding(station), SideId.Cyan);
+        Assert.Equal([(false, true), (false, false)], Seen());
+
+        TestHeroes.Kill(match, station);
+        match.AddBuilding(SideId.Orange, TestMatches.Station, west);
+        Assert.Equal([(false, false), (true, false)], Seen());
+
+        // What Cyan and then Orange see of the west and of the east, all without anything moving between.
+        (bool West, bool East)[] Seen()
+        {
+            using FogOfWar.StillScope still = match.Fog.WhileNothingMoves();
+            return [.. new[] { SideId.Cyan, SideId.Orange }.Select(side => (match.Fog.IsVisible(side, west), match.Fog.IsVisible(side, east)))];
+        }
+    }
+
     /// <summary>A 1v1 match on 32 m of ground whose east half (x ≥ 0) is one Level up.</summary>
     private static Match OnStep()
     {
