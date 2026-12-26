@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/bee_hq.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BeeHq/bee_hq.tscn" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ArrivalPriceDefinition.cs" id="4"]
+[ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
 
 [sub_resource type="Resource" id="honey_for_arrivals"]
 script = ExtResource("4")
@@ -30,3 +31,4 @@ ArrivalSeconds = 75.0
 ArrivalPrice = SubResource("honey_for_arrivals")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
+Covers = [ExtResource("lee")]

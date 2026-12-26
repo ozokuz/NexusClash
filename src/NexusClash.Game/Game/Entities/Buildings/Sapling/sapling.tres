@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/sapling.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Sapling/sapling.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "sapling"
+DisplayName = "Sapling"
+Description = "Grows into a tree in about ten minutes. Three trees or more between a building and the wind keep a Storm off it. Until it is grown it protects nothing."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 5})
+ConstructionSeconds = 4.0
+MaxHp = 20
+SightRange = 3.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 0
+PlantedGood = "wood"
+PlantedYieldShare = 0.5
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

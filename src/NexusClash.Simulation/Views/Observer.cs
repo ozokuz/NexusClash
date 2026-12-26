@@ -47,6 +47,7 @@ public static partial class Observer
 
     private static MatchView ObserveCore(Match match, Viewer viewer)
     {
+        match.RefreshCover();
         FogOfWar fog = match.Fog;
         SideId? side = SightOf(match, viewer);
         viewer = side == null ? Viewer.Spectator : viewer;

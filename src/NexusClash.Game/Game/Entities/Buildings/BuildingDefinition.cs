@@ -4,6 +4,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
+using NexusClash.World.Environments;
 
 namespace NexusClash.Entities.Buildings;
 
@@ -140,6 +141,14 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The places it has for people in a Storm, in a Match mode with a Weather cycle; null for none. An HQ has those the mode says.</summary>
     [Export] public ShelterDefinition? Shelter { get; set; }
 
+    /// <summary>The cover it gives, such as the lee behind a hall.</summary>
+    [Export] public CoverDefinition[] Covers { get; set; } = [];
+
+    /// <summary>The id of the Good a young Deposit of which takes its place once it is finished; empty for a building that stays.</summary>
+    [Export] public string PlantedGood { get; set; } = string.Empty;
+    /// <summary>What that Deposit gives once it is full, as a share of one of the Map. Unused without a <see cref="PlantedGood"/>.</summary>
+    [Export] public float PlantedYieldShare { get; set; }
+
     /// <summary>How high it reaches over the ground, in metres, for Lightning; 0 for a building that is never struck.</summary>
     [Export] public float Height { get; set; }
     /// <summary>On when Lightning hits it before what isn't metal. Unused without a <see cref="Height"/>.</summary>
@@ -218,6 +227,8 @@ public sealed partial class BuildingDefinition : Resource
         Magazine = Magazine,
         Power = Power?.ToRecord(),
         Shelter = Shelter?.ToRecord(),
+        Covers = CoverDefinition.ToRecords(Covers),
+        Plants = PlantedGood.Length > 0 ? new PlantingRecord(new DefinitionId(PlantedGood), PlantedYieldShare) : null,
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
     };
 }

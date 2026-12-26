@@ -287,6 +287,7 @@ public sealed partial class Match
             }
         }
 
+        TakeRoot(building);
         WearDown(building);
         if (!building.IsAlive)
         {
@@ -324,10 +325,9 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Drops destroyed and removed buildings from <see cref="Buildings"/> and applies the navmesh
-    /// changes their footprints made, once, in entity-id order; each destroyed one leaves with an
-    /// <see cref="EntityDestroyed"/> event. The movement phase ends with it; the game also calls it
-    /// right after a building goes outside a tick.
+    /// Drops destroyed and removed buildings from <see cref="Buildings"/> and applies the navmesh changes their footprints made, once, in
+    /// entity-id order; each destroyed one leaves with an <see cref="EntityDestroyed"/> event. The movement phase ends with it; the game also calls
+    /// it right after a building goes outside a tick.
     /// </summary>
     private void ApplyBuildingRemovals()
     {

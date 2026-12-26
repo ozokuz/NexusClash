@@ -53,7 +53,16 @@
     }
   },
   "Goods": [
-    { "Id": "wood", "DepositYield": 200, "DepositHeight": 5, "DepositKind": "Renewable", "Price": 10, "NormalShelf": 160 },
+    {
+      "Id": "wood",
+      "DepositYield": 200,
+      "DepositHeight": 5,
+      "DepositKind": "Renewable",
+      "GrowsUp": true,
+      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 2.5 }],
+      "Price": 10,
+      "NormalShelf": 160
+    },
     { "Id": "ore", "DepositYield": 200, "Price": 12, "NormalShelf": 40 },
     { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3, "Price": 30, "NormalShelf": 20 },
     { "Id": "metal", "HoardWeight": 3, "Price": 30, "NormalShelf": 30 },
@@ -305,7 +314,8 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsHq": true,
-      "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 }
+      "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 },
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "switch_room",

@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://Game/Cards/Shocks/wet_week.tres" id="wet_week"]
 [ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="10"]
 [ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="11"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/rain.tscn" id="rain"]
@@ -157,11 +158,18 @@ Description = "Green ground with Wood, Stone, Ore, Clay, Berries and Water in pl
 RawResources = Array[Resource]([SubResource("many_wood"), SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_clay"), SubResource("many_coal"), SubResource("many_berries"), SubResource("many_herbs"), SubResource("many_water")])
 ClusterSpacing = 9.0
 
+[sub_resource type="Resource" id="lee"]
+script = ExtResource("cover")
+Id = "lee"
+Direction = 1
+GroundReach = 6.0
+
 [sub_resource type="Resource" id="rain"]
 script = ExtResource("11")
 Id = "rain"
+CoveredBy = "lee"
 DisplayName = "Rain"
-Description = "Wears down everyone in the open. Dirt roads turn to mud, where Carts go at half speed; Paved roads don't."
+Description = "Wears down everyone in the open who isn't in the lee. Dirt roads turn to mud, where Carts go at half speed; Paved roads don't."
 HarmPerMinute = 40
 MudRoad = 1
 MudCartSpeed = 0.5
@@ -170,8 +178,9 @@ MudDrySeconds = 60
 [sub_resource type="Resource" id="lightning"]
 script = ExtResource("11")
 Id = "lightning"
+CoveredBy = "lee"
 DisplayName = "Lightning"
-Description = "Hits the tallest thing that stands alone, metal first. A Lightning Rod close by takes it."
+Description = "Hits the tallest thing that stands alone, metal first. A Lightning Rod close by takes it, and buildings in the lee are spared."
 StrikeEverySeconds = 4.0
 StrikeReach = 12.0
 StrikeLoneRadius = 8.0
@@ -212,4 +221,5 @@ MaxElevationLevels = 3
 Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
 Shocks = [ExtResource("wet_week")]
 Storm = SubResource("storm")
+Covers = [SubResource("lee")]
 Look = ExtResource("3")

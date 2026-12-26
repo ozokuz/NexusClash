@@ -341,7 +341,8 @@
       "DeliveryGood": "scrap",
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "goblin_worker", "Seconds": 50 }
+      "Arrivals": { "Unit": "goblin_worker", "Seconds": 50 },
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "walker_shed",

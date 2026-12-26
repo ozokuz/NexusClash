@@ -18,6 +18,12 @@ public sealed record DepositGrowthRecord
     /// <summary>The share of its Yield it comes back with.</summary>
     public float ReturnShare { get; init; }
 
+    /// <summary>
+    /// The share of its Yield from which a Deposit that <see cref="GoodRecord.GrowsUp"/> is grown; 0 where none is ever young. A young one gives no cover
+    /// and draws no strike, and Workers leave it alone unless they are told to take it.
+    /// </summary>
+    public float GrownShare { get; init; }
+
     /// <summary>How long a Steady Deposit takes to give its whole Yield once.</summary>
     public float SteadySeconds { get; init; }
 }
