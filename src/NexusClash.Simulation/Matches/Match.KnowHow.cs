@@ -89,6 +89,7 @@ public sealed partial class Match
         WalkEars(walker);
         WalkPorts(walker);
         WalkAssembly(walker);
+        WalkColonies(walker);
         WalkList(walker, _takenCarts, taken => TakenCart.Walked(walker, taken));
         SideWeather.WalkIds(walker, _sentOut);
         SideWeather.WalkIds(walker, _dugOpen);

@@ -65,7 +65,7 @@ public static class OrderRejectionText
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
                     or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
-                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly
+                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly or MatchOrderKind.FoundColony
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
@@ -339,6 +339,7 @@ public static class OrderRejectionText
             OrderRejection.NoVoteNow => "One vote at a time, and none in a Storm",
             OrderRejection.FightersAtPort => "Not while other Sides' fighters are in the circle or it was just shot at",
             OrderRejection.CannotTakeCart => "Broken: nobody can drive it away",
+            OrderRejection.NeedsSecondHq => "Only a second HQ can be a colony, and you can have one at a time",
             OrderRejection.TooManyEars => "You pay for as many ears as you can",
             OrderRejection.HatchShut => "The hatch stays shut until the Storm is over: nobody gets out",
             OrderRejection.CannotHaveCellar => "Nobody goes in there, so nobody digs a cellar",
@@ -371,7 +372,7 @@ public static class OrderRejectionText
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
             or MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory
             or MatchOrderKind.NameMaster or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
-            or MatchOrderKind.SearchForEars or MatchOrderKind.TellEar or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly => "Cannot control an enemy building",
+            or MatchOrderKind.SearchForEars or MatchOrderKind.TellEar or MatchOrderKind.SetPort or MatchOrderKind.CallAssembly or MatchOrderKind.FoundColony => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

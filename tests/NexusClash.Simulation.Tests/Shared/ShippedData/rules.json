@@ -4119,6 +4119,27 @@
                 "BreachSeconds": 60
               }
             ]
+          },
+          {
+            "Id": "daughter_colony",
+            "Branch": "Exploration",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["waking_the_ruins", "waystations"],
+            "Breakthrough": [
+              {
+                "Kind": "StayFarAway",
+                "Amount": 10,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "FoundColony", "People": 6 }]
           }
         ],
         "AnnouncedFromTier": 3,

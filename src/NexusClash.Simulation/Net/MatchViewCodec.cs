@@ -237,7 +237,7 @@ public static partial class MatchViewCodec
         WriteLines(writer, side.MarketLines);
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
-        WriteTier(writer, side.Tier);
+        WriteTiers(writer, side.Tier);
         WriteResearch(writer, side.Research);
         WriteFood(writer, side.Food);
         WriteMood(writer, side.Mood);
@@ -265,7 +265,7 @@ public static partial class MatchViewCodec
             MarketLines = ReadLines(reader),
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
-            Tier = ReadTier(reader),
+            Tier = ReadTiers(reader),
             Research = ReadResearch(reader),
             Food = ReadFood(reader),
             Mood = ReadMood(reader),

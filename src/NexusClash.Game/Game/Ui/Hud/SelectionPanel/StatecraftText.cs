@@ -11,7 +11,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
-/// <summary>What the HUD says of what Sides do about each other: ears, ports, letters, the Assembly.</summary>
+/// <summary>What the HUD says of what Sides do about each other: ears, ports, letters, the Assembly, colonies.</summary>
 public static class StatecraftText
 {
     /// <summary>What a notice says of <paramref name="news"/>, which is the player's own.</summary>
@@ -36,6 +36,8 @@ public static class StatecraftText
             StatecraftNewsKind.LawRefused => $"It is no law: {law}",
             StatecraftNewsKind.LawEnded => $"The law is over: {law}",
             StatecraftNewsKind.LawBroken => $"{who} broke the law: {law}",
+            StatecraftNewsKind.ColonyFounded => $"{who} {(isMine ? "have" : "has")} founded a colony",
+            StatecraftNewsKind.ColonyLost => $"{(isMine ? "Your" : $"{who}'s")} colony is gone",
             _ => isMine ? "Your port is closed" : $"The port of {who} is closed",
         };
     }

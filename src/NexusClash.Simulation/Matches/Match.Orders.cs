@@ -212,6 +212,7 @@ public sealed partial class Match
             MatchOrderKind.Rush => OrderOutcome.Of(tag, order.Kind, StartRush(issuer, order)),
             MatchOrderKind.EmptyCatcher => SubmitEmptyCatcher(issuer, order, tag),
             MatchOrderKind.CallAssembly => OrderOutcome.Of(tag, order.Kind, SubmitCallAssembly(issuer, order)),
+            MatchOrderKind.FoundColony => OrderOutcome.Of(tag, order.Kind, SubmitFoundColony(issuer, order)),
             MatchOrderKind.Vote => OrderOutcome.Of(tag, order.Kind, SubmitVote(issuer, order.Value != 0)),
             MatchOrderKind.SetPort => OrderOutcome.Of(tag, order.Kind, SetPort(issuer, order.Target, order.Value != 0)),
             >= MatchOrderKind.BuyEar and <= MatchOrderKind.TellEar => OrderOutcome.Of(tag, order.Kind, SubmitEarOrder(issuer, order)),

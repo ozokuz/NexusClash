@@ -419,6 +419,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side votes on what is open: Value 1 for yes, 0 for no.</summary>
     Vote = 445,
+
+    /// <summary>Second HQ Target becomes a colony, where the closed technology Definition is open; null for none.</summary>
+    FoundColony = 446,
 }
 
 /// <summary>

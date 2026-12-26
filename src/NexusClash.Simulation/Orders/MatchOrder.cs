@@ -476,6 +476,10 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> votes on the law that is put to all.</summary>
     public static MatchOrder Vote(SideId side, bool isYes) => new(MatchOrderKind.Vote, side, Array.Empty<EntityId>(), Value: isYes ? 1 : 0);
 
+    /// <summary>Makes <paramref name="hq"/>, a second one, a colony with a Tier of its own.</summary>
+    /// <param name="open">The closed way of a fork that is open there; null for none.</param>
+    public static MatchOrder FoundColony(SideId side, EntityId hq, DefinitionId? open = null) => ForBuilding(MatchOrderKind.FoundColony, side, hq) with { Definition = open };
+
     /// <summary>The ear that <paramref name="owner"/> has in <paramref name="building"/> of <paramref name="side"/> tells <paramref name="story"/> from now on.</summary>
     public static MatchOrder TellEar(SideId side, EntityId building, SideId owner, Statecraft.EarStory story) =>
         ForBuilding(MatchOrderKind.TellEar, side, building, (int)owner | ((int)story.Kind << HolderShift) | (story.Amount << StoryAmountShift)) with { Definition = story.What };

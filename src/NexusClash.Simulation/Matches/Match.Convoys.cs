@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -46,7 +47,7 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (order.Value != 0 && MayMake(issuer, BuildRights.Convoy) is { IsAllowed: false } locked)
+        if (order.Value != 0 && MayMake(issuer, BuildRights.Convoy, place: _buildingsById.TryGetValue(line.From, out BuildingState? from) ? from.Position : null) is { IsAllowed: false } locked)
         {
             return OrderRejections.Of(locked);
         }

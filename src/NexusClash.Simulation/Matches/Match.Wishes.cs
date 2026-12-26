@@ -106,19 +106,21 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary>Everything the main HQ of <paramref name="side"/> is brought: the Bill of its next Tier while it grows, and a wish it means to grant.</summary>
-    internal GoodAmounts BillOf(SideId side) =>
-        [.. TierStateOf(side) is { IsUpgrading: true, IsClosed: false } ? DueFor(side) : [], .. PromisedWishOf(side) is GoodAmount wish ? new[] { wish } : []];
+    /// <summary>Everything the HQ of <paramref name="side"/> with <paramref name="state"/> is brought: the Bill of its next Tier while it grows, and at the main one a wish that the Side means to grant.</summary>
+    internal GoodAmounts BillOf(SideId side, SideTier state) =>
+        [.. state is { IsUpgrading: true, IsClosed: false } ? DueFor(side, state) : [], .. state == TierStateOf(side) && PromisedWishOf(side) is GoodAmount wish ? new[] { wish } : []];
 
-    /// <summary>Makes the Bill on the main HQ of <paramref name="side"/> ask for what it should, and takes it off when that is nothing. Not while the HQ is closed.</summary>
-    private void SizeHqBill(SideId side)
+    private void SizeHqBill(SideId side) => SizeBill(side, TierStateOf(side));
+
+    /// <summary>Makes the Bill on the HQ with <paramref name="state"/> ask for what it should, and takes it off when that is nothing. Not while the HQ is closed.</summary>
+    private void SizeBill(SideId side, SideTier? state)
     {
-        if (TierStateOf(side) is not SideTier { IsClosed: false } state || _stores?.At(state.Hq) is not BuildingStores at)
+        if (state is not { IsClosed: false } || _stores?.At(state.Hq) is not BuildingStores at)
         {
             return;
         }
 
-        GoodAmounts due = BillOf(side);
+        GoodAmounts due = BillOf(side, state);
         if (!due.IsEmpty)
         {
             Spill(_stores.SetBill(state.Hq, due), at.Position);

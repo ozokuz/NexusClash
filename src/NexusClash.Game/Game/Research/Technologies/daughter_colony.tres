@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/daughter_colony.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/FoundColonyDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Keep {Amount} Units more than half the Map away from your HQ for {Seconds} s, a whole turn of the Weather"
+Kind = 29
+Amount = 10
+Span = 2
+Seconds = 600
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+People = 6
+
+[resource]
+script = ExtResource("1")
+Id = "daughter_colony"
+DisplayName = "Daughter Colony"
+Description = "You can make your second HQ a colony. It starts at the first Tier with needs of its own, and one closed way of a fork can be open there, and only there."
+Icon = ExtResource("2")
+Branch = 3
+Tier = 3
+Knowledge = 200
+Goods = Dictionary[String, int]({"instruments": 4})
+Needs = PackedStringArray("waking_the_ruins", "waystations")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

@@ -172,9 +172,15 @@ public enum StatecraftNewsKind : byte
 
     /// <summary>The Side broke the law that is in force.</summary>
     LawBroken = 6,
+
+    /// <summary>A second HQ of the Side is a colony now, which grows for itself.</summary>
+    ColonyFounded = 7,
+
+    /// <summary>That colony is gone.</summary>
+    ColonyLost = 8,
 }
 
-/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs, Match.Assembly.cs). Everybody hears of it.</summary>
+/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs, Match.Assembly.cs, Match.Colonies.cs). Everybody hears of it.</summary>
 /// <param name="Other">The Side it is about; null for none.</param>
 /// <param name="About">What it is about, by id; null for nothing.</param>
 public sealed record StatecraftNews(long Tick, SideId Side, Vector3 Position, StatecraftNewsKind What, SideId? Other, DefinitionId? About)

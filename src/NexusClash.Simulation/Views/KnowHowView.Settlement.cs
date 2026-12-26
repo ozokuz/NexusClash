@@ -39,8 +39,11 @@ public sealed partial record KnowHowView
     /// <summary>How many fighters have a post there.</summary>
     public int Posted { get; init; }
 
+    /// <summary>True for the HQ of a colony, which has a flag of its own.</summary>
+    public bool IsColony { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
-    public bool HasSign => Rations != null || Promised != null || LevySeconds != null || Posted > 0;
+    public bool HasSign => Rations != null || Promised != null || LevySeconds != null || Posted > 0 || IsColony;
 }
 
 /// <summary>A crew that strikes the ground and listens (<see cref="SounderRecord"/>).</summary>

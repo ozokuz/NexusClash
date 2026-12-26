@@ -87,6 +87,24 @@ public sealed class StatecraftHudTests
         AssertThat(UiTestHelper.FindAllOfType<AssemblyVisuals>(table).Single().ShowsLaw).IsTrue();
     }
 
+    /// <summary>The build bar then offers what either of the two may have, and the panel of the colony shows its own way to the next Tier.</summary>
+    [TestCase]
+    public void ASecondHqBecomesAColonyWithAFlagAndATierOfItsOwn()
+    {
+        Begin("daughter_colony", "boiler_houses");
+        Building second = Add(SideId.Cyan, "elaran_hq", z: 22f);
+        DefinitionId wheel = new("great_wheel");
+        AssertThat(_match.MayMake(SideId.Cyan, wheel).IsAllowed).IsFalse();
+        Press(second, "Colony with Wind and Water");
+        AssertThat(second.WorkSigns!.IsColonyShown).IsTrue();
+        AssertThat(_match.MayMake(SideId.Cyan, wheel).IsAllowed).IsTrue();
+        AssertThat(_match.LockTextOf(SideId.Cyan, wheel, place: _match.PlayerHq!.GlobalPosition.ToNumerics())).IsNotNull();
+        AssertThat(Select(second).Actions.Select(action => action.Text)).NotContains("Found a colony");
+        TierBar tiers = _nav.Hud!.SelectionView.TierBar;
+        AssertThat(tiers.TitleText).Contains("Wind and Water");
+        AssertThat(tiers.StartButton.IsVisibleInTree()).IsTrue();
+    }
+
     private void Press(Building building, string text)
     {
         SettlementBar bar = Select(building);

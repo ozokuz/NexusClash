@@ -50,7 +50,35 @@ public static class StatecraftActions
             AddLaws(actions, building, match);
         }
 
+        if (controls && building.Tier != null && building.IsUnderConstruction != true && match.EffectOf<FoundColony>(building.Side) != null)
+        {
+            AddColonies(actions, building, match);
+        }
+
         return actions;
+    }
+
+    /// <summary>A second HQ can become a colony: as it is, or with one of the ways that the forks have closed.</summary>
+    private static void AddColonies(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        SideView? own = match.LastView?.SideOf(building.Side);
+        if (own?.Tier is not { Colony: null, Upgrade: TierUpgradeView main } || main.Hq == building.Id || own.Research?.Notes is not ResearchNotesView notes || match.TreeOf(building.Side) is not ResearchTree tree)
+        {
+            return;
+        }
+
+        const string Body = "It starts at the first Tier with needs of its own, and what stands nearer to it than to your main HQ goes by its Tier. Everybody hears of it, and there is no way back.";
+        TechnologySet ways = tree.WaysForColony(notes.Known, notes.Shown);
+        for (int number = 0; number < tree.Technologies.Count; number++)
+        {
+            if (ways.Contains(number))
+            {
+                string name = match.Config.TechnologyNameOf(tree[number].Id);
+                actions.Add(new BarAction($"Colony with {name}", $"{name} is open there, and only there. {Body}", MatchOrder.FoundColony(building.Side, building.Id, tree[number].Id)));
+            }
+        }
+
+        actions.Add(new BarAction("Found a colony", Body, MatchOrder.FoundColony(building.Side, building.Id)));
     }
 
     private static void AddLaws(List<BarAction> actions, BuildingView building, MatchController match)

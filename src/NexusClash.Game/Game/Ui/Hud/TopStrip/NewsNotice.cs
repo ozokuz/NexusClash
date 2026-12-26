@@ -5,6 +5,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Mood;
 using NexusClash.Ui.Hud.Research;
 using NexusClash.Ui.Hud.Trade;
@@ -91,9 +92,9 @@ public sealed partial class NewsNotice : Node
         (SideId side, System.Numerics.Vector3 at, string text) = news switch
         {
             TierUpgradeBegan began => (began.Side, began.Position, IsMine(began.Side)
-                ? $"Your HQ is closed for {SecondsOf(began)}s, then it is a {config.TierNameOf(began.Side, began.Tier)}"
+                ? $"Your {HqOr(began.Hq)} is closed for {SecondsOf(began)}s, then it is a {config.TierNameOf(began.Side, began.Tier)}"
                 : $"The HQ of {SideNames.Of(began.Side)} is closed for {SecondsOf(began)}s while it grows to a {config.TierNameOf(began.Side, began.Tier)}"),
-            TierReached reached => (reached.Side, reached.Position, $"{(IsMine(reached.Side) ? "Your HQ" : $"The HQ of {SideNames.Of(reached.Side)}")} is a {config.TierNameOf(reached.Side, reached.Tier)} now"),
+            TierReached reached => (reached.Side, reached.Position, $"{(IsMine(reached.Side) ? $"Your {HqOr(reached.Hq)}" : $"The HQ of {SideNames.Of(reached.Side)}")} is a {config.TierNameOf(reached.Side, reached.Tier)} now"),
             TierTakenOver taken => (taken.Side, taken.Position, $"{(IsMine(taken.Side) ? "Your" : $"{SideNames.Of(taken.Side)}'s")} other HQ takes over, as a {config.TierNameOf(taken.Side, taken.Tier)}"),
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
@@ -135,6 +136,9 @@ public sealed partial class NewsNotice : Node
     };
 
     private bool IsMine(SideId side) => _match!.Controls(side);
+
+    /// <summary>What the player calls their own <paramref name="hq"/>.</summary>
+    private string HqOr(EntityId hq) => _match!.LastView?.TryGetBuilding(hq, out BuildingView building) == true && building.KnowHow is { IsColony: true } ? "colony" : "HQ";
 
     private static int SecondsOf(TierUpgradeBegan began) => Mathf.CeilToInt((began.EndsAt - began.Tick) / (float)TickRate.TicksPerSecond);
 

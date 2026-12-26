@@ -64,6 +64,7 @@ public sealed partial class Match
         DeedKind.TradeWith => _offers != null && _sides.Count > deed.Amount,
         DeedKind.SeeRivalColony => Fog.Enabled && _stores != null && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,
+        DeedKind.StayFarAway => HighestUnitCapOf(side) >= deed.Amount || Mode.Tiers != null,
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
         DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq => HasEnemies(side),
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.DestroyLoadedCart or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
