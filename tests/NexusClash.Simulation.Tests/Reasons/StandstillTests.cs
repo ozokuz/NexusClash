@@ -119,7 +119,7 @@ public sealed class StandstillTests
     public void TwoThatWaitForEachOtherEndTheChainWithOneCause()
     {
         Match match = TestColonies.Begin(haulers: 1, changes: "recipes.sawmill.Inputs.tools=1");
-        TestMatches.SetGoods(match, SideId.Cyan, []);
+        TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(new DefinitionId("rations"), 40)]);
         EntityId mill = CrewedMill(match);
         EntityId toolmaker = Beside(match, _toolmaker, 0f, 9f);
         match.StageGoods(mill, StoreRole.InTray, [new GoodAmount(ShippedGoods.Wood, 8)]);

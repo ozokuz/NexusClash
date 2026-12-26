@@ -207,6 +207,7 @@ public static partial class MatchViewCodec
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
         WriteTier(writer, side.Tier);
+        WriteFood(writer, side.Food);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -230,6 +231,7 @@ public static partial class MatchViewCodec
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
             Tier = ReadTier(reader),
+            Food = ReadFood(reader),
         };
     }
 

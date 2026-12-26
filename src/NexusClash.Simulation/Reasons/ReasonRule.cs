@@ -20,6 +20,9 @@ internal enum QuestionKind
     /// <summary>Why does nobody go to work at <see cref="Question.At"/>?</summary>
     NobodyComes,
 
+    /// <summary>Why does no food come to the HQ <see cref="Question.At"/>, such as the Good?</summary>
+    Unfed,
+
     /// <summary>Why does no power come to <see cref="Question.At"/>?</summary>
     Unpowered,
 }
@@ -30,6 +33,9 @@ internal readonly record struct Question(QuestionKind Kind, EntityId At, Definit
 /// <summary>What a rule found: a step, and the question behind it. Without a next question the chain ends here, with the Orders that would help.</summary>
 internal readonly record struct Answer(ReasonStep Step, Question? Next = null, StandstillWeight Weight = StandstillWeight.Stuck)
 {
+    /// <summary>True when it needs the player at once, whatever is behind it.</summary>
+    public bool IsUrgent { get; init; }
+
     /// <summary>At most two are kept; one that is null would not help.</summary>
     public MatchOrder?[] Helps { get; init; } = [];
 }

@@ -429,7 +429,7 @@ public sealed partial class Match
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 
-    private bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
+    internal bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
 
     private List<EntityId> BuildingIdsOf(SideId side)
     {
