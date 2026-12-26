@@ -9,6 +9,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
@@ -78,7 +79,18 @@ public sealed class HaulingBarTests
         float reach = _match.StoreRules!.DepotReach;
         Building near = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(9f)));
         Building far = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(reach + 4f)));
+        _match.RunTicks(TickRate.TicksPerSecond / 2);
         AssertThat(near.HaulingIcons!.IsHookShown).IsFalse();
+
+        // While it stands still, the sign for that says it all. The hook warns while it still works from what it has.
+        AssertThat(far.HaulingIcons!.IsHookShown).IsFalse();
+        MatchStaging.AddGoods(_match, far.Id, StoreRole.InTray, [new GoodAmount(new DefinitionId("wood"), 12)]);
+        _match.Submit(MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, [.. _match.GetUnits(SideId.Cyan).Take(2).Select(unit => unit.Id)], far.Id));
+        for (int second = 0; second < 40 && far.ShownDetail?.Standstill != null; second++)
+        {
+            _match.RunTicks(TickRate.TicksPerSecond);
+        }
+
         AssertThat(far.HaulingIcons!.IsHookShown).IsTrue();
 
         foreach (Building each in new[] { near, far })

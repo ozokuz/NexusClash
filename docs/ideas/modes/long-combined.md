@@ -218,8 +218,9 @@ A Cart never enters a crossing unless there is a free place behind it. So a ring
 This is the most important screen in the mode. If the player can't see why something is stuck, hauling is only punishment.
 
 - **You see:** one small sign on any building that stands still, and never more than one: the *first* reason. Click it, and it tells the whole story as a chain, with the camera ready to jump: *Toolmaker: no Planks. Planks: 12 in the Sawmill, nobody to carry them. East Depot: 2 haulers, both on a long walk to the Farm.*
-- **You decide:** at the end of the chain are one or two buttons that would help, such as *add a hauler* or *show the crossing*. They do nothing clever. They save you the search.
-- **Goes wrong:** ten signs at once. Hold one key for the **flow view**: houses go grey, Goods become coloured dots on the roads, and the ten signs become one red crossing. It is nearly always one crossing.
+- **You decide:** at the end of the chain are one or two buttons that would help, such as *add a hauler* or *show the crossing*. They do nothing clever. They save you the search. A missing road has no button: where it goes is yours to choose.
+- **How it works:** amber means somebody has to do something. Grey means you wanted it so, or it will pass. Something that is already on its way gets no sign. Two buildings that wait for each other say so. A chain never names what your Team can't see.
+- **Goes wrong:** ten signs at once. The alarm list counts them by cause. Hold one key for the **flow view**: houses go grey, Goods become coloured dots on the roads, and the ten signs become one red crossing. It is nearly always one crossing.
 
 The Bots use the same chain to find their own mistakes. If a Bot has a jam, it really has a jam.
 

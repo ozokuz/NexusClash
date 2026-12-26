@@ -12,7 +12,7 @@ using NexusClash.Simulation.Roads;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Carts in a Match mode that has them (<see cref="CartsRecord"/>, ADR 0025): each tick every Cart does the next thing it has to
+/// Carts in a Match mode that has them (<see cref="CartsRecord"/>, ADR 0026): each tick every Cart does the next thing it has to
 /// (Match.CartTrips.cs), the traffic moves them all on, and those that stood too long get off the road. They run after the Units have moved,
 /// for all Sides at once, as they share the roads. Who pulls them is in Match.CartPullers.cs, the Orders about them in Match.CartOrders.cs.
 /// </summary>
@@ -205,10 +205,14 @@ public sealed partial class Match
             }
         }
 
-        if (cart.WaitsAt >= 0 && fleet.Traffic.CrossingAhead(cart) is >= 0 and int crossing)
+        // Whoever only stands behind others gives them time to go first. But a road that is full all round has no first one.
+        int next = cart.WaitsAt >= 0 ? fleet.Traffic.CrossingAhead(cart)
+            : cart.Waited >= 2 * fleet.Traffic.PatienceTicks ? (cart.Reserved + 1) / 2
+            : -1;
+        if (next >= 0)
         {
             _way.Clear();
-            _way.AddRange(cart.Route.GetRange(crossing, cart.Route.Count - crossing));
+            _way.AddRange(cart.Route.GetRange(next, cart.Route.Count - next));
             PullOver(fleet, cart, _way);
         }
     }

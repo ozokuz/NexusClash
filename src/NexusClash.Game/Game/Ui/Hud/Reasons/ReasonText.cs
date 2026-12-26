@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Data;
+using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Reasons;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Ui.Hud.Reasons;
+
+/// <summary>Why a building stands still, in words. A new reason adds its line to the table, and an Order that helps in a new way its own.</summary>
+public static class ReasonText
+{
+    /// <summary>One step with the names it needs.</summary>
+    private sealed record Told(ReasonStep Step, MatchView View, MatchConfig? Config)
+    {
+        public string At => NameOf(Step.At);
+        public string Other => NameOf(Step.Other);
+        public string Good => Step.Good is DefinitionId good ? (Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(good) : "Goods";
+        public int Amount => Step.Amount;
+
+        private string NameOf(EntityId id) => View.TryGetBuilding(id, out BuildingView building) ? MatchConfig.DisplayNameOf(building.Definition, Config) : "building";
+    }
+
+    private static readonly Dictionary<ReasonKind, Func<Told, string>> _texts = new()
+    {
+        [ReasonKind.LacksGood] = told => $"The {told.At} needs {told.Amount} more {told.Good}",
+        [ReasonKind.NobodyBuilds] = told => $"Nobody builds the {told.At}",
+        [ReasonKind.Broken] = told => $"The {told.At} is broken until it is back at full HP",
+        [ReasonKind.SwitchesRecipe] = told => $"The {told.At} switches its recipe for {told.Amount} s more",
+        [ReasonKind.Closed] = told => $"The {told.At} is closed while it is made Bigger",
+        [ReasonKind.Paused] = told => $"The {told.At} is paused",
+        [ReasonKind.NoCrew] = told => told.Amount > 0 ? $"The crew of the {told.At} is on its way" : $"Nobody works in the {told.At}",
+        [ReasonKind.Rests] = told => $"The {told.At} rests for a while",
+        [ReasonKind.OutTrayFull] = told => $"The {told.At} has no room: {told.Amount} {told.Good} lie in its Out-tray",
+        [ReasonKind.UnitCapReached] = _ => "No more Units: the Unit cap is reached",
+        [ReasonKind.NobodyGathers] = told => $"Nobody gathers for the {told.At}",
+        [ReasonKind.NoDepositLeft] = told => $"No Deposit of {told.Good} is left for the {told.At}",
+        [ReasonKind.NobodyIdle] = _ => "Nobody who could work there is idle",
+        [ReasonKind.OnItsWay] = told => $"{told.Amount} {told.Good} on the way to it",
+        [ReasonKind.LiesAt] = told => $"{told.Amount} {told.Good} lie at the {told.At}",
+        [ReasonKind.BeingMade] = told => $"The {told.At} is working on {told.Good}",
+        [ReasonKind.MadeAt] = told => $"{told.Good} should come from the {told.At}",
+        [ReasonKind.NoStation] = told => told.Step.At.IsNone ? $"Nobody gathers {told.Good}, and you have found no Deposit of it" : $"Nobody gathers {told.Good}: its Deposit needs a Station",
+        [ReasonKind.NobodyMakes] = told => $"You have no building that makes {told.Good}",
+        [ReasonKind.WaitsInACircle] = told => $"They wait for each other: bring the {told.At} its first Goods from elsewhere",
+        [ReasonKind.BeingFetched] = told => $"Somebody is coming for {told.Amount} {told.Good}",
+        [ReasonKind.InNoCircle] = told => $"The {told.At} is in no Depot's circle, so nobody hauls for it",
+        [ReasonKind.BetweenCircles] = told => $"Haulers of the {told.At} don't go as far as the circle of the {told.Other}",
+        [ReasonKind.DepotFull] = told => $"The {told.At} is full: {told.Amount} of {told.Step.OutOf} Goods",
+        [ReasonKind.NoHaulersWanted] = told => $"The {told.At} has 0 haulers",
+        [ReasonKind.NoHaulers] = told => $"The {told.At} looks for {told.Amount} {(told.Amount == 1 ? "hauler" : "haulers")}, but no Worker near it is idle",
+        [ReasonKind.NoWayThere] = told => $"Haulers find no way to the {told.At}",
+        [ReasonKind.HaulersBusy] = told => $"The {told.At} has {(told.Amount == 1 ? "1 hauler, who is" : $"{told.Amount} haulers, all")} busy{(told.Step.Other.IsNone ? string.Empty : $" carrying to the {told.Other}")}",
+        [ReasonKind.WaitsForLoad] = told => $"Haulers wait there for a whole load of {told.Good}",
+        [ReasonKind.NoRoad] = told => $"No road joins the {told.At} and the {told.Other}",
+        [ReasonKind.HaulerComes] = told => $"A hauler of the {told.At} takes it next",
+    };
+
+    private static readonly Dictionary<MatchOrderKind, string> _helps = new()
+    {
+        [MatchOrderKind.SetHaulers] = "Add a hauler",
+        [MatchOrderKind.SetFirstCall] = "Give First call",
+        [MatchOrderKind.Crew] = "Send someone in",
+        [MatchOrderKind.Build] = "Send a Worker",
+        [MatchOrderKind.AssignWorker] = "Send a Worker",
+        [MatchOrderKind.Move] = "Send a Worker",
+        [MatchOrderKind.Carry] = "Carry some over",
+        [MatchOrderKind.PauseAutomaticFactory] = "Resume",
+        [MatchOrderKind.PauseProductionBuilding] = "Resume",
+    };
+
+    public static bool HasTextFor(ReasonKind kind) => _texts.ContainsKey(kind);
+
+    /// <summary><paramref name="step"/> in one sentence, with the names <paramref name="view"/> knows.</summary>
+    public static string Of(ReasonStep step, MatchView view, MatchConfig? config) =>
+        _texts.TryGetValue(step.Kind, out Func<Told, string>? text) ? text(new Told(step, view, config)) : "Something holds it up here";
+
+    /// <summary>The cause of <paramref name="alarm"/>, and how many buildings wait for it when that is more than one.</summary>
+    public static string Of(Alarm alarm, MatchView view, MatchConfig? config) =>
+        alarm.Stopped.Count > 1 ? $"{Of(alarm.Cause, view, config)} ({alarm.Stopped.Count} stand still)" : Of(alarm.Cause, view, config);
+
+    /// <summary>What a button that gives <paramref name="help"/> says.</summary>
+    public static string OfHelp(MatchOrder help) => _helps.TryGetValue(help.Kind, out string? text) ? text : "Do something about it";
+}

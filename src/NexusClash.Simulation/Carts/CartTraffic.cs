@@ -7,7 +7,7 @@ using NexusClash.Simulation.Roads;
 namespace NexusClash.Simulation.Carts;
 
 /// <summary>
-/// Who stands where on the roads (ADR 0025). Every cell has two files, one for each direction, of two half cells each; a crossing is one place
+/// Who stands where on the roads (ADR 0026). Every cell has two files, one for each direction, of two half cells each; a crossing is one place
 /// for all of it. A Cart holds the three half cells it stands on. It goes on by taking the next one, and into a crossing only by taking the
 /// crossing and three free half cells behind it at once, so nobody ever stands still on one. Whoever stood too long gets off the road
 /// and has the first claim on the place it needs. That is why no ring of Carts can lock itself.
@@ -21,7 +21,8 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// <summary>Half a cell, in metres.</summary>
     private const float StepLength = Buildings.BuildGrid.CellSize * 0.5f;
 
-    // By place: eight for each cell, of which a crossing uses the first alone. Worked out from the Carts, so not walked.
+    // By place: eight for each cell, of which a crossing uses the first alone. Who holds each, and the turn in this tick of whoever it is kept for.
+    // Worked out from the Carts, so not walked.
     private readonly int[] _holders = new int[roads.Codes.Length * PlacesPerCell];
     private readonly int[] _claims = new int[roads.Codes.Length * PlacesPerCell];
     private readonly List<int> _claimed = [];
@@ -51,6 +52,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     {
         _roadVersion = roads.Version;
         Array.Clear(_holders);
+        ForgetClaims();
         foreach (CartState cart in carts)
         {
             if (cart.Route.Count > 0 && !IsWhole(cart, SimMath.Max(0, cart.Front - CartState.Length + 1), cart.LastStep))
@@ -71,12 +73,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// </summary>
     public void Tick(IReadOnlyList<CartState> carts, bool hasSigns, Action<CartState, int> passed)
     {
-        foreach (int place in _claimed)
-        {
-            _claims[place] = 0;
-        }
-
-        _claimed.Clear();
+        ForgetClaims();
         _asking.Clear();
         foreach (CartState cart in carts)
         {
@@ -102,10 +99,20 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
             _asking.Sort(hasSigns ? ComesFirstBySign : ComesFirst);
         }
 
-        foreach (CartState cart in _asking)
+        for (int i = 0; i < _asking.Count; i++)
         {
-            Ask(cart, hasSigns ? carts : null, passed);
+            Ask(_asking[i], turn: i + 1, hasSigns ? carts : null, passed);
         }
+    }
+
+    private void ForgetClaims()
+    {
+        foreach (int place in _claimed)
+        {
+            _claims[place] = 0;
+        }
+
+        _claimed.Clear();
     }
 
     /// <summary>Takes <paramref name="cart"/> off the road, with everything it holds there.</summary>
@@ -175,7 +182,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         }
     }
 
-    private void Ask(CartState cart, IReadOnlyList<CartState>? othersWithSigns, Action<CartState, int> passed)
+    private void Ask(CartState cart, int turn, IReadOnlyList<CartState>? othersWithSigns, Action<CartState, int> passed)
     {
         int from = cart.Reserved + 1;
         int crossing = roads.IsJunction(cart.Route[from / 2]) ? cart.Route[from / 2] : -1;
@@ -189,7 +196,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
         bool isUrgent = joins && cart.Waited >= PatienceTicks;
         bool mayGo = crossing < 0 || isUrgent || othersWithSigns == null || !HasToGiveWay(cart, crossing, othersWithSigns);
-        if (mayGo && TryTake(cart, from, to))
+        if (mayGo && TryTake(cart, from, to, turn))
         {
             if (crossing >= 0)
             {
@@ -206,7 +213,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
         if (isUrgent)
         {
-            Claim(cart, from, to);
+            Claim(cart, from, to, turn);
         }
 
         cart.Progress = 0f;
@@ -299,7 +306,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         return cart.LastStep;
     }
 
-    private bool TryTake(CartState cart, int from, int to)
+    private bool TryTake(CartState cart, int from, int to, int turn = 0)
     {
         for (int step = from; step <= to; step++)
         {
@@ -310,7 +317,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
                 return false;
             }
 
-            if (_claims[place] is not 0 and int claimer && claimer != cart.Id.Value && !StandsInClaimOf(cart, claimer))
+            if (_claims[place] is not 0 and int claimer && claimer != turn && !StandsInClaim(cart, claimer))
             {
                 return false;
             }
@@ -324,12 +331,15 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         return true;
     }
 
-    /// <summary>True when <paramref name="cart"/> holds one of the places kept for <paramref name="claimer"/>: it has to get through the others to leave it.</summary>
-    private bool StandsInClaimOf(CartState cart, int claimer)
+    /// <summary>
+    /// True when <paramref name="cart"/> holds a place kept for whoever's turn is <paramref name="turn"/> or comes before: it has to get
+    /// through to let that one in. If it waited for the later one too, two claims could wait for each other.
+    /// </summary>
+    private bool StandsInClaim(CartState cart, int turn)
     {
         for (int step = SimMath.Max(0, cart.Front - CartState.Length + 1); cart.IsOnRoad && step <= cart.Reserved; step++)
         {
-            if (_claims[PlaceOf(cart, step)] == claimer)
+            if (_claims[PlaceOf(cart, step)] is not 0 and int claimed && claimed <= turn)
             {
                 return true;
             }
@@ -343,7 +353,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     /// The crossings among them only once everything else is free:
     /// what blocks the rest may have to come through there first. Whoever is on a crossing leaves it by itself.
     /// </summary>
-    private void Claim(CartState cart, int from, int to)
+    private void Claim(CartState cart, int from, int to, int turn)
     {
         bool isRoadFree = true;
         for (int step = from; step <= to; step++)
@@ -355,20 +365,20 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
             int place = PlaceOf(cart, step);
             isRoadFree &= _holders[place] == 0 && _claims[place] == 0;
-            ClaimPlace(cart, place);
+            ClaimPlace(place, turn);
         }
 
         for (int step = from; isRoadFree && step <= to; step++)
         {
-            ClaimPlace(cart, PlaceOf(cart, step));
+            ClaimPlace(PlaceOf(cart, step), turn);
         }
     }
 
-    private void ClaimPlace(CartState cart, int place)
+    private void ClaimPlace(int place, int turn)
     {
         if (_claims[place] == 0)
         {
-            _claims[place] = cart.Id.Value;
+            _claims[place] = turn;
             _claimed.Add(place);
         }
     }

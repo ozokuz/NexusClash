@@ -78,6 +78,7 @@ public sealed class CartTests
             case Accident.CartGone:
                 EntityId robot = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, state.Position + new Vector3(6f, 0f, -6f));
                 match.GetUnit(robot).Weapon!.Ammo = 10;
+                state.Hp = 1;
                 Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Orange, [robot], cart)).Rejection);
                 Assert.True(TestMatches.RunUntil(match, () => !state.IsAlive, 30f), TestCarts.Describe(state));
                 break;

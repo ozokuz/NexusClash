@@ -5,6 +5,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Reasons;
 
 namespace NexusClash.Simulation.Views;
 
@@ -114,6 +115,9 @@ public sealed record BuildingDetail(
 
     /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
     public CartYardView? CartYard { get; init; }
+
+    /// <summary>Why it stands still, down to what can be done about it; null while it works or has nothing to do, and in a mode with a Stockpile.</summary>
+    public Standstill? Standstill { get; init; }
 }
 
 /// <summary>The haulers of an HQ or a Depot.</summary>

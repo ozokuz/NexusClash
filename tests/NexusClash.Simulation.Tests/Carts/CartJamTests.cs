@@ -51,17 +51,11 @@ public sealed class CartJamTests
                 most = Math.Max(most, match.Fleet!.Carts.Max(cart => cart.Waited));
             }
 
-            TestContext.Current.SendDiagnosticMessage($"DBG {seed} {minute}: arrived {arrived} most {most / 30} turned {match.Fleet!.Carts.Count(c => c.HasTurned)} meanwait {match.Fleet!.Carts.Average(c => c.Waited) / 30:0.0}: {State(match)}");
-            System.IO.File.AppendAllText("/tmp/dbg171", $"DBG {seed} {minute}: arrived {arrived} most {most / 30} turned {match.Fleet!.Carts.Count(c => c.HasTurned)} meanwait {match.Fleet!.Carts.Average(c => c.Waited) / 30:0.0}: {State(match)}\n");
-            foreach (CartState w in match.Fleet!.Carts.Where(c => c.Waited > 100 * 30 || c.Activity == CartActivity.NoRoad).Take(4))
-            {
-                System.IO.File.AppendAllText("/tmp/dbg171", $"DBG {seed} {minute}Z {w.Id} {TestCarts.Describe(w)} waited {w.Waited} behind {w.Behind} {(w.Behind.IsNone ? "" : TestCarts.Describe(match.Fleet.Find(w.Behind)!))} route {string.Join(' ', w.Route.Take(8).Select(c => $"{match.Roads!.CenterOf(c).X},{match.Roads.CenterOf(c).Z}{(match.Roads.IsJunction(c) ? "+" : "")}"))}\n");
-            }
-
             Assert.True(arrived > 0, $"Nothing arrived in minute {minute + 1}: {State(match)}");
         }
 
-        Assert.True(most < 6 * 60 * TickRate.TicksPerSecond, $"A Cart stood still for {most / TickRate.TicksPerSecond} s.");
+        Assert.True(most < 4 * 60 * TickRate.TicksPerSecond, $"A Cart stood still for {most / TickRate.TicksPerSecond} s.");
+        Assert.DoesNotContain(match.Fleet!.Carts, cart => cart.Activity == CartActivity.NoRoad);
     }
 
     private static void Disturb(Match match, System.Random random)

@@ -186,7 +186,7 @@ public sealed partial class Match
     /// True when what was brought to <paramref name="site"/> lets it go on for this tick: work gets as far as the share of its bill that is
     /// there, and it only finishes with all of it.
     /// </summary>
-    private bool HasGoodsToBuild(BuildingState site)
+    internal bool HasGoodsToBuild(BuildingState site)
     {
         if (_stores?.At(site.Id)?.Site is not GoodsStore brought)
         {

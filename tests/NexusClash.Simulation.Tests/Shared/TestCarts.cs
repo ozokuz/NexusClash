@@ -76,7 +76,7 @@ internal static class TestCarts
     public static Match Ring(int carts, float patience)
     {
         const float reach = 4.5f;
-        Match match = TestRoads.BeginAtOnce(carts: rules => rules with { PatienceSeconds = patience, MaxPerSide = carts });
+        Match match = TestRoads.BeginAtOnce(changes: [FormattableString.Invariant($"modes.long_combined.Carts.PatienceSeconds={patience}"), $"modes.long_combined.Carts.MaxPerSide={carts}"]);
         Vector3[] places = [new(-13.5f, 0f, 0f), new(0f, 0f, -13.5f), new(13.5f, 0f, 0f), new(0f, 0f, 13.5f)];
         DefinitionId[] goods = [Wood, Ore, TestColonies.Planks, TestColonies.Stone];
         var depots = new EntityId[places.Length];
