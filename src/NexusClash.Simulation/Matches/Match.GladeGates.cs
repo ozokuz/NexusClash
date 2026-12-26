@@ -197,8 +197,7 @@ public sealed partial class Match
     {
         foreach (int cell in glade.Gate)
         {
-            glade.Screen.Set(cell, true);
-            glade.Cuts.Remove(cell);
+            glade.PutBack(cell);
             if (_roads is not null && RoadCellAt(glade.Screen.CenterOf(cell)) is >= 0 and int road)
             {
                 _roads.Set(road, default);

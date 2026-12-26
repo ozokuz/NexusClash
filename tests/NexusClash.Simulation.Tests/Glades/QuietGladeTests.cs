@@ -207,6 +207,19 @@ public sealed class QuietGladeTests
         }
     }
 
+    /// <summary>The way leads through where the gate of an Old wall is. Nobody shuts it there any more, though it was open when the bridge was finished.</summary>
+    [Fact]
+    public void NobodyShutsAnOldWallAcrossTheBridge()
+    {
+        Match match = TestGlades.BeginWith(new("unfinished_bridge"), cover: new DefinitionId("old_wall"));
+        EntityId[] worker = TestGlades.Workers(match, Cyan, 1);
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(new("tools"), 1)]);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, Cyan, worker, new("gate")));
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].IsGateOpen, 60f));
+        ((IEventHost)match).OpenWay(new ContestResult([]) { Glade = match.Glades[0] }, Cyan, new OpenWay(RoadKind.Paved, 0, null));
+        Assert.Equal(OrderRejection.NoGateThere, TestMatches.Order(match, Cyan, MatchOrder.ShutGladeGate(Cyan, worker, match.Glades[0].Id)).Rejection);
+    }
+
     /// <summary>A gate on the bridge lets every Survey party go the short way, and a rival's pays for that.</summary>
     [Fact]
     public void ARivalsSurveyPartyPaysAtTheBridge()
