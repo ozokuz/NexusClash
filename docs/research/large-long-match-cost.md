@@ -37,7 +37,7 @@ Lines and haulers at work, measured after three minutes.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `long_4` | 1.91 | 2.26 | 2.85 | 3.5 | 0.51 | **2.48** | 0.50 | 0.08 | 0.71 | 0.048 | 0.023 | 0.004 |
 | `long_4_battle` | 2.33 | 2.47 | 4.97 | 11.7 | 0.46 | **2.83** | 0.36 | 0.15 | 1.09 | 0.039 | 0.015 | 0.003 |
-| `long_4_low` | 2.15 | 3.29 | 4.48 | 9.9 | 0.45 | **2.62** | 0.71 | 0.27 | 0.65 | 0.004 | 0.020 | 0.004 |
+| `long_4_low` | 2.15 | 3.29 | 4.48 | 9.9 | 0.42 | **2.60** | 0.71 | 0.36 | 0.64 | 0.004 | 0.012 | 0.002 |
 | `town_forest` | 0.22 | 0.27 | 0.31 | 0.9 | 0.10 | **0.34** | 0.05 | 0.03 | 0.06 | 0.003 | 0.004 | 0.001 |
 | `town_mineral` | 0.20 | 0.25 | 0.32 | 0.7 | 0.09 | **0.32** | 0.04 | 0.03 | 0.06 | 0.003 | 0.005 | 0.001 |
 
@@ -207,7 +207,7 @@ Milliseconds per tick, mean, for the whole match of four Sides. Measure with `lo
 | Hauler jobs | 0.20 | Uses 0.048 ([#177](#the-finished-tree-177)). Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
 | Carts | 0.15 | Uses 0.023 for 60 Carts ([#171](#the-whole-tree-with-real-carts-171)). They go from cell to cell with cached paths over the roads, without navmesh or avoidance. Their pullers cost as much as other Units do. |
 | Roads and path cost | 0.15 | Spread over many ticks. Each navmesh change costs 2 to 4 ms, and in the next tick everybody who moves looks for a new path (3.1 ms in all). Lay a dragged road as one change, and don't cut the navmesh for roads at all if a cost by cell can do it. |
-| Reason chain | 0.10 | Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
+| Reason chain | 0.10 | Uses 0.042 (#169). Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
 | Power | 0.05 | Uses 0.004 to 0.007 ([below](#power)). Recompute a grid only when it changes. |
 | Bots | 0.15 | Three Bots in Solo, with their thinking spread over ticks. Four small Bots cost 0.1 to 0.2 today, so this needs care. |
 | **All** | **0.80** | t = 3.2: nearly 60 frames a second at 4x |
