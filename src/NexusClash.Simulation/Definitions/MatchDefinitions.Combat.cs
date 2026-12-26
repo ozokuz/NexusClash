@@ -12,11 +12,12 @@ public sealed partial class MatchDefinitions
     /// Faction. When its combat is off, no Unit or building has a weapon, nobody steals or becomes a Combat unit, and no Faction
     /// has a Hoard or may place a building that is only for fighting. That includes a factory whose Goods were only fired: nobody
     /// opens with those either, unless the mode has a Market that takes them. Where Goods lie in stores, every fighter can take some from an enemy.
+    /// With combat the numbers are those of the mode's pace, and fighters have Packs where it has supply.
     /// </summary>
     public MatchDefinitions PlayedIn(MatchModeRecord mode)
     {
         ArgumentNullException.ThrowIfNull(mode);
-        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode).WithRaidersOf(mode);
+        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode).WithRaidersOf(mode).AtPaceOf(mode).WithPacksOf(mode);
     }
 
     /// <summary>

@@ -49,13 +49,16 @@ public sealed record FactionRecord
     /// <summary>What its Sides use up every minute in a Match mode with an economy; null when nothing.</summary>
     public UpkeepRecord? Upkeep { get; init; }
 
+    /// <summary>What its Units eat, fighters out of their Packs in a Match mode with supply and everybody in one with people; null when they don't eat.</summary>
+    public UpkeepRecord? Food => Upkeep is { IsFood: true } ? Upkeep : null;
+
     /// <summary>How its Units treat roads in a Match mode that has them; null when they walk anywhere and lay roads themselves.</summary>
     public FactionRoadsRecord? Roads { get; init; }
 
     /// <summary>What power means for it in a Match mode that has it; null when its buildings only work faster for it.</summary>
     public FactionPowerRecord? Power { get; init; }
 
-    /// <summary>What each of its Units wants in a Match mode with people (<see cref="PeopleRecord"/>), the most urgent first; empty when they want nothing.</summary>
+    /// <summary>What each of its Units wants in a match of a mode with people (<see cref="PeopleRecord"/>), the most urgent first; worked out for each match, and empty when they want nothing.</summary>
     public ValueList<NeedRecord> Needs { get; init; } = [];
 
     /// <summary>What Tiers are for it where that differs from the Match mode's (<see cref="TiersRecord"/>); empty when nothing does.</summary>

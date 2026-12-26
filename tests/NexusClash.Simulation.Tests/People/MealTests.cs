@@ -123,6 +123,35 @@ public class MealTests
         Assert.Equal(0, Hungry(match));
     }
 
+    /// <summary>A fighter lives by its Pack: it fills that by itself outside, and as the crew of a tower it eats what is brought or goes for it. Never both.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(10f)]
+    [InlineData(34f)]
+    public void AFighterEatsOneMealInEachMealTimeOutsideAndInACrew(float? towerAway)
+    {
+        Match match = Begin(Rations(100), changes: ["buildings.elaran_hq.Housing=1", $"modes.long_combined.Supply.MealSeconds={MealSeconds}"]);
+        foreach (EntityId worker in TestColonies.WorkersOf(match))
+        {
+            match.GetUnit(worker).TakeDamage(1000);
+        }
+
+        EntityId mage = match.SpawnUnit(SideId.Cyan, ShippedElarans.Mage, new Vector3(-20f + (towerAway ?? 8f), 0f, 4f));
+        if (towerAway is float away)
+        {
+            EntityId tower = match.AddBuilding(SideId.Cyan, ShippedElarans.ArcaneTower, new Vector3(-20f + away, 0f, 0f));
+            Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [mage], tower).Succeeded);
+        }
+
+        int hungry = 0;
+        TestMatches.RunUntil(match, () => { hungry += Hungry(match); return false; }, MealSeconds * 5.5f);
+
+        Assert.Equal(mage, Assert.Single(match.Units.Concat(match.UnitsInside), unit => unit.Side == SideId.Cyan).Id);
+        Assert.InRange(match.Stores!.Ledger[GoodsFlow.Eaten, match.Stores.IndexOf(_rations)], 4, 5);
+        Assert.InRange(hungry, 0, 60 * TickRate.TicksPerSecond);
+        Assert.Null(match.FindGoodsError());
+    }
+
     [Fact]
     public void TheHungryPickBerriesWhenNoStoreHasAMeal()
     {

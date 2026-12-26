@@ -53,6 +53,12 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Meals, hunger and what homes can become; null for a mode where nobody wants anything.</summary>
     [Export] public PeopleDefinition? People { get; set; }
 
+    /// <summary>The Packs of fighters, what buildings mend with and how a Depot at the front is filled; null for a mode without those.</summary>
+    [Export] public SupplyDefinition? Supply { get; set; }
+
+    /// <summary>How much slower its fights are; null for as fast as the definitions say.</summary>
+    [Export] public PaceDefinition? Pace { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -96,6 +102,8 @@ public sealed partial class MatchModeDefinition : Resource
         OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
         People = People?.ToRecord(),
+        Supply = Supply?.ToRecord(),
+        Pace = Pace?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

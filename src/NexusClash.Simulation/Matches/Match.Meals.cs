@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Units;
@@ -10,7 +11,8 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// Meals in a Match mode with people (<see cref="PeopleRecord"/>), for the Units of a Faction that eats (<see cref="NeedKind.Food"/>). Each Unit counts down to its
 /// next meal by itself. A Worker takes a break and walks to the nearest HQ, Depot or Granary that has one, never too many at once; whoever is inside a building or can't
-/// leave what it does gets it brought when such a place is near. With nothing in any store the hungry eat at a Deposit. Hunger makes people work slower and keeps
+/// leave what it does gets it brought when such a place is near. A fighter lives by its Pack alone, so that nobody eats twice: outside it fills that by itself
+/// (Match.Supply.cs), inside it eats what is in there and then what is brought. With nothing in any store the hungry eat at a Deposit. Hunger makes people work slower and keeps
 /// newcomers away; it kills nobody. In any other mode, and for any other Faction, none of this does anything.
 /// </summary>
 public sealed partial class Match
@@ -31,7 +33,7 @@ public sealed partial class Match
         int meals = 0;
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            meals += at.Side == side && FeedsPeople(at) ? _stores.MealsAt(at) : 0;
+            meals += at.Side == side && KeepsFood(at) ? _stores.MealsAt(at) : 0;
         }
 
         int eaters = 0;
@@ -53,8 +55,8 @@ public sealed partial class Match
         return new FoodState(meals, eaters, (int)((long)meals * Mode.People!.MealSeconds / SimMath.Max(1, rate)), hungry);
     }
 
-    /// <summary>True when somebody of <paramref name="side"/> could eat now, and for one that doesn't eat.</summary>
-    internal bool HasFood(SideId side)
+    /// <summary>True when <paramref name="side"/> has a meal in store, with <paramref name="isOpen"/> one that somebody could eat now; and for one that doesn't eat.</summary>
+    internal bool HasFood(SideId side, bool isOpen = false)
     {
         if (!Eats(side))
         {
@@ -63,7 +65,7 @@ public sealed partial class Match
 
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            if (at.Side == side && _stores.HasMeal(at) && FeedsPeople(at))
+            if (at.Side == side && _stores.HasMeal(at) && (isOpen ? FeedsPeople(at) : KeepsFood(at)))
             {
                 return true;
             }
@@ -72,9 +74,12 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>True for one that went without its meal for too long: it works slower until it has one. What a fighter does with hunger is up to its Pack.</summary>
-    internal bool IsHungry(UnitState unit) =>
-        unit.Gathering != null && unit.TicksToMeal < 0 && Eats(unit.Side) && unit.TicksToMeal <= -TicksIn(Mode.People!.HungryAfterSeconds);
+    /// <summary>
+    /// True for one that went without its meal for too long: it works slower until it has one. A fighter is hungry when it ate the last of its Pack: it attacks
+    /// slowly too, and doesn't recover.
+    /// </summary>
+    internal bool IsHungry(UnitState unit) => IsFed(unit) ? unit.Pack!.IsHungry
+        : unit.Gathering != null && unit.TicksToMeal < 0 && Eats(unit.Side) && unit.TicksToMeal <= -TicksIn(Mode.People!.HungryAfterSeconds);
 
     private float HungerFactorOf(UnitState unit) => IsHungry(unit) ? Mode.People!.HungrySpeed : 1f;
 
@@ -82,8 +87,11 @@ public sealed partial class Match
     private bool IsOverworked(UnitState unit) =>
         !unit.Inside.IsNone && _buildingsById.TryGetValue(unit.Inside, out BuildingState? building) && building.Works.IsLongShift;
 
-    /// <summary>True for a finished building where people of its Side can eat, an HQ that is closed for its next Tier included.</summary>
-    private bool FeedsPeople(BuildingStores at) =>
+    /// <summary>True for a finished building where people of its Side can eat now: not one that burns, and no HQ that is closed for its next Tier.</summary>
+    private bool FeedsPeople(BuildingStores at) => KeepsFood(at) && _buildingsById[at.Building].IsOperational;
+
+    /// <summary>True for a finished building whose food counts for its Side, whether anybody gets it right now or not.</summary>
+    private bool KeepsFood(BuildingStores at) =>
         at.Table != null && _buildingsById.TryGetValue(at.Building, out BuildingState? building) && building is { IsAlive: true, IsDeconstructing: false, Conditions.IsBroken: false };
 
     private static int TicksIn(float seconds) => (int)(seconds * TickRate.TicksPerSecond);
@@ -106,12 +114,20 @@ public sealed partial class Match
         int look = SimMath.Max(1, TicksIn(rules.LookSeconds));
         foreach (UnitState unit in _unitsInside)
         {
-            unit.TicksToMeal -= IsOverworked(unit) && _buildingsById[unit.Inside].Works.HasWorked ? 2 : 1;
+            int ticks = IsOverworked(unit) && _buildingsById[unit.Inside].Works.HasWorked ? 2 : 1;
+            if (!IsFed(unit))
+            {
+                unit.TicksToMeal -= ticks;
+                continue;
+            }
+
+            unit.Pack!.Digest(ticks);
+            EatWhenHungry(unit, unit.Pack);
         }
 
         foreach (UnitState unit in _units)
         {
-            unit.TicksToMeal--;
+            unit.TicksToMeal -= IsFed(unit) ? 0 : 1;
         }
 
         foreach (SideId side in _sides)
@@ -136,7 +152,8 @@ public sealed partial class Match
 
                     workers += unit.Gathering != null ? 1 : 0;
                     away += unit.Meal != null ? 1 : 0;
-                    if (unit.TicksToMeal <= 0 && unit.Meal == null && (_tick + unit.Id.Value) % look == 0)
+                    bool isDue = IsFed(unit) ? !unit.Inside.IsNone && unit.Pack!.IsHungry : unit.TicksToMeal <= 0;
+                    if (isDue && unit.Meal == null && (_tick + unit.Id.Value) % look == 0)
                     {
                         due.Add(unit);
                     }
@@ -151,10 +168,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>
-    /// <paramref name="unit"/> wants a meal: it eats where it is, or sets off for one; true when it did that. This is the one place where somebody gets to a meal, so what a
-    /// Unit carries with it to eat (#173) comes first here.
-    /// </summary>
+    /// <summary><paramref name="unit"/> wants a meal: it eats where it is, or sets off for one; true when it did that.</summary>
     private bool LookForMeal(UnitState unit, bool mayLeave)
     {
         bool isInside = !unit.Inside.IsNone;
@@ -163,8 +177,7 @@ public sealed partial class Match
         bool isServed = table != null && Movement.UnitMover.FlatDistance(table.Position, unit.Position) <= Mode.Stores!.DepotReach;
         if (table != null && ((isServed && (isInside || !canLeave)) || (!isInside && IsAtBuilding(unit, _buildingsById[table.Building]))))
         {
-            _stores!.TryEat(table);
-            TakeMeal(unit);
+            EatFrom(unit, table);
             return false;
         }
 
@@ -179,6 +192,11 @@ public sealed partial class Match
         }
 
         EntityId at = table?.Building ?? (IsHungry(unit) ? NearestForage(unit) : EntityId.None);
+        if (!at.IsNone && _fleet?.CartOf(unit.Id) is CartState cart)
+        {
+            ReleasePuller(cart);
+        }
+
         if (at.IsNone || !TryPlanWalkToMeal(unit, at, out Vector3 point, out Vector3[]? path))
         {
             return false;
@@ -209,14 +227,14 @@ public sealed partial class Match
 
     private bool CanLeaveCrew(UnitState unit)
     {
-        if (unit.Gathering == null || unit.Retraining != null || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
+        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
         {
             return false;
         }
 
         foreach (UnitState other in _units)
         {
-            if (other.Meal?.Crew == building.Id)
+            if (other.Meal?.Crew == building.Id || other.Crewing == building.Id)
             {
                 return false;
             }
@@ -228,8 +246,12 @@ public sealed partial class Match
     /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
     private bool CanLeaveWork(UnitState unit) =>
         unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
-        && !IsPuller(unit.Id) && !HasStakeErrand(unit.Id) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
+        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
         && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
+
+    /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
+    private bool WaitsWithCart(UnitState unit) =>
+        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad;
 
     /// <summary>What it does counts as not begun at its place, so that it walks back there before it goes on.</summary>
     private static void PutWorkDown(UnitState unit)
@@ -250,7 +272,7 @@ public sealed partial class Match
     {
         bool isForage = _depositsById.TryGetValue(trip.At, out DepositState? deposit);
         BuildingStores? table = isForage ? null : _stores!.At(trip.At);
-        if (isForage ? !IsGatherable(deposit!) || HasFood(unit.Side) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
+        if (isForage ? !IsGatherable(deposit!) || HasFood(unit.Side, isOpen: true) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
         {
             EndMealTrip(unit, trip);
             return;
@@ -286,9 +308,9 @@ public sealed partial class Match
         {
             EatAt(unit, deposit!);
         }
-        else if (_stores!.TryEat(table!))
+        else
         {
-            TakeMeal(unit);
+            EatFrom(unit, table!);
         }
 
         EndMealTrip(unit, trip);
@@ -314,9 +336,27 @@ public sealed partial class Match
         ? TryFindInteractionPoint(unit, deposit.Position, Settings.DepositFootprint, InteractionReachOf(unit), out point, out path)
         : TryPlanWalkTo(unit, _buildingsById[at], out point, out path);
 
-    /// <summary><paramref name="unit"/> had its meal. One that ate late is due again a little sooner, so that it eats as often as anybody.</summary>
-    private void TakeMeal(UnitState unit) =>
-        unit.TicksToMeal = TicksIn(Mode.People!.MealSeconds) + SimMath.Clamp(unit.TicksToMeal, -TicksIn(Mode.People.HungryAfterSeconds), 0);
+    /// <summary>
+    /// <paramref name="unit"/> has a meal from <paramref name="table"/>. One that ate late is due again a little sooner, so that it eats as often as anybody.
+    /// A fighter eats what its Pack may hold, and fills that when it came for it.
+    /// </summary>
+    private void EatFrom(UnitState unit, BuildingStores table)
+    {
+        if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.Meal != null)
+        {
+            FillPack(unit, weapon, table.Building);
+        }
+        else if (_stores!.TryEat(table))
+        {
+            if (IsFed(unit))
+            {
+                unit.Pack!.Eat();
+                return;
+            }
+
+            unit.TicksToMeal = TicksIn(Mode.People!.MealSeconds) + SimMath.Clamp(unit.TicksToMeal, -TicksIn(Mode.People.HungryAfterSeconds), 0);
+        }
+    }
 
     /// <summary>It eats what it picks: a whole meal where there is one, else for as long as that lasts.</summary>
     private void EatAt(UnitState unit, DepositState deposit)

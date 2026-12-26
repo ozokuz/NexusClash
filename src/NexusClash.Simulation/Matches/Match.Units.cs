@@ -299,10 +299,11 @@ public sealed partial class Match
             return;
         }
 
+        TickPack(unit);
         TickEscort(unit);
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon)));
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);
@@ -495,7 +496,7 @@ public sealed partial class Match
             return false;
         }
 
-        return !(unit.IsDamaged && IsWithinHealRange(unit));
+        return !(unit.IsDamaged && !IsOutOfMeals(unit) && IsWithinHealRange(unit));
     }
 
     /// <summary>

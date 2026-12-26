@@ -57,6 +57,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>How many Units use up one of the <see cref="UpkeepGood"/> together.</summary>
     [Export] public int UnitsPerUpkeepGood { get; set; } = 1;
 
+    /// <summary>On when that is food, which its fighters carry in their Packs in a Match mode with supply; off when it is something else, and its fighters never eat.</summary>
+    [Export] public bool UpkeepIsFood { get; set; } = true;
+
     /// <summary>What everything destroyed near its Sides leaves for Workers to gather; null when nothing does.</summary>
     [Export] public WreckageDefinition? Wreckage { get; set; }
 
@@ -78,9 +81,6 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What power means for it, where a Match mode has it; null when its people only work faster with it.</summary>
     [Export] public FactionPowerDefinition? Power { get; set; }
 
-    /// <summary>What each of its Units wants, where a Match mode has people, the most urgent first; empty when they want nothing.</summary>
-    [Export] public NeedDefinition[] Needs { get; set; } = [];
-
     /// <summary>What differs for it at a Tier, where a Match mode has them.</summary>
     [Export] public FactionTierDefinition[] Tiers { get; set; } = [];
 
@@ -98,7 +98,7 @@ public sealed partial class FactionDefinition : Resource
         OpeningUnits = [.. Array.ConvertAll(OpeningUnits, opening => opening.ToRecord())],
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         UnitCap = UnitCap,
-        Upkeep = AuthoredGoods.ToOptionalId(UpkeepGood) is DefinitionId good ? new UpkeepRecord(good, UnitsPerUpkeepGood) { OtherGood = AuthoredGoods.ToOptionalId(OtherUpkeepGood) } : null,
+        Upkeep = AuthoredGoods.ToOptionalId(UpkeepGood) is DefinitionId good ? new UpkeepRecord(good, UnitsPerUpkeepGood) { OtherGood = AuthoredGoods.ToOptionalId(OtherUpkeepGood), IsFood = UpkeepIsFood } : null,
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
         UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),
@@ -106,7 +106,6 @@ public sealed partial class FactionDefinition : Resource
         Neighbours = Neighbours?.ToRecord(),
         Roads = Roads?.ToRecord(),
         Power = Power?.ToRecord(),
-        Needs = [.. Array.ConvertAll(Needs, need => need.ToRecord())],
         Tiers = [.. Array.ConvertAll(Tiers, tier => tier.ToRecord())],
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };

@@ -33,7 +33,7 @@ public sealed class WasteTests
         Match match = TestColonies.Begin(haulers: 2);
         EntityId hq = TestColonies.HqOf(match);
         EntityId smelter = Crewed(match, ShippedElarans.Smelter, new Vector3(-9f, 0f, 0f));
-        TestMatches.SetGoods(match, SideId.Cyan, []);
+        TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(new DefinitionId("rations"), 40)]);
         match.StageGoods(smelter, StoreRole.InTray, [new GoodAmount(ShippedGoods.Ore, 100), new GoodAmount(ShippedGoods.Wood, 100)]);
         match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(_slag, WasteShareOf(match, hq))]);
 
@@ -124,7 +124,7 @@ public sealed class WasteTests
     [Fact]
     public void ABotMarksAHeapBeforeItsHqTakesNoMoreWaste()
     {
-        Match match = TestColonies.Begin(haulers: 2);
+        Match match = TestColonies.Begin(haulers: 0);
         EntityId hq = TestColonies.HqOf(match);
         MatchRunner runner = new(match, [new MatchBot(SideId.Cyan)], record: false);
         runner.Run(10 * TickRate.TicksPerSecond);
@@ -133,7 +133,7 @@ public sealed class WasteTests
         match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(_slag, WasteShareOf(match, hq) - 10)]);
         runner.Run(90 * TickRate.TicksPerSecond);
 
-        // Whether anybody hauls it there is for the Bot's use of its Workers (#133).
+        // Nobody hauls here: the heap would be full by now, and the next one marked.
         Assert.Single(match.Buildings, building => building.Definition == _heap);
         Assert.True(match.Stores!.HasHeapFor(hq, match.Stores.IndexOf(_slag)));
     }

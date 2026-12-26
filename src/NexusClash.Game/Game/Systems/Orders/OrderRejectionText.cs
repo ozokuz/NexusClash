@@ -257,6 +257,9 @@ public static class OrderRejectionText
             OrderRejection.NoHomeUpgradePlanned => "Nothing to call off",
             OrderRejection.NotOnTheBill => "The Bill doesn't take that",
             OrderRejection.UsesNoPower => "That building uses no power",
+            OrderRejection.PackFull => "Pack already full",
+            OrderRejection.NoSupplyInReach => "Nothing for its Pack within reach",
+            OrderRejection.NoSupplyThere => "Nothing for its Pack there",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

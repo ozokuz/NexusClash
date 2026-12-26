@@ -65,14 +65,16 @@ public sealed class UnitState
 
     /// <summary>
     /// Makes a Hero a <paramref name="record"/> with <paramref name="hp"/>, or all of its HP without: another body for the same Hero,
-    /// which keeps its Hero part, its Orders and its conditions.
+    /// which keeps its Hero part, its Orders, its Pack and its conditions.
     /// </summary>
     internal void ChangeBody(UnitRecord record, int? hp = null)
     {
         HeroState? hero = Hero;
         WeaponState? weapon = Weapon;
+        PackState? pack = Pack;
         TakeDefinition(record);
         Hero = hero;
+        Pack = pack ?? Pack;
         if (weapon != null && record.Weapon is WeaponRecord values)
         {
             weapon.Take(values, record.InteractionReach);
@@ -109,6 +111,12 @@ public sealed class UnitState
         Escort = _hasAura && record.Weapon == null ? new EscortState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
         Hero = record.Hero != null ? new HeroState() : null;
+        Pack = record.Pack is PackRecord pack && _side != SideId.Neutral ? Pack ?? new PackState(pack) : null;
+        if (Pack != null && Weapon != null)
+        {
+            // Hundreds of fighters that each wait to be told to eat would be no fun.
+            Weapon.AutoRearm = true;
+        }
     }
 
     public EntityId Id => _id;
@@ -161,6 +169,9 @@ public sealed class UnitState
 
     /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
     public WeaponState? Weapon { get; private set; }
+
+    /// <summary>What it has to eat; null for one that doesn't fight, and in a Match mode without supply. The match walks it only in a mode with supply.</summary>
+    public PackState? Pack { get; private set; }
 
     /// <summary>Its Attack-move behind the Units it strengthens; null unless it does that without a weapon.</summary>
     public EscortState? Escort { get; private set; }
@@ -398,6 +409,14 @@ public sealed class UnitState
             Neutral = walker.IsReading ? new NeutralState() : Neutral;
             Neutral!.Walk(walker);
         }
+    }
+
+    internal void WalkPack(IStateWalker walker)
+    {
+        bool has = Pack != null;
+        walker.Walk(ref has);
+        Pack = !has ? null : walker.IsReading ? new PackState() : Pack;
+        Pack?.Walk(walker);
     }
 
     private void WalkStealing(IStateWalker walker)

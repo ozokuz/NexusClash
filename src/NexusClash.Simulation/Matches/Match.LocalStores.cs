@@ -96,6 +96,7 @@ public sealed partial class Match
             at.Depot = stores.NewStore(StoreRole.Depot);
             at.Depot.Room = depotRoom;
             stores.LimitWaste(at.Depot, (int)(depotRoom * rules.WasteShare));
+            at.IsFront = record.IsFrontDepot && Mode.Supply != null;
             at.Haulers = record.IsHq ? rules.HqHaulers : rules.DepotHaulers;
         }
 
@@ -157,7 +158,7 @@ public sealed partial class Match
         FactoryRecipeRecord? recipe = ActiveRecipeOf(building);
         if (at.InTray is GoodsStore inTray)
         {
-            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches * TimesOf(building)), .. ToolsKeptAt(building)];
+            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches * TimesOf(building)), .. ToolsKeptAt(building), .. MendingNeedsOf(building)];
             if (record.WeaponGood is DefinitionId shot)
             {
                 limits.Add(new GoodAmount(shot, Mode.Stores.TurretBatch * batches));
@@ -272,9 +273,13 @@ public sealed partial class Match
         }
 
         unit.Stolen = null;
+        if (unit.Pack is PackState pack)
+        {
+            (pack.Meals, pack.OtherMeals) = (0, 0);
+        }
     }
 
-    private static GoodAmounts CargoOf(UnitState unit)
+    private GoodAmounts CargoOf(UnitState unit)
     {
         List<GoodAmount> cargo = [];
         if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId good } hands)
@@ -292,6 +297,8 @@ public sealed partial class Match
         {
             cargo.Add(new GoodAmount(stolen.Good, stolen.Amount));
         }
+
+        cargo.AddRange(MealsOf(unit).Where(meals => meals.Amount > 0));
 
         return [.. cargo];
     }

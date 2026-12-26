@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Definitions;
 public sealed partial class MatchDefinitions
 {
     /// <summary>False for a store of nothing but food where <paramref name="faction"/> doesn't eat.</summary>
-    private bool HasUseFor(FactionRecord faction, DefinitionId building) => GetBuilding(building).FoodRoom == 0 || faction.NeedFor(NeedKind.Food) != null;
+    private bool HasUseFor(FactionRecord faction, DefinitionId building) => GetBuilding(building).FoodRoom == 0 || faction.Food != null;
 
     /// <summary>True for a home that can be made something else in <paramref name="mode"/>: one that is neither an HQ nor a Hero's.</summary>
     public bool CanUpgradeHome(DefinitionId building, MatchModeRecord mode)
@@ -22,17 +22,20 @@ public sealed partial class MatchDefinitions
     /// <summary>Adds what a Side of <paramref name="faction"/> starts with for its meals. What else it could eat doesn't come into the match for that alone.</summary>
     private static void AddOpeningFood(HashSet<DefinitionId> goods, PeopleRecord? people, FactionRecord faction)
     {
-        if (people != null && faction.NeedFor(NeedKind.Food) != null)
+        if (people != null && faction.Food != null)
         {
             AddGoods(goods, people.OpeningFood);
         }
     }
 
-    /// <summary><paramref name="faction"/> wanting only what a match holds, and nothing where the mode has no people.</summary>
-    private static FactionRecord TrimNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods) => faction with
+    /// <summary><paramref name="faction"/> with what its Units want where the mode has <paramref name="people"/>, as far as the match has <paramref name="goods"/> for it.</summary>
+    private static FactionRecord WithNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods) => faction with
     {
-        Needs = people == null ? [] : [.. faction.Needs.Select(need => need with { Choices = [.. need.Choices.Where(choice => goods.Contains(choice.Good))] })],
+        Needs = people == null || faction.Food is not UpkeepRecord food ? [] : [new NeedRecord(NeedKind.Food, [.. MealsAtHome(people, food).Where(choice => goods.Contains(choice.Good))])],
     };
+
+    private static IEnumerable<GoodAmount> MealsAtHome(PeopleRecord people, UpkeepRecord food) =>
+        [.. people.FreshFood, new GoodAmount(food.Good, 1), .. food.OtherGood is DefinitionId other ? new[] { new GoodAmount(other, 1) } : [], .. people.RawFood];
 
     private void ValidatePeople(MatchModeRecord mode)
     {
@@ -48,7 +51,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} need stores to eat from, workshops to upgrade homes, and a meal, hunger and a table with numbers that make sense.");
         }
 
-        RequireGoods(people.OpeningFood, owner);
+        RequireGoods([.. people.OpeningFood, .. people.FreshFood, .. people.RawFood], owner);
         foreach (HomeUpgradeRecord upgrade in people.HomeUpgrades)
         {
             RequireGoods(upgrade.Cost, owner);
@@ -56,19 +59,6 @@ public sealed partial class MatchDefinitions
                 || upgrade.Cost.IsEmpty || people.HomeUpgradeOf(upgrade.Kind) != upgrade)
             {
                 throw new ArgumentException($"{owner} have a home upgrade that is none, costs nothing, takes no time or is there twice.");
-            }
-        }
-    }
-
-    private void ValidateNeeds(FactionRecord faction)
-    {
-        string owner = $"Faction \"{faction.Id}\"";
-        foreach (NeedRecord need in faction.Needs)
-        {
-            RequireGoods([.. need.Choices], owner);
-            if (need.Kind == NeedKind.None || !Enum.IsDefined(need.Kind) || need.Choices.Any(choice => choice.Amount <= 0) || faction.NeedFor(need.Kind) != need)
-            {
-                throw new ArgumentException($"{owner} wants nothing, or the same thing twice.");
             }
         }
     }

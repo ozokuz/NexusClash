@@ -5,7 +5,7 @@ namespace NexusClash.Simulation.Goods;
 
 /// <summary>
 /// The meals that lie at an HQ, a Depot or a Granary (<see cref="BuildingStores.Table"/>). Food in trays, on Carts and in hands feeds nobody until it gets there.
-/// An HQ that is closed for its next Tier still feeds its people.
+/// Whether people may eat there now is up to the match: an HQ that is closed for its next Tier feeds nobody.
 /// </summary>
 public sealed partial class LocalStores
 {

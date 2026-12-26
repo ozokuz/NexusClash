@@ -103,6 +103,15 @@ internal static class TestColonies
     public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>
         match.Stores!.At(building)?[role] is GoodsStore store ? match.Stores.HeldIn(store) : [];
 
+    /// <summary>Uses up everything in the Depot or the Out-tray of <paramref name="building"/>, or all of <paramref name="only"/>.</summary>
+    public static void Empty(Match match, EntityId building, DefinitionId? only = null)
+    {
+        foreach (GoodAmount held in new[] { StoreRole.Depot, StoreRole.OutTray }.SelectMany(role => In(match, building, role)).Where(held => only == null || held.Good == only))
+        {
+            match.Stores!.Note(GoodsFlow.Used, [held with { Amount = match.Stores.TakeSupply(building, held.Good, held.Amount) }]);
+        }
+    }
+
     public static OrderOutcome Carry(Match match, EntityId[] workers, EntityId to, EntityId from = default, DefinitionId? good = null) =>
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Carry(SideId.Cyan, workers, to, from, good));
 

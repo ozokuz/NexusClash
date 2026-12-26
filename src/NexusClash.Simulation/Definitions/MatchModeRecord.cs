@@ -42,6 +42,12 @@ public sealed record MatchModeRecord
     /// <summary>How living Units eat and what their homes can become; null in a mode where nobody wants anything.</summary>
     public PeopleRecord? People { get; init; }
 
+    /// <summary>What fighters live on and buildings mend with; null in a mode where a Magazine is all a fighter needs and buildings mend for nothing.</summary>
+    public SupplyRecord? Supply { get; init; }
+
+    /// <summary>How much slower its fights are than the shipped numbers say; null when they are as shipped, and once that is worked into the definitions.</summary>
+    public PaceRecord? Pace { get; init; }
+
     /// <summary>What making a building Bigger takes, whether the mode has a Market or trays; null when nobody can.</summary>
     public BiggerRecord? Bigger => Economy?.Bigger ?? Workshops?.Bigger;
 

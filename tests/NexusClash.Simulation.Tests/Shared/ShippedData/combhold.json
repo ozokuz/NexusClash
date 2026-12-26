@@ -34,19 +34,7 @@
         { "One": "sting_post", "Other": "honey_press" }
       ]
     },
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
-    "Needs": [
-      {
-        "Kind": "Food",
-        "Choices": [
-          { "Good": "bread", "Amount": 1 },
-          { "Good": "rations", "Amount": 1 },
-          { "Good": "paste", "Amount": 1 },
-          { "Good": "berries", "Amount": 2 },
-          { "Good": "meat", "Amount": 2 }
-        ]
-      }
-    ],
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
     "Tiers": [{ "Tier": "outpost" }, { "Tier": "settlement" }, { "Tier": "town" }, { "Tier": "capital" }],
     "BotPlan": {
       "Opening": ["bee_wood_station", "bee_ore_station", "honey_press", "royal_yard", "wax_smelter"],

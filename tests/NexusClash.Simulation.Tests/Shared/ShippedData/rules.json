@@ -829,6 +829,18 @@
       "HeapRoom": 40
     },
     {
+      "Id": "front_depot",
+      "Buildable": true,
+      "Cost": { "planks": 10 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 200,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "DepotRoom": 80,
+      "IsFrontDepot": true
+    },
+    {
       "Id": "granary",
       "Buildable": true,
       "Cost": { "planks": 20, "stone": 10 },
@@ -2496,16 +2508,36 @@
         "AtTableShare": 0.25,
         "ForageReach": 40,
         "LowFoodSeconds": 180,
+        "FreshFood": { "bread": 1 },
+        "RawFood": { "berries": 2, "meat": 2 },
         "OpeningFood": { "rations": 40 },
         "HomeUpgrades": [
           { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4 },
           { "Kind": "Stove", "Cost": { "stone": 10, "metal": 5 }, "Seconds": 30, "ShelterPlaces": 4 }
         ]
       },
+      "Supply": {
+        "Meals": 2,
+        "MealSeconds": 300,
+        "HungryAttackSpeed": 0.5,
+        "StickDamage": 0.25,
+        "StickRange": 1.25,
+        "FillReach": 3,
+        "NearReach": 12,
+        "LookSeconds": 2,
+        "WaitSeconds": 10,
+        "MendGoods": ["planks", "bricks", "metal"],
+        "HpPerGood": 40,
+        "MendTray": 2,
+        "FrontShots": 0.5,
+        "FrontFood": 0.25
+      },
+      "Pace": { "Speed": 0.8, "Hp": 1.25, "Damage": 0.8, "Healing": 0.8 },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,
       "Buildings": [
         "depot",
+        "front_depot",
         "stone_station",
         "clay_station",
         "coal_station",

@@ -33,6 +33,12 @@ public sealed partial class PeopleDefinition : Resource
     /// <summary>For how long the meals in store have to last before the Side is told to do something, in seconds.</summary>
     [Export] public int LowFoodSeconds { get; set; }
 
+    /// <summary>What makes a meal at home beside what a Faction's fighters carry, by Good id. It is eaten first.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> FreshFood { get; set; } = new();
+
+    /// <summary>What does for a meal at home when nothing else is there, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> RawFood { get; set; } = new();
+
     /// <summary>What a Side starts with if its Units eat, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningFood { get; set; } = new();
 
@@ -49,6 +55,8 @@ public sealed partial class PeopleDefinition : Resource
         AtTableShare = AtTableShare,
         ForageReach = ForageReach,
         LowFoodSeconds = LowFoodSeconds,
+        FreshFood = AuthoredGoods.ToAmounts(FreshFood),
+        RawFood = AuthoredGoods.ToAmounts(RawFood),
         OpeningFood = AuthoredGoods.ToAmounts(OpeningFood),
         HomeUpgrades = [.. Array.ConvertAll(HomeUpgrades, upgrade => upgrade.ToRecord())],
     };

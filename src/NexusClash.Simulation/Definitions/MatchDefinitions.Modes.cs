@@ -67,6 +67,7 @@ public sealed partial class MatchDefinitions
             ValidateTiers(mode);
             ValidateWorkshops(mode);
             ValidatePeople(mode);
+            ValidateSupply(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);

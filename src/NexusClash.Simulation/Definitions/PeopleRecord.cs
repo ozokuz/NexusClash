@@ -5,7 +5,7 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// What living Units want in a Match mode where they want anything: how often they eat, what hunger does, and what a home can become.
-/// Who eats, and what, is up to each Faction (<see cref="FactionRecord.Needs"/>).
+/// Who eats, and what, is up to each Faction (<see cref="FactionRecord.Food"/>).
 /// </summary>
 public sealed record PeopleRecord
 {
@@ -32,6 +32,12 @@ public sealed record PeopleRecord
 
     /// <summary>For how long the meals in store have to last before the Side is told to do something, in seconds.</summary>
     public int LowFoodSeconds { get; init; }
+
+    /// <summary>What makes a meal at home beside what a Faction's fighters carry. It is eaten first, so that the rest is left for the Packs.</summary>
+    public GoodAmounts FreshFood { get; init; } = [];
+
+    /// <summary>What does for a meal at home when nothing else is there, as it was gathered.</summary>
+    public GoodAmounts RawFood { get; init; } = [];
 
     /// <summary>What a Side starts with if its Units eat.</summary>
     public GoodAmounts OpeningFood { get; init; } = [];

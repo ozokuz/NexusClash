@@ -19,19 +19,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "embers": 16 },
     "UnitCap": 36,
     "Hoard": { "WeightPerLevel": 40, "MaxLevel": 6, "DamagePerLevel": 0.05, "ProtectionPerLevel": 0.04 },
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
-    "Needs": [
-      {
-        "Kind": "Food",
-        "Choices": [
-          { "Good": "bread", "Amount": 1 },
-          { "Good": "rations", "Amount": 1 },
-          { "Good": "paste", "Amount": 1 },
-          { "Good": "berries", "Amount": 2 },
-          { "Good": "meat", "Amount": 2 }
-        ]
-      }
-    ],
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
     "Tiers": [{ "Tier": "outpost" }, { "Tier": "settlement" }, { "Tier": "town" }, { "Tier": "capital" }],
     "BotPlan": {
       "Opening": ["kobold_wood_station", "kobold_ore_station", "melting_pit", "kobold_crystal_station", "drill_cave", "ember_shrine"],
