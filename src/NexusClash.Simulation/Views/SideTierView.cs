@@ -29,6 +29,7 @@ public sealed record SideTierView(int Tier)
 /// <param name="Needs">The needs of the next Tier in their order, and how far the Side is with each.</param>
 public sealed record TierUpgradeView(EntityId Hq, bool IsRunning, ValueList<int> Choices, ValueList<TierNeedView> Needs);
 
+/// <summary>One thing the next Tier needs besides its Bill, and how far the Side is with it.</summary>
 /// <param name="Kind">What is needed.</param>
 /// <param name="Amount">How much of it, as the kind counts.</param>
 /// <param name="Provided">How much the Side has; null while no rule of the match looks at it, and then it counts as met.</param>
