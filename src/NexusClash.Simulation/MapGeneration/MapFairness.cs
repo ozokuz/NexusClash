@@ -118,6 +118,7 @@ public static class MapFairness
             }
         }
 
+        solids.AddRange(draft.Reserved.Where(place => place.WayRound > 0f).Select(place => Footprint(place.Position, place.Size)));
         return solids;
     }
 

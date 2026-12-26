@@ -14,12 +14,13 @@ Use = "quiet_glade_near"
 Sharing = 1
 Sets = 2
 LeastSets = 1
-Cells = 16
+Cells = 14
 ClearCells = 2
 UnfairPerMille = 200
 LeastWayPerMille = 200
 MostWayPerMille = 600
 LeastSpacing = 20
+IsClosed = true
 
 [sub_resource type="Resource" id="set_0"]
 script = ExtResource("set")
@@ -35,12 +36,13 @@ Use = "quiet_glade_between"
 Sharing = 0
 Sets = 2
 LeastSets = 0
-Cells = 16
+Cells = 14
 ClearCells = 2
 UnfairPerMille = 200
 LeastWayPerMille = 300
 MostWayPerMille = 900
 LeastSpacing = 20
+IsClosed = true
 
 [sub_resource type="Resource" id="set_1"]
 script = ExtResource("set")

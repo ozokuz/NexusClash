@@ -53,9 +53,9 @@ public sealed partial class Match
         return glade.Id;
     }
 
-    private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content)
+    private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
     {
-        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count);
+        GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };
         _glades.Add(glade);
         _screens.Add(screen);
         PushCover(_glades.Count - 1);
@@ -108,7 +108,7 @@ public sealed partial class Match
                 foreach (ReservedPlace place in sets[i])
                 {
                     int cells = (int)SimMath.Round(place.Size.X / BuildGrid.CellSize);
-                    PlantGlade(new CoverScreen(place.Position, cells, kind.Ring), cover, kind.Danger, place.For, hands.Count > 0 ? hands[place.For[0]][i] : hand[i]);
+                    PlantGlade(new CoverScreen(place.Position, cells, kind.Ring), cover, kind.Danger, place.For, hands.Count > 0 ? hands[place.For[0]][i] : hand[i], place.Set);
                 }
             }
         }

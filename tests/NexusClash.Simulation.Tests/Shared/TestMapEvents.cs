@@ -53,13 +53,13 @@ internal static class TestMapEvents
         Catalogue = [.. Enumerable.Range(1, count).Select(i => Barge with { Id = new DefinitionId($"test_barge_{i}"), Unanswered = [] })],
     };
 
-    public static Match OnFlatGround(MapEventsRecord? events = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, System.Func<EconomyRecord, EconomyRecord>? edit = null)
+    public static Match OnFlatGround(MapEventsRecord? events = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, System.Func<EconomyRecord, EconomyRecord>? edit = null, GladesRecord? glades = null)
     {
         MatchDefinitions from = TestDeals.Definitions(economy => economy with { Contracts = null, SettlementSeconds = 1000, ShelfDriftPerMille = 0 });
         from = from.With(modes:
         [
             .. from.Modes.Select(mode => mode.Economy is not EconomyRecord economy ? mode
-                : mode with { Events = events ?? Events, Economy = (edit ?? (same => same))(economy), Victory = TestEconomy.VictoryOf((edit ?? (same => same))(economy)) }),
+                : mode with { Glades = glades, Events = events ?? (glades == null ? Events : null), Economy = (edit ?? (same => same))(economy), Victory = TestEconomy.VictoryOf((edit ?? (same => same))(economy)) }),
         ]);
         MatchModeRecord played = from.Modes.Single(mode => mode.Economy != null);
         Match match = new(
@@ -68,7 +68,11 @@ internal static class TestMapEvents
             TestMaps.FlatPathfinder(64, 64));
         match.AddDeposit(ShippedGoods.Wood, new Vector3(18f, 0f, 18f), 1000);
         match.AddDeposit(ShippedGoods.Ore, new Vector3(-18f, 0f, 18f), 1000);
-        match.AddEventGround(Vector3.Zero, 4);
+        if (events != null || glades == null)
+        {
+            match.AddEventGround(glades == null ? Vector3.Zero : new Vector3(0f, 0f, 24f), 4);
+        }
+
         foreach (SideId side in MatchFormats.Sides(format))
         {
             TestMatches.SetGoods(match, side, ShippedGoods.Of(wood: 40, ore: 40));

@@ -22,6 +22,9 @@ internal static class PlaceReservation
     /// <summary>By how much a place for some has to be further from anyone else, in thousandths of the way it is for them.</summary>
     private const int NearerPerMille = 1200;
 
+    /// <summary>How much of the ground closed places and the ways round them take at most, in thousandths.</summary>
+    private const int MostClosedPerMille = 220;
+
     /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre.</summary>
     private const int WayStep = 20;
 
@@ -33,15 +36,24 @@ internal static class PlaceReservation
         failure = MapFailure.None;
         foreach (PlaceSetRules rules in draft.Rules.Reserved)
         {
-            Ways ways = new(draft, draft.HqFields);
-            for (int found = 0; found < rules.Sets; found++)
+            int sets = SetsFor(draft, rules);
+            if (sets == 0)
             {
-                if (FindSet(draft, ways, rules, found == 0) is not List<ReservedPlace> set)
+                continue;
+            }
+
+            Ways ways = new(draft, draft.HqFields);
+            List<Vector3> open = OpenSpots(draft, rules);
+            for (int found = 0; found < sets; found++)
+            {
+                if (FindSet(draft, ways, rules, open, found == 0) is not List<ReservedPlace> set || (rules.IsClosed && CoversTooMuch(draft, set)))
                 {
                     break;
                 }
 
                 draft.Reserve(set);
+                float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+                open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
             }
         }
 
@@ -73,13 +85,13 @@ internal static class PlaceReservation
                 }
             }
 
-            if (kept < rules.LeastSets && SlotsFor(draft, ways, rules.Sharing).Count > 0)
+            if (kept < SimMath.Min(rules.LeastSets, SetsFor(draft, rules)) && SlotsFor(draft, ways, rules.Sharing).Count > 0)
             {
-                draft.Shortage = PlaceShortage.Some;
+                draft.Shortage = (PlaceShortage)SimMath.Max((int)draft.Shortage, (int)(rules.IsClosed ? PlaceShortage.Closed : PlaceShortage.Some));
             }
         }
 
-        if (draft.Rules.Reserved.Any(rules => rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use)))
+        if (draft.Rules.Reserved.Any(rules => !rules.IsClosed && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use)))
         {
             draft.Shortage = PlaceShortage.All;
         }
@@ -87,8 +99,24 @@ internal static class PlaceReservation
         return true;
     }
 
+    /// <summary>True when the closed places with <paramref name="set"/> and the ways round them would leave too little for all the rest.</summary>
+    private static bool CoversTooMuch(MapDraft draft, List<ReservedPlace> set)
+    {
+        int ground = 0;
+        for (int i = 0; i < draft.Terrain.CellCount; i++)
+        {
+            ground += draft.Terrain.IsWalkable(i) ? 1 : 0;
+        }
+
+        float covered = draft.Reserved.Concat(set).Where(place => place.WayRound > 0f).Sum(place => (place.Size.X + (2f * place.WayRound)) * (place.Size.Y + (2f * place.WayRound)));
+        return covered * PerMille > (float)ground * MostClosedPerMille * draft.ClosedPerMille / PerMille;
+    }
+
+    /// <summary>How many sets of <paramref name="rules"/> this try looks for.</summary>
+    private static int SetsFor(MapDraft draft, PlaceSetRules rules) => rules.IsClosed ? ((rules.Sets * draft.ClosedPerMille) + 999) / 1000 : rules.Sets;
+
     /// <summary>The next set of <paramref name="rules"/>; null when no more fits. The first is the fairest there is, each later one of those shared by everyone is as far from the others as it can be.</summary>
-    private static List<ReservedPlace>? FindSet(MapDraft draft, Ways ways, PlaceSetRules rules, bool isFirst)
+    private static List<ReservedPlace>? FindSet(MapDraft draft, Ways ways, PlaceSetRules rules, List<Vector3> open, bool isFirst)
     {
         List<SideId[]> slots = SlotsFor(draft, ways, rules.Sharing);
         if (slots.Count == 0)
@@ -96,7 +124,6 @@ internal static class PlaceReservation
             return null;
         }
 
-        List<Vector3> open = OpenSpots(draft, rules);
         int least = ways.BetweenRivals * rules.LeastWayPerMille / PerMille;
         int most = ways.BetweenRivals * rules.MostWayPerMille / PerMille;
         List<Candidate>[] candidates = [.. slots.Select(slot => ways.Judge(open, slot, rules, least, most))];
@@ -137,7 +164,7 @@ internal static class PlaceReservation
 
         int number = draft.NextReservedSet;
         return best == null ? null
-            : [.. best.Select((spot, i) => new ReservedPlace(rules.Use, number, rules.Sharing, [.. slots[i]], draft.Terrain.OnGround(spot), new Vector2(rules.Cells * MapTerrain.CellSize)))];
+            : [.. best.Select((spot, i) => new ReservedPlace(rules.Use, number, rules.Sharing, [.. slots[i]], draft.Terrain.OnGround(spot), new Vector2(rules.Cells * MapTerrain.CellSize), rules.IsClosed ? rules.ClearCells * MapTerrain.CellSize : 0f))];
     }
 
     /// <summary>One candidate of each list whose way is about <paramref name="way"/> and which everybody else is about as far from, in the lists' order; null when two would be too near each other.</summary>
@@ -199,7 +226,7 @@ internal static class PlaceReservation
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
                 if (OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, blocked)
-                    && !draft.Reserved.Any(place => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing))
+                    && !draft.Reserved.Any(place => IsNear(place, spot, rules)))
                 {
                     spots.Add(spot);
                 }
@@ -209,11 +236,16 @@ internal static class PlaceReservation
         return spots;
     }
 
+    private static bool IsNear(ReservedPlace place, Vector3 spot, PlaceSetRules rules) => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing;
+
     private static float FlatDistanceSquared(Vector3 a, Vector3 b) => SimMath.LengthSquared(new Vector2(a.X - b.X, a.Z - b.Z));
 
     /// <summary>The ways by ground from every HQ, in tenths of a metre.</summary>
     private sealed class Ways
     {
+        private static readonly System.Collections.Immutable.ImmutableArray<Vector3> _here = [Vector3.Zero];
+        private static readonly System.Collections.Immutable.ImmutableArray<Vector3> _sideways = [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ];
+
         private readonly MapDraft _draft;
         private readonly IReadOnlyList<GroundDistanceField> _fields;
 
@@ -239,7 +271,7 @@ internal static class PlaceReservation
             List<Candidate> judged = [];
             foreach (Vector3 spot in spots)
             {
-                if (Judge(spot, slot) is Candidate each && each.Way >= least && each.Way <= most && each.Unfair <= rules.UnfairPerMille
+                if (Judge(spot, slot, rules.IsClosed ? rules.Cells * MapTerrain.CellSize : 0f) is Candidate each && each.Way >= least && each.Way <= most && each.Unfair <= rules.UnfairPerMille
                     && (long)each.Way * NearerPerMille <= (long)each.Others * PerMille)
                 {
                     judged.Add(each);
@@ -255,7 +287,7 @@ internal static class PlaceReservation
             List<Candidate> judged = [];
             foreach (ReservedPlace place in set)
             {
-                if (Judge(place.Position, [.. place.For]) is not Candidate each || each.Others <= each.Way)
+                if (Judge(place.Position, [.. place.For], place.WayRound > 0f ? place.Size.X : 0f) is not Candidate each || each.Others <= each.Way)
                 {
                     return PerMille;
                 }
@@ -294,14 +326,24 @@ internal static class PlaceReservation
             return counts.Distinct().Count() == 1 ? pairs : [];
         }
 
-        private Candidate? Judge(Vector3 spot, SideId[] slot)
+        /// <summary>How far everybody has to <paramref name="spot"/>, or to the nearest side of what is closed and <paramref name="solid"/> metres wide there; null when somebody has no way.</summary>
+        private Candidate? Judge(Vector3 spot, SideId[] slot, float solid)
         {
-            if (!_draft.Terrain.TryWorldToCell(spot, out int x, out int z))
+            List<int> cells = [];
+            float reach = solid > 0f ? (solid + MapTerrain.CellSize) * 0.5f : 0f;
+            foreach (Vector3 away in solid > 0f ? _sideways : _here)
+            {
+                if (_draft.Terrain.TryWorldToCell(spot + (away * reach), out int x, out int z))
+                {
+                    cells.Add(_draft.Terrain.Index(x, z));
+                }
+            }
+
+            if (cells.Count == 0)
             {
                 return null;
             }
 
-            int cell = _draft.Terrain.Index(x, z);
             int shortest = int.MaxValue;
             int longest = 0;
             int others = int.MaxValue;
@@ -309,7 +351,7 @@ internal static class PlaceReservation
             {
                 // Of partners the nearer one counts, but in a place for one Side only its own way does.
                 SideId[] concerned = [.. team.Where(slot.Contains)];
-                int way = (concerned.Length > 0 ? concerned : [.. team]).Min(side => _fields[(int)side].CostAt(cell));
+                int way = (concerned.Length > 0 ? concerned : [.. team]).Min(side => cells.Min(cell => _fields[(int)side].CostAt(cell)));
                 if (way == GroundDistanceField.Unreachable)
                 {
                     return null;

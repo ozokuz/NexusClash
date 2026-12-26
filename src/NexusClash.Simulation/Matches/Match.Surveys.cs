@@ -30,7 +30,8 @@ public sealed partial class Match
     internal IEnumerable<SurveyParty> PartiesTo(GladeState glade) => _surveys.Where(party => party.Glade == glade.Id);
 
     /// <summary>
-    /// Works out when each Glade is called: one after the other, in an order from the Event seed, each at its usual time or the first after it at which nothing else is loud. It follows from the settings, so it is no state.
+    /// Works out when each Glade is called: one after the other, in an order from the Event seed, each at its usual time or the first after it at which nothing else is loud. Those of a matched set come in a row, all or none, as
+    /// each may be nearer to one Side. It follows from the settings, so it is no state.
     /// </summary>
     private void PlanGladeCalls()
     {
@@ -47,21 +48,39 @@ public sealed partial class Match
         List<(long From, long To)> loud = [.. LoudTimes(0, SimMath.Min(last, next + (_glades.Count * 2L * TicksOf(rules.EverySeconds))))];
         bool IsQuiet(long tick) => !loud.Exists(each => tick > each.From - quiet && tick < each.To + quiet);
         var random = MatchRandom.ForGlades(~Settings.EventSeed);
-        foreach (int index in Shuffled(_glades.Count, random))
+        int[][] sets = [.. _glades.Select((glade, index) => (Set: glade.Set ?? -1 - index, index)).GroupBy(each => each.Set).Select(set => set.Select(each => each.index).ToArray())];
+        foreach (int set in Shuffled(sets.Length, random))
         {
-            long callAt = next;
-            while (callAt <= last && callAt < next + TicksOf(LongestEventDelaySeconds) && !(IsQuiet(callAt) && IsQuiet(callAt - notice)))
+            next = PlanCallsOf([.. Shuffled(sets[set].Length, random).Select(i => _glades[sets[set][i]])], next);
+        }
+
+        long PlanCallsOf(GladeState[] glades, long first)
+        {
+            long at = first;
+            foreach (GladeState glade in glades)
+            {
+                if (CallTimeFrom(at) is not long callAt)
+                {
+                    glades.ToList().ForEach(each => (each.CallAt, each.NoticeAt) = (null, null));
+                    return first;
+                }
+
+                (glade.CallAt, glade.NoticeAt) = (callAt, callAt - notice);
+                at = callAt + TicksOf(rules.EverySeconds);
+            }
+
+            return at;
+        }
+
+        long? CallTimeFrom(long from)
+        {
+            long callAt = from;
+            while (callAt <= last && callAt < from + TicksOf(LongestEventDelaySeconds) && !(IsQuiet(callAt) && IsQuiet(callAt - notice)))
             {
                 callAt += TicksOf(1);
             }
 
-            if (callAt > last)
-            {
-                return;
-            }
-
-            (_glades[index].CallAt, _glades[index].NoticeAt) = (callAt, callAt - notice);
-            next = callAt + TicksOf(rules.EverySeconds);
+            return callAt <= last ? callAt : null;
         }
     }
 

@@ -48,6 +48,9 @@ internal sealed class GladeState
 
     public GladeDanger Danger { get; }
 
+    /// <summary>Which matched set of the Map it belongs to; null for one that was put down by itself.</summary>
+    public int? Set { get; init; }
+
     /// <summary>The Sides it is fair for.</summary>
     public ValueList<SideId> For { get; }
 

@@ -2449,19 +2449,37 @@
         "Sets": [
           {
             "Places": {
-              "Use": "quiet_glade",
-              "Sets": 5,
-              "LeastSets": 2,
-              "Cells": 12,
-              "ClearCells": 1,
+              "Use": "quiet_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 1,
+              "LeastSets": 1,
+              "Cells": 10,
+              "ClearCells": 2,
+              "UnfairPerMille": 200,
+              "LeastWayPerMille": 250,
+              "MostWayPerMille": 700,
+              "LeastSpacing": 14,
+              "IsClosed": true
+            },
+            "Ring": 2,
+            "Few": 1,
+            "Many": 2
+          },
+          {
+            "Places": {
+              "Use": "quiet_glade_between",
+              "Sets": 3,
+              "Cells": 10,
+              "ClearCells": 2,
               "UnfairPerMille": 200,
               "LeastWayPerMille": 250,
               "MostWayPerMille": 1000,
-              "LeastSpacing": 16
+              "LeastSpacing": 14,
+              "IsClosed": true
             },
-            "Ring": 3,
-            "Few": 3,
-            "Many": 7
+            "Ring": 2,
+            "Few": 1,
+            "Many": 5
           }
         ],
         "Covers": [
@@ -3105,12 +3123,13 @@
               "Sharing": "OnePerSide",
               "Sets": 2,
               "LeastSets": 1,
-              "Cells": 16,
+              "Cells": 14,
               "ClearCells": 2,
               "UnfairPerMille": 200,
               "LeastWayPerMille": 200,
               "MostWayPerMille": 600,
-              "LeastSpacing": 20
+              "LeastSpacing": 20,
+              "IsClosed": true
             },
             "Ring": 3,
             "Few": 1,
@@ -3120,12 +3139,13 @@
             "Places": {
               "Use": "quiet_glade_between",
               "Sets": 2,
-              "Cells": 16,
+              "Cells": 14,
               "ClearCells": 2,
               "UnfairPerMille": 200,
               "LeastWayPerMille": 300,
               "MostWayPerMille": 900,
-              "LeastSpacing": 20
+              "LeastSpacing": 20,
+              "IsClosed": true
             },
             "Ring": 3,
             "Few": 1,
