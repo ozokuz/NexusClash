@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Research;
@@ -29,7 +30,14 @@ public sealed partial class Match
     {
         TechnologySet shown = tree.OpenersOf(unit.Definition);
         shown = CarriesAlong(unit) ? shown.Or(tree.With<CarryAlong>()) : shown;
-        return _fleet?.CartOf(unit.Id) is { Line: var line } && _fleet.LineOf(line) is { IsConvoy: true } ? shown.Or(tree.OpenersOf(BuildRights.Convoy)) : shown;
+        if (_fleet?.CartOf(unit.Id) is not CartState cart)
+        {
+            return shown;
+        }
+
+        // Anybody may drive on a Track, so it says something only of a Side that can draw one.
+        shown = IsOnTrack(cart) ? shown.Or(tree.OpenersOf(BuildRights.Track).And(ResearchOf(unit.Side)!.Known)) : shown;
+        return _fleet.LineOf(cart.Line) is { IsConvoy: true } ? shown.Or(tree.OpenersOf(BuildRights.Convoy)) : shown;
     }
 
     /// <summary>What <paramref name="viewer"/> can still learn by looking.</summary>

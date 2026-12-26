@@ -6,6 +6,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -61,6 +62,8 @@ public sealed class RoughTrackTests
         TestResearch.Run(match, 1);
         Vector3 stuckAt = cart.Position;
         TestResearch.Run(match, 8);
+        TechnologyNoteView seen = TestTiers.SideAsSeenBy(match, SideId.Orange, SideId.Orange).Research!.Notes!.Of(match.RightsOf(SideId.Orange).Research!, TestResearch.NumberOf(match, _roughTracks));
+        Assert.True(seen.SecondsWatched > 0 || seen.HeardFrom > 0); // A rival learns from watching it.
         Assert.False(match.IsStormOn);
         Assert.NotNull(match.MudNow);
         Assert.Equal((stuckAt, CartActivity.WaitsOutStorm), (cart.Position, cart.Activity));

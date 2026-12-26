@@ -3066,6 +3066,7 @@
           },
           {
             "Id": "every_hand_carries",
+            "Branch": "Logistics",
             "Tier": 1,
             "Knowledge": 45,
             "Goods": { "tools": 4 },
