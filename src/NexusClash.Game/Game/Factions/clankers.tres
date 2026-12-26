@@ -25,12 +25,14 @@ script = ExtResource("need")
 Kind = 2
 MissingText = "Your pads with power keep only {Have} of {Want} Robots going"
 TierText = "pads with power for every Robot"
+MissingPercent = 10
 
 [sub_resource type="Resource" id="need_dry"]
 script = ExtResource("need")
 Kind = 3
 MissingText = "Dry places for only {Have} of {Want} Robots"
 TierText = "a dry place for every Robot"
+MissingPercent = 20
 
 [sub_resource type="Resource" id="need_care"]
 script = ExtResource("need")

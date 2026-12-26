@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -127,6 +128,9 @@ internal sealed class SideMood
     /// <summary>What moved it the last time the match looked, for whoever watches; null before that and after a restore. Follows from the rest, so not walked.</summary>
     public IReadOnlyList<MoodCause>? Causes { get; set; }
 
+    /// <summary>For how many people each open Commons cared the last time the match looked; for views, like <see cref="Causes"/>.</summary>
+    public List<(BuildingState Commons, int People)>? Near { get; set; }
+
     public void EndWalkout()
     {
         _isWalkout = false;
@@ -173,7 +177,7 @@ internal sealed class SideMood
         }
 
         walker.Walk(ref _hasSeized);
-        Causes = walker.IsReading ? null : Causes;
+        (Causes, Near) = walker.IsReading ? (null, null) : (Causes, Near);
     }
 }
 

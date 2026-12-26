@@ -265,7 +265,7 @@ public sealed class ShelterTests
     [Fact]
     public void ALowRobotGoesInsideBeforeItChargesAndAFlatOneOnceItHasSomeCharge()
     {
-        Match match = TestColonies.Begin(TestFactions.Clankers);
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: ["factions.clankers.Mood.Steps.3.LastCallSeconds=0"]); // Else a Tuned Robot works on after the bell.
         EntityId low = TestColonies.WorkersOf(match)[0];
         EntityId flat = TestColonies.WorkersOf(match)[1];
         TestOrders.Move(match, [low], new Vector3(20f, 0f, 0f));

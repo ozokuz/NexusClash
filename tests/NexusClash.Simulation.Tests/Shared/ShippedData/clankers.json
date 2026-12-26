@@ -21,8 +21,8 @@
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
     "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator", "ChargingStation": "charging_station" },
     "Needs": [
-      { "Kind": "Charge", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false },
-      { "Kind": "DryPlace", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 0, "AddsUp": false },
+      { "Kind": "Charge", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 10, "AddsUp": false },
+      { "Kind": "DryPlace", "Choices": [], "Seconds": 0, "GraceSeconds": 0, "MissingPercent": 20, "AddsUp": false },
       {
         "Kind": "Care",
         "Choices": [{ "Good": "maintenance_kits", "Amount": 1 }],

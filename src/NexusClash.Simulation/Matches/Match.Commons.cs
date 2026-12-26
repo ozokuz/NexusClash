@@ -89,6 +89,10 @@ public sealed partial class Match
         return (near, all);
     }
 
+    /// <summary>For how many people <paramref name="commons"/> cares, as views show it: worked out with the rest of the mood, once a second and not for every view.</summary>
+    internal int ShownPeopleNear(BuildingState commons) =>
+        MoodOf(commons.Side) is SideMood mood ? (mood.Near ??= PeopleNearCommons(commons.Side).Near).Find(near => near.Commons == commons).People : 0;
+
     /// <summary>One second of what people use from the shelves, and which comforts reach enough of them.</summary>
     private void UseComforts(SideId side, SideMood mood)
     {
@@ -100,6 +104,7 @@ public sealed partial class Match
 
         int[] reached = new int[rules.Comforts.Count];
         (List<(BuildingState Commons, int People)> near, int all) = PeopleNearCommons(side);
+        mood.Near = near;
         foreach ((BuildingState building, int people) in near)
         {
             foreach (ShelfRow row in building.Commons!.Rows)
@@ -130,7 +135,9 @@ public sealed partial class Match
     {
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == side && building.IsAlive && CommonsOf(building)?.RowOf(comfort) is { WasServed: true, TicksLeft: 0 })
+            // With nobody near, what lies there is only not used.
+            if (building.Side == side && building.IsAlive && CommonsOf(building)?.RowOf(comfort) is { WasServed: true, TicksLeft: 0 }
+                && _stores!.At(building.Id)?.InTray?.Held(_stores.IndexOf(FactionOf(side).Mood!.Comforts[comfort].Good)) is null or 0)
             {
                 return true;
             }

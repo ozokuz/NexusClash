@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="walkout"]
 script = ExtResource("step")
 DisplayName = "Walkout"
-Description = "One in five leaves work, stands at the HQ and asks for one thing. Nobody new arrives."
+Description = "One in five leaves work, stands at the HQ and asks for one thing. Nobody new arrives unless hardly anybody is left."
 ArrivalSpeed = 0.0
 LateStartSeconds = 30
 WalkoutPercent = 20
@@ -15,7 +15,7 @@ WalkoutPercent = 20
 [sub_resource type="Resource" id="grumbling"]
 script = ExtResource("step")
 DisplayName = "Grumbling"
-Description = "Nobody new arrives. Crews start {LateStartSeconds} seconds late after each Storm."
+Description = "Nobody new arrives unless hardly anybody is left. Crews start {LateStartSeconds} seconds late after each Storm."
 ArrivalSpeed = 0.0
 LateStartSeconds = 30
 

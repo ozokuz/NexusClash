@@ -89,6 +89,17 @@ public sealed class MoodTests
     }
 
     [Fact]
+    public void AGrumblingColonyThatLostNearlyEverybodyGetsAsManyWorkersAsAMatchBeginsWith()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Town, people: 4);
+        Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitCountOf(SideId.Cyan) == match.Mode.OpeningWorkers, 300f));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 60);
+        Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
+        Assert.Equal(match.Mode.OpeningWorkers, match.UnitCountOf(SideId.Cyan));
+    }
+
+    [Fact]
     public void EveryFiveLostOrLeftOutsideInACycleCostAStepUntilTheNextOneIsOver()
     {
         (Match match, EntityId commons) = TestMoods.Begin(people: 24);
@@ -194,16 +205,11 @@ public sealed class MoodTests
     }
 
     [Fact]
-    public void HungryPeopleGrumbleAndWhoeverEatsNothingHasNoMood()
+    public void HungryPeopleGrumble()
     {
         (Match match, _) = TestMoods.Begin();
         TestMatches.SetGoods(match, SideId.Cyan, []);
         Assert.True(TestMatches.RunUntil(match, () => match.MoodOf(SideId.Cyan)!.Step == MoodStep.Low, 420f));
         Assert.Contains(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.Hungry);
-
-        match = TestColonies.Begin(TestFactions.Clankers);
-        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 2);
-        Assert.Null(match.MoodStepOf(SideId.Cyan));
-        Assert.Empty(match.MoodCausesOf(SideId.Cyan));
     }
 }
