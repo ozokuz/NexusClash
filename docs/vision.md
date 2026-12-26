@@ -77,14 +77,16 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
 
 Each match takes place in a distinct world/environment that changes available raw resources, production chains, and hazards:
 
-- **Forest World:** Wood and Ore, and in the longer modes Stone, Coal, Berries, Herbs, Clay and Water. Later: wildlife, rain and storms, glades.
-- **Mineral Planet (Space):** No living resources. Petrified trees replace Wood, factories can stand on Gas Vents, and in the longer modes Salt, Ice and Sulphur feed both industry and the people. Later: harsh environmental effects.
+- **Forest World:** Wood and Ore, and in the longer modes Stone, Coal, Berries, Herbs, Clay and Water. Long matches have rain and lightning, and a lee behind trees and high ground. Later: wildlife, glades.
+- **Mineral Planet (Space):** No living resources. Petrified trees replace Wood, factories can stand on Gas Vents, and in the longer modes Salt, Ice and Sulphur feed both industry and the people. In Long matches there is no air, and Flares and Dust come in turn.
 
 Both can be played. In the longer modes living Deposits grow back, so a Forest World lasts, while most of what the Mineral Planet has runs out.
 
 ## Shelters
 
 Structures housing a faction's units—serving roles such as unit capacity, morale/happiness, or environmental hazard mitigation (e.g., protecting Robots from rain short-circuits), tuned per faction and mode.
+
+In Long Combined these are separate things (built with #131): homes have beds, **Shelters** have places for a Storm, and a **mood** of four steps follows from food, beds, comforts and losses. Robots have needs of their own instead: charge, a dry place and Maintenance. An HQ grows through four **Tiers**, and each expects more.
 
 ## v1 Vertical Slice & Architecture Seams
 

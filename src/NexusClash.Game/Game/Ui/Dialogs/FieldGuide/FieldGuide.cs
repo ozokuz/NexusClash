@@ -134,7 +134,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Make Planks, Bricks and Metal first, then Tools and Glass, then Steel and Engines. You win by destroying every enemy HQ.",
             "Production"),
         new("Long Combined: Tiers",
-            "An HQ grows from an Outpost to a Settlement, a Town and a Capital. For the Clankers these are Version 1.0 to 4.0. Each lets you have more Units, up to {Colony.Tiers.Steps.3.UnitCap} at the last, and more to build. A card on the build bar names the Tier that opens it.\n\n"
+            "An HQ grows from an Outpost to a Settlement, a Town and a Capital. For the Clankers these are Version 1.0 to 4.0. Each lets you have more Units and more to build. A card on the build bar names the Tier that opens it.\n\n"
             + "Select the HQ to read what the next Tier costs and needs, and start it there. Haulers bring this Bill before anything else. For a Settlement it is {Colony.Tiers.Steps.1.Bill.0.Choices.planks} Planks or {Colony.Tiers.Steps.1.Bill.0.Choices.metal} Metal, {Colony.Tiers.Steps.1.Bill.1.Choices.stone} Stone and {Colony.Tiers.Steps.1.Bill.2.Choices.tools} Tools. It also takes one Storm in which nobody was left outside.\n\n"
             + "Then the HQ closes for {Colony.Tiers.UpgradeSeconds} seconds. It feeds, heals and shelters nobody, and every rival hears it. Don’t start this shortly before a Storm.\n\n"
             + "Your people expect more at each Tier. Everyone sees the tower of a Town or a Capital, even through the Fog of war. If you lose the main HQ, a second one takes over one Tier lower.",
