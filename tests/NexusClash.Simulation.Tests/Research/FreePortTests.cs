@@ -45,6 +45,30 @@ public sealed class FreePortTests
         Assert.Null(match.FindGoodsError());
     }
 
+    /// <summary>The two needn't meet there while one has a Market Post of its own by the road, but an offer can say so. It goes when the port does.</summary>
+    [Fact]
+    public void AnOfferCanNameThePortWhereTheTwoMeet()
+    {
+        (Match match, EntityId post, _, _) = Begin();
+        SideId host = match.GetBuilding(post).Side;
+        match.AddBuilding(SideId.Orange, TestOffers.MarketPost, new Vector3(-3f, 0f, 17f));
+        OfferTerms usual = new(SideId.Orange, [OfferItem.Of(TestCarts.Wood, 30)], [OfferItem.Of(TestCarts.Ore, 20)]);
+        Assert.Equal(OrderRejection.NoRoadBetween, Offer(match, usual with { Port = host }).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, host, MatchOrder.SetPort(host, post, opens: true)).Rejection);
+        PartnerView partner = Offers(match, SideId.Cyan).Partners.Single(each => each.Side == SideId.Orange);
+        Assert.Equal((null, host), (partner.Port, partner.CommonPort));
+
+        EntityId made = Offer(match, usual with { Port = host }).Created;
+        Assert.Equal((host, host), (Offers(match, SideId.Orange).Open.Single().Terms.Port, Offers(match, SideId.Orange).Open.Single().Port));
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.AnswerOffer(SideId.Orange, made, isYes: true)).Succeeded);
+        Assert.Equal((true, host), Offers(match, SideId.Orange).Deals.Select(deal => (deal.IsDriver, deal.Port!.Value)).Single());
+
+        made = Offer(match, usual).Created;
+        Assert.Null(Offers(match, SideId.Orange).Open.Single().Port);
+        TestMatches.Order(match, SideId.Orange, MatchOrder.AnswerOffer(SideId.Orange, made, isYes: false));
+        Assert.Equal(OrderRejection.InvalidOrder, Offer(match, usual with { Port = SideId.Orange }).Rejection);
+    }
+
     /// <summary>Enemies who stand next to each other in the circle, its owner's too, leave each other alone, and fight again once it is closed.</summary>
     [Fact]
     public void NobodyDoesHarmInTheCircle()

@@ -44,7 +44,7 @@ public static class OffersText
     {
         bool isTrade = OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null;
         return OfferTerms.GoodOf(terms.Gives) == null && OfferTerms.GoodOf(terms.Asks) == null ? string.Empty
-            : isTrade && port is SideId host ? $"Your Carts and {SideNames.Of(other)}'s meet at {SideNames.Of(host)}'s port, where one piece in ten stays"
+            : isTrade && port is SideId host ? $"Your Carts and {SideNames.Of(other)}'s meet at {SideNames.Of(host)}'s port, where a small part of both stays"
             : driver is not SideId by ? NoPost
             : (by == reader, isTrade) switch
             {

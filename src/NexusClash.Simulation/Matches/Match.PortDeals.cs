@@ -13,15 +13,15 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>The port of a third Side to which roads lead from both, the one with the least way for both together; null for none.</summary>
-    private PortState? PortBetween(SideId side, SideId other)
+    /// <summary>The port of a third Side, of <paramref name="host"/> when that is given, to which roads lead from both, the one with the least way for both together; null for none.</summary>
+    internal PortState? PortBetween(SideId side, SideId other, SideId? host = null)
     {
         PortState? nearest = null;
         float closest = float.PositiveInfinity;
         foreach (PortState port in _ports)
         {
             BuildingState post = _buildingsById[port.Building];
-            if (post.Side == side || post.Side == other || !IsOpenForDeals(post.Id))
+            if (post.Side == side || post.Side == other || (host != null && post.Side != host) || !IsOpenForDeals(post.Id))
             {
                 continue;
             }
@@ -38,12 +38,15 @@ public sealed partial class Match
 
     /// <summary>
     /// The port where <paramref name="from"/> and whoever its offer goes to would trade on <paramref name="terms"/>; null when they don't need one, or there is none for both. They need one when
-    /// neither has a Market Post that a road leads to, and only Goods for Goods at once are traded there.
+    /// the offer names it or neither has a Market Post that a road leads to, and only Goods for Goods at once are traded there.
     /// </summary>
     internal PortState? PortFor(SideId from, OfferTerms terms) =>
-        _ports.Count == 0 || terms.IsPromise || OfferTerms.PlacesIn(terms.Gives) + OfferTerms.PlacesIn(terms.Asks) > 0
-        || OfferTerms.GoodOf(terms.Gives) == null || OfferTerms.GoodOf(terms.Asks) == null ? null
+        _ports.Count == 0 || !CanMeetAtPort(terms) ? null
+        : terms.Port is SideId host ? PortBetween(from, terms.To, host)
         : PortFor(from, terms.To, RoutePlanOf(from, terms));
+
+    private static bool CanMeetAtPort(OfferTerms terms) =>
+        !terms.IsPromise && OfferTerms.PlacesIn(terms.Gives) + OfferTerms.PlacesIn(terms.Asks) == 0 && OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null;
 
     /// <summary>As above for any Goods for Goods between <paramref name="side"/> and <paramref name="other"/>, for whoever thinks about an offer.</summary>
     internal PortState? PortFor(SideId side, SideId other) => _ports.Count == 0 ? null

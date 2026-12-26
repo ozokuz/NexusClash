@@ -51,6 +51,12 @@ public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList
     /// </summary>
     public bool IsPromise { get; init; }
 
+    /// <summary>In what an offer keeps of its risk, where the Side of its port begins, counted from 1.</summary>
+    private const int PortShift = 8;
+
+    /// <summary>At whose free port the two meet for Goods for Goods, where both drive; null to meet where they usually would.</summary>
+    public SideId? Port { get; init; }
+
     /// <summary>The most things on one side of an offer that anybody reads from the wire or a file.</summary>
     private const int MostItems = 8;
 
@@ -98,13 +104,17 @@ public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList
     {
         int to = (int)(terms?.To ?? default);
         int times = terms?.Times ?? 0;
-        int risk = (int)(terms?.Risk ?? default) | (terms is { IsPromise: true } ? PromiseBit : 0);
+        int risk = (int)(terms?.Risk ?? default) | (terms is { IsPromise: true } ? PromiseBit : 0) | (terms?.Port is SideId port ? ((int)port + 1) << PortShift : 0);
         walker.Walk(ref to);
         ValueList<OfferItem> gives = Walk(walker, terms?.Gives ?? []);
         ValueList<OfferItem> asks = Walk(walker, terms?.Asks ?? []);
         walker.Walk(ref times);
         walker.Walk(ref risk);
-        return walker.IsReading ? new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)(risk & ~PromiseBit)) { IsPromise = (risk & PromiseBit) != 0 } : terms!;
+        return !walker.IsReading ? terms! : new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)(risk & ((1 << PortShift) - 1) & ~PromiseBit))
+        {
+            IsPromise = (risk & PromiseBit) != 0,
+            Port = risk >> PortShift is not 0 and int host ? (SideId)(host - 1) : null,
+        };
     }
 
     private static ValueList<OfferItem> Walk(IStateWalker walker, ValueList<OfferItem> items)

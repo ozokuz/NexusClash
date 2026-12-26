@@ -747,7 +747,7 @@ Everyone is welcome. Please leave your war at the door.
 - **Tier:** III
 - **Needs:** Envoys
 - **Instead of:** Letters of Marque
-- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
+- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. They do that when neither has a Market Post the other can drive to, or when the offer says so. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
 - **Breakthrough:** trade with every other Side, or with four different Traders in a match without rivals who trade.
 - **The choice:** you are feeding your enemies and living from it. They can also look around while they shop. It only pays if somebody comes, so don't open a port that has nothing to sell.
 
