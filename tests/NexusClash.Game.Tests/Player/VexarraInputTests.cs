@@ -69,7 +69,8 @@ public sealed class VexarraInputTests
         MatchStaging.SetGoods(_match, SideId.Cyan, []);
         _match.RunTicks(1);
         float small = _vexarra.DrawnSize;
-        MatchStaging.SetGoods(_match, SideId.Cyan, [new(new DefinitionId("wood"), 500)]);
+        HoardRecord hoard = _match.Definitions!.GetFaction(Kobolds.Id).Hoard!;
+        MatchStaging.SetGoods(_match, SideId.Cyan, [new(new DefinitionId("wood"), hoard.MaxLevel * hoard.WeightPerLevel)]);
         _match.RunTicks(1);
         AssertThat(small).IsLess(_vexarra.DrawnSize);
         AssertThat(_vexarra.DrawnSize).IsEqual(1f);

@@ -62,21 +62,22 @@ public sealed class SkitchInputTests
     [TestCase]
     public void EachShareSaysWhatItLeavesOfTheHoardAndFollowsTheStockpile()
     {
-        SetWood(160);
+        int level = _match.Definitions!.GetFaction(Kobolds.Id).Hoard!.WeightPerLevel;
+        SetWood(4 * level);
         _input.HandleHotkey(Key.X, shiftHeld: false, _match);
         Refresh();
         Label prompt = _panel.GetNode<Label>("../Margin/Content/Scroll/Sections/AbilityChoice/Prompt");
         AssertThat(prompt.Text).IsEqual("For the Hoard!: choose\nQuarter: Hoard drops from level 4 to 3\nHalf: Hoard drops from level 4 to 2\nAll: Hoard drops from level 4 to 0");
         AssertThat(_panel.ChoiceButtons.Select(button => button.Text).ToArray()).IsEqual(new[] { "Quarter", "Half", "All" });
 
-        SetWood(50);
+        SetWood(level * 5 / 4);
         AssertThat(prompt.Text).Contains("Quarter: Hoard drops from level 1 to 0");
-        SetWood(100);
+        SetWood(level * 5 / 2);
         AssertThat(prompt.Text).Contains("Quarter: Hoard drops from level 2 to 1");
 
         _input.HandleHotkey(Key.Key2, shiftHeld: false, _match);
         _match.RunTicks(2);
-        AssertThat(_match.LastView!.SideOf(SideId.Cyan)!.Goods!.Value[ShippedGoods.Wood]).IsEqual(50);
+        AssertThat(_match.LastView!.SideOf(SideId.Cyan)!.Goods!.Value[ShippedGoods.Wood]).IsEqual(level * 5 / 4);
         AssertThat(_match.LastView.Units.Single(unit => unit.Id == _skitch.Id).Armour).IsGreater(0);
     }
 

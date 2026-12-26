@@ -126,16 +126,17 @@ public sealed class HoardDisplayTests
         int wood = one[ShippedGoods.Wood];
         int metal = one[ShippedGoods.Metal];
         int weight = wood + (3 * metal);
+        int levelTwo = 2 * match.Definitions.GetFaction(Kobolds.Id).Hoard!.WeightPerLevel;
         Unit[] workers = [.. match.GetUnits(SideId.Cyan)];
         Unit fighter = match.SpawnUnit(SideId.Cyan, Kobolds.Spearling, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));
 
         // Exactly level 2 is left once two are paid for, and a third takes it below that. The fighter has the job already.
-        Store(nav, ShippedGoods.Of(wood: 80 + (2 * weight) - (9 * metal), metal: 3 * metal));
+        Store(nav, ShippedGoods.Of(wood: levelTwo + (2 * weight) - (9 * metal), metal: 3 * metal));
         AssertThat(Said(workers[0], workers[1], fighter)).IsEqual("Hoard stays at level 2");
         AssertThat(Said(workers[0], workers[1], workers[2])).IsEqual("Hoard drops from level 2 to 1");
 
         // Only one of the three can be paid for.
-        Store(nav, ShippedGoods.Of(wood: 80 + wood, metal: metal));
+        Store(nav, ShippedGoods.Of(wood: levelTwo + wood, metal: metal));
         AssertThat(Said(workers[0], workers[1], workers[2])).IsEqual("Hoard stays at level 2");
 
         string? Said(params Unit[] units)
