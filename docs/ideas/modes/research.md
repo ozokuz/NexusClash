@@ -441,8 +441,8 @@ Fair, simple and deeply unpopular.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** gives you a switch with three settings. **Short** makes food last twice as long, and morale falls a step. **Normal** changes nothing. **Feast** eats double, and morale rises a step until the next Omen. You can only switch in Calm.
-- **Breakthrough:** run out of food completely. If you don't eat, run out of power or upkeep.
+- **Does:** gives you a switch with three settings. **Short** makes food last twice as long, and morale falls a step. **Normal** changes nothing. **Feast** eats double, and morale rises a step until the next Omen. You can only switch in Calm. Robots have their share on the pads: Short takes half the power and fills batteries only halfway, Feast takes double and fills them twice as fast. The setting hangs at every door where people eat or charge, for rivals to read. A Faction that neither eats nor charges has nothing to share out and never sees it.
+- **Breakthrough:** run out of food completely. If you don't eat, have three batteries run flat within two minutes.
 - **The choice:** you promise a setting for the whole Storm before you know how it goes. If your kitchen is always full, take something else. Nobody's kitchen is always full.
 
 ### Storm Cellars

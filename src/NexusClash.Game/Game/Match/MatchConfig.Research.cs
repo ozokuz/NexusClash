@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using NexusClash.Cards.Effects;
 using NexusClash.Factions;
 using NexusClash.Research;
 using NexusClash.Simulation.Definitions;
@@ -34,4 +36,10 @@ public sealed partial class MatchConfig
 
     /// <summary>What players call the technology <paramref name="id"/>.</summary>
     public string TechnologyNameOf(DefinitionId id) => TechnologyOf(id)?.DisplayName ?? id.Value;
+
+    /// <summary>The words and numbers of the first technology effect of this kind that anybody in the match can learn; null when there is none.</summary>
+    public T? TechnologyEffect<T>()
+        where T : CardEffectDefinition =>
+        (Research?.Technologies ?? []).Concat(Factions.SelectMany(faction => GetFactionDefinition(faction.Id)?.Technologies ?? []))
+            .SelectMany(technology => technology.Effects).OfType<T>().FirstOrDefault();
 }

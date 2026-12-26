@@ -37,6 +37,8 @@ public static class MoodText
             MoodCauseKind.Stoves => "Stoves: with so many of them, they count as a comfort",
             MoodCauseKind.OldLuxury => $"{good} is the only luxury for more than a cycle, and counts half",
             MoodCauseKind.DullFood => $"Nothing to eat but {good} for a whole cycle: one comfort less",
+            MoodCauseKind.Rations when cause.Steps < 0 => "Short rations for everybody",
+            MoodCauseKind.Rations => "A feast, until the next Omen",
             _ => cause.Kind.ToString(),
         };
     }

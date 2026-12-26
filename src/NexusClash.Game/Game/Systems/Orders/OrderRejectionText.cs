@@ -315,6 +315,7 @@ public static class OrderRejectionText
             OrderRejection.ConvoyTooLong => "That many Carts can't go as one convoy: take some off the line first",
             OrderRejection.AlreadyRushed => "You have had your Rush Order: ring again after the next Storm",
             OrderRejection.NeedsTechnology => "You need to study something first for that",
+            OrderRejection.OnlyInTheCalm => "That can only be changed in the Calm",
             OrderRejection.ShelfFull => "The shelf holds as many Goods as it can: take one off first",
             OrderRejection.DealIsOver => "That deal is over",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
