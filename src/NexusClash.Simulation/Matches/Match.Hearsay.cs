@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Research;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Hearsay (<see cref="HearsayRecord"/>): what others use in Current sight of a Side makes it pay less for the technology behind it. An ally's things are always in sight, as Teams share
+/// theirs. Nobody learns so of a Faction's own technologies.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>
+    /// What anybody who sees <paramref name="building"/> sees that its Side has learned. Here belongs whatever a technology changes that shows on a building. What a Side does with an
+    /// effect that opens nothing is asked with <see cref="ResearchTree.With{T}"/>, only while it does it there.
+    /// </summary>
+    private static TechnologySet ShownBy(BuildingState building, ResearchTree tree) => tree.OpenersOf(building.Definition);
+
+    /// <summary>The same for a Unit.</summary>
+    private static TechnologySet ShownBy(UnitState unit, ResearchTree tree) => tree.OpenersOf(unit.Definition);
+
+    /// <summary>What <paramref name="viewer"/> can still learn by looking.</summary>
+    private TechnologySet OpenToHearsay(SideId viewer, SideResearch research, HearsayRecord rules)
+    {
+        TechnologySet open = ShownTo(viewer).Except(research.Known).Except(OutOfReachOf(viewer));
+        for (int number = 0; number < research.Tree.Technologies.Count; number++)
+        {
+            open = research.Tree[number].Place != FactionPlace.None || research.HeardFrom(number) >= rules.Sides ? open.Without(number) : open;
+        }
+
+        return open;
+    }
+
+    /// <summary>Once a second <paramref name="viewer"/> looks at what others have. What it no longer sees starts anew.</summary>
+    private void TickHearsay(SideId viewer, SideResearch research)
+    {
+        if (Mode.Research!.Hearsay is not HearsayRecord rules || OpenToHearsay(viewer, research, rules) is not { IsEmpty: false } open)
+        {
+            research.Clocks.Clear();
+            return;
+        }
+
+        List<HearsayClock> watched = [];
+        using (FogOfWar.StillScope still = Fog.WhileNothingMoves())
+        {
+            foreach (BuildingState building in _buildings)
+            {
+                if (building.IsStanding && ResearchOf(building.Side) is SideResearch theirs)
+                {
+                    Watch(building.Id, building.Side, ShownBy(building, theirs.Tree));
+                }
+            }
+
+            foreach (UnitState unit in _units)
+            {
+                if (unit.IsAlive && ResearchOf(unit.Side) is SideResearch theirs)
+                {
+                    Watch(unit.Id, unit.Side, ShownBy(unit, theirs.Tree));
+                }
+            }
+        }
+
+        research.Clocks.Clear();
+        foreach (HearsayClock clock in watched)
+        {
+            if (clock.Seconds < rules.Seconds)
+            {
+                research.Clocks.Add(clock);
+            }
+            else if (research.HeardFrom(clock.Technology) < rules.Sides)
+            {
+                research.Hear(clock.Technology, clock.From, rules.PerMille);
+                _tickEvents.Add(new HearsayGained(_tick, viewer, PlaceOfStudiesOf(viewer, research), research.Tree[clock.Technology].Id, clock.From));
+            }
+        }
+
+        // Everybody's technologies have the same numbers in every tree of the match.
+        void Watch(EntityId entity, SideId from, TechnologySet shown)
+        {
+            shown = from == viewer ? default : shown.And(open);
+            for (int number = 0; !shown.IsEmpty; number++)
+            {
+                if (!shown.Contains(number))
+                {
+                    continue;
+                }
+
+                shown = shown.Without(number);
+                if (!research.HasHeardFrom(number, from) && !watched.Exists(clock => clock.Technology == number && clock.From == from) && Fog.IsVisibleTo(viewer, entity))
+                {
+                    watched.Add(new HearsayClock(number, from, SecondsWatched(research, number, from) + 1));
+                }
+            }
+        }
+    }
+
+    private static int SecondsWatched(SideResearch research, int technology, SideId from)
+    {
+        foreach (HearsayClock clock in research.Clocks)
+        {
+            if (clock.Technology == technology && clock.From == from)
+            {
+                return clock.Seconds;
+            }
+        }
+
+        return 0;
+    }
+}

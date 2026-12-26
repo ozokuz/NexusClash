@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -26,14 +27,41 @@ public static partial class Observer
 
         return new ResearchView([.. totals], research.Heard)
         {
-            Notes = mine ? new ResearchNotesView(match.ShownTo(side), research.Known, [.. research.Queue], [.. research.Studies.Select(study => StudyViewOf(match, study))]) : null,
+            Notes = mine ? NotesOf(match, side, research) : null,
+        };
+    }
+
+    private static ResearchNotesView NotesOf(Match match, SideId side, SideResearch research)
+    {
+        TechnologySet shown = match.ShownTo(side);
+        List<TechnologyNoteView> notes = [];
+        for (int number = 0; number < research.Tree.Technologies.Count; number++)
+        {
+            int watched = 0;
+            foreach (HearsayClock clock in research.Clocks)
+            {
+                watched = clock.Technology == number ? SimMath.Max(watched, clock.Seconds) : watched;
+            }
+
+            TechnologyNoteView note = new(number, research.PriceOf(number), research.Deeds[number], research.CounterOf(number)?.Progress ?? 0, research.HeardFrom(number), watched);
+            if (shown.Contains(number) && !research.Known.Contains(number) && note != TechnologyNoteView.Untouched(research.Tree, number))
+            {
+                notes.Add(note);
+            }
+        }
+
+        return new ResearchNotesView(shown, research.Known, [.. research.Queue], [.. research.Studies.Select(study => StudyViewOf(match, study))])
+        {
+            Broken = research.Broken.And(shown),
+            OutOfReach = match.OutOfReachOf(side),
+            Notes = [.. notes],
         };
     }
 
     private static StudyView StudyViewOf(Match match, Study study)
     {
         float speed = study.IsOpen && match.TryGetBuilding(study.Building, out BuildingState building) && building.IsStanding
-            ? match.WorkSpeedOf(building) * match.Definitions.GetBuilding(building.Definition).Study!.KnowledgePerMinute
+            ? match.StudySpeedOf(building, match.ResearchOf(building.Side)!, study.Technology) * match.Definitions.GetBuilding(building.Definition).Study!.KnowledgePerMinute
             : 0f;
         return new StudyView(study.Technology, study.Knowledge, study.Building, study.IsOpen, speed);
     }

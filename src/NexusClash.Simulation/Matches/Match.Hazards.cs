@@ -226,8 +226,7 @@ public sealed partial class Match
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
         if (building != null && !isGrounded)
         {
-            int harm = (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L);
-            DealDamage(target, SimMath.Max(1, harm), EntityId.None);
+            HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L));
             if (building.IsAlive)
             {
                 building.Conditions.Break();

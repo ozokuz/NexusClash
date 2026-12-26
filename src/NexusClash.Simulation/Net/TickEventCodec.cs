@@ -61,6 +61,8 @@ public static class TickEventCodec
         TechnologyFinished = 100,
         StudyBegan = 101,
         StudiesLost = 102,
+        BreakthroughMade = 103,
+        HearsayGained = 104,
         NetworkBurnedOut = 98,
     }
 
@@ -200,6 +202,13 @@ public static class TickEventCodec
                 break;
             case StudiesLost lost:
                 writer.Write(lost.Count);
+                break;
+            case BreakthroughMade broken:
+                writer.Write(broken.Technology);
+                break;
+            case HearsayGained heard:
+                writer.Write(heard.Technology);
+                writer.Write((byte)heard.From);
                 break;
             case TierReached reached:
                 writer.Write(reached.Hq);
@@ -349,6 +358,8 @@ public static class TickEventCodec
             Kind.TechnologyFinished => new TechnologyFinished(tick, side, position, reader.ReadOptionalDefinitionId(), reader.ReadEnum<Definitions.ResearchBranch>(), reader.ReadInt32(), reader.ReadBool()),
             Kind.StudyBegan => new StudyBegan(tick, side, position, reader.ReadDefinitionId()),
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
+            Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
+            Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.TierTakenOver => new TierTakenOver(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -406,6 +417,8 @@ public static class TickEventCodec
         TechnologyFinished => Kind.TechnologyFinished,
         StudyBegan => Kind.StudyBegan,
         StudiesLost => Kind.StudiesLost,
+        BreakthroughMade => Kind.BreakthroughMade,
+        HearsayGained => Kind.HearsayGained,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,
         UnitProduced => Kind.UnitProduced,

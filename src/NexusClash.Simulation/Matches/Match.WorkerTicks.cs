@@ -148,6 +148,7 @@ public sealed partial class Match
 
             int wanted = SimMath.Min(times, capacity - job.CargoAmount);
             int extracted = good == deposit.Good && !wasEmpty ? Extract(deposit, wanted) : wanted;
+            NoteDeed(worker.Side, DeedKind.EmptyDeposit, deposit.IsDepleted && !wasEmpty ? 1 : 0, good: deposit.Good);
 
             // One that gives less than was asked for takes only that share of the work, so a Bigger Station gets all a Steady Deposit gives.
             job.GatherUnitTimer -= extracted < wanted ? secondsPerUnit * extracted / wanted : secondsPerUnit;
@@ -159,6 +160,11 @@ public sealed partial class Match
             job.CargoType = good;
             job.CargoAmount += extracted;
             NoteGathered(good, extracted);
+        }
+
+        if (job.CargoAmount > 0)
+        {
+            NoteLoadTaken(worker);
         }
 
         if (job.CargoAmount >= capacity)

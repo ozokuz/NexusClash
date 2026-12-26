@@ -5,7 +5,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Research;
 
 /// <summary>What one Side has learned, what it studies, and what it means to study next.</summary>
-internal sealed class SideResearch(ResearchTree tree)
+internal sealed partial class SideResearch(ResearchTree tree)
 {
     private ulong _known;
     private ulong _heard;
@@ -35,7 +35,9 @@ internal sealed class SideResearch(ResearchTree tree)
         _known = Known.With(technology).Bits;
         Queue.Remove(technology);
         Studies.RemoveAll(study => study.Technology == technology);
+        Clocks.RemoveAll(clock => clock.Technology == technology);
         CollectEffects();
+        KeepCounters();
     }
 
     public Study? StudyOf(int technology) => Studies.Find(study => study.Technology == technology);
@@ -105,6 +107,7 @@ internal sealed class SideResearch(ResearchTree tree)
             study.Walk(walker);
         }
 
+        WalkPrices(walker);
         if (walker.IsReading)
         {
             CollectEffects();

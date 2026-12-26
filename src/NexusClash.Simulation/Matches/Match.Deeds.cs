@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Research;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Breakthroughs: a Side that does the deed of a technology pays less for it. Rules report what happens with <see cref="NoteDeed"/>, wherever it happens and whoever may want to know, and
+/// what is a state rather than an event is looked for once a second in <see cref="LookForDeeds"/>. Everything counts from the first tick, for as long as somebody can still use it. Which deeds
+/// a match can see at all is in Match.DeedChances.cs.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>Where each Worker took up what it carries, while somebody wants to know how far loads go.</summary>
+    private readonly SortedDictionary<EntityId, Vector3> _loadedAt = [];
+
+    /// <summary>Whether <paramref name="side"/> can still use a deed of <paramref name="kind"/>. Ask this first where finding out what to report costs something.</summary>
+    private bool WantsDeed(SideId side, DeedKind kind) => ResearchOf(side) is SideResearch research && research.Wants(kind);
+
+    /// <summary>
+    /// Says that <paramref name="side"/> did something, or that it happened to it. A caller leaves out what a Side does to itself or its Team: <see cref="NoteDeedBy"/> asks that.
+    /// </summary>
+    /// <param name="of">The one it was, for a deed that has to be of one: its entity, or a number for whatever <see cref="DeedKind"/> says.</param>
+    /// <param name="what">What tells it from others of its kind.</param>
+    /// <param name="good">The Good it was done with.</param>
+    private void NoteDeed(SideId side, DeedKind kind, int amount = 1, int of = 0, int what = 0, DefinitionId? good = null)
+    {
+        if (amount <= 0 || ResearchOf(side) is not SideResearch research || !research.Wants(kind))
+        {
+            return;
+        }
+
+        for (int number = 0; number < research.Deeds.Length; number++)
+        {
+            if (research.CounterOf(number) is DeedCounter counter && counter.Deed.Kind == kind
+                && (counter.Deed.Goods.Count == 0 || (good is DefinitionId with && counter.Deed.Goods.Contains(with)))
+                && (counter.Deed.Span is not (DeedSpan.Storm or DeedSpan.StormSurvived) || IsStormOn))
+            {
+                counter.Count(_tick, amount, of, what);
+                BreakThroughWhenDone(side, research, number);
+            }
+        }
+    }
+
+    /// <summary>As <see cref="NoteDeed"/>, for what <paramref name="by"/> did to <paramref name="side"/>, when that is an enemy; nobody and nothing neutral is one.</summary>
+    private void NoteDeedBy(SideId? by, SideId side, DeedKind kind, int amount = 1, int of = 0, int what = 0)
+    {
+        if (by is SideId enemy && enemy != SideId.Neutral && side != SideId.Neutral && !AreAllies(enemy, side))
+        {
+            NoteDeed(side, kind, amount, of, what);
+        }
+    }
+
+    private void BreakThroughWhenDone(SideId side, SideResearch research, int technology)
+    {
+        if (research.CounterOf(technology) is not { IsDone: true })
+        {
+            return;
+        }
+
+        research.BreakThrough(technology, Mode.Research!.BreakthroughPerMille);
+        if (ShownTo(side).Contains(technology))
+        {
+            _tickEvents.Add(new BreakthroughMade(_tick, side, PlaceOfStudiesOf(side, research), research.Tree[technology].Id));
+        }
+    }
+
+    /// <summary>Where a Side hears its bell: over a building where it studies, else at its HQ.</summary>
+    private Vector3 PlaceOfStudiesOf(SideId side, SideResearch research)
+    {
+        foreach (Study study in research.Studies)
+        {
+            if (_buildingsById.TryGetValue(study.Building, out BuildingState? building))
+            {
+                return building.Position;
+            }
+        }
+
+        return HqPlaceOf(side);
+    }
+
+    /// <summary>Once a second: what every Side has or holds now, and what has ended since.</summary>
+    private void LookForDeeds()
+    {
+        ForgetLoads();
+        foreach (SideId side in _sides)
+        {
+            SideResearch research = ResearchOf(side)!;
+            LookAtBuildings(side, research);
+            for (int number = 0; number < research.Deeds.Length; number++)
+            {
+                research.CounterOf(number)?.EndSecond(_tick);
+            }
+
+            TickHearsay(side, research);
+        }
+    }
+
+    /// <summary>What buildings of <paramref name="side"/> do now. Everything about them that is counted every second belongs in this one walk.</summary>
+    private void LookAtBuildings(SideId side, SideResearch research)
+    {
+        bool looksForGoods = research.Wants(DeedKind.StandWithoutGoods);
+        bool looksForPower = research.Wants(DeedKind.WorkWithoutGenerators);
+        if (!looksForGoods && !looksForPower)
+        {
+            return;
+        }
+
+        int withoutGoods = 0;
+        int withPower = 0;
+        bool burns = false;
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side != side || !building.IsOperational)
+            {
+                continue;
+            }
+
+            withoutGoods += building.AutomaticFactory?.Block == ProductionBlock.MissingGoods ? 1 : 0;
+            burns |= IsGenerator(building) && building.Power.IsLit;
+            withPower += looksForPower && PowerWantedBy(building) > 0 && WorkSpeedOf(building) > 0f ? 1 : 0;
+        }
+
+        NoteDeed(side, DeedKind.StandWithoutGoods, withoutGoods);
+        NoteDeed(side, DeedKind.WorkWithoutGenerators, burns ? 0 : withPower);
+    }
+
+    /// <summary>The Storm did <paramref name="harm"/> to <paramref name="building"/>, which may be the end of it.</summary>
+    private void HarmByStorm(BuildingState building, int harm)
+    {
+        DealDamage(building.Id, SimMath.Max(1, harm), EntityId.None);
+        NoteDeed(building.Side, building.IsAlive ? DeedKind.HaveBuildingHitByStorm : DeedKind.LoseBuildingToStorm, what: building.Id.Value);
+    }
+
+    /// <summary>The Storm that is on ends for <paramref name="side"/>.</summary>
+    private void EndStormOfDeeds(SideId side)
+    {
+        if (ResearchOf(side) is not SideResearch research)
+        {
+            return;
+        }
+
+        for (int number = 0; number < research.Deeds.Length; number++)
+        {
+            if (research.CounterOf(number) is DeedCounter counter)
+            {
+                counter.EndStorm(id => _buildingsById.TryGetValue(new EntityId(id), out BuildingState? building) && building.IsAlive && building.Side == side);
+                BreakThroughWhenDone(side, research, number);
+            }
+        }
+    }
+
+    /// <summary><paramref name="carrier"/> has a load from here on, which <see cref="NoteLoadBrought"/> asks for. A load it goes on with keeps the place where it took it.</summary>
+    private void NoteLoadTaken(UnitState carrier)
+    {
+        if (WantsDeed(carrier.Side, DeedKind.CarryFar))
+        {
+            _loadedAt.TryAdd(carrier.Id, carrier.Position);
+        }
+    }
+
+    private void NoteLoadBrought(UnitState carrier)
+    {
+        if (_loadedAt.Remove(carrier.Id, out Vector3 from))
+        {
+            Vector2 size = Map?.Size ?? Settings.MapSize;
+            NoteDeed(carrier.Side, DeedKind.CarryFar, (int)(UnitMover.FlatDistance(from, carrier.Position) * 100f / SimMath.Max(size.X, size.Y)));
+        }
+    }
+
+    /// <summary>Whoever is gone or has empty hands takes its next load anew.</summary>
+    private void ForgetLoads()
+    {
+        if (_loadedAt.Count == 0)
+        {
+            return;
+        }
+
+        foreach (EntityId carrier in new List<EntityId>(_loadedAt.Keys))
+        {
+            if (!_unitsById.TryGetValue(carrier, out UnitState? unit) || unit.Gathering is not { HasCargo: true })
+            {
+                _loadedAt.Remove(carrier);
+            }
+        }
+    }
+
+    private void WalkLoads(IStateWalker walker)
+    {
+        if (_research == null)
+        {
+            return;
+        }
+
+        int count = _loadedAt.Count;
+        walker.Walk(ref count);
+        KeyValuePair<EntityId, Vector3>[] loads = walker.IsReading ? new KeyValuePair<EntityId, Vector3>[count] : [.. _loadedAt];
+        foreach ((EntityId carrier, Vector3 from) in loads)
+        {
+            int id = carrier.Value;
+            Vector3 place = from;
+            walker.Walk(ref id);
+            walker.Walk(ref place);
+            if (walker.IsReading)
+            {
+                _loadedAt[new EntityId(id)] = place;
+            }
+        }
+    }
+}

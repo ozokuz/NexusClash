@@ -283,6 +283,7 @@ public sealed partial class Match
 
     private void NoteLost(SideId side)
     {
+        NoteDeed(side, DeedKind.LoseUnit);
         if (MoodOf(side) is People.SideMood mood)
         {
             mood.Lost++;

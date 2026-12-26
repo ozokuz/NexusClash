@@ -3,8 +3,19 @@
 [ext_resource type="Script" path="res://Game/Research/ResearchDefinition.cs" id="1"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/second_seam.tres" id="second_seam"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/waystations.tres" id="waystations"]
+[ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
+
+[sub_resource type="Resource" id="hearsay_1"]
+script = ExtResource("hearsay")
+Seconds = 60
+PerMille = 250
+Sides = 2
 
 [resource]
 script = ExtResource("1")
 Technologies = [ExtResource("second_seam"), ExtResource("waystations")]
 AnnouncedFromTier = 3
+BreakthroughPerMille = 500
+Hearsay = SubResource("hearsay_1")
+OldAfterTiers = 2
+OldSpeedPerMille = 2000

@@ -60,7 +60,7 @@ public sealed partial class Match
         foreach (BuildingState weakest in burning)
         {
             _tickEvents.Add(new NetworkBurnedOut(_tick, weakest.Side, weakest.Position, weakest.Id));
-            DealDamage(weakest.Id, SimMath.Max(1, (int)((long)weakest.MaxHp * surge.Harm * StormStrength / 10_000L)), EntityId.None);
+            HarmByStorm(weakest, (int)((long)weakest.MaxHp * surge.Harm * StormStrength / 10_000L));
             if (weakest.IsAlive)
             {
                 weakest.Conditions.Break();

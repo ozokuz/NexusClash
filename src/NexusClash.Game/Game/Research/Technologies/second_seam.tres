@@ -3,6 +3,12 @@
 [ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Research/Icons/second_seam.svg" id="2"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/DigEmptyDepositsDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Take the last piece out of a Deposit"
+Kind = 2
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -16,4 +22,5 @@ Description = "Your Workers go on at Deposits that are empty, at {Effects.0.Spee
 Icon = ExtResource("2")
 Knowledge = 20
 Goods = Dictionary[String, int]({"planks": 2})
+Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

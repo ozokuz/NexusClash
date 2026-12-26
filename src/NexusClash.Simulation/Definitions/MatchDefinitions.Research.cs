@@ -16,9 +16,15 @@ public sealed partial class MatchDefinitions
         }
 
         string owner = $"The research of Match mode \"{mode.Id}\"";
-        if (mode.Stores == null || mode.Tiers is not TiersRecord tiers || research.AnnouncedFromTier < 0)
+        if (mode.Stores == null || mode.Tiers == null || research.AnnouncedFromTier < 0)
         {
             throw new ArgumentException($"{owner} needs Tiers, and trays for what is used up.");
+        }
+
+        if (research.Hearsay is HearsayRecord hearsay && (hearsay.Seconds <= 0 || hearsay.Sides <= 0 || hearsay.PerMille <= 0 || hearsay.PerMille * hearsay.Sides >= 1000)
+            || research.OldAfterTiers < 0 || (research.OldAfterTiers > 0 && research.OldSpeedPerMille <= 1000))
+        {
+            throw new ArgumentException($"{owner} makes nothing cheaper by Hearsay, or gives it away, or is no faster with what is old.");
         }
 
         foreach (FactionRecord faction in Factions)
@@ -33,7 +39,7 @@ public sealed partial class MatchDefinitions
             HashSet<DefinitionId> before = [];
             foreach (TechnologyRecord technology in all)
             {
-                ValidateTechnology(technology, all, before, tiers, both);
+                ValidateTechnology(technology, all, before, mode, both);
                 before.Add(technology.Id);
             }
 
@@ -47,10 +53,10 @@ public sealed partial class MatchDefinitions
         }
     }
 
-    private void ValidateTechnology(TechnologyRecord technology, TechnologyRecord[] all, HashSet<DefinitionId> before, TiersRecord tiers, string owner)
+    private void ValidateTechnology(TechnologyRecord technology, TechnologyRecord[] all, HashSet<DefinitionId> before, MatchModeRecord mode, string owner)
     {
         string named = $"{owner} has \"{technology.Id}\"";
-        if (!Enum.IsDefined(technology.Branch) || technology.Tier < 0 || technology.Tier >= tiers.Steps.Count || technology.Knowledge <= 0 || technology.Effects.Count == 0)
+        if (!Enum.IsDefined(technology.Branch) || technology.Tier < 0 || technology.Tier >= mode.Tiers!.Steps.Count || technology.Knowledge is <= 0 or > ushort.MaxValue || technology.Effects.Count == 0)
         {
             throw new ArgumentException($"{named} in no branch or Tier, for no Knowledge, or without an effect.");
         }
@@ -65,6 +71,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{named} at a fork with \"{partner}\", which doesn't say so too.");
         }
 
+        if (technology.Breakthrough.Count > 0 && ((mode.Research!.BreakthroughPerMille is <= 0 or >= 1000) || !technology.Breakthrough.All(IsSane)))
+        {
+            throw new ArgumentException($"{named} with a Breakthrough that makes nothing cheaper, or a deed without a kind, an amount or a time that make sense.");
+        }
+
         RequireGoods(technology.Goods, named);
         foreach (CardEffect effect in technology.Effects)
         {
@@ -72,6 +83,11 @@ public sealed partial class MatchDefinitions
             RequireOpenable(effect is OpenContent open ? open.Content : [], named);
         }
     }
+
+    /// <summary>A Good it names may be missing here: then the match has none of it, and nobody can do that there.</summary>
+    private static bool IsSane(DeedRecord deed) =>
+        deed.Kind != DeedKind.None && Enum.IsDefined(deed.Kind) && Enum.IsDefined(deed.Tally) && Enum.IsDefined(deed.Span) && deed is { Amount: > 0, Goal: <= ushort.MaxValue } && deed.SecondsApart >= 0
+        && (deed.Seconds > 0) == (deed.Span is DeedSpan.Within or DeedSpan.Held);
 
     private static void ValidateStudy(BuildingRecord building)
     {

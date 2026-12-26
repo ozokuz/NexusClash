@@ -23,7 +23,7 @@ public sealed partial class Match
         };
         if (rejection == OrderRejection.None)
         {
-            DropWhatIsOutOfReach(research, ShownTo(issuer));
+            DropWhatIsOutOfReach(issuer, research);
             foreach (BuildingState building in _buildings)
             {
                 // Nobody waits a second for what the queue has now.
@@ -101,6 +101,11 @@ public sealed partial class Match
                 return OrderRejection.QueueUnchanged;
             }
 
+            if (research.Tree.OtherWayOf(technology) is int other && research.Expected.Contains(other))
+            {
+                return OrderRejection.OtherWayQueued;
+            }
+
             research.Queue.Add(technology);
             return OrderRejection.None;
         }
@@ -140,13 +145,17 @@ public sealed partial class Match
     /// <summary>The same once it knows all of <paramref name="known"/>.</summary>
     private OrderRejection CheckReach(SideId side, SideResearch research, int technology, TechnologySet known) =>
         research.Known.Contains(technology) ? OrderRejection.TechnologyKnown
+        : OutOfReachOf(side).Contains(technology) ? OrderRejection.OtherWayTaken
         : !research.Tree.NeedsOf(technology, ShownTo(side)).Except(known).IsEmpty ? OrderRejection.NeedsOtherTechnology
         : research.Tree[technology].Tier > ProgressOf(side).Tier ? OrderRejection.NeedsTier
         : OrderRejection.None;
 
-    /// <summary>Takes out of the queue what needs something that is no longer to be learned before it.</summary>
-    private static void DropWhatIsOutOfReach(SideResearch research, TechnologySet shown)
+    /// <summary>Takes out of the queue what a fork has closed, and what needs something that is no longer to be learned before it.</summary>
+    private void DropWhatIsOutOfReach(SideId side, SideResearch research)
     {
+        TechnologySet shown = ShownTo(side);
+        TechnologySet never = OutOfReachOf(side);
+        research.Queue.RemoveAll(never.Contains);
         while (research.Queue.FindIndex(technology => !research.Tree.NeedsOf(technology, shown).Except(research.Expected).IsEmpty) is >= 0 and int at)
         {
             research.Queue.RemoveAt(at);
