@@ -62,7 +62,10 @@ internal static class WorkshopStaging
 
         MatchStaging.AddGoods(match, arena.PlayerHq.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("stone"), 80), new GoodAmount(new DefinitionId("metal"), 40)]);
         EntityId depot = Add(new DefinitionId("depot"), 19f, 11f);
-        MatchStaging.AddGoods(match, depot, StoreRole.Depot, [new GoodAmount(new DefinitionId("wood"), 100), new GoodAmount(new DefinitionId("ore"), 45), new GoodAmount(new DefinitionId("stone"), 10)]);
+
+        // What a Bigger or Cleaner one costs there.
+        DefinitionId wood = new(shotId == MineralShot ? "petrified_wood" : "wood");
+        MatchStaging.AddGoods(match, depot, StoreRole.Depot, [new GoodAmount(wood, 100), new GoodAmount(new DefinitionId("ore"), 45), new GoodAmount(new DefinitionId("stone"), 10)]);
         Add(new DefinitionId("pylon"), 19f, 5f);
         MatchStaging.AddGoods(match, Add(new DefinitionId("generator"), 25f, 6f), StoreRole.InTray, [new GoodAmount(new DefinitionId("wood"), 40)]);
         Add(_smelter, 10f, 2f, crew: 2);
