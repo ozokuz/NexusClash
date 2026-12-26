@@ -92,7 +92,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Auctions, Patents and shocks",
             "From the fifth minute on, the Auction House of Short Economy sells a Patent every few minutes, and sometimes a Claim. G bids what is asked. You can’t spend a bid while you lead, and only the winner pays.\n\n"
             + "A Patent is a rule for its owner alone, until the end or until its owner is bought. Hold the mouse over its icon in the panel at the top to read it. Its owner can offer you a licence for Credits every minute.\n\n"
-            + "A shock slows some Stations and moves prices for everyone. The forecast names it a while before. Pay to read whether it will be mild or hard, and sell or store Goods in time.\n\n"
+            + "A shock slows some Stations and moves prices for everyone. The forecast names it a while before. Pay to read whether it will be mild or hard, and sell Goods or stock up on what you use in time. What you buy at a moved price sells for no more than it cost.\n\n"
             + "Select a Station that it would slow to put Cover on it for a few Goods. It then works through the shock.",
             "Auctions"),
     ];

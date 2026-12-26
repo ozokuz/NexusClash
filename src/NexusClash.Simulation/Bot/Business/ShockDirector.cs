@@ -10,19 +10,17 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Bot.Business;
 
 /// <summary>
-/// Gets a Bot ready for a shock: it pays to read how strong it will be when enough hangs on that, covers what would stand still, and buys what will be dearer and sells what will be cheaper shortly before. Until it has read
+/// Gets a Bot ready for a shock: it pays to read how strong it will be when enough hangs on that, covers what would stand still, and sells what will be cheaper shortly before. Until it has read
 /// the forecast it reckons with both strengths, as likely as the rules say.
 /// </summary>
 internal sealed class ShockDirector
 {
-    private readonly Stash _stash;
     private readonly Delays<long> _reads;
     private readonly Delays<(EntityId Building, long Hits)> _covers;
     private readonly HashSet<(int Good, long Hits)> _traded = [];
 
-    public ShockDirector(MatchRandom random, Stash stash)
+    public ShockDirector(MatchRandom random)
     {
-        _stash = stash;
         _reads = new Delays<long>(random);
         _covers = new Delays<(EntityId, long)>(random);
     }
@@ -47,7 +45,7 @@ internal sealed class ShockDirector
             Cover(desk, rules, coming, hard, rules.Times.StaySeconds, hits);
             if (forecast.HitsInSeconds <= desk.Rules.ShockTradeSeconds)
             {
-                Trade(desk, rules, coming, hard, forecast.HitsInSeconds, hits);
+                Trade(desk, coming, hard, hits);
             }
         }
         else if (shocks.Current is ShockView current && Find(desk, current.Shock) is ShockRecord on)
@@ -132,7 +130,7 @@ internal sealed class ShockDirector
         {
             DefinitionId id = desk.GoodAt(good).Id;
             double differs = SimMath.Abs(PriceIn(shock.Hard, id) - PriceIn(shock.Mild, id));
-            atStake += differs > 0d ? differs * (desk.SaleOf(good, desk.SpareOf(good)) + desk.CostOf(good, Stash.LotOf(desk, good, desk.Character.ShockCredits))) : 0d;
+            atStake += differs > 0d ? differs * desk.SaleOf(good, desk.SpareOf(good)) : 0d;
         }
 
         if (atStake >= rules.ReadCredits * (double)desk.Rules.ReadForecastTimes && rules.ReadCredits <= desk.QuickPurse
@@ -179,24 +177,14 @@ internal sealed class ShockDirector
         }
     }
 
-    /// <summary>Buys a lot of what will be dearer and sells what it can spare of what will be cheaper, each once for a shock.</summary>
-    private void Trade(IDesk desk, ShocksRecord rules, ShockRecord shock, double hard, double seconds, long hits)
+    /// <summary>Sells what it can spare of what will be cheaper, each Good once for a shock.</summary>
+    private void Trade(IDesk desk, ShockRecord shock, double hard, long hits)
     {
-        double kept = 1d - (desk.Economy.SaleFeePerMille / 1000d);
         for (int good = 0; good < desk.GoodCount; good++)
         {
             DefinitionId id = desk.GoodAt(good).Id;
             double price = (hard * PriceIn(shock.Hard, id)) + ((1d - hard) * PriceIn(shock.Mild, id));
-            if (price == 1d || !_traded.Add((good, hits)))
-            {
-                continue;
-            }
-
-            if (price * kept > 1d)
-            {
-                _stash.Buy(desk, good, from: desk.Seconds + seconds, until: desk.Seconds + seconds + rules.Times.StaySeconds - (2d * desk.Rules.LookSeconds));
-            }
-            else if (price < 1d && desk.SpareOf(good) is > 0 and int spare)
+            if (price < 1d && _traded.Add((good, hits)) && desk.SpareOf(good) is > 0 and int spare)
             {
                 desk.Does(MatchOrder.SellGood(desk.Seat, id, spare));
             }

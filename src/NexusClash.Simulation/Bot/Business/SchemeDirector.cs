@@ -13,7 +13,6 @@ internal sealed class SchemeDirector
     private const double RefusedSeconds = 15d;
     private readonly MatchRandom _random;
     private readonly Doubts _doubts;
-    private readonly Stash _stash;
     private readonly Ploys _ploys;
     private readonly Delays<EntityId> _answers;
     private readonly Delays<long> _rumours;
@@ -26,11 +25,10 @@ internal sealed class SchemeDirector
     private double _nextPlayAt;
     private double _nextVisitAt;
 
-    public SchemeDirector(MatchRandom random, Doubts doubts, Stash stash)
+    public SchemeDirector(MatchRandom random, Doubts doubts)
     {
         _random = random;
         _doubts = doubts;
-        _stash = stash;
         _ploys = new Ploys(doubts);
         _answers = new Delays<EntityId>(random);
         _rumours = new Delays<long>(random);
@@ -126,12 +124,6 @@ internal sealed class SchemeDirector
         CardRecord card = ploy.Scheme.Card;
         MovePrice? move = card.EffectOf<MovePrice>();
         double until = desk.Seconds + card.NoticeSeconds + card.Seconds;
-        if (move is { PerMille: > 1000 })
-        {
-            // What it buys now it sells for the price that everybody else believes.
-            _stash.Buy(desk, ploy.Good, desk.Seconds, until - desk.Rules.LookSeconds);
-        }
-
         if (!desk.Does(ploy.Order))
         {
             _refused[ploy.Order] = desk.Seconds;

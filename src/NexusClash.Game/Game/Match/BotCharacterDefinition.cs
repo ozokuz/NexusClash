@@ -93,9 +93,6 @@ public sealed partial class BotCharacterDefinition : Resource
     /// <summary>How far it bids for a lot, in thousandths of what that is worth to it.</summary>
     [Export] public int BidPerMille { get; set; }
 
-    /// <summary>The most Credits it puts into Goods that a shock will make dearer, or that a rumour makes cheap; 0 when it leaves that alone.</summary>
-    [Export] public int ShockCredits { get; set; }
-
     public BotCharacterRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
@@ -125,6 +122,5 @@ public sealed partial class BotCharacterDefinition : Resource
         SchemeNervePerMille = SchemeNervePerMille,
         SchemePursePerMille = SchemePursePerMille,
         BidPerMille = BidPerMille,
-        ShockCredits = ShockCredits,
     };
 }

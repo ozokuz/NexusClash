@@ -44,7 +44,7 @@ public sealed class SchemingBotTests
     {
         Match match = TestMarketSchemes.OnFlatGround();
         BusinessWorld desk = TestBots.DeskOf(match, SideId.Cyan);
-        Doubts doubts = new(MatchRandom.ForBot(1, SideId.Cyan), desk.Outlook, new Stash());
+        Doubts doubts = new(MatchRandom.ForBot(1, SideId.Cyan), desk.Outlook);
         int ore = desk.Outlook.IndexOf(ShippedGoods.Ore);
         double before = LookFor(1);
         Assert.Equal(OrderRejection.None, TestMarketSchemes.PlayOn(match, SideId.Orange, TestMarketSchemes.Dearer, ShippedGoods.Ore));
@@ -72,7 +72,7 @@ public sealed class SchemingBotTests
     [Fact]
     public void ABotPlaysTheSchemeItHoldsWhereItIsWorthMost()
     {
-        (Match match, MatchRunner runner) = Start(character => character with { SchemeNervePerMille = 1000, ShockCredits = 200 }, bots: SideId.Cyan);
+        (Match match, MatchRunner runner) = Start(character => character with { SchemeNervePerMille = 1000 }, bots: SideId.Cyan);
         match.GiveScheme(SideId.Cyan, _shortage);
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(metal: 45));
 

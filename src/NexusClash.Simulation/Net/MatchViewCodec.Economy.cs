@@ -1,4 +1,5 @@
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
 
@@ -72,10 +73,39 @@ public static partial class MatchViewCodec
             WriteGoods(writer, books.Upkeep);
             writer.Write(books.DebtLimit.Hundredths);
             writer.Write(books.Bid.Hundredths);
-            WriteGoods(writer, books.Bought);
+            writer.WriteCount(books.Bought.Count);
+            foreach (BoughtSale sale in books.Bought)
+            {
+                writer.Write(sale.Good);
+                writer.Write(sale.Amount);
+                writer.WriteCount(sale.Brings.Count);
+                foreach (Credits brings in sale.Brings)
+                {
+                    writer.Write(brings.Hundredths);
+                }
+            }
         }
     }
 
+    private static ValueList<BoughtSale> ReadBought(PacketReader reader)
+    {
+        var sales = new BoughtSale[reader.ReadCount()];
+        for (int i = 0; i < sales.Length; i++)
+        {
+            DefinitionId good = reader.ReadDefinitionId();
+            int amount = reader.ReadInt32();
+            var brings = new Credits[reader.ReadCount()];
+            for (int n = 0; n < brings.Length; n++)
+            {
+                brings[n] = ReadCredits(reader);
+            }
+
+            sales[i] = new BoughtSale(good, amount, [.. brings]);
+        }
+
+        return [.. sales];
+    }
+
     private static SideBooksView? ReadBooks(PacketReader reader) =>
-        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) { Bid = ReadCredits(reader), Bought = ReadGoods(reader) } : null;
+        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) { Bid = ReadCredits(reader), Bought = ReadBought(reader) } : null;
 }

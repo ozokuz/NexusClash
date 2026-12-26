@@ -183,12 +183,10 @@ internal sealed class Ploys
         return value;
     }
 
-    /// <summary>What it gets out of a moved price: for what it makes and has to spare, and for a lot it buys while that is cheap. What rivals make of the Good counts against it.</summary>
+    /// <summary>What it gets out of a moved price: for what it makes and has to spare, or for what it has to buy. What rivals make of the Good counts against it. Nothing it buys to sell again earns it anything.</summary>
     private static double OnGood(IDesk desk, CardRecord card, MovePrice move, int good)
     {
         double factor = move.PerMille / 1000d;
-        double after = move.AfterPerMille / 1000d;
-        double kept = 1d - (desk.Economy.SaleFeePerMille / 1000d);
         double flow = desk.PaceOf(good);
         foreach (BuildingView building in desk.View.Buildings)
         {
@@ -198,10 +196,8 @@ internal sealed class Ploys
             }
         }
 
-        double lot = desk.CostOf(good, Stash.LotOf(desk, good, desk.Character.ShockCredits));
-        double trade = lot * (factor > 1d ? (factor * kept) - 1d : (after * kept) - factor);
         double spare = factor > 1d ? desk.SaleOf(good, desk.SpareOf(good)) * (factor - 1d) : 0d;
-        return (flow * desk.PriceOf(good) * (factor - 1d) * card.Seconds / 60d) + SimMath.Max(0d, trade) + spare;
+        return (flow * desk.PriceOf(good) * (factor - 1d) * card.Seconds / 60d) + spare;
     }
 
     private double OnRival(IDesk desk, CardRecord card, SideView rival)

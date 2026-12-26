@@ -164,7 +164,7 @@ public sealed partial class Match
         }
         else
         {
-            NoteArrival(side, visit.Good, amount, made: false);
+            NoteBought(side, visit.Good, amount, visit.Each * amount);
             Goods.Deposit(side, GoodsContext.SideWide, visit.Good, amount);
         }
 

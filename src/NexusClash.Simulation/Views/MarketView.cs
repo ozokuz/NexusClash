@@ -47,6 +47,10 @@ public sealed record MarketGoodView(DefinitionId Good, Credits Price, int Shelf)
     public ValueList<Credits> History { get; init; } = [];
 }
 
+/// <summary>The <paramref name="Amount"/> pieces of a Good that a Side didn't make itself. A card that delays its sales does nothing for them.</summary>
+/// <param name="Brings">What selling the first one, two and so on brings, after the fee, when a card had to do with their price; empty while they bring what the price comes to.</param>
+public sealed record BoughtSale(DefinitionId Good, int Amount, ValueList<Credits> Brings);
+
 /// <summary>One Side's books, for itself and Spectators.</summary>
 /// <param name="Credits">Its Credits, below zero when it is in Debt.</param>
 /// <param name="Upkeep">What it would use up if the settlement came now.</param>
@@ -56,8 +60,8 @@ public sealed record SideBooksView(Credits Credits, GoodAmounts Upkeep, Credits 
     /// <summary>What it bid for the lot it leads, which is spoken for until the lot is sold or somebody bids more.</summary>
     public Credits Bid { get; init; }
 
-    /// <summary>What of its Goods it didn't make itself, which a card that delays its sales does nothing for. Empty while it has no such card.</summary>
-    public GoodAmounts Bought { get; init; } = [];
+    /// <summary>Those of its Goods that it didn't make itself and that bring something else than what it made: it sells them first.</summary>
+    public ValueList<BoughtSale> Bought { get; init; } = [];
 
     /// <summary>The most it can pay for something now, on Debt if need be.</summary>
     public Credits SpendingRoom => Credits - Bid + DebtLimit;

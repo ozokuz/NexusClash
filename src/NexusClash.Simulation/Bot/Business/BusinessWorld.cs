@@ -143,8 +143,6 @@ internal sealed class BusinessWorld : IDesk
 
     int IDesk.SpareOf(int index) => SimMath.Max(0, Home.StockOf(index) - Home.KeepOf(index));
 
-    int IDesk.RoomFor(int index) => SimMath.Max(0, Home.Room - Home.StockOf(index));
-
     CardRecord IDesk.CardOf(DefinitionId card) => Match.CardRecordOf(card);
 
     (int Own, int Others) IDesk.FreightPassing(Vector3 place, float width) => LandPreview.FreightPassing(Sight.View!, Match.Definitions, Match.Settings, Seat, place, width);

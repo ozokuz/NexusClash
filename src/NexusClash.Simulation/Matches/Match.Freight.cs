@@ -51,7 +51,7 @@ public sealed partial class Match
     {
         foreach (GoodAmount amount in goods)
         {
-            NoteArrival(side, amount.Good, amount.Amount, made: true);
+            NoteUsed(side, amount.Good);
         }
 
         Goods.Deposit(side, at, goods);

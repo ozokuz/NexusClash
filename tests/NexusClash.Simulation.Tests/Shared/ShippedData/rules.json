@@ -1755,8 +1755,7 @@
             "SchemePauseSeconds": 240,
             "SchemeNervePerMille": 700,
             "SchemePursePerMille": 250,
-            "BidPerMille": 900,
-            "ShockCredits": 150
+            "BidPerMille": 900
           },
           {
             "Id": "shark",
@@ -1781,8 +1780,7 @@
             "SchemePauseSeconds": 180,
             "SchemeNervePerMille": 1000,
             "SchemePursePerMille": 300,
-            "BidPerMille": 700,
-            "ShockCredits": 150
+            "BidPerMille": 700
           },
           {
             "Id": "gambler",
@@ -1808,8 +1806,7 @@
             "SchemePauseSeconds": 150,
             "SchemeNervePerMille": 1200,
             "SchemePursePerMille": 500,
-            "BidPerMille": 1400,
-            "ShockCredits": 300
+            "BidPerMille": 1400
           },
           {
             "Id": "gossip",
@@ -1837,8 +1834,7 @@
             "SchemePauseSeconds": 90,
             "SchemeNervePerMille": 1500,
             "SchemePursePerMille": 500,
-            "BidPerMille": 800,
-            "ShockCredits": 350
+            "BidPerMille": 800
           }
         ]
       }

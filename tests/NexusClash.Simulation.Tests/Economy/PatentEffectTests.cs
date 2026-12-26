@@ -75,7 +75,7 @@ public sealed class PatentEffectTests
 
         // Bought ones on top of twenty of its own.
         Assert.Equal(OrderRejection.None, TestEconomy.Buy(match, ShippedGoods.Crystal, 10));
-        Assert.Equal(10, TestDeals.Seen(match, SideId.Cyan).SideOf(SideId.Cyan)!.Books!.Bought[ShippedGoods.Crystal]);
+        Assert.Equal(10, TestDeals.Seen(match, SideId.Cyan).SideOf(SideId.Cyan)!.Books!.Bought.Single(sale => sale.Good == ShippedGoods.Crystal).Amount);
         Credits bought = market.EarnedBy(ShippedGoods.Crystal, 10);
         Assert.Equal(bought + first, EarnedFrom(match, SideId.Cyan, () => TestEconomy.Sell(match, ShippedGoods.Crystal, 11)));
         Assert.Equal(20, market.ShelfOf(ShippedGoods.Crystal));

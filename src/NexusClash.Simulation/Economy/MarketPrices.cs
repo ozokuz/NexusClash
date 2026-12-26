@@ -6,6 +6,7 @@ namespace NexusClash.Simulation.Economy;
 /// What Goods cost at the Exchange: pure sums in whole numbers over a Good's normal price and Shelf and what is on the Shelf now.
 /// Each piece has the price of its place on the Shelf, whichever way it goes: the 10th costs its buyer what it paid its seller,
 /// the fee aside. So a trade costs the same in one go as piece by piece, and a circle of trades can only lose.
+/// That holds while the Shelf counts as it is. When a card moves the price in between, <see cref="BoughtGoods"/> sees to it.
 /// </summary>
 public static class MarketPrices
 {

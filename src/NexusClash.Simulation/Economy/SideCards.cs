@@ -52,14 +52,19 @@ public static class SideCards
 
     /// <summary>
     /// What <paramref name="side"/> gets for selling <paramref name="amount"/> of <paramref name="good"/> with <paramref name="pricedShelf"/> of them on the Shelf, after the fee and what rivals with a brand take.
-    /// A card that delays its sales has those bring more that it made itself.
+    /// It sells first what it didn't make itself, which brings no more than it cost once a card had to do with the price; a card that delays its sales has the others bring more.
     /// </summary>
     public static Credits EarnedBy(MatchView view, EconomyRecord economy, SideId side, GoodRecord good, int pricedShelf, int amount)
     {
         System.ArgumentNullException.ThrowIfNull(good);
         System.ArgumentNullException.ThrowIfNull(economy);
-        int atOnce = Has<DelaySales>(view, economy, side) ? SimMath.Min(amount, view.SideOf(side)?.Books?.Bought[good.Id] ?? 0) : amount;
-        Credits earned = MarketPrices.EarnedLateBy(good, pricedShelf, atOnce, amount - atOnce, economy.SaleFeePerMille);
+        BoughtSale? bought = view.SideOf(side)?.Books?.Bought.FirstOrDefault(sale => sale.Good == good.Id);
+        int first = SimMath.Min(amount, bought?.Amount ?? 0);
+        Credits earned = first == 0 ? default
+            : bought!.Brings.Count > 0 ? bought.Brings[first - 1]
+            : MarketPrices.EarnedBy(good, pricedShelf, first, economy.SaleFeePerMille);
+        int late = Has<DelaySales>(view, economy, side) ? amount - first : 0;
+        earned += MarketPrices.EarnedLateBy(good, pricedShelf + first, amount - first - late, late, economy.SaleFeePerMille);
         return earned - BrandShareOf(view, economy, side, good.Id, earned);
     }
 

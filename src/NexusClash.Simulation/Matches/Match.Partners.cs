@@ -76,13 +76,20 @@ public sealed partial class Match
             return OrderRejection.DebtLimitReached;
         }
 
+        NoteUsed(from, good);
+        NoteUsed(to, good);
         Goods.TryCharge(from, GoodsContext.SideWide, good, amount);
         NoteGoods(from, good, -amount);
         NoteGoods(to, good, amount);
-        Deliver(to, GoodsContext.SideWide, goods, default);
+        Goods.Deposit(to, GoodsContext.SideWide, goods);
+        if (_sales?.Of(good) is BoughtGoods bought)
+        {
+            // What the partner made counts as bought too, at today's price: a card that delays the sales of one works for what that one made.
+            int made = amount - bought.Send(from, to, amount);
+            bought.Add(new BoughtLot(to, made, PlainCostOf(good, made).Hundredths, IsMarked: false));
+        }
 
-        // The partner may have bought them to make them dear.
-        _sales?.Note(to, good, Goods.Available(to, GoodsContext.SideWide, good), amount);
+        SellForDebt(to, BooksOf(to)!, goods);
         return OrderRejection.None;
     }
 

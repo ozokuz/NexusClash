@@ -49,7 +49,7 @@ internal sealed class BusinessMind
         bool looks = _sight.Look(world);
         if (looks)
         {
-            _dealings ??= new Dealings(MatchRandom.ForBot(match.Settings.MapSeed, seat), _outlook, _stash);
+            _dealings ??= new Dealings(MatchRandom.ForBot(match.Settings.MapSeed, seat), _outlook);
             _dealings.Doubts.Tick(world);
         }
 
@@ -80,13 +80,13 @@ internal sealed class BusinessMind
         private readonly ShockDirector _shocks;
         private readonly PatentDirector _patents;
 
-        public Dealings(MatchRandom random, MarketOutlook outlook, Stash stash)
+        public Dealings(MatchRandom random, MarketOutlook outlook)
         {
-            Doubts = new Doubts(random, outlook, stash);
+            Doubts = new Doubts(random, outlook);
             Lots = new LotDirector(random);
             _tells = new TellDirector(random);
-            _schemes = new SchemeDirector(random, Doubts, stash);
-            _shocks = new ShockDirector(random, stash);
+            _schemes = new SchemeDirector(random, Doubts);
+            _shocks = new ShockDirector(random);
             _patents = new PatentDirector(random);
         }
 

@@ -142,6 +142,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 - **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half. Wood has the largest normal amount, 160: every base needs it at the start, and the Mineral Planet has no trees.
 - **You decide:** when to sell, and how much at once. Ten Glass sold together earn less than ten sold one by one, because each piece makes the next one cheaper. The Exchange also keeps 5% of every sale, so buying and selling in a circle loses money.
+- **No free Credits from a moved price:** a Scheme or a shock can make a Good cheaper or dearer for a while. What you bought while that was so, or sell while it is dearer for that reason, brings no more than it cost you, and no more than it would without the card. The Market shows what a sale really brings. What you made yourself brings the full price. A sale takes bought pieces first. Goods keep this mark when a partner, a buyer or a Branch gets them.
 - **Goes wrong:** you wait for the top. The shelf drifts back towards normal by a tenth of the gap each minute, because the outside world also trades. High prices don't last.
 
 ### Upkeep
@@ -427,7 +428,7 @@ The Market believes that a shelf is nearly empty.
 - **Does:** one Good costs 60% more for 45 seconds, for everyone and their automatic lines. The missing pieces can't be bought. What is sold meanwhile fills the shelf and brings the price down. Then the crates are "found" and it costs a little less than before.
 - **Costs:** 170.
 - **Tell:** the number on the shelf falls, but the ticker shows no buyer. At the Exchange the painted crates are visible if you look. Any rival may click them, and the first is paid.
-- **Answer:** sell into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
+- **Answer:** sell what you made into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
 
 ### Phantom Ship
 
@@ -438,7 +439,7 @@ A rumour says that a ship full of one Good is about to land.
 - **Does:** that Good loses a third of its price for 60 seconds. When no ship comes, the price jumps above normal for a moment.
 - **Costs:** 130.
 - **Tell:** real ships are always announced with a landing. This one has none. Any rival who clicks the news in the ticker finds out who wrote it. True news is just true.
-- **Answer:** buy. If you are the one with a contract for that Good, you should send flowers.
+- **Answer:** buy what you will use. Selling it again brings only what it cost. If you are the one with a contract for that Good, you should send flowers.
 
 ### Forged Claim
 
@@ -776,7 +777,7 @@ What it does with secrets, news and lots:
 - **It knows what you would know in its Seat.** It sees that something was sold at the Back Market, not to whom. It takes a false price or a rumour for true until it has had time to doubt it, 8 to 25 seconds, unless it finds the Tell first.
 - **It misses things.** Whether it finds a Tell is a throw of the dice for each one: the Gossip finds most, the Gambler few. What it finds and answers takes it a few seconds, as it would you.
 - **It goes and looks.** Now and then one of its Workers walks past a rival's HQ. That is how it learns what is worth a Strike.
-- **It trades before a shock.** It sells what will get cheaper, buys what will get dearer, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
+- **It trades before a shock.** It sells what will get cheaper, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
 - **It bids what a lot is worth to it now.** So a Patent for Debt goes to whoever owes the most. A licence goes to the poorest rival, and never to an only one.
 
 ### The Miller

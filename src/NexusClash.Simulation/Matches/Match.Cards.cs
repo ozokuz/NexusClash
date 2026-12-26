@@ -15,6 +15,9 @@ public sealed partial class Match
 {
     private readonly List<CardInPlay> _cards = new();
 
+    /// <summary>True in a match that has any kind of card. What a card can start is only kept and walked then, so that the hashes of other modes don't know of it.</summary>
+    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks;
+
     /// <summary>The cards that work or are about to, in the order they were played.</summary>
     public IReadOnlyList<CardInPlay> CardsInPlay => _cards;
 
@@ -168,7 +171,7 @@ public sealed partial class Match
     /// <summary>The cards in play, in a mode that has any kind of them.</summary>
     private void WalkCards(IStateWalker walker)
     {
-        if (SchemeRules != null || PatentRules != null || HasShocks)
+        if (HasCards)
         {
             WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
             if (walker.IsReading)

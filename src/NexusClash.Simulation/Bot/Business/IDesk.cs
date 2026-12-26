@@ -79,9 +79,6 @@ internal interface IDesk
     /// <summary>How many it has at home that nothing there needs.</summary>
     int SpareOf(int index);
 
-    /// <summary>How many more of it its own Stockpile has room for.</summary>
-    int RoomFor(int index);
-
     /// <summary>What the card does, as everybody can read.</summary>
     CardRecord CardOf(DefinitionId card);
 

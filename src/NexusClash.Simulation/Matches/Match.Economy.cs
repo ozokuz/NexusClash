@@ -86,7 +86,7 @@ public sealed partial class Match
         OpenBrokerage();
         OpenBackMarket();
         OpenAuctionHouse();
-        _sales = PatentRules != null ? new SalesLedger(_sides, _market) : null;
+        _sales = HasCards ? new SalesLedger(_market) : null;
         OpenShocks();
     }
 
@@ -168,22 +168,24 @@ public sealed partial class Match
             return OrderRejection.StockpileFull;
         }
 
-        OrderRejection rejection = Pay(side, market.CostOf(good, amount));
+        Credits cost = market.CostOf(good, amount);
+        OrderRejection rejection = Pay(side, cost);
         if (rejection != OrderRejection.None)
         {
             return rejection;
         }
 
+        NoteBought(side, good, amount, cost, market.IsMoved(good));
         market.Take(good, amount);
         Report(side, good, amount, isPurchase: true, isByHand);
-        NoteArrival(side, good, amount, made: false);
         Goods.Deposit(side, GoodsContext.SideWide, good, amount);
         return OrderRejection.None;
     }
 
     private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
-        int stock = Goods.Available(side, GoodsContext.SideWide, good);
+        NoteUsed(side, good);
+        int bought = SimMath.Min(amount, BoughtOf(side, good));
         Credits earned = PriceOfSale(side, good, amount, out int late);
         if (!Goods.TryCharge(side, GoodsContext.SideWide, good, amount))
         {
@@ -191,7 +193,7 @@ public sealed partial class Match
         }
 
         market.Put(good, amount - late);
-        _sales?.Note(side, good, stock, -(amount - late));
+        _sales?.Of(good)!.Sell(side, TeamAround(side), bought);
         if (late > 0)
         {
             _sales!.Late.Add(new LateSale(good, late, _tick + TicksOf(DelayOf(side))));
@@ -220,6 +222,7 @@ public sealed partial class Match
         TickAuctions();
         TickLicences();
         LandLateSales(market);
+        TickBoughtGoods();
         foreach (SideId side in _sides)
         {
             SellWhatDoesNotFit(side, market);
@@ -246,6 +249,7 @@ public sealed partial class Match
             }
         }
 
+        TickBoughtGoods();
         market.Drift(TicksPerSettlement);
         _priceHistory!.Tick(_tick + 1, market);
         TickWorths();

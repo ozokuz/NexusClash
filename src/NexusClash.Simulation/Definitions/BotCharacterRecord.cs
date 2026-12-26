@@ -82,7 +82,4 @@ public sealed record BotCharacterRecord
 
     /// <summary>How far it bids for a lot, in thousandths of what that is worth to it.</summary>
     public int BidPerMille { get; init; }
-
-    /// <summary>The most Credits it puts into Goods that a shock will make dearer, or that a rumour makes cheap; 0 when it leaves that alone.</summary>
-    public int ShockCredits { get; init; }
 }

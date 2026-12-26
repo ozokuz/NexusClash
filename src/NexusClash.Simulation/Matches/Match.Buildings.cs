@@ -85,7 +85,7 @@ public sealed partial class Match
             return room;
         }
 
-        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
+        if (!ChargeForBuilding(side, GoodsContext.At(check.Position), record.Cost))
         {
             return PlacementRejection.InsufficientResources;
         }
