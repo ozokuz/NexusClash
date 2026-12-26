@@ -13,7 +13,7 @@ public sealed partial class NexusClashAudio : Node
 {
     public const string AutoloadName = "NexusClashAudio";
     public const string LibraryPath = "res://Game/App/Audio/audio_cues.tres";
-    private const int CueCount = 13;
+    private static readonly int CueCount = Enum.GetValues<AudioCue>().Length;
     private const int PlayerPoolSize = 8;
     public const float ErrorMinInterval = 0.3f;
     public const float AlertMinInterval = 10f;
