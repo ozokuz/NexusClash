@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.World;
@@ -21,6 +22,9 @@ public sealed partial class CardProps : Node3D
 
     /// <summary>How deep the ground before the wall has to be free, in metres, or it stands on another side.</summary>
     [Export] private float _depth = 1f;
+
+    /// <summary>How far from the middle of a stake a second one stands, in metres.</summary>
+    [Export] private Vector3 _besideStake = new(0.95f, 0f, 0.35f);
 
     private readonly Dictionary<EntityId, CardProp> _props = [];
 
@@ -59,13 +63,13 @@ public sealed partial class CardProps : Node3D
                 continue;
             }
 
-            Show(view, gone, card.Id, card.Card, card.Target.Side is SideId side ? HqOf(view, side) : card.Target.Building, card.IsWorking);
+            Show(view, gone, card.Id, card.Card, card.Target.Side is SideId side ? HqOf(view, side) : card.Target.Building, GroundOf(view, card.Target), card.IsWorking, card.StartsInSeconds);
         }
 
         // A Scheme that was ended early leaves its Tell behind, and a gentleman only that.
-        foreach (TellView tell in view.Tells.Where(tell => tell.Building.IsNone || view.Cards.All(card => card.Id != tell.Id)))
+        foreach (TellView tell in view.Tells.Where(tell => tell.Place == TellPlace.Exchange || view.Cards.All(card => card.Id != tell.Id)))
         {
-            Show(view, gone, tell.Id, tell.Scheme, tell.Building, isWorking: false);
+            Show(view, gone, tell.Id, tell.Scheme, tell.Building, tell.Ground?.ToGodot(), isWorking: false);
         }
 
         foreach (EntityId id in gone)
@@ -75,7 +79,7 @@ public sealed partial class CardProps : Node3D
         }
     }
 
-    private void Show(MatchView view, HashSet<EntityId> gone, EntityId id, DefinitionId card, EntityId building, bool isWorking)
+    private void Show(MatchView view, HashSet<EntityId> gone, EntityId id, DefinitionId card, EntityId building, Vector3? ground, bool isWorking, float startsInSeconds = 0f)
     {
         if (MatchConfig.FindCard(card)?.Prop is not PackedScene scene)
         {
@@ -89,12 +93,24 @@ public sealed partial class CardProps : Node3D
         else if (view.TryGetBuilding(building, out BuildingView at))
         {
             CardProp made = Add(id, scene);
-            (made.Position, float yaw) = PlaceBeside(view, at);
-            made.Rotation = new Vector3(0f, yaw, 0f);
+            if (made.StandsAtExchange && view.Market?.Exchange is { } market)
+            {
+                made.StandAt(market.Position.ToGodot(), CountOf(scene) - 1);
+            }
+            else
+            {
+                StandBeside(made, view, at);
+            }
+        }
+        else if (ground is Vector3 place)
+        {
+            CardProp made = Add(id, scene);
+            made.Position = place;
+            made.Rotation = new Vector3(0f, YawAcross(view, place), 0f);
         }
         else if (building.IsNone && PlaceOf(card) == TellPlace.Exchange && view.Market?.Exchange is { } exchange)
         {
-            int before = _props.Values.Count(prop => prop.SceneFilePath == scene.ResourcePath);
+            int before = CountOf(scene);
             Add(id, scene).StandAt(exchange.Position.ToGodot(), before);
         }
         else
@@ -102,7 +118,27 @@ public sealed partial class CardProps : Node3D
             return;
         }
 
-        _props[id].ShowState(isWorking, view.Tells.FirstOrDefault(tell => tell.Id == id));
+        _props[id].ShowState(isWorking, view.Tells.FirstOrDefault(tell => tell.Id == id), startsInSeconds);
+    }
+
+    private void StandBeside(CardProp made, MatchView view, BuildingView at)
+    {
+        (made.Position, float yaw) = PlaceBeside(view, at, made);
+        made.Rotation = new Vector3(0f, yaw, 0f);
+    }
+
+    private int CountOf(PackedScene scene) => _props.Values.Count(prop => prop.SceneFilePath == scene.ResourcePath);
+
+    /// <summary>The place on the ground <paramref name="target"/> names, or of its stake, beside which a second one stands; null for a target of another kind.</summary>
+    private Vector3? GroundOf(MatchView view, CardTarget target) => target.Ground?.ToGodot()
+        ?? view.Land?.Stakes.FirstOrDefault(stake => !target.Stake.IsNone && stake.Id == target.Stake)?.Position.ToGodot() + _besideStake;
+
+    /// <summary>Which way something turns that stands across a way: towards the nearest HQ the viewer sees, where most ways lead.</summary>
+    private float YawAcross(MatchView view, Vector3 place)
+    {
+        Vector3 towards = view.Buildings.Where(building => _matchController!.Config.Buildings.Find(building.Definition)?.IsHq == true)
+            .Select(building => building.Position.ToGodot() - place).OrderBy(away => away.LengthSquared()).FirstOrDefault(Vector3.Back);
+        return Mathf.Atan2(towards.X, towards.Z);
     }
 
     private CardProp Add(EntityId id, PackedScene scene)
@@ -119,8 +155,8 @@ public sealed partial class CardProps : Node3D
     private EntityId HqOf(MatchView view, SideId side) =>
         view.Buildings.FirstOrDefault(building => building.Side == side && _matchController!.Config.Buildings.Find(building.Definition)?.IsHq == true)?.Id ?? EntityId.None;
 
-    /// <summary>Where a prop stands and which way it turns: before the front of <paramref name="building"/>, or on the next side round that has no other building right before it.</summary>
-    private (Vector3 Position, float Yaw) PlaceBeside(MatchView view, BuildingView building)
+    /// <summary>Where <paramref name="made"/> stands and which way it turns: before the front of <paramref name="building"/>, or on the next side round that has no other building right before it and no other prop.</summary>
+    private (Vector3 Position, float Yaw) PlaceBeside(MatchView view, BuildingView building, CardProp made)
     {
         const int Sides = 4;
         // A building's front is along -Z, a prop's along +Z.
@@ -131,9 +167,10 @@ public sealed partial class CardProps : Node3D
             Vector3 away = new(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
             float half = (MathF.Abs(away.X) * building.Footprint.X + MathF.Abs(away.Z) * building.Footprint.Y) / 2f;
             Vector3 middle = building.Position.ToGodot() + (away * (half + (_depth / 2f)));
-            if (i == Sides - 1 || !view.Buildings.Any(other => other.Id != building.Id && Covers(other, middle)))
+            Vector3 spot = building.Position.ToGodot() + (away * (half + _gap));
+            if (i == Sides - 1 || (!view.Buildings.Any(other => other.Id != building.Id && Covers(other, middle)) && _props.Values.All(other => other == made || other.Position.DistanceTo(spot) > _depth)))
             {
-                return (building.Position.ToGodot() + (away * (half + _gap)), yaw);
+                return (spot, yaw);
             }
         }
 

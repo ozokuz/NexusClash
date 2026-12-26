@@ -141,7 +141,7 @@ public sealed partial class HumanPlayerInput
 
     /// <summary>The pointer to show at <paramref name="screenPos"/>: a cross over what an aimed ability or Scheme can be used on, a barred one elsewhere, the usual one when none is aimed.</summary>
     public Input.CursorShape CursorAt(Vector2 screenPos) =>
-        AimedScheme != null ? (WhyNoSchemeTarget(BuildingAt(screenPos)) == null ? Input.CursorShape.Cross : Input.CursorShape.Forbidden)
+        AimedScheme != null ? (WhyNoSchemeTargetAt(screenPos) == null ? Input.CursorShape.Cross : Input.CursorShape.Forbidden)
             : Aim is not var (hero, ability) ? Input.CursorShape.Arrow
             : TryAim(ability, screenPos, out Node3D? target, out Vector3 point) && WhyNoTarget(hero, ability, target, point) == null ? Input.CursorShape.Cross
             : Input.CursorShape.Forbidden;

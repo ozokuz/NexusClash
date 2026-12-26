@@ -357,7 +357,7 @@ The stall beside the **Exchange** that sells **Schemes**, a few at a time and th
 _Avoid_: Black market, shop
 
 **Scheme**:
-Something a **Side** buys at the **Back Market** and uses once, by an **Order**: on a building (**Strike**, **Watchman**), on a **Good** (**False Shortage**, **Phantom Ship**), on a rival (**Planted Rumour**, **Leaked Books**) or for itself (**Straw Buyer**). A Side holds only a few, and only a **Spectator** sees whose they are. What one makes players see can be false, but nobody ever trades at a false price. Each leaves a **Tell**. A building or a Good that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
+Something a **Side** buys at the **Back Market** and uses once, by an **Order**: on a building (**Strike**, **Watchman**), on a **Good** (**False Shortage**, **Phantom Ship**), on a rival (**Planted Rumour**, **Leaked Books**, **Inspector**), on a **Stake** or a **Construction site** (**Forged Claim**), on a place on the **Map** (**Toll Gate**), on any Side (**Lost Paperwork**) or for itself (**Straw Buyer**, **Paid-up Policy**, **Lights On**, **Open Day**). A Side holds only a few, and only a **Spectator** sees whose they are. What one makes players see can be false, but nobody ever trades at a false price. Most leave a **Tell**; those a Side plays openly leave none. A building or a Good that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
 _Avoid_: Card (when meaning only these), trick, **Ability** (that is a **Hero**'s)
 
 **Tell**:
@@ -395,6 +395,34 @@ _Avoid_: Spying, hacking
 **Straw Buyer**:
 A **Scheme** that has a gentleman do the next few trades for a **Side**. Nobody can read whose they are, not even with a **Broker's Office**, and **Shares** he buys show as his until the last trade. Its **Tell** is straw at the **Exchange** for a while after each one.
 _Avoid_: Proxy, alias
+
+**Forged Claim**:
+A **Scheme** that puts a second **Stake** beside a rival's, or by its **Construction site**. No work starts or goes on there, and nobody can pull the real Stake out, until the time is up or one of the victim's **Workers** or **Heroes** has stood there long enough to read the false one aloud. A Hero is faster. Its **Tell** is that second Stake.
+_Avoid_: Fake Claim, false deed
+
+**Toll Gate**:
+A **Scheme** that puts a barrier on a way. All **Freight** that passes it costs more, and the sender gets the difference. **Units** walk through it, so it closes no way. A Worker or a Hero of any rival who stands there long enough opens it for everyone. The keeper beside it is its **Tell**.
+_Avoid_: Barrier, roadblock, tax
+
+**Inspector**:
+A **Scheme** that sends somebody to a rival's **HQ**, who takes one of the Schemes held there. Everyone reads on the **Ticker** which it was. When there is none the sender pays the rival. The rival sees the Inspector coming, which is its **Tell**, and can use its Schemes before.
+_Avoid_: Auditor, police
+
+**Lost Paperwork**:
+A **Scheme** that stops all trade in the **Shares** of one **Side**, also the sender's own, for a short time. A **Final Call** on that Side stands still meanwhile. Everyone sees the closed window at the **Exchange**.
+_Avoid_: Freeze, suspension
+
+**Paid-up Policy**:
+A **Scheme** that insures a **Side** for some minutes: the first time a rival's Scheme or a **Shock** closes one of its buildings it gets **Credits**, never more than the policy and that Scheme cost together. Everyone can read the brass plate at its **HQ**.
+_Avoid_: Insurance (as a name)
+
+**Lights On**:
+A **Scheme** with which a **Side** has one of its own buildings work faster for a while and then close for a shorter one. Everyone who has found the building sees its lamps.
+_Avoid_: Overtime, double shift
+
+**Open Day**:
+A **Scheme** that makes a **Side**'s own **Shares** dearer for everyone while all its buildings work slower. Whoever sells one meanwhile gets the usual price from the bank and the rest from that Side.
+_Avoid_: Party, festival
 
 **Auction House**:
 The hall beside the **Exchange** that sells one lot after the other at times everyone knows: a **Patent**, and at some of them a **Claim** after it. Everyone sees the next lots. Bids are open and rise by steps, and each late one adds time for the next. The leading **Side** can't spend what it bid. The winner pays, on **Debt** if it must; half of it leaves the match, and the Sides of other **Teams** share the rest.

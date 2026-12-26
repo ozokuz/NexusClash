@@ -446,10 +446,10 @@ A rumour says that a ship full of one Good is about to land.
 
 A second stake appears next to a rival's stake, with a very convincing seal.
 
-- **Does:** no work can start on that Claim for 60 seconds. It works only on a stake or a Construction site, not on a finished building.
+- **Does:** no work can start or go on there for 60 seconds. It works only on a stake or a Construction site, not on a finished building. Nobody can pull the real stake out meanwhile, and its own time stands still.
 - **Costs:** 90.
 - **Tell:** the seal is the wrong way round.
-- **Answer:** let one Worker stand at the stake for ten seconds and read it aloud. The forged one falls over. Workers who are already near save you the whole minute.
+- **Answer:** let one of your Workers stand at the stake for ten seconds, or a Hero for five, and read it aloud. The forged one falls over. More of them are no faster. Workers who are already near save you the whole minute.
 
 ### Toll Gate
 
@@ -457,10 +457,10 @@ A second stake appears next to a rival's stake, with a very convincing seal.
 
 A barrier appears on a path. It looks official.
 
-- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too.
+- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too, but that only moves your Credits from one pocket to the other. The gate closes no way and stands in nobody's, and no second one stands within six metres of it.
 - **Costs:** 110.
 - **Tell:** a barrier on the Map, and a gatekeeper who doesn't know the name of the road.
-- **Answer:** ask for the gatekeeper's papers: a Worker beside the gate for fifteen seconds opens it for everyone. Workers can walk through without paying. Only Goods pay.
+- **Answer:** ask for the gatekeeper's papers: a Worker of any rival beside the gate for fifteen seconds, or a Hero for five, opens it for everyone. Workers can walk through without paying. Only Goods pay.
 
 ### Leaked Books
 
@@ -501,7 +501,7 @@ A person with a very clean hat walks to a rival's HQ to look for things that sho
 
 The office that handles Shares can't find the form. It will take a moment.
 
-- **Does:** for 40 seconds nobody can buy or sell Shares of one chosen Side. A Final Call on that Side stops counting and goes on afterwards.
+- **Does:** for 40 seconds nobody can buy or sell Shares of one chosen Side, which may be your own. A Final Call on that Side stops counting and goes on afterwards.
 - **Costs:** 180.
 - **Tell:** none is needed. Everyone sees the closed window.
 - **Answer:** use the pause. Both sides will try to sell enough Goods in 40 seconds, and the one with more on hand is glad about the delay.
@@ -534,10 +534,10 @@ An honest Scheme for honest people who have met the others.
 
 You are insured. It is a strange feeling.
 
-- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 220 Credits.
+- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 180 Credits. What you close yourself doesn't count, and one that was closed before you paid doesn't either.
 - **Costs:** 100, and it is lost if nothing happens.
 - **Tell:** a brass plate on your HQ that everyone can read.
-- **Answer:** leave them alone for five minutes. The policy then did its work by being boring. Two players can also agree on a small accident, and nobody can stop them.
+- **Answer:** leave them alone for five minutes. The policy then did its work by being boring. Two players can also agree on a small accident, and nobody can stop them, but it never pays: the policy and the cheapest Strike cost at least as much together.
 
 ### Lights On
 
@@ -545,7 +545,7 @@ You are insured. It is a strange feeling.
 
 One of your own buildings works through the night.
 
-- **Does:** it runs at double speed for 60 seconds, then closes for 30.
+- **Does:** a building that makes something runs at double speed for 60 seconds, then closes for 30.
 - **Costs:** 60. The extra inputs come on top.
 - **Tell:** every window is lit, and you can see it from far away.
 - **Answer:** sell that Good now, before the others arrive. A contract that looked impossible is about to be kept, so stop buying its inputs.
@@ -556,7 +556,7 @@ One of your own buildings works through the night.
 
 Everybody may come and look at your very fine company.
 
-- **Does:** your Shares cost 25% more for 90 seconds. All your buildings work at half speed, because there are visitors in the way.
+- **Does:** your Shares cost 25% more for 90 seconds. Whoever sells one meanwhile gets the extra from you, not from the bank. All your buildings work at half speed, because there are visitors in the way.
 - **Costs:** 70.
 - **Tell:** bunting, and other people's Workers eating cake.
 - **Answer:** wait. It ends, and a company that needed a party has told you that it is afraid. It also works the other way: buy Shares before the party and sell them during it.

@@ -69,6 +69,9 @@ public sealed partial class BackMarketBar : VBoxContainer
             {
                 CardTargetKind.Good => "Click a Good in the Market",
                 CardTargetKind.RivalSide => "Click a rival in the list on the right",
+                CardTargetKind.AnySide => "Click a Side in the list on the right, or yourself",
+                CardTargetKind.RivalPlace => "Click a rival's stake or Construction site",
+                CardTargetKind.Ground => "Click a place that rivals' Freight passes",
                 _ => "Click a building",
             });
         }
@@ -79,13 +82,17 @@ public sealed partial class BackMarketBar : VBoxContainer
             if (!isFound && MatchConfig.FindCard(card.Card) is CardDefinition definition)
             {
                 lines.Add(SchemesText.Working(definition, card, match.Config.Goods,
-                    own != null ? null : view.Tells.FirstOrDefault(tell => tell.Id == card.Id)?.Sender ?? (definition.Target == CardTargetKind.OwnSide ? card.Target.Side : null)));
+                    own != null ? OwnerIfOther(match, definition, card) : view.Tells.FirstOrDefault(tell => tell.Id == card.Id)?.Sender ?? (definition.Target == CardTargetKind.OwnSide ? card.Target.Side : null)));
             }
         }
 
         UiKit.SetText(_working, string.Join('\n', lines));
         UiKit.SetActive(_working, lines.Count > 0);
     }
+
+    /// <summary>Whose card it is when that is another Side that plays it openly on itself.</summary>
+    private static SideId? OwnerIfOther(MatchController match, CardDefinition definition, CardView card) =>
+        definition.Target == CardTargetKind.OwnSide && card.Target.Side is SideId side && !match.Controls(side) ? side : null;
 
     private void ShowStall(MatchController match, BackMarketView market, SideView? own)
     {

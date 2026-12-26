@@ -11,6 +11,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Market;
@@ -18,6 +19,8 @@ using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Screens;
+using NexusClash.World;
+using NexusClash.World.Stakes;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Schemes;
@@ -209,6 +212,88 @@ public sealed class SchemesHudTests
         AssertThat(_nav.Hud.Ticker.Entries[0].Text).Contains("a gentleman buys an open Share of Orange");
         AssertThat(_nav.Hud.Rivals.Rows[1].Shares.Boxes.Count(box => box.Holder == SideId.Neutral)).IsEqual(1);
         AssertThat(_nav.PlayerInput.TryClickTell(Props().Props.Values.Single())).IsTrue();
+    }
+
+    /// <summary>It stands where the player clicked, and only its sender finds nothing to click there.</summary>
+    [TestCase]
+    public void AGateStandsOnTheGroundClickedAndAClickOnARivalsExposesThem()
+    {
+        Vector3 mine = _nav.Arena!.PlayerHq.GlobalPosition + new Vector3(9f, 0f, 3f);
+        Vector3 theirs = _nav.Arena.PlayerHq.GlobalPosition + new Vector3(3f, 0f, 9f);
+        Pick("toll_gate");
+        _nav.PlayerInput.ConfirmScheme(Props(), Vector2.Zero, mine);
+        _match.GiveDebugOrder(MatchOrder.DebugExploreMap(SideId.Orange));
+        _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("toll_gate"));
+        _match.Submit(MatchOrder.PlaySchemeOnGround(SideId.Orange, new DefinitionId("toll_gate"), theirs.ToNumerics()));
+        Play(2);
+
+        CardProp own = Props().Props.Values.Single(prop => prop.Position.DistanceTo(mine) < 0.5f);
+        CardProp rival = Props().Props.Values.Single(prop => prop.Position.DistanceTo(theirs) < 0.5f);
+        AssertThat(_nav.PlayerInput.TryClickTell(own)).IsFalse();
+        AssertThat(_nav.PlayerInput.TryClickTell(rival)).IsTrue();
+        Play(2);
+        AssertThat(_nav.Hud!.Ticker.Entries[0].Text).EndsWith("Orange was behind the Toll Gate");
+        AssertThat(_nav.Hud.Deals.BackMarket.WorkingText).Contains("Toll Gate: ");
+    }
+
+    [TestCase]
+    public void ASecondStakeStandsBesideTheRivalsStakeThatWasClicked()
+    {
+        MatchStaging.SetGoods(_match, SideId.Orange, default);
+        Vector3 hq = _match.Simulation!.Buildings.First(building => building.Side == SideId.Orange).Position.ToGodot();
+        DefinitionId warehouse = new("warehouse");
+        PlacementValidationResult spot = LandStaging.FindSpot(_match, SideId.Orange, warehouse, hq * (1f - (10f / hq.Length())))!.Value;
+        EntityId worker = MatchStaging.SpawnUnit(_match, SideId.Orange, UnitIds.Worker, spot.PlacementPosition + new Vector3(3f, 0f, 0f));
+        _match.Submit(SideId.Orange, MatchOrder.SetStake(SideId.Orange, [worker], warehouse, spot.Placement), outcome => AssertThat(outcome.Rejection).IsEqual(OrderRejection.None));
+        for (int second = 0; second < 30 && _match.LastView!.Land!.Stakes.Count == 0; second++)
+        {
+            _match.RunTicks(TickRate.TicksPerSecond);
+        }
+
+        AssertThat(_match.LastView!.Land!.Stakes.Count).IsEqual(1);
+        ClaimStake stake = UiTestHelper.FindAllOfType<ClaimStakeViews>(_nav).Single().Stakes.Values.Single();
+        Pick("forged_claim");
+        _nav.PlayerInput.ConfirmScheme(_nav.Arena!.PlayerHq, Vector2.Zero);
+        AssertThat(_nav.PlayerInput.AimedScheme).IsNotNull();
+
+        _nav.PlayerInput.ConfirmScheme(stake, Vector2.Zero);
+        Play(2);
+
+        AssertThat(_nav.PlayerInput.AimedScheme).IsNull();
+        AssertThat(Props().Props.Values.Single().Position.DistanceTo(stake.Position)).IsLess(2f);
+    }
+
+    /// <summary>The player may close their own Shares too, by clicking their own row.</summary>
+    [TestCase]
+    public void AClosedShareOfficeShowsInTheRowOfItsSide()
+    {
+        RivalRow own = _nav.Hud!.Rivals.Rows[0];
+        Pick("lost_paperwork");
+        own.Head.EmitSignal(BaseButton.SignalName.Pressed);
+        Play(2);
+
+        AssertThat(own.Shares.WaitText).StartsWith("Closed ");
+        AssertThat(_nav.Hud.Rivals.Rows[1].Shares.WaitText).IsEmpty();
+        AssertThat(Props().Props.Values.Single().StandsAtExchange).IsTrue();
+    }
+
+    /// <summary>The Inspector comes nearer until the search begins, and the ticker says what it found.</summary>
+    [TestCase]
+    public void AnInspectorWalksUpAndTakesASchemeAway()
+    {
+        _match.Simulation!.GiveScheme(_match.LocalSide, _watchman);
+        _match.Simulation.GiveScheme(SideId.Orange, new DefinitionId("inspector"));
+        _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("inspector"), _match.LocalSide));
+        Play(2);
+        Node3D hat = Props().Props.Values.Single().GetNode<Node3D>("Walker");
+        float far = hat.Position.Z;
+        AssertThat(far).IsGreater(5f);
+
+        Play(20 * TickRate.TicksPerSecond);
+
+        AssertThat(hat.Position.Z).IsEqualApprox(0f, 0.1f);
+        AssertThat(_nav.Hud!.Deals.BackMarket.PocketButtons.Count).IsEqual(0);
+        AssertThat(_nav.Hud.Ticker.Entries.Any(entry => entry.Text.EndsWith("an Inspector takes a Watchman from you"))).IsTrue();
     }
 
     /// <summary>Has the player hold <paramref name="scheme"/> and click it in the HUD.</summary>

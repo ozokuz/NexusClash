@@ -42,9 +42,9 @@ internal static class TestShocks
 
     /// <summary>A match whose shocks are all hard, or all mild. Every Side has 5000 Credits, and 50 Wood and Ore.</summary>
     public static Match OnFlatGround(
-        bool isHard = true, MatchFormat format = MatchFormat.FreeForAllThree, bool fogOfWar = false, int stay = Stay, bool hasDeposits = true, PatentsRecord? patents = null)
+        bool isHard = true, MatchFormat format = MatchFormat.FreeForAllThree, bool fogOfWar = false, int stay = Stay, bool hasDeposits = true, PatentsRecord? patents = null, SchemesRecord? schemes = null)
     {
-        EconomyRecord economy = TestBuyouts.Economy with { TickerLength = 12, ShelfDriftPerMille = 0, SettlementSeconds = 1000, Patents = patents, Shocks = Shocks with { HardPerMille = isHard ? 1000 : 0, Times = Shocks.Times with { StaySeconds = stay } } };
+        EconomyRecord economy = TestBuyouts.Economy with { TickerLength = 12, ShelfDriftPerMille = 0, SettlementSeconds = 1000, Patents = patents, Schemes = schemes, Shocks = Shocks with { HardPerMille = isHard ? 1000 : 0, Times = Shocks.Times with { StaySeconds = stay } } };
         // The Workers are there to crew a Vane.
         MatchDefinitions from = TestLand.Definitions(economy: economy).WithFaction(faction => faction with { OpeningUnits = [new OpeningUnits(TestMatches.Worker, 1)] });
         from = from.With(

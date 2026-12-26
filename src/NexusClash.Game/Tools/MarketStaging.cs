@@ -33,6 +33,8 @@ internal static class MarketStaging
     public const string BackMarketShot = "hud_back_market";
     public const string LiesShot = "hud_lies";
     public const string LiesSpectatorShot = "hud_lies_spectator";
+    public const string LandSchemesShot = "hud_land_schemes";
+    public const string OfficeSchemesShot = "hud_office_schemes";
     public const string AuctionShot = "hud_auction";
     public const string PatentShot = "hud_patent";
     public const string EveryPatentShot = "hud_every_patent";
@@ -51,7 +53,7 @@ internal static class MarketStaging
 
     public static readonly string[] Shots =
     [
-        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, BackMarketShot, LiesShot, LiesSpectatorShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
+        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
     ];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
@@ -78,7 +80,7 @@ internal static class MarketStaging
             settings = settings with { Map = settings.Fit(settings.Map) };
         }
 
-        if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot)
+        if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or LandSchemesShot or OfficeSchemesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot)
         {
             settings = settings with
             {
@@ -124,6 +126,16 @@ internal static class MarketStaging
         if (shotId is LiesShot or LiesSpectatorShot)
         {
             return SchemesStaging.StageLies(arena, sides[0], sides[1], sides[2]);
+        }
+
+        if (shotId == LandSchemesShot)
+        {
+            return SchemesStaging.StageLand(arena, sides[0], sides[1]);
+        }
+
+        if (shotId == OfficeSchemesShot)
+        {
+            return SchemesStaging.StageOffice(arena, sides[0], sides[1]);
         }
 
         if (shotId is AuctionShot or PatentShot)
@@ -176,7 +188,7 @@ internal static class MarketStaging
         {
             nav.Hud!.Market.Pick(StagedGoods.Ore);
         }
-        else if (shotId is TraderShot or StrikeShot or BackMarketShot or LiesShot or LiesSpectatorShot)
+        else if (shotId is TraderShot or StrikeShot or BackMarketShot or LiesShot or LiesSpectatorShot or LandSchemesShot or OfficeSchemesShot)
         {
             nav.Hud!.Deals.Refresh();
         }

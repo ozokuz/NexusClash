@@ -3,7 +3,7 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>Where the Tell of a Scheme is found. Resources hold the numbers: append only.</summary>
 public enum TellPlace
 {
-    /// <summary>At the building it hit.</summary>
+    /// <summary>At the building, the Construction site or the stake it hit.</summary>
     Building = 0,
 
     /// <summary>On the steps of the Exchange, for everybody to see.</summary>
@@ -14,6 +14,12 @@ public enum TellPlace
 
     /// <summary>In the false news it spread. That there is a Tell at all is only for the Host and Spectators to know: a player looks into the news.</summary>
     News = 3,
+
+    /// <summary>At the place on the Map it was played on, for everybody to see.</summary>
+    Ground = 4,
+
+    /// <summary>Nowhere: everybody sees the card itself and what it does, and nobody finds out more.</summary>
+    None = 5,
 }
 
 /// <summary>A Scheme: a card sold at the Back Market.</summary>

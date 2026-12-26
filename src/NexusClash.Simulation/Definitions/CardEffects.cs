@@ -13,6 +13,9 @@ public abstract record CardEffect
     /// <summary>Whether a card with this effect that is on a whole Side shows at <paramref name="building"/>, so that whoever looks at a rival's base learns of it. Nowhere unless the effect says so, as some Schemes work in secret.</summary>
     public virtual bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => false;
 
+    /// <summary>Whether its aftermath (<see cref="CardRecord.AfterSeconds"/>) does something to the building or Side that whoever sees the card has to know of. That of a moved price is only a price.</summary>
+    internal virtual bool ShowsAfter => false;
+
     /// <summary>Refuses a <paramref name="target"/> it can't work on and numbers with which it would do nothing or make no sense, in the name of its card, the <paramref name="owner"/>. An effect checks its own here.</summary>
     internal virtual void RequireSane(string owner, CardTargetKind target)
     {

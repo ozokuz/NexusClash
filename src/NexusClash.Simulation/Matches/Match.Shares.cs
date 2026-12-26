@@ -19,9 +19,11 @@ public sealed partial class Match
     public SideShares? SharesOf(SideId side) => Array.Find(_shares, shares => shares.Side == side);
 
     /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares. For <paramref name="trader"/> when it is the Side itself or its partner that may differ.</summary>
-    public SharePrices? SharePricesOf(SideId side, SideId? trader = null) =>
+    public SharePrices? SharePricesOf(SideId side, SideId? trader = null) => SharePricesOf(side, trader, SharePricePerMilleOf(side));
+
+    private SharePrices? SharePricesOf(SideId side, SideId? trader, int perMille) =>
         SharesOf(side) is SideShares shares
-            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, SharePricePerMilleOf(side))
+            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, perMille)
             : null;
 
     /// <summary>
@@ -92,6 +94,7 @@ public sealed partial class Match
     {
         Credits before = BooksOf(issuer)?.Credits ?? default;
         OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares || IsDefeated(shares.Side) ? OrderRejection.InvalidOrder
+            : IsShareTradeClosed(shares.Side) ? OrderRejection.SharesClosed
             : order.Kind == MatchOrderKind.BuyShare ? BuyShare(issuer, shares, order.ShareHolder, order.Price)
             : SellShare(issuer, shares, order.Price);
         return OrderOutcome.Of(tag, order.Kind, rejection) with { Sum = SumSince(issuer, before) };
@@ -151,7 +154,8 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary><paramref name="seller"/> puts one of <paramref name="shares"/> back on the open pile, for no less than <paramref name="least"/>.</summary>
+    /// <summary><paramref name="seller"/> puts one of <paramref name="shares"/> back on the open pile, for no less than <paramref name="least"/>.
+    /// What a card adds to the usual price, the Side itself pays: one that lifts its own Shares can't make Credits out of nothing with them, alone or with others.</summary>
     private OrderRejection SellShare(SideId seller, SideShares shares, Credits least)
     {
         if (shares.HeldBy(seller) == 0)
@@ -165,7 +169,9 @@ public sealed partial class Match
             return OrderRejection.PriceChanged;
         }
 
-        BooksOf(seller)!.Receive(price);
+        Credits usual = SharePricesOf(shares.Side, seller, SimMath.Min(1000, SharePricePerMilleOf(shares.Side)))!.Value.Sale;
+        BooksOf(seller)!.Receive(usual);
+        PassCredits(BooksOf(shares.Side)!, BooksOf(seller)!, price - usual);
         shares.TryPass(seller, null);
         _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false) { IsDisguised = HidesTrades(seller) });
         if (HidesTrades(seller))

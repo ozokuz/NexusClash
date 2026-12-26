@@ -14,9 +14,20 @@ public sealed partial class Match
     /// <summary>For each Side, the first tick in which its Stockpile is private again after it opened its books.</summary>
     private readonly long[] _openBooksUntil = new long[SideIds.All.Count];
 
-    /// <summary>What a Share of <paramref name="side"/> costs now, in thousandths of what its Worth makes it.</summary>
-    internal int SharePricePerMilleOf(SideId side) =>
-        CardOn<MoveSharePrice>(side) is CardInPlay card ? CardRecordOf(card.Card).EffectOf<MoveSharePrice>()!.PerMille : 1000;
+    /// <summary>What a Share of <paramref name="side"/> costs now, in thousandths of what its Worth makes it. Several cards are multiplied.</summary>
+    internal int SharePricePerMilleOf(SideId side)
+    {
+        int perMille = 1000;
+        foreach (CardInPlay card in _cards)
+        {
+            if (card.Target.Side == side && card.WorksAt(_tick) && CardRecordOf(card.Card).EffectOf<MoveSharePrice>() is MoveSharePrice moved)
+            {
+                perMille = perMille * moved.PerMille / 1000;
+            }
+        }
+
+        return perMille;
+    }
 
     /// <summary>True while a card that a Side the Seat of <paramref name="seat"/> gives Orders for played opens the books of <paramref name="other"/> to it. Those of a Branch are its owner's.</summary>
     internal bool ReadsBooksOf(SideId seat, SideId other) =>
