@@ -214,6 +214,7 @@ public sealed partial class Match : IGladeHost
     private void OpenGlade(GladeState glade, SideId by)
     {
         glade.Open(_tick, by);
+        TellOfForbidden(glade);
         StartGladeClock(glade);
         if (ContentOf(glade).AtOpen.Count > 0)
         {
@@ -222,7 +223,7 @@ public sealed partial class Match : IGladeHost
             ApplyInGlade(glade, ContentOf(glade).AtOpen, winner: null);
         }
 
-        _tickEvents.Add(new GladeOpened(_tick, by, glade.Position, glade.Id, IsLoud: GladeRules!.Survey != null));
+        _tickEvents.Add(new GladeOpened(_tick, by, glade.Position, glade.Id, IsLoud: GladeRules!.Survey != null || glade.Danger == GladeDanger.Forbidden));
     }
 
     /// <summary>True when one can walk from outside to a cell of the open space.</summary>

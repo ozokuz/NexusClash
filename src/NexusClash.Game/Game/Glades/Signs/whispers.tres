@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "whispers"
+DisplayName = "No birds, and everybody whispers"
+Meaning = "No bird sings here. Your people speak quietly, and don't know why."

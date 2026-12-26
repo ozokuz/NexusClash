@@ -6,6 +6,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Deposits.Growth;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -40,8 +41,13 @@ public sealed class LeeOverlayTests
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.Arena!.MatchController;
         Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        _middle = hq + ((Vector3.Zero - hq).Normalized() * 13f);
+        Vector3 ahead = (Vector3.Zero - hq).Normalized() * 13f;
+        _middle = Enumerable.Range(0, 24).Select(step => hq + ahead.Rotated(Vector3.Up, step * Mathf.Tau / 24f)).First(HasRoom);
     }
+
+    /// <summary>True where a rod can stand, whatever it costs.</summary>
+    private bool HasRoom(Vector3 place) =>
+        _match.Simulation!.CheckPlacement(SideId.Cyan, _rod, place.ToNumerics()).Rejection is PlacementRejection.None or PlacementRejection.InsufficientResources;
 
     [AfterTest]
     public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);

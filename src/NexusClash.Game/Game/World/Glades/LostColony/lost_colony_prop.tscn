@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/LostColonyProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/rockfall_rest.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/RollCall/roll_list.glb" id="4"]
+
+[node name="LostColonyProp" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Rubble1" parent="." instance=ExtResource("3")]
+position = Vector3(-1.7, 0, 1.6)
+rotation = Vector3(0, 1, 0)
+
+[node name="Rubble2" parent="." instance=ExtResource("3")]
+position = Vector3(1.6, 0, 1.8)
+rotation = Vector3(0, 0.6, 0)
+
+[node name="Rubble3" parent="." instance=ExtResource("3")]
+position = Vector3(1.8, 0, -1.5)
+rotation = Vector3(0, 0.2, 0)
+
+[node name="Rubble4" parent="." instance=ExtResource("3")]
+position = Vector3(-1.5, 0, -1.8)
+rotation = Vector3(0, 0.8, 0)
+
+[node name="Diary" parent="." instance=ExtResource("4")]
+position = Vector3(0.4, 0, 2.3)

@@ -10,6 +10,8 @@ public sealed partial class MinimapView
 {
     private const float LeastGladeRadius = 4f;
 
+    private static readonly Color _starColor = new(1f, 0.85f, 0.35f);
+
     private void DrawGlades(Vector2 size, MatchView view)
     {
         if (view.Glades is not GladesView glades || _match == null)
@@ -34,6 +36,20 @@ public sealed partial class MinimapView
             {
                 DrawArc(place, radius + 3f, 0f, Mathf.Tau, 24, MapColor("event"), 2f, true);
             }
+        }
+
+        foreach (GiantView giant in glades.Giants)
+        {
+            // Asleep it only looks there: the line is thin until it is up.
+            Vector2 at = NormToLocal(WorldToNormalizedMapPoint(giant.Position.ToGodot()), size);
+            Vector2 end = NormToLocal(WorldToNormalizedMapPoint(giant.End.ToGodot()), size);
+            DrawDashedLine(at, end, _starColor, giant.Seconds == null ? 1f : 2.5f, 5f);
+            DrawCircle(at, giant.Seconds == null ? 2.5f : 4.5f, _starColor);
+        }
+
+        foreach (StarView star in glades.Stars)
+        {
+            DrawCircle(NormToLocal(WorldToNormalizedMapPoint(star.Position.ToGodot()), size), 4f, _starColor);
         }
     }
 }

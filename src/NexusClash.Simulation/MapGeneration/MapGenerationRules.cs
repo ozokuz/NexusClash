@@ -102,6 +102,9 @@ public sealed record MapGenerationRules
     /// <summary>The Ramp that begins the match closed; null in a mode that opens none.</summary>
     public ClosedRampRules? ClosedRamp { get; init; }
 
+    /// <summary>The room in the middle of the Map that whatever else is kept free must leave; null when nothing stands there.</summary>
+    public MiddleRoomRules? MiddleRoom { get; init; }
+
     // ---- Clusters ----
 
     /// <summary>Starter Clusters sit this far from their HQ by ground path, in metres.</summary>

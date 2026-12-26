@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "small_bones"
+DisplayName = "No birds, and small bones"
+Meaning = "No bird sings here. Small bones lie at the edge, in a neat row."

@@ -962,4 +962,19 @@ public enum OrderRejection : ushort
 
     /// <summary>No bed near enough is free for one of the wounded.</summary>
     NoFreeBed = 749,
+
+    /// <summary>Nobody did the Side any harm lately that a court could judge.</summary>
+    NobodyToSue = 785,
+
+    /// <summary>The Side has nobody in the chair of a court.</summary>
+    NobodyInTheChair = 786,
+
+    /// <summary>It was used not long ago.</summary>
+    StillResting = 787,
+
+    /// <summary>The Side knows of no open Glade whose clock runs.</summary>
+    NoDangerRuns = 788,
+
+    /// <summary>Every Patent has an owner or is about to be sold.</summary>
+    NoPatentLeft = 789,
 }

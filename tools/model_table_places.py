@@ -177,11 +177,11 @@ FORBIDDEN_GLADES: tuple[Model, ...] = (
     *props(
         "glades",
         f"{GLADES}/KnockingDoor",
-        {"knocking_door_rock": 5.5, "knocking_door": 2.4, "door_lock": 1, "warden": 2}
+        {"knocking_door_rock": 5.5, "knocking_door": 2.4, "door_lock": 1}
         | {"warden_legs_a": 1, "warden_legs_b": 1},
     ),
     *owned("glades", f"{GLADES}/KnockingDoor", {"door_weld": 2.5}),
-    *people("glades", f"{GLADES}/KnockingDoor", "husk", "prisoner"),
+    *people("glades", f"{GLADES}/KnockingDoor", "husk", "prisoner", "warden"),
     *props(
         "glades",
         f"{GLADES}/LaterClock",

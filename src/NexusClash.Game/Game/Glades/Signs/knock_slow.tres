@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "knock_slow"
+DisplayName = "No birds, and three slow knocks"
+Meaning = "No bird sings here. Something knocks: three times, slowly, and then a pause."

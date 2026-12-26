@@ -154,7 +154,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleAimInput(@event))
+        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleRelicInput(@event) || HandleAimInput(@event))
         {
             GetViewport()?.SetInputAsHandled();
             return;

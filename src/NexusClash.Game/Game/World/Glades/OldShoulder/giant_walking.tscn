@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/GiantLook.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant_legs_a.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant_legs_b.glb" id="4"]
+[ext_resource type="Script" path="res://Game/World/Glades/WalkingLegs.cs" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.3, 0.4)
+
+[sub_resource type="BoxMesh" id="line"]
+size = Vector3(3.6, 0.04, 1)
+material = SubResource("glow")
+
+[node name="GiantWalking" type="Node3D" node_paths=PackedStringArray("_line")]
+script = ExtResource("1")
+_line = NodePath("Line")
+
+[node name="Line" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Line"]
+position = Vector3(0, 0.05, 0.5)
+cast_shadow = 0
+mesh = SubResource("line")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="LegsA" type="Node3D" parent="."]
+position = Vector3(0, 2.7, 0)
+
+[node name="Model" parent="LegsA" instance=ExtResource("3")]
+position = Vector3(0, -2.7, 0)
+
+[node name="LegsB" type="Node3D" parent="."]
+position = Vector3(0, 2.7, 0)
+
+[node name="Model" parent="LegsB" instance=ExtResource("4")]
+position = Vector3(0, -2.7, 0)
+
+[node name="WalkingLegs" type="Node" parent="." node_paths=PackedStringArray("_legsA", "_legsB")]
+script = ExtResource("5")
+_legsA = NodePath("../LegsA")
+_legsB = NodePath("../LegsB")
+_stride = 3.4

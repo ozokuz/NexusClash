@@ -33,6 +33,9 @@ public sealed partial class BurdenDefinition : Resource
 
     /// <summary>The id of the building it becomes at home; empty for none.</summary>
     [Export] public string Becomes { get; set; } = string.Empty;
+
+    /// <summary>What it does as a Relic; null when it is none.</summary>
+    [Export] public RelicDefinition? Relic { get; set; }
     [Export] public PackedScene? Scene { get; set; }
 
     public string Describe() => DataText.Fill(Description, this);
@@ -44,5 +47,6 @@ public sealed partial class BurdenDefinition : Resource
         Hatches = Hatches.Length > 0 ? new DefinitionId(Hatches) : null,
         HatchCycles = HatchCycles,
         Becomes = Becomes.Length > 0 ? new DefinitionId(Becomes) : null,
+        Relic = Relic?.ToRecord(),
     };
 }

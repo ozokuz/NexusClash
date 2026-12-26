@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -37,6 +38,18 @@ public sealed class ShippedGladesTests
             if (choice.NeedsSecondLane)
             {
                 TestGlades.CutIn(match, Orange, TestGlades.Workers(match, Orange, 3));
+            }
+
+            if (choice.Effects.Any(effect => effect is SettleCase))
+            {
+                match.StageHarm(Orange, Cyan, ShippedGoods.Wood, 5);
+            }
+
+            if (choice.Effects.Any(effect => effect is EndDanger))
+            {
+                match.AddGlade(new Vector3(-24f, 0f, -20f), new("old_foundry"), TestGlades.Thicket, ring: 2);
+                match.Glades[1].Open(match.Tick, Cyan);
+                match.Glades[1].ClockEndsAt = match.Tick + (400 * TickRate.TicksPerSecond);
             }
 
             if (choice.Fighters > 0)
@@ -80,7 +93,7 @@ public sealed class ShippedGladesTests
 
         Match match = TestPerils.Closed(id, fogOfWar: true);
         ((IEventHost)match).WakeGlade(new ContestResult([]), match.Glades[0].Danger);
-        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].HasClockRun, 700f));
+        Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].HasClockRun, 800f));
         Check(match, () => TestPerils.Closed(id, fogOfWar: true), new DefinitionId("nobody"));
     }
 
@@ -95,6 +108,11 @@ public sealed class ShippedGladesTests
             TestMapEvents.RunTo(match, 61);
             if (choice != null)
             {
+                if (choice.Effects.Any(effect => effect is SettleCase))
+                {
+                    match.StageHarm(Orange, Cyan, good: null, 5000);
+                }
+
                 GladePriceRecord load = choice.Price.Count > 0 ? choice.Price[0] : new GladePriceRecord(ShippedGoods.Wood, 1);
                 TestMatches.SetGoods(match, Cyan, [new GoodAmount(load.Good, load.Amount)]);
                 EntityId party = match.SpawnUnit(Cyan, TestMatches.Worker, new Vector3(-9f, 0f, 0f));

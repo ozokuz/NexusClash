@@ -34,6 +34,9 @@ internal sealed record LargeLongMatchSize
     /// <summary>True when every Capital has Generators with fuel for the whole measurement, a net of Pylons and an Accumulator.</summary>
     public bool HasPower { get; init; }
 
+    /// <summary>What each Capital has beside its first Depot, where the Faction can place it.</summary>
+    public IReadOnlyList<DefinitionId> Served { get; init; } = [];
+
     /// <summary>The Map event that comes first, where it matters which one does.</summary>
     public DefinitionId? FirstEvent { get; init; }
 
@@ -99,7 +102,7 @@ internal static partial class LargeLongMatch
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
-                .WithStep(match => BuildCapital(match, side, size.Units / 2))
+                .WithStep(match => BuildCapital(match, side, size.Units / 2, size.Served))
                 .WithStep(match => AddPower(match, side, size.HasPower))
                 .WithStep(match => ScenarioStaging.SpawnNearHq(match, side, FighterOf(match, side), (size.Units / 2) - Gatherers - size.Crews, loaded: true, side))
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
@@ -126,7 +129,7 @@ internal static partial class LargeLongMatch
     }
 
     /// <summary>The Depots stand among the other buildings, as many as <paramref name="haulers"/> need beside the HQ.</summary>
-    private static void BuildCapital(Match match, SideId side, int haulers)
+    private static void BuildCapital(Match match, SideId side, int haulers, IReadOnlyList<DefinitionId> served)
     {
         FactionRecord faction = match.FactionOf(side);
         foreach (DefinitionId good in _gathered.Where(good => match.Deposits.Any(deposit => deposit.Good == good)))
@@ -141,6 +144,11 @@ internal static partial class LargeLongMatch
             if (i * depots / capital.Length != (i - 1) * depots / capital.Length || i == 1)
             {
                 ScenarioStaging.AddNearHq(match, side, _depot, finished: true, reach: 70f);
+            }
+
+            foreach (DefinitionId building in i == 1 ? served.Where(faction.CanPlace) : [])
+            {
+                ScenarioStaging.AddNearDepot(match, side, building);
             }
 
             ScenarioStaging.AddNearHq(match, side, capital[i], finished: true, reach: 70f);

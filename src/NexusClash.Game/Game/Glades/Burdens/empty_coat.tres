@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="Burden"]
+[ext_resource type="Script" path="res://Game/Glades/RelicDefinition.cs" id="Relic"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/WorkAloneDefinition.cs" id="WorkAlone"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/empty_coat_look.tscn" id="empty_coat_look"]
+
+[sub_resource type="Resource" id="relic_powers_0"]
+script = ExtResource("WorkAlone")
+
+[sub_resource type="Resource" id="relic"]
+script = ExtResource("Relic")
+Powers = [SubResource("relic_powers_0")]
+StealSeconds = 20
+
+[resource]
+script = ExtResource("Burden")
+Id = "empty_coat"
+DisplayName = "Empty Coat"
+Description = "A long coat that gets up in the morning and goes to work, with nobody in it. It is the whole crew of the building it is in, day and night. After each Storm it moves to the building on the Map with most empty crew places, whoever owns that."
+Pace = 0.6
+Relic = SubResource("relic")
+Scene = ExtResource("empty_coat_look")

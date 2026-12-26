@@ -53,11 +53,22 @@ public sealed class GroundDistanceField
     /// nearest ground it can, as a Unit snaps onto the navmesh.
     /// </summary>
     /// <param name="solidFootprints">World XZ rectangles nothing walks through, such as Deposits and HQs.</param>
-    public static GroundDistanceField From(MapTerrain terrain, int sourceCell, IReadOnlyList<GroundRect>? solidFootprints = null)
+    /// <param name="cutsCorners">
+    /// Also steps past the point of a wall or Cliff between two clear corners, 0.7 m from the Unit's centre, as the navmesh does. Without it a gap that is only open aslant counts as closed.
+    /// </param>
+    public static GroundDistanceField From(MapTerrain terrain, int sourceCell, IReadOnlyList<GroundRect>? solidFootprints = null, bool cutsCorners = false)
     {
         int cornersX = terrain.CellsX + 1;
         int cornersZ = terrain.CellsZ + 1;
         bool[] clear = ClearCorners(terrain, cornersX, cornersZ, solidFootprints);
+        bool[] beside = clear;
+        if (cutsCorners)
+        {
+            beside = new bool[clear.Length];
+            Array.Fill(beside, true);
+            BlockFootprints(beside, cornersX, cornersZ, terrain.Origin, solidFootprints);
+        }
+
         int[] cost = new int[cornersX * cornersZ];
         Array.Fill(cost, Unreachable);
         GroundDistanceField field = new(terrain, clear, cost);
@@ -78,10 +89,10 @@ public sealed class GroundDistanceField
                 Relax(corner + step, current + StraightCost);
             }
 
-            // A diagonal needs both straight steps beside it clear.
-            bool west = clear[corner - 1];
-            bool east = clear[corner + 1];
-            if (clear[corner - cornersX])
+            // A diagonal needs both straight steps beside it clear, or at least free of footprints.
+            bool west = beside[corner - 1];
+            bool east = beside[corner + 1];
+            if (beside[corner - cornersX])
             {
                 if (west)
                 {
@@ -94,7 +105,7 @@ public sealed class GroundDistanceField
                 }
             }
 
-            if (clear[corner + cornersX])
+            if (beside[corner + cornersX])
             {
                 if (west)
                 {
@@ -327,15 +338,16 @@ public sealed class GroundDistanceField
             }
         }
 
-        if (solidFootprints != null)
-        {
-            foreach (GroundRect footprint in solidFootprints)
-            {
-                BlockFootprint(clear, cornersX, cornersZ, origin, footprint);
-            }
-        }
-
+        BlockFootprints(clear, cornersX, cornersZ, origin, solidFootprints);
         return clear;
+    }
+
+    private static void BlockFootprints(bool[] clear, int cornersX, int cornersZ, Vector2 origin, IReadOnlyList<GroundRect>? footprints)
+    {
+        foreach (GroundRect footprint in footprints ?? [])
+        {
+            BlockFootprint(clear, cornersX, cornersZ, origin, footprint);
+        }
     }
 
     /// <summary>The four cells around corner (x, z) are walkable and meet there within a Unit's climb.</summary>

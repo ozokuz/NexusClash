@@ -99,7 +99,8 @@ public static class MapFairness
     /// Deposit and every other HQ. A side's Units leave from all round their own HQ, so its
     /// field starts at the HQ's centre rather than at one edge.
     /// </summary>
-    internal static List<GroundRect> SolidFootprints(MapDraft draft, SideId own)
+    /// <param name="withClosed">False for a match in which people walk over what stands on the closed places.</param>
+    internal static List<GroundRect> SolidFootprints(MapDraft draft, SideId own, bool withClosed = true)
     {
         List<GroundRect> solids = new();
         foreach (GeneratedCluster cluster in draft.Clusters)
@@ -118,7 +119,7 @@ public static class MapFairness
             }
         }
 
-        solids.AddRange(draft.Reserved.Where(place => place.WayRound > 0f).Select(place => Footprint(place.Position, place.Size)));
+        solids.AddRange(draft.Reserved.Where(place => withClosed && place.WayRound > 0f).Select(place => Footprint(place.Position, place.Size)));
         return solids;
     }
 

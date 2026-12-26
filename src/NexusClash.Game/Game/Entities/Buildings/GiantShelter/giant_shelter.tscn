@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant_asleep.tscn" id="2"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(5.4, 2, 3.2)
+
+[node name="GiantShelter" instance=ExtResource("1")]
+_footprintSize = Vector2(6, 4)
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, 0, 0)
+
+[node name="Chains" parent="OperationalVisuals/Model" index="4"]
+visible = true
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(6.4, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 2.15)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(6.4, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -2.15)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.4, 3.15, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.4, -3.15, 0.06, 0)
+
+[editable path="OperationalVisuals/Model"]

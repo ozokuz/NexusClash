@@ -63,6 +63,12 @@ public sealed partial class Match
             MovePriceBy(index, price.PerMille);
         }
 
+        if (record.EffectOf<FreezePrice>() != null)
+        {
+            _cards[index] = card with { Imagined = _market!.PricedShelfOf(card.Target.Good!.Value) };
+            MoveShelves();
+        }
+
         if (record.EffectOf<SpreadFalseNews>() is SpreadFalseNews news)
         {
             Spread(news.Kind, card);

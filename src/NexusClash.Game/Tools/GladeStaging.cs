@@ -6,6 +6,7 @@ using NexusClash.App;
 using NexusClash.Glades;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -48,6 +49,19 @@ internal static class GladeStaging
         ("hud_glade_bridge_gate", "unfinished_bridge", "thicket", true, "gate"),
         ("hud_glade_wall", "warm_stove", "old_wall", false, null),
         (CrustShot, "star_floor", "salt_crust", false, null),
+        ("hud_glade_lost_colony", "lost_colony", "thicket", true, null),
+        ("hud_glade_later", "later_clock", "thicket", true, null),
+        ("hud_glade_heart", "green_heart", "thicket", true, null),
+        ("hud_glade_star", "chained_star", "thicket", true, null),
+        ("hud_glade_door", "door_husks", "thicket", true, null),
+        ("hud_glade_shoulder", "old_shoulder", "thicket", true, null),
+        ("hud_glade_nail", "nail", "thicket", true, null),
+        ("hud_glade_mould", "mould", "thicket", true, null),
+        ("hud_glade_cellar", "deep_cellar", "thicket", true, null),
+        ("hud_glade_lamps", "lamp_road", "thicket", true, null),
+        ("hud_glade_lamps_lit", "lamp_road", "thicket", true, "raise"),
+        ("hud_glade_giant", "old_shoulder", "thicket", true, "wash"),
+        ("hud_glade_court", "empty_court", "thicket", true, null),
     ];
 
     public const string CrustShot = "hud_glade_crust";
@@ -134,7 +148,7 @@ internal static class GladeStaging
     {
         MatchController match = arena.MatchController;
         GladeView glade = AddNearCyan(match, content, cover);
-        EntityId[] workers = SpawnAtEdge(match, SideId.Cyan, glade, 4);
+        EntityId[] workers = SpawnAtEdge(match, SideId.Cyan, glade, choice == null ? 4 : 6);
         GladeCoverDefinition look = match.Config.FindGladeCover(cover)!;
         if (look.CarriesPeople)
         {
@@ -159,7 +173,12 @@ internal static class GladeStaging
             if (choice != null)
             {
                 Choose(match, SideId.Cyan, camp, new DefinitionId(choice));
-                RunUntil(match, () => Find(match, glade).Content!.Answers.Count > 0, 150);
+                RunUntil(match, () => Find(match, glade).Content!.Answers.Count > 0, 400);
+                foreach (BuildingState lamp in match.Simulation!.Buildings.Where(building => building.Definition == new DefinitionId("road_lamp")).ToArray())
+                {
+                    MatchStaging.AddGoods(match, lamp.Id, StoreRole.InTray, [new GoodAmount(new DefinitionId("coal"), 1)]);
+                }
+
                 match.Submit(MatchOrder.ReleaseCrew(SideId.Cyan, camp, []));
                 match.RunTicks(1);
                 match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [.. match.GetUnits(SideId.Cyan).Where(unit => unit.GlobalPosition.DistanceTo(glade.Position.ToGodot()) < 6f).Select(unit => unit.Id)], glade.Position, 1f, 0.5f));

@@ -51,7 +51,7 @@ internal static class ClosedRamp
 
             GroundRect closed = Around(terrain, ramp);
             GroundDistanceField[] shut = [.. draft.Sides.Select((side, i) => GroundDistanceField.From(terrain, draft.HqCell(side), [.. solids[i], closed]))];
-            if (GainOf(draft, rules, ramp, open, shut, errands) is int gain && gain > bestGain)
+            if (GainOf(draft, rules, ramp, open, shut, errands) is int gain && gain > bestGain && PlaceReservation.StaysFair(draft, closed))
             {
                 best = ramp;
                 bestGain = gain;

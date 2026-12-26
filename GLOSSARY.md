@@ -1270,6 +1270,22 @@ _Avoid_: Monster, boss, mob
 One large thing out of a **Glade** that a single **Unit** carries home slowly, such as an egg or an engine. It is no **Good** until it is home. When its carrier falls or is sent elsewhere it lies there, and anybody may pick it up.
 _Avoid_: Loot, treasure, item
 
+**Forbidden Glade**:
+A **Glade** with three white stones. There are one or two in a match, always between **Sides**. Everybody hears when one is opened, and what is inside.
+_Avoid_: Legendary Glade, boss room
+
+**Relic**:
+One of a kind among the things that a **Unit** carries out of a **Glade**, such as the Honest Bell. In a building of a **Side** it changes a rule for that Side, and has a price that everybody knows. Of several, only the one put down last works. In **Long Combined** a rival's Worker can take it out of the building, and it lies where its carrier fell, for anybody. In **Short Economy** nobody can steal it, but its owner can sell it.
+_Avoid_: Artifact, legendary item
+
+**Ruin**:
+A building that a **Glade** leaves to the **Side** that answered it, such as the Nail or the Deep Cellar. It stays where it is, needs neither crew nor power, and can't be built again. What it does mostly holds for everybody near it, rivals as well.
+_Avoid_: Wonder, monument, landmark
+
+**Harm**:
+What one **Side** took from another or destroyed, as the Empty Court remembers it: Goods stolen, what a destroyed building was made of, or what a Scheme cost. The court can make a Side pay it back.
+_Avoid_: Crime, offence
+
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.
 _Avoid_: Terrace, tier, layer

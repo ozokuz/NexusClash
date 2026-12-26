@@ -47,7 +47,13 @@ public sealed partial class Match
         BuildingState? target = SidesOf(result, to).Select(side => HomeOf(side, inside)).FirstOrDefault();
         for (int i = 0; i < count; i++)
         {
-            _burdens.Add(new GladeBurden(AllocateId(), burden.Id, glade.Id, winner, EntityId.None, IsHeld: false, BesideOthers(inside, i), target?.Id ?? EntityId.None, IsThere: false, 0));
+            GladeBurden handed = new(AllocateId(), burden.Id, glade.Id, winner, EntityId.None, IsHeld: false, BesideOthers(inside, i), target?.Id ?? EntityId.None, IsThere: false, 0);
+            _burdens.Add(handed);
+            if (GladeRules!.Survey != null && target != null)
+            {
+                // The cart that was there brings it home.
+                Arrive(handed with { Position = ClosestEdgePoint(target.Position, target.Footprint, inside) }, target);
+            }
         }
     }
 
@@ -70,7 +76,7 @@ public sealed partial class Match
             // A building the issuer never saw is refused like one that isn't there: the answer must not tell which it is.
             rejection = index < 0 || to == null || !to.IsAlive || !Fog.HasDiscovered(issuer, to.Id) || !KnowsOfBurden(issuer, _burdens[index]) ? OrderRejection.InvalidOrder
                 : _burdens[index] is { IsHeld: true } held && !units.Exists(unit => unit.Id == held.Carrier) ? OrderRejection.BurdenTaken
-                : _burdens[index].IsThere && SideOf(_burdens[index].To) != issuer ? OrderRejection.BurdenTaken
+                : _burdens[index].IsThere && SideOf(_burdens[index].To) != issuer && (RelicOf(_burdens[index]) == null || AreAllies(HostOf(_burdens[index]), issuer) || _burdens[index].LiftAt > 0) ? OrderRejection.BurdenTaken
                 : !units.Exists(CanWorkAtGlade) ? OrderRejection.CannotWorkAtGlade
                 : OrderRejection.None;
         }
@@ -106,7 +112,8 @@ public sealed partial class Match
             unit.Mover.Stop(this);
         }
 
-        SetBurden(burden with { Carrier = unit.Id, To = to.Id, IsThere = false, HatchesAt = 0 });
+        // Until somebody has taken it out of another Side's building it stays there and works.
+        SetBurden(IsStealing(unit, burden) ? burden with { Carrier = unit.Id } : burden with { Carrier = unit.Id, To = to.Id, IsThere = false, HatchesAt = 0 });
         return OrderRejection.None;
     }
 
@@ -133,9 +140,10 @@ public sealed partial class Match
             {
                 DropBurden(unit.Id);
             }
-            else if (isAt == true)
+            else if (isAt == true && TryLift(unit, burden))
             {
-                SetBurden(burden with { IsHeld = true, Side = unit.Side, Position = unit.Position });
+                EntityId goal = IsStealing(unit, burden) ? HomeOf(unit.Side, unit.Position)?.Id ?? EntityId.None : burden.To;
+                SetBurden(burden with { IsHeld = true, Side = unit.Side, Position = unit.Position, To = goal, IsThere = false, LiftAt = 0 });
             }
 
             return;
@@ -157,8 +165,8 @@ public sealed partial class Match
     private void Arrive(GladeBurden burden, BuildingState to)
     {
         BurdenRecord record = BurdenRecordOf(burden.Kind);
-        burden = burden with { Carrier = EntityId.None, IsHeld = false, IsThere = true, Side = to.Side };
-        if (record.Becomes is DefinitionId building && FindRoomNear(to, Definitions.GetBuilding(building)) is BuildPlacement place)
+        burden = burden with { Carrier = EntityId.None, IsHeld = false, IsThere = true, Side = to.Side, To = to.Id, Since = _tick, LiftAt = 0 };
+        if (record.Becomes is DefinitionId building && FindRoomNear(to.Position, Definitions.GetBuilding(building)) is BuildPlacement place)
         {
             _burdens.RemoveAll(each => each.Id == burden.Id);
             CreateBuilding(to.Side, Definitions.GetBuilding(building), place, underConstruction: false);
@@ -174,12 +182,17 @@ public sealed partial class Match
         SetBurden(burden);
     }
 
-    /// <summary>Whoever carries something or comes for it does something else from now on: it lies where they are.</summary>
+    /// <summary>Whoever carries something or comes for it does something else from now on: it lies where they are, or stays in the building it was not out of yet.</summary>
     private void DropBurden(EntityId unit)
     {
         if (_burdens.Count > 0 && BurdenOf(unit) is GladeBurden burden)
         {
-            SetBurden(burden with { Carrier = EntityId.None, IsHeld = false, To = EntityId.None, Position = burden.IsHeld ? _unitsById[unit].Position : burden.Position });
+            if (burden.IsHeld && !_unitsById[unit].IsAlive)
+            {
+                BreakLantern(burden, _unitsById[unit].Position);
+            }
+
+            SetBurden(burden.IsThere ? burden with { Carrier = EntityId.None, LiftAt = 0 } : burden with { Carrier = EntityId.None, IsHeld = false, To = EntityId.None, Position = burden.IsHeld ? _unitsById[unit].Position : burden.Position });
         }
     }
 
@@ -192,8 +205,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True when <paramref name="side"/> may know where <paramref name="burden"/> is: its Team has it, or sees the place.</summary>
-    internal bool KnowsOfBurden(SideId side, GladeBurden burden) => AreAllies(side, burden.Side) || Fog.CellAt(side, burden.Position) == Simulation.Fog.VisibilityState.Visible;
+    /// <summary>True when <paramref name="side"/> may know where <paramref name="burden"/> is: its Team has it, or sees the place. Where only carts go everybody knows.</summary>
+    internal bool KnowsOfBurden(SideId side, GladeBurden burden) => GladeRules!.Survey != null || (RelicOf(burden) is RelicRecord relic && (relic.PowerOf<ShineForAll>() != null || IsToldOfRelics(side))) || AreAllies(side, burden.Side) || Fog.CellAt(side, burden.Position) == Simulation.Fog.VisibilityState.Visible;
 
     /// <summary>Uses what lies at the issuer's own building for the Goods it gives.</summary>
     private OrderOutcome SubmitUseBurden(SideId issuer, MatchOrder order, OrderTag tag)
@@ -231,7 +244,7 @@ public sealed partial class Match
             GladeBurden burden = _burdens[i];
             if (burden.IsThere && (!_buildingsById.TryGetValue(burden.To, out BuildingState? at) || !at.IsAlive))
             {
-                _burdens[i] = burden with { IsThere = false, To = EntityId.None, HatchesAt = 0 };
+                _burdens[i] = burden with { IsThere = false, To = EntityId.None, HatchesAt = 0, Carrier = EntityId.None, LiftAt = 0 };
             }
             else if (burden.HatchesAt > 0 && _tick >= burden.HatchesAt)
             {
@@ -246,14 +259,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Free ground for <paramref name="building"/> as near as can be to <paramref name="home"/>; null without any.</summary>
-    private BuildPlacement? FindRoomNear(BuildingState home, BuildingRecord building)
+    /// <summary>Free ground for <paramref name="building"/> as near as can be to <paramref name="spot"/>; null without any.</summary>
+    private BuildPlacement? FindRoomNear(Vector3 spot, BuildingRecord building, int nearest = 3, int farthest = 14)
     {
-        for (int ring = 3; ring <= 14; ring++)
+        for (int ring = nearest; ring <= farthest; ring++)
         {
-            for (int i = 0; i < ring * 4; i++)
+            for (int i = 0; i < SimMath.Max(1, ring * 4); i++)
             {
-                BuildPlacement place = BuildGrid.Near(building, home.Position + (Direction(i * 2 * SimMath.Pi / (ring * 4)) * ring));
+                BuildPlacement place = BuildGrid.Near(building, spot + (Direction(i * 2 * SimMath.Pi / SimMath.Max(1, ring * 4)) * ring));
                 if (CheckPhysicalRoom(building, place, GroundCenterOf(building, place)) == PlacementRejection.None)
                 {
                     return place;

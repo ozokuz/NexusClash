@@ -43,6 +43,7 @@ public sealed partial class Match
         }
 
         RefreshCover();
+        RefreshRuins();
         _inStep = true;
         _shownDebtLimits.Clear();
         ISimulationProfiler? profiler = _profiler;
