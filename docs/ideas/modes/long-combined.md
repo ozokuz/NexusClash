@@ -454,6 +454,7 @@ Eight beds, one nurse, and a smell that you remember.
 A counter with scales, and a flag for each guest. Without it you can still give Goods away. You just can't get anything for them.
 
 - **Does:** Traders stop here, and other Sides can send offers. An offer is simple: *30 Coal for 40 Bread, five times.* Both sides see the Carts on the way. Credits pay for what doesn't match.
+- **Not built yet:** it comes with #185, part of the spec for people and Tiers (#131). Until then no Goods can be sold in this mode, waste included.
 - **Costs:** 20 Planks, 10 Stone, 5 Glass.
 - **Choice:** *Inside your walls:* safe, and every guest's driver sees your whole Town on the way in; *At the edge of the Map:* Traders find it first, and so do robbers. The road to it is always the busiest and the least yours.
 - **Raided:** open deals stop. Goods on the counter belong to two Sides, and both will be angry with whoever did it. That is its real wall.
