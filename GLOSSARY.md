@@ -292,7 +292,7 @@ How much a building keeps in its **In-tray** and **Out-tray**, which its player 
 _Avoid_: Stock level, buffer size, Hoard level (that is a **Faction**'s **Rule**)
 
 **Bill**:
-The **Goods** a **Construction site** needs, in a **Match mode** without a **Stockpile**. They have to be brought to it. **Workers** can build only as far as what is there goes.
+The **Goods** a **Construction site** or an **HQ** on its way to the next **Tier** needs, in a **Match mode** without a **Stockpile**. They have to be brought to it. **Workers** can build a site only as far as what is there goes; an HQ grows only once everything is there. A line of an HQ's Bill may offer a choice of Goods to pay it with, which the player can change until it is paid.
 _Avoid_: Price, cost (when meaning what still has to be brought)
 
 **Haul**:
@@ -572,7 +572,7 @@ _Avoid_: Soldier, battle unit
 The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 
 **Unit cap**:
-The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
+The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. Where there are **Tiers**, the number is that of its Tier. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
 _Avoid_: Population, supply, unit limit
 
 **Half place**:
@@ -710,6 +710,10 @@ _Avoid_: Control group, squad, hotkey group
 **HQ**:
 The starting building and storage for a side, where idle friendly **Units** can recover health nearby. A **Side** may build one more HQ; a Side with no HQ left is **Defeated**.
 _Avoid_: Base, headquarters, main base
+
+**Tier**:
+How far a **Side**'s main **HQ** has grown, in a **Match mode** that has Tiers: Outpost, Settlement, Town and Capital, or a **Faction**'s own names, such as Version 1.0 to 4.0. It sets the **Unit cap** and what the Side may build and make. The next one costs a **Bill** and may have needs. Then the HQ is closed for a while, and every Side hears it. A Tier is only lost with the main HQ: another HQ then takes over one Tier lower.
+_Avoid_: Level, age, era, tech level
 
 **Resource Station**:
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all. A **Match mode** may offer these to every **Side**, each only where the **Map** has **Deposits** for it.
