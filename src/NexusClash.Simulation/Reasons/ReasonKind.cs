@@ -42,7 +42,7 @@ public enum ReasonKind : ushort
     /// <summary>The Team knows no Deposit with anything left for the Station.</summary>
     NoDepositLeft = 12,
 
-    /// <summary>Nobody who could work there is idle.</summary>
+    /// <summary>Nobody is idle who could be sent there.</summary>
     NobodyIdle = 13,
 
     /// <summary><see cref="ReasonStep.Amount"/> of the Good are on their way there.</summary>

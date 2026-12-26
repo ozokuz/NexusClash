@@ -40,7 +40,7 @@ public static class ReasonText
         [ReasonKind.UnitCapReached] = _ => "No more Units: the Unit cap is reached",
         [ReasonKind.NobodyGathers] = told => $"Nobody gathers for the {told.At}",
         [ReasonKind.NoDepositLeft] = told => $"No Deposit of {told.Good} is left for the {told.At}",
-        [ReasonKind.NobodyIdle] = _ => "Nobody who could work there is idle",
+        [ReasonKind.NobodyIdle] = _ => "Nobody is idle who could be sent there",
         [ReasonKind.OnItsWay] = told => $"{told.Amount} {told.Good} on the way to it",
         [ReasonKind.LiesAt] = told => $"{told.Amount} {told.Good} lie at the {told.At}",
         [ReasonKind.BeingMade] = told => $"The {told.At} is working on {told.Good}",
