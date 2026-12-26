@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
@@ -51,7 +52,14 @@ public sealed partial class Match
             starts.Add(_unitsById.TryGetValue(unit, out UnitState? state) ? state.Position : anchor);
         }
 
-        return SpreadOverSlots(units, starts, anchor, spacing);
+        GroupWalk walk = new(this);
+        Vector3?[] places = SpreadOverSlots(walk, units, starts, anchor, spacing);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = places[i] is Vector3 place ? new MoveSlot(place, walk.PathTo(_unitsById[units[i]], place)) : null;
+        }
+
+        return slots;
     }
 
     /// <summary>The same place for all of <paramref name="units"/>: a portal's mouth, which takes each one as it comes; null for a Unit that can't get there.</summary>
@@ -90,10 +98,10 @@ public sealed partial class Match
             starts.Add(_unitsById.TryGetValue(unit, out UnitState? state) ? QueuedLegStart(state) : anchor);
         }
 
-        MoveSlot?[] spread = SpreadOverSlots(units, starts, anchor, spacing);
+        Vector3?[] spread = SpreadOverSlots(new GroupWalk(this), units, starts, anchor, spacing);
         for (int i = 0; i < slots.Length; i++)
         {
-            slots[i] = spread[i] is MoveSlot slot ? slot.Destination : anchor;
+            slots[i] = spread[i] ?? anchor;
         }
 
         return slots;
@@ -120,21 +128,22 @@ public sealed partial class Match
     /// <paramref name="starts"/>, two Units swap slots while that shortens their combined straight-line
     /// walk, so no two Units' walks cross. Null for a Unit with no reachable slot.
     /// </summary>
-    private MoveSlot?[] SpreadOverSlots(IReadOnlyList<EntityId> units, IReadOnlyList<Vector3> starts, Vector3 anchor, float spacing)
+    private Vector3?[] SpreadOverSlots(GroupWalk walk, IReadOnlyList<EntityId> units, IReadOnlyList<Vector3> starts, Vector3 anchor, float spacing)
     {
-        var slots = new MoveSlot?[units.Count];
+        var slots = new Vector3?[units.Count];
         List<Vector3> offsets = GroupCandidateOffsets(units.Count, ResolveGroupSpacing(spacing));
         List<Vector3> claimed = new(units.Count);
         for (int i = 0; i < units.Count; i++)
         {
-            if (TryFindDistinctReachableSlot(units[i], anchor, offsets, claimed, out Vector3 destination, out Vector3[]? path))
+            if (_unitsById.TryGetValue(units[i], out UnitState? unit)
+                && TryFindDistinctReachableSlot(walk, unit, anchor, offsets, claimed, out Vector3 destination))
             {
-                slots[i] = new MoveSlot(destination, path!);
+                slots[i] = destination;
                 claimed.Add(destination);
             }
         }
 
-        PairSlotsWithUnits(units, starts, slots);
+        PairSlotsWithUnits(walk, units, starts, slots);
         return slots;
     }
 
@@ -144,7 +153,8 @@ public sealed partial class Match
     /// swapped pair, so none are left crossing. Pairs are tried in index order, and each swap makes
     /// the total strictly shorter, so the result is the same on every run and the loop ends.
     /// </summary>
-    private void PairSlotsWithUnits(IReadOnlyList<EntityId> units, IReadOnlyList<Vector3> starts, MoveSlot?[] slots)
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)] // Else the runtime compiles it again in the middle of the first large army's Order, which takes 10 ms or more.
+    private void PairSlotsWithUnits(GroupWalk walk, IReadOnlyList<EntityId> units, IReadOnlyList<Vector3> starts, Vector3?[] slots)
     {
         const float minimumGain = 1e-3f;
         bool swapped = true;
@@ -155,19 +165,19 @@ public sealed partial class Match
             {
                 for (int b = a + 1; b < slots.Length; b++)
                 {
-                    if (slots[a] is not MoveSlot slotA || slots[b] is not MoveSlot slotB)
+                    if (slots[a] is not Vector3 slotA || slots[b] is not Vector3 slotB)
                     {
                         continue;
                     }
 
-                    float now = UnitMover.FlatDistance(starts[a], slotA.Destination) + UnitMover.FlatDistance(starts[b], slotB.Destination);
-                    float crossed = UnitMover.FlatDistance(starts[a], slotB.Destination) + UnitMover.FlatDistance(starts[b], slotA.Destination);
+                    float now = UnitMover.FlatDistance(starts[a], slotA) + UnitMover.FlatDistance(starts[b], slotB);
+                    float crossed = UnitMover.FlatDistance(starts[a], slotB) + UnitMover.FlatDistance(starts[b], slotA);
                     if (crossed < now - minimumGain
-                        && TryValidateDestination(units[a], slotB.Destination, out Vector3 toA, out Vector3[]? pathA)
-                        && TryValidateDestination(units[b], slotA.Destination, out Vector3 toB, out Vector3[]? pathB))
+                        && walk.CanReach(_unitsById[units[a]], slotB, out Vector3 toA)
+                        && walk.CanReach(_unitsById[units[b]], slotA, out Vector3 toB))
                     {
-                        slots[a] = new MoveSlot(toA, pathA!);
-                        slots[b] = new MoveSlot(toB, pathB!);
+                        slots[a] = toA;
+                        slots[b] = toB;
                         swapped = true;
                     }
                 }

@@ -29,6 +29,12 @@ public interface IPathfinder
     NavPath FindPath(Vector3 from, Vector3 to);
 
     /// <summary>
+    /// The number of the part of the navmesh that <paramref name="point"/> lies on: a path between two points with the same number is always complete.
+    /// 0 when it isn't known. A number means nothing once the navmesh has changed.
+    /// </summary>
+    int IslandAt(Vector3 point);
+
+    /// <summary>
     /// The point on the navmesh nearest <paramref name="point"/>, searching up to
     /// <paramref name="halfExtents"/> away along each axis (a default reach when null); false when there is none.
     /// </summary>

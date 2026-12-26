@@ -25,6 +25,8 @@ internal sealed class CountingPathfinder(IPathfinder inner) : IPathfinder
         return inner.FindPath(from, to);
     }
 
+    public int IslandAt(Vector3 point) => inner.IslandAt(point);
+
     public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null) =>
         inner.TryFindNearestPoint(point, out nearest, halfExtents);
 

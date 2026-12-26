@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
@@ -56,6 +57,29 @@ public sealed class GroupMoveArrivalTests
         Assert.True(TestOrders.Move(match, SideId.Cyan, [.. acrossMap], Vector3.Lerp(cyanHq, orangeHq, 0.75f)).Succeeded);
         TestMatches.RunTicks(match, SettleSeconds * 2 * TickRate.TicksPerSecond);
         AssertAllStopped(match, acrossMap, "across the map");
+    }
+
+    /// <summary>An army's Order once made some 500 searches in one tick, 30 ms and more on the largest Map.</summary>
+    [Fact]
+    public void AnArmysOrderSearchesForOnePathForEachUnit()
+    {
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        CountingPathfinder paths = new(TestMaps.Pathfinder(map.Terrain));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 4242) { Map = map, FogOfWar = false }, TestMatches.Definitions(), paths);
+        Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
+        List<EntityId> army = [];
+        for (int i = 0; i < 26; i++)
+        {
+            army.Add(Spawn(match, hq + new Vector3(4f + (i % 6 * 1.2f), 0f, 4f + (i / 6 * 1.2f))));
+        }
+
+        // The HQs enter the navmesh in the first tick.
+        match.Step();
+        paths.Searches = 0;
+        Assert.Equal(army.Count, TestOrders.Move(match, SideId.Cyan, [.. army], Vector3.Zero, MatchOrderKind.AttackMove).Accepted);
+
+        // One more for a Unit that the others push off its path at once.
+        Assert.InRange(paths.Searches, 1, army.Count * 3 / 2);
     }
 
     [Fact]
