@@ -246,20 +246,20 @@ public sealed class PatentEffectTests
     {
         Match match = WithFolding();
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, Vector3.Zero);
-        EntityId idle = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, FoldTo);
+        EntityId idle = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _foldTo);
         TestMatches.RunTicks(match, 1);
         (int claims, Credits credits) = (match.ClaimsInUseOf(SideId.Cyan), TestLand.CreditsOf(match, SideId.Cyan));
 
-        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, FoldTo));
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, _foldTo));
         TestMatches.RunTicks(match, 1);
         BuildingView mine = Seen(match, SideId.Cyan, factory);
         BuildingView theirs = Seen(match, SideId.Orange, factory);
-        Assert.Equal((PlaceAt(match, FoldTo), true, null), (mine.Folding!.To, theirs.Folding!.SecondsLeft > 0f, theirs.Folding.To));
-        Assert.Equal(OrderRejection.NotOperational, Fold(match, SideId.Cyan, factory, FoldTo));
+        Assert.Equal((PlaceAt(match, _foldTo), true, null), (mine.Folding!.To, theirs.Folding!.SecondsLeft > 0f, theirs.Folding.To));
+        Assert.Equal(OrderRejection.NotOperational, Fold(match, SideId.Cyan, factory, _foldTo));
         TestLand.RunSeconds(match, FoldSeconds + 1);
 
         BuildingState moved = match.GetBuilding(factory);
-        Assert.Equal((PlaceAt(match, FoldTo), false, claims, credits), (moved.Placement, moved.Works.IsClosed, match.ClaimsInUseOf(SideId.Cyan), TestLand.CreditsOf(match, SideId.Cyan)));
+        Assert.Equal((PlaceAt(match, _foldTo), false, claims, credits), (moved.Placement, moved.Works.IsClosed, match.ClaimsInUseOf(SideId.Cyan), TestLand.CreditsOf(match, SideId.Cyan)));
         Assert.Null(Seen(match, SideId.Cyan, factory).Folding);
         TestLand.RunSeconds(match, 2);
         Assert.False(match.Pathfinder.TryFindNearestPoint(moved.Position, out Vector3 beside) && Vector3.Distance(beside, moved.Position) < 1f);
@@ -273,16 +273,16 @@ public sealed class PatentEffectTests
     {
         Match match = WithFolding();
         EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, Vector3.Zero);
-        EntityId worker = TestLand.WorkerAt(match, SideId.Orange, FoldTo);
+        EntityId worker = TestLand.WorkerAt(match, SideId.Orange, _foldTo);
         BuildPlacement before = match.GetBuilding(factory).Placement;
-        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, FoldTo));
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, _foldTo));
 
-        Assert.Equal(OrderRejection.None, TestLand.Stake(match, worker, TestMatches.Shed, FoldTo).Rejection);
+        Assert.Equal(OrderRejection.None, TestLand.Stake(match, worker, TestMatches.Shed, _foldTo).Rejection);
         TestLand.RunSeconds(match, (FoldSeconds * 2) + 1);
 
         Assert.Equal((before, false), (match.GetBuilding(factory).Placement, match.GetBuilding(factory).Works.IsClosed));
-        Assert.Equal(OrderRejection.BlockedByBuilding, Fold(match, SideId.Cyan, factory, FoldTo));
-        EntityId rival = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, -FoldTo);
+        Assert.Equal(OrderRejection.BlockedByBuilding, Fold(match, SideId.Cyan, factory, _foldTo));
+        EntityId rival = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, -_foldTo);
         Assert.Equal(OrderRejection.NoSuchPatent, Fold(match, SideId.Orange, rival, new Vector3(0f, 0f, 9f)));
     }
 
@@ -299,7 +299,7 @@ public sealed class PatentEffectTests
         Assert.Equal(OrderRejection.None, Name(match, ShippedGoods.Wood));
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.ChooseBuilding(SideId.Cyan, TestPatents.First, factory, true)).Rejection);
         Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Ore, 10));
-        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, FoldTo));
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, _foldTo));
         Assert.NotEmpty(TestDeals.Seen(match, SideId.Cyan).Market!.ComingContracts);
 
         SimulationKeyframe keyframe = match.CaptureKeyframe();
@@ -310,14 +310,14 @@ public sealed class PatentEffectTests
         TestLand.RunSeconds(restored, 12);
 
         Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
-        Assert.Equal(PlaceAt(match, FoldTo), restored.GetBuilding(factory).Placement);
+        Assert.Equal(PlaceAt(match, _foldTo), restored.GetBuilding(factory).Placement);
 
         Match Start() => TestDeals.OnFlatGround(definitions: TestDeals.Definitions(economy => economy with { Patents = TestPatents.Patents(card) }));
     }
 
     private const int FoldSeconds = 4;
 
-    private static readonly Vector3 FoldTo = new(9f, 0f, 0f);
+    private static readonly Vector3 _foldTo = new(9f, 0f, 0f);
 
     private static Match WithFolding()
     {
