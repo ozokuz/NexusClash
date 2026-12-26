@@ -119,6 +119,23 @@ public sealed class ColonyTests
         Assert.Equal(OrderRejection.NoRoomForGoods, TestColonies.Carry(match, TestColonies.WorkersOf(match), site).Rejection);
     }
 
+    /// <summary>What was brought to a site lies there when it is called off, unless a Depot serves the place: nothing jumps home across the Map.</summary>
+    [Theory]
+    [InlineData(8f, true)]
+    [InlineData(35f, false)]
+    public void ASiteThatIsCalledOffLeavesItsGoodsThere(float away, bool isServed)
+    {
+        Match match = TestColonies.Begin();
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId site = TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, match.GetBuilding(hq).Position + new Vector3(away, 0f, 0f)).Created;
+        match.StageGoods(site, StoreRole.Site, [new GoodAmount(TestColonies.Planks, 5)]);
+        int planks = TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks];
+
+        TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, site);
+
+        Assert.Equal((isServed ? 5 : 0, isServed ? 0 : 5), (TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks] - planks, match.Piles.Sum(crate => crate.Amount)));
+    }
+
     [Fact]
     public void ASiteWaitsForGoodsAndGivesBackOnlyWhatWasBrought()
     {
