@@ -346,7 +346,7 @@ Everybody leaves together, and everybody arrives together or not at all.
 - **Tier:** II
 - **Needs:** Waystations
 - **Instead of:** Every Hand Carries
-- **Does:** lets you tie up to six Carts into one convoy with a route and a departure time. It moves at full speed on any road, and fighters can ride along and get off fighting.
+- **Does:** a line can become a convoy of up to six Carts. They wait, loaded, for the clock, which strikes every one, two or three minutes for everyone alike, then leave together and come back together. They go as fast as on a paved road wherever there is a road at all, and fighters can walk along and fight whoever comes near; the convoy goes no faster than the slowest of them.
 - **Breakthrough:** lose the load of two Carts to robbers.
 - **The choice:** six full Carts are the best target on the Map, and they leave on time. Take it if you have fighters to spare. Between two convoys, nothing arrives.
 

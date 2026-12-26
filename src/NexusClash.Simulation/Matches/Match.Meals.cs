@@ -262,7 +262,7 @@ public sealed partial class Match
 
     /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
     private bool WaitsWithCart(UnitState unit) =>
-        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad or CartActivity.WaitsOutStorm;
+        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad or CartActivity.WaitsOutStorm or CartActivity.WaitsForConvoy;
 
     /// <summary>What it does counts as not begun at its place, so that it walks back there before it goes on.</summary>
     private static void PutWorkDown(UnitState unit)

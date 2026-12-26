@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/cart_line.png" id="picture_line"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/right_of_way.png" id="picture_sign"]
 [ext_resource type="Script" path="res://Game/Match/CartToolDefinition.cs" id="cart_tool"]
+[ext_resource type="Script" path="res://Game/Match/ConvoyDefinition.cs" id="convoy_script"]
 [ext_resource type="Script" path="res://Game/Match/PowerDefinition.cs" id="power"]
 [ext_resource type="Script" path="res://Game/Match/WeatherDefinition.cs" id="weather"]
 [ext_resource type="Script" path="res://Game/Match/TiersDefinition.cs" id="tiers"]
@@ -310,6 +311,13 @@ DisplayName = "Right of way"
 Description = "A sign at a crossing: Carts along its arrow go first, and the others give way for a while. Click again to turn it, and once more to take it down."
 Picture = ExtResource("picture_sign")
 
+[sub_resource type="Resource" id="convoy"]
+script = ExtResource("convoy_script")
+MaxCarts = 6
+Departures = PackedInt32Array(60, 120, 180)
+RoadSpeed = 1.5
+EscortReach = 4.0
+
 [sub_resource type="Resource" id="carts"]
 script = ExtResource("carts")
 Capacity = 20
@@ -341,6 +349,7 @@ BreakSpread = 0.5
 GiveWayHalfCells = 6
 NewestWaitShare = 0.4
 JamSeconds = 10.0
+Convoy = SubResource("convoy")
 LineTool = SubResource("line_tool")
 SignTool = SubResource("sign_tool")
 

@@ -186,7 +186,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
         int cell = cart.Route[(cart.Front + 1) / 2];
         float left = roads.At(cell) is { Kind: not RoadKind.None } road
             ? SimMath.Min(
-                rules.Speed * roads.Rules.Of(road.Kind).CartSpeed * (road.Kind == Mud?.Road ? Mud.CartSpeed : 1f),
+                SimMath.Min(rules.Speed * SimMath.Max(cart.LeastRoadSpeed, roads.Rules.Of(road.Kind).CartSpeed) * (road.Kind == Mud?.Road ? Mud.CartSpeed : 1f), cart.MostSpeed),
                 Gates?.GetValueOrDefault(cell, float.PositiveInfinity) ?? float.PositiveInfinity) * TickRate.TickSeconds
             : 0f;
         cart.BreakIn -= left;

@@ -2819,7 +2819,8 @@
         "Price": { "planks": 8, "tools": 1 },
         "BuildSeconds": 20,
         "RepairPrice": { "planks": 2 },
-        "RepairSeconds": 10
+        "RepairSeconds": 10,
+        "Convoy": { "MaxCarts": 6, "Departures": [60, 120, 180], "RoadSpeed": 1.5, "EscortReach": 4 }
       },
       "Power": {
         "Machines": { "Amount": 10 },
@@ -2941,6 +2942,14 @@
             "Branch": "Logistics",
             "Knowledge": 20,
             "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
+          },
+          {
+            "Id": "convoys",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["waystations"],
+            "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
           }
         ],
         "AnnouncedFromTier": 3

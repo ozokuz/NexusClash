@@ -124,6 +124,14 @@ public sealed partial class Match
             return;
         }
 
+        if (WaitsForConvoy(fleet, cart))
+        {
+            cart.Goal = EntityId.None;
+            cart.NeedsRoute = false;
+            cart.Activity = CartActivity.WaitsForConvoy;
+            return;
+        }
+
         SetOffOnRoad(fleet, cart);
     }
 

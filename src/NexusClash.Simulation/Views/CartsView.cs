@@ -24,6 +24,9 @@ public sealed record CartView(EntityId Id, SideId Side, Vector3 Position, float 
     /// <summary>The deal it is on the road for; none when it isn't, or when that is between others.</summary>
     public EntityId Deal { get; init; }
 
+    /// <summary>True for one of a convoy: anyone sees its pennant.</summary>
+    public bool IsInConvoy { get; init; }
+
     /// <summary>What it is about; null for another Team's.</summary>
     public CartDetail? Detail { get; init; }
 }
@@ -48,6 +51,15 @@ public sealed record LineView(EntityId Id, SideId Side, EntityId From, EntityId 
     /// <summary>What it brought back in this cycle so far, and in the last whole one.</summary>
     public int Returned { get; init; }
     public int LastReturned { get; init; }
+
+    /// <summary>How often it leaves as a convoy, in seconds; 0 for one that doesn't.</summary>
+    public int DepartEvery { get; init; }
+
+    /// <summary>In how many seconds it leaves next.</summary>
+    public int LeavesIn { get; init; }
+
+    /// <summary>How many fighters walk along.</summary>
+    public int Escorts { get; init; }
 }
 
 /// <summary>A crossing by its cell.</summary>

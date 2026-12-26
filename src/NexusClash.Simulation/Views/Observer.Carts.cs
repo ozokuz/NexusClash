@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
@@ -47,6 +48,7 @@ public static partial class Observer
             {
                 Puller = team || (seen && cart.IsHarnessed) ? cart.Puller : EntityId.None,
                 Deal = deal,
+                IsInConvoy = fleet.LineOf(cart.Line) is { IsConvoy: true },
                 Detail = team ? new CartDetail(cart.Line, cart.Activity, cart.Goal, cart.WaitsAt, seconds) : null,
             });
             if (team && waits && cart.WaitsAt >= 0)
@@ -76,6 +78,9 @@ public static partial class Observer
                     LastDelivered = line.LastDelivered.There,
                     Returned = line.Delivered.Back,
                     LastReturned = line.LastDelivered.Back,
+                    DepartEvery = line.DepartEvery,
+                    LeavesIn = match.SecondsToDeparture(line),
+                    Escorts = fleet.Escorts.Values.Count(escorted => escorted == line.Id),
                 });
             }
         }

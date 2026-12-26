@@ -563,6 +563,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.Stripping, Subject(hero.StrippedSite));
         }
 
+        if (match.Fleet?.Escorts.ContainsKey(unit.Id) == true && unit.Weapon is not { Target.IsLive: true })
+        {
+            return new UnitActivity(UnitActivityKind.Escorting);
+        }
+
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
         {
             return combat.Order switch

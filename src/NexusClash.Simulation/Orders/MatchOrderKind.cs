@@ -350,6 +350,12 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The post Target holds the Good in Definition with Value 1, and no longer with 0.</summary>
     StockShelf = 411,
+
+    /// <summary>The Carts of line Target leave together every Value seconds, or with 0 each as soon as it can.</summary>
+    SetConvoy = 412,
+
+    /// <summary>Units walk along with the convoy of line or Cart Target, and fight whoever comes near.</summary>
+    EscortConvoy = 413,
 }
 
 /// <summary>

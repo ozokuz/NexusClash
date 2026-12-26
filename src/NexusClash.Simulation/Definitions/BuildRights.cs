@@ -57,6 +57,7 @@ public sealed class BuildRights
     public static readonly DefinitionId DirtRoad = new("road_dirt");
     public static readonly DefinitionId PavedRoad = new("road_paved");
     public static readonly DefinitionId RailBed = new("road_rail_bed");
+    public static readonly DefinitionId Convoy = new("convoy");
     public static readonly DefinitionId Track = new("road_track");
 
     private readonly FactionRecord _faction;
@@ -148,7 +149,7 @@ public sealed class BuildRights
     };
 
     /// <summary>True for an id that names something other than a building, a Unit or a recipe.</summary>
-    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed || id == Track;
+    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed || id == Track || id == Convoy;
 
     private void Open(MatchDefinitions definitions, TierRecord tier, int number)
     {

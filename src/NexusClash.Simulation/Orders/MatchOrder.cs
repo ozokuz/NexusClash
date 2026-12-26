@@ -462,6 +462,12 @@ public sealed record MatchOrder(
     public static MatchOrder StockShelf(SideId side, EntityId building, DefinitionId good, bool isOn) =>
         ForBuilding(MatchOrderKind.StockShelf, side, building, isOn ? 1 : 0) with { Definition = good };
 
+    /// <summary>The Carts of <paramref name="line"/> leave together every <paramref name="seconds"/>, or with 0 each as soon as it can.</summary>
+    public static MatchOrder SetConvoy(SideId side, EntityId line, int seconds) => ForBuilding(MatchOrderKind.SetConvoy, side, line, seconds);
+
+    /// <summary><paramref name="units"/> walk along with the convoy of <paramref name="lineOrCart"/> and fight whoever comes near.</summary>
+    public static MatchOrder EscortConvoy(SideId side, IReadOnlyList<EntityId> units, EntityId lineOrCart) => new(MatchOrderKind.EscortConvoy, side, units, lineOrCart);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>
