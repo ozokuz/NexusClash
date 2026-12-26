@@ -45,6 +45,7 @@ public sealed partial class Match
         DeedKind.CarryFar => _stores != null,
         DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))),
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),
+        DeedKind.OwnOfOneType => CanPlaceAny(side, building => building.IsAutomaticFactory && (building.MaxPerSide == 0 || building.MaxPerSide >= deed.Amount)),
         DeedKind.LoseToFire => CanPlaceAny(side, building => building.Crank != null) || Mode.Workshops?.BurningWaste != null || Mode.Power != null,
         DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => StormsHitBuildings(),
         DeedKind.LoseBuildingToEnemy => HasEnemies(side),

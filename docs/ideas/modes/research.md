@@ -277,9 +277,9 @@ If you have built two, you have built twenty.
 - **Tier:** III
 - **Needs:** Swing Crews, Waystations
 - **Instead of:** Master Works
-- **Does:** once you own two finished buildings of a type, more of that type cost only Planks, Bricks or Stone. They also go up from a kit, by a single Worker.
+- **Does:** once you own two finished buildings of a type, more of that type cost only Planks, Bricks or Stone: whatever else they need is paid piece for piece in one of those. They also go up from a kit, on which a single Worker is as fast as three. HQs and the homes of Heroes have no pattern.
 - **Breakthrough:** own four production buildings of the same type.
-- **The choice:** a fault in one is a fault in all. When one of the copies is badly damaged, every building of that type stops until it is repaired. Rivals will look for the copy nearest the fence.
+- **The choice:** a fault in one is a fault in all. From the first one you put up from a kit, all of its type share their faults: when one of them falls below a third of its HP, every one stops until it is repaired. Rivals will look for the copy nearest the fence.
 
 ### Master Works
 

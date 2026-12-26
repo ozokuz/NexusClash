@@ -93,6 +93,11 @@ public sealed partial class Match
         foreach (SideId side in _sides)
         {
             SideResearch research = ResearchOf(side)!;
+            if (research.Patterns is StandardPatterns patterns)
+            {
+                LookForFaults(side, patterns);
+            }
+
             LookAtBuildings(side, research);
             if (research.Wants(DeedKind.HoldGoods))
             {
@@ -112,7 +117,8 @@ public sealed partial class Match
     {
         bool looksForGoods = research.Wants(DeedKind.StandWithoutGoods);
         bool looksForPower = research.Wants(DeedKind.WorkWithoutGenerators);
-        if (!looksForGoods && !looksForPower)
+        bool looksForTypes = research.Wants(DeedKind.OwnOfOneType);
+        if (!looksForGoods && !looksForPower && !looksForTypes)
         {
             return;
         }
@@ -120,6 +126,8 @@ public sealed partial class Match
         int withoutGoods = 0;
         int withPower = 0;
         bool burns = false;
+        Dictionary<DefinitionId, int>? types = looksForTypes ? [] : null;
+        int most = 0;
         foreach (BuildingState building in _buildings)
         {
             if (building.Side != side || !building.IsOperational)
@@ -128,11 +136,18 @@ public sealed partial class Match
             }
 
             withoutGoods += building.AutomaticFactory?.Block == ProductionBlock.MissingGoods ? 1 : 0;
+            if (types != null && building.AutomaticFactory != null && !IsGenerator(building))
+            {
+                types[building.Definition] = types.GetValueOrDefault(building.Definition) + 1;
+                most = SimMath.Max(most, types[building.Definition]);
+            }
+
             burns |= IsGenerator(building) && building.Power.IsLit;
             withPower += looksForPower && PowerWantedBy(building) > 0 && WorkSpeedOf(building) > 0f ? 1 : 0;
         }
 
         NoteDeed(side, DeedKind.StandWithoutGoods, withoutGoods);
+        NoteDeed(side, DeedKind.OwnOfOneType, most);
         NoteDeed(side, DeedKind.WorkWithoutGenerators, burns ? 0 : withPower);
     }
 

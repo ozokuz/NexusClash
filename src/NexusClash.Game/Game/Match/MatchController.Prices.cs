@@ -3,6 +3,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Match;
 
@@ -13,7 +14,7 @@ public sealed partial class MatchController
     public GoodAmounts BillFor(SideId side, DefinitionId type)
     {
         GoodAmounts cost = Config.GetBuildingCost(type);
-        return cost.IsEmpty || Definitions?.Buildings.FirstOrDefault(building => building.Id == type) is not BuildingRecord record || LastView?.SideOf(side)?.Goods is not GoodAmounts held
-            ? cost : BuildBill.For(record, held);
+        return cost.IsEmpty || Definitions?.Buildings.FirstOrDefault(building => building.Id == type) is not BuildingRecord record || LastView is not MatchView view
+            ? cost : BuildBill.AsSeen(view, Definitions, Config.PlayedMode, side, record);
     }
 }

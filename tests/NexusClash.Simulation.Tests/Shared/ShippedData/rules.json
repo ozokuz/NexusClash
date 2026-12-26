@@ -3062,6 +3062,34 @@
             "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
           },
           {
+            "Id": "standard_patterns",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["swing_crews", "waystations"],
+            "Breakthrough": [
+              {
+                "Kind": "OwnOfOneType",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              {
+                "$type": "StandardPatterns",
+                "Materials": ["planks", "bricks", "stone"],
+                "Copies": 2,
+                "KitBuilders": 3,
+                "FaultPerMille": 330
+              }
+            ]
+          },
+          {
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,

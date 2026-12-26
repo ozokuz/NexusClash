@@ -23,6 +23,8 @@ public sealed class KnowHowState
     private int _ticksTaken;
     private int _takenBy;
     private long _placedAt;
+    private bool _isCopy;
+    private int _faultAt;
     private bool _hasBill;
     private GoodAmounts _bill;
 
@@ -79,6 +81,12 @@ public sealed class KnowHowState
         set => (_hasBill, _bill) = (value != null, value ?? default);
     }
 
+    /// <summary>True for one that was built after a pattern, from a kit.</summary>
+    internal bool IsCopy { get => _isCopy; set => _isCopy = value; }
+
+    /// <summary>The building of its type whose damage stops them all; none while they are whole enough.</summary>
+    internal EntityId FaultAt { get => new(_faultAt); set => _faultAt = value.Value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -106,6 +114,8 @@ public sealed class KnowHowState
         walker.Walk(ref _ticksTaken);
         walker.Walk(ref _takenBy);
         walker.Walk(ref _placedAt);
+        walker.Walk(ref _isCopy);
+        walker.Walk(ref _faultAt);
         walker.Walk(ref _hasBill);
         if (_hasBill)
         {

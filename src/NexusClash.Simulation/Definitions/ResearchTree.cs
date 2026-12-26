@@ -114,6 +114,18 @@ public sealed class ResearchTree
     public TechnologySet NeedsOf(int number, TechnologySet shown) => _needs[number].And(shown);
 
     /// <summary>Those that could do something for a Side with what is in <paramref name="match"/>, whose only Faction is its own. No other is ever shown to it.</summary>
+    /// <summary>All that <paramref name="known"/> do, in the order of the tree.</summary>
+    public IEnumerable<CardEffect> EffectsOf(TechnologySet known)
+    {
+        for (int number = 0; number < Technologies.Count; number++)
+        {
+            foreach (CardEffect effect in known.Contains(number) ? Technologies[number].Effects : [])
+            {
+                yield return effect;
+            }
+        }
+    }
+
     internal TechnologySet UsefulIn(MatchFacts match)
     {
         TechnologySet useful = default;

@@ -218,7 +218,7 @@ public sealed partial class Match
     internal int PowerWantedBy(BuildingState building)
     {
         int amount = PowerUseOf(building).Amount;
-        if (amount == 0 || building.KnowHow.RestsForPartner || !IsOpen(building) || building.Conditions.WorkFactor <= 0f || !IsAtWork(building))
+        if (amount == 0 || building.KnowHow.RestsForPartner || !building.KnowHow.FaultAt.IsNone || !IsOpen(building) || building.Conditions.WorkFactor <= 0f || !IsAtWork(building))
         {
             return 0;
         }

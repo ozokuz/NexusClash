@@ -30,6 +30,12 @@ public sealed record KnowHowView
     /// <summary>For how much longer everybody of its Side serves it alone (<see cref="Definitions.RushOrders"/>), in seconds; null for any other building.</summary>
     public int? RushSeconds { get; init; }
 
+    /// <summary>True for one built after a pattern, or for a site where that is done from a kit.</summary>
+    public bool IsCopy { get; init; }
+
+    /// <summary>The badly damaged building of its type that stops them all, for its own Team; none for anybody else.</summary>
+    public EntityId FaultAt { get; init; }
+
     /// <summary>The pressure of a boiler; null for any other building.</summary>
     public PressureView? Pressure { get; init; }
 }

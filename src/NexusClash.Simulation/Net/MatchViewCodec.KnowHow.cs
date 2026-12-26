@@ -13,6 +13,11 @@ public static partial class MatchViewCodec
     private const byte Turns = 16;
     private const byte HasPressure = 32;
     private const byte Rushed = 64;
+    private const byte HasMore = 128;
+
+    // In the second byte.
+    private const byte IsCopy = 1;
+    private const byte HasFault = 2;
 
     // With the kind of spot.
     private const byte IsLocked = 64;
@@ -26,8 +31,14 @@ public static partial class MatchViewCodec
             return;
         }
 
+        int more = (view.IsCopy ? IsCopy : 0) | (view.FaultAt.IsNone ? 0 : HasFault);
         writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
-            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0)));
+            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0) | (more != 0 ? HasMore : 0)));
+        if (more != 0)
+        {
+            WriteMoreKnowHow(writer, view, (byte)more);
+        }
+
         if (!view.Partner.IsNone)
         {
             writer.Write(view.Partner);
@@ -60,6 +71,21 @@ public static partial class MatchViewCodec
         }
     }
 
+    private static void WriteMoreKnowHow(PacketWriter writer, KnowHowView view, byte more)
+    {
+        writer.Write(more);
+        if (!view.FaultAt.IsNone)
+        {
+            writer.Write(view.FaultAt);
+        }
+    }
+
+    private static KnowHowView ReadMoreKnowHow(PacketReader reader)
+    {
+        byte more = reader.ReadByte();
+        return new KnowHowView { IsCopy = (more & IsCopy) != 0, FaultAt = (more & HasFault) != 0 ? reader.ReadEntityId() : default };
+    }
+
     private static bool IsWheel(KnowHowView view) => view.Spot != DriveSpot.None || view.IsLocked || view.RunsWild;
 
     private static KnowHowView? ReadKnowHow(PacketReader reader)
@@ -70,7 +96,8 @@ public static partial class MatchViewCodec
             return null;
         }
 
-        KnowHowView view = new()
+        KnowHowView view = (flags & HasMore) != 0 ? ReadMoreKnowHow(reader) : new KnowHowView();
+        view = view with
         {
             Partner = (flags & Tied) != 0 ? reader.ReadEntityId() : default,
             RestsForPartner = (flags & RestsForPartner) != 0,

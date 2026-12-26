@@ -1359,6 +1359,10 @@ _Avoid_: Generator (that feeds a network), engine, belt
 What Workers set beside a rock to blow it up for good. The rock leaves the Map, a passage and some Stone stay, and everybody hears it. Ridges and Cliffs are too big for it.
 _Avoid_: bomb, mine, dynamite
 
+**Standard Pattern**:
+How a **Side** builds more of a type that it has two of: for plain materials only, from a **kit** that one Worker puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
+_Avoid_: Blueprint, template, clone
+
 **Waystation**:
 A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
 _Avoid_: Depot, outpost, relay

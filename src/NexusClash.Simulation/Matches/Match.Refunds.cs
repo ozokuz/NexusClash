@@ -11,7 +11,8 @@ public sealed partial class Match
     internal GoodAmounts BillOf(BuildingState building) => building.KnowHow.Bill ?? Definitions.GetBuilding(building.Definition).Cost;
 
     /// <summary>What <paramref name="record"/> would cost <paramref name="side"/> if it placed one now.</summary>
-    private GoodAmounts BillFor(SideId side, BuildingRecord record) => HasKnowHow ? BuildBill.For(record, Goods.Available(side, GoodsContext.SideWide)) : record.Cost;
+    private GoodAmounts BillFor(SideId side, BuildingRecord record) => HasKnowHow
+        ? BuildBill.For(record, Goods.Available(side, GoodsContext.SideWide), Definitions, ResearchOf(side)?.Patterns, CountForPattern(side, record.Id)) : record.Cost;
 
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, or of what was brought to a site that is paid that way, and of what making it Bigger did, each Good rounded down, back into its Side's Goods there, and of a site as much of its Credits.</summary>
     private void Refund(BuildingState building, float fraction)

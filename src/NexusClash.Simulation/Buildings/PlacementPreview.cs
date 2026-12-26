@@ -291,7 +291,7 @@ public static class PlacementPreview
         }
 
         bool isPaidAtOnce = definitions.ModeOrDefault(settings.Mode).Stores == null;
-        return isPaidAtOnce && !goods.Covers(BuildBill.For(record, goods)) ? PlacementRejection.InsufficientResources
+        return isPaidAtOnce && !goods.Covers(BuildBill.AsSeen(view, definitions, settings.Mode, side, record)) ? PlacementRejection.InsufficientResources
             : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }

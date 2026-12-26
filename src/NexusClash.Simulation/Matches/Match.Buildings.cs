@@ -95,6 +95,7 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true, bill);
+        site.KnowHow.IsCopy = ResearchOf(side)?.Patterns is StandardPatterns patterns && BuildBill.IsCopy(record, patterns, CountForPattern(side, definition));
         NoteBuiltIn(side, site.Id, HasSiteBills ? [] : bill);
         BuildOverStakes(site);
         Pathfinder.ApplyChanges();

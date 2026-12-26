@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/standard_patterns.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/StandardPatternsDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Own {Amount} production buildings of the same type"
+Kind = 6
+Amount = 4
+Tally = 1
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Materials = PackedStringArray("planks", "bricks", "stone")
+Copies = 2
+KitBuilders = 3
+FaultPercent = 33
+
+[resource]
+script = ExtResource("1")
+Id = "standard_patterns"
+DisplayName = "Standard Patterns"
+Description = "Once you own {Effects.0.Copies} finished buildings of a type, more of it cost only Planks, Bricks or Stone and come as a kit that a single Worker puts up quickly. But they share their faults: while one of the type is badly damaged, all of them stand still."
+Icon = ExtResource("2")
+Tier = 2
+Knowledge = 100
+Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
+Needs = PackedStringArray("swing_crews", "waystations")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

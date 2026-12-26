@@ -58,5 +58,9 @@ public sealed partial class Match
     }
 
     /// <summary>Ends what <paramref name="building"/> had to do with others of its Side, as it leaves that or the match.</summary>
-    private void LeaveKnowHow(BuildingState building) => Untie(building);
+    private void LeaveKnowHow(BuildingState building)
+    {
+        Untie(building);
+        building.KnowHow.FaultAt = EntityId.None;
+    }
 }

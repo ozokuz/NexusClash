@@ -200,4 +200,7 @@ public enum ReasonKind : ushort
 
     /// <summary>Nothing holds its roof up: without <see cref="ReasonStep.Good"/> it falls in in <see cref="ReasonStep.Amount"/> seconds.</summary>
     FallsIn = 103,
+
+    /// <summary><see cref="ReasonStep.Other"/> is badly damaged, and it was built after the same pattern. It may be this one itself.</summary>
+    FaultyPattern = 107,
 }

@@ -40,6 +40,19 @@ public sealed record CarryAlong(int Load, float DetourMetres) : CardEffect
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Load > 0 && DetourMetres > 0f, owner);
 }
 
+/// <summary>
+/// Once the Side has <paramref name="Copies"/> finished buildings of a type, more of it cost only plain materials and come as a kit. From the first of those on, a fault in one of the type is a
+/// fault in all of it (Match.Patterns.cs).
+/// </summary>
+/// <param name="Materials">What copies are paid in (<see cref="Buildings.BuildBill"/>).</param>
+/// <param name="KitBuilders">As how many builders one alone counts at a kit.</param>
+/// <param name="FaultPerMille">Below how much of its HP a building has a fault, in thousandths.</param>
+public sealed record StandardPatterns(ValueList<DefinitionId> Materials, int Copies, int KitBuilders, int FaultPerMille) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && Materials.Count > 0 && Copies > 0 && KitBuilders > 0 && FaultPerMille is > 0 and < 1000, owner);
+}
+
 /// <summary>No more than <paramref name="Most"/> Carts of the Side may be on the road at once: the others wait in their yards.</summary>
 public sealed record LimitCarts(int Most) : CardEffect
 {
