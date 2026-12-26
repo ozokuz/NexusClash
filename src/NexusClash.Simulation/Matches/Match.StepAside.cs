@@ -123,7 +123,7 @@ public sealed partial class Match
             return true;
         }
 
-        if (unit is { Protest.TicksThere: > 0, Refuge: null, Meal: null, Hurt: null })
+        if (unit is { Protest.TicksThere: > 0, Refuge: null, NeedTrip: null, Hurt: null })
         {
             // Whoever walked out stands there for minutes, and near the building is as good as at it.
             return true;

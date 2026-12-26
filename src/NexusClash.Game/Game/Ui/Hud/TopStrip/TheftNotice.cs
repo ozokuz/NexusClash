@@ -169,7 +169,7 @@ public sealed partial class TheftNotice : Node
             LossKind.Flat => $"Your {robbed} is flat: another can give it some charge",
             LossKind.LowAir => loss.Amount > 1 ? $"{loss.Amount} of your people: {AirText.Why(loss.AirTrouble)}" : $"Your {robbed}: {AirText.Why(loss.AirTrouble)}",
             LossKind.NoAir => loss.Amount > 1 ? $"{loss.Amount} of your people have no air left and lose HP" : $"Your {robbed} has no air left and loses HP",
-            LossKind.BurnedOut => $"The Flare burned out your {robbed}: switch your power off until it is over",
+            LossKind.BurnedOut => $"The {_match.Config.PlayedEnvironment.Storm?.SurgeName} burned out your {robbed}: switch your power off until it is over",
             LossKind.Spoiled => $"Counterfeit: {goods} from your {robbed} came to nothing",
             _ => $"{goods} stolen from your {robbed}",
         };

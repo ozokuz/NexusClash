@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter.tscn" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ShelterDefinition.cs" id="4"]
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
+[ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_hall.tres" id="shade"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 
 [sub_resource type="Resource" id="shelter"]
@@ -29,4 +30,4 @@ BuildGroup = 0
 Shelter = SubResource("shelter")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
-Covers = [ExtResource("lee"), ExtResource("air")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]

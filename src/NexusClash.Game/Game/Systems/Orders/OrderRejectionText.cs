@@ -303,6 +303,7 @@ public static class OrderRejectionText
             OrderRejection.HoldsGuestGoods => "Goods of guests lie there. Their Carts have to fetch them first",
             OrderRejection.HasGuests => "It has places for guests until the Storm is over",
             OrderRejection.DealIsOver => "That deal is over",
+            OrderRejection.PaysForPlaces => "It is binding: the places are kept until the Storm is over, and the Goods for them are owed",
             OrderRejection.EventNotOpen => "That Map event is over",
             OrderRejection.NotWantedThere => "Nobody wants that Good there",
             OrderRejection.EventHasEnough => "There is no room for more of it there",

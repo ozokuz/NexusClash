@@ -34,7 +34,7 @@ public static partial class Observer
         }
 
         List<TierNeedView> needs = [];
-        foreach (TierNeedRecord need in next?.Needs ?? [])
+        foreach (TierNeedRecord need in next == null ? [] : Match.NeedsOf(next))
         {
             // What isn't asked for in this match leaves no trace.
             if (match.ProvidedFor(side, need) is int provided)

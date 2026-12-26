@@ -57,7 +57,7 @@ public sealed partial class ArenaHudController
         float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + MarketGap : 0f;
         _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
         _theftNotice.PlaceUnderAlert(belowHint);
-        _tierNotice.PlaceUnderAlerts(belowHint);
+        _newsNotice.PlaceUnderAlerts(belowHint);
         _buyoutNotice.PlaceUnderAlerts(belowHint, belowDeals);
     }
 

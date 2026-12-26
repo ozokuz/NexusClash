@@ -77,13 +77,7 @@ public sealed partial class Match
         }
 
         _deck = [.. rules.Catalogue.Where(each => each.Fits(Environment.Id, Settings.Format))];
-        var random = MatchRandom.ForMapEvent(Settings.EventSeed, 0);
-        for (int i = _deck.Count - 1; i > 0; i--)
-        {
-            int other = random.Next(0, i + 1);
-            (_deck[i], _deck[other]) = (_deck[other], _deck[i]);
-        }
-
+        MatchRandom.ForMapEvent(Settings.EventSeed, 0).Shuffle(_deck);
         _deck.RemoveRange(SimMath.Min(rules.DeckSize, _deck.Count), SimMath.Max(0, _deck.Count - rules.DeckSize));
         foreach (CardRecord card in _deck.SelectMany(each => each.Rewards.Concat(each.Unanswered)).SelectMany(effect => effect.Cards))
         {

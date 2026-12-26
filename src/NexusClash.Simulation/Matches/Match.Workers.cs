@@ -212,11 +212,11 @@ public sealed partial class Match
         DropDelivery(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
-        unit.Meal = null;
+        unit.NeedTrip = null;
         unit.Refuge = null;
         if (unit.Hurt is HurtState hurt)
         {
-            hurt.Bed = EntityId.None;
+            unit.TakeBed(EntityId.None);
         }
 
         unit.Escort?.End();

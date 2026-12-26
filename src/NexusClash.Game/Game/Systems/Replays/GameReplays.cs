@@ -88,7 +88,7 @@ public static class GameReplays
     private const int CardSwitchesSince = 106;
 
     /// <summary>The first one whose Replays say how often Map events come.</summary>
-    private const int MapEventsSince = 131;
+    private const int MapEventsSince = 132;
 
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 

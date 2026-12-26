@@ -94,6 +94,9 @@ public enum TierNeedKind : byte
 
     /// <summary>Units looked after, in percent.</summary>
     Maintenance = 9,
+
+    /// <summary>No places in the main HQ that are kept for guests. Every Tier wants that, so no data names it, and it shows only while there are some.</summary>
+    NoGuests = 10,
 }
 
 /// <summary>What one Tier is for a Faction where that differs from the Match mode's. A null leaves what the mode says.</summary>

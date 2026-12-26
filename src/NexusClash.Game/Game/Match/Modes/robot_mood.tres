@@ -6,7 +6,8 @@
 [sub_resource type="Resource" id="seized"]
 script = ExtResource("step")
 DisplayName = "Seized"
-Description = "One in five Robots stands still where it stopped, also on a road, until you are off this step. The others work and drive at {WorkSpeed:share} of their speed."
+Description = "{SeizePercent}% of the Robots stand still where they stopped, also on a road, until you are off this step. The others work and drive at {WorkSpeed:share} of their speed."
+AfterWholeCycle = true
 WorkSpeed = 0.75
 SeizePercent = 20
 Squeaks = true
@@ -22,11 +23,14 @@ Squeaks = true
 script = ExtResource("step")
 DisplayName = "Fair"
 Description = "All is as it should be."
+IsContent = true
 
 [sub_resource type="Resource" id="tuned"]
 script = ExtResource("step")
 DisplayName = "Tuned"
-Description = "Robots work and drive a tenth faster. After the bell they work on until the last {LastCallSeconds} seconds."
+Description = "Robots work and drive {WorkSpeed:%} faster. After the bell they work on until the last {LastCallSeconds} seconds."
+IsContent = true
+TakesLeavers = true
 WorkSpeed = 1.1
 LastCallSeconds = 10
 
