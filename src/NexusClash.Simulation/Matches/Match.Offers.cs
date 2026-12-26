@@ -318,7 +318,7 @@ public sealed partial class Match
         System.Numerics.Vector3 start = HqPlaceOf(driver);
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            if (at.Side != host || (forTrade ? at.Counter == null : at.Depot == null) || !IsOpenForGoods(at.Building))
+            if (at.Side != host || (forTrade ? at.Counter == null : at.Depot == null) || !IsOpenForDeals(at.Building))
             {
                 continue;
             }
@@ -357,7 +357,7 @@ public sealed partial class Match
     {
         foreach (BuildingStores at in _stores?.Buildings ?? [])
         {
-            if (at.Side == side && at.Counter != null && IsOpenForGoods(at.Building))
+            if (at.Side == side && at.Counter != null && IsOpenForDeals(at.Building))
             {
                 return true;
             }

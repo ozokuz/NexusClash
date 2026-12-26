@@ -30,7 +30,7 @@ public sealed class InterruptedWorkTests
     [InlineData(Interruption.Walkout)]
     public void WhoRepairedForAHeroRepairsOnAfterwardsAndThenDoesWhatWaited(Interruption interruption)
     {
-        (Match match, _) = TestMoods.Begin(LongTiers.Capital, people: 6, haulers: 2, changes: ["factions.elarans.Mood.Steps.0.WalkoutPercent=100", "buildings.sawmill.MaxHp=3000"]);
+        (Match match, _) = TestMoods.Begin(LongTiers.Capital, people: 7, haulers: 2, changes: ["factions.elarans.Mood.Steps.0.WalkoutPercent=100", "buildings.sawmill.MaxHp=3000"]);
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(TestMoods.Rations, 300), new GoodAmount(TestMoods.Bread, 200)]);
         EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-4f, 0f, 14f));
         match.GetBuilding(sawmill).TakeDamage(2000, 0f);

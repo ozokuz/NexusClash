@@ -179,7 +179,7 @@ DisplayName = "Rain"
 Description = "Wears down everyone in the open who isn't in the lee. Dirt roads turn to mud, where Carts go at half speed; Paved roads don't."
 HarmPerMinute = 40
 WetDescription = "Those who want a dry place take more harm from it, and stand still for a few seconds now and then."
-WetHarmPerMinute = 20
+WetHarmPerMinute = 10
 ShortSeconds = 3
 ShortEverySeconds = 15
 MudRoad = 1
@@ -200,6 +200,8 @@ StrikeReach = 12.0
 StrikeLoneRadius = 8.0
 StrikeBuildingHarm = 60
 StrikeDepositHarm = 50
+FireReach = 4.0
+FirePercent = 25
 
 [sub_resource type="Resource" id="omen_look"]
 script = ExtResource("look")

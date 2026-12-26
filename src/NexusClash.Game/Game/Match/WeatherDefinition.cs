@@ -15,6 +15,9 @@ public sealed partial class WeatherDefinition : Resource
     /// <summary>How many people an HQ shelters.</summary>
     [Export] public int HqPlaces { get; set; }
 
+    /// <summary>With less than this share of its HP left, in percent, a Worker in a Storm runs for a free place inside by itself, bell or not.</summary>
+    [Export] public int FleePercent { get; set; }
+
     /// <summary>How many of the strikes to come the Omen shows.</summary>
     [Export] public int StrikesShown { get; set; }
 
@@ -39,5 +42,6 @@ public sealed partial class WeatherDefinition : Resource
         VaneMarkRadius = VaneMarkRadius,
         VaneOpenRadius = VaneOpenRadius,
         DetourFactor = DetourFactor,
+        FleePercent = FleePercent,
     };
 }

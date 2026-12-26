@@ -72,7 +72,19 @@ public sealed partial class Match
 
     private void LeaveWheel(EntityId generator)
     {
-        _wheelJobs.RemoveAll(job => job.Generator == generator);
+        foreach (WheelJob job in _wheelJobs.FindAll(job => job.Generator == generator))
+        {
+            LeaveWheel(_unitsById[job.Unit]);
+        }
+    }
+
+    /// <summary><paramref name="unit"/> has no wheel to turn any more. If it hauled or pulled a Cart before, it goes back to that: the HQ or Depot is often too far away to take it again.</summary>
+    private void LeaveWheel(UnitState unit)
+    {
+        EntityId served = _wheelJobs.Find(job => job.Unit == unit.Id).Served;
+        DropWheelJob(unit.Id);
+        unit.Mover.Stop(this);
+        Serve(unit, served);
     }
 
     private void DropWheelJob(EntityId unit)
@@ -93,8 +105,7 @@ public sealed partial class Match
 
         if (!_buildingsById.TryGetValue(id, out BuildingState? generator) || !generator.IsOperational || !NeedsHands(generator))
         {
-            DropWheelJob(unit.Id);
-            unit.Mover.Stop(this);
+            LeaveWheel(unit);
         }
         else if (IsAtBuilding(unit, generator))
         {
@@ -102,8 +113,7 @@ public sealed partial class Match
         }
         else if (!TryKeepWalkingTo(unit, generator))
         {
-            DropWheelJob(unit.Id);
-            unit.Mover.Stop(this);
+            LeaveWheel(unit);
         }
     }
 
@@ -158,11 +168,12 @@ public sealed partial class Match
             return OrderRejection.TargetUnreachable;
         }
 
+        EntityId served = ServedBy(unit);
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.RepathCooldown = 0f;
         WalkPlanned(unit, point, path);
-        WheelJob job = new(unit.Id, generator.Id);
+        WheelJob job = new(unit.Id, generator.Id, served);
         int before = _wheelJobs.FindIndex(other => other.Unit.CompareTo(unit.Id) > 0);
         _wheelJobs.Insert(before < 0 ? _wheelJobs.Count : before, job);
         if (CatcherOf(generator) != null && !_sentOut.Contains(unit.Id))

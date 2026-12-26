@@ -92,6 +92,21 @@ public sealed class HazardTests
         Assert.True(match.GetDeposit(tree).RemainingYield < 100);
     }
 
+    [Fact]
+    public void AStrikeBurnsATreeAndTheFireGoesFromEachToThoseBesideIt()
+    {
+        const string strikes = "environments.forest_world.Storm.Hazards.lightning.Strikes.";
+        Match match = TestColonies.Begin(changes: [strikes + "Reach=200", strikes + "FirePercent=100"]);
+        EntityId[] trees = [.. new[] { 10f, 12f, 14f, 30f }.Select(x => match.AddDeposit(TestCarts.Wood, new Vector3(x, 0f, 10f), 100))];
+        EntityId ore = match.AddDeposit(TestCarts.Ore, new Vector3(12f, 0f, 12f), 100);
+        match.StageWeather(WeatherPhase.Storm);
+
+        EntityId hit = NextStrike(match).Target;
+        Assert.Contains(hit, trees);
+        Assert.Equal(hit == trees[3] ? [hit] : trees[..3], trees.Where(tree => match.GetDeposit(tree).RemainingYield < 100));
+        Assert.Equal(100, match.GetDeposit(ore).RemainingYield);
+    }
+
     /// <summary>
     /// The Omen over a Metal Factory that a Generator feeds through one Pylon. Every strike of the Storm finds that Pylon, wherever it comes down: it
     /// is the tallest metal there is.
