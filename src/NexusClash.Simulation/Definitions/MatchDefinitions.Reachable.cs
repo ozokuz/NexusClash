@@ -20,7 +20,7 @@ public sealed partial class MatchDefinitions
     /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
     /// can't be placed, and a Good that only they name goes.</item>
     /// <item>What a Bot plan, a Worker's gathering or a crew names besides is dropped from it. Upkeep counts only in a mode with an
-    /// economy, and is dropped in any other when nothing else needs its Goods.</item>
+    /// economy, or as food in one with supply, and is dropped in any other when nothing else needs its Goods.</item>
     /// <item>Every Match mode and Environment stays, the other modes without their content.</item>
     /// </list>
     /// Narrow a whole catalogue, never one already narrowed: without a Market, what can be bought depends on the Factions that aren't in the match.
@@ -30,7 +30,8 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
-        return PlayedIn(chosen).WithBatteriesOf(chosen).NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], chosen);
+        MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen);
+        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id));
     }
 
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen)
@@ -77,8 +78,9 @@ public sealed partial class MatchDefinitions
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
             AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
-            AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
-            AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
+            UpkeepRecord? eaten = hasEconomy ? GetFaction(id).Upkeep : chosen.Supply != null ? GetFaction(id).Food : null;
+            AddGood(reach.Goods, eaten?.Good);
+            AddGood(reach.Goods, eaten?.OtherGood);
         }
 
         foreach (DefinitionId building in chosen.Buildings)
@@ -99,6 +101,11 @@ public sealed partial class MatchDefinitions
         if (chosen.Batteries is BatteriesRecord batteries)
         {
             chosen = chosen with { Batteries = batteries with { Prize = [.. batteries.Prize.Where(amount => reach.Goods.Contains(amount.Good))] } };
+        }
+
+        if (chosen.Supply is SupplyRecord supply)
+        {
+            chosen = chosen with { Supply = supply with { MendGoods = [.. supply.MendGoods.Where(reach.Goods.Contains)] } };
         }
 
         DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
@@ -130,6 +137,7 @@ public sealed partial class MatchDefinitions
         Power = null,
         Workshops = null,
         Batteries = null,
+        Supply = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

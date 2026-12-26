@@ -86,6 +86,9 @@ public sealed record BuildingRecord
     /// <summary>How many Goods it holds as a Depot, whatever they are; 0 for all but a Depot. It counts only where the Match mode has trays (<see cref="LocalStoresRecord"/>).</summary>
     public int DepotRoom { get; init; }
 
+    /// <summary>True for a Depot that is at the front from the start: its haulers fill it with what fighters need before anything else.</summary>
+    public bool IsFrontDepot { get; init; }
+
     /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell. A mark is there at once and costs no work.</summary>
     public int HeapRoom { get; init; }
 

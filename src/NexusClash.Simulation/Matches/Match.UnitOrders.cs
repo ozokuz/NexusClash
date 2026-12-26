@@ -236,9 +236,9 @@ public sealed partial class Match
                 && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo => QueueRejection.None,
             UnitOrderKind.Build => job.CanBuild ? QueueRejection.None : QueueRejection.CannotBuild,
-            UnitOrderKind.Rearm when job.Weapon?.Magazine != null && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
-                && !CanRearmAt(job, station) => QueueRejection.NotAMunitionsFactory,
-            UnitOrderKind.Rearm => job.Weapon?.Magazine != null ? QueueRejection.None : QueueRejection.CannotRearm,
+            UnitOrderKind.Rearm when job.Weapon != null && (job.Weapon.Magazine != null || job.Pack != null) && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
+                && !CanRearmAt(job, state.Side, station) => QueueRejection.NotAMunitionsFactory,
+            UnitOrderKind.Rearm => job.Weapon != null && (job.Weapon.Magazine != null || (job.Pack != null && FactionOf(state.Side).Food != null)) ? QueueRejection.None : QueueRejection.CannotRearm,
             UnitOrderKind.Crew => _buildingsById.TryGetValue(order.Target, out BuildingState? crewed) && CanCrew(job.Id, crewed) == OrderRejection.None
                 ? QueueRejection.None : QueueRejection.CannotCrew,
             UnitOrderKind.Retrain => CanQueueRetrain(state, order) ? QueueRejection.None : QueueRejection.CannotRetrain,

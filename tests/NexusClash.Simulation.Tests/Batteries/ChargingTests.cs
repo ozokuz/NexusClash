@@ -25,6 +25,7 @@ public sealed class ChargingTests
     {
         (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
         EntityId rests = TestBatteries.Robot(match, 0f, -10f);
+        TestOrders.Submit(match, MatchOrderKind.SetAutoRearm, SideId.Cyan, [rests]); // Or it walks off to fill its Magazine.
         TestCarts.Draw(match, west, east, TestCarts.Wood);
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart) is { IsOnRoad: true, Load: not null }, 60f));
         int loaded = Used(TestCarts.CartOf(match, cart).Puller);

@@ -21,6 +21,32 @@
 [ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="bigger"]
 [ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
 [ext_resource type="Script" path="res://Game/Match/BatteriesDefinition.cs" id="batteries"]
+[ext_resource type="Script" path="res://Game/Match/SupplyDefinition.cs" id="supply"]
+[ext_resource type="Script" path="res://Game/Match/PaceDefinition.cs" id="pace"]
+
+[sub_resource type="Resource" id="pace"]
+script = ExtResource("pace")
+Speed = 0.8
+Hp = 1.25
+Damage = 0.8
+Healing = 0.8
+
+[sub_resource type="Resource" id="supply"]
+script = ExtResource("supply")
+Meals = 2
+MealSeconds = 300.0
+HungryAttackSpeed = 0.5
+StickDamage = 0.25
+StickRange = 1.25
+FillReach = 3.0
+NearReach = 12.0
+LookSeconds = 2.0
+WaitSeconds = 10.0
+MendGoods = PackedStringArray("planks", "bricks", "metal")
+HpPerGood = 40
+MendTray = 2
+FrontShots = 0.5
+FrontFood = 0.25
 
 [sub_resource type="Resource" id="bigger"]
 script = ExtResource("bigger")
@@ -264,8 +290,10 @@ Carts = SubResource("carts")
 Power = SubResource("power")
 Workshops = SubResource("workshops")
 Batteries = SubResource("batteries")
+Supply = SubResource("supply")
+Pace = SubResource("pace")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap")
+Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

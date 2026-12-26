@@ -46,7 +46,7 @@ public sealed partial class Match
         foreach (UnitState unit in _units)
         {
             if (unit.Side != hero.Side || !IsUnitNear(hero, unit, guard.Radius, guard.Units) || !unit.CanAct
-                || unit.Weapon is not { PicksTargets: true, IsLoaded: true, Charge: ChargeState charge } weapon
+                || unit.Weapon is not { PicksTargets: true, CanStrike: true, Charge: ChargeState charge } weapon
                 || !IsStandingIdle(unit) || !TryGetVisibleTarget(unit, attacker, out TargetShape shape))
             {
                 continue;

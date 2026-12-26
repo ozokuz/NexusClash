@@ -485,6 +485,7 @@ public sealed partial class HumanPlayerInput : Node
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
                 : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
                 : SelectionBringsCargoTo(hitBuilding) || SelectionBringsStolenGoodsTo(hitBuilding) ? MatchOrderKind.DeliverCargo
+                : SelectionFillsPacksAt(hitBuilding) ? MatchOrderKind.Rearm
                 : null;
             if (buildingOrder != null)
             {

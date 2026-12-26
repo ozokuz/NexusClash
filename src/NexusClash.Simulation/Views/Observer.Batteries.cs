@@ -8,11 +8,14 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>Batteries and Charging Stations as their Team sees them.</summary>
+/// <summary>Batteries, Charging Stations and how long a Unit is supplied as their Team sees them.</summary>
 public static partial class Observer
 {
     private static BatteryView? BatteryOf(Match match, UnitState unit) => match.Mode.Batteries == null || unit.Battery is not BatteryState battery ? null
         : new BatteryView(battery.PerMille, (int)SimMath.Ceiling(battery.SecondsLeft), battery.AutoCharge, battery.GoesOn, battery.Phase, battery.Trouble);
+
+    private static SupplyView? SupplyOf(Match match, UnitState unit) => match.SecondsOfSupplyOf(unit) is not int left ? null
+        : new SupplyView(left, (unit.Pack?.Meals ?? 0) + (unit.Pack?.OtherMeals ?? 0), match.IsHungry(unit));
 
     private static ChargingView? ChargingOf(Match match, BuildingState building)
     {

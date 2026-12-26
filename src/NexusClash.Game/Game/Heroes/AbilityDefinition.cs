@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Heroes.Effects;
 using NexusClash.Heroes.Visuals;
@@ -41,8 +42,8 @@ public sealed partial class AbilityDefinition : Resource
     /// <summary>The seconds it counts down from once used, a Passive one after it did something; 0 when it never does.</summary>
     public float FullCooldown => Kind == AbilityKind.Passive ? Effect?.RechargeSeconds ?? 0f : CooldownSeconds;
 
-    /// <summary>The <see cref="Description"/> with its numbers.</summary>
-    public string Describe() => DataText.Fill(Description, this);
+    /// <summary>The <see cref="Description"/> with its numbers, as they are at the <paramref name="pace"/> of the match.</summary>
+    public string Describe(PaceDefinition? pace = null) => DataText.Fill(Description, this, pace == null ? null : pace.AsPlayed);
 
     /// <summary>What its choice <paramref name="number"/>, from 1, is called.</summary>
     public string ChoiceName(int number) => number <= ChoiceNames.Length ? ChoiceNames[number - 1] : number.ToString();

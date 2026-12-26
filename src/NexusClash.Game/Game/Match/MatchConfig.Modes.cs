@@ -39,6 +39,9 @@ public sealed partial class MatchConfig
     /// <summary>The id of the Match mode this match is played in, also when it is the default one.</summary>
     public DefinitionId PlayedMode => Mode ?? new DefinitionId(ModesOf(_rules ?? LoadDefaultRules())[0].Id);
 
+    /// <summary>What that mode multiplies the numbers of Units by; null for nothing.</summary>
+    public PaceDefinition? Pace => FindMode(PlayedMode)?.Pace;
+
     /// <summary>What the Host changed about the economy of that mode.</summary>
     public EconomySettings Economy = new();
 

@@ -270,6 +270,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.IsBuildingInReach);
         writer.Write(detail.HaulsFor);
         WriteBattery(writer, detail.Battery);
+        WriteSupply(writer, detail);
         WriteOptionalDefinition(writer, detail.JobAfterOrders);
         WriteHeroPart(writer, detail.Hero);
         writer.Write(detail.Route != null);
@@ -339,6 +340,7 @@ public static partial class MatchViewCodec
             bool buildingInReach = reader.ReadBool();
             EntityId haulsFor = reader.ReadEntityId();
             BatteryView? battery = ReadBattery(reader);
+            (bool canRearm, SupplyView? supply) = ReadSupply(reader);
             DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             HeroUnitView? hero = ReadHeroPart(reader);
             RouteView? route = null;
@@ -366,6 +368,8 @@ public static partial class MatchViewCodec
             {
                 HaulsFor = haulsFor,
                 Battery = battery,
+                CanRearm = canRearm,
+                Supply = supply,
             };
         }
 
