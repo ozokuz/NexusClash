@@ -14,10 +14,11 @@ internal sealed partial class BotEconomyDirector
     private static bool IsSupplyingSite(BotWorld w, UnitState unit) =>
         w.Match.Stores?.AskOf(unit.Id) is CarryAsk ask && w.Building(ask.To) is { IsAlive: true, IsUnderConstruction: true };
 
-    /// <summary>One for each site that waits: an Idle Worker, or else one of those who stand there and can't build.</summary>
+    /// <summary>One for each site that waits: an Idle Worker, or else the last of those who stand there and can't build.</summary>
     private void SendWorkersToFarSites(BotWorld w)
     {
-        if (w.Match.Stores is not LocalStores stores)
+        // What haulers supply gets built first: the more stands near the HQ, the fewer hands are missed there.
+        if (w.Match.Stores is not LocalStores stores || _constructionSitesBuffer.Exists(entry => stores.CircleOf(entry.Site.Id) != null))
         {
             return;
         }
@@ -30,7 +31,7 @@ internal sealed partial class BotEconomyDirector
             }
 
             UnitState? carrier = _idleWorkersBuffer.Find(worker => worker.Gathering is { HasCargo: false })
-                ?? w.Units.FirstOrDefault(unit => unit is { IsAlive: true, Gathering.HasCargo: false } && unit.Builder?.ConstructionSite == site.Id);
+                ?? w.Units.LastOrDefault(unit => unit is { IsAlive: true, Gathering.HasCargo: false, Builder.Phase: BuilderPhase.Building } && unit.Builder.ConstructionSite == site.Id);
             if (carrier != null && w.Submit(MatchOrder.Carry(w.Side, [carrier.Id], site.Id)).Applied)
             {
                 _idleWorkersBuffer.Remove(carrier);

@@ -110,7 +110,6 @@ internal sealed partial class BotEconomyDirector
         }
 
         LeaveHaulersFree(w);
-        SendWorkersToFarSites(w);
         if (_constructionSitesBuffer.Count > 0)
         {
             AssignIdleWorkersToSites(w, maxPerSite: 1);
@@ -138,6 +137,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        SendWorkersToFarSites(w);
         SendWorkersToBill(w);
         SendWorkersToPiles(w);
         foreach (UnitState worker in _idleWorkersBuffer)
