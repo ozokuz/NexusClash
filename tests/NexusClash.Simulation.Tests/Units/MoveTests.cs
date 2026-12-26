@@ -215,7 +215,7 @@ public sealed class MoveTests
         MatchDefinitions shipped = TestMatches.Definitions();
         MatchDefinitions definitions = shipped.With(rules: shipped.Rules with { MoveStoppingDistance = stoppingDistance });
         var settings = new MatchStartSettings(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
-        return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, definitions, TestMaps.FlatPathfinder(32, 32));
     }
 
     [Fact]

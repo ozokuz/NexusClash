@@ -1,10 +1,13 @@
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -26,7 +29,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>The ability waiting for its target; null when none is.</summary>
     public AbilitySlot? AimedAbility { get; private set; }
 
-    /// <summary>Raised when <see cref="AimedAbility"/> changes.</summary>
+    /// <summary>Raised when <see cref="AimedAbility"/> or <see cref="ChoosingAbility"/> changes.</summary>
     public event Action? AimedAbilityChanged;
 
     /// <summary>What the Hero with the aimed ability is and where it stands, for drawing the aim; null when nothing is aimed.</summary>
@@ -35,7 +38,7 @@ public sealed partial class HumanPlayerInput
 
     /// <summary>
     /// Uses the selected Hero's ability in <paramref name="slot"/>: at once when it needs no target, else by
-    /// aiming it. Using the aimed ability again puts it back. False when no Hero is selected or the ability is a Passive one.
+    /// aiming it; one with a choice asks for that first. Using the same ability again puts it back. False when no Hero is selected or the ability is a Passive one.
     /// </summary>
     public bool UseAbility(AbilitySlot slot)
     {
@@ -44,7 +47,7 @@ public sealed partial class HumanPlayerInput
             return false;
         }
 
-        if (AimedAbility == slot)
+        if (AimedAbility == slot || ChoosingAbility == slot)
         {
             CancelAim();
             return true;
@@ -57,35 +60,71 @@ public sealed partial class HumanPlayerInput
         }
 
         float cooldown = hero.Detail?.Hero?.CooldownOf(slot) ?? 0f;
-        if (cooldown > 0f)
+        bool canSendOn = ActiveMatch is { LastView: { } view, Definitions: { } definitions } && view.CanSendOn(hero.Side, definitions.GetAbility(new DefinitionId(ability.Id)));
+        if (cooldown > 0f && !canSendOn)
         {
             OrderRefused?.Invoke($"{ability.DisplayName} is ready in {Mathf.CeilToInt(cooldown)} s");
             return true;
         }
 
-        if (ability.Targeting == AbilityTargeting.Self)
+        if (ability.Effect is LeaveBodyDefinition leave && hero.Detail?.Hero is { GoodsToRebuild: > 0 and int missing })
         {
-            CancelAim();
-            Cast(hero, slot, Vector3.Zero, EntityId.None);
+            OrderRefused?.Invoke($"{ability.DisplayName} needs {missing} more {GoodName(leave.Good)} first");
             return true;
         }
 
-        _placementController?.TryCancelPlacement();
-        SetRetrainJob(null);
-        SetAim(slot);
+        if (ability.Choices.Length > 0)
+        {
+            if (ChoiceNamesOf(hero, ability).Count == 0)
+            {
+                OrderRefused?.Invoke(WhyNoOathToChange(hero.Side));
+                return true;
+            }
+
+            ReadyForAim();
+            SetAim(null, choosing: slot);
+            return true;
+        }
+
+        CastOrAim(hero, slot, ability, choice: 0);
         return true;
     }
 
-    /// <summary>Puts the aimed ability back; false when none was aimed.</summary>
+    private string WhyNoOathToChange(SideId side) =>
+        ActiveMatch?.LastView?.SideOf(side)?.RuleStates.Any(static state => state.Status == OathStatus.Sworn) == true
+            ? OrderRejectionText.OathAlreadyChanged
+            : OrderRejectionText.NoOathToChange;
+
+    /// <summary>Puts the ability that waits for its target or its choice back; false when none did.</summary>
     public bool CancelAim()
     {
-        if (AimedAbility == null)
+        if (AimedAbility == null && ChoosingAbility == null)
         {
             return false;
         }
 
         SetAim(null);
         return true;
+    }
+
+    /// <summary>Casts an ability that needs no target, or aims one that does, once its <paramref name="choice"/> is made (0 for one without).</summary>
+    private void CastOrAim(UnitView hero, AbilitySlot slot, AbilityDefinition ability, int choice)
+    {
+        if (ability.Targeting == AbilityTargeting.Self)
+        {
+            CancelAim();
+            Cast(hero, slot, Vector3.Zero, EntityId.None, choice);
+            return;
+        }
+
+        ReadyForAim();
+        SetAim(slot, choice: choice);
+    }
+
+    private void ReadyForAim()
+    {
+        _placementController?.TryCancelPlacement();
+        SetRetrainJob(null);
     }
 
     /// <summary>Casts the aimed ability at what is under <paramref name="screenPos"/>. When that is no target for it, says why and keeps aiming.</summary>
@@ -97,19 +136,13 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        Building? building = null;
-        Vector3 point = Vector3.Zero;
-        if (ability.Targeting == AbilityTargeting.Building)
-        {
-            building = BuildingAt(screenPos);
-        }
-        else if (!TryAimPoint(screenPos, out point))
+        if (!TryAim(ability, screenPos, out Node3D? target, out Vector3 point))
         {
             OrderRefusedAtCursor?.Invoke("Nothing there", screenPos);
             return;
         }
 
-        ConfirmAim(building, point, screenPos);
+        ConfirmAim(target, point, screenPos);
     }
 
     /// <summary>What a left-click at <paramref name="screenPos"/> would do with the aimed ability; empty when none is aimed.</summary>
@@ -120,32 +153,22 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        Building? building = null;
-        Vector3 point = Vector3.Zero;
-        if (ability.Targeting == AbilityTargeting.Building)
-        {
-            building = BuildingAt(screenPos);
-        }
-        else if (!TryAimPoint(screenPos, out point))
+        if (!TryAim(ability, screenPos, out Node3D? target, out Vector3 point))
         {
             return ability.DisplayName;
         }
 
-        return WhyNoTarget(hero, ability, building, point) is string refusal
+        return WhyNoTarget(hero, ability, target, point) is string refusal
             ? $"{ability.DisplayName}: {char.ToLowerInvariant(refusal[0])}{refusal[1..]}"
             : $"Left-click to cast {ability.DisplayName}";
     }
-
-    /// <summary>The building under the cursor at <paramref name="screenPos"/>.</summary>
-    public Building? BuildingAt(Vector2 screenPos) =>
-        PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _) ? PlayerWorldPicking.FindAncestor<Building>(hit) : null;
 
     /// <summary>Where on the ground the aim points for the cursor at <paramref name="screenPos"/>.</summary>
     public bool TryAimPoint(Vector2 screenPos, out Vector3 point) =>
         PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out point);
 
-    /// <summary>Casts the aimed ability at <paramref name="building"/> or <paramref name="point"/>, whichever it takes.</summary>
-    public void ConfirmAim(Building? building, Vector3 point, Vector2 screenPos)
+    /// <summary>Casts the aimed ability at <paramref name="target"/> or <paramref name="point"/>, whichever it takes.</summary>
+    public void ConfirmAim(Node3D? target, Vector3 point, Vector2 screenPos)
     {
         if (AimedAbility is not AbilitySlot slot || Aim is not var (hero, ability))
         {
@@ -153,13 +176,13 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        if (WhyNoTarget(hero, ability, building, point) is string refusal)
+        if (WhyNoTarget(hero, ability, target, point) is string refusal)
         {
             OrderRefusedAtCursor?.Invoke(refusal, screenPos);
             return;
         }
 
-        Cast(hero, slot, point, building?.Id ?? EntityId.None);
+        Cast(hero, slot, point, IdOf(target), _aimedChoice);
         CancelAim();
     }
 
@@ -211,6 +234,12 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
+        if (hero.AwaySeconds > 0f)
+        {
+            OrderRefused?.Invoke($"Your Hero is back in {Mathf.CeilToInt(hero.AwaySeconds)} s");
+            return true;
+        }
+
         Vector3 position;
         if (!hero.Inside.IsNone)
         {
@@ -254,16 +283,18 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>Takes a click or Esc while an ability is aimed; true when it used it.</summary>
+    /// <summary>Takes a click or Esc while an ability waits for its target or its choice; true when it used it.</summary>
     private bool HandleAimInput(InputEvent @event)
     {
-        if (AimedAbility == null)
+        if (AimedAbility == null && ChoosingAbility == null)
         {
             return false;
         }
 
         switch (@event)
         {
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } when ChoosingAbility != null:
+                return CancelAim();
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click:
                 ConfirmAimAt(click.Position);
                 return true;
@@ -275,51 +306,36 @@ public sealed partial class HumanPlayerInput
         }
     }
 
-    /// <summary>Puts the aimed ability back once it can't be cast: the Hero is gone or not selected, a building is being placed, or the match ended.</summary>
+    /// <summary>Puts an ability that waits back once it can't be cast: the Hero is gone or not selected, its choices are, a building is being placed, or the match ended.</summary>
     private void KeepAimWhileItCanBeCast()
     {
-        if (AimedAbility != null && (Aim == null || _placementController is { IsPlacing: true } || ActiveMatch is not { HasMatchEnded: false }))
+        if ((AimedAbility ?? ChoosingAbility) is AbilitySlot slot && (SelectedHero() is not UnitView hero || AbilityOf(hero, slot) == null || (ChoosingAbility != null && OfferedChoiceNames.Count == 0) || _placementController is { IsPlacing: true } || ActiveMatch is not { HasMatchEnded: false }))
         {
             CancelAim();
         }
     }
 
-    private void SetAim(AbilitySlot? slot)
+    private void SetAim(AbilitySlot? slot, AbilitySlot? choosing = null, int choice = 0)
     {
-        if (AimedAbility != slot)
+        _aimedChoice = choice;
+        if (AimedAbility != slot || ChoosingAbility != choosing)
         {
             AimedAbility = slot;
+            ChoosingAbility = choosing;
             AimedAbilityChanged?.Invoke();
         }
     }
 
     private AbilityDefinition? AbilityOf(UnitView hero, AbilitySlot slot) =>
-        (ActiveMatch?.Config?.Units ?? UnitCatalog.Default).Find(hero.Definition)?.AbilityIn(slot);
+        (ActiveMatch?.Config?.Units ?? UnitCatalog.Default).Find(hero.Detail?.Hero?.Hero ?? hero.Definition)?.AbilityIn(slot);
 
-    /// <summary>What is wrong with a target as far as the player can see; the match checks the rest.</summary>
-    public string? WhyNoTarget(UnitView hero, AbilityDefinition ability, Building? building, Vector3 point)
-    {
-        Vector3 from = hero.Position.ToGodot();
-        if (ability.Targeting == AbilityTargeting.Building)
-        {
-            if (building is not { IsAlive: true } || !MatchController.AreAllied(ActiveMatch, building.Side, LocalSide))
-            {
-                return "Pick a friendly building";
-            }
+    private string GoodName(string good) => (ActiveMatch?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(new DefinitionId(good));
 
-            point = building.GetClosestEdgePoint(from);
-        }
-
-        bool isTooFar = ability.Targeting != AbilityTargeting.Direction
-            && new Vector2(point.X - from.X, point.Z - from.Z).Length() > ability.CastRange;
-        return isTooFar ? OrderRejectionText.OutOfCastRange : null;
-    }
-
-    private void Cast(UnitView hero, AbilitySlot slot, Vector3 point, EntityId target)
+    private void Cast(UnitView hero, AbilitySlot slot, Vector3 point, EntityId target, int choice)
     {
         if (ActiveMatch is MatchController match)
         {
-            UnitCommandService.CastAbility(hero, slot, point, target, match);
+            UnitCommandService.CastAbility(hero, slot, point, target, choice, match);
         }
     }
 }

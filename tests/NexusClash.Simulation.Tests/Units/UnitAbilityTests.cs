@@ -356,6 +356,6 @@ public sealed class UnitAbilityTests
             units: [.. shipped.Units, .. added],
             buildings: [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Shed) with { Id = _oreArsenal, RearmGood = ShippedGoods.Ore }]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
-        return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, definitions, TestMaps.FlatPathfinder(32, 32));
     }
 }

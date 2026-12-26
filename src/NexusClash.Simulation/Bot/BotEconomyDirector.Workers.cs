@@ -48,6 +48,11 @@ internal sealed partial class BotEconomyDirector
         _idleWorkersBuffer.Clear();
         _gatheringWorkersBuffer.Clear();
 
+        if (w.Match.Piles.Count > 0)
+        {
+            w.GetVisibleEnemyUnits(_enemiesNearPiles);
+        }
+
         foreach (UnitState unit in w.Units)
         {
             if (!unit.IsAlive || (unit.Gathering == null && unit.Builder == null))
@@ -82,8 +87,13 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
+            if (IsGatheringPile(unit) && !IsPileInDanger(w, unit))
+            {
+                continue;
+            }
+
             BuildingState? assigned = w.Building(unit.Gathering?.Station ?? EntityId.None);
-            bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle } && assigned != null && assigned.IsOperational;
+            bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: true } && assigned != null && assigned.IsOperational;
             if (!activelyWorking)
             {
                 _idleWorkersBuffer.Add(unit);
@@ -121,6 +131,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        SendWorkersToPiles(w);
         foreach (UnitState worker in _idleWorkersBuffer)
         {
             if (worker.Gathering is not GatheringState job)
@@ -149,6 +160,11 @@ internal sealed partial class BotEconomyDirector
         for (int starved = _stations.Count - 1; starved >= 0; starved--)
         {
             RebalanceIfStationStarved(w, starved, tuning.MinDonorStationWorkers);
+        }
+
+        if (w.Roster.Plan.StaffsByNeed)
+        {
+            MoveToScarcestGood(w, tuning.MinDonorStationWorkers);
         }
     }
 
@@ -282,6 +298,30 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
+    /// <summary>Moves one Worker without cargo from a Station that can spare it to the one whose Good the Stockpile holds far less of.</summary>
+    private void MoveToScarcestGood(BotWorld w, int minDonorWorkers)
+    {
+        GoodAmounts stockpile = w.Stockpile;
+        int scarcest = -1;
+        for (int i = 0; i < _stations.Count; i++)
+        {
+            if (_stations[i] != null && (scarcest < 0 || HeldOf(i) < HeldOf(scarcest)))
+            {
+                scarcest = i;
+            }
+        }
+
+        UnitState? mover = scarcest < 0 ? null : _gatheringWorkersBuffer.Find(unit => unit is { IsAlive: true, Gathering: { HasCargo: false } job }
+            && w.Building(job.Station) is BuildingState at && w.Roster.StationIndexOf(w.StationGoodOf(at)) is >= 0 and int from
+            && from != scarcest && _staff[from] >= minDonorWorkers && HeldOf(from) > (HeldOf(scarcest) * 2) + w.Tuning.NeedStaffingMargin && Gathers(w, unit, scarcest));
+        if (mover != null)
+        {
+            w.ForUnit(MatchOrderKind.AssignWorker, mover.Id, _stations[scarcest]!.Id);
+        }
+
+        int HeldOf(int station) => stockpile[w.Roster.StationGoods[station]];
+    }
+
     /// <summary>
     /// The Station with the most Workers, the first of equals, with at least <paramref name="minDonorWorkers"/>;
     /// -1 with none. One with fewer than a later Station gives none up, even when that one has run out
@@ -314,7 +354,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>
     /// The Station <paramref name="worker"/> should gather for: the first without a Worker in the
     /// roster's staffing order, else the one with the fewest, and of those the one whose Good the
-    /// Stockpile holds least of. Null when there is none it can gather for.
+    /// Stockpile holds least of; whichever Good that is for a plan that staffs by need. Null when there is none it can gather for.
     /// </summary>
     private BuildingState? PickStationNeedingWorker(BotWorld w, UnitRecord worker, GoodAmounts stockpile)
     {
@@ -337,7 +377,10 @@ internal sealed partial class BotEconomyDirector
             }
 
             int amount = stockpile[w.Roster.StationGoods[i]];
-            if (_staff[i] < bestCount || (_staff[i] == bestCount && amount < bestAmount))
+            bool isBetter = w.Roster.Plan.StaffsByNeed
+                ? amount < bestAmount
+                : _staff[i] < bestCount || (_staff[i] == bestCount && amount < bestAmount);
+            if (isBetter)
             {
                 best = _stations[i];
                 bestCount = _staff[i];

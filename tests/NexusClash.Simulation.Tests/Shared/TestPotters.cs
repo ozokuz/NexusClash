@@ -126,7 +126,7 @@ internal static class TestPotters
         {
             Clusters = [.. TestMapSettings.Clusters(wood: 10, ore: 10, crystal: 6), new ClusterCount(Clay, 10), new ClusterCount(Reeds, 10)],
         };
-        GeneratedMap map = MapGenerator.Generate(settings, seed, rules).Map ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
+        GeneratedMap map = TestMaps.Generate(settings, seed, rules).Map ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
         MatchStartSettings start = new(MatchFormat.OneVsOne, seed)
         {
             Map = map,
@@ -134,7 +134,7 @@ internal static class TestPotters
             SidesKnowingEnemyHqs = MatchFormats.Sides(MatchFormat.OneVsOne),
             StartingResourcesMultiplier = startingResourcesMultiplier,
         };
-        return new Match(start, definitions ?? Definitions(), new DotRecastPathfinder(map.Terrain));
+        return new Match(start, definitions ?? Definitions(), TestMaps.Pathfinder(map.Terrain));
     }
 
     private static Simulation.Goods.GoodAmounts Amounts(int clay = 0, int reeds = 0, int brick = 0) =>

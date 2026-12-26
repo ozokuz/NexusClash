@@ -123,7 +123,7 @@ internal static class TestRetraining
             MapSize = new Vector2(48f, 48f),
             Factions = [Village, TestFactions.Clankers],
         };
-        Match match = new(settings, definitions ?? With(TestMatches.Definitions()), new DotRecastPathfinder(MapTerrain.CreateFlat(48, 48)));
+        Match match = new(settings, definitions ?? With(TestMatches.Definitions()), TestMaps.FlatPathfinder(48, 48));
         TestMatches.SetGoods(match, SideId.Cyan, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 100))]);
         yard = match.AddBuilding(SideId.Cyan, Yard, Vector3.Zero);
         return match;
@@ -132,7 +132,7 @@ internal static class TestRetraining
     /// <summary>A 1v1 on a generated Map with the shipped definitions and Fog of war: Cyan plays this Faction and opens as it does, Orange the Clankers.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float startingResourcesMultiplier = 1f, MatchDefinitions? definitions = null)
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map
             ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed)
         {
@@ -141,7 +141,7 @@ internal static class TestRetraining
             SidesKnowingEnemyHqs = MatchFormats.Sides(MatchFormat.OneVsOne),
             StartingResourcesMultiplier = startingResourcesMultiplier,
         };
-        return new Match(settings, definitions ?? With(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
+        return new Match(settings, definitions ?? With(ShippedDefinitions.Create()), TestMaps.Pathfinder(map.Terrain));
     }
 
     /// <summary>Orders <paramref name="units"/> to Retrain at <paramref name="building"/>, given by the first Unit's Side, and runs the tick it applies in.</summary>

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/ember_shrine.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/EmberShrine/ember_shrine.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrewMemberDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="crew_kobold_worker"]
+script = ExtResource("4")
+Unit = "kobold_worker"
+Speed = 0.5
+
+[resource]
+script = ExtResource("1")
+Id = "ember_shrine"
+DisplayName = "Ember Shrine"
+Description = "Burns Wood and Crystal into Embers. Ember Priests Rearm here. Needs a crew of Workers; up to {Places} work faster."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
+ConstructionSeconds = 12.0
+MaxHp = 240
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+IsAutomaticFactory = true
+RearmGood = "embers"
+Places = 3
+CrewMembers = Array[Resource]([SubResource("crew_kobold_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

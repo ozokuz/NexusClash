@@ -31,6 +31,21 @@ public sealed record FactionRecord
     /// </summary>
     public int UnitCap { get; init; }
 
+    /// <summary>What everything destroyed near its Sides leaves on the ground; null when nothing.</summary>
+    public WreckageRecord? Wreckage { get; init; }
+
+    /// <summary>The Oaths its Sides may swear; null when none.</summary>
+    public OathsRecord? Oaths { get; init; }
+
+    /// <summary>The Good that stolen Goods it doesn't use are delivered as, one for one; null when they are delivered as they are.</summary>
+    public DefinitionId? UnusedGoodsBecome { get; init; }
+
+    /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
+    public HoardRecord? Hoard { get; init; }
+
+    /// <summary>What its Sides' buildings get from standing side by side; null when nothing.</summary>
+    public NeighboursRecord? Neighbours { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

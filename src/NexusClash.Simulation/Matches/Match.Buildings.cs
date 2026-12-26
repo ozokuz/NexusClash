@@ -116,24 +116,28 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Deals <paramref name="amount"/> damage to building <paramref name="id"/> at once and opens its
+    /// Deals <paramref name="amount"/> damage to building <paramref name="id"/> at once and, for an attack, opens its
     /// under-attack window. True when the hit destroyed it: its footprint leaves the navmesh at the
     /// next <see cref="ApplyBuildingRemovals"/>.
     /// </summary>
-    private bool DamageBuilding(EntityId id, int amount)
+    /// <param name="by">The Side that gets the credit for destroying it; none when nobody attacked.</param>
+    /// <param name="source">What destroys it, which defeats those inside too.</param>
+    private bool DamageBuilding(EntityId id, int amount, bool isAttack = true, SideId? by = null, EntityId source = default)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building))
         {
             return false;
         }
 
-        if (!building.TakeDamage(amount, Definitions.Rules.RemovalUnderAttackSeconds))
+        if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
         {
             EvacuateIfBadlyDamaged(building);
             return false;
         }
 
-        KillUnitsInside(building);
+        NoteExplosion(building);
+        NoteDestroyed(by, building);
+        KillUnitsInside(building, by, source);
         ReleaseFootprint(building);
         return true;
     }
@@ -150,6 +154,7 @@ public sealed partial class Match
             return false;
         }
 
+        building.StopCrank();
         Evacuate(building);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
@@ -179,7 +184,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of <paramref name="side"/>'s buildings in entity-id order: Deconstruct, then
-    /// construction, then recovery, then factory production and arrivals, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
+    /// construction, then wear from its Crank and recovery, then factory production and arrivals, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
     /// recovery (until the match result moves in, #19).
     /// </summary>
     private void TickBuildingsOf(SideId side, bool matchEnded)
@@ -255,15 +260,31 @@ public sealed partial class Match
 
         if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building))
         {
-            if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
+            if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {
                 ReleaseBuildersOf(building.Id);
+                NoteFinished(building.Side);
                 _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
             }
         }
 
-        building.AdvanceRecovery(tickSeconds, rules);
+        WearDown(building);
+        if (!building.IsAlive)
+        {
+            return;
+        }
+
+        if (!building.RunsCranked)
+        {
+            building.AdvanceRecovery(tickSeconds, rules);
+        }
+
         ReopenWhenRecovered(building);
+        if (!building.IsDamaged)
+        {
+            building.Conditions.Mend();
+        }
+
         TickProduction(building);
         TickRetraining(building);
         TickArrivals(building);
@@ -295,6 +316,7 @@ public sealed partial class Match
             _buildingsById.Remove(building.Id);
             if (building.IsDestroyed)
             {
+                LeaveWreckOf(building);
                 _tickEvents.Add(new EntityDestroyed(_tick, building.Side, building.Position, building.Id));
             }
         }

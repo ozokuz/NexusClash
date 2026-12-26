@@ -58,7 +58,8 @@ public sealed partial class Match
 
         if (IsChargeScanTick(unit, combat))
         {
-            if (!TryPickChargeTarget(unit, combat, charge, attackMove: false) && !(fighting && TryApproach(unit, combat, shape)))
+            bool keepsTarget = charge.IsCalled && fighting && TryApproach(unit, combat, shape);
+            if (!keepsTarget && !TryPickChargeTarget(unit, combat, charge, attackMove: false) && !(fighting && TryApproach(unit, combat, shape)))
             {
                 if (wasFighting)
                 {
@@ -261,7 +262,7 @@ public sealed partial class Match
         _chargeCandidates.Clear();
         foreach (UnitState candidate in _units)
         {
-            if (candidate.IsAlive && (attackMove || candidate.PicksTargets) && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
+            if (candidate.CanBeHit && (attackMove || candidate.DrawsFire) && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
                 Consider(candidate.Id, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
@@ -287,7 +288,7 @@ public sealed partial class Match
 
         void Consider(EntityId id, int priority, float distance)
         {
-            if (distance <= range && IsVisibleTo(unit.Side, id))
+            if (distance <= range && IsVisibleTo(unit.Side, id) && MayAttack(unit, id))
             {
                 _chargeCandidates.Add(new ChargeCandidate(id, priority, distance));
             }
@@ -326,7 +327,7 @@ public sealed partial class Match
     private bool TryGetVisibleTarget(UnitState unit, EntityId id, out TargetShape shape)
     {
         shape = default;
-        return !id.IsNone && TryGetTarget(id, out shape) && IsVisibleTo(unit.Side, id);
+        return !id.IsNone && TryGetTarget(id, out shape) && IsVisibleTo(unit.Side, id) && MayAttack(unit, id);
     }
 
     private bool IsInWeaponRange(UnitState unit, WeaponState combat, TargetShape shape) =>

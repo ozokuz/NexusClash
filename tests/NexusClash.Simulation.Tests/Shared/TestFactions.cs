@@ -100,7 +100,7 @@ internal static class TestFactions
             Factions = [Clankers, Settlers],
             SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],
         };
-        return new Match(settings, WithSettlers(TestMatches.Definitions()), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, WithSettlers(TestMatches.Definitions()), TestMaps.FlatPathfinder(32, 32));
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ internal static class TestFactions
     /// </summary>
     public static Match OnGeneratedMap(int seed = 4242, float startingResourcesMultiplier = 1f, IReadOnlyList<DefinitionId>? factions = null)
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map
             ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed)
         {
@@ -117,6 +117,6 @@ internal static class TestFactions
             Factions = factions ?? [Clankers, Settlers],
             StartingResourcesMultiplier = startingResourcesMultiplier,
         };
-        return new Match(settings, WithSettlers(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
+        return new Match(settings, WithSettlers(ShippedDefinitions.Create()), TestMaps.Pathfinder(map.Terrain));
     }
 }

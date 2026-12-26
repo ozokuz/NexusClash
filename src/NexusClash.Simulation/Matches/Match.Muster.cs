@@ -82,9 +82,21 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.Crew, unit.Position, unit.Crewing, stopping);
         }
 
+        if (unit.Stealing is { IsUnderWay: true } theft)
+        {
+            return theft.Building.IsNone
+                ? new QueuedOrder(UnitOrderKind.DeliverCargo, unit.Position, theft.Home, stopping)
+                : new QueuedOrder(UnitOrderKind.Steal, unit.Position, theft.Building, stopping);
+        }
+
         if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
         {
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
+        }
+
+        if (unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: false } atPile)
+        {
+            return new QueuedOrder(UnitOrderKind.GatherPile, atPile.PileGround, atPile.Pile, stopping);
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

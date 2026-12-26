@@ -10,6 +10,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Ui.Dialogs.FieldGuide;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
@@ -50,23 +51,25 @@ public static class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case FactionPickerStaging.PickerShot:
+            case FactionPickerStaging.LargePickerShot:
+            case FactionPickerStaging.SearchShot:
+            case FactionPickerStaging.LargeSetupShot:
             case "screen_lan_join":
             case "screen_settings":
             case "screen_controls":
             case "screen_field_guide":
+            case "screen_field_guide_heroes":
+            case "screen_field_guide_snaggletooths":
+            case "screen_field_guide_gorrakai":
+            case "screen_field_guide_cinderhoard":
+            case "screen_field_guide_blackquill":
+            case "screen_field_guide_combhold":
                 return StageTitle(parent, shotId);
         }
 
-        if (ElaranStaging.IsElaranShot(shotId))
-        {
-            ElaranStaging.ChooseFactions();
-        }
-
-        if (HeroStaging.IsHeroShot(shotId))
-        {
-            HeroStaging.ChooseFaction(shotId);
-        }
-
+        var staging = ShotStaging.For(shotId);
+        staging?.ChooseFactions(shotId);
         NavSceneRoot navRoot = BuildMatch(parent);
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
@@ -74,7 +77,10 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
+        if (staging == null)
+        {
+            MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
+        }
 
         switch (shotId)
         {
@@ -149,13 +155,6 @@ public static class ParityUiStaging
                 StageMinimap(arena);
                 break;
 
-            case ElaranStaging.BaseShot:
-            case ElaranStaging.BarracksShot:
-            case ElaranStaging.CrewShot:
-            case ElaranStaging.FightShot:
-                focus = ElaranStaging.Stage(arena, shotId);
-                break;
-
             case "screen_pause":
                 navRoot.MatchFlow!.PauseMatch();
                 break;
@@ -169,9 +168,9 @@ public static class ParityUiStaging
                 break;
         }
 
-        if (HeroStaging.IsHeroShot(shotId))
+        if (staging != null)
         {
-            focus = HeroStaging.Stage(arena, shotId);
+            focus = staging.Stage(arena, shotId);
         }
 
         arena.CameraController.CenterOn(focus);
@@ -184,7 +183,11 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (shotId is "screen_lan_host" or "screen_match_setup_four")
+            if (FactionPickerStaging.IsPickerShot(shotId))
+            {
+                title.TitleController.MatchSetup.Preview.WaitForMap();
+            }
+            else if (shotId is "screen_lan_host" or "screen_match_setup_four")
             {
                 PinHostAddressText(title.TitleController);
                 title.TitleController.MatchSetup.Preview.WaitForMap();
@@ -257,6 +260,13 @@ public static class ParityUiStaging
                 PinHostAddressText(title);
                 PinMapSeed(title);
                 break;
+            case FactionPickerStaging.PickerShot:
+            case FactionPickerStaging.LargePickerShot:
+            case FactionPickerStaging.SearchShot:
+            case FactionPickerStaging.LargeSetupShot:
+                FactionPickerStaging.Stage(title, shotId);
+                PinMapSeed(title);
+                break;
             case "screen_lan_join":
                 title.OpenJoinMatch();
                 break;
@@ -269,9 +279,38 @@ public static class ParityUiStaging
             case "screen_field_guide":
                 title.OpenFieldGuide();
                 break;
+            case "screen_field_guide_heroes":
+                OpenFieldGuideAt(title, "Heroes");
+                break;
+            case "screen_field_guide_snaggletooths":
+                OpenFieldGuideAt(title, "The Snaggletooths");
+                break;
+            case "screen_field_guide_gorrakai":
+                OpenFieldGuideAt(title, "The Gorrakai");
+                break;
+            case "screen_field_guide_cinderhoard":
+                OpenFieldGuideAt(title, "The Cinderhoard");
+                break;
+            case "screen_field_guide_blackquill":
+                OpenFieldGuideAt(title, "The Blackquill");
+                break;
+            case "screen_field_guide_combhold":
+                OpenFieldGuideAt(title, "The Combhold");
+                break;
         }
 
         return titleRoot;
+    }
+
+    /// <summary>Opens the Field Guide at the page whose title starts with <paramref name="start"/>.</summary>
+    private static void OpenFieldGuideAt(TitleScreenController title, string start)
+    {
+        title.OpenFieldGuide();
+        FieldGuide guide = FieldGuide.Find(title)!;
+        while (!guide.PageTitleLabel.Text.StartsWith(start) && guide.PageIndex < guide.PageCount - 1)
+        {
+            guide.NextButton.InvokeClick();
+        }
     }
 
     // LAN Match setup shows this machine's LAN address; pin a sample one so the baseline is stable.

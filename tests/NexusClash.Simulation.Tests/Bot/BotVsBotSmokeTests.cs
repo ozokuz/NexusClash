@@ -43,7 +43,7 @@ public sealed class BotVsBotSmokeTests
 
     private static Played Play(Run run)
     {
-        MatchRunner runner = BotMatches.Create(run.Seed, run.Format);
+        MatchRunner runner = BotMatches.Create(run.Seed, run.Format, ownGround: true);
         StateHashLog hashes = new();
         for (int tick = 0; tick < run.Seconds * TickRate.TicksPerSecond; tick++)
         {

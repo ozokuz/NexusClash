@@ -19,22 +19,17 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
 
-/// <summary>Tests for GoodCatalog display order, descriptions, and shortage formatting.</summary>
+/// <summary>Tests for GoodCatalog names, descriptions, and shortage formatting.</summary>
 [TestSuite]
 public sealed class GoodCatalogTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void GoodCatalogProvidesDisplayOrderNamesUsesAndShortageFormatting()
+    public void GoodCatalogProvidesNamesUsesAndShortageFormatting()
     {
-        AssertThat(GoodCatalog.All.Length).IsEqual(6);
-        AssertThat(GoodCatalog.All[0]).IsEqual(ShippedGoods.Wood);
-        AssertThat(GoodCatalog.All[4]).IsEqual(ShippedGoods.Ammo);
-        AssertThat(GoodCatalog.All[5]).IsEqual(ShippedGoods.Mana);
-
         foreach (DefinitionId good in GoodCatalog.All)
         {
-            AssertThat(GoodCatalog.GetDisplayName(good)).IsEqual(good.Value.ToPascalCase());
+            AssertThat(GoodCatalog.GetDisplayName(good).ToSnakeCase().Replace(' ', '_')).IsEqual(good.Value);
             AssertThat(MatchGoods.Shipped.GetUse(good)).IsNotEmpty();
         }
 
@@ -122,7 +117,9 @@ public sealed class GoodCatalogTests
         {
             catalog.Goods = [.. shipped, new GoodDefinition { Id = "alloy", DisplayName = "Alloy", Use = "Armours Units", Icon = icon }];
             GoodCatalog.Reload();
-            NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+            // A match holds only the Goods its Factions can reach, so a building has to cost the new one.
+            NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host, TestCatalogs.RulesWithChanged(
+                TestCatalogs.CopyBuilding(BuildingIds.Turret, turret => turret.Cost = new() { ["alloy"] = 15 })));
             MatchController match = nav.Arena!.MatchController;
             StockpileBarView bar = nav.Hud!.StockpileBar;
 

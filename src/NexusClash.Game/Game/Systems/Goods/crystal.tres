@@ -14,3 +14,4 @@ MapColor = Color(0.7058824, 0.54901963, 1, 1)
 BarColor = Color(0.7058824, 0.54901963, 1, 1)
 DepositScene = ExtResource("3")
 DepositYield = 75
+HoardWeight = 3

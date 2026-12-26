@@ -41,14 +41,18 @@ public sealed partial class Match
             || !building.IsOperational
             || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
-            || UnitCountOf(building.Side) >= UnitCapOf(building.Side))
+            || !HasRoomFor(building.Side, record.Unit))
         {
             return;
         }
 
-        if (arrivals.Advance(TickRate.TickSeconds, record.Seconds))
+        PayForArrival(building, arrivals, record);
+        if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building), record.Seconds))
         {
-            SpawnBeside(building, record.Unit);
+            if (!TryArriveAtHero(building, record.Unit))
+            {
+                SpawnBeside(building, record.Unit);
+            }
         }
     }
 }

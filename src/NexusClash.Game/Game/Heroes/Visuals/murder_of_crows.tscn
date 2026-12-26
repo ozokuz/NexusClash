@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityAreaVisual.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/flying_crow.glb" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="shade"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.1, 0.08, 0.16, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="reach"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.62, 0.5, 0.85, 0.7)
+
+[sub_resource type="CylinderMesh" id="disc"]
+material = SubResource("shade")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[sub_resource type="TorusMesh" id="rim"]
+material = SubResource("reach")
+inner_radius = 0.96
+outer_radius = 1.0
+
+[node name="MurderOfCrows" type="Node3D" node_paths=PackedStringArray("_disc", "_spinner")]
+script = ExtResource("1")
+_disc = NodePath("Disc")
+_spinner = NodePath("Flock")
+_spinsPerSecond = -0.4
+
+[node name="Disc" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Shade" type="MeshInstance3D" parent="Disc"]
+cast_shadow = 0
+mesh = SubResource("disc")
+
+[node name="Rim" type="MeshInstance3D" parent="Disc"]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("rim")
+
+[node name="Flock" type="Node3D" parent="."]
+
+[node name="Crow1" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(0.951, 0.294, -0.100, -0.296, 0.955, 0.000, 0.095, 0.030, 0.995, 2.30, 1.7, 0.00)
+
+[node name="Crow2" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(0.644, 0.199, -0.626, -0.272, 0.879, 0.000, 0.598, 0.185, 0.674, 0.70, 2.5, 1.09)
+
+[node name="Crow3" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(0.060, 0.019, -0.848, -0.251, 0.812, 0.000, 0.810, 0.250, 0.063, 0.33, 2.1, 1.87)
+
+[node name="Crow4" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(-0.518, -0.160, -0.840, -0.296, 0.955, 0.000, 0.802, 0.248, -0.543, -1.69, 1.7, 1.56)
+
+[node name="Crow5" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(-0.852, -0.263, -0.227, -0.272, 0.879, 0.000, 0.217, 0.067, -0.892, -1.22, 2.5, 0.44)
+
+[node name="Crow6" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(-0.748, -0.231, 0.330, -0.251, 0.812, 0.000, -0.316, -0.098, -0.783, -1.51, 2.1, -1.15)
+
+[node name="Crow7" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(-0.393, -0.121, 0.912, -0.296, 0.955, 0.000, -0.871, -0.269, -0.411, -1.15, 1.7, -1.99)
+
+[node name="Crow8" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(0.196, 0.061, 0.897, -0.272, 0.879, 0.000, -0.857, -0.265, 0.205, 0.59, 2.5, -1.16)
+
+[node name="Crow9" parent="Flock" instance=ExtResource("2")]
+transform = Transform3D(0.671, 0.208, 0.479, -0.251, 0.812, 0.000, -0.457, -0.141, 0.702, 1.46, 2.1, -1.22)

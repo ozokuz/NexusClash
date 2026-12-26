@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Headless simulation profiler CLI invoked by tools/profile_sim.py.
+    Headless simulation CLI invoked by tools/profile_sim.py (benchmarks) and tools/balance.py (Bot matches).
     References only NexusClash.Simulation (no Godot).
   -->
   <PropertyGroup>
@@ -12,13 +12,12 @@
     <ProjectReference Include="../NexusClash.Simulation/NexusClash.Simulation.csproj" />
   </ItemGroup>
 
-  <!-- Reuse the shipped simulation definitions and map rules verified against match_rules.tres. -->
+  <!-- The numbers the game ships, generated from its Resources (Shared/ShippedData.cs), and what tells them to the simulation. -->
   <ItemGroup>
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedDefinitions.cs" Link="Linked/ShippedDefinitions.cs" />
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedElarans.cs" Link="Linked/ShippedElarans.cs" />
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedHeroes.cs" Link="Linked/ShippedHeroes.cs" />
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedGoods.cs" Link="Linked/ShippedGoods.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/Shipped*.cs" LinkBase="Linked" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/DefinitionOverrides.cs" Link="Linked/DefinitionOverrides.cs" />
+    <EmbeddedResource Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedData/*.json" LogicalName="ShippedData/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

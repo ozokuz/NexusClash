@@ -170,7 +170,7 @@ public sealed class ChargeTests
     {
         GeneratedMap map = TestElevationMaps.TwoLevelMap(withRamp);
         Match match = new(
-            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = false }, TestMelee.Definitions(), new DotRecastPathfinder(map.Terrain));
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = false }, TestMelee.Definitions(), TestMaps.Pathfinder(map.Terrain));
         Vector3 post = map.Terrain.OnGround(new Vector3(-3f, 0f, 15f));
         Vector3 point = map.Terrain.OnGround(new Vector3(-3f, 0f, 24f));
         EntityId swordsman = match.SpawnUnit(SideId.Cyan, TestMelee.Swordsman, post);
@@ -303,5 +303,5 @@ public sealed class ChargeTests
     private static Match OnFlatGround(MatchDefinitions? definitions = null) => new(
         new MatchStartSettings(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(48f, 48f) },
         definitions ?? TestMelee.Definitions(),
-        new DotRecastPathfinder(MapTerrain.CreateFlat(48, 48)));
+        TestMaps.FlatPathfinder(48, 48));
 }

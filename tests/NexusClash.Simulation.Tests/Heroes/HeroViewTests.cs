@@ -33,15 +33,16 @@ public sealed class HeroViewTests
         Assert.Null(Observer.Observe(match, _orange).SideOf(SideId.Cyan)!.Hero);
 
         TestHeroes.Kill(match, hero.Id);
-        TestHeroes.RunSeconds(match, 30f);
+        float half = match.Definitions.Rules.HeroRespawnSeconds / 2f;
+        TestHeroes.RunSeconds(match, half);
 
         MatchView view = Observer.Observe(match, _cyan);
         Assert.False(view.SideOf(SideId.Cyan)!.Hero!.IsAlive);
         Assert.True(view.TryGetBuilding(home, out BuildingView building));
         HeroHomeView homeView = building.Detail!.HeroHome!;
         Assert.False(homeView.IsHeroAlive);
-        Assert.InRange(homeView.RespawnSeconds, 29.8f, 30.2f);
-        Assert.Equal(ShippedGoods.Of(crystal: 4, metal: 8), homeView.ReviveCost);
+        Assert.Equal(half, homeView.RespawnSeconds, 0.2f);
+        Assert.Equal(match.ReviveCostOf(SideId.Cyan, ShippedHeroes.SwitchRoom), homeView.ReviveCost);
     }
 
     [Fact]
@@ -69,13 +70,14 @@ public sealed class HeroViewTests
         MatchView own = Observer.Observe(match, _cyan);
         MatchView enemy = Observer.Observe(match, _orange);
 
+        float cooldown = ShippedDefinitions.Ability(ShippedHeroes.Foreman, AbilitySlot.FirstCombat).CooldownSeconds;
         Assert.True(own.TryGetUnit(hero.Id, out UnitView mine));
-        Assert.InRange(mine.Detail!.Hero!.CooldownOf(AbilitySlot.FirstCombat), 29f, 30f);
+        Assert.InRange(mine.Detail!.Hero!.CooldownOf(AbilitySlot.FirstCombat), cooldown - 1f, cooldown);
         Assert.Equal(0f, mine.Detail.Hero.CooldownOf(AbilitySlot.SecondCombat));
         Assert.True(enemy.TryGetUnit(hero.Id, out UnitView theirs));
         Assert.Null(theirs.Detail);
         Assert.True(enemy.TryGetUnit(robot, out UnitView overclocked));
-        Assert.Equal(UnitConditionFlags.Overclocked, overclocked.Conditions);
+        Assert.Equal(UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster, overclocked.Conditions);
     }
 
     [Fact]
@@ -158,8 +160,9 @@ public sealed class HeroViewTests
 
         MatchView own = Observer.Observe(match, _cyan);
         BuildingView turret = own.Buildings.Single(building => building.Definition == ShippedHeroes.FieldTurret);
-        Assert.Equal(16, turret.Detail!.Turret!.ShotsLeft);
-        Assert.InRange(turret.Detail.SecondsLeft!.Value, 19f, 20f);
+        Assert.Equal(ShippedDefinitions.Building(ShippedHeroes.FieldTurret).Magazine, turret.Detail!.Turret!.ShotsLeft);
+        float stands = ShippedDefinitions.Effect<DeployBuilding>(ShippedHeroes.Foreman).Seconds;
+        Assert.InRange(turret.Detail.SecondsLeft!.Value, stands - 1f, stands);
 
         foreach (MatchOrder order in new[]
         {
@@ -220,17 +223,18 @@ public sealed class HeroViewTests
     [Fact]
     public void HeroesAreThreeQuartersOfACellWideAndOtherUnitsAtMostHalf()
     {
-        foreach (UnitRecord unit in ShippedDefinitions.Create().Units)
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        foreach (UnitRecord unit in shipped.Units)
         {
-            Assert.True(unit.Hero != null ? unit.Radius == 0.375f : unit.Radius <= 0.25f, $"{unit.Id} is {unit.Radius * 2f} m wide.");
+            Assert.True(TestHeroes.IsHeroBody(shipped, unit) ? unit.Radius == 0.375f : unit.Radius <= 0.25f, $"{unit.Id} is {unit.Radius * 2f} m wide.");
         }
     }
 
     private static Match OnGeneratedMap(out EntityId home)
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 4242) { Map = map };
-        Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, ShippedDefinitions.Create(), TestMaps.Pathfinder(map.Terrain));
         Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
         Vector3 near = Enumerable.Range(0, 16)
             .Select(i => hq + new Vector3(7f * (float)SimMath.Cos(i * SimMath.Pi / 8), 0f, 7f * (float)SimMath.Sin(i * SimMath.Pi / 8)))

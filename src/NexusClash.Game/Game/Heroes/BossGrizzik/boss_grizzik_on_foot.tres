@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/BossGrizzik/boss_grizzik_on_foot.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/BossGrizzik/boss_grizzik_on_foot.png" id="icon"]
+
+[resource]
+script = ExtResource("unit")
+Id = "boss_grizzik_on_foot"
+DisplayName = "Boss Grizzik on foot"
+Description = "The Hero without his walker. Scrap brings it back."
+MaxHp = 120
+Speed = 3.2
+SightRange = 12.0
+WeaponDamage = 8
+AttackInterval = 1.0
+AttackRange = 6.0
+PicksTargets = true
+FiresFreely = true
+OnFootOf = "boss_grizzik"
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

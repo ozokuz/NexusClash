@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>What a viewer knows of where a Unit is going: the way it walks, its current Order and those queued.</summary>
+public static partial class Observer
+{
+    private static RouteView RouteOf(Match match, UnitState unit, SideId? viewer)
+    {
+        Vector3? destination = unit.Mover.IsMoving ? unit.Mover.Destination : null;
+        List<RoutePoint> queued = new(unit.Queue.Count);
+        foreach (QueuedOrder order in unit.Queue.Entries)
+        {
+            Vector3 point = TryLocate(match, order.Target, viewer, out Vector3 at) ? at : order.Point;
+            queued.Add(new RoutePoint((MatchOrderKind)order.Kind, point));
+        }
+
+        return new RouteView(CurrentOf(match, unit, destination, viewer), destination, [.. unit.Mover.RemainingPath], [.. queued]);
+    }
+
+    /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
+    private static RoutePoint? CurrentOf(Match match, UnitState unit, Vector3? destination, SideId? viewer)
+    {
+        EntityId target = EntityId.None;
+        MatchOrderKind kind = MatchOrderKind.Move;
+        if (unit.Escort is { IsUnderWay: true } escort)
+        {
+            return new RoutePoint(MatchOrderKind.AttackMove, escort.Point);
+        }
+
+        if (unit.Weapon is WeaponState combat)
+        {
+            switch (combat.Order)
+            {
+                case CombatOrder.AttackMoving:
+                    return new RoutePoint(MatchOrderKind.AttackMove, combat.AttackMovePoint);
+                case CombatOrder.Attacking:
+                    target = combat.Target.IsLive ? combat.Target.Id : EntityId.None;
+                    kind = MatchOrderKind.Attack;
+                    break;
+                case CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge:
+                    target = charge.Target;
+                    kind = MatchOrderKind.Attack;
+                    break;
+                case CombatOrder.Rearming:
+                case CombatOrder.WaitingForAmmo:
+                    target = combat.RearmStation;
+                    kind = MatchOrderKind.Rearm;
+                    break;
+            }
+        }
+
+        if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
+        {
+            if (PilePointOf(gathering) is RoutePoint atPile)
+            {
+                return atPile;
+            }
+
+            target = gathering.Station;
+            kind = gathering.Pile.IsNone ? MatchOrderKind.AssignWorker : MatchOrderKind.GatherPile;
+        }
+        else if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
+        {
+            target = builder.ConstructionSite;
+            kind = MatchOrderKind.Build;
+        }
+        else if (unit.Stealing is { IsUnderWay: true } theft)
+        {
+            target = theft.Phase == StealingPhase.CarryingHome ? theft.Home : theft.Building;
+            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : MatchOrderKind.Steal;
+        }
+        else if (unit.Retraining is RetrainState retraining)
+        {
+            target = retraining.Building;
+            kind = MatchOrderKind.Retrain;
+        }
+        else if (!unit.Crewing.IsNone)
+        {
+            target = unit.Crewing;
+            kind = MatchOrderKind.Crew;
+        }
+
+        if (TryLocate(match, target, viewer, out Vector3 point))
+        {
+            return new RoutePoint(kind, point);
+        }
+
+        return destination is Vector3 walking ? new RoutePoint(kind, walking) : null;
+    }
+
+    /// <summary>Where live Unit or building <paramref name="id"/> stands, when the viewer may know it.</summary>
+    private static bool TryLocate(Match match, EntityId id, SideId? viewer, out Vector3 position)
+    {
+        position = default;
+        if (id.IsNone)
+        {
+            return false;
+        }
+
+        if (match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)
+        {
+            position = unit.Position;
+            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
+        }
+
+        if (match.TryGetBuilding(id, out BuildingState building) && building.IsAlive)
+        {
+            position = building.Position;
+            return viewer == null || match.Fog.HasDiscovered(viewer.Value, id);
+        }
+
+        return false;
+    }
+}

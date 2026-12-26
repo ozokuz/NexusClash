@@ -1,9 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
@@ -15,10 +18,13 @@ public static partial class Observer
     {
         SideHero hero = match.HeroOf(side);
         UnitState? unit = match.LivingUnitOf(hero);
-        return new SideHeroView(hero.Unit, unit?.Definition, unit?.Inside ?? EntityId.None, hero.RespawnSeconds);
+        return new SideHeroView(hero.Unit, unit?.HeroDefinition, unit is { Hero.IsAway: false } ? unit.Inside : EntityId.None, hero.RespawnSeconds)
+        {
+            AwaySeconds = unit?.Hero?.AwaySeconds ?? 0f,
+        };
     }
 
-    private static HeroUnitView? HeroPartOf(UnitState unit)
+    private static HeroUnitView? HeroPartOf(Match match, UnitState unit, bool isOwn)
     {
         if (unit.Hero is not HeroState hero)
         {
@@ -31,7 +37,27 @@ public static partial class Observer
             cooldowns.Add(hero.CooldownOf(slot));
         }
 
-        return new HeroUnitView([.. cooldowns]);
+        HeroRecord record = match.Definitions.GetUnit(unit.HeroDefinition).Hero!;
+        if (record.EffectOf<IgnoreHit>() is IgnoreHit ignore)
+        {
+            cooldowns[(int)AbilitySlot.CombatPassive] = SimMath.Max(0f, ignore.AfterSeconds - unit.SecondsSinceLastDamage);
+        }
+        else if (record.EffectOf<Riposte>() != null)
+        {
+            cooldowns[(int)AbilitySlot.CombatPassive] = hero.FightSecondsLeft;
+        }
+
+        return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
+        {
+            RhythmSlot = hero.RhythmSlot,
+            RhythmSeconds = hero.RhythmSeconds,
+            RhythmBonus = hero.RhythmSlot != null && record.EffectOf<Rhythm>() is Rhythm rhythm ? hero.BonusOf(AbilitySlot.CombatPassive, rhythm) : 0f,
+            HitBonus = record.EffectOf<GrowingHits>() is GrowingHits growing ? hero.HitBonusOn(hero.HitTarget, growing) : 0,
+            Choices = isOwn && record.EffectOf<ChangeOath>() != null && match.OathsOf(unit.Side) is { } oaths
+                ? [.. oaths.Others]
+                : [],
+            Scents = isOwn ? [.. hero.Scents.Select(scent => new ScentView(scent.Side, scent.Position, scent.Good))] : [],
+        };
     }
 
     private static HeroHomeView? HeroHomeOf(Match match, BuildingState building, bool ownGoods)
@@ -45,31 +71,115 @@ public static partial class Observer
         return new HeroHomeView(hero.IsAlive, hero.RespawnSeconds, ownGoods ? match.ReviveCostOf(building.Side, building.Definition) : null);
     }
 
-    private static UnitConditionFlags ConditionsOf(UnitState unit) =>
-        (unit.Conditions.IsOverclocked ? UnitConditionFlags.Overclocked : 0)
-        | (unit.Conditions.IsTired ? UnitConditionFlags.Tired : 0)
-        | (unit.Conditions.IsBlocking ? UnitConditionFlags.Blocking : 0)
-        | (unit.Conditions.PulledBy.IsNone ? 0 : UnitConditionFlags.Pulled)
-        | (unit.Muster != null ? UnitConditionFlags.Mustered : 0)
-        | (unit.Hero is { IsWall: true } ? UnitConditionFlags.Wall : 0);
+    private static UnitConditionFlags ConditionsOf(Match match, UnitState unit, bool team)
+    {
+        UnitConditions conditions = unit.Conditions;
+        return When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true), UnitConditionFlags.MovesFaster)
+            | When(team && conditions.Has(UnitConditionKind.KnowsTheWay), UnitConditionFlags.MovesFaster)
+            | When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: false), UnitConditionFlags.MovesSlower)
+            | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: true), UnitConditionFlags.AttacksFaster)
+            | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: false), UnitConditionFlags.AttacksSlower)
+            | When(conditions.HasFactor(UnitConditionKind.DamageDealt, above: true), UnitConditionFlags.DealsMoreDamage)
+            | When(conditions.HasFactor(UnitConditionKind.DamageDealt, above: false), UnitConditionFlags.DealsLessDamage)
+            | When(conditions.HasFactor(UnitConditionKind.DamageTaken, above: true), UnitConditionFlags.TakesMoreDamage)
+            | When(conditions.HasFactor(UnitConditionKind.DamageTaken, above: false), UnitConditionFlags.TakesLessDamage)
+            | When(conditions.IsStunned, UnitConditionFlags.Stunned)
+            | When(conditions.IsSilenced, UnitConditionFlags.Silenced)
+            | When(conditions.Has(UnitConditionKind.Marked), UnitConditionFlags.Marked)
+            | When(conditions.Armour > 0, UnitConditionFlags.Armoured)
+            | When(conditions.IsBlocking, UnitConditionFlags.Blocking)
+            | When(conditions.IsUndying, UnitConditionFlags.Undying)
+            | When(conditions.SightLimit != null, UnitConditionFlags.SeesLess)
+            | When(conditions.Has(UnitConditionKind.SurvivesStrike) && match.Definitions.GetUnit(unit.Definition).Weapon is { KillsUser: true }, UnitConditionFlags.SurvivesStrike)
+            | When(conditions.Has(UnitConditionKind.Enlarged), UnitConditionFlags.Enlarged)
+            | When(!match.OpponentOf(unit).IsNone, UnitConditionFlags.Challenged)
+            | When(match.IgnoresNextHit(unit), UnitConditionFlags.IgnoresNextHit)
+            | When(conditions.Has(UnitConditionKind.Taunted), UnitConditionFlags.Taunted)
+            | When(unit.Forced.Kind == ForcedMoveKind.Drag, UnitConditionFlags.Pulled)
+            | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
+            | When(unit.Forced.IsLeap, UnitConditionFlags.Leaping)
+            | When(unit.Muster != null, UnitConditionFlags.Mustered)
+            | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
+            | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
+            | When(team && match.HomeGroundOf(unit) != null, UnitConditionFlags.OnHomeGround)
+            | When(unit.Hero is { IsFighting: false } && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<Riposte>() != null, UnitConditionFlags.OnGuard)
+            | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
+            | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
-    private static BuildingConditionFlags ConditionsOf(BuildingState building) =>
+        static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;
+    }
+
+    private static BuildingConditionFlags ConditionsOf(Match match, BuildingState building, SideId? viewer) =>
         (building.Conditions.IsBursting ? BuildingConditionFlags.Bursting : 0)
         | (building.Conditions.IsResting ? BuildingConditionFlags.Resting : 0)
-        | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0);
+        | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
+        | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
+        | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
+        | (building.Conditions.ExtraNeighbours > 0 ? BuildingConditionFlags.ExtraNeighbours : 0)
+        | ((viewer is SideId side ? match.KnowsSpoiled(side, building) : building.AutomaticFactory is { IsSpoiled: true }) ? BuildingConditionFlags.Spoiled : 0)
+        | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
+        | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0);
 
-    /// <summary>The storms and portal mouths <paramref name="side"/>'s Team made or sees now, in the order they were cast.</summary>
+    /// <summary>
+    /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with
+    /// the Unit it sticks to, or on the ground to who sees that: it doesn't tell the Team that threw it where its Unit went. A trap shows to nobody else.
+    /// </summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)
     {
         List<AbilityAreaView> areas = [];
         foreach (AbilityArea area in match.AbilityAreas)
         {
-            if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
+            if (match.Definitions.GetAbility(area.Ability).Effect is StickyBomb or SwarmUnit)
+            {
+                UnitState? carrier = match.CarrierOf(area);
+                Vector3 at = carrier?.Position ?? area.Position;
+                if (side is not SideId seer || (carrier == null ? fog.IsVisible(seer, at)
+                    : carrier.Inside.IsNone ? fog.IsVisibleTo(seer, carrier.Id) : IsTeam(match.Settings.Format, seer, carrier.Side)))
+                {
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, at, area.SecondsLeft, carrier?.Id ?? EntityId.None));
+                }
+            }
+            else if (match.Definitions.GetAbility(area.Ability).Effect is BurningLine)
+            {
+                if (side is not SideId watcher || IsTeam(match.Settings.Format, watcher, area.Side) || SeesPartOf(fog, watcher, area))
+                {
+                    Vector3 half = area.Exit - area.Position;
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft)
+                    {
+                        Yaw = (float)SimMath.Atan2(half.X, half.Z),
+                        Length = 2f * UnitMover.FlatDistance(area.Position, area.Exit),
+                    });
+                }
+            }
+            else if (match.Definitions.GetAbility(area.Ability).Effect is LayTrap)
+            {
+                if (side is not SideId owner || IsTeam(match.Settings.Format, owner, area.Side))
+                {
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft) { SecondsUntilReady = area.SecondsUntilReady });
+                }
+            }
+            else if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
             {
                 areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft));
             }
         }
 
         return [.. areas];
+    }
+
+    /// <summary>True when <paramref name="viewer"/> sees any of a long area, looked at every metre or less.</summary>
+    private static bool SeesPartOf(FogOfWar fog, SideId viewer, AbilityArea area)
+    {
+        Vector3 from = area.Position - (area.Exit - area.Position);
+        int steps = SimMath.Max(1, (int)SimMath.Ceiling(UnitMover.FlatDistance(from, area.Exit)));
+        for (int i = 0; i <= steps; i++)
+        {
+            if (fog.IsVisible(viewer, Vector3.Lerp(from, area.Exit, i / (float)steps)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

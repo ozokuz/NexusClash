@@ -31,7 +31,7 @@ public sealed class SubmitTests
     public void NoOrderIsTakenFromADefeatedSideOrAfterTheMatchEnds()
     {
         Match match = new(
-            new MatchStartSettings(MatchFormat.FreeForAllThree, 7), TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+            new MatchStartSettings(MatchFormat.FreeForAllThree, 7), TestMatches.Definitions(), TestMaps.FlatPathfinder(32, 32));
         EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _from);
 
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Surrender(SideId.Cyan)).Succeeded);

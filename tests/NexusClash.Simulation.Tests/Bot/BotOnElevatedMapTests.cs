@@ -117,10 +117,10 @@ public sealed class BotOnElevatedMapTests
             ObstacleDensity = 15,
             PreferHighGround = true,
         };
-        GeneratedMap map = MapGenerator.Generate(mapSettings, seed, TestMapRules.Shipped()).Map
+        GeneratedMap map = TestMaps.Generate(mapSettings, seed, TestMapRules.Shipped()).Map
             ?? throw new InvalidOperationException($"Seed {seed} made no Map.");
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, SidesKnowingEnemyHqs = [SideId.Orange] };
-        Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, ShippedDefinitions.Create(), TestMaps.Pathfinder(map.Terrain));
         MatchBot bot = new(SideId.Orange);
         MatchRunner runner = new(match, [bot], record: false);
 
@@ -142,7 +142,7 @@ public sealed class BotOnElevatedMapTests
     private static MatchRunner OrangeBot(GeneratedMap map)
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false };
-        Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, ShippedDefinitions.Create(), TestMaps.Pathfinder(map.Terrain));
         match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood, 2000);
         match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ore, 2000);
         return new MatchRunner(match, [new MatchBot(SideId.Orange)]);

@@ -88,11 +88,104 @@ public sealed class BotTuningValues
     /// <summary>The share of a site's work left that makes calling Workers to it worth it.</summary>
     public float HeroSiteWorkLeft { get; set; }
 
+    /// <summary>How many busy buildings near the Hero make Cranking them all at once worth it.</summary>
+    public int HeroBuildingsToCrank { get; set; }
+
+    /// <summary>How many finished buildings make collecting taxes from them worth it.</summary>
+    public int HeroBuildingsToTax { get; set; }
+
     /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
     public float HeroTravelMaxSeconds { get; set; }
 
     /// <summary>How near the portal a Unit must be to be sent through it, in meters.</summary>
     public float HeroTravellerRadius { get; set; }
+
+    /// <summary>How many Workers at once the Bot sends to carry off Piles.</summary>
+    public int PileWorkers { get; set; }
+
+    /// <summary>How far by the ground from its HQ a Pile may lie for the Bot to send Workers there, in meters.</summary>
+    public float PileMaxDistance { get; set; }
+
+    /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
+    public float CrankStartHpShare { get; set; }
+
+    /// <summary>The share of its HP at which the Bot turns a Crank off, well before the building explodes.</summary>
+    public float CrankStopHpShare { get; set; }
+
+    /// <summary>How many armed fighters each one without a weapon, who strengthens them, goes with.</summary>
+    public int FightersPerHelper { get; set; }
+
+    /// <summary>The chance of keeping an offered Oath from which the Bot swears it.</summary>
+    public float OathMinChance { get; set; }
+
+    /// <summary>The chance the Bot gives an Oath it has all it takes for.</summary>
+    public float OathChanceDone { get; set; }
+
+    /// <summary>The chance it gives one that looks good.</summary>
+    public float OathChanceLikely { get; set; }
+
+    /// <summary>The chance it gives one it just has enough fighters for.</summary>
+    public float OathChanceEven { get; set; }
+
+    /// <summary>The chance it gives one that looks bad.</summary>
+    public float OathChanceUnlikely { get; set; }
+
+    /// <summary>How much a little more in its favour adds to a chance.</summary>
+    public float OathChanceStep { get; set; }
+
+    /// <summary>The chance that part of what an Oath takes comes near to as it nears the whole.</summary>
+    public float OathChancePart { get; set; }
+
+    /// <summary>How far an Oath may lag behind its time before the Bot would change it, as a share of both.</summary>
+    public float OathChangeLag { get; set; }
+
+    /// <summary>How many Workers keep gathering while the Bot has sworn to Retrain fighters.</summary>
+    public int OathWorkersMin { get; set; }
+
+    /// <summary>How many of one kind of building it has at most by those it adds for an Oath.</summary>
+    public int OathBuildingsMax { get; set; }
+
+    /// <summary>How far past the middle of the way to the enemy's HQ it holds ground for an Oath, as a share of that way.</summary>
+    public float OathGroundShare { get; set; }
+
+    /// <summary>The Hoard level it wants before it attacks, and keeps from then on while it has fighters enough and nobody is at its HQ.</summary>
+    public int HoardAttackLevel { get; set; }
+
+    /// <summary>How many seconds at most a wave that is ready waits for that level.</summary>
+    public float HoardMaxWaitSeconds { get; set; }
+
+    /// <summary>How many Workers keep gathering once its Hoard is above the highest level; the others become fighters.</summary>
+    public int HoardWorkersMin { get; set; }
+
+    /// <summary>How near a thief or the building it robs an enemy that fights may come before the Bot pulls the thief back, in meters.</summary>
+    public float ThiefDangerRadius { get; set; }
+
+    /// <summary>How long the Bot leaves a building alone after enemies were there or it held nothing, in seconds.</summary>
+    public float ThiefWarySeconds { get; set; }
+
+    /// <summary>How long a thief that is ready waits at a building with nothing to take, or for its turn, before it tries another, in seconds.</summary>
+    public float ThiefPatienceSeconds { get; set; }
+
+    /// <summary>How far round an enemy's starting HQ thieves look for its Stations, at the Deposits there, in meters.</summary>
+    public float ThiefScoutRadius { get; set; }
+
+    /// <summary>How many fighters at home the Bot sends after each enemy thief it sees.</summary>
+    public int ThiefHunters { get; set; }
+
+    /// <summary>How far from the nearest of its own buildings they follow it, in meters.</summary>
+    public float ThiefHuntRadius { get; set; }
+
+    /// <summary>How much of a neighbour bonus one more metre from its HQ outweighs, as a share of 1, when the Bot looks for a site beside other buildings.</summary>
+    public float NeighbourWalkPenalty { get; set; }
+
+    /// <summary>How many spots a metre apart Units must still be able to walk to around each building after the Bot placed one beside it.</summary>
+    public int NeighbourOpenSpots { get; set; }
+
+    /// <summary>How many of the best sites beside other buildings the Bot checks for closing anyone in before it places the building apart.</summary>
+    public int NeighbourSitesTried { get; set; }
+
+    /// <summary>How much more than twice the scarcest Good a Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
+    public int NeedStaffingMargin { get; set; }
 
     public BotTuningValues Clone()
     {
@@ -143,9 +236,40 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int HeroLineStockFactor { get; set; }
     [Export] public float HeroHurtBuildingShare { get; set; }
     [Export] public float HeroSiteWorkLeft { get; set; }
+    [Export] public int HeroBuildingsToCrank { get; set; }
+    [Export] public int HeroBuildingsToTax { get; set; }
     [Export] public float HeroTravelMaxSeconds { get; set; }
     [Export] public float HeroTravellerRadius { get; set; }
+    [Export] public int PileWorkers { get; set; }
+    [Export] public float PileMaxDistance { get; set; }
+    [Export] public float CrankStartHpShare { get; set; }
+    [Export] public float CrankStopHpShare { get; set; }
+    [Export] public int FightersPerHelper { get; set; }
+    [Export] public float OathMinChance { get; set; }
+    [Export] public float OathChanceDone { get; set; }
+    [Export] public float OathChanceLikely { get; set; }
+    [Export] public float OathChanceEven { get; set; }
+    [Export] public float OathChanceUnlikely { get; set; }
+    [Export] public float OathChanceStep { get; set; }
+    [Export] public float OathChancePart { get; set; }
+    [Export] public float OathChangeLag { get; set; }
+    [Export] public int OathWorkersMin { get; set; }
+    [Export] public int OathBuildingsMax { get; set; }
+    [Export] public float OathGroundShare { get; set; }
+    [Export] public int HoardAttackLevel { get; set; }
+    [Export] public float HoardMaxWaitSeconds { get; set; }
+    [Export] public int HoardWorkersMin { get; set; }
+    [Export] public float ThiefDangerRadius { get; set; }
+    [Export] public float ThiefWarySeconds { get; set; }
+    [Export] public float ThiefPatienceSeconds { get; set; }
+    [Export] public float ThiefScoutRadius { get; set; }
+    [Export] public int ThiefHunters { get; set; }
+    [Export] public float ThiefHuntRadius { get; set; }
 
+    [Export] public float NeighbourWalkPenalty { get; set; }
+    [Export] public int NeighbourOpenSpots { get; set; }
+    [Export] public int NeighbourSitesTried { get; set; }
+    [Export] public int NeedStaffingMargin { get; set; }
     public BotTuningValues ToValues()
     {
         return new BotTuningValues
@@ -189,8 +313,39 @@ public sealed partial class BotTuningDefinition : Resource
             HeroLineStockFactor = HeroLineStockFactor,
             HeroHurtBuildingShare = HeroHurtBuildingShare,
             HeroSiteWorkLeft = HeroSiteWorkLeft,
+            HeroBuildingsToCrank = HeroBuildingsToCrank,
+            HeroBuildingsToTax = HeroBuildingsToTax,
             HeroTravelMaxSeconds = HeroTravelMaxSeconds,
             HeroTravellerRadius = HeroTravellerRadius,
+            PileWorkers = PileWorkers,
+            PileMaxDistance = PileMaxDistance,
+            CrankStartHpShare = CrankStartHpShare,
+            CrankStopHpShare = CrankStopHpShare,
+            FightersPerHelper = FightersPerHelper,
+            OathMinChance = OathMinChance,
+            OathChanceDone = OathChanceDone,
+            OathChanceLikely = OathChanceLikely,
+            OathChanceEven = OathChanceEven,
+            OathChanceUnlikely = OathChanceUnlikely,
+            OathChanceStep = OathChanceStep,
+            OathChancePart = OathChancePart,
+            OathChangeLag = OathChangeLag,
+            OathWorkersMin = OathWorkersMin,
+            OathBuildingsMax = OathBuildingsMax,
+            OathGroundShare = OathGroundShare,
+            HoardAttackLevel = HoardAttackLevel,
+            HoardMaxWaitSeconds = HoardMaxWaitSeconds,
+            HoardWorkersMin = HoardWorkersMin,
+            ThiefDangerRadius = ThiefDangerRadius,
+            ThiefWarySeconds = ThiefWarySeconds,
+            ThiefPatienceSeconds = ThiefPatienceSeconds,
+            ThiefScoutRadius = ThiefScoutRadius,
+            ThiefHunters = ThiefHunters,
+            ThiefHuntRadius = ThiefHuntRadius,
+            NeighbourWalkPenalty = NeighbourWalkPenalty,
+            NeighbourOpenSpots = NeighbourOpenSpots,
+            NeighbourSitesTried = NeighbourSitesTried,
+            NeedStaffingMargin = NeedStaffingMargin,
         };
     }
 
@@ -235,7 +390,38 @@ public sealed partial class BotTuningDefinition : Resource
         HeroLineStockFactor = HeroLineStockFactor,
         HeroHurtBuildingShare = HeroHurtBuildingShare,
         HeroSiteWorkLeft = HeroSiteWorkLeft,
+        HeroBuildingsToCrank = HeroBuildingsToCrank,
+        HeroBuildingsToTax = HeroBuildingsToTax,
         HeroTravelMaxSeconds = HeroTravelMaxSeconds,
         HeroTravellerRadius = HeroTravellerRadius,
+        PileWorkers = PileWorkers,
+        PileMaxDistance = PileMaxDistance,
+        CrankStartHpShare = CrankStartHpShare,
+        CrankStopHpShare = CrankStopHpShare,
+        FightersPerHelper = FightersPerHelper,
+        OathMinChance = OathMinChance,
+        OathChanceDone = OathChanceDone,
+        OathChanceLikely = OathChanceLikely,
+        OathChanceEven = OathChanceEven,
+        OathChanceUnlikely = OathChanceUnlikely,
+        OathChanceStep = OathChanceStep,
+        OathChancePart = OathChancePart,
+        OathChangeLag = OathChangeLag,
+        OathWorkersMin = OathWorkersMin,
+        OathBuildingsMax = OathBuildingsMax,
+        OathGroundShare = OathGroundShare,
+        HoardAttackLevel = HoardAttackLevel,
+        HoardMaxWaitSeconds = HoardMaxWaitSeconds,
+        HoardWorkersMin = HoardWorkersMin,
+        ThiefDangerRadius = ThiefDangerRadius,
+        ThiefWarySeconds = ThiefWarySeconds,
+        ThiefPatienceSeconds = ThiefPatienceSeconds,
+        ThiefScoutRadius = ThiefScoutRadius,
+        ThiefHunters = ThiefHunters,
+        ThiefHuntRadius = ThiefHuntRadius,
+        NeighbourWalkPenalty = NeighbourWalkPenalty,
+        NeighbourOpenSpots = NeighbourOpenSpots,
+        NeighbourSitesTried = NeighbourSitesTried,
+        NeedStaffingMargin = NeedStaffingMargin,
     };
 }

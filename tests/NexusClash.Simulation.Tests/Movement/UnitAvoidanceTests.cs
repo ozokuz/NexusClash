@@ -189,6 +189,33 @@ public sealed class UnitAvoidanceTests
         Assert.True(walker.Position.Y < -2f, $"ended at {walker.Position}");
     }
 
+    [Theory]
+    [InlineData(2.1f, 2f)]
+    [InlineData(2.1f, -2f)]
+    [InlineData(-2.1f, 2f)]
+    [InlineData(-2.1f, -2f)]
+    [InlineData(2f, 2.1f)]
+    [InlineData(-2f, 2.1f)]
+    [InlineData(2f, -2.1f)]
+    [InlineData(-2f, -2.1f)]
+    public void AUnitTouchingAFootprintExactlyLevelWithItsCornerIsHeldOffIt(float x, float y)
+    {
+        // Corners lie on whole and half metres, where Units come to stand too. One that was walked on from there could end up at NaN, lost for the rest of the match.
+        UnitAvoidance avoidance = NewAvoidance();
+        avoidance.SetFootprints([new NavFootprint(Vector3.Zero, new Vector2(4f, 4f))]);
+        Vector2 outward = MathF.Abs(x) > 2f ? new Vector2(MathF.Sign(x), 0f) : new Vector2(0f, MathF.Sign(y));
+        AvoidanceAgent unit = new() { Id = new EntityId(1), Position = new Vector2(x, y), Radius = Radius, MaxSpeed = Speed, IsMoving = true };
+        avoidance.Add(unit);
+
+        foreach (Vector2 way in (Vector2[])[new(1f, 0f), new(-1f, 0f), new(0f, 1f), new(0f, -1f), new(0.6f, 0.8f), new(-0.6f, 0.8f), new(0.6f, -0.8f), new(-0.6f, -0.8f)])
+        {
+            unit.Velocity = unit.PreferredVelocity = way * Speed;
+            avoidance.Resolve(TickSeconds);
+
+            Assert.True(Vector2.Dot(unit.Velocity, outward) > -0.001f && unit.Velocity.Length() < Speed + 0.001f, $"heading {way} it goes {unit.Velocity}");
+        }
+    }
+
     [Fact]
     public void AUnitHeadingIntoATerrainWallSlidesAlongItWithoutCrossing()
     {

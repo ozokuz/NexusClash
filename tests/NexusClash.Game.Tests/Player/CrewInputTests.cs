@@ -217,8 +217,8 @@ public sealed class CrewInputTests
         camera.LookAtFromPosition(smelter.GlobalPosition + new Vector3(0f, 20f, 12f), smelter.GlobalPosition);
         Vector2 cursor = camera.UnprojectPosition(smelter.GlobalPosition + new Vector3(0f, 1f, 0f));
 
-        AssertThat(_input.CrewHintAt(cursor)).IsEqual("Right-click to crew the Smelter (0/3)");
-        _nav.Hud!.ShowCursorHint(_input.CrewHintAt(cursor), cursor);
+        AssertThat(_input.RightClickHintAt(cursor)).IsEqual("Right-click to crew the Smelter (0/3)");
+        _nav.Hud!.ShowCursorHint(_input.RightClickHintAt(cursor), cursor);
         AssertThat(_nav.Hud.CursorHint.Message).IsEqual("Right-click to crew the Smelter (0/3)");
         AssertThat(_nav.Hud.CursorHint.IsVisible).IsTrue();
         _nav.Hud.ShowCursorHint(string.Empty, cursor);

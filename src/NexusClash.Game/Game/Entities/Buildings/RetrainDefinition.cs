@@ -20,6 +20,9 @@ public sealed partial class RetrainDefinition : Resource
 
     /// <summary>The amount of each Good, by Good id, spent when the training starts; empty for a free change.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> Cost { get; set; } = new();
+
+    /// <summary>The amount of each Good, by Good id, given back when it is done, for a Unit trained in another building; empty for none.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> Refund { get; set; } = new();
     [Export] public float Seconds { get; set; }
 
     public RetrainRecord ToRecord() => new()
@@ -27,6 +30,7 @@ public sealed partial class RetrainDefinition : Resource
         From = new DefinitionId(From),
         To = new DefinitionId(To),
         Cost = AuthoredGoods.ToAmounts(Cost),
+        Refund = AuthoredGoods.ToAmounts(Refund),
         Seconds = Seconds,
     };
 }

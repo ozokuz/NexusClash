@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/TheftNotice.cs" id="2"]
+
+[node name="TheftNotice" instance=ExtResource("1")]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 106.0
+offset_bottom = 106.0
+grow_horizontal = 2
+focus_mode = 0
+theme_type_variation = &"DangerButton"
+
+[node name="TheftNoticeLogic" type="Node" parent="." node_paths=PackedStringArray("_button")]
+process_mode = 3
+script = ExtResource("2")
+_button = NodePath("..")

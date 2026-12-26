@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/elite_drummer.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/EliteDrummer/elite_drummer.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Units/AuraDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="drum"]
+script = ExtResource("4")
+Radius = 6.0
+Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum")
+DamageFactor = 1.25
+SpeedFactor = 1.15
+StandBehind = 3.0
+EscortSlack = 0.5
+EscortReach = 2.0
+
+[resource]
+script = ExtResource("1")
+Id = "elite_drummer"
+DisplayName = "Elite Drummer"
+Description = "A sturdier Drummer, Retrained at the Moot Stone for Glory. Orcs within {Aura.Radius} m deal {Aura.DamageFactor:%} more damage and move {Aura.SpeedFactor:%} faster."
+MaxHp = 110
+Speed = 3.4
+SightRange = 10.0
+WeaponDamage = 0
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Aura = SubResource("drum")
+Icon = ExtResource("2")
+Scene = ExtResource("3")

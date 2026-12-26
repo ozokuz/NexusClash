@@ -231,6 +231,12 @@ public static class ControlBindings
     /// <summary>The Command group on <paramref name="key"/>, or -1 when the key is not a digit.</summary>
     public static int CommandGroupForKey(Key key) => Array.IndexOf(CommandGroup, key);
 
+    /// <summary>The number of the choice <paramref name="key"/> makes while an ability asks for one, or 0 when it makes none.</summary>
+    public static int ChoiceForKey(Key key) => Math.Max(0, CommandGroupForKey(key));
+
+    /// <summary>The key that makes choice <paramref name="number"/>, from 1; none past the last digit.</summary>
+    public static Key ChoiceKey(int number) => number < CommandGroup.Length ? CommandGroup[number] : Key.None;
+
     /// <summary>The full key sequence that picks <paramref name="type"/>, e.g. "B 1", or empty when it has none.</summary>
     public static string PickBuildingLabel(DefinitionId type, IReadOnlyList<DefinitionId> buildable)
     {

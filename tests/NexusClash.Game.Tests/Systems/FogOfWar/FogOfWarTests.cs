@@ -184,6 +184,8 @@ public sealed class FogOfWarTests
             ArenaBuildResult arena = await NavTestHelper.BuildArenaAndSyncAsync(runner, root);
             MatchController match = arena.MatchController;
             match.InitializeMatch();
+            // The opening view must be right before any tick: a short frame runs none.
+            match.SimulationSpeed = 0f;
             await runner.SimulateFrames(1);
 
             FogOfWarSystem fog = match.FogOfWar!;

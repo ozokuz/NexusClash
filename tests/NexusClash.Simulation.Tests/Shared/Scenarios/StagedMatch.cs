@@ -41,7 +41,7 @@ internal sealed class StagedMatch(MatchRunner runner, IReadOnlyList<MatchBot> bo
 
         SimulationKeyframe keyframe = Match.CaptureKeyframe();
         MapTerrain terrain = Match.Map?.Terrain ?? throw new InvalidOperationException("A staged match has a generated Map.");
-        Match twin = new(Match.Settings, Match.Definitions, new DotRecastPathfinder(terrain));
+        Match twin = new(Match.Settings, Match.Definitions, TestMaps.Pathfinder(terrain));
         twin.RestoreKeyframe(keyframe);
         List<MatchBot> bots = [.. Bots.Select(bot => new MatchBot(bot.Side))];
         return new StagedMatch(new MatchRunner(twin, [.. bots], record: false), bots);

@@ -15,14 +15,32 @@ public sealed record UnitRecord
     public float Speed { get; init; }
     public float SightRange { get; init; }
 
+    /// <summary>The Unit cap it takes, in half places: 2 for a whole one, 1 for a Unit that shares a place with another its size.</summary>
+    public int HalfPlaces { get; init; } = WholePlace;
+
+    /// <summary>The <see cref="HalfPlaces"/> of a Unit that takes one whole place of the Unit cap.</summary>
+    public const int WholePlace = 2;
+
     /// <summary>How it gathers Raw resources and delivers them; null when it can't.</summary>
     public GatheringRecord? Gathering { get; init; }
+
+    /// <summary>How it steals from enemy buildings; null when it can't.</summary>
+    public StealingRecord? Stealing { get; init; }
 
     /// <summary>True when it can work on Construction sites.</summary>
     public bool CanBuild { get; init; }
 
     /// <summary>Its weapon; null when it can't attack.</summary>
     public WeaponRecord? Weapon { get; init; }
+
+    /// <summary>What it does for the Units near it; null when nothing.</summary>
+    public AuraRecord? Aura { get; init; }
+
+    /// <summary>How it fights better near its Side's buildings; null when it doesn't.</summary>
+    public HomeGroundRecord? HomeGround { get; init; }
+
+    /// <summary>True when fighting is its main job: its weapon picks targets by itself, or it strengthens those who fight. A Hero is no Combat unit.</summary>
+    public bool IsCombatUnit => Hero == null && (Aura != null || Weapon is { PicksTargets: true });
 
     /// <summary>Its abilities as a Hero; null for any other Unit.</summary>
     public HeroRecord? Hero { get; init; }

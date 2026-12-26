@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
 
@@ -27,6 +28,7 @@ public sealed class SideState
     private readonly List<Building> _buildings = new();
     private int _replicatedReservedUnitSlots;
     private int _notifiedReservedUnitSlots;
+    private int? _shownHalfPlaces;
 
     /// <summary>Raised when the Unit cap or what counts against it changed.</summary>
     public event Action<SideState>? UnitCapChanged;
@@ -52,7 +54,15 @@ public sealed class SideState
 
     /// <summary>The most Units the Side may have, from the match view; 0 before the first view.</summary>
     public int UnitCap { get; private set; }
+
+    /// <summary>How many Units count against the cap, living and being built. Where some take half a place that is more than the room they take (<see cref="HalfPlacesUsed"/>).</summary>
     public int UsedUnitCap => AliveUnitCount + ReservedUnitSlots;
+
+    /// <summary>The room its Units take, in half places of the Unit cap, from the match view; a whole place for each Unit where the view hides it.</summary>
+    public int HalfPlacesUsed => _shownHalfPlaces ?? UsedUnitCap * UnitRecord.WholePlace;
+
+    /// <summary>True when a Unit that takes <paramref name="halfPlaces"/> still fits under the Unit cap.</summary>
+    public bool HasRoomFor(int halfPlaces) => HalfPlacesUsed + halfPlaces <= UnitCap * UnitRecord.WholePlace;
 
     public void RegisterBuilding(Building building)
     {
@@ -147,6 +157,16 @@ public sealed class SideState
         if (UnitCap != cap)
         {
             UnitCap = cap;
+            NotifyUnitCapChanged();
+        }
+    }
+
+    /// <summary>Shows the room the match view says the Side's Units take, in half places; null when it hides that.</summary>
+    internal void SetHalfPlacesUsed(int? halfPlaces)
+    {
+        if (_shownHalfPlaces != halfPlaces)
+        {
+            _shownHalfPlaces = halfPlaces;
             NotifyUnitCapChanged();
         }
     }

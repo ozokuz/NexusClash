@@ -300,6 +300,6 @@ public sealed class FogOfWarTests
 
         GeneratedMap map = new(TestMapSettings.Default, 1, 0, terrain, new Vector3(-12f, 0f, -12f), new Vector3(12f, MapTerrain.LevelHeight, 12f), []);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map };
-        return new Match(settings, TestMatches.Definitions(), new DotRecastPathfinder(terrain));
+        return new Match(settings, TestMatches.Definitions(), TestMaps.Pathfinder(terrain));
     }
 }

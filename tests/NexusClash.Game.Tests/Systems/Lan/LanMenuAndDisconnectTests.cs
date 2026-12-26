@@ -29,11 +29,12 @@ public sealed class LanMenuAndDisconnectTests
     [RequireGodotRuntime]
     public void LanLocalMenuEscPriorityNonPausingAndLeaveMatch()
     {
+        ushort port = LanTestHelper.FreePort();
         Node3D? hostRoot = null;
         try
         {
             LanSession session = LanSession.From(null)!;
-            AssertThat(session.StartHost(17801)).IsTrue();
+            AssertThat(session.StartHost(port)).IsTrue();
 
             NavSceneRoot nav = UiTestHelper.CreateMatchScene(out hostRoot);
             BuildingPlacementController placement = nav.Arena!.PlacementController;

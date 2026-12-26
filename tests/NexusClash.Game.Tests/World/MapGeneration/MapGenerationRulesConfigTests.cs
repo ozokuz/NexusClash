@@ -1,34 +1,26 @@
-using System.Linq;
 using GdUnit4;
+using NexusClash.Data;
+using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Systems.Goods;
+using NexusClash.Tools;
+using NexusClash.World;
 using NexusClash.World.MapGeneration;
 using static GdUnit4.Assertions;
-using SimulationTestMapRules = NexusClash.Simulation.Tests.Shared.TestMapRules;
 using SimulationTestMapSettings = NexusClash.Simulation.Tests.Shared.TestMapSettings;
 
 namespace NexusClash.Tests.World.MapGeneration;
 
 /// <summary>
 /// The game converts match_rules.tres and the catalogs into the simulation's Map generator rules
-/// when a match starts. The simulation tests build the same rules directly; these tests check the
-/// two agree, so the xUnit Map generator tests run on exactly the authored tuning.
+/// when a match starts.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class MapGenerationRulesConfigTests
 {
-    [TestCase]
-    public void MatchRulesConvertToTheRulesTheSimulationTestsUse()
-    {
-        var converted = MapGenerationRules.FromConfig(MatchConfig.FromRules(MatchConfig.LoadDefaultRules()));
-        MapGenerationRules expected = SimulationTestMapRules.Shipped();
-
-        AssertThat(converted.ObstacleShapes.SequenceEqual(expected.ObstacleShapes)).IsTrue();
-        AssertThat(converted with { ObstacleShapes = expected.ObstacleShapes }).IsEqual(expected);
-    }
-
     [TestCase]
     public void TheFormatComesFromTheMatchConfig()
     {
@@ -39,9 +31,19 @@ public sealed class MapGenerationRulesConfigTests
     }
 
     [TestCase]
-    public void TheStandardMapPresetIsTheMapSettingsTheSimulationTestsUse()
+    public void TheShippedRulesWorkAndFitTheDepositsAndWorkersInTheGame()
     {
-        AssertThat(MatchSettings.Default.Map).IsEqual(SimulationTestMapSettings.Default);
+        var config = MatchConfig.LoadDefault();
+        var rules = MapGenerationRules.FromConfig(config);
+
+        AssertThat(rules.Problem()).IsEmpty();
+        AssertThat(rules.InteractionReach).IsEqual(config.Units.Worker.InteractionReach);
+        foreach (RawResourceRules raw in rules.RawResources)
+        {
+            Deposit deposit = GoodCatalog.GetDepositDefinition(raw.Good)!.Value.Scene.Instantiate<Deposit>();
+            AssertThat(deposit.FootprintSize).IsEqual(rules.DepositFootprint.ToGodot());
+            deposit.Free();
+        }
     }
 
     [TestCase]

@@ -9,7 +9,7 @@ internal sealed partial class BotEconomyDirector
 {
     public void TickUnitProduction(BotWorld w, bool hasFullReserve)
     {
-        if (w.Match.UnitCountOf(w.Side) >= w.Match.UnitCapOf(w.Side))
+        if (!w.Match.HasRoomFor(w.Side, halfPlaces: 1))
         {
             return;
         }
@@ -28,6 +28,8 @@ internal sealed partial class BotEconomyDirector
             }
 
             if (PickUnitToBuild(w, w.Match.Definitions.GetBuilding(b.Definition), desiredWorkers) is UnitRecord next
+                && w.Match.HasRoomFor(w.Side, next.HalfPlaces)
+                && w.SparesHoard(next.BuildCost)
                 && !(_isSavingForHero && hasFullReserve && BotRoster.IsFighter(next)))
             {
                 w.EnqueueUnit(b, next.Id);
@@ -43,6 +45,16 @@ internal sealed partial class BotEconomyDirector
         int desiredWorkers = IsOpeningComplete && hasFullReserve
             ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
             : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
+        if (_oaths.WantsFighters)
+        {
+            desiredWorkers = SimMath.Min(desiredWorkers, tuning.OathWorkersMin);
+        }
+
+        if (_hoard.WantsFighters)
+        {
+            desiredWorkers = SimMath.Min(desiredWorkers, tuning.HoardWorkersMin);
+        }
+
         return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountCrewWorkers(w);
     }
 

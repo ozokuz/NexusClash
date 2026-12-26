@@ -175,13 +175,21 @@ public sealed partial class Match
             }
         }
 
+        if (HeroAwayOf(side) is UnitState away)
+        {
+            away.TakeDamage(away.Hp);
+        }
+
         foreach (BuildingState building in new List<BuildingState>(_buildings))
         {
             if (building.Side == side && building.IsAlive)
             {
+                building.StopCrank();
                 DealDamage(building.Id, building.Hp, EntityId.None);
             }
         }
+
+        RemoveTrapsOf(side);
     }
 
     /// <summary>Walks the outcome: over, winner, Draw, end reason, final tick, the defeat groups, then the HQ losses and Surrenders not yet evaluated.</summary>

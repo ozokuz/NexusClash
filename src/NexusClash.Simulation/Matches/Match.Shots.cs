@@ -45,7 +45,7 @@ public sealed partial class Match
             return;
         }
 
-        float speed = WorkSpeedOf(turret);
+        float speed = WorkSpeedOf(turret) * StormFactorOf(turret);
         if (weapon.ShotCooldown > 0f)
         {
             weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (seconds * speed));
@@ -65,7 +65,7 @@ public sealed partial class Match
             {
                 weapon.ShotsLeft--;
                 weapon.ShotCooldown = interval;
-                ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
+                ResolveShot(TurretShot(turret, target, record, damage));
                 if (weapon.ShotsLeft <= 0)
                 {
                     Remove(turret);
@@ -94,17 +94,29 @@ public sealed partial class Match
 
         weapon.ShotCooldown = interval;
         weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
-        ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
+        ResolveShot(TurretShot(turret, target, record, damage));
     }
 
-    /// <summary>The nearest live, visible enemy Unit (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
-    private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly)
+    private static Shot TurretShot(BuildingState turret, UnitState target, BuildingRecord record, int damage) => new()
+    {
+        Shooter = turret.Id,
+        Side = turret.Side,
+        From = turret.Position,
+        Muzzle = turret.Position + _turretMuzzle,
+        Target = target.Id,
+        Aim = target.Position + _turretAim,
+        Damage = damage,
+        Blast = record.WeaponBlast,
+    };
+
+    /// <summary>The nearest visible enemy Unit that can be hit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
+    private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
     {
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || (fightersOnly && !candidate.PicksTargets) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.CanBeHit || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }
@@ -133,40 +145,50 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Fires one shot at <paramref name="target"/>, or at the enemy Hero standing as a wall in its way, from <paramref name="shooter"/> standing at <paramref name="shooterPosition"/>:
+    /// Fires one <paramref name="shot"/> at its target, or at the enemy Hero standing as a wall in its way:
     /// reveals a High-ground shooter to the target's Side, rolls an uphill miss and then the target's
     /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
-    private void ResolveShot(
-        EntityId shooter, SideId side, Vector3 shooterPosition, Vector3 muzzle, EntityId target, Vector3 aim, int damage)
+    private void ResolveShot(Shot shot)
     {
-        if (!TryGetTarget(target, out TargetShape shape))
+        if (!TryGetTarget(shot.Target, out TargetShape shape))
         {
             return;
         }
 
-        if (WallAcross(side, shooterPosition, shape.Center, target, out Vector3 crossing) is UnitState wall && TryGetTarget(wall.Id, out TargetShape wallShape))
+        if (WallAcross(shot.Side, shot.From, shape.Center, shot.Target, out Vector3 crossing) is UnitState wall && TryGetTarget(wall.Id, out TargetShape wallShape))
         {
-            target = wall.Id;
             shape = wallShape;
-            aim = crossing with { Y = aim.Y };
+            shot = shot with { Target = wall.Id, Aim = crossing with { Y = shot.Aim.Y } };
         }
 
         MapTerrain? terrain = Map?.Terrain;
         MatchRulesRecord rules = Definitions.Rules;
-        if (terrain != null && terrain.IsHighGroundOver(shooterPosition, shape.Center) && rules.HighGroundRevealSeconds > 0f)
+        if (terrain != null && terrain.IsHighGroundOver(shot.From, shape.Center) && rules.HighGroundRevealSeconds > 0f)
         {
-            Fog.Reveal(shape.Side, shooter, rules.HighGroundRevealSeconds);
+            Fog.Reveal(shape.Side, shot.Shooter, rules.HighGroundRevealSeconds);
         }
 
-        float missChance = IsUphillCliffShot(terrain, shooterPosition, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
+        float missChance = IsUphillCliffShot(terrain, shot.From, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
         ShotResult result = Roll(missChance) ? ShotResult.Missed
-            : Roll(ShieldBlockChanceOf(target)) ? ShotResult.Blocked
+            : shot.Blast is { } bursting && Roll(bursting.ScatterChance) ? ShotResult.Scattered
+            : Roll(ShieldBlockChanceOf(shot.Target)) ? ShotResult.Blocked
             : ShotResult.Hit;
-        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
+        if (shot.Blast is BlastRecord blast && result != ShotResult.Missed)
+        {
+            Burst(shot, shape, blast, result);
+            return;
+        }
+
+        _tickEvents.Add(new ShotFired(_tick, shot.Side, shot.Muzzle, shot.Shooter, shot.Target, shot.Aim, result));
         if (result == ShotResult.Hit)
         {
-            DealDamage(target, damage, shooter);
+            bool landed = DealDamage(shot.Target, shot.Damage, shot.Shooter);
+            DrainMagazine(shot.Shooter, shot.Target);
+            if (landed)
+            {
+                GiveHitConditions(shot.Shooter, shot.Target);
+            }
         }
     }
 
@@ -179,23 +201,109 @@ public sealed partial class Match
             : unit.Conditions.IsBlocking ? 1f
             : Definitions.GetUnit(unit.Definition).ShieldBlockChance;
 
-    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building, with what Heroes add to it, and records it. A braced building takes none, unless the rules themselves deal it (from <see cref="EntityId.None"/>).</summary>
-    private void DealDamage(EntityId target, int amount, EntityId source)
+    /// <summary>
+    /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
+    /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
+    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. False when it does nothing because a Hero turned the hit away (<see cref="Riposte"/>) or is in flight.
+    /// </summary>
+    /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
+    private bool DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
-        amount = DamageWithBonuses(amount, source, target);
+        amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
-            DamageUnit(target, amount);
+            if (unit.Forced.IsFlight && !source.IsNone)
+            {
+                return false;
+            }
+
+            int toHp = amount;
+            SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
+            if (attacker is SideId enemy && amount > 0)
+            {
+                NoteHeroHits(source, unit.Side);
+                if (TurnsAway(unit, source, enemy))
+                {
+                    return false;
+                }
+            }
+
+            if (!source.IsNone)
+            {
+                amount = AfterIgnoredHit(unit, amount);
+                toHp = AfterConditions(unit, ref amount, attacker);
+            }
+
+            NoteHurt(attacker, unit.Side, toHp);
+            if (DamageUnit(target, toHp))
+            {
+                NoteDefeated(attacker, unit);
+                RewardDefeat(source, unit);
+            }
+
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
+            StealWithHit(source, target, unit.Side, unit.Position);
+            CallGuards(unit, source);
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {
-            DamageBuilding(target, amount);
+            SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
+            NoteHeroHits(source, building.Side);
+            NoteHurt(attacker, building.Side, amount);
+            DamageBuilding(target, amount, by: attacker, source: source);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
+            StealWithHit(source, target, building.Side, building.Position);
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
             {
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
             }
         }
+
+        return true;
+    }
+
+    /// <summary>Damage to a Unit inside a building, where only what stuck to it reaches it; one it kills leaves at the tick's removal point.</summary>
+    private void DamageUnitInside(UnitState unit, int amount, EntityId source, SideId by)
+    {
+        amount = DamageWithBonuses(amount, source, unit.Id, by);
+        int toHp = AfterConditions(unit, ref amount, by);
+        NoteHurt(by, unit.Side, toHp);
+        if (unit.TakeDamage(toHp))
+        {
+            NoteDefeated(by, unit);
+            RewardDefeat(source, unit);
+        }
+
+        _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, unit.Id, source, amount, unit.Hp));
+    }
+
+    /// <summary>What of <paramref name="amount"/> damage from <paramref name="by"/> reaches the HP of <paramref name="unit"/>: its conditions change the amount, then its armour takes its part. An undying one keeps its last HP.</summary>
+    private static int AfterConditions(UnitState unit, ref int amount, SideId? by)
+    {
+        amount = Scaled(amount, unit.Conditions.DamageTakenFactor(by));
+        int toHp = unit.Conditions.Absorb(amount);
+        if (amount > 0)
+        {
+            unit.NoteHit();
+        }
+
+        return unit.Conditions.IsUndying ? SimMath.Min(toHp, unit.Hp - 1) : toHp;
+    }
+
+    private SideId? SideOf(EntityId source) =>
+        _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Side
+            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : null;
+
+    /// <summary>One shot: who fires it, from where they stand and where it leaves the weapon, and what at.</summary>
+    private readonly record struct Shot
+    {
+        public required EntityId Shooter { get; init; }
+        public required SideId Side { get; init; }
+        public required Vector3 From { get; init; }
+        public required Vector3 Muzzle { get; init; }
+        public required EntityId Target { get; init; }
+        public required Vector3 Aim { get; init; }
+        public required int Damage { get; init; }
+        public BlastRecord? Blast { get; init; }
     }
 }

@@ -16,6 +16,8 @@ public sealed class HeroLifecycleTests
 {
     private static readonly Vector3 _home = new(0f, 0f, 0f);
     private static readonly DefinitionId _worker = new("worker");
+    private static readonly MatchRulesRecord _rules = ShippedDefinitions.Create().Rules;
+    private static readonly float _respawn = _rules.HeroRespawnSeconds;
 
     [Fact]
     public void AFinishedHeroBuildingBringsItsHeroWhichTakesNoUnitCapPlace()
@@ -77,12 +79,12 @@ public sealed class HeroLifecycleTests
     }
 
     [Fact]
-    public void ADeadHeroComesBackForFreeAfterSixtySeconds()
+    public void ADeadHeroComesBackForFreeAfterTheRespawnTime()
     {
         (Match match, _, UnitState hero) = WithHero();
         TestHeroes.Kill(match, hero.Id);
 
-        TestHeroes.RunSeconds(match, 59f);
+        TestHeroes.RunSeconds(match, _respawn - 1f);
         Assert.Null(TestHeroes.HeroOf(match));
         TestHeroes.RunSeconds(match, 1.5f);
         Assert.Equal(ShippedHeroes.Foreman, TestHeroes.HeroOf(match)?.Definition);
@@ -94,10 +96,10 @@ public sealed class HeroLifecycleTests
         (Match match, EntityId home, UnitState hero) = WithHero();
         TestHeroes.Kill(match, hero.Id);
         TestHeroes.Kill(match, home);
-        TestHeroes.RunSeconds(match, 30f);
+        TestHeroes.RunSeconds(match, _respawn / 2f);
 
         match.AddBuilding(SideId.Cyan, ShippedHeroes.BlastDock, _home);
-        TestHeroes.RunSeconds(match, 29f);
+        TestHeroes.RunSeconds(match, (_respawn / 2f) - 1f);
         Assert.Null(TestHeroes.HeroOf(match));
         TestHeroes.RunSeconds(match, 1.5f);
         Assert.Equal(ShippedHeroes.Bulwark, TestHeroes.HeroOf(match)?.Definition);
@@ -109,7 +111,7 @@ public sealed class HeroLifecycleTests
         (Match match, EntityId home, UnitState hero) = WithHero();
         TestHeroes.Kill(match, hero.Id);
         TestHeroes.Kill(match, home);
-        TestHeroes.RunSeconds(match, 61f);
+        TestHeroes.RunSeconds(match, _respawn + 1f);
         Assert.Null(TestHeroes.HeroOf(match));
 
         match.AddBuilding(SideId.Cyan, ShippedHeroes.SwitchRoom, _home);
@@ -118,22 +120,23 @@ public sealed class HeroLifecycleTests
     }
 
     [Theory]
-    [InlineData(0f, 16, 8)]
-    [InlineData(30f, 8, 4)]
-    [InlineData(45f, 4, 2)]
-    public void RevivingCostsLessTheLessTimeIsLeft(float waited, int metal, int crystal)
+    [InlineData(0f)]
+    [InlineData(0.5f)]
+    [InlineData(0.75f)]
+    public void RevivingCostsLessTheLessTimeIsLeft(float waited)
     {
         (Match match, EntityId home, UnitState hero) = WithHero();
         TestHeroes.Kill(match, hero.Id);
-        TestHeroes.RunSeconds(match, waited);
-        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(metal: 20, crystal: 10));
+        TestHeroes.RunSeconds(match, _respawn * waited);
+        GoodAmounts full = ShippedDefinitions.Building(ShippedHeroes.SwitchRoom).HeroHome!.ReviveCost;
+        TestMatches.SetGoods(match, SideId.Cyan, full);
 
         OrderOutcome revived = TestOrders.OnBuilding(match, MatchOrderKind.ReviveHero, home);
 
         Assert.True(revived.Succeeded, revived.Rejection.ToString());
         Assert.NotNull(TestHeroes.HeroOf(match));
         GoodAmounts left = TestMatches.GoodsOf(match, SideId.Cyan);
-        Assert.Equal((20 - metal, 10 - crystal), (left.Metal, left.Crystal));
+        Assert.All(full, good => Assert.InRange(good.Amount - left[good.Good], good.Amount * (1f - waited), (good.Amount * (1f - waited)) + 1f)); // Rounded up.
     }
 
     [Fact]
@@ -160,10 +163,10 @@ public sealed class HeroLifecycleTests
         TestDamage.Deal(match, hero.Id, 100);
         int hurt = hero.Hp;
 
-        TestHeroes.RunSeconds(match, 4f);
+        TestHeroes.RunSeconds(match, _rules.RecoveryDelaySeconds - 1f);
         Assert.Equal(hurt, hero.Hp);
         TestHeroes.RunSeconds(match, 11f);
-        Assert.InRange(hero.Hp - hurt, 45, 55);
+        Assert.Equal(10f * _rules.UnitHqHealPerSecond, hero.Hp - hurt, 5f);
     }
 
     [Fact]
@@ -177,7 +180,7 @@ public sealed class HeroLifecycleTests
         int hurt = hero.Hp;
 
         TestHeroes.RunSeconds(match, 1f);
-        Assert.InRange(hero.Hp - hurt, 19, 21);
+        Assert.Equal(_rules.HeroHomeHealPerSecond, hero.Hp - hurt, 1f);
 
         Assert.True(TestMatches.RunUntil(match, () => hero.Inside.IsNone, 5f));
         Assert.Equal(hero.MaxHp, hero.Hp);

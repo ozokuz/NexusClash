@@ -9,10 +9,15 @@ import unittest
 from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS_DIR))
+
+import update_shipped_definitions  # noqa: E402
+
 CHECK_SCRIPT = TOOLS_DIR / "check.py"
 GODOT_ENV_SCRIPT = TOOLS_DIR / "godot_env.py"
 RUN_TESTS_SCRIPT = TOOLS_DIR / "run_tests.py"
 SETUP_WORKTREE_SCRIPT = TOOLS_DIR / "setup_worktree.py"
+SHIPPED_SCRIPT = TOOLS_DIR / "update_shipped_definitions.py"
 
 
 @unittest.skipUnless(os.name == "posix", "Executable fixtures use POSIX shell scripts")
@@ -28,6 +33,7 @@ class CheckCliTests(unittest.TestCase):
         shutil.copyfile(GODOT_ENV_SCRIPT, self.root / "tools/godot_env.py")
         shutil.copyfile(RUN_TESTS_SCRIPT, self.root / "tools/run_tests.py")
         shutil.copyfile(SETUP_WORKTREE_SCRIPT, self.root / "tools/setup_worktree.py")
+        shutil.copyfile(SHIPPED_SCRIPT, self.root / "tools/update_shipped_definitions.py")
         # Hooks export GIT_DIR and friends; inheriting them would point `git init`
         # at the real repository and mark it bare.
         clean_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -42,8 +48,21 @@ class CheckCliTests(unittest.TestCase):
         self.write_csproj(self.game, "NexusClash", sdk="Godot.NET.Sdk/4.7.2")
         self.stub("dotnet")
         self.stub("ruff")
+        self.write_shipped_data()
         ignores = ".godot/\nTestResults/\n__pycache__/\n"
         (self.root / ".gitignore").write_text(ignores, encoding="utf-8")
+
+    def write_shipped_data(self) -> None:
+        unit = self.game / "Game/Units/guard.tres"
+        rules = self.game / "Game/Match/match_rules.tres"
+        self.numbers = self.root / update_shipped_definitions.DATA / "clankers.json"
+        for folder in (unit.parent, rules.parent, self.numbers.parent):
+            folder.mkdir(parents=True)
+        unit.write_text("[resource]\nMaxHp = 10\n", encoding="utf-8")
+        reference = '[ext_resource type="Resource" path="res://Game/Units/guard.tres" id="1"]\n'
+        rules.write_text(reference, encoding="utf-8")
+        self.numbers.write_text("{}\n", encoding="utf-8")
+        update_shipped_definitions.write_hashes(self.root)
 
     def write_csproj(self, project: Path, root_namespace: str | None = None, sdk: str = "") -> None:
         project.mkdir(parents=True, exist_ok=True)
@@ -99,7 +118,7 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(
             "dotnet test tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
-            " --configuration Release --filter Category!=Soak"
+            " --configuration Release --no-build --filter Category!=Soak"
             f" in {self.root}",
             result.stdout,
         )
@@ -155,9 +174,9 @@ class CheckCliTests(unittest.TestCase):
                 "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
                 " --settings .runsettings --no-build"
             ),
-            12,  # six shards, each echoed when started and by the fake dotnet
+            14,  # seven shards, each echoed when started and by the fake dotnet
         )
-        self.assertIn("All 6 gdUnit4 shards passed", result.stdout)
+        self.assertIn("All 7 gdUnit4 shards passed", result.stdout)
 
     def test_a_full_pass_stamps_the_tree_for_status(self) -> None:
         self.stub("godot")
@@ -176,6 +195,29 @@ class CheckCliTests(unittest.TestCase):
 
         (self.game / "Changed.txt").write_text("edit\n", encoding="utf-8")
         self.assertEqual(self.run_check("--status").returncode, 1)
+
+    def test_a_failed_build_fails_the_check_and_runs_no_suite(self) -> None:
+        dotnet = '#!/bin/sh\necho "dotnet $*"\n[ "$1" != build ]\n'
+        (self.bin / "dotnet").write_text(dotnet, encoding="utf-8")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("--- build: FAILED in", result.stdout)
+        self.assertIn("The build failed, so no test suite runs.", result.stderr)
+        self.assertIn("--- dotnet format: passed in", result.stdout)
+        self.assertNotIn("dotnet test", result.stdout)
+        self.assertNotIn("Stamped tree", result.stdout)
+
+    def test_a_failing_suite_fails_the_check(self) -> None:
+        dotnet = '#!/bin/sh\necho "dotnet $*"\n[ "$1" != test ]\n'
+        (self.bin / "dotnet").write_text(dotnet, encoding="utf-8")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("--- simulation suite: FAILED in", result.stdout)
+        self.assertNotIn("Stamped tree", result.stdout)
 
     def test_status_rejects_a_run_without_gdunit4(self) -> None:
         result = self.run_check()
@@ -218,7 +260,7 @@ class CheckCliTests(unittest.TestCase):
 
     def test_new_oversized_files_fail_the_check(self) -> None:
         for folder in ("Game", "tests"):
-            (self.game / folder).mkdir()
+            (self.game / folder).mkdir(exist_ok=True)
             namespace = "NexusClash.Tests" if folder == "tests" else "NexusClash"
             header = f"namespace {namespace};\n"
             (self.game / folder / "Oversized.cs").write_text(header + "// line\n" * 599 + "// last")
@@ -240,14 +282,14 @@ class CheckCliTests(unittest.TestCase):
         contents = self.check_script.read_text(encoding="utf-8")
         self.check_script.write_text(
             contents.replace(
-                "LINE_COUNT_ALLOWLIST: set[str] = set()",
+                "LINE_COUNT_ALLOWLIST: set[str] = {\n",
                 "LINE_COUNT_ALLOWLIST: set[str] = {\n"
-                '    "src/NexusClash.Game/Game/World/ArenaBuilding.cs",\n}',
+                '    "src/NexusClash.Game/Game/World/ArenaBuilding.cs",\n',
                 1,
             ),
             encoding="utf-8",
         )
-        (self.game / "Game/World").mkdir(parents=True)
+        (self.game / "Game/World").mkdir(parents=True, exist_ok=True)
         (self.game / "Game/World/ArenaBuilding.cs").write_text(
             "namespace NexusClash.World;\n" + "// line\n" * 622
         )
@@ -261,7 +303,7 @@ class CheckCliTests(unittest.TestCase):
         )
 
     def test_naming_conventions_reject_invalid_folder_and_file_names(self) -> None:
-        (self.game / "Game/bad_folder").mkdir(parents=True)
+        (self.game / "Game/bad_folder").mkdir(parents=True, exist_ok=True)
         (self.game / "Game/bad_folder/bad_script.cs").write_text("// ok\n")
         (self.game / "Game/bad_folder/BadScene.tscn").write_text("[gd_scene]\n")
 
@@ -358,7 +400,7 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("HudTests", result.stdout)
 
     def test_csharp_standards_catch_unsealed_getnode_and_missing_summary(self) -> None:
-        (self.game / "Game/Match").mkdir(parents=True)
+        (self.game / "Game/Match").mkdir(parents=True, exist_ok=True)
         (self.game / "Game/Match/Sample.cs").write_text(
             "public class Sample\n"
             "{\n"
@@ -375,8 +417,21 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("%OkUnique", result.stdout)
         self.assertIn("type 'Sample' is missing an XML <summary>", result.stdout)
 
+    def test_a_changed_resource_or_an_edited_number_makes_the_shipped_numbers_stale(self) -> None:
+        for file in (self.game / "Game/Units/guard.tres", self.numbers):
+            with self.subTest(file=file.name):
+                before = file.read_text(encoding="utf-8")
+                file.write_text(before + "\n", encoding="utf-8")
+
+                result = self.run_check("--no-godot-tests")
+
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{file.name}: changed since", result.stdout)
+                self.assertIn("uv run tools/update_shipped_definitions.py", result.stdout)
+                file.write_text(before, encoding="utf-8")
+
     def test_external_failures_still_report_the_other_checks(self) -> None:
-        (self.game / "Game").mkdir()
+        (self.game / "Game").mkdir(exist_ok=True)
         (self.game / "Game/arena.tscn").write_text("line\n" * 600)
         for failing_command in ("dotnet", "ruff"):
             with self.subTest(failing_command=failing_command):

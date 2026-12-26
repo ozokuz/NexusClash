@@ -58,6 +58,8 @@ public sealed partial class SelectionPanelView : Node
     [Export] private UiButton _autoPauseButton = null!;
 
     [Export] private ProductionBuildingPanelView _factoryPanel = null!;
+    [Export] private CrankBar _crankBar = null!;
+    [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
     private readonly Dictionary<DefinitionId, UnitCountTile> _groups = [];
@@ -79,6 +81,8 @@ public sealed partial class SelectionPanelView : Node
     public UiBarRow MagazineBar => _magazineBar;
     public bool IsVisible => GodotObject.IsInstanceValid(_panel) && _panel.Visible;
     public ProductionBuildingPanelView FactoryPanel => _factoryPanel;
+    public CrankBar CrankBar => _crankBar;
+    public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 
     public UiButton GroupButton(DefinitionId type) => _groups[type].Button;
@@ -160,7 +164,11 @@ public sealed partial class SelectionPanelView : Node
         float bottom = BuildBar is { Panel.Visible: true } bar ? bar.TopEdge + BuildBarGap : ScreenMargin;
         float fixedHeight = _panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y;
         float room = _panel.GetViewportRect().Size.Y - ReservedTop - bottom - fixedHeight;
-        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(_sections.GetCombinedMinimumSize().Y, room)));
+        float needed = _sections.GetCombinedMinimumSize().Y;
+
+        // While the panel grows, a scroll bar would narrow the text, which could then wrap once more and keep the bar there.
+        _scroll.VerticalScrollMode = needed > room ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, Mathf.Min(needed, room)));
         _panel.RefitToContent();
         Vector2 sz = _panel.Size;
         _panel.OffsetLeft = -(ScreenMargin + sz.X);

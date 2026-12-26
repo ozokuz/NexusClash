@@ -22,4 +22,10 @@ public enum CombatOrderRejection
 
     /// <summary>Rearm: the Unit is dead or has no Magazine.</summary>
     CannotRearm = 14,
+
+    /// <summary>Attack: a challenge lets it attack only its opponent.</summary>
+    Challenged = 15,
+
+    /// <summary>Attack: the Hero drums, and can't attack until it stops.</summary>
+    Drumming = 16,
 }

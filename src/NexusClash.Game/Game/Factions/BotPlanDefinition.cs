@@ -28,10 +28,31 @@ public sealed partial class BotPlanDefinition : Resource
     [Export] public int SpareHousing { get; set; }
 
     /// <summary>
+    /// The Bot stops paying for arrivals while the Stockpile holds less than this of the Good they take, and starts again
+    /// at twice as much; 0 always pays. Unused without paid arrivals.
+    /// </summary>
+    [Export] public int ArrivalPriceReserve { get; set; }
+
+    /// <summary>
     /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
     /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
     /// </summary>
     [Export] public int CrewReleaseStock { get; set; }
+
+    /// <summary>How many Units that steal the Bot keeps; unused without a Unit that steals.</summary>
+    [Export] public int Thieves { get; set; }
+
+    /// <summary>How many fighters that are stronger near its buildings the Bot trains, and keeps at home; unused without such a Unit.</summary>
+    [Export] public int HomeGuards { get; set; }
+
+    /// <summary>How many fighters the Bot gathers for an attack; 0 for as many as is usual.</summary>
+    [Export] public int WaveSize { get; set; }
+
+    /// <summary>True when Workers beyond the first of each Station go where the Stockpile holds least, rather than evenly to all.</summary>
+    [Export] public bool StaffsByNeed { get; set; }
+
+    /// <summary>How long into a match, in seconds, the Bot goes all in: no Reserve, waves twice as strong, no attack called back, no Hero that goes home to heal. 0 for never.</summary>
+    [Export] public float AllInAfterSeconds { get; set; }
 
     /// <summary>The ids of the Raw resources whose Stations get their first Worker before the others', in this order.</summary>
     [Export] public string[] StaffFirst { get; set; } = [];
@@ -51,7 +72,13 @@ public sealed partial class BotPlanDefinition : Resource
         Expansions = [.. Array.ConvertAll(Expansions, expansion => expansion.ToRecord())],
         StockedFighterCosts = StockedFighterCosts,
         SpareHousing = SpareHousing,
+        ArrivalPriceReserve = ArrivalPriceReserve,
         CrewReleaseStock = CrewReleaseStock,
+        Thieves = Thieves,
+        HomeGuards = HomeGuards,
+        WaveSize = WaveSize,
+        StaffsByNeed = StaffsByNeed,
+        AllInAfterSeconds = AllInAfterSeconds > 0f ? AllInAfterSeconds : null,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),
         ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],
         UnderstaffedDonorPenalty = UnderstaffedDonorPenalty,

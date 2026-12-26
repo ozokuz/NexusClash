@@ -192,7 +192,7 @@ public sealed partial class Match
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
-    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew).</summary>
+    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew, Steal).</summary>
     internal bool EndsWithLoopingOrder(EntityId unit)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? state))
@@ -201,7 +201,7 @@ public sealed partial class Match
         }
 
         QueuedOrder? last = state.Queue.Last;
-        return last != null ? last.Value.IsLooping : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true };
+        return last != null ? last.Value.IsLooping : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true } || state.Stealing is { Building.IsNone: false };
     }
 
     /// <summary>Whether Unit <paramref name="unit"/> can queue <paramref name="order"/> with the job it has by then, and why not.</summary>
@@ -216,8 +216,15 @@ public sealed partial class Match
         return order.Kind switch
         {
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
+            UnitOrderKind.Attack when state.Hero is { IsDrumming: true } => QueueRejection.Drumming,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
+            UnitOrderKind.Steal => job.Stealing != null ? QueueRejection.None : QueueRejection.CannotSteal,
+            UnitOrderKind.DeliverCargo when job.Stealing != null => TakesStolenGoods(order.Target) ? QueueRejection.None : QueueRejection.NotAStation,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.GatherPile when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !job.Gathering!.Gathers(pile.Good) => QueueRejection.CannotGatherGood,
+            UnitOrderKind.GatherPile => QueueRejection.None,
+            UnitOrderKind.DeliverCargo when TakesPiles(order.Target) => QueueRejection.None,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when !TryGetStationGood(order.Target, out _) => QueueRejection.NotAStation,
             UnitOrderKind.AssignWorker when job.Gathering != null && TryGetStationGood(order.Target, out DefinitionId good)
                 && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
@@ -306,6 +313,10 @@ public sealed partial class Match
                 return Build(id, order.Target) == WorkerOrderRejection.None;
             case UnitOrderKind.DeliverCargo:
                 return DeliverCargo(id, order.Target) == WorkerOrderRejection.None;
+            case UnitOrderKind.GatherPile:
+                return GatherPile(id, order.Target) == WorkerOrderRejection.None;
+            case UnitOrderKind.Steal:
+                return StartStealing(unit, order.Target) == OrderRejection.None;
             case UnitOrderKind.Attack:
                 return Attack(id, order.Target) == CombatOrderRejection.None;
             case UnitOrderKind.Rearm:
@@ -337,7 +348,7 @@ public enum QueueRejection
     None = 0,
     NotQueueable,
 
-    /// <summary>Its last Order (Assign to Station, Crew) never ends, so nothing can follow it.</summary>
+    /// <summary>Its last Order (Assign to Station, Crew, Steal) never ends, so nothing can follow it.</summary>
     AfterLoopingOrder,
 
     // The ability the Order needs and the Unit lacks.
@@ -345,6 +356,7 @@ public enum QueueRejection
     CannotBuild,
     CannotAttack,
     CannotRearm,
+    CannotSteal,
 
     /// <summary>The target of an Assign to Station or Deliver Cargo is no Resource Station.</summary>
     NotAStation,
@@ -358,4 +370,7 @@ public enum QueueRejection
 
     /// <summary>The Unit, with the job it will have by then, can't join the building's crew.</summary>
     CannotCrew,
+
+    /// <summary>The Hero drums, and can't attack until it stops.</summary>
+    Drumming,
 }

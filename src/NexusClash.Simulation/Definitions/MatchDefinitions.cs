@@ -83,6 +83,13 @@ public sealed partial class MatchDefinitions
     public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
 
     /// <summary>The recipe the building <paramref name="factory"/> runs, if it runs one.</summary>
+    /// <summary>True when an ability with <paramref name="limits"/> may be cast on such a building, whoever owns it.</summary>
+    public bool Allows(AbilityTargetLimits limits, DefinitionId building, bool isSite) =>
+        !(limits.HasFlag(AbilityTargetLimits.NoHqs) && GetBuilding(building).IsHq)
+        && !(limits.HasFlag(AbilityTargetLimits.OnlySites) && !isSite)
+        && !(limits.HasFlag(AbilityTargetLimits.OnlyFinished) && isSite)
+        && !(limits.HasFlag(AbilityTargetLimits.OnlyGoodsFactories) && !GetBuilding(building).IsAutomaticFactory);
+
     public bool TryGetRecipe(DefinitionId factory, [NotNullWhen(true)] out FactoryRecipeRecord? recipe)
     {
         return _recipesByFactory.TryGetValue(factory, out recipe);
@@ -98,6 +105,9 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(faction);
         HashSet<DefinitionId> used = [];
         AddGoods(used, faction.OpeningGoods);
+        AddGood(used, faction.Wreckage?.Good);
+        AddGood(used, faction.Oaths?.Good);
+        AddGood(used, faction.UnusedGoodsBecome);
         foreach (OpeningUnits opening in faction.OpeningUnits)
         {
             AddGood(used, GetUnit(opening.Unit).Weapon?.Magazine?.Good);
@@ -127,6 +137,7 @@ public sealed partial class MatchDefinitions
     private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building)
     {
         AddGood(used, building.StationGood);
+        AddGood(used, building.DeliveryGood);
         AddGood(used, building.RearmGood);
         AddGood(used, building.WeaponGood);
         if (building.IsAutomaticFactory && TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe))
@@ -138,6 +149,7 @@ public sealed partial class MatchDefinitions
         if (building.Arrivals is ArrivalRecord arrivals)
         {
             AddGood(used, GetUnit(arrivals.Unit).Weapon?.Magazine?.Good);
+            AddGood(used, arrivals.Price?.Cost.Good);
         }
 
         AddGoodsOfHeroHome(used, building);
@@ -151,6 +163,7 @@ public sealed partial class MatchDefinitions
         foreach (RetrainRecord change in building.Retrains)
         {
             AddGoods(used, change.Cost);
+            AddGoods(used, change.Refund);
             AddGood(used, GetUnit(change.To).Weapon?.Magazine?.Good);
         }
     }
@@ -203,6 +216,12 @@ public sealed partial class MatchDefinitions
             RequireGoods(unit.BuildCost, $"Unit \"{unit.Id}\"");
             RequireAbilities(unit);
             ValidateHero(unit);
+            ValidateHalfPlaces(unit);
+            ValidateAura(unit);
+            ValidateStealing(unit);
+            ValidateKillsUser(unit);
+            ValidateHomeGround(unit);
+            ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -228,6 +247,10 @@ public sealed partial class MatchDefinitions
             ValidateCrew(building);
             ValidateHousing(building);
             ValidateHeroHome(building);
+            ValidateCrankAndDelivery(building);
+            ValidateGathersAroundDeposits(building);
+            ValidateArrivalPrice(building);
+            ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)
@@ -259,6 +282,7 @@ public sealed partial class MatchDefinitions
             RequireUnit(change.From, owner);
             RequireUnit(change.To, owner);
             RequireGoods(change.Cost, owner);
+            RequireGoods(change.Refund, owner);
             if (change.From == change.To || !offered.Add((change.From, change.To)))
             {
                 throw new ArgumentException($"{owner} lists the change from \"{change.From}\" to \"{change.To}\", which is no change or listed already.");
@@ -352,6 +376,11 @@ public sealed partial class MatchDefinitions
 
             RequireGoods(faction.OpeningGoods, owner);
             ValidateHousing(faction);
+            ValidateWreckage(faction);
+            ValidateOaths(faction);
+            ValidateStealing(faction);
+            ValidateHoard(faction);
+            ValidateNeighbours(faction);
             ValidateBotPlan(faction.BotPlan, $"the Bot plan of {owner}");
         }
     }

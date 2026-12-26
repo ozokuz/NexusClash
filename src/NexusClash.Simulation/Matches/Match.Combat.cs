@@ -50,18 +50,19 @@ public sealed partial class Match
 
     /// <summary>
     /// Starts an Attack-move for Unit <paramref name="id"/> along a validated path, replacing its
-    /// Orders: a Unit whose weapon picks targets fights on the way, any other only moves.
+    /// Orders: a Unit whose weapon picks targets fights on the way, one that helps those who fight keeps behind them, any other only moves.
     /// </summary>
     private void StartAttackMove(EntityId id, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
         StartMove(id, destination, path, stoppingDistance);
+        BeginEscort(id, destination, stoppingDistance);
         BeginAttackMove(id, destination, stoppingDistance);
     }
 
-    /// <summary>Makes Unit <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there. Only a move for one whose weapon picks no targets.</summary>
+    /// <summary>Makes Unit <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there. Only a move for one whose weapon picks no targets, or that drums.</summary>
     private void BeginAttackMove(EntityId id, Vector3 destination, float stoppingDistance)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { PicksTargets: true } combat)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { PicksTargets: true } combat || unit.Hero is { IsDrumming: true })
         {
             return;
         }
@@ -83,14 +84,14 @@ public sealed partial class Match
         combat.Order = combat.PicksTargets ? CombatOrder.Moving : CombatOrder.Idle;
     }
 
-    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit isn't carrying out any Order.</summary>
+    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order, nor drums, nor breaks a building (<see cref="GutBuilding"/>).</summary>
     private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
-        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking;
+        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
         return unit.IsAlive && MayPickTarget(unit, combat) && combat.IsLoaded
-            && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true) != null;
+            && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit)) != null;
     }
 
     private float RangeToleranceOf(WeaponState combat) => combat.IsRanged ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
@@ -108,6 +109,11 @@ public sealed partial class Match
             return CombatOrderRejection.MatchEnded;
         }
 
+        if (unit.Hero is { IsDrumming: true })
+        {
+            return CombatOrderRejection.Drumming;
+        }
+
         if (!TryGetTarget(target, out TargetShape shape))
         {
             return CombatOrderRejection.InvalidTarget;
@@ -121,6 +127,11 @@ public sealed partial class Match
         if (!Fog.CanTarget(unit.Side, target))
         {
             return CombatOrderRejection.TargetNotVisible;
+        }
+
+        if (!MayAttack(unit, target))
+        {
+            return CombatOrderRejection.Challenged;
         }
 
         Vector3 point = unit.Position;
@@ -198,7 +209,7 @@ public sealed partial class Match
         }
 
         // An Idle Unit whose weapon picks targets fires at enemies in range that would do the same.
-        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true);
+        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit));
         if (target == null)
         {
             if (combat.Charge is ChargeState charge)
@@ -232,12 +243,18 @@ public sealed partial class Match
 
     private void TickAttacking(UnitState unit, WeaponState combat)
     {
+        if (OpponentOf(unit) is { IsNone: false } opponent)
+        {
+            // It may have come back to an old target, as after Rearming.
+            TurnToOpponent(unit, opponent);
+        }
+
         EntityId target = combat.Target.Id;
         if (!combat.Target.IsLive || !TryGetTarget(target, out TargetShape shape))
         {
-            // A target that went inside a building got away; it is not destroyed.
+            // A target that went inside a building or took to the air got away; it is not destroyed.
             combat.Target = !combat.Target.IsLive ? combat.Target
-                : IsInsideBuilding(target) ? CombatTarget.None
+                : IsInsideBuilding(target) || IsInFlight(target) ? CombatTarget.None
                 : new CombatTarget(target, TargetStatus.Destroyed);
             unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
@@ -385,7 +402,7 @@ public sealed partial class Match
         Vector3 bestCenter = Vector3.Zero;
         foreach (UnitState candidate in _units)
         {
-            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
+            if (candidate.CanBeHit && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
@@ -404,7 +421,7 @@ public sealed partial class Match
 
         void Consider(EntityId id, Vector3 at, int priority, float distance)
         {
-            if (priority > bestPriority || distance > range
+            if (priority > bestPriority || distance > range || !MayAttack(unit, id)
                 || (priority == bestPriority && distance >= bestDistance) || !IsVisibleTo(unit.Side, id))
             {
                 return;
@@ -418,7 +435,7 @@ public sealed partial class Match
     }
 
     /// <summary>An Attack-move's priority for an enemy, lowest first: Units that pick targets, finished Turrets, other Units, other buildings.</summary>
-    private static int AttackMovePriorityOf(UnitState candidate) => candidate.PicksTargets ? 0 : 2;
+    private static int AttackMovePriorityOf(UnitState candidate) => candidate.DrawsFire ? 0 : 2;
 
     private static int AttackMovePriorityOf(BuildingState candidate) => candidate.Turret != null && !candidate.IsUnderConstruction ? 1 : 3;
 
@@ -469,9 +486,17 @@ public sealed partial class Match
 
         combat.ShotCooldown = combat.ShotInterval;
         NoteStrike(unit, target);
+        int damage = combat.DamagePerShot + TakeHitBonus(unit, target);
         if (!combat.IsRanged)
         {
-            DealDamage(target, combat.DamagePerShot, unit.Id);
+            bool landed = DealDamage(target, damage, unit.Id);
+            DrainMagazine(unit.Id, target);
+            if (landed)
+            {
+                GiveHitConditions(unit.Id, target);
+            }
+
+            DieByOwnStrike(unit);
             return;
         }
 
@@ -480,6 +505,16 @@ public sealed partial class Match
             combat.Ammo--;
         }
 
-        ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, combat.DamagePerShot);
+        ResolveShot(new Shot
+        {
+            Shooter = unit.Id,
+            Side = unit.Side,
+            From = unit.Position,
+            Muzzle = unit.Position + _unitMuzzle,
+            Target = target,
+            Aim = shape.Center + _unitAim,
+            Damage = damage,
+            Blast = Definitions.GetUnit(unit.Definition).Weapon?.Blast,
+        });
     }
 }

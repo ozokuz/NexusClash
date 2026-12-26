@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hex_hive.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/HexHive/hex_hive.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ArrivalPriceDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="honey_for_arrivals"]
+script = ExtResource("4")
+Good = "honey"
+Amount = 4
+TimeCut = 0.5
+LeastTimeLeft = 0.25
+
+[resource]
+script = ExtResource("1")
+Id = "hex_hive"
+DisplayName = "Hex Hive"
+Description = "Housing for {Housing}. A new Worker arrives every {ArrivalSeconds} s while there is room, sooner for Honey."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 25, "honey": 10})
+ConstructionSeconds = 9.0
+MaxHp = 160
+SightRange = 10.0
+FootprintCells = Vector2i(3, 3)
+Housing = 4
+ArrivingUnit = "bee_worker"
+ArrivalSeconds = 105.0
+ArrivalPrice = SubResource("honey_for_arrivals")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

@@ -15,14 +15,14 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Read-only queries the Bot's directors share.</summary>
 internal sealed partial class BotWorld
 {
-    /// <summary>Live Deposits of <paramref name="good"/> within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
+    /// <summary>Live Deposits a Station for <paramref name="good"/> gathers at within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
     public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
     {
         float rangeSqr = range * range;
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (!deposit.IsDepleted && deposit.Good == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (!deposit.IsDepleted && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
             {
                 count++;
             }
@@ -73,6 +73,10 @@ internal sealed partial class BotWorld
         return null;
     }
 
+    /// <summary>True when the Side has a finished building Workers bring <paramref name="good"/> to from Piles.</summary>
+    public bool CanDeliver(DefinitionId good) =>
+        _buildings.Exists(b => b.IsOperational && Match.Definitions.GetBuilding(b.Definition).DeliveryGood == good);
+
     /// <summary>
     /// The matching Deposit the Side's Workers reach soonest from its HQ, by the ground path they
     /// walk, not the straight line. Deposits no path reaches are skipped.
@@ -95,7 +99,7 @@ internal sealed partial class BotWorld
         Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.IsDepleted || d.Good != good)
+            if (d.IsDepleted || !Roster.GathersAt(good, d.Good))
             {
                 continue;
             }
@@ -217,17 +221,17 @@ internal sealed partial class BotWorld
         _units.Count(unit => unit.IsAlive && counts(JobOf(unit)))
         + Match.UnitsInside.Count(unit => unit.Side == Side && unit.IsAlive && counts(JobOf(unit)));
 
-    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Muster?.From ?? unit.Retraining?.To ?? unit.Definition);
+    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Muster?.From ?? unit.Retraining?.To ?? unit.HeroDefinition);
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
 
-    /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
-    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
+    /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon or none.</summary>
+    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true } unit && (unit.Weapon == null || unit.Weapon.IsMagazineFull);
 
     /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>
-        unit.Muster == null && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
+        unit is { Muster: null, Hero: null } && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
@@ -264,12 +268,12 @@ internal sealed partial class BotWorld
             bool anyKnown = false;
             foreach (BuildingState hq in enemyHqs)
             {
-                anyKnown |= IsKnownEnemyHq(hq);
+                anyKnown |= Match.KnowsHq(Side, hq);
             }
 
             foreach (BuildingState hq in enemyHqs)
             {
-                if (anyKnown && !IsKnownEnemyHq(hq))
+                if (anyKnown && !Match.KnowsHq(Side, hq))
                 {
                     continue;
                 }
@@ -303,9 +307,6 @@ internal sealed partial class BotWorld
         return hqs;
     }
 
-    private bool IsKnownEnemyHq(BuildingState hq) =>
-        hq.Id == Match.StartingHqOf(hq.Side) || Match.Fog.HasDiscovered(Side, hq.Id);
-
     public Vector3 GetHqRallyPoint(BuildingState ownHq)
     {
         Vector3 hqPos = ownHq.Position;
@@ -319,13 +320,13 @@ internal sealed partial class BotWorld
     /// <summary>Drops from <paramref name="list"/> the Units that died, went inside a building or took another job.</summary>
     public void KeepLiveFighters(List<EntityId> list) => list.RemoveAll(id => Unit(id) is not { IsAlive: true } unit || !IsFighter(unit));
 
-    /// <summary>The live enemy Units the Side sees now, in entity-id order.</summary>
+    /// <summary>The enemy Units the Side sees and could hit now, in entity-id order.</summary>
     public void GetVisibleEnemyUnits(List<UnitState> results)
     {
         results.Clear();
         foreach (UnitState unit in Match.Units)
         {
-            if (unit.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, unit.Side, Side) && IsVisible(unit.Id))
+            if (unit.CanBeHit && !MatchFormats.AreAllies(Match.Settings.Format, unit.Side, Side) && IsVisible(unit.Id))
             {
                 results.Add(unit);
             }

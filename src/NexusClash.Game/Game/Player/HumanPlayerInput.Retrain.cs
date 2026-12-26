@@ -70,7 +70,7 @@ public sealed partial class HumanPlayerInput
     {
         if (PickedRetrainJob is DefinitionId job
             && !(ActiveMatch is { LastView: MatchView view, Definitions: MatchDefinitions definitions }
-                && RetrainJobs.OfferedTo(SelectedViews(view), LocalSide, view, definitions).Exists(change => change.To == job)))
+                && RetrainJobs.OfferedTo(SelectedViews(view), LocalSide, view, definitions).Exists(offer => offer.Change.To == job)))
         {
             SetRetrainJob(null);
         }

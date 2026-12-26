@@ -1,89 +1,16 @@
 using System.Numerics;
-using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
-/// The Map generator rules the game ships: match_rules.tres's Map generator tuning, the HQ and
-/// Resource Station footprints from the building catalog, the Worker's interaction reach from the
-/// Unit catalog, and the Station reach from the match rules. The game's
-/// gdUnit4 suite links this file and checks that converting match_rules.tres gives exactly these
-/// rules, so a tuning change shows up there first.
+/// The Map generator rules the game ships (<see cref="ShippedData"/>): match_rules.tres's Map generator tuning with
+/// the footprints and reaches the catalogs and match rules add to it.
 /// </summary>
 internal static class TestMapRules
 {
     /// <summary>The shipped rules for a 1v1 match.</summary>
-    public static MapGenerationRules Shipped() => new()
-    {
-        RetryBudget = 16,
-        MinMapSide = 48,
-        MaxMapSide = 192,
-        HourglassWaistMin = 0.45,
-        HourglassWaistMax = 0.55,
-        IrregularHarmonics = 4,
-        IrregularWobbleMin = 0.03,
-        IrregularWobbleMax = 0.11,
-        IrregularMinRadius = 0.65,
-        HqEdgeInset = 10f,
-        MinHqGroundDistance = 40f,
-        HqNearlyFarthestShare = 0.92f,
-        ElevatedHqDetourCapPercent = 125,
-        RoomyHqSiteShare = 0.75f,
-        HqFlatClearance = 8f,
-        MinAllyHqGroundDistance = 34f,
-        MinFourSideMapSide = 96,
-        MinFourSideOutlinedMapSide = 104,
-        EnemyHqDistanceTolerance = 0.3f,
-        StarterClusterMinDistance = 10f,
-        StarterClusterMaxDistance = 24f,
-        ClusterSpacing = 11f,
-        ClusterHqClearance = 10f,
-        ClusterEdgeInset = 4f,
-        RawResources =
-        [
-            new RawResourceRules { Good = new DefinitionId("wood"), Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true },
-            new RawResourceRules { Good = new DefinitionId("ore"), Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true },
-            new RawResourceRules { Good = new DefinitionId("crystal"), Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true },
-        ],
-        DepositSpacingInCluster = 3f,
-        DepositFootprint = new Vector2(2f, 2f),
-        DepositStepMin = 3f,
-        DepositStepMax = 3.8f,
-        DepositSpacingBetweenClusters = 4.6f,
-        DepositHqClearance = 7.5f,
-        DepositCliffClearance = 1.5f,
-        ClusterPairTolerance = 3f,
-        ClusterSpreadMinTarget = 0.22,
-        ClusterSpreadBandWidth = 0.14,
-        NearestGoodTolerance = 6f,
-        BuildableAreaRadius = 16f,
-        BuildableAreaTolerance = 0.15f,
-        BuildableEdgeClearance = 1f,
-        BuildableDepositClearance = 2f,
-        MaxElevationCoverage = 60,
-        ElevationFeatureSize = 30f,
-        UpperLevelShare = 0.45,
-        PlateauOpeningCells = 2,
-        MinPlateauArea = 90,
-        TerraceWidth = 2f,
-        RampLength = 4,
-        RampWidth = 5,
-        RampLandingCells = 2,
-        RampSpacing = 4f,
-        CliffEdgePerRamp = 30f,
-        RampMinGap = 15f,
-        RampBuildClearance = 1f,
-        ObstacleCellsPerShape = 480,
-        ObstacleClearanceCells = 3,
-        ObstacleShapes = [new Vector3(3f, 2f, 3f), new Vector3(3f, 3f, 7f), new Vector3(7f, 3f, 3f)],
-        ObstacleMiddleBandSharpness = 16.0,
-        Format = MatchFormat.OneVsOne,
-        HqFootprint = new Vector2(4f, 4f),
-        InteractionReach = 1.25f,
-        StationFootprint = new Vector2(3f, 3f),
-        StationReach = 12f
-    };
+    public static MapGenerationRules Shipped() => ShippedData.Rules.MapRules;
 
     /// <summary>Rules with every value zero or empty: what a caller without the authored tuning would have.</summary>
     public static MapGenerationRules Blank() => new()

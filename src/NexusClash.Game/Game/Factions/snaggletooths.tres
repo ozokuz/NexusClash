@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Factions/WreckageDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/snaggletooths.png" id="guide_picture"]
+
+[sub_resource type="Resource" id="more_scrap"]
+script = ExtResource("3")
+Building = "scrap_workshop"
+MaxCount = 2
+MinStockpile = Dictionary[String, int]({"wood": 50, "ore": 40})
+
+[sub_resource type="Resource" id="spare_goods_to_scrap"]
+script = ExtResource("3")
+Building = "scrap_workshop"
+MaxCount = 3
+MinStockpile = Dictionary[String, int]({"wood": 600, "ore": 500})
+
+[sub_resource type="Resource" id="spare_wood_to_hovels"]
+script = ExtResource("3")
+Building = "hovel"
+MaxCount = 6
+MinStockpile = Dictionary[String, int]({"wood": 300})
+
+[sub_resource type="Resource" id="scarce_wood"]
+script = ExtResource("4")
+Good = "wood"
+Below = 31
+ComparedTo = "ore"
+DonorPenalty = 80.0
+
+[sub_resource type="Resource" id="scarce_crystal"]
+script = ExtResource("4")
+Good = "crystal"
+Below = 12
+DonorPenalty = 60.0
+
+[sub_resource type="Resource" id="bot_plan"]
+script = ExtResource("2")
+Opening = PackedStringArray("goblin_wood_station", "goblin_ore_station", "fight_pit", "scrap_workshop", "goblin_crystal_station")
+Expansions = Array[Resource]([SubResource("more_scrap"), SubResource("spare_goods_to_scrap"), SubResource("spare_wood_to_hovels")])
+StockedFighterCosts = 4
+CrewReleaseStock = 4
+SpareHousing = 7
+AllInAfterSeconds = 900.0
+StaffFirst = PackedStringArray("crystal")
+ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
+UnderstaffedDonorPenalty = 200.0
+CargoDonorPenalty = 50.0
+
+[sub_resource type="Resource" id="opening_workers"]
+script = ExtResource("5")
+Unit = "goblin_worker"
+Count = 4
+
+[sub_resource type="Resource" id="wreckage"]
+script = ExtResource("6")
+Good = "scrap"
+Range = 10.0
+BuildingShare = 0.25
+UnitShare = 0.5
+UnitMinimum = 2
+Seconds = 120.0
+
+[sub_resource type="Resource" id="guide_page"]
+script = ExtResource("guide")
+Title = "The Snaggletooths: Scrap"
+Body = "Whatever is destroyed near a goblin leaves Scrap, whoever owned it: right-click a Pile with Workers to carry it off. A crewed Scrap Workshop makes some more. Goblins build with Scrap, and Boomers and Rocket Posts fire it.
+
+Workers arrive while there is room; Hovels add some. In the Fight Pit they Retrain into quick Stabbers, two to a place, or Boomers, whose rockets burst.
+
+A Cranked building works twice as fast, but wears down until it explodes. Stop it in time.
+
+Boss Grizzik bolts Scrap onto his walker, and gets a lost one back in the Walker Shed for the Scrap it still needs. Auntie Fizz throws bombs and rolls barrels.
+
+Weakness: without wrecks Scrap runs short, and one blast hurts a whole crowd of Stabbers."
+Picture = ExtResource("guide_picture")
+
+[resource]
+script = ExtResource("1")
+Id = "snaggletooths"
+DisplayName = "Snaggletooths"
+People = "Goblins"
+Rule = "Whatever is destroyed near them leaves Scrap to build and fight with, and they can Crank a building to work faster until it explodes."
+GuidePage = SubResource("guide_page")
+Hq = "goblin_hq"
+Buildings = PackedStringArray("goblin_wood_station", "goblin_ore_station", "goblin_crystal_station", "hovel", "fight_pit", "scrap_workshop", "rocket_post", "walker_shed", "bang_hut", "goblin_hq")
+Heroes = PackedStringArray("Boss Grizzik", "Auntie Fizz")
+OpeningUnits = Array[Resource]([SubResource("opening_workers")])
+OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "scrap": 28})
+UnitCap = 32
+Wreckage = SubResource("wreckage")
+BotPlan = SubResource("bot_plan")

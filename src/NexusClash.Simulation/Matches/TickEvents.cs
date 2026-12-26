@@ -12,8 +12,9 @@ public abstract record TickEvent(long Tick, SideId Side, Vector3 Position);
 /// <paramref name="Shooter"/> (a Combat unit or Turret of <paramref name="Side"/>) fired from its
 /// muzzle at <paramref name="Position"/> at <paramref name="Target"/>, aiming at
 /// <paramref name="TargetPoint"/>; <paramref name="Result"/> tells a hit from an uphill miss or a shield's block.
+/// One that bursts there has the <paramref name="BlastRadius"/> it hurt in, 0 for any other.
 /// </summary>
-public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, ShotResult Result)
+public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, ShotResult Result, float BlastRadius = 0f)
     : TickEvent(Tick, Side, Position)
 {
     public bool Hit => Result == ShotResult.Hit;
@@ -22,10 +23,10 @@ public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityI
 /// <summary>
 /// A shot from a shooter the viewer did not see came in at <paramref name="Target"/> of
 /// <paramref name="Side"/> (the target's Side), aimed at <paramref name="Position"/>;
-/// <paramref name="Result"/> tells what became of it. The fog filter turns such a <see cref="ShotFired"/>
+/// <paramref name="Result"/> tells what became of it and <paramref name="BlastRadius"/> how wide it burst. The fog filter turns such a <see cref="ShotFired"/>
 /// into this, so nothing of the shooter (who it is, where it stands, whose it is) reaches the viewer.
 /// </summary>
-public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, ShotResult Result)
+public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, ShotResult Result, float BlastRadius = 0f)
     : TickEvent(Tick, Side, Position)
 {
     public bool Hit => Result == ShotResult.Hit;
@@ -57,6 +58,20 @@ public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int 
 public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchOutcome Outcome)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile at its building <paramref name="From"/>, or with a hit on its Unit or building <paramref name="From"/>.
+/// It is the victim's notice, so it says nothing of who did it: the victim sees the thief when it has it in sight.
+/// </summary>
+public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId From, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// The batch of <paramref name="Amount"/> <paramref name="Good"/> that <paramref name="Side"/>'s <paramref name="Building"/> just finished was worth nothing: an enemy had
+/// spoiled it. It is the victim's notice, and the first it hears of it.
+/// </summary>
+public sealed record BatchSpoiled(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
@@ -72,9 +87,22 @@ public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityI
 /// Hero <paramref name="Caster"/> of <paramref name="Side"/>, standing at <paramref name="Position"/>, used
 /// <paramref name="Ability"/>. <paramref name="Point"/> is where its line ends, building <paramref name="Target"/>, or where the Hero stands.
 /// </summary>
-public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, EntityId Caster, DefinitionId Ability, Vector3 Point, EntityId Target)
+/// <param name="IsSecret">Only its Team learns of it, even if others see the Hero: it laid a trap, or spoiled what a building makes.</param>
+public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, EntityId Caster, DefinitionId Ability, Vector3 Point, EntityId Target, bool IsSecret = false)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// Something an ability of <paramref name="Side"/>'s Hero <paramref name="Caster"/> threw or left blew up at <paramref name="Position"/> and hurt enemies within
+/// <paramref name="Radius"/>; each it hit has an <see cref="EntityDamaged"/> event of its own. <paramref name="From"/> is where it came flying from, the same place when it didn't.
+/// Everyone who sees the place sees the blast, and with <paramref name="IsKnownToTeam"/> the Hero's Team wherever it is; the Hero and where it stood only show to those who see it too.
+/// </summary>
+public sealed record AbilityBlast(long Tick, SideId Side, Vector3 Position, EntityId Caster, Vector3 From, float Radius, bool IsKnownToTeam = true)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Unit"/> of <paramref name="Side"/> joined the match and stands beside <paramref name="Factory"/>: the Production building that finished it, or the building it arrived at.</summary>
 public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Unit)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s Cranked <paramref name="Building"/> reached 0 HP and exploded at <paramref name="Position"/>; what the blast hit has <see cref="EntityDamaged"/> events of its own.</summary>
+public sealed record BuildingExploded(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);

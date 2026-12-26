@@ -117,8 +117,10 @@ public sealed partial class Match
         return order.Kind switch
         {
             MatchOrderKind.Move or MatchOrderKind.AttackMove => SubmitGroupMove(issuer, order, tag),
-            MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build => SubmitWorkerOrder(issuer, order, tag),
+            MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build
+                or MatchOrderKind.GatherPile => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
+            MatchOrderKind.Steal => SubmitSteal(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),
@@ -131,6 +133,9 @@ public sealed partial class Match
                 or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
+            MatchOrderKind.SetCranked => SubmitBuildingSwitch(issuer, order, tag, SetCranked),
+            MatchOrderKind.SetPaidArrivals => SubmitBuildingSwitch(issuer, order, tag, SetPaidArrivals),
+            MatchOrderKind.Choose => SubmitChoose(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

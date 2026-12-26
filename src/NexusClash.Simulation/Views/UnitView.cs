@@ -7,7 +7,10 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>A live Unit the viewer sees now. <see cref="Detail"/> is null for another Team's Unit.</summary>
+/// <summary>
+/// A live Unit the viewer sees now. <see cref="Detail"/> is null for another Team's Unit. <see cref="Armour"/> is the
+/// damage it takes before its HP; everyone sees it, like its HP. <see cref="SightLimit"/> is how far it sees at most, null when nothing limits that.
+/// </summary>
 public sealed record UnitView(
     EntityId Id,
     SideId Side,
@@ -18,15 +21,18 @@ public sealed record UnitView(
     int MaxHp,
     bool IsMoving,
     UnitDetail? Detail,
-    UnitConditionFlags Conditions = UnitConditionFlags.None);
+    UnitConditionFlags Conditions = UnitConditionFlags.None,
+    int Armour = 0,
+    float? SightLimit = null);
 
 /// <summary>
 /// What only the Unit's Team (or a spectator) knows: its Order state, cargo, Magazine and, for the
 /// viewer's own Side, where its Orders lead.
 /// </summary>
 /// <param name="Gathering">Where it is in its gathering Order; null when it can't gather.</param>
-/// <param name="Cargo">The Raw resource it carries, or carried last; null before its first cargo.</param>
+/// <param name="Cargo">The Good it carries, stolen or gathered, or the Raw resource it carried last; null before its first cargo.</param>
 /// <param name="CargoAmount">How much it carries.</param>
+/// <param name="CargoCapacity">How much it brings back at a time: less than its own most when the Station it works for, or the one that takes its cargo, limits a load. 0 when it carries nothing ever.</param>
 /// <param name="Building">Where it is in its Build Order; null when it can't build.</param>
 /// <param name="CombatOrder">Its weapon's Order; null when it can't attack.</param>
 /// <param name="Stop">Why its weapon last stopped.</param>
@@ -47,6 +53,7 @@ public sealed record UnitDetail(
     GatheringPhase? Gathering,
     DefinitionId? Cargo,
     int CargoAmount,
+    int CargoCapacity,
     BuilderPhase? Building,
     CombatOrder? CombatOrder,
     CombatStop Stop,
@@ -109,12 +116,30 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a damaged building, or at it, to repair it.</summary>
     Repairing = 16,
+
+    /// <summary>On its way to a Pile to carry it off.</summary>
+    MovingToPile = 17,
+
+    /// <summary>A Hero taking an enemy Construction site apart.</summary>
+    Stripping = 18,
+
+    /// <summary>On its way to an enemy building to steal from it.</summary>
+    MovingToSteal = 19,
+
+    /// <summary>Beside the building, until it can take something.</summary>
+    Stealing = 20,
+
+    /// <summary>Beside the building, until fewer Units rob it.</summary>
+    WaitingToSteal = 21,
+
+    /// <summary>On its way home with what it stole.</summary>
+    CarryingStolenGoods = 22,
 }
 
 /// <summary>
 /// A Unit's activity with what it works on: <see cref="Subject"/> is the Definition of the building
 /// or Unit it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
-/// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers;
+/// <see cref="Good"/> the Good of the Deposit or Pile it gathers from or the cargo it delivers;
 /// <see cref="Job"/> the Unit it Retrains into.
 /// </summary>
 public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null, DefinitionId? Job = null);

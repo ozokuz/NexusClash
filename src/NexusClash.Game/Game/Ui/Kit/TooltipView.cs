@@ -17,11 +17,13 @@ public sealed partial class TooltipView : CanvasLayer
     [Export] private UiHotkeyBadge _badge = null!;
     [Export] private Label _body = null!;
     [Export] private UiCostRow _cost = null!;
+    [Export] private Label _costEffect = null!;
     [Export] private Label _warning = null!;
 
     public UiPanel Panel => _panel;
     public Label Title => _title;
     public Label Body => _body;
+    public Label CostEffect => _costEffect;
     public Label Warning => _warning;
 
     /// <summary>Fills the parts of <paramref name="content"/> that are set and hides the rest.</summary>
@@ -47,6 +49,9 @@ public sealed partial class TooltipView : CanvasLayer
         {
             _cost.SetCost(content.Cost!.Value, content.Available, content.Goods);
         }
+
+        UiKit.SetText(_costEffect, content.CostEffect);
+        UiKit.SetActive(_costEffect, hasCost && !string.IsNullOrEmpty(content.CostEffect));
 
         UiKit.SetText(_warning, content.Warning);
         UiKit.SetActive(_warning, !string.IsNullOrEmpty(content.Warning));

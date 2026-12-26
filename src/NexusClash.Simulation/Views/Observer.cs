@@ -60,10 +60,14 @@ public static partial class Observer
                 each, MatchFormats.TeamOf(format, each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
-                mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                mine || match.KnowsStockpileOf(side!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
-                mine ? HeroOf(match, each) : null));
+                mine ? HeroOf(match, each) : null,
+                mine ? match.HalfPlacesUsedBy(each) : null)
+            {
+                RuleStates = RuleStatesOf(match, each, side, mine),
+            });
         }
 
         List<UnitView> units = new();
@@ -88,9 +92,11 @@ public static partial class Observer
                 unit.Yaw,
                 unit.Hp,
                 unit.MaxHp,
-                unit.Mover.IsMoving,
+                unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
-                ConditionsOf(unit)));
+                ConditionsOf(match, unit, team),
+                unit.Conditions.Armour,
+                unit.Conditions.SightLimit));
         }
 
         List<BuildingView> buildings = new();
@@ -120,7 +126,7 @@ public static partial class Observer
                     building.IsDeconstructing,
                     building.DeconstructProgress,
                     team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null,
-                    ConditionsOf(building)));
+                    ConditionsOf(match, building, side)));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -180,6 +186,7 @@ public static partial class Observer
             match.Outcome)
         {
             Areas = AreasFor(match, fog, side),
+            Piles = PilesFor(match, side),
         };
     }
 
@@ -190,7 +197,8 @@ public static partial class Observer
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
     /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
-    /// for the owner's Team; a finished building also for whoever sees it.
+    /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
+    /// so an ability's blast shows only to its own Team here.
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
     {
@@ -203,6 +211,7 @@ public static partial class Observer
             before,
             after.Epoch,
             after.Sees,
+            _ => after.Fog == null,
             owner => after.SideOf(owner)?.Team == team,
             id => SideIn(after, id) ?? (before != null && before.Epoch == after.Epoch ? SideIn(before, id) : null));
     }
@@ -219,7 +228,7 @@ public static partial class Observer
         MatchFormat format = match.Settings.Format;
         if (viewer.Side is not SideId side)
         {
-            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true, static _ => null);
+            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
         }
 
         return Filter(
@@ -228,6 +237,7 @@ public static partial class Observer
             before,
             match.ViewEpoch,
             id => match.Fog.IsVisibleTo(side, id),
+            at => match.Fog.IsVisible(side, at),
             owner => MatchFormats.AreAllies(format, owner, side),
             id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
     }
@@ -258,6 +268,7 @@ public static partial class Observer
         MatchView? before,
         int epoch,
         System.Func<EntityId, bool> seesNow,
+        System.Func<Vector3, bool> seesPlace,
         System.Func<SideId, bool> isTeam,
         System.Func<EntityId, SideId?> sideOf)
     {
@@ -281,7 +292,7 @@ public static partial class Observer
                     }
                     else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
                     {
-                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result));
+                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result, shot.BlastRadius));
                     }
 
                     break;
@@ -307,6 +318,28 @@ public static partial class Observer
                     }
 
                     break;
+                case GoodsStolen or BatchSpoiled:
+                    // A Stockpile is private, so not even an ally hears of it.
+                    if (tickEvent.Side == viewer.Side)
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case BuildingExploded exploded:
+                    if (isTeam(exploded.Side) || Saw(exploded.Building))
+                    {
+                        visible.Add(exploded);
+                    }
+
+                    break;
+                case AbilityBlast blast:
+                    if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
+                    {
+                        visible.Add(isTeam(blast.Side) || Saw(blast.Caster) ? blast : blast with { Caster = EntityId.None, From = blast.Position });
+                    }
+
+                    break;
                 case ConstructionFinished finished:
                     if (isTeam(finished.Side) || Saw(finished.Building))
                     {
@@ -315,7 +348,7 @@ public static partial class Observer
 
                     break;
                 case AbilityCast cast:
-                    if (isTeam(cast.Side) || Saw(cast.Caster))
+                    if (isTeam(cast.Side) || (!cast.IsSecret && Saw(cast.Caster)))
                     {
                         // Where it was cast shows only with what it was cast on.
                         visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)
@@ -343,7 +376,7 @@ public static partial class Observer
         Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
         float length = SimMath.Length(flat);
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit };
+        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
@@ -359,8 +392,9 @@ public static partial class Observer
         WeaponState? combat = unit.Weapon;
         return new UnitDetail(
             gathering?.Phase,
-            gathering?.CargoType ?? unit.Hero?.CargoType,
-            gathering?.CargoAmount ?? unit.Hero?.CargoAmount ?? 0,
+            gathering?.CargoType ?? unit.Stolen?.Good ?? unit.Hero?.CargoType,
+            gathering?.CargoAmount ?? unit.Stolen?.Amount ?? unit.Hero?.CargoAmount ?? 0,
+            match.CargoCapacityOf(unit),
             builder?.Phase,
             combat?.Order,
             combat?.Stop ?? CombatStop.None,
@@ -376,7 +410,7 @@ public static partial class Observer
             gathering?.IsOneTimeDelivery ?? false,
             builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
             match.JobAfterOrdersOf(unit),
-            HeroPartOf(unit));
+            HeroPartOf(match, unit, isOwn: withRoute));
     }
 
     /// <summary>What <paramref name="unit"/>'s Order works on, naming only what the viewer may know.</summary>
@@ -411,11 +445,14 @@ public static partial class Observer
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
+            DefinitionId? pileGood = match.TryGetPile(gathering.Pile, out GroundPile? pile) ? pile.Good : null;
             DefinitionId? depositGood = match.TryGetDeposit(gathering.Deposit, out DepositState deposit) ? deposit.Good : null;
             return gathering.Phase switch
             {
+                GatheringPhase.MovingToDeposit when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.MovingToPile, null, pileGood),
+                GatheringPhase.Gathering when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.Gathering, null, pileGood),
                 GatheringPhase.MovingToDeposit => new UnitActivity(UnitActivityKind.MovingToDeposit, null, depositGood),
-                GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood),
+                GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood == null ? null : match.GoodGatheredAt(gathering.Station, deposit)),
                 GatheringPhase.Unloading => new UnitActivity(UnitActivityKind.Unloading, Subject(gathering.Station)),
                 _ => gathering.IsOneTimeDelivery
                     ? new UnitActivity(UnitActivityKind.DeliveringCargo, Subject(gathering.Station), gathering.CargoType)
@@ -431,6 +468,11 @@ public static partial class Observer
                 Subject(builder.ConstructionSite));
         }
 
+        if (StealingActivityOf(match, unit, viewer) is UnitActivity stealing)
+        {
+            return stealing;
+        }
+
         if (unit.Retraining is RetrainState retraining)
         {
             return new UnitActivity(
@@ -442,6 +484,11 @@ public static partial class Observer
         if (!unit.Crewing.IsNone)
         {
             return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
+        if (unit.Hero is { IsStripping: true } hero)
+        {
+            return new UnitActivity(UnitActivityKind.Stripping, Subject(hero.StrippedSite));
         }
 
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
@@ -459,6 +506,11 @@ public static partial class Observer
             };
         }
 
+        if (unit.Escort is { IsUnderWay: true })
+        {
+            return new UnitActivity(UnitActivityKind.AttackMoving);
+        }
+
         return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : UnitActivityKind.Idle);
     }
 
@@ -470,98 +522,5 @@ public static partial class Observer
         }
 
         return match.TryGetBuilding(id, out BuildingState building) ? building.Definition : null;
-    }
-
-    private static RouteView RouteOf(Match match, UnitState unit, SideId? viewer)
-    {
-        Vector3? destination = unit.Mover.IsMoving ? unit.Mover.Destination : null;
-        List<RoutePoint> queued = new(unit.Queue.Count);
-        foreach (QueuedOrder order in unit.Queue.Entries)
-        {
-            Vector3 point = TryLocate(match, order.Target, viewer, out Vector3 at) ? at : order.Point;
-            queued.Add(new RoutePoint((MatchOrderKind)order.Kind, point));
-        }
-
-        return new RouteView(CurrentOf(match, unit, destination, viewer), destination, [.. unit.Mover.RemainingPath], [.. queued]);
-    }
-
-    /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
-    private static RoutePoint? CurrentOf(Match match, UnitState unit, Vector3? destination, SideId? viewer)
-    {
-        EntityId target = EntityId.None;
-        MatchOrderKind kind = MatchOrderKind.Move;
-        if (unit.Weapon is WeaponState combat)
-        {
-            switch (combat.Order)
-            {
-                case CombatOrder.AttackMoving:
-                    return new RoutePoint(MatchOrderKind.AttackMove, combat.AttackMovePoint);
-                case CombatOrder.Attacking:
-                    target = combat.Target.IsLive ? combat.Target.Id : EntityId.None;
-                    kind = MatchOrderKind.Attack;
-                    break;
-                case CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge:
-                    target = charge.Target;
-                    kind = MatchOrderKind.Attack;
-                    break;
-                case CombatOrder.Rearming:
-                case CombatOrder.WaitingForAmmo:
-                    target = combat.RearmStation;
-                    kind = MatchOrderKind.Rearm;
-                    break;
-            }
-        }
-
-        if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
-        {
-            target = gathering.Station;
-            kind = MatchOrderKind.AssignWorker;
-        }
-        else if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
-        {
-            target = builder.ConstructionSite;
-            kind = MatchOrderKind.Build;
-        }
-        else if (unit.Retraining is RetrainState retraining)
-        {
-            target = retraining.Building;
-            kind = MatchOrderKind.Retrain;
-        }
-        else if (!unit.Crewing.IsNone)
-        {
-            target = unit.Crewing;
-            kind = MatchOrderKind.Crew;
-        }
-
-        if (TryLocate(match, target, viewer, out Vector3 point))
-        {
-            return new RoutePoint(kind, point);
-        }
-
-        return destination is Vector3 walking ? new RoutePoint(kind, walking) : null;
-    }
-
-    /// <summary>Where live Unit or building <paramref name="id"/> stands, when the viewer may know it.</summary>
-    private static bool TryLocate(Match match, EntityId id, SideId? viewer, out Vector3 position)
-    {
-        position = default;
-        if (id.IsNone)
-        {
-            return false;
-        }
-
-        if (match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)
-        {
-            position = unit.Position;
-            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
-        }
-
-        if (match.TryGetBuilding(id, out BuildingState building) && building.IsAlive)
-        {
-            position = building.Position;
-            return viewer == null || match.Fog.HasDiscovered(viewer.Value, id);
-        }
-
-        return false;
     }
 }

@@ -116,12 +116,13 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>Puts the cargo <paramref name="unit"/> carries into its Side's Goods.</summary>
+    /// <summary>Puts the cargo <paramref name="unit"/> carries, or what it stole, into its Side's Goods.</summary>
     private void HandInCargo(UnitState unit, GoodsContext at)
     {
+        HandInStolen(unit, at);
         if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } job)
         {
-            Goods.Deposit(unit.Side, at, cargo, job.CargoAmount);
+            Deliver(unit.Side, at, cargo, job.CargoAmount);
             job.CargoAmount = 0;
             job.CargoType = null;
         }
@@ -130,6 +131,7 @@ public sealed partial class Match
     private void EnterBuilding(UnitState unit, BuildingState building)
     {
         unit.Mover.Stop(this);
+        SilenceDrum(unit);
         unit.Inside = building.Id;
         unit.Position = building.Position;
         _units.Remove(unit);
@@ -184,11 +186,13 @@ public sealed partial class Match
     private static bool IsUnderHpShare(BuildingState building, float share) => building.Hp <= share * (double)building.MaxHp;
 
     /// <summary>The hit that destroyed <paramref name="building"/> kills everyone inside; they leave the match at the tick's removal point.</summary>
-    private void KillUnitsInside(BuildingState building)
+    private void KillUnitsInside(BuildingState building, SideId? by, EntityId source)
     {
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
             unit.TakeDamage(unit.Hp);
+            NoteDefeated(by, unit);
+            RewardDefeat(source, unit);
         }
     }
 
@@ -205,7 +209,10 @@ public sealed partial class Match
             }
 
             _unitsInside.RemoveAt(i);
+            ReturnStolen(unit);
             NoteHeroLost(unit);
+            NoteLost(unit.Side);
+            LeaveWreckOf(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
     }

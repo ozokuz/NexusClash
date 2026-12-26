@@ -14,6 +14,13 @@ namespace NexusClash.Match;
 public sealed partial class MatchConfig
 {
     /// <summary>
+    /// The definitions this match plays with: of <see cref="BuildDefinitions"/>, only what the Factions its Sides
+    /// play can reach, and the Raw resources of the Map. A LAN Guest gets the same ones as its Host.
+    /// </summary>
+    public MatchDefinitions BuildMatchDefinitions() =>
+        BuildDefinitions().ReachableBy(SideFactions, MapGeneration.RawResources.Select(resource => resource.Good));
+
+    /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
     /// the match rules, the Bot tuning, the factory recipes, and every Good, Unit and building
     /// definition this config resolves, and its <see cref="Factions"/>. Other field overrides made on this

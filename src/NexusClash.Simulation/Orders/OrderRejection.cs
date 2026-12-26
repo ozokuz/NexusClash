@@ -148,4 +148,54 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero has all its HP, so it has nothing to go into its Hero building for.</summary>
     HeroUnhurt = 147,
+
+    /// <summary>The Hero is stunned: it can't cast until that ends.</summary>
+    Stunned = 148,
+
+    /// <summary>The Hero is silenced: it can't cast until that ends.</summary>
+    Silenced = 149,
+
+    /// <summary>The ability is for ordinary Units, and its target is a Hero.</summary>
+    HeroNotAllowed = 150,
+
+    /// <summary>The cast names no choice where the ability needs one, or one it doesn't offer.</summary>
+    InvalidChoice = 151,
+
+    /// <summary>The building has no Crank to turn on or off.</summary>
+    CannotCrank = 152,
+
+    /// <summary>The Side isn't offered that choice now.</summary>
+    NotOffered = 153,
+
+    /// <summary>The Side has no finished building to make that choice at.</summary>
+    NeedsRuleBuilding = 154,
+
+    /// <summary>The Side has sworn no Oath that could be changed.</summary>
+    NoOathToChange = 155,
+
+    /// <summary>The Side's Oath was changed before, and that goes only once.</summary>
+    OathAlreadyChanged = 156,
+
+    /// <summary>A challenge lets the Unit attack nobody but its opponent.</summary>
+    Challenged = 157,
+
+    /// <summary>The Hero drums: it can't attack until it stops.</summary>
+    Drumming = 158,
+
+    // Stealing.
+
+    /// <summary>The Unit has no way to steal.</summary>
+    CannotSteal = 159,
+
+    /// <summary>The target is no Resource Station, factory that makes a Good, or HQ.</summary>
+    NothingToSteal = 160,
+
+    /// <summary>The building takes nothing to bring its Units sooner.</summary>
+    NoPaidArrivals = 161,
+
+    /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
+    NothingToSwingTo = 162,
+
+    /// <summary>The enemy flies where nothing can hit it.</summary>
+    TargetInFlight = 163,
 }

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>
 /// A Team's fog worked out from nothing but the <see cref="MatchView"/>s its viewer receives: what
 /// a LAN Guest, which runs no simulation, draws. Each <see cref="Update"/> leaves the cells it saw
-/// Explored, then stamps the sight of the Team's Units and buildings in the view with the same
+/// Explored, then stamps the sight of the Team's Units, buildings and sent storms in the view with the same
 /// sight function as the match's <see cref="FogOfWar"/>, and takes the found Deposits (with the
 /// Yield last seen) and enemy buildings from the view. It knows no timed reveals: the view already
 /// shows what they reveal.
@@ -86,7 +86,16 @@ public sealed class ViewFog
         {
             if (IsOnTeam(unit.Side))
             {
-                Stamp(cells, unit.Position, _definitions.GetUnit(unit.Definition).SightRange);
+                float range = _definitions.GetUnit(unit.Definition).SightRange;
+                Stamp(cells, unit.Position, unit.SightLimit is float limit ? SimMath.Min(range, limit) : range);
+            }
+        }
+
+        foreach (AbilityAreaView area in view.Areas)
+        {
+            if (IsOnTeam(area.Side) && _definitions.GetAbility(area.Ability).Effect is DamageStorm { SightRange: > 0f } storm)
+            {
+                Stamp(cells, area.Position, storm.SightRange);
             }
         }
 

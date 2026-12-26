@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/hoard_1.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/hoard_2.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/hoard_3.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/hoard_4.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/hoard_5.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/KoboldHq/hoard_6.glb" id="6"]
+
+[node name="Hoard" type="Node3D"]
+
+[node name="Level1" parent="." instance=ExtResource("1")]
+visible = false
+
+[node name="Level2" parent="." instance=ExtResource("2")]
+visible = false
+
+[node name="Level3" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="Level4" parent="." instance=ExtResource("4")]
+visible = false
+
+[node name="Level5" parent="." instance=ExtResource("5")]
+visible = false
+
+[node name="Level6" parent="." instance=ExtResource("6")]
+visible = false

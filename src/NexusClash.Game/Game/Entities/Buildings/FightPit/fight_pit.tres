@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/fight_pit.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FightPit/fight_pit.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrankDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="crank"]
+script = ExtResource("4")
+WorkFactor = 2.0
+HpShareLostPerSecond = 0.03
+BlastDamage = 40
+BlastRadius = 3.0
+
+[sub_resource type="Resource" id="to_stabber"]
+script = ExtResource("5")
+From = "goblin_worker"
+To = "stabber"
+Cost = Dictionary[String, int]({"scrap": 4})
+Seconds = 8.0
+
+[sub_resource type="Resource" id="to_boomer"]
+script = ExtResource("5")
+From = "goblin_worker"
+To = "boomer"
+Cost = Dictionary[String, int]({"scrap": 6, "crystal": 4})
+Seconds = 18.0
+
+[sub_resource type="Resource" id="stabber_to_worker"]
+script = ExtResource("5")
+From = "stabber"
+To = "goblin_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="boomer_to_worker"]
+script = ExtResource("5")
+From = "boomer"
+To = "goblin_worker"
+Seconds = 6.0
+
+[resource]
+script = ExtResource("1")
+Id = "fight_pit"
+DisplayName = "Fight Pit"
+Description = "Retrains Workers into Stabbers and Boomers, and back. Holds {Places} at once."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 30, "scrap": 20})
+ConstructionSeconds = 12.0
+MaxHp = 220
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+Places = 4
+Retrains = Array[Resource]([SubResource("to_stabber"), SubResource("to_boomer"), SubResource("stabber_to_worker"), SubResource("boomer_to_worker")])
+Crank = SubResource("crank")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

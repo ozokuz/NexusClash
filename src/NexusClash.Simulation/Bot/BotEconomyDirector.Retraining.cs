@@ -51,7 +51,7 @@ internal sealed partial class BotEconomyDirector
         !unit.Crewing.IsNone || (unit.Retraining is RetrainState order && w.Building(order.Building) is { IsClosedToUnits: false });
 
     /// <summary>
-    /// Sends the nearest fighter to become a Worker that <paramref name="fits"/> when the Side has none,
+    /// Sends the nearest fighter or thief to become a Worker that <paramref name="fits"/> when the Side has none,
     /// nor one on the way, and nothing else can bring it one. True when a fighter goes.
     /// </summary>
     private static bool TryRetrainFighterBack(BotWorld w, Func<UnitRecord, bool> fits)
@@ -76,14 +76,14 @@ internal sealed partial class BotEconomyDirector
             foreach (UnitState unit in w.Units)
             {
                 float sqr = BotWorld.HorizontalSqrDistance(unit.Position, building.Position);
-                if (!unit.IsAlive || !w.IsFighter(unit) || sqr >= nearest)
+                if (!unit.IsAlive || (!w.IsFighter(unit) && (unit.Stealing == null || IsGoingInside(w, unit))) || sqr >= nearest)
                 {
                     continue;
                 }
 
                 foreach (RetrainRecord change in changes)
                 {
-                    if (change.From == unit.Definition && fits(w.Match.Definitions.GetUnit(change.To)) && CanPayAfterPending(w, change.Cost))
+                    if (change.From == unit.Definition && fits(w.Match.Definitions.GetUnit(change.To)) && CanPayAfterPending(w, w.Match.RetrainCostAt(building, change)))
                     {
                         (fighter, at, job, nearest) = (unit, building, change.To, sqr);
                         break;
@@ -98,7 +98,7 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True when the Side has room for one more Unit and a finished building that brings one that <paramref name="fits"/>, or makes one it can pay for.</summary>
     private static bool CanGetOtherwise(BotWorld w, Func<UnitRecord, bool> fits)
     {
-        if (w.Match.UnitCountOf(w.Side) >= w.Match.UnitCapOf(w.Side))
+        if (!w.Match.HasRoomFor(w.Side, halfPlaces: 1))
         {
             return false;
         }
@@ -135,8 +135,8 @@ internal sealed partial class BotEconomyDirector
         int fewest = int.MaxValue;
         foreach (RetrainRecord change in changes)
         {
-            if (!IsWorker(w.Match.Definitions.GetUnit(change.From)) || !BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To))
-                || !CanPayAfterPending(w, change.Cost))
+            if (!IsWorker(w.Match.Definitions.GetUnit(change.From)) || !(BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) || BotRoster.IsThief(w.Match.Definitions.GetUnit(change.To)))
+                || !CanPayAfterPending(w, w.Match.RetrainCostAt(building, change)) || !IsWanted(w, change.To))
             {
                 continue;
             }
@@ -191,19 +191,27 @@ internal sealed partial class BotEconomyDirector
         return best;
     }
 
-    /// <summary>True when the Stockpile covers <paramref name="cost"/> on top of the training its Units have still to pay for.</summary>
+    /// <summary>True when the Stockpile covers <paramref name="cost"/> on top of the training its Units have still to pay for, and the Hoard the Side keeps is left.</summary>
     private static bool CanPayAfterPending(BotWorld w, GoodAmounts cost)
     {
         GoodAmounts stockpile = w.Stockpile;
+        int weight = HoardRecord.WeightOf(cost, w.Match.Definitions.Goods);
+        foreach (UnitState unit in w.Units)
+        {
+            weight += w.KeptHoard > 0 && PendingCost(w, unit) is GoodAmounts owed ? HoardRecord.WeightOf(owed, w.Match.Definitions.Goods) : 0;
+        }
+
+        if (!cost.IsEmpty && !w.SparesHoard(weight))
+        {
+            return false;
+        }
+
         foreach (GoodAmount amount in cost)
         {
             int pending = 0;
             foreach (UnitState unit in w.Units)
             {
-                if (unit is { IsAlive: true, Retraining: RetrainState order } && w.Building(order.Building) is BuildingState at)
-                {
-                    pending += w.Match.Definitions.GetBuilding(at.Definition).RetrainOf(unit.Definition, order.To)?.Cost[amount.Good] ?? 0;
-                }
+                pending += PendingCost(w, unit)?[amount.Good] ?? 0;
             }
 
             if (stockpile[amount.Good] < amount.Amount + pending)
@@ -214,6 +222,13 @@ internal sealed partial class BotEconomyDirector
 
         return true;
     }
+
+    /// <summary>What the training <paramref name="unit"/> is on its way to will cost; null for a Unit that isn't.</summary>
+    private static GoodAmounts? PendingCost(BotWorld w, UnitState unit) =>
+        unit is { IsAlive: true, Retraining: RetrainState order } && w.Building(order.Building) is BuildingState at
+            && w.Match.Definitions.GetBuilding(at.Definition).RetrainOf(unit.Definition, order.To) is RetrainRecord change
+            ? w.Match.RetrainCostAt(at, change)
+            : null;
 
     private static int CountRetrainingAt(BotWorld w, EntityId building)
     {

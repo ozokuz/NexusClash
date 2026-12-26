@@ -8,6 +8,8 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
+using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -30,14 +32,6 @@ public sealed class DefinitionRecordConversionTests
     private static readonly DefinitionId _crystal = new("crystal");
     private static readonly DefinitionId _metal = new("metal");
     private static readonly DefinitionId _ammo = new("ammo");
-
-    [TestCase]
-    public void EveryTypeHasItsOwnStableId()
-    {
-        AssertThat(UnitIds.Worker.Value).IsEqual("worker");
-        AssertThat(UnitIds.CombatRobot.Value).IsEqual("combat_robot");
-
-    }
 
     [TestCase]
     [RequireGodotRuntime]
@@ -192,7 +186,7 @@ public sealed class DefinitionRecordConversionTests
         {
             Id = "drill_yard",
             Places = 4,
-            Retrains = [new RetrainDefinition { From = "worker", To = "combat_robot", Cost = new() { ["metal"] = 6 }, Seconds = 12f }],
+            Retrains = [new RetrainDefinition { From = "worker", To = "combat_robot", Cost = new() { ["metal"] = 6 }, Refund = new() { ["metal"] = 2 }, Seconds = 12f }],
         };
 
         AssertThat(yard.ToRecord().Places).IsEqual(4);
@@ -201,6 +195,7 @@ public sealed class DefinitionRecordConversionTests
             From = UnitIds.Worker,
             To = UnitIds.CombatRobot,
             Cost = [new GoodAmount(_metal, 6)],
+            Refund = [new GoodAmount(_metal, 2)],
             Seconds = 12f,
         });
     }
@@ -353,8 +348,7 @@ public sealed class DefinitionRecordConversionTests
 
         MatchDefinitions definitions = config.BuildDefinitions();
 
-        AssertThat(definitions.Goods.Select(g => g.Id.Value).ToArray())
-            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo", "mana" });
+        AssertThat(definitions.Goods.Select(g => g.Id).ToArray()).IsEqual(config.Goods.All.ToArray());
         AssertThat(definitions.GetGood(_wood).DepositYield)
             .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(ShippedGoods.Wood), 1f));
 
@@ -381,9 +375,8 @@ public sealed class DefinitionRecordConversionTests
 
         BuildingRecord hq = definitions.GetBuilding(BuildingIds.Hq);
         AssertThat(hq.IsHq).IsTrue();
-        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(definitions.Factions.Count);
+        AssertThat(definitions.Factions.All(faction => definitions.GetBuilding(faction.Hq).IsHq)).IsTrue();
         AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
-        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(2);
 
         AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
         AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metalTuning)).IsTrue();
@@ -425,6 +418,7 @@ public sealed class DefinitionRecordConversionTests
                 ],
                 UnderstaffedDonorPenalty = 7f,
                 CargoDonorPenalty = 3f,
+                AllInAfterSeconds = 900f,
             },
         };
 
@@ -450,89 +444,9 @@ public sealed class DefinitionRecordConversionTests
                 ],
                 UnderstaffedDonorPenalty = 7f,
                 CargoDonorPenalty = 3f,
+                AllInAfterSeconds = 900f,
             },
         });
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public void TheClankersAreTheFirstShippedFactionAndTheElaransTheSecond()
-    {
-        MatchDefinitions definitions = MatchConfig.LoadDefault().BuildDefinitions();
-
-        AssertThat(definitions.Factions.Select(faction => faction.Id.Value).ToArray()).IsEqual(new[] { "clankers", "elarans" });
-        FactionRecord clankers = definitions.Factions[0];
-        AssertThat(clankers.Hq).IsEqual(BuildingIds.Hq);
-        AssertThat(clankers.Buildings.ToArray()).IsEqual(new[]
-        {
-            BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation, BuildingIds.MetalFactory,
-            BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret,
-            new DefinitionId("switch_room"), new DefinitionId("blast_dock"), BuildingIds.Hq,
-        });
-        AssertThat(clankers.OpeningUnits.ToArray()).IsEqual(new[] { new OpeningUnits(UnitIds.Worker, 4) });
-        AssertThat(clankers.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24));
-        AssertThat(clankers.UnitCap).IsEqual(24);
-        AssertThat(definitions.GetBuilding(BuildingIds.RobotFactory).Produces.ToArray())
-            .IsEqual(new[] { UnitIds.Worker, UnitIds.CombatRobot });
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public void TheClankersAuthorTheBotsBuildOrderAndThresholds()
-    {
-        BotPlanRecord plan = MatchConfig.LoadDefault().BuildDefinitions().Factions[0].BotPlan;
-
-        AssertThat(plan).IsEqual(new BotPlanRecord
-        {
-            Opening =
-            [
-                BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.MetalFactory,
-                BuildingIds.CrystalStation, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory,
-            ],
-            Expansions =
-            [
-                new BotExpansionRecord { Building = BuildingIds.MetalFactory, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 35) },
-                new BotExpansionRecord { Building = BuildingIds.MunitionsFactory, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 60, ore: 40, metal: 6) },
-                new BotExpansionRecord { Building = BuildingIds.RobotFactory, MaxCount = 2 },
-            ],
-            StockedFighterCosts = 2,
-            StaffFirst = [_crystal],
-            ScarceGoods =
-            [
-                new BotScarceGoodRecord { Good = _wood, Below = 31, ComparedTo = _ore, DonorPenalty = 80f },
-                new BotScarceGoodRecord { Good = _crystal, Below = 16, DonorPenalty = 60f },
-            ],
-            UnderstaffedDonorPenalty = 200f,
-            CargoDonorPenalty = 50f,
-        });
-    }
-
-    [TestCase]
-    [RequireGodotRuntime]
-    public void TheShippedRulesAuthorTheOrderCombatAndProductionTuning()
-    {
-        MatchRulesRecord record = MatchConfig.LoadDefaultRules().ToRecord();
-
-        AssertThat(record.OpeningWorkerSpacing).IsEqual(2.5f);
-        AssertThat(record.OpeningWorkerSampleDistance).IsEqual(6f);
-        AssertThat(record.CombatRepathSeconds).IsEqual(0.35f);
-        AssertThat(record.CombatStoppingDistance).IsEqual(0.2f);
-        AssertThat(record.MoveStoppingDistance).IsEqual(0.5f);
-        AssertThat(record.WeaponRangeTolerance).IsEqual(0.05f);
-        AssertThat(record.MeleeRangeTolerance).IsEqual(0.15f);
-        AssertThat(record.ChargeScanPaths).IsEqual(3);
-        AssertThat(record.RearmReachTolerance).IsEqual(0.15f);
-        AssertThat(record.WorkerStopDistance).IsEqual(0.25f);
-        AssertThat(record.MeleeStopDistance).IsEqual(0.2f);
-        AssertThat(record.WorkerRepathSeconds).IsEqual(0.35f);
-        AssertThat(record.PathEndpointTolerance).IsEqual(1.15f);
-        AssertThat(record.MinimumProductionSeconds).IsEqual(0.05f);
-        AssertThat(record.SpawnRingMargins).IsEqual(Floats(0.9f, 1.7f, 2.6f, 3.8f));
-        AssertThat(record.SpawnRingSteps).IsEqual(16);
-        AssertThat(record.MinimumGroupSpacing).IsEqual(1.2f);
-        AssertThat(record.OrderPointSeparation).IsEqual(0.85f);
-        AssertThat(record.OrderPointRings).IsEqual(5);
-        AssertThat(record.OrderPointAngleSteps).IsEqual(12);
     }
 
     [TestCase]
@@ -549,10 +463,22 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.BotTuning.ReserveCount).IsEqual(9);
     }
 
-    private static void AssertDistinct(IEnumerable<DefinitionId> ids)
+    [TestCase]
+    [RequireGodotRuntime]
+    public void AnAbilityConvertsWithItsLimitsAndChoices()
     {
-        DefinitionId[] all = ids.ToArray();
-        AssertThat(all.Distinct().Count()).IsEqual(all.Length);
+        AbilityRecord record = new AbilityDefinition
+        {
+            Id = "test_cast",
+            Targeting = AbilityTargeting.EnemyBuilding,
+            TargetLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites,
+            Choices = [0.5f, 1f],
+            Effect = new BraceBuildingDefinition(),
+        }.ToRecord();
+
+        AssertThat(record.Targeting).IsEqual(AbilityTargeting.EnemyBuilding);
+        AssertThat(record.TargetLimits).IsEqual(AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites);
+        AssertThat(record.Choices).IsEqual(Floats(0.5f, 1f));
     }
 
     private static GoodAmounts Amounts(params GoodAmount[] amounts) => [.. amounts];

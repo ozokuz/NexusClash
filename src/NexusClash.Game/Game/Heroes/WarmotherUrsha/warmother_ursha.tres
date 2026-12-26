@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/UnitConditionDefinition.cs" id="condition"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/WarmotherUrsha/warmother_ursha.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/WarmotherUrsha/warmother_ursha.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/witness_me.svg" id="witness_me_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/DefeatRewardDefinition.cs" id="DefeatReward"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/challenge.svg" id="challenge_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/ChallengeUnitDefinition.cs" id="ChallengeUnit"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/bloodroar.svg" id="bloodroar_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/AffectUnitsDefinition.cs" id="AffectUnits"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/oath_keeper.svg" id="oath_keeper_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/ShorterOathPenaltyDefinition.cs" id="ShorterOathPenalty"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/swear_it_loud.svg" id="swear_it_loud_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/ChangeOathDefinition.cs" id="ChangeOath"]
+
+[sub_resource type="Resource" id="undying"]
+script = ExtResource("condition")
+Kind = 9
+Seconds = 3.0
+
+[sub_resource type="Resource" id="witness_me_effect"]
+script = ExtResource("DefeatReward")
+Good = "glory"
+ForCombatUnit = 2
+ForOtherUnit = 1
+ForHero = 5
+
+[sub_resource type="Resource" id="witness_me"]
+script = ExtResource("ability")
+Id = "witness_me"
+DisplayName = "Witness Me"
+Description = "Each enemy she defeats herself pays Glory: {Effect.ForCombatUnit} for a Combat unit, {Effect.ForHero} for a Hero, {Effect.ForOtherUnit} for any other Unit."
+Icon = ExtResource("witness_me_icon")
+Effect = SubResource("witness_me_effect")
+
+[sub_resource type="Resource" id="challenge_effect"]
+script = ExtResource("ChallengeUnit")
+Seconds = 5.0
+
+[sub_resource type="Resource" id="challenge"]
+script = ExtResource("ability")
+Id = "challenge"
+DisplayName = "Challenge"
+Description = "For {Effect.Seconds} seconds she and an enemy Unit can only attack each other. Others may still attack either. It ends when one of them dies or goes inside."
+Icon = ExtResource("challenge_icon")
+Kind = 1
+Targeting = 5
+CooldownSeconds = 25.0
+CastRange = 6.0
+Effect = SubResource("challenge_effect")
+
+[sub_resource type="Resource" id="bloodroar_effect"]
+script = ExtResource("AffectUnits")
+Affected = 3
+Radius = 7.0
+Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum")
+Conditions = Array[Resource]([SubResource("undying")])
+
+[sub_resource type="Resource" id="bloodroar"]
+script = ExtResource("ability")
+Id = "bloodroar"
+DisplayName = "Bloodroar"
+Description = "For {Effect.Conditions.0.Seconds} seconds she and friendly orcs near her can not fall below 1 HP."
+Icon = ExtResource("bloodroar_icon")
+Kind = 1
+CooldownSeconds = 60.0
+Effect = SubResource("bloodroar_effect")
+
+[sub_resource type="Resource" id="oath_keeper_effect"]
+script = ExtResource("ShorterOathPenalty")
+TimeFactor = 0.5
+
+[sub_resource type="Resource" id="oath_keeper"]
+script = ExtResource("ability")
+Id = "oath_keeper"
+DisplayName = "Oath-Keeper"
+Description = "While she lives, a broken Oath weakens your Units for only half the time."
+Icon = ExtResource("oath_keeper_icon")
+Effect = SubResource("oath_keeper_effect")
+
+[sub_resource type="Resource" id="swear_it_loud_effect"]
+script = ExtResource("ChangeOath")
+
+[sub_resource type="Resource" id="swear_it_loud"]
+script = ExtResource("ability")
+Id = "swear_it_loud"
+DisplayName = "Swear It Loud"
+Description = "Changes your sworn Oath for one of the other two it was offered with, with its full time and no penalty. Once for each Oath you swear."
+Icon = ExtResource("swear_it_loud_icon")
+Kind = 1
+CooldownSeconds = 90.0
+Choices = PackedFloat32Array(1, 2)
+Effect = SubResource("swear_it_loud_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "warmother_ursha"
+DisplayName = "Warmother Ursha"
+Description = "Hero. Fights in melee for Glory, binds one enemy to a duel, keeps orcs from dying for a moment, and makes Oaths safer to swear."
+MaxHp = 400
+Speed = 3.4
+SightRange = 12.0
+WeaponDamage = 20
+AttackInterval = 1.1
+AttackRange = 1.4
+PicksTargets = true
+EngageRange = 8.0
+EngageLeash = 12.0
+Abilities = Array[Resource]([SubResource("witness_me"), SubResource("challenge"), SubResource("bloodroar"), SubResource("oath_keeper"), SubResource("swear_it_loud")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

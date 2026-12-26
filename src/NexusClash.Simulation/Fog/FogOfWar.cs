@@ -26,6 +26,9 @@ public sealed partial class FogOfWar
     private readonly TeamFog?[] _teamOfSide = new TeamFog?[SideIds.All.Count];
     private readonly HashSet<SideId> _sidesKnowingEnemyHqs;
     private readonly List<SightSource> _sources = new();
+
+    /// <summary>The Team <see cref="_sources"/> already holds while <see cref="RefreshTeam"/> asks about one Deposit and building after another.</summary>
+    private TeamFog? _gatheredTeam;
     private readonly List<EntityId> _forgotten = new();
     private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
     private VisibilityState[]? _scratch;
@@ -225,13 +228,28 @@ public sealed partial class FogOfWar
 
         StampBuildingSight(team, cells);
         _sources.Clear();
-        AddUnitSources(team.Sides, _sources);
+        AddMovingSources(team.Sides, _sources);
         foreach (SightSource source in _sources)
         {
             StampCircle(cells, source.Position, source.Range);
         }
 
         SideId viewer = team.Sides[0];
+        TeamSources(viewer);
+        _gatheredTeam = team;
+        try
+        {
+            RememberSeen(team, viewer);
+        }
+        finally
+        {
+            _gatheredTeam = null;
+        }
+    }
+
+    /// <summary>Records what the Team sees now of Deposits and enemy buildings, and forgets the buildings it sees gone.</summary>
+    private void RememberSeen(TeamFog team, SideId viewer)
+    {
         foreach (DepositState deposit in _match.Deposits)
         {
             if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))

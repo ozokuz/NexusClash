@@ -55,7 +55,7 @@ public sealed partial class Match
         EntityId target = order.Target;
         if (rejection == OrderRejection.None)
         {
-            rejection = ValidateOwnBuildingTarget(issuer, order.Kind, target);
+            rejection = order.Kind == MatchOrderKind.GatherPile ? ValidatePileTarget(issuer, target) : ValidateOwnBuildingTarget(issuer, order.Kind, target);
         }
 
         if (rejection != OrderRejection.None)
@@ -70,6 +70,7 @@ public sealed partial class Match
             {
                 MatchOrderKind.AssignWorker => AssignWorker(unit.Id, target),
                 MatchOrderKind.DeliverCargo => DeliverCargo(unit.Id, target),
+                MatchOrderKind.GatherPile => GatherPile(unit.Id, target),
                 _ => Build(unit.Id, target),
             };
             AcceptReplacing(tally, unit, OrderRejections.From(result));
@@ -167,6 +168,8 @@ public sealed partial class Match
                 MatchOrderKind.AssignWorker or MatchOrderKind.Build or MatchOrderKind.DeliverCargo => ValidateOwnBuildingTarget(issuer, order.Kind, target),
                 MatchOrderKind.Rearm => target.IsNone ? OrderRejection.None : ValidateOwnBuildingTarget(issuer, order.Kind, target),
                 MatchOrderKind.Retrain => ValidateRetrainTarget(issuer, order),
+                MatchOrderKind.GatherPile => ValidatePileTarget(issuer, target),
+                MatchOrderKind.Steal => ValidateStealTarget(issuer, target),
                 _ => OrderRejection.NotQueueable,
             };
         }
@@ -179,7 +182,8 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
         List<EntityId> ids = IdsOf(units);
-        Vector3[] points = order.Kind is not (MatchOrderKind.Move or MatchOrderKind.AttackMove) ? Filled(order.Point, ids.Count)
+        Vector3[] points = order.Kind == MatchOrderKind.GatherPile && TryGetPile(target, out GroundPile? pile) ? Filled(pile.Position, ids.Count)
+            : order.Kind is not (MatchOrderKind.Move or MatchOrderKind.AttackMove) ? Filled(order.Point, ids.Count)
             : PortalAt(issuer, order.Point) is AbilityArea portal ? Filled(portal.Position, ids.Count)
             : QueuedMoveSlots(ids, order.Point, order.Spacing);
         for (int i = 0; i < units.Count; i++)
@@ -225,7 +229,9 @@ public sealed partial class Match
             return OrderRejection.FriendlyTarget;
         }
 
-        return Fog.CanTarget(issuer, target) ? OrderRejection.None : OrderRejection.TargetNotVisible;
+        return !Fog.CanTarget(issuer, target) ? OrderRejection.TargetNotVisible
+            : IsInFlight(target) ? OrderRejection.TargetInFlight
+            : OrderRejection.None;
     }
 
     /// <summary>The issuer's own live building an order for Units goes to: a Resource Station, a Construction site or a Munitions Factory.</summary>

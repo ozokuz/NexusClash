@@ -18,6 +18,8 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         switch (unit.Gathering?.Phase)
         {
+            case GatheringPhase.MovingToDeposit when !unit.Gathering.Pile.IsNone: TickMovingToPile(unit); break;
+            case GatheringPhase.Gathering when !unit.Gathering.Pile.IsNone: TickGatheringPile(unit, dt); break;
             case GatheringPhase.MovingToDeposit: TickMovingToDeposit(unit); break;
             case GatheringPhase.Gathering: TickGathering(unit, dt); break;
             case GatheringPhase.MovingToStation: TickMovingToStation(unit); break;
@@ -30,7 +32,11 @@ public sealed partial class Match
             case BuilderPhase.Building: TickBuildingSite(unit); break;
         }
 
-        if (unit.Retraining is RetrainState retraining)
+        if (unit.Stealing is { IsUnderWay: true } theft)
+        {
+            TickStealing(unit, theft);
+        }
+        else if (unit.Retraining is RetrainState retraining)
         {
             TickRetrainOrder(unit, retraining);
         }
@@ -94,27 +100,28 @@ public sealed partial class Match
         }
 
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
-        int capacity = SimMath.Max(1, record.CarryCapacity);
+        int capacity = LoadFrom(job.Station, record);
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
 
         // Never discard mismatched cargo; stop and keep it.
-        if (job.CargoAmount > 0 && job.CargoType != deposit.Good)
+        DefinitionId good = GoodGatheredAt(job.Station, deposit);
+        if (job.CargoAmount > 0 && job.CargoType != good)
         {
             HandleStationLost(worker);
             return;
         }
 
-        job.GatherUnitTimer += dt;
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
             job.GatherUnitTimer -= secondsPerUnit;
-            int extracted = Extract(deposit, 1);
+            int extracted = good == deposit.Good ? Extract(deposit, 1) : 1;
             if (extracted <= 0)
             {
                 break;
             }
 
-            job.CargoType = deposit.Good;
+            job.CargoType = good;
             job.CargoAmount += extracted;
         }
 
@@ -163,7 +170,7 @@ public sealed partial class Match
             {
                 worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
             }
-            else if (job.IsOneTimeDelivery || !job.StationAfterUnload.IsNone)
+            else if (job.IsOneTimeDelivery || !job.StationAfterUnload.IsNone || !job.Pile.IsNone)
             {
                 HandleStationLost(worker);
             }
@@ -186,8 +193,8 @@ public sealed partial class Match
 
         BuildingState station = _buildingsById[job.Station];
 
-        // A Station being Deconstructed takes no deliveries: the Worker waits at it with its cargo.
-        if (station.IsDeconstructing)
+        // A Station being Deconstructed or broken takes no deliveries: the Worker waits at it with its cargo.
+        if (!station.IsOperational)
         {
             return;
         }
@@ -199,9 +206,9 @@ public sealed partial class Match
             return;
         }
 
-        if (job.CargoAmount > 0 && TryGetStationGood(station, out DefinitionId stationGood) && job.CargoType == stationGood)
+        if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), stationGood, job.CargoAmount);
+            Deliver(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
             job.CargoAmount = 0;
         }
 
@@ -210,6 +217,12 @@ public sealed partial class Match
         {
             ClearWork(worker);
             worker.Mover.Stop(this);
+            return;
+        }
+
+        if (!job.Pile.IsNone)
+        {
+            ReturnToPile(worker);
             return;
         }
 
@@ -284,13 +297,13 @@ public sealed partial class Match
     private void MoveToNextDepositOrIdle(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
-        if (!IsStationStanding(job.Station) || !TryGetStationGood(_buildingsById[job.Station], out DefinitionId stationGood))
+        if (!IsStationStanding(job.Station) || !TryGetStationGood(job.Station, out _))
         {
             HandleStationLost(worker);
             return;
         }
 
-        if (TryFindReachableDeposit(worker, _buildingsById[job.Station], stationGood, out EntityId deposit, out Vector3 point, out Vector3[]? path))
+        if (TryFindReachableDeposit(worker, _buildingsById[job.Station], out EntityId deposit, out Vector3 point, out Vector3[]? path))
         {
             job.Deposit = deposit;
             job.Phase = GatheringPhase.MovingToDeposit;
@@ -331,6 +344,12 @@ public sealed partial class Match
 
     private void HandleStationLost(UnitState worker)
     {
+        if (worker.Gathering is { Pile.IsNone: false })
+        {
+            BringPileCargoHome(worker);
+            return;
+        }
+
         ClearWork(worker);
         worker.Mover.Stop(this);
     }

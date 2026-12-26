@@ -12,10 +12,10 @@ namespace NexusClash.Systems.Orders;
 /// <summary>Heroes: the Order that casts an ability, and the one that pays to bring a dead Hero back.</summary>
 public static partial class UnitCommandService
 {
-    /// <summary>Casts <paramref name="hero"/>'s ability in <paramref name="slot"/> at <paramref name="point"/> or <paramref name="target"/>, whichever it takes.</summary>
-    public static void CastAbility(UnitView hero, AbilitySlot slot, Vector3 point, EntityId target, MatchController match) =>
+    /// <summary>Casts <paramref name="hero"/>'s ability in <paramref name="slot"/> at <paramref name="point"/> or <paramref name="target"/>, whichever it takes, with the <paramref name="choice"/> made (0 for none).</summary>
+    public static void CastAbility(UnitView hero, AbilitySlot slot, Vector3 point, EntityId target, int choice, MatchController match) =>
         match.Submit(
-            MatchOrder.CastAbility(hero.Side, hero.Id, slot, point.ToNumerics(), target),
+            MatchOrder.CastAbility(hero.Side, hero.Id, slot, point.ToNumerics(), target, choice),
             outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
 
     /// <summary>Brings the dead Hero of <paramref name="building"/>'s Side back there at once.</summary>

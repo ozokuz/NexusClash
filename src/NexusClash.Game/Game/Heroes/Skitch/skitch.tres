@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/UnitConditionDefinition.cs" id="condition"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Skitch/skitch.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Skitch/skitch.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/late_fees.svg" id="late_fees_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/GrowingHitsDefinition.cs" id="GrowingHits"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/trapwork.svg" id="trapwork_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/LayTrapDefinition.cs" id="LayTrap"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/spike_trap.tscn" id="spike_trap"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/for_the_hoard.svg" id="for_the_hoard_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/SpendForArmourDefinition.cs" id="SpendForArmour"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/audit.svg" id="audit_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/CheaperRetrainingDefinition.cs" id="CheaperRetraining"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/tax_season.svg" id="tax_season_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/TaxBuildingsDefinition.cs" id="TaxBuildings"]
+
+[sub_resource type="Resource" id="trapped"]
+script = ExtResource("condition")
+Kind = 4
+Seconds = 1.5
+
+[sub_resource type="Resource" id="late_fees_effect"]
+script = ExtResource("GrowingHits")
+BonusPerHit = 2
+MaxBonus = 8
+ResetSeconds = 4.0
+
+[sub_resource type="Resource" id="late_fees"]
+script = ExtResource("ability")
+Id = "late_fees"
+DisplayName = "Late Fees"
+Description = "Each hit in a row on the same enemy does {Effect.BonusPerHit} more damage, up to {Effect.MaxBonus} more. It starts over after {Effect.ResetSeconds} seconds without a hit, or on another target."
+Icon = ExtResource("late_fees_icon")
+Effect = SubResource("late_fees_effect")
+
+[sub_resource type="Resource" id="trapwork_effect"]
+script = ExtResource("LayTrap")
+Radius = 1.2
+ArmSeconds = 2.0
+MaxTraps = 3
+Damage = 25
+Conditions = Array[Resource]([SubResource("trapped")])
+
+[sub_resource type="Resource" id="trapwork"]
+script = ExtResource("ability")
+Id = "trapwork"
+DisplayName = "Trapwork"
+Description = "Lays a trap enemies can't see, ready after {Effect.ArmSeconds} seconds. The first enemy Unit to come near takes {Effect.Damage} damage and is stunned for {Effect.Conditions.0.Seconds} seconds. You can have {Effect.MaxTraps}; one more replaces the oldest."
+Icon = ExtResource("trapwork_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 12.0
+CastRange = 7.0
+Effect = SubResource("trapwork_effect")
+AreaScene = ExtResource("spike_trap")
+
+[sub_resource type="Resource" id="for_the_hoard_effect"]
+script = ExtResource("SpendForArmour")
+Radius = 10.0
+ArmourPerHoard = 1.5
+MaxArmour = 40
+Seconds = 12.0
+Units = PackedStringArray("kobold_worker", "spearling", "ember_priest", "skitch")
+
+[sub_resource type="Resource" id="for_the_hoard"]
+script = ExtResource("ability")
+Id = "for_the_hoard"
+DisplayName = "For the Hoard!"
+Description = "Spends a quarter, half or all of every Good. Your kobolds near him share {Effect.ArmourPerHoard} armour for each 1 of Hoard spent, up to {Effect.MaxArmour} each, for {Effect.Seconds} seconds."
+Icon = ExtResource("for_the_hoard_icon")
+Kind = 1
+CooldownSeconds = 60.0
+Choices = PackedFloat32Array(0.25, 0.5, 1)
+ChoiceNames = PackedStringArray("Quarter", "Half", "All")
+Effect = SubResource("for_the_hoard_effect")
+
+[sub_resource type="Resource" id="audit_effect"]
+script = ExtResource("CheaperRetraining")
+Radius = 10.0
+Discount = 0.2
+
+[sub_resource type="Resource" id="audit"]
+script = ExtResource("ability")
+Id = "audit"
+DisplayName = "Audit"
+Description = "Retraining in your buildings near him costs {Effect.Discount:share} less, rounded to the nearest whole number."
+Icon = ExtResource("audit_icon")
+Effect = SubResource("audit_effect")
+
+[sub_resource type="Resource" id="tax_season_effect"]
+script = ExtResource("TaxBuildings")
+Amount = 2
+Goods = PackedStringArray("wood", "ore")
+
+[sub_resource type="Resource" id="tax_season"]
+script = ExtResource("ability")
+Id = "tax_season"
+DisplayName = "Tax Season"
+Description = "Each of your finished buildings adds {Effect.Amount} Wood or {Effect.Amount} Ore, whichever you have less of."
+Icon = ExtResource("tax_season_icon")
+Kind = 1
+CooldownSeconds = 75.0
+Effect = SubResource("tax_season_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "skitch"
+DisplayName = "Skitch the Taxman"
+Description = "Hero. Hits the same enemy harder each time, lays hidden traps, turns the Hoard into armour, and brings in Goods."
+MaxHp = 230
+Speed = 3.4
+SightRange = 12.0
+WeaponDamage = 10
+AttackInterval = 0.8
+AttackRange = 1.4
+PicksTargets = true
+EngageRange = 8.0
+EngageLeash = 12.0
+Abilities = Array[Resource]([SubResource("late_fees"), SubResource("trapwork"), SubResource("for_the_hoard"), SubResource("audit"), SubResource("tax_season")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

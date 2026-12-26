@@ -1,0 +1,312 @@
+{
+  "Faction": {
+    "Id": "cinderhoard",
+    "Hq": "kobold_hq",
+    "Buildings": [
+      "kobold_wood_station",
+      "kobold_ore_station",
+      "kobold_crystal_station",
+      "warren_hole",
+      "drill_cave",
+      "melting_pit",
+      "ember_shrine",
+      "ember_spitter",
+      "volcano_nest",
+      "tax_vault",
+      "kobold_hq"
+    ],
+    "OpeningUnits": [{ "Unit": "kobold_worker", "Count": 4 }],
+    "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "embers": 16 },
+    "UnitCap": 36,
+    "Hoard": { "WeightPerLevel": 160, "MaxLevel": 6, "DamagePerLevel": 0.05, "ProtectionPerLevel": 0.04 },
+    "BotPlan": {
+      "Opening": ["kobold_wood_station", "kobold_ore_station", "melting_pit", "kobold_crystal_station", "drill_cave", "ember_shrine"],
+      "Expansions": [
+        { "Building": "melting_pit", "MaxCount": 2, "MinStockpile": { "wood": 100, "ore": 100 }, "WhileSaving": true },
+        { "Building": "warren_hole", "MaxCount": 6, "MinStockpile": { "wood": 40 } }
+      ],
+      "StockedFighterCosts": 2,
+      "SpareHousing": 4,
+      "CrewReleaseStock": 3,
+      "AllInAfterSeconds": 900,
+      "StaffFirst": ["crystal"],
+      "ScarceGoods": [
+        { "Good": "wood", "Below": 31, "ComparedTo": "ore", "DonorPenalty": 80 },
+        { "Good": "crystal", "Below": 12, "DonorPenalty": 60 }
+      ],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [{ "Id": "embers" }],
+  "Units": [
+    {
+      "Id": "kobold_worker",
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": { "Goods": ["wood", "ore", "crystal"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "spearling",
+      "MaxHp": 65,
+      "Speed": 3.6,
+      "SightRange": 10,
+      "Weapon": { "Damage": 7, "Interval": 1, "Range": 1.6, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "ember_priest",
+      "MaxHp": 60,
+      "Speed": 3,
+      "SightRange": 12,
+      "Weapon": { "Damage": 14, "Interval": 2, "Range": 7, "PicksTargets": true, "Magazine": { "Capacity": 10, "Good": "embers" } },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "vexarra",
+      "MaxHp": 250,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 15, "Interval": 1.4, "Range": 5, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          { "Id": "greed", "Effect": { "$type": "HoardHealth", "HpPerLevel": 15 } },
+          {
+            "Id": "dragonfire",
+            "Kind": "Castable",
+            "Targeting": "Direction",
+            "CooldownSeconds": 18,
+            "Effect": {
+              "$type": "BurningLine",
+              "Width": 1.5,
+              "Length": 8,
+              "Damage": 20,
+              "Seconds": 5,
+              "PulseSeconds": 1,
+              "PulseDamage": 4
+            }
+          },
+          {
+            "Id": "take_wing",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 30,
+            "CastRange": 14,
+            "Effect": { "$type": "FlyToPoint", "Speed": 14, "BlastRadius": 2.5, "Damage": 15 }
+          },
+          { "Id": "dragons_nose", "Effect": { "$type": "DeliveryScent", "EverySeconds": 10, "WindowSeconds": 60 } },
+          {
+            "Id": "airlift",
+            "Kind": "Castable",
+            "Targeting": "Deposit",
+            "CooldownSeconds": 90,
+            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "ReturnDistance": 16 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "skitch",
+      "MaxHp": 230,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 10, "Interval": 0.8, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "late_fees", "Effect": { "$type": "GrowingHits", "BonusPerHit": 2, "MaxBonus": 8, "ResetSeconds": 4 } },
+          {
+            "Id": "trapwork",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 12,
+            "CastRange": 7,
+            "Effect": {
+              "$type": "LayTrap",
+              "Radius": 1.2,
+              "ArmSeconds": 2,
+              "MaxTraps": 3,
+              "Damage": 25,
+              "Conditions": [{ "Kind": "Stunned", "Seconds": 1.5, "Strength": 1 }]
+            }
+          },
+          {
+            "Id": "for_the_hoard",
+            "Kind": "Castable",
+            "CooldownSeconds": 60,
+            "Choices": [0.25, 0.5, 1],
+            "Effect": {
+              "$type": "SpendForArmour",
+              "Radius": 10,
+              "ArmourPerHoard": 1.5,
+              "MaxArmour": 40,
+              "Seconds": 12,
+              "Units": ["kobold_worker", "spearling", "ember_priest", "skitch"]
+            }
+          },
+          { "Id": "audit", "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 } },
+          {
+            "Id": "tax_season",
+            "Kind": "Castable",
+            "CooldownSeconds": 75,
+            "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "kobold_wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "wood"
+    },
+    {
+      "Id": "kobold_ore_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ore"
+    },
+    {
+      "Id": "kobold_crystal_station",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 15 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "crystal"
+    },
+    {
+      "Id": "warren_hole",
+      "Buildable": true,
+      "Cost": { "wood": 25, "ore": 10 },
+      "ConstructionSeconds": 9,
+      "MaxHp": 150,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Housing": 4,
+      "Arrivals": { "Unit": "kobold_worker", "Seconds": 60 }
+    },
+    {
+      "Id": "drill_cave",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 4,
+      "Retrains": [
+        { "From": "kobold_worker", "To": "spearling", "Cost": { "wood": 6, "metal": 3 }, "Seconds": 9 },
+        { "From": "kobold_worker", "To": "ember_priest", "Cost": { "crystal": 4, "metal": 4 }, "Seconds": 16 },
+        { "From": "spearling", "To": "kobold_worker", "Seconds": 6 },
+        { "From": "ember_priest", "To": "kobold_worker", "Seconds": 6 }
+      ]
+    },
+    {
+      "Id": "melting_pit",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "kobold_worker", "Speed": 0.5 }] }
+    },
+    {
+      "Id": "ember_shrine",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "kobold_worker", "Speed": 0.5 }] },
+      "RearmGood": "embers"
+    },
+    {
+      "Id": "ember_spitter",
+      "Buildable": true,
+      "Cost": { "wood": 35, "ore": 15 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 180,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "WeaponDamage": 18,
+      "ShotInterval": 1.8,
+      "WeaponRange": 9,
+      "WeaponGood": "embers"
+    },
+    {
+      "Id": "kobold_hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsHq": true,
+      "Housing": 8,
+      "Arrivals": { "Unit": "kobold_worker", "Seconds": 50 }
+    },
+    {
+      "Id": "volcano_nest",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 15, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "vexarra", "ReviveCost": { "metal": 14, "crystal": 8 } }
+    },
+    {
+      "Id": "tax_vault",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 15, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "skitch", "ReviveCost": { "metal": 14, "crystal": 8 } }
+    }
+  ],
+  "Recipes": [
+    { "Factory": "melting_pit", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    { "Factory": "ember_shrine", "OutputGood": "embers", "OutputAmount": 10, "Inputs": { "wood": 1, "crystal": 1 }, "CycleSeconds": 6 }
+  ]
+}

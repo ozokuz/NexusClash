@@ -2,6 +2,8 @@
 
 blender -b --factory-startup --python docs/ideas/concept-art/generator/build_models.py [-- name ...]
 
+It writes new Blender files to out/. rosters.py adds the rest of a Faction's roster to its file.
+
 Models face -Y in Blender, which is +Z in Godot, like the game's Robots.
 The material named "side_color" is the part to recolour per Side.
 """
@@ -5275,38 +5277,43 @@ def frame(cam, pts):
     cam.location += cam.matrix_world.to_3x3() @ Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, 0))
     cam.data.ortho_scale = max(max(xs) - min(xs), max(ys) - min(ys)) * 1.06
 
-wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(MODELS)
-factions = {}
-for n in MODELS:
-    factions.setdefault(n.split("_")[0], []).append(n)
-OUT.mkdir(parents=True, exist_ok=True)
-for faction, names in factions.items():
-    if faction not in wanted and not set(names) & set(wanted):
-        continue
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    _mats.clear()
-    cam = stage()
-    done, x = [], 0.0
-    for n in names:
-        o = build(n)
-        for d in done:
-            d.hide_render = True
-        frame(cam, [v.co.copy() for v in o.data.vertices])
-        bpy.context.scene.render.filepath = str(RENDERS / f"{n}.png")
-        if n in wanted or faction in wanted or "--" not in sys.argv:
-            bpy.ops.render.render(write_still=True)
-        done.append(o)
-    for o in done:
-        w = [v.co.x for v in o.data.vertices]
-        o.location.x = x - min(w)
-        x += max(w) - min(w) + 0.6
-        o.hide_render = False
-        col = bpy.data.collections.new(o.name)
-        bpy.context.scene.collection.children.link(col)
-        for c in list(o.users_collection):
-            c.objects.unlink(o)
-        col.objects.link(o)
-    bpy.context.view_layer.update()
-    frame(cam, [o.matrix_world @ v.co for o in done for v in o.data.vertices])
-    bpy.context.scene.render.filepath = "//"
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f"{faction}.blend"), compress=True)
+def main():
+    wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(MODELS)
+    factions = {}
+    for n in MODELS:
+        factions.setdefault(n.split("_")[0], []).append(n)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for faction, names in factions.items():
+        if faction not in wanted and not set(names) & set(wanted):
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        _mats.clear()
+        cam = stage()
+        done, x = [], 0.0
+        for n in names:
+            o = build(n)
+            for d in done:
+                d.hide_render = True
+            frame(cam, [v.co.copy() for v in o.data.vertices])
+            bpy.context.scene.render.filepath = str(RENDERS / f"{n}.png")
+            if n in wanted or faction in wanted or "--" not in sys.argv:
+                bpy.ops.render.render(write_still=True)
+            done.append(o)
+        for o in done:
+            w = [v.co.x for v in o.data.vertices]
+            o.location.x = x - min(w)
+            x += max(w) - min(w) + 0.6
+            o.hide_render = False
+            col = bpy.data.collections.new(o.name)
+            bpy.context.scene.collection.children.link(col)
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            col.objects.link(o)
+        bpy.context.view_layer.update()
+        frame(cam, [o.matrix_world @ v.co for o in done for v in o.data.vertices])
+        bpy.context.scene.render.filepath = "//"
+        bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f"{faction}.blend"), compress=True)
+
+
+if __name__ == "__main__":  # rosters.py imports this file for its shapes and materials.
+    main()

@@ -165,17 +165,6 @@ public sealed partial class MatchController : Node
     public int CountDepositsInRange(Vector3 center, DefinitionId good, float range) =>
         _nodes.CountDepositsInRange(center, good, range);
 
-    public int CountDepositsServing(Building? station)
-    {
-        if (station == null || !station.TryGetStationGood(out DefinitionId good))
-        {
-            return 0;
-        }
-
-        Vector3 center = station.IsInsideTree() ? station.GlobalPosition : station.Position;
-        return CountDepositsInRange(center, good, ResourceStationDepositRange);
-    }
-
     public void ConfigureReferences(
         MatchConfig? matchConfig,
         Building? playerHqBuilding,
@@ -444,7 +433,7 @@ public sealed partial class MatchController : Node
         _interrupted = false;
         _interruptedReason = string.Empty;
         _nodes.Entities.Clear();
-        Definitions = Config.BuildDefinitions();
+        Definitions = Config.BuildMatchDefinitions();
 
         LanSession? lan = ActiveLanSession;
         if (lan != null && lan.IsLanGuest)

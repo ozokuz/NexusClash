@@ -212,7 +212,7 @@ public sealed partial class BuildBarView : Node
         {
             Title = buildings.GetDisplayName(type),
             Hotkey = ControlBindings.PickBuildingLabel(type, match != null && config != null ? config.BuildableBy(match.LocalSide) : buildings.Buildable),
-            Body = buildings.Find(type)?.Description ?? string.Empty
+            Body = buildings.Find(type)?.Describe() ?? string.Empty
         };
 
         if (config != null)
@@ -221,6 +221,7 @@ public sealed partial class BuildBarView : Node
             content.Cost = cost;
             content.Available = available;
             content.Goods = config.Goods;
+            content.CostEffect = match?.DescribePurchase(cost);
             if (available.HasValue)
             {
                 string missing = config.Goods.FormatMissing(cost, available.Value, "more ");

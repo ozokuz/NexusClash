@@ -49,12 +49,12 @@ public static class CombatEffects
 
     /// <summary>
     /// Plays a shot from a shooter the local viewer didn't see: a miss streaks past the target from
-    /// no particular way, a blocked shot drops onto the shield from above, and a hit shows on its target through its damage event alone.
+    /// no particular way, one that scattered shows as its burst alone, a blocked shot drops onto the shield from above, and a hit shows on its target through its damage event alone.
     /// </summary>
     public static void Play(UnseenShot shot)
     {
         ArgumentNullException.ThrowIfNull(shot);
-        if (shot.Hit)
+        if (shot.Hit || shot.Result == ShotResult.Scattered)
         {
             return;
         }

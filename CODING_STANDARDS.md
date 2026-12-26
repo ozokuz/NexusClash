@@ -33,7 +33,7 @@ Run `uv run tools/check.py` before every PR. It runs:
 - per project, for every project under `src/` and `tests/`: the 600-line limit, folder and namespace naming, PascalCase C# filenames, snake_case Godot asset names,
 - mechanical C# rules: sealed classes, XML `<summary>` on top-level types outside tests, and no non-`%` string paths in `GetNode` in Godot code.
 
-Each stage prints its time and is flagged SLOW past 180 s (the full test stage takes about 130 s today); treat a slow stage as a bug to fix, not a cost to route around. A passing run stamps the tree it checked, and `check.py --status [REV]` reports whether a full run passed on that tree.
+The source checks run first, then the build; the rest runs side by side against that build. Each stage prints its time and is flagged SLOW past 120 s; treat a slow stage as a bug to fix, not a cost to route around. A passing run stamps the tree it checked, and `check.py --status [REV]` reports whether a full run passed on that tree.
 
 Remove a file from the line-count allowlist when it falls within the limit, and update its path when you move it.
 
@@ -116,6 +116,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 - Author Units, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
 - Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Unit stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
 - Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Units and Goods, Unit cap and Bot plan in its `.tres` in `Game/Factions/`, the Units a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`.
+- Don't type a tuning number into a description: name it, as in "Housing for {Housing}" or "{Effect.AttackFactor:%} faster", and `DataText` fills it in from the Resource. The other Factions' older texts still have numbers typed in; change them when you touch them.
 
 ### Exports, signals and services
 
@@ -133,12 +134,15 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 ## Tests
 
 - Test behaviour through public interfaces: give orders, advance ticks, and assert on order outcomes, tick events, the match result and what a viewer observes. Don't reach into private state.
-- Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes.
+- Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes. Get them from `Shared/TestMaps.cs`, which makes each once and gives every match its own copy of the navmesh; only tests of Map generation, the navmesh or determinism make their own.
+- Shipped numbers are written by hand only in the `.tres` Resources. The simulation tests and the profiler read them through `ShippedDefinitions`, from JSON in `Shared/ShippedData/` that `uv run tools/update_shipped_definitions.py` generates through the game's own `ToRecord()`; never edit it by hand. `check.py` compares hashes, so it finds a changed Resource without Godot. `ShippedDataTests` in the gdUnit4 suite converts everything again, so it also finds a changed `ToRecord()`, and `EveryFieldReachesItsRecordTests` finds a field that `ToRecord()` leaves out. `Shipped<Faction>.cs` holds ids only.
+- Don't assert a shipped number because it is configured. A behaviour test that needs one reads it from `ShippedDefinitions`, or uses a definition of its own (`TestMatches.Definitions()`), so that tuning a number breaks no test but the match traces and claims about balance.
 - A test of a later stage of a match starts there: it stages the stage with the Scenario Builder (`Shared/Scenarios/`) instead of playing a match from the start to reach it. A whole match played from the start for minutes is a Soak test (`[Trait("Category", "Soak")]`), which `tools/run_tests.py` and `tools/check.py` leave out by default (plain `dotnet test` runs them).
 - Determinism-sensitive scenarios also check that two runs give the same state hashes and that a keyframe restore continues to the same hash as an uninterrupted run.
 - `MatchTraceTests` pins how matches play: fixed scenarios are sampled every five seconds and compared exactly with the baselines in `Matches/TraceBaselines/`. A refactor must leave them unchanged, even when it changes the state walk and so every state hash. If a refactor renames or reshapes the state the trace reads, adapt `Shared/Traces/MatchTraceReader.cs` to give the same text. Record new baselines with `uv run tools/update_match_traces.py` **only for an intended gameplay change**, commit them with that change and say why in the PR.
+- A test that counts allocated bytes joins the `RunsAlone` collection and measures with `RunsAlone.BytesAllocatedBy`: beside other tests, a garbage collection makes code that allocates nothing measure a few KB.
 - Test helpers that stage a match take trigonometry from `SimMath`, not `MathF`, whose results differ between C library versions.
 - gdUnit4 tests cover only scenes, views, input and Resource conversion. They need `GODOT_BIN` and run headless through `uv run tools/run_tests.py`.
 - Test folders mirror the folders of the project under test, with shared helpers in `Shared/`. A test class is named after its subject with a `Tests` suffix.
-- Tests don't depend on each other or on run order, and share no static state.
+- Tests don't depend on each other or on run order, and share no static state (the Maps `TestMaps` shares are never written to).
 - Python tooling has unit tests in `tools/tests/`, run by the checker.
