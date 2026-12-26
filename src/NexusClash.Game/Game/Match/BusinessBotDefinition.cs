@@ -284,6 +284,33 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
     [Export] public int VisitSeconds { get; set; }
 
+    /// <summary>How long a Bot leaves a target alone on which it couldn't play a Scheme, in seconds.</summary>
+    [Export] public int RefusedSchemeSeconds { get; set; }
+
+    /// <summary>How much of its pause between two Schemes a Bot waits at least, in thousandths.</summary>
+    [Export] public int LeastPausePerMille { get; set; }
+
+    /// <summary>How much of that pause it waits at most, in thousandths.</summary>
+    [Export] public int MostPausePerMille { get; set; }
+
+    /// <summary>For how many buildings of each rival a Bot tries a place for a gate.</summary>
+    [Export] public int GatePlaces { get; set; }
+
+    /// <summary>How long a Bot keeps to the best place for a gate it found, in seconds.</summary>
+    [Export] public int GateSeconds { get; set; }
+
+    /// <summary>How long a Bot gives a Worker for the way to something it reads, in thousandths of the straight way.</summary>
+    [Export] public int ErrandWayPerMille { get; set; }
+
+    /// <summary>What another factory to run without a crew has to bring next to the one it would replace, in thousandths, so that a Bot doesn't go back and forth.</summary>
+    [Export] public int NewChoicePerMille { get; set; }
+
+    /// <summary>What one more Claim is worth to a Bot that has one to spare, in thousandths of what it is worth to one that has none.</summary>
+    [Export] public int SpareClaimPerMille { get; set; }
+
+    /// <summary>How much of the Debt it lets itself owe a Bot reckons with when it thinks about a lot that makes Debt cheaper, in thousandths.</summary>
+    [Export] public int ExpectedDebtPerMille { get; set; }
+
     /// <summary>The characters a Bot can have, in the order Match setup shows them.</summary>
     [Export] public BotCharacterDefinition[] Characters { get; set; } = [];
 
@@ -381,6 +408,15 @@ public sealed partial class BusinessBotDefinition : Resource
         EarlyNewsCredits = EarlyNewsCredits,
         SharesTaken = SharesTaken,
         VisitSeconds = VisitSeconds,
+        RefusedSchemeSeconds = RefusedSchemeSeconds,
+        LeastPausePerMille = LeastPausePerMille,
+        MostPausePerMille = MostPausePerMille,
+        GatePlaces = GatePlaces,
+        GateSeconds = GateSeconds,
+        ErrandWayPerMille = ErrandWayPerMille,
+        NewChoicePerMille = NewChoicePerMille,
+        SpareClaimPerMille = SpareClaimPerMille,
+        ExpectedDebtPerMille = ExpectedDebtPerMille,
         Characters = [.. Characters.Select(character => character.ToRecord())],
     };
 }

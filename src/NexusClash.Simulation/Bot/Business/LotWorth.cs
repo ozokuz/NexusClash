@@ -27,7 +27,7 @@ internal static class LotWorth
         return worth;
     }
 
-    /// <summary>What one more Claim saves it: its part of the next Charter, or half of that while it has a Claim to spare.</summary>
+    /// <summary>What one more Claim saves it: its part of the next Charter, and less while it has a Claim to spare.</summary>
     public static double OfClaim(IDesk desk)
     {
         if (desk.Economy.Land is not { Charters.Count: > 0 } land || desk.View.SideOf(desk.Seat)?.Land is not SideLandView own)
@@ -42,7 +42,7 @@ internal static class LotWorth
             cost += desk.IndexOf(amount.Good) is >= 0 and int good ? amount.Amount * desk.PriceOf(good) : 0d;
         }
 
-        return cost / SimMath.Max(1, land.ClaimsPerCharter) * (own.ClaimsInUse < own.Claims ? 0.5d : 1d);
+        return cost / SimMath.Max(1, land.ClaimsPerCharter) * (own.ClaimsInUse < own.Claims ? desk.Rules.SpareClaimPerMille / 1000d : 1d);
     }
 
     /// <summary>What <paramref name="patent"/> brings or saves it a minute.</summary>
@@ -79,8 +79,8 @@ internal static class LotWorth
     private static double Kept(IDesk desk, RaiseHeldSharePrice raise) => desk.View.SideOf(desk.Seat)?.Shares is not SideSharesView shares ? 0d
         : SimMath.Min(desk.Rules.SharesTaken, shares.Holders.Count(holder => holder == desk.Seat)) * BusinessWorld.ToDouble(shares.Prices.Held) * (raise.PerMille - 1000) / 1000d;
 
-    /// <summary>The Debt it reckons with: what it owes, or half of what it lets itself owe.</summary>
-    private static double DebtOf(IDesk desk) => SimMath.Max(-desk.Cash, desk.DebtLimit * desk.Character.EarlyDebtPerMille / 2000d);
+    /// <summary>The Debt it reckons with: what it owes, or a part of what it lets itself owe.</summary>
+    private static double DebtOf(IDesk desk) => SimMath.Max(-desk.Cash, desk.DebtLimit * desk.Character.EarlyDebtPerMille / 1000d * desk.Rules.ExpectedDebtPerMille / 1000d);
 
     /// <summary>What its factories no longer have to buy; for the best of them that it could still build when it has none.</summary>
     private static double Waived(IDesk desk, WaiveInputs waived)

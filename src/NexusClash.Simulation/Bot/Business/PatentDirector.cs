@@ -9,9 +9,6 @@ namespace NexusClash.Simulation.Bot.Business;
 /// <summary>Makes the choices that some Patents ask of whoever has them or a licence for them: which Good is the brand or stands in for others, and which factories run without a crew.</summary>
 internal sealed class PatentDirector
 {
-    /// <summary>How much better another choice has to be than the one it made, so that it doesn't go back and forth.</summary>
-    private const double Better = 1.5d;
-
     private readonly Delays<EntityId> _choices;
 
     public PatentDirector(MatchRandom random) => _choices = new Delays<EntityId>(random);
@@ -70,7 +67,7 @@ internal sealed class PatentDirector
 
         return best.IsNone ? null
             : card.Chosen.Count < run.Buildings ? MatchOrder.ChooseBuilding(desk.Seat, card.Card, best, isChosen: true)
-            : most > least * Better ? MatchOrder.ChooseBuilding(desk.Seat, card.Card, worst, isChosen: false)
+            : most > least * desk.Rules.NewChoicePerMille / 1000d ? MatchOrder.ChooseBuilding(desk.Seat, card.Card, worst, isChosen: false)
             : null;
     }
 }

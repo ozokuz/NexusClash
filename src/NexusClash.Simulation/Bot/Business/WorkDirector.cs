@@ -133,7 +133,7 @@ internal sealed class WorkDirector
             return false;
         }
 
-        _readsUntil[reader.Id] = world.Seconds + seconds + (BotWorld.HorizontalDistance(reader.Position, place) * 1.5d / world.Home.WorkerSpeed);
+        _readsUntil[reader.Id] = world.Seconds + seconds + (BotWorld.HorizontalDistance(reader.Position, place) * world.Rules.ErrandWayPerMille / 1000d / world.Home.WorkerSpeed);
         return true;
     }
 

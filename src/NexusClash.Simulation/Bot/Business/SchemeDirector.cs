@@ -10,7 +10,8 @@ namespace NexusClash.Simulation.Bot.Business;
 /// <summary>Buys Schemes at the Back Market, plays them where they are worth most, and answers those that hit the Bot.</summary>
 internal sealed class SchemeDirector
 {
-    private const double RefusedSeconds = 15d;
+    /// <summary>How much longer than it takes a Worker stands somewhere to read, in seconds, as decisions and steps are not that exact.</summary>
+    private const double ReadingMargin = 1d;
     private readonly MatchRandom _random;
     private readonly Doubts _doubts;
     private readonly Ploys _ploys;
@@ -131,7 +132,7 @@ internal sealed class SchemeDirector
         }
 
         _heldSince.Remove(card.Id);
-        _nextPlayAt = desk.Seconds + (desk.Character.SchemePauseSeconds * (0.67d + (_random.NextDouble() * 0.67d)));
+        _nextPlayAt = desk.Seconds + (desk.Character.SchemePauseSeconds * (desk.Rules.LeastPausePerMille + (_random.NextDouble() * (desk.Rules.MostPausePerMille - desk.Rules.LeastPausePerMille))) / 1000d);
         if (move != null)
         {
             _doubts.Know(ploy.Good, move, desk.Seconds, until + card.AfterSeconds);
@@ -140,8 +141,8 @@ internal sealed class SchemeDirector
 
     private System.Predicate<MatchOrder> IsRefused(IDesk desk)
     {
-        double now = desk.Seconds;
-        return order => _refused.TryGetValue(order, out double at) && now - at < RefusedSeconds;
+        double since = desk.Seconds - desk.Rules.RefusedSchemeSeconds;
+        return order => _refused.TryGetValue(order, out double at) && at > since;
     }
 
     /// <summary>True when somebody is about to take one of its Schemes.</summary>
@@ -272,7 +273,7 @@ internal sealed class SchemeDirector
 
         if (place is System.Numerics.Vector3 point)
         {
-            desk.SendReader(point, reading.WorkerSeconds + 1d);
+            desk.SendReader(point, reading.WorkerSeconds + ReadingMargin);
         }
     }
 

@@ -20,8 +20,6 @@ internal readonly record struct Ploy(SchemeRecord Scheme, double Value, MatchOrd
 /// </summary>
 internal sealed class Ploys
 {
-    private const int GatePlaces = 6;
-    private const double GateSeconds = 10d;
     private readonly Doubts _doubts;
     private double _gateAt = double.NegativeInfinity;
     private (Vector3 Place, double Value)? _gate;
@@ -262,7 +260,7 @@ internal sealed class Ploys
     /// <summary>The place for a gate that most of the rivals' Freight passes and least of its own: halfway between a building and its HQ, for a few of them.</summary>
     private (Vector3 Place, double Value)? BestGate(IDesk desk, TollFreight toll)
     {
-        if (desk.Seconds - _gateAt < GateSeconds)
+        if (desk.Seconds - _gateAt < desk.Rules.GateSeconds)
         {
             return _gate;
         }
@@ -278,7 +276,7 @@ internal sealed class Ploys
                 hq ??= building.Side == rival.Side && desk.Definitions.GetBuilding(building.Definition).IsHq ? building : null;
             }
 
-            int tries = GatePlaces;
+            int tries = desk.Rules.GatePlaces;
             foreach (BuildingView building in desk.View.Buildings)
             {
                 if (hq == null || tries == 0 || building.Side != rival.Side || building.Id == hq.Id || building.IsUnderConstruction == true || !desk.Definitions.GetBuilding(building.Definition).IsAutomaticFactory)

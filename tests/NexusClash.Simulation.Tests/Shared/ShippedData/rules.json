@@ -1731,6 +1731,15 @@
         "LicenceCredits": 40,
         "EarlyNewsCredits": 20,
         "SharesTaken": 2,
+        "RefusedSchemeSeconds": 15,
+        "LeastPausePerMille": 670,
+        "MostPausePerMille": 1340,
+        "GatePlaces": 6,
+        "GateSeconds": 10,
+        "ErrandWayPerMille": 1500,
+        "NewChoicePerMille": 1500,
+        "SpareClaimPerMille": 500,
+        "ExpectedDebtPerMille": 500,
         "Characters": [
           {
             "Id": "miller",

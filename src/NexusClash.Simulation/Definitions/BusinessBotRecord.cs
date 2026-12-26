@@ -282,6 +282,33 @@ public sealed record BusinessBotRecord
     /// <summary>How many of its Shares a Bot reckons rivals take from it, when it thinks about a Patent that makes them dearer.</summary>
     public int SharesTaken { get; init; }
 
+    /// <summary>How long a Bot leaves a target alone on which it couldn't play a Scheme, in seconds.</summary>
+    public int RefusedSchemeSeconds { get; init; }
+
+    /// <summary>How much of its pause between two Schemes a Bot waits at least, in thousandths.</summary>
+    public int LeastPausePerMille { get; init; }
+
+    /// <summary>How much of that pause it waits at most, in thousandths.</summary>
+    public int MostPausePerMille { get; init; }
+
+    /// <summary>For how many buildings of each rival a Bot tries a place for a gate.</summary>
+    public int GatePlaces { get; init; }
+
+    /// <summary>How long a Bot keeps to the best place for a gate it found, in seconds.</summary>
+    public int GateSeconds { get; init; }
+
+    /// <summary>How long a Bot gives a Worker for the way to something it reads, in thousandths of the straight way.</summary>
+    public int ErrandWayPerMille { get; init; }
+
+    /// <summary>What another factory to run without a crew has to bring next to the one it would replace, in thousandths, so that a Bot doesn't go back and forth.</summary>
+    public int NewChoicePerMille { get; init; }
+
+    /// <summary>What one more Claim is worth to a Bot that has one to spare, in thousandths of what it is worth to one that has none.</summary>
+    public int SpareClaimPerMille { get; init; }
+
+    /// <summary>How much of the Debt it lets itself owe a Bot reckons with when it thinks about a lot that makes Debt cheaper, in thousandths.</summary>
+    public int ExpectedDebtPerMille { get; init; }
+
     /// <summary>The characters a Bot can have, in the order players see them.</summary>
     public ValueList<BotCharacterRecord> Characters { get; init; } = [];
 
