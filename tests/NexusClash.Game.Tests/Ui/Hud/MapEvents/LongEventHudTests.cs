@@ -42,6 +42,7 @@ public sealed class LongEventHudTests
         TradeStaging.StageNeighbours(_match);
         LongEventStaging.CallFirst(_match);
         _nav.Hud!._Process(0.0);
+        _nav.Hud.EventCard.Refresh();
     }
 
     [AfterTest]

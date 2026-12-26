@@ -141,5 +141,14 @@ internal static class RoadStaging
         match.RunTicks(1);
     }
 
+    /// <summary>Lays a finished road along X or Z at once, whatever Deposit stands in its way: for a shot or a test on a Map that may change.</summary>
+    public static void LayFinished(MatchController match, RoadKind kind, Vector3 from, Vector3 to)
+    {
+        var grid = BuildGrid.For(match.StartSettings());
+        grid.TryCellAt(from.ToNumerics(), out int fromX, out int fromZ);
+        grid.TryCellAt(to.ToNumerics(), out int toX, out int toZ);
+        MatchStaging.AddRoad(match, kind, (fromX, fromZ), (toX, toZ));
+    }
+
     private static GoodAmounts Goods(params (string Good, int Amount)[] goods) => [.. goods.Select(each => new GoodAmount(new DefinitionId(each.Good), each.Amount))];
 }

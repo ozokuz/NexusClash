@@ -5,7 +5,6 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
@@ -76,8 +75,7 @@ internal static class LongEventStaging
         SceneRoutes.EventSeed = SeedFor(mapEvent, settings.Environment);
         // Both have the Hero of the shot in the ring.
         DefinitionId elarans = new("elarans");
-        // A Deposit in the way would cut the staged road in two.
-        LongCombinedStaging.Play(settings with { Factions = [elarans, elarans] }, map => mapEvent == RoadEater ? LongCombinedStaging.WithoutDeposits(map) : map);
+        LongCombinedStaging.Play(settings with { Factions = [elarans, elarans] });
     }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
@@ -117,13 +115,8 @@ internal static class LongEventStaging
     /// <summary>Plays the Weather on until the first event is open.</summary>
     public static void CallFirst(MatchController match)
     {
-        int storm = match.LastView!.Weather!.Number;
-        for (int cycle = storm; cycle < storm + 3 && match.LastView!.Events!.Current == null; cycle++)
-        {
-            MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f, cycle);
-            RunUntil(match, () => match.LastView!.Events!.Current != null, 62);
-        }
-
+        MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f, match.LastView!.Weather!.Number);
+        RunUntil(match, () => match.LastView!.Events!.Current != null, 400);
         MatchStaging.SetWeather(match, WeatherPhase.Storm, 2f, match.LastView!.Weather!.Number);
         RunUntil(match, () => ContestOf(match) != null, 900);
         match.RunTicks(2);
@@ -226,10 +219,7 @@ internal static class LongEventStaging
         EntityId home = match.PlayerHq!.Id;
         EntityId east = MatchStaging.AddFinished(match, SideId.Cyan, _depot, hq + (inward * new Vector3(20f, 0f, 0f)));
         MatchStaging.AddGoods(match, home, StoreRole.Depot, [new GoodAmount(new DefinitionId("planks"), 180)]);
-        var grid = BuildGrid.For(match.StartSettings());
-        grid.TryCellAt(hq.ToNumerics(), out int fromX, out int z);
-        grid.TryCellAt((hq + (inward * new Vector3(20f, 0f, 0f))).ToNumerics(), out int toX, out _);
-        MatchStaging.AddRoad(match, RoadKind.Dirt, (fromX, z), (toX, z));
+        RoadStaging.LayFinished(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(20f, 0f, 0f)));
         MatchStaging.AddLine(match, SideId.Cyan, home, east, new DefinitionId("planks"), null, 3);
         for (int i = 0; i < 4; i++)
         {
