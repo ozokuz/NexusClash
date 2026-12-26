@@ -2445,6 +2445,31 @@
             "RoughWorth": 400,
             "RoughWorkers": 3,
             "RoughCost": 100
+          },
+          {
+            "Id": "locked_crate",
+            "RumourSeconds": 45,
+            "StaySeconds": 130,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "SealedBid",
+              "Contents": [
+                { "Good": "rations", "Amount": 20, "Signs": 5 },
+                { "Good": "engines", "Amount": 10, "Signs": 6 },
+                { "Good": "medicine", "Amount": 14, "Signs": 3 },
+                { "Good": "glass", "Amount": 28, "Signs": 4 },
+                { "Good": "clothes", "Amount": 14, "Signs": 1 },
+                { "Good": "instruments", "Amount": 14, "Signs": 2 }
+              ],
+              "Tests": 3,
+              "TestSeconds": 40,
+              "LeastBid": 20
+            },
+            "Rewards": [{ "$type": "SellLot", "LosersPerMille": 500 }],
+            "Unanswered": [{ "$type": "LotToMarket" }],
+            "RoughWorth": 500,
+            "RoughWorkers": 1,
+            "RoughCost": 400
           }
         ]
       },

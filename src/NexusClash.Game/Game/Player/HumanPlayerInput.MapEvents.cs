@@ -7,6 +7,7 @@ using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -68,7 +69,18 @@ public sealed partial class HumanPlayerInput
     }
 
     /// <summary>Buys one of the Claims a Map event left for sale.</summary>
-    public void BuySpareClaim()
+    public void BuySpareClaim() => OrderForEvent(MatchOrder.BuyClaim(LocalSide));
+
+    /// <summary>Offers <paramref name="price"/> at the open event.</summary>
+    public void BidAtEvent(Credits price)
+    {
+        if (ActiveMatch?.LastView?.Events?.Current is { IsOpen: true } current)
+        {
+            OrderForEvent(MatchOrder.BidAtEvent(LocalSide, current.Id, price));
+        }
+    }
+
+    private void OrderForEvent(MatchOrder order)
     {
         if (ActiveMatch is not MatchController match)
         {
@@ -81,7 +93,7 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        SubmitForEvent(match, MatchOrder.BuyClaim(LocalSide));
+        SubmitForEvent(match, order);
     }
 
     private static void SubmitForEvent(MatchController match, MatchOrder order) => match.Submit(order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));

@@ -110,7 +110,8 @@ public sealed partial class Match
         or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
         or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits
         or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.OpenBooks
-        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence or MatchOrderKind.ReadForecast;
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence or MatchOrderKind.ReadForecast
+        or MatchOrderKind.BidAtEvent;
 
     /// <summary>
     /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
@@ -177,6 +178,7 @@ public sealed partial class Match
             MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
             MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
             MatchOrderKind.AttendEvent => SubmitAttend(issuer, order, tag),
+            MatchOrderKind.BidAtEvent => OrderOutcome.Of(tag, order.Kind, BidAtEvent(issuer, order.Target, order.Price)),
             MatchOrderKind.BuyClaim => OrderOutcome.Of(tag, order.Kind, BuyClaim(issuer)),
             MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),

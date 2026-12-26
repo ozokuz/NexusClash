@@ -440,6 +440,8 @@ public sealed record MatchOrder(
     public static MatchOrder AttendEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.AttendEvent, side, units, mapEvent, Value: spot);
 
     /// <summary><paramref name="side"/> buys a Claim that a Map event left on sale.</summary>
+    public static MatchOrder BidAtEvent(SideId side, EntityId mapEvent, Credits price) => new(MatchOrderKind.BidAtEvent, side, Array.Empty<EntityId>(), mapEvent) { Price = price };
+
     public static MatchOrder BuyClaim(SideId side) => new(MatchOrderKind.BuyClaim, side, Array.Empty<EntityId>());
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());

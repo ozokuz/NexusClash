@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/long_barge.tres" id="long_barge"]
 [ext_resource type="Resource" path="res://Game/MapEvents/auditor.tres" id="auditor"]
 [ext_resource type="Resource" path="res://Game/MapEvents/surveyor.tres" id="surveyor"]
+[ext_resource type="Resource" path="res://Game/MapEvents/locked_crate.tres" id="locked_crate"]
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("2")
@@ -73,4 +74,4 @@ QuietSeconds = 10
 ClearBeforeBellSeconds = 60
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor")]
+Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate")]

@@ -310,6 +310,9 @@ public static class OrderRejectionText
             OrderRejection.OnlyWorkersThere => "Only Workers can go there",
             OrderRejection.TooLateThere => "It is too late for that one",
             OrderRejection.NoClaimForSale => "No Claim is for sale",
+            OrderRejection.NobodyThere => "A Worker of yours has to stand there first",
+            OrderRejection.NoBidsNow => "No offers are taken now",
+            OrderRejection.BidOutOfRange => "That offer doesn't count",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

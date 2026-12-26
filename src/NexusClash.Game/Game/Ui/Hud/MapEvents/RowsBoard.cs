@@ -15,6 +15,8 @@ namespace NexusClash.Ui.Hud.MapEvents;
 public abstract partial class RowsBoard : ContestBoard
 {
     [Export] private PackedScene _rowScene = null!;
+    /// <summary>What the rows go in; null for the board itself.</summary>
+    [Export] private Container? _list;
 
     private readonly List<EventRow> _rows = [];
 
@@ -32,7 +34,7 @@ public abstract partial class RowsBoard : ContestBoard
             if (i == _rows.Count)
             {
                 EventRow row = _rowScene.Instantiate<EventRow>();
-                AddChild(row);
+                (_list ?? this).AddChild(row);
                 _rows.Add(row);
             }
 

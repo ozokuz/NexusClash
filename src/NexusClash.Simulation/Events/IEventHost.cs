@@ -71,6 +71,15 @@ internal interface IEventHost
 
     void GiveClaims(SideId side, int claims);
 
+    /// <summary>Takes Credits from <paramref name="side"/>, whether or not it has them: what is missing is Debt.</summary>
+    void Charge(SideId side, Credits credits);
+
+    /// <summary>True when the Market of this match has <paramref name="good"/>.</summary>
+    bool Trades(DefinitionId good);
+
+    /// <summary>Puts <paramref name="amount"/> on the Shelf without a seller, so that its price falls.</summary>
+    void PutOnShelf(DefinitionId good, int amount);
+
     /// <summary>Puts <paramref name="claims"/> up for sale to anybody, for <paramref name="price"/> each.</summary>
     void OfferClaims(int claims, Credits price);
 }

@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -23,6 +24,7 @@ internal static partial class MapEventStaging
     private static readonly SortedDictionary<string, Func<MatchController, SideId[], Vector3>> _open = new(StringComparer.Ordinal)
     {
         ["auditor"] = PlayAuditor,
+        ["locked_crate"] = PlayLockedCrate,
         ["surveyor"] = PlaySurveyor,
     };
 
@@ -34,6 +36,17 @@ internal static partial class MapEventStaging
         MatchStaging.SetGoods(match, sides[1], [new GoodAmount(good, 12)]);
         match.RunTicks(TickRate.TicksPerSecond);
         return match.LastView!.Units.First(unit => unit.Definition.Value == "auditor").Position.ToGodot();
+    }
+
+    private static Vector3 PlayLockedCrate(MatchController match, SideId[] sides)
+    {
+        Vector3 place = PlacesOf(match)[0];
+        SendTo(match, sides[0], 0, place, 1);
+        SendTo(match, sides[1], 2, place, 1);
+        PlayUntilContest(match, contest => ((SealedBidView)contest).Tests.Count(test => test.Seconds >= 40) == 2);
+        match.Submit(MatchOrder.BidAtEvent(sides[0], match.LastView!.Events!.Current!.Id, Credits.Of(230)));
+        match.RunTicks(TickRate.TicksPerSecond);
+        return place;
     }
 
     private static Vector3 PlaySurveyor(MatchController match, SideId[] sides)

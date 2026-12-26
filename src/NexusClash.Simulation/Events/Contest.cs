@@ -65,6 +65,22 @@ internal interface IHasSpots
     Vector3? PlaceFor(IEventHost host, EventPost post);
 }
 
+/// <summary>A contest that Sides bid at (Match.EventBids.cs).</summary>
+internal interface ITakesBids
+{
+    /// <summary>True when a bid is what one pays, so that one has to have it; false when it is what one asks for.</summary>
+    bool IsPaidByBidder { get; }
+
+    /// <summary>What the standing bid of <paramref name="side"/> may cost it.</summary>
+    Credits PromisedBy(SideId side);
+
+    /// <summary>Whether <paramref name="side"/> may bid <paramref name="price"/> now, or why not.</summary>
+    OrderRejection MayBid(IEventHost host, SideId side, Credits price);
+
+    /// <summary>Takes the bid, which it said yes to, in place of an earlier one.</summary>
+    void Bid(IEventHost host, SideId side, Credits price);
+}
+
 /// <summary>How a Side did. Partners share their <paramref name="Rank"/>, as a Team comes first together.</summary>
 /// <param name="Score">What it did by itself, in whatever the contest counts.</param>
 /// <param name="Rank">1 for the Team that did most; two that did as much have the same.</param>
@@ -78,6 +94,9 @@ internal readonly record struct CratesBrought(SideId Side, DefinitionId Good, Cr
 /// <summary>What a stake is worth, and who held it to the end: nobody, a Side or several.</summary>
 internal readonly record struct HeldStake(ValueList<SideId> Holders, int Claims);
 
+/// <summary>What a Side bid. Of partners only the higher one <paramref name="Counts"/>.</summary>
+internal readonly record struct FinalBid(SideId Side, Credits Price, bool Counts, bool IsWinner);
+
 /// <summary>How a contest ended, for the rewards to go by. A kind of contest fills in what it knows, a reward uses what it needs.</summary>
 /// <param name="Standings">Everybody who took part, best first.</param>
 internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
@@ -88,6 +107,11 @@ internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
     public IReadOnlyList<CratesBrought> Crates { get; init; } = [];
 
     public IReadOnlyList<HeldStake> Stakes { get; init; } = [];
+
+    public IReadOnlyList<FinalBid> Bids { get; init; } = [];
+
+    /// <summary>What was bid for.</summary>
+    public GoodAmount? Lot { get; init; }
 
     /// <summary>Standings for <paramref name="scores"/> above 0, where partners add theirs up.</summary>
     public static List<ContestStanding> Rank(IEventHost host, IReadOnlyDictionary<SideId, int> scores)

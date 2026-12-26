@@ -106,7 +106,7 @@ public sealed partial class EventCard : PanelContainer
         }
         else if (events.Last is MapEventEnd last && TickRate.SecondsOf(_shown.Tick - last.ClosedAt) < _endSeconds)
         {
-            ShowEnd(last);
+            ShowEnd(match, last);
         }
         else
         {
@@ -148,7 +148,7 @@ public sealed partial class EventCard : PanelContainer
         Visible = true;
     }
 
-    private void ShowEnd(MapEventEnd last)
+    private void ShowEnd(MatchController match, MapEventEnd last)
     {
         if (_definition?.Id != last.Event.Value || _board != null)
         {
@@ -161,7 +161,7 @@ public sealed partial class EventCard : PanelContainer
         _clock.ThemeTypeVariation = UiTextStyle.SmallMuted.Variation;
         UiKit.SetActive(_showButton, false);
         Say(_task, MapEventText.End(last, _definition));
-        Say(_prize, string.Empty);
+        Say(_prize, last.Contest == null ? string.Empty : _definition?.Contest?.EndText(last.Contest, match.Config) ?? string.Empty);
         Say(_nobody, last.Sides.Count == 0 && _definition != null ? _definition.Fill(_definition.NobodyText) : string.Empty);
         Visible = true;
     }

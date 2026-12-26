@@ -12,11 +12,14 @@ public sealed record EventRowButton(string Text, string Body, Action Pressed, st
 
 /// <summary>What an <see cref="EventRow"/> says.</summary>
 /// <param name="Side">Whose row it is: shown by a stripe of its colour.</param>
-public sealed record EventRowText(string Title, string Text = "", string Value = "", Texture2D? Icon = null, SideId? Side = null, bool IsStrong = false, EventRowButton? Button = null);
+/// <param name="IsDim">True for what no longer matters.</param>
+public sealed record EventRowText(string Title, string Text = "", string Value = "", Texture2D? Icon = null, SideId? Side = null, bool IsStrong = false, EventRowButton? Button = null, bool IsDim = false);
 
 /// <summary>One line on the board of a contest, authored in event_row.tscn: an icon or a Side's colour, a title, some words, a value and a button. Any contest that is a list of such lines uses it.</summary>
 public sealed partial class EventRow : HBoxContainer
 {
+    private static readonly Color _dim = new(1f, 1f, 1f, 0.4f);
+
     [Export] private ColorRect _stripe = null!;
     [Export] private TextureRect _icon = null!;
     [Export] private Label _title = null!;
@@ -40,6 +43,7 @@ public sealed partial class EventRow : HBoxContainer
     public void Show(EventRowText row)
     {
         ArgumentNullException.ThrowIfNull(row);
+        Modulate = row.IsDim ? _dim : Colors.White;
         UiKit.SetActive(_stripe, row.Side != null);
         _stripe.Color = row.Side is SideId side ? SidePaletteResource.Default.Of(side).Colour : Colors.Transparent;
         UiKit.SetActive(_icon, row.Icon != null);

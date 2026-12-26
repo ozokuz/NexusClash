@@ -736,4 +736,13 @@ public enum OrderRejection : ushort
 
     /// <summary>No Map event left a Claim on sale.</summary>
     NoClaimForSale = 802,
+
+    /// <summary>Nobody of the Side's Team stands at the Map event, which is what makes its bid count.</summary>
+    NobodyThere = 803,
+
+    /// <summary>The Map event takes no bids now, or not from this Side.</summary>
+    NoBidsNow = 804,
+
+    /// <summary>The bid is below the least that counts, or above the most.</summary>
+    BidOutOfRange = 805,
 }
