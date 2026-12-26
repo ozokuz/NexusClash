@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/stalled_colossus.tres" id="stalled_colossus"]
 [ext_resource type="Resource" path="res://Game/MapEvents/cracked_dam.tres" id="cracked_dam"]
 [ext_resource type="Resource" path="res://Game/MapEvents/road_eater.tres" id="road_eater"]
+[ext_resource type="Resource" path="res://Game/MapEvents/keep_in_the_weather.tres" id="keep_in_the_weather"]
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("open_country")
@@ -89,4 +90,4 @@ DeckSize = 20
 QuietSeconds = 10
 SmallPrizePerMille = 1000
 LargePrizePerMille = 1000
-Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater")]
+Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather")]

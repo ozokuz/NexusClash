@@ -34,6 +34,19 @@ public sealed class RoadEaterTests
         Assert.Equal(1, Seen(match).Parts[0].State);
     }
 
+    [Fact]
+    public void ACartThatDrivesThereIsEatenWithItsLoad()
+    {
+        Match match = WithARoad(eater: _eater with { WarnSeconds = 9, Cells = 12 });
+        EntityId depot = match.Buildings.First(building => building.Definition == TestColonies.Depot).Id;
+        match.AddCart(SideId.Cyan, depot);
+        TestColonies.WorkerBeside(match, depot, new Vector3(0f, 0f, 3f));
+        Assert.True(TestMatches.RunUntil(match, () => match.Fleet!.Carts.Count == 0, 10f), "It got away.");
+        Assert.Equal(20, match.Stores!.Ledger[GoodsFlow.LostWithCart, match.Stores.IndexOf(TestColonies.Stone)]);
+        Assert.Null(match.FindGoodsError());
+        Assert.Contains(match.Units, unit => unit.Side == SideId.Cyan);
+    }
+
     [Theory]
     [InlineData(SideId.Orange, true)]
     [InlineData(SideId.Cyan, false)]
@@ -70,9 +83,9 @@ public sealed class RoadEaterTests
     }
 
     /// <summary>A line of Cyan between two Depots, on a road of 12 cells, and the event open.</summary>
-    private static Match WithARoad(int seconds = 200)
+    private static Match WithARoad(int seconds = 200, EatRoads? eater = null)
     {
-        Match match = TestLongEvents.Begin(TestLongEvents.With(TestLongEvents.Of(_eater, seconds) with { StaysOpen = true }));
+        Match match = TestLongEvents.Begin(TestLongEvents.With(TestLongEvents.Of(eater ?? _eater, seconds) with { StaysOpen = true }));
         EntityId from = TestLongEvents.Depot(match, SideId.Cyan, new Vector3(-20f, 0f, 14f), new GoodAmount(TestColonies.Stone, 40));
         EntityId to = TestLongEvents.Depot(match, SideId.Cyan, new Vector3(-6f, 0f, 14f));
         TestLongEvents.Run(match, 0.1f);

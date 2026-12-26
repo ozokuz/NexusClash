@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/keep_in_the_weather.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/People/bandit.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+SightRange = 6.0
+InteractionReach = 1.25
+Radius = 0.25
+Id = "bandit"
+DisplayName = "Bandit"
+Description = "Moved in while nobody looked. Takes a crate from every Cart that passes, and goes for whoever comes too near."
+MaxHp = 130
+Speed = 3.2
+WeaponDamage = 9
+AttackInterval = 1.0
+AttackRange = 1.25
+Height = 1.1
+Icon = ExtResource("2")
+Scene = ExtResource("3")

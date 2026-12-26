@@ -144,7 +144,7 @@ public sealed partial class Match
         int eaten = 0;
         foreach (CartState cart in new List<CartState>(_fleet?.Carts ?? []))
         {
-            if (cart.At.IsNone && cells.Any(cell => UnitMover.FlatDistance(cell, cart.Position) <= BuildGrid.CellSize))
+            if (cart.Place == CartPlace.Road && cells.Any(cell => UnitMover.FlatDistance(cell, cart.Position) <= BuildGrid.CellSize))
             {
                 if (cart.Load is GoodAmount load)
                 {
