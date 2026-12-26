@@ -44,7 +44,7 @@ public sealed partial class Match
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {
         float multiplier = Settings.StartingResourcesMultiplier;
-        return [.. faction.OpeningGoodsAt(multiplier), .. CostSwap.In(Mode.OpeningGoods.Scaled(multiplier), Environment.CostSwaps), .. OpeningFoodOf(faction).Scaled(multiplier)];
+        return [.. CostSwap.In([.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)], Environment.CostSwaps), .. OpeningFoodOf(faction).Scaled(multiplier)];
     }
 
     /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>

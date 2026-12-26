@@ -87,6 +87,9 @@ public sealed record UnitDetail(
     /// <summary>Its battery; null for a Unit without one.</summary>
     public BatteryView? Battery { get; init; }
 
+    /// <summary>The air it carries; null for one that needs none here.</summary>
+    public AirView? Air { get; init; }
+
     /// <summary>What it has left to live on away from home; null for one that needs nothing.</summary>
     public SupplyView? Supply { get; init; }
 
@@ -252,6 +255,12 @@ public enum UnitActivityKind
 
     /// <summary>Hurt, and without a bed: it rests where it stands.</summary>
     RestingHurt = 206,
+
+    /// <summary>On its way back to where it can breathe.</summary>
+    MovingToAir = 214,
+
+    /// <summary>There, until its tank is full.</summary>
+    FillingTank = 215,
 }
 
 /// <summary>

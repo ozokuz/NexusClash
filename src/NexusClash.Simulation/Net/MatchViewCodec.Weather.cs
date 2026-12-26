@@ -21,6 +21,7 @@ public static partial class MatchViewCodec
         writer.Write(weather.Strength);
         WriteOptional(writer, weather.WindYaw);
         writer.Write(weather.IsMuddy);
+        writer.Write((byte)weather.SightPercent);
         writer.WriteCount(weather.Strikes.Count);
         foreach (StrikeMarkView mark in weather.Strikes)
         {
@@ -42,6 +43,7 @@ public static partial class MatchViewCodec
             Strength = reader.ReadInt32(),
             WindYaw = ReadOptionalFloat(reader),
             IsMuddy = reader.ReadBool(),
+            SightPercent = reader.ReadByte(),
         };
         var strikes = new StrikeMarkView[reader.ReadCount()];
         for (int i = 0; i < strikes.Length; i++)

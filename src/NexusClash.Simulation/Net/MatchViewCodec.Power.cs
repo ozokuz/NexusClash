@@ -18,11 +18,12 @@ public static partial class MatchViewCodec
             writer.WriteCompact(totals.Used);
             writer.WriteCompact(totals.Stored);
             writer.WriteCompact(totals.Room);
+            writer.Write(totals.IsSwitchedOff);
         }
     }
 
     private static PowerTotalsView? ReadTotals(PacketReader reader) => reader.ReadBool()
-        ? new PowerTotalsView(ReadWhole(reader), ReadWhole(reader), ReadWhole(reader), ReadWhole(reader), ReadWhole(reader))
+        ? new PowerTotalsView(ReadWhole(reader), ReadWhole(reader), ReadWhole(reader), ReadWhole(reader), ReadWhole(reader)) { IsSwitchedOff = reader.ReadBool() }
         : null;
 
     private static int ReadWhole(PacketReader reader) =>

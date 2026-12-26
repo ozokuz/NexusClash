@@ -61,6 +61,9 @@ public sealed partial class Match
     }
 
     /// <summary>Gives each Side whose people carry air its first Air Post, full, by the nearest Deposit that the air of its HQ doesn't reach.</summary>
+    /// <summary>True for a finished building that makes air and has nothing left to make it of.</summary>
+    internal bool IsOutOfAir(BuildingState building) => building.IsStanding && Definitions.GetBuilding(building.Definition).AirSupply != null && !HasAirToGive(building);
+
     private void BuildOpeningPosts()
     {
         if (Environment.Air?.OpeningPost is not DefinitionId id || !Definitions.HasBuilding(id) || Definitions.GetBuilding(id) is not { AirSupply: AirSupplyRecord supply } post)

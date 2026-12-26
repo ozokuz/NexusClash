@@ -72,14 +72,16 @@ public sealed class ViewFog
             }
         }
 
+        // A Watchtower's own range comes with its view; the rest is as short as the Weather makes it.
+        float clear = (view.Weather?.SightPercent ?? 100) / 100f;
         foreach (BuildingView building in view.Buildings)
         {
             if (!building.IsRemembered && IsOnTeam(view, building.Side))
             {
                 float range = building.IsUnderConstruction == true
-                    ? _definitions.Rules.ConstructionSiteSightRange
+                    ? _definitions.Rules.ConstructionSiteSightRange * clear
                     : building.Post is { WatchRange: > 0f and float watch } ? watch
-                    : _definitions.GetBuilding(building.Definition).SightRange;
+                    : _definitions.GetBuilding(building.Definition).SightRange * clear;
                 Stamp(cells, building.Position, range, building.Post is { WatchRange: > 0f } ? _definitions.GetBuilding(building.Definition).Watch!.LevelsUp : 0);
             }
         }
@@ -88,7 +90,7 @@ public sealed class ViewFog
         {
             if (IsOnTeam(view, unit.Side))
             {
-                float range = _definitions.GetUnit(unit.Definition).SightRange;
+                float range = _definitions.GetUnit(unit.Definition).SightRange * clear;
                 Stamp(cells, unit.Position, unit.SightLimit is float limit ? SimMath.Min(range, limit) : range);
             }
         }

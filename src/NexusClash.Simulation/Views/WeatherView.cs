@@ -24,6 +24,9 @@ public sealed record WeatherView(WeatherPhase Phase, int Number, float SecondsLe
     /// <summary>True while roads that turn to mud are muddy.</summary>
     public bool IsMuddy { get; init; }
 
+    /// <summary>How far everybody sees now, in percent: less while a Hazard hides the land.</summary>
+    public int SightPercent { get; init; } = 100;
+
     /// <summary>What the next strikes will hit as things stand, as far as the viewer knows those places: the first few in the Omen, and near its Weather Vane a little earlier.</summary>
     public ValueList<StrikeMarkView> Strikes { get; init; } = [];
 }

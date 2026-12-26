@@ -40,6 +40,9 @@ public sealed record BuildingPowerDetail(
 public sealed record PowerTotalsView(int Made, int Wanted, int Used, int Stored, int Room)
 {
     public bool IsShort => Used < Wanted;
+
+    /// <summary>True for a Side that has its power switched off (<see cref="Orders.MatchOrderKind.SwitchPower"/>).</summary>
+    public bool IsSwitchedOff { get; init; }
 }
 
 /// <summary>A Generator whose fire went out.</summary>
