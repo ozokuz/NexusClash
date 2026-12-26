@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Statecraft;
@@ -187,6 +188,7 @@ public sealed partial class Match
             return;
         }
 
+        using FogOfWar.StillScope still = Fog.WhileNothingMoves();
         foreach (SideId rival in _sides)
         {
             if (!AreAllies(side, rival) && _buildings.Exists(building => building.Side == rival && CanHaveEar(building) && Fog.IsVisibleTo(side, building.Id)))
