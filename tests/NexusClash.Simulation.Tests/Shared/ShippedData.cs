@@ -10,11 +10,11 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match in the first Environment, and the Factions are in
-/// catalogue order. <see cref="Goods"/>, <see cref="Buildings"/> and <see cref="Recipes"/> are what no Faction uses by itself in the
+/// catalogue order. <see cref="Goods"/>, <see cref="Units"/>, <see cref="Buildings"/> and <see cref="Recipes"/> are what no Faction uses by itself in the
 /// default Match mode: what comes with a Map, a mode or a Faction still to be made. They come after every Faction's in the catalogue.
 /// </summary>
 internal sealed record ShippedRules(
-    DefinitionId[] Factions, GoodRecord[] Goods, BuildingRecord[] Buildings, FactoryRecipeRecord[] Recipes, MatchModeRecord[] Modes, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
+    DefinitionId[] Factions, GoodRecord[] Goods, UnitRecord[] Units, BuildingRecord[] Buildings, FactoryRecipeRecord[] Recipes, MatchModeRecord[] Modes, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
 
 /// <summary>
 /// The files in Shared/ShippedData: every shipped number, generated from the game's Resources with
@@ -78,13 +78,14 @@ internal static class ShippedData
         files.Add(RulesFile, ShippedJson.Write(new ShippedRules(
             [.. shipped.Factions.Select(faction => faction.Id)],
             [.. shipped.Goods.Where(good => !goods.Contains(good.Id))],
+            [.. shipped.Units.Where(unit => !units.Contains(unit.Id))],
             [.. shipped.Buildings.Where(building => !buildings.Contains(building.Id))],
             [.. shipped.Recipes.Where(recipe => !recipes.Contains(recipe.Id))],
             [.. shipped.Modes], [.. shipped.Environments], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
         (ShippedRules rules, ShippedFaction[] read) = Parse(files);
         RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods).Concat(rules.Goods), good => good.Id);
-        RequireSame("Units", shipped.Units, read.SelectMany(faction => faction.Units), unit => unit.Id);
+        RequireSame("Units", shipped.Units, read.SelectMany(faction => faction.Units).Concat(rules.Units), unit => unit.Id);
         RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings).Concat(rules.Buildings), building => building.Id);
         RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes).Concat(rules.Recipes), recipe => recipe.Id);
         RequireSame("Factions", shipped.Factions, read.Select(faction => faction.Faction), faction => faction.Id);

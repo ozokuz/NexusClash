@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/lamp_mother.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/lamp_mother_legs_a.glb" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/lamp_mother_legs_b.glb" id="4"]
+[ext_resource type="Script" path="res://Game/World/Glades/WalkingLegs.cs" id="legs"]
 
 [sub_resource type="CapsuleShape3D" id="hit"]
 radius = 0.35
@@ -49,3 +50,9 @@ position = Vector3(0, -3.95, 0)
 
 [node name="LampPoint" type="Marker3D" parent="Visuals/Body"]
 position = Vector3(0, 3.45, 2.2)
+
+[node name="WalkingLegs" type="Node" parent="Visuals/Body" node_paths=PackedStringArray("_legsA", "_legsB")]
+script = ExtResource("legs")
+_legsA = NodePath("../LegsA")
+_legsB = NodePath("../LegsB")
+_stride = 1.1

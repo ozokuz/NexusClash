@@ -276,6 +276,12 @@ public enum UnitActivityKind
 
     /// <summary>The Survey party of its Side, at the Glade.</summary>
     WaitingAtGlade = 234,
+
+    /// <summary>Giving an answer by force in a Glade, or on its way there.</summary>
+    ForcingGlade = 236,
+
+    /// <summary>Carrying something out of a Glade in both arms, or on its way to pick it up.</summary>
+    CarryingBurden = 237,
 }
 
 /// <summary>

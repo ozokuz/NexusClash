@@ -38,6 +38,27 @@
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 },
     { "Id": "maintenance_kits", "HoardWeight": 4 }
   ],
+  "Units": [
+    {
+      "Id": "lamp_mother",
+      "MaxHp": 900,
+      "Speed": 2,
+      "SightRange": 14,
+      "Weapon": { "Damage": 40, "Interval": 2, "Range": 2 },
+      "InteractionReach": 1.25,
+      "Radius": 0.9,
+      "Height": 4.8
+    },
+    {
+      "Id": "lampling",
+      "MaxHp": 160,
+      "Speed": 3.2,
+      "SightRange": 16,
+      "Weapon": { "Damage": 14, "Interval": 1.2, "Range": 1.2, "PicksTargets": true, "Charge": { "EngageRange": 5, "Leash": 10 } },
+      "InteractionReach": 1.25,
+      "Radius": 0.3
+    }
+  ],
   "Buildings": [
     {
       "Id": "stone_station",
@@ -1075,7 +1096,8 @@
       "Housing": 4,
       "FoodRoom": 20,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
-    }
+    },
+    { "Id": "mother_lamp", "MaxHp": 200, "SightRange": 26, "WidthCells": 1, "DepthCells": 1 }
   ],
   "Recipes": [
     {
@@ -2529,6 +2551,73 @@
                 ]
               }
             ]
+          },
+          {
+            "Id": "lamp_mother",
+            "Danger": "Perilous",
+            "Sign": "tracks",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "take_eggs",
+                "Times": 2,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "rations": 20 } },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Visit",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 1.5,
+                      "Reach": 0,
+                      "Seconds": 60,
+                      "ComesBack": true,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "warm",
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 8 } }],
+                "Effects": [
+                  { "$type": "GiveClaims", "Claims": 1 },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Stay",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "lamp_mother",
+                "Count": 1,
+                "From": "MapEdge",
+                "Task": {
+                  "Kind": "ComeHome",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
           }
         ],
         "Survey": {
@@ -3216,6 +3305,135 @@
               }
             ],
             "Clock": { "WeatherCycles": 1, "Leaves": ["strip"] }
+          },
+          {
+            "Id": "lamp_mother",
+            "Danger": "Perilous",
+            "Sign": "tracks",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "warm",
+                "Crew": 2,
+                "Seconds": 10,
+                "Price": [{ "Good": "coal", "Amount": 10 }],
+                "HoldsToClock": true,
+                "Effects": [
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 9,
+                      "Reach": 16,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": true
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "take_eggs",
+                "Crew": 3,
+                "Seconds": 20,
+                "Effects": [
+                  {
+                    "$type": "HandOut",
+                    "Burden": { "Id": "mother_egg", "PacePerMille": 500, "Gives": { "meat": 40 }, "Hatches": "lampling", "HatchCycles": 1 },
+                    "Count": 5,
+                    "To": "Winner"
+                  },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Follow",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 20,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "leave_one",
+                "Crew": 1,
+                "Seconds": 15,
+                "Effects": [
+                  {
+                    "$type": "HandOut",
+                    "Burden": { "Id": "mother_egg", "PacePerMille": 500, "Gives": { "meat": 40 }, "Hatches": "lampling", "HatchCycles": 1 },
+                    "Count": 1,
+                    "To": "WinnersRival"
+                  },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Follow",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 20,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "face",
+                "BeatsCreatures": true,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "meat": 120, "crystal": 20 } },
+                  { "$type": "SettleInGlade", "Building": "mother_lamp" }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 210,
+              "AtEnd": [
+                {
+                  "$type": "DirectCreatures",
+                  "Task": {
+                    "Kind": "Stay",
+                    "At": "Lane",
+                    "Whose": "Nearest",
+                    "Radius": 0,
+                    "Reach": 0,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                },
+                { "$type": "ShutLanes", "Seconds": 0, "WeatherCycles": 1, "NeedsCreature": true }
+              ],
+              "Leaves": ["face"]
+            },
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "lamp_mother",
+                "Count": 1,
+                "From": "MapEdge",
+                "Task": {
+                  "Kind": "ComeHome",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
           }
         ],
         "ListenSeconds": 30,

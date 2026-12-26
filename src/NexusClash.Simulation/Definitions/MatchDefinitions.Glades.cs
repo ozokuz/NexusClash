@@ -74,7 +74,12 @@ public sealed partial class MatchDefinitions
             HashSet<DefinitionId> choices = [];
             foreach (GladeChoiceRecord choice in glade.Choices)
             {
-                RequireSane(choices.Add(choice.Id) && choice.Crew >= 0 && choice.Seconds >= 0 && (glades.Camp == null || choice is { Crew: >= 1, Seconds: >= 1 }), name);
+                RequireSane(choices.Add(choice.Id) && choice is { Crew: >= 0, Seconds: >= 0, Fighters: >= 0, FightersReach: >= 0f, Times: >= 1 }
+                    && (glades.Camp == null || choice.BeatsCreatures || (choice.Seconds >= 1 && (choice.Fighters >= 1 || choice.Crew >= 1))), name);
+
+                // Where nothing can be attacked, force is no answer.
+                RequireSane(choice.IsPeaceful || (!mode.IsCombatOff && choice.Price.Count == 0), name);
+                RequireSane(!choice.HoldsToClock || (glade.Clock != null && choice.IsPeaceful && glades.Camp != null), name);
                 foreach (GladePriceRecord price in choice.Price)
                 {
                     RequireSane(price.Amount >= 1 && price.Otherwise is null or { Amount: >= 1 }, name);
@@ -89,6 +94,8 @@ public sealed partial class MatchDefinitions
                 RequireSane(glades.Survey == null || (choice.Price.Count <= 1 && choice.Price.All(price => price.Amount <= glades.Survey.CartLoad && !(price.Otherwise?.Amount > glades.Survey.CartLoad))), name);
             }
 
+            // Every Side can answer it without fighting.
+            RequireSane(glade.Choices.Any(choice => choice.IsPeaceful), name);
             RequireSane(glade.Clock is null || (glade.Clock is { Seconds: >= 0, WeatherCycles: >= 0 } clock && clock.Seconds + clock.WeatherCycles >= 1 && clock.Leaves.All(choices.Contains)), name);
             foreach (EventEffect effect in glade.AllEffects)
             {
@@ -96,7 +103,7 @@ public sealed partial class MatchDefinitions
                 if (effect is Events.Effects.SettleInGlade settle)
                 {
                     BuildingRecord building = GetBuilding(settle.Building);
-                    RequireSane(building.WidthCells == glade.WidthCells && building.DepthCells == glade.DepthCells, name);
+                    RequireSane(building.WidthCells <= glade.WidthCells && building.DepthCells <= glade.DepthCells, name);
                 }
             }
         }
@@ -121,8 +128,11 @@ public sealed partial class MatchDefinitions
     private static IEnumerable<DefinitionId> BuildingsOfGlades(GladesRecord? glades) => glades == null ? [] :
     [
         .. glades.Camp is GladeCampRecord camp ? [camp.Building] : Array.Empty<DefinitionId>(),
-        .. glades.Catalogue.SelectMany(glade => glade.AllEffects).OfType<Events.Effects.SettleInGlade>().Select(settle => settle.Building),
+        .. glades.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Buildings),
     ];
+
+    /// <summary>The creatures and people that come out of Glades.</summary>
+    private static IEnumerable<DefinitionId> UnitsOfGlades(GladesRecord? glades) => glades == null ? [] : glades.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Units);
 
     /// <summary><paramref name="glades"/> asking only for <paramref name="goods"/>.</summary>
     private static GladesRecord? GladesWith(GladesRecord? glades, HashSet<DefinitionId> goods) => glades == null ? null : glades with

@@ -771,4 +771,10 @@ public enum OrderRejection : ushort
 
     /// <summary>One Side alone can give that answer.</summary>
     CannotBeShared = 767,
+
+    /// <summary>Somebody else has it in their arms, or it lies at another Side's building.</summary>
+    BurdenTaken = 775,
+
+    /// <summary>That answer takes fighters, and there is none among the Units.</summary>
+    NeedsFighters = 776,
 }

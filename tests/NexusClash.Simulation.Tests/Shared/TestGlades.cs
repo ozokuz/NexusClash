@@ -13,6 +13,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 internal static class TestGlades
 {
     public static readonly DefinitionId WarmStove = new("warm_stove");
+    public static readonly DefinitionId LampMother = new("lamp_mother");
     public static readonly DefinitionId Thicket = new("thicket");
     public static readonly DefinitionId Rockfall = new("rockfall");
     public static readonly DefinitionId Camp = new("camp");
@@ -21,10 +22,13 @@ internal static class TestGlades
     public static readonly DefinitionId Strip = new("strip");
     public static readonly Vector3 Middle = new(6f, 0f, 0f);
 
-    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes)
+    public static Match Begin(bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes) => BeginWith(WarmStove, fogOfWar, cover, faction, changes);
+
+    /// <summary>The same with <paramref name="content"/> inside.</summary>
+    public static Match BeginWith(DefinitionId content, bool fogOfWar = false, DefinitionId? cover = null, DefinitionId? faction = null, params string[] changes)
     {
         Match match = TestColonies.Begin(faction, fogOfWar: fogOfWar, changes: changes);
-        match.AddGlade(Middle, WarmStove, cover ?? Thicket);
+        match.AddGlade(Middle, content, cover ?? Thicket);
         return match;
     }
 

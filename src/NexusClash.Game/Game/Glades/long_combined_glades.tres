@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://Game/Glades/Covers/thicket.tres" id="thicket"]
 [ext_resource type="Resource" path="res://Game/Glades/Covers/rockfall.tres" id="rockfall"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/warm_stove_long.tres" id="warm_stove_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_mother_long.tres" id="lamp_mother_long"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -62,7 +63,7 @@ StandsSeconds = 60
 script = ExtResource("1")
 Sets = [SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall")]
-Catalogue = [ExtResource("warm_stove_long")]
+Catalogue = [ExtResource("warm_stove_long"), ExtResource("lamp_mother_long")]
 ListenSeconds = 30
 NameGood = "instruments"
 NameAmount = 5

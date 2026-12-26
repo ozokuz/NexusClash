@@ -62,7 +62,8 @@ public sealed partial class Match
         }
 
         GladeCamp camp = glade.CampAt(order.Target)!;
-        rejection = !building!.IsOperational ? OrderRejection.NotOperational
+        rejection = !choice.IsPeaceful ? OrderRejection.InvalidOrder
+            : !building!.IsOperational ? OrderRejection.NotOperational
             : camp.Choice == choice.Id ? OrderRejection.AlreadySet
             : CheckChoice(glade, choice, issuer);
         if (rejection == OrderRejection.None)
@@ -174,9 +175,17 @@ public sealed partial class Match
                 SizeTraysOf(camp, partner);
             }
 
-            if (camp.Work >= total)
+            if (camp.Work >= total && !choice.HoldsToClock)
             {
                 AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner == null ? null : _buildingsById[partner.Building].Side);
+                if (!glade.IsOver)
+                {
+                    // It can be given again, for the same price.
+                    Fill(camp, partner, 0);
+                    SizeTraysOf(camp, partner);
+                    DropGoneChoices(glade);
+                }
+
                 return;
             }
         }

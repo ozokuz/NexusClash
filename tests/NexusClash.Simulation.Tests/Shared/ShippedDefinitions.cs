@@ -19,7 +19,7 @@ internal static class ShippedDefinitions
         ShippedData.Rules.Rules,
         ShippedData.Rules.BotTuning,
         [.. ShippedData.Factions.SelectMany(faction => faction.Goods), .. ShippedData.Rules.Goods],
-        [.. ShippedData.Factions.SelectMany(faction => faction.Units)],
+        [.. ShippedData.Factions.SelectMany(faction => faction.Units), .. ShippedData.Rules.Units],
         [.. Buildings()],
         [.. ShippedData.Factions.SelectMany(faction => faction.Recipes), .. ShippedData.Rules.Recipes],
         [.. ShippedData.Factions.Select(faction => faction.Faction)],
@@ -30,7 +30,7 @@ internal static class ShippedDefinitions
     public static MatchDefinitions For(params IReadOnlyList<DefinitionId> factions) =>
         Create().ReachableBy(factions, TestMapRules.Shipped().RawResources.Select(resource => resource.Good));
 
-    public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Single(unit => unit.Id == id);
+    public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Concat(ShippedData.Rules.Units).Single(unit => unit.Id == id);
 
     public static BuildingRecord Building(DefinitionId id) => Buildings().Single(building => building.Id == id);
 

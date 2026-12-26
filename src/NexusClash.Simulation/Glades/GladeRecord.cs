@@ -31,6 +31,9 @@ public sealed record GladeRecord
     /// <summary>What happens some time after it was opened, unless somebody answers before; null for one that waits for ever.</summary>
     public GladeClockRecord? Clock { get; init; }
 
+    /// <summary>What happens as soon as it is open.</summary>
+    public ValueList<EventEffect> AtOpen { get; init; } = [];
+
     /// <summary>The worlds it is in; empty for all.</summary>
     public ValueList<DefinitionId> Environments { get; init; } = [];
 
@@ -39,9 +42,23 @@ public sealed record GladeRecord
 
     public bool Fits(DefinitionId environment, MatchFormat format) => (Environments.Count == 0 || Environments.Contains(environment)) && (Formats.Count == 0 || Formats.Contains(format));
 
+    /// <summary>The place of <paramref name="choice"/> in <see cref="Choices"/>; -1 when it isn't one of them.</summary>
+    internal int NumberOf(DefinitionId choice)
+    {
+        for (int i = 0; i < Choices.Count; i++)
+        {
+            if (Choices[i].Id == choice)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     public GladeChoiceRecord? Find(DefinitionId? choice) => Choices.FirstOrDefault(each => each.Id == choice);
 
-    internal IEnumerable<EventEffect> AllEffects => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []);
+    internal IEnumerable<EventEffect> AllEffects => AtOpen.Concat(Choices.SelectMany(choice => choice.Effects)).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
 }
 
 /// <summary>One answer to a Glade. Only one can be given, or as many as the mode lets parties give.</summary>
@@ -62,6 +79,24 @@ public sealed record GladeChoiceRecord
 
     /// <summary>The kind of people one deals with here. A Side those don't talk to can't choose it. Null when nobody is asked.</summary>
     public DefinitionId? TalksTo { get; init; }
+
+    /// <summary>How many fighters it takes in place of a crew, all of one Side, who stand in the Glade for its <see cref="Seconds"/> without a Camp; 0 for an answer without force.</summary>
+    public int Fighters { get; init; }
+
+    /// <summary>How far from the Glade those can stand, in metres.</summary>
+    public float FightersReach { get; init; }
+
+    /// <summary>True for the answer of whoever beats the last creature of the Glade. Nobody chooses it at a Camp.</summary>
+    public bool BeatsCreatures { get; init; }
+
+    /// <summary>True when the crew has to stay from when its bar is full until the clock runs out, and only then has given its answer.</summary>
+    public bool HoldsToClock { get; init; }
+
+    /// <summary>True for an answer without force: a crew at a Camp or a Survey party can give it.</summary>
+    public bool IsPeaceful => Fighters == 0 && !BeatsCreatures;
+
+    /// <summary>How often it can be given: by one crew after another in one Camp, or by as many parties.</summary>
+    public int Times { get; init; } = 1;
 
     /// <summary>What it brings, each a type of its own (<see cref="EventEffect"/>).</summary>
     public ValueList<EventEffect> Effects { get; init; } = [];

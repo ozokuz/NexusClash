@@ -19,6 +19,9 @@ public sealed class UnitAvoidance
 {
     private const float TieEpsilon = 1e-4f;
 
+    /// <summary>How much of its radius a Unit keeps clear of a wall at most, in metres: a huge one fits through a gap of one cell, as the navmesh says it does.</summary>
+    private const float WidestBetweenWalls = 0.45f;
+
     private readonly AvoidanceTuning _tuning;
     private readonly List<AvoidanceAgent> _agents = new();
     private readonly AvoidanceWalls _walls = new();
@@ -175,15 +178,16 @@ public sealed class UnitAvoidance
         // Walls first: they must hold even when the Units around leave no velocity that keeps clear of them all.
         float invWallHorizon = 1f / _tuning.WallTimeHorizon;
         OrcaVector preferred = ToOrca(self.PreferredVelocity);
+        float body = SimMath.Min(self.Radius, WidestBetweenWalls);
         _walls.Near(position, (_tuning.WallTimeHorizon * self.MaxSpeed) + self.Radius, _nearWalls);
         foreach ((_, int wall) in _nearWalls)
         {
             bool isFootprint = wall < _walls.FootprintWallCount;
-            float clearance = isFootprint ? SimMath.Max(self.Radius - _tuning.FootprintWallSlack, 0f) : 0f;
+            float clearance = isFootprint ? SimMath.Max(body - _tuning.FootprintWallSlack, 0f) : 0f;
             Orca.AddWallLine(_lines, _walls[wall], position, velocity, clearance, invWallHorizon);
             if (isFootprint)
             {
-                preferred = SlideRoundNearEnd(_walls[wall], position, preferred, self.Radius, clearance);
+                preferred = SlideRoundNearEnd(_walls[wall], position, preferred, body, clearance);
             }
         }
 

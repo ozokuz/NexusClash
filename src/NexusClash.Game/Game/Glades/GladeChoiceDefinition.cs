@@ -30,6 +30,24 @@ public sealed partial class GladeChoiceDefinition : Resource
 
     /// <summary>The kind of people one deals with here, by id; empty when nobody is asked.</summary>
     [Export] public string TalksTo { get; set; } = string.Empty;
+
+    /// <summary>How often it can be given.</summary>
+    [Export] public int Times { get; set; } = 1;
+
+    /// <summary>On when the crew has to stay until the clock runs out.</summary>
+    [Export] public bool HoldsToClock { get; set; }
+
+    /// <summary>How many fighters it takes in place of a crew; 0 for an answer without force.</summary>
+    [ExportGroup("Force")]
+    [Export] public int Fighters { get; set; }
+
+    /// <summary>How far from the Glade those can stand, in metres.</summary>
+    [Export] public float FightersReach { get; set; }
+
+    /// <summary>On for the answer of whoever beats the last creature.</summary>
+    [Export] public bool BeatsCreatures { get; set; }
+
+    [ExportGroup("")]
     [Export] public EventEffectDefinition[] Effects { get; set; } = [];
 
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
@@ -42,6 +60,11 @@ public sealed partial class GladeChoiceDefinition : Resource
         Seconds = Seconds,
         Price = [.. Array.ConvertAll(Price, price => price.ToRecord())],
         CanShare = CanShare,
+        Times = Times,
+        HoldsToClock = HoldsToClock,
+        Fighters = Fighters,
+        FightersReach = FightersReach,
+        BeatsCreatures = BeatsCreatures,
         TalksTo = TalksTo.Length > 0 ? new DefinitionId(TalksTo) : null,
         Effects = [.. Array.ConvertAll(Effects, effect => effect.ToRecord())],
     };

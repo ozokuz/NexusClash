@@ -31,6 +31,8 @@ public static class StatusText
             UnitActivityKind.OpeningGlade => "Opening a Glade",
             UnitActivityKind.ListeningAtGlade => "Listening at a Glade",
             UnitActivityKind.Surveying => $"Survey party with {cargo ?? "a cart"}",
+            UnitActivityKind.ForcingGlade => "Using force in a Glade",
+            UnitActivityKind.CarryingBurden => "Carrying something heavy out of a Glade",
             UnitActivityKind.WaitingAtGlade => "Survey party at the Glade",
             UnitActivityKind.AttackMoving => "Attack-moving",
             UnitActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
@@ -104,6 +106,10 @@ public static class StatusText
         NeutralGoalKind.Flee => "Runs away from who comes near",
         NeutralGoalKind.Carry => "Carries Goods and drops them when it dies",
         NeutralGoalKind.Retaliate => "Attacks only who attacks it",
+        NeutralGoalKind.Return => "On its way home into its Glade",
+        NeutralGoalKind.Follow => "Goes after what was taken out of its Glade, and strikes who has it",
+        NeutralGoalKind.Visit => "On a visit: the buildings beside it stand still while it stays",
+        NeutralGoalKind.GuardFor => "Guards this area against everybody but those it is grateful to",
         _ => string.Empty,
     };
 
@@ -212,6 +218,11 @@ public static class StatusText
         if (conditions.HasFlag(BuildingConditionFlags.Broken))
         {
             parts.Add("Broken: does no work until it is back at full HP");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.HeldUp))
+        {
+            parts.Add("Something out of a Glade keeps it from working for a while");
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.ClosedForTier))

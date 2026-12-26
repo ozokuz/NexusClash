@@ -14,6 +14,9 @@ internal enum GladeErrandKind
 
     /// <summary>It fetches what names the inside exactly, and uses it there.</summary>
     Name = 2,
+
+    /// <summary>A fighter that stands in the Glade for an answer by force; the lane is the number of the Choice.</summary>
+    Force = 3,
 }
 
 /// <summary>

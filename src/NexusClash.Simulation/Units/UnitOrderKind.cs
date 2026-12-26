@@ -27,4 +27,10 @@ public enum UnitOrderKind : byte
 
     /// <summary>Listens at the Glade, or names what is inside with the Good. Nobody queues it: a Unit that is called away remembers it.</summary>
     ListenAtGlade = 232,
+
+    /// <summary>Goes on with an answer by force in the Glade. Nobody queues it either.</summary>
+    ForceGlade = 236,
+
+    /// <summary>Goes on carrying the thing out of a Glade. Nobody queues it either.</summary>
+    CarryBurden = 237,
 }

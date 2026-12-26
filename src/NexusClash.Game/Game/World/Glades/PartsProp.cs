@@ -1,0 +1,33 @@
+using System;
+using System.Linq;
+using Godot;
+using NexusClash.Match;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.World.Glades;
+
+/// <summary>What stands in the middle of a Glade and only changes with its answer or its clock: which parts are there then is data (<see cref="PropPart"/>).</summary>
+public sealed partial class PartsProp : GladeProp
+{
+    [Export] private PropPart[] _parts = [];
+
+    public override void Show(GladeView glade, MatchController match)
+    {
+        if (glade.Content is not GladeContentView content)
+        {
+            return;
+        }
+
+        foreach (PropPart part in _parts)
+        {
+            GetNode<Node3D>(part.Path).Visible = (part.From.Length == 0 || IsAny(content, part.From)) && !IsAny(content, part.Until);
+        }
+    }
+
+    private static bool IsAny(GladeContentView content, string[] names) => Array.Exists(names, name => name switch
+    {
+        PropPart.ClockName => content.HasClockRun,
+        PropPart.AnswerName => content.Answers.Count > 0,
+        _ => content.Answers.Any(answer => answer.Choice.Value == name),
+    });
+}

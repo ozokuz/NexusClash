@@ -123,11 +123,14 @@ public sealed partial class Match
         }
 
         DropGladeErrandsOfDead();
+        TickBurdens();
+        _stalled.RemoveAll(held => held.Until <= _tick);
         for (int i = 0; i < _glades.Count; i++)
         {
             GladeState glade = _glades[i];
             TickLanes(glade);
             TickSurveyOf(glade);
+            TickPeril(glade);
             if (glade.IsOpen && !glade.IsOver)
             {
                 TickCamps(glade);
@@ -161,10 +164,12 @@ public sealed partial class Match
         GladeRecord content = ContentOf(glade);
         glade.ClockEndsAt = null;
         glade.HasClockRun = true;
-        foreach (EventEffect effect in content.Clock!.AtEnd)
+        if (AnswerHeldToClock(glade))
         {
-            effect.Apply(this, new ContestResult([]) { Glade = glade });
+            return;
         }
+
+        ApplyInGlade(glade, content.Clock!.AtEnd, winner: null);
 
         if (!content.Choices.Any(choice => CanStillChoose(glade, choice.Id)))
         {
@@ -176,7 +181,7 @@ public sealed partial class Match
 
     /// <summary>True while nobody gave <paramref name="choice"/> in <paramref name="glade"/> and its clock left it.</summary>
     internal bool CanStillChoose(GladeState glade, DefinitionId choice) =>
-        !glade.IsOver && !glade.Answers.Exists(answer => answer.Choice == choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+        !glade.IsOver && IsLeftToChoose(glade, choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
 
     /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
     private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner)
@@ -195,7 +200,7 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
-        if (glade.Answers.Count >= (GladeRules.Survey?.MostAnswers ?? 1) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
+        if ((glade.Answers.Count >= (GladeRules.Survey?.MostAnswers ?? 1) && (GladeRules.Survey != null || !IsLeftToChoose(glade, choice.Id))) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
         {
             EndGlade(glade);
         }
@@ -245,6 +250,7 @@ public sealed partial class Match
         WalkList<GladeNews>(walker, _gladeNews, news => GladeNews.Walk(walker, news));
         WalkList<GladeGuest>(walker, _gladeGuests, guest => GladeGuest.Walk(walker, guest));
         WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
+        WalkPerils(walker);
     }
 
     private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)
