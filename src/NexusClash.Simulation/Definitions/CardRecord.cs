@@ -22,6 +22,15 @@ public enum CardTargetKind
 
     /// <summary>The whole world, and everybody in it alike.</summary>
     World = 5,
+
+    /// <summary>Any Side that nobody bought, the player's own too.</summary>
+    AnySide = 6,
+
+    /// <summary>A stake or a Construction site of a rival.</summary>
+    RivalPlace = 7,
+
+    /// <summary>A place on the Map where Units can walk.</summary>
+    Ground = 8,
 }
 
 /// <summary>

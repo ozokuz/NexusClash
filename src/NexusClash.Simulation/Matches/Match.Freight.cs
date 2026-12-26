@@ -24,14 +24,27 @@ public sealed partial class Match
     /// <summary>What <paramref name="side"/> pays for each piece that comes in at <paramref name="building"/>; nothing without Freight.</summary>
     public Credits FreightOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? state) ? FreightOf(state) : default;
 
-    private Credits FreightOf(BuildingState building) =>
+    /// <summary>The Freight of a piece that comes in at <paramref name="building"/> with the tolls on its way.</summary>
+    private Credits FreightOf(BuildingState building)
+    {
+        Credits each = FreightWithoutTolls(building);
+        return _cards.Count == 0 ? each : TollsOf(building, each).Aggregate(each, (sum, gate) => sum + gate.Toll);
+    }
+
+    private Credits FreightWithoutTolls(BuildingState building) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
             ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostPerMilleOf(building.Side, LoweredCost.Freight, building))
             : default;
 
     /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods, or its Out-tray, and charges the Freight.</summary>
-    private void Deliver(BuildingState building, GoodAmounts goods) =>
-        Deliver(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.Building }, goods, FreightOf(building));
+    private void Deliver(BuildingState building, GoodAmounts goods)
+    {
+        Credits each = FreightWithoutTolls(building);
+        PayTolls(building, each, PiecesOf(goods));
+        Deliver(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.Building }, goods, each);
+    }
+
+    private static long PiecesOf(GoodAmounts goods) => goods.Sum(amount => (long)SimMath.Max(0, amount.Amount));
 
     /// <summary>Puts <paramref name="goods"/> into <paramref name="side"/>'s and charges <paramref name="each"/> a piece for their way.</summary>
     private void Deliver(SideId side, GoodsContext at, GoodAmounts goods, Credits each)
@@ -39,7 +52,7 @@ public sealed partial class Match
         Goods.Deposit(side, at, goods);
         if (BooksOf(side) is SideBooks books)
         {
-            books.Owe(new Credits(each.Hundredths * goods.Sum(amount => (long)SimMath.Max(0, amount.Amount))));
+            books.Owe(new Credits(each.Hundredths * PiecesOf(goods)));
             SellForDebt(side, books, goods);
         }
     }
@@ -124,5 +137,7 @@ public sealed partial class Match
             NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && Stores.SequenceEqual(stores);
 
         public int? From(NavFootprint building) => Ground.WayFrom(Distances, building);
+
+        public bool Pass(NavFootprint building, System.Numerics.Vector3 place, float within) => Ground.WayPasses(Distances, building, place, within);
     }
 }

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/forged_claim.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/forged_claim_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/HoldPlaceDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/EndWhenReadDefinition.cs" id="6"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("6")
+WorkerSeconds = 10
+HeroSeconds = 5
+Within = 3.0
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "forged_claim"
+DisplayName = "Forged Claim"
+Description = "For {Seconds} seconds no work can start or go on at a rival's stake or Construction site."
+StatusText = "Claim in dispute"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 7
+Effects = [SubResource("effect_1"), SubResource("effect_2")]
+Seconds = 60
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 90
+Answer = "A Worker of theirs who stands there for {Card.Effects.1.WorkerSeconds} seconds, or a Hero for {Card.Effects.1.HeroSeconds}, reads the false stake aloud and it falls over. A click on it exposes you."

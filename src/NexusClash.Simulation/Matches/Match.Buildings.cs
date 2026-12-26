@@ -274,7 +274,8 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building)
+            && !IsHeld(building.Id))
         {
             if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {

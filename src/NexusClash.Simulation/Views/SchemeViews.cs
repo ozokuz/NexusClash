@@ -1,3 +1,4 @@
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -20,7 +21,7 @@ public sealed record PocketView(ValueList<DefinitionId> Held, int PricePerMille)
 
 /// <summary>A card at work, or about to be, where the viewer sees it.</summary>
 /// <param name="StartsInSeconds">How long until it begins to work; 0 while it does.</param>
-/// <param name="SecondsLeft">How long it still works, counted from now; null for one that something has to end.</param>
+/// <param name="SecondsLeft">How long it still works, counted from now, or its aftermath still lasts; null for one that something has to end.</param>
 public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target, float StartsInSeconds, float? SecondsLeft)
 {
     /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>
@@ -29,7 +30,10 @@ public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target,
     /// <summary>How many of its Good it keeps from sale: only for Spectators, never for a player.</summary>
     public int Hidden { get; init; }
 
-    public bool IsWorking => StartsInSeconds <= 0f;
+    /// <summary>True in its aftermath, when that does something of its own.</summary>
+    public bool IsAfter { get; init; }
+
+    public bool IsWorking => StartsInSeconds <= 0f && !IsAfter;
 }
 
 /// <summary>What a Scheme left behind that gives its sender away.</summary>
@@ -38,4 +42,8 @@ public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target,
 /// <param name="Building">The building at which it is to be found; none for one that isn't at any.</param>
 /// <param name="SecondsLeft">How long it is still there.</param>
 /// <param name="Sender">Who it gives away: only for Spectators, never for a player.</param>
-public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId? Victim, TellPlace Place, EntityId Building, float SecondsLeft, SideId? Sender);
+public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId? Victim, TellPlace Place, EntityId Building, float SecondsLeft, SideId? Sender)
+{
+    /// <summary>Where on the ground it is, for one at a stake or at a place on the Map.</summary>
+    public Vector3? Ground { get; init; }
+}

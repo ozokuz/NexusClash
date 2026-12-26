@@ -183,7 +183,7 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> buys what lies on the stall of the Back Market as <paramref name="offer"/>.</summary>
     public static MatchOrder BuyScheme(SideId side, EntityId offer) => ForBuilding(MatchOrderKind.BuyScheme, side, offer);
 
-    /// <summary><paramref name="side"/> plays <paramref name="scheme"/>, which it holds, on <paramref name="building"/>.</summary>
+    /// <summary><paramref name="side"/> plays <paramref name="scheme"/>, which it holds, on <paramref name="building"/>, which may be a Construction site or a stake too.</summary>
     public static MatchOrder PlayScheme(SideId side, DefinitionId scheme, EntityId building) =>
         new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), building, Definition: scheme);
 
@@ -194,6 +194,10 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on <paramref name="target"/>, a rival or itself.</summary>
     public static MatchOrder PlaySchemeOnSide(SideId side, DefinitionId scheme, SideId target) =>
         new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Value: (int)target, Definition: scheme);
+
+    /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on <paramref name="ground"/>, a place on the Map.</summary>
+    public static MatchOrder PlaySchemeOnGround(SideId side, DefinitionId scheme, Vector3 ground) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Point: ground, Definition: scheme);
 
     /// <summary><paramref name="side"/> looks into the news of tick <paramref name="tick"/>.</summary>
     public static MatchOrder LookIntoNews(SideId side, long tick) =>

@@ -43,6 +43,7 @@ public enum TickerEntryKind : byte
     PatentLicensed = 32,
     ShockAnnounced = 33,
     ForecastRead = 34,
+    PocketSearched = 35,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -200,6 +201,14 @@ public sealed record ForecastRead(long Tick, SideId? Side, DefinitionId Shock) :
     public override TickerEntryKind Kind => TickerEntryKind.ForecastRead;
 }
 
+/// <summary>Somebody had the pocket of a Side searched, which lost <paramref name="Found"/>, null for nothing. Everybody is told, and nobody who sent for that.</summary>
+public sealed record PocketSearched(long Tick, SideId? Side, DefinitionId? Found) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.PocketSearched;
+}
+
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
 public sealed class MarketTicker
 {
@@ -347,6 +356,10 @@ public sealed class MarketTicker
                 string read = (entry as ForecastRead)?.Shock.Value ?? string.Empty;
                 walker.Walk(ref read);
                 return entry ?? new ForecastRead(tick, who, new DefinitionId(read));
+            case TickerEntryKind.PocketSearched:
+                DefinitionId? found = (entry as PocketSearched)?.Found;
+                walker.Walk(ref found);
+                return entry ?? new PocketSearched(tick, who, found);
             case TickerEntryKind.FalseNews when !isShown:
                 TickerEntry shown = WalkEntry(walker, (entry as FalseNews)?.Shown, isShown: true);
                 return entry ?? new FalseNews(tick, who, shown);

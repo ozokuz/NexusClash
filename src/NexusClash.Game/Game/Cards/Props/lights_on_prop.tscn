@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Props/CardProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/night_lamps.glb" id="2"]
+
+[node name="LightsOnProp" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0, 0.4)
+
+[node name="Light1" type="OmniLight3D" parent="."]
+position = Vector3(-0.85, 2.1, 0.7)
+light_color = Color(1, 0.76, 0.4, 1)
+light_energy = 3.0
+omni_range = 7.0
+
+[node name="Light2" type="OmniLight3D" parent="."]
+position = Vector3(0.85, 2.1, 0.7)
+light_color = Color(1, 0.76, 0.4, 1)
+light_energy = 3.0
+omni_range = 7.0

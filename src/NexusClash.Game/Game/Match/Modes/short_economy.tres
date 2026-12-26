@@ -38,6 +38,13 @@
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/planted_rumour.tres" id="planted_rumour"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/leaked_books.tres" id="leaked_books"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/straw_buyer.tres" id="straw_buyer"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/forged_claim.tres" id="forged_claim"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/toll_gate.tres" id="toll_gate"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/inspector.tres" id="inspector"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/lost_paperwork.tres" id="lost_paperwork"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/paid_up_policy.tres" id="paid_up_policy"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/lights_on.tres" id="lights_on"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/open_day.tres" id="open_day"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -188,7 +195,7 @@ AreSeenByAll = true
 
 [sub_resource type="Resource" id="schemes"]
 script = ExtResource("23")
-Catalogue = Array[Resource]([ExtResource("24"), ExtResource("25"), ExtResource("false_shortage"), ExtResource("phantom_ship"), ExtResource("planted_rumour"), ExtResource("leaked_books"), ExtResource("straw_buyer")])
+Catalogue = Array[Resource]([ExtResource("24"), ExtResource("25"), ExtResource("false_shortage"), ExtResource("phantom_ship"), ExtResource("planted_rumour"), ExtResource("leaked_books"), ExtResource("straw_buyer"), ExtResource("forged_claim"), ExtResource("toll_gate"), ExtResource("inspector"), ExtResource("lost_paperwork"), ExtResource("paid_up_policy"), ExtResource("lights_on"), ExtResource("open_day")])
 Offers = 4
 MostHeld = 2
 RefillSeconds = 45

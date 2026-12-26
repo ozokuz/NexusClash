@@ -9,18 +9,24 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
+using NexusClash.World;
+using NexusClash.World.Stakes;
 
 namespace NexusClash.Player;
 
 /// <summary>
-/// Schemes from the local player: one picked from the pocket waits for a left-click on what it is for, a building, a Good in the Market or a rival, until a right-click or Esc puts it back, and a left-click on a Tell looks
+/// Schemes from the local player: one picked from the pocket waits for a left-click on what it is for, a building, a stake, a place, a Good in the Market or a Side, until a right-click or Esc puts it back, and a left-click on a Tell looks
 /// into it. A Scheme is the Seat's own, whichever of its Sides the player gives Orders for now.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
+    private (Vector2I Place, long Second)? _tollAsked;
+    private string _tollHint = string.Empty;
+
     /// <summary>The Scheme waiting for its target; null when none is.</summary>
     public DefinitionId? AimedScheme { get; private set; }
 
@@ -71,18 +77,49 @@ public sealed partial class HumanPlayerInput
         }
 
         string name = MatchConfig.GetCardDisplayName(scheme);
-        return WhyNoSchemeTarget(BuildingAt(screenPos)) is string refusal
+        _ = PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out Vector3 point);
+        return WhyNoSchemeTarget(hit, point) is string refusal
             ? $"{name}: {char.ToLowerInvariant(refusal[0])}{refusal[1..]}"
-            : $"Left-click to use {name} here";
+            : $"Left-click to use {name} here{TollHintAt(scheme, point)}";
     }
 
-    /// <summary>What a left-click on a Tell at <paramref name="screenPos"/> would do; empty when there is none to look into.</summary>
-    public string TellHintAt(Vector2 screenPos) =>
-        !IsSpectating && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _) && PlayerWorldPicking.FindAncestor<CardProp>(hit) is { Tell.Victim: not null }
-            ? "Left-click to find out who is behind this" : string.Empty;
+    /// <summary>Whose Freight would pay at a gate at <paramref name="point"/>; empty for a Scheme that takes no toll.</summary>
+    private string TollHintAt(DefinitionId scheme, Vector3 point)
+    {
+        if (MatchConfig.FindCard(scheme)?.Effects.OfType<TollFreightDefinition>().FirstOrDefault() is not TollFreightDefinition toll
+            || ActiveMatch is not { ControlledSeat: SideId player, LastView: MatchView view, Definitions: MatchDefinitions definitions } match)
+        {
+            return string.Empty;
+        }
 
-    /// <summary>Plays the picked Scheme on <paramref name="building"/>. When that is no target for it, says why and keeps it picked.</summary>
-    public void ConfirmScheme(Building? building, Vector2 screenPos)
+        // It takes a search over the ground, so the answer is kept for a second while the pointer stays there.
+        const float Step = 0.5f;
+        (Vector2I Place, long Second) asked = ((Vector2I)(new Vector2(point.X, point.Z) / Step).Round(), view.Tick / TickRate.TicksPerSecond);
+        if (_tollAsked != asked)
+        {
+            _tollAsked = asked;
+            (int own, int others) = LandPreview.FreightPassing(view, definitions, match.StartSettings(), player, point.ToNumerics(), toll.Width);
+            _tollHint = own + others == 0 ? ": no Freight you know of passes" : $": Freight from {others} building{(others == 1 ? string.Empty : "s")} of others and {own} of yours passes";
+        }
+
+        return _tollHint;
+    }
+
+    /// <summary>What a left-click on a Tell at <paramref name="screenPos"/> would do, and who can end what it belongs to; empty when there is none to look into.</summary>
+    public string TellHintAt(Vector2 screenPos)
+    {
+        if (IsSpectating || !PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _) || PlayerWorldPicking.FindAncestor<CardProp>(hit) is not { Tell: { Victim: not null } tell })
+        {
+            return string.Empty;
+        }
+
+        string answer = MatchConfig.FindCard(tell.Scheme)?.Effects.OfType<EndWhenReadDefinition>().FirstOrDefault() is EndWhenReadDefinition read
+            ? $". A Worker who stands here for {read.WorkerSeconds} s ends it" : string.Empty;
+        return $"Left-click to find out who is behind this{answer}";
+    }
+
+    /// <summary>Plays the picked Scheme on what the player clicked, <paramref name="hit"/> or the <paramref name="ground"/> there. When that is no target for it, says why and keeps it picked.</summary>
+    public void ConfirmScheme(Node? hit, Vector2 screenPos, Vector3? ground = null)
     {
         if (AimedScheme is not DefinitionId scheme || ActiveMatch is not { ControlledSeat: SideId player } match)
         {
@@ -90,15 +127,19 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        if (WhyNoSchemeTarget(building) is string refusal)
+        if (WhyNoSchemeTarget(hit, ground) is string refusal)
         {
             OrderRefusedAtCursor?.Invoke(refusal, screenPos);
             return;
         }
 
-        Play(match, MatchConfig.FindCard(scheme)?.Target == CardTargetKind.RivalSide
-            ? MatchOrder.PlaySchemeOnSide(player, scheme, match.OwnerOf(building!.Side))
-            : MatchOrder.PlayScheme(player, scheme, building!.Id));
+        var building = PlayerWorldPicking.FindAncestor<SideEntity>(hit) as Building;
+        Play(match, MatchConfig.FindCard(scheme)?.Target switch
+        {
+            CardTargetKind.RivalSide or CardTargetKind.AnySide => MatchOrder.PlaySchemeOnSide(player, scheme, match.OwnerOf(building!.Side)),
+            CardTargetKind.Ground => MatchOrder.PlaySchemeOnGround(player, scheme, ground!.Value.ToNumerics()),
+            _ => MatchOrder.PlayScheme(player, scheme, building?.Id ?? PlayerWorldPicking.FindAncestor<ClaimStake>(hit)!.Shown.Id),
+        });
         PutSchemeBack();
     }
 
@@ -119,7 +160,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Plays the picked Scheme on <paramref name="side"/>; false when none waits for a Side.</summary>
     public bool ConfirmSchemeOnSide(SideId side)
     {
-        if (AimedScheme is not DefinitionId scheme || MatchConfig.FindCard(scheme)?.Target != CardTargetKind.RivalSide || ActiveMatch is not { ControlledSeat: SideId player } match)
+        if (AimedScheme is not DefinitionId scheme || MatchConfig.FindCard(scheme)?.Target is not (CardTargetKind.RivalSide or CardTargetKind.AnySide) || ActiveMatch is not { ControlledSeat: SideId player } match)
         {
             return false;
         }
@@ -144,40 +185,35 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What is wrong with <paramref name="building"/> as a target of the picked Scheme, as far as the player can see; the match checks the rest.</summary>
-    private string? WhyNoSchemeTarget(Building? building)
+    private string? WhyNoSchemeTargetAt(Vector2 screenPos) =>
+        WhyNoSchemeTarget(PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out Vector3 point) ? hit : null, point);
+
+    /// <summary>What is wrong with <paramref name="hit"/>, or the <paramref name="ground"/> there, as a target of the picked Scheme, as far as the player can see; the match checks the rest.</summary>
+    private string? WhyNoSchemeTarget(Node? hit, Vector3? ground)
     {
         if (AimedScheme is not DefinitionId scheme || MatchConfig.FindCard(scheme) is not CardDefinition card || ActiveMatch is not { ControlledSeat: SideId player } match)
         {
             return null;
         }
 
-        if (card.Target == CardTargetKind.Good)
+        Building? building = PlayerWorldPicking.FindAncestor<SideEntity>(hit) is Building { IsAlive: true } found && found.Side != SideId.Neutral ? found : null;
+        bool isRival = building != null && !MatchController.AreAllied(match, building.Side, player);
+        bool needsWork = Array.Exists(card.Effects, effect => effect is StopWorkDefinition or ChangeSpeedDefinition);
+        return card.Target switch
         {
-            return "Pick a Good in the Market";
-        }
-
-        if (card.Target == CardTargetKind.RivalSide)
-        {
-            return building is not { IsAlive: true } || building.Side == SideId.Neutral || MatchController.AreAllied(match, building.Side, player)
-                ? "Pick a rival, here or in the list on the right" : null;
-        }
-
-        bool isOwn = card.Target == CardTargetKind.OwnBuilding;
-        if (building is not { IsAlive: true } || building.Side == SideId.Neutral
-            || (isOwn ? match.OwnerOf(building.Side) != player : MatchController.AreAllied(match, building.Side, player)))
-        {
-            return isOwn ? "Pick a building of your own" : "Pick a building of a rival";
-        }
-
-        bool needsWork = Array.Exists(card.Effects, effect => effect is StopWorkDefinition);
-        return building.IsUnderConstruction ? "Pick a finished building"
-            : needsWork && !building.IsAutomaticFactory && !building.IsProductionBuilding ? "Pick a building that makes something"
-            : null;
+            CardTargetKind.Good => "Pick a Good in the Market",
+            CardTargetKind.RivalSide => isRival ? null : "Pick a rival, here or in the list on the right",
+            CardTargetKind.AnySide => building != null ? null : "Pick a Side, here or in the list on the right",
+            CardTargetKind.Ground => hit != null && ground != null ? null : "Pick a place on the ground",
+            CardTargetKind.RivalPlace => (isRival && building!.IsUnderConstruction) || (PlayerWorldPicking.FindAncestor<ClaimStake>(hit) is ClaimStake stake && !MatchController.AreAllied(match, stake.Shown.Side, player))
+                ? null : "Pick a stake or a Construction site of a rival",
+            CardTargetKind.OwnBuilding when building == null || match.OwnerOf(building.Side) != player => "Pick a building of your own",
+            CardTargetKind.RivalBuilding when !isRival => "Pick a building of a rival",
+            _ => building!.IsUnderConstruction ? "Pick a finished building"
+                : needsWork && !building.IsAutomaticFactory && !building.IsProductionBuilding ? "Pick a building that makes something"
+                : null,
+        };
     }
-
-    private Building? BuildingAt(Vector2 screenPos) =>
-        PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _) ? PlayerWorldPicking.FindAncestor<SideEntity>(hit) as Building : null;
 
     /// <summary>Takes a click or Esc while a Scheme waits for its target; true when it used it.</summary>
     private bool HandleSchemeInput(InputEvent @event)
@@ -190,7 +226,8 @@ public sealed partial class HumanPlayerInput
         switch (@event)
         {
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click:
-                ConfirmScheme(BuildingAt(click.Position), click.Position);
+                bool isHit = PlayerWorldPicking.TryRaycastWorld(_mainCamera, click.Position, out Node? hit, out Vector3 point);
+                ConfirmScheme(hit, click.Position, isHit ? point : null);
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
             case InputEventKey { Pressed: true, Keycode: Key.Escape }:

@@ -228,6 +228,97 @@ def scheme_tells():
     lantern(2.28, 0.05, 1.05, 1.15)
 
 
+@model(2.75)
+def later_tells():
+    """What the Schemes on land and paperwork put up, side by side: a forged stake, a toll gate with its keeper, an Inspector, a closed window, a brass plate, lamps for a night shift and bunting over a table with cake."""
+    # a stake much like a real one, with a very convincing seal the wrong way round
+    limb("woodlight", (-6.9, 0.0, 0.0), (-6.9, 0.0, 2.0), 0.06, 0.05)
+    box("canvasdark", (-6.63, 0.0, 1.78), (0.46, 0.03, 0.36), rot=(0, 0.06, 0))
+    box("wood", (-6.9, -0.08, 1.15), (0.66, 0.05, 0.46), rot=(0, -0.05, 0))
+    box("paper", (-6.9, -0.12, 1.16), (0.5, 0.02, 0.34), rot=(0, -0.05, 0))
+    cone("wine", (-6.77, -0.15, 1.08), 0.09, 0.09, 0.03, rot=(PI / 2, 0, 0), n=12)
+    for x in (-6.8, -6.74):
+        limb("wine", (x, -0.14, 1.03), (x - 0.02, -0.14, 0.9), 0.018)
+    for s in (-1, 1):
+        limb("bark", (-6.9 + 0.3 * s, -0.12, 0.02), (-6.9 + 0.06 * s, 0.0, 0.42), 0.03)
+    # the gate: two posts, a striped arm with a counterweight, and a board with a coin on it
+    limb("bark", (-5.2, 0.0, 0.0), (-5.2, 0.0, 1.3), 0.09)
+    limb("bark", (-2.75, 0.0, 0.0), (-2.75, 0.0, 1.0), 0.07)
+    for i in range(9):
+        box("plaster" if i % 2 else "down", (-5.0 + i * 0.28, -0.02, 1.05), (0.285, 0.09, 0.13))
+    box("dark", (-5.42, 0.0, 1.05), (0.3, 0.24, 0.3))
+    limb("bark", (-5.2, 0.08, 1.2), (-5.2, 0.08, 2.1), 0.05)
+    box("woodlight", (-5.2, 0.0, 1.9), (0.62, 0.06, 0.5))
+    cone("gold", (-5.2, -0.05, 1.9), 0.16, 0.16, 0.04, rot=(PI / 2, 0, 0), n=14)
+    put(lambda: person("navy", hat="flat", left=(0.34, -0.3, 1.2), right=(-0.2, -0.38, 1.05)), (-3.35, -0.42, 0.0), -0.2)
+    box("paper", (-3.55, -0.88, 1.08), (0.26, 0.03, 0.34), rot=(-0.4, 0, -0.2))
+    # somebody with a very clean hat and a magnifying glass
+    def inspector():
+        person("slate", hat=None, left=(0.3, -0.42, 1.25), right=(-0.38, -0.05, 0.78))
+        cone("plaster", (0, 0, 1.69), 0.22, 0.22, 0.03, n=14)
+        cone("plaster", (0, 0, 1.83), 0.14, 0.15, 0.26, n=14)
+        cone("wine", (0, 0, 1.735), 0.148, 0.148, 0.06, n=14)
+        limb("bark", (0.3, -0.44, 1.2), (0.3, -0.5, 1.38), 0.022)
+        ring("gold", (0.3, -0.53, 1.5), 0.11, 0.02, rot=(PI / 2, 0, 0), n=14)
+        cone("glass", (0.3, -0.53, 1.5), 0.1, 0.1, 0.015, rot=(PI / 2, 0, 0), n=14)
+        box("bark", (-0.38, -0.06, 0.58), (0.14, 0.42, 0.3))
+        box("gold", (-0.38, -0.28, 0.66), (0.06, 0.02, 0.05))
+    put(inspector, (-1.6, 0.0, 0.0))
+    # a counter window with its shutter down, and the forms that should be in the drawer
+    box("wood", (0.4, 0.1, 0.45), (1.3, 0.5, 0.9))
+    box("woodlight", (0.4, 0.02, 0.93), (1.45, 0.7, 0.07))
+    for s in (-1, 1):
+        box("bark", (0.4 + 0.62 * s, 0.15, 1.45), (0.1, 0.3, 1.0))
+    box("bark", (0.4, 0.12, 2.0), (1.5, 0.42, 0.12))
+    for i in range(7):
+        box("slate" if i % 2 else "grey", (0.4, 0.08 - 0.01 * (i % 2), 1.05 + i * 0.13), (1.14, 0.04, 0.125))
+    box("canvas", (0.4, -0.02, 1.5), (0.6, 0.03, 0.3), rot=(0, 0.08, 0))
+    box("down", (0.4, -0.045, 1.5), (0.44, 0.015, 0.07), rot=(0, 0.08, 0))
+    box("bark", (0.4, -0.22, 0.62), (0.7, 0.24, 0.2))
+    for x, y, z, r in ((0.2, -0.24, 0.75, 0.3), (0.55, -0.2, 0.76, -0.4), (0.0, -0.6, 0.012, 0.5), (0.75, -0.75, 0.012, 1.2), (0.4, -0.95, 0.012, -0.3), (-0.15, -0.2, 0.98, 0.2)):
+        box("paper", (x, y, z), (0.24, 0.32, 0.015), rot=(0, 0, r))
+    # a brass plate on a stone foot, with a shield and a tick
+    box("stonedark", (2.1, 0.1, 0.1), (0.7, 0.4, 0.2))
+    limb("dark", (2.1, 0.12, 0.15), (2.1, 0.12, 0.8), 0.05)
+    box("gold", (2.1, 0.0, 1.05), (0.72, 0.05, 0.6))
+    for a in (-1, 1):
+        for b in (-1, 1):
+            ball("dark", (2.1 + 0.3 * a, -0.03, 1.05 + 0.24 * b), 0.025, sub=1)
+    box("navy", (2.1, -0.035, 1.1), (0.34, 0.03, 0.24))
+    box("navy", (2.1, -0.035, 0.94), (0.2, 0.03, 0.2), rot=(0, PI / 4, 0))
+    limb("paper", (2.0, -0.06, 1.05), (2.08, -0.06, 0.95), 0.022)
+    limb("paper", (2.08, -0.06, 0.95), (2.22, -0.06, 1.17), 0.022)
+    # two tall lamps and a line of small ones between them
+    for x in (3.4, 5.2):
+        limb("bark", (x, 0.1, 0.0), (x, 0.1, 2.6), 0.06)
+        limb("bark", (x, 0.1, 2.55), (x, -0.25, 2.6), 0.035)
+        lantern(x, -0.25, 2.4, 1.6)
+        box("stonedark", (x, 0.1, 0.07), (0.34, 0.34, 0.14))
+    for i in range(5):
+        x, z = 3.7 + i * 0.3, 2.22 - 0.2 * math.sin(PI * (i + 1) / 6)
+        ball("glow_amber", (x, 0.08, z - 0.07), 0.07, sub=1)
+    path("dark", [(3.4, 0.1, 2.3)] + [(3.7 + i * 0.3, 0.1, 2.24 - 0.2 * math.sin(PI * (i + 1) / 6)) for i in range(5)] + [(5.2, 0.1, 2.3)], 0.014)
+    # bunting over a table with a cake
+    for x in (6.2, 8.4):
+        limb("woodlight", (x, 0.3, 0.0), (x, 0.3, 2.3), 0.05)
+        ball("gold", (x, 0.3, 2.33), 0.08, sub=1)
+    top = [(6.2 + i * 0.275, 0.3, 2.2 - 0.42 * math.sin(PI * i / 8)) for i in range(9)]
+    path("canvas", top, 0.015)
+    for i in range(8):
+        (x0, y, z0), (x1, _, z1) = top[i], top[i + 1]
+        mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+        sheet(("wine", "gold", "navy", "moss")[i % 4], (mx - 0.11, y - 0.01, mz), (mx + 0.11, y - 0.01, mz), (mx, y - 0.03, mz - 0.3))
+    box("canvas", (7.3, -0.1, 0.4), (1.3, 0.6, 0.72))
+    box("plaster", (7.3, -0.1, 0.78), (1.4, 0.7, 0.05))
+    cone("bark", (7.2, -0.1, 0.9), 0.24, 0.24, 0.18, n=14)
+    cone("plaster", (7.2, -0.1, 1.0), 0.25, 0.25, 0.05, n=14)
+    cone("woodlight", (7.2, -0.1, 1.09), 0.14, 0.14, 0.13, n=12)
+    ball("down", (7.2, -0.1, 1.19), 0.05, sub=1)
+    for x, y in ((7.65, -0.25), (7.8, 0.0), (6.8, -0.28)):
+        cone("paper", (x, y, 0.82), 0.09, 0.11, 0.02, n=10)
+        box("bark", (x, y, 0.87), (0.09, 0.07, 0.07))
+
+
 @model(1.5)
 def covered():
     """What stands before a building that is Covered against a shock: boards nailed over a frame, a canvas thrown over the top, and sandbags at the foot."""

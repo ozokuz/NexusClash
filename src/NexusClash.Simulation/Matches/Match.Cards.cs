@@ -58,6 +58,11 @@ public sealed partial class Match
         {
             Spread(news.Kind, card);
         }
+
+        if (record.EffectOf<TakeHeldScheme>() is TakeHeldScheme search)
+        {
+            SearchPocket(card, search);
+        }
     }
 
     /// <summary>Ends card <paramref name="id"/> at once, without its aftermath.</summary>
@@ -121,16 +126,17 @@ public sealed partial class Match
     /// </summary>
     private void TickCards()
     {
+        PayInsurances();
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
             CardInPlay card = _cards[i];
-            bool isAt = _buildingsById.TryGetValue(card.Target.Building, out BuildingState? building) && building.IsAlive;
-            if (isAt && card.StartsAt == _tick)
+            bool isThere = IsThere(card.Target);
+            if (isThere && card.StartsAt == _tick)
             {
-                _tickEvents.Add(new CardStarted(_tick, building!.Side, building.Position, building.Id, card.Card));
+                TellStarted(card);
             }
 
-            if (card.GoneAt <= _tick + 1 || (!card.Target.Building.IsNone && !isAt))
+            if (card.GoneAt <= _tick + 1 || !isThere || TickPlace(i))
             {
                 RemoveCard(i);
             }
@@ -142,6 +148,19 @@ public sealed partial class Match
             {
                 MovePriceBy(i, price.AfterPerMille);
             }
+        }
+    }
+
+    /// <summary>Tells the Team whose building, Construction site or stake <paramref name="card"/> is on that it begins to work there.</summary>
+    private void TellStarted(CardInPlay card)
+    {
+        if (_buildingsById.TryGetValue(card.Target.Building, out BuildingState? building))
+        {
+            _tickEvents.Add(new CardStarted(_tick, building.Side, building.Position, building.Id, card.Card));
+        }
+        else if (TryGetStake(card.Target.Stake, out StakeState? stake))
+        {
+            _tickEvents.Add(new CardStarted(_tick, stake.Side, stake.Position, EntityId.None, card.Card));
         }
     }
 

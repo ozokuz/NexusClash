@@ -31,6 +31,7 @@ public sealed partial class ShareLine : HBoxContainer
     private SideView? _player;
     private ShareRecord? _rules;
     private int _settlementSeconds;
+    private int _closedFor;
 
     /// <summary>The player wants to buy a Share from this holder, null for an open one.</summary>
     public event Action<SideId?>? BuyAsked;
@@ -54,9 +55,10 @@ public sealed partial class ShareLine : HBoxContainer
         }
     }
 
-    /// <summary>Shows the Shares of <paramref name="side"/> to <paramref name="player"/>, null for a Spectator.</summary>
-    public void ShowSide(SideView side, SideView? player, EconomyRecord? economy)
+    /// <summary>Shows the Shares of <paramref name="side"/> to <paramref name="player"/>, null for a Spectator. Nobody can trade in them for <paramref name="closedFor"/> more seconds.</summary>
+    public void ShowSide(SideView side, SideView? player, EconomyRecord? economy, int closedFor)
     {
+        _closedFor = closedFor;
         (_side, _player, _rules) = (side, player, economy?.Shares);
         _settlementSeconds = economy?.SettlementSeconds ?? 0;
         UiKit.SetActive(this, side.Shares != null);
@@ -71,7 +73,7 @@ public sealed partial class ShareLine : HBoxContainer
             _boxes[i].ShowHolder(holders[i]);
         }
 
-        UiKit.SetText(_wait, player != null && shares.WaitTicks > 0 ? $"Wait {WaitSeconds(shares)} s" : string.Empty);
+        UiKit.SetText(_wait, closedFor > 0 ? $"Closed {closedFor} s" : player != null && shares.WaitTicks > 0 ? $"Wait {WaitSeconds(shares)} s" : string.Empty);
     }
 
     /// <summary>What a Share of this Side costs when <paramref name="holder"/> has it, null for an open one; what the player gets for its own.</summary>
@@ -104,7 +106,8 @@ public sealed partial class ShareLine : HBoxContainer
         {
             Title = $"Share of {name}",
             Body = body + action,
-            Warning = _player == null || isOwn ? null
+            Warning = _closedFor > 0 ? $"Nobody can buy or sell these for {_closedFor} s"
+                : _player == null || isOwn ? null
                 : shares.WaitTicks > 0 ? $"You can buy the next one of {name} in {WaitSeconds(shares)} s"
                 : _player.Books is SideBooksView books && books.SpendingRoom < price ? "You can't pay that, not even on Debt"
                 : null,

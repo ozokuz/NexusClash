@@ -16,20 +16,21 @@ public static partial class Observer
     private static PocketView? PocketViewOf(Match match, SideId side) =>
         match.BackMarket is BackMarket market && !match.IsBranch(side) ? new PocketView([.. market.PocketOf(side).Select(held => held.Scheme)], match.SchemePricePerMilleOf(side)) : null;
 
-    /// <summary>The cards <paramref name="side"/>'s Team or <paramref name="seat"/> may know of. The aftermath of one is only a price.</summary>
+    /// <summary>The cards <paramref name="side"/>'s Team or <paramref name="seat"/> may know of. The aftermath of one is left out, unless it says that it matters (<see cref="CardEffect.ShowsAfter"/>).</summary>
     private static ValueList<CardView> CardsOf(Match match, SideId? side, SideId? seat) =>
     [
-        .. match.CardsInPlay.Where(card => match.Tick < card.EndsAt && MaySee(match, card, side, seat)).Select(card => new CardView(
-            card.Id, card.Card, card.Target, SecondsUntil(match, card.StartsAt), card.EndsAt == long.MaxValue ? null : SecondsUntil(match, card.EndsAt))
+        .. match.CardsInPlay.Where(card => (match.Tick < card.EndsAt || match.CardRecordOf(card.Card).Effects.Any(effect => effect.ShowsAfter)) && MaySee(match, card, side, seat)).Select(card => new CardView(
+            card.Id, card.Card, card.Target, SecondsUntil(match, card.StartsAt), card.EndsAt == long.MaxValue ? null : SecondsUntil(match, match.Tick < card.EndsAt ? card.EndsAt : card.GoneAt))
         {
             UsesLeft = card.UsesLeft,
+            IsAfter = card.EndsAt <= match.Tick,
             Hidden = side == null && card.Target.Good is DefinitionId good ? match.Market!.HiddenOf(good) : 0,
         }),
     ];
 
     /// <summary>
     /// Whether <paramref name="side"/>'s Team or <paramref name="seat"/>, null for a Spectator, sees <paramref name="card"/>. One on a building shows to who sees that, and a guard of somebody else's needs somebody near.
-    /// A Patent works in the open. Of any other a Side knows its own, and what is there for everybody to find. A lie in the news is known to nobody else: the card would give it away. The only place that says so.
+    /// A Patent works in the open, and so does a Scheme without a Tell: its building shows it to everybody who ever found that. Of any other a Side knows its own, and what is there for everybody to find. A lie in the news is known to nobody else: the card would give it away. The only place that says so.
     /// </summary>
     private static bool MaySee(Match match, CardInPlay card, SideId? side, SideId? seat)
     {
@@ -43,8 +44,14 @@ public static partial class Observer
             return true;
         }
 
+        TellPlace? place = match.SchemePlaceOf(card.Card);
         if (match.TryGetBuilding(card.Target.Building, out BuildingState building))
         {
+            if (place == TellPlace.None)
+            {
+                return match.Fog.HasDiscovered(viewer, building.Id);
+            }
+
             return match.AreAllies(viewer, building.Side)
                 || (match.Fog.IsVisibleTo(viewer, building.Id)
                     && (match.CardRecordOf(card.Card).EffectOf<GuardBuilding>() is not GuardBuilding guard || match.HasSomebodyNear(viewer, building, guard.SeenWithin)));
@@ -58,6 +65,8 @@ public static partial class Observer
 
         return hit == null || match.Control.MayOrder(player, hit.Sender) || match.TellPlaceOf(hit) switch
         {
+            TellPlace.None or TellPlace.Ground => true,
+            TellPlace.Building => !card.Target.Stake.IsNone,
             TellPlace.Exchange => card.Target.Good != null,
             TellPlace.Hq => hit.Victim is SideId victim && match.Control.MayOrder(player, victim),
             _ => false,
@@ -72,7 +81,10 @@ public static partial class Observer
         [
             .. match.SchemeHits.Where(hit => finder is not SideId player ? hit.TellUntil > match.Tick : match.TellPlaceOf(hit) != TellPlace.News && VictimAmong(hit, player) is SideId victim && match.MayLookInto(victim, hit))
                 .Select(hit => new TellView(
-                    hit.Id, hit.Scheme, finder is SideId player ? VictimAmong(hit, player) : hit.Victim, match.TellPlaceOf(hit), match.TellBuildingOf(hit), SecondsUntil(match, hit.TellUntil), finder == null ? hit.Sender : null)),
+                    hit.Id, hit.Scheme, finder is SideId player ? VictimAmong(hit, player) : hit.Victim, match.TellPlaceOf(hit), match.TellBuildingOf(hit), SecondsUntil(match, hit.TellUntil), finder == null ? hit.Sender : null)
+                {
+                    Ground = match.GroundOf(hit.Target),
+                }),
         ];
 
         SideId? VictimAmong(SchemeHit hit, SideId player) =>

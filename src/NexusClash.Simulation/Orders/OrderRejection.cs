@@ -358,6 +358,18 @@ public enum OrderRejection : ushort
     /// <summary>There is nothing behind that news for the Side to find, or no longer.</summary>
     NewsHolds = 311,
 
+    /// <summary>A Scheme keeps anybody from working on that stake or Construction site.</summary>
+    PlaceHeld = 320,
+
+    /// <summary>A Scheme is at that place on the Map already, or was too short a time ago.</summary>
+    GroundTaken = 321,
+
+    /// <summary>Units can't walk there.</summary>
+    NotOnAWay = 322,
+
+    /// <summary>A Scheme keeps everybody from trading in the Shares of that Side.</summary>
+    SharesClosed = 323,
+
     // Auctions and Patents.
 
     /// <summary>That auction is over.</summary>

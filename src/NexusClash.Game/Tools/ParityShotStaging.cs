@@ -94,6 +94,8 @@ public static class ParityShotStaging
         MarketStaging.BackMarketShot,
         MarketStaging.LiesShot,
         MarketStaging.LiesSpectatorShot,
+        MarketStaging.LandSchemesShot,
+        MarketStaging.OfficeSchemesShot,
         MarketStaging.AuctionShot,
         MarketStaging.PatentShot,
         MarketStaging.ForecastShot,

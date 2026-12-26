@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 103;
+    public const int Current = 104;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -100,6 +100,7 @@ public static class SimulationVersion
         "100: a card may move the price of a Good or of Shares, spread false news, open a Side's books or hide who trades, what a Scheme cost shows in no Worth before it was played, and a trade may name what it may cost (#159)",
         "101: a Match mode may have an Auction House that sells Patents and Claims, and a Patent changes rules for its owner and whoever has a licence for it (#161)",
         "102: shocks of the world hit the Market with a forecast before each, a Side can pay to read how strong one will be, and a covered building works through it (#163)",
-        "103: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
+        "103: a Scheme may hold up a stake or a site, take a toll on Freight, take a held Scheme away, close the trade in Shares, insure a Side's buildings and change how fast its buildings work (#160)",
+        "104: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
     ];
 }

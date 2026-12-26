@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/toll_gate.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/toll_gate_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/TollFreightDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/EndWhenReadDefinition.cs" id="6"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+ExtraPerMille = 1000
+Width = 3.0
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("6")
+WorkerSeconds = 15
+HeroSeconds = 5
+Within = 3.0
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "toll_gate"
+DisplayName = "Toll Gate"
+Description = "For {Seconds} seconds all Freight that passes the gate you put on a way costs {Effects.0.ExtraPerMille:permille} more, and you get the difference."
+StatusText = "Taking a toll"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 8
+Effects = [SubResource("effect_1"), SubResource("effect_2")]
+Seconds = 90
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 110
+Tell = 4
+Answer = "A Worker of any rival who stands at the gate for {Card.Effects.1.WorkerSeconds} seconds, or a Hero for {Card.Effects.1.HeroSeconds}, opens it for everyone. A click on the keeper exposes you."

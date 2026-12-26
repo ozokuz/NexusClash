@@ -71,6 +71,7 @@ public sealed partial class Match
         if (rejection == OrderRejection.None)
         {
             rejection = !TryGetStake(order.Target, out StakeState? stake) ? OrderRejection.InvalidTarget
+                : IsHeld(stake.Id) ? OrderRejection.PlaceHeld
                 : !MayPull(issuer, stake) ? OrderRejection.StakeStillHeld
                 : SendToStake(units, new NavFootprint(stake.Position, stake.Footprint), unit => new StakeErrand(unit, default, default, stake.Id));
         }
@@ -124,6 +125,11 @@ public sealed partial class Match
                 if (stake.Side != side || purpose == PlacementPurpose.Stake)
                 {
                     return PlacementRejection.Staked;
+                }
+
+                if (IsHeld(stake.Id))
+                {
+                    return PlacementRejection.PlaceHeld;
                 }
 
                 own = true;
@@ -264,7 +270,7 @@ public sealed partial class Match
 
     private void PullStake(SideId side, EntityId id)
     {
-        if (TryGetStake(id, out StakeState? stake) && MayPull(side, stake))
+        if (TryGetStake(id, out StakeState? stake) && MayPull(side, stake) && !IsHeld(id))
         {
             _stakes.Remove(stake);
         }

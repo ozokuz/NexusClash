@@ -143,6 +143,7 @@ public sealed partial class Match
             return;
         }
 
+        HoldFinalCalls();
         List<SideId> bought = new();
         while (_finalCalls.FindIndex(call => _tick + 1 >= call.EndsAt) is >= 0 and int index)
         {

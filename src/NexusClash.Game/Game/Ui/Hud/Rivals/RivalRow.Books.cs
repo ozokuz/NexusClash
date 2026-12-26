@@ -40,7 +40,7 @@ public sealed partial class RivalRow
         if (perMille != UsualPerMille)
         {
             UiKit.SetText(_rumourText, $"Shares cost {Math.Abs(perMille - UsualPerMille) / 10f:0.#}% {(perMille < UsualPerMille ? "less" : "more")}");
-            UiKit.SetActive(_openBooks, isOwn && !match.HasMatchEnded);
+            UiKit.SetActive(_openBooks, isOwn && perMille < UsualPerMille && !match.HasMatchEnded);
         }
 
         string known = match.IsSpectating || match.Controls(side.Side) ? string.Empty : KnownText(side, match);

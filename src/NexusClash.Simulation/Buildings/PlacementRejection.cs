@@ -43,4 +43,7 @@ public enum PlacementRejection
 
     /// <summary>It costs more Credits than the Side has or may owe.</summary>
     NotEnoughCredits = 21,
+
+    /// <summary>A Scheme keeps anybody from working on that stake or Construction site.</summary>
+    PlaceHeld = 22,
 }

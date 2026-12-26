@@ -33,17 +33,45 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Scheme \"{card.Id}\" would hurt its target for good.");
             }
 
+            if (card.NoticeSeconds == 0 && card.EffectOf<TakeHeldScheme>() != null)
+            {
+                throw new ArgumentException($"Scheme \"{card.Id}\" would take what its victim holds before that can use it.");
+            }
+
             RequireSaneEffects(card);
-            bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding;
+            bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding or CardTargetKind.RivalPlace;
             if (scheme.Tell switch
             {
                 TellPlace.Building => !isOnBuilding,
                 TellPlace.Hq => card.Target != CardTargetKind.RivalSide,
+                TellPlace.Ground => card.Target != CardTargetKind.Ground,
+                TellPlace.None => card.Target is not (CardTargetKind.OwnBuilding or CardTargetKind.OwnSide or CardTargetKind.AnySide),
                 TellPlace.News => card.EffectOf<SpreadFalseNews>() == null,
-                _ => isOnBuilding,
+                _ => isOnBuilding || card.Target == CardTargetKind.Ground,
             })
             {
                 throw new ArgumentException($"The Tell of Scheme \"{card.Id}\" is where nobody can find it.");
+            }
+        }
+
+        RequireNoPaidAccidents(schemes);
+    }
+
+    /// <summary>
+    /// Refuses an insurance that pays more than it and the cheapest Scheme to close a building cost together. Two players could agree on an accident as often as the stall has both, and make Credits out of nothing. Either may be the
+    /// one that pays least when it buys.
+    /// </summary>
+    private static void RequireNoPaidAccidents(SchemesRecord schemes)
+    {
+        foreach (SchemeRecord insurance in schemes.Catalogue)
+        {
+            foreach (SchemeRecord closing in schemes.Catalogue)
+            {
+                if (insurance.Card.EffectOf<InsureClosings>() is InsureClosings paid && closing.Card.Target == CardTargetKind.RivalBuilding && closing.Card.EffectOf<StopWork>() != null
+                    && paid.Credits * 1000L > (insurance.Credits + closing.Credits) * (long)SimMath.Min(1000, schemes.PoorestPerMille))
+                {
+                    throw new ArgumentException($"Scheme \"{insurance.Id}\" pays more than it and \"{closing.Id}\" cost together.");
+                }
             }
         }
     }

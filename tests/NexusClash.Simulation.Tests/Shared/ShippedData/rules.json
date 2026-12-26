@@ -1516,6 +1516,78 @@
               "Card": { "Id": "straw_buyer", "Target": "OwnSide", "Effects": [{ "$type": "HideTrades", "Trades": 3, "TellSeconds": 60 }] },
               "Credits": 100,
               "Tell": "Exchange"
+            },
+            {
+              "Card": {
+                "Id": "forged_claim",
+                "Target": "RivalPlace",
+                "Effects": [{ "$type": "HoldPlace" }, { "$type": "EndWhenRead", "WorkerSeconds": 10, "HeroSeconds": 5, "Within": 3 }],
+                "Seconds": 60
+              },
+              "Credits": 90
+            },
+            {
+              "Card": {
+                "Id": "toll_gate",
+                "Target": "Ground",
+                "Effects": [
+                  { "$type": "TollFreight", "ExtraPerMille": 1000, "Width": 3 },
+                  { "$type": "EndWhenRead", "WorkerSeconds": 15, "HeroSeconds": 5, "Within": 3 }
+                ],
+                "Seconds": 90
+              },
+              "Credits": 110,
+              "Tell": "Ground"
+            },
+            {
+              "Card": {
+                "Id": "inspector",
+                "Target": "RivalSide",
+                "Effects": [{ "$type": "TakeHeldScheme", "NoneCredits": 80 }],
+                "NoticeSeconds": 20,
+                "Seconds": 5
+              },
+              "Credits": 80,
+              "Tell": "Hq"
+            },
+            {
+              "Card": { "Id": "lost_paperwork", "Target": "AnySide", "Effects": [{ "$type": "CloseShareTrade" }], "Seconds": 40 },
+              "Credits": 180,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "paid_up_policy",
+                "Target": "OwnSide",
+                "Effects": [{ "$type": "InsureClosings", "Credits": 180 }],
+                "Seconds": 300
+              },
+              "Credits": 100,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "lights_on",
+                "Target": "OwnBuilding",
+                "Effects": [{ "$type": "ChangeSpeed", "PerMille": 2000, "AfterPerMille": 0 }],
+                "Seconds": 60,
+                "AfterSeconds": 30
+              },
+              "Credits": 60,
+              "Tell": "None"
+            },
+            {
+              "Card": {
+                "Id": "open_day",
+                "Target": "OwnSide",
+                "Effects": [
+                  { "$type": "MoveSharePrice", "PerMille": 1250 },
+                  { "$type": "ChangeSpeed", "PerMille": 500, "AfterPerMille": 1000 }
+                ],
+                "Seconds": 90
+              },
+              "Credits": 70,
+              "Tell": "None"
             }
           ],
           "Offers": 4,

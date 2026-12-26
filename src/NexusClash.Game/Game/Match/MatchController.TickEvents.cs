@@ -164,7 +164,7 @@ public sealed partial class MatchController
             case FinalCallStarted or FinalCallStopped or SideBoughtOut:
                 BuyoutNews?.Invoke(tickEvent);
                 break;
-            case CardStarted or SchemeExposed:
+            case CardStarted or SchemeExposed or ClosingInsured:
                 CardNews?.Invoke(tickEvent);
                 break;
             case AuctionOpened or AuctionClosed:
