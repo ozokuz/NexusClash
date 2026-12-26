@@ -41,7 +41,7 @@ public sealed record GladeRecord
 
     public GladeChoiceRecord? Find(DefinitionId? choice) => Choices.FirstOrDefault(each => each.Id == choice);
 
-    internal IEnumerable<EventEffect> AllEffects => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []);
+    internal IEnumerable<EventEffect> AllEffects => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
 }
 
 /// <summary>One answer to a Glade. Only one can be given, or as many as the mode lets parties give.</summary>
@@ -62,6 +62,12 @@ public sealed record GladeChoiceRecord
 
     /// <summary>The kind of people one deals with here. A Side those don't talk to can't choose it. Null when nobody is asked.</summary>
     public DefinitionId? TalksTo { get; init; }
+
+    /// <summary>True when the other Choices are left after it.</summary>
+    public bool LeavesOthers { get; init; }
+
+    /// <summary>How often it can be given: by one crew after another in one Camp, or by as many parties.</summary>
+    public int Times { get; init; } = 1;
 
     /// <summary>What it brings, each a type of its own (<see cref="EventEffect"/>).</summary>
     public ValueList<EventEffect> Effects { get; init; } = [];

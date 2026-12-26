@@ -44,10 +44,10 @@ public sealed partial class Match
 
     /// <summary>Puts a closed Glade with <paramref name="content"/> on the cells nearest <paramref name="position"/>, for a match without a Map.</summary>
     /// <param name="cells">How many cells it is wide, with its Cover.</param>
-    public EntityId AddGlade(Vector3 position, DefinitionId content, DefinitionId cover, int cells = 14, int ring = 2)
+    public EntityId AddGlade(Vector3 position, DefinitionId content, DefinitionId cover, int cells = 14, int ring = 2, GladeDanger? danger = null)
     {
         Vector3 spot = BuildGrid.SnapFootprint(position, new Vector2(cells * BuildGrid.CellSize));
-        GladeState glade = PlantGlade(new CoverScreen(spot, cells, ring), cover, GladeRules!.Get(content).Danger, [.. _sides], content);
+        GladeState glade = PlantGlade(new CoverScreen(spot, cells, ring), cover, danger ?? GladeRules!.Get(content).Danger, [.. _sides], content);
         PlanGladeCalls();
         Pathfinder.ApplyChanges();
         return glade.Id;
@@ -126,6 +126,11 @@ public sealed partial class Match
             if (glade.IsOpen && !glade.IsOver)
             {
                 TickCamps(glade);
+            }
+
+            if (!glade.IsOver)
+            {
+                // The clock of one that was woken runs before anybody opens it.
                 TickGladeClock(glade);
             }
 
@@ -172,7 +177,20 @@ public sealed partial class Match
 
     /// <summary>True while nobody gave <paramref name="choice"/> in <paramref name="glade"/> and its clock left it.</summary>
     internal bool CanStillChoose(GladeState glade, DefinitionId choice) =>
-        !glade.IsOver && !glade.Answers.Exists(answer => answer.Choice == choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+        !glade.IsOver && IsLeftToChoose(glade, choice) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+
+    /// <summary>True when <paramref name="choice"/> can be given once more: a crew that began with one of several goes on with that alone.</summary>
+    private bool IsLeftToChoose(GladeState glade, DefinitionId choice)
+    {
+        if (glade.Answers.Count == 0)
+        {
+            return true;
+        }
+
+        GladeRecord content = ContentOf(glade);
+        return glade.Answers.Count(answer => answer.Choice == choice) < (content.Find(choice)?.Times ?? 1)
+            && (GladeRules!.Survey != null || glade.Answers.TrueForAll(answer => answer.Choice == choice || content.Find(answer.Choice)?.LeavesOthers == true));
+    }
 
     /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
     private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner)
@@ -191,7 +209,7 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
-        if (glade.Answers.Count >= (GladeRules.Survey?.MostAnswers ?? 1) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
+        if ((GladeRules.Survey != null && glade.Answers.Count >= GladeRules.Survey.MostAnswers) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
         {
             EndGlade(glade);
         }

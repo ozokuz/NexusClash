@@ -213,7 +213,11 @@ public sealed partial class Match : IGladeHost
     private void OpenGlade(GladeState glade, SideId by)
     {
         glade.Open(_tick, by);
-        StartGladeClock(glade);
+        if (glade is { ClockEndsAt: null, HasClockRun: false })
+        {
+            StartGladeClock(glade);
+        }
+
         _tickEvents.Add(new GladeOpened(_tick, by, glade.Position, glade.Id, IsLoud: GladeRules!.Survey != null));
     }
 

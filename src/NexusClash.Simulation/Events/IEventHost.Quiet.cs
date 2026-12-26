@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events.Effects;
 
 namespace NexusClash.Simulation.Events;
@@ -10,4 +11,10 @@ internal partial interface IEventHost
     void ClearMiddle(ContestResult result);
 
     void Deliver(ContestResult result, DeliverGoods goods);
+
+    void LeadHome(ContestResult result, LeadHome lead);
+
+    void HarnessBeasts(SideId side, HarnessBeasts beasts);
+
+    void WakeGlade(ContestResult result, GladeDanger danger);
 }

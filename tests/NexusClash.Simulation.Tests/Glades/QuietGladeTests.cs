@@ -2,6 +2,7 @@ using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -74,5 +75,53 @@ public sealed class QuietGladeTests
         Assert.Equal((isCheaper, !isCheaper), (paid < plain, paid > plain));
         Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Ore, 10));
         Assert.True(match.BooksOf(Cyan)!.Credits <= before);
+    }
+
+    /// <summary>Every Mosshorn that gets home takes the shafts of a Cart: one that is there, or else a new one.</summary>
+    [Fact]
+    public void AHerdThatGetsHomePullsCarts()
+    {
+        Match match = TestGlades.BeginWith(new("quiet_herd"));
+        TestGlades.Answer(match, new("lead"));
+        int herd = match.Herd.Count;
+        Assert.True(herd > 1);
+        Assert.True(TestMatches.RunUntil(match, () => match.Herd.Count == 0, 180f), "They never got home.");
+        Assert.Equal(herd, match.Fleet!.Carts.Count(cart => cart.Side == Cyan && match.HasBeast(cart.Id)));
+        Assert.DoesNotContain(match.Units, unit => unit.Side == SideId.Neutral);
+    }
+
+    [Fact]
+    public void ABeastPullsMoreThanAWorkerAndNeedsNone()
+    {
+        (Match match, EntityId west, EntityId east, EntityId id) = TestCarts.TwoDepots();
+        ((IEventHost)match).HarnessBeasts(Cyan, new HarnessBeasts(1, 2000));
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) > 0, 90f), TestCarts.Describe(TestCarts.CartOf(match, id)));
+        Assert.Equal(2 * match.Fleet!.Rules.Capacity, TestCarts.HeldAt(match, east, TestCarts.Wood));
+        Assert.True(TestCarts.CartOf(match, id).Puller.IsNone);
+        Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>In Short Economy a second party with the same food takes the whole herd over while it walks.</summary>
+    [Fact]
+    public void AHerdFollowsWhoeverFedItLast()
+    {
+        Match match = TestGlades.BeginShort(new("quiet_herd"));
+        DefinitionId lead = new("lead");
+        TestGlades.AnswerShort(match, lead, Cyan, SideId.Orange);
+        int before = match.Goods.Available(Cyan, GoodsContext.SideWide, new("fibre"));
+        Assert.True(TestMatches.RunUntil(match, () => match.Herd.Count == 0, 180f), "They never got home.");
+        Assert.Equal((before, true), (match.Goods.Available(Cyan, GoodsContext.SideWide, new("fibre")), match.Goods.Available(SideId.Orange, GoodsContext.SideWide, new("fibre")) > before));
+    }
+
+    /// <summary>The noise of a hunt starts the clock of a Perilous Glade that nobody has opened.</summary>
+    [Fact]
+    public void AHuntWakesAPerilousGlade()
+    {
+        Match match = TestGlades.BeginWith(new("quiet_herd"));
+        match.AddGlade(new(6f, 0f, 22f), new("stuck_merchant"), TestGlades.Thicket, danger: GladeDanger.Perilous);
+        Assert.Null(match.Glades[1].ClockEndsAt);
+        TestGlades.Answer(match, new("hunt"));
+        Assert.Equal((true, false), (match.Glades[1].ClockEndsAt > match.Tick, match.Glades[1].IsOpen));
     }
 }

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/pack_train.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/mosshorn.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "mosshorn"
+DisplayName = "Mosshorn"
+Description = "As big as a house, with a garden on its back. It follows whoever fed it last."
+MaxHp = 300
+Speed = 0.8
+SightRange = 6.0
+InteractionReach = 1.25
+Radius = 0.35
+Height = 1.9
+Icon = ExtResource("2")
+Scene = ExtResource("3")

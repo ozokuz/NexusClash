@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/warm_stove_long.tres" id="warm_stove_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/kettle_spring_long.tres" id="kettle_spring_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/stuck_merchant_long.tres" id="stuck_merchant_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/quiet_herd_long.tres" id="quiet_herd_long"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -64,7 +65,7 @@ StandsSeconds = 60
 script = ExtResource("1")
 Sets = [SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall")]
-Catalogue = [ExtResource("warm_stove_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long")]
+Catalogue = [ExtResource("warm_stove_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long"), ExtResource("quiet_herd_long")]
 ListenSeconds = 30
 NameGood = "instruments"
 NameAmount = 5

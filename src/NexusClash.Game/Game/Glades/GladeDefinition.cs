@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Cards;
 using NexusClash.Data;
+using NexusClash.MapEvents.Effects;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
@@ -43,7 +44,10 @@ public sealed partial class GladeDefinition : Resource
     [Export] public Godot.Collections.Array<MatchFormat> Formats { get; set; } = [];
 
     /// <summary>The cards its effects play.</summary>
-    public IEnumerable<CardDefinition> Cards => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.Cards);
+    public IEnumerable<CardDefinition> Cards => Effects.SelectMany(effect => effect.Cards);
+
+    /// <summary>All it does, whenever that is.</summary>
+    public IEnumerable<EventEffectDefinition> Effects => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
 
     /// <summary>The <see cref="ClockText"/> with its numbers.</summary>
     public string DescribeClock() => DataText.Fill(ClockText, this);

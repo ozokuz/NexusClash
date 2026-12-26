@@ -55,7 +55,11 @@ public sealed partial class Match
     }
 
     /// <summary>What the Quiet Glades left behind and goes on by itself.</summary>
-    private void TickQuietGlades() => TickGladeDeliveries();
+    private void TickQuietGlades()
+    {
+        TickGladeDeliveries();
+        TickHerd();
+    }
 
     private void TickGladeDeliveries()
     {
@@ -84,5 +88,28 @@ public sealed partial class Match
         }
     }
 
-    private void WalkQuietGlades(IStateWalker walker) => WalkList<GladeDelivery>(walker, _gladeDeliveries, delivery => GladeDelivery.Walk(walker, delivery));
+    void IEventHost.WakeGlade(ContestResult result, GladeDanger danger)
+    {
+        Vector3 from = result.Glade?.Position ?? default;
+        GladeState? nearest = null;
+        foreach (GladeState glade in _glades)
+        {
+            if (glade.Danger == danger && glade is { IsOver: false, ClockEndsAt: null, HasClockRun: false } && ContentOf(glade).Clock != null
+                && (nearest == null || SimMath.DistanceSquared(glade.Position, from) < SimMath.DistanceSquared(nearest.Position, from)))
+            {
+                nearest = glade;
+            }
+        }
+
+        if (nearest != null)
+        {
+            StartGladeClock(nearest);
+        }
+    }
+
+    private void WalkQuietGlades(IStateWalker walker)
+    {
+        WalkList<GladeDelivery>(walker, _gladeDeliveries, delivery => GladeDelivery.Walk(walker, delivery));
+        WalkHerds(walker);
+    }
 }

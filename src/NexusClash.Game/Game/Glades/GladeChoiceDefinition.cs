@@ -30,6 +30,12 @@ public sealed partial class GladeChoiceDefinition : Resource
 
     /// <summary>The kind of people one deals with here, by id; empty when nobody is asked.</summary>
     [Export] public string TalksTo { get; set; } = string.Empty;
+
+    /// <summary>On when the other Choices are left after it.</summary>
+    [Export] public bool LeavesOthers { get; set; }
+
+    /// <summary>How often it can be given.</summary>
+    [Export] public int Times { get; set; } = 1;
     [Export] public EventEffectDefinition[] Effects { get; set; } = [];
 
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
@@ -43,6 +49,8 @@ public sealed partial class GladeChoiceDefinition : Resource
         Price = [.. Array.ConvertAll(Price, price => price.ToRecord())],
         CanShare = CanShare,
         TalksTo = TalksTo.Length > 0 ? new DefinitionId(TalksTo) : null,
+        LeavesOthers = LeavesOthers,
+        Times = Times,
         Effects = [.. Array.ConvertAll(Effects, effect => effect.ToRecord())],
     };
 }

@@ -15,6 +15,12 @@ public abstract record EventEffect
     /// <summary>The Goods it gives, so that the match knows those too.</summary>
     internal virtual IEnumerable<GoodAmount> Goods => [];
 
+    /// <summary>The Units it sends out, so that the match knows them.</summary>
+    internal virtual IEnumerable<DefinitionId> Units => [];
+
+    /// <summary>Itself, and the effects it is made of.</summary>
+    internal virtual IEnumerable<EventEffect> WithParts() => [this];
+
     internal abstract void Apply(IEventHost host, ContestResult result);
 
     /// <summary>The same with what it brings beyond the plain price at <paramref name="perMille"/> thousandths. One without a prize stays as it is.</summary>

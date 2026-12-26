@@ -21,6 +21,9 @@ public sealed record CartView(EntityId Id, SideId Side, Vector3 Position, float 
     /// <summary>The Worker who pulls it; for its own Team also one who only walks to it. None without one.</summary>
     public EntityId Puller { get; init; }
 
+    /// <summary>True when a beast pulls it and nobody has to.</summary>
+    public bool HasBeast { get; init; }
+
     /// <summary>The deal it is on the road for; none when it isn't, or when that is between others.</summary>
     public EntityId Deal { get; init; }
 

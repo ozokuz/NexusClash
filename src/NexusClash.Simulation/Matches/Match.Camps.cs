@@ -177,6 +177,14 @@ public sealed partial class Match
             if (camp.Work >= total)
             {
                 AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner == null ? null : _buildingsById[partner.Building].Side);
+                if (!glade.IsOver)
+                {
+                    // It can be given again, for the same price.
+                    Fill(camp, partner, 0);
+                    SizeTraysOf(camp, partner);
+                    DropGoneChoices(glade);
+                }
+
                 return;
             }
         }

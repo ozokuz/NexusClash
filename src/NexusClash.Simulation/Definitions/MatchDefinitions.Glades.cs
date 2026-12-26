@@ -74,7 +74,7 @@ public sealed partial class MatchDefinitions
             HashSet<DefinitionId> choices = [];
             foreach (GladeChoiceRecord choice in glade.Choices)
             {
-                RequireSane(choices.Add(choice.Id) && choice.Crew >= 0 && choice.Seconds >= 0 && (glades.Camp == null || choice is { Crew: >= 1, Seconds: >= 1 }), name);
+                RequireSane(choices.Add(choice.Id) && choice.Crew >= 0 && choice.Seconds >= 0 && choice.Times >= 1 && (glades.Camp == null || choice is { Crew: >= 1, Seconds: >= 1 }), name);
                 foreach (GladePriceRecord price in choice.Price)
                 {
                     RequireSane(price.Amount >= 1 && price.Otherwise is null or { Amount: >= 1 }, name);
@@ -93,6 +93,7 @@ public sealed partial class MatchDefinitions
             foreach (EventEffect effect in glade.AllEffects)
             {
                 effect.RequireSane(name, mode);
+                RequireSane(effect.Units.All(unit => Units.Any(each => each.Id == unit && each.Hero == null)), name);
                 if (effect is Events.Effects.SettleInGlade settle)
                 {
                     BuildingRecord building = GetBuilding(settle.Building);
@@ -123,6 +124,9 @@ public sealed partial class MatchDefinitions
         .. glades.Camp is GladeCampRecord camp ? [camp.Building] : Array.Empty<DefinitionId>(),
         .. glades.Catalogue.SelectMany(glade => glade.AllEffects).OfType<Events.Effects.SettleInGlade>().Select(settle => settle.Building),
     ];
+
+    /// <summary>Who comes out of Glades.</summary>
+    private static IEnumerable<DefinitionId> UnitsOfGlades(GladesRecord? glades) => glades?.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Units) ?? [];
 
     /// <summary><paramref name="glades"/> asking only for <paramref name="goods"/>.</summary>
     private static GladesRecord? GladesWith(GladesRecord? glades, HashSet<DefinitionId> goods) => glades == null ? null : glades with

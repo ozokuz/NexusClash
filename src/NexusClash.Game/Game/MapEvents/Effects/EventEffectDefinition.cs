@@ -11,5 +11,8 @@ public abstract partial class EventEffectDefinition : Resource
     /// <summary>The cards it plays.</summary>
     public virtual IEnumerable<CardDefinition> Cards => [];
 
+    /// <summary>Itself, and what it is made of when it only says when others happen.</summary>
+    public virtual IEnumerable<EventEffectDefinition> WithParts() => [this];
+
     public abstract EventEffect ToRecord();
 }

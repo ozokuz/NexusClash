@@ -22,6 +22,7 @@ public sealed partial class CartVisual : Node3D
     [Export] private Node3D _whole = null!;
     [Export] private Node3D _broken = null!;
     [Export] private Node3D _brokenSign = null!;
+    [Export] private Node3D _beast = null!;
     [Export] private StandardMaterial3D _tint = null!;
     [Export] private Material _darkLamp = null!;
 
@@ -64,6 +65,7 @@ public sealed partial class CartVisual : Node3D
         _whole.Visible = !cart.IsBroken;
         _broken.Visible = cart.IsBroken;
         _brokenSign.Visible = cart.IsBroken;
+        _beast.Visible = cart.HasBeast;
         if (isNew)
         {
             Material? colour = SidePaletteResource.Default.Of(cart.Side).BuildingMaterial;
