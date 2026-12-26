@@ -19,7 +19,7 @@ namespace NexusClash.Ui.Hud.Trade;
 
 /// <summary>
 /// Where the player makes offers, authored in trade_panel.tscn: the other Sides, what is known of the picked one and whether its offers are heard, an offer to put together, and below it all
-/// that is open or runs. It stands where the selection panel does, so one closes the other.
+/// that is open or runs. A Spectator picks a Side instead, and reads what it has going. It stands where the selection panel does, so one closes the other.
 /// </summary>
 public sealed partial class TradePanel : PanelContainer
 {
@@ -38,6 +38,9 @@ public sealed partial class TradePanel : PanelContainer
     [Export] private Label _plan = null!;
     [Export] private UiButton _offerButton = null!;
     [Export] private Container _rowsRoot = null!;
+
+    /// <summary>What only a player needs, who makes offers.</summary>
+    [Export] private Control[] _makers = [];
     [Export] private PackedScene _rowScene = null!;
 
     private readonly List<UiButton> _partners = [];
@@ -47,6 +50,7 @@ public sealed partial class TradePanel : PanelContainer
     private OfferRisk _risk = OfferRisk.Sender;
     private int _times = 1;
     private bool _isOpen;
+    private SideId[] _tabs = [];
 
     /// <summary>Raised when the player opens it.</summary>
     public event Action? Opened;
@@ -58,6 +62,7 @@ public sealed partial class TradePanel : PanelContainer
     public UiButton MuteButton => _muteButton;
     public string PlanText => _plan.Text;
     public string AboutText => _about.Text;
+    public IReadOnlyList<UiButton> Tabs => [.. _partners.Where(tab => tab.Visible)];
     public IReadOnlyList<TradeDealRow> Rows => [.. _rows.Where(row => row.Visible)];
 
     /// <summary>How high it may be at most, before it scrolls.</summary>
@@ -65,8 +70,14 @@ public sealed partial class TradePanel : PanelContainer
 
     private SideId? Side => _match != null && IsInstanceValid(_match) ? _match.ControlledSeat : null;
 
-    /// <summary>What the player has going with others; null where nobody trades, and for a Spectator.</summary>
-    public OffersView? Offers => Side is SideId side ? _match!.LastView?.SideOf(side)?.Offers : null;
+    /// <summary>The Side a Spectator reads; null for a player.</summary>
+    private SideId? Watched => Side == null && _match != null && IsInstanceValid(_match) && _match.IsSpectating ? Readable.Contains(_partner ?? SideId.Neutral) ? _partner : Readable.FirstOrDefault() : null;
+
+    /// <summary>The Sides whose offers a Spectator may read now.</summary>
+    private SideId[] Readable => [.. _match!.LastView?.Sides.Where(side => side.Offers is { Partners.Count: > 0 }).Select(side => side.Side) ?? []];
+
+    /// <summary>What the player has going with others, or the Side a Spectator reads; null where nobody trades.</summary>
+    public OffersView? Offers => (Side ?? Watched) is SideId side ? _match!.LastView?.SideOf(side)?.Offers : null;
 
     private PartnerView? Partner => Offers?.Partners.FirstOrDefault(partner => partner.Side == _partner);
 
@@ -108,6 +119,16 @@ public sealed partial class TradePanel : PanelContainer
         Refresh();
     }
 
+    /// <summary>Opens it with <paramref name="partner"/> picked.</summary>
+    public void OpenFor(SideId partner)
+    {
+        _partner = partner;
+        if (!_isOpen)
+        {
+            Toggle();
+        }
+    }
+
     /// <summary>Shows what the last view says.</summary>
     public void Refresh()
     {
@@ -119,15 +140,41 @@ public sealed partial class TradePanel : PanelContainer
             return;
         }
 
-        _partner = Partner == null ? offers!.Partners[0].Side : _partner;
-        ShowPartners(offers!);
+        SideId? watched = Watched;
+        foreach (Control maker in _makers)
+        {
+            UiKit.SetActive(maker, watched == null);
+        }
+
+        if (watched is SideId read)
+        {
+            _partner = read;
+            ShowTabs(Readable);
+            UiKit.SetText(_about, offers!.Open.Count + offers.Deals.Count + offers.Lodgings.Count == 0 ? $"{SideNames.Of(read)} has no offers or deals now" : $"Offers and deals of {SideNames.Of(read)}");
+            _about.ThemeTypeVariation = UiTextStyle.SmallMuted.Variation;
+        }
+        else
+        {
+            ShowMaker(offers!, rules);
+        }
+
+        ShowRows(offers!, Side ?? watched!.Value, isReadOnly: watched != null);
+        float frame = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
+        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Clamp(_content.GetCombinedMinimumSize().Y, watched == null ? LeastHeight : 0f, Mathf.Max(LeastHeight, Room - frame)));
+        Size = Size with { Y = 0f };
+    }
+
+    private void ShowMaker(OffersView offers, OffersDefinition rules)
+    {
+        _partner = Partner == null ? offers.Partners[0].Side : _partner;
+        ShowTabs([.. offers.Partners.Select(partner => partner.Side)]);
         PartnerView partner = Partner!;
         UiKit.SetText(_about, OffersText.Of(partner));
         _about.ThemeTypeVariation = (partner.HasRobbed ? UiTextStyle.SmallBoldBad : UiTextStyle.SmallMuted).Variation;
         _muteButton.Text = partner.IsMuted ? "Hear it" : "Mute";
         _muteButton.ThemeTypeVariation = partner.IsMuted ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
 
-        bool hasPlaces = _match.LastView!.Weather is { Phase: WeatherPhase.Omen };
+        bool hasPlaces = _match!.LastView!.Weather is { Phase: WeatherPhase.Omen };
         _gives.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods);
         _asks.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods);
         OfferTerms terms = Terms(partner.Side);
@@ -136,11 +183,6 @@ public sealed partial class TradePanel : PanelContainer
         UiKit.SetText(_plan, PlanOf(terms, partner));
         _offerButton.Interactable = terms.Gives.Count + terms.Asks.Count > 0;
         _offerButton.Text = $"Offer it to {SideNames.Of(partner.Side)}";
-        ShowRows(offers!);
-
-        float frame = GetCombinedMinimumSize().Y - _scroll.CustomMinimumSize.Y;
-        _scroll.CustomMinimumSize = new Vector2(0f, Mathf.Clamp(_content.GetCombinedMinimumSize().Y, LeastHeight, Mathf.Max(LeastHeight, Room - frame)));
-        Size = Size with { Y = 0f };
     }
 
     /// <summary>Connected in trade_panel.tscn, bound to -1 and 1.</summary>
@@ -211,9 +253,9 @@ public sealed partial class TradePanel : PanelContainer
         return false;
     }
 
-    private void ShowPartners(OffersView offers)
+    private void ShowTabs(SideId[] sides)
     {
-        while (_partners.Count < offers.Partners.Count)
+        while (_partners.Count < sides.Length)
         {
             UiButton added = _partnerScene.Instantiate<UiButton>();
             int index = _partners.Count;
@@ -222,12 +264,13 @@ public sealed partial class TradePanel : PanelContainer
             _partners.Add(added);
         }
 
+        _tabs = sides;
         for (int i = 0; i < _partners.Count; i++)
         {
-            UiKit.SetActive(_partners[i], i < offers.Partners.Count);
-            if (i < offers.Partners.Count)
+            UiKit.SetActive(_partners[i], i < sides.Length);
+            if (i < sides.Length)
             {
-                SideId side = offers.Partners[i].Side;
+                SideId side = sides[i];
                 _partners[i].Text = SideNames.Of(side);
                 _partners[i].Label.SelfModulate = side == _partner ? Colors.White : ColourOf(side);
                 _partners[i].ThemeTypeVariation = side == _partner ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
@@ -237,32 +280,34 @@ public sealed partial class TradePanel : PanelContainer
 
     private void Pick(int index)
     {
-        _partner = Offers is OffersView offers && index < offers.Partners.Count ? offers.Partners[index].Side : _partner;
+        _partner = index < _tabs.Length ? _tabs[index] : _partner;
         Refresh();
     }
 
-    private void ShowRows(OffersView offers)
+    private void ShowRows(OffersView offers, SideId side, bool isReadOnly)
     {
-        SideId side = Side!.Value;
+        SideId? watched = isReadOnly ? side : null;
+        string Action(string action) => isReadOnly ? string.Empty : action;
         MatchGoods goods = _match!.Config.Goods;
         int count = 0;
         foreach (OfferCardView card in offers.Open.Where(card => card.From == side))
         {
             RowAt(count++).ShowRow(
                 ColourOf(card.Terms.To), $"Offered {SideNames.Of(card.Terms.To)}: {OffersText.Of(card.Terms.Gives, goods)} for {OffersText.Of(card.Terms.Asks, goods)}{(card.Terms.Times > 1 ? $", {card.Terms.Times} times" : string.Empty)}",
-                $"Waits for an answer, {ShockText.Clock(card.SecondsLeft)}", "Take back", () => Give(MatchOrder.WithdrawOffer(side, card.Id)));
+                $"Waits for an answer, {ShockText.Clock(card.SecondsLeft)}", Action("Take back"), () => Give(MatchOrder.WithdrawOffer(side, card.Id)));
         }
 
         foreach (DealView deal in offers.Deals)
         {
             RowAt(count++).ShowRow(
                 ColourOf(deal.Other), $"{SideNames.Of(deal.Other)}: {(deal.IsDriver || deal.Fetches == null ? OffersText.Short(deal.Brings, deal.Fetches, deal.Times, goods) : OffersText.Short(deal.Fetches.Value, deal.Brings, deal.Times, goods))}",
-                OffersText.State(deal, goods), deal.End == null ? "Call off" : string.Empty, () => Give(MatchOrder.EndDeal(side, deal.Id)));
+                OffersText.State(deal, goods, watched), Action(deal.End == null ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, deal.Id)));
         }
 
         foreach (LodgingView lodging in offers.Lodgings)
         {
-            RowAt(count++).ShowRow(ColourOf(lodging.Other), $"{(lodging.IsHost ? "Guests" : "Shelter")}: {SideNames.Of(lodging.Other)}", OffersText.Of(lodging), "Call off", () => Give(MatchOrder.EndDeal(side, lodging.Id)));
+            RowAt(count++).ShowRow(
+                ColourOf(lodging.Other), $"{(lodging.IsHost ? "Guests" : "Shelter")}: {SideNames.Of(lodging.Other)}", OffersText.Of(lodging, watched), Action("Call off"), () => Give(MatchOrder.EndDeal(side, lodging.Id)));
         }
 
         for (int i = 0; i < _rows.Count; i++)

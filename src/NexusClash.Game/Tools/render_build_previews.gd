@@ -87,6 +87,16 @@ func _render_all() -> void:
 			return
 
 	print("[NexusClash] Rendered %d build previews." % names.size())
+	var variants: Dictionary = bridge_node.call("GetVariantPaths")
+	for variant_name in variants:
+		for child in stage.get_children():
+			stage.remove_child(child)
+			child.free()
+		var variant: Node3D = bridge_node.call("BuildVariantVisual", stage, variants[variant_name])
+		_frame_bounds(camera, _compute_bounds(variant), aspect)
+		if not await _save_view(viewport, "%s/%s.png" % [dir_abs, variant_name]):
+			return
+
 	for tool_name in bridge_node.call("GetRoadToolNames"):
 		for child in stage.get_children():
 			stage.remove_child(child)

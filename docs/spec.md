@@ -569,7 +569,7 @@ The first time a player takes a Claim, sells something, needs or raises a Charte
 
 ## Long Combined
 
-A colony that lives from its roads. There is no Stockpile: every Good lies in one building or in somebody's hands, and it moves only when somebody carries it ([ADR 0024](adr/0024-goods-are-reserved-at-both-ends.md)). The match is won by destroying the enemy HQs. The ideas pages explain the rules at length: [Long Combined](ideas/modes/long-combined.md) and [Production chains](ideas/modes/production-chains.md). HQ Tiers, needs and Weather, other ways to win and Bots that run a colony aren't built. The Bots of Short Combat play it for now.
+A colony that lives from its roads. There is no Stockpile: every Good lies in one building or in somebody's hands, and it moves only when somebody carries it ([ADR 0024](adr/0024-goods-are-reserved-at-both-ends.md)). The match is won by destroying the enemy HQs. The ideas pages explain the rules at length: [Long Combined](ideas/modes/long-combined.md) and [Production chains](ideas/modes/production-chains.md). Other ways to win and Bots that run a colony aren't built. The Bots of Short Combat play it for now. They also shelter from Storms, gather food, pay Bills and answer offers, but don't get past Settlement.
 
 The mode's numbers are in `Game/Match/Modes/long_combined.tres` and are still being tuned.
 
@@ -587,6 +587,15 @@ The mode's numbers are in `Game/Match/Modes/long_combined.tres` and are still be
 - **Waste:** many recipes leave Slag, Sawdust or Manure, which other recipes and Generators can use. The rest goes to a Depot and then to **Waste heaps**, free cells that hold 40 of one kind. Three empty ones at a time are allowed. Sawdust burns when its heap is destroyed.
 - **Faster work:** a **Long shift** speeds up a crew, who then owe as much rest. **Tools** in the In-tray speed up a machine and wear out. **Bigger** and **Cleaner** are upgrades for good, and a building can have one of them.
 - **Why it stands still:** a building that stopped has one sign with the first reason: amber when the player has to act, grey when it will pass or was meant so. Selected, it tells the whole chain, with buttons that jump to a place or give the helping Order. The list at the left counts the causes. A site that merely waits for a builder has a sign but isn't on that list.
+- **Tiers:** an HQ grows from **Outpost** to **Settlement**, **Town** and **Capital**; that of the Clankers from Version 1.0 to 4.0. Each Tier raises the Unit cap and opens buildings, recipes and upgrades. Its **Bill** is hauled to the HQ like the Goods of a site, and the Side has to meet the needs of its next Tier. Then the HQ closes for 90 seconds, and every Side hears it. Everybody sees the tower of a Town or Capital from then on, also through the Fog of war. A second HQ can be built from Settlement on; if the main one falls, it takes over one Tier lower.
+- **People:** each needs a bed and a meal every five minutes, from an HQ, Depot or Granary. The hungry work at half speed. Houses can be upgraded once, with an upper floor or a stove. The comforts on the shelf of a **Commons** become habits after two cycles.
+- **Mood:** a Side's people are Proud, Steady, Grumbling or in a **Walkout**, by food, beds, comforts, habits and losses. It decides how fast new ones arrive. In a Walkout one in five stops working and has one wish; if nobody brings it, they leave for a rival. The mood is a word in the top strip that opens the list of its causes, and some of the people show a star or a rain cloud.
+- **Needs of Robots:** charge, a dry place, and from Version 2.0 on Maintenance Kits. Their steps are Tuned, Fair, Worn and Seized; Worn ones are slow, and of the Seized one in five stands still.
+- **Weather:** **Calm**, **Omen** and **Storm** follow each other in the same time for everybody, about ten minutes a round, and each Storm is stronger than the last. In the Omen a player rings the **Storm bell**, and people go to the nearest free place in a **Shelter**, an HQ or a House with a stove. Rain hurts who is left outside and turns Dirt roads to mud, and Lightning strikes what stands high unless a Lightning Rod is near. The **Lee** behind trees and High ground is safe. A **Weather Vane** tells of it earlier. The Mineral Planet has Flares and Dust instead ([Environments](#environments)).
+- **The hurt:** whoever a Storm or fight leaves hurt walks home slowly and rests in a bed, for half as long in an **Infirmary** or, for Robots, a Service Bay.
+- **Watchtowers and Road Gates:** a Watchtower with a Worker in it sees far and warns of fighters. A Road Gate lets only its own Team, partners of a deal and guests through.
+- **Offers:** a Side offers another Goods for Goods over a **Market Post**, a gift, or asks for places in its Shelters during an Omen. Yes or no are the only answers. Carts then drive until the deal is done, and robbing the partner ends it. Guests in a Shelter are left in peace and can be called out by their own Side. A Spectator reads every offer and deal.
+- **Hints:** the first Omen, the first hunger, the first Tier reached and the first low tank are each explained once on a machine, as in the short modes, and only where a Side has that need.
 - **Flow view:** while `F` is held, buildings are grey, Goods are dots on the roads, each Line says what it brought in its last cycle, and crossings are coloured by how long Carts wait. Roads are also on the Minimap.
 
 ## Player controls
@@ -639,7 +648,7 @@ Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels an a
 
 The result screen shows victory or defeat, how the Sides placed, and **Watch Replay**. From a Solo match the player can restart, go back to Match setup or quit to the title.
 
-The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sounds mark UI clicks, gathering, construction, shots, hits, refused actions and HQ alerts, with distinct stings for victory and defeat. In Short Economy a sale by hand, a Share bought from the player, the bell and a buyout have sounds too; what lines sell is silent.
+The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sounds mark UI clicks, gathering, construction, shots, hits, refused actions and HQ alerts, with distinct stings for victory and defeat. In Short Economy a sale by hand, a Share bought from the player, the bell and a buyout have sounds too; what lines sell is silent. In Long Combined the Storm bell, the all-clear, each phase of the Weather and a Tier, also a rival's, can be heard.
 
 ## Replays
 
@@ -657,7 +666,7 @@ The Replays screen lists them newest first. The newest 30 are kept, along with a
 - A player who leaves the match, or a seated Guest who loses their connection, Surrenders, and the match goes on for the others. A Spectator leaving changes nothing. If the Host leaves or drops while the match is undecided, it ends for everyone as interrupted.
 - The session lasts across matches ([ADR 0007](adr/0007-lan-session-spans-match-setup-and-consecutive-matches.md)). After a match the Host can take everyone back to Match setup, still connected. The Host's Cancel and a Guest's Leave ask for confirmation while connected, and Guests sent back to the title are told why.
 - LAN matches always run at normal speed.
-- A Guest in a town of Long Combined may be sent up to 1 MiB a second. A town of 26 buildings and 41 Units took 411 KiB a second, 13.7 KiB a snapshot; the loopback scenario `long-combined` checks it.
+- A Guest in a town of Long Combined may be sent up to 1 MiB a second. A town of 26 buildings and 41 Units took 411 KiB a second, 13.7 KiB a snapshot; the loopback scenario `long-combined` checks it. The scenario `storm` plays a Storm with people of a Guest outside, and checks that Host and Guest agree on every tick of it.
 
 Check LAN changes with `tools/run_lan_loopback.py`. Before a release, also play on separate machines with internet access off. From both the Host and a Guest, check gathering, delivery, construction, production, combat, healing, the camera, the Minimap and the result. Then check that a Guest dropping out mid-match Surrenders, that the Host dropping out interrupts the match, that everyone can go back to Match setup for a rematch, and that a Solo match against a Bot still works.
 

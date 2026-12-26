@@ -35,4 +35,7 @@ public sealed partial class EnvironmentLook : Resource
 
     /// <summary>The scene of each building that looks different there, by its id: one built of rubble where no grass grows.</summary>
     [Export] public Godot.Collections.Dictionary<string, PackedScene> BuildingScenes { get; set; } = new();
+
+    /// <summary>What those look like on the build bar, by the same ids.</summary>
+    [Export] public Godot.Collections.Dictionary<string, Texture2D> BuildingPreviews { get; set; } = new();
 }

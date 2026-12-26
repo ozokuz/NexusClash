@@ -82,7 +82,14 @@ public sealed record DealView(
 /// <summary>Places in a Shelter one Side keeps for another.</summary>
 /// <param name="Used">How many of the guests are in, or on their way there.</param>
 /// <param name="Rooms">The buildings they are in.</param>
-public sealed record LodgingView(EntityId Id, SideId Other, bool IsHost, int Places, int Used, ValueList<EntityId> Rooms);
+public sealed record LodgingView(EntityId Id, SideId Other, bool IsHost, int Places, int Used, ValueList<EntityId> Rooms)
+{
+    /// <summary>Who is inside, for the guest: it doesn't see into the building, and may call its people out. Empty for the Host, who sees them there.</summary>
+    public ValueList<LodgerView> Lodgers { get; init; } = [];
+}
+
+/// <summary>One of the viewer's people inside another Side's <paramref name="Building"/>.</summary>
+public sealed record LodgerView(EntityId Building, InsideUnitView Unit);
 
 /// <summary>Another Side, as somebody to trade with.</summary>
 /// <param name="HasMarketPost">Everyone hears of a Market Post that is open.</param>

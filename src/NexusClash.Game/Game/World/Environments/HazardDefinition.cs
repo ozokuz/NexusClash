@@ -67,6 +67,8 @@ public sealed partial class HazardDefinition : Resource
     [Export] public string MudText { get; set; } = string.Empty;
     /// <summary>What such roads look like then.</summary>
     [Export] public Material? MudLook { get; set; }
+    /// <summary>What marks such roads in the Omen; null for nothing.</summary>
+    [Export] public Material? MudOmenLook { get; set; }
 
     [ExportGroup("Strikes")]
     /// <summary>The time between two strikes, in seconds; 0 for no strikes.</summary>
@@ -113,10 +115,13 @@ public enum StormSign
     Dust = 2,
 }
 
-/// <summary>What a Hazard sounds like while its Storm is on.</summary>
+/// <summary>What a Hazard sounds like while its Storm is on, as it breaks and in its Omen.</summary>
 public enum StormSound
 {
     None = 0,
     Rain = 1,
     Wind = 2,
+
+    /// <summary>Clicks in the Omen, faster and faster, and a hum in the light.</summary>
+    Flare = 3,
 }

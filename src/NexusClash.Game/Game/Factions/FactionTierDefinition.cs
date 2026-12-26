@@ -17,6 +17,9 @@ public sealed partial class FactionTierDefinition : Resource
 
     [Export] public PackedScene? Look { get; set; }
 
+    /// <summary>What it looks like on the build bar, in place of the mode's.</summary>
+    [Export] public Texture2D? PreviewIcon { get; set; }
+
     [Export] public int UnitCap { get; set; }
 
     [Export] public BillLineDefinition[] Bill { get; set; } = [];

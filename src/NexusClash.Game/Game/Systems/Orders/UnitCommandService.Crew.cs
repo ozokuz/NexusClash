@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
@@ -24,9 +25,9 @@ public static partial class UnitCommandService
         return new QueueOrderResult(summary.Accepted, summary.Refused, summary.Reason);
     }
 
-    /// <summary>Lets <paramref name="units"/> out of <paramref name="building"/>, or its whole crew when none are named.</summary>
-    public static void ReleaseCrew(Building building, IReadOnlyList<EntityId> units, MatchController match) =>
+    /// <summary>Lets <paramref name="units"/> out of <paramref name="building"/>, or its whole crew when none are named, for <paramref name="side"/>.</summary>
+    public static void ReleaseCrew(SideId side, Building building, IReadOnlyList<EntityId> units, MatchController match) =>
         match.Submit(
-            MatchOrder.ReleaseCrew(building.Side, building.Id, units),
+            MatchOrder.ReleaseCrew(side, building.Id, units),
             outcome => match.ReportRefusal(OrderRejectionText.Format(outcome, building)));
 }

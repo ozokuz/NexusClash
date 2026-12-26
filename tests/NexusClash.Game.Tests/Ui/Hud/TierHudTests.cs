@@ -12,6 +12,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.World.Landmarks;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud;
@@ -99,6 +100,22 @@ public sealed class TierHudTests
         _nav.PlacementController.BeginPlacement(locked);
         AssertThat(_nav.PlacementController.IsPlacing).IsTrue();
         _nav.PlacementController.CancelPlacement();
+    }
+
+    [TestCase]
+    public void OnlyTheTowerOfARivalsTownLooksOutOfTheFog()
+    {
+        TowersInFog towers = _nav.GetNode<TowersInFog>("MatchSystems/TowersInFog");
+        MatchStaging.SetTier(_match, SideId.Orange, 1);
+        _match.RunTicks(TickRate.TicksPerSecond);
+        AssertThat(towers.Shown.Count()).IsEqual(0);
+
+        MatchStaging.SetTier(_match, SideId.Orange, 2);
+        MatchStaging.SetTier(_match, SideId.Cyan, 2);
+        _match.RunTicks(TickRate.TicksPerSecond);
+        EntityId hq = _match.Simulation!.Buildings.Single(building => building.Side == SideId.Orange).Id;
+        AssertThat(towers.Shown).ContainsExactly(hq);
+        AssertThat(_match.TryGetBuilding(hq, out _)).IsFalse();
     }
 
     private TierBar Select()

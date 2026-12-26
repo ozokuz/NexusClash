@@ -9,7 +9,7 @@ namespace NexusClash.Data;
 /// Fills the numbers into an authored text from the Resource it describes, so the text follows the data. "{Aura.Radius}" is the
 /// <c>Radius</c> of its <c>Aura</c>, a step into a list is an index from 0, as in "{Conditions.0.Seconds}", and one into a Dictionary
 /// is its key. "{MoveFactor:%}" is how far a factor or share is from 1, so both 1.3 and 0.7 give "30%"; "{MaxBonus:share}" gives 0.4 as "40%",
-/// and "{TaxPerMille:permille}" 400 as the same. "{PerMille:change}" is how far that is from 1000.
+/// and "{TaxPerMille:permille}" 400 as the same. "{PerMille:change}" is how far that is from 1000, and "{MealSeconds:minutes}" gives 300 as "5".
 /// </summary>
 public static partial class DataText
 {
@@ -40,9 +40,14 @@ public static partial class DataText
             "share" => Percent(number),
             "permille" => Percent(number / 1000.0),
             "change" => Percent(Mathf.Abs((number / 1000.0) - 1.0)),
+            "minutes" => (number / 60.0).ToString("0.#", CultureInfo.InvariantCulture),
             _ => (asPlayed?.Invoke(owner, steps[^1], number) ?? number).ToString("0.##", CultureInfo.InvariantCulture),
         };
     });
+
+    /// <summary>The <paramref name="text"/> with the numbers of <paramref name="source"/> only where it is named first, as in "{Colony.Weather.CalmSeconds}" for a <paramref name="name"/> of "Colony": for a text about several Resources.</summary>
+    public static string FillNamed(string text, string name, GodotObject source) => !text.Contains($"{{{name}.") ? text
+        : Placeholder().Replace(text, match => match.Value.StartsWith($"{{{name}.") ? Fill($"{{{match.Value[(name.Length + 2)..]}", source) : match.Value);
 
     private static Variant Step(Variant from, string step) => from.VariantType switch
     {
@@ -54,6 +59,6 @@ public static partial class DataText
 
     private static string Percent(double share) => $"{Mathf.RoundToInt(share * 100.0)}%";
 
-    [GeneratedRegex(@"\{(?<path>\w+(\.\w+)*)(:(?<format>%|share|permille|change))?\}")]
+    [GeneratedRegex(@"\{(?<path>\w+(\.\w+)*)(:(?<format>%|share|permille|change|minutes))?\}")]
     private static partial Regex Placeholder();
 }

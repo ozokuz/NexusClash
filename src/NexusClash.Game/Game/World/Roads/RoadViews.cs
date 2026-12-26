@@ -6,6 +6,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using NexusClash.World.Environments;
 
 namespace NexusClash.World.Roads;
@@ -94,7 +95,7 @@ public sealed partial class RoadViews : Node3D
         DrawOn(_refused, tornUp.Count > 0 ? roads.WithPlansOf(match.LocalSide) : codes, tornUp.Count > 0 ? tornUp : bad.Select(cell => cell.Cell));
     }
 
-    /// <summary>Shows the roads that a Hazard of this world turns to mud as muddy while they are.</summary>
+    /// <summary>Shows the roads that a Hazard of this world turns to mud as muddy while they are, and in the Omen where that will be.</summary>
     private void ShowMud(MatchView view)
     {
         if (view.Weather is not { } weather || _matchController?.Config?.PlayedEnvironment.Storm is not { } storm)
@@ -102,11 +103,12 @@ public sealed partial class RoadViews : Node3D
             return;
         }
 
+        bool isOmen = weather.Phase == WeatherPhase.Omen;
         foreach (HazardDefinition hazard in storm.Hazards)
         {
             if (hazard.MudRoad != RoadKind.None)
             {
-                _laid.Cover(hazard.MudRoad, weather.IsMuddy ? hazard.MudLook ?? _mud : null);
+                _laid.Cover(hazard.MudRoad, weather.IsMuddy ? hazard.MudLook ?? _mud : isOmen && storm.HazardsOf(weather.Number).Contains(hazard) ? hazard.MudOmenLook : null);
             }
         }
     }

@@ -16,6 +16,9 @@ public sealed partial class TierDefinition : Resource
     /// <summary>What the HQ looks like at it.</summary>
     [Export] public PackedScene? Look { get; set; }
 
+    /// <summary>What it looks like on the build bar, which only the first Tier needs: new HQs start there.</summary>
+    [Export] public Texture2D? PreviewIcon { get; set; }
+
     [Export] public int UnitCap { get; set; }
 
     /// <summary>What is hauled to the HQ for it; empty for the first Tier.</summary>

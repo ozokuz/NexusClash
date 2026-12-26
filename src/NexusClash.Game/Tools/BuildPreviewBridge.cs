@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
+using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -43,6 +44,41 @@ public sealed partial class BuildPreviewBridge : Node
         parent.AddChild(building);
         building.ShowOperationalPreview(SideId.Cyan);
         return building;
+    }
+
+    /// <summary>The scenes of buildings that look different in some match, by the name of their picture: HQs at the first Tier, and what another world builds of other stuff.</summary>
+    public Godot.Collections.Dictionary<string, string> GetVariantPaths()
+    {
+        Godot.Collections.Dictionary<string, string> paths = new();
+        foreach (PackedScene scene in MatchConfig.AvailableModes.Select(mode => mode.Tiers?.Steps.FirstOrDefault()?.Look)
+            .Concat(MatchConfig.AvailableFactions.SelectMany(faction => faction.Tiers).Where(tier => MatchConfig.AvailableModes.Any(mode => mode.Tiers?.Steps.FirstOrDefault()?.Id == tier.Tier)).Select(tier => tier.Look))
+            .Concat(MatchConfig.AvailableEnvironments.SelectMany(world => world.Look?.BuildingScenes.Values ?? []))
+            .OfType<PackedScene>())
+        {
+            paths[scene.ResourcePath.GetFile().GetBaseName()] = scene.ResourcePath;
+        }
+
+        return paths;
+    }
+
+    /// <summary>Puts one of <see cref="GetVariantPaths"/> into <paramref name="parent"/>.</summary>
+    public Node3D BuildVariantVisual(Node3D parent, string path)
+    {
+        Node3D model = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+        parent.AddChild(model);
+        if (model is Building building)
+        {
+            building.ShowOperationalPreview(SideId.Cyan);
+        }
+        else if (model is TierLook look)
+        {
+            foreach (MeshInstance3D mesh in look.SideMeshes)
+            {
+                mesh.MaterialOverride = SidePaletteResource.Default.Of(SideId.Cyan).BuildingMaterial;
+            }
+        }
+
+        return model;
     }
 
     /// <summary>The road tools of the build bar, by id.</summary>

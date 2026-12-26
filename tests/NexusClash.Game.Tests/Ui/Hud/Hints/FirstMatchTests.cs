@@ -10,6 +10,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Hints;
@@ -18,7 +19,7 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Hints;
 
-/// <summary>What a first match of Short Economy tells the player, and what they hear of it.</summary>
+/// <summary>What the first match of a mode tells the player, and what they hear of Short Economy.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class FirstMatchTests
@@ -134,6 +135,43 @@ public sealed class FirstMatchTests
         AssertThat(heard).Contains(AudioCue.Buyout);
     }
 
+    /// <summary>A Robot doesn't eat or breathe, and its first minutes look the same otherwise: no hint speaks of what it doesn't need.</summary>
+    [TestCase("elarans", "mineral_planet", "The first Omen, Your first Settlement, The first who is out of air, The first who is hungry")]
+    [TestCase("clankers", "mineral_planet", "The first Omen, Your first Version 2.0")]
+    public void AColonyIsToldOnlyOfWhatItsPeopleNeed(string faction, string world, string expected)
+    {
+        NavSceneRoot nav = StartColony(faction, world);
+        MatchController match = nav.MatchController;
+        FirstMatchHints hints = nav.Hud!.Hints;
+        MatchStaging.SetGoods(match, SideId.Cyan, []);
+        List<string> told = [];
+        MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f);
+        Read();
+        MatchStaging.SetWeather(match, WeatherPhase.Calm, 300f, number: 2);
+        MatchStaging.SetTier(match, SideId.Cyan, 1);
+        Read();
+        EntityId far = MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId(faction == "clankers" ? "worker" : "human_worker"), Vector3.Zero);
+        match.Simulation!.StageAir(far, 7f);
+        for (int second = 0; second < 260; second++)
+        {
+            Read();
+            match.RunTicks(TickRate.TicksPerSecond);
+        }
+
+        AssertThat(string.Join(", ", told)).IsEqual(expected);
+
+        void Read()
+        {
+            match.RunTicks(1);
+            if (hints.IsVisible)
+            {
+                AssertThat(hints.Text).NotContains("{");
+                told.Add(hints.Title);
+                hints.CloseButton.InvokeClick();
+            }
+        }
+    }
+
     private List<string> PlayThroughTheMoments()
     {
         NavSceneRoot nav = Start();
@@ -177,6 +215,18 @@ public sealed class FirstMatchTests
     private NavSceneRoot Start()
     {
         SceneRoutes.UseMatchSettings(BuyoutRules.FreeForAll(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot));
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        _host = created;
+        nav.MatchController.SetBotEnabled(false);
+        nav.MatchController.RunTicks(1);
+        return nav;
+    }
+
+    private NavSceneRoot StartColony(string faction, string world)
+    {
+        DefinitionId played = new(faction);
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("long_combined")) with { Environment = new DefinitionId(world), Factions = [played, played] };
+        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);

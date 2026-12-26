@@ -14,6 +14,12 @@ public sealed partial class ShockLook : Resource
     /// <summary>How bright the shade is, as a share of its usual strength.</summary>
     [Export] public float AmbientShare { get; set; } = 1f;
 
+    /// <summary>What colour the shade takes on, by its alpha how much of it; clear for the usual.</summary>
+    [Export] public Color ShadeColor { get; set; } = Colors.Transparent;
+
+    /// <summary>True when the edges of shadows are hard.</summary>
+    [Export] public bool HasSharpShade { get; set; }
+
     /// <summary>How much the sun flickers, as a share of its strength.</summary>
     [Export] public float Flicker { get; set; }
 

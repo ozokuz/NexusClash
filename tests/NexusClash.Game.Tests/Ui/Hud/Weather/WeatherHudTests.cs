@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
@@ -74,6 +75,30 @@ public sealed class WeatherHudTests
         AssertThat(_nav.Hud.TierNotice.Button.Text).Contains("Nobody was left outside");
     }
 
+    /// <summary>A Flare has no thunder: it clicks in its Omen and breaks with a sound of its own.</summary>
+    [TestCase("forest_world", false, AudioCue.StormBreaks)]
+    [TestCase("mineral_planet", true, AudioCue.FlareBreaks)]
+    public void AStormSoundsLikeWhatItBrings(string world, bool clicks, AudioCue breaks)
+    {
+        Begin("long_combined", world);
+        List<AudioCue> heard = [];
+        NexusClashAudio audio = NexusClashAudio.From(_match)!;
+        audio.CuePlayed += heard.Add;
+        try
+        {
+            MatchStaging.SetWeather(_match, WeatherPhase.Omen, 2f);
+            _nav.StormWeather!.Advance(1f);
+            AssertThat(_nav.StormWeather.IsClicking).IsEqual(clicks);
+            AssertThat(heard).Contains(AudioCue.Omen);
+            _match.RunTicks(3 * TickRate.TicksPerSecond);
+            AssertThat(heard).Contains(breaks);
+        }
+        finally
+        {
+            audio.CuePlayed -= heard.Add;
+        }
+    }
+
     [TestCase("short_combat")]
     [TestCase("short_economy")]
     public void AModeWithoutACycleShowsNothingOfIt(string mode)
@@ -86,9 +111,10 @@ public sealed class WeatherHudTests
         AssertThat(_nav.Hud.Weather.Board.Visible).IsFalse();
     }
 
-    private void Begin(string mode)
+    private void Begin(string mode, string world = "forest_world")
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId(mode)));
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId(mode)) with { Environment = new DefinitionId(world) };
+        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);

@@ -1,6 +1,6 @@
 # Short Economy and Long Combined: ideas
 
-Ideas for the two match modes that come after Short Combat. The [spec](../../spec.md) says what is built: the modes and worlds as data, the shared Goods and their production, regrowing Deposits and neutral Units. The rest isn't decided. It extends [vision.md](../../vision.md) and [Faction and Hero ideas](../factions-and-heroes.md).
+Ideas for the two match modes that come after Short Combat. The [spec](../../spec.md) says what is built: the modes and worlds as data, the shared Goods and their production, regrowing Deposits, neutral Units, Short Economy, and of Long Combined the hauling, roads, power, Tiers, people, Weather and offers. What was built differently is marked *As built* on the pages. The rest isn't decided. It extends [vision.md](../../vision.md) and [Faction and Hero ideas](../factions-and-heroes.md).
 
 For easier reading, open [site/index.html](site/index.html) in a browser. After editing a file here, run `uv run docs/ideas/modes/site/build.py` to update it.
 

@@ -63,6 +63,13 @@ public static partial class MatchViewCodec
             {
                 writer.Write(room);
             }
+
+            writer.WriteCount(lodging.Lodgers.Count);
+            foreach (LodgerView lodger in lodging.Lodgers)
+            {
+                writer.Write(lodger.Building);
+                WriteInside(writer, lodger.Unit);
+            }
         }
 
         writer.WriteCount(offers.Partners.Count);
@@ -134,7 +141,13 @@ public static partial class MatchViewCodec
                 rooms[room] = reader.ReadEntityId();
             }
 
-            lodgings[i] = new LodgingView(id, other, isHost, places, used, [.. rooms]);
+            var lodgers = new LodgerView[reader.ReadCount()];
+            for (int lodger = 0; lodger < lodgers.Length; lodger++)
+            {
+                lodgers[lodger] = new LodgerView(reader.ReadEntityId(), ReadInside(reader));
+            }
+
+            lodgings[i] = new LodgingView(id, other, isHost, places, used, [.. rooms]) { Lodgers = [.. lodgers] };
         }
 
         var partners = new PartnerView[reader.ReadCount()];

@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://Game/Match/Modes/living_mood.tres" id="living_mood"]
 [ext_resource type="Script" path="res://Game/Match/HomeUpgradeDefinition.cs" id="home_upgrade"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/outpost.tscn" id="look_outpost"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/outpost.png" id="picture_outpost"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/settlement.tscn" id="look_settlement"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/town.tscn" id="look_town"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/capital.tscn" id="look_capital"]
@@ -386,6 +387,7 @@ script = ExtResource("tier")
 Id = "outpost"
 DisplayName = "Outpost"
 Look = ExtResource("look_outpost")
+PreviewIcon = ExtResource("picture_outpost")
 UnitCap = 20
 Needs = Array[Resource]([SubResource("outpost_need_beds"), SubResource("outpost_need_meals")])
 

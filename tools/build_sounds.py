@@ -1,5 +1,6 @@
 """Makes the sound effects of the economy (a sale, a Share bought, the bell, a buyout, Schemes,
-auctions and forecasts) and of the Weather (storm bell, its phases, thunder, wind and rain).
+auctions and forecasts), of the Weather (storm bell, its phases, thunder, wind, rain and Flares) and
+of a growing HQ.
 
 Each is a few struck notes, added up from decaying sine waves, and gusts of filtered noise, always
 the same noise, so every run writes the same files.
@@ -23,6 +24,8 @@ FADE_SECONDS = 0.03
 # What sounds along with a note: its frequency, loudness and length as multiples of the note's.
 COIN = ((1.0, 1.0, 1.0), (2.76, 0.45, 0.6), (5.4, 0.2, 0.35))
 WOOD = ((1.0, 1.0, 1.0), (4.0, 0.25, 0.3))
+CLICK = ((1.0, 1.0, 1.0), (1.83, 0.7, 0.6))
+HORN = ((1.0, 1.0, 1.0), (2.0, 0.55, 0.9), (3.0, 0.3, 0.8), (4.0, 0.12, 0.6))
 BELL = (
     (0.5, 0.45, 1.4),
     (1.0, 1.0, 1.0),
@@ -64,6 +67,21 @@ class Sound:
     gusts: tuple[Gust, ...] = ()
     # Its end runs on into its start.
     loops: bool = False
+
+
+def clicks(count: int, seconds: float) -> tuple[Note, ...]:
+    """Clicks at odd moments, like a counter near something that glows."""
+    draws = random.Random(7)
+    return tuple(
+        Note(
+            draws.uniform(0.0, seconds - 0.05),
+            draws.uniform(1700.0, 2300.0),
+            0.0035,
+            CLICK,
+            draws.uniform(0.35, 1.0),
+        )
+        for _ in range(count)
+    )
 
 
 SOUNDS = {
@@ -188,6 +206,58 @@ SOUNDS = {
             Gust(3.2, 1.1, 0.8, 200.0, 560.0),
         ),
         loops=True,
+    ),
+    # A Flare is near: it clicks, and faster as the game plays it.
+    "flare_clicks_loop": Sound(5.0, 0.4, clicks(26, 5.0), loops=True),
+    # The light of a Flare burns: a low hum and a hiss.
+    "flare_loop": Sound(
+        5.0,
+        0.4,
+        (),
+        (
+            Gust(0.0, 0.01, 1000.0, 45.0, 130.0, 1.2),
+            Gust(0.0, 0.01, 1000.0, 3500.0, 9000.0, 0.35),
+        ),
+        loops=True,
+    ),
+    # A Flare breaks: the hiss swells up and stays behind.
+    "flare_breaks": Sound(
+        3.4,
+        0.8,
+        (Note(0.7, 73.4, 0.9, BELL, 0.8),),
+        (
+            Gust(0.0, 0.8, 0.7, 1200.0, 9000.0, 1.3),
+            Gust(0.3, 0.6, 0.9, 40.0, 160.0, 3.0),
+        ),
+    ),
+    # A wall of dust arrives.
+    "dust_breaks": Sound(
+        4.0,
+        0.8,
+        (),
+        (
+            Gust(0.0, 1.0, 0.9, 140.0, 900.0, 1.6),
+            Gust(0.6, 0.5, 1.0, 35.0, 170.0, 3.0),
+            Gust(1.4, 0.7, 0.6, 700.0, 3200.0, 0.5),
+        ),
+    ),
+    # Your HQ has grown: four bells up.
+    "tier_grown": Sound(
+        3.0,
+        0.7,
+        (
+            Note(0.0, 440.0, 0.35, BELL, 0.7),
+            Note(0.18, 554.4, 0.35, BELL, 0.7),
+            Note(0.36, 659.3, 0.4, BELL, 0.8),
+            Note(0.6, 880.0, 0.8, BELL, 0.9),
+        ),
+    ),
+    # Somebody else's grows: two notes of a horn, far away.
+    "rival_tier": Sound(
+        2.4,
+        0.6,
+        (Note(0.0, 196.0, 0.35, HORN), Note(0.4, 146.8, 0.7, HORN, 1.1)),
+        (Gust(0.0, 0.05, 0.6, 150.0, 700.0, 0.25),),
     ),
     "rain_loop": Sound(
         4.0,
