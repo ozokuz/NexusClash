@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Bot;
@@ -8,7 +9,9 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Combat;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Goods;
@@ -102,14 +105,17 @@ public sealed class WasteTests
 
         static bool Burns(DefinitionId waste)
         {
-            Match match = TestColonies.Begin();
+            Match match = TestColonies.Begin(fogOfWar: true);
             EntityId heap = MarkHeap(match, new Vector3(-7.5f, 0f, 0.5f));
             EntityId near = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-10f, 0f, 0f));
             EntityId far = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-10f, 0f, 12f));
             match.StageGoods(heap, StoreRole.Heap, [new GoodAmount(waste, 20)]);
             Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.DebugDestroy, heap).Succeeded);
-            TestMatches.RunTicks(match, 2);
+            List<TickEvent> events = CombatTestMatches.RunTicksCollecting(match, 2);
 
+            // A rival who sees none of it isn't told where it burns.
+            Assert.Equal(events.OfType<BuildingBurned>().Count(), Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Cyan))).OfType<BuildingBurned>().Count());
+            Assert.Empty(Observer.FilterEvents(events, null, Observer.Observe(match, Viewer.Of(SideId.Orange))).OfType<BuildingBurned>());
             Assert.Equal(match.Definitions.GetBuilding(TestColonies.Sawmill).MaxHp, match.GetBuilding(far).Hp);
             return match.GetBuilding(near).Hp < match.GetBuilding(far).Hp;
         }

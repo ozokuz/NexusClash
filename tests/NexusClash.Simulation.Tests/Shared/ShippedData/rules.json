@@ -820,51 +820,6 @@
   ],
   "Recipes": [
     {
-      "Id": "smelter_vent",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2 },
-      "CycleSeconds": 6,
-      "OnDeposit": "gas",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_wood",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "wood": 2 },
-      "CycleSeconds": 6,
-      "Fuel": "wood",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_coal",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "coal": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "coal",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_gas",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "gas": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "gas",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_sulphur",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "sulphur": 1 },
-      "CycleSeconds": 6,
-      "Fuel": "sulphur",
-      "Modes": ["long_combined"]
-    },
-    {
       "Id": "smelter_coal_economy",
       "Factory": "smelter",
       "Outputs": { "metal": 2 },
@@ -1250,6 +1205,79 @@
       "Modes": ["long_combined"]
     },
     {
+      "Id": "munitions_sulphur",
+      "Factory": "munitions_factory",
+      "Outputs": { "ammo": 20 },
+      "Inputs": { "metal": 1, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "BlastRadius": 3,
+      "BlastDamage": 80,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "ice_melter_power",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4 },
+      "CycleSeconds": 6,
+      "NeedsPower": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "charcoal_clamp",
+      "Factory": "charcoal_clamp",
+      "Outputs": { "coal": 2 },
+      "Inputs": { "wood": 3 },
+      "CycleSeconds": 60,
+      "SmokesFar": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_vent",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_wood",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_coal",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_gas",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_sulphur",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
       "Id": "metal_factory_vent",
       "Factory": "metal_factory",
       "Outputs": { "metal": 2, "slag": 1 },
@@ -1520,34 +1548,6 @@
       "Outputs": { "metal": 1 },
       "Inputs": { "tools": 2 },
       "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "munitions_sulphur",
-      "Factory": "munitions_factory",
-      "Outputs": { "ammo": 20 },
-      "Inputs": { "metal": 1, "sulphur": 1 },
-      "CycleSeconds": 6,
-      "BlastRadius": 3,
-      "BlastDamage": 80,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "ice_melter_power",
-      "Factory": "ice_melter",
-      "Outputs": { "water": 4 },
-      "Inputs": { "ice": 4 },
-      "CycleSeconds": 6,
-      "NeedsPower": true,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "charcoal_clamp",
-      "Factory": "charcoal_clamp",
-      "Outputs": { "coal": 2 },
-      "Inputs": { "wood": 3 },
-      "CycleSeconds": 60,
-      "SmokesFar": true,
       "Modes": ["long_combined"]
     },
     {
@@ -2074,7 +2074,12 @@
         "DepotHaulers": 2,
         "HaulerLookSeconds": 0.5,
         "LowTrayShare": 0.5,
-        "UnreachableSeconds": 10
+        "UnreachableSeconds": 10,
+        "RaidSeconds": 5,
+        "RaidersPerTarget": 6,
+        "LoadedSpeed": 0.6,
+        "CrateShare": 0.5,
+        "CrateSeconds": 120
       },
       "Roads": {
         "Dirt": { "DigSeconds": 1, "FootSpeed": 1.25 },

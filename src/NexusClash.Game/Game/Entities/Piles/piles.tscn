@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" path="res://Game/Entities/Piles/PileViews.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Piles/pile.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Piles/crate_pile.tscn" id="3"]
 
 [node name="Piles" type="Node3D"]
 script = ExtResource("1")
 _pileScene = ExtResource("2")
+_crateScene = ExtResource("3")

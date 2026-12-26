@@ -17,4 +17,7 @@ public enum StoreRole
 
     /// <summary>A marked cell: waste of one kind at a time, up to its room, until somebody wants it.</summary>
     Heap = 5,
+
+    /// <summary>No store: a crate on the ground, which is where a <see cref="Haul"/> may begin.</summary>
+    Ground = 6,
 }

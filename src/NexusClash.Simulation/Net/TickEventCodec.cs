@@ -29,6 +29,7 @@ public static class TickEventCodec
         SideBoughtOut = 17,
         BatchSpoiled = 18,
         AccumulatorBurst = 50,
+        RobberyStarted = 52,
         BatteryLow = 57,
         RobotFlat = 58,
         BuildingBurned = 59,
@@ -139,6 +140,9 @@ public static class TickEventCodec
                 writer.Write(burst.Building);
                 writer.Write(burst.Radius);
                 break;
+            case RobberyStarted robbery:
+                writer.Write(robbery.Target);
+                break;
             case GoodsStolen stolen:
                 writer.Write(stolen.From);
                 writer.Write(stolen.Good);
@@ -191,6 +195,7 @@ public static class TickEventCodec
             Kind.BatteryLow => new BatteryLow(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<Units.ChargeTrouble>()),
             Kind.RobotFlat => new RobotFlat(tick, side, position, reader.ReadEntityId()),
             Kind.AccumulatorBurst => new AccumulatorBurst(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
+            Kind.RobberyStarted => new RobberyStarted(tick, side, position, reader.ReadEntityId()),
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
@@ -219,6 +224,7 @@ public static class TickEventCodec
         RobotFlat => Kind.RobotFlat,
         AccumulatorBurst => Kind.AccumulatorBurst,
         GoodsStolen => Kind.GoodsStolen,
+        RobberyStarted => Kind.RobberyStarted,
         FinalCallStarted => Kind.FinalCallStarted,
         FinalCallStopped => Kind.FinalCallStopped,
         SideBoughtOut => Kind.SideBoughtOut,

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -108,7 +109,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary><paramref name="building"/> leaves the match: destroyed it takes its Goods with it, taken down they go to the nearest Depot. A site's were paid for, and come back as its refund says.</summary>
+    /// <summary><paramref name="building"/> leaves the match, and its Goods lie where it stood: all of them when it was taken down, a part when it was destroyed, and none of the waste that burns. Those of a site that is called off were paid for, and come back as its refund says.</summary>
     private void CloseStores(BuildingState building)
     {
         if (_stores is not LocalStores stores)
@@ -119,16 +120,20 @@ public sealed partial class Match
         DropFirstCall(building);
         TakeCartsFrom(building.Id);
         GoodAmounts held = stores.Close(building.Id);
-        if (building.IsDestroyed || building.IsUnderConstruction)
+        if (building.IsUnderConstruction && !building.IsDestroyed)
         {
-            stores.Note(building.IsDestroyed ? GoodsFlow.LostWithBuilding : GoodsFlow.Used, held);
+            stores.Note(GoodsFlow.Used, held);
             return;
         }
 
-        foreach (GoodAmount amount in held)
+        if (building.IsDestroyed && Mode.Workshops?.BurningWaste is DefinitionId fuel && held[fuel] > 0)
         {
-            stores.PutAway(building.Side, GoodsContext.At(building.Position), amount.Good, amount.Amount);
+            // It goes up in flames, all of it.
+            stores.Note(GoodsFlow.LostWithBuilding, [new GoodAmount(fuel, held[fuel])]);
+            held = [.. held.Where(amount => amount.Good != fuel)];
         }
+
+        Spill(held, building.Position, building.IsDestroyed ? Mode.Stores!.CrateShare : 1f, GoodsFlow.LostWithBuilding);
     }
 
     /// <summary>Works out how much fits in the trays of <paramref name="building"/> now. Called whenever its recipe, its queue or its size changes.</summary>
@@ -241,22 +246,24 @@ public sealed partial class Match
             : OrderOutcome.Refuse(tag, order.Kind, rejection);
     }
 
-    /// <summary><paramref name="amount"/> of <paramref name="good"/> came out of a Deposit or a Pile into somebody's hands.</summary>
+    /// <summary><paramref name="amount"/> of <paramref name="good"/> came out of a Deposit into somebody's hands.</summary>
     private void NoteGathered(DefinitionId good, int amount) => _stores?.Note(GoodsFlow.Gathered, [new GoodAmount(good, amount)]);
 
-    /// <summary><paramref name="unit"/> died: what it carried is gone.</summary>
-    private void LoseCargoOf(UnitState unit)
+    /// <summary><paramref name="unit"/> died: what it carried falls to the ground.</summary>
+    private void DropCargoOf(UnitState unit)
     {
-        if (_stores is not LocalStores stores)
+        if (_stores == null)
         {
             return;
         }
 
-        stores.Note(GoodsFlow.LostWithCarrier, CargoOf(unit));
+        Spill(CargoOf(unit), unit.Position);
         if (unit.Gathering is GatheringState hands)
         {
             hands.CargoAmount = 0;
         }
+
+        unit.Stolen = null;
     }
 
     private static GoodAmounts CargoOf(UnitState unit)
@@ -273,13 +280,18 @@ public sealed partial class Match
             cargo.Add(new GoodAmount(kept, muster.CargoAmount));
         }
 
+        if (unit.Stolen is StolenGoods stolen)
+        {
+            cargo.Add(new GoodAmount(stolen.Good, stolen.Amount));
+        }
+
         return [.. cargo];
     }
 
     /// <summary>
     /// The conservation check: what is wrong with the Goods of the match, or null when every one is accounted for. It counts what lies in
-    /// stores, in hands and on Carts against the ledger, and what stores have reserved against the Hauls under way. Whatever else comes to
-    /// hold Goods between two stores (crates on the ground) has to be counted here too. Tests ask it after every tick.
+    /// stores, in hands, on Carts and on the ground against the ledger, and what stores have reserved against the Hauls under way. Whatever else comes to
+    /// hold Goods between two stores has to be counted here too. Tests ask it after every tick.
     /// </summary>
     internal string? FindGoodsError()
     {
@@ -328,10 +340,15 @@ public sealed partial class Match
             }
         }
 
+        foreach (GroundPile pile in _piles)
+        {
+            found[stores.IndexOf(pile.Good)] += pile.Amount;
+        }
+
         foreach (Haul haul in stores.Hauls)
         {
             coming[stores.IndexOf(haul.Good)] -= haul.Amount;
-            leaving[stores.IndexOf(haul.Good)] -= haul.IsPickedUp ? 0 : haul.Amount;
+            leaving[stores.IndexOf(haul.Good)] -= haul.IsPickedUp || haul.IsFromGround ? 0 : haul.Amount;
         }
 
         for (int good = 0; good < count; good++)

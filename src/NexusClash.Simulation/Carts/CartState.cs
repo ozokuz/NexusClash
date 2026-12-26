@@ -42,6 +42,7 @@ internal sealed class CartState
     private float _handling;
     private float _filling;
     private bool _isBroken;
+    private bool _isHeldUp;
     private float _breakIn;
     private float _pushed;
     private float _repairLeft;
@@ -143,6 +144,9 @@ internal sealed class CartState
 
     public bool IsBroken { get => _isBroken; set => _isBroken = value; }
 
+    /// <summary>True while a raider robs it: it doesn't move then.</summary>
+    public bool IsHeldUp { get => _isHeldUp; set => _isHeldUp = value; }
+
     /// <summary>How many metres it still drives until something breaks.</summary>
     public float BreakIn { get => _breakIn; set => _breakIn = value; }
 
@@ -157,8 +161,8 @@ internal sealed class CartState
 
     public CartActivity Activity { get => _activity; set => _activity = value; }
 
-    /// <summary>True when somebody pulls it and nothing on it is broken.</summary>
-    public bool CanDrive => _isHarnessed && !_isBroken;
+    /// <summary>True when somebody pulls it, nothing on it is broken and nobody robs it.</summary>
+    public bool CanDrive => _isHarnessed && !_isBroken && !_isHeldUp;
 
     public bool IsOnRoad => _place == CartPlace.Road;
 
@@ -219,6 +223,7 @@ internal sealed class CartState
         walker.Walk(ref _handling);
         walker.Walk(ref _filling);
         walker.Walk(ref _isBroken);
+        walker.Walk(ref _isHeldUp);
         walker.Walk(ref _breakIn);
         walker.Walk(ref _pushed);
         walker.Walk(ref _repairLeft);

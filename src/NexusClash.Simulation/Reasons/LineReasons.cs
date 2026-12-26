@@ -134,6 +134,12 @@ internal static class LineReasons
     /// <summary>What holds <paramref name="cart"/> up; null while it does what it should.</summary>
     private static Answer? TroubleOf(ReasonSearch search, CartFleet fleet, CartState cart)
     {
+        if (cart is { IsHeldUp: true, IsBroken: false })
+        {
+            // It goes on in a moment, and the alert says who is at it.
+            return null;
+        }
+
         if (!cart.CanDrive)
         {
             return WhyStuck(search, cart, isInTheWay: false);
@@ -191,7 +197,7 @@ internal static class LineReasons
     {
         // One of an enemy's has nothing to say about why it stands there.
         ReasonStep step = new(cart.IsBroken ? isInTheWay ? ReasonKind.CartInTheWay : ReasonKind.CartBroken : ReasonKind.CartWithoutPuller, EntityId.None) { Place = cart.Position };
-        if (cart.Side != search.Side)
+        if (cart.Side != search.Side || cart is { IsHeldUp: true, IsBroken: false })
         {
             return new Answer(step with { Kind = ReasonKind.CartInTheWay });
         }

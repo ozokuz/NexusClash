@@ -112,7 +112,7 @@ public static partial class Observer
                 unit.Conditions.SightLimit)
             {
                 Goal = unit.Neutral?.Goal.Kind,
-                Load = match.Stores != null && unit.Gathering is { HasCargo: true, CargoType: DefinitionId carried } hands ? new GoodAmount(carried, hands.CargoAmount) : null,
+                Load = match.Stores == null ? null : LoadOf(unit),
             });
         }
 
@@ -346,7 +346,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or BatteryLow or RobotFlat:
+                case CombatStopped or HqDamaged or UnitProduced or RobberyStarted or BatteryLow or RobotFlat:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -368,10 +368,10 @@ public static partial class Observer
                     }
 
                     break;
-                case AccumulatorBurst burst:
-                    if (isTeam(burst.Side) || Saw(burst.Building))
+                case AccumulatorBurst or BuildingBurned:
+                    if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
                     {
-                        visible.Add(burst);
+                        visible.Add(tickEvent);
                     }
 
                     break;

@@ -125,7 +125,7 @@ public sealed partial class Match
     /// Gives <paramref name="building"/> to <paramref name="side"/> as it stands, with its Claim if it uses one: what it is making goes on, its
     /// HP and its recipe stay. Everyone inside comes out and goes home, whoever of the old Side worked for it stops, and its Production queue empties.
     /// </summary>
-    private void ChangeOwner(BuildingState building, SideId side)
+    internal void ChangeOwner(BuildingState building, SideId side)
     {
         SideId before = building.Side;
         if (before == side)
@@ -154,7 +154,10 @@ public sealed partial class Match
             LandOf(side)?.AddClaims(1);
         }
 
+        DropFirstCall(building);
+        TakeCartsFrom(building.Id);
         building.PassTo(side);
+        _stores?.PassTo(building.Id, side);
         ForgetBuildingIndex(); // It hangs in the network of its new Side now.
         OpenPower(building);
         Fog.NoteNewOwner(building, before);

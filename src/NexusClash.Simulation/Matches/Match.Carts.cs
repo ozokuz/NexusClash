@@ -105,6 +105,7 @@ public sealed partial class Match
             LookAtNewRoads(fleet);
         }
 
+        HoldUpCarts(fleet);
         TickLines(fleet);
         TickYards(fleet);
         foreach (CartState cart in fleet.Carts)
@@ -413,13 +414,14 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>A Cart is destroyed with all that is on it. Its puller stands there with empty hands.</summary>
+    /// <summary>A Cart is destroyed, and a part of what is on it falls to the ground. Its puller stands there with empty hands.</summary>
     private void LoseCart(CartState cart)
     {
         _stores!.Cancel(cart.Id);
         if (cart.Load is GoodAmount load)
         {
-            _stores.Note(GoodsFlow.LostWithCart, [load]);
+            bool isBesideRoad = TrySampleNavMesh(cart.Position, CartRobReach - 0.3f, out Vector3 ground);
+            Spill([load], isBesideRoad ? ground : cart.Position, Mode.Stores!.CrateShare, GoodsFlow.LostWithCart);
         }
 
         _fleet!.Remove(cart);

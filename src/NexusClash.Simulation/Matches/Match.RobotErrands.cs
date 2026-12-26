@@ -241,7 +241,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary><paramref name="robot"/> is taken apart at <paramref name="home"/>: it is gone with what it held, and leaves no wreck.</summary>
+    /// <summary><paramref name="robot"/> is taken apart at <paramref name="home"/>: what it held falls there, and it leaves no wreck.</summary>
     private void BringIn(UnitState robot, BuildingState home)
     {
         PutDown(robot);
