@@ -50,6 +50,9 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
 {
     private const int Clues = 3;
 
+    /// <summary>Where the hen walks, from where they are.</summary>
+    private static readonly Vector3 _besideThem = new(1.2f, 0f, 0.6f);
+
     private int _fate;
     private bool _isReal;
     private int _wrongClue;
@@ -125,7 +128,7 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
     {
         bool isLast = rules.Last.All.Contains(next);
         HeirCards cards = isLast ? rules.Last : rules.Then;
-        Arrive(host, place);
+        Arrive(host, place, place + _besideThem);
         SideId[] supporters = next == cards.Ignored ? [] : [owner];
         SideId[] accusers = [.. host.Sides.Where(side => side != owner)];
         foreach (SideId side in supporters)
@@ -143,14 +146,14 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
         StageStep(isLast ? 2 : 1);
     }
 
-    /// <summary>They put their suitcase down at <paramref name="place"/>. Everything there is to know about them was decided long before.</summary>
-    public void Arrive(IEventHost host, Vector3 place)
+    /// <summary>They put their suitcase down at <paramref name="place"/>, and their hen is at <paramref name="hen"/>. Everything there is to know about them was decided long before.</summary>
+    public void Arrive(IEventHost host, Vector3 place, Vector3 hen)
     {
         MatchRandom random = host.StoryRandom;
         _isReal = random.Next(0, 2) == 0;
         _wrongClue = random.Next(0, Clues);
         _heir = host.BringUp(rules.Heir, place);
-        _hen = host.BringUp(rules.Hen, place + new Vector3(1.2f, 0f, 0.6f));
+        _hen = host.BringUp(rules.Hen, hen);
     }
 
     /// <summary>What clue <paramref name="clue"/> says. One of them is wrong, so that two that agree tell the truth.</summary>
@@ -179,7 +182,7 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
     public void GoTo(IEventHost host, Vector3 place)
     {
         _heir = Send(host, _heir, rules.Heir, place);
-        _hen = Send(host, _hen, rules.Hen, place + new Vector3(1.2f, 0f, 0.6f));
+        _hen = Send(host, _hen, rules.Hen, place + _besideThem);
     }
 
     private static EntityId Send(IEventHost host, EntityId who, DefinitionId unit, Vector3 place)

@@ -81,6 +81,11 @@ public sealed class ShippedEventsTests
             TestMatches.Order(match, side, MatchOrder.DeliverToEvent(side, [workers[0]], run.Id, wanted.Id));
         }
 
+        for (int choice = 0; choice < 3; choice++)
+        {
+            TestMatches.Order(match, side, MatchOrder.ChooseAtEvent(side, run.Id, choice, System.Numerics.Vector3.Zero));
+        }
+
         TestMatches.Order(match, side, MatchOrder.FetchFromEvent(side, [workers[1]], run.Id, 0));
         TestMatches.Order(match, side, MatchOrder.AttendEvent(side, [workers[2]], run.Id, 0));
         TestMatches.Order(match, side, MatchOrder.AttendEvent(side, [workers[3]], run.Id, (int)side));
@@ -101,14 +106,27 @@ public sealed class ShippedEventsTests
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
         MatchModeRecord mode = shipped.ModeOrDefault(_mode);
-        MapEventsRecord events = mode.Events! with { Times = new CallTimesRecord(50, 900), Catalogue = [mode.Events!.Get(new DefinitionId(id)) with { StaySeconds = 75 }] };
+        DefinitionId mapEvent = new(id);
+        bool isStep = mode.Events!.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent));
+        MapEventsRecord events = mode.Events with
+        {
+            Times = new CallTimesRecord(50, 900),
+            Catalogue = [.. mode.Events.Catalogue.Where(each => isStep || each.Id == mapEvent).Select(each => each with { StaySeconds = 75 })],
+            Stories = isStep ? mode.Events.Stories : [],
+        };
         mode = mode with { Events = events, Economy = mode.Economy! with { Buyouts = mode.Economy.Buyouts! with { FinalCallSeconds = 3 }, Shares = mode.Economy.Shares! with { WaitSeconds = TestShares.WaitSeconds } } };
         MapGenerationRules rules = mode.ApplyTo(TestMapRules.Shipped()) with { Format = MatchFormat.FreeForAllThree };
         MapSettings settings = TestMapSettings.BuiltIn.First(preset => preset.Name == "Highlands").Map;
         GeneratedMap map = _map ??= Enumerable.Range(1, 20).Select(seed => MapGenerator.Generate(settings, seed, rules).Map!).First(each => each.Reserved.Any(place => place.Use == events.ClosedRamp!.Use));
-        return new Match(
+        Match match = new(
             new MatchStartSettings(MatchFormat.FreeForAllThree, map.Seed) { Mode = _mode, Map = map, FogOfWar = true, EventSeed = 5 },
             shipped.With(modes: [mode]), new DotRecastPathfinder(map.Terrain));
+        if (isStep)
+        {
+            match.StageStory(mapEvent, SideId.Cyan, match.GroundsForEvents[0].Position);
+        }
+
+        return match;
     }
 
     /// <summary>One with High ground and a closed Ramp. Like most for three it has no place for events that is fair for everyone.</summary>

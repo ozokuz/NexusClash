@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HeirStoryDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/Stories/HeirStoryDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/MapEvents/the_heir.tres" id="the_heir"]
+[ext_resource type="Resource" path="res://Game/MapEvents/heir_crowned.tres" id="heir_crowned"]
+[ext_resource type="Resource" path="res://Game/MapEvents/heir_finds_host.tres" id="heir_finds_host"]
+[ext_resource type="Resource" path="res://Game/MapEvents/heir_opens_shop.tres" id="heir_opens_shop"]
+[ext_resource type="Resource" path="res://Game/MapEvents/heir_judged.tres" id="heir_judged"]
+[ext_resource type="Resource" path="res://Game/MapEvents/heir_and_host.tres" id="heir_and_host"]
+[ext_resource type="Resource" path="res://Game/MapEvents/heir_and_envoys.tres" id="heir_and_envoys"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheHeir/heir.tres" id="unit_heir"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheHeir/heir_hen.tres" id="unit_heir_hen"]
+
+[resource]
+script = ExtResource("1")
+Id = "the_heir"
+DisplayName = "The Heir, Probably"
+First = ExtResource("the_heir")
+Crowned = ExtResource("heir_crowned")
+Guest = ExtResource("heir_finds_host")
+Shop = ExtResource("heir_opens_shop")
+RulerJudged = ExtResource("heir_judged")
+HostRewarded = ExtResource("heir_and_host")
+EnvoysInsulted = ExtResource("heir_and_envoys")
+Heir = ExtResource("unit_heir")
+Hen = ExtResource("unit_heir_hen")
+TaxEvery = 20
+Food = PackedStringArray("rations", "grain", "meat")
+Meals = 10
+ProudCycles = 1
+LeastBetween = 2
+MostBetween = 3

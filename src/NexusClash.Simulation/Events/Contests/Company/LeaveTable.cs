@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events.Stories;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Events.Contests.Company;
@@ -40,7 +42,10 @@ internal sealed class LeaveTableContest(LeaveTable rules) : FieldContest, IHands
         SideId[] honest = [.. host.Sides.Where(side => !host.IsOut(side) && !story.Signers.Contains(side))];
         for (int i = 0; i < honest.Length; i++)
         {
-            Parts.Add(new FieldPart(host.Places[0] + new System.Numerics.Vector3((i - ((honest.Length - 1) / 2f)) * 1.1f, 0f, 1.6f), Waits, honest[i], rules.Crate.Good, rules.Crate.Amount, rules.Crate.Amount));
+            // Where no place is fair to all, each finds it at the one that is its own.
+            Vector3 home = host.HomeOf(honest[i]) ?? host.Places[0];
+            Vector3 place = host.Places.OrderBy(each => UnitMover.FlatDistance(each, home)).First();
+            Parts.Add(new FieldPart(place + new Vector3((i - ((honest.Length - 1) / 2f)) * 1.1f, 0f, 1.6f), Waits, honest[i], rules.Crate.Good, rules.Crate.Amount, rules.Crate.Amount));
         }
     }
 

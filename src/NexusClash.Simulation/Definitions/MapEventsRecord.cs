@@ -100,14 +100,15 @@ public sealed record MapEventsRecord
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
     /// <summary>The cards of a match from the top, as <paramref name="eventSeed"/> shuffles them. It would tell a player what comes: only for the Host, tools and tests.</summary>
-    public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed)
+    /// <param name="hasTimeForStory">False in a match that is over before a chain of events could be.</param>
+    public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed, bool hasTimeForStory = true)
     {
         HashSet<DefinitionId> steps = [.. Stories.SelectMany(story => story.Later.Append(story.First))];
         MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format) && !steps.Contains(each.Id))];
         var random = MatchRandom.ForMapEvent(eventSeed, 0);
         random.Shuffle(deck);
         StoryRules[] stories = [.. Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))))];
-        if (stories.Length == 0 || random.Next(0, 1000) >= StoryPerMille)
+        if (!hasTimeForStory || stories.Length == 0 || random.Next(0, 1000) >= StoryPerMille)
         {
             return [.. deck.Take(DeckSize)];
         }

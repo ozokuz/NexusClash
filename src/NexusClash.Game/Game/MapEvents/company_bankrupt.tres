@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Company/SellWorkshopsDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_company.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_table.tscn" id="company_table"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_table")
+Part = -1
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Start = 100
+StartGood = ""
+Step = 25
+LastCallSeconds = 20
+PhaseTexts = PackedStringArray("who wants a workshop?", "last call", "over")
+PointsText = "workshops"
+Looks = [SubResource("look_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "company_bankrupt"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Company Is Bankrupt"
+RumourText = "The people of the happy town have not been paid."
+TaskText = "Each workshop goes to whoever bids most, which may be your rival, next to your HQ. The first bid is {Contest.Start} Credits, each further one {Contest.Step} more. All are sold {Contest.LastCallSeconds} seconds after the last bid."
+PrizeText = "The workshop is yours, where it stands, and still makes Tools and Clothes of less than others need. Those who worked there are back."
+NobodyText = "A workshop that nobody wants is taken down, and the land is free."
+ScoreText = "workshops"
+StaySeconds = 75
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0, 1])
+RoughWorth = 300
+Contest = SubResource("contest")

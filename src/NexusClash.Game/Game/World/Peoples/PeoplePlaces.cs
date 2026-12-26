@@ -11,17 +11,26 @@ using NexusClash.World.MapEvents;
 
 namespace NexusClash.World.Peoples;
 
-/// <summary>Draws what belongs to the neutral peoples and is no building or Unit: the flags, the dry river and the stones round a truce. Every viewer sees them through any fog.</summary>
+/// <summary>Draws what belongs to the neutral peoples and is no building or Unit: the flags, the fires, the dry river and the stones round a truce. Every viewer sees them through any fog.</summary>
 public sealed partial class PeoplePlaces : Node3D
 {
     [Export] private MatchController? _matchController;
     [Export] private PackedScene _riverScene = null!;
     [Export] private PackedScene _ringScene = null!;
 
+    /// <summary>What a people lights beside the flag of a Side that is about to win by Renown.</summary>
+    [Export] private PackedScene _fireScene = null!;
+
+    /// <summary>Where that is, from the flag.</summary>
+    [Export] private Vector3 _firePlace = new(1.6f, 0f, 0.8f);
+
     private readonly Dictionary<EntityId, Drawn> _drawn = [];
 
     /// <summary>The flags that fly, by the people they fly at.</summary>
     public IReadOnlyDictionary<EntityId, SideId> Flags => _drawn.Where(each => each.Value is { Flag.Visible: true, Holder: not null }).ToDictionary(each => each.Key, each => each.Value.Holder!.Value);
+
+    /// <summary>The fires that burn, by the people who lit them.</summary>
+    public IEnumerable<EntityId> Fires => _drawn.Where(each => each.Value.Fire is { Visible: true }).Select(each => each.Key);
 
     /// <summary>The dry rivers.</summary>
     public IEnumerable<DryRiver> Rivers => _drawn.Values.Select(each => each.River).OfType<DryRiver>();
@@ -57,6 +66,7 @@ public sealed partial class PeoplePlaces : Node3D
             }
 
             DrawFlag(view, people, words, drawn);
+            DrawFire(view, people, drawn);
             DrawRiver(people, drawn);
             DrawTruce(people, words, drawn);
         }
@@ -105,6 +115,23 @@ public sealed partial class PeoplePlaces : Node3D
         }
     }
 
+    /// <summary>In the last stretch before a victory by Renown those who like that Side have a fire going, which everybody sees.</summary>
+    private void DrawFire(MatchView view, PeopleView people, Drawn drawn)
+    {
+        bool burns = drawn.Flag != null && people.Flag is SideId liked && view.Events?.Open?.WinsIn is { } wins && (int)liked < wins.Count && wins[(int)liked] > 0;
+        if (burns && drawn.Fire == null)
+        {
+            drawn.Fire = _fireScene.Instantiate<Node3D>();
+            AddChild(drawn.Fire);
+        }
+
+        if (drawn.Fire != null)
+        {
+            drawn.Fire.Visible = burns;
+            drawn.Fire.GlobalPosition = burns ? _matchController!.OnGround(drawn.Flag!.GlobalPosition + _firePlace) : drawn.Fire.GlobalPosition;
+        }
+    }
+
     private void DrawRiver(PeopleView people, Drawn drawn)
     {
         if (people.River is not RiverView river)
@@ -145,6 +172,7 @@ public sealed partial class PeoplePlaces : Node3D
     private sealed class Drawn
     {
         public Node3D? Flag { get; set; }
+        public Node3D? Fire { get; set; }
         public SideId? Holder { get; set; }
         public DryRiver? River { get; set; }
         public StoneRing? Ring { get; set; }

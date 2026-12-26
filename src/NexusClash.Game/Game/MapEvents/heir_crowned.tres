@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Heir/CrownHeirDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_heir.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheHeir/heir_suitcase.tscn" id="heir_suitcase"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("heir_suitcase")
+Part = 0
+Offset = Vector3(1.4, 0, 0)
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Renown = 1
+PhaseTexts = PackedStringArray("the crown is on, and fits")
+PartNames = PackedStringArray("The new ruler")
+PointsText = "titles"
+Looks = [SubResource("look_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "heir_crowned"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "A Coronation"
+RumourText = "Somebody has swept the middle of the Map, and put chairs there."
+TaskText = "The Heir is crowned. From now on every road is theirs: of all crates that Carts bring somewhere, one in twenty goes to those who supported them. There is nothing to do here but to watch."
+PrizeText = "Each supporter has a title, of which its people are proud for a while, and {Contest.Renown} Renown."
+NobodyText = "It is held all the same."
+ScoreText = "titles"
+StaySeconds = 120
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")

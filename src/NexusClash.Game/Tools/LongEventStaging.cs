@@ -20,7 +20,7 @@ using NexusClash.World;
 namespace NexusClash.Tools;
 
 /// <summary>Stages each Map event of Long Combined for the parity screenshot set (see <see cref="ParityShotStaging"/>), in the middle of what one does there.</summary>
-internal static class LongEventStaging
+internal static partial class LongEventStaging
 {
     public const string ShotPrefix = "hud_long_event_";
 
@@ -41,13 +41,25 @@ internal static class LongEventStaging
     {
         ["boar_year"] = PlayHerd,
         ["champions_ring"] = PlayRing,
+        ["company_bankrupt_long"] = PlayAuction,
+        ["company_better_offer_long"] = Sign,
+        ["company_leaves_long"] = FetchCrate,
+        ["company_sells_plots_long"] = LookAtPlot,
+        ["company_shops_long"] = LookAtPlot,
+        ["company_town_long"] = LookAtPlot,
         ["egg_hatches_at_home"] = (match, place) => BringTo(match, place, "meat", 25, "meat", 10, 40),
         ["egg_hatches_in_crater"] = (_, place) => place,
-        ["egg_mother_and_owners"] = (match, place) => MeetMother(match, place, 20),
-        ["egg_mother_at_crater"] = (match, place) => MeetMother(match, place, 5),
-        [ComesInOmen] = (match, place) => MeetMother(match, place, 40),
+        ["egg_mother_and_owners"] = (match, place) => MeetWhoComes(match, place, 20),
+        ["egg_mother_at_crater"] = (match, place) => MeetWhoComes(match, place, 5),
+        [ComesInOmen] = (match, place) => MeetWhoComes(match, place, 40),
         ["egg_offered_back"] = (match, place) => BringTo(match, place, "planks", 5, "planks", 5, 20),
         ["cracked_dam"] = (match, place) => BringTo(match, place, "stone", 25, "stone", 10, 40),
+        ["heir_and_envoys"] = (match, place) => MeetWhoComes(match, place, 30),
+        ["heir_and_host"] = (match, place) => MeetWhoComes(match, place, 40),
+        ["heir_crowned"] = (match, place) => MeetWhoComes(match, place, 5),
+        ["heir_finds_host"] = MeetHeir,
+        ["heir_judged"] = (match, place) => MeetWhoComes(match, place, 30),
+        ["heir_opens_shop"] = (match, place) => BringTo(match, place, "planks", 6, "planks", 2, 25),
         ["keep_in_the_weather"] = PlayKeep,
         ["paymasters_wagon"] = PlayWagons,
         ["question_machine"] = PlayMachine,
@@ -55,7 +67,9 @@ internal static class LongEventStaging
         [RoadEater] = PlayRoadEater,
         ["singing_seam"] = PlaySeam,
         ["stalled_colossus"] = PlayColossus,
+        ["the_company_long"] = Sign,
         ["the_egg"] = PlayEgg,
+        ["the_heir"] = PlayHeir,
         ["truce_fair"] = PlayFair,
         ["two_keys"] = PlayKeys,
         ["walking_oak"] = PlayOak,
@@ -312,8 +326,8 @@ internal static class LongEventStaging
         return ContestOf(match)!.Parts[0].Place.ToGodot();
     }
 
-    /// <summary>Lets the mother walk for so many seconds, and looks at her.</summary>
-    private static Vector3 MeetMother(MatchController match, Vector3 place, int seconds)
+    /// <summary>Lets whoever comes walk for so many seconds, and looks at them.</summary>
+    private static Vector3 MeetWhoComes(MatchController match, Vector3 place, int seconds)
     {
         match.RunTicks(seconds * TickRate.TicksPerSecond);
         return ContestOf(match)!.Parts[0].Place.ToGodot();

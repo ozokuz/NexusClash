@@ -64,7 +64,6 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
     public override void Open(IEventHost host)
     {
         Vector3 place = host.Places[0];
-        host.StoryAs<HeirStory>().Arrive(host, place);
         Parts.Add(new FieldPart(place, Good: rules.Clothes.Good, Most: rules.Clothes.Amount));
         Parts.Add(new FieldPart(place, Good: rules.Steel.Good, Most: rules.Steel.Amount));
 
@@ -74,6 +73,7 @@ internal sealed class AskSupportContest(AskSupport rules) : FieldContest, ITakes
         Vector3 hen = AlongFrom(host, place, way[^1]);
         Vector3 nurse = host.OpenPlaceNear(host.FairestSettlement ?? hen + (hen - place));
         Parts.AddRange([new FieldPart(suitcase), new FieldPart(hen), new FieldPart(nurse)]);
+        host.StoryAs<HeirStory>().Arrive(host, place, hen);
         host.SendOut(rules.Nurse, nurse);
     }
 

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Company/SellPlotsDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_company.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_table.tscn" id="company_table"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_table")
+Part = -1
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Dear = 20
+DearGood = "planks"
+Plain = 10
+PlainGood = "planks"
+OwnerSeconds = 90
+PhaseTexts = PackedStringArray("only for whose land it was", "for everybody else")
+PartNames = PackedStringArray("The plot")
+StateTexts = PackedStringArray("for sale", "bought back", "sold to somebody else", "closed")
+PointsText = "plots"
+Looks = [SubResource("look_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "company_sells_plots_long"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Company Would Like to Sell"
+RumourText = "Somebody in a very clean coat takes measurements of the shops."
+TaskText = "For {Contest.OwnerSeconds} seconds each Side can have its plot back, for {Contest.Dear} Planks. After that the first of all others to pay {Contest.Plain} Planks has it."
+PrizeText = "If you buy your own plot the shop goes. If somebody else does, the rent and the view through the window are theirs."
+NobodyText = "A shop that nobody wants is closed, and the land is free."
+ScoreText = "plots"
+StaySeconds = 240
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")

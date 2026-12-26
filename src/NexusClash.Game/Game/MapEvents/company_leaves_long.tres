@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Company/LeaveTableDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_company.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_table.tscn" id="company_table"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/LongBarge/barge_crate.glb" id="barge_crate"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_table")
+Part = 0
+
+[sub_resource type="Resource" id="look_2"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("barge_crate")
+Part = 1
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="look_3"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("barge_crate")
+Part = 2
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="look_4"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("barge_crate")
+Part = 3
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="look_5"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("barge_crate")
+Part = 4
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Crate = "tools"
+CrateAmount = 10
+PhaseTexts = PackedStringArray("the Company has gone")
+PartNames = PackedStringArray("What it left")
+StateTexts = PackedStringArray("still there", "fetched")
+Looks = [SubResource("look_1"), SubResource("look_2"), SubResource("look_3"), SubResource("look_4"), SubResource("look_5")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "company_leaves_long"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "A Table, a Pen and a Photograph"
+RumourText = "There is a table in the middle of the Map, and nobody behind it."
+TaskText = "The Company has gone to somewhere else. For every Side that never signed it left one crate of {Contest.CrateAmount} Tools. Send a Worker to carry yours home."
+PrizeText = "The {Contest.CrateAmount} Tools. Nobody can take those of another Side."
+NobodyText = "The crates sink in."
+ScoreText = "crates"
+StaySeconds = 300
+RoughWorkers = 1
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")

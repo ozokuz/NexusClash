@@ -86,7 +86,7 @@ public sealed partial class Match
         CloseRamp();
 
         // One whose own place this Map lacks can't come, and everybody can see that.
-        _deck = [.. rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed).Where(each => each.Use == null || Settings.Map == null || _eventGrounds.Exists(ground => ground.Use == each.Use))];
+        _deck = [.. rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed, HasTimeForStory(rules)).Where(each => each.Use == null || Settings.Map == null || _eventGrounds.Exists(ground => ground.Use == each.Use))];
         foreach (CardRecord card in _deck.SelectMany(each => each.Cards))
         {
             _eventCards.Add(card.Id, card);

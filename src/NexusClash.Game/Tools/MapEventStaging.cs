@@ -42,12 +42,21 @@ internal static partial class MapEventStaging
 
     public static string[] Shots => [RumourShot, OpenShot, OpenWithGoodShot, OverShot, DeckShot, ResultShot, .. _open.Keys.Select(id => OpenPrefix + id)];
 
-    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two in <paramref name="environment"/>.</summary>
+    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two in <paramref name="environment"/>; any for a step of a story, which is never first.</summary>
     public static int SeedFor(string mapEvent, DefinitionId? environment = null)
     {
-        MapEventsRecord events = MatchConfig.FindMode(_mode)!.Events!.ToRecord();
+        MapEventsRecord events = Events;
+        if (IsOfStory(new DefinitionId(mapEvent)))
+        {
+            return 1;
+        }
+
         return Enumerable.Range(1, 5000).First(seed => events.Shuffled(environment ?? MatchSettings.Default.Environment, MatchFormat.OneVsOne, seed)[0].Id.Value == mapEvent);
     }
+
+    private static MapEventsRecord Events => MatchConfig.FindMode(_mode)!.Events!.ToRecord();
+
+    private static bool IsOfStory(DefinitionId mapEvent) => Events.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent));
 
     public static void ChooseMatch(string shotId)
     {
@@ -82,6 +91,11 @@ internal static partial class MapEventStaging
             {
                 Vector3 home = (side == sides[0] ? arena.PlayerHq : arena.OrangeHq).GlobalPosition;
                 MatchStaging.AddFinished(match, side, new DefinitionId("sawmill"), home + (home.DirectionTo(Vector3.Zero) * 8f));
+            }
+
+            if (IsOfStory(new DefinitionId(shotId[OpenPrefix.Length..])))
+            {
+                match.Simulation!.StageStory(new DefinitionId(shotId[OpenPrefix.Length..]), sides[0], match.LastView!.Events!.Grounds[0].Position);
             }
 
             PlayUntil(match, events => events.Current is { IsOpen: true });

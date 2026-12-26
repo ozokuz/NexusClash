@@ -319,11 +319,11 @@ EVENT_CHAINS: tuple[Model, ...] = (
         | {"egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
     ),
     *people("peoples", f"{EVENTS}/TheEgg", "egg", "egg_child", "egg_mother"),
-    *people("peoples", f"{EVENTS}/TheHeir", "old_nurse", "envoy"),
+    *people("peoples", f"{EVENTS}/TheHeir", "heir", "heir_hen", "old_nurse", "envoy"),
     *props(
         "peoples",
         f"{EVENTS}/TheHeir",
-        {"heir": 1.8, "heir_suitcase": 1, "heir_hen": 1, "title_shop": 2, "paper_crown": 1},
+        {"heir_suitcase": 1, "title_shop": 2, "paper_crown": 1},
     ),
     *people("peoples", f"{EVENTS}/TheCompany", "company_agent"),
     *props(

@@ -32,6 +32,19 @@ public sealed partial class Match
 
     internal StoryRules? StoryOfMatch => _storyRules;
 
+    /// <summary>True when all three steps of a chain get their turn before a Closing Bell, even one that begins as late as it can and waits as long as it can. A tale without an end is worse than none.</summary>
+    private bool HasTimeForStory(MapEventsRecord rules)
+    {
+        if (Mode.Economy?.Buyouts is not BuyoutRecord buyouts || rules.Stories.Count == 0)
+        {
+            return true;
+        }
+
+        int eventsBefore = rules.LatestStoryStart + (2 * (1 + rules.Stories.Max(story => story.MostBetween)));
+        int longest = rules.Catalogue.Max(each => each.StaySeconds);
+        return rules.Times.FirstSeconds + (eventsBefore * rules.Times.EverySeconds) + longest <= buyouts.ClosingBellSeconds - rules.ClearBeforeBellSeconds;
+    }
+
     DefinitionId IEventHost.Event => (_hosted ?? _event)!.Event;
 
     T IEventHost.StoryAs<T>() => (T)_story!;

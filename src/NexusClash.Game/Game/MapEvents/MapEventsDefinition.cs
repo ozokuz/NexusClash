@@ -78,6 +78,12 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>The chains of events, whose steps are all in the <see cref="Catalogue"/>.</summary>
     [Export] public StoryDefinition[] Stories { get; set; } = [];
 
+    /// <summary>In how many of a thousand matches one of them comes.</summary>
+    [Export] public int StoryPerMille { get; set; } = 1000;
+
+    /// <summary>After how many other events it begins at the latest.</summary>
+    [Export] public int LatestStoryStart { get; set; } = 3;
+
     [Export] public MapEventDefinition[] Catalogue { get; set; } = [];
 
     public MapEventsRecord ToRecord() => new()
@@ -96,6 +102,8 @@ public sealed partial class MapEventsDefinition : Resource
         SmallPrizePerMille = SmallPrizePerMille,
         LargePrizePerMille = LargePrizePerMille,
         Stories = [.. Array.ConvertAll(Stories, story => story.ToRecord())],
+        StoryPerMille = StoryPerMille,
+        LatestStoryStart = LatestStoryStart,
         Catalogue = [.. Array.ConvertAll(Catalogue, each => each.ToRecord())],
     };
 }

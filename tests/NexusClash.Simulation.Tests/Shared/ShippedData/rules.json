@@ -124,7 +124,12 @@
     { "Id": "long_wick", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 2 },
     { "Id": "moth_monk", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25 },
     { "Id": "veteran", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25 },
-    { "Id": "acrobat", "MaxHp": 100, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25 }
+    { "Id": "acrobat", "MaxHp": 100, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "heir", "MaxHp": 400, "Speed": 2.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.2 },
+    { "Id": "heir_hen", "MaxHp": 60, "Speed": 2.4, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.15, "Height": 0.5 },
+    { "Id": "old_nurse", "MaxHp": 120, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
+    { "Id": "envoy", "MaxHp": 200, "Speed": 2.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.2 },
+    { "Id": "company_agent", "MaxHp": 200, "Speed": 2.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 }
   ],
   "Buildings": [
     {
@@ -1708,7 +1713,29 @@
     { "Id": "moth_abbey_house", "MaxHp": 900, "WidthCells": 5, "DepthCells": 4 },
     { "Id": "slow_court_seats", "MaxHp": 1200, "WidthCells": 6, "DepthCells": 3 },
     { "Id": "regiment_valley", "MaxHp": 900, "WidthCells": 8, "DepthCells": 6 },
-    { "Id": "circus_ground", "MaxHp": 700, "WidthCells": 4, "DepthCells": 4 }
+    { "Id": "circus_ground", "MaxHp": 700, "WidthCells": 4, "DepthCells": 4 },
+    { "Id": "company_workshop", "MaxHp": 220, "WidthCells": 4, "DepthCells": 3 },
+    {
+      "Id": "company_works",
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      }
+    },
+    { "Id": "company_shop", "MaxHp": 150, "WidthCells": 2, "DepthCells": 2 }
   ],
   "Recipes": [
     {
@@ -2139,6 +2166,14 @@
       "Inputs": { "metal": 2, "crystal": 1 },
       "CycleSeconds": 20,
       "Modes": ["long_combined"]
+    },
+    {
+      "Id": "company_tools",
+      "Factory": "company_works",
+      "Outputs": { "tools": 1 },
+      "Inputs": { "metal": 1, "planks": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
     },
     {
       "Id": "smelter_vent",
@@ -2687,6 +2722,22 @@
     },
     { "Id": "old_orchard", "Factory": "old_orchard", "Outputs": { "berries": 4 }, "CycleSeconds": 12, "Modes": ["long_combined"] },
     {
+      "Id": "company_clothes",
+      "Factory": "company_works",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "cloth": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "company_clothes_economy",
+      "Factory": "company_works",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "fibre": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
       "Id": "deep_pit_ore",
       "Factory": "deep_pit",
       "Outputs": { "ore": 4 },
@@ -3226,6 +3277,28 @@
         "ClearBeforeBellSeconds": 60,
         "SmallPrizePerMille": 500,
         "LargePrizePerMille": 1500,
+        "Stories": [
+          {
+            "$type": "CompanyStoryRules",
+            "Agent": "company_agent",
+            "Then": { "AllSigned": "company_town", "SomeSigned": "company_shops", "NobodySigned": "company_better_offer" },
+            "Last": { "AllSigned": "company_bankrupt", "SomeSigned": "company_sells_plots", "NobodySigned": "company_leaves" },
+            "PlotCells": 6,
+            "Workshop": "company_workshop",
+            "Works": "company_works",
+            "Shop": "company_shop",
+            "WorkSeconds": 20,
+            "Hands": 2,
+            "Rent": { "Credits": 25 },
+            "RentSeconds": 60,
+            "Id": "the_company",
+            "First": "the_company",
+            "LeastBetween": 1,
+            "MostBetween": 1
+          }
+        ],
+        "StoryPerMille": 500,
+        "LatestStoryStart": 1,
         "Catalogue": [
           {
             "Id": "long_barge",
@@ -3472,6 +3545,70 @@
             "RoughWorth": 700,
             "RoughWorkers": 4,
             "RoughCost": 600
+          },
+          {
+            "Id": "the_company",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 75,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "OfferPlots", "Price": { "Credits": 150 }, "Cells": 6, "IsLastPlot": false },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_town",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 30,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "OpenBranches", "IsTown": true },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_shops",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 30,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "OpenBranches", "IsTown": false },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_better_offer",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 60,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "OfferPlots", "Price": { "Credits": 250 }, "Cells": 6, "IsLastPlot": true },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_bankrupt",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 75,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "SellWorkshops", "Start": { "Credits": 100 }, "Step": 25, "LastCallSeconds": 20 },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_sells_plots",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 75,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "SellPlots", "Dear": { "Credits": 300 }, "Plain": { "Credits": 150 }, "OwnerSeconds": 30 },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_leaves",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 75,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "LeaveTable", "Crate": { "Good": "tools", "Amount": 10 } },
+            "RoughWorth": 300,
+            "RoughWorkers": 1
           }
         ]
       },
@@ -6006,6 +6143,43 @@
             "First": "the_egg",
             "LeastBetween": 2,
             "MostBetween": 3
+          },
+          {
+            "$type": "HeirStoryRules",
+            "Heir": "heir",
+            "Hen": "heir_hen",
+            "Then": { "Crowned": "heir_crowned", "Guest": "heir_finds_host", "Ignored": "heir_opens_shop" },
+            "Last": { "Crowned": "heir_judged", "Guest": "heir_and_host", "Ignored": "heir_and_envoys" },
+            "TaxEvery": 20,
+            "Food": ["rations", "grain", "meat"],
+            "Meals": 10,
+            "ProudCycles": 1,
+            "Id": "the_heir",
+            "First": "the_heir",
+            "LeastBetween": 2,
+            "MostBetween": 3
+          },
+          {
+            "$type": "CompanyStoryRules",
+            "Agent": "company_agent",
+            "Then": { "AllSigned": "company_town_long", "SomeSigned": "company_shops_long", "NobodySigned": "company_better_offer_long" },
+            "Last": {
+              "AllSigned": "company_bankrupt_long",
+              "SomeSigned": "company_sells_plots_long",
+              "NobodySigned": "company_leaves_long"
+            },
+            "PlotCells": 6,
+            "Workshop": "company_workshop",
+            "Works": "company_works",
+            "Shop": "company_shop",
+            "WorkSeconds": 20,
+            "Hands": 2,
+            "Rent": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 1 } },
+            "RentSeconds": 90,
+            "Id": "the_company_long",
+            "First": "the_company_long",
+            "LeastBetween": 2,
+            "MostBetween": 3
           }
         ],
         "Catalogue": [
@@ -6435,6 +6609,170 @@
             "RoughWorth": 300,
             "RoughWorkers": 4,
             "RoughCost": 80
+          },
+          {
+            "Id": "the_heir",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 420,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "AskSupport",
+              "Clothes": { "Good": "clothes", "Amount": 5 },
+              "Steel": { "Good": "steel", "Amount": 5 },
+              "PerTrip": 5,
+              "Nurse": "old_nurse",
+              "ClueSeconds": 60,
+              "ClueDistance": 26
+            },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 200
+          },
+          {
+            "Id": "heir_crowned",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 120,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "CrownHeir", "Renown": 1 },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "heir_finds_host",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "VisitHost", "Reach": 8 },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "heir_opens_shop",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "SellTitles", "Price": { "Good": "planks", "Amount": 2 }, "Most": 3 },
+            "RoughWorth": 300,
+            "RoughWorkers": 2,
+            "RoughCost": 30
+          },
+          {
+            "Id": "heir_judged",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "JudgeRuler", "Renown": 2, "PayBackTimes": 2, "Party": { "Envoy": "envoy", "Count": 3, "Reach": 7 } },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "heir_and_host",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "RewardHost",
+              "Renown": 3,
+              "Savings": { "Good": "planks", "Amount": 7 },
+              "Party": { "Envoy": "envoy", "Count": 3, "Reach": 7 }
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "heir_and_envoys",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "InsultEnvoys", "Cycles": 1, "Party": { "Envoy": "envoy", "Count": 3, "Reach": 7 } },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "the_company_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "OfferPlots",
+              "Price": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 10 } },
+              "Cells": 6,
+              "IsLastPlot": false
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_town_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 60,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "OpenBranches", "IsTown": true },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_shops_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 60,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "OpenBranches", "IsTown": false },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_better_offer_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 180,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "OfferPlots",
+              "Price": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 17 } },
+              "Cells": 6,
+              "IsLastPlot": true
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_bankrupt_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "SellWorkshops",
+              "Start": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 6 } },
+              "Step": 2,
+              "LastCallSeconds": 30
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_sells_plots_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "SellPlots",
+              "Dear": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 20 } },
+              "Plain": { "Credits": 0, "Goods": { "Good": "planks", "Amount": 10 } },
+              "OwnerSeconds": 90
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "company_leaves_long",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "LeaveTable", "Crate": { "Good": "tools", "Amount": 10 } },
+            "RoughWorth": 300,
+            "RoughWorkers": 1
           }
         ]
       },
