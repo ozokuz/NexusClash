@@ -230,10 +230,12 @@ public sealed partial class Match
     }
 
     /// <summary>The <paramref name="step"/>th direction tried around a target: the preferred one, then alternately either side of it.</summary>
-    private Vector3 Direction(float preferredAngle, int step)
+    private Vector3 Direction(float preferredAngle, int step) => Direction(preferredAngle, step, Definitions.Rules.OrderPointAngleSteps);
+
+    private static Vector3 Direction(float preferredAngle, int step, int steps)
     {
         int stepIndex = step == 0 ? 0 : (step % 2 == 1 ? (step + 1) / 2 : -(step / 2));
-        float angle = preferredAngle + stepIndex * ((float)(SimMath.Pi * 2.0) / Definitions.Rules.OrderPointAngleSteps);
+        float angle = preferredAngle + stepIndex * ((float)(SimMath.Pi * 2.0) / steps);
         return new Vector3((float)SimMath.Cos(angle), 0f, (float)SimMath.Sin(angle));
     }
 

@@ -19,7 +19,7 @@ public static partial class Observer
         view = match.SecondsOfRush(building) is int rush ? view with { RushSeconds = rush } : view;
         view = state.IsCopy ? view with { IsCopy = true } : view;
         view = team && !state.FaultAt.IsNone ? view with { FaultAt = state.FaultAt } : view;
-        view = match.MasterRuleOf(building) is { } master ? view with { MasterPercent = match.MasterPercentOf(building, master), HasMaster = state.MastersNow } : view;
+        view = match.MasterRuleOf(building) is { } master ? view with { MasterPercent = team ? match.MasterPercentOf(building, master) : state.MastersNow ? 100 : 0, HasMaster = state.MastersNow } : view;
         view = SettlementOf(match, building, view, team);
         if (match.DriveOf(building) == null)
         {

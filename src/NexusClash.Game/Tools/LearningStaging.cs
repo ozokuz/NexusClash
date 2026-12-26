@@ -45,7 +45,7 @@ internal static class LearningStaging
 
         MatchStaging.SetTier(match, SideId.Cyan, 3);
         MatchStaging.SetWeather(match, Simulation.Weather.WeatherPhase.Calm, 600f);
-        DefinitionId[] known = [.. new[] { "swing_crews", "second_seam", "waystations", "rough_tracks", "boiler_houses" }.Select(id => new DefinitionId(id))];
+        DefinitionId[] known = [.. new[] { "swing_crews", "second_seam", "waystations", "rough_tracks", "boiler_houses", "ration_cards" }.Select(id => new DefinitionId(id))];
         simulation.StageTechnologies(SideId.Cyan, known);
         DefinitionId worker = match.Config!.UnitsOf(SideId.Cyan).First(unit => unit.CanGather).DefinitionId;
         EntityId AddCrewed(string building, float x, float z, int crew)

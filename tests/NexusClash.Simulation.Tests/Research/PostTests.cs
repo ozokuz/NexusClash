@@ -34,6 +34,28 @@ public sealed class PostTests
     }
 
     [Fact]
+    public void EveryoneWithAPostAtOneBuildingStandsInASpotOfItsOwnAndStaysThere()
+    {
+        Match match = Begin(out _, out UnitState fighter);
+        EntityId depot = match.AddBuilding(SideId.Cyan, new("front_depot"), new Vector3(-14f, 0f, 12f));
+        int places = match.Definitions.GetBuilding(match.GetBuilding(depot).Definition).KnowHow!.PostPlaces;
+        UnitState[] posted = [.. Enumerable.Range(0, places).Select(i => match.GetUnit(match.SpawnUnit(SideId.Cyan, fighter.Definition, new Vector3(i % 2 * 1.5f, 0f, 9f + (i / 2 * 1.5f)))))];
+        Assert.All(posted, unit => Assert.True(Take(match, unit, depot).Succeeded));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.All(posted, unit => Assert.DoesNotContain(posted, other => other != unit && Vector3.Distance(unit.Mover.Destination, other.Mover.Destination) < unit.Radius + other.Radius));
+        Assert.True(TestMatches.RunUntil(match, () => posted.All(unit => IsAt(match, unit, depot) && match.IsUnitIdle(unit.Id) && !unit.Mover.IsMoving), 60f));
+
+        Vector3[] spots = [.. posted.Select(unit => unit.Position)];
+        for (int i = 0; i < 10 * TickRate.TicksPerSecond; i++)
+        {
+            TestMatches.RunTicks(match, 1);
+            Assert.All(posted, unit => Assert.False(unit.Mover.IsMoving));
+        }
+
+        Assert.All(posted.Zip(spots), at => Assert.Equal(at.Second, at.First.Position));
+    }
+
+    [Fact]
     public void AGateAsksForWhatItsFightersUseAndTheyFillUpFromIt()
     {
         Match match = Begin(out EntityId gate, out UnitState fighter);
