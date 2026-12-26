@@ -22,6 +22,10 @@ internal static class ResearchStaging
     public const string WorksBacksShot = "entity_research_works_backs";
     public const string SignsShot = "entity_research_signs";
 
+    public const string LaterShot = "entity_research_later";
+    public const string LaterBacksShot = "entity_research_later_backs";
+    public const string DomeShot = "entity_research_dome";
+
     private const string Signs = "res://Game/Entities/Signs/";
     private const string Buildings = "res://Game/Entities/Buildings/";
 
@@ -31,6 +35,8 @@ internal static class ResearchStaging
         StudyShot or StudyBacksShot => 26f,
         WorksShot or WorksBacksShot => 30f,
         SignsShot => 13f,
+        LaterShot or LaterBacksShot => 28f,
+        DomeShot => 30f,
         _ => null,
     };
 
@@ -58,6 +64,13 @@ internal static class ResearchStaging
                 break;
             case SignsShot:
                 StageSigns(arena, container, spot);
+                break;
+            case LaterShot:
+            case LaterBacksShot:
+                StageLater(arena, container, spot, shotId == LaterBacksShot ? 180f : 0f);
+                break;
+            case DomeShot:
+                StageDomes(container, spot);
                 break;
         }
     }
@@ -187,6 +200,98 @@ internal static class ResearchStaging
         ArenaBuilder.CreateUnitNode(SideId.Cyan, new DefinitionId("human_worker"), At(-3.4f, -0.4f), 0f, arena.Config, container);
         Add(container, Signs + "levy_pitchfork.glb", At(-3.1f, -0.1f), 0f, SideId.Cyan);
         Add(container, Buildings + "SoundingLine/sounding_line_packed.tscn", At(-0.2f, 1.6f), 0f, SideId.Cyan);
+    }
+
+    /// <summary>What the later technologies build, with what each can show. A hoist stands on a block as high as a Cliff.</summary>
+    private static void StageLater(ArenaBuildResult arena, Node3D container, Vector3 spot, float yaw)
+    {
+        Vector3 At(float x, float z) => spot + new Vector3(x, 0f, z);
+        Add(container, Buildings + "EverburningFurnace/everburning_furnace.tscn", At(-11f, -5.5f), yaw, SideId.Cyan);
+        Node3D cold = Add(container, Buildings + "EverburningFurnace/everburning_furnace.tscn", At(-5f, -5.5f), yaw, SideId.Orange);
+        SetLamp(cold, false);
+        Part<Node3D>(cold, "Cracks").Visible = true;
+        Node3D engine = Add(container, Buildings + "WeatherEngine/weather_engine.tscn", At(1.5f, -5.5f), yaw, SideId.Cyan);
+        Part<Node3D>(engine, "LeverNow").RotationDegrees = new Vector3(45f, 0f, 0f);
+        Node3D table = Add(container, Buildings + "Assembly/assembly_table.tscn", At(7.5f, -5.5f), yaw, SideId.Orange);
+        Part<Node3D>(table, "Law").Visible = true;
+        for (int i = 1; i <= 8; i += 2)
+        {
+            Person(arena, container, Part<Node3D>(table, $"SeatPoint{i}"), i > 4 ? SideId.Cyan : SideId.Orange);
+        }
+
+        var cliff = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(3f, 2f, 3f) } };
+        container.AddChild(cliff);
+        cliff.Position = At(-11.5f, 1.5f) + Vector3.Up;
+        Node3D hoist = Add(container, Buildings + "CliffHoist/cliff_hoist.tscn", cliff.Position + Vector3.Up + (yaw == 0f ? Vector3.Back : Vector3.Forward) * 0.5f, yaw, SideId.Cyan);
+        Part<Node3D>(hoist, "Rope").Scale = new Vector3(1f, 3f, 1f);
+        Part<Node3D>(hoist, "Platform").Position += Vector3.Down * 0.95f;
+        Paint(Add(Part<Node3D>(hoist, "LoadPoint"), "res://Game/Entities/Parcels/parcel_crate.glb", Vector3.Zero, 0f, SideId.Cyan), "metal");
+        Add(container, Buildings + "CliffHoist/hoist_landing.tscn", hoist.Position + (yaw == 0f ? Vector3.Back : Vector3.Forward) * 1.65f + Vector3.Down * 2f, yaw, SideId.Cyan);
+
+        Node3D mast = Add(container, Buildings + "BalloonMast/balloon_mast.tscn", At(-7.5f, 1.5f), yaw, SideId.Cyan);
+        Add(container, Buildings + "BalloonMast/balloon.tscn", Part<Node3D>(mast, "MoorPoint").GlobalPosition, yaw, SideId.Cyan);
+        Node3D balloon = Add(container, Buildings + "BalloonMast/balloon.tscn", At(-3.5f, 1.5f) + Vector3.Up * 2.5f, 90f, SideId.Orange);
+        Paint(Add(Part<Node3D>(balloon, "LoadPoint"), "res://Game/Entities/Parcels/parcel_crate.glb", Vector3.Zero, 0f, SideId.Cyan), "coal");
+        Add(container, Buildings + "BalloonMast/balloon_fallen.tscn", At(-0.5f, 1.5f), yaw, SideId.Orange);
+
+        string pipes = Buildings + "BuriedPipe/";
+        Paint(Add(container, pipes + "pipe_end.tscn", At(2.5f, 0.5f), 0f, SideId.Cyan), "water");
+        Add(container, pipes + "trench_straight.glb", At(2.5f, 1.5f), 0f, SideId.Cyan);
+        Add(container, pipes + "trench_turn.glb", At(2.5f, 2.5f), 90f, SideId.Cyan);
+        Add(container, pipes + "trench_straight.glb", At(3.5f, 2.5f), 90f, SideId.Cyan);
+        Add(container, pipes + "trench_end.glb", At(4.5f, 2.5f), -90f, SideId.Cyan);
+
+        Node3D market = Add(container, Buildings + "MarketPost/market_post.tscn", At(9f, 1.5f), yaw, SideId.Cyan);
+        Add(market, Buildings + "MarketPost/free_port.tscn", Vector3.Zero, 0f, SideId.Cyan);
+        for (int i = 0; i < 8; i++)
+        {
+            Add(container, Buildings + "MarketPost/port_marker.glb", At(9f, 1.5f) + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 4f) * 3.6f, 0f, SideId.Cyan);
+        }
+
+        string[] steps = ["Sown", "Growing", "Ripe", "Rotten"];
+        for (int i = 0; i < 12; i++)
+        {
+            Node3D weeds = Add(container, "res://Game/Entities/Crops/stormweed.tscn", At(-12f + (i / 3 * 1.6f), 6f + (i % 3)), 0f, SideId.Cyan);
+            for (int k = 0; k < steps.Length; k++)
+            {
+                Node3D step = Part<Node3D>(weeds, steps[k]);
+                step.Visible = k == i / 3;
+                step.Position = Vector3.Zero;
+            }
+        }
+
+        Node3D stretcher = Add(container, "res://Game/Entities/Carried/stretcher.tscn", At(-3.5f, 6f), 60f, SideId.Cyan);
+        Part<Node3D>(stretcher, "Blanket").Visible = true;
+        Person(arena, container, Part<Node3D>(stretcher, "CarryPoint1"), SideId.Cyan);
+        Person(arena, container, Part<Node3D>(stretcher, "CarryPoint2"), SideId.Cyan);
+        string[] things = ["master_sign.tscn", "pattern_kit.glb", "ear_trumpet.glb", "envoy_flag.glb", "powder_charge.glb"];
+        for (int i = 0; i < things.Length; i++)
+        {
+            Add(container, Signs + things[i], At(-1f + 1.5f * i, 6f), yaw, SideId.Orange);
+        }
+
+        Node3D cart = Add(container, "res://Game/Entities/Carts/cart.tscn", At(7f, 6.4f), 90f, SideId.Cyan);
+        Add(cart, Signs + "marque_hook.glb", new Vector3(-0.185f, 0.42f, -0.4f), 0f, SideId.Orange);
+    }
+
+    /// <summary>The Great Dome over a few Houses, whole with one gate open, and broken.</summary>
+    private static void StageDomes(Node3D container, Vector3 spot)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            Vector3 middle = spot + new Vector3(-6.5f + 13f * i, 0f, 0f);
+            Node3D dome = Add(container, Buildings + "GreatDome/great_dome.tscn", middle, 0f, i == 0 ? SideId.Cyan : SideId.Orange);
+            Part<Node3D>(dome, "Glass").Visible = i == 0;
+            Part<Node3D>(dome, "GlassBroken").Visible = i == 1;
+            SetLamp(dome, i == 0);
+            Node3D gate = dome.GetNode<Node3D>("OperationalVisuals/GateFront");
+            Part<Node3D>(gate, "LeafLeft").RotationDegrees = new Vector3(0f, 100f, 0f);
+            Part<Node3D>(gate, "LeafRight").RotationDegrees = new Vector3(0f, -100f, 0f);
+            foreach ((float x, float z) in new[] { (-2.4f, -1.8f), (2.2f, -1.8f), (-2.2f, 2f), (2.2f, 2f) })
+            {
+                Add(container, Buildings + "House/house.tscn", middle + new Vector3(x, 0f, z), 0f, i == 0 ? SideId.Cyan : SideId.Orange);
+            }
+        }
     }
 
     private static void Person(ArenaBuildResult arena, Node3D container, Node3D at, SideId side) =>

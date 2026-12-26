@@ -685,6 +685,67 @@ MODELS: tuple[Model, ...] = (
     ),
     building("research_convoy_pennant", "Entities/Signs/convoy_pennant", 1),
     prop("research_levy_pitchfork", "Entities/Signs/levy_pitchfork"),
+    building(
+        "research_everburning_furnace",
+        "Entities/Buildings/EverburningFurnace/everburning_furnace",
+        5,
+    ),
+    prop(
+        "research_everburning_cracks",
+        "Entities/Buildings/EverburningFurnace/everburning_cracks",
+        widest=4,
+    ),
+    building("research_cliff_hoist", "Entities/Buildings/CliffHoist/cliff_hoist", 2),
+    building("research_hoist_jib", "Entities/Buildings/CliffHoist/hoist_jib", 4),
+    building("research_hoist_landing", "Entities/Buildings/CliffHoist/hoist_landing", 1),
+    prop("research_hoist_rope", "Entities/Buildings/CliffHoist/hoist_rope"),
+    prop("research_hoist_platform", "Entities/Buildings/CliffHoist/hoist_platform"),
+    building("research_balloon_mast", "Entities/Buildings/BalloonMast/balloon_mast", 2),
+    building("research_balloon", "Entities/Buildings/BalloonMast/balloon", 2),
+    building("research_balloon_fallen", "Entities/Buildings/BalloonMast/balloon_fallen", 2.4),
+    *(
+        prop(
+            f"research_trench_{piece}", f"Entities/Buildings/BuriedPipe/trench_{piece}", widest=1.05
+        )
+        for piece in ("straight", "turn", "end")
+    ),
+    building("research_pipe_end", "Entities/Buildings/BuriedPipe/pipe_end", 1),
+    prop("research_pipe_valve", "Entities/Buildings/BuriedPipe/pipe_valve", widest=0.5),
+    prop("research_stretcher", "Entities/Carried/stretcher"),
+    prop("research_stretcher_blanket", "Entities/Carried/stretcher_blanket"),
+    *(
+        prop(f"research_stormweed_{step}", f"Entities/Crops/stormweed_{step}", widest=1.25)
+        for step in ("sown", "growing", "ripe", "rotten")
+    ),
+    building("research_great_dome", "Entities/Buildings/GreatDome/great_dome", 11),
+    prop("research_great_dome_glass", "Entities/Buildings/GreatDome/great_dome_glass", 11),
+    prop(
+        "research_great_dome_glass_broken",
+        "Entities/Buildings/GreatDome/great_dome_glass_broken",
+        11,
+    ),
+    building("research_great_dome_gate", "Entities/Buildings/GreatDome/great_dome_gate", 1.2),
+    building("research_weather_engine", "Entities/Buildings/WeatherEngine/weather_engine", 5),
+    prop(
+        "research_weather_engine_fan",
+        "Entities/Buildings/WeatherEngine/weather_engine_fan",
+        widest=2.4,
+    ),
+    *(
+        prop(f"research_lever_{lever}", f"Entities/Buildings/WeatherEngine/lever_{lever}")
+        for lever in ("now", "back", "worse")
+    ),
+    building("research_free_port", "Entities/Buildings/MarketPost/free_port", 4),
+    prop("research_port_marker", "Entities/Buildings/MarketPost/port_marker", widest=1),
+    building("research_assembly_table", "Entities/Buildings/Assembly/assembly_table", 5),
+    prop("research_assembly_law", "Entities/Buildings/Assembly/assembly_law"),
+    prop("research_powder_charge", "Entities/Signs/powder_charge"),
+    prop("research_sign_master", "Entities/Signs/sign_master"),
+    building("research_pattern_kit", "Entities/Signs/pattern_kit", 1),
+    prop("research_ear_trumpet", "Entities/Signs/ear_trumpet"),
+    building("research_envoy_flag", "Entities/Signs/envoy_flag", 2),
+    building("research_marque_hook", "Entities/Signs/marque_hook", 1),
+    prop("research_parcel_gift", "Entities/Parcels/parcel_gift", widest=0.36),
 )
 
 
