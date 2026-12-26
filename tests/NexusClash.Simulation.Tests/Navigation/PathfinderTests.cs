@@ -79,6 +79,50 @@ public sealed class PathfinderTests
         Assert.Equal(2, pathfinder.NavigationVersion);
     }
 
+    /// <summary>A row of blocked cells across the Map, a rock in the middle of it. The rock goes: the way is open, nothing walls it off any more, and a restore gives the same ground.</summary>
+    [Fact]
+    public void GroundUnderARockOpensAndComesBackWithARestore()
+    {
+        var terrain = MapTerrain.CreateFlat(48, 16);
+        for (int z = 0; z < terrain.CellsZ; z++)
+        {
+            terrain.SetBlocked(terrain.Index(24, z), true);
+            terrain.SetBlocked(terrain.Index(25, z), true);
+        }
+
+        NavFootprint rock = new(new Vector3(1f, 0f, 0f), new Vector2(2f, 2f));
+        KeyValuePair<EntityId, NavFootprint> house = new(new EntityId(1), new NavFootprint(new Vector3(-5f, 0f, 1f), new Vector2(2f, 3f)));
+        Vector3 from = new(-15f, 0f, 3f);
+        Vector3 to = new(15f, 0f, -3f);
+        DotRecastPathfinder played = new(terrain);
+        DotRecastPathfinder restored = played.Clone();
+        NavWall[] closed = [.. played.TerrainWalls];
+        played.SetFootprint(house.Key, house.Value);
+        played.ApplyChanges();
+        Assert.False(played.FindPath(from, to).IsComplete);
+
+        played.SetOpened([rock]);
+        played.ApplyChanges();
+
+        NavPath through = played.FindPath(from, to);
+        Assert.True(through.IsComplete);
+        Assert.True(played.IsStraightWalkable(new Vector3(-2f, 0f, 0f), new Vector3(4f, 0f, 0f)));
+        Assert.Contains(closed, IsAcrossTheWay);
+        Assert.DoesNotContain(played.TerrainWalls, IsAcrossTheWay);
+        Assert.True(played.LastRebuiltTiles.Count < played.TileCount);
+
+        restored.SetOpened([rock]);
+        restored.Restore([house], [], 2);
+        Assert.Equal(through.Corners, restored.FindPath(from, to).Corners);
+        Assert.Equal(played.TerrainWalls, restored.TerrainWalls);
+        restored.SetOpened([]);
+        restored.Restore([], [], 0);
+        Assert.False(restored.FindPath(from, to).IsComplete);
+        Assert.Equal(closed, restored.TerrainWalls);
+
+        static bool IsAcrossTheWay(NavWall wall) => System.MathF.Abs(wall.Start.X - 1f) < 2f && wall.Start.X == wall.End.X && wall.Start.Z * wall.End.Z < 0f;
+    }
+
     [Fact]
     public void APathGoesAroundAnObstacleInTheWay()
     {

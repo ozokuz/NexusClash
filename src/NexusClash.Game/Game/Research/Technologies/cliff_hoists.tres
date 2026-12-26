@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/cliff_hoists.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Build on two Elevation levels and join them with a road"
+Kind = 13
+Amount = 2
+Tally = 1
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("cliff_hoist")
+
+[resource]
+script = ExtResource("1")
+Id = "cliff_hoists"
+DisplayName = "Cliff Hoists"
+Description = "You can build cranes at the edge of a Cliff. They lift and lower Goods between two Elevation levels, straight up."
+Icon = ExtResource("2")
+Branch = 1
+Tier = 1
+Knowledge = 45
+Goods = Dictionary[String, int]({"tools": 4})
+Needs = PackedStringArray("rough_tracks")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

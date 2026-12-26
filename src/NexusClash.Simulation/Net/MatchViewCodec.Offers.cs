@@ -25,6 +25,8 @@ public static partial class MatchViewCodec
             OfferTerms.Walk(new PacketWritingWalker(writer), offer.Terms);
             writer.Write(offer.SecondsLeft);
             writer.Write(offer.Driver);
+            writer.Write(offer.Advance);
+            writer.Write(offer.Port);
         }
 
         writer.WriteCount(offers.Deals.Count);
@@ -49,6 +51,9 @@ public static partial class MatchViewCodec
             writer.Write(deal.OnCarts);
             writer.Write(deal.HoldsGoods);
             writer.Write(deal.CanCallOff);
+            writer.Write(deal.PromisedBy);
+            writer.Write(deal.Rest);
+            writer.Write(deal.Port);
         }
 
         writer.WriteCount(offers.Lodgings.Count);
@@ -84,9 +89,14 @@ public static partial class MatchViewCodec
             writer.Write(partner.Kept);
             writer.Write(partner.Broken);
             writer.Write(partner.HasRobbed);
+            writer.Write(partner.Distrusts);
+            writer.Write(partner.HasCrossed);
+            writer.Write(partner.WasCrossed);
+            writer.Write(partner.Port);
         }
 
         writer.Write(offers.HasMarketPost);
+        writer.Write((byte)offers.AdvancePercent);
     }
 
     private static void WriteGuests(PacketWriter writer, ValueList<SideId> guests)
@@ -119,7 +129,7 @@ public static partial class MatchViewCodec
         var open = new OfferCardView[reader.ReadCount()];
         for (int i = 0; i < open.Length; i++)
         {
-            open[i] = new OfferCardView(reader.ReadEntityId(), reader.ReadOptionalSide(), OfferTerms.Walk(new PacketReadingWalker(reader), null), reader.ReadSingle(), reader.ReadOptionalSide());
+            open[i] = new OfferCardView(reader.ReadEntityId(), reader.ReadOptionalSide(), OfferTerms.Walk(new PacketReadingWalker(reader), null), reader.ReadSingle(), reader.ReadOptionalSide()) { Advance = reader.ReadInt32(), Port = reader.ReadOptionalSide() };
         }
 
         var deals = new DealView[reader.ReadCount()];
@@ -134,6 +144,9 @@ public static partial class MatchViewCodec
                 OnCarts = reader.ReadInt32(),
                 HoldsGoods = reader.ReadBool(),
                 CanCallOff = reader.ReadBool(),
+                PromisedBy = reader.ReadOptionalSide(),
+                Rest = reader.ReadInt32(),
+                Port = reader.ReadOptionalSide(),
             };
         }
 
@@ -159,9 +172,9 @@ public static partial class MatchViewCodec
         var partners = new PartnerView[reader.ReadCount()];
         for (int i = 0; i < partners.Length; i++)
         {
-            partners[i] = new PartnerView(reader.ReadSide(), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool());
+            partners[i] = new PartnerView(reader.ReadSide(), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()) { Distrusts = reader.ReadBool(), HasCrossed = reader.ReadBool(), WasCrossed = reader.ReadBool(), Port = reader.ReadOptionalSide() };
         }
 
-        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = reader.ReadBool() };
+        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = reader.ReadBool(), AdvancePercent = reader.ReadByte() };
     }
 }

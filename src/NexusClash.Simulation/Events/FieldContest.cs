@@ -134,7 +134,7 @@ internal abstract class FieldContest : Contest
             if (side is { Said: WillHelp, Score: 0 } && !host.IsOut(side.Side))
             {
                 Honour(host, side.Side, -cost);
-                host.NoteDeed(side.Side, DeedKind.BrokePromise);
+                host.NoteOffence(side.Side, OffenceKind.BrokePromise);
                 Set(Of(side.Side) with { Said = BrokeWord });
             }
         }

@@ -375,7 +375,7 @@ public sealed partial class Match : IPeopleHost
         }
 
         attacked.Of(side).AttackedIn = WeatherCycle;
-        NoteDeed(DeedKind.AttackedPeople, side, SideId.Neutral);
+        NoteOffence(OffenceKind.AttackedPeople, side, SideId.Neutral);
         AddRenown(side, -rules.AttackRenown);
         _tickEvents.Add(new PeopleTurned(_tick, side, PlaceOf(attacked), attacked.Event, PeopleNews.Attacked));
         foreach (PeopleState people in _peoples)

@@ -131,8 +131,8 @@ public sealed partial class MatchController : Node
     /// <summary>The match RNG for gameplay draws: the simulation's, seeded from the Map seed when the match initializes.</summary>
     public MatchRandom Random => _simulation?.Random ?? new MatchRandom(0);
 
-    /// <summary>The generated Map this match is played on: terrain, HQ positions and Clusters.</summary>
-    public GeneratedMap? Map => _map;
+    /// <summary>The generated Map this match is played on: terrain, HQ positions and Clusters, without the rocks that were blown up.</summary>
+    public GeneratedMap? Map => _lastView is { GoneRocks: { Count: > 0 } gone } ? _map?.Without(gone) : _map;
 
     /// <summary>Width (X) and Depth (Z) of the Map's bounds in metres, centred on the origin.</summary>
     public Vector2 MapSize => _map != null ? _map.Size.ToGodot() : new Vector2(MatchSettings.Default.Map.Width, MatchSettings.Default.Map.EffectiveDepth);
@@ -140,7 +140,7 @@ public sealed partial class MatchController : Node
     /// <summary>True when every cell under the XZ rectangle is walkable ground inside the Map outline.</summary>
     public bool IsAreaInsideMap(Vector3 center, float halfX, float halfZ)
     {
-        return _map == null || _map.Terrain.IsAreaWalkable(center.ToNumerics(), halfX, halfZ);
+        return Map is not GeneratedMap map || map.Terrain.IsAreaWalkable(center.ToNumerics(), halfX, halfZ);
     }
 
     /// <summary>Ground height of the Map at <paramref name="world"/>'s X and Z (0 without a Map).</summary>

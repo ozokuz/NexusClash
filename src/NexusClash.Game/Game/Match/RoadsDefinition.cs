@@ -14,6 +14,9 @@ public sealed partial class RoadsDefinition : Resource
 
     [Export] public RoadKindDefinition? RailBed { get; set; }
 
+    /// <summary>What Carts leave on open ground; empty in a mode where they never leave the road.</summary>
+    [Export] public RoadKindDefinition? Track { get; set; }
+
     /// <summary>How the build bar shows the tool that tears roads up.</summary>
     [Export] public RoadToolDefinition? TearUp { get; set; }
 
@@ -41,6 +44,7 @@ public sealed partial class RoadsDefinition : Resource
         RoadKind.Dirt => Dirt,
         RoadKind.Paved => Paved,
         RoadKind.RailBed => RailBed,
+        RoadKind.Track => Track,
         _ => null,
     };
 
@@ -49,6 +53,7 @@ public sealed partial class RoadsDefinition : Resource
         Dirt = Dirt?.ToRecord() ?? new RoadKindRecord(),
         Paved = Paved?.ToRecord() ?? new RoadKindRecord(),
         RailBed = RailBed?.ToRecord() ?? new RoadKindRecord(),
+        Track = Track?.ToRecord(),
         Crossing = Crossing?.ToRecord() ?? new RoadPriceRecord(),
         TearUpSeconds = TearUpSeconds,
         DoorReach = DoorReach,

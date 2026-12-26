@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
@@ -34,10 +36,12 @@ public sealed partial class Match
     {
         Vector2 half = Settings.DepositFootprint * 0.5f;
         IEnumerable<(int X, int Z)> around = Enumerable.Range(-DepositSearchCells, (2 * DepositSearchCells) + 1).SelectMany(x => Enumerable.Range(-DepositSearchCells, (2 * DepositSearchCells) + 1).Select(z => (x, z)));
+        Lazy<WalkingGround> ground = new(() => new WalkingGround(GroundCorners, AllSolids()));
+        NavFootprint[] hqs = [.. _buildings.Where(building => building.IsAlive && IsHq(building)).Select(building => building.NavFootprint)];
         foreach ((int x, int z) in around.OrderBy(cell => (cell.X * cell.X) + (cell.Z * cell.Z)).ThenBy(cell => cell.X).ThenBy(cell => cell.Z))
         {
             Vector3 spot = BuildGrid.SnapFootprint(near + new Vector3(x * BuildGrid.CellSize, 0f, z * BuildGrid.CellSize), Settings.DepositFootprint);
-            if (IsFreeForDeposit(spot, half))
+            if (IsFreeForDeposit(spot, half) && ground.Value.KeepsWaysOpen(new NavFootprint(spot, Settings.DepositFootprint), hqs))
             {
                 CreateDeposit(good, spot with { Y = GroundHeightAt(spot) }, yield > 0 ? yield : DepositYieldOf(good));
                 return true;
@@ -52,6 +56,7 @@ public sealed partial class Match
         Vector2 size = 2f * half;
         return ((IEventHost)this).IsOnMap(spot) && !OverlapsBuilding(spot, half.X, half.Y, _ => true) && !_deposits.Exists(deposit => Overlaps(FootprintOf(deposit), spot, half.X, half.Y))
             && !HasRoadOn(new NavFootprint(spot, size)) && !_eventGrounds.Exists(ground => ground.Overlaps(spot, half.X, half.Y))
+            && !_glades.Exists(glade => glade.Screen.CellAt(spot) >= 0)
             && TrySampleNavMesh(spot, BuildGrid.CellSize, out Vector3 open) && SimMath.Abs(open.Y - GroundHeightAt(spot)) < 1f
             && !_units.Exists(unit => unit.IsAlive && SimMath.Abs(unit.Position.X - spot.X) < half.X + unit.Radius && SimMath.Abs(unit.Position.Z - spot.Z) < half.Y + unit.Radius);
     }
@@ -61,7 +66,7 @@ public sealed partial class Match
         int count = 0;
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit)))
+            if (deposit.Good != good || UnitMover.FlatDistance(deposit.Position, at) > radius || (deposit.IsDepleted && !IsPlaceFree(deposit.Position)))
             {
                 continue;
             }
@@ -155,7 +160,7 @@ public sealed partial class Match
             if (cart.Place == CartPlace.Road && cells.Any(cell => UnitMover.FlatDistance(cell, cart.Position) <= BuildGrid.CellSize))
             {
                 // What it swallows is gone, not spilled.
-                SwallowCart(_fleet!, cart);
+                SwallowCart(_fleet!, cart, GoodsFlow.TakenByEvent);
                 eaten++;
             }
         }
@@ -183,8 +188,8 @@ public sealed partial class Match
         {
             if (IsWet(pile.Position))
             {
-                // It is gone with this tick, and counted as any other whose time is up.
-                pile.Tick(pile.SecondsLeft);
+                _stores?.Note(GoodsFlow.WashedAway, [new GoodAmount(pile.Good, pile.Amount)]);
+                pile.Take(pile.Amount);
             }
         }
 

@@ -56,6 +56,8 @@ public sealed partial class MinimapView : Control
     private Vector2 _arenaSize;
     private Camera3D? _gameplayCamera;
     private RtsCameraController? _cameraController;
+    /// <summary>What <see cref="_pixelObstacles"/> was read from: another once a rock is blown up.</summary>
+    private MapTerrain? _drawnTerrain;
     private int _terrainUpHeading = -1;
     private int _lastFogVisualVersion = -1;
 
@@ -126,7 +128,7 @@ public sealed partial class MinimapView : Control
         int upHeading = UpHeadingDegrees;
 
         if (_terrainTexture == null || _fogGridWidth != fog.GridWidth || _fogGridHeight != fog.GridHeight
-            || _fogSize != mapSize || _terrainUpHeading != upHeading)
+            || _fogSize != mapSize || _terrainUpHeading != upHeading || !ReferenceEquals(_drawnTerrain, _match.Map?.Terrain))
         {
             InitializeTerrain(fog, mapSize, upHeading);
         }
@@ -254,6 +256,7 @@ public sealed partial class MinimapView : Control
         _drawnRoads = null;
 
         MapTerrain? terrain = _match?.Map?.Terrain;
+        _drawnTerrain = terrain;
         Color unexplored = MapColor("unexplored");
         Color outside = MapColor("outside");
         for (int py = 0; py < texSide; py++)
@@ -447,10 +450,13 @@ public sealed partial class MinimapView : Control
     /// </summary>
     private void DrawView(Vector2 size, MatchView view)
     {
+        DrawWorseHalves(size, view);
+        DrawBorders(size, view);
         DrawScents(size, view);
         DrawClosedHqs(size, view);
         DrawMapEvents(size, view);
         DrawGlades(size, view);
+        DrawStrangePlaces(size, view);
         DrawPing(size);
         bool watchesOneFogView = WatchesOneFogView(view);
         foreach (DepositView deposit in view.Deposits)

@@ -11,13 +11,16 @@ using NexusClash.Simulation.Views;
 
 namespace NexusClash.Systems.Construction;
 
-/// <summary>What begins the placement mode: a building to build, or one of the Side's own that folds up and opens where the player clicks.</summary>
+/// <summary>What begins the placement mode: a building to build, or one of the Side's own that folds up and opens, or is carried, where the player clicks.</summary>
 public sealed partial class BuildingPlacementController
 {
     private EntityId? _moving;
 
     /// <summary>True while the ghost stands for a building the Side already has.</summary>
     public bool IsMoving => _moving != null;
+
+    /// <summary>True when that is one its crew packs and carries there, rather than one that folds up.</summary>
+    public bool IsCarried { get; private set; }
 
     /// <summary>Lets the player pick where <paramref name="building"/> is to open; again for the same one stops that.</summary>
     public void BeginMove(BuildingView building)
@@ -84,6 +87,7 @@ public sealed partial class BuildingPlacementController
         _rotation = rotation;
         _isPlacing = true;
         _moving = moving;
+        IsCarried = moving != null && definition.Expedition != null;
 
         float previewRange = 0f;
         if (definition.IsResourceStation)
@@ -93,6 +97,10 @@ public sealed partial class BuildingPlacementController
         else if (definition.IsTurret)
         {
             previewRange = definition.WeaponRange;
+        }
+        else if (definition.Expedition is { } expedition)
+        {
+            previewRange = expedition.Reach + (Mathf.Min(definition.FootprintSize.X, definition.FootprintSize.Y) * 0.5f);
         }
 
         _previewObject = BuildingPlacementPreview.CreatePlacementPreview(_activeBuildingType, definition.FootprintSize, previewRange, out _previewRenderers);
@@ -119,7 +127,7 @@ public sealed partial class BuildingPlacementController
         DefinitionId type = _activeBuildingType;
         PlacementValidationResult asked = _lastValidation;
         match.Submit(
-            MatchOrder.MoveBuilding(side, building, asked.Placement),
+            IsCarried ? MatchOrder.MoveLaboratory(side, building, asked.Placement) : MatchOrder.MoveBuilding(side, building, asked.Placement),
             outcome => ApplyPlacementOutcome(BuildingPlacementService.ResultOf(match, side, type, outcome, asked.PlacementPosition, asked.Placement), keepPlacing: false));
         return true;
     }

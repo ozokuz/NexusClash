@@ -31,11 +31,11 @@ public sealed class SlowCourtTests
         Rob(match);
 
         // They hear nobody who brought nothing.
-        Assert.Equal(OrderRejection.PeopleWantGoodsFirst, Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, DeedKind.Robbed)));
+        Assert.Equal(OrderRejection.PeopleWantGoodsFirst, Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, OffenceKind.Robbed)));
         TestPeoples.Bring(match, SideId.Orange, people, TestLongEvents.Planks, 5);
-        Assert.Equal([new Deed(DeedKind.Robbed, SideId.Cyan, SideId.Orange, TestLongEvents.Planks, 6, 1)], Of(match, SideId.Orange).Deeds);
-        Assert.Empty(Of(match, SideId.Cyan).Deeds);
-        Assert.Equal(OrderRejection.None, Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, DeedKind.Robbed)));
+        Assert.Equal([new Offence(OffenceKind.Robbed, SideId.Cyan, SideId.Orange, TestLongEvents.Planks, 6, 1)], Of(match, SideId.Orange).Offences);
+        Assert.Empty(Of(match, SideId.Cyan).Offences);
+        Assert.Equal(OrderRejection.None, Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, OffenceKind.Robbed)));
 
         // The accused knows at once, and how long it has got.
         Assert.Equal(2, Assert.Single(Of(match, SideId.Cyan).Cases).Cycles);
@@ -60,12 +60,12 @@ public sealed class SlowCourtTests
     }
 
     [Fact]
-    public void AComplaintCanBeSettledForWhatTheDeedCost()
+    public void AComplaintCanBeSettledForWhatTheOffenceCost()
     {
         (Match match, EntityId people) = TestPeoples.Settle(_court);
         Rob(match);
         TestPeoples.Bring(match, SideId.Orange, people, TestLongEvents.Planks, 5);
-        Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, DeedKind.Robbed));
+        Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, OffenceKind.Robbed));
         EntityId complaint = Of(match, SideId.Cyan).Cases[0].Case.Id;
         TestLongEvents.Depot(match, SideId.Cyan, new Vector3(-30f, 0f, 20f), new GoodAmount(TestLongEvents.Planks, 40));
         int before = Has(match, SideId.Orange);
@@ -82,7 +82,7 @@ public sealed class SlowCourtTests
     {
         (Match match, EntityId people) = TestPeoples.Settle(_court);
         TestPeoples.Bring(match, SideId.Orange, people, TestLongEvents.Planks, 5);
-        Assert.Equal(OrderRejection.None, Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, DeedKind.Robbed)));
+        Assert.Equal(OrderRejection.None, Say(match, SideId.Orange, people, CourtAnswer.Complain(SideId.Cyan, OffenceKind.Robbed)));
         Assert.Equal((0, 4), (TestPeoples.Liking(match, SideId.Orange).Liking, TestPeoples.Liking(match, SideId.Orange).GrudgeCycles));
         Assert.Equal((LikingReason.Insult, 1), (TestPeoples.Liking(match, SideId.Orange).Notes[^1].Reason, TestPeoples.Liking(match, SideId.Orange).Notes[^1].Wish));
         Assert.Equal((SideId.Orange, SideId.Cyan, 20), Of(match, SideId.Orange).Debts.Select(debt => (debt.From, debt.To, debt.Amount)).Single());

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FieldLaboratory/field_laboratory.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/FieldLaboratory/LaboratoryVisuals.cs" id="visuals"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(2, 1.5, 2)
+
+[node name="FieldLaboratory" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+_footprintSize = Vector2(2, 2)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+
+[node name="HitBody" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="BenchPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0, 0.12)
+
+[node name="ScopePoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0, 0.2)
+
+[node name="DoorPoint" type="Marker3D" parent="OperationalVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+
+[node name="LaboratoryVisuals" type="Node" parent="." node_paths=PackedStringArray("_places")]
+script = ExtResource("visuals")
+_places = [NodePath("../OperationalVisuals/BenchPoint"), NodePath("../OperationalVisuals/ScopePoint")]
+
+[node name="North" parent="SelectionOutline" index="0"]
+transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, 1.2)
+
+[node name="South" parent="SelectionOutline" index="1"]
+transform = Transform3D(2.5, 0, 0, 0, 0.08, 0, 0, 0, 0.16, 0, 0.06, -1.2)
+
+[node name="East" parent="SelectionOutline" index="2"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 2.5, 1.2, 0.06, 0)
+
+[node name="West" parent="SelectionOutline" index="3"]
+transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 2.5, -1.2, 0.06, 0)

@@ -43,9 +43,9 @@ public sealed record LikingView(SideId Side, int Liking, int GrudgeCycles, Value
 public sealed record RiverView(Vector3 From, Vector3 To, float Width, bool IsBack, int CameIn, int ComesIn);
 
 /// <summary>A court as a viewer knows it: its own complaints and those of it, and for a Spectator all.</summary>
-/// <param name="Deeds">What the viewer could complain of, the oldest first.</param>
+/// <param name="Offences">What the viewer could complain of, the oldest first.</param>
 /// <param name="Debts">What has to be paid after verdicts.</param>
-public sealed record CourtView(ValueList<Deed> Deeds, ValueList<CaseView> Cases, ValueList<CourtDebt> Debts);
+public sealed record CourtView(ValueList<Offence> Offences, ValueList<CaseView> Cases, ValueList<CourtDebt> Debts);
 
 /// <param name="Cycles">In how many Weather cycles the verdict comes.</param>
 public sealed record CaseView(CourtCase Case, int Cycles);

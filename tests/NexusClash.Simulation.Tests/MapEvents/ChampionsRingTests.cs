@@ -50,6 +50,31 @@ public sealed class ChampionsRingTests
         Assert.False(match.GetUnit(leaves).Conditions.IsSilenced);
     }
 
+    [Fact]
+    public void AMagnetOutsideDragsNobodyOutOfTheRing()
+    {
+        Match match = Open();
+        HeroOf(match, SideId.Cyan, -4f);
+        EntityId puller = match.SpawnUnit(SideId.Orange, TestLongEvents.Puller, TestLongEvents.Middle + new Vector3(-7f, 0f, 0f));
+        TestLongEvents.Run(match, 0.2f);
+        Assert.Equal(OrderRejection.NothingToAffect, TestHeroes.Cast(match, puller, AbilitySlot.FirstCombat).Rejection);
+        TestLongEvents.Units(match, SideId.Cyan, 1, TestLongEvents.Middle + new Vector3(-10f, 0f, 0f));
+        Assert.Equal(OrderRejection.None, TestHeroes.Cast(match, puller, AbilitySlot.FirstCombat).Rejection);
+    }
+
+    [Fact]
+    public void AHeroInTheRingFallsWithItsSide()
+    {
+        Match match = Open();
+        HeroOf(match, SideId.Orange, 4f);
+        EntityId fallen = HeroOf(match, SideId.Cyan, -4f);
+        TestLongEvents.Run(match, 0.2f);
+        TestTiers.Destroy(match, match.StartingHqOf(SideId.Cyan));
+        TestMatches.RunTicks(match, 1);
+        Assert.True(match.IsDefeated(SideId.Cyan));
+        Assert.DoesNotContain(match.Units, unit => unit.Id == fallen && unit.IsAlive);
+    }
+
     private static Match Open() => TestLongEvents.Open(TestLongEvents.Of(_ring));
 
     private static EntityId HeroOf(Match match, SideId side, float aside)

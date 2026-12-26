@@ -19,6 +19,7 @@ internal sealed class CartFleet(RoadNetwork roads, LocalStores stores, CartsReco
     private readonly SortedDictionary<EntityId, CartYardState> _yards = [];
     private readonly SortedDictionary<int, RoadSides> _signs = [];
     private readonly SortedDictionary<(int Cell, SideId Side), CrossingWait> _waits = [];
+    private readonly SortedDictionary<EntityId, EntityId> _escorts = [];
 
     public CartsRecord Rules { get; } = rules;
 
@@ -199,14 +200,22 @@ internal sealed class CartFleet(RoadNetwork roads, LocalStores stores, CartsReco
         }
     }
 
+    /// <summary>The line whose convoy each fighter walks along with, in entity-id order.</summary>
+    public IReadOnlyDictionary<EntityId, EntityId> Escorts => _escorts;
+
+    public void SetEscort(EntityId unit, EntityId line) => _escorts[unit] = line;
+
+    public void EndEscort(EntityId unit) => _escorts.Remove(unit);
+
     /// <summary>The Carts, the lines, the Cart Yards, the signs and the waits, each in its order.</summary>
     public void Walk(IStateWalker walker)
     {
         Match.WalkList(walker, _carts, cart => Walked(cart ?? new CartState(), cart => cart.Walk(walker)));
-        Match.WalkList(walker, _lines, line => Walked(line ?? new CartLine(), line => line.Walk(walker)));
+        Match.WalkList(walker, _lines, line => Walked(line ?? new CartLine(), line => line.Walk(walker, Rules.Convoy != null)));
         WalkYards(walker);
         WalkSigns(walker);
         WalkWaits(walker);
+        WalkEscorts(walker);
         if (walker.IsReading)
         {
             _cartsById.Clear();
@@ -219,6 +228,29 @@ internal sealed class CartFleet(RoadNetwork roads, LocalStores stores, CartsReco
                     _cartsByPuller.Add(cart.Puller, cart);
                 }
             }
+        }
+    }
+
+    private void WalkEscorts(IStateWalker walker)
+    {
+        if (Rules.Convoy == null)
+        {
+            return;
+        }
+
+        List<KeyValuePair<EntityId, EntityId>> escorts = [.. _escorts];
+        int count = escorts.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            _escorts.Clear();
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            EntityId unit = CartState.WalkId(walker, walker.IsReading ? default : escorts[i].Key);
+            EntityId line = CartState.WalkId(walker, walker.IsReading ? default : escorts[i].Value);
+            _escorts[unit] = line;
         }
     }
 

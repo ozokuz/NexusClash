@@ -31,6 +31,10 @@ public sealed partial class FogOfWar
     /// <summary>The Team <see cref="_sources"/> already holds while nothing moves (<see cref="WhileNothingMoves"/>).</summary>
     private TeamFog? _gatheredTeam;
     private bool _isStill;
+
+    /// <summary>Where <see cref="_sources"/> reach while nothing moves: then there are many questions about the same ones.</summary>
+    private readonly SightIndex _index;
+    private readonly List<int> _nearSources = new();
     private readonly List<EntityId> _forgotten = new();
     private readonly Dictionary<TeamId, BuildingSightCache> _buildingSight = new();
     private VisibilityState[]? _scratch;
@@ -41,6 +45,7 @@ public sealed partial class FogOfWar
         Enabled = match.Settings.FogOfWar;
         Vector2 size = match.Map?.Size ?? match.Settings.MapSize;
         (Width, Height, Origin) = SightStamp.GridFor(size);
+        _index = new SightIndex(Origin, Width, Height);
         _sidesKnowingEnemyHqs = new HashSet<SideId>(match.Settings.SidesKnowingEnemyHqs);
 
         List<TeamFog> teams = new();
@@ -290,6 +295,11 @@ public sealed partial class FogOfWar
 
             if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))
             {
+                if (!team.HasDiscoveredDeposit(deposit.Id))
+                {
+                    _match.NoteFind(viewer, deposit);
+                }
+
                 team.NoteDeposit(deposit);
             }
             else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))
@@ -435,6 +445,12 @@ public sealed partial class FogOfWar
         if (_match.Fleet?.Find(id) is Carts.CartState cart)
         {
             side = cart.Side;
+            return true;
+        }
+
+        if (_match.FlyingBalloon(id) is Links.GoodsLink balloon)
+        {
+            side = balloon.Side;
             return true;
         }
 

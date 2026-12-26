@@ -32,12 +32,14 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/storm_breaks.wav" id="storm_breaks"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/thunder.wav" id="thunder"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/squeak.wav" id="squeak"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/test_bang.wav" id="test_bang"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/flare_breaks.wav" id="flare_breaks"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/dust_breaks.wav" id="dust_breaks"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/tier_grown.wav" id="tier_grown"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/rival_tier.wav" id="rival_tier"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/event_call.wav" id="event_call"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/event_over.wav" id="event_over"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/ground_strike.wav" id="ground_strike"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -94,3 +96,5 @@ TierGrown = ExtResource("tier_grown")
 RivalTier = ExtResource("rival_tier")
 EventCall = ExtResource("event_call")
 EventOver = ExtResource("event_over")
+GroundStrike = ExtResource("ground_strike")
+TestBang = ExtResource("test_bang")

@@ -94,7 +94,7 @@ public static class GameReplays
     private const int GladesSince = 133;
 
     /// <summary>The first one whose Replays say whether neutral peoples live on the Map.</summary>
-    private const int PeoplesSince = 138;
+    private const int PeoplesSince = 148;
 
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 

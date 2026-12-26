@@ -59,6 +59,21 @@ public sealed class CrackedDamTests
         TestLongEvents.Run(match, 12f);
         Assert.Contains(match.Deposits, deposit => deposit.Good == _berries);
         Assert.Null(match.LeftOpenEvent);
+        Assert.Equal(7, match.Stores!.Ledger[GoodsFlow.WashedAway, match.Stores.IndexOf(TestColonies.Stone)]);
+    }
+
+    [Fact]
+    public void TheCrackOfASideThatIsOutIsThereForAnotherWithWhatIsInIt()
+    {
+        Match match = TestLongEvents.Open(TestLongEvents.Of(_dam with { PerTrip = 2 }), format: MatchFormat.FreeForAllThree);
+        TestLongEvents.Depot(match, SideId.Cyan, new Vector3(-14f, 0f, 0f), new GoodAmount(TestColonies.Stone, 20));
+        Assert.Equal(OrderRejection.None, Bring(match, SideId.Cyan, new Vector3(-9f, 0f, 0f)));
+        Assert.True(TestMatches.RunUntil(match, () => Seen(match).Parts.Any(part => part is { Side: SideId.Cyan, Count: > 0 }), 40f));
+
+        TestTiers.Destroy(match, match.StartingHqOf(SideId.Cyan));
+        TestLongEvents.Run(match, 0.2f);
+        Assert.True(match.IsDefeated(SideId.Cyan));
+        Assert.Contains(Seen(match).Parts, part => part is { Side: null, Count: > 0 });
     }
 
     private static Match Open(int seconds) => TestLongEvents.Open(TestLongEvents.Of(_dam, seconds) with { StaysOpen = true });

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -9,17 +10,21 @@ namespace NexusClash.Simulation.Power;
 /// <summary>
 /// The Pylons of one Side with what hangs on them, in islands. It holds only what follows from where the buildings stand and which Pylons
 /// work, so it is worked out anew when one of those changes and is no part of the state. Everything in it goes by place and nothing by entity id:
-/// two Sides that build the same network in another order have the same.
+/// two Sides that build the same network in another order have the same. What drives others without wires has an island with them for itself.
 /// </summary>
 internal sealed class PowerNetwork
 {
     private readonly List<(BuildingState Building, bool Works)> _wired = [];
+    private readonly List<(BuildingState Building, bool Works)> _drives = [];
+    private readonly Func<BuildingState, bool> _makesPower;
     private readonly Dictionary<EntityId, PowerIsland> _byBuilding = [];
 
     /// <param name="buildings">Every live building of the Side.</param>
     /// <param name="useOf">What a building uses; an amount of 0 for one that uses nothing.</param>
-    public PowerNetwork(IEnumerable<BuildingState> buildings, MatchDefinitions definitions, Func<BuildingState, PowerUseRecord> useOf)
+    /// <param name="makesPower">Whether a drive works now.</param>
+    public PowerNetwork(IEnumerable<BuildingState> buildings, MatchDefinitions definitions, Func<BuildingState, PowerUseRecord> useOf, Func<BuildingState, bool> makesPower)
     {
+        _makesPower = makesPower;
         List<(PowerGround Ground, BuildingState Building, BuildingPowerRecord? Power)> placed = [];
         foreach (BuildingState building in buildings)
         {
@@ -55,6 +60,19 @@ internal sealed class PowerNetwork
 
         foreach ((PowerGround ground, BuildingState building, BuildingPowerRecord? power) in placed)
         {
+            if (power?.Drive is DriveRecord drive)
+            {
+                Drive(building, drive, ground, placed, useOf);
+            }
+        }
+
+        foreach ((PowerGround ground, BuildingState building, BuildingPowerRecord? power) in placed)
+        {
+            if (_byBuilding.ContainsKey(building.Id))
+            {
+                continue;
+            }
+
             int feeder = PowerWires.FeederOf(ground, nodes);
             PowerIsland? island = feeder < 0 ? null : Islands[islandOf[feeder]];
             if (island != null)
@@ -76,6 +94,37 @@ internal sealed class PowerNetwork
             {
                 island?.Stores.Add((building, power.Stores * TickRate.TicksPerSecond));
             }
+        }
+    }
+
+    /// <summary>Gives <paramref name="drive"/> an island of its own with the buildings it drives now: the nearest that use power and that none before it drives.</summary>
+    private void Drive(
+        BuildingState drive, DriveRecord rule, PowerGround ground, List<(PowerGround Ground, BuildingState Building, BuildingPowerRecord? Power)> placed, Func<BuildingState, PowerUseRecord> useOf)
+    {
+        PowerIsland island = new() { Drive = drive };
+        Islands.Add(island);
+        _byBuilding.Add(drive.Id, island);
+        bool works = _makesPower(drive);
+        _drives.Add((drive, works));
+        if (!works)
+        {
+            return;
+        }
+
+        List<(long Gap, BuildingState Building)> near = [];
+        foreach ((PowerGround other, BuildingState building, _) in placed)
+        {
+            if (!_byBuilding.ContainsKey(building.Id) && useOf(building).Amount > 0 && ground.IsWithin(other, rule.ReachCells))
+            {
+                near.Add((ground.GapTo(other), building));
+            }
+        }
+
+        // A stable sort: those as far away go by place, as they were.
+        foreach ((long _, BuildingState building) in near.OrderBy(static each => each.Gap).Take(rule.MaxDriven > 0 ? rule.MaxDriven : near.Count))
+        {
+            _byBuilding.Add(building.Id, island);
+            island.Users.Add(building);
         }
     }
 
@@ -101,6 +150,14 @@ internal sealed class PowerNetwork
                 }
             }
 
+            foreach ((BuildingState drive, bool works) in _drives)
+            {
+                if (_makesPower(drive) != works)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
     }
@@ -109,6 +166,9 @@ internal sealed class PowerNetwork
 /// <summary>A part of a network that hangs together: it lives from what it has. Each list goes by place.</summary>
 internal sealed class PowerIsland
 {
+    /// <summary>What drives everything in it without wires; null for a part that hangs on Pylons.</summary>
+    public BuildingState? Drive { get; init; }
+
     /// <summary>What makes power, and how much while it does.</summary>
     public List<(BuildingState Building, int Makes)> Makers { get; } = [];
 

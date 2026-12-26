@@ -62,6 +62,9 @@ public sealed record BuildingPowerRecord
     /// <summary>True when it may stand across a Cliff.</summary>
     public bool StandsOnCliffs { get; init; }
 
+    /// <summary>How it drives the buildings close to it without any wires; null for one that doesn't. How much power it makes says nothing then.</summary>
+    public DriveRecord? Drive { get; init; }
+
     /// <summary>True for a Pylon, or whatever does its work.</summary>
     public bool HasWires => WireReach > 0;
 }

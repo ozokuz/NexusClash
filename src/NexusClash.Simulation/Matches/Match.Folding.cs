@@ -82,7 +82,7 @@ public sealed partial class Match
             return OrderRejections.From(rejection);
         }
 
-        return ActiveRecipeOf(building) is FactoryRecipeRecord recipe && !CanRunAt(check.Position, BuildGrid.FootprintOf(record, placement.Rotation), recipe)
+        return ActiveRecipeOf(building) is FactoryRecipeRecord recipe && !CanRunAt(building.Definition, check.Position, BuildGrid.FootprintOf(record, placement.Rotation), recipe)
             ? OrderRejection.RecipeNeedsDeposit
             : OrderRejection.None;
     }

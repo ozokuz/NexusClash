@@ -12,7 +12,7 @@ The neutral peoples of Long Combined ([map events](../ideas/modes/map-events.md#
 
 **A settlement is an ordinary neutral building on an Event ground.** It has HP, and an attack is an ordinary attack. It can't be destroyed: at 1 HP it is robbed, once. An attack costs Renown and the liking of *all* peoples, by one method that every kind of damage goes through.
 
-**What a Side did is written down in one place.** `NoteDeed` hears of every robbery, broken promise and jammed machine, wherever it happens, and only a people that hears complaints keeps it. A verdict therefore never guesses.
+**What a Side did is written down in one place.** `NoteOffence` hears of every robbery, broken promise and jammed machine, wherever it happens, and only a people that hears complaints keeps it. A verdict therefore never guesses.
 
 **What a player says to a people is an Order that existed.** Goods come by `DeliverToEvent` and `CartsToEvent`, everything else by `ChooseAtEvent`, with the people's id where an event's would be.
 

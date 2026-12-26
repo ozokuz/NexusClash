@@ -6,6 +6,17 @@ namespace NexusClash.Simulation.Net;
 /// <summary>Tiers on the wire. One byte stands for a Side in a mode without them.</summary>
 public static partial class MatchViewCodec
 {
+    private static void WriteTiers(PacketWriter writer, SideTierView? tier)
+    {
+        WriteTier(writer, tier);
+        if (tier != null)
+        {
+            WriteTier(writer, tier.Colony);
+        }
+    }
+
+    private static SideTierView? ReadTiers(PacketReader reader) => ReadTier(reader) is SideTierView tier ? tier with { Colony = ReadTier(reader) } : null;
+
     private static void WriteTier(PacketWriter writer, SideTierView? tier)
     {
         writer.Write(tier != null);
@@ -50,6 +61,8 @@ public static partial class MatchViewCodec
             WriteOptional(writer, need.Provided);
             writer.Write(need.IsMet);
         }
+
+        writer.WriteOptional(tier.OpenHere);
     }
 
     private static SideTierView? ReadTier(PacketReader reader)
@@ -91,6 +104,6 @@ public static partial class MatchViewCodec
             needs[i] = new TierNeedView(reader.ReadEnum<TierNeedKind>(), reader.ReadInt32(), ReadOptionalInt(reader), reader.ReadBool());
         }
 
-        return tier with { Upgrade = new TierUpgradeView(hq, isRunning, [.. choices], [.. needs]) };
+        return tier with { Upgrade = new TierUpgradeView(hq, isRunning, [.. choices], [.. needs]), OpenHere = reader.ReadOptionalDefinitionId() };
     }
 }

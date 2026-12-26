@@ -92,7 +92,7 @@ public sealed partial class HomeBar : VBoxContainer
         return $"{planned.DisplayName}: haulers bring " + string.Join(", ", _match.Config.CostHere(planned.ToRecord().Cost).Select(due => $"{brought[due.Good]}/{due.Amount} {goods.GetDisplayName(due.Good)}"));
     }
 
-    private string? LockText(HomeUpgradeDefinition upgrade) => _match!.LockTextOf(_building!.Side, BuildRights.IdOf(upgrade.Kind));
+    private string? LockText(HomeUpgradeDefinition upgrade) => _match!.LockTextOf(_building!.Side, BuildRights.IdOf(upgrade.Kind), place: _building.Position);
 
     private TooltipContent Tooltip(int index)
     {

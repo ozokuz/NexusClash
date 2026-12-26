@@ -68,14 +68,15 @@ public sealed partial class SelectionPanelView
         for (int i = 0; i < _crewRowButtons.Count; i++)
         {
             InsideUnitView first = _crewGroups[i][0];
-            _crewRowButtons[i].Interactable = isMine && !first.IsGuest;
+            _crewRowButtons[i].Interactable = isMine && first is { IsGuest: false, WaitsFor: null };
             string name = NameOf(first.Definition);
             _crewRowButtons[i].Text = first.IsGuest ? $"Guests: {name}{Times(_crewGroups[i].Length)}"
+                : first.WaitsFor is { } remedy ? PostText.Waits(name, (_match?.Config.Goods ?? MatchGoods.Shipped).GetDisplayName(remedy))
                 : first.HurtSeconds is float hurt ? PostText.Release(name, hurt)
                 : $"{WorkshopText.Release(name, first.IsSheltering ? 0f : first.RestSeconds)}{Times(_crewGroups[i].Length)}";
         }
 
-        UiKit.SetActive(_releaseAllButton, isMine && inside.Length > 0);
+        UiKit.SetActive(_releaseAllButton, isMine && _crewRowButtons.Exists(row => row.Interactable));
     }
 
     private void MakeCrewRows()

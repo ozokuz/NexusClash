@@ -65,6 +65,7 @@ public sealed partial class Match
         }
 
         _tiers = CreateTiers();
+        _research = CreateResearch();
         _weather = CreateWeather();
         _moods = CreateMoods();
         _cover = CreateCover();
@@ -102,6 +103,8 @@ public sealed partial class Match
             BuildOpeningPosts();
             SendOutFolk();
         }
+
+        StartCountingDeeds();
 
         // A view taken before the first tick shows what each Team sees from the start.
         Fog.Refresh();
@@ -144,8 +147,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The generated Map the match is played on, if it has one.</summary>
-    public GeneratedMap? Map => Settings.Map;
+    /// <summary>The Map the match is played on as it is now, without the rocks that are gone, if it has one. <see cref="MatchStartSettings.Map"/> is the one it began on.</summary>
+    public GeneratedMap? Map => _openedMap ?? Settings.Map;
 
     /// <summary>The Faction <paramref name="side"/> plays: what it may place and grow to.</summary>
     public FactionRecord FactionOf(SideId side)
@@ -221,6 +224,7 @@ public sealed partial class Match
         if (extracted > 0 && deposit.IsDepleted)
         {
             Pathfinder.RemoveFootprint(deposit.Id);
+            AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
         }
 
         return extracted;
@@ -328,6 +332,8 @@ public sealed partial class Match
             WalkEconomy(walker);
             WalkPower(walker);
             WalkTiers(walker);
+            WalkResearch(walker);
+            WalkKnowHow(walker);
             WalkWorkshops(walker);
             WalkMeals(walker);
             WalkBatteries(walker);
@@ -368,6 +374,8 @@ public sealed partial class Match
         WalkEconomy(walker);
         WalkPower(walker);
         WalkTiers(walker);
+        WalkResearch(walker);
+        WalkKnowHow(walker);
         WalkWorkshops(walker);
         WalkMeals(walker);
         WalkBatteries(walker);
@@ -398,7 +406,7 @@ public sealed partial class Match
                 SideStockpiles stockpiles = new(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]);
                 return (stockpiles, stockpiles, null);
             case LogisticsKind.LocalStores when Mode.Stores is LocalStoresRecord rules:
-                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null, hasOffers: Mode.Offers != null);
+                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null, hasOffers: Mode.Offers != null, hasShelves: HasKnowHow, hasResearch: Mode.Research != null, building => _buildingsById.TryGetValue(building, out BuildingState? state) ? Definitions.GetBuilding(state.Definition) : null);
                 return (stores, null, stores);
             default:
                 throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}.");

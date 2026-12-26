@@ -104,13 +104,13 @@ public sealed class HaulerTests
         EntityId shared = Mill(match, new Vector3(10f, 0f, 0f), outTray: 4);
         EntityId outside = Mill(match, new Vector3(16f, 0f, reach + 1f), outTray: 4);
         EntityId inside = Mill(match, new Vector3(16f, 0f, -reach + 1f), outTray: 4);
-        DepotForecast before = new(Observer.Observe(match, Viewer.Of(SideId.Cyan)), SideId.Cyan, reach);
+        DepotForecast before = new(Observer.Observe(match, Viewer.Of(SideId.Cyan)), SideId.Cyan, reach, match.Definitions.SharesWithin);
         EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, HqAt(match) + new Vector3(16f, 0f, 0f));
 
         // The preview showed what the match then does.
         MatchView view = Observer.Observe(match, Viewer.Of(SideId.Cyan));
         Assert.Equal([shared, inside], before.ServedFrom(match.GetBuilding(depot).Position).Select(each => each.Id));
-        Assert.Equal([shared, inside], new DepotForecast(view, SideId.Cyan, reach).ServedBy(depot).Select(each => each.Id));
+        Assert.Equal([shared, inside], new DepotForecast(view, SideId.Cyan, reach, match.Definitions.SharesWithin).ServedBy(depot).Select(each => each.Id));
         Assert.Equal(new EntityId[] { depot, default, depot }, new[] { shared, outside, inside }.Select(mill => view.Buildings.Single(each => each.Id == mill).Detail!.Hauling!.Depot));
 
         TestColonies.WorkerBeside(match, depot, new Vector3(4f, 0f, 0f));

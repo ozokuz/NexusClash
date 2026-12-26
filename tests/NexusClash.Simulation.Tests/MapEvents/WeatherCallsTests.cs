@@ -1,5 +1,7 @@
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Weather;
 using Xunit;
@@ -38,5 +40,22 @@ public sealed class WeatherCallsTests
         TestLongEvents.Run(match, 2f);
         Assert.NotNull(match.LastEvent);
         Assert.Equal(next, match.Weather.Phase);
+    }
+
+    /// <summary>A Weather Engine changes the clock of what everybody knows of as well: with the Calm that it cuts short ends what belonged to it.</summary>
+    [Fact]
+    public void WhoeverBringsTheStormOnEndsWhatLastsForTheCalm()
+    {
+        Match match = TestLongEvents.Open(TestLongEvents.Barge with { Ends = EventEnding.WithCalm, StaySeconds = 10_000 });
+        match.StageTechnologies(SideId.Cyan, new DefinitionId("weather_engine"));
+        EntityId engine = match.AddBuilding(SideId.Cyan, new DefinitionId("weather_engine"), new Vector3(-20f, 0f, 0f));
+        match.AddBuilding(SideId.Cyan, TestPower.Pylon, new Vector3(-16f, 0f, 6f));
+        match.GetBuilding(match.AddBuilding(SideId.Cyan, new DefinitionId("accumulator"), new Vector3(-16f, 0f, 9f))).Power.Charge = 1_000_000;
+        TestLongEvents.Run(match, 1f);
+        Assert.NotNull(match.CurrentEvent?.Contest);
+
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.PullLever(SideId.Cyan, engine, WeatherLever.Now)).Rejection);
+        TestLongEvents.Run(match, 1f);
+        Assert.Null(match.CurrentEvent?.Contest);
     }
 }

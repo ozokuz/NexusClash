@@ -44,9 +44,15 @@ internal static partial class RunningColony
                 return;
             }
 
+            // A Settlement became a Town with better homes; without a stove a Town's people miss a comfort and a need, and walk out in every cycle.
+            bool isTown = match.TierOf(side)?.Needs.Any(need => need.Kind == TierNeedKind.UpgradedHouses) == true;
             for (int i = 0; i < Houses; i++)
             {
-                Add("house", (i % 6 * 5f) - 12.5f, i < 6 ? 14f : 19f);
+                EntityId house = Add("house", (i % 6 * 5f) - 12.5f, i < 6 ? 14f : 19f);
+                if (isTown)
+                {
+                    match.GetBuilding(house).Works.Begin(UpgradeKind.Stove, 0);
+                }
             }
 
             if (trade.HasSawdust)

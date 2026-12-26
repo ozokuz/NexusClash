@@ -134,13 +134,13 @@ public sealed record PeopleRows(PeopleView View, NeutralPeopleDefinition Words, 
     {
         foreach (CaseView each in court.Cases)
         {
-            bool isBlamed = each.Case.Deed.By == Match.LocalSide && Match.ControlledSeat != null;
+            bool isBlamed = each.Case.Offence.By == Match.LocalSide && Match.ControlledSeat != null;
             bool isOwn = each.Case.By == Match.LocalSide && Match.ControlledSeat != null;
-            string price = $"{each.Case.Deed.Amount} {Match.Config.Goods.GetDisplayName(each.Case.Deed.Good)}";
+            string price = $"{each.Case.Offence.Amount} {Match.Config.Goods.GetDisplayName(each.Case.Offence.Good)}";
             EventRowButton? button = Input == null ? null
                 : isBlamed ? new EventRowButton("Settle", $"You pay {price} to {SideNames.Of(each.Case.By)} at once, and there is no verdict.", () => Say(CourtAnswer.Settle(each.Case.Id)))
                 : isOwn ? new EventRowButton("Withdraw", "You take your complaint back, and nobody pays.", () => Say(CourtAnswer.Withdraw(each.Case.Id))) : null;
-            yield return new PeopleRow(new EventRowText("Case", $"{SideNames.Of(each.Case.By)} says {SideNames.Of(each.Case.Deed.By)} {PeopleText.Deed(each.Case.Deed, Match.Config)}", $"in {PeopleText.Cycles(each.Cycles)}", Side: each.Case.Deed.By, Button: button));
+            yield return new PeopleRow(new EventRowText("Case", $"{SideNames.Of(each.Case.By)} says {SideNames.Of(each.Case.Offence.By)} {PeopleText.Offence(each.Case.Offence, Match.Config)}", $"in {PeopleText.Cycles(each.Cycles)}", Side: each.Case.Offence.By, Button: button));
         }
 
         foreach (CourtDebt debt in court.Debts)
@@ -148,10 +148,10 @@ public sealed record PeopleRows(PeopleView View, NeutralPeopleDefinition Words, 
             yield return new PeopleRow(new EventRowText("Owes", $"{SideNames.Of(debt.From)} owes {SideNames.Of(debt.To)} {debt.Amount} {Match.Config.Goods.GetDisplayName(debt.Good)}", Side: debt.From));
         }
 
-        foreach (Deed deed in court.Deeds)
+        foreach (Offence offence in court.Offences)
         {
-            yield return new PeopleRow(new EventRowText("Deed", $"{SideNames.Of(deed.By)} {PeopleText.Deed(deed, Match.Config)} in cycle {deed.Cycle}", Side: deed.By, Button: Input == null ? null
-                : new EventRowButton("Complain", "They hear one complaint from you in a cycle, after you brought what they ask for.", () => Say(CourtAnswer.Complain(deed.By, deed.Kind)))));
+            yield return new PeopleRow(new EventRowText("Offence", $"{SideNames.Of(offence.By)} {PeopleText.Offence(offence, Match.Config)} in cycle {offence.Cycle}", Side: offence.By, Button: Input == null ? null
+                : new EventRowButton("Complain", "They hear one complaint from you in a cycle, after you brought what they ask for.", () => Say(CourtAnswer.Complain(offence.By, offence.Kind)))));
         }
     }
 

@@ -81,6 +81,19 @@ internal sealed class MendDamContest(MendDam rules) : FieldContest, ITakesDelive
         Score(side, amount);
     }
 
+    /// <summary>A crack that a Side which is out began is there for anybody, with what is in it, unless a partner goes on.</summary>
+    public override void Leave(IEventHost host, SideId side)
+    {
+        for (int i = 0; i < Parts.Count; i++)
+        {
+            if (host.IsOut(side) && Parts[i].Side == side && Parts[i].State != Mended)
+            {
+                SideId? partner = Sides.Where(each => each.Side != side && each.Score > 0 && !host.IsOut(each.Side) && host.TeamOf(each.Side) == host.TeamOf(side)).Select(each => (SideId?)each.Side).FirstOrDefault();
+                Parts[i] = Parts[i] with { Side = partner };
+            }
+        }
+    }
+
     public override void Tick(IEventHost host)
     {
         if (Phase == Leaks && Parts.TrueForAll(part => part.State == Mended))

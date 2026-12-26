@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using System.Numerics;
 
@@ -39,6 +40,28 @@ public sealed partial class MapTerrain
         MapTerrain terrain = new(width, depth);
         Array.Fill(terrain._inside, true);
         return terrain;
+    }
+
+    /// <summary>A copy of this ground where the cells under <paramref name="obstacles"/> are free.</summary>
+    internal MapTerrain With(IEnumerable<GeneratedObstacle> obstacles)
+    {
+        MapTerrain opened = new(CellsX, CellsZ) { _levels = (byte[]?)_levels?.Clone(), _rampOf = (short[]?)_rampOf?.Clone() };
+        _inside.CopyTo(opened._inside, 0);
+        _blocked.CopyTo(opened._blocked, 0);
+        opened._ramps.AddRange(_ramps);
+        foreach (GeneratedObstacle obstacle in obstacles)
+        {
+            CellRange(obstacle.GroundCenter, obstacle.Size.X * 0.5f, obstacle.Size.Z * 0.5f, out int minX, out int maxX, out int minZ, out int maxZ);
+            for (int z = minZ; z <= maxZ; z++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    opened._blocked[Index(x, z)] = false;
+                }
+            }
+        }
+
+        return opened;
     }
 
     public int CellsX { get; }

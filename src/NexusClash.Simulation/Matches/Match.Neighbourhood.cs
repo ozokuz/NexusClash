@@ -96,6 +96,7 @@ public sealed partial class Match
             return false;
         }
 
+        NoteUsedUp(building, inputs);
         foreach (FenceLoad load in loads)
         {
             Settle(load);

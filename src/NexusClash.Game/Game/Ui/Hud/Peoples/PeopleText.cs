@@ -75,15 +75,15 @@ public static class PeopleText
     }
 
     /// <summary>What a Side did, as in "It took 6 Planks from you".</summary>
-    public static string Deed(Deed deed, MatchConfig config)
+    public static string Offence(Offence offence, MatchConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return deed.Kind switch
+        return offence.Kind switch
         {
-            DeedKind.Robbed => $"took {deed.Amount} {config.Goods.GetDisplayName(deed.Good)}",
-            DeedKind.BrokePromise => "broke a promise",
-            DeedKind.JammedMachine => "jammed the machine",
-            DeedKind.AttackedPeople => "attacked a people",
+            OffenceKind.Robbed => $"took {offence.Amount} {config.Goods.GetDisplayName(offence.Good)}",
+            OffenceKind.BrokePromise => "broke a promise",
+            OffenceKind.JammedMachine => "jammed the machine",
+            OffenceKind.AttackedPeople => "attacked a people",
             _ => string.Empty,
         };
     }

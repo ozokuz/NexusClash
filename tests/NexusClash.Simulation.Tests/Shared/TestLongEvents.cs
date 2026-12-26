@@ -28,6 +28,9 @@ internal static class TestLongEvents
     /// <summary>A neutral fighter.</summary>
     public static readonly DefinitionId Hired = new("hired");
 
+    /// <summary>A Hero whose first combat ability drags every enemy within 5 m to it.</summary>
+    public static readonly DefinitionId Puller = new("puller");
+
     /// <summary>Takes up to 6 of a Good from a building, once.</summary>
     public static readonly DefinitionId Thief = new("thief");
 
@@ -70,7 +73,7 @@ internal static class TestLongEvents
                 MapSize = new Vector2(96f, 96f),
                 EventSeed = eventSeed,
             },
-            TestDamage.WithAttackers(reachable),
+            TestDamage.WithAttackers(reachable.With(units: [.. reachable.Units, PullerOf(all.GetUnit(ShippedHeroes.Maren))])),
             TestMaps.FlatPathfinder(96, 96));
         for (int i = 0; i < sides.Length; i++)
         {
@@ -86,6 +89,13 @@ internal static class TestLongEvents
 
         TestMatches.RunTicks(match, 1);
         return match;
+    }
+
+    private static UnitRecord PullerOf(UnitRecord hero)
+    {
+        AbilityRecord[] abilities = [.. hero.Hero!.Abilities.Select(ability => ability with { Id = new DefinitionId($"test_{ability.Id}") })];
+        abilities[(int)AbilitySlot.FirstCombat] = TargetCaster.Cast(new MagnetPull(5f, 1f, 4f), AbilityTargeting.Self) with { CastRange = 0f };
+        return hero with { Id = Puller, Hero = new HeroRecord([.. abilities]) };
     }
 
     /// <summary>The same with the event open.</summary>

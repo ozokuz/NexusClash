@@ -23,6 +23,7 @@ internal static class TestColonies
     public static readonly DefinitionId Sawmill = new("sawmill");
     public static readonly DefinitionId Planks = new("planks");
     public static readonly DefinitionId Stone = new("stone");
+    public static readonly DefinitionId Mana = new("mana");
 
     /// <summary>
     /// A match on 64 m of flat ground between two of <paramref name="faction"/> (the Elarans by default), without Deposits. Cyan has its HQ
@@ -32,12 +33,16 @@ internal static class TestColonies
     /// </summary>
     /// <param name="world">Where it is played; the Forest World by default.</param>
     /// <param name="changes">Numbers to change, as <see cref="DefinitionOverrides"/> reads them.</param>
-    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, DefinitionId? world = null, params string[] changes)
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, DefinitionId? world = null, params string[] changes) =>
+        BeginWith(whole => whole, faction, fogOfWar, haulers, tier, world, changes);
+
+    /// <summary><see cref="Begin"/> with the whole catalogue changed by <paramref name="edit"/> before the match takes what it needs of it.</summary>
+    public static Match BeginWith(System.Func<MatchDefinitions, MatchDefinitions> edit, DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, DefinitionId? world = null, params string[] changes)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? ForestWorld).PlayedIn(Mode);
         MatchStartSettings settings = SettingsOf(played, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
-        Match match = new(settings, DefinitionOverrides.With(DefinitionsOf(played, seat), changes), TestMaps.FlatPathfinder(64, 64));
+        Match match = new(settings, DefinitionOverrides.With(DefinitionsOf(played, seat, edit), changes), TestMaps.FlatPathfinder(64, 64));
         StageTier(match, tier);
         EntityId hq = match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
         match.Stores!.At(hq)!.Haulers = haulers ?? match.Stores.At(hq)!.Haulers;
@@ -60,6 +65,17 @@ internal static class TestColonies
         return match;
     }
 
+    /// <summary><see cref="Begin"/> on <paramref name="map"/>, whose HQs and opening Units are there from the start.</summary>
+    public static Match BeginOn(GeneratedMap map, DefinitionId? faction = null)
+    {
+        DefinitionId seat = faction ?? ShippedElarans.Id;
+        EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
+        Match match = new(SettingsOf(played, seat) with { Map = map }, DefinitionsOf(played, seat), TestMaps.Pathfinder(map.Terrain));
+        StageTier(match, LongTiers.Capital);
+        match.Stores!.At(HqOf(match))!.Haulers = 0;
+        return match;
+    }
+
     private static void StageTier(Match match, int tier)
     {
         match.StageTier(SideId.Cyan, tier);
@@ -74,8 +90,8 @@ internal static class TestColonies
         FogOfWar = false,
     };
 
-    private static MatchDefinitions DefinitionsOf(EnvironmentRecord world, DefinitionId faction) =>
-        ShippedDefinitions.Create().ReachableBy([faction], world.RawResources.Select(raw => raw.Good), Mode, world);
+    private static MatchDefinitions DefinitionsOf(EnvironmentRecord world, DefinitionId faction, System.Func<MatchDefinitions, MatchDefinitions>? edit = null) =>
+        (edit?.Invoke(ShippedDefinitions.Create()) ?? ShippedDefinitions.Create()).ReachableBy([faction], world.RawResources.Select(raw => raw.Good), Mode, world);
 
     public static EntityId HqOf(Match match) => match.StartingHqOf(SideId.Cyan);
 

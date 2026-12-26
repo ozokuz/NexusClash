@@ -391,8 +391,9 @@ public sealed partial class Match
         int share = ChargeShareOf(station.Building);
         battery.Trouble = share == 0 ? ChargeTrouble.NoPower : ChargeTrouble.None;
         float ticks = station.Pads.Seconds * TickRate.TicksPerSecond;
-        battery.Charge += (int)((long)battery.Full * share / (PowerState.Full * (long)SimMath.Max(1f, ticks)));
-        if (battery.Charge < battery.Full)
+        RationStepRecord rations = RationsOf(unit.Side);
+        battery.Charge += (int)((long)battery.Full * share * rations.ChargePerMille / 1000 / (PowerState.Full * (long)SimMath.Max(1f, ticks)));
+        if (battery.Charge < ShareOf(battery, rations.FullPerMille))
         {
             return;
         }

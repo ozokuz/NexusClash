@@ -23,8 +23,17 @@ public sealed record GoodRecord
     /// <summary>True for what a recipe leaves over that nobody asked for: Depots keep only some of it, and it can be dumped on a heap.</summary>
     public bool IsWaste { get; init; }
 
+    /// <summary>True for what takes both hands or a Cart: nobody takes it along on the way to something else.</summary>
+    public bool IsHeavy { get; init; }
+
     /// <summary>How much one of it adds to the Hoard of a Side whose Faction has one (<see cref="HoardRecord"/>).</summary>
     public int HoardWeight { get; init; } = 1;
+
+    /// <summary>True for paper: in a match with research there is one such Good for each technology (<see cref="PaperOn"/>), and not this one, which says what they are all like.</summary>
+    public bool IsPaper { get; init; }
+
+    /// <summary>The technology this paper is about; null for any other Good. Only a match has such Goods (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
+    public DefinitionId? PaperOn { get; init; }
 
     /// <summary>What one costs at the Exchange while its Shelf is normal, in Credits; 0 for a Good that isn't on the Market.</summary>
     public int Price { get; init; }

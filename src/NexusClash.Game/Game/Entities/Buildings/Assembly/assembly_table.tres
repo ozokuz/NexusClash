@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/assembly_table.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Assembly/assembly_table.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+HoldsAssembly = true
+
+[resource]
+script = ExtResource("1")
+Id = "assembly_table"
+DisplayName = "Assembly Table"
+Description = "Once in each Weather cycle you call all Sides to a vote here, on one law. It holds for everybody until the next Storm, for you too. Nobody is kept from breaking it, but everybody hears who did."
+MaxPerSide = 1
+Cost = Dictionary[String, int]({"planks": 40, "stone": 40, "glass": 8})
+ConstructionSeconds = 45.0
+MaxHp = 400
+SightRange = 8.0
+FootprintCells = Vector2i(5, 5)
+Buildable = true
+BuildGroup = 7
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+KnowHow = SubResource("know_how")

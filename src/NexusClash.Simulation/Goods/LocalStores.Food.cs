@@ -76,18 +76,37 @@ public sealed partial class LocalStores
         return null;
     }
 
-    /// <summary>One of <paramref name="good"/> in the In-tray of <paramref name="building"/> is used up in the way <paramref name="flow"/> says; false without any.</summary>
-    internal bool TryUse(EntityId building, DefinitionId good, GoodsFlow flow)
+    /// <summary><paramref name="amount"/> of <paramref name="good"/> in the In-tray of <paramref name="building"/> are used up in the way <paramref name="flow"/> says; false without so many.</summary>
+    internal bool TryUse(EntityId building, DefinitionId good, GoodsFlow flow, int amount = 1)
     {
         int index = IndexOf(good);
-        if (At(building) is not { InTray: GoodsStore tray } at || tray.Usable(index) <= 0)
+        if (At(building) is not { InTray: GoodsStore tray } at || tray.Usable(index) < amount)
         {
             return false;
         }
 
-        Change(at, tray, index, held: -1);
-        Ledger.Note(flow, index, 1);
+        Change(at, tray, index, held: -amount);
+        Ledger.Note(flow, index, amount);
         return true;
+    }
+
+    /// <summary>What lies ripe in the Out-tray of <paramref name="field"/> rots, but for what somebody is on the way to fetch; how much is left then.</summary>
+    internal int Rot(EntityId field, DefinitionId good)
+    {
+        if (At(field) is not { OutTray: GoodsStore tray } at)
+        {
+            return 0;
+        }
+
+        int index = IndexOf(good);
+        int left = tray.Usable(index);
+        if (left > 0)
+        {
+            Change(at, tray, index, held: -left);
+            Ledger.Note(GoodsFlow.Rotted, index, left);
+        }
+
+        return tray.Held(index);
     }
 
     /// <summary>Whatever <paramref name="side"/> has of <paramref name="good"/> in its stores went flat, but for what somebody is on the way to fetch.</summary>

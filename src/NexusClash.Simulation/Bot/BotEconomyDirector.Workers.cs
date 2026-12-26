@@ -87,7 +87,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsPayingBill(w, unit))
+            if (IsPayingBill(w, unit) || IsSupplyingSite(w, unit))
             {
                 continue;
             }
@@ -138,6 +138,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        SendWorkersToFarSites(w);
         SendWorkersToBill(w);
         SendWorkersToPiles(w);
         foreach (UnitState worker in _idleWorkersBuffer)

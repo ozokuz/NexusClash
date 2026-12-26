@@ -43,12 +43,12 @@ public static partial class MatchViewCodec
         writer.Write(people.Court != null);
         if (people.Court is CourtView court)
         {
-            WriteAll(writer, court.Deeds, deed => WriteDeed(writer, deed));
+            WriteAll(writer, court.Offences, offence => WriteOffence(writer, offence));
             WriteAll(writer, court.Cases, each =>
             {
                 writer.Write(each.Case.Id);
                 writer.Write(each.Case.By);
-                WriteDeed(writer, each.Case.Deed);
+                WriteOffence(writer, each.Case.Offence);
                 writer.Write(each.Case.Cycle);
                 writer.Write(each.Cycles);
             });
@@ -116,8 +116,8 @@ public static partial class MatchViewCodec
         Foreseen = reader.ReadOptionalDefinitionId(),
         Court = reader.ReadBool()
             ? new CourtView(
-                ReadAll(reader, () => ReadDeed(reader)),
-                ReadAll(reader, () => new CaseView(new CourtCase(reader.ReadEntityId(), reader.ReadSide(), ReadDeed(reader), reader.ReadInt32()), reader.ReadInt32())),
+                ReadAll(reader, () => ReadOffence(reader)),
+                ReadAll(reader, () => new CaseView(new CourtCase(reader.ReadEntityId(), reader.ReadSide(), ReadOffence(reader), reader.ReadInt32()), reader.ReadInt32())),
                 ReadAll(reader, () => new CourtDebt(reader.ReadSide(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadInt32())))
             : null,
         Truce = reader.ReadBool() ? new TruceView(reader.ReadBool(), reader.ReadBool() ? reader.ReadVector3() : null, reader.ReadSingle(), reader.ReadSingle()) : null,
@@ -127,15 +127,15 @@ public static partial class MatchViewCodec
         River = reader.ReadBool() ? new RiverView(reader.ReadVector3(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32()) : null,
     });
 
-    private static void WriteDeed(PacketWriter writer, Deed deed)
+    private static void WriteOffence(PacketWriter writer, Offence offence)
     {
-        writer.Write((int)deed.Kind);
-        writer.Write(deed.By);
-        writer.Write(deed.Against);
-        writer.Write(deed.Good);
-        writer.Write(deed.Amount);
-        writer.Write(deed.Cycle);
+        writer.Write((int)offence.Kind);
+        writer.Write(offence.By);
+        writer.Write(offence.Against);
+        writer.Write(offence.Good);
+        writer.Write(offence.Amount);
+        writer.Write(offence.Cycle);
     }
 
-    private static Deed ReadDeed(PacketReader reader) => new((DeedKind)reader.ReadInt32(), reader.ReadSide(), reader.ReadOwner(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32());
+    private static Offence ReadOffence(PacketReader reader) => new((OffenceKind)reader.ReadInt32(), reader.ReadSide(), reader.ReadOwner(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32());
 }

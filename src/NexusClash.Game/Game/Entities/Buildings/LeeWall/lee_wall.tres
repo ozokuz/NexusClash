@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/lee_wall.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/LeeWall/lee_wall.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="lee"]
+script = ExtResource("4")
+Kind = "lee"
+Share = 100
+Reach = 16.0
+
+[sub_resource type="Resource" id="shade"]
+script = ExtResource("4")
+Kind = "shade"
+Share = 100
+Reach = 16.0
+
+[resource]
+script = ExtResource("1")
+Id = "lee_wall"
+DisplayName = "Lee Wall"
+Description = "Keeps a Storm off a long strip behind it: people, Carts and buildings there go on as in the Calm. It covers one side only, and nobody walks through it. Put several in a row, across the wind."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 24})
+ConstructionSeconds = 16.0
+MaxHp = 350
+SightRange = 3.0
+FootprintCells = Vector2i(4, 1)
+BuildGroup = 9
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [SubResource("lee"), SubResource("shade")]

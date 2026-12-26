@@ -13,3 +13,4 @@ Icon = ExtResource("2")
 BarColor = Color(0.7647059, 0.8235294, 0.8784314, 1)
 Parcel = 6
 HoardWeight = 8
+IsHeavy = true

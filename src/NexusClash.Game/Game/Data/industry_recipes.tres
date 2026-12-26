@@ -229,7 +229,7 @@ Id = "brickworks_slag_coal"
 Factory = "brickworks"
 OutputGood = "bricks"
 OutputAmount = 2
-Inputs = Dictionary[String, int]({"slag": 3, "coal": 1})
+Inputs = Dictionary[String, int]({"slag": 1, "coal": 1})
 CycleSeconds = 12.0
 Fuel = "coal"
 Modes = PackedStringArray("long_combined")
@@ -240,7 +240,7 @@ Id = "brickworks_slag_gas"
 Factory = "brickworks"
 OutputGood = "bricks"
 OutputAmount = 2
-Inputs = Dictionary[String, int]({"slag": 3, "gas": 1})
+Inputs = Dictionary[String, int]({"slag": 1, "gas": 1})
 CycleSeconds = 12.0
 Fuel = "gas"
 Modes = PackedStringArray("long_combined")
@@ -251,7 +251,7 @@ Id = "brickworks_slag_sulphur"
 Factory = "brickworks"
 OutputGood = "bricks"
 OutputAmount = 2
-Inputs = Dictionary[String, int]({"slag": 3, "sulphur": 1})
+Inputs = Dictionary[String, int]({"slag": 1, "sulphur": 1})
 CycleSeconds = 12.0
 Fuel = "sulphur"
 Modes = PackedStringArray("long_combined")
@@ -436,7 +436,17 @@ OutputGood = "planks"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"petrified_wood": 3})
 CycleSeconds = 9.0
-Modes = PackedStringArray("short_economy", "long_combined")
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="stone_saw_colony"]
+script = ExtResource("2")
+Id = "stone_saw_colony"
+Factory = "stone_saw"
+OutputGood = "planks"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"petrified_wood": 4})
+CycleSeconds = 6.0
+Modes = PackedStringArray("long_combined")
 
 [sub_resource type="Resource" id="generator_coal"]
 script = ExtResource("2")
@@ -579,4 +589,4 @@ Modes = PackedStringArray("long_combined")
 
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("smelter_coal_economy"), SubResource("smelter_gas_economy"), SubResource("smelter_sulphur_economy"), SubResource("metal_factory_coal_economy"), SubResource("metal_factory_gas_economy"), SubResource("metal_factory_sulphur_economy"), SubResource("forge_coal_economy"), SubResource("forge_gas_economy"), SubResource("forge_sulphur_economy"), SubResource("melting_pit_coal_economy"), SubResource("melting_pit_gas_economy"), SubResource("melting_pit_sulphur_economy"), SubResource("smithy_coal_economy"), SubResource("smithy_gas_economy"), SubResource("smithy_sulphur_economy"), SubResource("wax_smelter_coal_economy"), SubResource("wax_smelter_gas_economy"), SubResource("wax_smelter_sulphur_economy"), SubResource("sawmill"), SubResource("sawmill_economy"), SubResource("brickworks"), SubResource("brickworks_sawdust"), SubResource("brickworks_slag_coal"), SubResource("brickworks_slag_gas"), SubResource("brickworks_slag_sulphur"), SubResource("toolmaker"), SubResource("glassworks_coal"), SubResource("glassworks_gas"), SubResource("glassworks_sulphur"), SubResource("instrument_maker"), SubResource("parts_workshop"), SubResource("steelworks_coal"), SubResource("steelworks_gas"), SubResource("steelworks_sulphur"), SubResource("engine_works"), SubResource("engine_works_coal_economy"), SubResource("engine_works_gas_economy"), SubResource("engine_works_sulphur_economy"), SubResource("core_foundry"), SubResource("core_foundry_economy"), SubResource("ice_melter"), SubResource("gas_rig"), SubResource("stone_saw"), SubResource("generator_coal"), SubResource("generator_gas"), SubResource("generator_sulphur"), SubResource("generator_wood"), SubResource("generator_sawdust"), SubResource("generator_manure"), SubResource("generator_large_coal"), SubResource("generator_large_gas"), SubResource("generator_large_sulphur"), SubResource("generator_large_wood"), SubResource("generator_large_sawdust"), SubResource("generator_large_manure"), SubResource("munitions_sulphur"), SubResource("ice_melter_power"), SubResource("charcoal_clamp"), SubResource("maintenance_kits")])
+Recipes = Array[Resource]([SubResource("smelter_coal_economy"), SubResource("smelter_gas_economy"), SubResource("smelter_sulphur_economy"), SubResource("metal_factory_coal_economy"), SubResource("metal_factory_gas_economy"), SubResource("metal_factory_sulphur_economy"), SubResource("forge_coal_economy"), SubResource("forge_gas_economy"), SubResource("forge_sulphur_economy"), SubResource("melting_pit_coal_economy"), SubResource("melting_pit_gas_economy"), SubResource("melting_pit_sulphur_economy"), SubResource("smithy_coal_economy"), SubResource("smithy_gas_economy"), SubResource("smithy_sulphur_economy"), SubResource("wax_smelter_coal_economy"), SubResource("wax_smelter_gas_economy"), SubResource("wax_smelter_sulphur_economy"), SubResource("sawmill"), SubResource("sawmill_economy"), SubResource("brickworks"), SubResource("brickworks_sawdust"), SubResource("brickworks_slag_coal"), SubResource("brickworks_slag_gas"), SubResource("brickworks_slag_sulphur"), SubResource("toolmaker"), SubResource("glassworks_coal"), SubResource("glassworks_gas"), SubResource("glassworks_sulphur"), SubResource("instrument_maker"), SubResource("parts_workshop"), SubResource("steelworks_coal"), SubResource("steelworks_gas"), SubResource("steelworks_sulphur"), SubResource("engine_works"), SubResource("engine_works_coal_economy"), SubResource("engine_works_gas_economy"), SubResource("engine_works_sulphur_economy"), SubResource("core_foundry"), SubResource("core_foundry_economy"), SubResource("ice_melter"), SubResource("gas_rig"), SubResource("stone_saw"), SubResource("stone_saw_colony"), SubResource("generator_coal"), SubResource("generator_gas"), SubResource("generator_sulphur"), SubResource("generator_wood"), SubResource("generator_sawdust"), SubResource("generator_manure"), SubResource("generator_large_coal"), SubResource("generator_large_gas"), SubResource("generator_large_sulphur"), SubResource("generator_large_wood"), SubResource("generator_large_sawdust"), SubResource("generator_large_manure"), SubResource("munitions_sulphur"), SubResource("ice_melter_power"), SubResource("charcoal_clamp"), SubResource("maintenance_kits")])

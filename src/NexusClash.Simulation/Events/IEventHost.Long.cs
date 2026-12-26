@@ -30,7 +30,7 @@ internal partial interface IEventHost
     void GiveRenown(SideId side, int renown);
 
     /// <summary>Remembers that <paramref name="side"/> did something to everybody that a neutral people may hear complaints of.</summary>
-    void NoteDeed(SideId side, DeedKind deed);
+    void NoteOffence(SideId side, OffenceKind offence);
 
     /// <summary>How many more people <paramref name="side"/> has a bed for now.</summary>
     int FreeBedsOf(SideId side);

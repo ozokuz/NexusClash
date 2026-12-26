@@ -44,7 +44,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
     [Export] private Control _hudRoot = null!;
     [Export] private StockpileBarView _stockpileBar = null!;
-    [Export] private HBoxContainer _topLeftButtons = null!;
+    [Export] private GridContainer _topLeftButtons = null!;
     [Export] private Control _matchTimer = null!;
     [Export] private Label _matchTimerText = null!;
     [Export] private BuildBarView _buildBar = null!;
@@ -78,7 +78,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public StockpileBarView StockpileBar => _stockpileBar;
     public BuildBarView BuildBar => _buildBar;
     public PlacementHintChip PlacementHint => _placementHint;
-    public HBoxContainer TopLeftButtons => _topLeftButtons;
+    public GridContainer TopLeftButtons => _topLeftButtons;
     public UiButton PauseButton => _hudPauseButton;
     public UiButton ControlsButton => _hudControlsButton;
     public SelectionPanelView SelectionView => _selectionView;
@@ -115,6 +115,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForMapEvents();
         MakeRoomForPeoples();
         MakeRoomForGlades();
+        MakeRoomForResearch();
         ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
@@ -151,6 +152,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshPlacementSpot();
         RefreshTrade();
         RefreshMapEvents();
+        RefreshResearch();
         RefreshPeoples();
 
         ulong now = Time.GetTicksUsec();
@@ -221,6 +223,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindWeather(match);
         BindMood(match);
         BindTrade(match);
+        BindResearch(match);
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);
@@ -447,7 +450,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
                     _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }

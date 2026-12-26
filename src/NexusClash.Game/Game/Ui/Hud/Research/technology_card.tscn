@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Research/TechnologyCard.cs" id="1"]
+
+[node name="TechnologyCard" type="Button" node_paths=PackedStringArray("_icon", "_name", "_mark", "_strip", "_progress", "_progressFill", "_deed", "_deedFill", "_needed")]
+custom_minimum_size = Vector2(80, 30)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+clip_contents = true
+theme_type_variation = &"BuildCardButton"
+script = ExtResource("1")
+_icon = NodePath("Icon")
+_name = NodePath("Name")
+_mark = NodePath("Mark")
+_strip = NodePath("Strip")
+_progress = NodePath("Progress")
+_progressFill = NodePath("Progress/Fill")
+_deed = NodePath("Deed")
+_deedFill = NodePath("Deed/Fill")
+_needed = NodePath("Needed")
+
+[node name="Strip" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 3.0
+offset_right = 5.0
+offset_bottom = -3.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillPaused"
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -13.0
+offset_right = 34.0
+offset_bottom = 13.0
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 38.0
+offset_top = 2.0
+offset_right = -36.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/line_spacing = -2
+theme_type_variation = &"CardNameLabel"
+vertical_alignment = 1
+autowrap_mode = 2
+clip_text = true
+max_lines_visible = 2
+
+[node name="Mark" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -44.0
+offset_right = -6.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Progress" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -5.0
+offset_right = -6.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Fill" type="Panel" parent="Progress"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"BarFillProgress"
+
+[node name="Deed" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = 4.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillPaused"
+
+[node name="Fill" type="Panel" parent="Deed"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"BarFillGood"
+
+[node name="Needed" type="ReferenceRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(1, 0.76, 0.3, 1)
+border_width = 2.0
+editor_only = false

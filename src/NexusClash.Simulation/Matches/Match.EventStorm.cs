@@ -37,7 +37,8 @@ public sealed partial class Match
 
         GoodAmount taken = load with { Amount = SimMath.Min(most, load.Amount) };
         NoteLostOnTheWay(robbed, taken.Amount, null);
-        _stores!.Note(GoodsFlow.LostWithCart, [taken]);
+        _stores!.Note(GoodsFlow.TakenByEvent, [taken]);
+        _stores.Shorten(cart, taken.Amount);
         robbed.SetLoad(load.Good, load.Amount - taken.Amount);
         return taken;
     }

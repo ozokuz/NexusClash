@@ -27,6 +27,8 @@ public sealed partial class Match
         {
             MatchOrderKind.DrawLine => DrawLine(fleet, issuer, order, out created),
             MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine => ChangeLine(fleet, issuer, order),
+            MatchOrderKind.SetConvoy => SetConvoy(fleet, issuer, order),
+            MatchOrderKind.EscortConvoy => EscortConvoy(fleet, issuer, order),
             MatchOrderKind.SetKeep => SetKeep(fleet, issuer, order),
             MatchOrderKind.SetRightOfWay => SetRightOfWay(fleet, issuer, order),
             MatchOrderKind.SetCartQueue => SetCartQueue(fleet, issuer, order),
@@ -124,6 +126,9 @@ public sealed partial class Match
                 fleet.Remove(line);
                 return OrderRejection.None;
             case MatchOrderKind.SetLineCarts when order.Value < 0 || order.Value > fleet.Rules.MaxPerSide:
+                return OrderRejection.InvalidOrder;
+            case MatchOrderKind.SetLineCarts when line.IsConvoy && order.Value > fleet.Rules.Convoy?.MaxCarts:
+                return OrderRejection.ConvoyTooLong;
             case MatchOrderKind.SetLineReturn when order.Definition is DefinitionId good && (!Definitions.HasGood(good) || good == line.Good):
                 return OrderRejection.InvalidOrder;
             case MatchOrderKind.SetLineGood when order.Definition is not DefinitionId other || !Definitions.HasGood(other) || other == line.ReturnGood:

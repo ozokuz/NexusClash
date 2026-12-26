@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/the_assembly.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/CallAssemblyDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/LawDefinition.cs" id="law"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/KeepRoadsSafeDefinition.cs" id="KeepRoadsSafe"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ShunSideDefinition.cs" id="ShunSide"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ShareTablesDefinition.cs" id="ShareTables"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/LimitCartsDefinition.cs" id="LimitCarts"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/DigEmptyDepositsDefinition.cs" id="DigEmptyDeposits"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have more Renown than every other Side"
+Kind = 43
+Amount = 1
+
+[sub_resource type="Resource" id="deed_2"]
+script = ExtResource("deed")
+Text = "Trade {Amount} different Goods away"
+Kind = 30
+Amount = 4
+Tally = 2
+
+[sub_resource type="Resource" id="does_1"]
+script = ExtResource("KeepRoadsSafe")
+
+[sub_resource type="Resource" id="law_1"]
+script = ExtResource("law")
+Id = "safe_roads"
+DisplayName = "No attacks on roads"
+Description = "Whoever attacks, robs or takes a Cart or a place by the road of another breaks it."
+Effects = [SubResource("does_1")]
+
+[sub_resource type="Resource" id="does_2"]
+script = ExtResource("ShunSide")
+
+[sub_resource type="Resource" id="law_2"]
+script = ExtResource("law")
+Id = "no_trade"
+DisplayName = "No trade with {Side}"
+Description = "Whoever agrees on a deal with {Side} breaks it."
+Effects = [SubResource("does_2")]
+NamesSide = true
+
+[sub_resource type="Resource" id="does_3"]
+script = ExtResource("ShareTables")
+
+[sub_resource type="Resource" id="law_3"]
+script = ExtResource("law")
+Id = "shared_food"
+DisplayName = "Everybody shares their food"
+Description = "Whoever finds no meal at home eats at the nearest table of any Side."
+Effects = [SubResource("does_3")]
+
+[sub_resource type="Resource" id="does_4"]
+script = ExtResource("LimitCarts")
+Most = 6
+
+[sub_resource type="Resource" id="law_4"]
+script = ExtResource("law")
+Id = "empty_roads"
+DisplayName = "6 Carts each"
+Description = "No Side has more than 6 Carts on the road at once: the others wait in their yards."
+Effects = [SubResource("does_4")]
+
+[sub_resource type="Resource" id="does_5"]
+script = ExtResource("DigEmptyDeposits")
+SpeedPerMille = 400
+
+[sub_resource type="Resource" id="law_5"]
+script = ExtResource("law")
+Id = "dig_on"
+DisplayName = "Everybody digs on"
+Description = "Workers of all Sides go on at empty Deposits, at 40% speed."
+Effects = [SubResource("does_5")]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("assembly_table")
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("4")
+Laws = [SubResource("law_1"), SubResource("law_2"), SubResource("law_3"), SubResource("law_4"), SubResource("law_5")]
+VoteSeconds = 45
+CycleSeconds = 600
+BreachSeconds = 60
+
+[resource]
+script = ExtResource("1")
+Id = "the_assembly"
+DisplayName = "The Assembly"
+Description = "You can build an Assembly Table. Once in each Weather cycle you call all Sides to a vote there, on one law that holds for everybody until the next Storm."
+Icon = ExtResource("2")
+Branch = 4
+Tier = 3
+Knowledge = 200
+Goods = Dictionary[String, int]({"instruments": 4})
+Needs = PackedStringArray("envoys", "paid_ears")
+Breakthrough = [SubResource("deed_1"), SubResource("deed_2")]
+Effects = [SubResource("effect_1"), SubResource("effect_2")]

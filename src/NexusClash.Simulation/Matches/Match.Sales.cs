@@ -135,6 +135,8 @@ public sealed partial class Match
 
         WithdrawOffer(building.Id);
         LeaveTier(building);
+        LeaveStudies(building, isTaken: true);
+        LeaveKnowHow(building);
         DropHomeUpgrade(building);
         List<UnitState> people = UnitsInsideOf(building.Id);
         Evacuate(building);

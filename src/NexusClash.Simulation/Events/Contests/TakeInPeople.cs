@@ -86,6 +86,16 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
         Count();
     }
 
+    /// <summary>Nobody goes to a Side that is out: others may take in those it promised a place.</summary>
+    public override void Leave(IEventHost host, SideId side)
+    {
+        if (host.IsOut(side) && PromisedBy(side) > 0)
+        {
+            Set(Of(side) with { Score = 0, Said = 0 });
+            Count();
+        }
+    }
+
     private void Count()
     {
         Parts[0] = Parts[0] with { Count = Promised };
@@ -104,7 +114,7 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
             Honour(host, side.Side, (arrive / rules.PeoplePerRenown) - (rules.BrokenTimes * ((missing + rules.PeoplePerRenown - 1) / rules.PeoplePerRenown)));
             if (missing > 0)
             {
-                host.NoteDeed(side.Side, DeedKind.BrokePromise);
+                host.NoteOffence(side.Side, OffenceKind.BrokePromise);
             }
 
             if (arrive > 0)

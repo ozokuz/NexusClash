@@ -78,7 +78,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!unit.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null })
+        if (!unit.Served.IsNone && !air.IsAway && unit is { Refuge: null, Protest: null, Hurt: null, Muster: null })
         {
             // Whoever put it down for the bell or a bed as well has it served again already.
             ServeAgain(unit);

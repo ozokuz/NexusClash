@@ -103,7 +103,7 @@
     },
     { "Id": "ore", "DepositYield": 200, "Price": 12, "NormalShelf": 40 },
     { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3, "Price": 30, "NormalShelf": 20 },
-    { "Id": "metal", "HoardWeight": 3, "Price": 30, "NormalShelf": 30 },
+    { "Id": "metal", "IsHeavy": true, "HoardWeight": 3, "Price": 30, "NormalShelf": 30 },
     { "Id": "ammo" }
   ],
   "Units": [

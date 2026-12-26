@@ -55,5 +55,8 @@ public static class PostText
     /// <summary>"Release Worker (well in 24s)".</summary>
     public static string Release(string name, float hurtSeconds) => $"Release {name} (well in {Mathf.CeilToInt(hurtSeconds)}s)";
 
+    /// <summary>"Worker waits for Medicine": nothing else gets a wounded one out of bed.</summary>
+    public static string Waits(string name, string remedy) => $"{name} waits for {remedy}";
+
     private static string Beds(CareView care) => care.Beds > 0 ? $"Beds {care.Taken}/{care.Beds}" : $"{care.Taken} hurt in bed here";
 }

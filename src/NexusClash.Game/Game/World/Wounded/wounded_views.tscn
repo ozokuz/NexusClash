@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Wounded/WoundedViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Wounded/wounded_visual.tscn" id="2"]
+
+[node name="Wounded" type="Node3D"]
+script = ExtResource("1")
+_woundedScene = ExtResource("2")

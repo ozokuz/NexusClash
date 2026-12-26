@@ -147,7 +147,7 @@ All shared recipes, for Long Combined. Numbers show proportions, not balance. Me
 4 Wood -> Sawmill -> 4 Planks + 1 Sawdust
 2 Clay + 1 Coal -> Brickworks -> 3 Bricks
 2 Clay + 2 Sawdust -> Brickworks -> 2 Bricks
-3 Slag + 1 Coal -> Brickworks -> 2 Bricks
+1 Slag + 1 Coal -> Brickworks -> 2 Bricks
 2 Ore + 2 Wood -> Smelter -> 2 Metal + 1 Slag
 2 Ore + 1 Coal -> Smelter -> 2 Metal + 1 Slag
 1 Metal + 2 Planks -> Toolmaker -> 1 Tools
@@ -173,7 +173,7 @@ All shared recipes, for Long Combined. Numbers show proportions, not balance. Me
 1 Engines + 1 Instruments + 24 Mana -> Core foundry -> 1 Nexus Cores
 4 Ice + 1 Gas -> Ice melter -> 4 Water
 1 Salt + 2 Water -> Paste vats -> 3 Paste
-3 Petrified Wood -> Stone saw -> 2 Planks
+4 Petrified Wood -> Stone saw -> 3 Planks
 2 Ore + 1 Gas -> Smelter -> 2 Metal + 1 Slag
 2 Ore + 1 Sulphur -> Smelter -> 2 Metal + 1 Slag
 1 Salt + 1 Sulphur + 1 Glass -> Apothecary -> 1 Medicine
@@ -541,16 +541,16 @@ Both come out of the same cracks in the ground, and both replace Coal everywhere
 
 ![A frame saw cutting slabs from a stone log](art/production-chains/stone_saw.webp)
 
-This was a forest once. It is still shaped like one. The Stone saw cuts it into Planks at a third of the speed of a Sawmill, and you can hear it from the next Elevation level.
+This was a forest once. It is still shaped like one. The Stone saw cuts it into fewer Planks than a Sawmill gets from Wood, and you can hear it from the next Elevation level.
 
 ```chain
-3 Petrified Wood -> Stone saw -> 2 Planks
+4 Petrified Wood -> Stone saw -> 3 Planks
 ```
 
 - **Used for:** Planks, and in place of raw Wood for Houses and Guards. It doesn't burn. People have tried.
 - **Bottleneck:** the saw, always. More Workers don't help. More saws do, and each one needs power.
 - **Choice:** *Cut it:* Planks for Carts and Tools, slowly; *Leave it standing:* a petrified forest blocks shots and can't be burned down, so it is the best free wall on the planet. You will want it for both.
-- **As built:** in Long Combined every building that would cost Wood costs the same amount of Petrified Wood here, and the opening Goods are swapped with it. There is no other Wood on the planet but a hothouse's, and a colony can't wait for that.
+- **As built:** the Stone saw of Short Economy is slower: 3 Petrified Wood give 2 Planks, in half as much time again. A colony that builds everything from Planks stood still for want of them. In Long Combined every building that would cost Wood costs the same amount of Petrified Wood here, and the opening Goods are swapped with it. There is no other Wood on the planet but a hothouse's, and a colony can't wait for that.
 - **Raided or sabotaged:** the noise gives the saw away through the Fog of war. A raider only has to stop the power, and nobody hears anything any more, which is how you find out.
 
 ### The hothouse
@@ -600,7 +600,7 @@ As built, Long Combined has Slag Bricks, Sawdust Bread, Charcoal, Brandy as Medi
 The heap behind the Smelter, ground up, pressed and fired again. Your Town is now made of waste, and it looks quite good.
 
 ```chain
-3 Slag + 1 Coal -> Brickworks -> 2 Bricks
+1 Slag + 1 Coal -> Brickworks -> 2 Bricks
 ```
 
 - **Instead of:** Clay.

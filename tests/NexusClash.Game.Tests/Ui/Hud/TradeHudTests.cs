@@ -107,6 +107,32 @@ public sealed class TradeHudTests
     }
 
     [TestCase]
+    public void APromiseIsOfferedInThePanelAndItsSignStandsAtTheMarketPost()
+    {
+        Begin("long_combined");
+        (EntityId post, _) = TradeStaging.StageNeighbours(_match);
+        TradePanel panel = _nav.Hud!.Trade;
+        _nav.Hud.TradeButton.InvokeClick();
+        AssertThat(panel.PromiseButton.Visible).IsFalse();
+        _match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("standing_contracts"));
+        _match.RunTicks(1);
+        panel.Refresh();
+        panel.PromiseButton.InvokeClick();
+        panel.Gives.Choose(_planks, 20);
+        panel.Asks.Choose(_bricks, 10);
+        panel.OfferButton.InvokeClick();
+        _match.RunTicks(1);
+        OfferCardView made = Mine.Open.Single();
+        AssertThat(made.Terms.IsPromise).IsTrue();
+        AssertThat(LanTestHelper.SubmitAsGuest(_match, SideId.Orange, MatchOrder.AnswerOffer(SideId.Orange, made.Id, isYes: true)).Succeeded).IsTrue();
+        _match.RunTicks(1);
+        AssertThat(_match.TryGetBuilding(post, out Building? building)).IsTrue();
+        AssertThat(building!.WorkSigns!.ShownPromise).IsEqual(_planks);
+        panel.Refresh();
+        AssertThat(panel.Rows.Single().StateText).Contains("In advance");
+    }
+
+    [TestCase]
     public void AModeWithoutOffersHasNoTradeButton()
     {
         Begin("short_combat");

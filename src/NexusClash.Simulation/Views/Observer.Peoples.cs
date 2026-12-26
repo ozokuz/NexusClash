@@ -47,8 +47,8 @@ public static partial class Observer
     {
         bool isOwn(SideId side) => seat is not SideId player || match.Control.MayOrder(player, side);
         return new CourtView(
-            seat is SideId viewer ? [.. court.OpenTo(match, viewer)] : [.. court.Deeds],
-            [.. court.Cases.Where(each => isOwn(each.By) || isOwn(each.Deed.By)).Select(each => new CaseView(each, SimMath.Max(1, each.Cycle + court.WaitOf(people, each.By) - match.WeatherCycle)))],
+            seat is SideId viewer ? [.. court.OpenTo(match, viewer)] : [.. court.Offences],
+            [.. court.Cases.Where(each => isOwn(each.By) || isOwn(each.Offence.By)).Select(each => new CaseView(each, SimMath.Max(1, each.Cycle + court.WaitOf(people, each.By) - match.WeatherCycle)))],
             [.. court.Debts.Where(debt => isOwn(debt.From) || isOwn(debt.To))]);
     }
 

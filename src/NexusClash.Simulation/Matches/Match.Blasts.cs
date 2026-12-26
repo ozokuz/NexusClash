@@ -44,7 +44,7 @@ public sealed partial class Match
         List<EntityId> near = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !AreAllies(unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
+            if (CanHarm(side, unit) && UnitEdgeDistance(unit, at) <= radius)
             {
                 near.Add(unit.Id);
             }

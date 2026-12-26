@@ -10,7 +10,7 @@ using NexusClash.Simulation.Peoples.Wishes;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// What Sides say to neutral peoples, and what those remember of what Sides did. Every deed is noted in the one place where it happens, and only while a people that hears complaints (<see cref="Court"/>) lives on the Map.
+/// What Sides say to neutral peoples, and what those remember of what Sides did. Every offence is noted in the one place where it happens, and only while a people that hears complaints (<see cref="Court"/>) lives on the Map.
 /// </summary>
 public sealed partial class Match
 {
@@ -45,7 +45,7 @@ public sealed partial class Match
         BearGrudge(rules, people, side, LikingReason.Insult, WeatherCycle + 1 + rules.GrudgeCycles, System.Array.IndexOf([.. people.Record.Wishes], wish));
     }
 
-    void IEventHost.NoteDeed(SideId side, DeedKind deed) => NoteDeed(deed, side, SideId.Neutral);
+    void IEventHost.NoteOffence(SideId side, OffenceKind offence) => NoteOffence(offence, side, SideId.Neutral);
 
     private bool AreRivals(SideId one, SideId other) => _sides.Contains(one) && _sides.Contains(other) && !AreAllies(one, other) && !IsOutOfPlay(one) && !IsOutOfPlay(other);
 
@@ -78,16 +78,16 @@ public sealed partial class Match
     /// <summary>Remembers what <paramref name="by"/> really did, where a people lives that hears complaints.</summary>
     /// <param name="against">Whom it cost something; <see cref="SideId.Neutral"/> for everybody.</param>
     /// <param name="cost">What it cost, where that was Goods.</param>
-    private void NoteDeed(DeedKind kind, SideId by, SideId against, GoodAmount? cost = null)
+    private void NoteOffence(OffenceKind kind, SideId by, SideId against, GoodAmount? cost = null)
     {
-        if (_peoples.Count == 0 || by == SideId.Neutral || (kind == DeedKind.Robbed && (against == SideId.Neutral || AreAllies(by, against))))
+        if (_peoples.Count == 0 || by == SideId.Neutral || (kind == OffenceKind.Robbed && (against == SideId.Neutral || AreAllies(by, against))))
         {
             return;
         }
 
         foreach (PeopleState people in _peoples)
         {
-            people.Court?.Remember(new Deed(kind, by, against, cost?.Good ?? default, cost?.Amount ?? 0, WeatherCycle));
+            people.Court?.Remember(new Offence(kind, by, against, cost?.Good ?? default, cost?.Amount ?? 0, WeatherCycle));
         }
     }
 

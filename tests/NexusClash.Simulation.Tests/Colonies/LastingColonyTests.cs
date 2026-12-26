@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Tests.Colonies;
 
 /// <summary>
 /// Colonies that work for an hour of match time without a player (<see cref="RunningColony"/>): nothing leaks and nothing locks. Goods are
-/// counted after every tick, and what is made in the last ten minutes is held against what was made in the first ones.
+/// counted after every tick, and what is made in the last ten minutes is held against what was made in the first ones. <c>COLONY_DRAW</c> has other Workers walk out and be hurt: judge a change of the balance by several.
 /// </summary>
 [Trait("Category", "Soak")]
 public sealed class LastingColonyTests(ITestOutputHelper output)
@@ -64,6 +64,11 @@ public sealed class LastingColonyTests(ITestOutputHelper output)
     private void Watch(StagedMatch colony, DefinitionId[] goods, Action<TickResult>? onTick = null)
     {
         Match match = colony.Match;
+        if (System.Environment.GetEnvironmentVariable("COLONY_DRAW") is string draw)
+        {
+            match.EventRandom.Restore(ulong.Parse(draw));
+        }
+
         LocalStores stores = match.Stores!;
         int[] kinds = [.. goods.Select(stores.IndexOf)];
         Dictionary<EntityId, (Haul Haul, long Since)> loads = [];

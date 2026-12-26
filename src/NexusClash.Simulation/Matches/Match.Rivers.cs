@@ -222,12 +222,12 @@ public sealed partial class Match
     }
 
     /// <summary><paramref name="cart"/> and what is on it are gone, not spilled.</summary>
-    private void SwallowCart(CartFleet fleet, CartState cart)
+    private void SwallowCart(CartFleet fleet, CartState cart, GoodsFlow flow = GoodsFlow.WashedAway)
     {
         if (cart.Load is GoodAmount load)
         {
             NoteLostOnTheWay(cart, load.Amount, null);
-            _stores!.Note(GoodsFlow.LostWithCart, [load]);
+            _stores!.Note(flow, [load]);
             cart.SetLoad(load.Good, 0);
         }
 

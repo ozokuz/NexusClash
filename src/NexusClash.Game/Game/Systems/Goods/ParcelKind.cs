@@ -10,4 +10,6 @@ public enum ParcelKind
     Boards = 4,
     Heap = 5,
     Bars = 6,
+    Paper = 7,
+    Sample = 8,
 }

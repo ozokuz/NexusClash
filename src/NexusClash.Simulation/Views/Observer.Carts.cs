@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
@@ -48,6 +49,8 @@ public static partial class Observer
                 Puller = team || (seen && cart.IsHarnessed) ? cart.Puller : EntityId.None,
                 HasBeast = match.HasBeast(cart.Id),
                 Deal = deal,
+                IsTaken = match.IsTaken(cart.Id),
+                IsInConvoy = fleet.LineOf(cart.Line) is { IsConvoy: true },
                 Detail = team ? new CartDetail(cart.Line, cart.Activity, cart.Goal, cart.WaitsAt, seconds) : null,
             });
             if (team && waits && cart.WaitsAt >= 0)
@@ -77,6 +80,9 @@ public static partial class Observer
                     LastDelivered = line.LastDelivered.There,
                     Returned = line.Delivered.Back,
                     LastReturned = line.LastDelivered.Back,
+                    DepartEvery = line.DepartEvery,
+                    LeavesIn = match.SecondsToDeparture(line),
+                    Escorts = fleet.Escorts.Values.Count(escorted => escorted == line.Id),
                 });
             }
         }
@@ -86,7 +92,7 @@ public static partial class Observer
 
     /// <summary>What a Worker with a Cart is doing; null when it has none.</summary>
     private static UnitActivity? CartActivityOf(Match match, UnitState unit) => match.Fleet?.CartOf(unit.Id) is not CartState cart ? null
-        : new UnitActivity(cart.IsHarnessed ? UnitActivityKind.PullingCart : UnitActivityKind.MovingToCart);
+        : new UnitActivity(cart.IsHarnessed ? (match.IsTaken(cart.Id) ? UnitActivityKind.DrivingTakenCart : UnitActivityKind.PullingCart) : UnitActivityKind.MovingToCart);
 
     private static CartYardView? CartYardOf(Match match, BuildingState building)
     {

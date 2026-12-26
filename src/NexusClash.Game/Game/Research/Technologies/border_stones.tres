@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/border_stones.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Have an enemy fighter come within sight of your HQ"
+Kind = 32
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("border_stone")
+
+[resource]
+script = ExtResource("1")
+Id = "border_stones"
+DisplayName = "Border Stones"
+Description = "You can place six stones. The line between them is your border: everybody has it on the Map, you are told who crosses it, and it is remembered who first crossed one with fighters."
+Icon = ExtResource("2")
+Branch = 4
+Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

@@ -10,6 +10,7 @@ internal sealed class SideTies
     private int _kept;
     private int _broken;
     private long _robbedAt = -1;
+    private bool _hasCrossed;
 
     /// <summary>True when it takes no offers from the other.</summary>
     public bool IsMuted { get => _isMuted; set => _isMuted = value; }
@@ -23,12 +24,16 @@ internal sealed class SideTies
     /// <summary>The tick at which the other last robbed a deal of the two or its Market Post; -1 for never.</summary>
     public long RobbedAt { get => _robbedAt; set => _robbedAt = value; }
 
+    /// <summary>True when fighters of the other crossed its border (<see cref="BorderRecord"/>) before its own had crossed one of theirs.</summary>
+    public bool HasCrossed { get => _hasCrossed; set => _hasCrossed = value; }
+
     public void Walk(IStateWalker walker)
     {
         walker.Walk(ref _isMuted);
         walker.Walk(ref _kept);
         walker.Walk(ref _broken);
         walker.Walk(ref _robbedAt);
+        walker.Walk(ref _hasCrossed);
     }
 }
 
