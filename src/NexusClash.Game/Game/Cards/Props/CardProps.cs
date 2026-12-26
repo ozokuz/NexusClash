@@ -123,7 +123,7 @@ public sealed partial class CardProps : Node3D
 
     private void StandBeside(CardProp made, MatchView view, BuildingView at)
     {
-        (made.Position, float yaw) = PlaceBeside(view, at);
+        (made.Position, float yaw) = PlaceBeside(view, at, made);
         made.Rotation = new Vector3(0f, yaw, 0f);
     }
 
@@ -155,8 +155,8 @@ public sealed partial class CardProps : Node3D
     private EntityId HqOf(MatchView view, SideId side) =>
         view.Buildings.FirstOrDefault(building => building.Side == side && _matchController!.Config.Buildings.Find(building.Definition)?.IsHq == true)?.Id ?? EntityId.None;
 
-    /// <summary>Where a prop stands and which way it turns: before the front of <paramref name="building"/>, or on the next side round that has no other building right before it.</summary>
-    private (Vector3 Position, float Yaw) PlaceBeside(MatchView view, BuildingView building)
+    /// <summary>Where <paramref name="made"/> stands and which way it turns: before the front of <paramref name="building"/>, or on the next side round that has no other building right before it and no other prop.</summary>
+    private (Vector3 Position, float Yaw) PlaceBeside(MatchView view, BuildingView building, CardProp made)
     {
         const int Sides = 4;
         // A building's front is along -Z, a prop's along +Z.
@@ -167,9 +167,10 @@ public sealed partial class CardProps : Node3D
             Vector3 away = new(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
             float half = (MathF.Abs(away.X) * building.Footprint.X + MathF.Abs(away.Z) * building.Footprint.Y) / 2f;
             Vector3 middle = building.Position.ToGodot() + (away * (half + (_depth / 2f)));
-            if (i == Sides - 1 || !view.Buildings.Any(other => other.Id != building.Id && Covers(other, middle)))
+            Vector3 spot = building.Position.ToGodot() + (away * (half + _gap));
+            if (i == Sides - 1 || (!view.Buildings.Any(other => other.Id != building.Id && Covers(other, middle)) && _props.Values.All(other => other == made || other.Position.DistanceTo(spot) > _depth)))
             {
-                return (building.Position.ToGodot() + (away * (half + _gap)), yaw);
+                return (spot, yaw);
             }
         }
 

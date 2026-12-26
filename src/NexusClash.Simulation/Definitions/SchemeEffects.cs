@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -66,7 +64,7 @@ public sealed record ChangeSpeed(int PerMille, int AfterPerMille = 1000) : CardE
 {
     internal override bool ShowsAfter => AfterPerMille != 1000;
 
-    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.StationGood != null || definitions.RecipesOf(building.Id).Any();
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building.StationGood != null || building.IsAutomaticFactory || building.IsProductionBuilding;
 
     internal override void RequireSane(string owner, CardTargetKind target) =>
         Require(target is CardTargetKind.OwnBuilding or CardTargetKind.OwnSide && PerMille is >= 1 and <= 10_000 && AfterPerMille is >= 0 and <= 10_000, owner);
