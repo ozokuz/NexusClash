@@ -1,4 +1,5 @@
 using System;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Views;

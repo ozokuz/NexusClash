@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Views;
@@ -14,6 +15,8 @@ public sealed partial class LongBargeProp : MapEventProp
 {
     [Export] private Node3D _ship = null!;
     [Export] private Node3D[] _holds = [];
+    /// <summary>What shows the wanted Good at each of the holds.</summary>
+    [Export] private Node3D[] _signs = [];
     [Export] private StandardMaterial3D _tint = null!;
     [Export] private Vector3 _way = new(26f, 0f, 0f);
     [Export] private float _leaveSeconds = 5f;
@@ -39,7 +42,9 @@ public sealed partial class LongBargeProp : MapEventProp
             _holds[i].Visible = i < holds.Count;
             if (i < holds.Count)
             {
-                ShowHold(_holds[i], holds[i], match.Config.GetGoodDefinition(holds[i].Good)?.BarColor ?? Colors.White);
+                Color colour = match.Config.GetGoodDefinition(holds[i].Good)?.BarColor ?? Colors.White;
+                Tint(_signs[i], colour);
+                ShowHold(_holds[i], holds[i], colour);
             }
         }
     }
@@ -67,7 +72,6 @@ public sealed partial class LongBargeProp : MapEventProp
 
     private void ShowHold(Node3D node, HoldView hold, Color colour)
     {
-        Tint(node.GetNode("Sign"), colour);
         List<Node3D> crates = CratesOf(node);
         for (int i = 0; i < crates.Count; i++)
         {

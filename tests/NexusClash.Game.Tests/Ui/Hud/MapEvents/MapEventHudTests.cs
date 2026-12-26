@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -14,6 +15,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.MapEvents;
 using NexusClash.Ui.Screens;
+using NexusClash.Ui.Screens.Result;
 using NexusClash.World.MapEvents;
 using static GdUnit4.Assertions;
 
@@ -106,6 +108,15 @@ public sealed class MapEventHudTests
         PlayUntil(_ => HoldsNow()[0].Count > 0 && HoldsNow()[^1].Count > 0);
         AssertThat(((LongBargeProp)place.Prop).CratesIn(0)).IsGreater(0);
         AssertThat(HoldsNow().Skip(1).SkipLast(1).All(hold => hold.Count == 0)).IsTrue();
+    }
+
+    [TestCase]
+    public void TheEventSeedIsReadOnceTheMatchIsOver()
+    {
+        Play(1);
+        AssertThat(_match.EventSeedOfEnded).IsNull();
+        _match.Surrender(SideId.Orange);
+        AssertThat(UiTestHelper.FindAllOfType<MatchResultScreen>(_nav).Any(screen => screen.SummaryText.Text.EndsWith("Event seed: 2", System.StringComparison.Ordinal))).IsTrue();
     }
 
     private Unit SpawnWorker(Vector3 position)

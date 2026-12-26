@@ -43,7 +43,7 @@ public sealed class PlaceReservationTests
                 foreach (ReservedPlace place in set)
                 {
                     AssertFree(map, place);
-                    Dictionary<TeamId, float> byTeam = MatchFormats.Sides(format).GroupBy(side => MatchFormats.TeamOf(format, side))
+                    var byTeam = MatchFormats.Sides(format).GroupBy(side => MatchFormats.TeamOf(format, side))
                         .ToDictionary(team => team.Key, team => team.Where(side => place.Sharing != PlaceSharing.OnePerSide || place.For.Contains(side) || !team.Any(place.For.Contains))
                             .Min(side => LengthOf(pathfinder, map.GetHqPosition(side), place.Position)));
                     TeamId[] concerned = [.. place.For.Select(side => MatchFormats.TeamOf(format, side)).Distinct()];

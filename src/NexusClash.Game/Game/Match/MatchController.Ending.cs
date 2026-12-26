@@ -31,6 +31,9 @@ public sealed partial class MatchController
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
     public bool IsDefeated(SideId side) => Outcome.IsDefeated(side);
 
+    /// <summary>The Event seed of a match with Map events that is over; null before, when it is a secret. The Host reads it from the match, whose last view may not be taken yet; a Guest has only the view.</summary>
+    public int? EventSeedOfEnded => Simulation is { Outcome.IsOver: true, Mode.Events: not null } match ? match.Settings.EventSeed : LastView?.Events?.EventSeed;
+
     /// <inheritdoc cref="MatchPlacings.DefeatedSides"/>
     public IReadOnlyList<SideId> DefeatedSides => Standings.DefeatedSides;
 

@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Events;
 
 namespace NexusClash.MapEvents.Effects;

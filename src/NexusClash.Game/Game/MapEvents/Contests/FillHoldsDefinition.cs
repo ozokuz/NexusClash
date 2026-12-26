@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Events;
 
 namespace NexusClash.MapEvents.Contests;

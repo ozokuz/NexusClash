@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -25,10 +26,13 @@ internal static class MapEventStaging
     public const string OverShot = "hud_event_over";
     public const string DeckShot = "hud_event_deck";
 
+    /// <summary>The result screen, which shows the Event seed.</summary>
+    public const string ResultShot = "hud_event_result";
+
     private const int Workers = 4;
     private const int StagedSeed = 5;
 
-    public static readonly string[] Shots = [RumourShot, OpenShot, OpenWithGoodShot, OverShot, DeckShot];
+    public static readonly string[] Shots = [RumourShot, OpenShot, OpenWithGoodShot, OverShot, DeckShot, ResultShot];
 
     public static void ChooseMatch(string shotId)
     {
@@ -43,6 +47,12 @@ internal static class MapEventStaging
         foreach (SideId side in sides)
         {
             MatchStaging.SetGoods(match, side, StagedGoods.Of(60, 48, 20, 24, 0));
+        }
+
+        if (shotId == ResultShot)
+        {
+            match.Surrender(sides[1]);
+            return arena.PlayerHq.GlobalPosition;
         }
 
         PlayUntil(match, events => events.Current != null);

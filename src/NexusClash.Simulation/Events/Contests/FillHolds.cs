@@ -6,7 +6,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
-namespace NexusClash.Simulation.Events;
+namespace NexusClash.Simulation.Events.Contests;
 
 /// <summary>
 /// Bring Goods: <paramref name="Holds"/> holds take <paramref name="Room"/> of one Good each, which is drawn at the Call among those everybody can make and that cost <paramref name="LeastPrice"/> to
@@ -36,6 +36,7 @@ public sealed record HoldView(DefinitionId Good, Credits Price, int Room, ValueL
 /// <summary>The holds of a <see cref="FillHolds"/>.</summary>
 public sealed record FillHoldsView(ValueList<HoldView> Holds) : ContestView;
 
+/// <summary>Plays a <see cref="FillHolds"/>.</summary>
 internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliveries
 {
     private sealed class Hold

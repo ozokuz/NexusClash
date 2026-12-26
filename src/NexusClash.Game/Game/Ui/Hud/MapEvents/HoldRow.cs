@@ -2,6 +2,8 @@ using System;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.Events.Effects;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;

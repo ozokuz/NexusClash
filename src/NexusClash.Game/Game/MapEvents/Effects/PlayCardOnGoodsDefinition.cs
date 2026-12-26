@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Cards;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Events;
 
 namespace NexusClash.MapEvents.Effects;

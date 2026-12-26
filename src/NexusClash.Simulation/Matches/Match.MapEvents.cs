@@ -77,7 +77,7 @@ public sealed partial class Match
         }
 
         _deck = [.. rules.Catalogue.Where(each => each.Fits(Environment.Id, Settings.Format))];
-        MatchRandom random = MatchRandom.ForMapEvent(Settings.EventSeed, 0);
+        var random = MatchRandom.ForMapEvent(Settings.EventSeed, 0);
         for (int i = _deck.Count - 1; i > 0; i--)
         {
             int other = random.Next(0, i + 1);
@@ -162,7 +162,7 @@ public sealed partial class Match
     /// <summary>The topmost card that wasn't played yet and can be now, with its place and its times; null when there is none.</summary>
     private MapEventRun? PlanEvent(MapEventsRecord rules)
     {
-        MatchRandom random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
+        var random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
         foreach (MapEventRecord record in _deck)
         {
             if (!_playedEvents.Contains(record.Id) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)

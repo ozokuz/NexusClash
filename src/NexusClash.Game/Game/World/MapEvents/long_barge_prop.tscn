@@ -7,10 +7,11 @@
 [sub_resource type="StandardMaterial3D" id="tint"]
 roughness = 0.85
 
-[node name="LongBargeProp" type="Node3D" node_paths=PackedStringArray("_ship", "_holds")]
+[node name="LongBargeProp" type="Node3D" node_paths=PackedStringArray("_ship", "_holds", "_signs")]
 script = ExtResource("1")
 _ship = NodePath("Barge/Ship")
 _holds = [NodePath("Barge/Ship/Hold1"), NodePath("Barge/Ship/Hold2"), NodePath("Barge/Ship/Hold3")]
+_signs = [NodePath("Barge/Ship/Hold1/Sign"), NodePath("Barge/Ship/Hold2/Sign"), NodePath("Barge/Ship/Hold3/Sign")]
 _tint = SubResource("tint")
 
 [node name="Barge" parent="." instance=ExtResource("2")]

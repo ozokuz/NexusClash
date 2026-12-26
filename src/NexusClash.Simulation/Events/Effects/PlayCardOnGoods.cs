@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 
-namespace NexusClash.Simulation.Events;
+namespace NexusClash.Simulation.Events.Effects;
 
 /// <summary>Plays <paramref name="Card"/> on each of the Goods the event was about, for everybody.</summary>
 public sealed record PlayCardOnGoods(CardRecord Card) : EventEffect

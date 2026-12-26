@@ -4,6 +4,8 @@ using System.Linq;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.Events.Effects;
+using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Views;

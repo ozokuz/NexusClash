@@ -2,7 +2,7 @@ using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 
-namespace NexusClash.Simulation.Events;
+namespace NexusClash.Simulation.Events.Effects;
 
 /// <summary>The next <paramref name="Crates"/> of a Good pay <paramref name="PerMille"/> thousandths of its price.</summary>
 public readonly record struct CrateStep(int Crates, int PerMille);
