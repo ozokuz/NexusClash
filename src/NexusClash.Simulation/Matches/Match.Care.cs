@@ -64,6 +64,15 @@ public sealed partial class Match
         return (time / 2) + (int)(((ulong)unchecked((uint)unit.Id.Value * 2654435769u) * (ulong)time) >> 32);
     }
 
+    /// <summary>Says for how many more <paramref name="seconds"/> all Units of <paramref name="side"/> have been looked after, less than 0 for how long they have gone without: how a test or a screenshot stages it.</summary>
+    public void StageCare(SideId side, int seconds)
+    {
+        foreach (UnitState unit in _units)
+        {
+            unit.TicksOfCare = unit.Side == side ? seconds * TickRate.TicksPerSecond : unit.TicksOfCare;
+        }
+    }
+
     /// <summary>Counts down for everybody, and lets those look whose turn it is.</summary>
     private void TickCare()
     {

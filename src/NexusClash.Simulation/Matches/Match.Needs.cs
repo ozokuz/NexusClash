@@ -133,7 +133,8 @@ public sealed partial class Match
         return hasAll && !lacks;
     }
 
-    private static bool IsMissing(NeedRecord need, NeedState state) => state.Missing > 0 && state.Missing * 100 >= state.Want * need.MissingPercent;
+    /// <summary>True when so many go without that it counts for the mood.</summary>
+    internal static bool IsMissing(NeedRecord need, NeedState state) => state.Missing > 0 && state.Missing * 100 >= state.Want * need.MissingPercent;
 
     /// <summary>Notes which needs were missing when the match looked, for those that get worse with each cycle.</summary>
     private void NoteNeeds(SideId side, SideMood mood)
