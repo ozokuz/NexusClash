@@ -129,7 +129,7 @@ public sealed class GladeCoverTests
     [Fact]
     public void AnybodyShutsTheGateOfAnOldWall()
     {
-        Match match = TestGlades.Begin(fogOfWar: true, cover: new DefinitionId("old_wall"));
+        Match match = TestGlades.Begin(fogOfWar: true, cover: new DefinitionId("old_wall"), ring: 3); // As thick as in Long Combined.
         DefinitionId gate = new("gate");
         EntityId[] cyan = TestGlades.Workers(match, SideId.Cyan, 1);
         EntityId inside = TestGlades.Workers(match, SideId.Cyan, 1)[0];
@@ -155,7 +155,11 @@ public sealed class GladeCoverTests
         Assert.Equal((true, GladeGate.Shut), (TestGlades.Seen(match, SideId.Orange).IsOpen, TestGlades.Seen(match, SideId.Orange).Gate));
         Assert.Equal(GladeGate.Open, TestGlades.Seen(match, SideId.Cyan).Gate);
 
-        // The one Tool is used up.
+        // Somebody outside begins at the gate and is called off before the Tool is there. The one inside needs neither.
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(_tools, 1)]);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, cyan, gate));
+        Send(match, cyan[0], new Vector3(-28f, 0f, 0f));
+        TestColonies.Empty(match, TestColonies.HqOf(match), _tools);
         Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, [inside], gate));
         Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 30f));
         Assert.Null(match.FindGoodsError());

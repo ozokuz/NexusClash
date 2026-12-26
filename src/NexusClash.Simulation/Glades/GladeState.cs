@@ -143,6 +143,18 @@ internal sealed class GladeState
 
     public void ShutLanes(long until, bool needsCreature) => (_shutCuts, _shutUntil, _needsCreature) = (Cuts.Count, until, needsCreature);
 
+    /// <summary>The Cover stands on <paramref name="cell"/> again. The lanes that something stands in stay the same.</summary>
+    public void PutBack(int cell)
+    {
+        Screen.Set(cell, true);
+        int at = Cuts.IndexOf(cell);
+        if (at >= 0)
+        {
+            Cuts.RemoveAt(at);
+            _shutCuts -= at < _shutCuts ? 1 : 0;
+        }
+    }
+
     public void OpenLanes() => (_shutCuts, _shutUntil, _needsCreature) = (0, 0, false);
 
     public void Open(long tick, SideId by)

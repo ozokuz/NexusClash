@@ -61,7 +61,8 @@ public sealed partial class Match
         bool isFromInside = glade.Screen.CellAt(from) is >= 0 and int stand && glade.Screen.IsInside(stand);
         List<int> cells = opening.IsAtGate ? GateLane(glade, isFromInside) : LaneFrom(glade.Screen, point, width);
         bool isFree = opening.Price == null || (opening.IsAtGate && isFromInside);
-        lane = glade.Lanes.FindIndex(each => each.Side == side && each.Opening == opening.Id && each.Front is int front && cells.Contains(front) && cells.Count == each.Cells.Count - each.Next);
+        lane = glade.Lanes.FindIndex(each => each.Side == side && each.Opening == opening.Id && each.Front is int front && cells.Contains(front) && cells.Count == each.Cells.Count - each.Next
+            && (!opening.IsAtGate || front == cells[0])); // From inside nobody gets to where those outside began.
         if (lane >= 0)
         {
             glade.Lanes[lane].IsPaid |= isFree;

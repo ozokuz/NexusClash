@@ -26,6 +26,9 @@ public sealed partial class Match
 
         GladeWay way = new(glade.Position, glade.Screen.Cells);
         glade.HasWay = true;
+
+        // One end of the way is where the gate of an Old wall is: whoever opened it before, nobody shuts it across the way.
+        glade.IsGateBroken |= glade.Gate.Count > 0;
         foreach (int cell in way.CellsOf())
         {
             if (glade.Screen[cell])
