@@ -9,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 
@@ -20,112 +21,264 @@ internal sealed partial class ColonyPlayer
     private readonly HashSet<EntityId> _joined = [];
 
     /// <summary>A Station may stand as far beside its Deposit as this before a new Depot is the better answer.</summary>
-    private const float LongWalk = 9f;
+    private const float LongWalk = 5f;
 
     private bool OnRoadsOnly => _match.FactionOf(side).Roads is { CarriesOnRoadsOnly: true };
 
     private float CircleReach => _match.Mode.Stores!.DepotReach;
 
-    /// <summary>The first thing of the plan that isn't there yet; null when all of it is, or stands there to be built.</summary>
-    private ColonyPlan.Build? NextBuild(bool isPlaced = false)
+    /// <summary>What of the plan isn't there yet, in its order; with <paramref name="isPlaced"/> a site counts as there.</summary>
+    private IEnumerable<ColonyPlan.Build> Missing(bool isPlaced = false)
     {
         for (int tier = 0; tier <= PlanTier; tier++)
         {
             foreach (ColonyPlan.Build build in plan.Builds[tier])
             {
                 DefinitionId id = new(build.Building);
-                if (Own().Count(building => building.Definition == id && (isPlaced || !building.IsUnderConstruction)) < build.Count)
+                if (Own().Count(building => building.Definition == id && (isPlaced || !building.IsUnderConstruction) && !IsSpent(building)) < build.Count)
                 {
-                    return build;
+                    yield return build;
                 }
             }
         }
-
-        return null;
     }
+
+    /// <summary>True for a Station whose Deposits run out while there isn't enough of its Good to go on without the next one.</summary>
+    private bool IsSpent(BuildingState building) => GatheredAt(building) is DefinitionId good && IsDugOut(building) && (ReserveOf(good) > 0 || Stock(good) < 20);
+
+    /// <summary>True for a Station with so little left round it that it is time for the next one, which costs some of the same Good.</summary>
+    private bool IsDugOut(BuildingState building, int left = -1) => GatheredAt(building) is DefinitionId good && _match.Deposits.Where(deposit => deposit.Good == good && Distance(deposit.Position, building.Position) <= _match.Definitions.Rules.ResourceStationDepositRange) is var round
+        && (left == 0 || !round.Any(deposit => deposit.Kind != DepositKind.Finite)) && round.Sum(deposit => deposit.RemainingYield) <= (left >= 0 ? left : ReserveOf(good) > 0 ? 200 : 30);
 
     private void Build()
     {
         foreach (BuildingState building in Standing())
         {
-            string[] recipes = [.. plan.Builds.SelectMany(builds => builds).Where(build => build.Recipe != null && build.Building == building.Definition.Value).Select(build => build.Recipe!)];
-            if (recipes.Length > 0 && recipes[Math.Min(recipes.Length - 1, Standing(building.Definition.Value).Count(other => other.Id.Value < building.Id.Value))] is string recipe && _switched.Add(building.Id))
+            // What the plan says last goes for all of a kind: with Coal at hand nobody burns Wood any more.
+            string? recipe = plan.Builds.Take(PlanTier + 1).SelectMany(builds => builds).LastOrDefault(build => build.Recipe != null && build.Building == building.Definition.Value).Recipe;
+            if (recipe != null && !_switched.Contains((building.Id, recipe)) && (Tier == 0 || _match.Definitions.TryGetRecipe(new DefinitionId(recipe), out FactoryRecipeRecord? burns) && burns.Inputs.All(input => Stock(input.Good) > 0)))
             {
+                _switched.Add((building.Id, recipe));
                 Submit(MatchOrder.SwitchRecipe(side, building.Id, new DefinitionId(recipe)));
             }
         }
 
-        if (Own().Count(building => building.IsUnderConstruction) >= MostSites || NextBuild(isPlaced: true) is not { } next)
+        if (Own().Count(building => building.IsUnderConstruction) >= MostSites)
         {
             return;
         }
 
-        BuildingRecord record = _match.Definitions.GetBuilding(new DefinitionId(next.Building));
-        if (Own().Any(building => building.IsUnderConstruction) && record.Cost.Any(cost => Stock(cost.Good) - Own().Sum(site => DueAt(site)[cost.Good]) < cost.Amount))
+        // Waste stops the workshop it comes from, so it goes on a heap in good time.
+        DefinitionId heap = new("waste_heap");
+        if (_match.Definitions.GetBuilding(heap) is BuildingRecord heaps && Own().Count(building => building.Definition == heap) < heaps.MaxPerSide
+            && _match.Definitions.Goods.Any(good => good.IsWaste && Stock(good.Id) >= 12 && !Own().Any(building => building.Definition == heap && (building.IsUnderConstruction || Heaped(building) is not { Amount: > 25 }) && (Heaped(building) is not { } has || has.Good == good.Id))))
         {
+            Place(heaps, Hq.Position, InReach(Hq.Position));
             return;
         }
 
-        if (record.StationGood is DefinitionId good)
+        if (LacksPylon() is Vector3 pole)
         {
-            PlaceStation(record, good);
+            _ = Place(_match.Definitions.GetBuilding(new DefinitionId("pylon")), pole, _ => true);
+            return;
         }
-        else if (next.At != null && Standing().FirstOrDefault(building => GatheredAt(building) == new DefinitionId(next.At)) is BuildingState station && _match.Stores!.CircleOf(station.Id)?.Depot is BuildingStores depot)
+
+        if (LacksRod() is BuildingState bare && Stock("planks") >= 10 && Stock("metal") >= 5)
         {
-            Place(record, depot.Position, at => Distance(at, depot.Position) <= CircleReach - 0.5f);
+            _ = Place(_match.Definitions.GetBuilding(new DefinitionId("lightning_rod")), bare.Position, _ => true);
+            return;
         }
-        else if (IsHome(record))
+
+        // The homes get a Depot of their own for the shelf of their Commons.
+        DefinitionId depot = new("depot");
+        if (Standing("commons").FirstOrDefault(commons => _match.Stores!.CircleOf(commons.Id) == null) is BuildingState far && !Own().Any(building => building.IsUnderConstruction)
+            && CanPay(_match.Definitions.GetBuilding(depot)))
         {
-            // Homes and Shelters need little brought: they leave the ground round the HQ to the workshops.
-            Place(record, HomeGround, at => Distance(at, Hq.Position) > CircleReach);
+            BuildingState[] served = Served();
+            if (Place(_match.Definitions.GetBuilding(depot), far.Position, at => Distance(at, far.Position) < CircleReach - 1f && LeavesCircles(served, at)))
+            {
+                return;
+            }
         }
-        else
+
+        // It saves up for the next thing, and goes on with the one after it only where there is no place for this one.
+        foreach (ColonyPlan.Build next in Missing(isPlaced: true).Take(4).ToArray())
         {
-            Place(record, record.Shelter != null || record.Id == new DefinitionId("commons") ? Vector3.Lerp(Hq.Position, HomeGround, 0.6f) : Hq.Position, at => Distance(at, Hq.Position) is >= 4.9f and var far && far <= CircleReach - 0.1f);
+            if (!CanPay(_match.Definitions.GetBuilding(new DefinitionId(next.Building))) || TryBuild(next))
+            {
+                return;
+            }
         }
     }
+
+    private bool CanPay(BuildingRecord record) => LackingFor(record).Length == 0;
+
+    /// <summary>What it lacks for a building, with what the sites take and what it keeps for the next Station.</summary>
+    private DefinitionId[] LackingFor(BuildingRecord record)
+    {
+        bool isFirst = !Own().Any(building => building.IsUnderConstruction);
+        return [.. record.Cost.Where(cost => Stock(cost.Good) - Own().Sum(site => DueAt(site)[cost.Good]) < (isFirst ? 0 : cost.Amount) + (record.StationGood == cost.Good ? 0 : ReserveOf(cost.Good))).Select(cost => cost.Good)];
+    }
+
+    /// <summary>A building of metal that no Lightning rod keeps the Lightning from.</summary>
+    private BuildingState? LacksRod() => _match.Environment.Storm is null || Own().Any(building => building.Definition == new DefinitionId("lightning_rod") && building.IsUnderConstruction) ? null
+        : Standing().FirstOrDefault(building => building.Definition.Value is "generator" && !Standing("lightning_rod").Any(rod => Distance(rod.Position, building.Position) < 5f) && _match.CheckPlacement(side, new DefinitionId("lightning_rod"), building.Position).Rejection != PlacementRejection.NotInFaction);
+
+    /// <summary>Orders <paramref name="next"/> where it belongs, or first the Depot it needs; false when there is no place for it.</summary>
+    private bool TryBuild(ColonyPlan.Build next)
+    {
+        BuildingRecord record = _match.Definitions.GetBuilding(new DefinitionId(next.Building));
+        if (record.StationGood is DefinitionId good)
+        {
+            return PlaceStation(record, good);
+        }
+
+        if (next.At != null && Standing().FirstOrDefault(building => GatheredAt(building) == new DefinitionId(next.At)) is BuildingState station && _match.Stores!.CircleOf(station.Id)?.Depot is BuildingStores depot)
+        {
+            return Place(record, depot.Position, InReach(depot.Position)) || PlaceInYard(record);
+        }
+
+        if (record.Id == new DefinitionId("commons"))
+        {
+            // It counts for those who live near it.
+            (Vector3 At, int People)[] homes = [.. Own().Select(home => (home.Position, _match.Definitions.GetBuilding(home.Definition).Housing)).Where(home => home.Housing > 0)];
+            BuildingState[] others = [.. Own().Where(building => building.Definition == record.Id)];
+            if (others.Length > 0)
+            {
+                // The second one is for those who live too far from the first.
+                homes = [.. homes.Where(home => others.All(other => Distance(other.Position, home.At) > 14f))];
+                return homes.Any(ground => Place(record, ground.At, at => homes.Where(home => Distance(home.At, at) < 13f).Sum(home => home.People) * 2 > homes.Sum(home => home.People)));
+            }
+
+            return homes.Select(home => home.At).Prepend(Square).Any(ground => Place(record, ground, at => homes.Where(home => Distance(home.At, at) < 13f).Sum(home => home.People) * 100 > homes.Sum(home => home.People) * 55));
+        }
+
+        if (IsHome(record))
+        {
+            // Homes and Shelters need little brought: they leave the ground round the HQ to the workshops.
+            return (record.Housing > 0 ? GroundsRound(18f).Prepend(Square) : GroundsRound(18f).Where(ground => Distance(ground, HomeGround) > 6f)).Concat(GroundsRound(28f)).Concat(GroundsRound(38f)).Any(ground => Place(record, ground, at => Distance(at, Hq.Position) > CircleReach));
+        }
+
+        return Place(record, record.Shelter != null ? Vector3.Lerp(Hq.Position, HomeGround, 0.6f) : Hq.Position, InReach(Hq.Position)) || PlaceInYard(record);
+    }
+
+    /// <summary>Where the next Pylon goes on the way from the net to a workshop without power; null when all have it.</summary>
+    private Vector3? LacksPylon()
+    {
+        DefinitionId pylon = new("pylon");
+        if (Own().Any(building => building.IsUnderConstruction && building.Definition == pylon)
+            || Standing().FirstOrDefault(building => building.Definition != pylon && _match.WhyStopped(building)?.Steps.Any(step => step.Kind == ReasonKind.NoPylonNear && step.At == building.Id) == true) is not BuildingState dark)
+        {
+            return null;
+        }
+
+        BuildingState from = Standing().Where(building => building.Definition == pylon || building.Id == Hq.Id || building.Definition == new DefinitionId("generator")).MinBy(building => Distance(building.Position, dark.Position))!;
+        float far = Distance(from.Position, dark.Position);
+        return from.Position + ((dark.Position - from.Position) * (Math.Min(6.5f, far * 0.6f) / far));
+    }
+
+    /// <summary>The one kind of waste that lies on a heap, and how much; null for an empty one.</summary>
+    private GoodAmount? Heaped(BuildingState heap) => _match.Stores!.At(heap.Id)?.Heap is GoodsStore store && _match.Stores.HeldIn(store) is { Count: > 0 } held ? held[0] : null;
+
+    /// <summary>What it keeps for the next Station once the last one runs out: without Ore nobody builds a Station for Ore.</summary>
+    private int ReserveOf(DefinitionId good) => Tier > 0 && good.Value is "ore" or "wood" or "petrified_wood" ? 15 : 0;
+
+    private Func<Vector3, bool> InReach(Vector3 depot) => at => Distance(at, depot) is >= 4.2f and var far && far <= CircleReach - 0.1f;
+
+    /// <summary>Once there is no more room round the HQ, a second Depot takes the workshops that don't fit. Lines bring what they need.</summary>
+    private bool PlaceInYard(BuildingRecord record)
+    {
+        if (Own().FirstOrDefault(building => building.Id == _yard) is BuildingState yard)
+        {
+            return !yard.IsUnderConstruction && Place(record, yard.Position, InReach(yard.Position));
+        }
+
+        if (Own().Any(building => building.IsUnderConstruction))
+        {
+            return false;
+        }
+
+        Vector3 ground = GroundsRound(26f).Where(at => Distance(at, HomeGround) > 14f).First();
+        BuildingState[] served = Served();
+        if (Place(_match.Definitions.GetBuilding(new DefinitionId("depot")), ground, at => LeavesCircles(served, at)))
+        {
+            _yard = Own().Last(building => building.Definition == new DefinitionId("depot")).Id;
+        }
+
+        return false;
+    }
+
+    private EntityId _yard;
+
+    private BuildingState[] Served() => [.. Own().Where(building => _match.Stores!.CircleOf(building.Id) != null)];
+
+    /// <summary>True where a new Depot takes nothing over that another serves.</summary>
+    private bool LeavesCircles(BuildingState[] served, Vector3 at) => Distance(at, Hq.Position) > CircleReach + 6f
+        && served.All(building => Distance(building.Position, at) > Distance(building.Position, _match.Stores!.CircleOf(building.Id)!.Depot.Position));
 
     private bool IsHome(BuildingRecord record) => record.Housing > 0 || (record.Shelter != null && record.Power == null);
 
-    private void PlaceStation(BuildingRecord record, DefinitionId good)
+    private bool PlaceStation(BuildingRecord record, DefinitionId good)
     {
-        DepositState[] deposits = [.. _match.Deposits.Where(deposit => deposit.Good == good && !deposit.IsLeftAlone && !deposit.IsDepleted)];
+        DepositState[] deposits = [.. _match.Deposits.Where(deposit => deposit.Good == good && !deposit.IsLeftAlone && !deposit.IsDepleted && !Own().Any(building => GatheredAt(building) == good && Distance(building.Position, deposit.Position) <= _match.Definitions.Rules.ResourceStationDepositRange))];
         BuildingState[] depots = [.. Own().Where(building => building.Id == Hq.Id || building.Definition == new DefinitionId("depot"))];
         if (deposits.Length == 0)
         {
-            return;
+            return false;
         }
 
-        (BuildingState depot, DepositState deposit) = depots.SelectMany(depot => deposits.Select(deposit => (depot, deposit))).MinBy(pair => Distance(pair.depot.Position, pair.deposit.Position));
-        if (Distance(depot.Position, deposit.Position) <= CircleReach + LongWalk)
+        // The nearest Deposits first; behind rocks or between buildings the next ones have to do.
+        BuildingState[] served = Served();
+        DepositState[] nearest = [.. deposits.OrderBy(deposit => depots.Min(depot => Distance(depot.Position, deposit.Position))).Take(6)];
+        foreach ((DepositState deposit, bool takesOver) in nearest.Select(deposit => (deposit, false)).Concat(nearest.Select(deposit => (deposit, true))))
         {
-            Place(record, deposit.Position, at => depots.MinBy(each => Distance(at, each.Position)) == depot && Distance(at, depot.Position) <= CircleReach - 0.5f);
-        }
-        else if (!Own().Any(building => building.IsUnderConstruction))
-        {
-            // Not so near that it takes over what another Depot serves.
-            BuildingState[] served = [.. Own().Where(building => _match.Stores!.CircleOf(building.Id) != null)];
+            foreach (BuildingState depot in depots.Where(depot => Distance(depot.Position, deposit.Position) <= CircleReach + LongWalk).OrderBy(depot => Distance(depot.Position, deposit.Position)))
+            {
+                if (Place(record, deposit.Position, at => depots.MinBy(each => Distance(at, each.Position)) == depot && Distance(at, depot.Position) <= CircleReach - 0.5f))
+                {
+                    return true;
+                }
+            }
+
+            // Not so near that it takes over what another Depot serves, unless there is no other place.
             Vector3 toHq = Vector3.Normalize(Hq.Position - deposit.Position);
-            Place(_match.Definitions.GetBuilding(new DefinitionId("depot")), deposit.Position + (toHq * 6f),
-                at => Distance(at, Hq.Position) > CircleReach + 6f && served.All(building => Distance(building.Position, at) > Distance(building.Position, _match.Stores!.CircleOf(building.Id)!.Depot.Position)));
+            if (Own().Any(building => building.IsUnderConstruction)
+                || Place(_match.Definitions.GetBuilding(new DefinitionId("depot")), deposit.Position + (toHq * 6f), at => (takesOver ? depots.All(each => Distance(each.Position, at) > CircleReach) : LeavesCircles(served, at)) && Distance(at, deposit.Position) < CircleReach - 2f))
+            {
+                return true;
+            }
         }
+
+        return false;
     }
 
     /// <summary>Where the homes stand: beside the circle of the HQ, where the fewest Deposits are in the way.</summary>
-    private Vector3 HomeGround => _homeGround ??= Enumerable.Range(0, 8).Select(i => Hq.Position + new Vector3((float)Math.Cos(i * Math.PI / 4) * 18f, 0f, (float)Math.Sin(i * Math.PI / 4) * 18f))
-        .MinBy(at => (_match.CheckPlacement(side, new DefinitionId("depot"), at).Rejection == PlacementRejection.OutOfBounds ? 100 : 0) + (_match.Deposits.Count(deposit => Distance(deposit.Position, at) < 9f) * 5) + (_match.Map?.Obstacles.Count(rock => Distance(rock.GroundCenter, at) < 9f) ?? 0));
+    private Vector3 HomeGround => _homeGround ??= GroundsRound(18f).First();
+
+    /// <summary>Places in a ring round the HQ, those with the fewest Deposits, rocks and buildings about first.</summary>
+    private IEnumerable<Vector3> GroundsRound(float radius) => Enumerable.Range(0, 12).Select(i => Hq.Position + new Vector3((float)Math.Cos(i * Math.PI / 6) * radius, 0f, (float)Math.Sin(i * Math.PI / 6) * radius))
+        .OrderBy(at => (_match.CheckPlacement(side, new DefinitionId("depot"), at).Rejection == PlacementRejection.OutOfBounds ? 100 : 0) + (_match.Deposits.Count(deposit => Distance(deposit.Position, at) < 9f) * 5)
+            + (_match.Map?.Obstacles.Count(rock => Distance(rock.GroundCenter, at) < 9f) ?? 0) + (Own().Count(building => Distance(building.Position, at) < 9f) * 4));
 
     private Vector3? _homeGround;
+
+    /// <summary>The place amid the homes that is kept free for the Commons, two cells and a half to each side.</summary>
+    private Vector3 Square => _square ??= Enumerable.Range(0, 15 * 15).Select(i => HomeGround + new Vector3((i % 15) - 7, 0f, (i / 15) - 7)).OrderBy(at => Distance(at, HomeGround))
+        .FirstOrDefault(at => Distance(at, Hq.Position) > 9f && new[] { (-1.5f, -1.5f), (-1.5f, 1.5f), (1.5f, -1.5f), (1.5f, 1.5f), (0f, 0f) }.All(off => _match.CheckPlacement(side, new DefinitionId("house"), at + new Vector3(off.Item1, 0f, off.Item2)).IsValid
+            || _match.CheckPlacement(side, new DefinitionId("wood_station"), at + new Vector3(off.Item1, 0f, off.Item2)).IsValid), HomeGround);
+
+    private Vector3? _square;
 
     /// <summary>What a site still wants brought.</summary>
     private GoodAmounts DueAt(BuildingState site) => _match.Stores!.At(site.Id)?.Taker is GoodsStore store && (site.IsUnderConstruction || site.Works.Planned != UpgradeKind.None)
         ? [.. (site.IsUnderConstruction ? _match.Definitions.GetBuilding(site.Definition).Cost : _match.DueForHome(site)).Select(cost => new GoodAmount(cost.Good, cost.Amount - _match.Stores.HeldIn(store)[cost.Good])).Where(cost => cost.Amount > 0)]
         : [];
 
-    private readonly HashSet<EntityId> _switched = [];
+    private readonly HashSet<(EntityId Building, string Recipe)> _switched = [];
+    private HashSet<DefinitionId> _atHome = [];
 
     /// <summary>Places a building as near to <paramref name="near"/> as it goes, with a free cell all around it.</summary>
-    private void Place(BuildingRecord record, Vector3 near, Func<Vector3, bool> suits)
+    private bool Place(BuildingRecord record, Vector3 near, Func<Vector3, bool> suits)
     {
         // In rows of five cells first, so that a street of one cell is left beside everything and little ground is lost.
         Vector3 hq = Hq.Position;
@@ -135,7 +288,7 @@ internal sealed partial class ColonyPlayer
             if (record.StationGood == null && record.WidthCells >= 3 && check.IsValid && suits(check.Position) && HasSpace(record, check.Position))
             {
                 Submit(MatchOrder.PlaceBuilding(side, record.Id, check.Placement));
-                return;
+                return true;
             }
         }
 
@@ -150,17 +303,24 @@ internal sealed partial class ColonyPlayer
                 if (check.IsValid && suits(check.Position) && HasSpace(record, check.Position))
                 {
                     Submit(MatchOrder.PlaceBuilding(side, record.Id, check.Placement));
-                    return;
+                    return true;
                 }
             }
         }
 
         _refused.Add($"no place for {record.Id}");
+        return false;
     }
 
     private bool HasSpace(BuildingRecord record, Vector3 at)
     {
         Vector2 half = new Vector2(record.WidthCells, record.DepthCells) * 0.5f;
+        if (record.Id.Value is not ("commons" or "pylon") && _match.Mode.People != null && plan.Builds.Any(builds => builds.Any(build => build.Building == "commons"))
+            && Math.Abs(Square.X - at.X) < half.X + 3.4f && Math.Abs(Square.Z - at.Z) < half.Y + 3.4f && !Own().Any(building => building.Definition == new DefinitionId("commons")))
+        {
+            return false;
+        }
+
         if (Own().Any(building => Math.Abs(building.Position.X - at.X) < half.X + (building.Footprint.X * 0.5f) + 0.9f && Math.Abs(building.Position.Z - at.Z) < half.Y + (building.Footprint.Y * 0.5f) + 0.9f))
         {
             return false;
@@ -184,7 +344,7 @@ internal sealed partial class ColonyPlayer
     /// <summary>Joins each Depot, and for those who carry on roads only each building, to the roads of the HQ, then draws the lines and orders Carts for them.</summary>
     private void LayWays()
     {
-        BuildingState? lonely = Own().Where(building => building.Id != Hq.Id && !_joined.Contains(building.Id) && (OnRoadsOnly || building.Definition == new DefinitionId("depot"))).FirstOrDefault();
+        BuildingState? lonely = Own().Where(building => building.Id != Hq.Id && !_joined.Contains(building.Id) && (OnRoadsOnly || building.Definition.Value is "depot" or "cart_yard")).FirstOrDefault();
         if (lonely != null)
         {
             Join(lonely);
@@ -196,12 +356,25 @@ internal sealed partial class ColonyPlayer
         }
 
         CartFleet fleet = _match.Fleet!;
-        CartLine[] lines = [.. fleet.Lines.Where(line => line.Side == side)];
-        foreach ((BuildingState station, DefinitionId good) in Standing().Select(building => (building, GatheredAt(building) ?? (building.Definition == new DefinitionId("bakery") ? new DefinitionId("bread") : null))).Where(pair => pair.Item2 != null).Select(pair => (pair.building, pair.Item2!.Value)))
+        if (_match.Tick / TickRate.TicksPerSecond % 30 == 0 && _match.Roads!.PlansOf(side).Count == 0)
         {
-            if (lines.Length < plan.Lines[PlanTier] && _match.Stores!.CircleOf(station.Id)?.Depot.Building is EntityId depot && depot != Hq.Id && !lines.Any(line => line.From == depot && line.Good == good))
+            // Something was in the way, or a tree or a site cut the road since.
+            _joined.RemoveWhere(id => _match.Buildings.FirstOrDefault(building => building.Id == id) is BuildingState building && (building.Conditions.IsBroken || building.IsUnderConstruction || _match.WhyStopped(building)?.Steps.Any(step => step.Kind == ReasonKind.NoRoad) == true
+                || (building.Definition == new DefinitionId("depot") && fleet.Lines.Any(line => line.From == id || line.To == id) && fleet.Carts.Any(cart => cart.Side == side && cart.Activity == CartActivity.NoRoad))));
+        }
+
+        CartLine[] lines = [.. fleet.Lines.Where(line => line.Side == side)];
+        (EntityId From, EntityId To, DefinitionId Good)[] ways = [.. Ways()];
+        if (Array.Find(lines, line => !ways.Contains((line.From, line.To, line.Good))) is CartLine needless)
+        {
+            Submit(MatchOrder.ForBuilding(MatchOrderKind.RemoveLine, side, needless.Id));
+        }
+
+        foreach ((EntityId from, EntityId to, DefinitionId good) in ways)
+        {
+            if (lines.Length < plan.Lines[PlanTier] && !lines.Any(line => line.From == from && line.To == to && line.Good == good))
             {
-                Submit(MatchOrder.DrawLine(side, depot, Hq.Id, good));
+                Submit(MatchOrder.DrawLine(side, from, to, good));
                 break;
             }
         }
@@ -210,6 +383,29 @@ internal sealed partial class ColonyPlayer
         if (Standing("cart_yard").FirstOrDefault() is BuildingState yard && fleet.YardOf(yard.Id) is CartYardState state && carts + state.Wanted < lines.Length + 1)
         {
             Submit(MatchOrder.ForBuilding(MatchOrderKind.SetCartQueue, side, yard.Id, state.Wanted + 1));
+        }
+    }
+
+    /// <summary>What has to go from Depot to Depot: from the HQ what the workshops of the others use up and don't get there, and to it all that is gathered and made elsewhere.</summary>
+    private IEnumerable<(EntityId From, EntityId To, DefinitionId Good)> Ways()
+    {
+        // Water and Grain stay where the farm is, unless the HQ needs them too. All else goes home.
+        _atHome = [.. _match.Stores!.Goods.Where(good => good.Value is not ("water" or "grain")),
+            .. Standing().Where(building => _match.Stores!.CircleOf(building.Id)?.Depot.Building == Hq.Id).Select(_match.ActiveRecipeOf).OfType<FactoryRecipeRecord>().SelectMany(recipe => recipe.Inputs).Select(input => input.Good)];
+        foreach (IGrouping<EntityId, BuildingState> circle in Standing().Where(building => _match.Stores!.CircleOf(building.Id)?.Depot.Building is EntityId depot && depot != Hq.Id).GroupBy(building => _match.Stores!.CircleOf(building.Id)!.Depot.Building))
+        {
+            FactoryRecipeRecord[] recipes = [.. circle.Select(_match.ActiveRecipeOf).OfType<FactoryRecipeRecord>()];
+            DefinitionId[] comes = [.. circle.Select(GatheredAt).OfType<DefinitionId>(), .. recipes.SelectMany(recipe => recipe.Outputs).Select(output => output.Good).Where(good => !_match.Definitions.GetGood(good).IsWaste)];
+            DefinitionId[] used = [.. recipes.SelectMany(recipe => recipe.Inputs).Select(input => input.Good), .. circle.Where(building => building.Definition == new DefinitionId("commons")).Select(_ => new DefinitionId("bread"))];
+            foreach (DefinitionId good in used.Except(comes))
+            {
+                yield return (Hq.Id, circle.Key, good);
+            }
+
+            foreach (DefinitionId good in comes.Where(good => !used.Contains(good) || _atHome.Contains(good)))
+            {
+                yield return (circle.Key, Hq.Id, good);
+            }
         }
     }
 
@@ -222,19 +418,19 @@ internal sealed partial class ColonyPlayer
             .Concat(_match.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, _match.Settings.DepositFootprint)))
             .Concat(RoadGround.ObstaclesOf(_match.Map));
         RoadGround ground = new(grid, roads.Cells, _match.Map?.Terrain, solids, roads.Codes.ToArray(), _ => true);
-        HashSet<int> ends = [.. DoorsOf(Hq)];
-        foreach (BuildingState other in Own().Where(other => _joined.Contains(other.Id)))
+        // Two roads that both end at the HQ don't meet there, so everything joins the largest net at its doors.
+        HashSet<int> ends = [];
+        foreach (int door in DoorsOf(Hq).Where(IsRoad))
         {
-            ends.UnionWith(DoorsOf(other).Where(cell => roads.At(cell).Kind != RoadKind.None || roads.PlansOf(side).ContainsKey(cell)));
+            if (!ends.Contains(door) && NetFrom(door) is { } net && net.Count > ends.Count)
+            {
+                ends = net;
+            }
         }
 
-        // Every cell of a road counts: all of them lead to the HQ.
-        for (int cell = 0; cell < roads.Codes.Length; cell++)
+        if (ends.Count == 0)
         {
-            if (Distance(roads.CenterOf(cell), Hq.Position) < 80f && (roads.At(cell).Kind != RoadKind.None || roads.PlansOf(side).ContainsKey(cell)) && _ours.Contains(cell))
-            {
-                ends.Add(cell);
-            }
+            ends = [.. DoorsOf(Hq)];
         }
 
         Dictionary<int, int> from = [];
@@ -283,7 +479,6 @@ internal sealed partial class ColonyPlayer
         for (int cell = end; cell >= 0; cell = from[cell])
         {
             way.Add(cell);
-            _ours.Add(cell);
         }
 
         for (int start = 0, i = 1; i < way.Count || way.Count == 1; i++)
@@ -300,10 +495,28 @@ internal sealed partial class ColonyPlayer
             }
         }
 
+        HashSet<int> NetFrom(int door)
+        {
+            HashSet<int> net = [door];
+            Queue<int> along = new(net);
+            while (along.TryDequeue(out int cell))
+            {
+                foreach (int next in new[] { cell - 1, cell + 1, cell - grid.CellsX, cell + grid.CellsX })
+                {
+                    if (next >= 0 && next < roads.Codes.Length && IsRoad(next) && net.Add(next))
+                    {
+                        along.Enqueue(next);
+                    }
+                }
+            }
+
+            return net;
+        }
+
+        bool IsRoad(int cell) => roads.At(cell).Kind is RoadKind.Dirt or RoadKind.Paved || roads.PlansOf(side).ContainsKey(cell);
         IEnumerable<int> DoorsOf(BuildingState of) => RoadGround.CellsUnder(grid, of.NavFootprint, 1f).Except(RoadGround.CellsUnder(grid, of.NavFootprint));
     }
 
     private DefinitionId? GatheredAt(BuildingState building) => _match.Definitions.GetBuilding(building.Definition).StationGood;
 
-    private readonly HashSet<int> _ours = [];
 }

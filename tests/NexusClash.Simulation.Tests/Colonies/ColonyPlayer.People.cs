@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Power;
+using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Colonies;
@@ -20,7 +21,7 @@ internal sealed partial class ColonyPlayer
 
     private readonly Dictionary<EntityId, Post> _jobs = [];
     private readonly Dictionary<EntityId, long> _told = [];
-    private readonly HashSet<ColonyPlan.Job> _enough = [];
+    private readonly Dictionary<ColonyPlan.Job, int> _enough = [];
 
     private IEnumerable<UnitState> People() => _match.Units.Concat(_match.UnitsInside).Where(unit => unit is { IsAlive: true, Gathering: not null, Builder: not null, Hero: null } && unit.Side == side);
 
@@ -48,12 +49,17 @@ internal sealed partial class ColonyPlayer
             }
         }
 
-        Employ([.. people.Where(unit => _jobs.TryGetValue(unit.Id, out Post post) && post.Name == ColonyPlan.Free && !IsBusy(unit) && unit.Crewing.IsNone)]);
+        Employ([.. people.Where(unit => _jobs.TryGetValue(unit.Id, out Post post) && post.Name == ColonyPlan.Free && !IsBusy(unit) && CrewOf(unit).IsNone)]);
         BuyWorkers(people.Count);
     }
 
+    /// <summary>The building it works in or is on its way to for that; <see cref="IsBusy"/> tells of those who are inside for another reason.</summary>
+    private static EntityId CrewOf(UnitState unit) => unit.Inside.IsNone ? unit.Crewing : unit.Inside;
+
     /// <summary>Somebody who eats, charges, fetches air or sleeps is left alone.</summary>
-    private bool IsBusy(UnitState unit) => unit.Meal != null || unit.Refuge != null || unit.Hurt != null || unit.Battery is { IsCharging: true } || unit.Air is { IsAway: true } || _match.Fleet!.CartOf(unit.Id) != null;
+    private bool IsBusy(UnitState unit) => (unit.Meal != null && Meals > 0) || unit.Refuge != null || unit.Hurt != null || unit.Battery is { IsCharging: true } || unit.Air is { IsAway: true } || _match.Fleet!.CartOf(unit.Id) != null;
+
+    private int Meals => Stock("rations") + Stock("bread") + Stock("paste");
 
     /// <summary>Shares the people out over the jobs of the plan, the most urgent first, and moves as few as it can.</summary>
     private void Share(List<UnitState> people)
@@ -69,18 +75,25 @@ internal sealed partial class ColonyPlayer
         {
             if (job.Until < int.MaxValue)
             {
-                int stock = Stock(job.Of ?? job.Place);
-                if (stock >= job.Until)
-                {
-                    _enough.Add(job);
-                }
-                else if (stock < job.Until * 0.7f)
+                int stock = StockFor(job);
+                if (stock < _enough.GetValueOrDefault(job, -1))
                 {
                     _enough.Remove(job);
                 }
+                else if (stock >= job.Until)
+                {
+                    _enough.TryAdd(job, (int)(job.Until * 0.8f));
+                }
+
+                // More of it would only lie in the tray.
+                if (stock >= 8 && PlacesOf(job).ToArray() is { Length: > 0 } places && places.All(at => _match.WhyStopped(_match.GetBuilding(at))?.Steps[0].Kind == ReasonKind.OutTrayFull))
+                {
+                    continue;
+                }
             }
 
-            if (_enough.Contains(job))
+            // Workshops leave what the next Station costs.
+            if (_enough.ContainsKey(job) || (Tier > 0 && ((job.Of == "metal" && Stock("ore") < 12) || (job.Of == "planks" && Stock("wood") + Stock("petrified_wood") < 20))))
             {
                 continue;
             }
@@ -120,6 +133,14 @@ internal sealed partial class ColonyPlayer
         }
     }
 
+    /// <summary>How much there is of what a job is for, where it is needed: in the HQ, or in the Depot beside it when it is used up there and no line takes it away.</summary>
+    private int StockFor(ColonyPlan.Job job)
+    {
+        DefinitionId good = new(job.Of ?? job.Place);
+        return PlacesOf(job).Select(at => _match.Stores!.CircleOf(at)?.Depot).FirstOrDefault() is { Depot: GoodsStore there } depot && depot.Building != Hq.Id
+            && _match.Fleet!.Lines.All(line => line.From != depot.Building || line.Good != good) ? _match.Stores!.HeldIn(there)[good] : Stock(good);
+    }
+
     private IEnumerable<EntityId> PlacesOf(ColonyPlan.Job job)
     {
         if (job.Place == ColonyPlan.Free)
@@ -128,8 +149,8 @@ internal sealed partial class ColonyPlayer
         }
 
         DefinitionId id = new(job.Place);
-        BuildingState? station = Standing().FirstOrDefault(building => GatheredAt(building) == id);
-        return station != null ? [station.Id] : [.. Standing().Where(building => building.Definition == id && _match.CrewOf(building) != null).Select(building => building.Id)];
+        BuildingState[] stations = [.. Standing().Where(building => GatheredAt(building) == id)];
+        return stations.Length > 0 ? [.. stations.Where(building => !IsDugOut(building, 0)).Take(2).Select(building => building.Id)] : [.. Standing().Where(building => building.Definition == id && _match.CrewOf(building) != null).Select(building => building.Id)];
     }
 
     private void Tell(UnitState unit, Post post)
@@ -140,9 +161,10 @@ internal sealed partial class ColonyPlayer
             return;
         }
 
-        if (!unit.Crewing.IsNone && unit.Crewing != post.At)
+        EntityId crew = CrewOf(unit);
+        if (!crew.IsNone && crew != post.At)
         {
-            Submit(MatchOrder.ReleaseCrew(side, unit.Crewing, [unit.Id]));
+            Submit(MatchOrder.ReleaseCrew(side, crew, [unit.Id]));
             return;
         }
 
@@ -165,7 +187,7 @@ internal sealed partial class ColonyPlayer
                 Order(MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, [unit.Id], at.Id), unit);
             }
         }
-        else if (unit.Crewing != at.Id)
+        else if (crew != at.Id)
         {
             Order(MatchOrder.ForUnits(MatchOrderKind.Crew, side, [unit.Id], at.Id), unit);
         }
@@ -186,9 +208,9 @@ internal sealed partial class ColonyPlayer
     /// <summary>What the free ones do now: build where Goods lie, bring Goods where nobody else does, dig roads, turn cold Generators, and haul the rest of the time.</summary>
     private void Employ(List<UnitState> free)
     {
-        List<UnitState> hands = [.. free.Where(unit => !unit.IsWorking && _match.Stores!.AskOf(unit.Id) == null && _match.Roads!.JobOf(unit.Id) == null)];
+        List<UnitState> hands = [.. free.Where(unit => !unit.IsWorking && _match.WheelOf(unit.Id).IsNone && _match.Stores!.AskOf(unit.Id) == null && _match.Roads!.JobOf(unit.Id) == null)];
         int builders = free.Count(unit => unit.Builder!.Phase != BuilderPhase.Idle);
-        int spare = Math.Max(1, (int)(free.Count * 0.6f)) - builders - free.Count(unit => _match.Stores!.AskOf(unit.Id) != null || _match.Roads!.JobOf(unit.Id) != null);
+        int spare = Math.Max(1, free.Count <= 6 ? free.Count - 1 : (int)(free.Count * 0.7f)) - builders - free.Count(unit => _match.Stores!.AskOf(unit.Id) != null || _match.Roads!.JobOf(unit.Id) != null);
         foreach (BuildingState site in Own().Where(building => building.IsUnderConstruction || building.Works.Planned != UpgradeKind.None).OrderBy(site => site.Id))
         {
             bool isServed = _match.Stores!.CircleOf(site.Id)?.Depot.Building == Hq.Id;
@@ -196,9 +218,12 @@ internal sealed partial class ColonyPlayer
             if (!isServed && due.Count > 0)
             {
                 int carriers = free.Count(unit => _match.Stores.AskOf(unit.Id)?.To == site.Id);
-                for (; carriers < (site.IsUnderConstruction ? 3 : 1) && spare > 0 && Take(site.Position) is UnitState carrier; carriers++, spare--)
+                foreach (GoodAmount cost in due.Where(cost => Stock(cost.Good) > 0))
                 {
-                    Order(MatchOrder.Carry(side, [carrier.Id], site.Id), carrier);
+                    for (int each = 0; each < 2 && carriers < (site.IsUnderConstruction ? 4 : 1) && each * _match.Mode.Stores!.HandLoad < cost.Amount && spare > 0 && Take(site.Position) is UnitState carrier; each++, carriers++, spare--)
+                    {
+                        Order(MatchOrder.Carry(side, [carrier.Id], site.Id, Hq.Id, cost.Good), carrier);
+                    }
                 }
             }
 
@@ -210,6 +235,24 @@ internal sealed partial class ColonyPlayer
             }
         }
 
+        // A Commons that no Depot serves gets its Bread by hand.
+        foreach (BuildingState commons in Standing("commons").Where(building => _match.Stores!.CircleOf(building.Id) == null && Stock("bread") > 0 && _hasShelf && !free.Any(unit => _match.Stores.AskOf(unit.Id)?.To == building.Id)))
+        {
+            if (_match.WhyStopped(commons) != null && Take(commons.Position) is UnitState porter)
+            {
+                Order(MatchOrder.Carry(side, [porter.Id], commons.Id, Hq.Id, new DefinitionId("bread")), porter);
+            }
+        }
+
+        foreach (BuildingState broken in Standing().Where(building => building.Conditions.IsBroken && Stock("planks") > 0 && !free.Any(unit => _match.Stores!.AskOf(unit.Id)?.To == building.Id)))
+        {
+            if (spare > 0 && Take(broken.Position) is UnitState mender)
+            {
+                spare--;
+                Order(MatchOrder.Carry(side, [mender.Id], broken.Id, Hq.Id, new DefinitionId("planks")), mender);
+            }
+        }
+
         if (_match.Roads!.PlansOf(side).Count > 0)
         {
             int plan = _match.Roads.PlansOf(side).Keys.Min();
@@ -218,6 +261,17 @@ internal sealed partial class ColonyPlayer
             for (; digging < 2 && spare > 0 && Take(place) is UnitState digger; digging++, spare--)
             {
                 Order(MatchOrder.WorkOnRoads(side, [digger.Id], (plan % _match.BuildGrid.CellsX, plan / _match.BuildGrid.CellsX)), digger);
+            }
+        }
+
+        // Whoever is flat stands about until a friend gives it some charge.
+        foreach (UnitState flat in People().Where(unit => unit.IsFlat && unit.Inside.IsNone && _match.Tick - _told.GetValueOrDefault(unit.Id, -10_000) > 20 * TickRate.TicksPerSecond))
+        {
+            if (hands.Where(unit => unit.Battery is { } battery && battery.Charge * 2 > battery.Full).MinBy(unit => Distance(unit.Position, flat.Position)) is UnitState friend)
+            {
+                hands.Remove(friend);
+                _told[flat.Id] = _match.Tick;
+                Order(MatchOrder.ForUnits(MatchOrderKind.GiveCharge, side, [friend.Id], flat.Id), friend);
             }
         }
 
@@ -240,14 +294,15 @@ internal sealed partial class ColonyPlayer
         }
 
         // What lies at a Depot without a line, and is short at home, is carried there by hand.
-        foreach (BuildingState station in Standing().Where(building => GatheredAt(building) != null))
+        foreach (BuildingStores depot in _match.Stores!.Buildings.Where(at => at.Side == side && at.Depot != null && at.Building != Hq.Id).ToArray())
         {
-            DefinitionId good = GatheredAt(station)!.Value;
-            if (Stock(good) < 30 && _match.Stores!.CircleOf(station.Id)?.Depot is { Depot: GoodsStore there } depot && depot.Building is EntityId from && from != Hq.Id && _match.Stores.HeldIn(there)[good] >= 4
-                && !_match.Fleet!.Lines.Any(line => line.From == from && line.Good == good && _match.Fleet.CountOn(line) > 0)
-                && free.Count(unit => _match.Stores.AskOf(unit.Id) is { } ask && ask.From == from && ask.To == Hq.Id) < 2 && Take(_match.GetBuilding(from).Position) is UnitState porter)
+            foreach (GoodAmount lies in _match.Stores.HeldIn(depot.Depot!).Where(lies => lies.Amount >= 4 && Stock(lies.Good) < 20 && _atHome.Contains(lies.Good)))
             {
-                Order(MatchOrder.Carry(side, [porter.Id], Hq.Id, from, good), porter);
+                if (!_match.Fleet!.Lines.Any(line => line.From == depot.Building && line.Good == lies.Good && _match.Fleet.CountOn(line) > 0)
+                    && free.Count(unit => _match.Stores.AskOf(unit.Id) is { } ask && ask.From == depot.Building && ask.To == Hq.Id) < 2 && Take(depot.Position) is UnitState porter)
+                {
+                    Order(MatchOrder.Carry(side, [porter.Id], Hq.Id, depot.Building, lies.Good), porter);
+                }
             }
         }
 

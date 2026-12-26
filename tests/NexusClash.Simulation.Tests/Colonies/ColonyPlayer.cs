@@ -75,7 +75,32 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         string stopped = string.Join("; ", Own().Select(building => (building, Why: _match.WhyStopped(building))).Where(each => each.Why != null)
             .Select(each => $"{each.building.Definition} {string.Join("<", each.Why!.Steps.Select(step => $"{step.Kind} {step.Good}"))}"));
         return $"{_match.Tick / TickRate.TicksPerSecond / 60f:0.0} min {side} Tier {Tier}, {People().Count()} people, mood {_match.MoodOf(side)?.Step}, waits for {Waiting()}. Goods {goods}. Sites {sites}. Jobs {jobs}. Carts "
-            + $"{string.Join(" ", _match.Fleet!.Carts.Where(cart => cart.Side == side).CountBy(cart => cart.Activity).Select(each => $"{each.Key}:{each.Value}"))} for {_match.Fleet.Lines.Count(line => line.Side == side)} lines. Stopped: {stopped}";
+            + $"{string.Join(" ", _match.Fleet!.Carts.Where(cart => cart.Side == side).CountBy(cart => cart.Activity).Select(each => $"{each.Key}:{each.Value}"))} for {_match.Fleet.Lines.Count(line => line.Side == side)} lines. Stopped: {stopped}"
+            + $" ROADS {_match.Roads!.PlansOf(side).Count} plans, heaps {string.Join(",", Own().Where(b => b.Definition.Value == "waste_heap").Select(b => (b.IsUnderConstruction ? "site" : "") + string.Join("+", _match.Stores.At(b.Id)?.Heap?.HeldOf([.. _match.Stores.Goods]) ?? [])))} lines {string.Join(",", _match.Fleet.Lines.Where(l => l.Side == side).Select(l => $"{l.Good}:{l.From}>{l.To}"))} joined {string.Join(",", Standing("depot").Select(d => $"{d.Id}:{_joined.Contains(d.Id)}"))}"
+            + $"\n  Carts at: {string.Join("; ", _match.Fleet.Carts.Where(c => c.Side == side && c.Activity == NexusClash.Simulation.Carts.CartActivity.NoRoad).Select(c => $"{c.Position.X:0},{c.Position.Z:0} at {c.At} goal {c.Goal} {(_match.Buildings.FirstOrDefault(b => b.Id == c.At)?.Definition)} load {c.Load} line {c.Line} place {c.Place}"))}"
+            + Doing() + (Waiting().StartsWith("a place") ? Map() : "");
+    }
+
+    /// <summary>What those with a job in a building do who aren't in it, for whoever looks for the reason.</summary>
+    private string Doing() => "\n  Late: " + string.Join("; ", People().Where(unit => _jobs.TryGetValue(unit.Id, out Post post) && !post.At.IsNone && unit.Inside != post.At && GatheredAt(_match.GetBuilding(post.At)) == null).Take(8)
+        .Select(unit => $"{_jobs[unit.Id].Name} {(unit.IsWorking ? "works" : "")} {unit.Builder!.Phase} {unit.Gathering!.Phase} crew {unit.Crewing} busy {IsBusy(unit)} queue {unit.Queue.Count} ask {_match.Stores!.AskOf(unit.Id)?.To} haul {_match.Stores.DepotOfHauler(unit.Id)} in {unit.Inside} air {unit.Air != null} at {unit.Position.X:0},{unit.Position.Z:0} told {_told.GetValueOrDefault(unit.Id) / 30}"));
+
+    private string Map()
+    {
+        System.Text.StringBuilder map = new("\n");
+        int w = _match.BuildGrid.CellsX;
+        for (int z = 0; z < _match.Roads!.Codes.Length / w; z++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                Vector3 at = _match.Roads.CenterOf((z * w) + x);
+                if (Distance(at, Hq.Position) > 48f) { continue; }
+                BuildingState? on = _match.Buildings.FirstOrDefault(b => Math.Abs(b.Position.X - at.X) <= b.Footprint.X / 2 && Math.Abs(b.Position.Z - at.Z) <= b.Footprint.Y / 2);
+                map.Append(on != null ? on.Definition.Value is "depot" or "elaran_hq" or "hq" ? '#' : on.Definition.Value is "cart_yard" ? 'Y' : 'b' : _match.Roads.At((z * w) + x).Kind != NexusClash.Simulation.Roads.RoadKind.None ? '=' : _match.Deposits.Any(d => !d.IsDepleted && Distance(d.Position, at) < 1f) ? 'd' : '.');
+            }
+            map.Append('\n');
+        }
+        return map.ToString();
     }
 
     private void Submit(MatchOrder order)
@@ -128,7 +153,7 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
             Submit(MatchOrder.UpgradeHome(side, next.Id, UpgradeKind.Stove));
         }
 
-        if (Standing("commons").FirstOrDefault() is BuildingState commons && _match.CommonsOf(commons) is { } shelf && !_hasShelf && Stock("bread") >= 25)
+        if (Standing("commons").FirstOrDefault() is BuildingState commons && _match.CommonsOf(commons) is { } shelf && !_hasShelf && Stock("bread") >= 12)
         {
             _hasShelf = true;
             _ = shelf;
@@ -141,7 +166,7 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
     /// <summary>Puts the Bill on the HQ once all that is planned for the Tier stands, each line with what there is most of.</summary>
     private void MindTier()
     {
-        if (_match.TierStateOf(side) is not { IsUpgrading: false } state || _match.NextTierOf(side) is not TierRecord next || NextBuild() != null)
+        if (_match.TierStateOf(side) is not { IsUpgrading: false } state || _match.NextTierOf(side) is not TierRecord next || Missing().Any() || People().Count() < _match.UnitCapOf(side) * plan.PeopleFirst)
         {
             return;
         }
@@ -175,7 +200,8 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         if (!state.IsUpgrading)
         {
             BuildingState? site = Own().FirstOrDefault(building => building.IsUnderConstruction);
-            return site != null ? $"building {site.Definition}" : $"a place for {NextBuild()?.Building}";
+            return site != null ? $"building {site.Definition}" : Missing().FirstOrDefault() is { Building: not null } build
+                ? LackingFor(_match.Definitions.GetBuilding(new DefinitionId(build.Building))) is { Length: > 0 } lacks ? $"{string.Join(" and ", lacks)} for {build.Building}" : $"a place for {build.Building}" : "more people";
         }
 
         GoodsStore? bill = _match.Stores!.At(state.Hq)?.Bill;
