@@ -312,10 +312,11 @@ EVENT_CHAINS: tuple[Model, ...] = (
     *props(
         "peoples",
         f"{EVENTS}/TheEgg",
-        {"egg": 2.6, "egg_ropes": 4.2, "egg_crater": 5.4, "egg_shell": 4, "mother_scale": 1.6}
-        | {"egg_child": 3.6, "egg_child_legs_a": 1.6, "egg_child_legs_b": 1.6}
-        | {"egg_mother": 13, "egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
+        {"egg_ropes": 4.2, "egg_crater": 5.4, "egg_shell": 4, "mother_scale": 1.6}
+        | {"egg_child_legs_a": 1.6, "egg_child_legs_b": 1.6}
+        | {"egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
     ),
+    *people("peoples", f"{EVENTS}/TheEgg", "egg", "egg_child", "egg_mother"),
     *people("peoples", f"{EVENTS}/TheHeir", "old_nurse", "envoy"),
     *props(
         "peoples",
