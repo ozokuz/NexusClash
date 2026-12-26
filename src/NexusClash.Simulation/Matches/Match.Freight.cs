@@ -24,14 +24,14 @@ public sealed partial class Match
     /// <summary>What <paramref name="side"/> pays for each piece that comes in at <paramref name="building"/>; nothing without Freight.</summary>
     public Credits FreightOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? state) ? FreightOf(state) : default;
 
-    /// <summary>The Freight of a piece that comes in at <paramref name="building"/> with the tolls on its way.</summary>
+    /// <summary>The Freight of a piece that comes in at <paramref name="building"/> with the toll on its way.</summary>
     private Credits FreightOf(BuildingState building)
     {
-        Credits each = FreightWithoutTolls(building);
-        return _cards.Count == 0 ? each : TollsOf(building, each).Aggregate(each, (sum, gate) => sum + gate.Toll);
+        Credits each = FreightWithoutToll(building);
+        return _cards.Count == 0 ? each : each + (TollOf(building, each)?.Toll ?? default);
     }
 
-    private Credits FreightWithoutTolls(BuildingState building) =>
+    private Credits FreightWithoutToll(BuildingState building) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
             ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostPerMilleOf(building.Side, LoweredCost.Freight, building))
             : default;
@@ -39,8 +39,8 @@ public sealed partial class Match
     /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>
     private void Deliver(BuildingState building, GoodAmounts goods)
     {
-        Credits each = FreightWithoutTolls(building);
-        PayTolls(building, each, PiecesOf(goods));
+        Credits each = FreightWithoutToll(building);
+        PayToll(building, each, PiecesOf(goods));
         Deliver(building.Side, new GoodsContext(building.Id, building.Position), goods, each);
     }
 

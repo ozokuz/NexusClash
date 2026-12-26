@@ -458,7 +458,7 @@ A second stake appears next to a rival's stake, with a very convincing seal.
 
 A barrier appears on a path. It looks official.
 
-- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too, but that only moves your Credits from one pocket to the other. The gate closes no way and stands in nobody's, and no second one stands within six metres of it.
+- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too, but that only moves your Credits from one pocket to the other. The gate closes no way and stands in nobody's, and no second one stands within six metres of it. A load that passes several pays only the dearest.
 - **Costs:** 110.
 - **Tell:** a barrier on the Map, and a gatekeeper who doesn't know the name of the road.
 - **Answer:** ask for the gatekeeper's papers: a Worker of any rival beside the gate for fifteen seconds, or a Hero for five, opens it for everyone. Workers can walk through without paying. Only Goods pay.

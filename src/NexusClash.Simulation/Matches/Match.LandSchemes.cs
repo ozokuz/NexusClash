@@ -122,28 +122,30 @@ public sealed partial class Match
 
     private static float FlatDistance(Vector3 a, Vector3 b) => Movement.UnitMover.FlatDistance(a, b);
 
-    /// <summary>The cards that take a toll of what comes in at <paramref name="building"/>, with what each takes for a piece that costs <paramref name="each"/> without them.</summary>
-    private IEnumerable<(CardInPlay Card, Credits Toll)> TollsOf(BuildingState building, Credits each)
+    /// <summary>
+    /// The card that takes a toll of what comes in at <paramref name="building"/>, with what it takes for a piece that costs <paramref name="each"/> without it; null when none does. Of several gates on the way only
+    /// the dearest takes one, the first of those that cost the same: otherwise a row of them would have no limit.
+    /// </summary>
+    private (CardInPlay Card, Credits Toll)? TollOf(BuildingState building, Credits each)
     {
+        (CardInPlay Card, Credits Toll)? dearest = null;
         foreach (CardInPlay card in _cards)
         {
             if (card.Target.Ground is Vector3 gate && card.WorksAt(_tick) && CardRecordOf(card.Card).EffectOf<TollFreight>() is TollFreight toll
+                && new Credits(each.Hundredths * toll.ExtraPerMille / 1000) is Credits asked && (dearest == null || asked > dearest.Value.Toll)
                 && WaysOf(building.Side).Pass(building.NavFootprint, gate, toll.Width))
             {
-                yield return (card, new Credits(each.Hundredths * toll.ExtraPerMille / 1000));
+                dearest = (card, asked);
             }
         }
+
+        return dearest;
     }
 
-    /// <summary>Has <paramref name="building"/>'s Side pay the tolls for <paramref name="pieces"/> that came in there to whoever put the gates up. Its own goes back into its own purse.</summary>
-    private void PayTolls(BuildingState building, Credits each, long pieces)
+    /// <summary>Has <paramref name="building"/>'s Side pay the toll for <paramref name="pieces"/> that came in there to whoever put the gate up. Its own goes back into its own purse.</summary>
+    private void PayToll(BuildingState building, Credits each, long pieces)
     {
-        if (_cards.Count == 0 || BooksOf(building.Side) is not SideBooks payer)
-        {
-            return;
-        }
-
-        foreach ((CardInPlay card, Credits toll) in TollsOf(building, each).ToArray())
+        if (_cards.Count > 0 && BooksOf(building.Side) is SideBooks payer && TollOf(building, each) is (CardInPlay card, Credits toll))
         {
             SideId sender = _schemeHits.Find(hit => hit.Id == card.Id)!.Sender;
             PassCreditsUnseen(payer, BooksOf(sender)!, new Credits(toll.Hundredths * pieces));

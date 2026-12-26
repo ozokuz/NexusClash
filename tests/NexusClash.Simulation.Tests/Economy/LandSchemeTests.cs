@@ -152,6 +152,27 @@ public sealed class LandSchemeTests
         Assert.Equal(usual, match.FreightOf(far));
     }
 
+    /// <summary>However many stand on its way. Of two that cost the same it pays the first.</summary>
+    [Fact]
+    public void ALoadPaysOneGateAtMost()
+    {
+        Match match = TestLateSchemes.OnFlatGround();
+        match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(-18f, 0f, 0f));
+        EntityId far = TestSchemes.Factory(match, SideId.Orange, new Vector3(18f, 0f, 0f));
+        TestLand.RunSeconds(match, 1);
+        Credits usual = match.FreightOf(far);
+        Credits[] before = [TestLand.CreditsOf(match, SideId.Cyan), TestLand.CreditsOf(match, SideId.Lime)];
+
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Cyan, TestLateSchemes.Gate, new Vector3(6f, 0f, 0f)));
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Lime, TestLateSchemes.Gate, new Vector3(-6f, 0f, 0f)));
+
+        Assert.Equal(usual + usual, match.FreightOf(far));
+        MatchView seen = TestDeals.Seen(match, SideId.Orange);
+        Assert.Equal(usual + usual, LandPreview.FreightAt(seen, match.Definitions, match.Settings, SideId.Orange, seen.Buildings.Single(building => building.Id == far)));
+        TestMatches.RunUntil(match, () => TestLand.CreditsOf(match, SideId.Cyan) > before[0], TestLateSchemes.Seconds);
+        Assert.Equal(before[1], TestLand.CreditsOf(match, SideId.Lime));
+    }
+
     /// <summary>A gate is no obstacle: in the only gap between the HQs every way stays open, for Units and for Goods. It isn't put where nobody walks, nor beside another.</summary>
     [Fact]
     public void AGateInTheLastGapClosesNoWay()
