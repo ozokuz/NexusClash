@@ -62,6 +62,12 @@ public sealed record MatchView(
     /// <summary>The forecast and the shock that is on; null in a match without shocks.</summary>
     public ShocksView? Shocks { get; init; }
 
+    /// <summary>The Map events; null in a match without any.</summary>
+    public MapEventsView? Events { get; init; }
+
+    /// <summary>The Glades; null in a match without any.</summary>
+    public GladesView? Glades { get; init; }
+
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 

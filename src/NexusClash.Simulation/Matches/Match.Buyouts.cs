@@ -272,6 +272,17 @@ public sealed partial class Match
                 unit.Mover.Stop(this);
             }
         }
+
+        foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
+        {
+            if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
+            {
+                DropDelivery(errand.Unit);
+                unit.Mover.Stop(this);
+            }
+        }
+
+        LeaveGlades(group);
     }
 
     /// <summary>

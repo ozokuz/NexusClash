@@ -45,6 +45,14 @@ public sealed partial class MatchConfig
     /// <summary>What the Host changed about the economy of that mode.</summary>
     public EconomySettings Economy = new();
 
+    /// <summary>How many of that mode's Glades the Map has.</summary>
+    public GladeAmount Glades = GladeAmount.Normal;
+
+    /// <summary>That mode as this match plays it, with what the Host changed.</summary>
+    public MatchModeRecord PlayedModeRecord => AsPlayed(ModesOf(_rules ?? LoadDefaultRules()).First(mode => mode.Id == PlayedMode.Value));
+
+    private MatchModeRecord AsPlayed(MatchModeDefinition mode) => GladesRecord.Apply(Economy.Apply(mode.ToRecord()), Glades);
+
     /// <summary>What the Factions as played were worked out for.</summary>
     private sealed record PlayedFor(DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions);
 

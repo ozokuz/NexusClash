@@ -1042,6 +1042,39 @@
       "DepthCells": 2,
       "AirSupply": { "Good": "ice", "Seconds": 120, "Batch": 3 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "NeedsWork": true, "IsForTeam": true }]
+    },
+    {
+      "Id": "camp",
+      "Buildable": true,
+      "Cost": { "planks": 5 },
+      "ConstructionSeconds": 5,
+      "MaxHp": 80,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 6,
+      "Crew": {
+        "Members": [
+          { "Unit": "worker", "Speed": 0.5 },
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "IsCamp": true
+    },
+    {
+      "Id": "trapper_house",
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "Housing": 4,
+      "FoodRoom": 20,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
     }
   ],
   "Recipes": [
@@ -2330,6 +2363,187 @@
           "CoverPrices": [{ "Good": "planks", "Amount": 6 }, { "Good": "stone", "Amount": 6 }]
         }
       },
+      "Events": {
+        "Grounds": [
+          {
+            "Use": "event_ground",
+            "Sets": 4,
+            "LeastSets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 150,
+            "LeastWayPerMille": 250,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
+          },
+          {
+            "Use": "event_ground",
+            "Sharing": "OnePerSide",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 150,
+            "LeastWayPerMille": 300,
+            "MostWayPerMille": 650,
+            "LeastSpacing": 16
+          },
+          {
+            "Use": "event_ground",
+            "Sharing": "OnePerPair",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 150,
+            "LeastWayPerMille": 250,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
+          }
+        ],
+        "LandingRoom": {
+          "Use": "landing",
+          "Sets": 1,
+          "LeastSets": 1,
+          "Cells": 8,
+          "UnfairPerMille": 400,
+          "LeastWayPerMille": 250,
+          "MostWayPerMille": 4000,
+          "LeastSpacing": 14
+        },
+        "Times": { "FirstSeconds": 240, "EverySeconds": 240 },
+        "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480 },
+        "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180 },
+        "DeckSize": 20,
+        "QuietSeconds": 10,
+        "ClearBeforeBellSeconds": 60,
+        "SmallPrizePerMille": 500,
+        "LargePrizePerMille": 1500,
+        "Catalogue": [
+          {
+            "Id": "long_barge",
+            "Kind": "Goods",
+            "RumourSeconds": 45,
+            "StaySeconds": 180,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "FillHolds", "Holds": 3, "Room": 30, "PerTrip": 5, "LeastPrice": 8, "MostPrice": 40 },
+            "Rewards": [
+              {
+                "$type": "PayPerCrate",
+                "Steps": [{ "Crates": 10, "PerMille": 1000 }, { "Crates": 10, "PerMille": 2000 }, { "Crates": 10, "PerMille": 4000 }]
+              }
+            ],
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "long_barge_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 900,
+            "RoughWorkers": 4,
+            "RoughCost": 300
+          }
+        ]
+      },
+      "Glades": {
+        "Sets": [
+          {
+            "Places": {
+              "Use": "quiet_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 1,
+              "LeastSets": 1,
+              "Cells": 10,
+              "ClearCells": 2,
+              "UnfairPerMille": 150,
+              "LeastWayPerMille": 250,
+              "MostWayPerMille": 700,
+              "LeastSpacing": 14,
+              "IsClosed": true
+            },
+            "Ring": 2,
+            "Few": 1,
+            "Many": 2
+          },
+          {
+            "Places": {
+              "Use": "quiet_glade_between",
+              "Sets": 3,
+              "Cells": 10,
+              "ClearCells": 2,
+              "UnfairPerMille": 200,
+              "LeastWayPerMille": 250,
+              "MostWayPerMille": 1000,
+              "LeastSpacing": 14,
+              "IsClosed": true
+            },
+            "Ring": 2,
+            "Few": 1,
+            "Many": 5
+          }
+        ],
+        "Covers": [
+          {
+            "Id": "thicket",
+            "Environments": ["forest_world"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 15, "Yield": { "Good": "wood", "Amount": 2 }, "Id": "fell" },
+              { "$type": "BurnDown", "LightSeconds": 10, "BurnSeconds": 60, "LeavesPerMille": 500, "Id": "burn" }
+            ]
+          },
+          {
+            "Id": "rockfall",
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig" },
+              { "$type": "BlastLane", "FuseSeconds": 5, "Id": "blast", "Price": { "Good": "ammo", "Amount": 10 } }
+            ]
+          }
+        ],
+        "Catalogue": [
+          {
+            "Id": "warm_stove",
+            "Sign": "smoke",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "gift",
+                "Price": [{ "Good": "rations", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 5 } }],
+                "TalksTo": "trappers",
+                "Effects": [{ "$type": "TellOfGlades", "Count": 2, "WaitsForCalm": false }]
+              },
+              {
+                "Id": "move_in",
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 12 } }],
+                "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
+              },
+              {
+                "Id": "strip",
+                "Price": [{ "Good": "tools", "Amount": 2 }],
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "planks": 20, "stone": 10 } },
+                  { "$type": "TurnAwayPeople", "People": "trappers" }
+                ]
+              }
+            ]
+          }
+        ],
+        "Survey": {
+          "FirstSeconds": 120,
+          "EverySeconds": 120,
+          "NoticeSeconds": 60,
+          "StaySeconds": 90,
+          "OpenSeconds": 20,
+          "TurnSeconds": 20,
+          "MostAnswers": 2,
+          "CartLoad": 20,
+          "QuietSeconds": 10,
+          "ClearBeforeBellSeconds": 60
+        }
+      },
       "BusinessBot": {
         "DecisionSeconds": 0.5,
         "OutlookMinutes": 6,
@@ -2898,7 +3112,9 @@
         "watchtower",
         "road_gate",
         "air_post",
-        "market_post"
+        "market_post",
+        "camp",
+        "trapper_house"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -2908,6 +3124,104 @@
         "ReturnShare": 0.1,
         "GrownShare": 0.33,
         "SteadySeconds": 300
+      },
+      "Glades": {
+        "Sets": [
+          {
+            "Places": {
+              "Use": "quiet_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 2,
+              "LeastSets": 1,
+              "Cells": 14,
+              "ClearCells": 2,
+              "UnfairPerMille": 150,
+              "LeastWayPerMille": 300,
+              "MostWayPerMille": 600,
+              "LeastSpacing": 20,
+              "IsClosed": true
+            },
+            "Ring": 3,
+            "Few": 1,
+            "Many": 3
+          },
+          {
+            "Places": {
+              "Use": "quiet_glade_between",
+              "Sets": 2,
+              "Cells": 14,
+              "ClearCells": 2,
+              "UnfairPerMille": 200,
+              "LeastWayPerMille": 300,
+              "MostWayPerMille": 900,
+              "LeastSpacing": 20,
+              "IsClosed": true
+            },
+            "Ring": 3,
+            "Few": 1,
+            "Many": 3
+          }
+        ],
+        "Covers": [
+          {
+            "Id": "thicket",
+            "Environments": ["forest_world"],
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 15, "Yield": { "Good": "wood", "Amount": 2 }, "Id": "fell" },
+              { "$type": "BurnDown", "LightSeconds": 10, "BurnSeconds": 60, "LeavesPerMille": 500, "Id": "burn" }
+            ]
+          },
+          {
+            "Id": "rockfall",
+            "Openings": [
+              { "$type": "CutLane", "SecondsPerCell": 30, "Yield": { "Good": "stone", "Amount": 2 }, "Id": "dig" },
+              { "$type": "BlastLane", "FuseSeconds": 5, "Id": "blast", "Price": { "Good": "ammo", "Amount": 10 } }
+            ]
+          }
+        ],
+        "Catalogue": [
+          {
+            "Id": "warm_stove",
+            "Sign": "smoke",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "gift",
+                "Crew": 1,
+                "Seconds": 20,
+                "Price": [{ "Good": "bread", "Amount": 5, "Otherwise": { "Good": "rations", "Amount": 5 } }],
+                "CanShare": true,
+                "TalksTo": "trappers",
+                "Effects": [{ "$type": "TellOfGlades", "Count": 3, "WaitsForCalm": true }]
+              },
+              {
+                "Id": "move_in",
+                "Crew": 2,
+                "Seconds": 30,
+                "Effects": [
+                  { "$type": "SettleInGlade", "Building": "trapper_house" },
+                  { "$type": "LeaveGuest", "Guest": "old_pell", "MoodSteps": 1 }
+                ]
+              },
+              {
+                "Id": "strip",
+                "Crew": 4,
+                "Seconds": 60,
+                "CanShare": true,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "planks": 25, "bricks": 10, "tools": 5 } },
+                  { "$type": "TurnAwayPeople", "People": "trappers" }
+                ]
+              }
+            ],
+            "Clock": { "WeatherCycles": 1, "Leaves": ["strip"] }
+          }
+        ],
+        "ListenSeconds": 30,
+        "NamePrice": { "Good": "instruments", "Amount": 5 },
+        "MostAtLane": 3,
+        "Camp": { "Building": "camp", "MostAtWork": 4, "StandsSeconds": 60 }
       }
     }
   ],

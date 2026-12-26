@@ -128,6 +128,11 @@ public sealed partial class Match
             return OrderRejection.CannotBeKept;
         }
 
+        if (card.Terms.SharedChoice is (DefinitionId choice, EntityId glade))
+        {
+            ShareChoice(from, side, choice, glade);
+        }
+
         BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
         EndOffer(book, card, OfferEnd.Accepted);
         return OrderRejection.None;
@@ -196,6 +201,7 @@ public sealed partial class Match
 
         List<DefinitionId> goods = [];
         int places = 0;
+        int shares = 0;
         foreach (ValueList<OfferItem> items in new[] { terms.Gives, terms.Asks })
         {
             int goodsHere = 0;
@@ -205,6 +211,7 @@ public sealed partial class Match
                 {
                     OfferItemKind.Goods => item.Good is DefinitionId good && _stores!.Has(good) && item.Amount >= 1 && item.Amount <= rules.MostGoods && goodsHere++ == 0,
                     OfferItemKind.Shelter => _weather != null && item.Good == null && item.Amount is >= 1 and <= byte.MaxValue && terms.Times == 1 && places++ == 0,
+                    OfferItemKind.SharedChoice => _glades.Count > 0 && item is { Good: not null, Amount: >= 1 } && terms.Times == 1 && shares++ == 0,
                     _ => false,
                 };
                 if (!isProper || (item.Good is DefinitionId named && goods.Contains(named)))
@@ -235,6 +242,11 @@ public sealed partial class Match
             {
                 return OrderRejection.TooFewPlaces;
             }
+        }
+
+        if (terms.SharedChoice is (DefinitionId choice, EntityId glade) && CheckShare(side, other, choice, glade) is not OrderRejection.None and OrderRejection unshared)
+        {
+            return unshared;
         }
 
         GoodAmount? gives = OfferTerms.GoodOf(terms.Gives);

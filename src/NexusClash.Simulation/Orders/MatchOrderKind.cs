@@ -323,6 +323,21 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side has its power on from now on, or with Value 0 nowhere, where Storms overload what runs.</summary>
     SwitchPower = 385,
+
+    /// <summary>The Units bring the Good in Definition to the open Map event in Target, trip after trip.</summary>
+    DeliverToEvent = 450,
+
+    /// <summary>The Workers open the Glade in Target from its edge nearest Point, by the way in Definition, with a lane as many cells wide as Value.</summary>
+    OpenGlade = 455,
+
+    /// <summary>A Worker listens at the edge of the Glade in Target for its second sign, or with Value 1 brings what names the inside exactly.</summary>
+    ListenAtGlade = 456,
+
+    /// <summary>The Camp in Target works for the Choice in Definition, or the Survey party whose turn it is at the Glade in Target takes it.</summary>
+    ChooseInGlade = 457,
+
+    /// <summary>A Worker goes to the called Glade in Target with Value of the Good in Definition on its cart. What the Side lacks of it is bought at today's price.</summary>
+    SendSurvey = 458,
 }
 
 /// <summary>

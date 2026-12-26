@@ -198,7 +198,7 @@ internal sealed class ScenarioBuilder
             EnvironmentRecord world = all.EnvironmentOrDefault(worldId);
             mapSettings = world.Fit(mapSettings, mode);
             world = world.PlayedIn(mode);
-            mapRules = world.ApplyTo(mapRules);
+            mapRules = all.ModeOrDefault(_mode).ApplyTo(world.ApplyTo(mapRules));
             definitions = _definitions ?? all.ReachableBy(_factions, world.RawResources.Select(raw => raw.Good), mode, world);
         }
 

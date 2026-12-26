@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Victory;
 
@@ -81,8 +83,35 @@ public sealed record MatchModeRecord
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
     public EconomyRecord? Economy { get; init; }
 
+    /// <summary>The Map events; null when none happen.</summary>
+    public MapEventsRecord? Events { get; init; }
+
+    /// <summary>The Glades; null when there are none.</summary>
+    public GladesRecord? Glades { get; init; }
+
     /// <summary>How Bots play the mode when it is won on the Market; null when they fight.</summary>
     public BusinessBotRecord? BusinessBot { get; init; }
+
+    /// <summary><paramref name="rules"/> for a Map this mode is played on: with the places it keeps free for something. The same ones when it needs none.</summary>
+    public MapGeneration.MapGenerationRules ApplyTo(MapGeneration.MapGenerationRules rules)
+    {
+        System.ArgumentNullException.ThrowIfNull(rules);
+        if (Events == null && Glades == null)
+        {
+            return rules;
+        }
+
+        // Glades come last, so that they never take the ground an event needs.
+        List<MapGeneration.PlaceSetRules> reserved = [.. rules.Reserved];
+        if (Economy?.Traders != null && Events?.LandingRoom is MapGeneration.PlaceSetRules room)
+        {
+            reserved.Add(room);
+        }
+
+        reserved.AddRange(Events?.Grounds ?? []);
+        reserved.AddRange((Glades?.Sets ?? []).Select(set => set.Places));
+        return rules with { Reserved = [.. reserved] };
+    }
 
     /// <summary>
     /// True when a Hero can use <paramref name="ability"/> from <paramref name="slot"/> in this mode: not what is for combat when nobody can

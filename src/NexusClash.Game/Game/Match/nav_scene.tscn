@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/event_places.tscn" id="event_places"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/glade_places.tscn" id="glade_places"]
 [ext_resource type="PackedScene" path="res://Game/Cards/Props/card_props.tscn" id="cards"]
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
@@ -116,6 +118,12 @@ _matchController = NodePath("../MatchController")
 _playerInput = NodePath("../HumanPlayerInput")
 
 [node name="TraderLandings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("traders")]
+_matchController = NodePath("../MatchController")
+
+[node name="EventPlaces" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("event_places")]
+_matchController = NodePath("../MatchController")
+
+[node name="GladePlaces" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("glade_places")]
 _matchController = NodePath("../MatchController")
 
 [node name="CardProps" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("cards")]

@@ -28,6 +28,10 @@ public static class StatusText
         return activity.Kind switch
         {
             UnitActivityKind.Moving => "Moving",
+            UnitActivityKind.OpeningGlade => "Opening a Glade",
+            UnitActivityKind.ListeningAtGlade => "Listening at a Glade",
+            UnitActivityKind.Surveying => $"Survey party with {cargo ?? "a cart"}",
+            UnitActivityKind.WaitingAtGlade => "Survey party at the Glade",
             UnitActivityKind.AttackMoving => "Attack-moving",
             UnitActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
             UnitActivityKind.MovingToPile => cargo != null ? $"Moving to gather {cargo}" : "Moving to a pile",
@@ -57,6 +61,7 @@ public static class StatusText
             UnitActivityKind.MovingToStake => subject != null ? $"Going to stake ground for {subject}" : "Going to stake ground",
             UnitActivityKind.PullingStake => "Going to pull out a stake",
             UnitActivityKind.Racing => "Running to the Trader with a bill",
+            UnitActivityKind.DeliveringToEvent => cargo != null ? $"Bringing {cargo} to a Map event" : "Fetching Goods for a Map event",
             UnitActivityKind.WaitingInLine => "Waiting for its turn at the Trader",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
             UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",

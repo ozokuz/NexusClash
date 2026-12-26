@@ -261,7 +261,22 @@ public sealed partial class FogOfWar
     private bool HasLineOfSight(Vector3 eyes, Vector3 target, int levelsUp = 0)
     {
         MapTerrain? terrain = _match.Map?.Terrain;
-        return terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (levelsUp * MapTerrain.LevelHeight), target);
+        return (terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (levelsUp * MapTerrain.LevelHeight), target)) && !IsBehindCover(eyes, target);
+    }
+
+    /// <summary>True when the Cover of a Glade stands between them. No height helps: it is closed from above as well.</summary>
+    private bool IsBehindCover(Vector3 eyes, Vector3 target)
+    {
+        List<Glades.CoverScreen> screens = _match.CoverScreens;
+        for (int i = 0; i < screens.Count; i++)
+        {
+            if (screens[i].Blocks(eyes, target))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool WithinRange(SightSource source, Vector3 point, float range)
@@ -280,7 +295,7 @@ public sealed partial class FogOfWar
     /// <summary>Stamps the Team's building sight, worked out again only when one of its buildings or their sight changed.</summary>
     private void StampBuildingSight(TeamFog team, VisibilityState[] cells)
     {
-        ulong fingerprint = 14695981039346656037UL;
+        ulong fingerprint = 14695981039346656037UL + (ulong)_match.CoverVersion;
         const ulong prime = 1099511628211UL;
         foreach (BuildingState building in _match.Buildings)
         {
@@ -340,5 +355,5 @@ public sealed partial class FogOfWar
     }
 
     private void StampCircle(VisibilityState[] grid, Vector3 center, float radius, int levelsUp = 0) =>
-        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius, levelsUp);
+        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius, levelsUp, _match.CoverScreens);
 }

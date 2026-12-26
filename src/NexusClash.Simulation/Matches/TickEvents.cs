@@ -107,6 +107,28 @@ public sealed record SchemeExposed(long Tick, SideId Side, Vector3 Position, Sid
 public sealed record AuctionOpened(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The horn sounds: Map event <paramref name="Event"/> opens, or is over. It is nobody's, and everybody hears it.</summary>
+public sealed record MapEventTurned(long Tick, SideId Side, Vector3 Position, DefinitionId Event, bool IsOver)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>One can walk into <paramref name="Glade"/>, which <paramref name="Side"/> opened. Whoever sees it hears it.</summary>
+/// <param name="IsLoud">True when everybody does.</param>
+public sealed record GladeOpened(long Tick, SideId Side, Vector3 Position, EntityId Glade, bool IsLoud)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> gave the answer <paramref name="Choice"/> in <paramref name="Glade"/>. Whoever sees it hears it.</summary>
+/// <param name="IsLoud">True when everybody does.</param>
+public sealed record GladeAnswered(long Tick, SideId Side, Vector3 Position, EntityId Glade, DefinitionId Choice, bool IsLoud)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> blew a lane into the Cover of a Glade. Everybody hears where.</summary>
+public sealed record GladeBlasted(long Tick, SideId Side, Vector3 Position)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Glade"/> is called: Survey parties load for it now. It is nobody's, and everybody hears it.</summary>
+public sealed record GladeCalled(long Tick, SideId Side, Vector3 Position, EntityId Glade)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/> paid <paramref name="Paid"/> for a Claim, or for <paramref name="Patent"/>, and each of its rivals got <paramref name="Share"/>. Everybody hears it.</summary>
 public sealed record AuctionClosed(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent, Economy.Credits Paid, Economy.Credits Share)
     : TickEvent(Tick, Side, Position);

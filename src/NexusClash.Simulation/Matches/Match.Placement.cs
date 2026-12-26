@@ -163,6 +163,12 @@ public sealed partial class Match
             return PlacementRejection.BlockedByUnit;
         }
 
+        PlacementRejection glade = CheckGlades(side, partOf ?? record.Id, position, halfX, halfZ);
+        if (glade != PlacementRejection.None)
+        {
+            return glade;
+        }
+
         if (OverlapsBuilding(position, halfX, halfZ, id => Fog.HasDiscovered(side, id))
             || OverlapsRememberedBuilding(side, position, halfX, halfZ))
         {
@@ -227,9 +233,9 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>True over the Exchange or a landing. Everyone knows where they are.</summary>
+    /// <summary>True over the Exchange, a landing or a ground for events. Everyone knows where they are.</summary>
     private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
-        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ));
+        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)) || OverlapsEventGround(center, halfX, halfZ);
 
     private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
     {

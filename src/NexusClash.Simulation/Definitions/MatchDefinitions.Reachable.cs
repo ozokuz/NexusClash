@@ -22,6 +22,7 @@ public sealed partial class MatchDefinitions
     /// can't be placed, and a Good that only they name goes.</item>
     /// <item>What a Bot plan, a Worker's gathering or a crew names besides is dropped from it. Upkeep counts only in a mode with an
     /// economy, or as food in one with supply, and is dropped in any other when nothing else needs its Goods.</item>
+    /// <item>Glades and their Cover stay only in their <paramref name="world"/>, with what they give; a Choice asks for its second Good where nothing makes the first, and what else needs a Good nobody has goes.</item>
     /// <item>Every Match mode and Environment stays, the other modes without their content.</item>
     /// </list>
     /// Narrow a whole catalogue, never one already narrowed: without a Market, what can be bought depends on the Factions that aren't in the match.
@@ -106,6 +107,14 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, upgrade.Cost);
         }
 
+        chosen = chosen with { Glades = GladesIn(chosen.Glades, world) };
+        AddGoods(reach.Goods, [.. GoodsOfGlades(chosen.Glades)]);
+        foreach (DefinitionId building in BuildingsOfGlades(chosen.Glades))
+        {
+            reach.AddBuilding(building);
+        }
+
+
         // What is paid there instead, even where the Map has no Deposit of it: a Side starts with some.
         foreach (CostSwap swap in world?.CostSwaps ?? [])
         {
@@ -132,6 +141,8 @@ public sealed partial class MatchDefinitions
         {
             chosen = chosen with { Supply = supply with { MendGoods = [.. supply.MendGoods.Where(reach.Goods.Contains)] } };
         }
+
+        chosen = chosen with { Glades = GladesWith(chosen.Glades, reach.Goods) };
 
         GoodAmounts OfTheMatch(GoodAmounts goods) => [.. goods.Where(amount => reach.Goods.Contains(amount.Good))];
 
@@ -175,6 +186,7 @@ public sealed partial class MatchDefinitions
         Hurt = null,
         Supply = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
+        Glades = null,
     };
 
     /// <summary>

@@ -4,7 +4,8 @@ A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object eac
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
 Planet, production.blend the production buildings all Factions share, logistics.blend what Long
 Combined hauls and powers with and colony.blend what its people live by, which are nobody's.
-tiers.blend holds the HQs of its four Tiers. A model from another .blend names that file. Add a line
+tiers.blend holds the HQs of its four Tiers. What Glades, Map events and neutral peoples are made of
+is in model_table_places.py. A model from another .blend names that file. Add a line
 per model to MODELS; its target is relative to
 src/NexusClash.Game/Game, without the ending.
 """
@@ -12,72 +13,11 @@ src/NexusClash.Game/Game, without the ending.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
-UNIT_WIDTH = 0.5
-HERO_WIDTH = 0.75
-# What the art of a Deposit covers. Its scene scales that to its footprint (Deposit.ArtFootprint).
-DEPOSIT_WIDTH = 1.3
+from model_fit import DEPOSIT_WIDTH, Model, building, hero, prop, unit
+from model_table_places import PLACES
 
-Point = tuple[float, float, float]
-
-
-@dataclass(frozen=True)
-class Model:
-    """One model: its object in the .blend, where it goes, and how it is fitted."""
-
-    source: str
-    target: str
-    # The most it may measure along x and along y, in metres, without a
-    # Unit's gear and a Turret's head, whose barrels may stick out.
-    widest: float
-    has_side_color: bool = True
-    # It is scaled until its longer side is this long, in metres, and centred on its footprint
-    # unless its head turns; None keeps its size and place.
-    longest_side: float | None = None
-    # A Unit's or Hero's parts that reach no further from its middle, in metres as authored, are its
-    # body, which is shrunk to `widest` if it is wider; the others are its arms and gear.
-    body_reach: float | None = None
-    # True when a body slimmer than `widest` grows to it.
-    grows: bool = False
-    # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
-    head_above: float | None = None
-    # The .blend it is in when that isn't its Faction's, from docs/ideas.
-    blend: str | None = None
-    # Where in its picture the model is, when that shows more, as boxes from corner to corner in
-    # metres as authored: of its loose parts, those whose middle lies in one of them are exported.
-    keeps: tuple[tuple[Point, Point], ...] = ()
-
-    @property
-    def faction(self) -> str:
-        return self.source.partition("_")[0]
-
-
-def unit(source: str, target: str) -> Model:
-    """A Unit in its own size; what reaches past the width of one (ADR 0016) is its gear."""
-    return Model(source, target, UNIT_WIDTH, body_reach=UNIT_WIDTH / 2)
-
-
-def hero(source: str, target: str, body_reach: float, grows: bool = False) -> Model:
-    """A Hero, whose body is shrunk to the width of one if it is wider (ADR 0019)."""
-    return Model(source, target, HERO_WIDTH, body_reach=body_reach, grows=grows)
-
-
-def building(
-    source: str,
-    target: str,
-    cells: int,
-    longest_side: float | None = None,
-    head_above: float | None = None,
-) -> Model:
-    """A building on `cells` by `cells`. Without `longest_side` it keeps the size it has."""
-    return Model(source, target, cells, longest_side=longest_side, head_above=head_above)
-
-
-def prop(source: str, target: str, widest: float = 2.0) -> Model:
-    """A thing that belongs to no Side, so that it has no part in a Side's colour."""
-    return Model(source, target, widest, has_side_color=False)
-
+__all__ = ("DEPOSIT_WIDTH", "MODELS", "Model", "building", "chosen", "hero", "prop", "unit")
 
 MODELS: tuple[Model, ...] = (
     Model(
@@ -600,6 +540,7 @@ MODELS: tuple[Model, ...] = (
     building("colony_guest_flag", "Entities/Buildings/MarketPost/guest_flag", 2),
     building("colony_air_post", "Entities/Buildings/AirPost/air_post", 2),
     prop("colony_air_post_ice", "Entities/Buildings/AirPost/air_post_ice", widest=1.3),
+    *PLACES,
 )
 
 

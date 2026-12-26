@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/StuckMerchant/merchant_wagon.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/StuckMerchant/merchant_goods.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(3, 1.8, 2)
+
+[node name="StuckMerchant" type="Node3D"]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.9, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Unloaded" parent="." instance=ExtResource("2")]
+position = Vector3(0.6, 0, 1.45)
+
+[node name="MerchantPoint" type="Marker3D" parent="."]
+position = Vector3(-1.2, 0, 1.3)
+
+[node name="DigPoint1" type="Marker3D" parent="."]
+position = Vector3(-1.9, 0, 0.9)
+
+[node name="DigPoint2" type="Marker3D" parent="."]
+position = Vector3(1.9, 0, 0.9)
+
+[node name="DigPoint3" type="Marker3D" parent="."]
+position = Vector3(-1.6, 0, -1.3)
+
+[node name="DigPoint4" type="Marker3D" parent="."]
+position = Vector3(1.6, 0, -1.3)

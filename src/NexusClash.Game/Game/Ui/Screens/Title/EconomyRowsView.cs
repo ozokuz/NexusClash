@@ -9,7 +9,7 @@ namespace NexusClash.Ui.Screens.Title;
 
 /// <summary>
 /// The Match settings only some Match modes have, shown as the chosen mode's data says (<see cref="MatchModeDefinition.OwnSettings"/>): when the Closing Bell
-/// rings, the opening Credits, and whether there are Claims, Traders, Schemes, Patents and shocks. What the mode has by itself is always one of the choices. Authored in economy_rows.tscn.
+/// rings, the opening Credits, and whether there are Claims, Traders, Schemes, Patents and shocks, and how often Map events come. What the mode has by itself is always one of the choices. Authored in economy_rows.tscn.
 /// </summary>
 public sealed partial class EconomyRowsView : VBoxContainer
 {
@@ -20,6 +20,7 @@ public sealed partial class EconomyRowsView : VBoxContainer
     [Export] private MatchToggleRow _schemesRow = null!;
     [Export] private MatchToggleRow _patentsRow = null!;
     [Export] private MatchToggleRow _shocksRow = null!;
+    [Export] private MapEventsRow _eventsRow = null!;
 
     private EconomyDefinition? _economy;
     private EconomySettings _settings = null!;
@@ -36,6 +37,7 @@ public sealed partial class EconomyRowsView : VBoxContainer
     public MatchToggleRow SchemesRow => _schemesRow;
     public MatchToggleRow PatentsRow => _patentsRow;
     public MatchToggleRow ShocksRow => _shocksRow;
+    public MapEventsRow EventsRow => _eventsRow;
 
     public override void _Ready()
     {
@@ -65,7 +67,8 @@ public sealed partial class EconomyRowsView : VBoxContainer
         _schemesRow.Visible = own is { SchemesCanBeOff: true };
         _patentsRow.Visible = own is { PatentsCanBeOff: true };
         _shocksRow.Visible = own is { ShocksCanBeOff: true };
-        Visible = _lengthRow.Visible || _creditsRow.Visible || ToggleRows.Any(row => row.Visible);
+        _eventsRow.Visible = own is { EventsCanChange: true } && mode!.Events != null;
+        Visible = _lengthRow.Visible || _creditsRow.Visible || _eventsRow.Visible || ToggleRows.Any(row => row.Visible);
         if (_lengthRow.Visible)
         {
             _lengthChoices = Show(_lengthRow, own!.LengthMinutes.Select(minutes => minutes * 60), economy!.Buyouts!.ClosingBellSeconds, settings.LengthSeconds, MatchSettingsDescriptions.LengthName, MatchSettingsDescriptions.Length);
@@ -81,6 +84,7 @@ public sealed partial class EconomyRowsView : VBoxContainer
         _schemesRow.Display(settings.HasSchemes);
         _patentsRow.Display(settings.HasPatents);
         _shocksRow.Display(settings.HasShocks);
+        _eventsRow.Display(settings.Events);
     }
 
     /// <summary>Lists <paramref name="offered"/> with the mode's <paramref name="usual"/> number and the <paramref name="chosen"/> one, and selects the one that counts.</summary>
@@ -119,6 +123,7 @@ public sealed partial class EconomyRowsView : VBoxContainer
 
     public void SetReadOnly(bool readOnly)
     {
+        _eventsRow.ClearHighlight();
         foreach (MatchDropdownRow row in new[] { _lengthRow, _creditsRow })
         {
             row.SetReadOnly(readOnly);
@@ -168,6 +173,11 @@ public sealed partial class EconomyRowsView : VBoxContainer
         if (previous.HasShocks != received.HasShocks)
         {
             _shocksRow.Highlight();
+        }
+
+        if (previous.Events != received.Events)
+        {
+            _eventsRow.Highlight();
         }
     }
 }

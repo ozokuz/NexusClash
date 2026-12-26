@@ -1176,7 +1176,55 @@ _Avoid_: Arena, level
 The number that, together with the **Match settings**, decides exactly which **Map** is generated. The same seed and settings always give the same Map.
 
 **Event seed**:
-The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match.
+The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match, everyone when it is over. A Host may type one in to have the same **Map events**, and the same things in the **Glades**, again.
+
+**Map event**:
+Something that happens at a place of the **Map** and that every **Side** may answer, such as The Long Barge. It has a **Rumour**, a **Call** and a **Close**. One is on at a time, and none comes twice in a match.
+_Avoid_: Quest, objective, mission, random event
+
+**Rumour**:
+The first news of a **Map event**: what comes and where, but not the details. Everyone reads it except the **Team** that did best at the last one.
+_Avoid_: Forecast (that is of the **Weather** and of shocks), hint. A **Planted Rumour** is a **Scheme**.
+
+**Call**:
+The moment a **Map event** begins. Everyone hears it and reads what is wanted, what it brings, and what happens if nobody comes.
+_Avoid_: Start, spawn. A **Final Call** is something else.
+
+**Close**:
+The moment a **Map event** ends, because its time is up or nothing about it can change any more. Everyone reads who did what, and it pays.
+_Avoid_: Expiry, timeout
+
+**Event ground**:
+A paved place that the **Map** keeps free for **Map events**, as far for one **Side** as for the others. Everyone sees them from the start, and nobody can build there.
+_Avoid_: Arena, objective point, capture point
+
+**Deck**:
+The **Map events** that can come in a match. Everyone can read it, before the match and during it, but not in which order they come.
+_Avoid_: Event list, pool
+
+**Glade**:
+A hidden place on the **Map** that asks a question. A **Cover** stands around it, and inside is something with two to four **Choices**, of which a **Side** gets one. The **Map** places them so that every Side has as many as the others at about the same distance. It is **Quiet**, **Perilous** or **Forbidden**.
+_Avoid_: Clearing, dungeon, treasure, chest
+
+**Cover**:
+The closed ring of a **Glade**, such as a Thicket or a Rockfall. No sight and no way goes through it until a **Worker** has cut a lane, and then both do, for everybody. It isn't an **Obstacle**, which stays for the whole match.
+_Avoid_: Wall, fence, hedge
+
+**Sign**:
+What the edge of a **Glade** tells about its inside. White stones say how dangerous it is, to everyone who has been there. A second one, such as smoke, hints at what is inside, to a **Side** whose Worker listened at the edge for a while. A Sign never lies.
+_Avoid_: Clue, hint, omen
+
+**Camp**:
+A tent that a **Side** pitches inside an open **Glade** in **Long Combined**. Its crew works for one **Choice** there, with the Goods that were hauled to it. When its bar is full the Side has answered, and the crew comes out.
+_Avoid_: Base, outpost, tent
+
+**Choice**:
+One of the answers to a **Glade**: what it costs in people, time and Goods, and what it gives. The first bar that fills wins it, and then the other Choices are gone. Two **Sides** can share one, for half the price and half of what it gives.
+_Avoid_: Option, reward
+
+**Survey party**:
+The one Worker with a loaded cart that a **Side** sends to a called **Glade** in **Short Economy**. It can't be attacked. The first to arrive opens the Glade, and they choose in the order they came, with what is on the cart.
+_Avoid_: Expedition, scout
 
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.

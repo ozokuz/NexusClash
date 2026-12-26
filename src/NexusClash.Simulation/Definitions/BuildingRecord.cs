@@ -116,6 +116,9 @@ public sealed record BuildingRecord
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 
+    /// <summary>True for a Camp, whose crew answers a Glade where the Match mode has those (<see cref="GladeCampRecord"/>).</summary>
+    public bool IsCamp { get; init; }
+
     /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
     public bool IsBrokersOffice { get; init; }
 

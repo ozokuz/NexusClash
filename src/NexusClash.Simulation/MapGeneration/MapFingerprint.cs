@@ -79,6 +79,15 @@ internal static class MapFingerprint
             }
         }
 
+        // A Map that keeps no place free keeps the fingerprint it had before there were any.
+        foreach (ReservedPlace place in map.Reserved)
+        {
+            Add(ref hash, place.Set);
+            Add(ref hash, (int)place.Sharing);
+            Add(ref hash, place.Position);
+            Add(ref hash, (int)place.Size.X);
+        }
+
         return hash.ToString("X16");
     }
 

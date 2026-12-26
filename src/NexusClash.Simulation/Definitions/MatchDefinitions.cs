@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
@@ -317,9 +318,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null })
+        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null, IsCamp: false })
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch or gate, that needs one.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate or Glade, that needs one.");
         }
 
         HashSet<DefinitionId> members = [];

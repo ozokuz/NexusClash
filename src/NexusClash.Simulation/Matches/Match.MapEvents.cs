@@ -1,0 +1,265 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The Map events of a mode that has them (<see cref="MapEventsRecord"/>). The deck is shuffled when the match is made. One event is on at a time: when it is over the next is planned, with its place and its
+/// times, and stays a secret until its Rumour. All draws come from streams of their own made from the Event seed, so nothing else that happens in the match changes what comes. A mode without events holds and
+/// walks none of this. What one does at an event is a <see cref="Contest"/>, what it brings an <see cref="EventEffect"/>.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly List<ReservedPlace> _eventGrounds = [];
+    private readonly Dictionary<DefinitionId, CardRecord> _eventCards = [];
+    private readonly List<DefinitionId> _playedEvents = [];
+
+    /// <summary>The Sides of the Team that came first last time: they hear nothing of the next event before its Call.</summary>
+    private readonly List<SideId> _lastEventWinners = [];
+
+    /// <summary>The cards of the match from the top. It follows from the settings, so it is no state.</summary>
+    private List<MapEventRecord> _deck = [];
+
+    private MapEventRun? _event;
+    private MapEventEnd? _lastEvent;
+
+    /// <summary>The tick in which the next event is planned, while there is none.</summary>
+    private long _planEventAt;
+
+    private MapEventsRecord? EventRules => Mode.Events;
+
+    /// <summary>The places of the Map that are kept free for events, set by set. Everyone knows them from the start, and nobody can build there.</summary>
+    public IReadOnlyList<ReservedPlace> GroundsForEvents => _eventGrounds;
+
+    /// <summary>The event that is planned or open. Who may know of it says <see cref="KnowsEvent(SideId)"/>.</summary>
+    internal MapEventRun? CurrentEvent => _event;
+
+    /// <summary>The events that are over, in the order they came.</summary>
+    internal IReadOnlyList<DefinitionId> PlayedEvents => _playedEvents;
+
+    /// <summary>How the last event ended; null before one did.</summary>
+    internal MapEventEnd? LastEvent => _lastEvent;
+
+    /// <summary>The cards of the match in the order they are drawn: a secret.</summary>
+    internal IReadOnlyList<MapEventRecord> EventDeck => _deck;
+
+    /// <summary>True when <paramref name="side"/> has heard of the event that is coming or open.</summary>
+    internal bool KnowsEvent(SideId side) => _event is MapEventRun run && HasHeardOf(side, EventRules!.IsCallOnly || _lastEventWinners.Contains(side) ? run.CallAt : run.RumourAt);
+
+    /// <summary>The same for all the Sides that the Seat of <paramref name="seat"/> gives Orders for. A Spectator, null, hears the Rumour with everybody: who watches may talk.</summary>
+    internal bool SeatKnowsEvent(SideId? seat) => _event is MapEventRun run
+        && (_tick >= run.CallAt || (seat is SideId player ? _sides.Any(side => Control.MayOrder(player, side) && KnowsEvent(side)) : _tick >= (EventRules!.IsCallOnly ? run.CallAt : run.RumourAt)));
+
+    /// <summary>Adds a ground for events that is fair for everyone at the cells nearest <paramref name="position"/>, for a match without a Map.</summary>
+    public void AddEventGround(Vector3 position, int cells)
+    {
+        Vector2 size = new(cells * BuildGrid.CellSize);
+        _eventGrounds.Add(new ReservedPlace(default, _eventGrounds.Count, PlaceSharing.Everyone, [.. _sides], BuildGrid.SnapFootprint(position, size), size));
+    }
+
+    private void OpenMapEvents()
+    {
+        if (EventRules is not MapEventsRecord rules)
+        {
+            return;
+        }
+
+        if (Settings.Map is GeneratedMap map)
+        {
+            _eventGrounds.AddRange(map.Reserved.Where(place => rules.Grounds.Any(grounds => grounds.Use == place.Use)));
+        }
+
+        _deck = [.. rules.Catalogue.Where(each => each.Fits(Environment.Id, Settings.Format))];
+        MatchRandom.ForMapEvent(Settings.EventSeed, 0).Shuffle(_deck);
+        _deck.RemoveRange(SimMath.Min(rules.DeckSize, _deck.Count), SimMath.Max(0, _deck.Count - rules.DeckSize));
+        foreach (CardRecord card in _deck.SelectMany(each => each.Rewards.Concat(each.Unanswered)).SelectMany(effect => effect.Cards))
+        {
+            _eventCards.Add(card.Id, card);
+        }
+    }
+
+    /// <summary>Plans the next event while there is none, opens the one whose Call it is, and closes the one whose time is up or that is decided.</summary>
+    private void TickMapEvents()
+    {
+        if (EventRules is not MapEventsRecord rules)
+        {
+            return;
+        }
+
+        if (_event is MapEventRun planned && _tick < planned.RumourAt - LongestHeadStart() && !planned.Grounds.TrueForAll(ground => IsAlive(_eventGrounds[ground])))
+        {
+            // Nobody has heard of it, and somebody it was for is out: another place, or another event.
+            _event = null;
+            _planEventAt = _tick;
+        }
+
+        if (_event == null && _tick >= _planEventAt)
+        {
+            _event = PlanEvent(rules);
+            _planEventAt = _tick + TicksOf(rules.Times.EverySeconds);
+        }
+
+        if (_event is not MapEventRun run || _tick < run.CallAt)
+        {
+            return;
+        }
+
+        if (run.Contest == null)
+        {
+            run.Contest = rules.Get(run.Event).Contest.Create();
+            run.Contest.Open(this);
+            _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
+        }
+
+        TickDeliveries();
+        run.Contest.Tick(this);
+        if (_tick >= run.CloseAt || run.Contest.IsDecided)
+        {
+            CloseEvent(rules.Get(run.Event), run, run.Contest.Result(this));
+        }
+    }
+
+    private void CloseEvent(MapEventRecord record, MapEventRun run, ContestResult result)
+    {
+        _eventPaid.Clear();
+        foreach (EventEffect effect in result.Standings.Count > 0 ? record.Rewards : record.Unanswered)
+        {
+            effect.Apply(this, result);
+        }
+
+        _event = null;
+        _planEventAt = _tick;
+        _playedEvents.Add(run.Event);
+        _lastEvent = new MapEventEnd(run.Event, _tick, [.. result.Standings.Select(standing => new MapEventShare(standing.Side, standing.Score, standing.Rank, _eventPaid.GetValueOrDefault(standing.Side)))]);
+        _eventPaid.Clear();
+        _lastEventWinners.Clear();
+        TeamId[] first = [.. result.Standings.Where(standing => standing.Rank == 1).Select(standing => TeamOf(standing.Side)).Distinct()];
+
+        // Two that did equally well both hear it last, but never everybody: that would be no head start for anyone.
+        _lastEventWinners.AddRange(_sides.Where(side => first.Contains(TeamOf(side))));
+        if (_sides.All(side => IsOutOfPlay(side) || _lastEventWinners.Contains(side)))
+        {
+            _lastEventWinners.Clear();
+        }
+
+        EndDeliveries();
+        _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
+    }
+
+    /// <summary>The topmost card that wasn't played yet and can be now, with its place and its times; null when there is none.</summary>
+    private MapEventRun? PlanEvent(MapEventsRecord rules)
+    {
+        var random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
+        foreach (MapEventRecord record in _deck)
+        {
+            if (!_playedEvents.Contains(record.Id) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)
+            {
+                return new MapEventRun(AllocateId(), record.Id, grounds, callAt - TicksOf(record.RumourSeconds), callAt, callAt + TicksOf(record.StaySeconds), random);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>One set of places of the first kind <paramref name="record"/> can use, as far as those it is for still play; null when the Map has none.</summary>
+    private List<int>? ChooseGrounds(MapEventRecord record, MatchRandom random)
+    {
+        if (record.Places.Count == 0)
+        {
+            return [];
+        }
+
+        foreach (PlaceSharing sharing in record.Places)
+        {
+            int[] sets = [.. _eventGrounds.Where(ground => ground.Sharing == sharing && IsAlive(ground)).Select(ground => ground.Set).Distinct()];
+            if (sets.Length > 0)
+            {
+                int set = random.Pick(sets);
+                return [.. Enumerable.Range(0, _eventGrounds.Count).Where(i => _eventGrounds[i].Set == set && IsAlive(_eventGrounds[i]))];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>False for a place that only made sense for a Side that is out.</summary>
+    private bool IsAlive(ReservedPlace ground) => ground.Sharing == PlaceSharing.Everyone || ground.For.All(side => !IsOutOfPlay(side));
+
+    private Vector3 PlaceOf(MapEventRun run) => run.Grounds.Count > 0 ? _eventGrounds[run.Grounds[0]].Position : Vector3.Zero;
+
+    private bool OverlapsEventGround(Vector3 center, float halfX, float halfZ) => _eventGrounds.Exists(ground => ground.Overlaps(center, halfX, halfZ));
+
+    private NavFootprint[] EventGroundFootprints() => [.. _eventGrounds.Select(ground => ground.Footprint)];
+
+    private void WalkMapEvents(IStateWalker walker)
+    {
+        if (EventRules is not MapEventsRecord rules)
+        {
+            return;
+        }
+
+        if (Settings.Map == null)
+        {
+            // Those of a Map follow from it; here they were put down one by one.
+            WalkList<ReservedPlace>(walker, _eventGrounds, ground =>
+            {
+                Vector3 position = ground?.Position ?? default;
+                float size = ground?.Size.X ?? 0f;
+                int set = ground?.Set ?? 0;
+                walker.Walk(ref position);
+                walker.Walk(ref size);
+                walker.Walk(ref set);
+                return ground ?? new ReservedPlace(default, set, PlaceSharing.Everyone, [.. _sides], position, new Vector2(size));
+            });
+        }
+
+        WalkList<DefinitionId>(walker, _playedEvents, played =>
+        {
+            walker.Walk(ref played);
+            return played;
+        });
+        WalkList<SideId>(walker, _lastEventWinners, winner =>
+        {
+            int side = (int)winner;
+            walker.Walk(ref side);
+            return (SideId)side;
+        });
+        walker.Walk(ref _planEventAt);
+        bool isThere = _event != null;
+        walker.Walk(ref isThere);
+        _event = isThere ? MapEventRun.Walk(walker, _event, rules) : null;
+        bool hasLast = _lastEvent != null;
+        walker.Walk(ref hasLast);
+        _lastEvent = hasLast ? WalkEventEnd(walker, _lastEvent) : null;
+        WalkList<DeliveryErrand>(walker, _deliveryErrands, errand => DeliveryErrand.Walk(walker, errand));
+    }
+
+    private static MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)
+    {
+        DefinitionId played = end?.Event ?? default;
+        long closedAt = end?.ClosedAt ?? 0;
+        List<MapEventShare> sides = [.. end?.Sides ?? []];
+        walker.Walk(ref played);
+        walker.Walk(ref closedAt);
+        WalkList<MapEventShare>(walker, sides, share =>
+        {
+            int side = (int)share.Side;
+            int score = share.Score;
+            int rank = share.Rank;
+            long paid = share.Paid.Hundredths;
+            walker.Walk(ref side);
+            walker.Walk(ref score);
+            walker.Walk(ref rank);
+            walker.Walk(ref paid);
+            return new MapEventShare((SideId)side, score, rank, new Economy.Credits(paid));
+        });
+        return new MapEventEnd(played, closedAt, [.. sides]);
+    }
+}

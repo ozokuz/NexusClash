@@ -239,6 +239,8 @@ public static partial class Observer
             Tells = TellsOf(match, seat),
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
+            Events = MapEventsOf(match, seat),
+            Glades = GladesOf(match, side),
         };
     }
 
@@ -358,6 +360,17 @@ public static partial class Observer
                     }
 
                     break;
+                case GladeOpened or GladeAnswered:
+                    if (tickEvent is GladeOpened { IsLoud: true } or GladeAnswered { IsLoud: true } || isTeam(tickEvent.Side) || seesPlace(tickEvent.Position))
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
+                case MapEventTurned:
+                    // The Call and the Close are for everybody. A Rumour is no event: who may hear it is up to MapEventsOf.
+                    visible.Add(tickEvent);
+                    break;
                 default:
                     // Defeats, the bells of an upgrade, a Shelter somebody broke open and the match's end are public.
                     visible.Add(tickEvent);
@@ -473,6 +486,16 @@ public static partial class Observer
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)
         {
             return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
+        }
+
+        if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
+        {
+            return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+        }
+
+        if (GladeActivityOf(match, unit) is UnitActivity atGlade)
+        {
+            return atGlade;
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

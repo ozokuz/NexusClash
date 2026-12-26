@@ -1,0 +1,86 @@
+using System.Linq;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>Glades as a viewer knows them. What that is the match alone decides (Match.GladeKnowledge.cs).</summary>
+public static partial class Observer
+{
+    private static GladesView? GladesOf(Match match, SideId? side) => match.Mode.Glades is not GladesRecord rules
+        ? null
+        : new GladesView(
+            [.. match.Glades.Select(glade => GladeOf(match, rules, glade, side))],
+            [.. match.GladeGuests.Where(guest => SeesGuest(match, guest, side)).Select(guest => new GladeGuestView(guest.Side, guest.Guest))],
+            [.. match.GladeGrudges.Where(grudge => grudge.Side == side).Select(grudge => grudge.People)]);
+
+    /// <summary>Whoever sits on the steps of an HQ tells what was inside a Glade, so only its Team knows, and who sees that HQ now.</summary>
+    private static bool SeesGuest(Match match, GladeGuest guest, SideId? side) =>
+        side is not SideId looker || match.AreAllies(looker, guest.Side) || match.Fog.CellAt(looker, match.HqPlaceOf(guest.Side)) == VisibilityState.Visible;
+
+    private static GladeView GladeOf(Match match, GladesRecord rules, GladeState glade, SideId? side)
+    {
+        bool isOpen = side is SideId opener ? match.KnowsOpen(opener, glade) : glade.IsOpen;
+        bool knows = side is not SideId looker || match.KnowsContent(looker, glade);
+        bool[]? known = side is SideId watcher ? glade.KnownCuts[(int)watcher] : null;
+        return new GladeView(
+            glade.Id,
+            glade.Position,
+            glade.Screen.Cells,
+            glade.Screen.Ring,
+            glade.Cover,
+            side is not SideId near || match.KnowsDanger(near, glade) ? glade.Danger : null,
+            side is not SideId listener || match.KnowsSign(listener, glade) ? match.ContentOf(glade).Sign : null,
+            knows ? ContentViewOf(match, glade, side, isOpen) : null,
+            glade.Cuts.Count == 0 ? [] : [.. glade.Cuts.Where(cell => side == null || known?[cell] == true)],
+            isOpen)
+        {
+            Lanes = glade.Lanes.Count == 0 ? [] : [.. glade.Lanes.Where(lane => lane.Front != null && (side is not SideId mine || match.AreAllies(mine, lane.Side)))
+                .Select(lane => new GladeLaneView(lane.Side, lane.Opening, [.. lane.Cells.Skip(lane.Next)], lane.Next, lane.IsPaid))],
+            Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp))] : [],
+            Call = rules.Survey is GladeSurveyRecord survey && match.IsCalled(glade) ? CallOf(match, survey, glade) : null,
+        };
+    }
+
+    /// <summary>How it stands inside is only told of one that the viewer knows to be open.</summary>
+    private static GladeContentView ContentViewOf(Match match, GladeState glade, SideId? side, bool isOpen)
+    {
+        GladeRecord content = match.ContentOf(glade);
+        ValueList<GladeChoiceView> choices = [.. content.Choices.Select(choice => new GladeChoiceView(
+            choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone))];
+        return isOpen
+            ? new GladeContentView(content.Id, choices, [.. glade.Answers], glade.ClockEndsAt is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver)
+            : new GladeContentView(content.Id, choices, [], null, false, true, 1000, false);
+    }
+
+    private static GladeCampView CampOf(Match match, GladeState glade, GladeCamp camp) => new(
+        camp.Building,
+        match.GetBuilding(camp.Building).Side,
+        camp.Choice,
+        match.FilledOf(glade, camp),
+        match.CrewAt(camp),
+        [.. match.CampNeedsOf(match.GetBuilding(camp.Building))],
+        match.TryGetBuilding(camp.Partner, out Buildings.BuildingState partner) ? partner.Side : null);
+
+    private static GladeCallView CallOf(Match match, GladeSurveyRecord rules, GladeState glade)
+    {
+        SurveyParty[] there = [.. match.QueueAt(glade)];
+        long callAt = glade.CallAt!.Value;
+        return new GladeCallView(
+            SimMath.Max(0f, SecondsUntil(match, callAt)),
+            SimMath.Max(0f, SecondsUntil(match, callAt + (rules.StaySeconds * TickRate.TicksPerSecond))),
+            glade.IsOpen || rules.OpenSeconds == 0 ? 1000 : SimMath.Min(1000, glade.SurveyWork * 1000 / (rules.OpenSeconds * TickRate.TicksPerSecond)),
+            [.. there.Concat(match.PartiesTo(glade).Where(party => !party.HasArrived)).Select(party =>
+                new SurveyPartyView(party.Side, party.Unit, party.Good, party.Load, party.HasArrived, party.TurnEndsAt > 0 ? SecondsUntil(match, party.TurnEndsAt) : null))]);
+    }
+
+    /// <summary>What <paramref name="unit"/> does at a Glade or on the way to one; null when it does something else.</summary>
+    private static UnitActivity? GladeActivityOf(Match match, UnitState unit) =>
+        match.GladeErrandOf(unit.Id) is GladeErrand errand ? new UnitActivity(errand.Kind == GladeErrandKind.Open ? UnitActivityKind.OpeningGlade : UnitActivityKind.ListeningAtGlade)
+        : match.SurveyOf(unit.Id) is SurveyParty party ? new UnitActivity(party.HasArrived ? UnitActivityKind.WaitingAtGlade : UnitActivityKind.Surveying, null, party.Good)
+        : null;
+}

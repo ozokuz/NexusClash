@@ -16,14 +16,14 @@ public sealed partial class Match
     private readonly List<CardInPlay> _cards = new();
 
     /// <summary>True in a match that has any kind of card. What a card can start is only kept and walked then, so that the hashes of other modes don't know of it.</summary>
-    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks;
+    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks || EventRules != null;
 
     /// <summary>The cards that work or are about to, in the order they were played.</summary>
     public IReadOnlyList<CardInPlay> CardsInPlay => _cards;
 
     /// <summary>What card <paramref name="id"/> does. The one place that knows every catalogue a card can come from.</summary>
     internal CardRecord CardRecordOf(DefinitionId id) =>
-        Mode.Economy?.FindCard(id) ?? _shockCards.GetValueOrDefault(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
+        Mode.Economy?.FindCard(id) ?? _shockCards.GetValueOrDefault(id) ?? _eventCards.GetValueOrDefault(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
 
     /// <summary>
     /// Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0. One without a notice works at once, in the same tick.

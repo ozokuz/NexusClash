@@ -112,6 +112,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForHints();
         MakeRoomForAlarms();
         MakeRoomForTrade();
+        MakeRoomForMapEvents();
+        MakeRoomForGlades();
         ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
@@ -147,6 +149,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshGoods();
         RefreshPlacementSpot();
         RefreshTrade();
+        RefreshMapEvents();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -219,6 +222,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);
+        BindMapEvents(match);
+        BindGlades(match);
         _flow.Bind(match);
         if (_boundMatch != null)
         {
@@ -311,6 +316,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         _idleFinder.Bind(_boundMatch, _boundInput);
+        _eventCard.Bind(_boundMatch, _boundInput);
+        _gladeCard.Bind(_boundMatch, _boundInput);
     }
 
     public void BindPlacementController(BuildingPlacementController controller)

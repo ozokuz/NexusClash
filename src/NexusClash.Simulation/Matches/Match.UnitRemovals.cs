@@ -18,6 +18,8 @@ public sealed partial class Match
                 continue;
             }
 
+            DropGladeErrand(unit.Id);
+            DropSurvey(unit.Id);
             _unitsById.Remove(unit.Id);
             ReturnStolen(unit);
             NoteHeroLost(unit);

@@ -28,7 +28,7 @@ internal static class StandardMatches
         catalogue ??= ShippedDefinitions.Create();
         EnvironmentRecord world = catalogue.EnvironmentOrDefault(environment);
         DefinitionId played = catalogue.ModeOrDefault(mode).Id;
-        MapGenerationRules rules = world.PlayedIn(played).ApplyTo(TestMapRules.Shipped()) with { Format = format };
+        MapGenerationRules rules = catalogue.ModeOrDefault(mode).ApplyTo(world.PlayedIn(played).ApplyTo(TestMapRules.Shipped())) with { Format = format };
         MapSettings settings = world.Fit(format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128), played);
         GeneratedMap map = (ownGround ? MapGenerator.Generate(settings, seed, rules) : TestMaps.Generate(settings, seed, rules)).Map
             ?? throw new InvalidOperationException($"Seed {seed} made no {format} Map.");

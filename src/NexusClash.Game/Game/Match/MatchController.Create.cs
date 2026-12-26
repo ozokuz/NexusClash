@@ -51,7 +51,7 @@ public sealed partial class MatchController
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
         // Nobody may work the Event seed out from the Map seed or an earlier match, so it comes from the system's secure randomness.
-        int eventSeed = RecordedEventSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
+        int eventSeed = RecordedEventSeed ?? App.SceneRoutes.EventSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
         _simulation = new SimulationMatch(StartSettings() with { EventSeed = eventSeed }, Definitions!, pathfinder);
     }
 }

@@ -1,0 +1,32 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Simulation.Events;
+
+/// <summary>
+/// Something a Map event brings when it closes, as numbers: a reward, or what happens when nobody came. Each is a record of its own in Events/Effects that does it by itself.
+/// </summary>
+public abstract record EventEffect
+{
+    /// <summary>The cards it plays, so that the match knows them.</summary>
+    internal virtual IEnumerable<CardRecord> Cards => [];
+
+    /// <summary>The Goods it gives, so that the match knows those too.</summary>
+    internal virtual IEnumerable<GoodAmount> Goods => [];
+
+    internal abstract void Apply(IEventHost host, ContestResult result);
+
+    /// <summary>The same with what it brings beyond the plain price at <paramref name="perMille"/> thousandths. One without a prize stays as it is.</summary>
+    internal virtual EventEffect WithPrize(int perMille) => this;
+
+    internal abstract void RequireSane(string owner, MatchModeRecord mode);
+
+    private protected static void Require(bool isSane, string owner)
+    {
+        if (!isSane)
+        {
+            throw new ArgumentException($"An effect of {owner} has a number that makes no sense, or can't work in this mode.");
+        }
+    }
+}

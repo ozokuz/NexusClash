@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/court_floor.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/court_chair.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/juror.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/juror_head_a.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/juror_head_b.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/juror_head_c.glb" id="6"]
+
+[node name="EmptyCourt" type="Node3D"]
+
+[node name="Floor" parent="." instance=ExtResource("1")]
+
+[node name="Chair" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.2, 0.2)
+
+[node name="Juror1" type="Node3D" parent="."]
+position = Vector3(1.385, 0.2, 0.0554)
+rotation_degrees = Vector3(0, -96.8755, 0)
+
+[node name="Model" parent="Juror1" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror1"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror1/Head" instance=ExtResource("4")]
+position = Vector3(0, -0.1, 0)
+
+[node name="Juror2" type="Node3D" parent="."]
+position = Vector3(1.2738, 0.2, -0.5986)
+rotation_degrees = Vector3(0, -65.9358, 0)
+
+[node name="Model" parent="Juror2" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror2"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror2/Head" instance=ExtResource("5")]
+position = Vector3(0, -0.1, 0)
+
+[node name="Juror3" type="Node3D" parent="."]
+position = Vector3(0.7886, 0.2, -1.1159)
+rotation_degrees = Vector3(0, -34.4231, 0)
+
+[node name="Model" parent="Juror3" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror3"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror3/Head" instance=ExtResource("6")]
+position = Vector3(0, -0.1, 0)
+
+[node name="Juror4" type="Node3D" parent="."]
+position = Vector3(0.0011, 0.2, -1.333)
+rotation_degrees = Vector3(0, -0.0456, 0)
+
+[node name="Model" parent="Juror4" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror4"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror4/Head" instance=ExtResource("4")]
+position = Vector3(0, -0.1, 0)
+
+[node name="Juror5" type="Node3D" parent="."]
+position = Vector3(-0.7868, 0.2, -1.117)
+rotation_degrees = Vector3(0, 34.3318, 0)
+
+[node name="Model" parent="Juror5" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror5"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror5/Head" instance=ExtResource("5")]
+position = Vector3(0, -0.1, 0)
+
+[node name="Juror6" type="Node3D" parent="."]
+position = Vector3(-1.2729, 0.2, -0.6004)
+rotation_degrees = Vector3(0, 65.8445, 0)
+
+[node name="Model" parent="Juror6" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror6"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror6/Head" instance=ExtResource("6")]
+position = Vector3(0, -0.1, 0)
+
+[node name="Juror7" type="Node3D" parent="."]
+position = Vector3(-1.3852, 0.2, 0.0535)
+rotation_degrees = Vector3(0, 96.7842, 0)
+
+[node name="Model" parent="Juror7" instance=ExtResource("3")]
+
+[node name="Head" type="Node3D" parent="Juror7"]
+position = Vector3(0, 1.32, 0)
+
+[node name="Model" parent="Juror7/Head" instance=ExtResource("4")]
+position = Vector3(0, -0.1, 0)
+
+[node name="SpeakPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.2, 1)
+
+[node name="SitPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.55, 0.2)

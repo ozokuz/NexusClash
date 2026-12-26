@@ -14,6 +14,7 @@ public sealed class MapDraft
 {
     private readonly List<GeneratedCluster> _clusters = new();
     private readonly List<GeneratedObstacle> _obstacles = new();
+    private readonly List<ReservedPlace> _reserved = new();
     private int[] _hqCells = [];
     private GroundDistanceField[] _hqFields = [];
 
@@ -41,6 +42,18 @@ public sealed class MapDraft
 
     public IReadOnlyList<GeneratedCluster> Clusters => _clusters;
     public IReadOnlyList<GeneratedObstacle> Obstacles => _obstacles;
+
+    /// <summary>The places kept free, which nothing else may stand on.</summary>
+    public IReadOnlyList<ReservedPlace> Reserved => _reserved;
+
+    /// <summary>The number of the next set of <see cref="Reserved"/> places.</summary>
+    public int NextReservedSet { get; private set; }
+
+    /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer, so that a Map never fails for them.</summary>
+    public int ClosedPerMille { get; init; } = 1000;
+
+    /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
+    public PlaceShortage Shortage { get; set; }
 
     /// <summary>
     /// Optional override of each cell's Elevation level (0 = base, higher = High ground), for
@@ -89,6 +102,30 @@ public sealed class MapDraft
         {
             _hqFields[i] = GroundDistanceField.From(Terrain, _hqCells[i]);
         }
+    }
+
+    /// <summary>Keeps the places of one more set free.</summary>
+    internal void Reserve(IReadOnlyList<ReservedPlace> set)
+    {
+        _reserved.AddRange(set);
+        NextReservedSet++;
+    }
+
+    /// <summary>Gives the places of set <paramref name="set"/> back.</summary>
+    internal void Release(int set) => _reserved.RemoveAll(place => place.Set == set);
+
+    /// <summary>True when a footprint of these half-extents round <paramref name="center"/> would share ground with a place that is kept free.</summary>
+    internal bool IsReserved(Vector3 center, float halfX, float halfZ)
+    {
+        foreach (ReservedPlace place in _reserved)
+        {
+            if (place.Overlaps(center, halfX + place.WayRound, halfZ + place.WayRound))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void AddCluster(GeneratedCluster cluster) => _clusters.Add(cluster);

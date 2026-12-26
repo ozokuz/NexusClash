@@ -7,20 +7,22 @@ The most important idea: **a Glade is a question, not a chest.** You open it, an
 Three rules hold everywhere:
 
 1. **Signs never lie.** You always know how dangerous a Glade is before you touch it.
-2. **Nothing is rolled when you click.** The Map seed decides the contents before the match starts. The panel shows every cost, time and result. Surprise comes from what is inside, never from bad luck.
+2. **Nothing is rolled when you click.** The Event seed decides the contents before the match starts, so knowing the Map gives nothing away. The panel shows every cost, time and result. Surprise comes from what is inside, never from bad luck.
 3. **Every danger has several ways out.** You can pay with Goods, with a crew and time, with force, or by being clever. No Side is stuck because it lacks one Good or has no army.
 
 ## How Glades work
 
-What a player sees, clicks and risks, from the first glimpse to the last crate. Numbers are placeholders.
+What a player sees, clicks and risks, from the first glimpse to the last crate. The numbers are in `long_combined_glades.tres` and `short_economy_glades.tres`.
+
+Built so far: how a Glade works in both modes, the Thicket, the Rockfall and The Warm Stove ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)).
 
 ### The Cover
 
 ![Two Workers cut a lane into a dark Glade while something inside looks back](art/glades/glade_edge.webp)
 
-The Cover is a closed ring, three to six cells thick, around an open space of 10 to 20 cells across. It is an Obstacle that Workers can remove one cell at a time. No sight gets in, not even from High ground. What the Cover is made of depends on the world.
+The Cover is a closed ring of cells around an open space. In Long Combined a Glade is 14 cells across and its ring three thick, in Short Economy ten and two. A larger one leaves too little of the Map for everything else, so a small Map has fewer Glades, and the ground they cover stays below a fifth or so. It is an Obstacle that Workers can remove one cell at a time. No sight gets in, not even from High ground. What the Cover is made of depends on the world.
 
-- **Rule:** cutting a cell takes a Worker a few seconds and often gives a little of a Good. The Glade opens when the first cell of the inside can be reached on foot.
+- **Rule:** cutting a cell takes a Worker a few seconds and often gives a little of a Good. The Glade opens when the first cell of the inside can be reached on foot. Up to three Workers fit at one lane. There is always a way round a closed Glade: no Cover ever stands across the last way between two HQs, and nobody can build or lay a road in one except a Camp.
 - **You decide:** *where* to cut. A lane one cell wide is fast, and easy to hold. Three cells wide is slow, but a road and Carts fit through it. A lane on the far side can't be seen from your rival's base, and can't be seen from yours either.
 - **Rivals can:** use your lane. The Cover doesn't care who cut it.
 
@@ -38,7 +40,7 @@ The Cover is a closed ring, three to six cells thick, around an open space of 10
 
 The edge of a Glade tells you two things. The first is free. The second costs time.
 
-- **Rule:** old standing stones show the danger: one for Quiet, two for Perilous, three for Forbidden. Everybody who sees the edge sees them. A Worker who **listens** at the edge for 30 seconds gets the second sign, which hints at the contents. Five Instruments name the contents exactly.
+- **Rule:** old standing stones show the danger: one for Quiet, two for Perilous, three for Forbidden. Everybody who has been at the edge knows them, and they stand on all four sides. A Worker who **listens** at the edge for 30 seconds gets the second sign, which hints at the contents. Five Instruments name the contents exactly.
 - **You decide:** open now, or listen first and let a rival see your Worker standing there.
 - **Rivals can:** listen as well. A sign belongs to the place, not to who found it.
 
@@ -61,7 +63,7 @@ Signs come from what is inside, so players learn to read them:
 
 ### Camp and crew
 
-- **Rule:** a crew of up to six walks in and pitches a **Camp**, for five Planks. The panel with the Choices opens at the Camp. Goods for a Choice must be hauled there by crew or by Cart. Then the crew works, and a bar fills. When it is full, the other Choices are gone.
+- **Rule:** a crew of up to six walks in and pitches a **Camp**, for five Planks. The card of the Glade shows the Choices to everyone who has seen inside, and the Camp is told there which one it works for. Goods for a Choice must be hauled there by crew or by Cart. Then the crew works, and a bar fills. When it is full, the other Choices are gone.
 - **You decide:** who goes. Six people in a Glade are six people not at the Bakery. They eat the Rations they brought. A bigger crew works faster until four, and after that only carries more.
 - **Rivals can:** raid the Carts on the way. In Long Combined, that is often easier than raiding the Glade.
 
@@ -70,12 +72,12 @@ A crew that fails gets **hurt**, not killed: it walks home slowly and rests, as 
 ### Several Sides in one Glade
 
 - **Rule:** every Side may pitch its own Camp, and everyone in the Glade sees every Camp's bar and Choice. The first bar to fill wins. The others keep whatever Goods they haven't used.
-- **You decide:** race, fight, or make a deal. Two Sides may pick the **same** Choice and **share** it: each pays half and gets half. One click offers it, one click accepts it.
+- **You decide:** race, fight, or make a deal. Two Sides may pick the **same** Choice and **share** it: each pays half and gets half, and both crews fill one bar. One click offers it, one click on the offer card accepts it. What can't be halved, such as a house, can't be shared.
 - **Rivals can:** wait until your bar is at 80 percent. A bar whose crew has left doesn't go down for one minute, and any Side can finish it if it brings the missing work. Never leave an almost finished job alone.
 
 ### Fair for every Side
 
-- **Rule:** the Map seed places Glades in **matched sets**. Each Side has the same number of Glades at about the same walking distance from its HQ: two Quiet and one Perilous within easy reach. The ones between Sides are at equal distance from both, and the Forbidden ones are always between Sides.
+- **Rule:** the Map seed places Glades in **matched sets**, and the Event seed gives each Side the same hand of contents. Each Side has the same number of Glades at about the same walking distance from its HQ: two Quiet and one Perilous within easy reach. The ones between Sides are at equal distance from all of them, and the Forbidden ones are always between Sides. A Map that has no fair room for a set goes without it: better no Glade than an unfair one. The Host chooses Off, Few, Normal or Many. Off gives the same Map as before there were Glades.
 - **You decide:** nothing here. This is the generator's job.
 - **Rivals can:** guess. Near Glades are drawn from the same small hand of contents, shuffled per Side. If you found the Kettle Spring, your rival has one too, probably unopened. That is worth a visit.
 
@@ -89,14 +91,14 @@ The same places, asked in two different ways. In Short Economy nobody can be att
 | --- | --- | --- |
 | Who goes | One **Survey party** per Side. It can't be attacked | A crew of up to six, with escort if you like |
 | Before leaving | Load **one** Choice worth of Goods, bought at today's price | Nothing. Haul what you need later |
-| Opening | The first party to arrive opens it, 20 seconds | A crew cuts the Cover, one to three minutes |
+| Opening | The first party to arrive opens it, 20 seconds. Then each has 20 seconds to choose, in the order they came | A crew cuts the Cover, one to three minutes |
 | Several Sides | First to arrive takes one Choice. The second picks from what is left. The third gets the walk home | First bar to fill, or share |
 | Force | Gone. Those Choices don't appear | Allowed, and loud |
 | Rewards | Claims, Patents, Credits and prices | Buildings, people, Knowledge, Relics |
 | Clocks | They touch the market or the Sides' buildings for a while. Nothing is lost for good | They touch the Map |
-| Per match | About one every two minutes, four to six in all, announced one minute ahead | Three per Side near home, three to five between Sides |
+| Per match | About one called every two minutes, four to six in all where the Map has room, announced one minute ahead, and never during the Call of a Map event | Three per Side near home, three to five between Sides |
 
-Loading the cart is the Short Economy moment. You know the sign, not the contents. "Smoke" means people, so you load Bread. Your rival loads Tools. One of you is going to look silly in front of everybody.
+Loading the cart is the Short Economy moment. You know the sign, not the contents. "Smoke" means people, so you load Rations. Your rival loads Tools. One of you is going to look silly in front of everybody.
 
 ## Quiet Glades
 
@@ -110,9 +112,9 @@ A cottage with an open door. The stove is lit, the washing is wet and the breakf
 
 - **You see first:** a thin line of smoke, straight up.
 - **Inside:** the house of Old Pell, a trapper who hates company and knows every Glade in the area.
-- **Choices:** *Leave a gift:* 5 Bread and one crew for 20 seconds, and at the next Calm you get the exact contents of the three nearest closed Glades; *Move in:* 2 crew for 30 seconds, and you have Housing for four and a small food store, but Pell sits on your HQ steps and complains until you build a House for him; *Strip it:* 4 crew for 60 seconds for 25 Planks, 10 Bricks and 5 Tools, and no trapper in this match ever talks to you.
+- **Choices:** *Leave a gift:* 5 Bread, or 5 Rations in a match without Bread, and one crew for 20 seconds, and at the next Calm you get the exact contents of the three nearest closed Glades; *Move in:* 2 crew for 30 seconds, and you have Housing for four and a small food store, but Pell sits on your HQ steps and complains, which costs your people a little mood, until you finish one more home; *Strip it:* 4 crew for 60 seconds for 25 Planks, 10 Bricks and 5 Tools, and no trapper in this match ever talks to you.
 - **If ignored:** after one Weather cycle the stove is cold and Pell is gone. Only *Strip it* is left.
-- **In Short Economy:** the gift shows you the contents of the next two Glades before anyone else. That tells you what to load. *Move in* gives one free Claim, right here.
+- **In Short Economy:** the gift shows you the contents of the next two Glades before anyone else. That tells you what to load. The gift costs 5 Rations or 5 Planks. *Move in* costs 10 Planks or 12 Stone and gives one free Claim. *Strip it* costs 2 Tools and gives 20 Planks and 10 Stone.
 
 ### The Stuck Merchant
 

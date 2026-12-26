@@ -716,4 +716,59 @@ public enum OrderRejection : ushort
 
     /// <summary>No Storm of this world overloads power networks, so there is no reason to switch them off.</summary>
     NothingSurges = 685,
+
+    // Map events.
+
+    /// <summary>The Map event isn't open, or takes no Goods.</summary>
+    EventNotOpen = 750,
+
+    /// <summary>The Map event doesn't ask for that Good.</summary>
+    NotWantedThere = 751,
+
+    /// <summary>The Map event has as much of the Good as it takes.</summary>
+    EventHasEnough = 752,
+
+    /// <summary>The Unit is no Worker, and only those bring Goods to a Map event.</summary>
+    CannotDeliver = 753,
+
+    // Glades.
+
+    /// <summary>A Glade is there, and only a Camp stands in one.</summary>
+    InGlade = 755,
+
+    /// <summary>A Camp stands inside an open Glade with something left to choose, away from what stands in its middle.</summary>
+    NeedsOpenGlade = 756,
+
+    /// <summary>The Unit is no Worker, and only those open Glades, listen at them and pull a Survey cart.</summary>
+    CannotWorkAtGlade = 757,
+
+    /// <summary>Nothing of the Cover stands there any more.</summary>
+    NoCoverThere = 758,
+
+    /// <summary>The Side knows already what it would hear.</summary>
+    KnownAlready = 759,
+
+    /// <summary>Nobody can choose that any more.</summary>
+    ChoiceGone = 760,
+
+    /// <summary>Those people don't talk to the Side any more.</summary>
+    TheyWontTalk = 761,
+
+    /// <summary>It isn't the turn of the Side's Survey party.</summary>
+    NotYourTurn = 762,
+
+    /// <summary>The cart hasn't got what that costs.</summary>
+    NotOnCart = 763,
+
+    /// <summary>A Survey party of the Side goes to that Glade already.</summary>
+    SurveySent = 764,
+
+    /// <summary>The Glade isn't called now.</summary>
+    NotCalled = 765,
+
+    /// <summary>Both Sides need a finished Camp in the same Glade to share a Choice.</summary>
+    NeedsBothCamps = 766,
+
+    /// <summary>One Side alone can give that answer.</summary>
+    CannotBeShared = 767,
 }

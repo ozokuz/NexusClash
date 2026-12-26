@@ -261,6 +261,21 @@ public enum UnitActivityKind
 
     /// <summary>There, until its tank is full.</summary>
     FillingTank = 215,
+
+    /// <summary>Bringing Goods to a Map event, or on its way back for more.</summary>
+    DeliveringToEvent = 230,
+
+    /// <summary>Opening the Cover of a Glade, or on its way there.</summary>
+    OpeningGlade = 231,
+
+    /// <summary>Finding out at the edge of a Glade what is inside, or on its way there.</summary>
+    ListeningAtGlade = 232,
+
+    /// <summary>The Survey party of its Side, waiting for the call or on its way.</summary>
+    Surveying = 233,
+
+    /// <summary>The Survey party of its Side, at the Glade.</summary>
+    WaitingAtGlade = 234,
 }
 
 /// <summary>

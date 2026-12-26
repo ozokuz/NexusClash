@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/People/surveyor.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="hit"]
+radius = 0.35
+height = 1.2
+
+[node name="Surveyor" instance=ExtResource("1")]
+
+[node name="MoveToTarget" parent="." index="0"]
+_radius = 0.25
+_height = 1.2
+
+[node name="HitBody" parent="." index="1"]
+position = Vector3(0, 0.6, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+position = Vector3(0, 1.5, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("2")]

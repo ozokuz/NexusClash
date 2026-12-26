@@ -162,6 +162,11 @@ public sealed partial class MatchSetupPanel
             _depositYieldRow.Highlight();
         }
 
+        if (previous.Glades != received.Glades)
+        {
+            _gladesRow.Highlight();
+        }
+
         _economyRows.HighlightChanges(previous.Economy, received.Economy);
         if (previous.HiddenMap != received.HiddenMap)
         {

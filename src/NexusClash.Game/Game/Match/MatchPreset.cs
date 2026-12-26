@@ -18,4 +18,7 @@ public sealed record MatchPreset(
 {
     /// <summary>What it changes about the economy of its Match mode.</summary>
     public EconomySettings Economy { get; init; } = new();
+
+    /// <summary>How many Glades the Map has in a mode with them.</summary>
+    public GladeAmount Glades { get; init; } = GladeAmount.Normal;
 }

@@ -44,6 +44,7 @@ public sealed partial class MatchSetupPanel : Panel
     [Export] private MatchDropdownRow _orangeSeatRow = null!;
     [Export] private MatchDropdownRow _startingResourcesRow = null!;
     [Export] private MatchDropdownRow _depositYieldRow = null!;
+    [Export] private MatchDropdownRow _gladesRow = null!;
     [Export] private EconomyRowsView _economyRows = null!;
     [Export] private MatchToggleRow _hiddenMapRow = null!;
     [Export] private MapSettingsControls _mapControls = null!;
@@ -95,6 +96,7 @@ public sealed partial class MatchSetupPanel : Panel
     public MatchDropdownRow FormatRow => _formatRow;
     public MatchDropdownRow StartingResourcesRow => _startingResourcesRow;
     public MatchDropdownRow DepositYieldRow => _depositYieldRow;
+    public MatchDropdownRow GladesRow => _gladesRow;
     public EconomyRowsView EconomyRows => _economyRows;
     public MatchToggleRow HiddenMapRow => _hiddenMapRow;
     public MapSettingsControls MapControls => _mapControls;
@@ -111,11 +113,12 @@ public sealed partial class MatchSetupPanel : Panel
     public UiButton CancelButton => _cancelButton;
     /// <summary>The confirmation shown before an action that would drop the connected player or delete a preset.</summary>
     public ConfirmDialog Confirm => _confirmDialog;
-    /// <summary>True while the confirmation, the preset name dialog or the Faction picker is open.</summary>
-    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible || _factionPicker.IsOpen;
+    /// <summary>True while the confirmation, the preset name dialog, the Faction picker or the Map events are open.</summary>
+    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible || _factionPicker.IsOpen || _mapEventsDialog.IsOpen;
 
     public override void _Ready()
     {
+        _gladesRow.SetDescriptions(index => MatchSettingsDescriptions.Glades(MatchSettingsDescriptions.GladeAmounts[index]));
         _economyRows.SettingsChosen += economy => Choose(Settings with { Economy = economy });
         _mapControls.Changed += map => Choose(Settings with { Map = map }, click: false);
         _seedField.Edited += OnSeedEdited;
@@ -123,6 +126,7 @@ public sealed partial class MatchSetupPanel : Panel
         _preview.Updated += RefreshMapStatus;
         _lanRoster.SeatChosen += OnGuestSeatChosen;
         ConnectPresetControls();
+        ConnectMapEvents();
     }
 
     /// <summary>
@@ -346,6 +350,7 @@ public sealed partial class MatchSetupPanel : Panel
         _confirmDialog.Visible = false;
         DismissPresetDialogs();
         CloseFactionPicker();
+        CloseMapEvents();
     }
 
     /// <summary>Closes the confirmation and carries out the confirmed action.</summary>
@@ -363,6 +368,8 @@ public sealed partial class MatchSetupPanel : Panel
             Close(endSession: true);
         }
     }
+
+    private void OnGladesChosen(int index) => Choose(Settings with { Glades = MatchSettingsDescriptions.GladeAmounts[index] });
 
     private void OnStartingResourcesChosen(int level) => Choose(Settings with { StartingResources = (StartingResourcesLevel)level });
     private void OnDepositYieldChosen(int level) => Choose(Settings with { DepositYield = (DepositYieldLevel)level });
@@ -430,6 +437,9 @@ public sealed partial class MatchSetupPanel : Panel
         MatchModeDefinition? mode = MatchConfig.FindMode(Settings.Mode);
         _startingResourcesRow.Visible = mode is not { HidesStartingResources: true };
         _economyRows.Refresh(mode, Settings.Economy);
+        RefreshMapEvents(mode);
+        _gladesRow.Visible = mode?.Glades != null;
+        _gladesRow.Select(MatchSettingsDescriptions.GladeAmounts.IndexOf(Settings.Glades));
         _hiddenMapRow.Display(Settings.HiddenMap);
         _mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
@@ -446,7 +456,7 @@ public sealed partial class MatchSetupPanel : Panel
     private void SetControlsReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in new[] { _modeRow, _environmentRow, _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
-            _startingResourcesRow, _depositYieldRow })
+            _startingResourcesRow, _depositYieldRow, _gladesRow })
         {
             row.SetReadOnly(readOnly);
             row.ClearHighlight();
@@ -466,6 +476,7 @@ public sealed partial class MatchSetupPanel : Panel
         _seedField.SetReadOnly(readOnly);
         _seedField.ClearHighlight();
         SetPresetControlsReadOnly(readOnly);
+        _mapEventsDialog.SetReadOnly(readOnly);
     }
 
     /// <summary>Shows why the Seats or Map can't be played, if they can't, and enables Start only when they can.</summary>

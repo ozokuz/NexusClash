@@ -197,7 +197,7 @@ public sealed partial class Match
     {
         List<KeyValuePair<EntityId, NavFootprint>> walls = roads.WallFootprints(GroundHeightAt);
         HashSet<EntityId> standing = [.. walls.Select(wall => wall.Key)];
-        foreach (EntityId id in Pathfinder.Footprints.Keys.Where(id => id.Value < 0 && !standing.Contains(id)).ToArray())
+        foreach (EntityId id in Pathfinder.Footprints.Keys.Where(id => id.Value < 0 && !IsCoverId(id) && !standing.Contains(id)).ToArray())
         {
             Pathfinder.RemoveFootprint(id);
         }

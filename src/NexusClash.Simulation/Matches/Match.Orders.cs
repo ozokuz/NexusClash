@@ -176,6 +176,11 @@ public sealed partial class Match
             MatchOrderKind.SetTools => SubmitBuildingSwitch(issuer, order, tag, SetTools),
             MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
             MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
+            MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),
+            MatchOrderKind.OpenGlade => SubmitOpenGlade(issuer, order, tag),
+            MatchOrderKind.ListenAtGlade => SubmitListen(issuer, order, tag),
+            MatchOrderKind.ChooseInGlade => SubmitGladeChoice(issuer, order, tag),
+            MatchOrderKind.SendSurvey => SubmitSurvey(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),

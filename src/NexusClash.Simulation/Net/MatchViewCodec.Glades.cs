@@ -1,0 +1,146 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>Glades on the wire.</summary>
+public static partial class MatchViewCodec
+{
+    private static void WriteGlades(PacketWriter writer, GladesView? glades)
+    {
+        writer.Write(glades != null);
+        if (glades == null)
+        {
+            return;
+        }
+
+        WriteAll(writer, glades.All, glade => WriteGlade(writer, glade));
+        WriteAll(writer, glades.Guests, guest =>
+        {
+            writer.Write(guest.Side);
+            writer.Write(guest.Guest);
+        });
+        WriteAll(writer, glades.Grudges, writer.Write);
+    }
+
+    private static GladesView? ReadGlades(PacketReader reader) => reader.ReadBool()
+        ? new GladesView(ReadAll(reader, () => ReadGlade(reader)), ReadAll(reader, () => new GladeGuestView(reader.ReadSide(), reader.ReadDefinitionId())), ReadAll(reader, reader.ReadDefinitionId))
+        : null;
+
+    private static void WriteGlade(PacketWriter writer, GladeView glade)
+    {
+        writer.Write(glade.Id);
+        writer.Write(glade.Position);
+        writer.Write(glade.Cells);
+        writer.Write(glade.Ring);
+        writer.Write(glade.Cover);
+        writer.Write((byte)(glade.Danger ?? 0));
+        writer.WriteOptional(glade.Sign);
+        writer.Write(glade.Content != null);
+        if (glade.Content is GladeContentView content)
+        {
+            writer.Write(content.Id);
+            WriteAll(writer, content.Choices, choice =>
+            {
+                writer.Write(choice.Id);
+                WriteAmounts(writer, choice.Price);
+                writer.Write((int)choice.Blocked);
+            });
+            WriteAll(writer, content.Answers, answer =>
+            {
+                writer.Write(answer.Choice);
+                writer.Write(answer.Side);
+                writer.Write(answer.Partner);
+            });
+            writer.Write(content.SecondsLeft ?? -1f);
+            writer.Write(content.HasClockRun);
+            writer.Write(content.HasCentre);
+            writer.Write(content.KeepsPerMille);
+            writer.Write(content.IsOver);
+        }
+
+        WriteAll(writer, glade.Gone, writer.Write);
+        writer.Write(glade.IsOpen);
+        WriteAll(writer, glade.Lanes, lane =>
+        {
+            writer.Write(lane.Side);
+            writer.Write(lane.Opening);
+            WriteAll(writer, lane.Cells, writer.Write);
+            writer.Write(lane.Done);
+            writer.Write(lane.IsPaid);
+        });
+        WriteAll(writer, glade.Camps, camp =>
+        {
+            writer.Write(camp.Building);
+            writer.Write(camp.Side);
+            writer.WriteOptional(camp.Choice);
+            writer.Write(camp.FilledPerMille);
+            writer.Write(camp.Crew);
+            WriteAmounts(writer, camp.Needs);
+            writer.Write(camp.Partner);
+        });
+        writer.Write(glade.Call != null);
+        if (glade.Call is GladeCallView call)
+        {
+            writer.Write(call.SecondsToCall);
+            writer.Write(call.SecondsLeft);
+            writer.Write(call.OpenedPerMille);
+            WriteAll(writer, call.Parties, party =>
+            {
+                writer.Write(party.Side);
+                writer.Write(party.Unit);
+                writer.Write(party.Good);
+                writer.Write(party.Load);
+                writer.Write(party.HasArrived);
+                writer.Write(party.TurnSeconds ?? -1f);
+            });
+        }
+    }
+
+    private static GladeView ReadGlade(PacketReader reader)
+    {
+        GladeView glade = new(
+            reader.ReadEntityId(),
+            reader.ReadVector3(),
+            reader.ReadInt32(),
+            reader.ReadInt32(),
+            reader.ReadDefinitionId(),
+            reader.ReadByte() is > 0 and byte danger ? (GladeDanger)danger : null,
+            reader.ReadOptionalDefinitionId(),
+            reader.ReadBool() ? ReadGladeContent(reader) : null,
+            ReadAll(reader, reader.ReadInt32),
+            reader.ReadBool());
+        return glade with
+        {
+            Lanes = ReadAll(reader, () => new GladeLaneView(reader.ReadSide(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadInt32(), reader.ReadBool())),
+            Camps = ReadAll(reader, () => new GladeCampView(
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide())),
+            Call = reader.ReadBool()
+                ? new GladeCallView(reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32(), ReadAll(reader, () => new SurveyPartyView(
+                    reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool(), Known(reader.ReadSingle()))))
+                : null,
+        };
+    }
+
+    private static GladeContentView ReadGladeContent(PacketReader reader) => new(
+        reader.ReadDefinitionId(),
+        ReadAll(reader, () => new GladeChoiceView(reader.ReadDefinitionId(), ReadAmounts(reader), (OrderRejection)reader.ReadInt32())),
+        ReadAll(reader, () => new GladeAnswer(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide())),
+        Known(reader.ReadSingle()),
+        reader.ReadBool(),
+        reader.ReadBool(),
+        reader.ReadInt32(),
+        reader.ReadBool());
+
+    private static float? Known(float seconds) => seconds < 0f ? null : seconds;
+
+    private static void WriteAmounts(PacketWriter writer, ValueList<GoodAmount> amounts) => WriteAll(writer, amounts, amount =>
+    {
+        writer.Write(amount.Good);
+        writer.Write(amount.Amount);
+    });
+
+    private static ValueList<GoodAmount> ReadAmounts(PacketReader reader) => ReadAll(reader, () => new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32()));
+}

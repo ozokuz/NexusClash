@@ -165,7 +165,7 @@ public sealed partial class Match
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
     }
 
-    private Vector3 HqPlaceOf(SideId side)
+    internal Vector3 HqPlaceOf(SideId side)
     {
         foreach (BuildingState building in _buildings)
         {
