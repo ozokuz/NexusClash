@@ -127,6 +127,35 @@ public sealed class MapEventTests
         Assert.Equal(40 - TestMapEvents.Room, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Wood));
     }
 
+    /// <summary>Maren makes a Guard of it for a while: its load is back in the Stockpile meanwhile, and afterwards it brings more.</summary>
+    [Fact]
+    public void AWorkerThatIsCalledAwayGoesOnDeliveringAfterwards()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        shipped = shipped.With(modes: [shipped.ModeOrDefault(new("short_economy")) with { Events = TestMapEvents.Events, IsCombatOff = false }]);
+        Match match = new(
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = new("short_economy"), MapSize = new(64f, 64f), Factions = [ShippedElarans.Id, ShippedElarans.Id], EventSeed = 5 },
+            shipped,
+            TestMaps.FlatPathfinder(64, 64));
+        match.AddEventGround(Vector3.Zero, 4);
+        match.AddBuilding(SideId.Cyan, ShippedElarans.Hq, new Vector3(14f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, ShippedElarans.Hq, new Vector3(-24f, 0f, 0f));
+        EntityId worker = match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, new Vector3(7f, 0f, 5f));
+        EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Maren, new Vector3(7f, 0f, 7f));
+        TestMapEvents.RunTo(match, TestMapEvents.FirstCall + 1);
+        DefinitionId good = TestMapEvents.Holds(match).Holds[0].Good;
+        TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(good, 40)]);
+        Assert.Equal(OrderRejection.None, TestMapEvents.Deliver(match, SideId.Cyan, good, worker));
+        Assert.True(TestMatches.RunUntil(match, () => match.DeliveryOf(worker)?.Load > 0, 10f));
+
+        TestHeroes.MustCast(match, hero, AbilitySlot.SecondCombat);
+        Assert.Null(match.DeliveryOf(worker));
+        Assert.Equal(40, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, good));
+
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<TemporaryJob>(ShippedHeroes.Maren).Seconds + 0.2f);
+        Assert.Equal(good, match.DeliveryOf(worker)?.Good);
+    }
+
     /// <summary>Its Workers drop what they are at, so no load goes missing, and what it brought before pays into the one purse there is now.</summary>
     [Fact]
     public void WhatASideBroughtBeforeItWasBoughtOutPaysItsBuyer()

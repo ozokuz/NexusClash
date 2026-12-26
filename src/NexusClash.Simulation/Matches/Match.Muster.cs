@@ -104,6 +104,11 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
         }
 
+        if (_event is { } visited && DeliveryOf(unit.Id) is { } errand)
+        {
+            return new QueuedOrder(UnitOrderKind.DeliverToEvent, unit.Position, visited.Id, stopping, errand.Good);
+        }
+
         if (_stores?.AskOf(unit.Id) is CarryAsk ask)
         {
             return new QueuedOrder(UnitOrderKind.Carry, unit.Position, ask.To, stopping, ask.Good) { From = ask.From };

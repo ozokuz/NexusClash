@@ -345,6 +345,8 @@ public sealed partial class Match
                 return StartCrew(unit, order.Target) == OrderRejection.None;
             case UnitOrderKind.WorkOnRoads:
                 return _roads is Roads.RoadNetwork roads && BuildGrid.TryCellAt(order.Point, out int x, out int z) && SendToRoads(roads, unit.Side, [unit], roads.IndexOf(x, z));
+            case UnitOrderKind.DeliverToEvent:
+                return _event?.Id == order.Target && order.Definition is DefinitionId brought && SendWithGoods(unit, brought) == OrderRejection.None;
             case UnitOrderKind.AttackMove:
                 if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath, waitsAtGates: true))
                 {
