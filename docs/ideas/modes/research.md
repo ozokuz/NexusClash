@@ -359,9 +359,9 @@ You are going that way anyway.
 - **Tier:** II
 - **Needs:** Waystations
 - **Instead of:** Convoys
-- **Does:** every Worker takes a load along on any walk: to work, to the shelter, to a building site. You need no haulers for small Goods, and there is nothing to rob except pockets.
+- **Does:** a Worker with empty hands takes a load along on the way to its crew, a Deposit, a building site, a meal, or a shelter while the Storm isn't there yet, when that load lies on its way and is wanted there too. It goes six metres out of its way for it at most. You need fewer haulers for small Goods, and there is nothing to rob except pockets.
 - **Breakthrough:** have ten different Workers deliver a load in the same minute.
-- **The choice:** heavy Goods don't fit in pockets, and you pay with your Carts: only three may be on the road at once. Steel, Engines and Nexus Cores wait in line. A colony with few people gets very little from it.
+- **The choice:** heavy Goods don't fit in pockets, and you pay with your Carts: only three may be on the road at once. Steel, Metal, Stone, Engines and Nexus Cores wait in line. A colony with few people gets very little from it.
 
 ### Cliff Hoists
 

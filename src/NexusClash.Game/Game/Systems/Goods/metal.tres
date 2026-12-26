@@ -15,3 +15,4 @@ Parcel = 6
 HoardWeight = 3
 Price = 30
 NormalShelf = 30
+IsHeavy = true

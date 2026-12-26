@@ -1,7 +1,7 @@
 {
   "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill", "combhold"],
   "Goods": [
-    { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
+    { "Id": "stone", "DepositYield": 200, "IsHeavy": true, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
     { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
     { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable", "Price": 9, "NormalShelf": 40 },
@@ -25,11 +25,11 @@
     { "Id": "bread", "HoardWeight": 3 },
     { "Id": "medicine", "HoardWeight": 4, "Price": 52, "NormalShelf": 20 },
     { "Id": "parts", "HoardWeight": 4, "Price": 42, "NormalShelf": 24 },
-    { "Id": "steel", "HoardWeight": 8 },
+    { "Id": "steel", "IsHeavy": true, "HoardWeight": 8 },
     { "Id": "instruments", "HoardWeight": 8, "Price": 80, "NormalShelf": 16 },
     { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
-    { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
-    { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
+    { "Id": "engines", "IsHeavy": true, "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
+    { "Id": "nexus_cores", "IsHeavy": true, "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
     { "Id": "slag", "IsWaste": true },
     { "Id": "sawdust", "IsWaste": true },
     { "Id": "manure", "IsWaste": true },
@@ -2950,6 +2950,14 @@
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
             "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
+          },
+          {
+            "Id": "every_hand_carries",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["waystations"],
+            "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
           }
         ],
         "AnnouncedFromTier": 3

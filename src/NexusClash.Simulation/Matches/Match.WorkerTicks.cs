@@ -17,6 +17,11 @@ public sealed partial class Match
 {
     private void TickWork(UnitState unit)
     {
+        if (TickAlong(unit))
+        {
+            return;
+        }
+
         if (unit.Meal is MealTrip trip)
         {
             TickMealTrip(unit, trip);
