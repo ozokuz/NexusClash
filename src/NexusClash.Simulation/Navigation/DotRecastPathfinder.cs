@@ -138,7 +138,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _tilesZ = (voxelsZ + TileVoxels - 1) / TileVoxels;
         _tiles = new DtMeshData?[_tilesX * _tilesZ];
         RebuildAllTiles();
-        _terrainWalls = CollectWalls();
+        _bareTiles = [.. _tiles];
+        _terrainWalls = CollectWalls(NavMesh);
     }
 
     private DotRecastPathfinder(DotRecastPathfinder source)
@@ -157,6 +158,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             _tiles[i] = CloneTile(source._tiles[i]);
         }
 
+        _bareTiles = source._bareTiles;
         _terrainWalls = source._terrainWalls;
         AssembleNavMesh();
     }
@@ -203,7 +205,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// </summary>
     public DotRecastPathfinder Clone()
     {
-        if (_footprints.Count != 0 || _baked.Count != 0 || _pendingRemovals.Count != 0)
+        if (_footprints.Count != 0 || _baked.Count != 0 || _pendingRemovals.Count != 0 || _opened.Length != 0 || _bakedOpened.Length != 0)
         {
             throw new InvalidOperationException("Only a clean pathfinder with no footprints can be cloned.");
         }
@@ -446,6 +448,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private DtMeshData? BuildTile(RcContext context, int tileX, int tileZ)
     {
         RcHeightfield solid = RcVoxelizations.BuildSolidHeightfield(context, _geometry, new RcBuilderConfig(_config, _boundsMin, _boundsMax, tileX, tileZ));
+        AddOpened(context, solid);
         RcBuilderResult result = new RcBuilder().Build(context, tileX, tileZ, _geometry, _config, solid, keepInterResults: false);
         return CreateTileData(result, tileX, tileZ);
     }
@@ -502,6 +505,14 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     /// <summary>A fresh Detour navmesh from every tile, added in row-major order.</summary>
     private void AssembleNavMesh()
     {
+        DtNavMesh navMesh = Assemble(_tiles);
+        _query = new DtNavMeshQuery(navMesh);
+        _search = new PolygonSearch(navMesh);
+        _islands.Clear();
+    }
+
+    private DtNavMesh Assemble(IEnumerable<DtMeshData?> tiles)
+    {
         int tileBits = SimMath.Min(DtUtils.Ilog2(DtUtils.NextPow2(_tiles.Length)), 14);
         DtNavMeshParams parameters = new()
         {
@@ -513,7 +524,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         };
         DtNavMesh navMesh = new();
         navMesh.Init(parameters, VertsPerPoly);
-        foreach (DtMeshData? tile in _tiles)
+        foreach (DtMeshData? tile in tiles)
         {
             if (tile != null)
             {
@@ -521,9 +532,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
             }
         }
 
-        _query = new DtNavMeshQuery(navMesh);
-        _search = new PolygonSearch(navMesh);
-        _islands.Clear();
+        return navMesh;
     }
 
     /// <summary>
