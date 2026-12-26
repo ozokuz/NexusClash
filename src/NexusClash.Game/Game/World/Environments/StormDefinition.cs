@@ -35,6 +35,9 @@ public sealed partial class StormDefinition : Resource
     /// <summary>What Storm number <paramref name="number"/> is called: after the Hazard that has its turn in it, or as all of them are.</summary>
     public string NameOf(int number) => TurnOf(number)?.DisplayName ?? DisplayName;
 
+    /// <summary>What the Hazard that burns out networks is called; null when none does.</summary>
+    public string? SurgeName => Hazards.FirstOrDefault(hazard => hazard.SurgeEverySeconds > 0)?.DisplayName;
+
     /// <summary>Its sign in the HUD.</summary>
     public StormSign SignOf(int number) => TurnOf(number)?.Sign ?? StormSign.Cloud;
 

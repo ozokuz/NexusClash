@@ -119,8 +119,8 @@ public sealed partial class FieldGuide : CanvasLayer
             "LongRoads"),
         new("Long Combined: power and batteries",
             "Machines of the Clankers stand still without power. A living crew works without, but with power half of it is enough.\n\n"
-            + "Generators make power while they burn fuel. Pylons carry it: each reaches the next and feeds what stands close. The Clanker HQ makes enough for four machines beside it. A Generator that went out needs {Colony.Power.WheelWorkers} Workers at its wheel, so right-click it with them. When power runs short, Rest goes dark first, then Work, and Vital last. You choose the circuit of each building.\n\n"
-            + "Robots have batteries for about eight minutes of work. At {Colony.Batteries.LowPerMille:permille} they go to a Charging Station or the HQ by themselves. A flat Robot stands where it stopped until another gives it charge: right-click it. Build stations where they work and fight.",
+            + "Generators make power while they burn fuel. Pylons carry it: each reaches the next and feeds what stands close. The Clanker HQ makes {hq.Power.Makes} power for what stands beside it, and a machine uses {Colony.Power.MachineUse}. A Generator that went out needs {Colony.Power.WheelWorkers} Workers at its wheel, so right-click it with them. When power runs short, Rest goes dark first, then Work, and Vital last. You choose the circuit of each building.\n\n"
+            + "Robots have batteries for {worker.Battery.WorkSeconds:minutes} minutes of work. At {Colony.Batteries.LowPerMille:permille} they go to a Charging Station or the HQ by themselves. A flat Robot stands where it stopped until another gives it charge: right-click it. Build stations where they work and fight.",
             "LongPower"),
         new("Long Combined: food and raids",
             "Fighters of the living Factions carry a Pack with {Colony.Supply.Meals} meals and eat one every {Colony.Supply.MealSeconds:minutes} minutes. A hungry one attacks slowly and doesn’t recover. They fill it at the HQ or a Depot. For a long fight build a Front Depot near it, and send shots and food there with a Line.\n\n"
@@ -161,7 +161,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Long Combined: a world without air",
             "On the Mineral Planet the living carry air for {Air.Air.TankSeconds:minutes} minutes, and breathe again at an HQ, a Depot or a home. They turn back in time, unless you click Go on in their panel. Without air they soon die. Robots don’t need any.\n\n"
             + "To work further out, build an Air Post. It uses one Ice for every {air_post.AirSupply.Seconds} seconds that somebody breathes there.\n\n"
-            + "Most Storms are Flares. They burn everyone who is not in the shade of high ground, and the weakest point of any power network that runs. Switch it off in time.\n\n"
+            + "Most Storms are Flares. They burn everyone who is not in the shade of high ground, a hall, a Depot or a Shelter, and the weakest point of any power network that runs. Switch it off in time.\n\n"
             + "The others are Dust. Only a Watchtower with its lamp lit sees far, and everybody sees it. "
             + "There is no Wood: Petrified Wood takes its place.",
             "LongAir"),
@@ -282,7 +282,7 @@ public sealed partial class FieldGuide : CanvasLayer
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
-    /// <summary>What a page may name: the mode with a colony ("Colony"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building by its id.</summary>
+    /// <summary>What a page may name: the mode with a colony ("Colony"), the Faction with needs of its own ("Robots"), a world with and one without air ("WithAir", "Air"), and each building and Unit by its id.</summary>
     private static List<(string Name, GodotObject Source)> NumbersOf()
     {
         List<(string Name, GodotObject? Source)> named =
@@ -292,6 +292,7 @@ public sealed partial class FieldGuide : CanvasLayer
             ("WithAir", MatchConfig.AvailableEnvironments.FirstOrDefault(world => world.Storm != null && !world.Modes.Any(mode => mode.Air != null))),
             ("Air", MatchConfig.AvailableEnvironments.SelectMany(world => world.Modes).FirstOrDefault(mode => mode.Air != null)),
             .. BuildingCatalog.Default.All.Select(building => (building.Id, (GodotObject?)building)),
+            .. UnitCatalog.Default.All.Select(unit => (unit.Id, (GodotObject?)unit)),
         ];
         return [.. named.Where(entry => entry.Source != null).Select(entry => (entry.Name, entry.Source!))];
     }

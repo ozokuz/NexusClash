@@ -57,7 +57,7 @@ internal sealed partial class ColonyPlayer
     private static EntityId CrewOf(UnitState unit) => unit.Inside.IsNone ? unit.Crewing : unit.Inside;
 
     /// <summary>Somebody who eats, charges, fetches air or sleeps is left alone.</summary>
-    private bool IsBusy(UnitState unit) => (unit.Meal != null && Meals > 0) || unit.Refuge != null || unit.Hurt != null || unit.Battery is { IsCharging: true } || unit.Air is { IsAway: true } || _match.Fleet!.CartOf(unit.Id) != null;
+    private bool IsBusy(UnitState unit) => (unit.NeedTrip != null && Meals > 0) || unit.Refuge != null || unit.Hurt != null || unit.Battery is { IsCharging: true } || unit.Air is { IsAway: true } || _match.Fleet!.CartOf(unit.Id) != null;
 
     private int Meals => Stock("rations") + Stock("bread") + Stock("paste");
 

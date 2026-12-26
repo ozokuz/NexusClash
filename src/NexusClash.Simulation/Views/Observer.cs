@@ -453,11 +453,11 @@ public static partial class Observer
             return atPost;
         }
 
-        if (unit.Meal is MealTrip meal)
+        if (unit.NeedTrip is NeedTrip trip)
         {
-            return meal.IsForCare
-                ? new UnitActivity(meal.IsEating ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(meal.At))
-                : new UnitActivity(meal.IsEating ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(meal.At));
+            return trip.Need == NeedKind.Care
+                ? new UnitActivity(trip.IsServed ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(trip.At))
+                : new UnitActivity(trip.IsServed ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(trip.At));
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

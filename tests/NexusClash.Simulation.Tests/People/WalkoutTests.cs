@@ -31,11 +31,11 @@ public sealed class WalkoutTests
     }
 
     [Fact]
-    public void OneInFiveStandsAtTheHqAndGoesBackToWorkOnceTheirWishIsBroughtThere()
+    public void TheirShareStandsAtTheHqAndGoesBackToWorkOnceTheirWishIsBroughtThere()
     {
         Match match = BeginWalkout(haulers: 2);
         UnitState[] people = TestMoods.WhoWalkedOut(match);
-        Assert.Equal(match.UnitCountOf(SideId.Cyan) / 5, people.Length);
+        Assert.Equal(match.UnitCountOf(SideId.Cyan) * match.FactionOf(SideId.Cyan).Mood![MoodStep.Worst].WalkoutPercent / 100, people.Length);
         Assert.Equal(TestMoods.Bread, match.WishOf(SideId.Cyan)!.Value.Good);
         Assert.Equal(OrderRejection.WalkedOut, TestOrders.Move(match, [people[0].Id], Vector3.Zero).Rejection);
         Assert.True(TestMatches.RunUntil(match, () => people.All(unit => unit.Protest!.TicksThere > 0), 30f));
@@ -49,6 +49,21 @@ public sealed class WalkoutTests
         Assert.All(people, unit => Assert.Contains(unit, match.Units.Concat(match.UnitsInside)));
         Assert.Null(match.FindGoodsError());
         Assert.Equal(OrderRejection.NobodyWishes, TestTiers.Give(match, MatchOrder.AnswerWish(SideId.Cyan, isGranted: true)));
+    }
+
+    /// <summary>What a step of the mood does is up to its numbers: with a share there, people walk out of one that comes at once, too, after a whole cycle at it.</summary>
+    [Fact]
+    public void PeopleWalkOutAtWhicheverStepSaysSo()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Town, people: 20, changes: "factions.elarans.Mood.Steps.1.WalkoutPercent=50");
+        Assert.Equal(MoodStep.Low, TestMoods.StepOf(match));
+
+        TestMoods.RunCycle(match);
+
+        Assert.Equal((10, MoodStep.Low), (TestMoods.WhoWalkedOut(match).Length, TestMoods.StepOf(match)));
+        match.MoodOf(SideId.Cyan)!.WishTicks = 1;
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal((10, MoodStep.Low), (match.UnitCountOf(SideId.Cyan), TestMoods.StepOf(match)));
     }
 
     /// <summary>The nurse lies in the bed of her own Infirmary when all walk out, and is still hurt when they go back: she keeps her work, but goes to bed first.</summary>
@@ -67,7 +82,7 @@ public sealed class WalkoutTests
 
         UnitState unit = TestInfirmaries.Anywhere(match, hurt);
         Assert.Equal((true, EntityId.None), (unit.Hurt != null, unit.Inside));
-        Assert.Equal(sawmill, Assert.Single(unit.Protest!.Orders).Target);
+        Assert.Equal(sawmill, Assert.Single(unit.Protest!.Work.Orders).Target);
 
         for (int i = 0; i < 3; i++)
         {

@@ -193,4 +193,13 @@ public sealed record BotTuningRecord
 
     /// <summary>How many times what a whole deal takes of a Good the Bot has to hold of it to agree.</summary>
     public int OfferStockFactor { get; init; }
+
+    /// <summary>With meals for less than this many times the warning time (<see cref="PeopleRecord.LowFoodSeconds"/>) in store the Bot looks for more: it takes a while until more comes in.</summary>
+    public int FoodWarnings { get; init; }
+
+    /// <summary>With what is used on its Units in store for less than this share of them, the Bot has more made.</summary>
+    public float CareLowShare { get; init; }
+
+    /// <summary>What share of the room in its HQ the Bot fills with what a factory makes when it makes nothing for its Units.</summary>
+    public float CareHqShare { get; init; }
 }

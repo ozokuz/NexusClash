@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hq/hq.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hq.png" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
+[ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_hall.tres" id="shade"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/ChargingDefinition.cs" id="5"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_hall.tres" id="air"]
 
@@ -41,4 +42,4 @@ Power = SubResource("power")
 Charging = SubResource("charging")
 PreviewIcon = ExtResource("3")
 Scene = ExtResource("2")
-Covers = [ExtResource("lee"), ExtResource("air")]
+Covers = [ExtResource("lee"), ExtResource("air"), ExtResource("shade")]

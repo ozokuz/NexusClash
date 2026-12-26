@@ -69,7 +69,7 @@ public sealed class TierHudTests
         _match.RunTicks(2);
         AssertThat(Select().Lines).IsEmpty();
         AssertThat(bar.StartButton.IsVisibleInTree()).IsFalse();
-        AssertThat(_nav.Hud!.TierNotice.IsVisible).IsTrue();
+        AssertThat(_nav.Hud!.NewsNotice.IsVisible).IsTrue();
         AssertThat(_hq.ShowsTierScaffold).IsTrue();
 
         MatchStaging.SetTier(_match, SideId.Cyan, 1);
@@ -77,6 +77,25 @@ public sealed class TierHudTests
         AssertThat(Select().TitleText).Contains(_match.Config.TierNameOf(SideId.Cyan, 1));
         AssertThat(_hq.TierLook).IsNotSame(before);
         AssertThat(_hq.ShowsTierScaffold).IsFalse();
+    }
+
+    /// <summary>What a Tier gives and what it asks for good is on the card before the player begins, not in a tooltip. What it needs only once isn't promised as lasting.</summary>
+    [TestCase]
+    public void TheCardSaysWhatTheNextTierOpensAndWhatItsPeopleExpectFromThenOn()
+    {
+        MatchStaging.SetTier(_match, SideId.Cyan, 1);
+        _match.RunTicks(1);
+        TierRecord next = _match.Definitions!.RightsOf(_elarans, _match.Config.Mode).Tiers[2];
+        int comforts = next.Needs.Single(need => need.Kind == TierNeedKind.Comforts).Amount;
+        DefinitionId opened = _match.Config.BuildableBy(SideId.Cyan).First(id => _match.MayMake(SideId.Cyan, id, true) is { IsAllowed: false, Tier: 2 });
+
+        string promise = Select().PromiseText;
+        AssertThat(promise).Contains(_match.Config.Buildings.Find(opened)!.DisplayName);
+        AssertThat(promise).Contains($"{comforts} comfort");
+
+        Select().StartButton.InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select().PromiseText).IsEmpty();
     }
 
     [TestCase]

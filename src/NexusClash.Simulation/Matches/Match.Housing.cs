@@ -16,7 +16,7 @@ public sealed partial class Match
     private (SideId Side, Newcomers Found)? _newcomers;
     private bool _countsOnce;
 
-    /// <summary>The half places left under the Unit cap, whether there is something to eat, and how fast people come: 0 when nobody does.</summary>
+    /// <summary>The half places left under the Unit cap, whether they come as far as food goes, and how fast people come: 0 when nobody does.</summary>
     internal readonly record struct Newcomers(int FreeHalfPlaces, bool HasFood, float Speed);
 
     /// <summary>Ends the time in which <see cref="NewcomersOf"/> counts everybody once.</summary>
@@ -104,7 +104,7 @@ public sealed partial class Match
             return known;
         }
 
-        Newcomers found = new((UnitCapOf(side) * UnitRecord.WholePlace) - HalfPlacesUsedBy(side), HasFood(side), ArrivalSpeedOf(side));
+        Newcomers found = new((UnitCapOf(side) * UnitRecord.WholePlace) - HalfPlacesUsedBy(side), HasFoodForNewcomers(side), ArrivalSpeedOf(side));
         if (_countsOnce)
         {
             _newcomers = (side, found);
@@ -136,18 +136,18 @@ public sealed partial class Match
             return 1f;
         }
 
-        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood![MoodStep.Normal].ArrivalSpeed : step.ArrivalSpeed;
+        return step.ArrivalSpeed <= 0f && CountWorkers(side) < SimMath.Max(1, Mode.OpeningWorkers) ? FactionOf(side).Mood!.FewWorkersArrivalSpeed : step.ArrivalSpeed;
     }
+
+    /// <summary>Nobody comes to an empty table but to a Side with next to no Workers left, or it could never fill that again.</summary>
+    private bool HasFoodForNewcomers(SideId side) => HasFood(side) || CountWorkers(side) < Mode.People!.WorkersWithoutMeal;
 
     private int CountWorkers(SideId side)
     {
         int count = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
-            }
+            count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
         }
 
         return count;

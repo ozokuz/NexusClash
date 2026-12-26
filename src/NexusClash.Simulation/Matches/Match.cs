@@ -10,6 +10,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Oaths;
 using NexusClash.Simulation.Profiling;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
@@ -40,6 +41,7 @@ public sealed partial class Match
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(definitions);
         ArgumentNullException.ThrowIfNull(pathfinder);
+        _places = new PlaceCount(_units, _unitsInside);
         Settings = settings;
         Mode = definitions.ModeOrDefault(settings.Mode);
         definitions = definitions.PlayedIn(Mode);

@@ -4,6 +4,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -29,7 +30,7 @@ public sealed class LivingLongMatchTests(ITestOutputHelper output)
                 return;
             }
 
-            foreach (var unit in match.Units.Concat(match.UnitsInside))
+            foreach (UnitState unit in match.Units.Concat(match.UnitsInside))
             {
                 cured += unit.Hurt == null && wereHurt.Remove(unit.Id) ? 1 : 0;
                 if (unit.Hurt != null)
@@ -38,8 +39,8 @@ public sealed class LivingLongMatchTests(ITestOutputHelper output)
                 }
             }
 
-            patients = System.Math.Max(patients, match.UnitsInside.Count(Match.IsPatient));
-            meals = System.Math.Max(meals, match.Units.Count(unit => unit.Meal != null));
+            patients = System.Math.Max(patients, match.UnitsInside.Count(unit => unit.IsPatient));
+            meals = System.Math.Max(meals, match.Units.Count(unit => unit.NeedTrip != null));
             away = System.Math.Max(away, match.Units.Count(unit => unit.Air is { IsAway: true }));
             sheltered = System.Math.Max(sheltered, MatchFormats.Sides(MatchFormat.FreeForAllFour).Min(match.CountSheltered));
             bought = System.Math.Max(bought, match.Dealings!.Deals.Sum(deal => deal.Brought));

@@ -50,30 +50,11 @@ public sealed partial class Match
             }
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
-        {
-            foreach (UnitState unit in units)
-            {
-                places -= unit.IsAlive && unit.Refuge is RefugeState refuge && refuge.Building == building.Id ? 1 : 0;
-            }
-        }
-
+        places -= _places.ShelteredIn(building.Id);
         return SimMath.Max(0, isGuest ? SimMath.Min(places, kept) : places - kept);
     }
 
-    internal int CountShelteredIn(EntityId building, SideId side)
-    {
-        int count = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
-        {
-            foreach (UnitState unit in units)
-            {
-                count += unit.Side == side && unit.IsAlive && unit.Refuge?.Building == building ? 1 : 0;
-            }
-        }
-
-        return count;
-    }
+    internal int CountShelteredIn(EntityId building, SideId side) => _places.ShelteredIn(building, side);
 
     /// <summary>The buildings the people of <paramref name="side"/> may shelter in, in entity-id order: its own, and those of others with places kept for them.</summary>
     internal IEnumerable<BuildingState> SheltersFor(SideId side)
@@ -175,9 +156,9 @@ public sealed partial class Match
         List<UnitState> called = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.Side == side && unit.Meal is { Crew.IsNone: false } trip)
+            if (unit.Side == side && unit.NeedTrip is { Crew.IsNone: false } trip)
             {
-                EndMealTrip(unit, trip);
+                EndNeedTrip(unit, trip);
             }
 
             // Whoever is on the way to a crew or to a bed has a place there.
@@ -246,62 +227,20 @@ public sealed partial class Match
     private bool TrySendInside(UnitState unit, BuildingState building)
     {
         // A partner's gate opens only for who has a place there, so it has that before the way is looked for.
-        RefugeState refuge = unit.Refuge ?? unit.Hurt?.Work ?? RememberWork(unit);
-        (RefugeState? hadRefuge, EntityId hadBuilding) = (unit.Refuge, refuge.Building);
-        refuge.Building = building.Id;
+        RefugeState? had = unit.Refuge;
+        RefugeState refuge = new(building.Id, had?.Work ?? unit.Hurt?.Work ?? RememberWork(unit));
         unit.Refuge = refuge;
         if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
         {
-            refuge.Building = hadBuilding;
-            unit.Refuge = hadRefuge;
+            unit.Refuge = had;
             return false;
         }
 
         ClearOrders(unit);
         unit.Queue.Clear();
-        refuge.Building = building.Id;
         unit.Refuge = refuge;
         WalkPlanned(unit, point, path);
         return true;
-    }
-
-    /// <summary>What <paramref name="unit"/> does now, for <see cref="GoBackToWork"/>. To haul for a Depot and to pull a Cart are no Orders, so that is remembered apart.</summary>
-    private RefugeState RememberWork(UnitState unit)
-    {
-        List<QueuedOrder> orders = [];
-        if (CurrentOrderOf(unit) is QueuedOrder current)
-        {
-            orders.Add(current);
-        }
-
-        orders.AddRange(unit.Queue.Entries);
-        return new RefugeState(orders, unit.Builder?.RepairHpPerSecond ?? 0f) { Served = ServedBy(unit) };
-    }
-
-    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge or for air; none when it does neither.</summary>
-    private EntityId ServedBy(UnitState unit) => _fleet?.CartOf(unit.Id) is Carts.CartState cart ? cart.Id
-        : IsHauler(unit.Id) ? _stores!.DepotOfHauler(unit.Id)
-        : unit.Refuge?.Served ?? unit.Battery?.Served ?? unit.Air?.Served ?? EntityId.None;
-
-    /// <summary>
-    /// <paramref name="unit"/> pulls the Cart or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of
-    /// their own as well, but a Depot only close by, and a Cart takes whoever is nearest: a Shelter or a Charging Station far off would leave an HQ without haulers.
-    /// </summary>
-    private void Serve(UnitState unit, EntityId served)
-    {
-        if (!IsUnitIdle(unit.Id) || !CanPull(unit))
-        {
-            return;
-        }
-
-        if (_fleet is Carts.CartFleet fleet && fleet.Find(served) is Carts.CartState { Puller.IsNone: true } cart && NeedsPuller(fleet, cart))
-        {
-            Harness(fleet, cart, unit);
-        }
-        else if (_stores?.At(served) is { Depot: not null } depot && depot.Side == unit.Side && _stores.HaulersOf(served).Count < depot.Haulers)
-        {
-            _stores.SetHauler(unit.Id, served);
-        }
     }
 
     /// <summary>One tick of a Unit the bell called that isn't inside yet.</summary>
@@ -316,7 +255,7 @@ public sealed partial class Match
             || (!IsAtBuilding(unit, building) && !TryKeepWalkingTo(unit, building)))
         {
             // Its place is gone: the bell finds it another one.
-            refuge.Building = EntityId.None;
+            LosePlace(unit, refuge);
             unit.Mover.Stop(this);
             return;
         }
@@ -339,7 +278,7 @@ public sealed partial class Match
         {
             if (unit is { IsAlive: true, Refuge: RefugeState refuge } && _buildingsById.TryGetValue(unit.Inside, out BuildingState? building) && !building.IsOperational)
             {
-                refuge.Building = EntityId.None;
+                LosePlace(unit, refuge);
                 LeaveBuilding(unit, building);
             }
         }
@@ -413,7 +352,8 @@ public sealed partial class Match
             {
                 if (unit.Hurt is HurtState hurt && HasBedFor(unit, _buildingsById[unit.Inside]))
                 {
-                    (hurt.Work, hurt.Bed, unit.Refuge) = (unit.Refuge, unit.Inside, null);
+                    (hurt.Work, unit.Refuge) = (unit.Refuge.Work, null);
+                    unit.TakeBed(unit.Inside);
                     continue;
                 }
 
@@ -438,24 +378,16 @@ public sealed partial class Match
             return;
         }
 
-        List<QueuedOrder> orders = [.. refuge.Orders];
-        ClearOrders(unit);
-        unit.Mover.Stop(this);
         if (unit.Hurt is HurtState hurt)
         {
             // It rests first.
-            hurt.Work = refuge;
+            ClearOrders(unit);
+            unit.Mover.Stop(this);
+            hurt.Work = refuge.Work;
             return;
         }
 
-        if (refuge.RepairHpPerSecond > 0f && orders.Count > 0)
-        {
-            Build(unit.Id, orders[0].Target, refuge.RepairHpPerSecond);
-            orders.RemoveAt(0);
-        }
-
-        unit.Queue.Restore(orders);
-        Serve(unit, refuge.Served);
+        TakeUp(unit, refuge.Work);
     }
 
     /// <summary>
@@ -472,14 +404,14 @@ public sealed partial class Match
         List<(UnitState Unit, RefugeState? Refuge, EntityId Building)> called = [];
         foreach (EntityId id in order.Units)
         {
-            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !IsOfCrew(inside))
+            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !inside.IsOfCrew)
             {
                 called.Add((inside, inside.Refuge, inside.Inside));
                 LeaveBuilding(inside, _buildingsById[inside.Inside]);
                 inside.Refuge = null;
-                if (inside.Hurt is HurtState patient)
+                if (inside.Hurt != null)
                 {
-                    patient.Bed = EntityId.None;
+                    inside.TakeBed(EntityId.None);
                 }
             }
         }
@@ -498,14 +430,13 @@ public sealed partial class Match
                 unit.Refuge = refuge;
                 if (refuge == null)
                 {
-                    unit.Hurt!.Bed = was;
+                    unit.TakeBed(was);
                 }
             }
             else if (unit.Refuge is RefugeState next && refuge != null)
             {
                 // It only changes places, and still knows what it did before the first one.
-                refuge.Building = next.Building;
-                unit.Refuge = refuge;
+                unit.Refuge = refuge with { Building = next.Building };
             }
         }
 
