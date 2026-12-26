@@ -19,7 +19,7 @@ internal sealed record LargeLongMatchSize
     /// <summary>The Units of each Side, half of which haul. Its Carts come on top.</summary>
     public int Units { get; init; } = 80;
 
-    /// <summary>The stand-ins for Carts of each Side.</summary>
+    /// <summary>The Carts of each Side, each with a Worker on top of its Units. They have roads of their own.</summary>
     public int Carts { get; init; } = 15;
 
     /// <summary>True when Dirt and Paved roads with a Rail-bed among them run through every Capital, about a thousand cells each.</summary>
@@ -32,8 +32,7 @@ internal sealed record LargeLongMatchSize
 /// <summary>
 /// The most a Long match may have to carry (#166): four Capitals on the largest Map, with Cliffs and Obstacles. Half of
 /// each Side's Units haul for its HQ and Depots, which have room and Goods without end, a few gather and the others fight.
-/// Carts don't exist yet, so Workers with Move orders stand in for them. A Cart's stand-in goes round
-/// its base one cell per Move, which costs more than a Cart that needs no path will.
+/// Carts bring Goods from the HQ to every Depot and others back.
 /// </summary>
 internal static class LargeLongMatch
 {
@@ -75,7 +74,8 @@ internal static class LargeLongMatch
                 .WithStep(match => BuildCapital(match, side, size.Units / 2))
                 .WithUnits(side, StageScenarios.CombatRobot, (size.Units / 2) - Gatherers)
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
-                .WithStep(match => AddHaulers(match, side, size.Units / 2)))
+                .WithStep(match => AddHaulers(match, side, size.Units / 2))
+                .WithStep(match => AddCarts(match, side, size.Carts)))
             .WithDriver(() => new Traffic(size));
     }
 
@@ -123,6 +123,14 @@ internal static class LargeLongMatch
         }
     }
 
+    private static void AddCarts(Match match, SideId side, int carts)
+    {
+        if (carts > 0)
+        {
+            CartColony.AddLines(match, side, carts);
+        }
+    }
+
     /// <summary>A net of roads every 16 m round the HQ. What stands in the way leaves a gap.</summary>
     private static void LayRoads(Match match, SideId side, IOrderSink sink)
     {
@@ -154,19 +162,16 @@ internal static class LargeLongMatch
     }
 
     /// <summary>
-    /// Gives the Carts and fighters of every Side their next Order whenever they have carried out the last.
+    /// Lays the net of roads and sends the fighters of every Side into battle, where the size asks for them.
     /// Like a Bot's, what it remembers is not match state.
     /// </summary>
     private sealed class Traffic(LargeLongMatchSize size) : IOrderSource
     {
-        private const float StoppingDistance = 0.4f;
-        private const int CartLoopReach = 14;
         private const int AttackEveryTicks = 90;
 
         /// <summary>From this tick on each Side sees its base, where alone its roads are there at once.</summary>
         private const int FogHasLifted = 5;
 
-        private readonly List<Walker> _walkers = [];
         private readonly List<(SideId Side, EntityId[] Units)> _armies = [];
         private bool _isReady;
 
@@ -194,15 +199,6 @@ internal static class LargeLongMatch
                 }
             }
 
-            foreach (Walker walker in _walkers)
-            {
-                if (match.TryGetUnit(walker.Unit, out UnitState unit) && unit.IsAlive && !unit.Mover.IsMoving)
-                {
-                    walker.Stop = (walker.Stop + 1) % walker.Stops.Length;
-                    sink.Submit(walker.Side, MatchOrder.GroupMove(MatchOrderKind.Move, walker.Side, [walker.Unit], walker.Stops[walker.Stop], 0f, StoppingDistance));
-                }
-            }
-
             if (size.IsBattle && match.Tick % AttackEveryTicks == 0)
             {
                 foreach ((SideId side, EntityId[] units) in _armies)
@@ -216,50 +212,7 @@ internal static class LargeLongMatch
             }
         }
 
-        private void Plan(Match match, SideId side)
-        {
-            UnitState[] workers = [.. match.Units.Where(unit => unit.Side == side && unit.Gathering != null).Skip(Gatherers)];
-            Vector3[] loop = CartLoop(match, side);
-            for (int i = 0; i < size.Carts; i++)
-            {
-                _walkers.Add(new Walker(side, workers[i].Id, loop) { Stop = i * loop.Length / size.Carts });
-            }
-
+        private void Plan(Match match, SideId side) =>
             _armies.Add((side, [.. match.Units.Where(unit => unit.Side == side && unit.Definition == StageScenarios.CombatRobot).Select(unit => unit.Id)]));
-        }
-
-        /// <summary>The cells of a square road round the HQ, without those something stands on or that lie on another level.</summary>
-        private static Vector3[] CartLoop(Match match, SideId side)
-        {
-            Vector3 hq = match.GetBuilding(match.StartingHqOf(side)).Position;
-            const int reach = CartLoopReach;
-            List<Vector3> loop = [];
-            for (int i = 0; i < 8 * reach; i++)
-            {
-                int along = (i % (2 * reach)) - reach;
-                Vector3 offset = (i / (2 * reach)) switch
-                {
-                    0 => new Vector3(along, 0f, -reach),
-                    1 => new Vector3(reach, 0f, along),
-                    2 => new Vector3(-along, 0f, reach),
-                    _ => new Vector3(-reach, 0f, -along),
-                };
-                Vector3 cell = hq + offset;
-                if (MathF.Abs(match.GroundHeightAt(cell) - hq.Y) < 0.1f && match.TrySampleNavMesh(cell, 0.3f, out Vector3 sampled))
-                {
-                    loop.Add(sampled);
-                }
-            }
-
-            return [.. loop];
-        }
-
-        private sealed class Walker(SideId side, EntityId unit, Vector3[] stops)
-        {
-            public SideId Side { get; } = side;
-            public EntityId Unit { get; } = unit;
-            public Vector3[] Stops { get; } = stops;
-            public int Stop { get; set; }
-        }
     }
 }

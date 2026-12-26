@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -37,23 +38,30 @@ internal static class LineReasons
             return null;
         }
 
-        Answer? trouble = null;
+        (int carts, Answer? trouble) = MostOf(search, fleet, cart => cart.Side == search.Side && cart.Load?.Good == question.Good && cart.Goal == depot.Building);
+        return carts == 0 ? null : trouble ?? Comes(depot.Building, question.Good);
+    }
+
+    /// <summary>
+    /// How many Carts <paramref name="isMeant"/> picks, and what holds most of them up; null while at least half of them get on.
+    /// In a jam there is always one that moves just now.
+    /// </summary>
+    private static (int Carts, Answer? Trouble) MostOf(ReasonSearch search, CartFleet fleet, Func<CartState, bool> isMeant)
+    {
+        (int carts, int held) = (0, 0);
+        Answer? first = null;
         foreach (CartState cart in fleet.Carts)
         {
-            if (cart.Side != search.Side || cart.Load?.Good != question.Good || cart.Goal != depot.Building)
+            if (isMeant(cart))
             {
-                continue;
+                carts++;
+                Answer? trouble = TroubleOf(search, fleet, cart);
+                held += trouble == null ? 0 : 1;
+                first ??= trouble;
             }
-
-            if (TroubleOf(search, fleet, cart) is not Answer found)
-            {
-                return Comes(cart.Goal, question.Good);
-            }
-
-            trouble ??= found;
         }
 
-        return trouble;
+        return (carts, held * 2 > carts ? first : null);
     }
 
     /// <summary>A line carries it between the two circles: why does none of its Carts bring any?</summary>
@@ -79,24 +87,7 @@ internal static class LineReasons
             return new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
         }
 
-        Answer? trouble = null;
-        foreach (CartState cart in fleet.Carts)
-        {
-            if (cart.Line != line.Id)
-            {
-                continue;
-            }
-
-            if (TroubleOf(search, fleet, cart) is not Answer found)
-            {
-                trouble = null;
-                break;
-            }
-
-            trouble ??= found;
-        }
-
-        return trouble
+        return MostOf(search, fleet, cart => cart.Line == line.Id).Trouble
             ?? (from.KeepOf(good) is > 0 and int keep && lies > 0 && lies <= keep
                 ? new Answer(ends with { Kind = ReasonKind.KeepReached, Amount = keep }) { Helps = [MatchOrder.SetKeep(search.Side, from.Building, question.Good.Value, 0)] }
                 : lies == 0 && from.Building != question.From

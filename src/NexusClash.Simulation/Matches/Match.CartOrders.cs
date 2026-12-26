@@ -85,6 +85,15 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
+    /// <summary>Draws a line for <paramref name="side"/> without asking whether it may: how a test or a screenshot stages one.</summary>
+    public EntityId AddLine(SideId side, EntityId from, EntityId to, DefinitionId good, DefinitionId? back, int carts)
+    {
+        CartFleet fleet = _fleet ?? throw new System.InvalidOperationException("No Carts in this Match mode.");
+        CartLine line = new(AllocateId(), side, from, to, good, carts) { ReturnGood = back };
+        fleet.Add(line);
+        return line.Id;
+    }
+
     private OrderRejection ValidateLineEnd(SideId issuer, EntityId id)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, id, out BuildingState? building);
