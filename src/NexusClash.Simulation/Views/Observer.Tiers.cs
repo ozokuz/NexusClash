@@ -48,9 +48,9 @@ public static partial class Observer
         foreach (TierNeedRecord need in next == null ? [] : Match.NeedsOf(next))
         {
             // What isn't asked for in this match leaves no trace.
-            if (match.ProvidedFor(side, need, colony) is int provided)
+            if (match.StandingOn(side, need, colony) is NeedState standing)
             {
-                needs.Add(new TierNeedView(need.Kind, match.WantedFor(side, need, colony), provided, match.IsMet(side, need, colony)));
+                needs.Add(new TierNeedView(need.Kind, standing.Want, standing.Have, standing.Missing == 0));
             }
         }
 

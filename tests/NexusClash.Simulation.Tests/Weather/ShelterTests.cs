@@ -203,7 +203,7 @@ public sealed class ShelterTests
         Assert.Equal(1, passed.Single(told => told.Side == SideId.Orange).Caught);
         Assert.Equal((1, 0), (StormsOf(SideId.Cyan), StormsOf(SideId.Orange)));
 
-        int? StormsOf(SideId side) => match.ProvidedFor(side, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1));
+        int? StormsOf(SideId side) => match.StandingOn(side, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1))?.Have;
     }
 
     [Fact]
