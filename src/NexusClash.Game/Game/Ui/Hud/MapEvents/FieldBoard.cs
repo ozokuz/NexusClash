@@ -30,10 +30,13 @@ public sealed partial class FieldBoard : RowsBoard
 
         for (int i = 0; i < view.Parts.Count; i++)
         {
-            yield return OfPart(mapEvent, view, i, words, match, input);
+            if (words.IsListed(view.Parts[i], i))
+            {
+                yield return OfPart(mapEvent, view, i, words, match, input);
+            }
         }
 
-        foreach (EventRowText row in input == null ? [] : AnswersOf(mapEvent, view, words, match, input).Concat(words.TakesGoods ? CartsOf(mapEvent, words, view, match, input) : []))
+        foreach (EventRowText row in input == null ? [] : AnswersOf(mapEvent, view, words, match, input).Concat(words.TakesGoods && HasCarts(match) ? CartsOf(mapEvent, words, view, match, input) : []))
         {
             yield return row;
         }
@@ -42,9 +45,12 @@ public sealed partial class FieldBoard : RowsBoard
         {
             string renown = side.Renown == 0 ? string.Empty : $"{side.Renown:+0;-0} Renown";
             string said = words.SaidText(side.Said);
-            yield return OfSide(side.Side, string.Join(", ", new[] { said, renown }.Where(text => text.Length > 0)), words.PointsText.Length > 0 ? $"{side.Score} {words.PointsText}" : string.Empty, isStrong: side.Renown > 0);
+            yield return OfSide(side.Side, string.Join(", ", new[] { said, renown }.Where(text => text.Length > 0)), words.PointsText.Length > 0 ? $"{side.Score} {(side.Score == 1 && words.PointsText.EndsWith('s') ? words.PointsText[..^1] : words.PointsText)}" : string.Empty, isStrong: side.Renown > 0);
         }
     }
+
+    /// <summary>Only who has a Cart is asked for some.</summary>
+    private static bool HasCarts(MatchController match) => match.LastView?.Carts?.Carts.Any(cart => cart.Side == match.LocalSide) == true;
 
     private static EventRowText OfPart(MapEventView mapEvent, FieldView view, int number, FieldContestDefinition words, MatchController match, HumanPlayerInput? input)
     {
@@ -63,7 +69,7 @@ public sealed partial class FieldBoard : RowsBoard
             button = new EventRowButton("Send", $"The selected Units go there and {words.Does}.", () => input.DoAtEvent(new AttendWork(number, words.Does, TakesFighters: true) { At = mapEvent.Id }));
         }
 
-        return new EventRowText(words.NameOf(number, view.Parts.Count), text, value, part.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null, part.Side, isDone, button);
+        return new EventRowText(words.PartName(part, number, view.Parts.Count, match), text, value, part.Good is DefinitionId good ? match.Config.GetGoodDefinition(good)?.Icon : null, part.Side, isDone, button);
     }
 
     private static IEnumerable<EventRowText> AnswersOf(MapEventView mapEvent, FieldView view, FieldContestDefinition words, MatchController match, HumanPlayerInput input) =>
@@ -80,7 +86,7 @@ public sealed partial class FieldBoard : RowsBoard
             int more = own.Count < most ? own.Count + 1 : 0;
             string name = match.Config.Goods.GetDisplayName(good);
             yield return new EventRowText("Carts", own.Count == 0 ? $"none bring {name}" : $"{own.Count} bring {name}", Button: new EventRowButton(
-                more > 0 ? "One more" : "Call off", $"Your Carts drive {name} there by road, from a Depot or HQ, for as long as it is wanted. At most {most} at once; another press then calls them off.",
+                more > 0 ? "Add" : "Stop", $"Your Carts drive {name} there by road, one more with each press, from a Depot or HQ, for as long as it is wanted. At most {most} at once; another press then calls them off.",
                 () => input.SendCartsToEvent(mapEvent.Id, good, more)));
         }
     }

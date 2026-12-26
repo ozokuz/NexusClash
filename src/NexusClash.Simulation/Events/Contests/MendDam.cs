@@ -21,6 +21,8 @@ public sealed record MendDam(
 
     internal override bool CanBeMet(IReadOnlySet<DefinitionId> goods) => goods.Contains(Good);
 
+    public override bool AsksForHelp => true;
+
     internal override Contest Create() => new MendDamContest(this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(

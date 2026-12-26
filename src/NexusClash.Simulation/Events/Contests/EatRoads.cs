@@ -20,6 +20,8 @@ public sealed record EatRoads(int WarnSeconds, int EverySeconds, int Cells, int 
 
     internal override bool CanOpen(IEventHost host) => host.BusiestRoad(1).Count > 0;
 
+    public override bool AsksForHelp => true;
+
     internal override Contest Create() => new EatRoadsContest(this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(

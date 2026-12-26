@@ -51,5 +51,5 @@ public sealed partial class TendWalkerDefinition : FieldContestDefinition
     public override string SaidText(int said) => said > 0 ? $"{said} since it last walked" : string.Empty;
 
     public override string PartText(FieldPart part, int number, MatchController match) => number == 0 && part.Side is NexusClash.Simulation.SideId side && part.State == (int)WalkerPhase.Walks ? $"on its way to {SideNames.Of(side)}"
-        : base.PartText(part, number, match);
+        : number == 0 ? base.PartText(part, number, match) : "it likes that";
 }

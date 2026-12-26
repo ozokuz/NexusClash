@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.Entities.Units;
+using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
@@ -45,6 +46,8 @@ public sealed partial class TurnHerdDefinition : FieldContestDefinition
 
     public override ContestRules ToRecord() => new TurnHerd(new DefinitionId(Beast?.Id ?? string.Empty), Count, new DefinitionId(Food), EatSeconds, SharePerMille, BareSeconds, Line, DriveMetres, DriveSeconds, HomeRadius, CatchSeconds,
         AuthoredGoods.ToAmounts(Catch), AuthoredGoods.ToAmounts(Carcass));
+
+    public override string PartText(FieldPart part, int number, MatchController match) => number == TurnHerd.Herd ? base.PartText(part, number, match) : "nothing is left there for now";
 
     /// <summary>Only the herd itself, not what it ate bare.</summary>
     public override bool DoesAt(int number) => number == TurnHerd.Herd;

@@ -31,6 +31,9 @@ public abstract record ContestRules
     /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Claims: then the event isn't in its deck.</summary>
     internal virtual bool Suits(EconomyRecord economy) => true;
 
+    /// <summary>True for one that nobody can win alone, or not soon enough: it asks everybody for help, and takes promises, in its first phase.</summary>
+    public virtual bool AsksForHelp => false;
+
     internal abstract void RequireSane(string owner, MatchModeRecord mode);
 
     private protected static void Require(bool isSane, string owner)

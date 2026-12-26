@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 136;
+    public const int Current = 137;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -134,5 +134,6 @@ public static class SimulationVersion
         "134: a Map event may send out neutral people whom everybody sees, and keeps how its contest ended; an event counts one Good and has whoever holds most pay whoever holds least, gives Claims to Workers who stand where stakes are planted, takes hidden bids, falling offers and Goods shown in secret, pays for selling none of a Good, sends out beasts that follow food, lets Workers carry crates out of a fire, and may keep a Ramp closed until everybody has given enough, who then share its toll (#211)",
         "135: a Glade may be perilous: opening one starts a clock that ends by itself, creatures come out of it that follow one goal each, crews carry things out of it, and it may be answered by force, shut its lanes, sing, call Workers, give people, bring a Storm or open Deposits; whatever way in, it takes two minutes (#208)",
         "136: Glades can give a building of their own, comforts without Goods, animals that pull Carts, Goods again and again, cheaper or dearer trade, news of other Glades, of Storms and of forecasts, a by-product of every Farm, and a road straight through; hunting can start the clock of a Perilous Glade; people walk over a Salt crust, and anybody can shut the gate of an Old wall again (#207)",
+        "137: Long Combined has thirteen Map events that go by the Weather: Goods are brought to them by Workers and Carts and lie on the ground until fetched, nobody fights among white stones, some end or go on with a Storm, some ask for help with an offer, and they give Renown, which wins nothing yet; a colossus walks over buildings, a flood runs down a valley, a worm eats roads, a machine teaches what another Side can build, and an oak, a herd and a seam change the land (#212)",
     ];
 }

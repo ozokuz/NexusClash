@@ -1,0 +1,296 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Contests;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+using NexusClash.World;
+
+namespace NexusClash.Tools;
+
+/// <summary>Stages each Map event of Long Combined for the parity screenshot set (see <see cref="ParityShotStaging"/>), in the middle of what one does there.</summary>
+internal static class LongEventStaging
+{
+    public const string ShotPrefix = "hud_long_event_";
+
+    /// <summary>What a shot of the end of an event is called after its id.</summary>
+    private const string EndSuffix = "_end";
+
+    private static readonly DefinitionId _depot = new("depot");
+    private static readonly DefinitionId _worker = new("human_worker");
+
+    /// <summary>From what a shot shows to its middle, so that the event's card doesn't lie over it.</summary>
+    private static readonly Vector3 _besideTheCard = new(5f, 0f, 0f);
+
+    /// <summary>Plays each event on from its Call, and returns where to look.</summary>
+    private static readonly SortedDictionary<string, Func<MatchController, Vector3, Vector3>> _events = new(StringComparer.Ordinal)
+    {
+        ["boar_year"] = PlayHerd,
+        ["champions_ring"] = PlayRing,
+        ["cracked_dam"] = (match, place) => BringTo(match, place, "stone", 25, "stone", 10, 40),
+        ["keep_in_the_weather"] = PlayKeep,
+        ["paymasters_wagon"] = PlayWagons,
+        ["question_machine"] = PlayMachine,
+        ["refugee_column"] = PlayRefugees,
+        [RoadEater] = PlayRoadEater,
+        ["singing_seam"] = PlaySeam,
+        ["stalled_colossus"] = PlayColossus,
+        ["truce_fair"] = PlayFair,
+        ["two_keys"] = PlayKeys,
+        ["walking_oak"] = PlayOak,
+    };
+
+    /// <summary>The ends worth a look of their own.</summary>
+    private static readonly string[] _ends = ["cracked_dam", "singing_seam"];
+
+    public static string[] Shots => [.. _events.Keys.Select(id => ShotPrefix + id), .. _ends.Select(id => ShotPrefix + id + EndSuffix)];
+
+    private static string EventOf(string shotId) => shotId[ShotPrefix.Length..].Replace(EndSuffix, string.Empty, StringComparison.Ordinal);
+
+    private const string RoadEater = "road_eater";
+
+    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two.</summary>
+    public static int SeedFor(string mapEvent, DefinitionId environment)
+    {
+        MapEventsRecord events = MatchConfig.FindMode(LongCombinedStaging.Mode)!.Events!.ToRecord();
+        return Enumerable.Range(1, 5000).First(seed => events.Shuffled(environment, MatchFormat.OneVsOne, seed)[0].Id.Value == mapEvent);
+    }
+
+    public static void ChooseMatch(string shotId) => Choose(EventOf(shotId));
+
+    /// <summary>Has the next match scene play Long Combined with <paramref name="mapEvent"/> as its first event.</summary>
+    public static void Choose(string mapEvent)
+    {
+        MatchSettings settings = LongCombinedStaging.SettingsFor(onMineralPlanet: mapEvent == "singing_seam");
+        SceneRoutes.EventSeed = SeedFor(mapEvent, settings.Environment);
+        // Both have the Hero of the shot in the ring.
+        DefinitionId elarans = new("elarans");
+        // A Deposit in the way would cut the staged road in two.
+        LongCombinedStaging.Play(settings with { Factions = [elarans, elarans] }, map => mapEvent == RoadEater ? LongCombinedStaging.WithoutDeposits(map) : map);
+    }
+
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
+    {
+        MatchController match = arena.MatchController;
+        string id = EventOf(shotId);
+        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+        {
+            // The machine explains only what another Side is a Tier ahead with.
+            MatchStaging.SetTier(match, side, id == "question_machine" && side == SideId.Cyan ? TierStaging.Last - 1 : TierStaging.Last);
+        }
+
+        if (id == RoadEater)
+        {
+            LayRoad(match);
+        }
+
+        CallFirst(match);
+        Vector3 place = PlaceOf(match);
+        Vector3 at = _events[id](match, place);
+        if (shotId.EndsWith(EndSuffix, StringComparison.Ordinal))
+        {
+            MatchStaging.SetWeather(match, WeatherPhase.Omen, 1f, match.LastView!.Weather!.Number);
+            RunUntil(match, () => ContestOf(match) is not { Phase: 0 }, 400);
+            match.RunTicks(4 * TickRate.TicksPerSecond);
+        }
+
+        return at + _besideTheCard;
+    }
+
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        nav.Hud!.EventCard.Refresh();
+        nav.Hud.OfferCard.Refresh();
+    }
+
+    /// <summary>Plays the Weather on until the first event is open.</summary>
+    public static void CallFirst(MatchController match)
+    {
+        int storm = match.LastView!.Weather!.Number;
+        for (int cycle = storm; cycle < storm + 3 && match.LastView!.Events!.Current == null; cycle++)
+        {
+            MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f, cycle);
+            RunUntil(match, () => match.LastView!.Events!.Current != null, 62);
+        }
+
+        MatchStaging.SetWeather(match, WeatherPhase.Storm, 2f, match.LastView!.Weather!.Number);
+        RunUntil(match, () => ContestOf(match) != null, 900);
+        match.RunTicks(2);
+    }
+
+    private static MapEventView? EventIn(MatchController match) => match.LastView!.Events!.Current ?? match.LastView!.Events!.LeftOpen;
+
+    public static FieldView? ContestOf(MatchController match) => EventIn(match)?.Contest as FieldView;
+
+    private static Vector3 PlaceOf(MatchController match) => match.LastView!.Events!.Grounds[EventIn(match)!.Grounds[0]].Position.ToGodot();
+
+    private static void RunUntil(MatchController match, Func<bool> isThere, int seconds) => GladeStaging.RunUntil(match, isThere, seconds);
+
+    /// <summary>So many of <paramref name="unit"/> near <paramref name="place"/>, each Side on its own edge.</summary>
+    private static EntityId[] People(MatchController match, SideId side, Vector3 place, int count, DefinitionId? unit = null) =>
+        [.. Enumerable.Range(0, count).Select(n => MatchStaging.SpawnUnit(match, side, unit ?? _worker, place + new Vector3(side == SideId.Cyan ? -3f : 3f, 0f, n + 2f)))];
+
+    private static void Attend(MatchController match, SideId side, int spot, Vector3 place, int count, DefinitionId? unit = null) =>
+        match.Submit(MatchOrder.AttendEvent(side, People(match, side, place, count, unit), EventIn(match)!.Id, spot));
+
+    /// <summary>Puts a Depot of <paramref name="side"/> with <paramref name="amount"/> of <paramref name="good"/> beside <paramref name="place"/>, and has three Workers bring it over.</summary>
+    private static void Bring(MatchController match, SideId side, Vector3 place, string good, int amount)
+    {
+        DefinitionId id = new(good);
+        EntityId depot = MatchStaging.AddFinished(match, side, _depot, place + new Vector3(side == SideId.Cyan ? -10f : 10f, 0f, 6f));
+        MatchStaging.AddGoods(match, depot, StoreRole.Depot, [new GoodAmount(id, amount)]);
+        match.Submit(MatchOrder.DeliverToEvent(side, People(match, side, place + new Vector3(side == SideId.Cyan ? -4f : 4f, 0f, 4f), 3), EventIn(match)!.Id, id));
+    }
+
+    private static Vector3 BringTo(MatchController match, Vector3 place, string cyans, int cyan, string oranges, int orange, int seconds)
+    {
+        Bring(match, SideId.Cyan, place, cyans, cyan);
+        Bring(match, SideId.Orange, place, oranges, orange);
+        match.RunTicks(seconds * TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static void Say(MatchController match, SideId side, int choice, Vector3 point = default) => match.Submit(MatchOrder.ChooseAtEvent(side, EventIn(match)!.Id, choice, point.ToNumerics()));
+
+    private static Vector3 PlayHerd(MatchController match, Vector3 place)
+    {
+        Vector3 herd = ContestOf(match)!.Parts[0].Place.ToGodot();
+        Attend(match, SideId.Cyan, TurnHerd.Herd, herd, 5);
+        RunUntil(match, () => ContestOf(match) is not { Phase: (int)HerdPhase.Roams }, 60);
+        match.RunTicks(24 * TickRate.TicksPerSecond);
+        Say(match, SideId.Cyan, TurnHerd.Drive, Vector3.Zero);
+        match.RunTicks(4 * TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+
+    private static Vector3 PlayRing(MatchController match, Vector3 place)
+    {
+        DefinitionId hero = new("maren_vale");
+        People(match, SideId.Cyan, place, 1, hero);
+        People(match, SideId.Orange, place, 1, hero);
+        match.RunTicks(6 * TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static Vector3 PlayKeep(MatchController match, Vector3 place)
+    {
+        MatchStaging.SetWeather(match, WeatherPhase.Calm, 1f, match.LastView!.Weather!.Number);
+        RunUntil(match, () => ContestOf(match) != null, 60);
+        People(match, SideId.Cyan, place, 6);
+        MatchStaging.SetWeather(match, WeatherPhase.Omen, 3f, match.LastView!.Weather!.Number);
+        match.RunTicks(12 * TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static Vector3 PlayWagons(MatchController match, Vector3 place)
+    {
+        match.RunTicks(40 * TickRate.TicksPerSecond);
+        Vector3 wagon = ContestOf(match)!.Parts[0].Place.ToGodot();
+        People(match, SideId.Cyan, wagon, 3);
+        match.RunTicks(TickRate.TicksPerSecond);
+        return wagon;
+    }
+
+    private static Vector3 PlayMachine(MatchController match, Vector3 place)
+    {
+        match.RunTicks(TickRate.TicksPerSecond);
+        string food = ContestOf(match)!.Parts[1].Good!.Value.Value;
+        string stones = ContestOf(match)!.Parts[2].Good!.Value.Value;
+        return BringTo(match, place, food, 10, stones, 5, 25);
+    }
+
+    private static Vector3 PlayRefugees(MatchController match, Vector3 place)
+    {
+        match.RunTicks(TickRate.TicksPerSecond);
+        Say(match, SideId.Cyan, 10);
+        Say(match, SideId.Orange, 20);
+        match.RunTicks(5 * TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+
+    private static void LayRoad(MatchController match)
+    {
+        Vector3 hq = match.GetHq(SideId.Cyan)!.GlobalPosition;
+        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        EntityId home = match.PlayerHq!.Id;
+        EntityId east = MatchStaging.AddFinished(match, SideId.Cyan, _depot, hq + (inward * new Vector3(20f, 0f, 0f)));
+        MatchStaging.AddGoods(match, home, StoreRole.Depot, [new GoodAmount(new DefinitionId("planks"), 180)]);
+        var grid = BuildGrid.For(match.StartSettings());
+        grid.TryCellAt(hq.ToNumerics(), out int fromX, out int z);
+        grid.TryCellAt((hq + (inward * new Vector3(20f, 0f, 0f))).ToNumerics(), out int toX, out _);
+        MatchStaging.AddRoad(match, RoadKind.Dirt, (fromX, z), (toX, z));
+        MatchStaging.AddLine(match, SideId.Cyan, home, east, new DefinitionId("planks"), null, 3);
+        for (int i = 0; i < 4; i++)
+        {
+            MatchStaging.SpawnUnit(match, SideId.Cyan, _worker, hq + (inward * new Vector3(6f + i, 0f, 5f)));
+            MatchStaging.AddCart(match, SideId.Cyan, home);
+        }
+
+        match.RunTicks(12 * TickRate.TicksPerSecond);
+    }
+
+    private static Vector3 PlayRoadEater(MatchController match, Vector3 place)
+    {
+        Attend(match, SideId.Cyan, 1, ContestOf(match)!.Parts[1].Place.ToGodot(), 4);
+        RunUntil(match, () => ContestOf(match)!.Parts[0].State == 1, 90);
+        match.RunTicks(TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+
+    private static Vector3 PlaySeam(MatchController match, Vector3 place)
+    {
+        Attend(match, SideId.Cyan, 0, place, 3);
+        Attend(match, SideId.Orange, 0, place, 2);
+        match.RunTicks(35 * TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static Vector3 PlayColossus(MatchController match, Vector3 place)
+    {
+        BringTo(match, place, "coal", 30, "coal", 10, 10);
+        RunUntil(match, () => ContestOf(match) is not { Phase: (int)HulkPhase.Cold }, 120);
+        Say(match, SideId.Cyan, DriveHulk.GoThere, place + new Vector3(14f, 0f, 4f));
+        match.RunTicks(1);
+        Say(match, SideId.Cyan, DriveHulk.GoThere, place + new Vector3(14f, 0f, -14f));
+        match.RunTicks(1);
+        Say(match, SideId.Cyan, DriveHulk.SetOut);
+        match.RunTicks(6 * TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+
+    private static Vector3 PlayFair(MatchController match, Vector3 place)
+    {
+        FieldPart[] wares = [.. ContestOf(match)!.Parts.Where(part => part.State == 0)];
+        BringTo(match, place, wares[0].Good!.Value.Value, 15, wares[1].Good!.Value.Value, 10, 40);
+        Say(match, SideId.Cyan, 1);
+        match.RunTicks(TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static Vector3 PlayKeys(MatchController match, Vector3 place)
+    {
+        Attend(match, SideId.Cyan, 0, ContestOf(match)!.Parts[0].Place.ToGodot(), 1);
+        Attend(match, SideId.Orange, 1, ContestOf(match)!.Parts[1].Place.ToGodot(), 1);
+        match.RunTicks(4 * TickRate.TicksPerSecond);
+        return place;
+    }
+
+    private static Vector3 PlayOak(MatchController match, Vector3 place)
+    {
+        BringTo(match, place, "water", 20, "water", 10, 30);
+        RunUntil(match, () => ContestOf(match) is { Phase: (int)WalkerPhase.Walks }, 200);
+        match.RunTicks(5 * TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+}

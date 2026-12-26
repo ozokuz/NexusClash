@@ -18,6 +18,9 @@ public sealed partial class ArenaHudController
     [Export] private EventDeckPanel _eventDeck = null!;
     [Export] private UiButton _eventsButton = null!;
 
+    /// <summary>What the bars at the bottom of the screen take, in pixels.</summary>
+    private const float BottomBars = 138f;
+
     private MatchController? _eventsOf;
 
     public EventCard EventCard => _eventCard;
@@ -34,7 +37,7 @@ public sealed partial class ArenaHudController
             Title = "Map events",
             Body = "What can happen on the Map in this match, and what already did.",
         });
-        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel })
+        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel, _market.Panel, _spectatorPanel.Panel, _rivals.Panel, _matchTimer })
         {
             panel.ItemRectChanged += PlaceEventCard;
             panel.VisibilityChanged += PlaceEventCard;
@@ -61,10 +64,20 @@ public sealed partial class ArenaHudController
 
     private void RefreshMapEvents() => UiKit.SetActive(_eventsButton, _eventDeck.HasDeck);
 
-    /// <summary>Below what the deals and the effects take, and with less to read while a Good's panel or the card of a Glade is open under it.</summary>
+    /// <summary>In a match without a Market at the right edge, where it leaves the middle of the screen to the Map and to offers. Beside a Market's list below what the deals and the effects take, and with less to read while a Good's panel or the card of a Glade is open under it.</summary>
     private void PlaceEventCard()
     {
         _eventCard.HasRoom = !_market.GoodPanel.Panel.Visible && !_gladeCard.Visible;
+        bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
+        Vector2 screen = _eventCard.GetViewportRect().Size;
+        _eventCard.Lowest = isAtSide ? screen.Y - BottomBars : screen.Y - EffectsGap;
+        if (isAtSide)
+        {
+            float top = _rivals.Panel.Visible ? _rivals.Panel.GetGlobalRect().End.Y + EffectsGap : _matchTimer.GetGlobalRect().End.Y + EffectsGap;
+            MoveTo(_eventCard, BelowStockpileBar(new Vector2(screen.X - _eventCard.Size.X - MarketGap, top), _eventCard));
+            return;
+        }
+
         Vector2 corner = _deals.Panel.GetGlobalRect().Position;
         MoveTo(_eventCard, BelowStockpileBar(DealsArea() is Rect2 area ? new Vector2(corner.X, area.End.Y + EffectsGap) : corner, _eventCard));
     }

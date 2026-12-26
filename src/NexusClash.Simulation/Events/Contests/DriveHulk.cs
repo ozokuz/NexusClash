@@ -30,6 +30,8 @@ public sealed record DriveHulk(ValueList<DefinitionId> Fuels, int Fuel, int PerT
 
     internal override bool CanBeMet(IReadOnlySet<DefinitionId> goods) => Fuels.Any(goods.Contains);
 
+    public override bool AsksForHelp => true;
+
     internal override Contest Create() => new DriveHulkContest(this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(

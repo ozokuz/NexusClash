@@ -41,9 +41,15 @@ public sealed partial class HoldFairDefinition : FieldContestDefinition
 
     private FairWareDefinition? WareOf(FieldPart part) => part.Good is DefinitionId good ? All.FirstOrDefault(ware => ware.Good == good.Value) : null;
 
-    /// <summary>What it is, and what one of it earns.</summary>
+    /// <summary>The Good on the table.</summary>
+    public override string PartName(FieldPart part, int number, int count, MatchController match) => part.Good is DefinitionId good ? match.Config.Goods.GetDisplayName(good) : base.PartName(part, number, count, match);
+
+    /// <summary>What one of it earns.</summary>
     public override string PartText(FieldPart part, int number, MatchController match) =>
-        WareOf(part) is FairWareDefinition ware ? $"{match.Config.Goods.GetDisplayName(part.Good!.Value)}, {ware.Tokens} {(ware.Tokens == 1 ? "token" : "tokens")} each" : base.PartText(part, number, match);
+        WareOf(part) is FairWareDefinition ware ? $"earns {ware.Tokens} {(ware.Tokens == 1 ? "token" : "tokens")} each" : base.PartText(part, number, match);
+
+    /// <summary>The stalls of the Sides only stand there.</summary>
+    public override bool IsListed(FieldPart part, int number) => part.Good != null;
 
     /// <summary>The tokens it has.</summary>
     public override string SaidText(int said) => said > 0 ? $"{said} {(said == 1 ? "token" : "tokens")}" : string.Empty;

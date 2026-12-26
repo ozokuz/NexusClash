@@ -40,6 +40,12 @@ public abstract partial class FieldContestDefinition : ContestDefinition
     public string NameOf(int number, int count) => PartNames.Length == 0 ? $"{number + 1}"
         : number < PartNames.Length - 1 || count <= PartNames.Length ? PartNames[Math.Min(number, PartNames.Length - 1)] : $"{PartNames[^1]} {number - PartNames.Length + 2}";
 
+    /// <summary>The name in the row of <paramref name="part"/>, number <paramref name="number"/> of <paramref name="count"/>.</summary>
+    public virtual string PartName(FieldPart part, int number, int count, MatchController match) => NameOf(number, count);
+
+    /// <summary>False for a part that stands there and has nothing to tell on the board.</summary>
+    public virtual bool IsListed(FieldPart part, int number) => true;
+
     public string StateText(int state) => Filled(StateTexts, state);
 
     /// <summary>What a player reads of <paramref name="part"/>, number <paramref name="number"/>.</summary>
