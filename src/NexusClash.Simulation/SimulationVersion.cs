@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 140;
+    public const int Current = 141;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -138,5 +138,6 @@ public static class SimulationVersion
         "138: a Weather Engine brings the next Storm on, holds it back or makes it worse in one half of the Map, and a Great Dome on posts keeps every Storm off what stands under it, and stormweed grows only in a Storm, is ripe when it ends and rots soon after, and Units at zero health lie wounded until a Worker has carried them to a bed (#192)",
         "139: ears in rivals' buildings, letters of marque, free ports, an Assembly whose laws hold until the next Storm, and a second HQ that is a colony with a Tier and a way of its own (#193)",
         "140: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
+        "141: a Side has two Study Halls at most, the third Tier's technologies cost more and tests and samples teach less, four technologies of the first Tier ask for Planks, and a broken building is brought what it mends with (#194)",
     ];
 }

@@ -189,12 +189,25 @@ public sealed partial class FieldGuide : CanvasLayer
             + "A Field Camp shelters eight people anywhere, and gives back all it cost when taken down.\n\n"
             + "The crew of a Sounding Line hears which Deposits lie buried around it, farther away with each strike, and can dig one of them open. Everybody hears the strikes.",
             "LongSurvival"),
+        new("Long Combined: living with the Storm",
+            "Storm Harvest lets you sow stormweed on any bare ground. It grows only in a Storm and out in the open. When the Storm ends it is ripe, as food or as fuel for a Generator, and rots in a minute or two.\n\n"
+            + "A Weather Engine has a lever for each Storm. Bring its Omen at once, hold it back, or make it worse in one half of the Map. Everybody hears who it was.\n\n"
+            + "Under a Great Dome there is never a Storm, as long as it has power and isn’t badly damaged.\n\n"
+            + "With Stretcher Teams your Units lie wounded instead of dying. Send a Worker before their time runs out: it carries them to a bed or a Field Camp. Medicine makes them whole there, or Parts if they are Robots.",
+            "LongStormMasters"),
         new("Long Combined: Statecraft",
             "With Standing Contracts you can promise Goods in an offer. You get half of the price at once, and the Goods are due before the next Storm. If you are late, that Side pays you nothing in advance until you have kept your word often enough.\n\n"
             + "Border Stones draw a line that everybody has on the Map. It keeps nobody out, but you are told who crosses it, and it is remembered whose fighters did so first.\n\n"
             + "After that comes a fork. A Standing Army gives fighters a post at a Road Gate, a Waystation or a Front Depot. They come back to it by themselves and get what they need there, but eat for two.\n\n"
             + "Or call a Citizen Levy at the HQ, once between two Storms: all Workers at home fight for two minutes. Their weapons are empty at first, so keep shots in your stores.",
             "LongStatecraft"),
+        new("Long Combined: rivals and neighbours",
+            "Paid Ears lets you pay for an ear in a rival’s building that you see. It tells you what lies there and what is made or studied. A building can be searched for ears, and whoever finds one decides what you hear.\n\n"
+            + "With Letters of Marque your fighters drive an enemy Cart home with all that is on it. Its owner sees where it goes.\n\n"
+            + "A Free Port opens a Market Post to all. Any two others can trade there, a part of it stays with you, and nobody can do harm in its circle, not even you.\n\n"
+            + "At an Assembly Table you call all Sides to a vote on one law. It holds until the next Storm. Nobody is kept from breaking it, but everybody hears who did.\n\n"
+            + "Daughter Colony makes your second HQ a colony. It begins at the first Tier with needs of its own, and one closed way of a fork can be open there.",
+            "LongNeighbours"),
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
