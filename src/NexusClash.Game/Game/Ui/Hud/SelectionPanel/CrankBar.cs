@@ -68,7 +68,7 @@ public sealed partial class CrankBar : HBoxContainer
         Title = IsCranked ? "Stop Cranking" : "Crank",
         Body = _crank == null ? string.Empty
             : $"Works {_crank.WorkFactor:0.#}× as fast, but doesn't heal and loses {_crank.HpShareLostPerSecond * 100f:0.#}% of its HP a second. "
-                + $"At 0 HP it explodes: {_crank.BlastDamage} damage to everything within {_crank.BlastRadius:0.#} m, yours too.",
+                + $"At 0 HP it explodes: {_match?.Definitions?.GetBuilding(_building?.Definition ?? default).Crank?.BlastDamage ?? _crank.BlastDamage} damage to everything within {_crank.BlastRadius:0.#} m, yours too.",
     };
 
     /// <summary>Connected to the button in crank_bar.tscn.</summary>

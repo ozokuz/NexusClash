@@ -169,6 +169,7 @@ OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "am
 UnitCap = 24
 UpkeepGood = "wood"
 UnitsPerUpkeepGood = 2
+UpkeepIsFood = false
 Roads = SubResource("roads")
 Power = SubResource("power")
 Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])

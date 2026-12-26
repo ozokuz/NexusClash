@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Heroes;
 using NexusClash.Player;
 using NexusClash.Simulation.Definitions;
@@ -42,7 +43,7 @@ public sealed partial class AbilityButton : Node
     /// <summary>The ability it shows, as the match has it.</summary>
     public AbilityDefinition? Ability => _ability;
 
-    public void Bind(AbilityDefinition ability, AbilitySlot slot)
+    public void Bind(AbilityDefinition ability, AbilitySlot slot, PaceDefinition? pace = null)
     {
         _ability = ability;
         Slot = slot;
@@ -54,7 +55,7 @@ public sealed partial class AbilityButton : Node
         {
             Title = ability.DisplayName,
             Hotkey = key != Key.None ? ControlBindings.KeyLabel(key) : null,
-            Body = $"{ability.Describe()}\n{KindText(ability)}",
+            Body = $"{ability.Describe(pace)}\n{KindText(ability)}",
         });
     }
 

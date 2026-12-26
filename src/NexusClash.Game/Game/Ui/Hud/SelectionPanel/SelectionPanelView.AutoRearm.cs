@@ -29,7 +29,7 @@ public sealed partial class SelectionPanelView
         {
             foreach (UnitView unit in views)
             {
-                if (unit.Detail is not { HasMagazine: true } || unit.Side != _side.Side)
+                if (unit.Detail is not { CanRearm: true } || unit.Side != _side.Side)
                 {
                     continue;
                 }

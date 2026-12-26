@@ -7,6 +7,7 @@ using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
@@ -63,4 +64,10 @@ public sealed partial class HumanPlayerInput
     private bool SelectionBringsCargoTo(Building building) =>
         building.Definition is { DeliveryGood.Length: > 0 } definition
         && _selection.SelectedUnits.All(unit => unit.Shown?.Detail is { CargoAmount: > 0, Cargo: { } cargo } && cargo == AuthoredGoods.ToOptionalId(definition.DeliveryGood));
+
+    /// <summary>True for an HQ or a Depot when somebody selected can fill a Pack there.</summary>
+    private bool SelectionFillsPacksAt(Building building) =>
+        ActiveMatch is { Definitions: MatchDefinitions definitions, Config: MatchConfig config } && definitions.ModeOrDefault(config.Mode).Supply != null
+        && building.Shown?.Stores.Any(store => store.Role == StoreRole.Depot) == true
+        && _selection.SelectedUnits.Any(unit => unit.CanRearm);
 }

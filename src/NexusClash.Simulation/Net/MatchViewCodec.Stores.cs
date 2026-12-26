@@ -51,9 +51,25 @@ public static partial class MatchViewCodec
         }
 
         writer.Write(detail.HasFirstCall);
+        WriteOptional(writer, detail.IsFront is bool front ? (front ? 1 : 0) : null);
         WriteCartYard(writer, detail.CartYard);
         WriteStandstill(writer, detail.Standstill);
     }
+
+    private static void WriteSupply(PacketWriter writer, UnitDetail detail)
+    {
+        writer.Write(detail.CanRearm);
+        writer.Write(detail.Supply != null);
+        if (detail.Supply is SupplyView supply)
+        {
+            writer.Write(supply.SecondsLeft);
+            writer.Write(supply.Meals);
+            writer.Write(supply.IsHungry);
+        }
+    }
+
+    private static (bool CanRearm, SupplyView? Supply) ReadSupply(PacketReader reader) =>
+        (reader.ReadBool(), reader.ReadBool() ? new SupplyView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()) : null);
 
     private static void WriteLoad(PacketWriter writer, GoodAmount? load)
     {
@@ -83,6 +99,7 @@ public static partial class MatchViewCodec
         Haulers = reader.ReadBool() ? new HaulersView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null,
         Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
         HasFirstCall = reader.ReadBool(),
+        IsFront = ReadOptionalInt(reader) is int front ? front != 0 : null,
         CartYard = ReadCartYard(reader),
         Standstill = ReadStandstill(reader),
     };

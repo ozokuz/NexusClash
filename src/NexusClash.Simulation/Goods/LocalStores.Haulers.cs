@@ -32,6 +32,7 @@ public sealed partial class LocalStores
     {
         FirstCall,
         Crate,
+        Supply,
         EmptyTray,
         FullTray,
         Leftover,
@@ -107,18 +108,19 @@ public sealed partial class LocalStores
 
     /// <summary>
     /// What a hauler of <paramref name="circle"/> should carry next, not reserved yet; null when nothing needs carrying or nobody can.
-    /// First what the building with First call lacks, then the nearest crate on the ground, which will be gone soon, then the emptiest In-tray or
+    /// First what the building with First call lacks, then the nearest crate on the ground, which will be gone soon, then for a Depot at the front what fighters need (<see cref="FrontNeeds"/>), then the emptiest In-tray or
     /// bill, then the fullest Out-tray, then what an In-tray no longer takes, and last the waste in the Depot. What a building lacks comes from the
     /// Depot, or straight from an Out-tray or a heap in the circle when the Depot has none; waste goes to a heap as long as one has room,
     /// everything else to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
     /// </summary>
     /// <param name="crates">The crates in the circle its Side sees.</param>
     /// <param name="isOpen">Whether Goods can be brought to a building and fetched from it now.</param>
+    /// <param name="front">What fighters need, when the Depot is at the front; everything else then gets only the rest of its room.</param>
     /// <param name="lacksRoad">Whether nothing may be carried between two buildings because no road joins them.</param>
-    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
+    internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, FrontNeeds? front, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         GoodsStore hub = circle.Depot.Depot!;
-        int hubRoom = hub.FreeRoom;
+        int hubRoom = front == null ? hub.FreeRoom : RoomForTheRest(hub, front);
         int hubWasteRoom = SimMath.Min(hubRoom, RoomForWasteIn(hub));
         EntityId firstCall = FirstCallOf(circle.Depot.Side);
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
@@ -162,7 +164,7 @@ public sealed partial class LocalStores
 
             for (int good = 0; good < _goods.Length; good++)
             {
-                bool hasHubRoom = reachesHub && (_isWaste[good] ? hubWasteRoom : hubRoom) > 0;
+                bool hasHubRoom = reachesHub && (_isWaste[good] ? hubWasteRoom : hubRoom) > 0 && front?.Has(_goods[good]) != true;
 
                 // Fullest first, so the order counts down.
                 if (at.OutTray is GoodsStore full && full.Fetchable(good) > 0
@@ -185,6 +187,11 @@ public sealed partial class LocalStores
         {
             int lies = crate.Amount - PromisedOf(crate.Id, circle.Depot.Side);
             return new Haul(carrier, crate.Good, SimMath.Min(rules.HandLoad, lies), crate.Id, StoreRole.Ground, circle.Depot.Building, default);
+        }
+
+        if (best.Rank > JobRank.Supply && front != null && NextSupply(circle, front, rules, tick, isOpen, lacksRoad) is var (from, supply, amount))
+        {
+            return new Haul(carrier, _goods[supply], amount, from, default, circle.Depot.Building, default);
         }
 
         for (int good = 0; best.Rank == JobRank.None && good < _goods.Length; good++)

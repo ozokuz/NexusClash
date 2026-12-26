@@ -308,6 +308,7 @@ public sealed partial class Match
             WalkPower(walker);
             WalkTiers(walker);
             WalkWorkshops(walker);
+            WalkSupply(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             Fog.Walk(walker);
             WalkOutcome(walker);
@@ -333,6 +334,7 @@ public sealed partial class Match
         WalkPower(walker);
         WalkTiers(walker);
         WalkWorkshops(walker);
+        WalkSupply(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);
@@ -343,7 +345,7 @@ public sealed partial class Match
     {
         // Freight changes what a delivery costs, not where Goods lie.
         LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile => (new SideStockpiles(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]), null),
-        LogisticsKind.LocalStores => (null, new LocalStores(_sides, Definitions.Goods, Mode.Stores!)),
+        LogisticsKind.LocalStores => (null, new LocalStores(_sides, Definitions.Goods, Mode.Stores!, hasFronts: Mode.Supply != null)),
         _ => throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}."),
     };
 

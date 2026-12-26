@@ -295,7 +295,7 @@ public sealed partial class Match
 
         if (!building.RunsCranked)
         {
-            building.AdvanceRecovery(tickSeconds, rules);
+            TickMending(building);
         }
 
         if (building.Side != SideId.Neutral)

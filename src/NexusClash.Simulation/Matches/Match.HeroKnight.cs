@@ -137,7 +137,7 @@ public sealed partial class Match
 
     /// <summary>True for an enemy of <paramref name="taunter"/> that can attack now and sees it. A challenge to someone else comes first.</summary>
     private bool MustAttack(UnitState unit, UnitState taunter) =>
-        unit.IsAlive && unit.Weapon is { IsLoaded: true } && unit.Hero is not ({ IsWall: true } or { IsDrumming: true }) && !unit.Forced.IsLeap
+        unit.IsAlive && unit.Weapon is { CanStrike: true } && unit.Hero is not ({ IsWall: true } or { IsDrumming: true }) && !unit.Forced.IsLeap
         && !AreAllies(unit.Side, taunter.Side) && MayAttack(unit, taunter.Id)
         && Fog.CanTarget(unit.Side, taunter.Id) && IsVisibleTo(taunter.Side, unit.Id);
 
@@ -162,7 +162,7 @@ public sealed partial class Match
     /// </summary>
     private void AttackTaunter(UnitState unit, WeaponState weapon, UnitState taunter)
     {
-        weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (TickRate.TickSeconds * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon)));
+        weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (TickRate.TickSeconds * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
         bool inRange = UnitEdgeDistance(taunter, unit.Position) <= weapon.WeaponRange + RangeToleranceOf(weapon);
         if (!unit.Forced.IsActive || unit.Forced.IsFollowing)
         {

@@ -38,6 +38,9 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     /// <summary>True for a Station: Workers put what they gathered into its Out-tray.</summary>
     public bool IsStation { get => _isStation; set => _isStation = value; }
 
+    /// <summary>True for a Depot at the front: its haulers bring what fighters need before anything else.</summary>
+    public bool IsFront { get; set; }
+
     /// <summary>How many Workers its Side wants to haul for it; means nothing without a <see cref="Depot"/>.</summary>
     public int Haulers { get => _haulers; set => _haulers = value; }
 
@@ -89,7 +92,10 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         _ => Site,
     };
 
-    public void Walk(IStateWalker walker, int goodCount)
+    /// <param name="walker">Reads or writes it.</param>
+    /// <param name="goodCount">How many Goods the match has.</param>
+    /// <param name="hasFronts">Whether a Depot can be at the front in this Match mode; in any other that is no part of the state.</param>
+    public void Walk(IStateWalker walker, int goodCount, bool hasFronts)
     {
         int id = _building.Value;
         walker.Walk(ref id);
@@ -105,6 +111,13 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         walker.Walk(ref _haulers);
         walker.Walk(ref _unreachableUntil);
         WalkKeeps(walker, goodCount);
+        if (hasFronts)
+        {
+            bool isFront = IsFront;
+            walker.Walk(ref isFront);
+            IsFront = isFront;
+        }
+
         WalkUnreachableCrates(walker);
         InTray = Walk(walker, InTray, StoreRole.InTray, goodCount);
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
