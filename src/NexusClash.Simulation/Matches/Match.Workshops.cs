@@ -142,15 +142,17 @@ public sealed partial class Match
     /// <summary>True for a heap with waste on it, which nobody can wish away.</summary>
     private bool HoldsWaste(BuildingState building) => _stores?.At(building.Id)?.Heap is GoodsStore heap && heap.TotalHeld() > 0;
 
-    /// <summary><paramref name="building"/> runs on other power than before, as its recipe or its size changed: its network is worked out again.</summary>
-    private void ForgetPowerUse(BuildingState building)
+    /// <summary>
+    /// <paramref name="building"/> runs on other power than before, as its recipe or its size changed: its network is worked out again.
+    /// <paramref name="usedNone"/> is asked before the change: what it used may not be known any more, as a Keyframe leaves it out.
+    /// </summary>
+    private void ForgetPowerUse(BuildingState building, bool usedNone)
     {
         if (Mode.Power == null)
         {
             return;
         }
 
-        bool usedNone = PowerUseOf(building).Amount == 0;
         building.Power.Use = null;
         if (usedNone)
         {

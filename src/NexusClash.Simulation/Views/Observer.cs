@@ -375,6 +375,13 @@ public static partial class Observer
                     }
 
                     break;
+                case BuildingBurned burned:
+                    if (isTeam(burned.Side) || Saw(burned.Building))
+                    {
+                        visible.Add(burned);
+                    }
+
+                    break;
                 case AbilityBlast blast:
                     if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
                     {
