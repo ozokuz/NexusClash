@@ -139,7 +139,7 @@ public sealed partial class Match
         int cell = RoadCellAt(gate.Position);
         foreach (CartState cart in _fleet?.Carts ?? [])
         {
-            if (!AreAllies(cart.Side, gate.Side) && (Overlaps(way, cart.Position, BeamRoom, BeamRoom) || (cart.IsOnRoad && NextIndexOf(cart, cell, 0) <= cart.Reserved / 2)))
+            if (!AreAllies(cart.Side, gate.Side) && (Overlaps(way, cart.Position, BeamRoom, BeamRoom) || (cart.IsOnRoad && NextIndexOf(cart, cell, LastCellOf(cart)) <= cart.Reserved / 2)))
             {
                 return true;
             }
@@ -147,6 +147,9 @@ public sealed partial class Match
 
         return false;
     }
+
+    /// <summary>Where the end of <paramref name="cart"/> is on its route. What lies before that it has passed; its route keeps those cells until it arrives.</summary>
+    private static int LastCellOf(CartState cart) => SimMath.Max(0, cart.Front - CartState.Length + 1) / 2;
 
     /// <summary>Where <paramref name="cell"/> is on the route of <paramref name="cart"/> from <paramref name="first"/> on; <see cref="int.MaxValue"/> when it isn't.</summary>
     private static int NextIndexOf(CartState cart, int cell, int first)
@@ -160,7 +163,7 @@ public sealed partial class Match
     {
         foreach (CartState cart in _fleet?.Carts ?? [])
         {
-            if (ShutCellsFor(cart.Side) is not { } shut || !cart.Route.Exists(shut.Contains))
+            if (ShutCellsFor(cart.Side) is not { } shut || cart.Route.FindIndex(SimMath.Min(LastCellOf(cart), cart.Route.Count), shut.Contains) < 0)
             {
                 continue;
             }

@@ -55,7 +55,17 @@ public sealed partial class Match
             EndMealTrip(unit, trip); // It is out of its crew only to eat.
         }
 
-        if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
+        if (unit.Hurt is { } hurt && (IsPatient(unit) || hurt.Work != null))
+        {
+            // The building it lies in is not where it works.
+            orders.AddRange(hurt.Work?.Orders ?? []);
+            hurt.Work = null;
+            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
+            {
+                LeaveBuilding(unit, bed);
+            }
+        }
+        else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
         {
             orders.Add(new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f)));
             LeaveBuilding(unit, building);

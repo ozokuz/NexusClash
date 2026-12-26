@@ -128,6 +128,24 @@ public sealed class RoadGateTests
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) > 0, 90f), TestCarts.Describe(TestCarts.CartOf(match, cart)));
     }
 
+    /// <summary>A Cart keeps the cells it has passed on its route until it arrives. That doesn't hold the gate behind it open.</summary>
+    [Fact]
+    public void ItShutsBehindAnEnemysCartThatIsThrough()
+    {
+        (Match match, EntityId gate, EntityId east, EntityId cart) = GateOnLine(SideId.Orange);
+        EntityId guard = match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), match.GetBuilding(gate).Position + new Vector3(0f, 0f, 2.5f));
+        TestMatches.Order(match, SideId.Orange, MatchOrder.HoldGate(SideId.Orange, gate, open: true));
+        TestOrders.Submit(match, MatchOrderKind.Crew, SideId.Orange, [guard], gate);
+        float beyond = match.GetBuilding(gate).Position.X + 2.5f;
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart) is { IsOnRoad: true, Load: not null } driving && driving.Position.X > beyond, 120f));
+
+        TestMatches.Order(match, SideId.Orange, MatchOrder.HoldGate(SideId.Orange, gate, open: false));
+        TestMatches.RunTicks(match, 3);
+        Assert.True(match.GetBuilding(gate).Post.Keeper > 0);
+        Assert.True(TestCarts.CartOf(match, cart).IsOnRoad);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) > 0, 60f), "It turned round.");
+    }
+
     /// <summary>The beam of a broken gate cuts the road until somebody lays that piece again. Everybody can walk there.</summary>
     [Fact]
     public void ABrokenGateCutsItsRoadUntilThatIsCleared()
