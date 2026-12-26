@@ -70,6 +70,7 @@ public sealed partial class HumanPlayerInput
             : PlayerWorldPicking.FindAncestor<EventPlace>(hitNode) is EventPlace place && EventHintFor(place, point) is { Length: > 0 } wanted ? wanted
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
             : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && RoadHintAt(point) is { Length: > 0 } road ? road
+            : PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit { Side: Simulation.SideId.Neutral } beast && BeastHintFor(beast) is { Length: > 0 } feed ? feed
             : PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit robot ? RobotHintFor(robot)
             : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode)) is { Length: > 0 } hint ? hint
             : RaidHintFor(hitNode, point);

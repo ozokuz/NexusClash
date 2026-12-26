@@ -26,6 +26,7 @@ internal static partial class MapEventStaging
         ["auditor"] = PlayAuditor,
         ["exhibition"] = PlayExhibition,
         ["locked_crate"] = PlayLockedCrate,
+        ["pack_train"] = PlayPackTrain,
         ["pact_of_silence"] = PlayPact,
         ["surveyor"] = PlaySurveyor,
         ["tender"] = PlayTender,
@@ -100,6 +101,22 @@ internal static partial class MapEventStaging
         match.Submit(MatchOrder.SetSellLine(sides[0], ((KeepSilentView)Contest(match)).Good!.Value, 60, Credits.Of(1)));
         match.RunTicks(60 * TickRate.TicksPerSecond);
         return PlacesOf(match)[0];
+    }
+
+    private static Vector3 PlayPackTrain(MatchController match, SideId[] sides)
+    {
+        Vector3 place = PlacesOf(match)[0];
+        DefinitionId grain = new("grain");
+        DefinitionId rations = new("rations");
+        MatchStaging.SetGoods(match, sides[0], [new GoodAmount(grain, 30), new GoodAmount(rations, 6)]);
+        MatchStaging.SetGoods(match, sides[1], [new GoodAmount(rations, 30)]);
+        for (int beast = 0; beast < 6; beast++)
+        {
+            SendTo(match, sides[beast % 2], (beast % 2 == 0 ? 3 * 12 : 0) + beast, place, 1);
+        }
+
+        match.RunTicks(12 * TickRate.TicksPerSecond);
+        return place;
     }
 
     private static ContestView Contest(MatchController match) => match.LastView!.Events!.Current!.Contest!;

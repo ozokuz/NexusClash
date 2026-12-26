@@ -53,9 +53,16 @@ public sealed partial class HumanPlayerInput
         }
 
         SetRetrainJob(null);
+        if (work is FeedWork feed)
+        {
+            SendToFeed(match, feed, current.Id);
+            return;
+        }
+
         MatchOrder order = work switch
         {
             BringWork bring => MatchOrder.DeliverToEvent(LocalSide, workers, current.Id, bring.Good),
+            FetchWork fetch => MatchOrder.FetchFromEvent(LocalSide, workers, current.Id, fetch.Spot),
             AttendWork attend => MatchOrder.AttendEvent(LocalSide, workers, current.Id, attend.Spot),
             _ => throw new ArgumentException($"No Order for {work}.", nameof(work)),
         };
@@ -66,6 +73,36 @@ public sealed partial class HumanPlayerInput
         }
 
         SubmitForEvent(match, order);
+    }
+
+    /// <summary>What a right-click on <paramref name="unit"/>, a beast of the open event, does; empty for any other Unit.</summary>
+    public string BeastHintFor(Unit unit) => ActiveMatch is { HasMatchEnded: false } match && SelectedWorkers(match).Count > 0 && BeastFeeding.WorkFor(match, unit.Id) != null
+        ? "Right-click to feed it, so that it follows you home" : string.Empty;
+
+    /// <summary>Takes a right-click on <paramref name="unit"/> as an Order to feed it, when it is a beast of the open event.</summary>
+    private bool TryRightClickBeast(Unit unit)
+    {
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || SelectedWorkers(match).Count == 0 || BeastFeeding.WorkFor(match, unit.Id) is not FeedWork work)
+        {
+            return false;
+        }
+
+        DoAtEvent(work);
+        return true;
+    }
+
+    private void SendToFeed(MatchController match, FeedWork work, EntityId mapEvent)
+    {
+        (EntityId Worker, int Spot)[] plan = [.. BeastFeeding.Plan(match, work, [.. SelectedWorkers(match).Select(unit => (unit.Id, unit.GlobalPosition))])];
+        if (plan.Length == 0)
+        {
+            match.ReportRefusal("No beast would follow what you have");
+        }
+
+        foreach (IGrouping<int, (EntityId Worker, int Spot)> beast in plan.GroupBy(each => each.Spot))
+        {
+            SubmitForEvent(match, MatchOrder.AttendEvent(LocalSide, [.. beast.Select(each => each.Worker)], mapEvent, beast.Key));
+        }
     }
 
     /// <summary>Buys one of the Claims a Map event left for sale.</summary>
@@ -105,6 +142,8 @@ public sealed partial class HumanPlayerInput
     {
         BringWork bring => $"bring {match.Config.Goods.GetDisplayName(bring.Good)}",
         AttendWork attend => attend.Does,
+        FetchWork fetch => $"carry out {match.Config.Goods.GetDisplayName(fetch.Good)}",
+        FeedWork => "feed the beasts",
         _ => string.Empty,
     };
 

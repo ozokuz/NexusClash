@@ -21,6 +21,7 @@ internal static class ContestViewCodec
         Of<LowestOfferView>(LowestOfferView.Walk),
         Of<ShowInSecretView>(ShowInSecretView.Walk),
         Of<KeepSilentView>(KeepSilentView.Walk),
+        Of<LeadBeastsView>(LeadBeastsView.Walk),
     ];
 
     public static void Write(PacketWriter writer, ContestView contest) => Walk(new PacketWritingWalker(writer), contest);

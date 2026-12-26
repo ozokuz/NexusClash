@@ -8,6 +8,11 @@ public abstract record EventWork;
 /// <summary>Bring <paramref name="Good"/> from the Stockpile, trip after trip.</summary>
 public sealed record BringWork(DefinitionId Good) : EventWork;
 
+/// <summary>Feed beasts, each Worker another one.</summary>
+/// <param name="Beast">Only this one, by its number; negative for whichever are near and follow nobody of the Team.</param>
+/// <param name="Food">Which food, by its number; negative for the cheapest that will do.</param>
+public sealed record FeedWork(int Beast = -1, int Food = -1) : EventWork;
+
 /// <summary>Go to <paramref name="Spot"/> of the contest and stay.</summary>
 /// <param name="Does">What one does there, as in "hold this stake".</param>
 public sealed record AttendWork(int Spot, string Does) : EventWork;
