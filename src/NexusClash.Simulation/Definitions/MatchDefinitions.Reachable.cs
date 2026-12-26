@@ -67,6 +67,7 @@ public sealed partial class MatchDefinitions
 
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
+            || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))

@@ -14,6 +14,12 @@ public sealed record GoodRecord
     /// <summary>What becomes of its Deposits in a Match mode where they grow (<see cref="MatchModeRecord.DepositGrowth"/>).</summary>
     public DepositKind DepositKind { get; init; }
 
+    /// <summary>True when its Deposits come back young and have to grow up, in a Match mode that says so (<see cref="DepositGrowthRecord.GrownShare"/>).</summary>
+    public bool GrowsUp { get; init; }
+
+    /// <summary>The cover each grown Deposit of it gives while it stands, in a world with cover of that kind (<see cref="EnvironmentRecord.Covers"/>).</summary>
+    public ValueList<CoverRecord> Covers { get; init; } = [];
+
     /// <summary>True for what a recipe leaves over that nobody asked for: Depots keep only some of it, and it can be dumped on a heap.</summary>
     public bool IsWaste { get; init; }
 

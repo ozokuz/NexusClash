@@ -55,6 +55,12 @@ The Gas Vents of the Mineral Planet work this way. In Short Combat they are only
 
 A Good's **DepositKind** says what becomes of its Deposits: finite, renewable or steady. It counts only in a Match mode with a **DepositGrowth**, which sets the pace. In the others every Deposit is finite.
 
+In a mode whose DepositGrowth has a **GrownShare**, a Good with **GrowsUp** comes back young. Until a Deposit has that share of its Yield it gives no cover, Lightning passes it over and Workers leave it alone unless told otherwise. A building with a **PlantedGood** is a planting: once finished it makes way for such a young Deposit, and it is only offered where the Map has that Good.
+
+## Cover by area
+
+**Covers** of an Environment lists the kinds of cover it has, such as the lee of the Forest World ([ADR 0030](adr/0030-cover-is-worked-out-from-its-sources.md)). What gives some is data too: a `CoverDefinition` such as `lee_of_a_tree.tres` in **Covers** of a Good or a building, with its **Share** of the 100 percent a place needs, its **Reach** and its **Spread** to both sides. A Hazard names the kind that keeps it off in **CoveredBy**. A new kind needs code only where a rule asks for it.
+
 ## Shocks
 
 An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.

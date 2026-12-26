@@ -43,6 +43,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>What its Storms do in a Match mode with a Weather cycle; null when it has none.</summary>
     [Export] public StormDefinition? Storm { get; set; }
 
+    /// <summary>The kinds of cover that count there, such as the lee of its Storms; empty when none does.</summary>
+    [Export] public CoverKindDefinition[] Covers { get; set; } = [];
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
@@ -60,6 +63,7 @@ public sealed partial class EnvironmentDefinition : Resource
         MaxElevationLevels = MaxElevationLevels,
         ClusterSpacing = ClusterSpacing,
         Storm = Storm?.ToRecord(),
+        Covers = [.. Covers.Select(kind => kind.ToRecord())],
         Modes = [.. Modes.Select(own => own.ToRecord())],
         Shocks = [.. Shocks.Select(shock => shock.ToRecord())],
     };

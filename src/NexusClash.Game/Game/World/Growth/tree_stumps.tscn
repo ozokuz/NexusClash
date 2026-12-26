@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Growth/TreeStumps.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_stump.glb" id="2"]
+
+[node name="TreeStumps" type="MultiMeshInstance3D"]
+script = ExtResource("1")
+_stump = ExtResource("2")

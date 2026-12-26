@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/elaran_hq.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/ElaranHq/elaran_hq.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_hall.tres" id="lee"]
 
 [resource]
 script = ExtResource("1")
@@ -22,3 +23,4 @@ ArrivingUnit = "human_worker"
 ArrivalSeconds = 50.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
+Covers = [ExtResource("lee")]

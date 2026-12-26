@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
@@ -32,6 +33,12 @@ public sealed partial class Deposit : Node3D
     [Export] private StaticBody3D _hitBody = null!;
     [Export] private CollisionShape3D _hitShape = null!;
 
+    /// <summary>What it looks like while it is young, as children to take one of; none for a Good that doesn't grow up.</summary>
+    [Export] private PackedScene? _growth;
+
+    /// <summary>From how much of its Yield on a young one looks like the second and the third step, not like a sapling.</summary>
+    [Export] private Vector2 _growthSteps = new(0.17f, 0.25f);
+
     // What the view last drew (or, unbound, was configured with or shown from a LAN Guest's match view); the match holds the real Yield.
     private DefinitionId _good;
     private int _maxYield;
@@ -45,6 +52,9 @@ public sealed partial class Deposit : Node3D
     private uint _liveCollisionLayer = 1;
     private uint _liveCollisionMask = 1;
     private float _appearanceScale = 1f;
+    private DepositYouth _youth;
+    private Node3D? _youngLook;
+    private Material? _outline;
 
     public event Action<Deposit>? Changed;
     public event Action<Deposit>? Depleted;
@@ -68,6 +78,20 @@ public sealed partial class Deposit : Node3D
     public bool IsShownDepleted => _remainingYield <= 0;
 
     public bool IsRenderedForPlayer => !IsShownDepleted && !_isBuiltOver && (_revealToPlayer || IsDiscoveredByPlayer);
+
+    /// <summary>The step of its growth it is drawn as; empty once it is grown.</summary>
+    public string GrowthStep => _youngLook?.Name ?? string.Empty;
+
+    /// <summary>Drawn round it, as over a tree that keeps the Storm off somebody; null for none.</summary>
+    public Material? Outline
+    {
+        get => _outline;
+        set
+        {
+            _outline = value;
+            ShowOutline();
+        }
+    }
 
     private DepositState? State => _match != null && _match.TryGetDeposit(_id, out DepositState state) ? state : null;
 
@@ -190,24 +214,25 @@ public sealed partial class Deposit : Node3D
 
         _good = state.Good;
         _maxYield = state.MaxYield;
-        ShowYield(state.RemainingYield);
+        ShowYield(state.RemainingYield, state.Youth);
     }
 
     /// <summary>Shows the Yield the local viewer sees or remembers.</summary>
     internal void ShowView(DepositView view)
     {
-        ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield));
+        ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield), view.Youth);
     }
 
-    private void ShowYield(int remaining)
+    private void ShowYield(int remaining, DepositYouth youth)
     {
-        if (_remainingYield == remaining)
+        if (_remainingYield == remaining && _youth == youth)
         {
             return;
         }
 
         bool wasDepleted = _remainingYield <= 0;
-        _remainingYield = remaining;
+        (_remainingYield, _youth) = (remaining, youth);
+        ShowGrowth();
         UpdateVisualScale();
         bool depleted = _remainingYield <= 0;
         if (wasDepleted && !depleted)
@@ -262,8 +287,50 @@ public sealed partial class Deposit : Node3D
         }
 
         float ratio = Mathf.Clamp(_remainingYield / (float)_maxYield, 0f, 1f);
-        float scale = Mathf.Lerp(0.55f, 1f, ratio);
+        float scale = _youngLook != null ? 1f : Mathf.Lerp(0.55f, 1f, ratio);
         _visualRoot.Scale = new Vector3(scale, scale, scale);
+    }
+
+    /// <summary>Puts the step of its growth in the place of the grown prop, while it is young.</summary>
+    private void ShowGrowth()
+    {
+        string step = _growth == null || _youth is not (DepositYouth.Regrown or DepositYouth.Planted) ? string.Empty
+            : _remainingYield >= _maxYield * _growthSteps.Y ? "HalfGrown"
+            : _remainingYield >= _maxYield * _growthSteps.X ? "Young"
+            : _youth == DepositYouth.Planted ? "SaplingPlanted" : "Sapling";
+        if (step == GrowthStep)
+        {
+            return;
+        }
+
+        bool isYoung = step.Length > 0;
+        _youngLook?.Free();
+        _youngLook = null;
+        foreach (Node3D part in _prop.GetChildren().OfType<Node3D>())
+        {
+            part.Visible = !isYoung;
+        }
+
+        if (isYoung)
+        {
+            Node library = _growth!.Instantiate();
+            _youngLook = library.GetNode<Node3D>(step);
+            library.RemoveChild(_youngLook);
+            library.Free();
+            _youngLook.Owner = null;
+            _youngLook.Transform = Transform3D.Identity;
+            _prop.AddChild(_youngLook);
+        }
+
+        ShowOutline();
+    }
+
+    private void ShowOutline()
+    {
+        foreach (MeshInstance3D mesh in _prop.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>())
+        {
+            mesh.MaterialOverlay = _outline;
+        }
     }
 
     private void HandleDepletion()

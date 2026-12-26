@@ -259,12 +259,15 @@ public sealed partial class MatchDefinitions
             ValidatePower(building);
             ValidateWeather(building);
             ValidateCharging(building);
+            ValidateCovers($"building \"{building.Id}\"", building.Covers);
+            ValidatePlanting(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
 
         ValidateRecipes();
         ValidateHqFootprints();
+        ValidateGoodCovers();
         ValidateFactions();
         ValidateMarket();
         ValidateModes();

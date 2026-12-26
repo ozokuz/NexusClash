@@ -1237,12 +1237,24 @@ The part of the **Weather cycle** before each **Storm**. It names the Storm and 
 _Avoid_: Warning, **Forecast** (that is of a **Shock**), alarm phase
 
 **Storm**:
-The part of the **Weather cycle** in which the **Hazards** of the **Environment** run. Each is stronger than the one before, up to a limit. People in the open come to harm, and **Carts** wait where they are.
+The part of the **Weather cycle** in which the **Hazards** of the **Environment** run. Each is stronger than the one before, up to a limit. People in the open come to harm, and **Carts** wait where they are, unless they have a **Lee**.
 _Avoid_: Disaster, wave, **Shock**
 
 **Hazard**:
 One thing a **Storm** does to what isn't covered from it, such as Rain or Lightning, with what helps against it. An **Environment** lists those of its Storms, and each works the same in every world.
 _Avoid_: Effect, danger, disaster
+
+**Covered ground**:
+Ground that something keeps a danger off: the **Lee** in a **Storm**, and one day air, warmth and shade. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
+_Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
+
+**Lee**:
+The ground behind something high, seen from where the wind of a **Storm** comes from. Nobody comes to harm there, **Carts** go on and Lightning strikes elsewhere. **High ground**, an **HQ**, a Depot and a **Shelter** each give one, and so do three grown trees together. The **Omen** marks it.
+_Avoid_: Roof, wind break, shadow, safe zone
+
+**Sapling**:
+A tree that a **Side** plants from the build menu for a little **Wood**. It gives a **Lee** once it is grown, after about ten minutes, and **Workers** fell it only when told to. A felled tree that comes back is young for as long.
+_Avoid_: Seedling, bush, plant
 
 **Shelter**:
 A building with places for people to wait out a **Storm** in. An **HQ** has a few such places too. Whoever waits there is no crew and does no work.

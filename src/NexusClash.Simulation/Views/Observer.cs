@@ -47,6 +47,7 @@ public static partial class Observer
 
     private static MatchView ObserveCore(Match match, Viewer viewer)
     {
+        match.RefreshCover();
         FogOfWar fog = match.Fog;
         SideId? side = SightOf(match, viewer);
         viewer = side == null ? Viewer.Spectator : viewer;
@@ -191,18 +192,18 @@ public static partial class Observer
         {
             if (side == null || !fog.Enabled)
             {
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind));
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind) { Youth = deposit.Youth });
                 continue;
             }
 
             if (fog.IsDepositVisible(side.Value, deposit.Id) || (deposit.IsDepleted && teamFog!.HasDiscoveredDeposit(deposit.Id) && fog.IsVisible(side.Value, deposit.Position)))
             {
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind));
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind) { Youth = deposit.Youth });
             }
             else if (teamFog!.HasDiscoveredDeposit(deposit.Id))
             {
                 int yield = teamFog.TryGetLastSeenYield(deposit.Id, out int seen) ? seen : deposit.MaxYield;
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, false, deposit.Kind));
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, false, deposit.Kind) { Youth = teamFog.LastSeenYouthOf(deposit.Id) });
             }
         }
 

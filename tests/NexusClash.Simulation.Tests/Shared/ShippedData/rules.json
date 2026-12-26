@@ -723,7 +723,8 @@
       "SightRange": 8,
       "WidthCells": 4,
       "DepthCells": 3,
-      "DepotRoom": 200
+      "DepotRoom": 200,
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "generator",
@@ -853,7 +854,8 @@
       "SightRange": 6,
       "WidthCells": 4,
       "DepthCells": 4,
-      "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 }
+      "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 },
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 5 }]
     },
     {
       "Id": "lightning_rod",
@@ -888,6 +890,17 @@
       "DepthCells": 3,
       "Power": { "Uses": { "Amount": 10, "Circuit": "Vital" } },
       "Charging": { "Pads": 2, "Seconds": 30, "PadSpacing": 2.4 }
+    },
+    {
+      "Id": "sapling",
+      "Buildable": true,
+      "Cost": { "wood": 5 },
+      "ConstructionSeconds": 4,
+      "MaxHp": 20,
+      "SightRange": 3,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Plants": { "Good": "wood", "YieldShare": 0.5 }
     },
     {
       "Id": "commons",
@@ -2683,6 +2696,7 @@
         "shelter",
         "weather_vane",
         "lightning_rod",
+        "sapling",
         "commons"
       ],
       "DepositGrowth": {
@@ -2691,6 +2705,7 @@
         "SlowRefillSeconds": 900,
         "ReturnSeconds": 900,
         "ReturnShare": 0.1,
+        "GrownShare": 0.33,
         "SteadySeconds": 300
       }
     }
@@ -2762,10 +2777,15 @@
         "StepPercent": 10,
         "MostPercent": 150,
         "Hazards": [
-          { "Id": "rain", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
-          { "Id": "lightning", "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 } }
+          { "Id": "rain", "CoveredBy": "lee", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
+          {
+            "Id": "lightning",
+            "CoveredBy": "lee",
+            "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 }
+          }
         ]
       },
+      "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
       "Shocks": [
         {
