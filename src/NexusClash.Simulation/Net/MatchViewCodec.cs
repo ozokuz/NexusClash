@@ -420,6 +420,7 @@ public static partial class MatchViewCodec
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
         writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
+        WritePost(writer, building.Post);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -448,6 +449,7 @@ public static partial class MatchViewCodec
             WriteStoresDetail(writer, detail);
             WriteWorkshop(writer, detail.Workshop);
             WriteCharging(writer, detail.Charging);
+            WriteCare(writer, detail.Care);
         }
     }
 
@@ -473,6 +475,7 @@ public static partial class MatchViewCodec
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
         int tier = reader.ReadByte() - 1;
+        PostView? post = ReadPost(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -486,7 +489,7 @@ public static partial class MatchViewCodec
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
-            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader) };
+            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader), Care = ReadCare(reader) };
         }
 
         return new BuildingView(
@@ -496,6 +499,7 @@ public static partial class MatchViewCodec
             Stores = stores,
             Power = power,
             Tier = tier < 0 ? null : tier,
+            Post = post,
         };
     }
 

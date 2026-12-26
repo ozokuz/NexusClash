@@ -37,7 +37,7 @@ public sealed partial class Match
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
-    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
+    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * HurtPaceOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
 
     private float GroundSpeed(SideId side, RoadCell road) =>
         road.IsForFeet ? _roads!.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);

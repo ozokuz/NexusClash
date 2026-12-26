@@ -385,6 +385,10 @@ public sealed record MatchOrder(
     /// <summary><paramref name="units"/> go into <paramref name="building"/> until the Storm is over.</summary>
     public static MatchOrder TakeShelter(SideId side, IReadOnlyList<EntityId> units, EntityId building) => new(MatchOrderKind.TakeShelter, side, units, building);
 
+    /// <summary>In <paramref name="building"/> the remedy goes to Workers first, or to fighters.</summary>
+    public static MatchOrder TreatFirst(SideId side, EntityId building, bool workers) =>
+        new(MatchOrderKind.SetTreatFirst, side, Array.Empty<EntityId>(), building, Value: workers ? 1 : 0);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

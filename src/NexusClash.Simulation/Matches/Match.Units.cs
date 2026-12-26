@@ -214,6 +214,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             TickWeather();
+            TickHurt();
             TickShifts();
             TickMeals();
             TickEconomy();

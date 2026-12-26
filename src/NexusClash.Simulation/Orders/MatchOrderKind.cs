@@ -284,6 +284,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>These Units go into building Target until the Storm is over. The nearest get its free places.</summary>
     TakeShelter = 322,
+
+    /// <summary>In building Target the remedy goes to fighters first, or with Value 1 to Workers.</summary>
+    SetTreatFirst = 360,
 }
 
 /// <summary>

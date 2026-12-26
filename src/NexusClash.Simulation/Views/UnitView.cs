@@ -231,6 +231,12 @@ public enum UnitActivityKind
 
     /// <summary>The bell called it, and there is no place for it now.</summary>
     WaitingForPlace = 190,
+
+    /// <summary>Hurt, and on its way to a bed.</summary>
+    MovingToBed = 205,
+
+    /// <summary>Hurt, and without a bed: it rests where it stands.</summary>
+    RestingHurt = 206,
 }
 
 /// <summary>

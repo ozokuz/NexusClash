@@ -157,6 +157,7 @@ public static partial class Observer
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
                     Tier = match.TierShownAt(building),
+                    Post = PostOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -389,7 +390,7 @@ public static partial class Observer
             withRoute ? RouteOf(match, unit, viewer) : null,
             ActivityOf(match, unit, viewer),
             TargetsOf(match, unit, viewer),
-            match.IsUnitIdle(unit.Id) && !match.IsHauler(unit.Id),
+            match.IsUnitIdle(unit.Id) && !match.IsHauler(unit.Id) && unit.Hurt == null,
             match.EndsWithLoopingOrder(unit.Id),
             gathering?.IsOneTimeDelivery ?? false,
             builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
@@ -433,7 +434,7 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((BatteryActivityOf(match, unit) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
         }

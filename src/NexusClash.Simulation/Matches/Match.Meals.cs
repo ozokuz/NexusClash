@@ -227,7 +227,7 @@ public sealed partial class Match
 
     private bool CanLeaveCrew(UnitState unit)
     {
-        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || unit.Refuge != null || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
+        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || !IsOfCrew(unit) || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
         {
             return false;
         }
@@ -245,7 +245,7 @@ public sealed partial class Match
 
     /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
     private bool CanLeaveWork(UnitState unit) =>
-        unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
+        unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Hurt: null or { Bed.IsNone: true }, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
         && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsBusyWithBattery(unit) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
         && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
 

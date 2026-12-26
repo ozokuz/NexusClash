@@ -622,4 +622,12 @@ public enum OrderRejection : ushort
 
     /// <summary>All its places are taken, or it takes nobody in now.</summary>
     ShelterFull = 625,
+
+    // The hurt, the roads and the gates.
+
+    /// <summary>It is hurt and does no work until it is well.</summary>
+    IsHurt = 660,
+
+    /// <summary>The building has no beds for the hurt.</summary>
+    TreatsNobody = 661,
 }

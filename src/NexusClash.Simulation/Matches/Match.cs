@@ -317,6 +317,7 @@ public sealed partial class Match
             WalkWorkshops(walker);
             WalkMeals(walker);
             WalkBatteries(walker);
+            WalkHurt(walker);
             WalkSupply(walker);
             WalkWeather(walker);
             WalkYouth(walker);
@@ -347,6 +348,7 @@ public sealed partial class Match
         WalkWorkshops(walker);
         WalkMeals(walker);
         WalkBatteries(walker);
+        WalkHurt(walker);
         WalkSupply(walker);
         WalkWeather(walker);
         WalkYouth(walker);

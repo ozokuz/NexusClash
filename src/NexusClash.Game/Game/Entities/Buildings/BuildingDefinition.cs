@@ -159,6 +159,12 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool IsGrounded { get; set; }
     /// <summary>The pads where its Side's Units charge, in a Match mode with batteries; null without any.</summary>
     [Export] public ChargingDefinition? Charging { get; set; }
+    /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null without any.</summary>
+    [Export] public CareDefinition? Care { get; set; }
+    /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
+    [Export] public WatchDefinition? Watch { get; set; }
+    /// <summary>The gate in it; null when there is no way through.</summary>
+    [Export] public GateDefinition? Gate { get; set; }
 
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
@@ -237,5 +243,8 @@ public sealed partial class BuildingDefinition : Resource
         Plants = PlantedGood.Length > 0 ? new PlantingRecord(new DefinitionId(PlantedGood), PlantedYieldShare) : null,
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
         Charging = Charging?.ToRecord(),
+        Care = Care?.ToRecord(),
+        Watch = Watch?.ToRecord(),
+        Gate = Gate?.ToRecord(),
     };
 }

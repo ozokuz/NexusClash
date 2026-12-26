@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/watchtower.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Watchtower/watchtower.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/WatchDefinition.cs" id="watchdefinition"]
+
+[sub_resource type="Resource" id="watch"]
+script = ExtResource("watchdefinition")
+SightRange = 36.0
+LevelsUp = 1
+WarnSeconds = 20.0
+HasLamp = true
+
+[resource]
+script = ExtResource("1")
+Id = "watchtower"
+DisplayName = "Watchtower"
+Description = "With somebody in it, it sees {Watch.SightRange:0} m far and onto High ground, and rings when an enemy comes into sight."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 15, "stone": 5})
+ConstructionSeconds = 15.0
+MaxHp = 150
+SightRange = 6.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 0
+Places = 1
+SharedCrew = ExtResource("crew")
+Height = 5.6
+Watch = SubResource("watch")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

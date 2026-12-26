@@ -58,13 +58,13 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>How many of those inside <paramref name="building"/> take the places of its crew: all but those the bell called in.</summary>
+    /// <summary>How many of those inside <paramref name="building"/> take the places of its crew: all but patients and those the bell called in.</summary>
     private int CountCrewIn(EntityId building)
     {
         int count = 0;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building && unit.Refuge == null)
+            if (unit.Inside == building && IsOfCrew(unit))
             {
                 count++;
             }
@@ -182,6 +182,14 @@ public sealed partial class Match
                 continue;
             }
 
+            if (IsPatient(unit))
+            {
+                // It walks off as slowly as it came, and looks for another bed.
+                unit.Hurt!.Bed = EntityId.None;
+                LeaveBuilding(unit, building);
+                continue;
+            }
+
             ClearOrders(unit);
             unit.Queue.Clear();
             LeaveBuilding(unit, building);
@@ -191,7 +199,7 @@ public sealed partial class Match
     /// <summary>After a hit <paramref name="building"/> survived: evacuates it when it dropped too low.</summary>
     private void EvacuateIfBadlyDamaged(BuildingState building, SideId? by)
     {
-        if ((Definitions.GetBuilding(building.Definition).Places > 0 || ShelterPlacesOf(building) > 0)
+        if ((Definitions.GetBuilding(building.Definition).Places > 0 || ShelterPlacesOf(building) > 0 || BedsIn(building) > 0)
             && building.Hp < Definitions.Rules.EvacuateBelowHpShare * (double)building.MaxHp)
         {
             NoteShelterBroken(building, by);

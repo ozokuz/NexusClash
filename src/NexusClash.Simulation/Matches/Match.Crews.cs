@@ -54,7 +54,7 @@ public sealed partial class Match
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && unit.Refuge == null && !IsRestingIn(building, unit))
+            if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit))
             {
                 speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) / CrewTimesOf(building);
             }
@@ -157,7 +157,7 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
-            if (order.Units.Count == 0 || named.Remove(unit.Id))
+            if (!IsPatient(unit) && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
                 LeaveBuilding(unit, building);
                 GoBackToWork(unit);
@@ -219,13 +219,13 @@ public sealed partial class Match
         return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
     });
 
-    /// <summary>How many Units are on their way to crew <paramref name="building"/>, those included who only went out for a meal.</summary>
+    /// <summary>How many Units are on their way to crew <paramref name="building"/>, those included who only went out for a meal. One that is hurt won't come.</summary>
     internal int CountGoingToCrew(EntityId building)
     {
         int count = 0;
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && (unit.Crewing == building || unit.Meal?.Crew == building))
+            if (unit.IsAlive && unit.Hurt == null && (unit.Crewing == building || unit.Meal?.Crew == building))
             {
                 count++;
             }
