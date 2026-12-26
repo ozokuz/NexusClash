@@ -21,7 +21,7 @@ You don't get more of the same worry. You get a new worry, and the old one stays
 
 The Units column counts Workers and fighters together, and its upper number is the Unit cap of that Tier. Every fighter is a person who isn't hauling. A Faction with few, large Units has its own numbers.
 
-The table shows what we aim at. A plan in code that only gives Orders (`GrowingColonyTests`) plays slower than that. It becomes a Settlement after 16 to 26 minutes, and as Elarans on the Mineral Planet after 25 to 48, or in one run of four not at all. It becomes a Town after 64 to 95 minutes in 10 of 16 runs, and one run in 16 became a Capital, after 151. It waits for Bricks and Glass, for Comforts through a whole cycle and for Generators to start again after a Storm. The times of Town and Capital stay as targets until people have played it.
+The table shows what we aim at. A plan in code that only gives Orders (`GrowingColonyTests`) plays slower than that. It becomes a Settlement after 16 to 26 minutes, and as Elarans on the Mineral Planet after 25 to 48, or in one run of four not at all. It becomes a Town after 62 to 95 minutes in 11 of 16 runs, and a Capital in 2 of 16, after 152. It waits for Bricks and Glass, for Comforts through a whole cycle, for Depots and for Generators. Whether the game or these times should change is still open.
 
 Inside one Weather cycle the rhythm is always the same: plan and fight in Calm, run in the Omen, mend and think in the Storm. A two-hour match has about twelve of these, so there are twelve chances to be ready and twelve to be caught.
 
@@ -253,7 +253,7 @@ A Generator burns what you bring it. Its fuels are in the table in [Production c
 
 - **You see:** smoke. A Generator that is running can be seen as a thin column through the Fog of war, on ground a rival has explored. They don't see what stands there. They see that someone is warm, and only roughly where.
 - **You decide:** *One big plant:* one Coal line, one crew, one very good target; *Many small ones:* each near its users, and each with its own Cart to wait for. You can also shut one down by hand to save fuel or to look poor.
-- **Goes wrong:** the fuel comes on a road that is lit, guarded and paved with the power of this same Generator. When it goes out, it needs a **cold start**: two Workers turn the wheel for 30 seconds. If all of your Workers are Robots with flat batteries, that is a longer story.
+- **Goes wrong:** the fuel comes on a road that is lit, guarded and paved with the power of this same Generator. When it goes out, it needs a **cold start**: two Workers turn the wheel for 30 seconds. Whoever hauled or pulled a Cart before goes back to that afterwards. If all of your Workers are Robots with flat batteries, that is a longer story.
 - **As built:** the cold start is an Order, never automatic. A Generator that lives from by-products such as Sawdust goes out each time they run short, and stays out until you send two Workers. Give it a fuel that keeps coming, or a Hoard tray.
 
 ### Pylons and islands
