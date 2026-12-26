@@ -52,6 +52,9 @@ internal static class LargeLongMatch
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;
 
+    /// <summary>Not the most a Depot of the game takes, so that the stage stays the same when that is tuned and its times can be compared.</summary>
+    private const int HaulersADepot = 6;
+
     /// <summary>What stands in a Capital besides the Stations; what the world has no work for is left out.</summary>
     private static readonly DefinitionId[] _capital =
     [
@@ -115,8 +118,7 @@ internal static class LargeLongMatch
         }
 
         DefinitionId[] capital = [.. _capital.Where(faction.CanPlace)];
-        int most = match.Mode.Stores!.MaxHaulers;
-        int depots = ((haulers + most - 1) / most) - 1;
+        int depots = ((haulers + HaulersADepot - 1) / HaulersADepot) - 1;
         for (int i = 0; i < capital.Length; i++)
         {
             if (i * depots / capital.Length != (i - 1) * depots / capital.Length || i == 1)
@@ -155,7 +157,7 @@ internal static class LargeLongMatch
         foreach (BuildingStores at in match.Stores!.Buildings.Where(at => at.Side == side && at.Depot != null))
         {
             CartColony.Stock(match, at.Building);
-            at.Haulers = Math.Min(count, match.Mode.Stores!.MaxHaulers);
+            at.Haulers = Math.Min(count, HaulersADepot);
             ScenarioStaging.SpawnNear(match, side, WorkerOf(match, side), at.Haulers, at.Position, 2.5f);
             count -= at.Haulers;
         }
