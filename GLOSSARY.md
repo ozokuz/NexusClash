@@ -1364,7 +1364,7 @@ What Workers set beside a rock to blow it up for good. The rock leaves the Map, 
 _Avoid_: bomb, mine, dynamite
 
 **Standard Pattern**:
-How a **Side** builds more of a type that it has two of: for plain materials only, from a **kit** that one Worker puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
+How a **Side** builds more of a type that it has two of: for plain materials only, from a kit that one **Worker** puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
 _Avoid_: Blueprint, template, clone
 
 **Master's**:
@@ -1420,7 +1420,7 @@ Places for a **Storm** under a building that stands already. Whoever is in it ge
 _Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
 
 **Catcher**:
-A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
+A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost. Lightning that a Storm Pole draws leaves no **Strange place**.
 _Avoid_: Collector, harvester, trap
 
 **Lee Wall**:
@@ -1444,12 +1444,14 @@ The line from each Border Stone of a **Side** to the next it placed. Everybody h
 _Avoid_: Frontier, wall, territory
 
 **Post**:
-The building that a fighter comes back to whenever it has nothing else to do, once a **Side** knows Standing Army: a **Road Gate**, a **Waystation** or a Front Depot. What it uses is brought there. Whoever has one eats for two and can't **Retrain**.
+The building that a fighter comes back to whenever it has nothing else to do, once a **Side** knows Standing Army: a **Road Gate**, a **Waystation** or a Front Depot. What it uses is brought there, and each stands at a spot of its own. Whoever has one eats for two and can't **Retrain**.
 _Avoid_: Garrison, station, guard duty
 
 **Levy**:
-All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Then they go back to the work they had.
+All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Those who shoot take their first shots from a store. Then they go back to the work they had, and what they didn't use goes back too.
 _Avoid_: Militia, draft, **Muster** (that is what a Hero does to a few)
+
+<!-- Terms of the rest of Survival, Exploration and Statecraft go here, as they are built. -->
 
 **Hearsay**:
 What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. A **Paper** counts as one Side. Allies count, and what a Faction has for itself doesn't.

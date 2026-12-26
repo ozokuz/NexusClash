@@ -165,6 +165,36 @@ public sealed partial class FieldGuide : CanvasLayer
             + "The others are Dust. Only a Watchtower with its lamp lit sees far, and everybody sees it. "
             + "There is no Wood: Petrified Wood takes its place.",
             "LongAir"),
+        new("Long Combined: research",
+            "A Technology lets your Side do something new for the rest of the match. Build a Study Hall and send a crew in. Then press K for the tree, pick a Technology and click Study now, or Queue for what comes next.\n\n"
+            + "The crew makes Knowledge out of its time. When that is enough, haulers bring the Goods it costs, and you know it. What you know is never lost, but if the hall falls, all notes in it are.\n\n"
+            + "Most Technologies name a deed, such as to lose Units in a Storm. Once you did it, you have the Breakthrough: what is left to pay costs {Colony.Research.BreakthroughPerMille:permille} less. Deeds count from the first minute, so read them early.\n\n"
+            + "Some Technologies are a fork. Begin one, and the other is closed to you for good, with all that needs it. The screen asks you first.",
+            "LongResearch"),
+        new("Long Combined: more ways to learn",
+            "Others hear how much you learn, but only forks and the last Technologies by name. Watch what a rival has from a Technology for {Colony.Research.Hearsay.Seconds} seconds: this Hearsay makes it {Colony.Research.Hearsay.PerMille:permille} cheaper. A second Side saves as much again.\n\n"
+            + "A crew can also copy a Paper on what you know, to trade. Papers can be stolen. One brought to your own hall counts as Hearsay. An Archive Vault keeps copies, so your notes survive.\n\n"
+            + "A Field Laboratory finds samples at strange places, for your hall. An Observatory with an open dome learns from every Omen and Storm. A Testing Range uses up Ammo, Mana or Engines, and everybody hears it.\n\n"
+            + "A Great Study Hall studies two Technologies at once, with power and comforts.",
+            "LongLearning"),
+        new("Long Combined: Industry and Logistics",
+            "Swing Crews lets one crew serve two workshops. A Great Wheel drives buildings for nothing, but lock it in a Storm. A Boiler House burns anything, and may crack in the red. A Deep Pit in a used-up Deposit gives a little while Planks come. A Powder Charge opens a way through a rock, for everybody.\n\n"
+            + "Standard Patterns makes more of the same cheap, but one badly damaged stops all. Master Works makes a workshop slow and its batches twice as big.\n\n"
+            + "At Waystations haulers pass Goods on. Tracks are free for Carts, until it rains. Hoists lift Goods up a Cliff, balloons fly them in the Calm, and a pipe brings one that flows. A Convoy leaves by the clock, with fighters beside it.\n\n"
+            + "Buildings around a Common Store share all that is in it. A Rush Order sends everybody to one building, once between two Storms.",
+            "LongKnowHow"),
+        new("Long Combined: Survival and Exploration",
+            "With Ration Cards you choose at the HQ how much everybody gets: Short saves food, a Feast lifts the mood. You can change it only in the Calm.\n\n"
+            + "A cellar under a building hides four people. Its hatch stays shut until the Storm is over. A Storm Pole stores the power of Lightning and a Storm Basin rain, but when one is full, a Worker has to go out and empty it. Or build Lee Walls instead: behind one, work goes on in the Storm. Look which way the wind blows.\n\n"
+            + "A Field Camp gives eight people shelter anywhere, and gives back all it cost when you take it down.\n\n"
+            + "The crew of a Sounding Line hears which Deposits lie buried around it, farther away with each strike, and can dig one of them open. Everybody hears the strikes.",
+            "LongSurvival"),
+        new("Long Combined: Statecraft",
+            "With Standing Contracts you can promise Goods in an offer. You get half of the price at once, and the Goods are due before the next Storm. If you are late, that Side pays you nothing in advance until you have kept your word often enough.\n\n"
+            + "Border Stones draw a line that everybody has on the Map. It keeps nobody out, but you are told who crosses it, and it is remembered whose fighters did so first.\n\n"
+            + "After that comes a fork. A Standing Army gives fighters a post at a Road Gate, a Waystation or a Front Depot. They come back to it by themselves and get what they need there, but eat for two.\n\n"
+            + "Or call a Citizen Levy at the HQ, once between two Storms: all Workers at home fight for two minutes. Their weapons are empty at first, so keep shots in your stores.",
+            "LongStatecraft"),
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"

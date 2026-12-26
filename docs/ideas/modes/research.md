@@ -301,7 +301,7 @@ She says it will be ready when it is ready.
 - **Instead of:** Standard Patterns
 - **Does:** name one workshop of each type as the **Master's**. It works at half speed, and one of its crew learns there for two minutes. Then every batch makes twice the pieces out of the same Goods.
 - **Breakthrough:** let one crew work in the same building for ten minutes without a break.
-- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them: when they die, or when the others work on without them for a minute. A new one starts from nothing. Where nobody works in a workshop, its machine learns instead.
+- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them: when they die, or when the others work on without them for a minute. A new one starts from nothing. Where nobody works in a workshop, its machine learns instead. Rivals can see whether a workshop is a Master's and whether the skill is there, but not how far it has come.
 
 ### Everburning Furnace
 
@@ -478,7 +478,7 @@ Free power from the sky, delivered all at once and to the wrong address.
 - **Instead of:** Lee Walls
 - **Does:** adds poles and basins that catch what the Storm brings: power from Lightning or from the Mineral Planet's Flares, and Water from rain. A full catcher holds no more and must be emptied by hand *during* the Storm: what is left in it when the Storm ends is lost. Whoever is sent out for it loses health like anybody in the open, but doesn't get Hurt by the Storm on that way. Each Storm is stronger than the one before, and so brings more. Nets for Crystal dust wait until a world has such winds.
 - **Breakthrough:** have a building of yours hit by the Storm and still standing when it ends.
-- **The choice:** you will want bad weather, and you will send people out in it. A pole also draws Lightning toward itself, and a full one still does, but then it hits what stands beside it. So place it well away from the Houses. A colony that hides can't use this.
+- **The choice:** you will want bad weather, and you will send people out in it. A pole also draws Lightning toward itself, and a full one still does, but then it hits what stands beside it. So place it well away from the Houses. What it draws leaves no scar for a Field Laboratory to study. A colony that hides can't use this.
 
 ### Lee Walls
 
@@ -670,7 +670,7 @@ A handshake is a contract nobody can find later.
 - **Needs:** None
 - **Instead of:** None
 - **Does:** you can offer other Sides Goods that you don't have yet. You promise them before the next Storm, and get half the pay *now*, in Goods you can't make. The other half follows when yours are there. (Traders offer the same once they come here, #134.)
-- **Breakthrough:** trade three different Goods away for something.
+- **Breakthrough:** trade three different Goods away for something. All papers together count as one.
 - **The choice:** what you were paid stays yours, but break a promise and your word is worth less: that Side pays you nothing in advance until you have kept as many deals with it as you broke. It is the best way to get Goods for an early Tier, and the best way to be short of Bread at the worst time.
 
 ### Border Stones
@@ -695,7 +695,7 @@ Two hundred meals a day, so that nothing happens.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Citizen Levy
-- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts yet.
+- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do, each to a spot of its own. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts yet.
 - **Breakthrough:** hold one building outside the circle of your HQ against two attacks.
 - **The choice:** a fighter with a post can't Retrain, and eats like two people even when it is quiet. A robot uses its battery twice as fast. You can hold land with this. You can't afford much else.
 
@@ -708,7 +708,7 @@ When the bell rings, the baker is a soldier. Not a good one.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Standing Army
-- **Does:** ring the bell at your HQ once per Weather cycle. Everybody hears it. All Workers inside the circles of your HQs and Depots become basic fighters for two minutes, right where they stand, crews included. Then they go back to the work they had. They fight as what a Worker of your Faction Retrains to first, or as the first fighter it builds when its Workers can't Retrain. Whoever is hurt stays hurt. Whoever dies stays dead.
+- **Does:** ring the bell at your HQ once per Weather cycle. Everybody hears it. All Workers inside the circles of your HQs and Depots become basic fighters for two minutes, right where they stand, crews included. Then they go back to the work they had. They fight as what a Worker of your Faction Retrains to first, or as the first fighter it builds when its Workers can't Retrain. Those who shoot start with nothing loaded: they fetch shots from a store as other fighters do, and what they didn't use goes back there. Without any in store they can't shoot. Whoever is hurt stays hurt. Whoever dies stays dead.
 - **Breakthrough:** have an enemy destroy one of your buildings.
 - **The choice:** everything stops: furnaces, hauling, study. A clever rival sends three Units to make you ring it, and comes for real a minute later. It defends a home and can't conquer one. If you want Conquest, look at the other side of this fork.
 
