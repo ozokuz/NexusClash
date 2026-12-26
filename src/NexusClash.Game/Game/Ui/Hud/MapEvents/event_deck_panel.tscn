@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/EventDeckPanel.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="EventDeckPanel" type="PanelContainer" node_paths=PackedStringArray("_note", "_list")]
+visible = false
+custom_minimum_size = Vector2(620, 380)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -220.0
+offset_right = 310.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"OpaqueCardPanel"
+script = ExtResource("1")
+_note = NodePath("Margin/Lines/Note")
+_list = NodePath("Margin/Lines/Scroll/List")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="Lines" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Head" type="HBoxContainer" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/Lines/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+text = "Map events of this match"
+
+[node name="Close" parent="Margin/Lines/Head" instance=ExtResource("2")]
+custom_minimum_size = Vector2(60, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Lines/Head/Close/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Close"
+
+[node name="Note" type="Label" parent="Margin/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Lines"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Margin/Lines/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[connection signal="pressed" from="Margin/Lines/Head/Close" to="." method="OnClosePressed"]
+
+[editable path="Margin/Lines/Head/Close"]

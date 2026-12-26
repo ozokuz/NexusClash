@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="5"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
 [ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/long_barge.svg" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/long_barge_prop.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/fill_holds_board.tscn" id="9"]
 
 [sub_resource type="Resource" id="contest"]
 script = ExtResource("2")
@@ -15,6 +17,7 @@ Room = 30
 PerTrip = 5
 LeastPrice = 8
 MostPrice = 40
+Board = ExtResource("9")
 
 [sub_resource type="Resource" id="pay"]
 script = ExtResource("3")
@@ -45,6 +48,7 @@ script = ExtResource("1")
 Id = "long_barge"
 DisplayName = "The Long Barge"
 Icon = ExtResource("7")
+Prop = ExtResource("8")
 RumourText = "A barge will tie up here to buy Goods."
 TaskText = "Workers bring Goods from your Stockpile, {Contest.PerTrip} at a time. Each hold takes {Contest.Room}."
 PrizeText = "Late crates pay up to four times the price, but only in a full hold. It pays when it leaves."

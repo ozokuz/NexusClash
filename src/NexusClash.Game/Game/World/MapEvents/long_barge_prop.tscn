@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/LongBargeProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/LongBarge/long_barge.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Power/smoke_column.tscn" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="tint"]
+roughness = 0.85
+
+[node name="LongBargeProp" type="Node3D" node_paths=PackedStringArray("_ship", "_holds")]
+script = ExtResource("1")
+_ship = NodePath("Barge/Ship")
+_holds = [NodePath("Barge/Ship/Hold1"), NodePath("Barge/Ship/Hold2"), NodePath("Barge/Ship/Hold3")]
+_tint = SubResource("tint")
+
+[node name="Barge" parent="." instance=ExtResource("2")]
+
+[node name="Smoke" parent="Barge/Ship/SmokePoint" instance=ExtResource("3")]
+
+[editable path="Barge"]

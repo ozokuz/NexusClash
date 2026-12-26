@@ -61,6 +61,10 @@ public sealed partial class MatchFlowController
         }
 
         string summary = BuildMatchSummaryText();
+        if (_boundMatch?.LastView?.Events?.EventSeed is int eventSeed)
+        {
+            summary += $"\nEvent seed: {eventSeed}";
+        }
 
         if (outcome == MatchResult.Interrupted)
         {

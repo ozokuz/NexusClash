@@ -13,6 +13,9 @@ public static partial class ParityUiStaging
     /// <summary>Match setup with a mode that has settings of its own, at its fullest: four Seats.</summary>
     public const string EconomySetupShot = "screen_match_setup_economy";
 
+    /// <summary>What one chooses of the Map events, over that.</summary>
+    public const string EventsSetupShot = "screen_match_setup_events";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
 
@@ -40,10 +43,16 @@ public static partial class ParityUiStaging
                 PinMapSeed(title);
                 break;
             case EconomySetupShot:
+            case EventsSetupShot:
                 title.OpenMatchSetup();
                 title.MatchSetup.ModeRow.Pick(System.Linq.Enumerable.ToList(MatchConfig.OfferedModes).FindIndex(mode => mode.OwnSettings != null));
                 title.MatchSetup.ChooseFormat(MatchFormat.FreeForAllFour);
                 PinMapSeed(title);
+                if (shotId == EventsSetupShot)
+                {
+                    title.MatchSetup.EconomyRows.EventsRow.Button.EmitSignal(BaseButton.SignalName.Pressed);
+                }
+
                 break;
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:

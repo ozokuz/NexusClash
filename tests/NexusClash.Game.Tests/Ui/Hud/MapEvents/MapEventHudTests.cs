@@ -1,0 +1,137 @@
+using System.Linq;
+using GdUnit4;
+using Godot;
+using NexusClash.App;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+using NexusClash.Tests.Shared;
+using NexusClash.Tools;
+using NexusClash.Ui.Hud.MapEvents;
+using NexusClash.Ui.Screens;
+using NexusClash.World.MapEvents;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Ui.Hud.MapEvents;
+
+/// <summary>A Map event from the player's side: its card and its place tell what goes on, and a button and a click send Workers with Goods.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class MapEventHudTests
+{
+    private const int LongestWaitSeconds = 600;
+
+    private Node3D? _host;
+    private NavSceneRoot _nav = null!;
+    private MatchController _match = null!;
+
+    private EventCard Card => _nav.Hud!.EventCard;
+
+    private MapEventsView Events => _match.LastView!.Events!;
+
+    [BeforeTest]
+    public void SetUp()
+    {
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }, new DefinitionId("short_economy")));
+        _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);
+        _host = created;
+        _match = _nav.MatchController;
+        _match.SetBotEnabled(false);
+    }
+
+    [AfterTest]
+    public void TearDown()
+    {
+        if (_host != null)
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(_host);
+        }
+
+        _host = null;
+        TestSceneRoutes.Reset();
+    }
+
+    [TestCase]
+    public void TheCardAndThePlaceFollowAnEventFromItsRumourToItsClose()
+    {
+        Play(1);
+        AssertThat(Card.Visible).IsFalse();
+
+        PlayUntil(events => events.Current != null);
+        AssertThat(Card.Visible).IsTrue();
+        AssertThat(Card.Clock).StartsWith("begins in ");
+        AssertThat(Card.Board).IsNull();
+        EventPlace place = PlaceOfEvent();
+        AssertThat(place.SignText).Contains(Card.Title);
+        AssertThat(place.Prop).IsNull();
+
+        PlayUntil(events => events.Current is { IsOpen: true });
+        AssertThat(Card.Clock).StartsWith("closes in ");
+        AssertThat(Card.Prize).IsNotEmpty();
+        AssertThat(((FillHoldsBoard)Card.Board!).Rows.Count(row => row.Visible)).IsEqual(HoldsNow().Count);
+        AssertThat(place.Prop).IsNotNull();
+        _nav.Hud!.Market.Pick(StagedGoods.Ore);
+        AssertThat(Card.GetNode<Control>("Margin/Content/Lines").Visible).IsFalse();
+
+        PlayUntil(events => events.Last != null);
+        AssertThat(Card.Task).IsEqual("Nobody came.");
+        AssertThat(place.SignText).IsEmpty();
+        AssertThat(place.Prop).IsNull();
+        _nav.Hud.EventsButton.InvokeClick();
+        AssertThat(_nav.Hud.EventDeck.Cards.Count(card => card.IsOver)).IsEqual(Events.Played.Count);
+    }
+
+    [TestCase]
+    public void AButtonAndARightClickSendTheSelectedWorkersWithGoods()
+    {
+        PlayUntil(events => events.Current is { IsOpen: true });
+        ValueList<HoldView> holds = HoldsNow();
+        MatchStaging.SetGoods(_match, _match.LocalSide, [.. holds.Select(hold => new GoodAmount(hold.Good, 10))]);
+        EventPlace place = PlaceOfEvent();
+        Unit[] workers = [.. Enumerable.Range(0, 2).Select(n => SpawnWorker(place.GlobalPosition + new Vector3(n, 0f, 6f)))];
+
+        _nav.PlayerInput.Selection.SelectSingleUnit(workers[0]);
+        ((FillHoldsBoard)Card.Board!).Rows[0].SendButton.InvokeClick();
+
+        Vector3 lastHold = place.Prop!.GetNode<Node3D>($"Barge/Ship/Hold{holds.Count}").GlobalPosition;
+        _nav.PlayerInput.Selection.SelectSingleUnit(workers[1]);
+        AssertThat(_nav.PlayerInput.EventHintFor(place, lastHold)).Contains(_match.Config.Goods.GetDisplayName(holds[^1].Good));
+        _nav.PlayerInput.HandleRightClickTarget(place.GetNode("HitBody"), lastHold, false);
+
+        PlayUntil(_ => HoldsNow()[0].Count > 0 && HoldsNow()[^1].Count > 0);
+        AssertThat(((LongBargeProp)place.Prop).CratesIn(0)).IsGreater(0);
+        AssertThat(HoldsNow().Skip(1).SkipLast(1).All(hold => hold.Count == 0)).IsTrue();
+    }
+
+    private Unit SpawnWorker(Vector3 position)
+    {
+        EntityId id = MatchStaging.SpawnUnit(_match, _match.LocalSide, new DefinitionId("worker"), position);
+        Play(1);
+        return _match.GetUnits(_match.LocalSide).Single(unit => unit.Id == id);
+    }
+
+    private ValueList<HoldView> HoldsNow() => ((FillHoldsView)Events.Current!.Contest!).Holds;
+
+    private EventPlace PlaceOfEvent() => UiTestHelper.FindAllOfType<EventPlaces>(_nav).Single().Places[Events.Current!.Grounds[0]];
+
+    private void PlayUntil(System.Func<MapEventsView, bool> isThere)
+    {
+        for (int second = 0; second < LongestWaitSeconds && !isThere(Events); second++)
+        {
+            Play(TickRate.TicksPerSecond);
+        }
+
+        AssertThat(isThere(Events)).IsTrue();
+    }
+
+    private void Play(int ticks)
+    {
+        _match.RunTicks(ticks);
+        Card.Refresh();
+    }
+}

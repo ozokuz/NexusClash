@@ -33,7 +33,7 @@ public sealed partial class MapEventDefinition : Resource
     /// <summary>What happens when nobody does it.</summary>
     [Export] public string NobodyText { get; set; } = string.Empty;
 
-    /// <summary>What stands on its ground from the Call to the Close, a <see cref="MapEventProp"/>; null for nothing.</summary>
+    /// <summary>What stands on its ground from the Call to the Close, a <see cref="World.MapEvents.MapEventProp"/>; null for nothing.</summary>
     [Export] public PackedScene? Prop { get; set; }
 
     [Export] public MapEventKind Kind { get; set; }

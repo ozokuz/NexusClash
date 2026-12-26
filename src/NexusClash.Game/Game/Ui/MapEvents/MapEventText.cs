@@ -1,6 +1,10 @@
 using System;
+using System.Linq;
 using NexusClash.MapEvents;
+using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Market;
 
 namespace NexusClash.Ui.MapEvents;
 
@@ -37,6 +41,22 @@ public static class MapEventText
         _ when cards > deckSize => $"The deck holds {deckSize} of these {cards} cards. Nobody knows which, or their order.",
         _ => $"The deck holds these {cards} cards, each once. Nobody knows their order.",
     };
+
+    /// <summary>When it begins, or how long it is still open.</summary>
+    public static string Clock(MapEventView current)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        int seconds = (int)MathF.Ceiling(current.SecondsLeft);
+        return $"{(current.IsOpen ? "closes" : "begins")} in {seconds / 60}:{seconds % 60:00}";
+    }
+
+    /// <summary>How an event ended: a line for each Side that took part, best first.</summary>
+    public static string End(MapEventEnd end)
+    {
+        ArgumentNullException.ThrowIfNull(end);
+        return end.Sides.Count == 0 ? "Nobody came."
+            : string.Join("\n", end.Sides.Select(share => $"{share.Rank}. {SideNames.Of(share.Side)}: {share.Score}{(share.Paid.Hundredths > 0 ? $", paid {CreditsText.Whole(share.Paid)} Credits" : string.Empty)}"));
+    }
 
     private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
 }
