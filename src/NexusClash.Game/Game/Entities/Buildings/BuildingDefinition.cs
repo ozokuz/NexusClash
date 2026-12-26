@@ -74,6 +74,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool HasChimney { get; set; }
     /// <summary>True for a factory of food, cloth or medicine, which smoke slows.</summary>
     [Export] public bool MindsSmoke { get; set; }
+    /// <summary>On for an automatic factory that only has to be filled and lit: neither hands, Tools nor power make it faster.</summary>
+    [Export] public bool BurnsByItself { get; set; }
     /// <summary>The field an automatic factory's cycles tire; null when they tire nothing.</summary>
     [Export] public FieldDefinition? Field { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
@@ -99,10 +101,16 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int StockpileRoom { get; set; }
     /// <summary>How many Goods it holds as a Depot, whatever they are, in a Match mode where Goods lie in trays and Depots; 0 for all but a Depot.</summary>
     [Export] public int DepotRoom { get; set; }
+    /// <summary>On for a Depot that is at the front from the start, in a Match mode where fighters have Packs.</summary>
+    [Export] public bool FrontDepot { get; set; }
+    /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell.</summary>
+    [Export] public int HeapRoom { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
     [Export] public bool IsBrokersOffice { get; set; }
+    /// <summary>How much earlier than everybody its Side gets the forecast of a shock while it has its crew, in seconds; 0 for any but a Weather Vane.</summary>
+    [Export] public int ForecastSeconds { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
@@ -172,6 +180,7 @@ public sealed partial class BuildingDefinition : Resource
         IsAutomaticFactory = IsAutomaticFactory,
         HasChimney = HasChimney,
         MindsSmoke = MindsSmoke,
+        BurnsByItself = BurnsByItself,
         Field = Field?.ToRecord(),
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
@@ -183,8 +192,11 @@ public sealed partial class BuildingDefinition : Resource
         Housing = Housing,
         StockpileRoom = StockpileRoom,
         DepotRoom = DepotRoom,
+        IsFrontDepot = FrontDepot,
+        HeapRoom = HeapRoom,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
+        ForecastSeconds = ForecastSeconds,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),

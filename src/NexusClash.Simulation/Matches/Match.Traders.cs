@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Traders of a mode that has them (<see cref="TradersRecord"/>). The landings follow from the finished Map. Who comes, where and with what is
-/// drawn from <see cref="EventRandom"/> in the tick it is announced. Once the skyship is down it takes one bill after another, in the
+/// drawn from <see cref="EventRandom"/> in the tick it is announced, or earlier when a Side has a head start (Match.HeadStarts.cs). Once the skyship is down it takes one bill after another, in the
 /// order the Workers came; each bill moves Goods and Credits between the Trader and the Worker's Side, whatever the Worker carries.
 /// </summary>
 public sealed partial class Match
@@ -38,8 +38,17 @@ public sealed partial class Match
     /// <summary>Where Traders can land. Empty in a mode without them and on a Map with no fair place, where none ever come.</summary>
     public IReadOnlyList<Landing> Landings => _landings;
 
-    /// <summary>The Trader announced or landed; null while there is none.</summary>
-    public TraderVisit? Trader => _trader;
+    /// <summary>The Trader announced to everybody or landed; null while there is none.</summary>
+    public TraderVisit? Trader => _trader is TraderVisit visit && _tick >= PublicAt(visit) ? visit : null;
+
+    /// <summary>The same for <paramref name="side"/>, which may hear of it earlier.</summary>
+    public TraderVisit? TraderKnownTo(SideId side) => _trader is TraderVisit visit && HasHeardOf(side, PublicAt(visit)) ? visit : null;
+
+    /// <summary>The same for the Seat of <paramref name="seat"/>, null for a Spectator.</summary>
+    internal TraderVisit? TraderKnownToSeat(SideId? seat) => _trader is TraderVisit visit && SeatHasHeardOf(seat, PublicAt(visit)) ? visit : null;
+
+    /// <summary>The tick in which everybody is told of <paramref name="visit"/>.</summary>
+    private long PublicAt(TraderVisit visit) => visit.LandsAt - TicksOf(TraderRules!.Times.NoticeSeconds);
 
     /// <summary>True while the Trader is there to trade with.</summary>
     public bool HasTraderLanded => _trader is TraderVisit visit && _tick >= visit.LandsAt;
@@ -88,10 +97,18 @@ public sealed partial class Match
             EndRace(gone.Id);
         }
 
-        if (_trader == null && _tick >= rules.Times.AnnouncedAt(_traderRound))
+        bool isNew = _trader == null && _tick >= rules.Times.AnnouncedAt(_traderRound) - LongestHeadStart();
+        if (isNew)
         {
             _trader = DrawTrader(rules, _traderRound);
             _traderRound++;
+        }
+
+        // One drawn for a head start waits for the tick in which everybody hears of it.
+        if (_trader is TraderVisit coming && (isNew ? _tick >= PublicAt(coming) : _tick == PublicAt(coming)))
+        {
+            _broughtGood = coming.Wants ? _broughtGood : coming.Good;
+            _ticker!.Add(new TraderAnnounced(_tick, coming.Good, coming.Left, coming.Wants));
         }
 
         if (!HasTraderLanded || _tick < _nextBillAt)
@@ -147,6 +164,7 @@ public sealed partial class Match
         }
         else
         {
+            NoteBought(side, visit.Good, amount, visit.Each * amount);
             Goods.Deposit(side, GoodsContext.SideWide, visit.Good, amount);
         }
 
@@ -174,15 +192,7 @@ public sealed partial class Match
             ? OfferedPrice(now > normal ? now : normal, EventRandom.Next(rules.LeastPaidPerMille, rules.MostPaidPerMille + 1))
             : OfferedPrice(now < normal ? now : normal, EventRandom.Next(rules.LeastAskedPerMille, rules.MostAskedPerMille + 1));
         int amount = DrawAmount(good, rules.LeastWorth, rules.MostWorth);
-        if (!wants)
-        {
-            _broughtGood = good.Id;
-        }
-
-        TraderVisit visit = new(
-            AllocateId(), landing, wants, good.Id, amount, each, rules.Times.ComesAt(round), rules.Times.GoesAt(round));
-        _ticker!.Add(new TraderAnnounced(_tick, good.Id, amount, wants));
-        return visit;
+        return new TraderVisit(AllocateId(), landing, wants, good.Id, amount, each, rules.Times.ComesAt(round), rules.Times.GoesAt(round));
     }
 
     /// <summary>The Goods on the Market that no Side can make on this Map, in the Market's order; all others when there are none.</summary>

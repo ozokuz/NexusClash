@@ -96,6 +96,12 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
+[node name="Slip" type="Label" parent="Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
 [node name="Sends" type="HBoxContainer" parent="Margin/Content"]
 visible = false
 layout_mode = 2
@@ -201,7 +207,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
-[node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_sellLine", "_buyLine", "_sideLines", "_keys", "_broker", "_sends", "_sendFew", "_sendMany", "_sendTo")]
+[node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_slip", "_sellLine", "_buyLine", "_sideLines", "_keys", "_broker", "_sends", "_sendFew", "_sendMany", "_sendTo")]
 script = ExtResource("good")
 _panel = NodePath("..")
 _title = NodePath("../Margin/Content/Top/Title")
@@ -213,6 +219,8 @@ _sellFew = NodePath("../Margin/Content/Trades/SellFew")
 _buyFew = NodePath("../Margin/Content/Trades/BuyFew")
 _buyMany = NodePath("../Margin/Content/Trades/BuyMany")
 _sums = NodePath("../Margin/Content/Trades/Sums")
+_slip = NodePath("../Margin/Content/Slip")
+_priceRoomPerMille = 50
 _sellLine = NodePath("../Margin/Content/SellLine/MarketLineLogic")
 _buyLine = NodePath("../Margin/Content/BuyLine/MarketLineLogic")
 _sideLines = NodePath("../Margin/Content/SideLines")

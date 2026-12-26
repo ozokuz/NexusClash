@@ -32,7 +32,7 @@
       "BrokenDamageFactor": 0.8,
       "BrokenSeconds": 30
     },
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
     "BotPlan": {
       "Opening": ["orc_wood_station", "orc_ore_station", "fighting_ring", "moot_stone", "forge"],
       "Expansions": [{ "Building": "hide_tent", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],
@@ -380,7 +380,22 @@
     }
   ],
   "Recipes": [
-    { "Id": "forge_on_vent", "Factory": "forge", "Outputs": { "metal": 2 }, "Inputs": { "ore": 2 }, "CycleSeconds": 6, "OnDeposit": "gas" },
-    { "Id": "forge", "Factory": "forge", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }
+    {
+      "Id": "forge_on_vent",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
+    },
+    {
+      "Id": "forge",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "wood": 2, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    }
   ]
 }

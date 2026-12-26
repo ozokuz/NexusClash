@@ -59,11 +59,17 @@ public sealed partial class MatchDefinitions
             ValidateRoads(mode);
             ValidateCarts(mode);
             ValidatePower(mode);
+            ValidateWorkshops(mode);
+            ValidateSupply(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);
             ValidateNeighbourhood(mode);
             ValidateDeals(mode);
+            ValidateSchemes(mode);
+            ValidatePatents(mode);
+            ValidateShockRules(mode);
+            RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
         }
     }
@@ -80,7 +86,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"Match mode \"{mode.Id}\" needs the sizes of trays exactly when Goods lie in them, and has no Market then.");
         }
 
-        if (mode.Stores is { } stores && !(stores is { LeanBatches: > 0, NormalBatches: > 0, HoardBatches: > 0, StationBatch: > 0, TurretBatch: > 0, HqRoom: > 0, DepotReach: > 0f, HandLoad: > 0 }))
+        if (mode.Stores is { } stores && !(stores is { LeanBatches: > 0, NormalBatches: > 0, HoardBatches: > 0, StationBatch: > 0, TurretBatch: > 0, HqRoom: > 0, WasteShare: > 0f and <= 1f, DepotReach: > 0f, HandLoad: > 0 }))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" has trays or Depots without room.");
         }
@@ -89,6 +95,11 @@ public sealed partial class MatchDefinitions
             && hauled.HqHaulers <= hauled.MaxHaulers && hauled.DepotHaulers <= hauled.MaxHaulers))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" starts Depots with more haulers than they may have, or its haulers never look for a job.");
+        }
+
+        if (mode.Stores is { } robbed && !(robbed is { RaidSeconds: > 0f, RaidersPerTarget: > 0, LoadedSpeed: > 0f and <= 1f, CrateShare: >= 0f and <= 1f, CrateSeconds: > 0f }))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" has raiders who take no time, get no turn or can't walk off with anything, or crates that are gone at once.");
         }
     }
 

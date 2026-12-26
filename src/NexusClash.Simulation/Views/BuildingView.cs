@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>
 /// A building the viewer sees now, or an enemy one its Team found earlier and remembers
 /// (<see cref="IsRemembered"/>): a remembered building shows only what never changes (what and
-/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Bigger"/> for one that was never made Bigger or is only remembered. <see cref="Detail"/> is null for another Team's building.
+/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Upgrade"/> for one that was never upgraded or is only remembered. <see cref="Folding"/> is null unless it is folded up to move. <see cref="Detail"/> is null for another Team's building.
 /// </summary>
 public sealed record BuildingView(
     EntityId Id,
@@ -31,8 +31,12 @@ public sealed record BuildingView(
     BuildingDetail? Detail,
     BuildingConditionFlags Conditions = BuildingConditionFlags.None,
     RecipeSwitchView? Switching = null,
-    BiggerView? Bigger = null)
+    UpgradeView? Upgrade = null,
+    FoldingView? Folding = null)
 {
+    /// <summary>What it works as now: nothing special while it is still closed.</summary>
+    public UpgradeKind WorkingUpgrade => Upgrade is { IsClosed: false } done ? done.Kind : UpgradeKind.None;
+
     /// <summary>What lies in its trays, in its Depot or at the site, for everyone who sees it. Empty for one that is only remembered, and in a mode with a Stockpile.</summary>
     public ValueList<StoreView> Stores { get; init; } = [];
 
@@ -69,8 +73,8 @@ public sealed record StoreView(StoreRole Role, GoodAmounts Held, GoodAmounts Lim
 /// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
 public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
 
-/// <summary>What everyone who sees a building that was made Bigger sees: how long it is still closed for that, 0 once it works.</summary>
-public sealed record BiggerView(float SecondsLeft)
+/// <summary>What everyone who sees a building that was made Bigger or Cleaner sees: which, and how long it is still closed for that, 0 once it works.</summary>
+public sealed record UpgradeView(UpgradeKind Kind, float SecondsLeft)
 {
     public bool IsClosed => SecondsLeft > 0f;
 }
@@ -116,12 +120,26 @@ public sealed record BuildingDetail(
     /// <summary>True for the one building of its Side that gets every Good first.</summary>
     public bool HasFirstCall { get; init; }
 
+    /// <summary>For a Depot that can be at the front, whether it is: then its haulers bring what fighters need first. Null for any other building.</summary>
+    public bool? IsFront { get; init; }
+
+    /// <summary>Its shift and its Tools; null for one that has neither, and in a mode without them.</summary>
+    public WorkshopView? Workshop { get; init; }
+
     /// <summary>What it makes when it is a Cart Yard; null for any other.</summary>
     public CartYardView? CartYard { get; init; }
 
     /// <summary>Why it stands still, down to what can be done about it; null while it works or has nothing to do, and in a mode with a Stockpile.</summary>
     public Standstill? Standstill { get; init; }
 }
+
+/// <summary>How the work in a building goes beyond its recipe.</summary>
+/// <param name="CanOverwork">True when it has a crew that could work a long shift.</param>
+/// <param name="IsLongShift">True while that works one.</param>
+/// <param name="CanUseTools">True when Tools make it faster.</param>
+/// <param name="UsesTools">True while it is to get some.</param>
+/// <param name="ToolBatches">For how many more batches those in use last.</param>
+public sealed record WorkshopView(bool CanOverwork, bool IsLongShift, bool CanUseTools, bool UsesTools, int ToolBatches);
 
 /// <summary>The haulers of an HQ or a Depot.</summary>
 /// <param name="Wanted">How many its Side set.</param>

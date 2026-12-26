@@ -14,4 +14,10 @@ public enum StoreRole
 
     /// <summary>What was brought to a Construction site towards its bill. Nobody carries it off again.</summary>
     Site = 4,
+
+    /// <summary>A marked cell: waste of one kind at a time, up to its room, until somebody wants it.</summary>
+    Heap = 5,
+
+    /// <summary>No store: a crate on the ground, which is where a <see cref="Haul"/> may begin.</summary>
+    Ground = 6,
 }

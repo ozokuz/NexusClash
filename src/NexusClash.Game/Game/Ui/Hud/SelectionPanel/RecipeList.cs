@@ -3,7 +3,9 @@ using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -30,12 +32,14 @@ public sealed partial class RecipeList : VBoxContainer
     /// <summary>Shows the cards when <paramref name="building"/> knows several recipes and the player <paramref name="controls"/> it, or else hides them.</summary>
     public void Refresh(BuildingView building, MatchController? match, bool controls, GoodAmounts? available, MatchGoods goods)
     {
-        if (!controls || match?.Definitions?.RecipesOf(building.Definition) is not { Count: > 1 } recipes)
+        if (!controls || match?.Definitions?.RecipesOf(building.Definition) is not { Count: > 1 } known)
         {
             Clear();
             return;
         }
 
+        MatchModeRecord mode = match.Definitions.ModeOrDefault(match.Config.Mode);
+        ValueList<FactoryRecipeRecord> recipes = match.LastView is MatchView view ? [.. known.Select(recipe => SideCards.RecipeFor(view, mode.Economy, building.Side, recipe))] : known;
         _building = building;
         _match = match;
         if (!recipes.SequenceEqual(_recipes))
@@ -45,11 +49,11 @@ public sealed partial class RecipeList : VBoxContainer
         }
 
         DefinitionId? active = building.Detail?.AutomaticFactory?.Recipe;
-        int times = building.Bigger is { IsClosed: false } ? match.Definitions.ModeOrDefault(match.Config.Mode).Economy?.Bigger?.Times ?? 1 : 1;
+        UpgradeKind upgrade = building.WorkingUpgrade;
         for (int i = 0; i < _cards.Count; i++)
         {
             bool isActive = recipes[i].Id == active;
-            _cards[i].Show(recipes[i].Times(times), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
+            _cards[i].Show(match.Definitions.AsUpgraded(recipes[i], upgrade, mode), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
         }
 
         UiKit.SetActive(this, true);

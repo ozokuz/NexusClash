@@ -61,4 +61,25 @@ public sealed record BotCharacterRecord
 
     /// <summary>For how long it holds on to such Goods, in seconds.</summary>
     public int RumourSeconds { get; init; }
+
+    /// <summary>How many of a thousand Tells it finds.</summary>
+    public int TellPerMille { get; init; }
+
+    /// <summary>How many Schemes it wants to hold; 0 when it buys none.</summary>
+    public int MostSchemes { get; init; }
+
+    /// <summary>From when on it buys them, in seconds of match time.</summary>
+    public int SchemesFromSeconds { get; init; }
+
+    /// <summary>How long it waits from one Scheme it plays to the next, in seconds, give or take a third.</summary>
+    public int SchemePauseSeconds { get; init; }
+
+    /// <summary>How highly it thinks of what a Scheme does, in thousandths of what that is worth.</summary>
+    public int SchemeNervePerMille { get; init; }
+
+    /// <summary>The most of what it lets itself spend that it pays for one Scheme, in thousandths.</summary>
+    public int SchemePursePerMille { get; init; }
+
+    /// <summary>How far it bids for a lot, in thousandths of what that is worth to it.</summary>
+    public int BidPerMille { get; init; }
 }

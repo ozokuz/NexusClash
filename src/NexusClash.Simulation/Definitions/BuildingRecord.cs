@@ -55,6 +55,9 @@ public sealed record BuildingRecord
     /// <summary>True for a factory that makes food, cloth or medicine, which a chimney beside it slows.</summary>
     public bool MindsSmoke { get; init; }
 
+    /// <summary>True for an automatic factory that only has to be filled and lit: neither hands, Tools nor power make it faster.</summary>
+    public bool BurnsByItself { get; init; }
+
     /// <summary>The field its cycles tire, for an automatic factory; null when they tire nothing.</summary>
     public FieldRecord? Field { get; init; }
 
@@ -63,7 +66,7 @@ public sealed record BuildingRecord
     public bool IsProductionBuilding => Produces.Count > 0;
 
     /// <summary>True when machines run in it, which power can drive. A field or a pen needs hands and time.</summary>
-    public bool HasMachines => (IsAutomaticFactory && Field == null) || IsProductionBuilding;
+    public bool HasMachines => (IsAutomaticFactory && Field == null && !BurnsByItself) || IsProductionBuilding;
 
     /// <summary>How many Units fit inside at once; 0 when none can go in.</summary>
     public int Places { get; init; }
@@ -83,11 +86,20 @@ public sealed record BuildingRecord
     /// <summary>How many Goods it holds as a Depot, whatever they are; 0 for all but a Depot. It counts only where the Match mode has trays (<see cref="LocalStoresRecord"/>).</summary>
     public int DepotRoom { get; init; }
 
+    /// <summary>True for a Depot that is at the front from the start: its haulers fill it with what fighters need before anything else.</summary>
+    public bool IsFrontDepot { get; init; }
+
+    /// <summary>How much waste of one kind it holds as a heap; 0 for all but a marked cell. A mark is there at once and costs no work.</summary>
+    public int HeapRoom { get; init; }
+
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
 
     /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
     public bool IsBrokersOffice { get; init; }
+
+    /// <summary>How much earlier than everybody its Side gets the forecast of a shock while it is finished and has its crew, in seconds; 0 for all but a Weather Vane.</summary>
+    public int ForecastSeconds { get; init; }
 
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;

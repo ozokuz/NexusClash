@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/phantom_ship.svg" id="3"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SpreadFalseNewsDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("4")
+PerMille = 667
+AfterPerMille = 1200
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("5")
+Kind = 0
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "phantom_ship"
+DisplayName = "Phantom Ship"
+Description = "News of a ship that never comes: one Good costs {Effects.0.PerMille:change} less for {Seconds} seconds, and more than before for a moment afterwards."
+StatusText = "Expected by ship"
+Icon = ExtResource("3")
+Target = 2
+Effects = [SubResource("effect_1"), SubResource("effect_2")]
+Seconds = 60
+AfterSeconds = 15
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 130
+Tell = 3
+Answer = "They can buy as well as you. No Trader announces a landing: a click on the news exposes you."

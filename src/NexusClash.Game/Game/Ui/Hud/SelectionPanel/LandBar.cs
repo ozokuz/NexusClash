@@ -76,7 +76,7 @@ public sealed partial class LandBar : VBoxContainer
             _price = offer?.Price ?? OpeningPrice(record, view.Market);
         }
 
-        _mostPrice = definitions.ModeOrDefault(match.Config.Mode).Economy is EconomyRecord economy && BuildingWorth.Of(definitions, economy, record, building.Bigger != null) is Credits most
+        _mostPrice = definitions.ModeOrDefault(match.Config.Mode).Economy is EconomyRecord economy && BuildingWorth.Of(definitions, economy, record, building.Upgrade != null) is Credits most
             ? Math.Max(_priceStep, (int)(most.Whole / _priceStep) * _priceStep) : int.MaxValue;
         _price = Math.Min(_price, _mostPrice);
 

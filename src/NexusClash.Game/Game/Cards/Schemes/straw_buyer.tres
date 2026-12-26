@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/straw_buyer.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/straw_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/HideTradesDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+Trades = 3
+TellSeconds = 60
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "straw_buyer"
+DisplayName = "Straw Buyer"
+Description = "A gentleman does your next {Effects.0.Trades} trades: Shares, and Goods in lots big enough for the ticker. Nobody reads your name, and Shares he buys stay grey until the last one."
+StatusText = "Trades unseen"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 4
+Effects = [SubResource("effect_1")]
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 100
+Tell = 1
+Answer = "After each trade he leaves straw at the Exchange for {Effects.0.TellSeconds} seconds, and a click on it exposes you. Your Worth still shows what you spent."

@@ -25,7 +25,7 @@ public sealed partial class HumanPlayerInput
         _autoRearmBuffer.Clear();
         foreach (Unit unit in _selection.SelectedUnits)
         {
-            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive && unit.HasMagazine && unit.Side == LocalSide)
+            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive && unit.CanRearm && unit.Side == LocalSide)
             {
                 _autoRearmBuffer.Add(unit);
             }

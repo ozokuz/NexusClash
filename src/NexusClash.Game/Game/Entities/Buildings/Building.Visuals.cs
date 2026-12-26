@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.World;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
@@ -9,10 +10,17 @@ namespace NexusClash.Entities.Buildings;
 
 public sealed partial class Building
 {
-    private BiggerVisuals? _biggerVisuals;
+    private UpgradeVisuals? _upgradeVisuals;
+    private (System.Numerics.Vector3 Position, float Yaw)? _shownAt;
 
-    /// <summary>What shows that it was made Bigger; null on one that wasn't.</summary>
-    public BiggerVisuals? BiggerVisuals => _biggerVisuals;
+    /// <summary>What lies on it, for a heap; null for any other.</summary>
+    [Export] private WasteHeap.WasteHeapVisuals? _wasteHeap;
+
+    /// <summary>The smoke everyone sees while it burns; null for one without any of its own.</summary>
+    [Export] private GpuParticles3D? _smoke;
+
+    /// <summary>What shows that it was made Bigger or Cleaner or is folded; null on one that wasn't.</summary>
+    public UpgradeVisuals? UpgradeVisuals => _upgradeVisuals;
 
     /// <summary>The Goods that lie here; null where Goods lie in a Stockpile.</summary>
     public GoodsPallets? GoodsPallets { get; private set; }
@@ -56,11 +64,29 @@ public sealed partial class Building
     /// <summary>Puts what lies in the building on pallets in front of it; a Match mode with a Stockpile never has any.</summary>
     private void ShowGoods(ValueList<StoreView> stores)
     {
+        if (_wasteHeap != null)
+        {
+            _wasteHeap.Show(stores, Definition?.HeapRoom ?? 0, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            return;
+        }
+
         if (stores.Count > 0 || GoodsPallets != null)
         {
             GoodsPallets ??= GoodsPallets.Create(this);
             GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
         }
+    }
+
+    /// <summary>Stands the building where <paramref name="view"/> has it, once that is somewhere else than before: it was folded and opened there.</summary>
+    private void ShowPlace(BuildingView view)
+    {
+        if (_shownAt is { } before && before != (view.Position, view.Yaw))
+        {
+            Position = view.Position.ToGodot();
+            Rotation = new Vector3(0f, view.Yaw, 0f);
+        }
+
+        _shownAt = (view.Position, view.Yaw);
     }
 
     /// <summary>Shows lamps, fire and jars once it has a part in a network; a Match mode without power never makes any.</summary>
@@ -78,18 +104,18 @@ public sealed partial class Building
         PowerVisuals.Show(power, own is { Stores: > 0 }, standsStill, isWired: standsStill || power.Look != PowerLook.Dark || power.Detail?.Island != null);
     }
 
-    private void ShowBigger(BiggerView? bigger)
+    private void ShowUpgrade(UpgradeView? upgrade, bool isFolded)
     {
-        if (bigger != null)
+        if (upgrade != null || isFolded)
         {
-            _biggerVisuals ??= BiggerVisuals.Create(this, _footprintSize);
-            _biggerVisuals.Show(bigger, _operationalVisuals);
+            _upgradeVisuals ??= UpgradeVisuals.Create(this, _footprintSize);
+            _upgradeVisuals.Show(upgrade, isFolded, _operationalVisuals, stretches: Config is { Mode: DefinitionId mode } && MatchConfig.FindMode(mode)?.Economy != null);
         }
-        else if (_biggerVisuals != null)
+        else if (_upgradeVisuals != null)
         {
-            // A Replay went back to before it was made Bigger.
-            _biggerVisuals.QueueFree();
-            _biggerVisuals = null;
+            // It was folded and has opened, or a Replay went back to before it was upgraded.
+            _upgradeVisuals.QueueFree();
+            _upgradeVisuals = null;
             if (_operationalVisuals != null)
             {
                 _operationalVisuals.Scale = Vector3.One;

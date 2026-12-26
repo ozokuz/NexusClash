@@ -11,6 +11,10 @@ public sealed partial class Match
     /// An empty one that will grow back counts as gone until it does, also for a Station that only gathers around it.</summary>
     internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && GatherSpeedAt(deposit) > 0f;
 
+    /// <summary><see cref="IsGatherable(DepositState)"/> for the Workers of <paramref name="side"/>, for whom a card may let an empty Deposit count as one, if nobody has built on it.</summary>
+    internal bool IsGatherableBy(SideId side, DepositState deposit) =>
+        IsGatherable(deposit) || (deposit.IsDepleted && EmptyDepositSpeedOf(side) > 0f && GatherSpeedAt(deposit) > 0f);
+
     /// <summary>
     /// How fast Workers gather the Good of <paramref name="deposit"/>, as a share of their usual speed; 0 when they can't. In a mode with
     /// an economy whoever builds on a Deposit has it to itself.

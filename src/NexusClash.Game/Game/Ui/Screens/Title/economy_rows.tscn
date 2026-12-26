@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_dropdown_row.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_toggle_row.tscn" id="3"]
 
-[node name="EconomyRows" type="VBoxContainer" node_paths=PackedStringArray("_lengthRow", "_creditsRow", "_claimsRow", "_tradersRow")]
+[node name="EconomyRows" type="VBoxContainer" node_paths=PackedStringArray("_lengthRow", "_creditsRow", "_claimsRow", "_tradersRow", "_schemesRow", "_patentsRow", "_shocksRow")]
 visible = false
 mouse_filter = 2
 theme_override_constants/separation = 4
@@ -13,6 +13,9 @@ _lengthRow = NodePath("LengthRow")
 _creditsRow = NodePath("CreditsRow")
 _claimsRow = NodePath("ClaimsRow")
 _tradersRow = NodePath("TradersRow")
+_schemesRow = NodePath("SchemesRow")
+_patentsRow = NodePath("PatentsRow")
+_shocksRow = NodePath("ShocksRow")
 
 [node name="LengthRow" parent="." instance=ExtResource("2")]
 visible = false
@@ -34,7 +37,25 @@ visible = false
 layout_mode = 2
 OptionName = "Traders"
 
+[node name="SchemesRow" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 2
+OptionName = "Schemes"
+
+[node name="PatentsRow" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 2
+OptionName = "Patents"
+
+[node name="ShocksRow" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 2
+OptionName = "Shocks"
+
 [connection signal="ItemChosen" from="LengthRow" to="." method="OnLengthChosen"]
 [connection signal="ItemChosen" from="CreditsRow" to="." method="OnCreditsChosen"]
 [connection signal="ToggleChosen" from="ClaimsRow" to="." method="OnClaimsChosen"]
 [connection signal="ToggleChosen" from="TradersRow" to="." method="OnTradersChosen"]
+[connection signal="ToggleChosen" from="SchemesRow" to="." method="OnSchemesChosen"]
+[connection signal="ToggleChosen" from="PatentsRow" to="." method="OnPatentsChosen"]
+[connection signal="ToggleChosen" from="ShocksRow" to="." method="OnShocksChosen"]

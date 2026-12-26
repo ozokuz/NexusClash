@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The contract board of a mode that has one (<see cref="ContractsRecord"/>). It offers a few contracts, drawn from <see cref="EventRandom"/>
-/// when they are put up and never before, so nobody can know the next one. A Side may sign one at a time. When it is due the match takes
+/// when they are put up and never before, so nobody can know the next one but a Side with a head start (Match.ComingContracts.cs). A Side may sign one at a time. When it is due the match takes
 /// the Goods by itself, or the penalty when even one is missing. A mode without a board holds and walks none of this.
 /// </summary>
 public sealed partial class Match
@@ -77,8 +77,14 @@ public sealed partial class Match
     /// <summary>Settles the contracts that are due, by their ids, takes down offers it is too late for, and fills the board up.</summary>
     private void TickContracts()
     {
-        if (ContractRules is not ContractsRecord rules || _tick < (long)rules.OpensAtSeconds * TickRate.TicksPerSecond)
+        if (ContractRules is not ContractsRecord rules)
         {
+            return;
+        }
+
+        if (_tick < TicksOf(rules.OpensAtSeconds))
+        {
+            DrawComingContracts(rules);
             return;
         }
 
@@ -95,29 +101,42 @@ public sealed partial class Match
         long lastCall = _tick + ((long)rules.LastCallSeconds * TickRate.TicksPerSecond);
         _contracts.RemoveAll(contract => contract.Side == null && contract.DueAt <= lastCall);
         int open = _contracts.Count(contract => contract.Side == null);
-        if (_tick < _boardFillsAt || open >= rules.Offers)
+        if (_tick >= _boardFillsAt && open < rules.Offers)
         {
-            return;
+            for (; open < rules.Offers && _comingContracts.Count > 0; open++)
+            {
+                _contracts.Add(PutUp(_comingContracts[0]));
+                _comingContracts.RemoveAt(0);
+            }
+
+            DefinitionId[] goods = open < rules.Offers ? GoodsForContracts(rules) : [];
+            for (; open < rules.Offers && goods.Length > 0; open++)
+            {
+                _contracts.Add(PutUp(DrawContract(rules, goods)));
+            }
         }
 
-        // What a Trader brought was there for everybody.
-        DefinitionId[] goods = GoodsForDeals();
-        goods = InReach(_broughtGood is DefinitionId brought && !goods.Contains(brought) ? [.. goods, brought] : goods, rules.LeastWorth, rules.MostWorth);
-        for (; open < rules.Offers && goods.Length > 0; open++)
-        {
-            _contracts.Add(DrawContract(rules, goods));
-        }
+        DrawComingContracts(rules);
     }
 
-    /// <summary>A new contract for one of <paramref name="goods"/>, another than the open ones ask for while there is one.</summary>
-    private Contract DrawContract(ContractsRecord rules, DefinitionId[] goods)
+    private DefinitionId[] GoodsForContracts(ContractsRecord rules)
     {
-        DefinitionId[] fresh = [.. goods.Where(good => !_contracts.Exists(contract => contract.Side == null && contract.Good == good))];
+        // What a Trader brought was there for everybody.
+        DefinitionId[] goods = GoodsForDeals();
+        return InReach(_broughtGood is DefinitionId brought && !goods.Contains(brought) ? [.. goods, brought] : goods, rules.LeastWorth, rules.MostWorth);
+    }
+
+    private Contract PutUp(ComingContract drawn) => new(AllocateId(), drawn.Good, drawn.Amount, drawn.Each, drawn.Penalty, _tick + drawn.TermTicks, null);
+
+    /// <summary>A new contract for one of <paramref name="goods"/>, another than those that are open or coming ask for while there is one.</summary>
+    private ComingContract DrawContract(ContractsRecord rules, DefinitionId[] goods)
+    {
+        DefinitionId[] fresh = [.. goods.Where(good => !_contracts.Exists(contract => contract.Side == null && contract.Good == good) && !_comingContracts.Exists(contract => contract.Good == good))];
         GoodRecord good = Definitions.GetGood(EventRandom.Pick(fresh.Length > 0 ? fresh : goods));
         int amount = DrawAmount(good, rules.LeastWorth, rules.MostWorth);
         Credits each = OfferedPrice(Credits.Of(good.Price), EventRandom.Next(rules.LeastPricePerMille, rules.MostPricePerMille + 1));
         long term = (long)EventRandom.Next(rules.LeastTermSeconds, rules.MostTermSeconds + 1) * TickRate.TicksPerSecond;
-        return new Contract(AllocateId(), good.Id, amount, each, new Credits(each.Hundredths * amount * rules.PenaltyPerMille / 1000), _tick + term, null);
+        return new ComingContract(good.Id, amount, each, new Credits(each.Hundredths * amount * rules.PenaltyPerMille / 1000), term, _tick);
     }
 
     /// <summary><paramref name="perMille"/> thousandths of <paramref name="price"/>, in tenths of a Credit, as players read it, and never nothing.</summary>
@@ -162,6 +181,7 @@ public sealed partial class Match
         {
             walker.Walk(ref _boardFillsAt);
             WalkList<Contract>(walker, _contracts, contract => Contract.Walk(walker, contract));
+            WalkComingContracts(walker);
         }
     }
 }

@@ -40,6 +40,32 @@ public static partial class MatchViewCodec
         return [.. contracts];
     }
 
+    private static void WriteComingContracts(PacketWriter writer, ValueList<ComingContract> contracts)
+    {
+        writer.WriteCount(contracts.Count);
+        foreach (ComingContract contract in contracts)
+        {
+            writer.Write(contract.Good);
+            writer.Write(contract.Amount);
+            writer.Write(contract.Each.Hundredths);
+            writer.Write(contract.Penalty.Hundredths);
+            writer.Write(contract.TermTicks);
+            writer.Write(contract.ComesAt);
+        }
+    }
+
+    private static ValueList<ComingContract> ReadComingContracts(PacketReader reader)
+    {
+        var contracts = new ComingContract[reader.ReadCount()];
+        for (int i = 0; i < contracts.Length; i++)
+        {
+            contracts[i] = new ComingContract(
+                reader.ReadDefinitionId(), reader.ReadInt32(), new Credits(reader.ReadInt64()), new Credits(reader.ReadInt64()), reader.ReadInt64(), reader.ReadInt64());
+        }
+
+        return [.. contracts];
+    }
+
     private static void WriteTraders(PacketWriter writer, MarketView market)
     {
         writer.WriteCount(market.Landings.Count);

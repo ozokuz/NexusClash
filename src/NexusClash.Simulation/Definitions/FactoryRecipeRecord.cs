@@ -23,6 +23,21 @@ public sealed record FactoryRecipeRecord
     /// </summary>
     public DefinitionId? OnDeposit { get; init; }
 
+    /// <summary>The input that only burns, of which a Cleaner building saves some; null when nothing does.</summary>
+    public DefinitionId? Fuel { get; init; }
+
+    /// <summary>True when it runs only with power, whoever works there.</summary>
+    public bool NeedsPower { get; init; }
+
+    /// <summary>True when the smoke of a batch shows over the Fog, like that of a Generator.</summary>
+    public bool SmokesFar { get; init; }
+
+    /// <summary>How far from its edge, in metres, a building destroyed with this recipe hurts everything; 0 for one that doesn't blow up.</summary>
+    public float BlastRadius { get; init; }
+
+    /// <summary>What that does to each it hits.</summary>
+    public int BlastDamage { get; init; }
+
     /// <summary>The Match modes it is part of; empty when it is part of all. A match holds only those of its own mode (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
     public ValueList<DefinitionId> Modes { get; init; } = [];
 

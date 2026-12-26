@@ -193,7 +193,7 @@ public sealed partial class Match
         state.Mover.TryMoveToValidated(this, destination, path, stoppingDistance);
     }
 
-    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew, Steal).</summary>
+    /// <summary>True when the last Order Unit <paramref name="unit"/> will carry out never ends by itself (Assign to Station, Crew, and Steal for one that goes back for more).</summary>
     internal bool EndsWithLoopingOrder(EntityId unit)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? state))
@@ -202,7 +202,9 @@ public sealed partial class Match
         }
 
         QueuedOrder? last = state.Queue.Last;
-        return last != null ? last.Value.IsLooping : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true } || state.Stealing is { Building.IsNone: false };
+        bool goesBack = Definitions.GetUnit(DefinitionAfterQueue(state)).Stealing is { GoesBack: true };
+        return last != null ? last.Value.IsLooping && (goesBack || last.Value.Kind != UnitOrderKind.Steal)
+            : !state.Crewing.IsNone || state.Gathering is { IsOnLoopingOrder: true } || (goesBack && state.Stealing is { Building.IsNone: false });
     }
 
     /// <summary>Whether Unit <paramref name="unit"/> can queue <paramref name="order"/> with the job it has by then, and why not.</summary>
@@ -220,11 +222,12 @@ public sealed partial class Match
             UnitOrderKind.Attack when state.Hero is { IsDrumming: true } => QueueRejection.Drumming,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
             UnitOrderKind.Steal => job.Stealing != null ? QueueRejection.None : QueueRejection.CannotSteal,
-            UnitOrderKind.DeliverCargo when job.Stealing != null => TakesStolenGoods(order.Target) ? QueueRejection.None : QueueRejection.NotAStation,
+            UnitOrderKind.DeliverCargo when job.Stealing != null => (_stores == null ? TakesStolenGoods(order.Target) : _stores.At(order.Target) != null) ? QueueRejection.None : QueueRejection.NotAStation,
             UnitOrderKind.Carry => job.Gathering != null && _stores != null ? QueueRejection.None : QueueRejection.CannotCarry,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.GatherPile when _stores != null && job.Stealing != null => QueueRejection.None,
             UnitOrderKind.GatherPile when job.Gathering == null => QueueRejection.CannotGather,
-            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !job.Gathering!.Gathers(pile.Good) => QueueRejection.CannotGatherGood,
+            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !CanTakePile(job.Gathering!, pile.Good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.GatherPile => QueueRejection.None,
             UnitOrderKind.DeliverCargo when _stores?.At(order.Target) != null => QueueRejection.None,
             UnitOrderKind.DeliverCargo when TakesPiles(order.Target) => QueueRejection.None,
@@ -233,9 +236,9 @@ public sealed partial class Match
                 && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo => QueueRejection.None,
             UnitOrderKind.Build => job.CanBuild ? QueueRejection.None : QueueRejection.CannotBuild,
-            UnitOrderKind.Rearm when job.Weapon?.Magazine != null && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
-                && !CanRearmAt(job, station) => QueueRejection.NotAMunitionsFactory,
-            UnitOrderKind.Rearm => job.Weapon?.Magazine != null ? QueueRejection.None : QueueRejection.CannotRearm,
+            UnitOrderKind.Rearm when job.Weapon != null && (job.Weapon.Magazine != null || job.Pack != null) && _buildingsById.TryGetValue(order.Target, out BuildingState? station)
+                && !CanRearmAt(job, state.Side, station) => QueueRejection.NotAMunitionsFactory,
+            UnitOrderKind.Rearm => job.Weapon != null && (job.Weapon.Magazine != null || (job.Pack != null && FactionOf(state.Side).Food != null)) ? QueueRejection.None : QueueRejection.CannotRearm,
             UnitOrderKind.Crew => _buildingsById.TryGetValue(order.Target, out BuildingState? crewed) && CanCrew(job.Id, crewed) == OrderRejection.None
                 ? QueueRejection.None : QueueRejection.CannotCrew,
             UnitOrderKind.Retrain => CanQueueRetrain(state, order) ? QueueRejection.None : QueueRejection.CannotRetrain,

@@ -24,6 +24,9 @@ public sealed record WeaponRecord
     /// <summary>What it shoots with; null for a melee weapon and one that fires freely.</summary>
     public MagazineRecord? Magazine { get; init; }
 
+    /// <summary>What it does with an empty Magazine; null when it can't do anything then. Only a Match mode with supply gives one.</summary>
+    public StickRecord? Stick { get; init; }
+
     /// <summary>True when it shoots without a Magazine, as a ranged Hero does.</summary>
     public bool FiresFreely { get; init; }
 

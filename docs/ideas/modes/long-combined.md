@@ -53,14 +53,16 @@ It is Short Combat with the same Units, Heroes and Orders, about a fifth slower.
 Units walk at about four fifths of their Short Combat speed and have about a quarter more health. So a fight lasts long enough for someone who was busy with a Bakery to notice it and come.
 
 - **How it works:** fighters carry a **Pack**: a full Magazine and two meals, enough for ten minutes. An empty Pack doesn't kill anyone. A hungry fighter doesn't recover health and hits at half speed. An empty Magazine is just a person with a stick.
+- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building don't get hungry. Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
 - **You decide:** how long to stay. A fight that you could win in minute eleven isn't worth starting in minute nine. Turning around in time is a skill in this mode, and running away works, because a retreating army isn't much slower than its hunters.
 - **A rival's answer:** wait. Give up a Watchtower, then another, and let the clock in their Packs do the work.
 
 ### When a raid is worth it
 
-A **raid** is a few Units, a few minutes and one target. Raiders don't need to destroy buildings. Every Unit can pick up one armful of four Goods from a tray, a Depot or a broken Cart, and walks home slowly with it.
+A **raid** is a few Units, a few minutes and one target. Raiders don't need to destroy buildings. Every Unit can pick up one armful of four Goods from a tray, a Depot or a Cart, and walks home slowly with it.
 
 - **How it works:** what is destroyed doesn't vanish. Goods fall as crates and lie there for two minutes, and anyone may take them. A raid on a full Depot starts a race with crates in it.
+- **As built:** a destroyed building or Cart leaves half of what it held, and one that is taken down leaves all of it. Of Sawdust on a heap nothing is left, because it burns. Alt and a right-click robs, and a plain right-click attacks. It takes five seconds beside a building or a Cart without being hit, and a Cart that is robbed stands still. A raider who is attacked there strikes back, but never leaves its raid to go after anybody. Raiders take what there is most of, and waste only where there is nothing else. They bring it to the nearest Depot of their own at three fifths of their speed and then wait for the next Order. Haulers fetch the crates in their circle by themselves, before nearly everything else; if a raider reaches for the same crate in the same moment, the hauler gets it. The owner is told as soon as somebody starts. A building may be raided from memory: only on the spot do you see whether it is still there. The Blackquill's Pilferers carry eight, lose no speed and go back for more.
 - **You decide:** what it is for. *Steal:* hit a Depot, and leave with your arms full; *Stop:* break one road piece at a crossing, or one Pylon, and be gone before anyone comes; *Pull:* make a noise at one end, so that the army goes there.
 - **A rival's answer:** a Watchtower that sees you coming, a Road Gate that is closed, or simply Lean trays with nothing in them. The best defence against thieves is to be poor at the right moment.
 
@@ -86,11 +88,14 @@ You rarely attack a city. You attack what feeds it. A siege in this mode is an a
 
 Buildings mend themselves from their own trays while they have Planks, Bricks or Metal in them. An HQ that is still supplied is almost impossible to take. An HQ that has been cut off for one Weather cycle is an old house with a flag.
 
+**As built:** a damaged building opens a small tray for Planks, Bricks and Metal, and haulers fill it. One Good mends 40 HP. An HQ mends from its own Goods, even under attack; other buildings wait until nobody has hit them for a while. A building outside every circle doesn't mend unless somebody carries the Goods there. Waste heaps and what belongs to nobody mend for free.
+
 ### Ammo, Mana and Rations to the front
 
 In Short Combat a Unit rearms from the Stockpile. Here someone has to carry the shell.
 
 - **How it works:** Units Rearm at any friendly building that has their Good in a tray: a Munitions Factory, a Mana Well or a Depot. Turrets and Arcane Towers have small trays of their own and must be on somebody's route. Set a Depot to **Front**, and the haulers fill it with Ammo or Mana first, then Rations, then everything else.
+- **As built:** the kitchen that cooks their food counts too, and so does an HQ. A fighter who stands beside any of these takes what it needs without being told. Half of the room at the Front is for what the Side's fighters and Turrets fire, and a quarter for food. Its haulers take that from the Out-trays in its circle, and otherwise from another Depot at most twice as far away as a circle reaches. From farther away it takes a Line. An HQ can't be set to Front. The **Front Depot** is a small Depot of ten Planks that is at the Front from the start.
 - **You decide:** how much to leave outside. A Front Depot with 60 Ammo is a whole battle. It is also 60 Ammo for whoever takes it, if they shoot the same thing. Guards don't, and that is worth thinking about.
 - **A rival's answer:** let the Cart through once, see where it goes, and be there next time.
 
@@ -165,7 +170,7 @@ A Depot has a circle of about twelve cells. Every building inside is served by t
 - **You see:** one circle on the ground when you place it, and thin lines to every building it will serve. A building in no circle has a small grey hook over the door.
 - **You decide:** how many Workers haul for each Depot, from none to six, and how they work. A person on foot carries four Goods. They choose jobs by a simple rule: first the First call flag, then the emptiest in-tray, then the fullest out-tray.
 - **Goes wrong:** circles that overlap share the work and nobody feels responsible. Circles that are too large mean a long walk for every single sack. If the lines are long and thin, you need a second Depot, not more haulers.
-- **As built:** where circles overlap, a building belongs to the nearest Depot, so somebody is always responsible. Haulers are the idle Workers in the circle: a Depot takes the nearest, up to its number, and any Order takes them away. One who then stands idle in the circle again is taken again; set the number to none, or crew a building, to keep people out of it. The HQ and each new Depot start with two. When the Depot has none of a Good, a hauler takes it straight from the out-tray of a neighbour to the in-tray that wants it. An in-tray that is at least half full waits until there is a whole load for it, so nobody walks with one Plank. Goods that already hurry to a building count as there. If a hauler finds no way to a building, all of them leave it alone for ten seconds. One that can't get back to its Depot either is shut in, and somebody else takes its place. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies are lost until crates exist.
+- **As built:** where circles overlap, a building belongs to the nearest Depot, so somebody is always responsible. Haulers are the idle Workers in the circle: a Depot takes the nearest, up to its number, and any Order takes them away. One who then stands idle in the circle again is taken again; set the number to none, or crew a building, to keep people out of it. The HQ and each new Depot start with two. When the Depot has none of a Good, a hauler takes it straight from the out-tray of a neighbour to the in-tray that wants it. An in-tray that is at least half full waits until there is a whole load for it, so nobody walks with one Plank. Goods that already hurry to a building count as there. If a hauler finds no way to a building, all of them leave it alone for ten seconds. One that can't get back to its Depot either is shut in, and somebody else takes its place. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies fall to the ground as a crate.
 
 ### Lines between Depots
 
@@ -361,7 +366,7 @@ A roof, a floor and a person with a list. It is the most common building in your
 - **Does:** stores 200 Goods of any kind, sends out up to six haulers, and is the end of every line. Fighters fill their Packs here.
 - **Costs:** 15 Planks, 10 Stone. It may be placed anywhere you can see, in enemy country too.
 - **Choice:** many small stores or few full ones. A Depot can't burn what isn't in it. A colony with six half-empty Depots is robbed often and never badly.
-- **Raided:** all that was inside lies around it as crates for two minutes. You can save some. So can they.
+- **Raided:** half of what was inside lies around it as crates for two minutes. You can save some. So can they.
 
 ### Cart Yard
 

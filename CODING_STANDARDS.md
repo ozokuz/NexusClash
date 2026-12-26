@@ -85,15 +85,18 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres, each Match mode in Modes/
   Factions/     the Faction Definition Resource and each Faction's .tres
   Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
+  Cards/        the card, Scheme and shock Resources, Effects/ (one class per kind of effect), Props/ on the Map,
+                Icons/, and the cards themselves in Schemes/, Patents/ and Shocks/
   World/        match world building, lighting and Deposit spawning
-    Environments/   each Environment and its look (docs/environments.md)
+    Environments/   each Environment and its look (docs/environments.md), with what shocks look like in Weather/
+    Exchange/       the Exchange in the middle of the Map
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
                 HumanWorker/, Guard/, Mage/
     Buildings/  Building base, ProductionBuilding, Hq/, ResourceStation/, MetalFactory/,
                 MunitionsFactory/, RobotFactory/, Turret/, ConstructionSite/,
-                ElaranHq/, House/, Barracks/, Smelter/, ManaWell/, ArcaneTower/
+                ElaranHq/, House/, Barracks/, Smelter/, ManaWell/, ArcaneTower/, WeatherVane/
     Deposits/
   Systems/
     Goods/ Orders/ Construction/ Production/ Combat/ FogOfWar/ Bot/ Lan/ Replays/
@@ -102,7 +105,8 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
     Kit/        theme.tres and its StyleBoxes in Theme/Common, Hud and Screens,
                 Fonts, Icons, widget scenes and tooltips
     Screens/    Title/ Pause/ Result/ Replays/
-    Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/
+    Hud/        TopStrip/ Minimap/ BuildBar/ SelectionPanel/ FactoryPanel/ Market/ Rivals/ Buyouts/ Deals/
+                Schemes/ Auctions/ Shocks/ Effects/
     World/      health bars, placement hint chip and cursor message box
     Dialogs/    Settings/ Controls/ FieldGuide/
   Data/         catalog .tres files
@@ -116,7 +120,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 
 - Author Units, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
 - Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Unit stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
-- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Units and Goods, Unit cap and Bot plan in its `.tres` in `Game/Factions/`, the Units a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`. What no Faction owns stays out of theirs: the recipes of the shared production buildings are in `Game/Data/industry_recipes.tres` and `household_recipes.tres`, and `Game/Entities/Buildings/shared_crew.tres` lists the Workers who crew those buildings, one per Faction.
+- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Units and Goods, Unit cap and Bot plan in its `.tres` in `Game/Factions/`, the Units a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`. What no Faction owns stays out of theirs: the recipes of the shared production buildings are in `Game/Data/industry_recipes.tres`, `metal_recipes.tres` (how every Faction makes Metal and Tools in Long Combined) and `household_recipes.tres`, and `Game/Entities/Buildings/shared_crew.tres` lists the Workers who crew those buildings, one per Faction.
 - Don't type a tuning number into a description: name it, as in "Housing for {Housing}" or "{Effect.AttackFactor:%} faster", and `DataText` fills it in from the Resource. The other Factions' older texts still have numbers typed in; change them when you touch them.
 
 ### Exports, signals and services

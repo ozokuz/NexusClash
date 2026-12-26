@@ -25,6 +25,9 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>How many Goods an HQ holds, whatever they are.</summary>
     [Export] public int HqRoom { get; set; }
 
+    /// <summary>The share of an HQ or a Depot that waste may fill.</summary>
+    [Export(PropertyHint.Range, "0.01,1")] public float WasteShare { get; set; } = 1f;
+
     /// <summary>How far, in metres from its middle, the buildings stand that take from an HQ or a Depot.</summary>
     [Export] public float DepotReach { get; set; }
 
@@ -49,6 +52,21 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>How long, in seconds, haulers leave a building alone that one of them found no way to.</summary>
     [Export] public float UnreachableSeconds { get; set; }
 
+    /// <summary>How long, in seconds, a raider stands beside an enemy tray, Depot or Cart unhurt before it has an armful.</summary>
+    [Export] public float RaidSeconds { get; set; }
+
+    /// <summary>The most raiders that take from one building or Cart at once.</summary>
+    [Export] public int RaidersPerTarget { get; set; }
+
+    /// <summary>How much of its speed is left to a raider who carries something.</summary>
+    [Export] public float LoadedSpeed { get; set; }
+
+    /// <summary>What share of the Goods in a destroyed building or Cart is left on the ground.</summary>
+    [Export] public float CrateShare { get; set; }
+
+    /// <summary>How long, in seconds, crates lie on the ground before they are gone.</summary>
+    [Export] public float CrateSeconds { get; set; }
+
     public LocalStoresRecord ToRecord() => new()
     {
         LeanBatches = LeanBatches,
@@ -57,6 +75,7 @@ public sealed partial class LocalStoresDefinition : Resource
         StationBatch = StationBatch,
         TurretBatch = TurretBatch,
         HqRoom = HqRoom,
+        WasteShare = WasteShare,
         DepotReach = DepotReach,
         HandLoad = HandLoad,
         MaxHaulers = MaxHaulers,
@@ -65,5 +84,10 @@ public sealed partial class LocalStoresDefinition : Resource
         HaulerLookSeconds = HaulerLookSeconds,
         LowTrayShare = LowTrayShare,
         UnreachableSeconds = UnreachableSeconds,
+        RaidSeconds = RaidSeconds,
+        RaidersPerTarget = RaidersPerTarget,
+        LoadedSpeed = LoadedSpeed,
+        CrateShare = CrateShare,
+        CrateSeconds = CrateSeconds,
     };
 }

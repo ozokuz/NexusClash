@@ -46,6 +46,7 @@ public static class StatusText
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
+            UnitActivityKind.FetchingSupply => subject != null ? $"Fills its Pack at the {subject}" : "Goes to fill its Pack",
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
             UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
             UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",
@@ -62,6 +63,7 @@ public static class StatusText
             UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
             UnitActivityKind.CarryingStolenGoods => cargo == null ? "Carrying stolen Goods home" : subject != null ? $"Carrying stolen {cargo} to {subject}" : $"Carrying stolen {cargo}: nowhere to bring it",
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
+            UnitActivityKind.Resting => "Rests after a long shift",
             _ => "Idle",
         };
     }
@@ -227,6 +229,10 @@ public static class StatusText
     /// <summary>"Land 40% tired" for a field that isn't rested; empty for any other building.</summary>
     public static string Land(float? tiredness) => tiredness is > 0f and float tired ? $"Land {Mathf.CeilToInt(tired * 100f)}% tired" : string.Empty;
 
+    /// <summary>"Folded up, opens in 12 s" for a building that moves; empty for any other. One that waits for people to go away has no time left.</summary>
+    public static string Folded(FoldingView? folding) => folding is null ? string.Empty
+        : folding.SecondsLeft > 0f ? $"Folded up, opens in {Mathf.CeilToInt(folding.SecondsLeft)} s" : "Folded up, somebody is in the way";
+
     /// <summary>"Leaves in 12 s" for a building that stands only for a while; empty for any other.</summary>
     public static string LeavesIn(float? seconds) => seconds is float left ? $"Leaves in {Mathf.CeilToInt(left)} s" : string.Empty;
 
@@ -295,6 +301,11 @@ public static class StatusText
         if (factory.Block == ProductionBlock.NoCrew)
         {
             return factory.IsProducing ? $"No crew ({pct}%)" : "No crew";
+        }
+
+        if (factory.Block == ProductionBlock.CrewResting)
+        {
+            return factory.IsProducing ? $"The crew rests ({pct}%)" : "The crew rests";
         }
 
         if (factory.Block is ProductionBlock.NoPower or ProductionBlock.FireOut)

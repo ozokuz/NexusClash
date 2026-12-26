@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using NexusClash.Cards;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.MapGeneration;
 
@@ -36,6 +37,9 @@ public sealed partial class EnvironmentDefinition : Resource
     /// <summary>The most Elevation levels Match setup offers for its Maps; 0 allows only Flat ones.</summary>
     [Export(PropertyHint.Range, "0,3")] public int MaxElevationLevels { get; set; }
 
+    /// <summary>What can happen to its Market, in a Match mode with shocks.</summary>
+    [Export] public ShockDefinition[] Shocks { get; set; } = [];
+
     [Export] public EnvironmentLook? Look { get; set; }
 
     /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
@@ -53,5 +57,6 @@ public sealed partial class EnvironmentDefinition : Resource
         MaxElevationLevels = MaxElevationLevels,
         ClusterSpacing = ClusterSpacing,
         Modes = [.. Modes.Select(own => own.ToRecord())],
+        Shocks = [.. Shocks.Select(shock => shock.ToRecord())],
     };
 }

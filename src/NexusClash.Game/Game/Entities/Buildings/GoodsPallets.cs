@@ -73,7 +73,7 @@ public sealed partial class GoodsPallets : Node3D
         foreach (StoreView store in stores)
         {
             int room = hasBothTrays ? places / 2 : places;
-            DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || store.Limits[good] > 0).OrderByDescending(good => store.Held[good]).Take(room)];
+            DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && store.Role != StoreRole.Depot)).OrderByDescending(good => store.Held[good]).Take(room)];
             for (int i = 0; i < shown.Length; i++)
             {
                 int place = store.Role == StoreRole.OutTray ? places - 1 - i : i;

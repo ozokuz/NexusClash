@@ -1,8 +1,37 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+
 namespace NexusClash.Simulation.Net;
 
-/// <summary>Values that may be missing, on the wire.</summary>
+/// <summary>The values of a view that may be missing.</summary>
 public static partial class MatchViewCodec
 {
+    private static void WriteOptionalDefinition(PacketWriter writer, DefinitionId? definition)
+    {
+        writer.Write(definition != null);
+        if (definition is DefinitionId value)
+        {
+            writer.Write(value);
+        }
+    }
+
+    private static DefinitionId? ReadOptionalDefinition(PacketReader reader) =>
+        reader.ReadBool() ? reader.ReadDefinitionId() : null;
+
+    private static void WriteOptionalPoint(PacketWriter writer, RoutePoint? point)
+    {
+        writer.Write(point.HasValue);
+        if (point is RoutePoint value)
+        {
+            writer.Write((byte)value.Kind);
+            writer.Write(value.Point);
+        }
+    }
+
+    private static RoutePoint? ReadOptionalPoint(PacketReader reader) =>
+        reader.ReadBool() ? new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
+
     private static void WriteOptional(PacketWriter writer, int? value)
     {
         writer.Write(value.HasValue);

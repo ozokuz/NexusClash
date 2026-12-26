@@ -34,7 +34,7 @@
         { "One": "sting_post", "Other": "honey_press" }
       ]
     },
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
     "BotPlan": {
       "Opening": ["bee_wood_station", "bee_ore_station", "honey_press", "royal_yard", "wax_smelter"],
       "Expansions": [{ "Building": "hex_hive", "MaxCount": 6, "MinStockpile": { "wood": 40 } }],
@@ -379,8 +379,16 @@
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2 },
       "CycleSeconds": 6,
-      "OnDeposit": "gas"
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
     },
-    { "Id": "wax_smelter", "Factory": "wax_smelter", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }
+    {
+      "Id": "wax_smelter",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "wood": 2, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    }
   ]
 }

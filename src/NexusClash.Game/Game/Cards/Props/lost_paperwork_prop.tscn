@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Props/CardProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/closed_window.glb" id="2"]
+
+[node name="LostPaperworkProp" type="Node3D"]
+script = ExtResource("1")
+StandsAtExchange = true
+_atExchange = Vector3(2.4, 0, -2.6)
+_nextAtExchange = Vector3(1.7, 0, 0)
+
+[node name="Model" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0, 0)

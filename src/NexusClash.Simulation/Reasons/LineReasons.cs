@@ -84,7 +84,8 @@ internal static class LineReasons
 
         if (search.Stores.RoomAt(to.Building, question.Good.Value) <= 0 && to.Depot is GoodsStore full)
         {
-            return new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
+            return WorkshopReasons.WasteUnwanted(search, question with { At = to.Building })
+                ?? new Answer(new ReasonStep(ReasonKind.DepotFull, to.Building) { Amount = full.Room, OutOf = full.Room });
         }
 
         return MostOf(search, fleet, cart => cart.Line == line.Id).Trouble
@@ -133,6 +134,12 @@ internal static class LineReasons
     /// <summary>What holds <paramref name="cart"/> up; null while it does what it should.</summary>
     private static Answer? TroubleOf(ReasonSearch search, CartFleet fleet, CartState cart)
     {
+        if (cart is { IsHeldUp: true, IsBroken: false })
+        {
+            // It goes on in a moment, and the alert says who is at it.
+            return null;
+        }
+
         if (!cart.CanDrive)
         {
             return WhyStuck(search, cart, isInTheWay: false);
@@ -185,7 +192,7 @@ internal static class LineReasons
     {
         // One of an enemy's has nothing to say about why it stands there.
         ReasonStep step = new(cart.IsBroken ? isInTheWay ? ReasonKind.CartInTheWay : ReasonKind.CartBroken : ReasonKind.CartWithoutPuller, EntityId.None) { Place = cart.Position };
-        if (cart.Side != search.Side)
+        if (cart.Side != search.Side || cart is { IsHeldUp: true, IsBroken: false })
         {
             return new Answer(step with { Kind = ReasonKind.CartInTheWay });
         }

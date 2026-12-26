@@ -90,6 +90,8 @@ public static partial class Observer
             Haulers = HaulersOf(match, building.Id),
             Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
             HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
+            IsFront = match.Mode.Supply != null && !match.Definitions.GetBuilding(building.Definition).IsHq && match.Stores?.At(building.Id) is { Depot: not null } depotAt ? depotAt.IsFront : null,
+            Workshop = WorkshopOf(match, building),
             CartYard = CartYardOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
@@ -108,7 +110,7 @@ public static partial class Observer
         }
 
         List<StoreView> views = [];
-        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Site })
+        foreach (GoodsStore? store in at.All)
         {
             if (store != null)
             {

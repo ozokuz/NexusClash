@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/cover.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/cover_prop.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/WorkThroughShocksDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("4")
+
+[resource]
+script = ExtResource("1")
+Id = "cover"
+DisplayName = "Cover"
+Description = "The building works through the shock as if there were none. Everybody who sees it sees that."
+StatusText = "Covered against the shock"
+Icon = ExtResource("2")
+Prop = ExtResource("3")
+Target = 1
+Effects = [SubResource("effect_1")]

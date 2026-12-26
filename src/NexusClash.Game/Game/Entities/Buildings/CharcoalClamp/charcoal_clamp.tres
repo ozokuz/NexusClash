@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/charcoal_clamp.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CharcoalClamp/charcoal_clamp.tscn" id="3"]
+[resource]
+script = ExtResource("1")
+Id = "charcoal_clamp"
+DisplayName = "Charcoal clamp"
+Description = "Burns Wood into Coal, slowly and by itself. Everyone sees its smoke on the Map, even through the Fog of war."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 10})
+ConstructionSeconds = 10.0
+MaxHp = 120
+SightRange = 6.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 2
+IsAutomaticFactory = true
+BurnsByItself = true
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

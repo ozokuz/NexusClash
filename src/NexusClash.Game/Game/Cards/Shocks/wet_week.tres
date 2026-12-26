@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/wet_week.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SlowSourcesDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/rain.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(0.6, 0.7, 0.8, 1)
+SunShare = 0.45
+AmbientShare = 0.75
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="wet_week_mild_sources_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("wood")
+PerMille = 500
+
+[sub_resource type="Resource" id="wet_week_mild_sources_card"]
+script = ExtResource("3")
+Id = "wet_week_mild_sources"
+DisplayName = "Wet week"
+Description = "Wood comes in {Effects.0.PerMille:change} slower."
+StatusText = "Slowed by the rain"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("wet_week_mild_sources_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="wet_week_mild_sources"]
+script = ExtResource("2")
+Card = SubResource("wet_week_mild_sources_card")
+
+[sub_resource type="Resource" id="wet_week_mild_dear_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="wet_week_mild_dear_card"]
+script = ExtResource("3")
+Id = "wet_week_mild_dear"
+DisplayName = "Wet week"
+Description = "Wood costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("wet_week_mild_dear_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="wet_week_mild_dear"]
+script = ExtResource("2")
+Card = SubResource("wet_week_mild_dear_card")
+Goods = PackedStringArray("wood")
+
+[sub_resource type="Resource" id="wet_week_mild_cheap_effect"]
+script = ExtResource("6")
+PerMille = 750
+
+[sub_resource type="Resource" id="wet_week_mild_cheap_card"]
+script = ExtResource("3")
+Id = "wet_week_mild_cheap"
+DisplayName = "Wet week"
+Description = "Grain and Berries cost {Effects.0.PerMille:change} less."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("wet_week_mild_cheap_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="wet_week_mild_cheap"]
+script = ExtResource("2")
+Card = SubResource("wet_week_mild_cheap_card")
+Goods = PackedStringArray("grain", "berries")
+
+[sub_resource type="Resource" id="wet_week_hard_sources_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("wood")
+
+[sub_resource type="Resource" id="wet_week_hard_sources_card"]
+script = ExtResource("3")
+Id = "wet_week_hard_sources"
+DisplayName = "Wet week"
+Description = "No Wood comes in at all."
+StatusText = "Closed by the rain"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("wet_week_hard_sources_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="wet_week_hard_sources"]
+script = ExtResource("2")
+Card = SubResource("wet_week_hard_sources_card")
+
+[sub_resource type="Resource" id="wet_week_hard_dear_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="wet_week_hard_dear_card"]
+script = ExtResource("3")
+Id = "wet_week_hard_dear"
+DisplayName = "Wet week"
+Description = "Wood costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("wet_week_hard_dear_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="wet_week_hard_dear"]
+script = ExtResource("2")
+Card = SubResource("wet_week_hard_dear_card")
+Goods = PackedStringArray("wood")
+
+[sub_resource type="Resource" id="wet_week_hard_cheap_effect"]
+script = ExtResource("6")
+PerMille = 500
+
+[sub_resource type="Resource" id="wet_week_hard_cheap_card"]
+script = ExtResource("3")
+Id = "wet_week_hard_cheap"
+DisplayName = "Wet week"
+Description = "Grain and Berries cost {Effects.0.PerMille:change} less."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("wet_week_hard_cheap_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="wet_week_hard_cheap"]
+script = ExtResource("2")
+Card = SubResource("wet_week_hard_cheap_card")
+Goods = PackedStringArray("grain", "berries")
+
+[resource]
+script = ExtResource("1")
+Id = "wet_week"
+DisplayName = "Wet week"
+Description = "Wood gets hard to gather and dear, while Grain and Berries cost next to nothing."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("wet_week_mild_sources"), SubResource("wet_week_mild_dear"), SubResource("wet_week_mild_cheap")]
+Hard = [SubResource("wet_week_hard_sources"), SubResource("wet_week_hard_dear"), SubResource("wet_week_hard_cheap")]

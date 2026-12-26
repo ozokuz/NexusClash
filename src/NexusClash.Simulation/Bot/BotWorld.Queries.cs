@@ -227,18 +227,25 @@ internal sealed partial class BotWorld
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
 
-    /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon or none.</summary>
-    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true } unit && (unit.Weapon == null || unit.Weapon.IsMagazineFull);
+    /// <summary>
+    /// True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon or none. One with a Pack goes and fights as it is when
+    /// its Side has no shots for it: an army that waits for them would never leave.
+    /// </summary>
+    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true } unit
+        && (unit.Weapon == null || unit.Weapon.IsMagazineFull || (unit.Pack != null && MagazineGoodOf(unit) is DefinitionId good && Stockpile[good] <= 0));
 
     /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>
         unit is { Muster: null, Hero: null } && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
+    /// <summary>True for a Unit that steals whenever it can (<see cref="BotRoster.IsThief"/>), and not for a fighter that may be sent on a raid.</summary>
+    public bool IsThief(UnitState unit) => BotRoster.IsThief(Match.Definitions.GetUnit(unit.Definition));
+
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;
 
-    /// <summary>True when the Side has a finished building <paramref name="unit"/> can Rearm at.</summary>
-    public bool CanRearm(UnitState unit) => MagazineGoodOf(unit) is DefinitionId good
+    /// <summary>True when the Side has a finished building <paramref name="unit"/> can be sent to Rearm at. One with a Pack looks after that itself.</summary>
+    public bool CanRearm(UnitState unit) => unit.Pack == null && MagazineGoodOf(unit) is DefinitionId good
         && _buildings.Exists(b => b.IsOperational && Match.Definitions.GetBuilding(b.Definition).RearmGood == good);
 
     public static bool IsRearming(WeaponState? combat) => combat != null && combat.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;

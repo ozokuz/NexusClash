@@ -14,7 +14,7 @@ namespace NexusClash.Ui.Hud.Market;
 
 /// <summary>
 /// The panel of the Good picked on the Market, authored in market_good_panel.tscn: buttons to sell and buy 1 or 10 of it with what that
-/// brings and costs, and its two automatic lines. A Spectator reads every Side's lines there instead.
+/// brings and costs, what the last trade really came to, and its two automatic lines. A Spectator reads every Side's lines there instead.
 /// </summary>
 public sealed partial class MarketGoodPanel : Node
 {
@@ -34,6 +34,11 @@ public sealed partial class MarketGoodPanel : Node
     [Export] private UiButton _buyFew = null!;
     [Export] private UiButton _buyMany = null!;
     [Export] private Label _sums = null!;
+    [Export] private Label _slip = null!;
+
+    /// <summary>How much worse than the sum shown a trade may come to when the Order arrives, in thousandths; beyond that the player is asked again.</summary>
+    [Export] private int _priceRoomPerMille;
+
     [Export] private MarketLineRow _sellLine = null!;
     [Export] private MarketLineRow _buyLine = null!;
     [Export] private Label _sideLines = null!;
@@ -41,6 +46,7 @@ public sealed partial class MarketGoodPanel : Node
     [Export] private BrokerRow _broker = null!;
 
     private DefinitionId? _good;
+    private MarketGood? _shown;
 
     /// <summary>Raised with an Order the player gave here.</summary>
     public event Action<Func<SideId, MatchOrder>>? OrderAsked;
@@ -59,7 +65,7 @@ public sealed partial class MarketGoodPanel : Node
     /// <summary>What the Broker's Office offers for the Good.</summary>
     public BrokerRow Broker => _broker;
 
-    /// <summary>Every Side's lines on the Good for a Spectator, and those of the rival a player's Broker's Office reads.</summary>
+    /// <summary>Every Side's lines on the Good for a Spectator, and those of the rivals a player reads.</summary>
     public Label SideLinesLabel => _sideLines;
 
     public bool IsTyping => _sellLine.IsTyping || _buyLine.IsTyping;
@@ -89,13 +95,37 @@ public sealed partial class MarketGoodPanel : Node
         }
     }
 
-    /// <summary>Asks for <paramref name="amount"/> to be bought, or sold when it is below 0, unless its button is greyed out.</summary>
+    /// <summary>
+    /// Asks for <paramref name="amount"/> to be bought, or sold when it is below 0, unless its button is greyed out. Where a Scheme or a shock can move the price, only near the one shown.
+    /// </summary>
     public void Trade(int amount)
     {
         UiButton button = amount switch { Few => _buyFew, Many => _buyMany, -Few => _sellFew, _ => _sellMany };
-        if (!button.Disabled)
+        if (!button.Disabled && _shown is MarketGood shown)
         {
-            Ask((side, good) => amount > 0 ? MatchOrder.BuyGood(side, good, amount) : MatchOrder.SellGood(side, good, -amount));
+            const long PerMille = 1000;
+            Credits most = new(shown.CostOf(Math.Max(amount, 0)).Hundredths * (PerMille + _priceRoomPerMille) / PerMille);
+            Credits least = new(shown.EarnedBy(Math.Max(-amount, 0)).Hundredths * (PerMille - _priceRoomPerMille) / PerMille);
+            if (shown.Economy is { Schemes: null, Shocks: null })
+            {
+                (most, least) = (default, default);
+            }
+
+            Ask((side, good) => amount > 0 ? MatchOrder.BuyGood(side, good, amount, most) : MatchOrder.SellGood(side, good, -amount, least));
+        }
+    }
+
+    /// <summary>What the last trade by hand really cost or brought; empty before one.</summary>
+    public string SlipText => _slip.Visible ? _slip.Text : string.Empty;
+
+    /// <summary>Writes the slip of a trade of the shown Good: what <paramref name="order"/> really came to. Null for no trade.</summary>
+    public void ShowSlip(MatchOrder? order, Credits sum)
+    {
+        bool isShown = order != null && order.Definition == _good && _shown != null;
+        UiKit.SetActive(_slip, isShown);
+        if (isShown)
+        {
+            UiKit.SetText(_slip, $"{(order!.Kind == MatchOrderKind.BuyGood ? "Bought" : "Sold")} {order.Value} {_shown!.Name} for {CreditsText.Exact(sum)}");
         }
     }
 
@@ -127,8 +157,10 @@ public sealed partial class MarketGoodPanel : Node
         {
             // Before the Good changes, so that what was typed goes to the Good it was typed for.
             StopTyping();
+            ShowSlip(null, default);
         }
 
+        _shown = good;
         UiKit.SetActive(_panel, good != null);
         if (good == null)
         {
@@ -141,7 +173,7 @@ public sealed partial class MarketGoodPanel : Node
         UiKit.SetActive(_trades, good.IsOwn);
         _sellLine.SetVisible(good.IsOwn);
         _buyLine.SetVisible(good.IsOwn);
-        UiKit.SetActive(_sideLines, !good.IsOwn || good.Read != null);
+        UiKit.SetActive(_sideLines, !good.IsOwn || good.Read.Count > 0);
         _broker.ShowGood(good);
         ShowSends(good);
         UiKit.SetActive(_keys, hasKeys);
@@ -155,9 +187,9 @@ public sealed partial class MarketGoodPanel : Node
             UiKit.SetText(_sideLines, string.Join('\n', good.Sides.Select(side => LinesText(good, side))));
         }
 
-        if (good.IsOwn && good.Read is SideView rival)
+        if (good.IsOwn)
         {
-            UiKit.SetText(_sideLines, LinesText(good, rival));
+            UiKit.SetText(_sideLines, string.Join('\n', good.Read.Select(rival => LinesText(good, rival))));
         }
 
         _good = good.Id;
@@ -205,7 +237,7 @@ public sealed partial class MarketGoodPanel : Node
     private static string LinesText(MarketGood good, SideView side) => $"{SideNames.Of(side.Side)}: {LinesText(good.LinesOf(side))}";
 
     /// <summary>What a Side's lines do, in words.</summary>
-    private static string LinesText(GoodLines? lines)
+    public static string LinesText(GoodLines? lines)
     {
         List<string> parts = [];
         if (lines?.Sell is SellLine sell)

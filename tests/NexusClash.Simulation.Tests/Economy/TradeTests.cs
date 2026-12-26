@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using System.Diagnostics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -96,6 +97,12 @@ public sealed class TradeTests
         Assert.Equal(OrderRejection.NotEnoughCredits, TestEconomy.Buy(match, ShippedGoods.Crystal, 20));
         Assert.Equal(OrderRejection.StockpileFull, TestEconomy.Buy(match, ShippedGoods.Wood, 6));
         Assert.Equal(OrderRejection.NotEnoughGoods, TestEconomy.Sell(match, ShippedGoods.Wood, 56));
+
+        // A price is counted piece by piece, so a Guest that names this many must not have the Host count them, which takes half a minute.
+        var time = Stopwatch.StartNew();
+        Assert.Equal(OrderRejection.NotEnoughGoods, TestEconomy.Sell(match, ShippedGoods.Wood, MatchOrder.QueuedFlag - 1));
+        Assert.InRange(time.Elapsed.TotalSeconds, 0d, 5d);
+
         Assert.Equal(OrderRejection.NotOnMarket, TestEconomy.Buy(match, ShippedGoods.Metal, 1));
         Assert.Equal(OrderRejection.InvalidOrder, TestEconomy.Buy(match, ShippedGoods.Wood, 0));
         Assert.NotEqual(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Wood, -5));

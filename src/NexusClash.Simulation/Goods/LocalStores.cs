@@ -16,7 +16,9 @@ public sealed partial class LocalStores : ILogistics
 {
     private readonly SideId[] _sides;
     private readonly DefinitionId[] _goods;
+    private readonly bool[] _isWaste;
     private readonly float _depotReach;
+    private readonly bool _hasFronts;
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
@@ -27,16 +29,19 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
+        _isWaste = new bool[goods.Count];
         for (int i = 0; i < _goods.Length; i++)
         {
             _goods[i] = goods[i].Id;
+            _isWaste[i] = goods[i].IsWaste;
         }
 
         _depotReach = rules.DepotReach;
+        _hasFronts = hasFronts;
         _usable = new int[_sides.Length][];
         for (int i = 0; i < _usable.Length; i++)
         {
@@ -229,6 +234,15 @@ public sealed partial class LocalStores : ILogistics
         }
     }
 
+    /// <summary>Lets waste, and of a heap nothing else, into <paramref name="store"/> up to <paramref name="limit"/>.</summary>
+    internal void LimitWaste(GoodsStore store, int limit)
+    {
+        for (int good = 0; good < _goods.Length; good++)
+        {
+            store.SetLimit(good, _isWaste[good] ? limit : 0);
+        }
+    }
+
     /// <summary>
     /// Takes the stores of <paramref name="building"/> out of the match, with every Haul to or from them, and returns what they held. The
     /// caller says where that goes: <see cref="PutAway"/> it or note why it is gone (<see cref="Note"/>).
@@ -243,7 +257,7 @@ public sealed partial class LocalStores : ILogistics
         CancelHaulsAt(building);
         LetHaulersGo(building);
         List<GoodAmount> held = [];
-        foreach (GoodsStore? store in new[] { stores.InTray, stores.OutTray, stores.Depot, stores.Site })
+        foreach (GoodsStore? store in stores.All)
         {
             for (int good = 0; store != null && good < _goods.Length; good++)
             {
@@ -289,7 +303,7 @@ public sealed partial class LocalStores : ILogistics
 
         foreach (BuildingStores stores in _buildings)
         {
-            stores.Walk(walker, _goods.Length);
+            stores.Walk(walker, _goods.Length, _hasFronts);
         }
 
         WalkHauls(walker);
@@ -326,9 +340,9 @@ public sealed partial class LocalStores : ILogistics
         foreach (BuildingStores stores in _buildings)
         {
             _buildingsById.Add(stores.Building, stores);
-            foreach (GoodsStore? store in new[] { stores.InTray, stores.OutTray, stores.Depot })
+            foreach (GoodsStore? store in stores.All)
             {
-                for (int good = 0; store != null && good < _goods.Length; good++)
+                for (int good = 0; store is { Role: not StoreRole.Site } && good < _goods.Length; good++)
                 {
                     _usable[IndexOf(stores.Side)][good] += store.Usable(good);
                 }
@@ -360,7 +374,7 @@ public sealed partial class LocalStores : ILogistics
         return usable;
     }
 
-    /// <summary>Lists the stores <paramref name="context"/> reaches, those to empty first in front. A charge on the whole Side takes from the HQ and Depots, then Out-trays, then In-trays.</summary>
+    /// <summary>Lists the stores <paramref name="context"/> reaches, those to empty first in front. A charge on the whole Side takes from the HQ and Depots, then Out-trays, then heaps, then In-trays.</summary>
     private void FindSources(SideId side, GoodsContext context)
     {
         _sources.Clear();
@@ -368,6 +382,7 @@ public sealed partial class LocalStores : ILogistics
         {
             AddSources(side, StoreRole.Depot);
             AddSources(side, StoreRole.OutTray);
+            AddSources(side, StoreRole.Heap);
             AddSources(side, StoreRole.InTray);
             return;
         }

@@ -129,6 +129,9 @@ public static partial class LanMessages
         WriteOptional(writer, settings.Economy.OpeningCredits);
         writer.Write(settings.Economy.HasClaims);
         writer.Write(settings.Economy.HasTraders);
+        writer.Write(settings.Economy.HasSchemes);
+        writer.Write(settings.Economy.HasPatents);
+        writer.Write(settings.Economy.HasShocks);
     }
 
     private static void WriteOptional(PacketWriter writer, int? value)
@@ -142,9 +145,14 @@ public static partial class LanMessages
 
     private static int? ReadOptional(PacketReader reader) => reader.ReadBool() ? reader.ReadInt32() : null;
 
-    private static EconomySettings ReadEconomy(PacketReader reader)
+    private static EconomySettings ReadEconomy(PacketReader reader, MatchSettingsFormat format)
     {
         EconomySettings read = new() { LengthSeconds = ReadOptional(reader), OpeningCredits = ReadOptional(reader), HasClaims = reader.ReadBool(), HasTraders = reader.ReadBool() };
+        if (format >= MatchSettingsFormat.Current)
+        {
+            read = read with { HasSchemes = reader.ReadBool(), HasPatents = reader.ReadBool(), HasShocks = reader.ReadBool() };
+        }
+
         return read.IsSound ? read : throw new InvalidDataException("No match can have these economy settings.");
     }
 
@@ -227,7 +235,7 @@ public static partial class LanMessages
         string matchPresetName = reader.ReadString();
         int mapSeed = reader.ReadInt32();
         MapSettings map = ReadMap(reader);
-        EconomySettings economy = format >= MatchSettingsFormat.Current ? ReadEconomy(reader) : new EconomySettings();
+        EconomySettings economy = format >= MatchSettingsFormat.WithEconomy ? ReadEconomy(reader, format) : new EconomySettings();
         return new MatchSettings(startingResources, depositYield, map)
         {
             Mode = mode,
