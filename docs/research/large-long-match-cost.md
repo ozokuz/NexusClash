@@ -51,8 +51,8 @@ stand-ins, so real Carts are 0.12 cheaper: they ask the navmesh for no paths. Wi
 Side cost 0.26 more than none. Queues don't make
 them dearer: the full ring of `CartJamTests`, where 45 of 72 Carts stand and wait on average, takes 0.020 a tick for its Carts.
 
-The longest ticks of the battles (30 to 60) are not from Carts: without #171 they were 59 and 60. They were not looked into.
-The Longest column of `long_4_battle` differed from 50 to 99 between runs.
+The longest ticks of the battles (30 to 99) came from sending an army off, and are gone: see
+[Longest ticks](#longest-ticks-171).
 
 | Scenario | Keyframe | Size | Compress | Restore | View sent | Navmesh change | The tick after it |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,29 @@ Drawing `long_4`, 12 s for each speed, two runs with #171 and two without it, as
 
 Carts add 3340 nodes and 150 draw calls, and at 1x about 1 ms a frame. At 4x the game now draws 39 to 50 frames a second, not the 60 this budget was made for.
 That was so before #171. Since the 14.7 of version 89 the stage got 24 more buildings and a view that costs 0.1 more; what else made a frame dearer isn't known.
+
+## Longest ticks (#171)
+
+`tools/profile_sim.py` lists each scenario's longest ticks, with what they spent their time on and the garbage collections in them.
+At version 117 on titan, in ms, two runs each, before and after:
+
+| Scenario | Mean | p99 | Longest | Path queries, mean |
+| --- | ---: | ---: | ---: | ---: |
+| `long_4_battle` | 2.70 → 2.33 | 14.0 → 4.5 | 78, 80 → 11, 13 | 0.47 → 0.15 |
+| `combat_skirmish` | 0.13 → 0.12, 0.14 | 0.61 → 0.32 | 1.8 → 0.8, 0.9 | 0.019 → 0.008, 0.012 |
+| `bot_ffa4` | 0.10 → 0.10 | 0.49 → 0.46 | 3.5 → 3.9, 4.2 | 0.003 → 0.003 |
+
+The cause was one Move or Attack-move Order for many Units. It looked for a path for every slot it tried and for every pair of slots it
+swapped: 2020 searches in one tick for four armies of 26. Detour also sorted its whole open list again for every polygon it
+looked at. Now an Order asks which parts of the navmesh hang together (`NavIslands`), then searches once for each Unit, and
+`PolygonSearch` keeps the open list in a heap. Paths, final state hashes and Match traces are the same.
+
+What is left in the longest ticks:
+
+- Code that runs for the first time, such as the first shot or the first building to fall: 3 to 12 ms, once for each start of the
+  game. A profiler built with `PublishReadyToRun` had about half of it. The exported game doesn't use that yet.
+- A changed navmesh: 2 to 6 ms.
+- An Order to a place that can't be reached still searches for a path for each slot it tries.
 
 ## With real haulers (#168)
 
