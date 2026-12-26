@@ -602,6 +602,31 @@ MODELS: tuple[Model, ...] = (
     prop("colony_air_post_ice", "Entities/Buildings/AirPost/air_post_ice", widest=1.3),
     # research.blend: what Long Combined studies with, and what its technologies build.
     building("research_study_hall", "Entities/Buildings/StudyHall/study_hall", 4),
+    building("research_great_study_hall", "Entities/Buildings/StudyHall/great_study_hall", 4),
+    prop("research_clock_hands", "Entities/Buildings/StudyHall/clock_hands", widest=0.6),
+    building("research_observatory", "Entities/Buildings/Observatory/observatory", 3),
+    building("research_observatory_dome", "Entities/Buildings/Observatory/dome", 3),
+    prop("research_observatory_shutter", "Entities/Buildings/Observatory/shutter", widest=2.6),
+    prop("research_observatory_telescope", "Entities/Buildings/Observatory/telescope", widest=2.6),
+    building(
+        "research_field_laboratory", "Entities/Buildings/FieldLaboratory/field_laboratory", 2
+    ),
+    building(
+        "research_field_laboratory_packed",
+        "Entities/Buildings/FieldLaboratory/field_laboratory_packed",
+        2,
+    ),
+    building("research_testing_range", "Entities/Buildings/TestingRange/testing_range", 5),
+    prop("research_test_gun", "Entities/Buildings/TestingRange/test_gun", widest=2.2),
+    prop("research_test_engine", "Entities/Buildings/TestingRange/test_engine", widest=1.7),
+    building("research_archive_vault", "Entities/Buildings/ArchiveVault/archive_vault", 4),
+    building(
+        "research_archive_vault_rock", "Entities/Buildings/ArchiveVault/archive_vault_rock", 4
+    ),
+    prop("research_archive_copies", "Entities/Buildings/ArchiveVault/archive_copies"),
+    prop("research_archive_door", "Entities/Buildings/ArchiveVault/archive_door", widest=2.8),
+    prop("research_parcel_paper", "Entities/Parcels/parcel_paper", widest=0.36),
+    prop("research_parcel_sample", "Entities/Parcels/parcel_sample", widest=0.36),
 )
 
 
