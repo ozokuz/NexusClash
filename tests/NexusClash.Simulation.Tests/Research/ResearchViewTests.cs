@@ -85,7 +85,7 @@ public sealed class ResearchViewTests
         Assert.Null(rival.Detail);
     }
 
-    /// <summary>Drives, pits, shared crews, convoys and a rush, as the largest stage has them all at once.</summary>
+    /// <summary>Drives, pits, shared crews, convoys, a rush, masters, hoists, balloons and pipes, as the largest stage has them all at once.</summary>
     [Fact]
     public void AGuestSeesHowEveryBuildingAndCartWorks()
     {
@@ -100,6 +100,9 @@ public sealed class ResearchViewTests
         Assert.Contains(guest.Buildings, building => building.KnowHow is { RushSeconds: not null });
         Assert.Contains(guest.Buildings, building => building.KnowHow is { Pressure: not null });
         Assert.Contains(guest.Buildings, building => building.KnowHow is { IsTied: true, Partner.IsNone: false });
+        Assert.Contains(guest.Buildings, building => building.KnowHow is { MasterPercent: not null });
+        Assert.Equal(host.Links, guest.Links);
+        Assert.Equal([LinkKind.Hoist, LinkKind.Balloon, LinkKind.Pipe], guest.Links.Select(link => link.Kind).Distinct().Order());
         Assert.True(guest.SideOf(SideId.Cyan)!.Research!.Notes!.HasRushed);
     }
 

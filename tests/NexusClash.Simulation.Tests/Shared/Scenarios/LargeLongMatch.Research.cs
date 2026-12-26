@@ -12,7 +12,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
-/// <summary>The same Capitals with research (#190, #191): every Side studies, and uses what it knows of Industry and Logistics. Half of them go each way at a fork.</summary>
+/// <summary>The same Capitals with research (#190, #191, #192): every Side studies, and uses what it knows of Industry and Logistics. Half of them go each way at a fork.</summary>
 internal static partial class LargeLongMatch
 {
     private static readonly DefinitionId _mill = new("sawmill");
@@ -58,6 +58,7 @@ internal static partial class LargeLongMatch
 
         ShareACrew(match, side);
         AddSettlement(match, side, isEven);
+        AddWorks(match, side, isEven);
         if (isEven)
         {
             foreach (CartLine line in match.Fleet!.Lines.Where(line => match.GetBuilding(line.From).Side == side))

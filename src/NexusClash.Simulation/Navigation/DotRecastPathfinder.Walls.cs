@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Navigation;
 
 /// <summary>
 /// The terrain side of <see cref="DotRecastPathfinder"/>'s walls: the boundary edges of the navmesh
-/// as baked from the Map alone, before any footprint, for Unit avoidance (ADR 0015).
+/// as baked from the Map and what is gone of its Obstacles, without any footprint, for Unit avoidance (ADR 0015).
 /// </summary>
 public sealed partial class DotRecastPathfinder
 {
@@ -18,10 +18,9 @@ public sealed partial class DotRecastPathfinder
     /// Every polygon edge with no walkable ground beyond it, tile by tile in row-major order, then
     /// polygon by polygon and edge by edge, turned so the polygon lies on its right.
     /// </summary>
-    private NavWall[] CollectWalls()
+    private static NavWall[] CollectWalls(DtNavMesh navMesh)
     {
         List<NavWall> walls = new();
-        DtNavMesh navMesh = _query.GetAttachedNavMesh();
         for (int t = 0; t < navMesh.GetMaxTiles(); t++)
         {
             DtMeshTile? tile = navMesh.GetTile(t);

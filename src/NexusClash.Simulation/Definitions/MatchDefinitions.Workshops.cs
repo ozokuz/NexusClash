@@ -56,15 +56,27 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary><paramref name="recipe"/> as a building with <paramref name="upgrade"/> runs it, for whoever shows it.</summary>
-    public FactoryRecipeRecord AsUpgraded(FactoryRecipeRecord recipe, UpgradeKind upgrade, MatchModeRecord mode)
+    /// <param name="times">How many pieces a master there makes of what others make one of.</param>
+    public FactoryRecipeRecord AsUpgraded(FactoryRecipeRecord recipe, UpgradeKind upgrade, MatchModeRecord mode, int times = 1)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(mode);
         return recipe with
         {
             Inputs = upgrade == UpgradeKind.Bigger ? recipe.Inputs.Times(mode.Bigger?.Times ?? 1) : recipe.Inputs,
-            Outputs = OutputsOf(recipe, upgrade, mode),
+            Outputs = MoreOf(OutputsOf(recipe, upgrade, mode), times),
         };
+    }
+
+    /// <summary><paramref name="outputs"/> with <paramref name="times"/> the pieces, but no more waste.</summary>
+    public GoodAmounts MoreOf(GoodAmounts outputs, int times)
+    {
+        foreach (GoodAmount output in times > 1 ? outputs : [])
+        {
+            outputs = GetGood(output.Good).IsWaste ? outputs : outputs.Plus(output.Good, output.Amount * (times - 1));
+        }
+
+        return outputs;
     }
 
     private void ValidateWorkshops(MatchModeRecord mode)

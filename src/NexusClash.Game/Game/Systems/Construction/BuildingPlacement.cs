@@ -256,7 +256,7 @@ public static class BuildingPlacementService
 
         GoodsContext at = GoodsContexts.At(position);
         string message = (rejection is PlacementRejection.NeedsTier or PlacementRejection.NeedsTechnology ? controller.LockTextOf(side, type) : null) ?? PlacementRejectionText.Format(
-            rejection, type, controller.Config!, controller.GoodsAt(side, at));
+            rejection, type, controller.Config!, controller.GoodsAt(side, at), controller.BillFor(side, type));
         return new PlacementValidationResult(false, rejection, message, position, placement, unitsToMove);
     }
 }
@@ -264,7 +264,7 @@ public static class BuildingPlacementService
 /// <summary>The UI text of each <see cref="PlacementRejection"/>: the cursor message, the Bot's notes and LAN Guest feedback.</summary>
 public static class PlacementRejectionText
 {
-    public static string Format(PlacementRejection rejection, DefinitionId type, MatchConfig config, GoodAmounts available) => rejection switch
+    public static string Format(PlacementRejection rejection, DefinitionId type, MatchConfig config, GoodAmounts available, GoodAmounts? bill = null) => rejection switch
     {
         PlacementRejection.None => string.Empty,
         PlacementRejection.InvalidBuildingType => $"Cannot build {config.Buildings.GetDisplayName(type)}",
@@ -273,7 +273,7 @@ public static class PlacementRejectionText
         PlacementRejection.BuildingLimitReached => LimitReached(type, config.Buildings),
         PlacementRejection.OtherHeroAlive => AnotherHeroAlive,
         PlacementRejection.HeapsLieEmpty => $"{config.Buildings.Find(type)?.MaxEmpty ?? 0} of your heaps lie empty: use those first",
-        PlacementRejection.InsufficientResources => Shortage(type, config, available),
+        PlacementRejection.InsufficientResources => Shortage(bill ?? config.GetBuildingCost(type), config, available),
         _ => OfGround(rejection) ?? "Can't build here",
     };
 
@@ -302,6 +302,9 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsUsedUpDeposit => "Needs a used-up Deposit under all of it, where no pit has fallen in",
         PlacementRejection.NeedsHighGround => "Needs High ground",
         PlacementRejection.NeedsDriveSpot => "Nothing turns it here: put it beside Water or Gas, or at the top of a Cliff",
+        PlacementRejection.NeedsCliff => "Turn its front to the edge of a Cliff, over level ground",
+        PlacementRejection.NeedsHost => "Needs a building of yours with Goods right beside it",
+        PlacementRejection.NeedsRock => "Needs a rock right beside it: Cliffs and long ridges are too big to blow up",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };
@@ -312,10 +315,10 @@ public static class PlacementRejectionText
     public static string LimitReached(DefinitionId type, BuildingCatalog buildings) =>
         buildings.Find(type) is { IsHeroHome: true } ? "You can have only one Hero building" : $"{buildings.GetDisplayName(type)} limit reached ({buildings.Find(type)?.MaxPerSide ?? 0})";
 
-    private static string Shortage(DefinitionId type, MatchConfig config, GoodAmounts available)
+    private static string Shortage(GoodAmounts bill, MatchConfig config, GoodAmounts available)
     {
         // The missing amounts: "Need 12 more Ore", "Need 5 more Wood and 12 more Ore".
-        string missing = config.Goods.FormatMissing(config.GetBuildingCost(type), available, "more ");
+        string missing = config.Goods.FormatMissing(bill, available, "more ");
         return string.IsNullOrEmpty(missing) ? "Not enough goods" : $"Need {missing}";
     }
 }

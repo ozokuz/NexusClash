@@ -38,7 +38,7 @@ public sealed partial class Match
     {
         if (WantsDeed(building.Side, DeedKind.BuildQuickly))
         {
-            NoteDeed(building.Side, DeedKind.BuildQuickly, Definitions.GetBuilding(building.Definition).Cost.Count, what: building.Id.Value, since: building.KnowHow.PlacedAt);
+            NoteDeed(building.Side, DeedKind.BuildQuickly, BillOf(building).Count, what: building.Id.Value, since: building.KnowHow.PlacedAt);
         }
     }
 

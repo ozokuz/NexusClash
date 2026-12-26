@@ -18,6 +18,9 @@ public sealed record ShelfRecord
     /// <summary>How far away the HQ, Depot or post may stand that it is filled from, in the same way.</summary>
     public float LinkReach { get; init; }
 
-    /// <summary>How long enemy fighters have to stand at it, with none of its own Team there, until it is theirs.</summary>
+    /// <summary>True for one that only what lies on the same Elevation level is filled from and served from.</summary>
+    public bool IsForItsLevel { get; init; }
+
+    /// <summary>How long enemy fighters have to stand at it, with none of its own Team there, until it is theirs; 0 for one that nobody takes that way.</summary>
     public int TakenAfterSeconds { get; init; }
 }

@@ -161,9 +161,10 @@ public sealed partial class LocalStores
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
         // The HQ itself lacks what its Bill asks for: haulers bring it from its own store too, so it stands in its own line.
-        List<BuildingStores> served = circle.Beside.Count == 0 ? circle.Served : [.. circle.Served, .. circle.Beside];
-        foreach (BuildingStores at in circle.Depot.Bill == null ? served : [circle.Depot, .. served])
+        int served = circle.Served.Count;
+        for (int place = circle.Depot.Bill == null ? 0 : -1; place < served + circle.Beside.Count; place++)
         {
+            BuildingStores at = place < 0 ? circle.Depot : place < served ? circle.Served[place] : circle.Beside[place - served];
             if (!now.IsReachable(at))
             {
                 continue;
@@ -206,7 +207,7 @@ public sealed partial class LocalStores
                 continue;
             }
 
-            if (circle.Beside.Contains(at))
+            if (place >= served)
             {
                 BuildingStores post = _postOf[at.Building];
                 for (int good = 0; at.OutTray != null && good < Ledger.InPlay; good++)

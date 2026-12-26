@@ -39,6 +39,18 @@ internal sealed partial class SideResearch(ResearchTree tree)
     /// <summary>The fastest work at an empty Deposit among them, in thousandths; each Worker at one asks for it in every tick.</summary>
     public int EmptyDepositPerMille { get; private set; }
 
+    /// <summary>The most Carts it may have on the road; null for as many as it likes.</summary>
+    public int? MostCarts { get; private set; }
+
+    /// <summary>How its Workers take loads along on their way; null while they don't.</summary>
+    public CarryAlong? Along { get; private set; }
+
+    /// <summary>How it builds after patterns; null while it doesn't.</summary>
+    public StandardPatterns? Patterns { get; private set; }
+
+    /// <summary>What it knows of masters; null while it doesn't.</summary>
+    public MasterWorks? Masters { get; private set; }
+
     /// <summary>What was last worked out of what the match shows it, and from which facts. No part of the state: it follows from the match.</summary>
     public (int Facts, TechnologySet Shown)? Shown { get; set; }
 
@@ -137,13 +149,11 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     private void CollectEffects()
     {
-        List<CardEffect> effects = [];
-        for (int number = 0; number < tree.Technologies.Count; number++)
-        {
-            effects.AddRange(Known.Contains(number) ? tree[number].Effects : []);
-        }
-
-        Effects = [.. effects];
-        EmptyDepositPerMille = effects.OfType<DigEmptyDeposits>().Select(dig => dig.SpeedPerMille).DefaultIfEmpty().Max();
+        Effects = [.. tree.EffectsOf(Known)];
+        Patterns = Effects.OfType<StandardPatterns>().FirstOrDefault();
+        Along = Effects.OfType<CarryAlong>().FirstOrDefault();
+        MostCarts = Effects.OfType<LimitCarts>().Select(limit => (int?)limit.Most).Min();
+        Masters = Effects.OfType<MasterWorks>().FirstOrDefault();
+        EmptyDepositPerMille = Effects.OfType<DigEmptyDeposits>().Select(dig => dig.SpeedPerMille).DefaultIfEmpty().Max();
     }
 }

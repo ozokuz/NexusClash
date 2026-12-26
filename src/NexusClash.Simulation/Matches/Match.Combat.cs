@@ -119,6 +119,11 @@ public sealed partial class Match
             return CombatOrderRejection.InvalidTarget;
         }
 
+        if (!combat.IsRanged && FlyingBalloon(target) != null)
+        {
+            return CombatOrderRejection.TargetUnreachable;
+        }
+
         if (AreAllies(shape.Side, unit.Side))
         {
             return CombatOrderRejection.FriendlyTarget;
@@ -420,6 +425,15 @@ public sealed partial class Match
             }
         }
 
+        foreach (Links.GoodsLink link in _links)
+        {
+            if (unit.Weapon!.IsRanged && link is { Kind: LinkKind.Balloon, IsMoving: true } && !AreAllies(link.Side, unit.Side))
+            {
+                Vector3 at = PlaceOf(link);
+                Consider(link.Id, at, 2, Movement.UnitMover.FlatDistance(at, unit.Position));
+            }
+        }
+
         center = bestCenter;
         return best;
 
@@ -522,7 +536,7 @@ public sealed partial class Match
             From = unit.Position,
             Muzzle = unit.Position + _unitMuzzle,
             Target = target,
-            Aim = shape.Center + _unitAim,
+            Aim = FlyingBalloon(target) is Links.GoodsLink balloon ? PlaceOf(balloon) : shape.Center + _unitAim,
             Damage = damage,
             Blast = Definitions.GetUnit(unit.Definition).Weapon?.Blast,
         });

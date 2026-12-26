@@ -23,8 +23,9 @@ internal static class ReasonRules
         .. LineReasons.UnderWay,
         .. SupplyReasons.Rules,
 
-        // Why doesn't anybody carry it? A line goes from one circle to another, so it comes before them.
+        // Why doesn't anybody carry it? A line or a link goes from one circle to another, so both come before them.
         .. LineReasons.Rules,
+        .. LinkReasons.Rules,
         .. CircleReasons.Rules,
 
         .. RoadReasons.Rules,

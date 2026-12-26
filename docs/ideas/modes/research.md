@@ -273,7 +273,7 @@ The ridge has been in the way for four thousand years. That ends on Tuesday.
 - **Tier:** II
 - **Needs:** Second Seam
 - **Instead of:** None
-- **Does:** Workers can blow up a rock or ridge that blocks the way. It leaves a pile of Stone and an open passage. The charge takes a minute to set and uses Ammo or Sulphur. Everyone nearby hears it. **Cost to build:** the paths must be worked out again at that spot, as they are for a new building.
+- **Does:** Workers can blow up a rock that blocks the way: they place a **Powder Charge** right beside it. It leaves a pile of Stone and an open passage. Long ridges and Cliffs are too big for it. The charge takes a minute to set and uses Sulphur, Ammo or whatever else your colony has that burns well, and Coal if there is nothing better. Everybody hears it go off. On a Map without such rocks there is nothing to learn here.
 - **Breakthrough:** have two of your buildings damaged by the same enemy attack or Storm.
 - **The choice:** a passage is open to everybody, and nobody can close it again. The rock you remove may have been your best wall.
 
@@ -286,9 +286,9 @@ If you have built two, you have built twenty.
 - **Tier:** III
 - **Needs:** Swing Crews, Waystations
 - **Instead of:** Master Works
-- **Does:** once you own two finished buildings of a type, more of that type cost only Planks, Bricks or Stone. They also go up from a kit, by a single Worker.
+- **Does:** once you own two finished buildings of a type, more of that type cost only Planks, Bricks or Stone: whatever else they need is paid piece for piece in one of those. They also go up from a kit, on which a single Worker is as fast as three. HQs and the homes of Heroes have no pattern.
 - **Breakthrough:** own four production buildings of the same type.
-- **The choice:** a fault in one is a fault in all. When one of the copies is badly damaged, every building of that type stops until it is repaired. Rivals will look for the copy nearest the fence.
+- **The choice:** a fault in one is a fault in all. From the first one you put up from a kit, all of its type share their faults: when one of them falls below a third of its HP, every one stops until it is repaired. Rivals will look for the copy nearest the fence.
 
 ### Master Works
 
@@ -299,9 +299,9 @@ She says it will be ready when it is ready.
 - **Tier:** III
 - **Needs:** Swing Crews, Standing Contracts
 - **Instead of:** Standard Patterns
-- **Does:** name one building of each type as the **Master's**. It works at half speed, and each piece it makes counts as two: for building, for comforts, for a Wonder and for sale.
+- **Does:** name one workshop of each type as the **Master's**. It works at half speed, and one of its crew learns there for two minutes. Then every batch makes twice the pieces out of the same Goods.
 - **Breakthrough:** let one crew work in the same building for ten minutes without a break.
-- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them. A new one starts from nothing.
+- **The choice:** the same Goods in, twice the worth out, half as often. It suits a Side that is short of Ore, not of time. The master is one Worker, and the skill leaves with them: when they die, or when the others work on without them for a minute. A new one starts from nothing. Where nobody works in a workshop, its machine learns instead.
 
 ### Everburning Furnace
 
@@ -312,7 +312,7 @@ One fire, lit once. Somebody's grandmother will have to keep it going.
 - **Tier:** IV
 - **Needs:** Blasting Powder, Common Store
 - **Instead of:** None
-- **Does:** adds a huge furnace that makes Metal, Glass and Steel at the same time from one fire, for no more fuel than a single Smelter. Each side has its own door for its own Goods.
+- **Does:** adds a huge furnace that makes Metal, Glass and Steel at the same time from one fire, for no more fuel than a single Smelter. Each side has its own door for its own Goods. It takes Ore and Stone, and pours part of its own Metal into Steel. While there is fuel but nothing to melt, the fire waits and burns none.
 - **Breakthrough:** keep one production building working without a pause through a whole Weather cycle.
 - **The choice:** it may never go cold. If the fuel is late by one minute, it cracks and must be rebuilt from the ground. A rival with six fighters and a gap in your road can do that. Careful players love it, and so do their enemies.
 
@@ -381,9 +381,9 @@ Forty steps to the left there is a perfectly good Ramp. Nobody has the time.
 - **Tier:** II
 - **Needs:** Rough Tracks
 - **Instead of:** None
-- **Does:** adds a crane at the edge of a Cliff. It lifts and lowers Goods between two Elevation levels, straight up. Units still walk around.
+- **Does:** adds a crane at the edge of a Cliff. It lifts and lowers up to three Goods you choose between two Elevation levels, straight up, from where there is more to where there is less. It comes with a landing at the foot of the Cliff, and both have a shelf that haulers serve on their own level. Units still walk around.
 - **Breakthrough:** build on two Elevation levels and join them with a road.
-- **The choice:** the crane stands at the edge, where it can be seen and shot from below. On a flat Map, spend your Knowledge on something else. There is no shame in it.
+- **The choice:** the crane stands at the edge, where it can be seen and shot from below. With either end, both are gone. On a flat Map, spend your Knowledge on something else. There is no shame in it.
 
 ### Cargo Balloons
 
@@ -394,9 +394,9 @@ Roads are a habit.
 - **Tier:** III
 - **Needs:** Cliff Hoists
 - **Instead of:** Buried Pipes
-- **Does:** build two **Masts** anywhere, and a balloon carries any Goods between them in a straight line, over Cliffs, water and enemies. Moving a Mast is cheap, so the line can follow your army.
-- **Breakthrough:** deliver Goods to a place that no road reaches.
-- **The choice:** it carries little at a time, and stays on the ground from Omen to the end of the Storm. Anything that shoots can bring it down, and the crate lands at the feet of whoever shot it.
+- **Does:** build two **Masts** up to 70 metres apart, and a balloon carries up to three Goods you choose between them in a straight line, over Cliffs, water and enemies. A Mast is cheap, and you can tie a balloon to another one at any time, so the line can follow your army.
+- **Breakthrough:** bring 40 Goods to Depots, Granaries or Waystations that no road reaches.
+- **The choice:** it carries little at a time, and stays on the ground from Omen to the end of the Storm. Anything that shoots can bring it down, and the crate lands right below it, for whoever is there first. The next balloon takes a minute to sew.
 
 ### Buried Pipes
 
@@ -407,9 +407,9 @@ You can't rob what you can't find.
 - **Tier:** III
 - **Needs:** Blasting Powder
 - **Instead of:** Cargo Balloons
-- **Does:** lets you lay a pipe under the ground between two buildings. It moves one Good that flows: Water, Gas, Mana or Grain. No Storm, robber or traffic can touch it, and rivals can't see it.
+- **Does:** lets you lay a pipe under the ground between two buildings. It moves one Good that flows: Water, Gas, Mana or Grain. Between two stores it evens out what they have. No Storm, robber or traffic can touch it, and rivals can't see it.
 - **Breakthrough:** have one building use 30 of the same Good that flows, all of it carried in by hand.
-- **The choice:** one Good, one line, for ever. The trench is open and visible while you dig, for minutes. If the building at one end falls, the line is dead. It does nothing for Ore or Steel.
+- **The choice:** one Good, one line, for ever. The trench is open and visible while you dig, four seconds for each metre. Rivals who find one of the ends know what to break. If the building at one end falls, the line is dead. It does nothing for Ore or Steel.
 
 ### Common Store
 

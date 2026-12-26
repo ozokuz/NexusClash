@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -11,6 +12,7 @@ public sealed class ResearchTree
 {
     private readonly Dictionary<DefinitionId, int> _numbers = [];
     private readonly Dictionary<DefinitionId, TechnologySet> _openedBy = [];
+    private readonly Dictionary<Type, TechnologySet> _byEffect = [];
     private readonly TechnologySet[] _needs;
     private readonly int?[] _otherWays;
 
@@ -26,6 +28,7 @@ public sealed class ResearchTree
             All = All.With(number);
             foreach (CardEffect effect in technology.Effects)
             {
+                _byEffect[effect.GetType()] = _byEffect.GetValueOrDefault(effect.GetType()).With(number);
                 foreach (DefinitionId id in effect is OpenContent open ? open.Content : [])
                 {
                     _openedBy[id] = OpenersOf(id).With(number);
@@ -79,16 +82,7 @@ public sealed class ResearchTree
 
     /// <summary>The technologies that do something of kind <typeparamref name="T"/>.</summary>
     public TechnologySet With<T>()
-        where T : CardEffect
-    {
-        TechnologySet with = default;
-        for (int number = 0; number < Technologies.Count; number++)
-        {
-            with = Technologies[number].Effects.Any(effect => effect is T) ? with.With(number) : with;
-        }
-
-        return with;
-    }
+        where T : CardEffect => _byEffect.GetValueOrDefault(typeof(T));
 
     /// <summary>What a Side can never learn once the forks have <paramref name="closed"/> to it: those ways, and all that needs one of them, of what is <paramref name="shown"/> to it.</summary>
     public TechnologySet OutOfReach(TechnologySet closed, TechnologySet shown)
@@ -112,6 +106,18 @@ public sealed class ResearchTree
 
     /// <summary>What a Side needs to know before <paramref name="number"/>, with Swaps in place of what they replace. One that isn't <paramref name="shown"/> to it asks for nothing, or what needs it could never be reached.</summary>
     public TechnologySet NeedsOf(int number, TechnologySet shown) => _needs[number].And(shown);
+
+    /// <summary>All that <paramref name="known"/> do, in the order of the tree.</summary>
+    public IEnumerable<CardEffect> EffectsOf(TechnologySet known)
+    {
+        for (int number = 0; number < Technologies.Count; number++)
+        {
+            foreach (CardEffect effect in known.Contains(number) ? Technologies[number].Effects : [])
+            {
+                yield return effect;
+            }
+        }
+    }
 
     /// <summary>Those that could do something for a Side with what is in <paramref name="match"/>, whose only Faction is its own. No other is ever shown to it.</summary>
     internal TechnologySet UsefulIn(MatchFacts match)

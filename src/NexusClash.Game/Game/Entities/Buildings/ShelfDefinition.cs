@@ -19,8 +19,11 @@ public sealed partial class ShelfDefinition : Resource
     /// <summary>How far away the HQ, Depot or post may stand that it is filled from, in metres.</summary>
     [Export] public float LinkReach { get; set; } = 16f;
 
-    /// <summary>How long enemy fighters have to stand at it alone until it is theirs.</summary>
+    /// <summary>How long enemy fighters have to stand at it alone until it is theirs; 0 for one that nobody takes that way.</summary>
     [Export] public int TakenAfterSeconds { get; set; } = 8;
 
-    public ShelfRecord ToRecord() => new() { Goods = Goods, RoomPerGood = RoomPerGood, Reach = Reach, LinkReach = LinkReach, TakenAfterSeconds = TakenAfterSeconds };
+    /// <summary>True for one that only what lies on the same Elevation level is filled from and served from.</summary>
+    [Export] public bool IsForItsLevel { get; set; }
+
+    public ShelfRecord ToRecord() => new() { Goods = Goods, RoomPerGood = RoomPerGood, Reach = Reach, LinkReach = LinkReach, TakenAfterSeconds = TakenAfterSeconds, IsForItsLevel = IsForItsLevel };
 }

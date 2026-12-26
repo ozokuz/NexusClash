@@ -92,8 +92,18 @@ public static class ReasonText
         [ReasonKind.RobotsCharge] = told => $"{told.Amount} of {told.Step.OutOf} Workers are away to charge",
         [ReasonKind.NothingToStudy] = told => $"The {told.At} has nothing to study: pick a technology",
         [ReasonKind.NoStrangePlace] = told => $"No strange place near the {told.At} is left to look at: have its crew carry it to one",
+        [ReasonKind.FaultyPattern] = told => told.Step.Other == told.Step.At ? $"The {told.At} is badly damaged, and that stops every building of its pattern: repair it"
+            : $"Another {told.Other} is badly damaged, and a fault in one is a fault in all: repair it",
         [ReasonKind.CrewNextDoor] = told => $"The crew it shares with the {told.Other} works there",
-        [ReasonKind.FallsIn] = told => $"Nothing holds the roof of the {told.At} up: without {told.Good} it falls in in {told.Amount} s",
+        [ReasonKind.FallsIn] = told => $"The {told.At} has no {told.Good} left: without any it is lost for good in {told.Amount} s",
+        [ReasonKind.LinkBrings] = told => $"{told.Good} comes over from the {told.At} next",
+        [ReasonKind.GoesByLink] = told => $"{told.Good} goes over from the {told.At} to the {told.Other}",
+        [ReasonKind.LinkLacksGood] = told => $"{told.Good} isn't among the Goods you picked for the {told.Other}",
+        [ReasonKind.LinkEndClosed] = told => $"Nothing goes over yet: the {told.At} or the {told.Other} isn't finished, or is closed",
+        [ReasonKind.BalloonGrounded] = _ => "The balloon stays on the ground until the Storm is over",
+        [ReasonKind.BalloonShotDown] = told => $"The balloon was shot down: the next one flies in {told.Amount} s",
+        [ReasonKind.PipeBeingDug] = told => $"The trench of the pipe is still open: {told.Amount} s more",
+        [ReasonKind.PipeWithoutGood] = _ => "Nobody has chosen what the pipe is for",
         [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 
@@ -110,6 +120,7 @@ public static class ReasonText
         [MatchOrderKind.SetCartQueue] = "Make a Cart",
         [MatchOrderKind.PullCart] = "Send a Worker",
         [MatchOrderKind.SetKeep] = "Keep none",
+        [MatchOrderKind.StockShelf] = "Pick it",
         [MatchOrderKind.PauseAutomaticFactory] = "Resume",
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
         [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
