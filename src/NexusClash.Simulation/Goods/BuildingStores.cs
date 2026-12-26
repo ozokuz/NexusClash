@@ -72,6 +72,9 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? OnShelf { get; set; }
     public Definitions.ShelfRecord? Shelf { get; set; }
 
+    /// <summary>The post at the other end of a link, which something else than haulers brings Goods to; none without one. The match knows, so not walked.</summary>
+    public EntityId JoinedTo { get; set; }
+
     /// <summary>How it shares what its <see cref="Depot"/> holds; null for all but a Common Store. Read off its record when the circles are drawn, so not walked.</summary>
     public Definitions.SharingRecord? Sharing { get; set; }
 

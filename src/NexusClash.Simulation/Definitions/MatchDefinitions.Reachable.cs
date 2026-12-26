@@ -165,7 +165,7 @@ public sealed partial class MatchDefinitions
             BotTuning,
             [.. Goods.Where(good => reach.Goods.Contains(good.Id) && !good.IsPaper), .. PapersOf(chosen.Research, played)],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
-            [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew).Select(reach.TrimTests)],
+            [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew).Select(reach.TrimPowders).Select(reach.TrimTests)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers).Select(WithTechnologies)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
@@ -281,6 +281,11 @@ public sealed partial class MatchDefinitions
         public BuildingRecord TrimTests(BuildingRecord building) => building.Study is not { Tests.Count: > 0 } study ? building
             : building with { Study = study with { Tests = [.. study.Tests.Where(test => Goods.Contains(test.Good))] } };
 
+        /// <summary><paramref name="building"/> with only the powders that were found: they are what a Side has anyway, and bring no Good into the match.</summary>
+        public BuildingRecord TrimPowders(BuildingRecord building) => building.KnowHow is { RockCharge: RockChargeRecord charge } knowHow
+            ? building with { KnowHow = knowHow with { RockCharge = charge with { Powders = [.. charge.Powders.Where(powder => Goods.Contains(powder.Good))] } } }
+            : building;
+
         /// <summary>False for a factory none of whose recipes can run in the match.</summary>
         public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(CanRun);
 
@@ -331,6 +336,7 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.WeaponGood);
             AddGood(Goods, building.Care?.Remedy?.Good);
             AddGood(Goods, building.AirSupply?.Good);
+            AddGood(Goods, building.KnowHow?.RockCharge?.Leaves.Good);
             foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(CanRun))
             {
                 AddGoods(Goods, recipe.Outputs);

@@ -32,6 +32,11 @@ public sealed partial class Match
         }
 
         EntityId other = new(order.Value);
+        if (LinkRuleOf(building!) != null)
+        {
+            return JoinEnds(issuer, building!, other);
+        }
+
         if (building!.KnowHow.Partner == other)
         {
             return OrderRejection.AlreadySet;

@@ -61,7 +61,7 @@ public static class ArenaBuilder
         for (int i = 0; i < map.Obstacles.Count; i++)
         {
             GeneratedObstacle obstacle = map.Obstacles[i];
-            AddObstacle(terrainRoot, $"Obstacle{i + 1}", obstacle.GroundCenter.ToGodot(), obstacle.Size.ToGodot(), look);
+            AddObstacle(terrainRoot, RockRemoval.NameOf(i), obstacle.GroundCenter.ToGodot(), obstacle.Size.ToGodot(), look);
         }
 
         // 3. HQs where the generator placed them
@@ -124,6 +124,9 @@ public static class ArenaBuilder
             unitsRoot,
             map,
             fogOfWar);
+        RockRemoval rocks = new() { Name = "RockRemoval" };
+        terrainRoot.AddChild(rocks);
+        rocks.Follow(matchController);
         foreach (Building hq in extraHqs)
         {
             matchController.ConfigureHq(hq.Side, hq);
@@ -203,7 +206,7 @@ public static class ArenaBuilder
         parent.AddChild(obstacleRoot);
 
         StaticBody3D body = new() { Name = "HitBody", Position = new Vector3(0f, size.Y * 0.5f, 0f) };
-        CollisionShape3D shape = new() { Shape = new BoxShape3D { Size = size } };
+        CollisionShape3D shape = new() { Name = "Shape", Shape = new BoxShape3D { Size = size } };
         body.AddChild(shape);
         obstacleRoot.AddChild(body);
 

@@ -1,5 +1,7 @@
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Power;
+using NexusClash.Simulation.Production;
 
 namespace NexusClash.Simulation.Buildings;
 
@@ -31,6 +33,15 @@ public sealed class KnowHowState
     private int _digs;
     private int _posted;
     private bool _wasAttacked;
+    private bool _isCopy;
+    private int _faultAt;
+    private bool _isMasters;
+    private int _master;
+    private int _masterTicks;
+    private int _masterAwayTicks;
+    private bool _mastersNow;
+    private bool _hasBill;
+    private GoodAmounts _bill;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -113,6 +124,34 @@ public sealed class KnowHowState
     /// <summary>True from a hit by an enemy until that attack is over.</summary>
     internal bool WasAttacked { get => _wasAttacked; set => _wasAttacked = value; }
 
+    /// <summary>What it costs its Side, where that isn't what its record says; null else. What comes back of it is a share of this.</summary>
+    internal GoodAmounts? Bill
+    {
+        get => _hasBill ? _bill : null;
+        set => (_hasBill, _bill) = (value != null, value ?? default);
+    }
+
+    /// <summary>True for one that was built after a pattern, from a kit.</summary>
+    internal bool IsCopy { get => _isCopy; set => _isCopy = value; }
+
+    /// <summary>The building of its type whose damage stops them all; none while they are whole enough.</summary>
+    internal EntityId FaultAt { get => new(_faultAt); set => _faultAt = value.Value; }
+
+    /// <summary>True for the one of its type that is named the Master's.</summary>
+    internal bool IsMasters { get => _isMasters; set => _isMasters = value; }
+
+    /// <summary>Who learns there or has the skill; none before anybody works there, and where nobody does.</summary>
+    internal EntityId Master { get => new(_master); set => _master = value.Value; }
+
+    /// <summary>For how long they have learned, up to what it takes, in ticks.</summary>
+    internal int MasterTicks { get => _masterTicks; set => _masterTicks = value; }
+
+    /// <summary>For how long others have worked there since they went, in ticks.</summary>
+    internal int MasterAwayTicks { get => _masterAwayTicks; set => _masterAwayTicks = value; }
+
+    /// <summary>Whether a master worked there in the last tick, by which its trays are sized.</summary>
+    internal bool MastersNow { get => _mastersNow; set => _mastersNow = value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -150,5 +189,17 @@ public sealed class KnowHowState
         walker.Walk(ref _digs);
         walker.Walk(ref _posted);
         walker.Walk(ref _wasAttacked);
+        walker.Walk(ref _isCopy);
+        walker.Walk(ref _faultAt);
+        walker.Walk(ref _isMasters);
+        walker.Walk(ref _master);
+        walker.Walk(ref _masterTicks);
+        walker.Walk(ref _masterAwayTicks);
+        walker.Walk(ref _mastersNow);
+        walker.Walk(ref _hasBill);
+        if (_hasBill)
+        {
+            ProductionWalks.Walk(walker, ref _bill);
+        }
     }
 }

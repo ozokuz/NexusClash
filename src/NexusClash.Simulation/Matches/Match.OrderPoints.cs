@@ -212,6 +212,12 @@ public sealed partial class Match
             return true;
         }
 
+        if (FlyingBalloon(id) is Links.GoodsLink balloon)
+        {
+            shape = new TargetShape(balloon.Side, GroundUnder(balloon), false, Vector2.Zero, BalloonRadius);
+            return true;
+        }
+
         shape = default;
         return false;
     }

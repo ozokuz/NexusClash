@@ -131,7 +131,10 @@ public sealed partial class Match
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
         MapTerrain? terrain = Map?.Terrain;
-        float margin = rules.PlacementBoundsMargin;
+        RockChargeRecord? charge = record.KnowHow?.RockCharge;
+        // A charge lies right against its rock.
+        float margin = charge != null ? 0f : rules.PlacementBoundsMargin;
+        float clearance = charge != null ? 0f : rules.PlacementObstacleClearancePadding;
         if (terrain != null && !terrain.IsAreaWalkable(position, halfX + margin, halfZ + margin))
         {
             return PlacementRejection.OutOfBounds;
@@ -148,6 +151,11 @@ public sealed partial class Match
             {
                 return PlacementRejection.UnbuildableGround;
             }
+        }
+
+        if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(side, Definitions.GetBuilding(foot), placement, position, footprint, purpose) is not PlacementRejection.None and var below)
+        {
+            return below;
         }
 
         // Sight before anything that could reveal what the fog hides.
@@ -204,9 +212,19 @@ public sealed partial class Match
             return PlacementRejection.NeedsHighGround;
         }
 
-        if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
+        if (OverlapsStaticObstacle(position, halfX + clearance, halfZ + clearance))
         {
             return PlacementRejection.BlockedByObstacle;
+        }
+
+        if (charge != null && Rocks.At(charge, Settings.Map, _goneRocks, position, footprint) == null)
+        {
+            return PlacementRejection.NeedsRock;
+        }
+
+        if (record.KnowHow?.Link?.Kind == LinkKind.Pipe && HostBeside(side, position, footprint) == null)
+        {
+            return PlacementRejection.NeedsHost;
         }
 
         if (!OpenGround.Suits(
@@ -232,7 +250,7 @@ public sealed partial class Match
             return PlacementRejection.None;
         }
 
-        return !HasSiteBills && !Goods.CanAfford(side, GoodsContext.At(position), record.Cost) ? PlacementRejection.InsufficientResources
+        return !HasSiteBills && !Goods.CanAfford(side, GoodsContext.At(position), BillFor(side, record)) ? PlacementRejection.InsufficientResources
             : CheckPay(side, Credits.Of(record.Credits), record.Cost) != OrderRejection.None ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }
@@ -296,6 +314,20 @@ public sealed partial class Match
         return false;
     }
 
+    /// <summary>Whether there is room below the Cliff for the <paramref name="foot"/> of a hoist at <paramref name="position"/>. Units there don't step off for it.</summary>
+    private PlacementRejection CheckFoot(SideId side, BuildingRecord foot, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose)
+    {
+        if (HoistSites.FootOf(foot, position, footprint, placement.Rotation, Map?.Terrain, BuildGrid) is not BuildPlacement place)
+        {
+            return PlacementRejection.NeedsCliff;
+        }
+
+        PlacementRejection rejection = Reject(side, foot with { Buildable = true }, place, GroundCenterOf(foot, place), purpose);
+        bool isInTheWay = rejection == PlacementRejection.None && _stepOffs.Count > 0;
+        _stepOffs.Clear();
+        return isInTheWay ? PlacementRejection.BlockedByUnit : rejection;
+    }
+
     /// <summary>
     /// What the place-building order checks after <see cref="CheckPlacement"/> accepts: nothing the
     /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
@@ -317,7 +349,8 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
-        return IsBuildableGround(position, halfX, halfZ) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
+        // Right against a rock only the middle of a charge is ground that Units walk on.
+        return (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>

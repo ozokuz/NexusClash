@@ -112,7 +112,7 @@ public sealed partial class Match
 
     /// <summary>What <paramref name="recipe"/> makes in <paramref name="building"/> a batch: a Bigger one more of it, a Cleaner one no waste.</summary>
     internal GoodAmounts OutputsOf(BuildingState building, FactoryRecipeRecord? recipe) =>
-        recipe == null ? [] : building.Works is { Upgrade: not UpgradeKind.None, IsClosed: false } works ? Definitions.OutputsOf(recipe, works.Upgrade, Mode) : recipe.Outputs;
+        recipe == null ? [] : AsMasterMakes(building, building.Works is { Upgrade: not UpgradeKind.None, IsClosed: false } works ? Definitions.OutputsOf(recipe, works.Upgrade, Mode) : recipe.Outputs);
 
     /// <summary>What it costs to make <paramref name="building"/> what <paramref name="upgrade"/> says.</summary>
     internal GoodAmounts GoodsToMake(UpgradeKind upgrade, BuildingState building)

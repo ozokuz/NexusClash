@@ -9,7 +9,8 @@ namespace NexusClash.Entities.Buildings;
 
 /// <summary>
 /// Signs before a building that say how its Side works there, for everyone who sees it, authored in work_signs.tscn: the one for a crew that it shares with its neighbour, which is turned
-/// away while they work over there, the one for a building that everybody serves first, the one for a post of fighters, the pitchfork of a levy, what rations people get there, and which Good somebody promised there before the next Storm.
+/// away while they work over there, the one for a building that everybody serves first, the one for a post of fighters, the pitchfork of a levy, what rations people get there, which Good somebody promised there before the next Storm,
+/// the one of the Master's, and the crate of parts at a site that is put up from a kit.
 /// </summary>
 public sealed partial class WorkSigns : Node3D
 {
@@ -25,6 +26,10 @@ public sealed partial class WorkSigns : Node3D
     /// <summary>What is on the sign of rations, one for each step.</summary>
     [Export] private Node3D[] _rationSteps = [];
 
+    [Export] private Node3D _master = null!;
+    [Export] private Node3D _kit = null!;
+    [Export] private MeshInstance3D _kitSide = null!;
+
     /// <summary>How far in front of the building's edge they stand.</summary>
     [Export] private float _inFront = 0.35f;
 
@@ -39,6 +44,8 @@ public sealed partial class WorkSigns : Node3D
 
     /// <summary>The Good on the sign of a promise; null while there is none.</summary>
     public DefinitionId? ShownPromise { get; private set; }
+    public bool IsMasterShown => _master.Visible;
+    public bool IsKitShown => _kit.Visible;
 
     public static WorkSigns Create(Node3D building, Vector2 footprint)
     {
@@ -51,11 +58,16 @@ public sealed partial class WorkSigns : Node3D
         signs._promise.Position = new Vector3((footprint.X * 0.5f) - 0.85f, 0f, front);
         signs._post.Position = new Vector3((footprint.X * 0.5f) - 0.2f, 0f, -front);
         signs._levy.Position = new Vector3(0.5f, signs._levy.Position.Y, front + 0.4f);
+        signs._master.Position = new Vector3(0f, 0f, front);
+        signs._kit.Position = new Vector3(0f, 0f, front + 0.2f);
         return signs;
     }
 
-    public void Show(KnowHowView? shown, MatchGoods? goods)
+    public void Show(KnowHowView? shown, MatchGoods? goods, bool isSite, Material? side)
     {
+        _master.Visible = shown?.MasterPercent != null;
+        _kit.Visible = isSite && shown is { IsCopy: true };
+        _kitSide.MaterialOverride = side;
         ShowPromise(shown?.Promised, goods);
         _swing.Visible = shown is { IsTied: true };
         _swing.RotationDegrees = new Vector3(0f, shown is { RestsForPartner: true } ? 75f : 0f, 0f);

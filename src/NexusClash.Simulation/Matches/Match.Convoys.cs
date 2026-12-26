@@ -24,6 +24,9 @@ public sealed partial class Match
     /// <summary>How many cells ahead of its Cart a fighter heads for, so that it doesn't fall behind while it walks.</summary>
     private const int EscortLead = 3;
 
+    /// <summary>The escorts this tick began with, as one that keeps up gets its Order anew.</summary>
+    private readonly List<KeyValuePair<EntityId, EntityId>> _escortsNow = [];
+
     /// <summary>In how many seconds the convoy of <paramref name="line"/> leaves; 0 for one that is none.</summary>
     internal int SecondsToDeparture(CartLine line)
     {
@@ -126,9 +129,15 @@ public sealed partial class Match
             return;
         }
 
+        bool hasConvoys = false;
+        foreach (CartLine line in fleet.Lines)
+        {
+            hasConvoys |= line.IsConvoy;
+        }
+
         foreach (CartState cart in fleet.Carts)
         {
-            bool isInConvoy = fleet.LineOf(cart.Line) is { IsConvoy: true };
+            bool isInConvoy = hasConvoys && fleet.LineOf(cart.Line) is { IsConvoy: true };
             (cart.LeastRoadSpeed, cart.MostSpeed) = (isInConvoy ? rules.RoadSpeed : 0f, float.PositiveInfinity);
         }
 
@@ -137,7 +146,10 @@ public sealed partial class Match
             return;
         }
 
-        foreach ((EntityId id, EntityId line) in new List<KeyValuePair<EntityId, EntityId>>(fleet.Escorts))
+        _escortsNow.Clear();
+        _escortsNow.AddRange(fleet.Escorts);
+
+        foreach ((EntityId id, EntityId line) in _escortsNow)
         {
             if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || fleet.LineOf(line) is not { IsConvoy: true })
             {

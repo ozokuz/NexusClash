@@ -1,15 +1,16 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Godot;
-using NexusClash.Simulation.Views;
 using NexusClash.Data;
+using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
-using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -17,10 +18,10 @@ using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Carts;
+using NexusClash.World.Links;
 using NexusClash.World.Stakes;
 using NexusClash.World.MapEvents;
 using NexusClash.World.Traders;
-using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
 
@@ -426,6 +427,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<CartVisual>(hitNode) is CartVisual cart && TryRightClickCart(cart))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<BalloonVisual>(hitNode) is BalloonVisual balloon && TryRightClickBalloon(balloon))
         {
             return;
         }

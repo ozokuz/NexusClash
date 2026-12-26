@@ -79,6 +79,13 @@ public static partial class MatchViewCodec
         WriteBorders(writer, view.Borders);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
+        writer.WriteCount(view.GoneRocks.Count);
+        foreach (int rock in view.GoneRocks)
+        {
+            writer.Write(rock);
+        }
+
+        WriteLinks(writer, view.Links);
         WriteStrangePlaces(writer, view);
     }
 
@@ -146,8 +153,21 @@ public static partial class MatchViewCodec
             Borders = ReadBorders(reader),
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
+            GoneRocks = ReadGoneRocks(reader),
+            Links = ReadLinks(reader),
         };
         return ReadStrangePlaces(reader, view);
+    }
+
+    private static ValueList<int> ReadGoneRocks(PacketReader reader)
+    {
+        int[] gone = new int[reader.ReadCount()];
+        for (int i = 0; i < gone.Length; i++)
+        {
+            gone[i] = reader.ReadInt32();
+        }
+
+        return [.. gone];
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)

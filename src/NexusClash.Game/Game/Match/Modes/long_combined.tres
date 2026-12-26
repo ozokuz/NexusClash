@@ -398,6 +398,11 @@ script = ExtResource("build_page")
 Title = "Logistics"
 Groups = PackedInt32Array(5)
 
+[sub_resource type="Resource" id="page_supply"]
+script = ExtResource("build_page")
+Title = "Supply"
+Groups = PackedInt32Array(8)
+
 [sub_resource type="Resource" id="page_power"]
 script = ExtResource("build_page")
 Title = "Power"
@@ -561,6 +566,6 @@ Offers = SubResource("offers")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
 Glades = ExtResource("glades")
-Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate", "air_post", "market_post", "camp", "trapper_house", "study_hall", "waystation", "common_store", "boiler_house", "great_wheel", "deep_pit", "storm_pole", "storm_basin", "lee_wall", "field_camp", "sounding_line", "border_stone", "observatory", "field_laboratory", "testing_range", "archive_vault")
-BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power"), SubResource("page_research")])
+Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate", "air_post", "market_post", "camp", "trapper_house", "study_hall", "waystation", "common_store", "boiler_house", "great_wheel", "deep_pit", "storm_pole", "storm_basin", "lee_wall", "field_camp", "sounding_line", "border_stone", "observatory", "field_laboratory", "testing_range", "archive_vault", "powder_charge", "everburning_furnace", "cliff_hoist", "hoist_foot", "balloon_mast", "pipe_end")
+BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_supply"), SubResource("page_power"), SubResource("page_research")])
 DepositGrowth = SubResource("deposit_growth")

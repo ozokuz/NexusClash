@@ -119,6 +119,11 @@ public sealed partial class Match
             return CombatOrderRejection.InvalidTarget;
         }
 
+        if (!combat.IsRanged && FlyingBalloon(target) != null)
+        {
+            return CombatOrderRejection.TargetUnreachable;
+        }
+
         if (AreAllies(shape.Side, unit.Side))
         {
             return CombatOrderRejection.FriendlyTarget;
@@ -406,7 +411,7 @@ public sealed partial class Match
         Vector3 bestCenter = Vector3.Zero;
         foreach (UnitState candidate in _units)
         {
-            if (candidate.CanBeHit && IsHostile(candidate, unit.Side))
+            if (!IsFarBeyond(range + candidate.CollisionRadius, candidate.Position, unit.Position) && candidate.CanBeHit && IsHostile(candidate, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
@@ -414,9 +419,18 @@ public sealed partial class Match
 
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.IsAlive && IsHostile(candidate, unit.Side) && !IsThereToTake(candidate))
+            if (!IsFarBeyond(range + ((candidate.Footprint.X + candidate.Footprint.Y) / 2f), candidate.Position, unit.Position) && candidate.IsAlive && IsHostile(candidate, unit.Side) && !IsThereToTake(candidate))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
+            }
+        }
+
+        foreach (Links.GoodsLink link in _links)
+        {
+            if (unit.Weapon!.IsRanged && link is { Kind: LinkKind.Balloon, IsMoving: true } && IsHostile(link, unit.Side))
+            {
+                Vector3 at = PlaceOf(link);
+                Consider(link.Id, at, 2, Movement.UnitMover.FlatDistance(at, unit.Position));
             }
         }
 
@@ -522,7 +536,7 @@ public sealed partial class Match
             From = unit.Position,
             Muzzle = unit.Position + _unitMuzzle,
             Target = target,
-            Aim = shape.Center + _unitAim,
+            Aim = FlyingBalloon(target) is Links.GoodsLink balloon ? PlaceOf(balloon) : shape.Center + _unitAim,
             Damage = damage,
             Blast = Definitions.GetUnit(unit.Definition).Weapon?.Blast,
         });

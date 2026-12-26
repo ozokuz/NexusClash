@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/everburning_furnace.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/EverburningFurnace/everburning_furnace.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+CracksAfterSeconds = 60
+
+[resource]
+script = ExtResource("1")
+Id = "everburning_furnace"
+DisplayName = "Everburning Furnace"
+Description = "Makes Metal, Glass and Steel from one fire, for the fuel of a single Smelter. Once lit it may never go cold: {KnowHow.CracksAfterSeconds} s without fuel, and it cracks for good."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 60, "stone": 120, "metal": 60, "glass": 10})
+ConstructionSeconds = 40.0
+MaxHp = 460
+SightRange = 10.0
+FootprintCells = Vector2i(5, 5)
+IsAutomaticFactory = true
+HasChimney = true
+BuildGroup = 2
+Places = 4
+SharedCrew = ExtResource("crew")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

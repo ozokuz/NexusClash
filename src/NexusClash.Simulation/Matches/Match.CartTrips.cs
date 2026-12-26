@@ -254,6 +254,7 @@ public sealed partial class Match
                 cart.SetLoad(haul.Good, cart.Amount - haul.Amount);
                 fleet.LineOf(cart.Line)?.NoteDelivered(cart.At, haul.Good, haul.Amount);
                 NoteHandled(cart, haul, isLoaded: false);
+                NoteBroughtOtherwise(cart.Side, haul.To, haul.Good);
             }
         }
 

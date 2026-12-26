@@ -13,7 +13,7 @@ public sealed partial class Match
     private ShelfRecord? ShelfOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Shelf;
 
     /// <summary>True for a post that stands: whoever could have it doesn't shoot it down on the way.</summary>
-    private bool IsThereToTake(BuildingState building) => ShelfOf(building) != null && building.IsStanding && _stores != null;
+    private bool IsThereToTake(BuildingState building) => ShelfOf(building) is { TakenAfterSeconds: > 0 } && building.IsStanding && _stores != null;
 
     private OrderRejection StockShelf(SideId issuer, MatchOrder order)
     {
@@ -21,6 +21,11 @@ public sealed partial class Match
         if (rejection != OrderRejection.None)
         {
             return rejection;
+        }
+
+        if (LinkRuleOf(building!) is { Kind: LinkKind.Pipe })
+        {
+            return ChoosePipeGood(building!, order.Definition);
         }
 
         if (_stores is not LocalStores stores || stores.At(order.Target)?.OnShelf is not GoodsStore shelf || ShelfOf(building!) is not ShelfRecord rule)
@@ -46,6 +51,7 @@ public sealed partial class Match
         }
 
         shelf.SetLimit(index, isOn ? rule.RoomPerGood : 0);
+        ShareShelfPlan(stores, building!);
         return OrderRejection.None;
     }
 

@@ -288,7 +288,7 @@ public sealed partial class BuildBarView : Node
                 continue;
             }
 
-            GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
+            GoodAmounts cost = match?.BillFor(side, card.Type) ?? config?.GetBuildingCost(card.Type) ?? default;
             int credits = config?.GetBuildingCredits(card.Type) ?? 0;
             bool affordable = config == null || !available.HasValue
                 || (string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value)) && CreditsWarning(match, credits) == null);
@@ -347,7 +347,7 @@ public sealed partial class BuildBarView : Node
 
         if (config != null)
         {
-            GoodAmounts cost = config.GetBuildingCost(type);
+            GoodAmounts cost = match?.BillFor(match.LocalSide, type) ?? config.GetBuildingCost(type);
             content.Cost = cost;
             content.Available = available;
             content.Goods = config.Goods;

@@ -239,7 +239,7 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions is MatchDefinitions definitions && ModeRules is MatchModeRecord mode
-                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => definitions.AsUpgraded(SideCards.RecipeFor(view, mode.Economy, building.Side, recipe), building.WorkingUpgrade, mode))]
+                ? [.. definitions.RecipesOf(building.Definition).Select(recipe => definitions.AsUpgraded(SideCards.RecipeFor(view, mode.Economy, building.Side, recipe), building.WorkingUpgrade, mode, _match.MasterTimesAt(building)))]
                 : [];
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
