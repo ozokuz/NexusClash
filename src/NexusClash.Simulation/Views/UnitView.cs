@@ -168,6 +168,12 @@ public enum UnitActivityKind
 
     /// <summary>Laying or tearing up a road, or on its way to it.</summary>
     WorkingOnRoad = 120,
+
+    /// <summary>Pulling a Cart, also while that stands.</summary>
+    PullingCart = 130,
+
+    /// <summary>On its way to a Cart to pull it.</summary>
+    MovingToCart = 131,
 }
 
 /// <summary>

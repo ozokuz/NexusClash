@@ -66,6 +66,7 @@ public static partial class MatchViewCodec
         WriteBuyouts(writer, view.Buyouts);
         WriteFences(writer, view.Fences);
         WriteRoads(writer, view.Roads);
+        WriteCarts(writer, view.Carts);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -119,6 +120,7 @@ public static partial class MatchViewCodec
             Buyouts = ReadBuyouts(reader),
             Fences = ReadFences(reader),
             Roads = ReadRoads(reader),
+            Carts = ReadCarts(reader),
         };
     }
 

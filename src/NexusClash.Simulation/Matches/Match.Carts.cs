@@ -33,6 +33,9 @@ public sealed partial class Match
     private const float VergeDistance = 0.55f;
     private const float VergeStep = 0.55f;
 
+    /// <summary>How big a Cart is to whoever attacks it, in metres.</summary>
+    private const float CartRadius = 0.4f;
+
     private readonly CartFleet? _fleet;
     private readonly List<CartState> _displaced = [];
     private readonly List<int> _way = [];
@@ -56,6 +59,8 @@ public sealed partial class Match
         fleet.Add(cart);
         return cart.Id;
     }
+
+    internal SideId OwnerOfBuilding(EntityId building) => _buildingsById[building].Side;
 
     private void SpawnStartingCarts()
     {
@@ -162,7 +167,7 @@ public sealed partial class Match
             cart.IsBroken = true;
             _stores!.Cancel(cart.Id);
         }
-        else if (cart.Front == cart.LastStep)
+        else if (cart.Front == cart.LastStep && !cart.NeedsRoute)
         {
             Arrive(fleet, cart);
         }
@@ -266,12 +271,12 @@ public sealed partial class Match
         cart.HasTurned = false;
         cart.Waited = cart.Stood = 0;
         cart.Filling = 0f;
-        (cart.Spot, cart.SpotYaw) = YardSpotOf(_buildingsById[cart.At], door);
-        Decide(fleet, cart);
+        cart.LookAgainAt = _tick;
+        (cart.Spot, cart.SpotYaw) = YardSpotOf(_buildingsById[cart.At], door, except: cart);
     }
 
     /// <summary>Where a Cart stands at <paramref name="building"/>: at the wall next to the road it came by, facing out, beside those that are there.</summary>
-    private (Vector3 Spot, float Yaw) YardSpotOf(BuildingState building, int doorCell)
+    private (Vector3 Spot, float Yaw) YardSpotOf(BuildingState building, int doorCell, CartState? except = null)
     {
         const float width = 0.7f;
         if (doorCell < 0)
@@ -293,7 +298,7 @@ public sealed partial class Match
             Vector3 spot = edge + (along * shift);
             Vector3 from = spot - building.Position;
             bool isAtWall = SimMath.Abs(isAlongX ? from.X : from.Z) <= reach + 0.01f;
-            if ((isAtWall || i > 24) && !HasCartAt(spot))
+            if ((isAtWall || i > 24) && !HasCartAt(spot, except))
             {
                 return (spot with { Y = GroundHeightAt(spot) }, yaw);
             }
@@ -302,11 +307,11 @@ public sealed partial class Match
         return (edge with { Y = GroundHeightAt(edge) }, yaw);
     }
 
-    private bool HasCartAt(Vector3 spot)
+    private bool HasCartAt(Vector3 spot, CartState? except)
     {
         foreach (CartState cart in _fleet!.Carts)
         {
-            if (!cart.IsOnRoad && Movement.UnitMover.FlatDistance(cart.Spot, spot) < 0.5f)
+            if (cart != except && !cart.IsOnRoad && Movement.UnitMover.FlatDistance(cart.Spot, spot) < 0.5f)
             {
                 return true;
             }
@@ -420,15 +425,17 @@ public sealed partial class Match
         fleet.Forget(building);
         foreach (CartState cart in fleet.Carts)
         {
-            if (cart.At == building)
+            bool stoodThere = cart.At == building;
+            if (stoodThere)
             {
                 PullOver(fleet, cart);
-                cart.Goal = EntityId.None;
                 cart.Handling = 0f;
             }
-            else if (cart.Goal == building)
+
+            if (stoodThere || cart.Goal == building)
             {
                 cart.Goal = EntityId.None;
+                cart.NeedsRoute = true;
             }
         }
     }
@@ -436,5 +443,13 @@ public sealed partial class Match
     /// <summary>How far it will drive until something breaks: between half and one and a half times the mean.</summary>
     private float NextBreak(CartsRecord rules) => rules.BreakMetres * (0.5f + (float)Random.NextDouble());
 
-    private void WalkCarts(IStateWalker walker) => _fleet?.Walk(walker);
+    private void WalkCarts(IStateWalker walker)
+    {
+        _fleet?.Walk(walker);
+        if (walker.IsReading)
+        {
+            _fleet?.Traffic.Forget();
+            _cartWays.Clear();
+        }
+    }
 }

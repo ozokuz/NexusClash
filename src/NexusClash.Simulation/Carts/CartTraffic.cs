@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Carts;
 /// Who stands where on the roads (ADR 0025). Every cell has two files, one for each direction, of two half cells each; a crossing is one place
 /// for all of it. A Cart holds the three half cells it stands on. It goes on by taking the next one, and into a crossing only by taking the
 /// crossing and three free half cells behind it at once, so nobody ever stands still on one. Whoever stood too long gets off the road
-/// (<see cref="PullOver"/>) and has the first claim on the place it needs. That is why no ring of Carts can lock itself.
+/// and has the first claim on the place it needs. That is why no ring of Carts can lock itself.
 /// It knows nothing of lines, Goods or Workers: the match says who can drive and where to.
 /// </summary>
 internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
@@ -34,6 +34,9 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 
     /// <summary>True when the roads aren't what they were when the Carts took their places.</summary>
     public bool IsOutOfDate => _roadVersion != roads.Version;
+
+    /// <summary>The Carts aren't where they were, as a Keyframe was restored: their places have to be worked out anew (<see cref="Rebuild"/>).</summary>
+    public void Forget() => _roadVersion = -1;
 
     /// <summary>Which way goes first over each crossing with a sign, by cell; none for one without.</summary>
     public RoadSides PriorityAt(int cell) => _priorities[cell];

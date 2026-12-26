@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://Game/Match/RoadKindDefinition.cs" id="road_kind"]
 [ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
 [ext_resource type="Script" path="res://Game/Match/RoadToolDefinition.cs" id="road_tool"]
+[ext_resource type="Script" path="res://Game/Match/CartsDefinition.cs" id="carts"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_dirt.png" id="picture_dirt"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_paved.png" id="picture_paved"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_rail_bed.png" id="picture_rail_bed"]
@@ -106,6 +107,27 @@ DoorReach = 1.5
 WorkReach = 15.0
 RailBatchSeconds = 5.0
 
+[sub_resource type="Resource" id="carts"]
+script = ExtResource("carts")
+Capacity = 20
+Speed = 2.5
+MaxHp = 80
+LoadSeconds = 3.0
+FillSeconds = 30.0
+PatienceSeconds = 60.0
+PushSeconds = 10.0
+PullerReach = 60.0
+StartingCarts = 1
+MaxPerSide = 60
+MaxLines = 24
+Price = Dictionary[String, int]({"planks": 8, "tools": 1})
+BuildSeconds = 20.0
+BreakMetres = 2000.0
+RepairPrice = Dictionary[String, int]({"planks": 2})
+RepairSeconds = 10.0
+CycleSeconds = 60.0
+CrossingMemorySeconds = 60.0
+
 [sub_resource type="Resource" id="page_base"]
 script = ExtResource("build_page")
 Title = "Base"
@@ -156,8 +178,9 @@ Victory = 1
 Logistics = 3
 Stores = SubResource("stores")
 Roads = SubResource("roads")
+Carts = SubResource("carts")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
+Buildings = PackedStringArray("depot", "cart_yard", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

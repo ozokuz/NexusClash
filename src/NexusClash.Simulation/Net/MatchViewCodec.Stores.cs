@@ -17,6 +17,7 @@ public static partial class MatchViewCodec
             WriteGoods(writer, store.Limits);
             writer.Write(store.Room);
             WriteGoods(writer, store.Coming);
+            WriteGoods(writer, store.Keeps);
         }
     }
 
@@ -25,7 +26,7 @@ public static partial class MatchViewCodec
         var stores = new StoreView[reader.ReadCount()];
         for (int i = 0; i < stores.Length; i++)
         {
-            stores[i] = new StoreView(reader.ReadEnum<StoreRole>(), ReadGoods(reader), ReadGoods(reader), reader.ReadInt32()) { Coming = ReadGoods(reader) };
+            stores[i] = new StoreView(reader.ReadEnum<StoreRole>(), ReadGoods(reader), ReadGoods(reader), reader.ReadInt32()) { Coming = ReadGoods(reader), Keeps = ReadGoods(reader) };
         }
 
         return [.. stores];
@@ -50,6 +51,7 @@ public static partial class MatchViewCodec
         }
 
         writer.Write(detail.HasFirstCall);
+        WriteCartYard(writer, detail.CartYard);
     }
 
     private static void WriteLoad(PacketWriter writer, GoodAmount? load)
@@ -80,5 +82,6 @@ public static partial class MatchViewCodec
         Haulers = reader.ReadBool() ? new HaulersView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null,
         Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
         HasFirstCall = reader.ReadBool(),
+        CartYard = ReadCartYard(reader),
     };
 }

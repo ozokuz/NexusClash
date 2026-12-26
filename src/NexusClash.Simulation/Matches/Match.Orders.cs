@@ -179,6 +179,7 @@ public sealed partial class Match
             MatchOrderKind.SetHaulers => SubmitSetHaulers(issuer, order, tag),
             MatchOrderKind.SetFirstCall => SubmitSetFirstCall(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
+            >= MatchOrderKind.DrawLine and <= MatchOrderKind.PullCart => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

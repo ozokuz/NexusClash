@@ -104,7 +104,7 @@ public static partial class Observer
                 unit.Yaw,
                 unit.Hp,
                 unit.MaxHp,
-                unit.Mover.IsMoving && unit.CanAct,
+                (unit.Mover.IsMoving && unit.CanAct) || match.PullsNow(unit),
                 team ? DetailOf(match, unit, Mine(unit.Side), side) : null,
                 ConditionsOf(match, unit, team),
                 unit.Conditions.Armour,
@@ -209,6 +209,7 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Roads = RoadsFor(match, side),
+            Carts = CartsFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -280,7 +281,7 @@ public static partial class Observer
             return unit.Side;
         }
 
-        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : null;
+        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : view.TryGetCart(id, out CartView cart) ? cart.Side : null;
     }
 
     private static SideId? SideIn(Match match, EntityId id)
@@ -290,7 +291,7 @@ public static partial class Observer
             return unit.Side;
         }
 
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : null;
+        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side;
     }
 
     private static List<TickEvent> Filter(
@@ -480,6 +481,11 @@ public static partial class Observer
         if (StakeActivityOf(match, unit) is UnitActivity atStake)
         {
             return atStake;
+        }
+
+        if (match.Fleet?.CartOf(unit.Id) is Carts.CartState cart)
+        {
+            return new UnitActivity(cart.IsHarnessed ? UnitActivityKind.PullingCart : UnitActivityKind.MovingToCart);
         }
 
         if (match.RoadWorkOf(unit.Id) != null)

@@ -170,7 +170,7 @@ public sealed partial class Match
         HashSet<int> cells = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive)
+            if (unit.IsAlive && !IsHarnessed(unit))
             {
                 cells.UnionWith(RoadGround.CellsUnder(BuildGrid, new NavFootprint(unit.Position, new Vector2(2f * unit.Radius))));
             }
