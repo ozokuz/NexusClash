@@ -29,6 +29,9 @@ public sealed record FactoryRecipeRecord
     /// <summary>True when it runs only with power, whoever works there.</summary>
     public bool NeedsPower { get; init; }
 
+    /// <summary>True when the smoke of a batch shows over the Fog, like that of a Generator.</summary>
+    public bool SmokesFar { get; init; }
+
     /// <summary>How far from its edge, in metres, a building destroyed with this recipe hurts everything; 0 for one that doesn't blow up.</summary>
     public float BlastRadius { get; init; }
 

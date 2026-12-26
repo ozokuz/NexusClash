@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/waste_heap.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WasteHeap/waste_heap.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "waste_heap"
+DisplayName = "Waste heap"
+Description = "Marks a cell where haulers dump Slag, Sawdust or Manure, up to {HeapRoom} of one kind. Factories that want it take it from there. Sawdust burns when the heap is hit."
+Buildable = true
+Cost = Dictionary[String, int]({})
+ConstructionSeconds = 0.0
+MaxHp = 60
+SightRange = 3.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 5
+MaxPerSide = 16
+HeapRoom = 40
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

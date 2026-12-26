@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -7,11 +9,11 @@ namespace NexusClash.Simulation.Definitions;
 public sealed partial class MatchDefinitions
 {
     /// <summary>
-    /// True for a factory that makes one thing of another. A Generator only burns, and what rises from the ground by itself comes no faster:
+    /// True for a factory that makes one thing of another. A Generator and a Charcoal clamp only burn, and what rises from the ground by itself comes no faster:
     /// neither is sped up by hands or Tools or takes a second machine.
     /// </summary>
     public bool IsWorkshop(DefinitionId building) =>
-        GetBuilding(building).IsAutomaticFactory && !IsGenerator(building) && RecipesOf(building).Any(recipe => !recipe.Inputs.IsEmpty);
+        GetBuilding(building) is { IsAutomaticFactory: true, BurnsByItself: false } && !IsGenerator(building) && RecipesOf(building).Any(recipe => !recipe.Inputs.IsEmpty);
 
     /// <summary>True when <paramref name="building"/> can be made Bigger in <paramref name="mode"/>: any factory or Station where there is a Market, else a factory with machines.</summary>
     public bool CanBeBigger(DefinitionId building, MatchModeRecord mode)
@@ -27,6 +29,32 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(mode);
         return mode.Workshops?.Cleaner != null && GetBuilding(building).HasMachines && IsWorkshop(building)
             && RecipesOf(building).Any(recipe => recipe.Fuel != null || recipe.Outputs.Any(output => GetGood(output.Good).IsWaste));
+    }
+
+    /// <summary>What a batch of <paramref name="recipe"/> makes in a building with <paramref name="upgrade"/>: more of it in a Bigger one, no waste in a Cleaner one.</summary>
+    public GoodAmounts OutputsOf(FactoryRecipeRecord recipe, UpgradeKind upgrade, MatchModeRecord mode)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(mode);
+        GoodAmounts outputs = upgrade == UpgradeKind.Bigger ? recipe.Outputs.Times(mode.Bigger?.Times ?? 1) : recipe.Outputs;
+        foreach (GoodAmount output in upgrade == UpgradeKind.Cleaner ? recipe.Outputs : [])
+        {
+            outputs = GetGood(output.Good).IsWaste ? outputs.Less(output.Good, output.Amount) : outputs;
+        }
+
+        return outputs;
+    }
+
+    /// <summary><paramref name="recipe"/> as a building with <paramref name="upgrade"/> runs it, for whoever shows it.</summary>
+    public FactoryRecipeRecord AsUpgraded(FactoryRecipeRecord recipe, UpgradeKind upgrade, MatchModeRecord mode)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(mode);
+        return recipe with
+        {
+            Inputs = upgrade == UpgradeKind.Bigger ? recipe.Inputs.Times(mode.Bigger?.Times ?? 1) : recipe.Inputs,
+            Outputs = OutputsOf(recipe, upgrade, mode),
+        };
     }
 
     private void ValidateWorkshops(MatchModeRecord mode)

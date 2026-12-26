@@ -265,7 +265,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Where <paramref name="side"/>'s Team sees smoke rise out of the Fog: over running Generators of others, on ground it has explored and
+    /// Where <paramref name="side"/>'s Team sees smoke rise out of the Fog: over running Generators and Charcoal clamps of others, on ground it has explored and
     /// doesn't see now. A place is the middle of a square of <see cref="PowerRecord.SmokeCells"/> cells, each once and by place, so that it tells
     /// neither what stands there exactly, nor how many or whose.
     /// </summary>
@@ -279,7 +279,7 @@ public sealed partial class Match
         SortedSet<(int X, int Z)> squares = [];
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive && building.Power.IsLit && !AreAllies(building.Side, side) && !Fog.IsVisibleTo(side, building.Id)
+            if (building.IsAlive && SmokesFar(building) && !AreAllies(building.Side, side) && !Fog.IsVisibleTo(side, building.Id)
                 && Fog.CellAt(side, building.Position) == VisibilityState.Explored && BuildGrid.TryCellAt(building.Position, out int x, out int z))
             {
                 squares.Add((x / power.SmokeCells, z / power.SmokeCells));
@@ -288,6 +288,10 @@ public sealed partial class Match
 
         return [.. squares.Select(square => BuildGrid.CellCenter((square.X * power.SmokeCells) + (power.SmokeCells / 2), (square.Z * power.SmokeCells) + (power.SmokeCells / 2)))];
     }
+
+    /// <summary>True while its smoke shows over the Fog.</summary>
+    internal bool SmokesFar(BuildingState building) =>
+        building.Power.IsLit || (building.AutomaticFactory is { IsProducing: true } && ActiveRecipeOf(building) is { SmokesFar: true });
 
     /// <summary>What the buildings keep about power, in entity-id order, then the Workers at the wheels. Nothing at all in a mode without power.</summary>
     private void WalkPower(IStateWalker walker)

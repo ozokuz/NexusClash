@@ -33,6 +33,9 @@ public sealed record BuildingView(
     RecipeSwitchView? Switching = null,
     UpgradeView? Upgrade = null)
 {
+    /// <summary>What it works as now: nothing special while it is still closed.</summary>
+    public UpgradeKind WorkingUpgrade => Upgrade is { IsClosed: false } done ? done.Kind : UpgradeKind.None;
+
     /// <summary>What lies in its trays, in its Depot or at the site, for everyone who sees it. Empty for one that is only remembered, and in a mode with a Stockpile.</summary>
     public ValueList<StoreView> Stores { get; init; } = [];
 
