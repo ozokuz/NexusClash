@@ -2745,6 +2745,18 @@
             "Id": "second_seam",
             "Knowledge": 20,
             "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "EmptyDeposit",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 250 }]
           },
           {
@@ -2752,10 +2764,26 @@
             "Branch": "Logistics",
             "Knowledge": 20,
             "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "CarryFar",
+                "Amount": 50,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
             "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
           }
         ],
-        "AnnouncedFromTier": 3
+        "AnnouncedFromTier": 3,
+        "BreakthroughPerMille": 500,
+        "Hearsay": { "Seconds": 60, "PerMille": 250, "Sides": 2 },
+        "OldAfterTiers": 2,
+        "OldSpeedPerMille": 2000
       },
       "Weather": {
         "CalmSeconds": 360,
