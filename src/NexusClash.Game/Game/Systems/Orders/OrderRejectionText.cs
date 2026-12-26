@@ -246,6 +246,9 @@ public static class OrderRejectionText
             OrderRejection.TooManyCarts => "You have as many Carts as you can",
             OrderRejection.CannotPull => "Needs a Worker",
             OrderRejection.UsesNoPower => "That building uses no power",
+            OrderRejection.PackFull => "Pack already full",
+            OrderRejection.NoSupplyInReach => "Nothing for its Pack within reach",
+            OrderRejection.NoSupplyThere => "Nothing for its Pack there",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

@@ -210,6 +210,9 @@ public enum MatchOrderKind : byte
     /// <summary>The Side takes a line away. Its Carts bring in what is on them and are free.</summary>
     RemoveLine = 188,
 
+    /// <summary>A Depot of the Side is at the front (Value 1), so its haulers fill it with what fighters need first, or no longer is (0).</summary>
+    SetFront = 221,
+
     /// <summary>How much of a Good an HQ or a Depot keeps: Carts take only what is over that.</summary>
     SetKeep = 189,
 

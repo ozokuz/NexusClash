@@ -17,7 +17,7 @@
     "OpeningUnits": [{ "Unit": "worker", "Count": 4 }],
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "ammo": 24 },
     "UnitCap": 24,
-    "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
+    "Upkeep": { "Good": "wood", "UnitsPerGood": 2, "IsFood": false },
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
     "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator" },
     "BotPlan": {

@@ -236,7 +236,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         {
             Title = $"Queue {_shownUnits!.GetDisplayName(type)}",
             Hotkey = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty,
-            Body = unit?.Describe() ?? string.Empty
+            Body = unit?.Describe(config?.Pace) ?? string.Empty
         };
 
         if (config == null)

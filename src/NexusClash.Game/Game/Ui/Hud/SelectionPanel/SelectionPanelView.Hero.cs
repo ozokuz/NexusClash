@@ -115,7 +115,7 @@ public sealed partial class SelectionPanelView
             root.Name = $"Ability_{ability.Id}";
             _abilityRow.AddChild(root);
             AbilityButton button = root.GetNode<AbilityButton>("%AbilityLogic");
-            button.Bind(ability, slot);
+            button.Bind(ability, slot, _match?.Config?.Pace);
             button.Used += OnAbilityUsed;
             _abilityButtons.Add(button);
         }

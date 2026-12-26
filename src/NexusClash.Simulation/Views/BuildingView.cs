@@ -120,6 +120,9 @@ public sealed record BuildingDetail(
     /// <summary>True for the one building of its Side that gets every Good first.</summary>
     public bool HasFirstCall { get; init; }
 
+    /// <summary>For a Depot that can be at the front, whether it is: then its haulers bring what fighters need first. Null for any other building.</summary>
+    public bool? IsFront { get; init; }
+
     /// <summary>Its shift and its Tools; null for one that has neither, and in a mode without them.</summary>
     public WorkshopView? Workshop { get; init; }
 

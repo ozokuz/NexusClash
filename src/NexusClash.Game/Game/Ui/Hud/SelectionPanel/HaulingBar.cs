@@ -20,6 +20,7 @@ public sealed partial class HaulingBar : VBoxContainer
     [Export] private UiButton _moreButton = null!;
     [Export] private Label _statusLabel = null!;
     [Export] private UiButton _firstCallButton = null!;
+    [Export] private UiButton _frontButton = null!;
 
     private BuildingView? _building;
     private MatchController? _match;
@@ -30,6 +31,7 @@ public sealed partial class HaulingBar : VBoxContainer
     public UiButton FewerButton => _fewerButton;
     public UiButton MoreButton => _moreButton;
     public UiButton FirstCallButton => _firstCallButton;
+    public UiButton FrontButton => _frontButton;
 
     public override void _Ready()
     {
@@ -42,6 +44,11 @@ public sealed partial class HaulingBar : VBoxContainer
         {
             Title = "First call",
             Body = "Haulers fill this building before any other. Only one building has the flag.",
+        });
+        UiKit.AddTooltip(_frontButton, () => new TooltipContent
+        {
+            Title = "Front",
+            Body = "Haulers fill this Depot with what your fighters fire and eat before anything else, also from another Depot near it. Fighters near it fill their Packs here.",
         });
     }
 
@@ -72,6 +79,9 @@ public sealed partial class HaulingBar : VBoxContainer
         UiKit.SetActive(_firstCallButton, building.Stores.Any(store => store.Role is StoreRole.InTray or StoreRole.Site));
         _firstCallButton.Text = detail.HasFirstCall ? "Has First call" : "Give First call";
         _firstCallButton.ThemeTypeVariation = detail.HasFirstCall ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
+        UiKit.SetActive(_frontButton, detail.IsFront != null);
+        _frontButton.Text = detail.IsFront == true ? "At the Front" : "Set to Front";
+        _frontButton.ThemeTypeVariation = detail.IsFront == true ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
         UiKit.SetActive(this, true);
     }
 
@@ -97,6 +107,15 @@ public sealed partial class HaulingBar : VBoxContainer
         if (_building is { Detail: BuildingDetail detail } building)
         {
             HudOrders.Give(this, _match, MatchOrder.SetFirstCall(building.Side, building.Id, !detail.HasFirstCall));
+        }
+    }
+
+    /// <summary>Connected to the Front button: sets the Depot to Front, or back.</summary>
+    public void OnFrontPressed()
+    {
+        if (_building is { Detail.IsFront: bool isFront } building)
+        {
+            HudOrders.Give(this, _match, MatchOrder.SetFront(building.Side, building.Id, !isFront));
         }
     }
 

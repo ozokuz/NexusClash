@@ -28,4 +28,13 @@ public enum CombatOrderRejection
 
     /// <summary>Attack: the Hero drums, and can't attack until it stops.</summary>
     Drumming = 16,
+
+    /// <summary>Rearm: nothing more fits into its Magazine and its Pack.</summary>
+    PackFull = 17,
+
+    /// <summary>Rearm: no building it can reach has what it lacks.</summary>
+    NoSupplyInReach = 18,
+
+    /// <summary>Rearm: the building has nothing it lacks.</summary>
+    NoSupplyThere = 19,
 }

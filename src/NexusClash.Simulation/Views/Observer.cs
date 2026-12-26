@@ -387,6 +387,8 @@ public static partial class Observer
             HeroPartOf(match, unit, isOwn: withRoute))
         {
             HaulsFor = match.Stores?.DepotOfHauler(unit.Id) ?? EntityId.None,
+            Supply = match.SecondsOfSupplyOf(unit) is int left ? new SupplyView(left, (unit.Pack?.Meals ?? 0) + (unit.Pack?.OtherMeals ?? 0), match.IsHungry(unit)) : null,
+            CanRearm = match.CanRearm(unit),
         };
     }
 
@@ -497,7 +499,7 @@ public static partial class Observer
                 CombatOrder.Attacking => new UnitActivity(
                     UnitActivityKind.Attacking,
                     combat.Target.IsLive ? Subject(combat.Target.Id) : null),
-                CombatOrder.Rearming => new UnitActivity(UnitActivityKind.Rearming),
+                CombatOrder.Rearming => new UnitActivity(combat.IsMagazineFull ? UnitActivityKind.FetchingSupply : UnitActivityKind.Rearming),
                 CombatOrder.WaitingForAmmo => new UnitActivity(UnitActivityKind.WaitingForAmmo),
                 CombatOrder.AttackMoving => new UnitActivity(UnitActivityKind.AttackMoving),
                 CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge => new UnitActivity(UnitActivityKind.Attacking, Subject(charge.Target)),

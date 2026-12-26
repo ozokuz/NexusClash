@@ -53,6 +53,7 @@ It is Short Combat with the same Units, Heroes and Orders, about a fifth slower.
 Units walk at about four fifths of their Short Combat speed and have about a quarter more health. So a fight lasts long enough for someone who was busy with a Bakery to notice it and come.
 
 - **How it works:** fighters carry a **Pack**: a full Magazine and two meals, enough for ten minutes. An empty Pack doesn't kill anyone. A hungry fighter doesn't recover health and hits at half speed. An empty Magazine is just a person with a stick.
+- **As built:** weapons, abilities and healing are slowed to four fifths too; armour is not. Every text shows the slowed numbers. A new fighter has eaten once, and its Magazine and Pack are empty: it fills them at home first. A meal lasts five minutes, so whoever leaves with a full Pack has ten to fifteen. A stick does a quarter of the damage and reaches as far as an arm. What a Faction eats is its own upkeep, and Clankers eat nothing: a Robot runs on its battery. Drummers and Workers carry no Pack. Fighters inside a building don't get hungry. Auto-rearm is on from the start. With it, a fighter goes to the nearest place that has what it needs when its Magazine is empty or it is hungry, and for less than that only when the place is near and nobody has hit it lately. Then it returns to its post. The panel says for how many minutes a group is supplied, going by whoever has the least left, and how many are hungry or without shots. Shots don't count as minutes, because they last until there is a fight.
 - **You decide:** how long to stay. A fight that you could win in minute eleven isn't worth starting in minute nine. Turning around in time is a skill in this mode, and running away works, because a retreating army isn't much slower than its hunters.
 - **A rival's answer:** wait. Give up a Watchtower, then another, and let the clock in their Packs do the work.
 
@@ -87,11 +88,14 @@ You rarely attack a city. You attack what feeds it. A siege in this mode is an a
 
 Buildings mend themselves from their own trays while they have Planks, Bricks or Metal in them. An HQ that is still supplied is almost impossible to take. An HQ that has been cut off for one Weather cycle is an old house with a flag.
 
+**As built:** a damaged building opens a small tray for Planks, Bricks and Metal, and haulers fill it. One Good mends 40 HP. An HQ mends from its own Goods, even under attack; other buildings wait until nobody has hit them for a while. A building outside every circle doesn't mend unless somebody carries the Goods there. Waste heaps and what belongs to nobody mend for free.
+
 ### Ammo, Mana and Rations to the front
 
 In Short Combat a Unit rearms from the Stockpile. Here someone has to carry the shell.
 
 - **How it works:** Units Rearm at any friendly building that has their Good in a tray: a Munitions Factory, a Mana Well or a Depot. Turrets and Arcane Towers have small trays of their own and must be on somebody's route. Set a Depot to **Front**, and the haulers fill it with Ammo or Mana first, then Rations, then everything else.
+- **As built:** the kitchen that cooks their food counts too, and so does an HQ. A fighter who stands beside any of these takes what it needs without being told. Half of the room at the Front is for what the Side's fighters and Turrets fire, and a quarter for food. Its haulers take that from the Out-trays in its circle, and otherwise from another Depot at most twice as far away as a circle reaches. From farther away it takes a Line. An HQ can't be set to Front. The **Front Depot** is a small Depot of ten Planks that is at the Front from the start.
 - **You decide:** how much to leave outside. A Front Depot with 60 Ammo is a whole battle. It is also 60 Ammo for whoever takes it, if they shoot the same thing. Guards don't, and that is worth thinking about.
 - **A rival's answer:** let the Cart through once, see where it goes, and be there next time.
 
