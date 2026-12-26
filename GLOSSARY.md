@@ -1314,7 +1314,7 @@ A **Storm** of the **Mineral Planet**. Its light burns whoever is in the open, t
 _Avoid_: solar storm, sunburst, *Flare warning* (that is a **Shock**)
 
 **Dust**:
-Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and **Carts** are slow on Dirt roads, but it harms nobody. A **Watchtower** sees through it while its lamp is lit.
+Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and it harms nobody. **Carts** wait it out as in every **Storm**, and are slow on Dirt roads for a while after it. A **Watchtower** sees through it while its lamp is lit.
 _Avoid_: sandstorm, fog, smoke
 
 **Main switch**:
