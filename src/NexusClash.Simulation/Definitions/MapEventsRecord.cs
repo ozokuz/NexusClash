@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.MapGeneration;
@@ -77,6 +78,9 @@ public sealed record MapEventsRecord
 
     /// <summary>The event <paramref name="id"/>. Throws when the mode has none.</summary>
     public MapEventRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Map event \"{id}\".", nameof(id));
+
+    /// <summary>The card <paramref name="id"/> that one of its events can play; null when none does.</summary>
+    public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(each => each.Cards).FirstOrDefault(card => card.Id == id);
 }
 
 /// <summary>
@@ -130,6 +134,9 @@ public sealed record MapEventRecord
 
     /// <summary>What an answer costs besides, in Credits and very roughly: for Bots.</summary>
     public int RoughCost { get; init; }
+
+    /// <summary>Every card it can play.</summary>
+    internal IEnumerable<CardRecord> Cards => Contest.Cards.Concat(Rewards.Concat(Unanswered).SelectMany(effect => effect.Cards));
 
     /// <summary>True when it can happen in <paramref name="environment"/> and <paramref name="format"/>.</summary>
     public bool Fits(DefinitionId environment, MatchFormat format) => (Environments.Count == 0 || Environments.Contains(environment)) && (Formats.Count == 0 || Formats.Contains(format));

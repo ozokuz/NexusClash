@@ -78,7 +78,7 @@ public sealed partial class Match
         }
 
         _deck = rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed);
-        foreach (CardRecord card in _deck.SelectMany(each => each.Contest.Cards.Concat(each.Rewards.Concat(each.Unanswered).SelectMany(effect => effect.Cards))))
+        foreach (CardRecord card in _deck.SelectMany(each => each.Cards))
         {
             _eventCards.Add(card.Id, card);
         }
@@ -130,7 +130,7 @@ public sealed partial class Match
     {
         _eventGains.Clear();
         ContestView shown = run.Contest!.View(this, null);
-        foreach (EventEffect effect in result.Standings.Count > 0 ? record.Rewards : record.Unanswered)
+        foreach (EventEffect effect in (result.Standings.Count > 0 ? record.Rewards : []).Concat(result.Standings.Count == 0 || result.IsFailed ? record.Unanswered : []))
         {
             effect.Apply(this, result);
         }

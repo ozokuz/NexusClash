@@ -30,6 +30,12 @@ internal interface IEventHost
     /// <summary>Plays <paramref name="card"/> on <paramref name="good"/> for everybody. It has to be among the <see cref="EventEffect.Cards"/> of the effect that does so.</summary>
     void PlayCard(CardRecord card, DefinitionId good);
 
+    /// <summary>Plays <paramref name="card"/>, which names <paramref name="good"/>, on <paramref name="side"/>. It has to be among the <see cref="EventEffect.Cards"/> too.</summary>
+    void PlayCard(CardRecord card, SideId side, DefinitionId good);
+
+    /// <summary>What one <paramref name="good"/> costs on the Market when nobody trades.</summary>
+    Credits NormalPriceOf(DefinitionId good);
+
     /// <summary>True when nothing of <paramref name="side"/> goes on any more. A Side that was bought goes on, on its owner's Team.</summary>
     bool IsOut(SideId side);
 

@@ -39,6 +39,14 @@ public sealed partial class Match : IEventHost
 
     void IEventHost.PlayCard(CardRecord card, DefinitionId good) => PutInPlay(card, new CardTarget(Good: good));
 
+    void IEventHost.PlayCard(CardRecord card, SideId side, DefinitionId good)
+    {
+        PutInPlay(card, new CardTarget(Side: side));
+        _cards[^1] = _cards[^1] with { Named = good };
+    }
+
+    Credits IEventHost.NormalPriceOf(DefinitionId good) => Credits.Of(Definitions.GetGood(good).Price);
+
     bool IEventHost.IsOut(SideId side) => IsOutOfPlay(side);
 
     int IEventHost.AmountOf(SideId side, DefinitionId good) => Goods.Available(side, GoodsContext.SideWide, good);

@@ -121,7 +121,7 @@ internal sealed class LowestOfferContest(LowestOffer rules) : Contest, ITakesDel
         _until = SimMath.Max(_until, SimMath.Min(_latest, host.Tick + (rules.LateSeconds * TickRate.TicksPerSecond)));
     }
 
-    public bool Wants(DefinitionId good) => rules.Wants.Any(want => want.Good == good);
+    public bool Wants(IEventHost host, DefinitionId good) => rules.Wants.Any(want => want.Good == good);
 
     /// <summary>Nothing from rivals of who has the job.</summary>
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => !_isDelivering || _side == SideId.Neutral || host.TeamOf(side) != host.TeamOf(_side) ? 0

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -49,10 +50,7 @@ internal interface ITakesDeliveries
     /// <summary>The least it takes at once: a Worker doesn't set out with less.</summary>
     int LeastPerTrip => 1;
 
-    /// <summary>True when rivals may not see what a Worker brings.</summary>
-    bool HidesLoads => false;
-
-    bool Wants(DefinitionId good);
+    bool Wants(IEventHost host, DefinitionId good);
 
     /// <summary>How many more of <paramref name="good"/> it takes from <paramref name="side"/>.</summary>
     int RoomFor(IEventHost host, SideId side, DefinitionId good);

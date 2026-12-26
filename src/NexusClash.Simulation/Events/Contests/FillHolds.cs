@@ -84,7 +84,7 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
         }
     }
 
-    public bool Wants(DefinitionId good) => Of(good) != null;
+    public bool Wants(IEventHost host, DefinitionId good) => Of(good) != null;
 
     public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Of(good) is Hold hold ? rules.Room - hold.Count : 0;
 

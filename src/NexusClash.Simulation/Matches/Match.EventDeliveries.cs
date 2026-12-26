@@ -71,7 +71,7 @@ public sealed partial class Match
         if (rejection == OrderRejection.None)
         {
             rejection = _event is not { Contest: ITakesDeliveries contest } || _event.Id != order.Target ? OrderRejection.EventNotOpen
-                : order.Definition is not DefinitionId good || !contest.Wants(good) ? OrderRejection.NotWantedThere
+                : order.Definition is not DefinitionId good || !contest.Wants(this, good) ? OrderRejection.NotWantedThere
                 : contest.RoomFor(this, issuer, good) < contest.LeastPerTrip ? OrderRejection.EventHasEnough
                 : Goods.Available(issuer, GoodsContext.SideWide, good) < contest.LeastPerTrip && !units.Exists(unit => DeliveryOf(unit.Id)?.Good == good) ? OrderRejection.NotEnoughGoods
                 : OrderRejection.None;
