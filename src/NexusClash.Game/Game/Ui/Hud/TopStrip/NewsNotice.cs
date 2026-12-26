@@ -17,7 +17,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, what everybody learns, and everybody who drove people out of a
-/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before.
+/// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before, but how a Storm went stays beside the Breakthrough that came of it.
 /// </summary>
 public sealed partial class NewsNotice : Node
 {
@@ -32,6 +32,8 @@ public sealed partial class NewsNotice : Node
     private bool _hasPlace;
     private float _top;
     private float _remainingSeconds;
+    private StormPassed? _storm;
+    private string _stormText = string.Empty;
 
     public UiButton Button => _button;
     public bool IsVisible => _button.Visible;
@@ -113,6 +115,13 @@ public sealed partial class NewsNotice : Node
         {
             NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
+
+        if (news is BreakthroughMade && IsVisible && _storm is { } storm && news.Tick - storm.Tick <= TickRate.TicksPerSecond)
+        {
+            text = $"{_stormText}  •  {text}";
+        }
+
+        (_storm, _stormText) = (news as StormPassed, text);
 
         // Of a rival's news only that it happened is known.
         _hasPlace = at != default;
