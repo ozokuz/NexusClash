@@ -12,9 +12,9 @@ namespace NexusClash.Simulation.Tests.Colonies;
 [Trait("Category", "Soak")]
 public sealed class GrowingColonyTests(ITestOutputHelper output)
 {
-    private static readonly int Minutes = int.Parse(System.Environment.GetEnvironmentVariable("COLONY_MINUTES") ?? "150");
-    private static readonly int Seed = int.Parse(System.Environment.GetEnvironmentVariable("COLONY_SEED") ?? "1");
-    private static readonly string[] Changes = (System.Environment.GetEnvironmentVariable("COLONY_CHANGES") ?? "").Split(';', System.StringSplitOptions.RemoveEmptyEntries);
+    private static readonly int _minutes = int.Parse(System.Environment.GetEnvironmentVariable("COLONY_MINUTES") ?? "150");
+    private static readonly int _seed = int.Parse(System.Environment.GetEnvironmentVariable("COLONY_SEED") ?? "1");
+    private static readonly string[] _changes = (System.Environment.GetEnvironmentVariable("COLONY_CHANGES") ?? "").Split(';', System.StringSplitOptions.RemoveEmptyEntries);
 
     [Theory]
     [InlineData("forest_world", "elarans")]
@@ -43,7 +43,7 @@ public sealed class GrowingColonyTests(ITestOutputHelper output)
     private int Grow(string world, string faction, int from, int to)
     {
         ColonyPlayer player = new(SideId.Cyan, ColonyPlan.Of(new DefinitionId(faction), new DefinitionId(world)));
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(Seed).WithChangedDefinitions(shipped => Changes.Aggregate(shipped, Changed))
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(_seed).WithChangedDefinitions(shipped => _changes.Aggregate(shipped, Changed))
             .WithMapSettings(TestMapSettings.Standard(MapShape.Square, 96, 96) with { ElevationLevels = 0 })
             .InMode(LargeLongMatch.Mode).InWorld(new DefinitionId(world)).WithFactions(new DefinitionId(faction), new DefinitionId(faction == "elarans" ? "clankers" : "elarans"))
             .WithoutFogOfWar().WithDriver(() => player);
@@ -56,7 +56,7 @@ public sealed class GrowingColonyTests(ITestOutputHelper output)
         Match match = colony.Match;
         colony.RunFor(from > LongTiers.Outpost ? 1f : 180f);
         string last = "";
-        for (int same = 0; same < 6 && match.Tick < Minutes * 60 * TickRate.TicksPerSecond && TestTiers.TierOf(match) < to; same = player.WaitsFor == last ? same + 1 : 0)
+        for (int same = 0; same < 6 && match.Tick < _minutes * 60 * TickRate.TicksPerSecond && TestTiers.TierOf(match) < to; same = player.WaitsFor == last ? same + 1 : 0)
         {
             last = player.WaitsFor;
             colony.RunFor(300f, _ => Assert.Null(match.FindGoodsError()));
@@ -64,14 +64,14 @@ public sealed class GrowingColonyTests(ITestOutputHelper output)
             output.WriteLine($"  Refused: {string.Join(", ", player.Refused)}");
         }
 
-        output.WriteLine($"LAST {world} {faction} seed {Seed} from {from}: {player.State().ReplaceLineEndings(" ")}");
-        output.WriteLine($"LASTREFUSED {world} {faction} seed {Seed} from {from}: {string.Join(", ", player.Refused)}");
+        output.WriteLine($"LAST {world} {faction} seed {_seed} from {from}: {player.State().ReplaceLineEndings(" ")}");
+        output.WriteLine($"LASTREFUSED {world} {faction} seed {_seed} from {from}: {string.Join(", ", player.Refused)}");
         foreach ((int tier, long tick, string waited) in player.Reached)
         {
-            output.WriteLine($"REACHED {world} {faction} seed {Seed} from {from}: Tier {tier} after {tick / TickRate.TicksPerSecond / 60f:0.0} min, having waited (minutes) for {waited}");
+            output.WriteLine($"REACHED {world} {faction} seed {_seed} from {from}: Tier {tier} after {tick / TickRate.TicksPerSecond / 60f:0.0} min, having waited (minutes) for {waited}");
         }
 
-        output.WriteLine($"SINCE {world} {faction} seed {Seed} from {from}: at {match.Tick / TickRate.TicksPerSecond / 60f:0.0} min, waiting (minutes) for {player.Waited}");
+        output.WriteLine($"SINCE {world} {faction} seed {_seed} from {from}: at {match.Tick / TickRate.TicksPerSecond / 60f:0.0} min, waiting (minutes) for {player.Waited}");
         return TestTiers.TierOf(match);
     }
 }

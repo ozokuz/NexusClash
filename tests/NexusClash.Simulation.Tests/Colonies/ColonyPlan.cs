@@ -24,13 +24,13 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
 
     public static ColonyPlan Of(DefinitionId faction, DefinitionId world) => (faction.Value, world.Value) switch
     {
-        ("elarans", "forest_world") => ElaransInTheForest,
-        ("clankers", "forest_world") => ClankersInTheForest,
-        ("elarans", _) => ElaransOnThePlanet,
-        _ => ClankersOnThePlanet,
+        ("elarans", "forest_world") => _elaransInTheForest,
+        ("clankers", "forest_world") => _clankersInTheForest,
+        ("elarans", _) => _elaransOnThePlanet,
+        _ => _clankersOnThePlanet,
     };
 
-    private static readonly ColonyPlan ElaransInTheForest = new(
+    private static readonly ColonyPlan _elaransInTheForest = new(
         [
             [
                 new("wood_station"), new("stone_station"), new("ore_station"), new("sawmill"), new("house"), new("smelter", 1, "smelter_wood"), new("shelter"),
@@ -62,7 +62,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
         ],
         [1, 16, 24]);
 
-    private static readonly ColonyPlan ClankersInTheForest = new(
+    private static readonly ColonyPlan _clankersInTheForest = new(
         [
             [
                 new("wood_station"), new("ore_station"), new("robot_factory"), new("metal_factory", 1, "metal_factory_wood"), new("stone_station"), new("sawmill"), new("crystal_station"), new("shelter"), new("charging_station"), new("generator", 1, "generator_wood"), new("toolmaker"),
@@ -82,7 +82,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
         ],
         [1, 16, 24]);
 
-    private static readonly ColonyPlan ElaransOnThePlanet = new(
+    private static readonly ColonyPlan _elaransOnThePlanet = new(
         [
             [
                 new("petrified_wood_station"), new("stone_station"), new("ore_station"), new("stone_saw"), new("house"), new("shelter"), new("salt_station"), new("ice_station"), new("gas_station"), new("smelter", 1, "smelter_gas"),
@@ -113,7 +113,7 @@ internal sealed record ColonyPlan(ColonyPlan.Build[][] Builds, ColonyPlan.Job[][
         ],
         [1, 16, 24]);
 
-    private static readonly ColonyPlan ClankersOnThePlanet = new(
+    private static readonly ColonyPlan _clankersOnThePlanet = new(
         [
             [
                 new("petrified_wood_station"), new("ore_station"), new("robot_factory"), new("gas_station"), new("metal_factory", 1, "metal_factory_gas"), new("stone_station"), new("stone_saw"), new("crystal_station"), new("shelter"), new("charging_station"), new("toolmaker"),

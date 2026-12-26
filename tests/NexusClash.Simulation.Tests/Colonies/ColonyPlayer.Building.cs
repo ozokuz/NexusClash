@@ -256,7 +256,7 @@ internal sealed partial class ColonyPlayer
             }
 
             // Not so near that it takes over what another Depot serves, unless there is no other place.
-            Vector3 toHq = Vector3.Normalize(Hq.Position - deposit.Position);
+            var toHq = Vector3.Normalize(Hq.Position - deposit.Position);
             if (Own().Any(building => building.IsUnderConstruction)
                 || Place(_match.Definitions.GetBuilding(new DefinitionId("depot")), deposit.Position + (toHq * 6f), at => (takesOver ? depots.All(each => Distance(each.Position, at) > CircleReach) : LeavesCircles(served, at)) && Distance(at, deposit.Position) < CircleReach - 2f))
             {
@@ -467,7 +467,7 @@ internal sealed partial class ColonyPlayer
         }
 
         int end = -1;
-        Dictionary<int, float> costs = from.Keys.ToDictionary(cell => cell, _ => 0f);
+        var costs = from.Keys.ToDictionary(cell => cell, _ => 0f);
         while (open.TryDequeue(out int cell, out float cost))
         {
             if (ends.Contains(cell))
