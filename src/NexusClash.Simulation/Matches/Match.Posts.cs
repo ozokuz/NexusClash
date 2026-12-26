@@ -30,7 +30,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && unit.IsAlive && IsOfCrew(unit) && !IsRestingIn(building, unit) && StartsLate(unit) && CrewMemberOf(building, unit.Definition) != null)
+            if (unit.Inside == building.Id && unit.IsAlive && unit.IsOfCrew && !IsRestingIn(building, unit) && StartsLate(unit) && CrewMemberOf(building, unit.Definition) != null)
             {
                 return true;
             }

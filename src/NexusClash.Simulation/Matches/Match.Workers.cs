@@ -215,7 +215,7 @@ public sealed partial class Match
         unit.Refuge = null;
         if (unit.Hurt is HurtState hurt)
         {
-            hurt.Bed = EntityId.None;
+            unit.TakeBed(EntityId.None);
         }
 
         unit.Escort?.End();

@@ -35,14 +35,20 @@ public sealed class UnitState
     private int _inside;
     private int _crewing;
     private bool _hasAura;
+    private RefugeState? _refuge;
+    private HurtState? _hurt;
+    private MealTrip? _meal;
+    private readonly PlaceCount _places;
 
-    internal UnitState()
+    internal UnitState(PlaceCount places)
     {
+        _places = places;
+        places.Change();
         Mover = new UnitMover(this);
     }
 
-    internal UnitState(EntityId id, SideId side, UnitRecord record, Vector3 position, float yaw)
-        : this()
+    internal UnitState(PlaceCount places, EntityId id, SideId side, UnitRecord record, Vector3 position, float yaw)
+        : this(places)
     {
         _id = id;
         _side = side;
@@ -230,13 +236,57 @@ public sealed class UnitState
     public EntityId Crewing { get => new(_crewing); internal set => _crewing = value.Value; }
 
     /// <summary>The building it is inside; none while it stands on the ground.</summary>
-    public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
+    public EntityId Inside
+    {
+        get => new(_inside);
+        internal set
+        {
+            _inside = value.Value;
+            _places.Change();
+        }
+    }
 
     /// <summary>What the bell called it away from, and where to; null for everyone else. The match walks it only in a mode with a Weather cycle.</summary>
-    internal RefugeState? Refuge { get; set; }
+    internal RefugeState? Refuge
+    {
+        get => _refuge;
+        set
+        {
+            _refuge = value;
+            _places.Change();
+        }
+    }
+
+    /// <summary>Gives it the place to shelter in <paramref name="building"/>, or with none takes the one it had. The bell called it before.</summary>
+    internal void TakePlace(EntityId building)
+    {
+        _refuge!.Building = building;
+        _places.Change();
+    }
 
     /// <summary>How it is hurt; null while it is well. The match walks it only in a mode where Units get hurt.</summary>
-    public HurtState? Hurt { get; internal set; }
+    public HurtState? Hurt
+    {
+        get => _hurt;
+        internal set
+        {
+            _hurt = value;
+            _places.Change();
+        }
+    }
+
+    /// <summary>Gives it, hurt as it is, a bed in <paramref name="building"/>, or with none takes the one it had.</summary>
+    internal void TakeBed(EntityId building)
+    {
+        _hurt!.Bed = building;
+        _places.Change();
+    }
+
+    /// <summary>True for a patient: it is where its bed is.</summary>
+    internal bool IsPatient => _hurt is { Bed.IsNone: false } hurt && hurt.Bed == Inside;
+
+    /// <summary>For one inside a building, true when the building is there for it: it is neither a patient nor somebody the bell called in.</summary>
+    internal bool IsOfCrew => _refuge == null && !IsPatient;
 
     /// <summary>How long it still has to rest after long shifts, in ticks: as long as it overworked. The match walks it only in a mode with long shifts.</summary>
     public int TicksToRest { get; internal set; }
@@ -245,7 +295,15 @@ public sealed class UnitState
     public int TicksToMeal { get; internal set; }
 
     /// <summary>Its break for a meal; null while it takes none.</summary>
-    public MealTrip? Meal { get; internal set; }
+    public MealTrip? Meal
+    {
+        get => _meal;
+        internal set
+        {
+            _meal = value;
+            _places.Change();
+        }
+    }
 
     /// <summary>For how many ticks it is still looked after, where its Faction wants that (<see cref="NeedKind.Care"/>); negative once that is over. The match walks it only in a mode with people.</summary>
     public int TicksOfCare { get; internal set; }
@@ -306,7 +364,13 @@ public sealed class UnitState
         _hp = SimMath.Max(0, _hp - amount);
         _secondsSinceLastDamage = 0f;
         _healRemainder = 0f;
-        return _hp == 0;
+        if (_hp > 0)
+        {
+            return false;
+        }
+
+        _places.Change();
+        return true;
     }
 
     /// <summary>A hit its armour took whole: it still counts as one, so the Unit doesn't recover.</summary>

@@ -21,13 +21,16 @@ public sealed partial class Match
 {
     private readonly List<UnitState> _unitsInside = new();
 
+    /// <summary>Who has which place in which building: the one count every search for a place and every view asks.</summary>
+    private readonly PlaceCount _places;
+
     /// <summary>Every Unit inside a building, in entity-id order; none of them is in <see cref="Units"/>. Dead ones stay until the end of the movement phase.</summary>
     public IReadOnlyList<UnitState> UnitsInside => _unitsInside;
 
     /// <summary>True when <paramref name="building"/> takes one more Unit in now: it is finished, open and has a free place.</summary>
     private bool HasFreePlace(BuildingState building) =>
         building.IsOperational && !building.IsClosedToUnits
-        && CountCrewIn(building.Id) < PlacesOf(building);
+        && _places.CrewOf(building.Id) < PlacesOf(building);
 
     /// <summary>True while <paramref name="unit"/> is alive inside a building.</summary>
     private bool IsInsideBuilding(EntityId unit)
@@ -44,34 +47,7 @@ public sealed partial class Match
     }
 
     /// <summary>How many Units are inside <paramref name="building"/>.</summary>
-    internal int CountInside(EntityId building)
-    {
-        int count = 0;
-        foreach (UnitState unit in _unitsInside)
-        {
-            if (unit.Inside == building)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    /// <summary>How many of those inside <paramref name="building"/> take the places of its crew: all but patients and those the bell called in.</summary>
-    private int CountCrewIn(EntityId building)
-    {
-        int count = 0;
-        foreach (UnitState unit in _unitsInside)
-        {
-            if (unit.Inside == building && IsOfCrew(unit))
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
+    internal int CountInside(EntityId building) => _places.InsideOf(building);
 
     /// <summary>The Units inside <paramref name="building"/> now, in entity-id order, in a list of their own: they may leave while it is walked.</summary>
     internal List<UnitState> UnitsInsideOf(EntityId building)
@@ -183,10 +159,10 @@ public sealed partial class Match
                 continue;
             }
 
-            if (IsPatient(unit))
+            if (unit.IsPatient)
             {
                 // It walks off as slowly as it came, and looks for another bed.
-                unit.Hurt!.Bed = EntityId.None;
+                unit.TakeBed(EntityId.None);
                 LeaveBuilding(unit, building);
                 continue;
             }
@@ -244,6 +220,7 @@ public sealed partial class Match
             }
 
             _unitsInside.RemoveAt(i);
+            _places.Change();
             DropCargoOf(unit);
             ReturnStolen(unit);
             NoteHeroLost(unit);
@@ -273,7 +250,7 @@ public sealed partial class Match
             _unitsInside.Clear();
             for (int i = 0; i < count; i++)
             {
-                UnitState unit = new();
+                UnitState unit = new(_places);
                 unit.Walk(walker);
                 _unitsInside.Add(unit);
             }

@@ -30,7 +30,7 @@ public sealed class HurtState
     /// <summary>How long it still has to rest in a bed at home, in seconds.</summary>
     public float SecondsLeft => TickRate.SecondsOf(_left) / Tick;
 
-    /// <summary>The building it has a bed in, whether it is there already or on its way; none without one.</summary>
+    /// <summary>The building it has a bed in, whether it is there already or on its way; none without one. <see cref="UnitState.TakeBed"/> changes it.</summary>
     public EntityId Bed { get => new(_bed); internal set => _bed = value.Value; }
 
     /// <summary>True until it left the work it was at.</summary>

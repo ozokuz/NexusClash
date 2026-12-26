@@ -54,7 +54,7 @@ public sealed partial class Match
             EndMealTrip(unit, trip); // It is out of its crew only to eat.
         }
 
-        if (unit.Hurt is { } hurt && (IsPatient(unit) || hurt.Work != null))
+        if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
         {
             // The building it lies in is not where it works.
             orders.AddRange(hurt.Work?.Orders ?? []);
@@ -207,6 +207,7 @@ public sealed partial class Match
             ReturnStolen(unit);
             unit.Mover.Disable(this);
             _units.Remove(unit);
+            _places.Change();
             _unitsById.Remove(unit.Id);
         }
 

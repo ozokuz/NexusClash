@@ -98,7 +98,7 @@ public sealed partial class Match
                 // Whoever is only on the way there is among the people of the Host as well.
                 lodging.Leaving.Remove(unit.Id);
                 lodging.Leaving.Add(unit.Id);
-                refuge.Building = EntityId.None;
+                unit.TakePlace(EntityId.None);
                 if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
                 {
                     LeaveBuilding(unit, building);
@@ -126,7 +126,7 @@ public sealed partial class Match
             }
         }
 
-        refuge.Building = EntityId.None;
+        unit.TakePlace(EntityId.None);
     }
 
     /// <summary>The people of <paramref name="side"/> come out before the Storm is over: those who are guests are still left in peace.</summary>

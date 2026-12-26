@@ -50,30 +50,11 @@ public sealed partial class Match
             }
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
-        {
-            foreach (UnitState unit in units)
-            {
-                places -= unit.IsAlive && unit.Refuge is RefugeState refuge && refuge.Building == building.Id ? 1 : 0;
-            }
-        }
-
+        places -= _places.ShelteredIn(building.Id);
         return SimMath.Max(0, isGuest ? SimMath.Min(places, kept) : places - kept);
     }
 
-    internal int CountShelteredIn(EntityId building, SideId side)
-    {
-        int count = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
-        {
-            foreach (UnitState unit in units)
-            {
-                count += unit.Side == side && unit.IsAlive && unit.Refuge?.Building == building ? 1 : 0;
-            }
-        }
-
-        return count;
-    }
+    internal int CountShelteredIn(EntityId building, SideId side) => _places.ShelteredIn(building, side);
 
     /// <summary>The buildings the people of <paramref name="side"/> may shelter in, in entity-id order: its own, and those of others with places kept for them.</summary>
     internal IEnumerable<BuildingState> SheltersFor(SideId side)
@@ -248,19 +229,19 @@ public sealed partial class Match
         // A partner's gate opens only for who has a place there, so it has that before the way is looked for.
         RefugeState refuge = unit.Refuge ?? unit.Hurt?.Work ?? RememberWork(unit);
         (RefugeState? hadRefuge, EntityId hadBuilding) = (unit.Refuge, refuge.Building);
-        refuge.Building = building.Id;
         unit.Refuge = refuge;
+        unit.TakePlace(building.Id);
         if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
         {
-            refuge.Building = hadBuilding;
+            unit.TakePlace(hadBuilding);
             unit.Refuge = hadRefuge;
             return false;
         }
 
         ClearOrders(unit);
         unit.Queue.Clear();
-        refuge.Building = building.Id;
         unit.Refuge = refuge;
+        unit.TakePlace(building.Id);
         WalkPlanned(unit, point, path);
         return true;
     }
@@ -409,7 +390,8 @@ public sealed partial class Match
             {
                 if (unit.Hurt is HurtState hurt && HasBedFor(unit, _buildingsById[unit.Inside]))
                 {
-                    (hurt.Work, hurt.Bed, unit.Refuge) = (unit.Refuge, unit.Inside, null);
+                    (hurt.Work, unit.Refuge) = (unit.Refuge, null);
+                    unit.TakeBed(unit.Inside);
                     continue;
                 }
 
@@ -468,14 +450,14 @@ public sealed partial class Match
         List<(UnitState Unit, RefugeState? Refuge, EntityId Building)> called = [];
         foreach (EntityId id in order.Units)
         {
-            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !IsOfCrew(inside))
+            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true } inside && inside.Side == side && !inside.IsOfCrew)
             {
                 called.Add((inside, inside.Refuge, inside.Inside));
                 LeaveBuilding(inside, _buildingsById[inside.Inside]);
                 inside.Refuge = null;
-                if (inside.Hurt is HurtState patient)
+                if (inside.Hurt != null)
                 {
-                    patient.Bed = EntityId.None;
+                    inside.TakeBed(EntityId.None);
                 }
             }
         }
@@ -494,14 +476,14 @@ public sealed partial class Match
                 unit.Refuge = refuge;
                 if (refuge == null)
                 {
-                    unit.Hurt!.Bed = was;
+                    unit.TakeBed(was);
                 }
             }
             else if (unit.Refuge is RefugeState next && refuge != null)
             {
                 // It only changes places, and still knows what it did before the first one.
-                refuge.Building = next.Building;
                 unit.Refuge = refuge;
+                unit.TakePlace(next.Building);
             }
         }
 

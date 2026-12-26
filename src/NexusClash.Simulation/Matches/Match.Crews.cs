@@ -54,7 +54,7 @@ public sealed partial class Match
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit) && !StartsLate(unit))
+            if (unit.Inside == building.Id && unit.IsOfCrew && !IsRestingIn(building, unit) && !StartsLate(unit))
             {
                 speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) * MoodSpeedOf(unit) / CrewTimesOf(building);
             }
@@ -88,7 +88,7 @@ public sealed partial class Match
 
         BuildingState building = GetBuilding(order.Target);
         int places = PlacesOf(building);
-        int freeNow = places - CountCrewIn(building.Id) - CountGoingToCrew(building.Id);
+        int freeNow = places - _places.CrewOf(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
@@ -164,7 +164,7 @@ public sealed partial class Match
         {
             // Guests of another Side stay: they go when their own Side calls them (Match.Lodgings.cs).
             bool isGuest = unit.Side != building.Side && unit.Refuge != null;
-            if (!isGuest && !IsPatient(unit) && (order.Units.Count == 0 || named.Remove(unit.Id)))
+            if (!isGuest && !unit.IsPatient && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
                 LeaveBuilding(unit, building);
                 GoBackToWork(unit);

@@ -22,7 +22,7 @@ internal sealed class RefugeState
         _repairHpPerSecond = repairHpPerSecond;
     }
 
-    /// <summary>The building it has a place in; none while it waits outside for one, after its own had to let it out.</summary>
+    /// <summary>The building it has a place in; none while it waits outside for one, after its own had to let it out. <see cref="UnitState.TakePlace"/> changes it.</summary>
     public EntityId Building { get => new(_building); set => _building = value.Value; }
 
     /// <summary>The Cart it pulled or the HQ or Depot it hauled for; none for one that did neither.</summary>

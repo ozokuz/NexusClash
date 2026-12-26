@@ -46,12 +46,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True for one that lies in its bed, and so isn't in the crew of the building it is in.</summary>
-    internal static bool IsPatient(UnitState unit) => unit.Hurt is { Bed.IsNone: false } hurt && hurt.Bed == unit.Inside;
-
-    /// <summary>True for one of those that <paramref name="building"/> is there for who are inside it: neither a patient nor somebody the bell called in.</summary>
-    private static bool IsOfCrew(UnitState unit) => unit.Refuge == null && !IsPatient(unit);
-
     /// <summary>True for somebody on the way to a bed.</summary>
     private static bool IsOnWayToBed(UnitState unit) => unit is { Inside.IsNone: true, Hurt.Bed.IsNone: false };
 
@@ -79,19 +73,7 @@ public sealed partial class Match
         : 0;
 
     /// <summary>How many beds of <paramref name="building"/> somebody has, or is on the way to.</summary>
-    internal int BedsTakenIn(EntityId building)
-    {
-        int taken = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
-        {
-            foreach (UnitState unit in units)
-            {
-                taken += unit is { IsAlive: true, Hurt: HurtState hurt } && hurt.Bed == building ? 1 : 0;
-            }
-        }
-
-        return taken;
-    }
+    internal int BedsTakenIn(EntityId building) => _places.BedsOf(building);
 
     /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest: one of its own Side or of an ally. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
     private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits && AreAllies(building.Side, unit.Side)
@@ -142,10 +124,10 @@ public sealed partial class Match
     private void TickHurtInside(UnitState unit, HurtState hurt)
     {
         BuildingState building = _buildingsById[unit.Inside];
-        bool isPatient = IsPatient(unit);
+        bool isPatient = unit.IsPatient;
         if (isPatient && !building.IsOperational)
         {
-            hurt.Bed = EntityId.None;
+            unit.TakeBed(EntityId.None);
             LeaveBuilding(unit, building);
             return;
         }
@@ -279,7 +261,7 @@ public sealed partial class Match
             {
                 hurt.Work ??= unit.Gathering == null ? new RefugeState([new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance)], 0f) : null;
                 ClearOrders(unit);
-                hurt.Bed = _beds[i].Building.Id;
+                unit.TakeBed(_beds[i].Building.Id);
                 unit.RepathCooldown = 0f;
                 WalkPlanned(unit, point, path);
                 return true;
@@ -297,7 +279,7 @@ public sealed partial class Match
         if (!_buildingsById.TryGetValue(hurt.Bed, out BuildingState? building) || building.Side != unit.Side || !building.IsOperational || building.IsClosedToUnits
             || (!IsAtBuilding(unit, building) && !TryKeepWalkingTo(unit, building)))
         {
-            hurt.Bed = EntityId.None;
+            unit.TakeBed(EntityId.None);
             unit.Mover.Stop(this);
         }
         else if (IsAtBuilding(unit, building))
@@ -310,7 +292,7 @@ public sealed partial class Match
     private void GetWell(UnitState unit, HurtState hurt)
     {
         unit.Heal(unit.MaxHp);
-        if (IsPatient(unit))
+        if (unit.IsPatient)
         {
             LeaveBuilding(unit, _buildingsById[unit.Inside]);
         }
@@ -331,7 +313,7 @@ public sealed partial class Match
             UnitState? first = null;
             foreach (UnitState unit in _hurt)
             {
-                if (IsPatient(unit) && unit.Hurt is { IsOver: false } && CareFor(unit, _buildingsById[unit.Inside]) is { Remedy: GoodAmount } && HasRemedy(unit)
+                if (unit.IsPatient && unit.Hurt is { IsOver: false } && CareFor(unit, _buildingsById[unit.Inside]) is { Remedy: GoodAmount } && HasRemedy(unit)
                     && (first == null || (GoesFirst(unit) && !GoesFirst(first))))
                 {
                     first = unit;

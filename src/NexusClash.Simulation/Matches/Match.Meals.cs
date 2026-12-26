@@ -239,7 +239,7 @@ public sealed partial class Match
 
     private bool CanLeaveCrew(UnitState unit)
     {
-        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || !IsOfCrew(unit) || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
+        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || !unit.IsOfCrew || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
         {
             return false;
         }

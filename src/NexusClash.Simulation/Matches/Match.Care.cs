@@ -120,7 +120,7 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> could do with care: it gets it where it is, or sets off once it is due; true when it did that. Nobody sets off while the bell or a Storm is on.</summary>
     private bool LookForCare(UnitState unit, NeedRecord need, bool mayLeave)
     {
-        bool HasPlace(BuildingState building) => building.IsOperational && HasCareFor(building, need) && CountComingForCare(building) < CareLeftAt(building, need);
+        bool HasPlace(BuildingState building) => building.IsOperational && HasCareFor(building, need) && _places.ComingForCareTo(building.Id) < CareLeftAt(building, need);
         foreach (BuildingState building in _buildings)
         {
             if (building.Side != unit.Side || !building.IsOperational || !HasCareFor(building, need))
@@ -187,17 +187,6 @@ public sealed partial class Match
         }
 
         return left;
-    }
-
-    private int CountComingForCare(BuildingState building)
-    {
-        int coming = 0;
-        foreach (UnitState unit in _units)
-        {
-            coming += unit.Meal is { IsForCare: true } trip && trip.At == building.Id && unit.IsAlive ? 1 : 0;
-        }
-
-        return coming;
     }
 
     /// <summary>Uses the best there is at <paramref name="building"/> on <paramref name="unit"/>. What it had left counts on, and one that came late is due again a little sooner.</summary>
