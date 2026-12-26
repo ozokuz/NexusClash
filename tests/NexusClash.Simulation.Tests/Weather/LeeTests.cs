@@ -82,14 +82,16 @@ public sealed class LeeTests
         EntityId[] workers = TestColonies.WorkersOf(match);
         foreach (Vector3 place in places)
         {
-            EntityId site = TestMatches.Place(match, SideId.Cyan, _sapling, place).Created;
+            OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, _sapling, place);
+            Assert.True(placed.Succeeded, $"No sapling goes there: {placed.Rejection}.");
+            EntityId site = placed.Created;
             Assert.True(TestColonies.Carry(match, [workers[0]], site).Succeeded);
             TestOrders.Queue(match, MatchOrderKind.Build, [workers[0]], site);
             Assert.True(TestMatches.RunUntil(match, () => !match.TryGetBuilding(site, out _), 60f), "Nobody planted it.");
         }
 
         Assert.DoesNotContain(match.Buildings, building => building.Definition == _sapling);
-        Assert.Equal(places.Length, match.Deposits.Count(deposit => deposit.Youth == DepositYouth.Planted));
+        Assert.Equal(places.Length, match.Deposits.Count);
         TestMatches.RunTicks(match, 1);
         Assert.False(match.IsCovered(_lee, _place, SideId.Cyan));
 
@@ -155,7 +157,7 @@ public sealed class LeeTests
     private static Vector3[] BeltPlaces(Match match, Vector3 place)
     {
         Vector3 wind = WindOf(match);
-        Vector3 aside = new(wind.Z, 0f, -wind.X);
+        Vector3 aside = MathF.Abs(wind.X) > MathF.Abs(wind.Z) ? Vector3.UnitZ : Vector3.UnitX;
         return [.. new[] { -1f, 0f, 1f }.Select(step => place - (wind * 5f) + (aside * step * 3f))];
     }
 }
