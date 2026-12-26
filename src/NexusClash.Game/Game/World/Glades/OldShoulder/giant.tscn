@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant_legs_a.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldShoulder/giant_legs_b.glb" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="hit"]
+radius = 1.8
+height = 6.8
+
+[node name="Giant" instance=ExtResource("1")]
+
+[node name="MoveToTarget" parent="." index="0"]
+_radius = 1.6
+_height = 6.8
+
+[node name="HitBody" parent="." index="1"]
+position = Vector3(0, 3.4, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="SelectionRing" parent="Visuals" index="0"]
+scale = Vector3(4, 0.02, 4)
+
+[node name="WillMoveRing" parent="Visuals" index="1"]
+scale = Vector3(5, 0.015, 5)
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+position = Vector3(0, 7.6, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("2")]
+
+[node name="LegsA" type="Node3D" parent="Visuals"]
+position = Vector3(0, 2.7, 0)
+
+[node name="Model" parent="Visuals/LegsA" instance=ExtResource("3")]
+position = Vector3(0, -2.7, 0)
+
+[node name="LegsB" type="Node3D" parent="Visuals"]
+position = Vector3(0, 2.7, 0)
+
+[node name="Model" parent="Visuals/LegsB" instance=ExtResource("4")]
+position = Vector3(0, -2.7, 0)

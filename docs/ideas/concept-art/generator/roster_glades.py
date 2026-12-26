@@ -221,5 +221,7 @@ def warm_stove_washing():
         box(m, (x, 0, 1.04 - h / 2), (w, 0.03, h), rot=(0.1, 0, 0), top=0.95)
 
 
+import glades_forbidden  # noqa: E402, F401
 import glades_perilous  # noqa: E402, F401
 import glades_quiet  # noqa: E402, F401
+import glades_relics  # noqa: E402, F401

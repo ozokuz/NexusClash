@@ -159,5 +159,7 @@ def jetty():
         box("glow_amber", (x * 0.92, -0.46, 1.27), (0.12, 0.12, 0.18))
 
 
+import events_creatures  # noqa: E402, F401
+import events_long  # noqa: E402, F401
 import events_people  # noqa: E402, F401
 import events_short  # noqa: E402, F401

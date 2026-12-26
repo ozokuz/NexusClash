@@ -30,6 +30,9 @@ internal static partial class PlacesStaging
         [Prefix + "covers_mineral"] = (20f, StageCovers),
         [Prefix + "quiet"] = (22f, (arena, container, spot) => StageRows(arena, container, spot, Quiet)),
         [Prefix + "perilous"] = (22f, (arena, container, spot) => StageRows(arena, container, spot, Perilous)),
+        [Prefix + "forbidden"] = (25f, (arena, container, spot) => StageRows(arena, container, spot, Forbidden)),
+        [Prefix + "long_events"] = (25f, (arena, container, spot) => StageRows(arena, container, spot, Long)),
+        [Prefix + "walkers"] = (23f, (arena, container, spot) => StageRows(arena, container, spot, Walkers)),
         [Prefix + "short_events"] = (24f, (arena, container, spot) => StageRows(arena, container, spot, Short)),
     };
 

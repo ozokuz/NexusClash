@@ -151,6 +151,108 @@ PERILOUS_GLADES: tuple[Model, ...] = (
     ),
 )
 
+FORBIDDEN_GLADES: tuple[Model, ...] = (
+    *props(
+        "glades",
+        f"{GLADES}/OldShoulder",
+        {"giant_asleep": 7.4, "giant_crystals": 1.6, "giant_ladder": 1.6, "giant": 6.2}
+        | {"giant_legs_a": 3.6, "giant_legs_b": 3.6},
+    ),
+    *owned("glades", f"{GLADES}/OldShoulder", {"giant_chains": 6}),
+    *props(
+        "glades",
+        f"{GLADES}/ChainedStar",
+        {"star": 2.2, "star_rings": 2.2, "star_cold": 1, "star_anchor": 1.1}
+        | {"star_chain": 5.6, "star_chain_loose": 4.4, "star_ground": 8},
+    ),
+    *props(
+        "glades",
+        f"{GLADES}/KnockingDoor",
+        {"knocking_door_rock": 5.5, "knocking_door": 2.4, "door_lock": 1, "warden": 2}
+        | {"warden_legs_a": 1, "warden_legs_b": 1},
+    ),
+    *owned("glades", f"{GLADES}/KnockingDoor", {"door_weld": 2.5}),
+    *people("glades", f"{GLADES}/KnockingDoor", "husk", "prisoner"),
+    *props(
+        "glades",
+        f"{GLADES}/LaterClock",
+        {"later_clock": 4, "later_hand_long": 1, "later_hand_short": 1, "later_time": 2.1},
+    ),
+    *people("glades", f"{GLADES}/LaterClock", "old_worker"),
+    *props("glades", f"{GLADES}/GreenHeart", {"green_heart_cage": 3.4, "green_heart": 1.1}),
+    *props(
+        "glades",
+        f"{GLADES}/EmptyCourt",
+        {"court_floor": 4, "court_chair": 1, "juror": 1}
+        | {f"juror_head_{look}": 1 for look in "abc"},
+    ),
+    *props(
+        "glades",
+        f"{GLADES}/Ruins",
+        {"nail": 3, "nail_clouds": 3.8, "mould": 2.8, "road_lamp": 1},
+    ),
+    *owned("glades", f"{GLADES}/Ruins", {"deep_cellar": 3.7}),
+    *props(
+        "glades",
+        f"{GLADES}/Relics",
+        {"relic_stand": 1, "honest_bell": 1, "honest_bell_cloth": 1, "slow_hour": 1}
+        | {"pocket_star": 1, "relic_scorch": 2.1},
+    ),
+    *owned("glades", f"{GLADES}/Relics", {"empty_coat": 1.2}),
+)
+
+LONG_EVENTS: tuple[Model, ...] = (
+    *props("events", f"{EVENTS}/Keep", {"keep": 5.8}),
+    *owned("events", f"{EVENTS}/Keep", {"keep_flag": 1.7}),
+    *people(
+        "events",
+        f"{EVENTS}/People",
+        *("bandit", "paymaster", "pay_guard", "refugee_a", "refugee_b"),
+    ),
+    *props("events", f"{EVENTS}/Paymaster", {"pay_wagon": 5.1, "pay_chest": 1}),
+    *props("events", f"{EVENTS}/ChampionsRing", {"ring_rope": 7.2}),
+    *props("events", f"{EVENTS}/Refugees", {"handcart": 1.8, "refugee_tent": 2}),
+    *props("events", f"{EVENTS}/QuestionMachine", {"question_machine": 4, "machine_jam": 1}),
+    *props("events", f"{EVENTS}/TruceFair", {f"white_stone_{look}": 1 for look in "abc"}),
+    *owned("events", f"{EVENTS}/TruceFair", {"fair_stall": 2.1}),
+    *props("events", f"{EVENTS}/TruceFair", {"trader_stall": 2.1}),
+    *props(
+        "events",
+        f"{EVENTS}/Dam",
+        {"dam": 8.4, "dam_lake": 6.9, "dam_crack": 3.4, "dam_broken": 8.4, "flood_mud": 1},
+    ),
+    *owned("events", f"{EVENTS}/Dam", {"dam_scaffold": 1.4}),
+    *props("events", f"{EVENTS}/TwoKeys", {"vault": 5, "vault_door": 1.6, "key_post": 1.2}),
+    *owned("events", f"{EVENTS}/TwoKeys", {"vault_key": 1}),
+    *props(
+        "events",
+        f"{EVENTS}/RoadEater",
+        {"road_eater": 5, "eater_hole": 4, "eater_ore": 2.1, "road_crack": 1.2},
+    ),
+    *owned("events", f"{EVENTS}/RoadEater", {"war_drum": 1.7}),
+    *props(
+        "events",
+        f"{EVENTS}/Colossus",
+        {"colossus_stalled": 5, "colossus": 5, "colossus_legs_a": 3, "colossus_legs_b": 3}
+        | {"colossus_ladder": 1, "colossus_wreck": 6.4},
+    ),
+    *props(
+        "events",
+        f"{EVENTS}/WalkingOak",
+        {"walking_oak": 5, "walking_oak_legs_a": 5, "walking_oak_legs_b": 4, "oak_felled": 6.8},
+    ),
+    *props(
+        "events",
+        f"{EVENTS}/BoarYear",
+        {"boar": 1.4, "boar_legs_a": 1, "boar_legs_b": 1, "eaten_field": 1},
+    ),
+    *props(
+        "events",
+        f"{EVENTS}/SingingSeam",
+        {"seam_base": 4.6, "seam_crystal": 1, "seam_crack": 1.2, "seam_dust": 3.6},
+    ),
+)
+
 PLACES: tuple[Model, ...] = (
     *props("events", f"{EVENTS}/Ground", {"ground": 8}),
     *props(
@@ -180,4 +282,6 @@ PLACES: tuple[Model, ...] = (
     *SHORT_EVENTS,
     *QUIET_GLADES,
     *PERILOUS_GLADES,
+    *FORBIDDEN_GLADES,
+    *LONG_EVENTS,
 )
