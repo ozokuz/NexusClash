@@ -116,6 +116,10 @@ public sealed class GuestTests
 
         Assert.Equal(3, OffersOf(match, Cyan).Lodgings.Single().Lodgers.Count);
         Assert.False(match.IsHostile(match.GetUnit(inside[0].Unit.Id), Orange));
+
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [])).Succeeded);
+        Assert.Empty(OffersOf(match, Cyan).Lodgings.Single().Lodgers);
+        Assert.Equal(OrderRejection.NotInCrew, TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [])).Rejection);
     }
 
     /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>

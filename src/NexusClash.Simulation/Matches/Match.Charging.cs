@@ -59,6 +59,9 @@ public sealed partial class Match
     /// <summary>How little charge sends <paramref name="unit"/> to a station: one that is hurt walks slowly and goes sooner. A bad mood doesn't count: when all of a Side go at once nobody works, and the mood gets worse.</summary>
     private int LowOf(UnitState unit, BatteryState battery, BatteriesRecord rules) => (int)(ShareOf(battery, rules.LowPerMille) / HurtPaceOf(unit));
 
+    /// <summary>How little charge makes <paramref name="unit"/> leave a load, a Cart or a wheel for a station: whatever slows it, a bad mood as well, makes it go sooner, or it would be flat on the way.</summary>
+    private int UrgentOf(UnitState unit, BatteryState battery, BatteriesRecord rules) => (int)(ShareOf(battery, rules.UrgentPerMille) / WalkShareOf(unit));
+
     private static int ShareOf(BatteryState battery, int perMille) => (int)((long)battery.Full * perMille / 1000);
 
     /// <summary>True for one that would leave a load, a Cart on the road or a wheel others turn with it.</summary>
@@ -105,7 +108,7 @@ public sealed partial class Match
             Report(unit, battery, ChargeTrouble.StaysOut);
         }
         else if (_tick >= battery.LookAgainAt && _chargeLooksLeft > 0
-            && (battery.Charge <= ShareOf(battery, rules.UrgentPerMille) || !HasHandsFull(unit)))
+            && (battery.Charge <= UrgentOf(unit, battery, rules) || !HasHandsFull(unit)))
         {
             _chargeLooksLeft--;
             TryGoToCharge(unit, battery, rules, EntityId.None);

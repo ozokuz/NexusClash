@@ -160,7 +160,8 @@ public sealed partial class Match
             tally.Refuse(OrderRejection.NotInCrew);
         }
 
-        return tally.Outcome();
+        OrderOutcome outcome = tally.Outcome();
+        return outcome.Accepted == 0 && outcome.Refused == 0 ? OrderOutcome.Refuse(tag, order.Kind, OrderRejection.NotInCrew) : outcome;
     }
 
     private void TickLodgings(OfferBook book)
