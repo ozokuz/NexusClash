@@ -102,13 +102,14 @@ internal sealed class WorkDirector
     }
 
     /// <summary>The Worker of <paramref name="home"/> best sent to <paramref name="point"/>: a free one, or else one that gathers; null when nobody can go.</summary>
-    public UnitState? Nearest(BusinessWorld world, OwnBase home, Vector3 point)
+    /// <param name="onlyUnladen">Leaves out those that carry something: were its Station gone when they come back, they could do nothing with it, and no other work either.</param>
+    public UnitState? Nearest(BusinessWorld world, OwnBase home, Vector3 point, bool onlyUnladen = false)
     {
         UnitState? nearest = null;
         float best = float.PositiveInfinity;
         foreach (UnitState worker in home.Workers)
         {
-            if (!worker.Inside.IsNone || IsOnErrand(world, worker))
+            if (!worker.Inside.IsNone || IsOnErrand(world, worker) || (onlyUnladen && worker.Gathering!.HasCargo))
             {
                 continue;
             }
@@ -127,7 +128,7 @@ internal sealed class WorkDirector
     /// <summary>Sends a Worker to stand at <paramref name="place"/> for <paramref name="seconds"/> besides the way there; false when nobody can go.</summary>
     public bool SendReader(BusinessWorld world, Vector3 place, double seconds)
     {
-        if (Nearest(world, world.Home, place) is not UnitState reader || !world.Does(MatchOrder.GroupMove(MatchOrderKind.Move, reader.Side, [reader.Id], place, -1f, 0.5f)))
+        if (Nearest(world, world.Home, place, onlyUnladen: true) is not UnitState reader || !world.Does(MatchOrder.GroupMove(MatchOrderKind.Move, reader.Side, [reader.Id], place, -1f, 0.5f)))
         {
             return false;
         }
