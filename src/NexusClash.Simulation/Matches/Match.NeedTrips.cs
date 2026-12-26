@@ -37,7 +37,7 @@ public sealed partial class Match
         int away = 0;
         foreach (UnitState unit in EveryUnit())
         {
-            if (unit.Side != side || !unit.IsAlive)
+            if (unit.Side != side || !unit.IsAlive || unit.IsWounded)
             {
                 continue;
             }

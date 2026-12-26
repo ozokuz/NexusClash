@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
@@ -16,6 +17,23 @@ public static partial class Observer
         Building = EntityId.None,
         Position = new Vector3((float)SimMath.Round(struck.Position.X / struck.Within) * struck.Within, 0f, (float)SimMath.Round(struck.Position.Z / struck.Within) * struck.Within),
     };
+
+    private static ValueList<WoundedView> WoundedFor(Match match, SideId? viewer)
+    {
+        List<WoundedView> wounded = [];
+        foreach (UnitState unit in match.Wounded)
+        {
+            bool team = IsTeam(match, viewer, unit.Side);
+            if (team || match.Fog.IsVisible(viewer!.Value, unit.Position))
+            {
+                EntityId fetcher = match.FetcherOf(unit.Id);
+                bool isCarried = !unit.Hurt!.Bed.IsNone;
+                wounded.Add(new WoundedView(unit.Id, unit.Side, unit.Definition, unit.Position, unit.Yaw, (int)SimMath.Ceiling(unit.Hurt.SecondsToLive), isCarried ? fetcher : EntityId.None, isCarried || (team && !fetcher.IsNone)));
+            }
+        }
+
+        return wounded.Count == 0 ? [] : [.. wounded];
+    }
 
     private static ValueList<BorderView> BordersFor(Match match, SideId? viewer)
     {

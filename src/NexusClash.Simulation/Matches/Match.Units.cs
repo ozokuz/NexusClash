@@ -79,11 +79,17 @@ public sealed partial class Match
     }
 
     /// <summary>Deals <paramref name="amount"/> damage to Unit <paramref name="id"/> at once. True when the hit killed it.</summary>
-    private bool DamageUnit(EntityId id, int amount)
+    /// <param name="mayLieWounded">True when one whose Side carries off its wounded doesn't die of it yet.</param>
+    private bool DamageUnit(EntityId id, int amount, bool mayLieWounded = false)
     {
         if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(amount))
         {
             return false;
+        }
+
+        if (mayLieWounded)
+        {
+            FallWounded(unit);
         }
 
         unit.Mover.Disable(this);

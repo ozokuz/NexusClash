@@ -260,11 +260,18 @@ public sealed partial class Match
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
             Carts.CartState? pulled = _fleet?.CartOf(target);
-            if (DamageUnit(target, toHp))
+            if (DamageUnit(target, toHp, mayLieWounded: true))
             {
                 NotePullerKilled(attacker, pulled);
-                NoteDefeated(attacker, unit);
-                RewardDefeat(source, unit);
+                if (unit.IsWounded)
+                {
+                    unit.Hurt!.NoteDownedBy(attacker, source);
+                }
+                else
+                {
+                    NoteDefeated(attacker, unit);
+                    RewardDefeat(source, unit);
+                }
             }
             else if (!source.IsNone && toHp > 0)
             {

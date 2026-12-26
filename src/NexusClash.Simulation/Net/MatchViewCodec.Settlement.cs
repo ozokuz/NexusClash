@@ -142,6 +142,33 @@ public static partial class MatchViewCodec
         return [.. borders];
     }
 
+    private static void WriteWounded(PacketWriter writer, ValueList<WoundedView> wounded)
+    {
+        writer.WriteCount(wounded.Count);
+        foreach (WoundedView unit in wounded)
+        {
+            writer.Write(unit.Id);
+            writer.Write(unit.Side);
+            writer.Write(unit.Definition);
+            writer.Write(unit.Position);
+            writer.Write(unit.Yaw);
+            writer.Write((ushort)unit.SecondsLeft);
+            writer.Write(unit.Carrier);
+            writer.Write(unit.IsFetched);
+        }
+    }
+
+    private static ValueList<WoundedView> ReadWounded(PacketReader reader)
+    {
+        var wounded = new WoundedView[reader.ReadCount()];
+        for (int i = 0; i < wounded.Length; i++)
+        {
+            wounded[i] = new WoundedView(reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadUInt16(), reader.ReadEntityId(), reader.ReadBool());
+        }
+
+        return [.. wounded];
+    }
+
     private static SoundingView ReadSounding(PacketReader reader)
     {
         int strikes = reader.ReadByte();

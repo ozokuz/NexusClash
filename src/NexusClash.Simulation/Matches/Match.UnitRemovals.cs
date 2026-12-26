@@ -20,6 +20,12 @@ public sealed partial class Match
 
             _unitsById.Remove(unit.Id);
             ReturnStolen(unit);
+            if (unit.IsWounded)
+            {
+                LayDown(unit);
+                continue;
+            }
+
             NoteHeroLost(unit);
             bool leavesSomething = !WasBroughtIn(unit);
             if (leavesSomething)

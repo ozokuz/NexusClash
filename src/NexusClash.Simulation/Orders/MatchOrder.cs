@@ -502,6 +502,9 @@ public sealed record MatchOrder(
     /// <summary>Pulls <paramref name="lever"/> of the machine <paramref name="engine"/>.</summary>
     public static MatchOrder PullLever(SideId side, EntityId engine, Weather.WeatherLever lever) => ForBuilding(MatchOrderKind.PullLever, side, engine, (int)lever);
 
+    /// <summary>Sends <paramref name="units"/>, or whoever is nearest and has nothing to do, for <paramref name="wounded"/>; for all that lie wounded when that is none.</summary>
+    public static MatchOrder FetchWounded(SideId side, IReadOnlyList<EntityId> units, EntityId wounded) => new(MatchOrderKind.FetchWounded, side, units, wounded);
+
     /// <summary><paramref name="side"/> calls its Workers to arms.</summary>
     public static MatchOrder CallLevy(SideId side) => new(MatchOrderKind.CallLevy, side, Array.Empty<EntityId>());
 

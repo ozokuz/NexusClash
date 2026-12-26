@@ -11,6 +11,9 @@ public sealed partial class CareDefinition : Resource
     /// <summary>On when it is for those with a battery; off when it is for all the others.</summary>
     [Export] public bool ForRobots { get; set; }
 
+    /// <summary>On when only those carried in wounded lie here, whoever they are.</summary>
+    [Export] public bool OnlyWounded { get; set; }
+
     [Export] public int Beds { get; set; }
 
     /// <summary>How much faster than at home one gets well here.</summary>
@@ -26,6 +29,7 @@ public sealed partial class CareDefinition : Resource
     public CareRecord ToRecord() => new()
     {
         ForRobots = ForRobots,
+        OnlyWounded = OnlyWounded,
         Beds = Beds,
         Speed = Speed,
         Remedy = Remedy.Length > 0 ? new GoodAmount(new DefinitionId(Remedy), RemedyAmount) : null,

@@ -157,6 +157,11 @@ public sealed partial class Match
         unit.Mover.ResetPriority(this);
         InsertById(_units, unit);
         _unitsById.Add(unit.Id, unit);
+        if (unit.Hurt is { NeedsRemedy: true })
+        {
+            // It can't walk: its bed is gone, so it lies before the door.
+            LieDownAgain(unit);
+        }
     }
 
     /// <summary>Lets everyone inside <paramref name="building"/> out at once, their training lost, and closes it until its HP is high enough.</summary>
@@ -238,6 +243,11 @@ public sealed partial class Match
             DropCargoOf(unit);
             ReturnStolen(unit);
             NoteHeroLost(unit);
+            if (unit.IsWounded)
+            {
+                SalvageFrom(unit);
+            }
+
             NoteLost(unit.Side);
             LeaveWreckOf(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));

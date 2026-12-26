@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// What Units do about each other's batteries: one with charge gives a friend a little of it, anybody pushes a flat one off the road, and two
 /// carry a flat one of an enemy home, where its Side gets something for it. The first of the two walks, and the flat one and the second go
-/// where he goes; when either of them lets go it lies there, and the other is done with it too.
+/// where he goes; when either of them lets go it lies there, and the other is done with it too. Those who carry the wounded go on the same errands (Match.Wounded.cs).
 /// </summary>
 public sealed partial class Match
 {
@@ -42,7 +42,8 @@ public sealed partial class Match
         && _unitsById.TryGetValue(errand.Robot, out UnitState? robot) && robot.Battery is BatteryState battery && battery.Carrier != unit.Id;
 
     /// <summary>How much slower <paramref name="unit"/> goes because of what it carries off.</summary>
-    private float CarryPaceOf(UnitState unit) => Mode.Batteries is BatteriesRecord rules && _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } ? rules.CarrySpeed
+    private float CarryPaceOf(UnitState unit) => _robotErrands.Count > 0 && RobotErrandOf(unit.Id) is { Home.IsNone: false } errand
+            ? (errand.Kind == RobotErrandKind.Fetch ? RescueOf(unit.Side)?.CarrySpeed : Mode.Batteries?.CarrySpeed) ?? 1f
         : _laboratoriesOnTheWay.Count > 0 && LaboratoryOf(unit.Id) is { } carried ? Definitions.GetBuilding(carried.Laboratory).Expedition!.CarrySpeed
         : 1f;
 
@@ -67,6 +68,12 @@ public sealed partial class Match
         _robotErrands.RemoveAll(other => other.Unit == unit.Id);
         if (errand.Home.IsNone)
         {
+            return;
+        }
+
+        if (errand.Kind == RobotErrandKind.Fetch)
+        {
+            PutDownWounded(errand.Robot);
             return;
         }
 
@@ -110,7 +117,18 @@ public sealed partial class Match
     /// <summary>One tick of a Unit that goes to another for its battery: it walks there and does what it came for.</summary>
     private void TickRobotErrand(UnitState unit)
     {
-        if (_robotErrands.Count == 0 || Mode.Batteries is not BatteriesRecord rules || RobotErrandOf(unit.Id) is not RobotErrand errand)
+        if (_robotErrands.Count == 0 || RobotErrandOf(unit.Id) is not RobotErrand errand)
+        {
+            return;
+        }
+
+        if (errand.Kind == RobotErrandKind.Fetch)
+        {
+            TickFetching(unit, errand);
+            return;
+        }
+
+        if (Mode.Batteries is not BatteriesRecord rules)
         {
             return;
         }
@@ -264,6 +282,12 @@ public sealed partial class Match
     {
         foreach (RobotErrand errand in _robotErrands)
         {
+            if (errand is { Kind: RobotErrandKind.Fetch, Home.IsNone: false })
+            {
+                MoveWounded(errand);
+                continue;
+            }
+
             if (errand.Home.IsNone || !_unitsById.TryGetValue(errand.Robot, out UnitState? robot) || robot.Battery is not BatteryState battery
                 || !_unitsById.TryGetValue(battery.Carrier, out UnitState? first))
             {

@@ -24,6 +24,6 @@ Branch = 2
 Tier = 3
 Knowledge = 200
 Goods = Dictionary[String, int]({"instruments": 4})
-Needs = PackedStringArray("lee_walls")
+Needs = PackedStringArray("lee_walls", "stretcher_teams")
 Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

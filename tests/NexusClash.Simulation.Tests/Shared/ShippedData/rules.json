@@ -1219,7 +1219,8 @@
       "FoodRoom": 24,
       "Shelter": { "Places": 8 },
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
-      "KnowHow": { "PacksUp": true }
+      "KnowHow": { "PacksUp": true },
+      "Care": { "OnlyWounded": true, "Beds": 4, "RemedyKept": 4 }
     },
     {
       "Id": "sounding_line",
@@ -3967,6 +3968,36 @@
             "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
           },
           {
+            "Id": "stretcher_teams",
+            "Branch": "Survival",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["ration_cards", "field_camps"],
+            "Breakthrough": [
+              {
+                "Kind": "LoseUnitInFight",
+                "Amount": 10,
+                "Tally": "Sum",
+                "Span": "Within",
+                "Seconds": 60,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              {
+                "$type": "RescueWounded",
+                "Seconds": 60,
+                "CarrySpeed": 0.7,
+                "Reach": 40,
+                "Living": { "Good": "medicine", "Amount": 1 },
+                "Robots": { "Good": "parts", "Amount": 1 }
+              }
+            ]
+          },
+          {
             "Id": "storm_harvest",
             "Branch": "Survival",
             "Tier": 2,
@@ -4014,7 +4045,7 @@
             "Tier": 3,
             "Knowledge": 200,
             "Goods": { "instruments": 4 },
-            "Needs": ["lee_walls"],
+            "Needs": ["lee_walls", "stretcher_teams"],
             "Breakthrough": [
               {
                 "Kind": "PassStormUnharmed",

@@ -7,6 +7,14 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="5"]
 [ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CareDefinition.cs" id="care"]
+
+[sub_resource type="Resource" id="care_1"]
+script = ExtResource("care")
+OnlyWounded = true
+Beds = 4
+RemedyKept = 4
+
 [sub_resource type="Resource" id="shelter"]
 script = ExtResource("4")
 Places = 8
@@ -29,6 +37,7 @@ FootprintCells = Vector2i(3, 3)
 BuildGroup = 7
 FoodRoom = 24
 Shelter = SubResource("shelter")
+Care = SubResource("care_1")
 KnowHow = SubResource("know_how")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

@@ -70,7 +70,7 @@ public sealed partial class MatchDefinitions
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
             || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
-            || (GetBuilding(id).Care != null && chosen.Hurt == null)
+            || (GetBuilding(id).Care is { OnlyWounded: false } && chosen.Hurt == null)
             || (GetBuilding(id).IsForLearning && chosen.Research == null)
             || ((GetBuilding(id).KnowHow?.Engine != null || GetBuilding(id).KnowHow?.Roof != null) && (chosen.Weather == null || chosen.Power == null))
             || (GetBuilding(id).KnowHow?.Crop != null && (chosen.Weather == null || chosen.Stores == null))

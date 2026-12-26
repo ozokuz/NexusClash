@@ -228,6 +228,7 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Borders = BordersFor(match, side),
+            Wounded = WoundedFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Links = LinksFor(match, side),
