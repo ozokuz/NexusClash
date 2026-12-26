@@ -77,7 +77,6 @@ public static partial class MatchViewCodec
         WriteBorders(writer, view.Borders);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
-        WriteStrangePlaces(writer, view);
         writer.WriteCount(view.GoneRocks.Count);
         foreach (int rock in view.GoneRocks)
         {
@@ -85,6 +84,7 @@ public static partial class MatchViewCodec
         }
 
         WriteLinks(writer, view.Links);
+        WriteStrangePlaces(writer, view);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
