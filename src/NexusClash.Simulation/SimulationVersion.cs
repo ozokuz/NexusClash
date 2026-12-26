@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 106;
+    public const int Current = 115;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -96,13 +96,22 @@ public static class SimulationVersion
         "96: a loan moves no price, a Final Call counts as stopped only when another Team took the Share, and calls on one Side can't go on for ever, what a Branch delivers is sold from its own Stockpile, its Shares can't be sold, and the last way to an HQ stays open without Claims too (#128)",
         "97: the Exchange keeps four times as much Wood, and a Hothouse grows twice as much of it in Short Economy (#157)",
         "98: a match without combat has the arrivals, crews, loads and Heroes of the Factions as they were changed in 50 to 82, and a Worker of a bigger Station shows the load it brings there (#128)",
-        "99: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
-        "100: idle Workers haul by themselves for an HQ or Depot, as many as their Side says, and one building of a Side may have First call (#168)",
-        "101: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
-        "102: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
-        "103: a Match mode may have power, which Generators make out of fuel, Pylons carry and Accumulators store (#174)",
-        "104: a Match mode may have Carts that Workers pull on roads along lines between HQs and Depots, Cart Yards that make them, and signs at crossings (#171)",
-        "105: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
-        "106: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
+        "99: a Match mode may have a Back Market, whose Schemes stop or guard a building and leave a Tell that exposes who played them (#158)",
+        "100: a card may move the price of a Good or of Shares, spread false news, open a Side's books or hide who trades, what a Scheme cost shows in no Worth before it was played, and a trade may name what it may cost (#159)",
+        "101: a Match mode may have an Auction House that sells Patents and Claims, and a Patent changes rules for its owner and whoever has a licence for it (#161)",
+        "102: shocks of the world hit the Market with a forecast before each, a Side can pay to read how strong one will be, and a covered building works through it (#163)",
+        "103: a Scheme may hold up a stake or a site, take a toll on Freight, take a held Scheme away, close the trade in Shares, insure a Side's buildings and change how fast its buildings work (#160)",
+        "104: a Patent may welcome rival neighbours, make held Shares dearer, sell late at the top price, brand a Good, let a Raw resource stand in for others, run factories without a crew, tell of Traders, contracts and shocks early, or fold up buildings to move them (#162)",
+        "105: Bots play and answer Schemes, look for Tells, doubt prices, prepare for shocks, and bid on Patents and use them, each with random delays of its own (#164)",
+        "106: the Host may play Short Economy without Schemes, Patents or shocks, which Match settings over LAN and Replays carry (#165)",
+        "107: what was bought or is sold while a card moves its price brings no more than it cost, and Bots no longer buy for that; a licence that is ended works for the time it was paid for; tolls and an empty Inspector show in Worth from the next settlement on; a Share bought during a rumour sells for that part of its price; a Watchman catches a Forged Claim on a site it touches, and a site keeps the Tell of its stake; a load pays one Toll Gate at most; the buyer of a building finds the Tell on it, and a Paid-up Policy covers no Strike announced before it (#129)",
+        "108: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
+        "109: idle Workers haul by themselves for an HQ or Depot, as many as their Side says, and one building of a Side may have First call (#168)",
+        "110: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
+        "111: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
+        "112: a Match mode may have power, which Generators make out of fuel, Pylons carry and Accumulators store (#174)",
+        "113: a Match mode may have Carts that Workers pull on roads along lines between HQs and Depots, Cart Yards that make them, and signs at crossings (#171)",
+        "114: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
+        "115: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
     ];
 }

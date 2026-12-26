@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/makers_mark.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/BrandGoodDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+PerMille = 100
+
+[resource]
+script = ExtResource("1")
+Id = "makers_mark"
+DisplayName = "Maker's Mark"
+Description = "You choose one Good, once. When a rival sells it on the Market, you get {Effects.0.PerMille:permille} of the money."
+StatusText = "Maker's Mark: earns when rivals sell its Good"
+Icon = ExtResource("2")
+Target = 4
+Effects = [SubResource("effect_1")]

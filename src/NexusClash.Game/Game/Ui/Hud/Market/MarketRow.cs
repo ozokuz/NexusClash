@@ -89,6 +89,6 @@ public sealed partial class MarketRow : Button
     {
         Title = _shown?.Name ?? string.Empty,
         Body = _shown == null ? string.Empty
-            : $"{_shown.Look?.Use} The Exchange has {_shown.Shown.Shelf}{(_shown.Shown.Lent > 0 ? $", and {_shown.Shown.Lent} more are lent but count for its price" : string.Empty)}. With {_shown.Good.NormalShelf} on its Shelf one costs {_shown.Good.Price} Credits: more when there are fewer, less when there are more.",
+            : $"{_shown.Look?.Use} The Exchange has {_shown.Shown.Shelf}{(_shown.Shown.Lent > 0 ? $", and {_shown.Shown.Lent} more are lent or expected, which count for its price" : string.Empty)}. With {_shown.Good.NormalShelf} on its Shelf one costs {_shown.Good.Price} Credits: more when there are fewer, less when there are more.",
     };
 }

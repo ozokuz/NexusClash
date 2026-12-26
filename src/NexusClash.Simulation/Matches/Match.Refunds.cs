@@ -25,6 +25,7 @@ public sealed partial class Match
     {
         foreach (GoodAmount amount in cost)
         {
+            NoteBroughtBack(side, amount.Good, RoundDown(amount.Amount * fraction));
             Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
         }
     }

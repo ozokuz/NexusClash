@@ -135,7 +135,7 @@ public sealed class MatchSetupModeTests
         DefinitionId shortEconomy = new("short_economy");
         MatchSetupPanel setup = OpenMatchSetup();
         AssertThat(setup.StartingResourcesRow.Visible).IsTrue();
-        AssertThat(setup.EconomyRows.LengthRow.Visible || setup.EconomyRows.CreditsRow.Visible || setup.EconomyRows.ClaimsRow.Visible || setup.EconomyRows.TradersRow.Visible).IsFalse();
+        AssertThat(setup.EconomyRows.Visible).IsFalse();
         setup.StartingResourcesRow.Pick((int)StartingResourcesLevel.Plentiful);
 
         setup.ModeRow.Pick(MatchConfig.OfferedModes.ToList().FindIndex(mode => mode.Id == shortEconomy.Value));
@@ -145,6 +145,9 @@ public sealed class MatchSetupModeTests
         setup.EconomyRows.CreditsRow.Pick(0);
         setup.EconomyRows.ClaimsRow.Toggle.InvokeClick();
         setup.EconomyRows.TradersRow.Toggle.InvokeClick();
+        setup.EconomyRows.SchemesRow.Toggle.InvokeClick();
+        setup.EconomyRows.PatentsRow.Toggle.InvokeClick();
+        setup.EconomyRows.ShocksRow.Toggle.InvokeClick();
         EconomyRecord usual = MatchConfig.FindMode(shortEconomy)!.ToRecord().Economy!;
 
         CloseTitle();
@@ -164,6 +167,9 @@ public sealed class MatchSetupModeTests
         AssertThat(played.OpeningCredits).IsLess(usual.OpeningCredits);
         AssertThat(played.Land).IsNull();
         AssertThat(played.Traders).IsNull();
+        AssertThat(played.Schemes).IsNull();
+        AssertThat(played.Patents).IsNull();
+        AssertThat(played.Shocks).IsNull();
         AssertThat(config.StartingResourcesMultiplier).IsEqual(1f);
         AssertThat((received with { Mode = MatchSettings.ShortCombat }).PlayedEconomy).IsEqual(new EconomySettings());
     }

@@ -161,6 +161,7 @@ public sealed partial class Match
         ForgetBuildingIndex(); // It hangs in the network of its new Side now.
         OpenPower(building);
         Fog.NoteNewOwner(building, before);
+        PassHits(building.Id, side);
         foreach (UnitState unit in people)
         {
             SendHome(unit);

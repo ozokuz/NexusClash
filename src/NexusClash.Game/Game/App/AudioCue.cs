@@ -21,5 +21,15 @@ public enum AudioCue
     /// <summary>A Final Call starts, or the Closing Bell is near or rings.</summary>
     Bell = 11,
     /// <summary>A Side was bought out.</summary>
-    Buyout = 12
+    Buyout = 12,
+    /// <summary>A Scheme hits something of the player's.</summary>
+    Scheme = 13,
+    /// <summary>Somebody found out who was behind a Scheme.</summary>
+    Exposed = 14,
+    /// <summary>An auction begins, or a lot is sold.</summary>
+    Gavel = 15,
+    /// <summary>Another Side bid more than the player.</summary>
+    Outbid = 16,
+    /// <summary>The forecast of a shock is out, or the shock hits.</summary>
+    Forecast = 17
 }

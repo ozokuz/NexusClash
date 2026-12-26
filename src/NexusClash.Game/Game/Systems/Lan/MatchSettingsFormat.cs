@@ -15,6 +15,9 @@ public enum MatchSettingsFormat
     /// <summary>They have the Bot characters too, but no settings that only some modes have.</summary>
     WithCharacters,
 
+    /// <summary>They have what the Host changed about the economy, but don't say whether there are Schemes, Patents and shocks.</summary>
+    WithEconomy,
+
     /// <summary>They have everything.</summary>
     Current,
 }

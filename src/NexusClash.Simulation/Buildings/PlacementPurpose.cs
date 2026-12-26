@@ -11,4 +11,7 @@ public enum PlacementPurpose
 
     /// <summary>One cell for the placement overlay, for no building in particular.</summary>
     Cell,
+
+    /// <summary>A new place for a building that stands already: it costs nothing, no limit counts, and Units may stand on it for now.</summary>
+    Move,
 }

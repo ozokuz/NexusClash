@@ -61,11 +61,12 @@ public static partial class Observer
         foreach (SideId each in MatchFormats.Sides(format))
         {
             bool mine = Mine(each);
+            bool readsBooks = mine || match.ReadsBooksOf(seat!.Value, each);
             sides.Add(new SideView(
                 each, match.TeamOf(each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
-                mine || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                readsBooks || match.HasOpenBooks(each) || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
                 mine ? HeroOf(match, each) : null,
@@ -73,12 +74,13 @@ public static partial class Observer
             {
                 Owner = match.IsBranch(each) ? match.OwnerOf(each) : null,
                 RuleStates = RuleStatesOf(match, each, side, mine),
-                Books = mine ? BooksViewOf(match, each) : null,
+                Books = readsBooks ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
-                Shares = SharesViewOf(match, each, trader),
+                Shares = SharesViewOf(match, each, trader, Mine),
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
-                MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
+                Pocket = readsBooks ? PocketViewOf(match, each) : null,
+                MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
             });
         }
@@ -145,7 +147,8 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    UpgradeOf(building))
+                    UpgradeOf(match, building),
+                    FoldingOf(match, building, team))
                 {
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
@@ -218,6 +221,11 @@ public static partial class Observer
             Fences = FencesOf(match, seat),
             Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
             Buyouts = BuyoutsOf(match),
+            BackMarket = BackMarketOf(match),
+            Cards = CardsOf(match, side, seat),
+            Tells = TellsOf(match, seat),
+            AuctionHouse = AuctionHouseOf(match, seat),
+            Shocks = ShocksOf(match, seat),
         };
     }
 
@@ -227,7 +235,7 @@ public static partial class Observer
     /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
+    /// leaving sight never looks like a destruction. Combat stops, HQ alerts, produced Units and cards that begin to work are only
     /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
     /// so an ability's blast shows only to its own Team here.
     /// </summary>
@@ -346,7 +354,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or RobberyStarted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);

@@ -44,7 +44,7 @@ internal static class TestShares
         TestMatches.Order(match, buyer, MatchOrder.BuyShare(buyer, of, holder, PriceOf(match, of, holder))).Rejection;
 
     public static OrderRejection Sell(Match match, SideId seller, SideId of) =>
-        TestMatches.Order(match, seller, MatchOrder.SellShare(seller, of, match.SharePricesOf(of)!.Value.Sale)).Rejection;
+        TestMatches.Order(match, seller, MatchOrder.SellShare(seller, of, match.SharePricesOf(of, seller)!.Value.Sale)).Rejection;
 
     public static Credits PriceOf(Match match, SideId of, SideId? holder)
     {

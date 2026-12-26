@@ -14,6 +14,9 @@ internal sealed class MarketOutlook
     private readonly double[] _shelf;
     private readonly double[] _rest;
     private readonly double[] _root;
+    private readonly double[] _before;
+    private readonly bool[] _isDoubted;
+    private readonly bool[] _isTooCheap;
     private readonly double _kept;
     private readonly double _scarcity;
     private readonly double _fresh;
@@ -31,6 +34,9 @@ internal sealed class MarketOutlook
         _shelf = new double[market.Goods.Count];
         _rest = new double[market.Goods.Count];
         _root = new double[market.Goods.Count];
+        _before = new double[market.Goods.Count];
+        _isDoubted = new bool[market.Goods.Count];
+        _isTooCheap = new bool[market.Goods.Count];
         for (int i = 0; i < _shelf.Length; i++)
         {
             _shelf[i] = market.Goods[i].NormalShelf;
@@ -59,11 +65,36 @@ internal sealed class MarketOutlook
     {
         for (int i = 0; i < _shelf.Length; i++)
         {
+            if (_isDoubted[i])
+            {
+                continue;
+            }
+
             GoodRecord good = Market.Goods[i];
             _shelf[i] += (Market.PricedShelfOf(good.Id) - _shelf[i]) * _fresh;
             _rest[i] = good.NormalShelf + ((_shelf[i] - good.NormalShelf) * _stay);
         }
     }
+
+    /// <summary>Remembers what it thinks of the Shelf of the Good at <paramref name="index"/>, in case the next price it sees is a false one.</summary>
+    public void Remember(int index) => _before[index] = _shelf[index];
+
+    /// <summary>Goes by what it remembers of the Good at <paramref name="index"/> from now on, as its price won't last.</summary>
+    /// <param name="isTooCheap">True when it costs less than it should, so that a Bot that can wait doesn't sell.</param>
+    public void Doubt(int index, bool isTooCheap)
+    {
+        GoodRecord good = Market.Goods[index];
+        _shelf[index] = _before[index];
+        _rest[index] = good.NormalShelf + ((_shelf[index] - good.NormalShelf) * _stay);
+        _isDoubted[index] = true;
+        _isTooCheap[index] = isTooCheap;
+    }
+
+    /// <summary>Goes by the price of the Good at <paramref name="index"/> again.</summary>
+    public void Trust(int index) => _isDoubted[index] = _isTooCheap[index] = false;
+
+    /// <summary>The least a patient Bot takes for the Good at <paramref name="index"/> while that is cheaper than it will soon be; 0 at any other time.</summary>
+    public double FloorOf(int index) => _isTooCheap[index] ? _root[index] / SimMath.Sqrt(SimMath.Max(1d, _before[index])) * _kept : 0d;
 
     /// <summary>What <paramref name="pace"/> pieces a minute of the Good at <paramref name="index"/> bring a minute; below zero for a pace below zero, which buys.</summary>
     public double ValueOf(int index, double pace)

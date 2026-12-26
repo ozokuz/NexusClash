@@ -85,7 +85,7 @@ public sealed partial class Match
             return room;
         }
 
-        if (!HasSiteBills && !Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
+        if (!HasSiteBills && !ChargeForBuilding(side, GoodsContext.At(check.Position), record.Cost))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -94,7 +94,7 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
-        BuildOverStakes(side, site.NavFootprint);
+        BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
@@ -274,7 +274,8 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building)
+            && !IsHeld(building.Id))
         {
             if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {
@@ -299,7 +300,7 @@ public sealed partial class Match
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);
-            TickUpgrade(building);
+            TickClosed(building);
         }
 
         if (!building.IsDamaged)
@@ -348,6 +349,7 @@ public sealed partial class Match
         }
 
         ForgetBuildingIndex(isChanged: kept < _buildings.Count);
+        DropFoldsOfLostBuildings();
         _buildings.RemoveRange(kept, _buildings.Count - kept);
         // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together, and Deposits that came back enter it.
         Pathfinder.ApplyChanges();

@@ -63,6 +63,8 @@ public sealed partial class SelectionPanelView : Node
     [Export] private CrankBar _crankBar = null!;
     [Export] private LandBar _landBar = null!;
     [Export] private NeighbourhoodBar _neighbourhoodBar = null!;
+    [Export] private CardBar _cardBar = null!;
+    [Export] private CoverBar _coverBar = null!;
     [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private StoreBar _storeBar = null!;
     [Export] private HaulingBar _haulingBar = null!;
@@ -95,6 +97,8 @@ public sealed partial class SelectionPanelView : Node
     public CrankBar CrankBar => _crankBar;
     public LandBar LandBar => _landBar;
     public NeighbourhoodBar NeighbourhoodBar => _neighbourhoodBar;
+    public CardBar CardBar => _cardBar;
+    public CoverBar CoverBar => _coverBar;
     public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public StoreBar StoreBar => _storeBar;
     public HaulingBar HaulingBar => _haulingBar;

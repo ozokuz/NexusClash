@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://Game/World/Environments/mineral_planet_look.tres" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/petrified_wood_deposit.tscn" id="4"]
 [ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="9"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/flare.tres" id="flare"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -166,4 +167,5 @@ Description = "Grey dust without a tree: petrified trunks give Wood slowly, and 
 RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal"), SubResource("raw_gas")])
 MaxElevationLevels = 3
 Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
+Shocks = [ExtResource("flare")]
 Look = ExtResource("3")

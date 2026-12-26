@@ -79,6 +79,9 @@ public static class ControlBindings
     /// <summary>M gives the keyboard to the Market, and takes it back.</summary>
     public const Key ToggleMarket = Key.M;
 
+    /// <summary>G bids for the lot under the hammer what it asks for next, whatever the player is doing.</summary>
+    public const Key Bid = Key.G;
+
     /// <summary>Held, F shows what flows: grey buildings, the lines with their Goods, and the crossings by how long Carts wait there.</summary>
     public const Key ShowFlow = Key.F;
 
@@ -345,7 +348,8 @@ public static class ControlBindings
             new ControlsEntry("Sell / buy 1", "Left", "Right"),
             new ControlsEntry("Sell / buy 10", "Shift", "Left", "Right"),
             new ControlsEntry("Type its automatic lines", "Enter"),
-            new ControlsEntry("Next field of a line", "Tab")),
+            new ControlsEntry("Next field of a line", "Tab"),
+            new ControlsEntry("Bid at the auction", KeyLabel(Bid))),
         new ControlsSection("Other",
             new ControlsEntry("What flows on the roads (hold)", KeyLabel(ShowFlow)),
             new ControlsEntry("This screen", KeyLabel(ToggleControls)),

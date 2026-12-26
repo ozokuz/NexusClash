@@ -16,12 +16,15 @@ internal sealed class BusinessMind
     private readonly TradeDirector _trade = new();
     private readonly ShareDirector _shares = new();
     private readonly HeroDirector _hero = new();
+    private readonly Sight _sight = new();
+    private readonly Stash _stash = new();
     private readonly GrowthDirector _growth;
     private readonly DealDirector _deals;
     private readonly BusinessBotRecord _rules;
     private readonly BotCharacterRecord _character;
     private readonly Dictionary<EntityId, FactoryRecipeRecord> _wanted = [];
     private MarketOutlook? _outlook;
+    private Dealings? _dealings;
 
     public BusinessMind(BusinessBotRecord rules, BotCharacterRecord character, BotGroundPaths paths)
     {
@@ -29,7 +32,7 @@ internal sealed class BusinessMind
         _character = character;
         _paths = paths;
         _growth = new GrowthDirector(_work);
-        _deals = new DealDirector(_work);
+        _deals = new DealDirector(_work, _stash);
     }
 
     public void Decide(Match match, SideId seat, IOrderSink sink)
@@ -41,16 +44,63 @@ internal sealed class BusinessMind
 
         _outlook ??= new MarketOutlook(match.Market, match.Mode.Economy, _rules);
         _outlook.Look();
-        BusinessWorld world = new(match, seat, sink, _rules, _character, _outlook, _paths, _wanted);
+        BusinessWorld world = new(match, seat, sink, _rules, _character, _outlook, _paths, _wanted, _sight) { Work = _work, Target = _shares.Target };
         _trade.CountUpkeep(world);
+        bool looks = _sight.Look(world);
+        if (looks)
+        {
+            _dealings ??= new Dealings(MatchRandom.ForBot(match.Settings.MapSeed, seat), _outlook);
+            _dealings.Doubts.Tick(world);
+        }
+
         _work.Tick(world, _trade.Upkeep);
         _trade.Prepare(world, _work.Now);
         _growth.Reserve(world);
         _deals.Reserve(world);
+        _dealings?.Lots.Reserve(world);
+        if (looks)
+        {
+            // Somebody with nothing to do soon finds something.
+            _sight.Count(_work.Now, _outlook, SimMath.Max(_work.LastHand, _rules.MoveGain));
+            _dealings!.Tick(world);
+        }
+
         _shares.Tick(world, _growth.BestReturn);
         _deals.Tick(world);
         _growth.Tick(world, _trade.Upkeep);
         _hero.Tick(world);
         _trade.Tick(world);
+    }
+
+    /// <summary>Those who deal with Schemes, Tells, shocks and Patents, all of whom see only an <see cref="IDesk"/>.</summary>
+    private sealed class Dealings
+    {
+        private readonly TellDirector _tells;
+        private readonly SchemeDirector _schemes;
+        private readonly ShockDirector _shocks;
+        private readonly PatentDirector _patents;
+
+        public Dealings(MatchRandom random, MarketOutlook outlook)
+        {
+            Doubts = new Doubts(random, outlook);
+            Lots = new LotDirector(random);
+            _tells = new TellDirector(random);
+            _schemes = new SchemeDirector(random, Doubts);
+            _shocks = new ShockDirector(random);
+            _patents = new PatentDirector(random);
+        }
+
+        public Doubts Doubts { get; }
+
+        public LotDirector Lots { get; }
+
+        public void Tick(IDesk desk)
+        {
+            _tells.Tick(desk);
+            _shocks.Tick(desk);
+            Lots.Tick(desk);
+            _patents.Tick(desk);
+            _schemes.Tick(desk);
+        }
     }
 }

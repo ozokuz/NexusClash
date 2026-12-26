@@ -140,6 +140,7 @@ public sealed partial class Match
             _roads?.DropPlansOf(side);
             DropContractOf(side);
             CloseDeskOf(side);
+            LeaveAuctionHouse(side);
             _tickEvents.Add(new SideDefeated(_tick, side, Vector3.Zero, standingAfter + 1, reason));
         }
     }

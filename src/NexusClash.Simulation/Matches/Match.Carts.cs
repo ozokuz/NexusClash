@@ -440,12 +440,19 @@ public sealed partial class Match
     /// <summary><paramref name="building"/> leaves the match: its lines end, and the Carts in its yard stand in the open with what they hold.</summary>
     private void TakeCartsFrom(EntityId building)
     {
+        _fleet?.Forget(building);
+        SendCartsOff(building);
+    }
+
+    /// <summary><paramref name="building"/> isn't where Carts know it: those in its yard stand in the open, and those on their way to it look again where to go.</summary>
+    private void SendCartsOff(EntityId building)
+    {
         if (_fleet is not CartFleet fleet)
         {
             return;
         }
 
-        fleet.Forget(building);
+        _cartWays.Clear();
         foreach (CartState cart in fleet.Carts)
         {
             bool stoodThere = cart.At == building;

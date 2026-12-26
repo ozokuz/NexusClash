@@ -25,6 +25,7 @@ public static partial class MatchViewCodec
             writer.Write(parts.Buildings.Hundredths);
             writer.Write(parts.Debt.Hundredths);
             writer.Write(parts.DebtTaken.Hundredths);
+            writer.Write(parts.Schemes.Hundredths);
         }
     }
 
@@ -38,7 +39,7 @@ public static partial class MatchViewCodec
         Credits worth = ReadCredits(reader);
         Credits debt = ReadCredits(reader);
         WorthBreakdown? parts = reader.ReadBool()
-            ? new WorthBreakdown(ReadCredits(reader), ReadCredits(reader), ReadCredits(reader), ReadCredits(reader), ReadCredits(reader), ReadCredits(reader))
+            ? new WorthBreakdown(ReadCredits(reader), ReadCredits(reader), ReadCredits(reader), ReadCredits(reader), ReadCredits(reader), ReadCredits(reader)) { Schemes = ReadCredits(reader) }
             : null;
         return new SideWorthView(worth, debt, parts);
     }

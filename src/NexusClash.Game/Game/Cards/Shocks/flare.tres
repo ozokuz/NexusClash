@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="ShockDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/ShockDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/ShockCardDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/flare.svg" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/SlowSourcesDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/flare_dust.tscn" id="8"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("7")
+SunColor = Color(1, 0.8, 0.5, 1)
+SunShare = 1.9
+AmbientShare = 1.3
+Flicker = 0.16
+Weather = ExtResource("8")
+
+[sub_resource type="Resource" id="flare_mild_sources_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ice", "gas")
+PerMille = 500
+
+[sub_resource type="Resource" id="flare_mild_sources_card"]
+script = ExtResource("3")
+Id = "flare_mild_sources"
+DisplayName = "Flare warning"
+Description = "Ice and Gas come in {Effects.0.PerMille:change} slower."
+StatusText = "Slowed by the flare"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("flare_mild_sources_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="flare_mild_sources"]
+script = ExtResource("2")
+Card = SubResource("flare_mild_sources_card")
+
+[sub_resource type="Resource" id="flare_mild_paste_effect"]
+script = ExtResource("6")
+PerMille = 1250
+
+[sub_resource type="Resource" id="flare_mild_paste_card"]
+script = ExtResource("3")
+Id = "flare_mild_paste"
+DisplayName = "Flare warning"
+Description = "Paste costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("flare_mild_paste_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="flare_mild_paste"]
+script = ExtResource("2")
+Card = SubResource("flare_mild_paste_card")
+Goods = PackedStringArray("paste")
+
+[sub_resource type="Resource" id="flare_mild_metal_effect"]
+script = ExtResource("6")
+PerMille = 1200
+
+[sub_resource type="Resource" id="flare_mild_metal_card"]
+script = ExtResource("3")
+Id = "flare_mild_metal"
+DisplayName = "Flare warning"
+Description = "Metal costs {Effects.0.PerMille:change} more after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("flare_mild_metal_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="flare_mild_metal"]
+script = ExtResource("2")
+Card = SubResource("flare_mild_metal_card")
+Goods = PackedStringArray("metal")
+
+[sub_resource type="Resource" id="flare_hard_sources_effect"]
+script = ExtResource("5")
+Goods = PackedStringArray("ice", "gas")
+
+[sub_resource type="Resource" id="flare_hard_sources_card"]
+script = ExtResource("3")
+Id = "flare_hard_sources"
+DisplayName = "Flare warning"
+Description = "No Ice and no Gas come in at all."
+StatusText = "Closed by the flare"
+Icon = ExtResource("4")
+Target = 5
+Effects = [SubResource("flare_hard_sources_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="flare_hard_sources"]
+script = ExtResource("2")
+Card = SubResource("flare_hard_sources_card")
+
+[sub_resource type="Resource" id="flare_hard_paste_effect"]
+script = ExtResource("6")
+PerMille = 1600
+
+[sub_resource type="Resource" id="flare_hard_paste_card"]
+script = ExtResource("3")
+Id = "flare_hard_paste"
+DisplayName = "Flare warning"
+Description = "Paste costs {Effects.0.PerMille:change} more."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("flare_hard_paste_effect")]
+Seconds = 90
+
+[sub_resource type="Resource" id="flare_hard_paste"]
+script = ExtResource("2")
+Card = SubResource("flare_hard_paste_card")
+Goods = PackedStringArray("paste")
+
+[sub_resource type="Resource" id="flare_hard_metal_effect"]
+script = ExtResource("6")
+PerMille = 1450
+
+[sub_resource type="Resource" id="flare_hard_metal_card"]
+script = ExtResource("3")
+Id = "flare_hard_metal"
+DisplayName = "Flare warning"
+Description = "Metal costs {Effects.0.PerMille:change} more after {NoticeSeconds} seconds."
+Icon = ExtResource("4")
+Target = 2
+Effects = [SubResource("flare_hard_metal_effect")]
+NoticeSeconds = 60
+Seconds = 30
+
+[sub_resource type="Resource" id="flare_hard_metal"]
+script = ExtResource("2")
+Card = SubResource("flare_hard_metal_card")
+Goods = PackedStringArray("metal")
+
+[resource]
+script = ExtResource("1")
+Id = "flare"
+DisplayName = "Flare warning"
+Description = "Ice and Gas get hard to gather, because nobody goes outside. Paste gets dear at once and Metal soon after."
+Icon = ExtResource("4")
+Look = SubResource("look")
+Mild = [SubResource("flare_mild_sources"), SubResource("flare_mild_paste"), SubResource("flare_mild_metal")]
+Hard = [SubResource("flare_hard_sources"), SubResource("flare_hard_paste"), SubResource("flare_hard_metal")]

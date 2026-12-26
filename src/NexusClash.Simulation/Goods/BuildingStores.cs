@@ -24,6 +24,14 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     /// <summary>It has another owner, who finds it as it is.</summary>
     public void PassTo(SideId side) => _side = side;
 
+    /// <summary>It stands at <paramref name="position"/> now, where nobody has looked for a way to it yet.</summary>
+    public void MoveTo(Vector3 position)
+    {
+        _position = position;
+        _unreachableUntil = 0;
+        _unreachableCrates.Clear();
+    }
+
     public TraySize Size { get => _size; set => _size = value; }
 
     /// <summary>True for a Station: Workers put what they gathered into its Out-tray.</summary>
