@@ -28,6 +28,9 @@ public sealed partial class PartsProp : GladeProp
     {
         PropPart.ClockName => content.HasClockRun,
         PropPart.AnswerName => content.Answers.Count > 0,
-        _ => content.Answers.Any(answer => answer.Choice.Value == name),
+        _ => Times(name) is (string choice, int times) && content.Answers.Count(answer => answer.Choice.Value == choice) >= times,
     });
+
+    /// <summary>"feed:2" is the Choice "feed" given twice.</summary>
+    private static (string Choice, int Times) Times(string name) => name.Split(':') is [string choice, string times] ? (choice, times.ToInt()) : (name, 1);
 }

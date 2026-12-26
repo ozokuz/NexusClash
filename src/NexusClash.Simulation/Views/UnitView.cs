@@ -282,6 +282,9 @@ public enum UnitActivityKind
 
     /// <summary>Carrying something out of a Glade in both arms, or on its way to pick it up.</summary>
     CarryingBurden = 237,
+
+    /// <summary>Listening to something in a Glade that called it, or on its way there.</summary>
+    Called = 238,
 }
 
 /// <summary>

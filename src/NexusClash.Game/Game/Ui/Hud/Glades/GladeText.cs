@@ -95,6 +95,7 @@ public static class GladeText
         OrderRejection.None => string.Empty,
         OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
+        OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };
 
@@ -140,6 +141,8 @@ public static class GladeText
             GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
             GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
             GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
+            GladeAsked asked when glade != null => $"{Title(glade, config)}: {(asked.IsPaid ? "you gave" : "you had no")} {asked.Amount} {config.Goods.GetDisplayName(asked.Good)}",
+            GladeBlasted { Side: SideId.Neutral } => "Something burst in a Glade",
             GladeBlasted => $"{who} blew a way into a Glade",
             _ => string.Empty,
         };

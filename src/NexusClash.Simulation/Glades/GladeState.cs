@@ -30,6 +30,7 @@ internal sealed class GladeState
     private int _shutCuts;
     private long _shutUntil;
     private bool _needsCreature;
+    private int _verses;
 
     public GladeState(EntityId id, CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int sides)
     {
@@ -107,6 +108,12 @@ internal sealed class GladeState
     /// <summary>How far fighters are with an answer by force, in the order they began.</summary>
     public List<GladeForce> Forces { get; } = [];
 
+    /// <summary>What goes on in it again and again, in the order it began.</summary>
+    public List<GladeBeat> Beats { get; } = [];
+
+    /// <summary>How many verses of a song that grows were sung.</summary>
+    public int Verses { get => _verses; set => _verses = value; }
+
     /// <summary>How many of the first <see cref="Cuts"/> nobody gets through now, as something stands in the lane. One sees through, and another lane helps.</summary>
     public int ShutCuts => _shutCuts;
 
@@ -175,6 +182,8 @@ internal sealed class GladeState
         walker.Walk(ref _shutCuts);
         walker.Walk(ref _shutUntil);
         walker.Walk(ref _needsCreature);
+        walker.Walk(ref _verses);
+        Match.WalkList<GladeBeat>(walker, Beats, beat => GladeBeat.Walk(walker, beat));
         Match.WalkList<GladeForce>(walker, Forces, force => GladeForce.Walk(walker, force));
         Match.WalkList(walker, Cuts, cell =>
         {

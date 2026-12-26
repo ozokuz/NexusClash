@@ -71,6 +71,7 @@ public sealed partial class ArenaHudController
             GladeCalled called => Find(called.Glade),
             GladeOpened opened => Find(opened.Glade),
             GladeAnswered answered => Find(answered.Glade),
+            GladeAsked asked => Find(asked.Glade),
             _ => null,
         };
         NexusClashAudio.PlayCue(this, news switch

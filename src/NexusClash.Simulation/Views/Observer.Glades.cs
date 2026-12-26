@@ -92,6 +92,7 @@ public static partial class Observer
         {
             GladeErrandKind.Open => UnitActivityKind.OpeningGlade,
             GladeErrandKind.Force => UnitActivityKind.ForcingGlade,
+            GladeErrandKind.Called => UnitActivityKind.Called,
             _ => UnitActivityKind.ListeningAtGlade,
         })
         : match.Burdens.Count > 0 && match.BurdenOf(unit.Id) != null ? new UnitActivity(UnitActivityKind.CarryingBurden)

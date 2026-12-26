@@ -37,6 +37,25 @@ public sealed partial class GladeChoiceDefinition : Resource
     /// <summary>On when the crew has to stay until the clock runs out.</summary>
     [Export] public bool HoldsToClock { get; set; }
 
+    /// <summary>On when one and the same crew has to be there from start to end.</summary>
+    [ExportGroup("Crew")]
+    [Export] public bool KeepsCrew { get; set; }
+
+    /// <summary>On when anybody who moves inside meanwhile runs the clock out.</summary>
+    [Export] public bool NeedsStillness { get; set; }
+
+    /// <summary>For how long after a Storm began the bar fills, in seconds; 0 for always.</summary>
+    [Export] public int StormSeconds { get; set; }
+
+    /// <summary>On when there have to be two lanes.</summary>
+    [Export] public bool NeedsSecondLane { get; set; }
+
+    /// <summary>How many can work for it unharmed; 0 for no limit.</summary>
+    [Export] public int MostCrew { get; set; }
+
+    /// <summary>On when the other Choices are left after it.</summary>
+    [Export] public bool LeavesOthers { get; set; }
+
     /// <summary>How many fighters it takes in place of a crew; 0 for an answer without force.</summary>
     [ExportGroup("Force")]
     [Export] public int Fighters { get; set; }
@@ -62,6 +81,12 @@ public sealed partial class GladeChoiceDefinition : Resource
         CanShare = CanShare,
         Times = Times,
         HoldsToClock = HoldsToClock,
+        KeepsCrew = KeepsCrew,
+        NeedsStillness = NeedsStillness,
+        StormSeconds = StormSeconds,
+        NeedsSecondLane = NeedsSecondLane,
+        MostCrew = MostCrew,
+        LeavesOthers = LeavesOthers,
         Fighters = Fighters,
         FightersReach = FightersReach,
         BeatsCreatures = BeatsCreatures,

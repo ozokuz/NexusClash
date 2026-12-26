@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Id = "still_air"
+DisplayName = "Still air"
+Meaning = "No wind reaches the leaves at the edge. Something is spun over all of it."

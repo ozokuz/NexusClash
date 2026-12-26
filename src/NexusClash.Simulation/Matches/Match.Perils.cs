@@ -93,6 +93,7 @@ public sealed partial class Match
             PushCover(_glades.IndexOf(glade));
         }
 
+        TickBeats(glade);
         if (!glade.IsOver)
         {
             TickForces(glade);
@@ -107,8 +108,9 @@ public sealed partial class Match
             return true;
         }
 
-        int given = glade.Answers.Count(answer => answer.Choice == choice);
-        return given < (ContentOf(glade).Find(choice)?.Times ?? 1) && (GladeRules!.Survey != null || given == glade.Answers.Count);
+        GladeRecord content = ContentOf(glade);
+        return glade.Answers.Count(answer => answer.Choice == choice) < (content.Find(choice)?.Times ?? 1)
+            && (GladeRules!.Survey != null || glade.Answers.TrueForAll(answer => answer.Choice == choice || content.Find(answer.Choice)?.LeavesOthers == true));
     }
 
     /// <summary>The clock ran out, and a crew is at its post that had to stay until then: that is the answer. False when there is none.</summary>
@@ -257,5 +259,6 @@ public sealed partial class Match
         WalkList<GladeCreature>(walker, _creatures, creature => GladeCreature.Walk(walker, creature));
         WalkList<GladeBurden>(walker, _burdens, burden => GladeBurden.Walk(walker, burden));
         WalkList<HeldUp>(walker, _stalled, held => HeldUp.Walk(walker, held));
+        WalkGladeEnds(walker);
     }
 }

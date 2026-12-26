@@ -95,6 +95,24 @@ public sealed record GladeChoiceRecord
     /// <summary>True for an answer without force: a crew at a Camp or a Survey party can give it.</summary>
     public bool IsPeaceful => Fighters == 0 && !BeatsCreatures;
 
+    /// <summary>True when one and the same crew has to be there from start to end: the bar is empty as soon as it isn't, and more people don't help.</summary>
+    public bool KeepsCrew { get; init; }
+
+    /// <summary>True when the clock runs out at once if anybody moves inside the Glade while a crew works for it.</summary>
+    public bool NeedsStillness { get; init; }
+
+    /// <summary>For how long after a Storm began its bar fills, in seconds; 0 for always.</summary>
+    public int StormSeconds { get; init; }
+
+    /// <summary>True when it can only be chosen once there are two lanes.</summary>
+    public bool NeedsSecondLane { get; init; }
+
+    /// <summary>How many can be at work for it unharmed: whoever is one too many comes out hurt. 0 for no limit.</summary>
+    public int MostCrew { get; init; }
+
+    /// <summary>True when the other Choices are left after it.</summary>
+    public bool LeavesOthers { get; init; }
+
     /// <summary>How often it can be given: by one crew after another in one Camp, or by as many parties.</summary>
     public int Times { get; init; } = 1;
 
@@ -116,6 +134,9 @@ public sealed record GladeClockRecord
 
     /// <summary>The same in whole Weather cycles, for a mode that has them.</summary>
     public int WeatherCycles { get; init; }
+
+    /// <summary>True when it runs out with the first Storm that begins after that time.</summary>
+    public bool AtStorm { get; init; }
 
     public ValueList<EventEffect> AtEnd { get; init; } = [];
 

@@ -32,6 +32,7 @@ public static class StatusText
             UnitActivityKind.ListeningAtGlade => "Listening at a Glade",
             UnitActivityKind.Surveying => $"Survey party with {cargo ?? "a cart"}",
             UnitActivityKind.ForcingGlade => "Using force in a Glade",
+            UnitActivityKind.Called => "Listening to something in a Glade. Any Order brings it back",
             UnitActivityKind.CarryingBurden => "Carrying something heavy out of a Glade",
             UnitActivityKind.WaitingAtGlade => "Survey party at the Glade",
             UnitActivityKind.AttackMoving => "Attack-moving",

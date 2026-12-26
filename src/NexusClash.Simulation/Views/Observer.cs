@@ -367,6 +367,13 @@ public static partial class Observer
                     }
 
                     break;
+                case GladeAsked:
+                    if (isTeam(tickEvent.Side))
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
                 case MapEventTurned:
                     // The Call and the Close are for everybody. A Rumour is no event: who may hear it is up to MapEventsOf.
                     visible.Add(tickEvent);

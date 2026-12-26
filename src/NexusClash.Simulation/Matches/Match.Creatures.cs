@@ -72,11 +72,12 @@ public sealed partial class Match
     {
         Vector3 inside = PlaceInside(glade);
         SideId winner = result.Winners.FirstOrDefault(SideId.Neutral);
+        Vector3 guarded = task.At == GladePoint.Inside ? inside : PlaceOf(glade, task.At, SidesOf(result, task.Whose).FirstOrDefault(SideId.Neutral), creature) ?? inside;
         NeutralGoal goal = task.Kind switch
         {
             CreatureTaskKind.ComeHome => NeutralGoal.Return(inside, glade.ClockEndsAt ?? _tick),
-            CreatureTaskKind.Guard when task.SparesWinner && winner != SideId.Neutral => NeutralGoal.GuardFor(winner, task.Radius, task.Reach, inside),
-            CreatureTaskKind.Guard => NeutralGoal.Guard(task.Radius, task.Reach, inside),
+            CreatureTaskKind.Guard when task.SparesWinner && winner != SideId.Neutral => NeutralGoal.GuardFor(winner, task.Radius, task.Reach, guarded),
+            CreatureTaskKind.Guard => NeutralGoal.Guard(task.Radius, task.Reach, guarded),
             CreatureTaskKind.Retaliate => NeutralGoal.Retaliate(task.Reach),
             CreatureTaskKind.Follow => NeutralGoal.Follow(inside, task.Seconds),
             CreatureTaskKind.Visit => NeutralGoal.Visit(

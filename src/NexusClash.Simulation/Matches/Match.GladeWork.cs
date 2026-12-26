@@ -148,6 +148,12 @@ public sealed partial class Match
             return;
         }
 
+        if (errand.Kind == GladeErrandKind.Called)
+        {
+            TickCalled(unit, glade);
+            return;
+        }
+
         if (errand.Kind != GladeErrandKind.Open)
         {
             TickListening(unit, errand, glade);
@@ -302,8 +308,14 @@ public sealed partial class Match
     }
 
     /// <summary>What a Worker that is called away from <paramref name="errand"/> remembers of it.</summary>
-    private QueuedOrder OrderOf(GladeErrand errand, Vector3 from, float stopping)
+    private QueuedOrder? OrderOf(GladeErrand errand, Vector3 from, float stopping)
     {
+        if (errand.Kind == GladeErrandKind.Called)
+        {
+            // Once it is away from there it knows better.
+            return null;
+        }
+
         GladeState glade = FindGlade(errand.Glade)!;
         if (errand.Kind == GladeErrandKind.Force)
         {

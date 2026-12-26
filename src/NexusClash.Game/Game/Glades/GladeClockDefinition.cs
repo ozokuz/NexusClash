@@ -16,6 +16,9 @@ public sealed partial class GladeClockDefinition : Resource
     /// <summary>The same in whole Weather cycles.</summary>
     [Export] public int WeatherCycles { get; set; }
 
+    /// <summary>On when it runs out with the first Storm that begins after that.</summary>
+    [Export] public bool AtStorm { get; set; }
+
     /// <summary>What happens then.</summary>
     [Export] public EventEffectDefinition[] AtEnd { get; set; } = [];
 
@@ -26,6 +29,7 @@ public sealed partial class GladeClockDefinition : Resource
     {
         Seconds = Seconds,
         WeatherCycles = WeatherCycles,
+        AtStorm = AtStorm,
         AtEnd = [.. Array.ConvertAll(AtEnd, effect => effect.ToRecord())],
         Leaves = AuthoredIds.ToIds(Leaves),
     };

@@ -227,7 +227,7 @@ public sealed partial class MatchController
             case MapEventTurned:
                 MapEventNews?.Invoke(tickEvent);
                 break;
-            case GladeCalled or GladeOpened or GladeBlasted or GladeAnswered:
+            case GladeCalled or GladeOpened or GladeBlasted or GladeAnswered or GladeAsked:
                 GladeNews?.Invoke(tickEvent);
                 break;
             case EnemySighted sighted:

@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/still_air.tres" id="still_air"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Weaver/weaver_web_prop.tscn" id="weaver_web_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ShutLanesDefinition.cs" id="ShutLanes"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 3
+Reach = 14.0
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "weaver"
+From = 0
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="cut_effect_0"]
+script = ExtResource("GivePeople")
+Count = 3
+
+[sub_resource type="Resource" id="cut_effect_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"medicine": 10, "cloth": 15})
+
+[sub_resource type="Resource" id="cut"]
+script = ExtResource("choice")
+Id = "cut"
+DisplayName = "Cut quietly"
+Description = "All three come home with you, with {Effects.1.Goods.medicine} Medicine and {Effects.1.Goods.cloth} Cloth from the wagon. If anybody moves inside meanwhile, whoever it is, she wakes at once."
+Crew = 1
+Seconds = 120
+KeepsCrew = true
+NeedsStillness = true
+Effects = [SubResource("cut_effect_0"), SubResource("cut_effect_1")]
+
+[sub_resource type="Resource" id="feed_price_0"]
+script = ExtResource("price")
+Good = "meat"
+Amount = 15
+OtherwiseGood = "rations"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="feed_effect_0"]
+script = ExtResource("GivePeople")
+Count = 1
+
+[sub_resource type="Resource" id="feed"]
+script = ExtResource("choice")
+Id = "feed"
+DisplayName = "Feed her"
+Description = "She lets one person go each time."
+Crew = 1
+Seconds = 15
+Price = [SubResource("feed_price_0")]
+Times = 3
+Effects = [SubResource("feed_effect_0")]
+
+[sub_resource type="Resource" id="smoke_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 8
+OtherwiseGood = "wood"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="smoke_effect_0_task"]
+script = ExtResource("task")
+Kind = 6
+
+[sub_resource type="Resource" id="smoke_effect_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("smoke_effect_0_task")
+
+[sub_resource type="Resource" id="smoke_effect_1"]
+script = ExtResource("GivePeople")
+Count = 2
+
+[sub_resource type="Resource" id="smoke"]
+script = ExtResource("choice")
+Id = "smoke"
+DisplayName = "Smoke her out"
+Description = "She leaves for good, and the web burns with one of the three in it. Two come home with you."
+Crew = 2
+Seconds = 40
+Price = [SubResource("smoke_price_0")]
+Effects = [SubResource("smoke_effect_0"), SubResource("smoke_effect_1")]
+
+[sub_resource type="Resource" id="fight_effect_0"]
+script = ExtResource("GivePeople")
+Count = 3
+
+[sub_resource type="Resource" id="fight_effect_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 30})
+
+[sub_resource type="Resource" id="fight"]
+script = ExtResource("choice")
+Id = "fight"
+DisplayName = "Fight her"
+Description = "Whoever beats her frees all three, and gets {Effects.1.Goods.cloth} Cloth out of her web."
+Crew = 0
+BeatsCreatures = true
+Effects = [SubResource("fight_effect_0"), SubResource("fight_effect_1")]
+
+[sub_resource type="Resource" id="clock_end_0_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("clock_end_0_task")
+
+[sub_resource type="Resource" id="clock_end_1"]
+script = ExtResource("ShutLanes")
+WeatherCycles = 1
+NeedsCreature = true
+
+[sub_resource type="Resource" id="clock_end_2_part_0_task"]
+script = ExtResource("task")
+Kind = 2
+At = 5
+Radius = 7.0
+Reach = 12.0
+
+[sub_resource type="Resource" id="clock_end_2_part_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("clock_end_2_part_0_task")
+
+[sub_resource type="Resource" id="clock_end_2"]
+script = ExtResource("Repeat")
+On = 1
+Times = 1
+Parts = [SubResource("clock_end_2_part_0")]
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 300
+Leaves = PackedStringArray("fight")
+AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1"), SubResource("clock_end_2")]
+
+[resource]
+script = ExtResource("1")
+Id = "weaver"
+DisplayName = "The Weaver Overhead"
+FootprintCells = Vector2i(6, 3)
+Danger = 2
+Description = "A web as wide as a house, a wagon that never arrived, and three cocoons with boots sticking out. The boots move."
+Sign = ExtResource("still_air")
+Prop = ExtResource("weaver_web_prop")
+ClockText = "She wakes hungry, spins over your lane for {Clock.AtEnd.1.WeatherCycles} Weather cycle and attacks whoever comes near. With the next Storm she moves to the busiest road nearby."
+AtOpen = [SubResource("open_0")]
+Choices = [SubResource("cut"), SubResource("feed"), SubResource("smoke"), SubResource("fight")]
+Clock = SubResource("clock")

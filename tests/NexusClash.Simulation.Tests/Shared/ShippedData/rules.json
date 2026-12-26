@@ -57,6 +57,16 @@
       "Weapon": { "Damage": 14, "Interval": 1.2, "Range": 1.2, "PicksTargets": true, "Charge": { "EngageRange": 5, "Leash": 10 } },
       "InteractionReach": 1.25,
       "Radius": 0.3
+    },
+    {
+      "Id": "weaver",
+      "MaxHp": 600,
+      "Speed": 2.6,
+      "SightRange": 12,
+      "Weapon": { "Damage": 28, "Interval": 1.4, "Range": 1.6 },
+      "InteractionReach": 1.25,
+      "Radius": 0.8,
+      "Height": 1.9
     }
   ],
   "Buildings": [
@@ -2618,6 +2628,58 @@
                 }
               }
             ]
+          },
+          {
+            "Id": "weaver",
+            "Danger": "Perilous",
+            "Sign": "still_air",
+            "WidthCells": 6,
+            "DepthCells": 3,
+            "Choices": [
+              { "Id": "cut", "Effects": [{ "$type": "GiveClaims", "Claims": 1 }, { "$type": "PayWinner", "Credits": 60 }] },
+              {
+                "Id": "feed",
+                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 12 } }]
+              },
+              {
+                "Id": "grab",
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 20, "tools": 6 } },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Visit",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 1.5,
+                      "Reach": 0,
+                      "Seconds": 60,
+                      "ComesBack": true,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "weaver",
+                "Count": 1,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Stay",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
           }
         ],
         "Survey": {
@@ -3428,6 +3490,123 @@
                   "Whose": "Nearest",
                   "Radius": 0,
                   "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "weaver",
+            "Danger": "Perilous",
+            "Sign": "still_air",
+            "WidthCells": 6,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "cut",
+                "Crew": 1,
+                "Seconds": 120,
+                "KeepsCrew": true,
+                "NeedsStillness": true,
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveGoods", "Amounts": { "medicine": 10, "cloth": 15 } }
+                ]
+              },
+              {
+                "Id": "feed",
+                "Crew": 1,
+                "Seconds": 15,
+                "Price": [{ "Good": "meat", "Amount": 15, "Otherwise": { "Good": "rations", "Amount": 15 } }],
+                "Times": 3,
+                "Effects": [{ "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
+              },
+              {
+                "Id": "smoke",
+                "Crew": 2,
+                "Seconds": 40,
+                "Price": [{ "Good": "coal", "Amount": 8, "Otherwise": { "Good": "wood", "Amount": 12 } }],
+                "Effects": [
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Leave",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }
+                ]
+              },
+              {
+                "Id": "fight",
+                "BeatsCreatures": true,
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 30 } }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 300,
+              "AtEnd": [
+                {
+                  "$type": "DirectCreatures",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Inside",
+                    "Whose": "Nearest",
+                    "Radius": 8,
+                    "Reach": 14,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                },
+                { "$type": "ShutLanes", "Seconds": 0, "WeatherCycles": 1, "NeedsCreature": true },
+                {
+                  "$type": "Repeat",
+                  "On": "StormStart",
+                  "EverySeconds": 0,
+                  "Times": 1,
+                  "Parts": [
+                    {
+                      "$type": "DirectCreatures",
+                      "Task": {
+                        "Kind": "Guard",
+                        "At": "BusyRoad",
+                        "Whose": "Nearest",
+                        "Radius": 7,
+                        "Reach": 12,
+                        "Seconds": 0,
+                        "ComesBack": false,
+                        "SparesWinner": false
+                      }
+                    }
+                  ]
+                }
+              ],
+              "Leaves": ["fight"]
+            },
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "weaver",
+                "Count": 1,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Retaliate",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 14,
                   "Seconds": 0,
                   "ComesBack": false,
                   "SparesWinner": false

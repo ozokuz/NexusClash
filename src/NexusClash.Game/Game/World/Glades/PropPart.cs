@@ -6,7 +6,7 @@ namespace NexusClash.World.Glades;
 [GlobalClass]
 public sealed partial class PropPart : Resource
 {
-    /// <summary>What stands for the end of the clock among the names below, and for any answer.</summary>
+    /// <summary>What stands for the end of the clock among the names below, and for any answer. "feed:2" is the second time somebody chose "feed".</summary>
     public const string ClockName = "clock";
     public const string AnswerName = "answer";
 

@@ -57,5 +57,8 @@ internal static class TestPerils
 
     public static UnitState TheOnly(Match match, string unit) => match.Units.Single(each => each.Definition.Value == unit);
 
+    /// <summary>How many of <paramref name="side"/> are in the match, inside or out.</summary>
+    public static int PeopleOf(Match match, SideId side) => match.UnitCountOf(side);
+
     public static ValueList<GladeBurdenView> Burdens(Match match) => TestDeals.Seen(match, null).Glades!.Burdens;
 }

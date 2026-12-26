@@ -6,6 +6,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -124,6 +125,7 @@ public sealed partial class Match
 
         DropGladeErrandsOfDead();
         TickBurdens();
+        TickLent();
         _stalled.RemoveAll(held => held.Until <= _tick);
         for (int i = 0; i < _glades.Count; i++)
         {
@@ -151,7 +153,23 @@ public sealed partial class Match
         if (ContentOf(glade).Clock is GladeClockRecord clock)
         {
             glade.ClockEndsAt = _tick + TicksOf(clock.Seconds) + (clock.WeatherCycles * (Mode.Weather == null ? 0 : CycleTicks));
+            if (clock.AtStorm && _weather != null)
+            {
+                glade.ClockEndsAt = NextStormAfter(glade.ClockEndsAt.Value);
+            }
         }
+    }
+
+    /// <summary>The first tick of the first Storm that begins at or after <paramref name="tick"/>.</summary>
+    private long NextStormAfter(long tick)
+    {
+        long storm = _tick + _weather!.TicksLeft + (_weather.Phase switch
+        {
+            WeatherPhase.Calm => TicksOf(WeatherPhase.Omen),
+            WeatherPhase.Omen => 0,
+            _ => TicksOf(WeatherPhase.Calm) + TicksOf(WeatherPhase.Omen),
+        });
+        return storm >= tick ? storm : storm + ((tick - storm + CycleTicks - 1) / CycleTicks * CycleTicks);
     }
 
     private void TickGladeClock(GladeState glade)
@@ -200,7 +218,7 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
-        if ((glade.Answers.Count >= (GladeRules.Survey?.MostAnswers ?? 1) && (GladeRules.Survey != null || !IsLeftToChoose(glade, choice.Id))) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
+        if ((GladeRules.Survey != null && glade.Answers.Count >= GladeRules.Survey.MostAnswers) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
         {
             EndGlade(glade);
         }

@@ -17,6 +17,9 @@ internal enum GladeErrandKind
 
     /// <summary>A fighter that stands in the Glade for an answer by force; the lane is the number of the Choice.</summary>
     Force = 3,
+
+    /// <summary>A Worker that something in the Glade called. It stands there until it is let go or ordered away.</summary>
+    Called = 4,
 }
 
 /// <summary>
