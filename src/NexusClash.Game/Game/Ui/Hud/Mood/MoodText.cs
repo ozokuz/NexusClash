@@ -86,7 +86,7 @@ public static class MoodText
     private static string Need(MoodCause cause) => cause.Need switch
     {
         TierNeedKind.Beds => $"Beds for only {cause.Amount} of {cause.OutOf}",
-        TierNeedKind.UpgradedHouses => $"Only {cause.Amount}% of the Houses are upgraded. Your Tier wants {cause.OutOf}%",
+        TierNeedKind.UpgradedHouses => $"Upgraded Houses: {cause.Amount}%, and your Tier needs {cause.OutOf}%",
         _ => $"Your Tier wants more: {SelectionPanel.TierText.Of(new TierNeedView(cause.Need, cause.OutOf, cause.Amount, false))}",
     };
 }

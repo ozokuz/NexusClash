@@ -931,6 +931,26 @@ _Avoid_: Warehouse (that makes room in a Stockpile), larder, silo
 What a **House** or another home can be made once, from the second **Tier** on: an **Upper floor**, which gives more **Housing**, or a **Stove**, which keeps its people warm in a Storm. Its **Bill** is hauled to it, and people live on in it meanwhile.
 _Avoid_: Renovation, extension
 
+**Comfort**:
+A **Good** that makes life nicer without anybody needing it, in Long Combined: Bread, Clothes, Brandy, Fizz, Jewels or Honey. People use it up from the shelf of a **Commons** near their homes. How many different ones they expect follows from their **Tier**. A **luxury** is a Comfort that counts half when it stays the only luxury.
+_Avoid_: Amenity, entertainment, happiness Good
+
+**Habit**:
+A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
+_Avoid_: Addiction, need (that is a **Meal** or a bed)
+
+**Morale**:
+How the people of a **Side** feel, as one of four steps. Those of living people are Proud, Steady, Grumbling and **Walkout**; a **Faction** may have its own names, causes and effects. The game shows the word of the step and what moves it, never a number. "Mood" means the same in code and running text.
+_Avoid_: Happiness, loyalty, satisfaction
+
+**Walkout**:
+The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
+_Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
+
+**Commons**:
+A building of Long Combined with a shelf for up to five kinds of **Comfort**, for everybody who lives near it. Every rival who sees it can read the shelf, unless its door is locked.
+_Avoid_: Tavern, pub, market
+
 **Hovel**:
 A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.
 _Avoid_: House (that is the Elarans' building), hut, shack
