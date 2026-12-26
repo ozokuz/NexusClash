@@ -314,19 +314,24 @@ public sealed class ColonyTests
 
     /// <summary>The Bots don't know this mode yet (#133). They may play it badly, with whatever Faction, but nothing may break.</summary>
     [Theory]
+    [Trait("Category", "Soak")]
     [MemberData(nameof(Worlds))]
     public void AMatchWithBotsOfEveryFactionPlaysOn(string world)
     {
         DefinitionId[] factions = [.. ShippedDefinitions.Create().Factions.Select(faction => faction.Id)];
-        Assert.All(factions.Chunk(2), pair => PlayWithBots(world, pair));
+        Assert.All(factions.Chunk(2), pair => PlayWithBots(world, pair, seconds: 120f));
     }
 
-    private static void PlayWithBots(string world, DefinitionId[] factions)
+    /// <summary>The beginning of such a match.</summary>
+    [Fact]
+    public void BotsBeginAMatchWithoutBreakingIt() => PlayWithBots("forest_world", [TestFactions.Clankers, ShippedCombhold.Id], seconds: 15f);
+
+    private static void PlayWithBots(string world, DefinitionId[] factions, float seconds)
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed)
             .InMode(TestColonies.Mode).InWorld(new DefinitionId(world)).WithFactions([.. factions.Append(TestFactions.Clankers).Take(2)]).WithBots().Build();
 
-        stage.RunFor(120f, _ => Assert.Null(stage.Match.FindGoodsError()));
+        stage.RunFor(seconds, _ => Assert.Null(stage.Match.FindGoodsError()));
 
         Assert.False(stage.Match.Outcome.IsOver);
     }
