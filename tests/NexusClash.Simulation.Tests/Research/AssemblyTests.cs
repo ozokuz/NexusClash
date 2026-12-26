@@ -49,6 +49,37 @@ public sealed class AssemblyTests
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(guest).TicksToMeal > TickRate.TicksPerSecond, 30f));
     }
 
+    /// <summary>The hungry walk to no table their Team never saw, which would show where it is.</summary>
+    [Fact]
+    public void NobodyFindsATableThatTheirTeamDoesNotKnow()
+    {
+        (Match match, EntityId table) = Begin(fogOfWar: true);
+        Assert.Equal(OrderRejection.None, Call(match, table, _food));
+        foreach (SideId side in new[] { SideId.Orange, SideId.Lime, SideId.Magenta })
+        {
+            Assert.Equal(OrderRejection.None, Vote(match, side, isYes: true));
+        }
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.NotNull(Seen(match).Law);
+
+        // Everybody knows the HQs of Capitals, so there is food only in a Granary of Cyan's.
+        EntityId granary = match.AddBuilding(SideId.Cyan, new DefinitionId("granary"), new Vector3(-28f, 0f, -14f));
+        match.StageGoods(granary, StoreRole.Larder, [new GoodAmount(new DefinitionId("bread"), 20)]);
+        foreach (SideId side in MatchFormats.Sides(MatchFormat.FreeForAllFour))
+        {
+            TestColonies.Empty(match, HqOf(match, side));
+        }
+
+        UnitState hungry = match.GetUnit(match.SpawnUnit(SideId.Lime, TestColonies.WorkerOf(match), match.GetBuilding(HqOf(match, SideId.Lime)).Position + new Vector3(0f, 0f, -6f)));
+        hungry.TicksToMeal = 1;
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+        Assert.Null(hungry.NeedTrip);
+
+        match.SpawnUnit(SideId.Lime, TestColonies.WorkerOf(match), match.GetBuilding(granary).Position + new Vector3(0f, 0f, 6f));
+        Assert.True(TestMatches.RunUntil(match, () => hungry.NeedTrip?.At == granary, 10f));
+    }
+
     /// <summary>As many against it as for it are not enough, and a Bot says no to a law against itself. Whoever calls a vote says yes with that.</summary>
     [Fact]
     public void ATieIsNoLaw()
@@ -124,10 +155,10 @@ public sealed class AssemblyTests
 
     private static AssemblyView Seen(Match match) => Observer.Observe(match, Viewer.Of(SideId.Lime)).Assembly!;
 
-    private static (Match Match, EntityId Table) Begin()
+    private static (Match Match, EntityId Table) Begin(bool fogOfWar = false)
     {
         EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
-        MatchStartSettings settings = new(MatchFormat.FreeForAllFour, 7) { Mode = TestColonies.Mode, Environment = world.Id, Factions = [.. Enumerable.Repeat(ShippedElarans.Id, 4)], FogOfWar = false, MapSize = new Vector2(80f, 80f) };
+        MatchStartSettings settings = new(MatchFormat.FreeForAllFour, 7) { Mode = TestColonies.Mode, Environment = world.Id, Factions = [.. Enumerable.Repeat(ShippedElarans.Id, 4)], FogOfWar = fogOfWar, MapSize = new Vector2(80f, 80f) };
         Match match = new(settings, ShippedDefinitions.Create().ReachableBy([ShippedElarans.Id], world.RawResources.Select(raw => raw.Good), TestColonies.Mode, world), TestMaps.FlatPathfinder(80, 80));
         SideId[] sides = [.. MatchFormats.Sides(MatchFormat.FreeForAllFour)];
         for (int i = 0; i < sides.Length; i++)
