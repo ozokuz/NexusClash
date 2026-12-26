@@ -21,6 +21,9 @@ public sealed partial class Match
     /// <summary>True where a Storm can overload power networks, and so somebody may want to switch theirs off.</summary>
     internal bool HasSurges => Mode.Power != null && _weather != null && SurgeOf(Environment.Storm!) != null;
 
+    /// <summary>True while a Storm is on that overloads what runs.</summary>
+    internal bool IsOverloading => Mode.Power != null && IsStormOn && SurgeOf(StormNow) != null;
+
     private static HazardRecord? SurgeOf(StormRecord storm)
     {
         foreach (HazardRecord hazard in storm.Hazards)

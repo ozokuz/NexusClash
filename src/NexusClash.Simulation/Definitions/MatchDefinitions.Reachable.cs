@@ -31,7 +31,7 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
-        MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen);
+        MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen).WithBotPlansIn(world?.PlayedIn(chosen.Id));
         return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id), world?.PlayedIn(chosen.Id));
     }
 

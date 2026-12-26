@@ -27,6 +27,16 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
+    /// <summary>Has its power off for as long as a Storm would burn out its networks, once it has any.</summary>
+    public static void TickMainSwitch(BotWorld w)
+    {
+        bool isOff = w.Match.IsSwitchedOff(w.Side);
+        if (w.Match.IsOverloading ? !isOff && w.Match.PowerOf(w.Side) is { Made: > 0 } or { Stored: > 0 } : isOff)
+        {
+            w.Submit(MatchOrder.SwitchPower(w.Side, on: isOff));
+        }
+    }
+
     /// <summary>The Shelter to build next: the first in the mode's list, while the finished and planned places are fewer than the people who aren't in a crew; null when there is room for all, or no Storm ever comes.</summary>
     private static BuildingRecord? ShelterDue(BotWorld w)
     {
