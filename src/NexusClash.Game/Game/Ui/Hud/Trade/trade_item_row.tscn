@@ -27,9 +27,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"SettingsDropdown"
-theme_override_font_sizes/font_size = 13
-theme_override_constants/icon_max_width = 18
+theme_type_variation = &"HudDropdown"
 fit_to_longest_item = false
 clip_text = true
 

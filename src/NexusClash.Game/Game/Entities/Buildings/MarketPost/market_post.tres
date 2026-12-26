@@ -16,6 +16,6 @@ MaxHp = 300
 SightRange = 8.0
 FootprintCells = Vector2i(4, 3)
 IsMarketPost = true
-BuildGroup = 5
+BuildGroup = 0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
