@@ -117,7 +117,8 @@ public sealed partial class Match
     /// <summary><paramref name="ground"/>, or when a Unit stands there the nearest place round it that is free and has open ground to it.</summary>
     private Vector3 FreeGroundAt(UnitState unit, Vector3 ground)
     {
-        if (IsFreeOfUnits(unit, ground, RadiusOf(unit), [], null) && IsBodyClear(ground, RadiusOf(unit)))
+        CollectNearbyUnits(unit, ground, RadiusOf(unit), counts: null);
+        if (IsFree(ground, RadiusOf(unit), []) && IsBodyClear(ground, RadiusOf(unit)))
         {
             return ground;
         }
@@ -129,7 +130,7 @@ public sealed partial class Match
             {
                 if (TrySampleNavMesh(ground + (Heading(i, steps) * ring), StepAsideOnNavMesh, out Vector3 place)
                     && Pathfinder.IsStraightWalkable(ground, place, ClosedTo(unit)) && IsBodyClear(place, RadiusOf(unit))
-                    && IsFreeOfUnits(unit, place, RadiusOf(unit), [], null))
+                    && IsFree(place, RadiusOf(unit), []))
                 {
                     return place;
                 }

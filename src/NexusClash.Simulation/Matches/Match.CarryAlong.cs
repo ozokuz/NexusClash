@@ -21,6 +21,9 @@ public sealed partial class Match
     /// <summary>How often a Worker on its way looks for something to take along.</summary>
     private const int AlongLookTicks = 30;
 
+    /// <summary>What <see cref="CollectStoresAlong"/> last found, with how far each is from the Worker and from its goal.</summary>
+    private readonly List<(BuildingStores Stores, float FromUnit, float ToGoal)> _storesAlong = [];
+
     /// <summary>True for a Unit that carries something along on its way, or goes to fetch it.</summary>
     internal bool CarriesAlong(UnitState unit) => IsFreeForLoad(unit) && _stores?.HaulOf(unit.Id) != null;
 
@@ -81,19 +84,19 @@ public sealed partial class Match
         Haul? best = null;
         (bool IsToDepot, float Detour) least = (true, float.PositiveInfinity);
         float direct = UnitMover.FlatDistance(unit.Position, goal);
-        foreach (BuildingStores from in stores.Buildings)
+        CollectStoresAlong(stores, unit, goal, direct + rule.DetourMetres);
+        foreach ((BuildingStores from, float toSource, float fromSource) in _storesAlong)
         {
-            float toSource = UnitMover.FlatDistance(unit.Position, from.Position);
-            if (from.Side != unit.Side || toSource + UnitMover.FlatDistance(from.Position, goal) - direct > rule.DetourMetres || !IsOpenForGoods(from.Building))
+            if (toSource + fromSource - direct > rule.DetourMetres || !IsOpenForGoods(from.Building) || !HasLightLoad(stores, from.Building))
             {
                 continue;
             }
 
-            foreach (BuildingStores to in stores.Buildings)
+            foreach ((BuildingStores to, _, float toGoal) in _storesAlong)
             {
-                float detour = toSource + UnitMover.FlatDistance(from.Position, to.Position) + UnitMover.FlatDistance(to.Position, goal) - direct;
+                float detour = toSource + UnitMover.FlatDistance(from.Position, to.Position) + toGoal - direct;
                 bool isToStore = to.Table != null || to.Heap != null;
-                if (to.Side != unit.Side || to == from || detour > rule.DetourMetres || (isToStore, detour).CompareTo(least) >= 0
+                if (to == from || detour > rule.DetourMetres || (isToStore, detour).CompareTo(least) >= 0
                     || (isToStore && from.OutTray == null) || !IsOpenForGoods(to.Building) || LacksRoad(unit.Side, from.Building, to.Building))
                 {
                     continue;
@@ -113,6 +116,44 @@ public sealed partial class Match
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// The stores of its own Side that a way of at most <paramref name="longest"/> metres from <paramref name="unit"/> to <paramref name="goal"/> can
+    /// touch, in the order of the match. Looking for a load goes over all pairs, and of a large colony only few stores are near one way.
+    /// </summary>
+    private void CollectStoresAlong(LocalStores stores, UnitState unit, Vector3 goal, float longest)
+    {
+        // More than what rounding can take from the sum of three distances.
+        const float margin = 0.1f;
+        _storesAlong.Clear();
+        foreach (BuildingStores each in stores.Buildings)
+        {
+            if (each.Side != unit.Side)
+            {
+                continue;
+            }
+
+            float fromUnit = UnitMover.FlatDistance(unit.Position, each.Position);
+            float toGoal = UnitMover.FlatDistance(each.Position, goal);
+            if (fromUnit + toGoal <= longest + margin)
+            {
+                _storesAlong.Add((each, fromUnit, toGoal));
+            }
+        }
+    }
+
+    private bool HasLightLoad(LocalStores stores, EntityId building)
+    {
+        foreach (GoodRecord good in Definitions.Goods)
+        {
+            if (!good.IsHeavy && stores.FetchableAt(building, good.Id) > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void CarryAlong(LocalStores stores, UnitState unit, GatheringState hands, Haul haul)

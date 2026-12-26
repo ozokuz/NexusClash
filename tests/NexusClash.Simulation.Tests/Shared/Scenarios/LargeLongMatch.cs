@@ -39,6 +39,9 @@ internal sealed record LargeLongMatchSize
 
     /// <summary>True when every Side studies and works in all the ways that research opens. Its Study Hall needs power.</summary>
     public bool HasResearch { get; init; }
+
+    /// <summary>The same buildings and Units as with <see cref="HasResearch"/> on the same places, but no Side knows or studies anything, and nothing that research opens is asked for or supplied.</summary>
+    public bool IsResearchIdle { get; init; }
 }
 
 /// <summary>
@@ -81,6 +84,7 @@ internal static partial class LargeLongMatch
             builder.WithFactions([.. builder.Sides.Select(_ => faction)]);
         }
 
+        Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
@@ -91,7 +95,8 @@ internal static partial class LargeLongMatch
                 .WithStep(match => AddHaulers(match, side, size.Units / 2))
                 .WithStep(match => AddCrews(match, side, size.Crews))
                 .WithStep(match => AddCarts(match, side, size.Carts))
-                .WithStep(match => AddResearch(match, side, size.HasResearch)))
+                .WithStep(match => AddResearch(match, side, size.HasResearch))
+                .WithStep(match => AddIdleResearch(match, side, atWork?.Value)))
             .WithDriver(() => new Traffic(size));
     }
 
