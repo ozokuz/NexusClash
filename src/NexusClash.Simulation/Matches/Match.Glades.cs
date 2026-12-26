@@ -64,6 +64,23 @@ public sealed partial class Match
         closed.Stage(GladeRules!.Get(content).Id);
     }
 
+    /// <summary>Opens a closed Glade with <paramref name="content"/> in it from all sides, for a profiler that wants it awake.</summary>
+    internal void StageOpenGlade(EntityId glade, DefinitionId content)
+    {
+        StageGlade(glade, content);
+        GladeState closed = FindGlade(glade)!;
+        for (int cell = 0; cell < closed.Screen.Count; cell++)
+        {
+            if (closed.Screen[cell])
+            {
+                ((IGladeHost)this).Clear(closed, cell);
+            }
+        }
+
+        PushCover(_glades.IndexOf(closed));
+        OpenGlade(closed, SideId.Neutral);
+    }
+
     private GladeState PlantGlade(CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int? set = null)
     {
         GladeState glade = new(AllocateId(), screen, cover, danger, isFor, content, SideIds.All.Count) { Set = set };

@@ -293,7 +293,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted or GladeAsked:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -362,13 +362,6 @@ public static partial class Observer
                     break;
                 case GladeOpened or GladeAnswered:
                     if (tickEvent is GladeOpened { IsLoud: true } or GladeAnswered { IsLoud: true } || isTeam(tickEvent.Side) || seesPlace(tickEvent.Position))
-                    {
-                        visible.Add(tickEvent);
-                    }
-
-                    break;
-                case GladeAsked:
-                    if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
                     }
