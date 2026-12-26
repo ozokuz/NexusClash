@@ -80,6 +80,9 @@ internal interface IEventHost
     /// <summary>The middle of each of the event's places, in their order.</summary>
     IReadOnlyList<Vector3> Places { get; }
 
+    /// <summary>True when the last of its places is fair for everyone, so that it may be worth more than the others.</summary>
+    bool EndsFair { get; }
+
     /// <summary>The Workers that were sent to <paramref name="spot"/>, there or on their way, in Unit id order.</summary>
     IReadOnlyList<EventPost> PostsAt(int spot);
 

@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Events.Contests;
 /// <summary>
 /// Hold a place: <paramref name="Walker"/> goes from place to place of the event and plants a stake at each, the first after <paramref name="LeadSeconds"/>, and waits <paramref name="WaitSeconds"/> before she goes on.
 /// Whoever has a Worker there as she plants it holds the stake for as long as that one stays. A place later on her way is worth more: <paramref name="Claims"/> has the Claims of each.
-/// It is over when she has waited at the last. One that finds no way for <paramref name="LongestLegSeconds"/> plants the next from where she is.
+/// With no last place that is fair for everyone every stake is worth the same. It is over when she has waited at the last. One that finds no way for <paramref name="LongestLegSeconds"/> plants the next from where she is.
 /// </summary>
 public sealed record PlantStakes(ValueList<int> Claims, int LeadSeconds, int WaitSeconds, int LongestLegSeconds, DefinitionId Walker) : ContestRules
 {
@@ -55,6 +55,7 @@ internal sealed class PlantStakesContest(PlantStakes rules) : Contest, IHasSpots
     private readonly List<List<EntityId>> _planted = [];
     private EntityId _surveyor;
     private int _places;
+    private bool _isEqual;
 
     /// <summary>When she goes on, or when she plants the first; and by when she plants wherever she is.</summary>
     private long _until;
@@ -65,6 +66,7 @@ internal sealed class PlantStakesContest(PlantStakes rules) : Contest, IHasSpots
     public override void Open(IEventHost host)
     {
         _places = host.Places.Count;
+        _isEqual = !host.EndsFair;
         _surveyor = host.SendOut(rules.Walker, host.Places[0]);
         _until = host.Tick + (rules.LeadSeconds * TickRate.TicksPerSecond);
     }
@@ -144,6 +146,7 @@ internal sealed class PlantStakesContest(PlantStakes rules) : Contest, IHasSpots
     {
         walker.Walk(ref _surveyor);
         walker.Walk(ref _places);
+        walker.Walk(ref _isEqual);
         walker.Walk(ref _until);
         walker.Walk(ref _isWalking);
         Match.WalkList<List<EntityId>>(walker, _planted, holders =>
@@ -159,7 +162,11 @@ internal sealed class PlantStakesContest(PlantStakes rules) : Contest, IHasSpots
     }
 
     /// <summary>With fewer places than there are numbers, it is the last numbers that count.</summary>
-    private int ClaimsOf(int stake) => rules.Claims[SimMath.Max(0, rules.Claims.Count - _places + stake)];
+    private int ClaimsOf(int stake)
+    {
+        int[] claims = [.. Enumerable.Range(0, _places).Select(i => rules.Claims[SimMath.Max(0, rules.Claims.Count - _places + i)])];
+        return _isEqual ? (claims.Sum() + _places - 1) / _places : claims[stake];
+    }
 
     private ValueList<SideId> HoldersOf(IEventHost host, int stake) => stake >= _planted.Count ? []
         : [.. host.PostsAt(stake).Where(post => _planted[stake].Contains(post.Unit)).Select(post => post.Side).Distinct().Order()];

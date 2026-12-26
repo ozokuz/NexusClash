@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
@@ -34,6 +35,8 @@ public sealed partial class Match
     IReadOnlyList<EventPost> IEventHost.PostsAt(int spot) => _eventPosts.Exists(post => post.Spot == spot) ? [.. _eventPosts.Where(post => post.Spot == spot)] : [];
 
     IReadOnlyList<Vector3> IEventHost.Places => [.. _event!.Grounds.Select(ground => _eventGrounds[ground].Position)];
+
+    bool IEventHost.EndsFair => _event!.Grounds.Count > 0 && _eventGrounds[_event.Grounds[^1]].Sharing == PlaceSharing.Everyone;
 
     private OrderOutcome SubmitAttend(SideId issuer, MatchOrder order, OrderTag tag)
     {

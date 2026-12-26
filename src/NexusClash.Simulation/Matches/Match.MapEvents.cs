@@ -277,13 +277,16 @@ public sealed partial class Match
         return null;
     }
 
-    /// <summary>Whole sets of any kind that <paramref name="record"/> can use, up to as many places as it wants, as a way through all of them that ends at one that is fair for everyone; null when that comes to too few.</summary>
+    /// <summary>Whole sets of any kind that <paramref name="record"/> can use, up to as many places as it wants, as a way through all of them that ends at one that is fair for everyone; one whole set where the Map has no such place; null when that comes to too few.</summary>
     private List<int>? ChooseRoute(MapEventRecord record, MatchRandom random)
     {
         List<int> ends = [.. Enumerable.Range(0, _eventGrounds.Count).Where(i => _eventGrounds[i].Sharing == PlaceSharing.Everyone && IsFor(record, _eventGrounds[i]))];
         if (ends.Count == 0)
         {
-            return null;
+            // Between neighbours rather than beside each HQ: those are the ones to quarrel about.
+            List<int>? whole = _eventGrounds.Where(ground => record.Places.Contains(ground.Sharing) && IsFor(record, ground)).GroupBy(ground => ground.Set).OrderByDescending(set => set.First().Sharing)
+                .Where(set => set.Count() >= record.LeastPlaces && set.Count() <= record.MostPlaces && set.All(IsAlive)).Select(set => set.Select(ground => _eventGrounds.IndexOf(ground)).ToList()).FirstOrDefault();
+            return whole == null ? null : InOneWalk(random.Pick(whole), whole);
         }
 
         int end = random.Pick(ends);
@@ -305,8 +308,14 @@ public sealed partial class Match
             return null;
         }
 
-        // Backwards from the end, always to the nearest that is left: without long ways back and forth.
+        return InOneWalk(end, chosen);
+    }
+
+    /// <summary><paramref name="places"/> with <paramref name="end"/> as the last: backwards from there, always to the nearest that is left, without long ways back and forth.</summary>
+    private List<int> InOneWalk(int end, List<int> places)
+    {
         List<int> route = [end];
+        List<int> chosen = [.. places.Where(place => place != end)];
         while (chosen.Count > 0)
         {
             Vector3 from = _eventGrounds[route[^1]].Position;
