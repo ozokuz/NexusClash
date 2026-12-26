@@ -20,6 +20,18 @@
     "UnitCap": 32,
     "UnusedGoodsBecome": "shinies",
     "Upkeep": { "Good": "rations", "UnitsPerGood": 3, "OtherGood": "paste" },
+    "Needs": [
+      {
+        "Kind": "Food",
+        "Choices": [
+          { "Good": "bread", "Amount": 1 },
+          { "Good": "rations", "Amount": 1 },
+          { "Good": "paste", "Amount": 1 },
+          { "Good": "berries", "Amount": 2 },
+          { "Good": "meat", "Amount": 2 }
+        ]
+      }
+    ],
     "Tiers": [{ "Tier": "outpost" }, { "Tier": "settlement" }, { "Tier": "town" }, { "Tier": "capital" }],
     "BotPlan": {
       "Opening": ["crow_wood_station", "crow_ore_station", "smithy", "fences_stall", "crow_crystal_station", "boarding_school"],

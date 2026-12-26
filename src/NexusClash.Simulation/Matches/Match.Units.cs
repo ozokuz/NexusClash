@@ -69,6 +69,7 @@ public sealed partial class Match
             HeroOf(side).Take(unit.Id);
         }
 
+        unit.TicksToMeal = FirstMealOf(unit);
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
         _unitsById.Add(unit.Id, unit);
@@ -211,6 +212,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             TickShifts();
+            TickMeals();
             TickEconomy();
         }
 
@@ -282,7 +284,7 @@ public sealed partial class Match
             }
         }
 
-        if (unit.CanWork)
+        if (unit.CanWork && unit.Meal == null)
         {
             TickStakeErrand(unit);
             TickRoadWork(unit);

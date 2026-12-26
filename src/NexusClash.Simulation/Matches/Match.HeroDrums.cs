@@ -84,7 +84,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>How fast a Hero nearby makes <paramref name="worker"/> gather and build; 1 without one. Of two the stronger counts.</summary>
+    /// <summary>How fast <paramref name="worker"/> gathers and builds: 1, unless a Hero nearby makes it faster, of two the stronger, or hunger slower.</summary>
     internal float WorkerSpeedOf(UnitState worker)
     {
         float factor = 1f;
@@ -96,10 +96,10 @@ public sealed partial class Match
             }
         }
 
-        return factor;
+        return factor * HungerFactorOf(worker);
     }
 
-    /// <summary>How fast those who build <paramref name="site"/> now do it on average; 1 when no Hero helps them.</summary>
+    /// <summary>How fast those who build <paramref name="site"/> now do it on average: 1 when no Hero helps them and nobody is hungry.</summary>
     private float PaceOfBuilders(BuildingState site)
     {
         int active = 0;

@@ -37,7 +37,7 @@ public sealed partial class MatchDefinitions
             Units,
             Buildings,
             Recipes,
-            [.. Factions.Select(faction => faction with { Buildings = WithOwnAccumulator(faction, mode, [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode)))]) })],
+            [.. Factions.Select(faction => faction with { Buildings = WithOwnAccumulator(faction, mode, [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode) && HasUseFor(faction, building)))]) })],
             Modes,
             Environments);
     }

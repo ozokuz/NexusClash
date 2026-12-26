@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/blackquill.png" id="guide_picture"]
 [ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
+[ext_resource type="Resource" path="res://Game/Factions/Needs/meals.tres" id="meals"]
 
 [sub_resource type="Resource" id="more_nests"]
 script = ExtResource("3")
@@ -98,3 +99,4 @@ UnitsPerUpkeepGood = 3
 UnusedGoodsBecome = "shinies"
 Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")
+Needs = Array[Resource]([ExtResource("meals")])

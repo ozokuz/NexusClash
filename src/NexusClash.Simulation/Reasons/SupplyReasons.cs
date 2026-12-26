@@ -60,7 +60,7 @@ internal static class SupplyReasons
         (int Rank, float Order) lowest = (int.MaxValue, 0f);
         foreach (BuildingStores each in stores.Buildings)
         {
-            if (each.Side != taker.Side || (each == taker && taker.Bill == null) || (each.Depot ?? each.OutTray ?? each.Heap) is not GoodsStore store || store.Fetchable(good) <= 0)
+            if (each.Side != taker.Side || (each == taker && taker.Bill == null) || (each.Depot ?? each.OutTray ?? each.Heap ?? each.Larder) is not GoodsStore store || store.Fetchable(good) <= 0)
             {
                 continue;
             }
@@ -76,7 +76,7 @@ internal static class SupplyReasons
 
         return best is BuildingStores source
             ? new Answer(
-                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray ?? source.Heap)!.Fetchable(good) },
+                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray ?? source.Heap ?? source.Larder)!.Fetchable(good) },
                 new Question(QuestionKind.NotCarried, taker.Building, question.Good, source.Building))
             : null;
     }

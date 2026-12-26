@@ -804,6 +804,17 @@
       "WidthCells": 1,
       "DepthCells": 1,
       "HeapRoom": 40
+    },
+    {
+      "Id": "granary",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 220,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "FoodRoom": 300
     }
   ],
   "Recipes": [
@@ -2137,7 +2148,9 @@
               "weaver",
               "still",
               "fizz_works",
-              "hothouse"
+              "hothouse",
+              "upper_floor",
+              "stove"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2194,6 +2207,21 @@
         "FireRadius": 2,
         "FireDamage": 80
       },
+      "People": {
+        "MealSeconds": 300,
+        "HungryAfterSeconds": 60,
+        "HungrySpeed": 0.5,
+        "LookSeconds": 5,
+        "EatSeconds": 3,
+        "AtTableShare": 0.25,
+        "ForageReach": 40,
+        "LowFoodSeconds": 180,
+        "OpeningFood": { "rations": 40 },
+        "HomeUpgrades": [
+          { "Kind": "UpperFloor", "Cost": { "planks": 20 }, "Seconds": 30, "Housing": 4 },
+          { "Kind": "Stove", "Cost": { "stone": 10, "metal": 5 }, "Seconds": 30, "ShelterPlaces": 4 }
+        ]
+      },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,
       "Buildings": [
@@ -2239,7 +2267,8 @@
         "accumulator",
         "cart_yard",
         "charcoal_clamp",
-        "waste_heap"
+        "waste_heap",
+        "granary"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

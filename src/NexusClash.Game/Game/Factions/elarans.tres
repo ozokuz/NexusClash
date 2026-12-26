@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/elarans.png" id="guide_picture"]
+[ext_resource type="Resource" path="res://Game/Factions/Needs/meals.tres" id="meals"]
 
 [sub_resource type="Resource" id="scarce_wood"]
 script = ExtResource("4")
@@ -65,3 +66,4 @@ UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 2
 BotPlan = SubResource("bot_plan")
+Needs = Array[Resource]([ExtResource("meals")])

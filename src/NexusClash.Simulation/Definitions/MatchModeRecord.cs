@@ -39,6 +39,9 @@ public sealed record MatchModeRecord
     /// <summary>Long shifts, Tools and upgrades of buildings with trays; null in a mode without them.</summary>
     public WorkshopsRecord? Workshops { get; init; }
 
+    /// <summary>How living Units eat and what their homes can become; null in a mode where nobody wants anything.</summary>
+    public PeopleRecord? People { get; init; }
+
     /// <summary>What making a building Bigger takes, whether the mode has a Market or trays; null when nobody can.</summary>
     public BiggerRecord? Bigger => Economy?.Bigger ?? Workshops?.Bigger;
 

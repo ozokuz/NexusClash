@@ -15,6 +15,12 @@ public sealed partial class Match
 {
     private void TickWork(UnitState unit)
     {
+        if (unit.Meal is MealTrip trip)
+        {
+            TickMealTrip(unit, trip);
+            return;
+        }
+
         const float dt = TickRate.TickSeconds;
         switch (unit.Gathering?.Phase)
         {

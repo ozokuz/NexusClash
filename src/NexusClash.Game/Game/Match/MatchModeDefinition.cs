@@ -50,6 +50,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Long shifts, Tools, upgrades and what waste does; null for a mode without those.</summary>
     [Export] public WorkshopsDefinition? Workshops { get; set; }
 
+    /// <summary>Meals, hunger and what homes can become; null for a mode where nobody wants anything.</summary>
+    [Export] public PeopleDefinition? People { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -92,6 +95,7 @@ public sealed partial class MatchModeDefinition : Resource
         Tiers = Tiers?.ToRecord(),
         OpeningWorkers = OpeningWorkers,
         Workshops = Workshops?.ToRecord(),
+        People = People?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

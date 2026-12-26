@@ -110,9 +110,24 @@ public sealed partial class Match
         ISimulationProfiler? profiler = _profiler;
         profiler?.BeginSection(SimulationProfileSection.Hauling);
         LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
-        Haul? trip = _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+        Haul? trip = _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to), good => KeptAtHub(circle.Depot, good));
         profiler?.EndSection(SimulationProfileSection.Hauling);
         return trip;
+    }
+
+    /// <summary>How much of <paramref name="good"/> haulers leave in <paramref name="depot"/> when a Granary would take it: what its Side wants to stay there, and a load for the Carts of a line that fetches it.</summary>
+    private int KeptAtHub(BuildingStores depot, DefinitionId good)
+    {
+        int kept = depot.KeepOf(_stores!.IndexOf(good));
+        foreach (Carts.CartLine line in _fleet?.Lines ?? [])
+        {
+            if (line.OtherEnd(depot.Building) is { IsNone: false } end && line.EndFor(good) == end)
+            {
+                return kept + Mode.Carts!.Capacity;
+            }
+        }
+
+        return kept;
     }
 
     /// <summary>True for a Unit that hauls for an HQ or a Depot, also while it waits for something to carry.</summary>

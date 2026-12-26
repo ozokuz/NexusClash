@@ -78,6 +78,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What power means for it, where a Match mode has it; null when its people only work faster with it.</summary>
     [Export] public FactionPowerDefinition? Power { get; set; }
 
+    /// <summary>What each of its Units wants, where a Match mode has people, the most urgent first; empty when they want nothing.</summary>
+    [Export] public NeedDefinition[] Needs { get; set; } = [];
+
     /// <summary>What differs for it at a Tier, where a Match mode has them.</summary>
     [Export] public FactionTierDefinition[] Tiers { get; set; } = [];
 
@@ -103,6 +106,7 @@ public sealed partial class FactionDefinition : Resource
         Neighbours = Neighbours?.ToRecord(),
         Roads = Roads?.ToRecord(),
         Power = Power?.ToRecord(),
+        Needs = [.. Array.ConvertAll(Needs, need => need.ToRecord())],
         Tiers = [.. Array.ConvertAll(Tiers, tier => tier.ToRecord())],
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };

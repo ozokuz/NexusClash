@@ -42,6 +42,12 @@ public sealed class BuildRights
     /// <summary>What a Tier names to let its Sides make a building Cleaner.</summary>
     public static readonly DefinitionId Cleaner = new("cleaner");
 
+    /// <summary>What a Tier names to let its Sides put an upper floor on a home.</summary>
+    public static readonly DefinitionId UpperFloor = new("upper_floor");
+
+    /// <summary>What a Tier names to let its Sides build a stove into a home.</summary>
+    public static readonly DefinitionId Stove = new("stove");
+
     public static readonly DefinitionId DirtRoad = new("road_dirt");
     public static readonly DefinitionId PavedRoad = new("road_paved");
     public static readonly DefinitionId RailBed = new("road_rail_bed");
@@ -104,10 +110,17 @@ public sealed class BuildRights
     };
 
     /// <summary>What a Tier names to open <paramref name="upgrade"/>.</summary>
-    public static DefinitionId IdOf(UpgradeKind upgrade) => upgrade == UpgradeKind.Bigger ? Bigger : Cleaner;
+    public static DefinitionId IdOf(UpgradeKind upgrade) => upgrade switch
+    {
+        UpgradeKind.Bigger => Bigger,
+        UpgradeKind.Cleaner => Cleaner,
+        UpgradeKind.UpperFloor => UpperFloor,
+        UpgradeKind.Stove => Stove,
+        _ => throw new ArgumentOutOfRangeException(nameof(upgrade), upgrade, "No Tier opens that."),
+    };
 
     /// <summary>True for an id that names something other than a building, a Unit or a recipe.</summary>
-    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == DirtRoad || id == PavedRoad || id == RailBed;
+    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed;
 
     private void Open(MatchDefinitions definitions, TierRecord tier, int number)
     {

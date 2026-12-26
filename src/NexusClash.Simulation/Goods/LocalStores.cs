@@ -48,6 +48,8 @@ public sealed partial class LocalStores : ILogistics
 
         _available = new GoodAmounts?[_sides.Length];
         _firstCalls = new EntityId[_sides.Length];
+        _meals = new (int, int)[_sides.Length][];
+        Array.Fill(_meals, []);
         Ledger = new GoodsLedger(_goods.Length);
     }
 
@@ -382,6 +384,7 @@ public sealed partial class LocalStores : ILogistics
             AddSources(side, StoreRole.Depot);
             AddSources(side, StoreRole.OutTray);
             AddSources(side, StoreRole.Heap);
+            AddSources(side, StoreRole.Larder);
             AddSources(side, StoreRole.InTray);
             return;
         }

@@ -33,6 +33,18 @@
       "BrokenSeconds": 30
     },
     "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
+    "Needs": [
+      {
+        "Kind": "Food",
+        "Choices": [
+          { "Good": "bread", "Amount": 1 },
+          { "Good": "rations", "Amount": 1 },
+          { "Good": "paste", "Amount": 1 },
+          { "Good": "berries", "Amount": 2 },
+          { "Good": "meat", "Amount": 2 }
+        ]
+      }
+    ],
     "Tiers": [
       { "Tier": "outpost" },
       { "Tier": "settlement" },

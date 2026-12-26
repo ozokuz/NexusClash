@@ -45,6 +45,12 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     /// <summary>What an HQ was brought for its next Tier; null while its Side pays no Bill.</summary>
     public GoodsStore? Bill { get; set; }
 
+    /// <summary>The food in a Granary.</summary>
+    public GoodsStore? Larder { get; set; }
+
+    /// <summary>Where people eat; null for one that doesn't feed anybody.</summary>
+    public GoodsStore? Table => Depot ?? Larder;
+
     /// <summary>Where it lacks something that haulers bring; null when nothing is ever brought to it but to keep.</summary>
     public GoodsStore? Taker => Bill ?? Site ?? InTray;
 
@@ -56,7 +62,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     {
         get
         {
-            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill })
+            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill, Larder })
             {
                 if (store != null)
                 {
@@ -73,6 +79,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         StoreRole.Depot => Depot,
         StoreRole.Bill => Bill,
         StoreRole.Heap => Heap,
+        StoreRole.Larder => Larder,
         _ => Site,
     };
 
@@ -99,6 +106,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         Bill = Walk(walker, Bill, StoreRole.Bill, goodCount);
         walker.Walk(ref _isShut);
         Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
+        Larder = Walk(walker, Larder, StoreRole.Larder, goodCount);
     }
 
     private void WalkKeeps(IStateWalker walker, int goodCount)

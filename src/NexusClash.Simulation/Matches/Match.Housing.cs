@@ -48,7 +48,8 @@ public sealed partial class Match
             || !building.IsOperational
             || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
-            || !HasRoomFor(building.Side, record.Unit))
+            || !HasRoomFor(building.Side, record.Unit)
+            || !HasFood(building.Side))
         {
             return;
         }

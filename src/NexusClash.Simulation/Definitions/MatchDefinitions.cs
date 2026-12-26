@@ -380,6 +380,7 @@ public sealed partial class MatchDefinitions
             ValidatePower(faction, owner);
             ValidateWreckage(faction);
             ValidateOaths(faction);
+            ValidateNeeds(faction);
             ValidateStealing(faction);
             ValidateHoard(faction);
             ValidateNeighbours(faction);

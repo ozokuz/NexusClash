@@ -20,4 +20,7 @@ public enum StoreRole
 
     /// <summary>What was brought to an HQ towards the Bill of its next Tier. Nobody carries it off, but it comes back when the Side chooses otherwise.</summary>
     Bill = 6,
+
+    /// <summary>A Granary: any food of its Side, up to its room. People eat from it, and haulers and Carts may take from it again.</summary>
+    Larder = 7,
 }
