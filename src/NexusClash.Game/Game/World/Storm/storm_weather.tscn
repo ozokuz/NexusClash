@@ -5,11 +5,15 @@
 [ext_resource type="PackedScene" path="res://Game/World/Storm/lightning_bolt.tscn" id="3"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/wind_loop.wav" id="4"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/rain_loop.wav" id="5"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/flare_clicks_loop.wav" id="6"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/flare_loop.wav" id="7"]
 
-[node name="StormWeather" type="Node3D" node_paths=PackedStringArray("_wind", "_rain")]
+[node name="StormWeather" type="Node3D" node_paths=PackedStringArray("_wind", "_rain", "_clicks", "_hum")]
 script = ExtResource("1")
 _wind = NodePath("Wind")
 _rain = NodePath("Rain")
+_clicks = NodePath("Clicks")
+_hum = NodePath("Hum")
 _markScene = ExtResource("2")
 _boltScene = ExtResource("3")
 
@@ -19,4 +23,12 @@ volume_db = -80.0
 
 [node name="Rain" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5")
+volume_db = -80.0
+
+[node name="Clicks" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+volume_db = -80.0
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
 volume_db = -80.0

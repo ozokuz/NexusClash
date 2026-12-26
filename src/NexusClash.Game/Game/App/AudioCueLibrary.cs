@@ -33,6 +33,10 @@ public sealed partial class AudioCueLibrary : Resource
     [Export] public AudioStream? StormBreaks { get; set; }
     [Export] public AudioStream? Thunder { get; set; }
     [Export] public AudioStream? Squeak { get; set; }
+    [Export] public AudioStream? FlareBreaks { get; set; }
+    [Export] public AudioStream? DustBreaks { get; set; }
+    [Export] public AudioStream? TierGrown { get; set; }
+    [Export] public AudioStream? RivalTier { get; set; }
 
     public AudioStream? Get(AudioCue cue)
     {
@@ -62,6 +66,10 @@ public sealed partial class AudioCueLibrary : Resource
             AudioCue.StormBreaks => StormBreaks,
             AudioCue.Thunder => Thunder,
             AudioCue.Squeak => Squeak,
+            AudioCue.FlareBreaks => FlareBreaks,
+            AudioCue.DustBreaks => DustBreaks,
+            AudioCue.TierGrown => TierGrown,
+            AudioCue.RivalTier => RivalTier,
             _ => null
         };
     }

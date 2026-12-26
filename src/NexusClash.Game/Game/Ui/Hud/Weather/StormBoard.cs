@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -70,6 +71,12 @@ public sealed partial class StormBoard : PanelContainer
     /// <summary>Shows how <paramref name="player"/>'s Side is prepared for the Storm.</summary>
     public void Refresh(MatchController match, MatchView view, WeatherView weather, SideId player, SideShelterView shelter, StormDefinition? storm)
     {
+        if (_isBellOn && !shelter.IsBellOn && player == _side && match == _match)
+        {
+            // Somebody called everybody out again before the Storm was over.
+            NexusClashAudio.PlayCue(this, AudioCue.AllClear);
+        }
+
         (_match, _side, _farthest, _isBellOn) = (match, player, shelter.Farthest, shelter.IsBellOn);
         UiKit.SetActive(this, true);
         UiKit.SetText(_title, WeatherText.Title(weather, storm));
