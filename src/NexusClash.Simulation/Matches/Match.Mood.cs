@@ -135,6 +135,14 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.LeftOutside, 0, null, mood.LeftOutside));
         }
 
+        foreach (Glades.GladeGuest guest in _gladeGuests)
+        {
+            if (guest.Side == side)
+            {
+                causes.Add(new MoodCause(MoodCauseKind.Guest, -guest.Steps, guest.Guest));
+            }
+        }
+
         int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
         bool isBest = (hasMore || hasAll) && missing == 0 && mood.LeftOutside == 0;
         if (isBest && !hasMore)

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Fog;
@@ -15,12 +17,22 @@ internal static class SightStamp
         SimMath.Max(8, (int)SimMath.Round(size.Y / FogOfWar.CellSize)),
         new Vector2(-size.X * 0.5f, -size.Y * 0.5f));
 
-    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill, from <paramref name="levelsUp"/> levels above the ground there.</summary>
-    public static void StampCircle(VisibilityState[] grid, int width, int height, Vector2 origin, MapTerrain? terrain, Vector3 center, float radius, int levelsUp = 0)
+    /// <summary>Marks Visible every cell whose centre <paramref name="center"/> sees within <paramref name="radius"/>; a cliff blocks sight uphill, from <paramref name="levelsUp"/> levels above the ground there, and the Cover of a Glade in <paramref name="screens"/> every way.</summary>
+    public static void StampCircle(VisibilityState[] grid, int width, int height, Vector2 origin, MapTerrain? terrain, Vector3 center, float radius, int levelsUp = 0,
+        IReadOnlyList<CoverScreen>? screens = null)
     {
         if (radius <= 0f)
         {
             return;
+        }
+
+        List<CoverScreen>? near = null;
+        foreach (CoverScreen screen in screens ?? [])
+        {
+            if (screen.IsNear(center, radius))
+            {
+                (near ??= []).Add(screen);
+            }
         }
 
         float radiusSquared = radius * radius;
@@ -60,6 +72,11 @@ internal static class SightStamp
                     continue;
                 }
 
+                if (near != null && IsBehind(near, center, new Vector3(cellX, 0f, cellZ)))
+                {
+                    continue;
+                }
+
                 if (!checkElevation)
                 {
                     grid[index] = VisibilityState.Visible;
@@ -78,5 +95,18 @@ internal static class SightStamp
                 }
             }
         }
+    }
+
+    private static bool IsBehind(List<CoverScreen> screens, Vector3 eyes, Vector3 target)
+    {
+        foreach (CoverScreen screen in screens)
+        {
+            if (screen.Blocks(eyes, target))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

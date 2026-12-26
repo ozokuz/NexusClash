@@ -426,6 +426,11 @@ public sealed partial class Match
             obstacles.AddRange(roads.WallFootprints(GroundHeightAt));
         }
 
+        for (int i = 0; i < _glades.Count; i++)
+        {
+            obstacles.AddRange(CoverFootprints(i));
+        }
+
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 
@@ -470,6 +475,7 @@ public sealed partial class Match
         NoteHqStands(building);
         BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+        NoteCamp(building);
         return building;
     }
 

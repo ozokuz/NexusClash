@@ -58,4 +58,10 @@ public enum PlacementRejection
 
     /// <summary>A Weather Vane needs High ground, or no trees close by. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGround"/>.</summary>
     NeedsOpenGround = 623,
+
+    /// <summary>A Glade is there, and only a Camp stands in one. The number is that of <see cref="Orders.OrderRejection.InGlade"/>.</summary>
+    InGlade = 755,
+
+    /// <summary>A Camp stands inside an open Glade with something left to choose. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGlade"/>.</summary>
+    NeedsOpenGlade = 756,
 }

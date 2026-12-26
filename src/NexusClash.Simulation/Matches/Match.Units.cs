@@ -226,6 +226,7 @@ public sealed partial class Match
             TickMood();
             TickOffers();
             TickMapEvents();
+            TickGlades();
             TickEconomy();
         }
 
@@ -316,6 +317,8 @@ public sealed partial class Match
             TickWheelWork(unit);
             TickRace(unit);
             TickDelivery(unit);
+            TickGladeErrand(unit);
+            TickSurveyParty(unit);
             TickRobotErrand(unit);
         }
 
@@ -515,6 +518,7 @@ public sealed partial class Match
                 || (_wheelJobs.Count > 0 && !WheelOf(unit.Id).IsNone)
                 || IsRacing(unit.Id)
                 || IsDelivering(unit.Id)
+                || IsAtGlade(unit.Id)
                 || IsAwayForItself(unit)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }

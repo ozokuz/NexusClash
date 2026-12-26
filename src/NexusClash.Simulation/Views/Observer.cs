@@ -239,6 +239,7 @@ public static partial class Observer
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
             Events = MapEventsOf(match, seat),
+            Glades = GladesOf(match, side),
         };
     }
 
@@ -355,6 +356,13 @@ public static partial class Observer
                         visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)
                             ? cast
                             : cast with { Target = EntityId.None, Point = cast.Position });
+                    }
+
+                    break;
+                case GladeOpened or GladeAnswered:
+                    if (tickEvent is GladeOpened { IsLoud: true } or GladeAnswered { IsLoud: true } || isTeam(tickEvent.Side) || seesPlace(tickEvent.Position))
+                    {
+                        visible.Add(tickEvent);
                     }
 
                     break;
@@ -478,6 +486,16 @@ public static partial class Observer
         if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
         {
             return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+        }
+
+        if (match.GladeErrandOf(unit.Id) is Glades.GladeErrand errand)
+        {
+            return new UnitActivity(errand.Kind == Glades.GladeErrandKind.Open ? UnitActivityKind.OpeningGlade : UnitActivityKind.ListeningAtGlade);
+        }
+
+        if (match.SurveyOf(unit.Id) is Glades.SurveyParty party)
+        {
+            return new UnitActivity(party.HasArrived ? UnitActivityKind.WaitingAtGlade : UnitActivityKind.Surveying, null, party.Good);
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

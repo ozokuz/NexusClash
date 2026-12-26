@@ -20,7 +20,8 @@ public sealed partial class MatchDefinitions
             .Concat(economy.Patents?.Catalogue ?? [])
             .Concat(economy.Shocks is ShocksRecord shocks ? [shocks.Cover] : [])
             .Concat(Environments.SelectMany(environment => environment.Shocks).SelectMany(shock => shock.AllCards()).Select(each => each.Card))
-            .Concat((mode.Events?.Catalogue ?? []).SelectMany(each => each.Rewards.Concat(each.Unanswered)).SelectMany(effect => effect.Cards));
+            .Concat((mode.Events?.Catalogue ?? []).SelectMany(each => each.Rewards.Concat(each.Unanswered)).SelectMany(effect => effect.Cards))
+            .Concat((mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards));
         foreach (CardRecord card in cards)
         {
             if (!named.Add(card.Id))

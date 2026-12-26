@@ -60,6 +60,10 @@ public static class TickEventCodec
         OutOfAir = 97,
         NetworkBurnedOut = 98,
         MapEventTurned = 120,
+        GladeOpened = 122,
+        GladeAnswered = 123,
+        GladeBlasted = 124,
+        GladeCalled = 125,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -286,6 +290,18 @@ public static class TickEventCodec
                 writer.Write(turned.Event);
                 writer.Write(turned.IsOver);
                 break;
+            case GladeOpened glade:
+                writer.Write(glade.Glade);
+                writer.Write(glade.IsLoud);
+                break;
+            case GladeAnswered answer:
+                writer.Write(answer.Glade);
+                writer.Write(answer.Choice);
+                writer.Write(answer.IsLoud);
+                break;
+            case GladeCalled called:
+                writer.Write(called.Glade);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -358,6 +374,10 @@ public static class TickEventCodec
             Kind.AuctionClosed => new AuctionClosed(
                 tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId(), new Economy.Credits(reader.ReadInt64()), new Economy.Credits(reader.ReadInt64())),
             Kind.MapEventTurned => new MapEventTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadBool()),
+            Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
+            Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
+            Kind.GladeBlasted => new GladeBlasted(tick, side, position),
+            Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId(), reader.ReadBool()),
@@ -415,6 +435,10 @@ public static class TickEventCodec
         AuctionOpened => Kind.AuctionOpened,
         AuctionClosed => Kind.AuctionClosed,
         MapEventTurned => Kind.MapEventTurned,
+        GladeOpened => Kind.GladeOpened,
+        GladeAnswered => Kind.GladeAnswered,
+        GladeBlasted => Kind.GladeBlasted,
+        GladeCalled => Kind.GladeCalled,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };

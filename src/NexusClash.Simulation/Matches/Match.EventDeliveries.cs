@@ -173,29 +173,12 @@ public sealed partial class Match
     /// <summary>True once <paramref name="unit"/> stands at <paramref name="ground"/>; until then it walks there, and gives up when there is no way.</summary>
     private bool StepTo(UnitState unit, NavFootprint ground)
     {
-        float reach = InteractionReachOf(unit);
-        if (IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), reach))
+        if (StepTowards(unit, ground) is bool isThere)
         {
-            unit.Mover.Stop(this);
-            unit.RepathCooldown = 0f;
-            return true;
+            return isThere;
         }
 
-        if (unit.Mover.IsMoving || unit.RepathCooldown > 0f)
-        {
-            return false;
-        }
-
-        unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-        if (TryFindInteractionPoint(unit, ground.Center, ground.Size, reach, out Vector3 point, out Vector3[]? path))
-        {
-            WalkPlanned(unit, point, path);
-        }
-        else
-        {
-            FinishDelivery(unit);
-        }
-
+        FinishDelivery(unit);
         return false;
     }
 
