@@ -147,6 +147,7 @@ public sealed partial class Match
         OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
             : order.Definition is not DefinitionId good || _market?.Trades(good) != true ? OrderRejection.NotOnMarket
             : order.Kind == MatchOrderKind.BuyGood ? BuyByHand(issuer, _market, good, order.Value, order.Price)
+            : order.Value > Goods.Available(issuer, GoodsContext.SideWide, good) ? OrderRejection.NotEnoughGoods
             : EarnedBy(issuer, good, order.Value) < order.Price ? OrderRejection.PriceChanged
             : Sell(issuer, _market, good, order.Value, isByHand: true);
         return OrderOutcome.Of(tag, order.Kind, rejection) with { Sum = SumSince(issuer, before) };
@@ -187,6 +188,12 @@ public sealed partial class Match
 
     private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
+        // Before the price, which is counted piece by piece.
+        if (amount > Goods.Available(side, GoodsContext.SideWide, good))
+        {
+            return OrderRejection.NotEnoughGoods;
+        }
+
         NoteUsed(side, good);
         int bought = SimMath.Min(amount, BoughtOf(side, good));
         Credits earned = PriceOfSale(side, good, amount, out int late);

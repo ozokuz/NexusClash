@@ -27,7 +27,7 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 
 ## The whole tree with real Carts (#171)
 
-Measured on 26 December 2026 on titan as above, at simulation version 113 (104 before a renumbering): haulers, roads, reasons, power and Carts together. The simulation is the
+Measured on 26 December 2026 on titan as above, at simulation version 114 (104 before a renumbering): haulers, roads, reasons, power and Carts together. The simulation is the
 median of three runs. In `long_4` the 60 stand-ins are gone. Each Side has 15 real Carts with pullers instead, on roads of their own from
 the HQ to its Depots. All 60 are at work: after 90 s, 23 were driving and 37 loading, and none waited in a queue.
 
@@ -77,7 +77,7 @@ That was so before #171. Since the 14.7 of version 89 the stage got 24 more buil
 
 ## With real haulers (#168)
 
-Measured at simulation version 109 (100 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
+Measured at simulation version 110 (100 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
 Units that walked between doors, which makes it 144 buildings in place of 120. Its numbers can't be compared with the tables below, so the
 stand-ins were measured again on the same day.
 

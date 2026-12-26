@@ -25,8 +25,8 @@ public sealed partial class TickerView : Node
 
     public Control Panel => _panel;
 
-    /// <summary>Raised with the tick of the news the player wants to look into.</summary>
-    public event Action<long>? LookAsked;
+    /// <summary>Raised with the news the player wants to look into, which a card may have made up.</summary>
+    public event Action<TickerEntry>? LookAsked;
 
     /// <summary>What the strip has room for, newest first.</summary>
     public IReadOnlyList<Label> Entries => _entries;
@@ -73,7 +73,7 @@ public sealed partial class TickerView : Node
                 : i == 0 ? NoNews : string.Empty;
             UiKit.SetText(_entries[i], text);
             // Everything else on the strip lets a click through to the Map.
-            bool canLook = !match.IsSpectating && NewsAt(i) is TickerEntry news && news.CanBeFalse;
+            bool canLook = !match.IsSpectating && NewsAt(i) is { Subject: not null };
             _entries[i].MouseFilter = canLook ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
             _entries[i].MouseDefaultCursorShape = canLook ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
         }
@@ -84,9 +84,9 @@ public sealed partial class TickerView : Node
     /// <summary>Asks to look into entry number <paramref name="index"/>, the newest being 0; nothing for news that can only be true.</summary>
     public void LookInto(int index)
     {
-        if (_match is { IsSpectating: false } && NewsAt(index) is TickerEntry news && news.CanBeFalse)
+        if (_match is { IsSpectating: false } && NewsAt(index) is { Subject: not null } news)
         {
-            LookAsked?.Invoke(news.Tick);
+            LookAsked?.Invoke(news);
         }
     }
 

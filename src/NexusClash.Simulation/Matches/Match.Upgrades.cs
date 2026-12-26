@@ -54,6 +54,7 @@ public sealed partial class Match
         }
 
         ChargeForBuilding(building.Side, at, cost);
+        NoteBuiltIn(building.Side, building.Id, cost);
         CloseFor(building, works => works.Begin(upgrade, upgrade == UpgradeKind.Bigger ? Mode.Bigger!.Seconds : Mode.Workshops!.Cleaner!.Seconds));
         return OrderRejection.None;
     }

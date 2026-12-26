@@ -150,6 +150,25 @@ public sealed class MarketSchemeTests
         Assert.Equal([(SideId.Cyan, TestMarketSchemes.Cheaper), (SideId.Cyan, TestMarketSchemes.Dearer)], read.Select(entry => (entry.Side!.Value, entry.Scheme)));
     }
 
+    /// <summary>Two Sides that spread news in one tick are each behind their own: that is what a Spectator reads, and whoever looks into one finds out who sent that one.</summary>
+    [Fact]
+    public void TwoFalseStoriesOfOneTickEachHaveTheirOwnSender()
+    {
+        Match match = TestMarketSchemes.OnFlatGround();
+        long tick = match.Tick;
+        match.GiveScheme(SideId.Cyan, TestMarketSchemes.Cheaper);
+        int wood = match.Market!.Goods.ToList().FindIndex(each => each.Id == ShippedGoods.Wood);
+        match.Submit(SideId.Cyan, MatchOrder.PlaySchemeOnGood(SideId.Cyan, TestMarketSchemes.Cheaper, wood));
+        TestMarketSchemes.PlayOn(match, SideId.Orange, TestMarketSchemes.Cheaper, _good);
+
+        IEnumerable<FalseNews> read = TestDeals.Seen(match, null).Market!.Ticker.OfType<FalseNews>();
+        Assert.Equal([(tick, SideId.Cyan), (tick, SideId.Orange)], read.Select(news => (news.Tick, news.Side!.Value)));
+
+        Assert.Equal(OrderRejection.NewsHolds, LookInto(match, SideId.Lime, tick, ShippedGoods.Ore));
+        Assert.Equal(OrderRejection.None, LookInto(match, SideId.Lime, tick, _good));
+        Assert.Equal(SideId.Orange, Assert.Single(TestDeals.Seen(match, SideId.Lime).Market!.Ticker.OfType<SenderExposed>()).Side);
+    }
+
     [Fact]
     public void AKeyframeKeepsTheMovedPricesTheFalseNewsAndTheDisguises()
     {
@@ -163,7 +182,8 @@ public sealed class MarketSchemeTests
         TestKeyframes.AssertPlaysOn(match, () => TestMarketSchemes.OnFlatGround(), each => TestLand.RunSeconds(each, TestMarketSchemes.Seconds + 1));
     }
 
-    private static OrderRejection LookInto(Match match, SideId side, long tick) => TestMatches.Order(match, side, MatchOrder.LookIntoNews(side, tick)).Rejection;
+    private static OrderRejection LookInto(Match match, SideId side, long tick, DefinitionId? about = null) =>
+        TestMatches.Order(match, side, MatchOrder.LookIntoNews(side, tick, new CardTarget(Good: about ?? _good))).Rejection;
 
     private static MarketGoodView Seen(Match match, SideId side) => TestDeals.Seen(match, side).Market!.Goods.Single(good => good.Good == _good);
 }

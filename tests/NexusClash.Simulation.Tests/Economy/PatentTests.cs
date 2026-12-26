@@ -263,6 +263,23 @@ public sealed class PatentTests
         Assert.Equal([SideId.Cyan, SideId.Lime], restored.AuctionHouse!.Patents.Select(held => held.Owner));
     }
 
+    /// <summary>A Replay that is wound back restores a Keyframe into a match whose auction has gone on.</summary>
+    [Fact]
+    public void AKeyframeBringsBackTheBidFromBeforeInAMatchWhoseAuctionWentOn()
+    {
+        Match match = TestPatents.OnFlatGround();
+        TestPatents.RunToAuction(match);
+        TestPatents.Bid(match, SideId.Lime);
+        Auction before = match.AuctionHouse!.Current!;
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        TestPatents.Bid(match, SideId.Orange);
+
+        match.RestoreKeyframe(keyframe);
+
+        Assert.Equal(before, match.AuctionHouse.Current);
+        Assert.Equal(keyframe.StateHash, match.ComputeStateHash());
+    }
+
     private static Match With(params CardEffect[] effects) => TestPatents.OnFlatGround(patents: TestPatents.Patents(TestPatents.Card(TestPatents.First, effects)));
 
     private static DefinitionId Licensed(Match match, SideId owner, SideId rival)

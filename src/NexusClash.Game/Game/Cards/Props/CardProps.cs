@@ -28,6 +28,9 @@ public sealed partial class CardProps : Node3D
 
     private readonly Dictionary<EntityId, CardProp> _props = [];
 
+    /// <summary>Where the building of each prop was when that was put beside it: one that folds up moves.</summary>
+    private readonly Dictionary<EntityId, (System.Numerics.Vector3 Position, float Yaw)> _besides = [];
+
     /// <summary>The props drawn now, by the id of the card.</summary>
     public IReadOnlyDictionary<EntityId, CardProp> Props => _props;
 
@@ -76,6 +79,7 @@ public sealed partial class CardProps : Node3D
         {
             _props[id].QueueFree();
             _props.Remove(id);
+            _besides.Remove(id);
         }
     }
 
@@ -86,9 +90,13 @@ public sealed partial class CardProps : Node3D
             return;
         }
 
-        if (_props.ContainsKey(id))
+        if (_props.TryGetValue(id, out CardProp? shown))
         {
             gone.Remove(id);
+            if (_besides.TryGetValue(id, out (System.Numerics.Vector3, float) before) && view.TryGetBuilding(building, out BuildingView now) && before != (now.Position, now.Yaw))
+            {
+                StandBeside(id, shown, view, now);
+            }
         }
         else if (view.TryGetBuilding(building, out BuildingView at))
         {
@@ -99,7 +107,7 @@ public sealed partial class CardProps : Node3D
             }
             else
             {
-                StandBeside(made, view, at);
+                StandBeside(id, made, view, at);
             }
         }
         else if (ground is Vector3 place)
@@ -121,8 +129,9 @@ public sealed partial class CardProps : Node3D
         _props[id].ShowState(isWorking, view.Tells.FirstOrDefault(tell => tell.Id == id), startsInSeconds);
     }
 
-    private void StandBeside(CardProp made, MatchView view, BuildingView at)
+    private void StandBeside(EntityId id, CardProp made, MatchView view, BuildingView at)
     {
+        _besides[id] = (at.Position, at.Yaw);
         (made.Position, float yaw) = PlaceBeside(view, at, made);
         made.Rotation = new Vector3(0f, yaw, 0f);
     }

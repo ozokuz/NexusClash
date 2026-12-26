@@ -4,6 +4,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -75,11 +76,11 @@ public sealed partial class ArenaHudController
         ShowNotice("Somebody makes your Shares cheap for everybody");
     }
 
-    private void LookIntoNews(long tick)
+    private void LookIntoNews(TickerEntry news)
     {
-        if (_cardsOf?.ControlledSeat is SideId player)
+        if (_cardsOf?.ControlledSeat is SideId player && news.Subject is CardTarget subject)
         {
-            HudOrders.Give(this, _cardsOf, MatchOrder.LookIntoNews(player, tick));
+            HudOrders.Give(this, _cardsOf, MatchOrder.LookIntoNews(player, news.Tick, subject));
         }
     }
 
