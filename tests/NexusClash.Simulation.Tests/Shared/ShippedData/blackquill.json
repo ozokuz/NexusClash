@@ -365,6 +365,7 @@
       "Arrivals": { "Unit": "crow_worker", "Seconds": 50 },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "shade", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
       ]
     }

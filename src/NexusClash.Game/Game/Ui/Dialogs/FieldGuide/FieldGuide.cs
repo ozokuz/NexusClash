@@ -161,7 +161,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Long Combined: a world without air",
             "On the Mineral Planet the living carry air for {Air.Air.TankSeconds:minutes} minutes, and breathe again at an HQ, a Depot or a home. They turn back in time, unless you click Go on in their panel. Without air they soon die. Robots don’t need any.\n\n"
             + "To work further out, build an Air Post. It uses one Ice for every {air_post.AirSupply.Seconds} seconds that somebody breathes there.\n\n"
-            + "Most Storms are Flares. They burn everyone who is not in the shade of high ground, and the weakest point of any power network that runs. Switch it off in time.\n\n"
+            + "Most Storms are Flares. They burn everyone who is not in the shade of high ground, a hall, a Depot or a Shelter, and the weakest point of any power network that runs. Switch it off in time.\n\n"
             + "The others are Dust. Only a Watchtower with its lamp lit sees far, and everybody sees it. "
             + "There is no Wood: Petrified Wood takes its place.",
             "LongAir"),

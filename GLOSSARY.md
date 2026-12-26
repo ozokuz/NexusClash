@@ -1278,7 +1278,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Covered ground**:
-Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
+Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, which falls behind whatever gives a **Lee** elsewhere, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
 _Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
 
 **Lee**:

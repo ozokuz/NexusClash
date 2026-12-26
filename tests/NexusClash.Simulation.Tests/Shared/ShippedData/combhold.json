@@ -353,6 +353,7 @@
       "Arrivals": { "Unit": "bee_worker", "Seconds": 75, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "shade", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
       ]
     },

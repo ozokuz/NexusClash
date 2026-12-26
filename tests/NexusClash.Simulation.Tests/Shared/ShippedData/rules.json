@@ -727,6 +727,7 @@
       "DepotRoom": 200,
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "shade", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }
       ]
     },
@@ -863,6 +864,7 @@
       "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "shade", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }
       ]
     },

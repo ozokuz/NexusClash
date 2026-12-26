@@ -89,7 +89,7 @@
       "DepositHeight": 5,
       "DepositKind": "Renewable",
       "GrowsUp": true,
-      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }],
+      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }, { "Kind": "shade", "Share": 34, "Reach": 10, "Spread": 3.5 }],
       "Price": 10,
       "NormalShelf": 160
     },
@@ -349,6 +349,7 @@
       "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 },
       "Covers": [
         { "Kind": "lee", "Share": 100, "Reach": 5 },
+        { "Kind": "shade", "Share": 100, "Reach": 5 },
         { "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 14, "IsForTeam": true }
       ],
       "Charging": { "Pads": 2, "Seconds": 40 }

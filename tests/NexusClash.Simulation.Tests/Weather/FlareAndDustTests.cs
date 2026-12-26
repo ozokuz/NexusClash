@@ -35,6 +35,23 @@ public sealed class FlareAndDustTests
         }
     }
 
+    /// <summary>The shade needs no Cliff: whoever stands behind a building of the player's own is safe, and whoever stands on its sunny side isn't.</summary>
+    [Fact]
+    public void ABuildingGivesShadeInAFlare()
+    {
+        Match match = TestColonies.Begin(world: TestColonies.MineralPlanet);
+        match.AddBuilding(SideId.Cyan, TestColonies.Depot, _place);
+        Vector3 away = Vector3.Transform(Vector3.UnitZ, Quaternion.CreateFromYawPitchRoll(match.Environment.Covers.Single(kind => kind.Id == new DefinitionId("shade")).Yaw, 0f, 0f));
+        EntityId behind = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place + (away * 4f));
+        EntityId before = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place - (away * 4f));
+
+        match.StageWeather(WeatherPhase.Storm, number: Flare);
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+
+        Assert.False(match.GetUnit(behind).IsDamaged);
+        Assert.True(match.GetUnit(before).IsDamaged);
+    }
+
     /// <summary>A Settlement wants a Storm that somebody could have been left out in. Dust says nothing about that, whoever stands in it.</summary>
     [Theory]
     [InlineData(Flare, 1)]

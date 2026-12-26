@@ -185,7 +185,7 @@ YawDegrees = 35.0
 GroundReach = 8.0
 Place = "in the shade"
 SignTitle = "The shade in a Flare"
-SignText = "What stands behind high ground is in its shade, which always falls this way: people there aren't burnt, Carts go on and no part of a power network burns out. The Omen marks that ground."
+SignText = "What stands behind high ground, a hall, a Depot, a Shelter or three grown trunks is in the shade, which always falls this way: people there aren't burnt, Carts go on and no part of a power network burns out. The Omen marks that ground."
 CoveredText = "In the shade: no Flare gets to it"
 UncoveredText = "In the light of the Flares"
 
@@ -224,7 +224,7 @@ Weather = ExtResource("dust_storm")
 script = ExtResource("hazard")
 Id = "flare"
 DisplayName = "Flare"
-Description = "Its light burns everyone in the open, the living most. The shade behind high ground is safe, and always falls the same way. Every power network that runs burns out at its weakest point: switch your power off until it is over."
+Description = "Its light burns everyone in the open, the living most. The shade behind high ground and large buildings is safe, and always falls the same way. Every power network that runs burns out at its weakest point: switch your power off until it is over."
 CoveredBy = "shade"
 Turns = PackedInt32Array(1, 2)
 HarmPerMinute = 20

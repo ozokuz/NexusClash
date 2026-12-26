@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="GoodDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/wood.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/wood_deposit.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/World/Environments/lee_of_a_tree.tres" id="lee"]
+[ext_resource type="Resource" path="res://Game/World/Environments/shade_of_a_tree.tres" id="shade"]
 
 [resource]
 script = ExtResource("1")
@@ -22,4 +23,4 @@ Price = 10
 NormalShelf = 160
 DepositKind = 1
 GrowsUp = true
-Covers = [ExtResource("lee")]
+Covers = [ExtResource("lee"), ExtResource("shade")]
