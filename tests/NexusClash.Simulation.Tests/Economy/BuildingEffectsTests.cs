@@ -55,8 +55,9 @@ public sealed class BuildingEffectsTests
         Assert.Empty(EffectsOn(match, SideId.Orange));
     }
 
+    /// <summary>A gate is for its victims to find on the Map too, and is listed once they have.</summary>
     [Fact]
-    public void AGateIsListedWhereItStandsForWhoeverPaysThereAndWhatEndsFirstComesFirst()
+    public void AGateIsListedForWhoeverPaysThereOnceItIsFoundAndWhatEndsFirstComesFirst()
     {
         Match match = TestLateSchemes.OnFlatGround();
         match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(-18f, 0f, 0f));
@@ -65,6 +66,8 @@ public sealed class BuildingEffectsTests
         Vector3 gate = new(4f, 0f, 0f);
         Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Cyan, TestLateSchemes.Gate, gate));
         TestLand.RunSeconds(match, 2);
+        Assert.Empty(EffectsOn(match, SideId.Orange));
+        Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Orange));
         Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Orange, TestLateSchemes.Party, SideId.Orange));
 
         IReadOnlyList<BuildingEffect> effects = EffectsOn(match, SideId.Orange);

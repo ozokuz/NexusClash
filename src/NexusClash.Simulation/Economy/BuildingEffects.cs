@@ -28,8 +28,8 @@ public sealed record BuildingEffect(
 }
 
 /// <summary>
-/// The list of everything that affects a player's buildings now, worked out from a <see cref="MatchView"/> alone. A Scheme that is there for its victim to find stays out of it, though the victim is sent it: the list would give its
-/// Tell away. A card without an end on a whole Side, which is a Patent, is a rule and no passing effect, and stays out too.
+/// The list of everything that affects a player's buildings now, worked out from a <see cref="MatchView"/> alone. A Scheme that is there for the player to find stays out of it, though the player is sent it: the list would give its
+/// Tell away. A Strike or a forged stake is no such secret, as its victim is told of it at once. A card without an end on a whole Side, which is a Patent, is a rule and no passing effect, and stays out too.
 /// </summary>
 public static class BuildingEffects
 {
@@ -84,7 +84,9 @@ public static class BuildingEffects
 
         if (target.Ground is Vector3 ground)
         {
-            int tolled = record.EffectOf<TollFreight>() is TollFreight toll ? own.Sum(side => LandPreview.FreightPassing(view, definitions, settings, side, ground, toll.Width).Own) : 0;
+            // A gate is found on the Map. Once somebody has found out who put it there, or for whoever did, it is no secret.
+            bool isSecret = view.Tells.Any(tell => tell.Id == card.Id);
+            int tolled = !isSecret && record.EffectOf<TollFreight>() is TollFreight toll ? own.Sum(side => LandPreview.FreightPassing(view, definitions, settings, side, ground, toll.Width).Own) : 0;
             return tolled > 0 ? effect with { Place = ground, Tolled = tolled } : null;
         }
 

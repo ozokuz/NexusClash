@@ -24,6 +24,7 @@ Id = "toll_gate"
 DisplayName = "Toll Gate"
 Description = "For {Seconds} seconds all Freight that passes the gate you put on a way costs {Effects.0.ExtraPerMille:permille} more, and you get the difference."
 StatusText = "Taking a toll"
+VictimText = "Freight that passes this gate costs {Effects.0.ExtraPerMille:permille} more, and whoever put it there gets the difference."
 Icon = ExtResource("3")
 Prop = ExtResource("4")
 Target = 8

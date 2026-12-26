@@ -71,7 +71,7 @@ public sealed partial class ArenaHudController
 
     private void TellOfRumour()
     {
-        NexusClashAudio.PlayCue(this, AudioCue.Alert);
+        NexusClashAudio.PlayCue(this, AudioCue.Trick);
         ShowNotice("A paper writes that you are in trouble: your Shares are cheap for everybody");
     }
 
@@ -91,17 +91,18 @@ public sealed partial class ArenaHudController
             // What the player's own Team put there is no news.
             case CardStarted started when MatchConfig.FindCard(started.Card) is CardDefinition { Target: CardTargetKind.RivalBuilding or CardTargetKind.RivalPlace } card
                 && match.LastView is MatchView view && view.TryGetBuilding(started.Building, out BuildingView at):
-                NexusClashAudio.PlayCue(this, AudioCue.Alert);
+                NexusClashAudio.PlayCue(this, AudioCue.Trick);
                 ShowNotice(SchemesText.Started(card, at, match));
                 break;
             case CardStarted started when started.Building.IsNone && MatchConfig.FindCard(started.Card) is CardDefinition { Target: CardTargetKind.RivalPlace } card:
-                NexusClashAudio.PlayCue(this, AudioCue.Alert);
+                NexusClashAudio.PlayCue(this, AudioCue.Trick);
                 ShowNotice(SchemesText.StartedAtStake(card, started.Side, match));
                 break;
             case ClosingInsured insured:
                 ShowNotice($"{MatchConfig.GetCardDisplayName(insured.Card)}: {(match.Controls(insured.Side) ? "you get" : $"{SideNames.Of(insured.Side)} gets")} {Hud.Market.CreditsText.Whole(insured.Paid)} for the building that was closed");
                 break;
             case SchemeExposed exposed:
+                NexusClashAudio.PlayCue(this, AudioCue.Exposed);
                 ShowNotice($"{SchemesText.Sentence(SchemesText.Exposed(exposed.Sender, exposed.Side, exposed.Scheme, exposed.WasCaught, match.ControlledSeat))} and paid {Hud.Market.CreditsText.Whole(exposed.Paid)}");
                 break;
         }

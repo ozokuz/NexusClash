@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Market;
@@ -34,6 +35,9 @@ public sealed partial class BackMarketBar : VBoxContainer
 
     /// <summary>The Scheme that waits for its target, which is lit; null when none does.</summary>
     public DefinitionId? Picked { get; set; }
+
+    /// <summary>Whether another part of the HUD shows a card at work, so that it needs no line here.</summary>
+    public Func<EntityId, bool>? IsListedElsewhere { get; set; }
 
     /// <summary>The places of the stall, in order.</summary>
     public IReadOnlyList<SchemeButton> StallButtons => _stallButtons;
@@ -79,7 +83,7 @@ public sealed partial class BackMarketBar : VBoxContainer
         foreach (CardView card in view.Cards.Where(card => card.Target.Building.IsNone && MatchConfig.FindScheme(card.Card) != null))
         {
             bool isFound = own != null && (view.Tells.Any(tell => tell.Id == card.Id) || (card.Target.Side is SideId on && match.Controls(on) && MatchConfig.FindCard(card.Card)?.Target == CardTargetKind.RivalSide));
-            if (!isFound && MatchConfig.FindCard(card.Card) is CardDefinition definition)
+            if (!isFound && IsListedElsewhere?.Invoke(card.Id) != true && MatchConfig.FindCard(card.Card) is CardDefinition definition)
             {
                 lines.Add(SchemesText.Working(definition, card, match.Config.Goods,
                     own != null ? OwnerIfOther(match, definition, card) : view.Tells.FirstOrDefault(tell => tell.Id == card.Id)?.Sender ?? (definition.Target == CardTargetKind.OwnSide ? card.Target.Side : null)));

@@ -20,7 +20,7 @@ namespace NexusClash.Ui.Hud.Deals;
 
 /// <summary>
 /// The deals that run against the clock, authored in deals_panel.tscn: the forecast of the next shock, the Trader that is on its way or here, the player's loan, and the contract
-/// board, which folds away, with the Back Market and the Auction House below. It shows only in a match whose mode has any of them. A Spectator sees every Side's loan and signs nothing.
+/// board, which is one line until the player opens it, with the Back Market and the Auction House below. It shows only in a match whose mode has any of them. A Spectator sees every Side's loan and signs nothing.
 /// </summary>
 public sealed partial class DealsPanelView : Node
 {
@@ -29,6 +29,8 @@ public sealed partial class DealsPanelView : Node
     [Export] private Button _head = null!;
     [Export] private Label _headText = null!;
     [Export] private Container _board = null!;
+    [Export] private Container _brief = null!;
+    [Export] private PackedScene _briefScene = null!;
     [Export] private PackedScene _rowScene = null!;
     [Export] private BackMarketBar _backMarket = null!;
     [Export] private AuctionBar _auctionBar = null!;
@@ -36,11 +38,18 @@ public sealed partial class DealsPanelView : Node
 
     private readonly List<DealRow> _urgentRows = [];
     private readonly List<DealRow> _contractRows = [];
+    private readonly List<ContractBrief> _briefs = [];
     private MatchController? _match;
     private MatchView? _shown;
-    private bool _isFolded;
+    private bool _isFolded = true;
 
     public Control Panel => _panel;
+
+    /// <summary>The line of the contract board, which opens and closes it.</summary>
+    public Button BoardHead => _head;
+
+    /// <summary>What the closed board says of the contracts nobody signed yet.</summary>
+    public IReadOnlyList<ContractBrief> Briefs => [.. _briefs.Where(brief => brief.IsVisibleInTree())];
     public BackMarketBar BackMarket => _backMarket;
     public AuctionBar AuctionBar => _auctionBar;
     public ForecastBar Forecast => _forecast;
@@ -48,7 +57,7 @@ public sealed partial class DealsPanelView : Node
     /// <summary>The Trader's line and those of the loans the viewer may see.</summary>
     public IReadOnlyList<DealRow> UrgentRows => [.. _urgentRows.Where(row => row.Visible)];
 
-    /// <summary>The contracts on the board, the player's own first, and after them those the player hears of before they come.</summary>
+    /// <summary>The contracts with a row of their own: while the board is closed only the player's own, which has to be delivered. Open, it has all of them, the player's own first, and after them those the player hears of before they come.</summary>
     public IReadOnlyList<DealRow> ContractRows => [.. _contractRows.Where(row => row.Visible)];
 
     public override void _Ready()
@@ -62,7 +71,7 @@ public sealed partial class DealsPanelView : Node
         UiKit.AddTooltip(_head, new TooltipContent
         {
             Title = "Contract board",
-            Body = "Sign one contract at a time. When it is due the Goods are taken from your Stockpile and paid for, or you pay the penalty. Everyone sees who signed what.",
+            Body = "Click to see them all and to sign one. You can have one at a time. When it is due the Goods are taken from your Stockpile and paid for, or you pay the penalty. Everyone sees who signed what.",
         });
     }
 
@@ -98,8 +107,7 @@ public sealed partial class DealsPanelView : Node
         bool hasBoard = match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Contracts != null;
         UiKit.SetActive(_head, hasBoard);
         UiKit.SetActive(_urgent, urgent > 0);
-        UiKit.SetActive(_board, hasBoard && !_isFolded && market.Contracts.Count + market.ComingContracts.Count > 0);
-        ShowContracts(match, view, market, reader);
+        UiKit.SetActive(_board, hasBoard && ShowContracts(match, view, market, reader) > 0);
         _backMarket.Refresh(match, view);
         _auctionBar.Refresh(match, view);
         _forecast.Refresh(match, view);
@@ -146,12 +154,15 @@ public sealed partial class DealsPanelView : Node
         return count;
     }
 
-    private void ShowContracts(MatchController match, MatchView view, MarketView market, SideId? reader)
+    /// <summary>Shows the contracts, and for a closed board what is open in its line.</summary>
+    /// <returns>How many have a row.</returns>
+    private int ShowContracts(MatchController match, MatchView view, MarketView market, SideId? reader)
     {
         // The own one first, then those of others, then those still open.
         Contract[] contracts = [.. market.Contracts.OrderBy(contract => contract.Side == null ? 2 : contract.Side == reader ? 0 : 1)];
         bool canSign = reader != null && !contracts.Any(contract => contract.Side == reader) && view.SideOf(reader.Value) is { IsDefeated: false };
-        for (int i = 0; i < contracts.Length; i++)
+        int shown = _isFolded ? contracts.Count(contract => contract.Side != null && contract.Side == reader) : contracts.Length;
+        for (int i = 0; i < shown; i++)
         {
             Contract contract = contracts[i];
             bool isOwn = contract.Side != null && contract.Side == reader;
@@ -169,16 +180,38 @@ public sealed partial class DealsPanelView : Node
                 asked);
         }
 
-        for (int i = 0; i < market.ComingContracts.Count; i++)
+        int coming = _isFolded ? 0 : market.ComingContracts.Count;
+        for (int i = 0; i < coming; i++)
         {
-            ComingContract coming = market.ComingContracts[i];
-            RowAt(_contractRows, _board, contracts.Length + i).ShowDeal(
-                "Soon", Colors.White, IconOf(match, coming.Good), DealsText.Coming(coming, view.Tick, match.Config.Goods), DealsText.Pay(coming), string.Empty, null);
+            ComingContract soon = market.ComingContracts[i];
+            RowAt(_contractRows, _board, shown + i).ShowDeal(
+                "Soon", Colors.White, IconOf(match, soon.Good), DealsText.Coming(soon, view.Tick, match.Config.Goods), DealsText.Pay(soon), string.Empty, null);
         }
 
-        Keep(_contractRows, _board, contracts.Length + market.ComingContracts.Count);
-        int open = contracts.Count(contract => contract.Side == null);
-        UiKit.SetText(_headText, $"Contracts: {(open == 0 ? "none" : open)} open {(_isFolded ? "+" : "-")}");
+        Keep(_contractRows, _board, shown + coming);
+        Contract[] open = [.. contracts.Where(contract => contract.Side == null)];
+        ShowBriefs(match, _isFolded ? open : []);
+        UiKit.SetText(_headText, $"Contracts: {(open.Length == 0 ? "none" : open.Length)} open {(_isFolded ? "+" : "-")}");
+        return shown + coming;
+    }
+
+    private void ShowBriefs(MatchController match, Contract[] open)
+    {
+        for (int i = 0; i < Mathf.Max(open.Length, _briefs.Count); i++)
+        {
+            if (i == _briefs.Count)
+            {
+                ContractBrief added = _briefScene.Instantiate<ContractBrief>();
+                _brief.AddChild(added);
+                _briefs.Add(added);
+            }
+
+            UiKit.SetActive(_briefs[i], i < open.Length);
+            if (i < open.Length)
+            {
+                _briefs[i].ShowContract(IconOf(match, open[i].Good), $"{open[i].Amount} for {Market.CreditsText.Whole(open[i].Pays)}");
+            }
+        }
     }
 
     private static Texture2D? IconOf(MatchController match, DefinitionId good) => match.Config.GetGoodDefinition(good)?.Icon;

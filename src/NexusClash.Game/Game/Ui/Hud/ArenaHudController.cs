@@ -107,6 +107,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForMarket();
         MakeRoomForRivals();
         MakeRoomForDeals();
+        MakeRoomForEffects();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
@@ -204,6 +205,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindFences(match);
         BindCardNews(match);
         BindAuctionNews(match);
+        _effects.Bind(match);
         _deals.Bind(match);
         _theftNotice.Bind(match);
         BindBuyouts(match);

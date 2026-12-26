@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/patent_button.tscn" id="patent"]
 [ext_resource type="Texture2D" path="res://Game/Cards/Icons/claim.svg" id="claim"]
 
-[node name="AuctionBar" type="VBoxContainer" node_paths=PackedStringArray("_icon", "_lotText", "_timeText", "_bidButton", "_noPatents", "_patents", "_licence", "_naming")]
+[node name="AuctionBar" type="VBoxContainer" node_paths=PackedStringArray("_icon", "_lotText", "_timeText", "_bidButton", "_patentRow", "_patents", "_licence", "_naming")]
 visible = false
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -16,7 +16,7 @@ _icon = NodePath("LotRow/Mask/Icon")
 _lotText = NodePath("LotRow/Text")
 _timeText = NodePath("LotRow/Time")
 _bidButton = NodePath("LotRow/Bid")
-_noPatents = NodePath("PatentRow/None")
+_patentRow = NodePath("PatentRow")
 _patents = NodePath("PatentRow/Patents")
 _licence = NodePath("Licence")
 _naming = NodePath("Naming")
@@ -82,12 +82,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 text = "Patents"
-
-[node name="None" type="Label" parent="PatentRow"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SmallMutedLabel"
-text = "none sold yet"
 
 [node name="Patents" type="HBoxContainer" parent="PatentRow"]
 layout_mode = 2

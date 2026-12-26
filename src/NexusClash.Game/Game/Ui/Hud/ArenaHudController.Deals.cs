@@ -18,7 +18,7 @@ public sealed partial class ArenaHudController
         _spectatorPanel.Panel.ItemRectChanged += PlaceDeals;
         _spectatorPanel.Panel.VisibilityChanged += PlaceDeals;
         _market.Panel.ItemRectChanged += PlaceDeals;
-        foreach (Control panel in new[] { _deals.Panel, _market.Panel })
+        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.Panel })
         {
             panel.ItemRectChanged += PlaceRivals;
             panel.VisibilityChanged += PlaceRivals;
@@ -34,11 +34,10 @@ public sealed partial class ArenaHudController
         MoveTo(_deals.Panel, new Vector2(Mathf.Max(_dealsCorner.X, _market.Panel.GetGlobalRect().End.X + MarketGap), top));
     }
 
-    /// <summary>The place <paramref name="corner"/> of a panel of this <paramref name="size"/> that hangs from the right, moved below the deals panel where it would cover that.</summary>
+    /// <summary>The place <paramref name="corner"/> of a panel of this <paramref name="size"/> that hangs from the right, moved below the deals panel and the effects where it would cover those.</summary>
     private Vector2 BelowDeals(Vector2 corner, Vector2 size)
     {
-        Rect2 deals = _deals.Panel.GetGlobalRect();
         var place = new Rect2(_hudRoot.Size.X + corner.X - size.X, corner.Y, size);
-        return _deals.Panel.Visible && place.Intersects(deals) ? corner with { Y = deals.End.Y + MarketGap } : corner;
+        return DealsArea() is Rect2 deals && place.Intersects(deals) ? corner with { Y = deals.End.Y + MarketGap } : corner;
     }
 }

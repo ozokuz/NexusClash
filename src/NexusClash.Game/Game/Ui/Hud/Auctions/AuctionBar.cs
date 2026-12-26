@@ -26,7 +26,7 @@ public sealed partial class AuctionBar : VBoxContainer
     [Export] private Label _lotText = null!;
     [Export] private Label _timeText = null!;
     [Export] private UiButton _bidButton = null!;
-    [Export] private Label _noPatents = null!;
+    [Export] private Control _patentRow = null!;
     [Export] private Container _patents = null!;
     [Export] private LicenceRow _licence = null!;
     [Export] private NamingBar _naming = null!;
@@ -114,7 +114,7 @@ public sealed partial class AuctionBar : VBoxContainer
 
     private void ShowPatents(MatchController match, MatchView view, AuctionHouseView house, PatentsRecord rules)
     {
-        UiKit.SetActive(_noPatents, house.Patents.Count == 0);
+        UiKit.SetActive(_patentRow, house.Patents.Count > 0);
         for (int i = 0; i < Mathf.Max(house.Patents.Count, _patentButtons.Count); i++)
         {
             if (i == _patentButtons.Count)

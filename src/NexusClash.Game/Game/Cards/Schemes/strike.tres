@@ -15,6 +15,7 @@ Id = "strike"
 DisplayName = "Strike"
 Description = "{NoticeSeconds} seconds after you send it, a rival's building that makes something stands still for {Seconds} seconds, and nobody of its crew can leave."
 StatusText = "On strike"
+VictimText = "Nothing is made here, and nobody of the crew can leave."
 Icon = ExtResource("4")
 Prop = ExtResource("5")
 Effects = [SubResource("effect")]

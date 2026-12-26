@@ -14,6 +14,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Effects;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
@@ -108,11 +109,18 @@ public sealed class SchemesHudTests
         // It works all the same, until the crew is paid.
         _match.RunTicks(10 * TickRate.TicksPerSecond);
         AssertThat(prop.ShowsWorking).IsTrue();
-        _nav.PlayerInput.Selection.SelectSingleBuilding(factory!);
-        AssertThat(_nav.Hud!.SelectionView.CardBar.StatusText).StartsWith("On strike for ");
+        _nav.Hud!.Effects.Refresh();
+        EffectRow row = _nav.Hud.Effects.Rows.Single();
+        AssertThat(row.EffectText).Contains("Strike");
+        AssertThat(row.ClockText).IsNotEmpty();
+        row.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(_nav.PlayerInput.Selection.SelectedBuilding).IsEqual(factory);
+        AssertThat(_nav.Hud.SelectionView.CardBar.StatusText).StartsWith("On strike for ");
         _nav.Hud.SelectionView.CardBar.BuyOffButton.InvokeClick();
         _match.RunTicks(1);
         AssertThat(_match.Simulation.CardsInPlay.Count).IsEqual(0);
+        _nav.Hud.Effects.Refresh();
+        AssertThat(_nav.Hud.Effects.Rows.Count).IsEqual(0);
         SceneTree tree = _nav.GetTree();
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -189,6 +197,8 @@ public sealed class SchemesHudTests
         CardProp lamp = Props().Props.Values.Single();
         AssertThat(lamp.GlobalPosition.DistanceTo(_nav.Arena!.PlayerHq.GlobalPosition)).IsLess(8f);
         AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEmpty();
+        _nav.Hud.Effects.Refresh();
+        AssertThat(_nav.Hud.Effects.Rows.Count).IsEqual(0);
         CardBar bar = _nav.Hud.SelectionView.CardBar;
         bar.Refresh(_match.LastView!.Buildings.Single(building => building.Id == _nav.Arena.PlayerHq.Id), _match);
         AssertThat(bar.StatusText).IsEmpty();
