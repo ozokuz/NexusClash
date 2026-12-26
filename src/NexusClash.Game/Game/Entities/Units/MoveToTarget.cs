@@ -77,13 +77,18 @@ public sealed partial class MoveToTarget : Node
             return;
         }
 
-        if (!_hasPreviousTransform)
+        Transform3D current = Body.GlobalTransform;
+        if (!_hasPreviousTransform || _previousTransform.IsEqualApprox(current))
         {
-            _visuals.Transform = Transform3D.Identity;
+            // Most Units stand still, and moving a node moves all its parts.
+            if (_visuals.Transform != Transform3D.Identity)
+            {
+                _visuals.Transform = Transform3D.Identity;
+            }
+
             return;
         }
 
-        Transform3D current = Body.GlobalTransform;
         Transform3D drawn = _previousTransform.InterpolateWith(current, Mathf.Clamp(fraction, 0f, 1f));
         _visuals.Transform = current.AffineInverse() * drawn;
     }
