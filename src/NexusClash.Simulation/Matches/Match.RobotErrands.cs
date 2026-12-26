@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// What Units do about each other's batteries: one with charge gives a friend a little of it, anybody pushes a flat one off the road, and two
 /// carry a flat one of an enemy home, where its Side gets something for it. The first of the two walks, and the flat one and the second go
-/// where he goes; when either of them lets go it lies there.
+/// where he goes; when either of them lets go it lies there, and the other is done with it too.
 /// </summary>
 public sealed partial class Match
 {
@@ -79,7 +79,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Nobody carries <paramref name="robot"/> any more; whoever still holds it waits for another to help.</summary>
+    /// <summary>Nobody carries <paramref name="robot"/> any more; whoever is still at it picks it up again when there are two, or else is done with it.</summary>
     private void PutDown(UnitState robot)
     {
         robot.Battery!.Carrier = EntityId.None;
@@ -152,8 +152,12 @@ public sealed partial class Match
     {
         RobotErrandKind.Give => battery.Charge < battery.Full && battery.Carrier.IsNone && unit.Battery is BatteryState own && CanGive(own),
         RobotErrandKind.Push => battery is { IsFlat: true, IsAside: false, Carrier.IsNone: true } && IsOnRoad(robot),
-        _ => battery.IsFlat && !AreAllies(unit.Side, robot.Side),
+        _ => battery.IsFlat && !AreAllies(unit.Side, robot.Side) && HasMate(unit, robot),
     };
+
+    /// <summary>True while somebody else of its Side is still to carry <paramref name="robot"/> off with <paramref name="unit"/>. Who lost all charge on the way won't come.</summary>
+    private bool HasMate(UnitState unit, UnitState robot) => _robotErrands.Exists(other => other.Unit != unit.Id && other.Kind == RobotErrandKind.Carry && other.Robot == robot.Id
+        && _unitsById.TryGetValue(other.Unit, out UnitState? mate) && mate is { IsAlive: true, IsFlat: false } && mate.Side == unit.Side);
 
     private bool IsOnRoad(UnitState unit) => _roads is Roads.RoadNetwork roads && roads.At(unit.Position).Code != 0;
 
