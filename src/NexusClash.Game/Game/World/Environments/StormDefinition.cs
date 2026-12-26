@@ -18,6 +18,10 @@ public sealed partial class StormDefinition : Resource
 
     [Export] public HazardDefinition[] Hazards { get; set; } = [];
 
+    /// <summary>What the light and the air of the Map are like in its Omen, and in the Storm itself at its strongest. They change nothing of how a match plays.</summary>
+    [Export] public ShockLook? OmenLook { get; set; }
+    [Export] public ShockLook? StormLook { get; set; }
+
     public StormRecord ToRecord() => new()
     {
         FirstPercent = FirstPercent,

@@ -6,6 +6,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Reasons;
@@ -55,6 +56,21 @@ public sealed class LineStandstillTests
             TestMatches.SetGoods(match, SideId.Cyan, []);
             return Why(match, mill)?.Cause.Kind == ReasonKind.CrossingJammed;
         }
+    }
+
+    /// <summary>A Cart that waits a Storm out has no trouble the player could help with, however long it stands.</summary>
+    [Fact]
+    public void ACartInAStormIsNoTrouble()
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        EntityId mill = CrewedMill(match, east);
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.CartOf(match, cart) is { IsOnRoad: true, Load: not null }, 40f));
+
+        match.StageWeather(WeatherPhase.Storm);
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+
+        Assert.Equal((ReasonKind.WaitsOutStorm, StandstillWeight.Passing), (Why(match, mill)!.Cause.Kind, Why(match, mill)!.Weight));
     }
 
     private static Standstill? Why(Match match, EntityId building) => match.WhyStopped(match.GetBuilding(building));

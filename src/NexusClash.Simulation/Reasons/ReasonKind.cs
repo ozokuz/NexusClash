@@ -161,4 +161,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The Bill on the HQ still lacks <see cref="ReasonStep.Amount"/> of the Good.</summary>
     BillLacks = 90,
+
+    /// <summary>The haulers of the Depot, or the Cart at <see cref="ReasonStep.Place"/>, wait until the Storm has passed or the all-clear sounds.</summary>
+    WaitsOutStorm = 92,
 }

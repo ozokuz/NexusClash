@@ -6,6 +6,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
+using NexusClash.World.Environments;
 
 namespace NexusClash.World.Roads;
 
@@ -21,6 +22,8 @@ public sealed partial class RoadViews : Node3D
     /// <summary>The look of a drawn road that can be laid, and of one the Side can't pay.</summary>
     [Export] private Material _affordableLook = null!;
     [Export] private Material _tooDearLook = null!;
+    /// <summary>What lies over a road that is muddy.</summary>
+    [Export] private Material _mud = null!;
 
     private RoadsView? _shown;
     private RoadCells? _cells;
@@ -91,8 +94,26 @@ public sealed partial class RoadViews : Node3D
         DrawOn(_refused, tornUp.Count > 0 ? roads.WithPlansOf(match.LocalSide) : codes, tornUp.Count > 0 ? tornUp : bad.Select(cell => cell.Cell));
     }
 
+    /// <summary>Shows the roads that a Hazard of this world turns to mud as muddy while they are.</summary>
+    private void ShowMud(MatchView view)
+    {
+        if (view.Weather is not { } weather || _matchController?.Config?.PlayedEnvironment.Storm is not { } storm)
+        {
+            return;
+        }
+
+        foreach (HazardDefinition hazard in storm.Hazards)
+        {
+            if (hazard.MudRoad != RoadKind.None)
+            {
+                _laid.Cover(hazard.MudRoad, weather.IsMuddy ? _mud : null);
+            }
+        }
+    }
+
     private void Draw(MatchView view)
     {
+        ShowMud(view);
         if (view.Roads is not RoadsView roads || ReferenceEquals(roads, _shown) || _matchController is not MatchController match)
         {
             return;

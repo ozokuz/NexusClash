@@ -62,6 +62,8 @@ public static class StatusText
             UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
             UnitActivityKind.CarryingStolenGoods => cargo == null ? "Carrying stolen Goods home" : subject != null ? $"Carrying stolen {cargo} to {subject}" : $"Carrying stolen {cargo}: nowhere to bring it",
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
+            UnitActivityKind.GoingInside => subject != null ? $"Going into the {subject}, out of the Storm" : "Going inside, out of the Storm",
+            UnitActivityKind.WaitingForPlace => "Looks for a place inside",
             UnitActivityKind.Resting => "Rests after a long shift",
             _ => "Idle",
         };

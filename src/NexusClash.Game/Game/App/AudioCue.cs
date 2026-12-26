@@ -31,5 +31,15 @@ public enum AudioCue
     /// <summary>Another Side bid more than the player.</summary>
     Outbid = 16,
     /// <summary>The forecast of a shock is out, or the shock hits.</summary>
-    Forecast = 17
+    Forecast = 17,
+    /// <summary>The player's Side rang its bell: everyone inside.</summary>
+    StormBell = 18,
+    /// <summary>The Storm has passed and the player's people come out.</summary>
+    AllClear = 19,
+    /// <summary>The Omen begins.</summary>
+    Omen = 20,
+    /// <summary>The Storm breaks.</summary>
+    StormBreaks = 21,
+    /// <summary>Lightning strikes where the player sees it.</summary>
+    Thunder = 22
 }

@@ -45,7 +45,7 @@ public sealed partial class Match
     private bool IsCovered(Vector3 place) => false;
 #pragma warning restore CA1822, S2325
 
-    private bool WaitsOutStorm(CartState cart) => !IsCovered(cart.Position);
+    internal bool WaitsOutStorm(CartState cart) => !IsCovered(cart.Position);
 
     private void TickHazards(WeatherState weather)
     {

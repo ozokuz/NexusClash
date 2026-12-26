@@ -17,6 +17,7 @@ internal static class HaulerReasons
     [
         new(QuestionKind.NotCarried, DepotFull),
         new(QuestionKind.NotCarried, NoHaulersWanted),
+        new(QuestionKind.NotCarried, HaulersInside),
         new(QuestionKind.NotCarried, NoHaulers),
         new(QuestionKind.NotCarried, NoWayThere),
         new(QuestionKind.NotCarried, HaulersBusy),
@@ -34,6 +35,11 @@ internal static class HaulerReasons
         BuildingStores depot = DepotOf(search, question);
         return depot.Haulers > 0 ? null : new Answer(new ReasonStep(ReasonKind.NoHaulersWanted, depot.Building)) { Helps = [OneMore(search, depot)] };
     }
+
+    private static Answer? HaulersInside(ReasonSearch search, Question question) =>
+        search.Match.IsBellOn(search.Side) && !search.Stores.HasHaulers(DepotOf(search, question).Building)
+            ? new Answer(new ReasonStep(ReasonKind.WaitsOutStorm, DepotOf(search, question).Building), Weight: StandstillWeight.Passing)
+            : null;
 
     private static Answer? NoHaulers(ReasonSearch search, Question question)
     {
