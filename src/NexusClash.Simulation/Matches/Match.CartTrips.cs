@@ -50,7 +50,7 @@ public sealed partial class Match
 
         if (!cart.IsHarnessed)
         {
-            cart.Activity = NeedsPuller(cart) ? CartActivity.NeedsPuller : CartActivity.Free;
+            cart.Activity = NeedsPuller(fleet, cart) ? CartActivity.NeedsPuller : CartActivity.Free;
             return;
         }
 
@@ -80,7 +80,7 @@ public sealed partial class Match
             cart.Goal = NextGoalOf(fleet, cart);
         }
 
-        if (cart.Goal.IsNone || !TryFindWayOnRoad(cart))
+        if (cart.Goal.IsNone || !TryFindWayOnRoad(fleet, cart))
         {
             PullOver(fleet, cart);
             return;
@@ -111,7 +111,7 @@ public sealed partial class Match
             if (cart.Load == null && cart.Line.IsNone)
             {
                 cart.Activity = CartActivity.Free;
-                ReleasePuller(cart);
+                ReleasePuller(fleet, cart);
             }
 
             return;
@@ -123,7 +123,7 @@ public sealed partial class Match
     /// <summary>Puts down or takes on what it can where <paramref name="cart"/> stands; true while it has to stay for that.</summary>
     private bool TryHandleHere(CartFleet fleet, CartState cart)
     {
-        LocalStores stores = _stores!;
+        LocalStores stores = fleet.Stores;
         CartLine? line = fleet.LineOf(cart.Line);
         if (cart.Load is GoodAmount load)
         {
@@ -154,15 +154,14 @@ public sealed partial class Match
         }
 
         bool goesThere = cart.At == line.From;
-        if (!goesThere && line.ReturnGood == null)
+        if ((goesThere ? line.Good : line.ReturnGood) is not DefinitionId good || stores.At(cart.At) is not BuildingStores here)
         {
             return false;
         }
 
-        DefinitionId good = goesThere ? line.Good : line.ReturnGood!.Value;
         EntityId to = line.OtherEnd(cart.At);
         int lies = stores.FetchableAt(cart.At, good);
-        int spare = SimMath.Max(0, lies - stores.At(cart.At)!.KeepOf(stores.IndexOf(good)));
+        int spare = SimMath.Max(0, lies - here.KeepOf(stores.IndexOf(good)));
         int amount = SimMath.Min(fleet.Rules.Capacity, SimMath.Min(spare, RoomToBring(to, good)));
         cart.Filling += CartLookTicks * TickRate.TickSeconds;
         if (amount >= fleet.Rules.Capacity || (amount > 0 && (!goesThere || cart.Filling >= fleet.Rules.FillSeconds)))
@@ -200,7 +199,7 @@ public sealed partial class Match
         }
 
         cart.Handling = 0f;
-        LocalStores stores = _stores!;
+        LocalStores stores = fleet.Stores;
         if (stores.HaulOf(cart.Id) is Haul haul)
         {
             if (!haul.IsPickedUp)
@@ -238,7 +237,7 @@ public sealed partial class Match
     /// </summary>
     private EntityId NearestDepotFor(CartFleet fleet, CartState cart, DefinitionId good)
     {
-        LocalStores stores = _stores!;
+        LocalStores stores = fleet.Stores;
         if (stores.HaulOf(cart.Id) is Haul { IsPickedUp: true } known && IsOpenForGoods(known.To))
         {
             return known.To;
@@ -255,7 +254,7 @@ public sealed partial class Match
             }
 
             hasRoom = true;
-            foreach (int door in _roads!.DoorsOf(_buildingsById[at.Building].NavFootprint))
+            foreach (int door in fleet.Roads.DoorsOf(_buildingsById[at.Building].NavFootprint))
             {
                 if (depotAt.TryAdd(door, at.Building))
                 {
@@ -271,7 +270,7 @@ public sealed partial class Match
         }
 
         _waysLeft--;
-        if (!_roads!.TryFindRoute(StartOf(cart), doors, _way))
+        if (!fleet.Roads.TryFindRoute(StartOf(fleet, cart), doors, _way))
         {
             cart.LookAgainAt = _tick + TicksOf(fleet.Rules.NoWaySeconds);
             return EntityId.None;
@@ -294,11 +293,11 @@ public sealed partial class Match
         }
 
         _waysLeft--;
-        IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(cart) : CartWay(cart.At, cart.Goal);
+        IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(fleet, cart) : CartWay(fleet, cart.At, cart.Goal);
         if (way == null)
         {
             // Others may have the room it can't get to, and next time it looks for a Depot anew.
-            _stores!.Cancel(cart.Id);
+            fleet.Stores.Cancel(cart.Id);
             cart.Activity = CartActivity.NoRoad;
             cart.LookAgainAt = _tick + TicksOf(fleet.Rules.NoWaySeconds);
             return;
@@ -311,15 +310,15 @@ public sealed partial class Match
         if (!cart.At.IsNone)
         {
             // It drives off from the side it leaves by, not through the building.
-            (cart.Spot, cart.SpotYaw) = YardSpotOf(_buildingsById[cart.At], way[0], except: cart);
+            (cart.Spot, cart.SpotYaw) = YardSpotOf(fleet, _buildingsById[cart.At], way[0], except: cart);
         }
     }
 
-    private List<int>? WayFromVerge(CartState cart) =>
-        _roads!.TryFindRoute(StartOf(cart), _roads.DoorsOf(_buildingsById[cart.Goal].NavFootprint), _way) ? _way : null;
+    private List<int>? WayFromVerge(CartFleet fleet, CartState cart) =>
+        fleet.Roads.TryFindRoute(StartOf(fleet, cart), fleet.Roads.DoorsOf(_buildingsById[cart.Goal].NavFootprint), _way) ? _way : null;
 
     /// <summary>The cells from which <paramref name="cart"/> can set off: the last it holds on the road, those at the building it stands at, or those nearest to it beside the road.</summary>
-    private List<int> StartOf(CartState cart)
+    private List<int> StartOf(CartFleet fleet, CartState cart)
     {
         if (cart.IsOnRoad)
         {
@@ -328,12 +327,12 @@ public sealed partial class Match
 
         if (!cart.At.IsNone)
         {
-            return _roads!.DoorsOf(_buildingsById[cart.At].NavFootprint);
+            return fleet.Roads.DoorsOf(_buildingsById[cart.At].NavFootprint);
         }
 
         foreach (float reach in RoadLookouts)
         {
-            List<int> near = _roads!.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
+            List<int> near = fleet.Roads.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
             if (near.Count > 0)
             {
                 return near;

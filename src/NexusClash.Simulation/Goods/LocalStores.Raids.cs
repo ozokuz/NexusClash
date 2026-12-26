@@ -70,7 +70,7 @@ public sealed partial class LocalStores
         int promised = 0;
         foreach (Haul haul in _hauls.Values)
         {
-            promised += haul.IsFromGround && haul.From == pile && At(haul.To)!.Side == side ? haul.Amount : 0;
+            promised += haul.IsFromGround && haul.From == pile && At(haul.To)?.Side == side ? haul.Amount : 0;
         }
 
         return promised;
@@ -147,10 +147,10 @@ public sealed partial class LocalStores
         int good = IndexOf(haul.Good);
         if (!haul.IsPickedUp && !haul.IsFromGround)
         {
-            Change(At(haul.From)!, At(haul.From)![haul.FromRole]!, good, leaving: -amount);
+            Change(EndOf(haul.From, haul.FromRole), good, leaving: -amount);
         }
 
-        Change(At(haul.To)!, At(haul.To)![haul.ToRole]!, good, coming: -amount);
+        Change(EndOf(haul.To, haul.ToRole), good, coming: -amount);
         if (amount >= haul.Amount)
         {
             _hauls.Remove(haul.Carrier);

@@ -18,8 +18,8 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         switch (unit.Gathering?.Phase)
         {
-            case GatheringPhase.FetchingGoods or GatheringPhase.BringingGoods: TickCarrying(unit); break;
-            case GatheringPhase.MovingToStation or GatheringPhase.Unloading when _stores != null: TickDropOff(unit); break;
+            case GatheringPhase.FetchingGoods or GatheringPhase.BringingGoods when _stores is LocalStores stores: TickCarrying(stores, unit); break;
+            case GatheringPhase.MovingToStation or GatheringPhase.Unloading when _stores is LocalStores stores: TickDropOff(stores, unit); break;
             case GatheringPhase.MovingToDeposit when !unit.Gathering.Pile.IsNone: TickMovingToPile(unit); break;
             case GatheringPhase.Gathering when !unit.Gathering.Pile.IsNone: TickGatheringPile(unit, dt); break;
             case GatheringPhase.MovingToDeposit: TickMovingToDeposit(unit); break;

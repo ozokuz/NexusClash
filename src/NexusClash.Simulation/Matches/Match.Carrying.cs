@@ -69,44 +69,44 @@ public sealed partial class Match
         // What it had reserved is free for the new trip, and nothing else may change when it can't make one.
         Haul? before = stores.HaulOf(unit.Id);
         stores.Cancel(unit.Id);
-        if (FindTrip(unit, ask) is not Haul trip)
+        if (FindTrip(stores, unit, ask) is not Haul trip)
         {
-            bool lacksRoad = !hands.HasCargo && FindTrip(unit, ask, evenWithoutRoad: true) != null;
-            ReserveAgain(before);
+            bool lacksRoad = !hands.HasCargo && FindTrip(stores, unit, ask, evenWithoutRoad: true) != null;
+            ReserveAgain(stores, before);
             return lacksRoad ? OrderRejection.NoRoad
                 : hands.HasCargo ? OrderRejection.NoRoomForCargo
-                : stores.At(ask.To) is not null && NeedsNothing(ask) ? OrderRejection.NoRoomForGoods
+                : stores.At(ask.To) is not null && NeedsNothing(stores, ask) ? OrderRejection.NoRoomForGoods
                 : OrderRejection.NothingToCarry;
         }
 
         BuildingState first = _buildingsById[trip.From.IsNone ? trip.To : trip.From];
         if (!TryPlanWalkTo(unit, first, out Vector3 point, out Vector3[]? path))
         {
-            ReserveAgain(before);
+            ReserveAgain(stores, before);
             return OrderRejection.TargetUnreachable;
         }
 
         ClearOrders(unit);
         stores.Ask(unit.Id, ask);
-        SetOff(hands, trip);
+        SetOff(stores, hands, trip);
         WalkPlanned(unit, point, path);
         return OrderRejection.None;
     }
 
     /// <summary>Gives a Unit back what it had reserved, when it goes on with the Order it had.</summary>
-    private void ReserveAgain(Haul? before)
+    private void ReserveAgain(LocalStores stores, Haul? before)
     {
         if (before is Haul kept)
         {
-            _stores!.Reserve(kept.Carrier, kept.Good, kept.From, kept.To, kept.Amount, kept.ToRole == StoreRole.OutTray, kept.IsFromGround);
+            stores.Reserve(kept.Carrier, kept.Good, kept.From, kept.To, kept.Amount, kept.ToRole == StoreRole.OutTray, kept.IsFromGround);
         }
     }
 
-    private bool NeedsNothing(CarryAsk ask)
+    private bool NeedsNothing(LocalStores stores, CarryAsk ask)
     {
         foreach (GoodRecord good in Definitions.Goods)
         {
-            if ((ask.Good ?? good.Id) == good.Id && _stores!.RoomAt(ask.To, good.Id) > 0)
+            if ((ask.Good ?? good.Id) == good.Id && stores.RoomAt(ask.To, good.Id) > 0)
             {
                 return false;
             }
@@ -116,21 +116,19 @@ public sealed partial class Match
     }
 
     /// <summary>Reserves <paramref name="trip"/> and sends <paramref name="hands"/> on its first leg.</summary>
-    private void SetOff(GatheringState hands, Haul trip)
+    private void SetOff(LocalStores stores, GatheringState hands, Haul trip)
     {
-        _stores!.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround);
+        stores.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround);
         hands.Phase = trip.IsPickedUp ? GatheringPhase.BringingGoods : GatheringPhase.FetchingGoods;
         hands.UnloadTimer = 0f;
     }
 
     /// <summary>The next trip for <paramref name="ask"/>, not reserved yet; null when there is none. Goods are tried in the match's order, so a bill fills up one Good after the other; what goes to a Depot comes from the fullest Out-tray first. A Faction that needs roads takes only sources a road leads from, unless told otherwise.</summary>
-    private Haul? FindTrip(UnitState unit, CarryAsk ask, bool evenWithoutRoad = false)
+    private Haul? FindTrip(LocalStores stores, UnitState unit, CarryAsk ask, bool evenWithoutRoad = false)
     {
-        LocalStores stores = _stores!;
-        GatheringState hands = unit.Gathering!;
-        if (hands is { HasCargo: true, CargoType: DefinitionId cargo })
+        if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } hands)
         {
-            EntityId to = (ask.Good ?? cargo) == cargo && IsOpenForGoods(ask.To) && stores.RoomAt(ask.To, cargo) > 0 ? ask.To : NearestTakerOf(unit, cargo);
+            EntityId to = (ask.Good ?? cargo) == cargo && IsOpenForGoods(ask.To) && stores.RoomAt(ask.To, cargo) > 0 ? ask.To : NearestTakerOf(stores, unit, cargo);
             return to.IsNone ? null : new Haul(unit.Id, cargo, hands.CargoAmount, EntityId.None, default, to, default);
         }
 
@@ -139,9 +137,9 @@ public sealed partial class Match
             return null;
         }
 
-        if (ask is { From.IsNone: true, Good: null } && stores.At(ask.To)?.Depot != null && FindFullestTray(unit, ask.To, evenWithoutRoad) is (EntityId tray, DefinitionId output))
+        if (ask is { From.IsNone: true, Good: null } && stores.At(ask.To)?.Depot != null && FindFullestTray(stores, unit, ask.To, evenWithoutRoad) is (EntityId tray, DefinitionId output))
         {
-            return new Haul(unit.Id, output, Mode.Stores!.HandLoad, tray, default, ask.To, default);
+            return new Haul(unit.Id, output, stores.Rules.HandLoad, tray, default, ask.To, default);
         }
 
         foreach (GoodRecord good in Definitions.Goods)
@@ -151,10 +149,10 @@ public sealed partial class Match
                 continue;
             }
 
-            EntityId from = ask.From.IsNone ? NearestSourceOf(unit, good.Id, ask.To, evenWithoutRoad) : ask.From;
+            EntityId from = ask.From.IsNone ? NearestSourceOf(stores, unit, good.Id, ask.To, evenWithoutRoad) : ask.From;
             if (IsOpenForGoods(from) && (evenWithoutRoad || !LacksRoad(unit.Side, from, ask.To)) && stores.FetchableAt(from, good.Id) > 0)
             {
-                return new Haul(unit.Id, good.Id, Mode.Stores!.HandLoad, from, default, ask.To, default);
+                return new Haul(unit.Id, good.Id, stores.Rules.HandLoad, from, default, ask.To, default);
             }
         }
 
@@ -162,9 +160,8 @@ public sealed partial class Match
     }
 
     /// <summary>The Good that comes closest to filling an Out-tray of the Side and that <paramref name="depot"/> has room for, with the building it lies at; null when none has any. So whoever just clears up keeps every factory going.</summary>
-    private (EntityId At, DefinitionId Good)? FindFullestTray(UnitState unit, EntityId depot, bool evenWithoutRoad)
+    private (EntityId At, DefinitionId Good)? FindFullestTray(LocalStores stores, UnitState unit, EntityId depot, bool evenWithoutRoad)
     {
-        LocalStores stores = _stores!;
         (EntityId, DefinitionId)? fullest = null;
         float highest = 0f;
         foreach (BuildingStores at in stores.Buildings)
@@ -188,20 +185,23 @@ public sealed partial class Match
         return fullest;
     }
 
-    private void TickCarrying(UnitState unit)
+    private void TickCarrying(LocalStores stores, UnitState unit)
     {
-        LocalStores stores = _stores!;
-        GatheringState hands = unit.Gathering!;
+        if (unit.Gathering is not GatheringState hands)
+        {
+            return;
+        }
+
         if (stores.HaulOf(unit.Id) is not Haul haul)
         {
             // The building at the other end is gone, and what was reserved with it.
-            CarryOn(unit);
+            CarryOn(stores, unit);
             return;
         }
 
         if (haul.IsFromGround)
         {
-            TickFetchingCrate(unit, haul);
+            TickFetchingCrate(stores, unit, haul);
             return;
         }
 
@@ -210,7 +210,7 @@ public sealed partial class Match
         if (!IsOpenForGoods(end))
         {
             stores.Cancel(unit.Id);
-            CarryOn(unit);
+            CarryOn(stores, unit);
             return;
         }
 
@@ -218,8 +218,8 @@ public sealed partial class Match
         {
             if (!TryKeepWalkingTo(unit, building))
             {
-                NoteNoWay(unit, end);
-                EndCarrying(unit);
+                NoteNoWay(stores, unit, end);
+                EndCarrying(stores, unit);
             }
 
             return;
@@ -233,8 +233,8 @@ public sealed partial class Match
 
         if (haul.IsPickedUp)
         {
-            PutDownCargo(unit, haul);
-            CarryOn(unit);
+            PutDownCargo(stores, hands, haul);
+            CarryOn(stores, unit);
             return;
         }
 
@@ -246,45 +246,45 @@ public sealed partial class Match
     }
 
     /// <summary>Sets off on the next trip of the Order or for its Depot, or ends it.</summary>
-    private void CarryOn(UnitState unit)
+    private void CarryOn(LocalStores stores, UnitState unit)
     {
-        EntityId depot = _stores!.DepotOfHauler(unit.Id);
-        if (!depot.IsNone && LeaveWhenTooMany(unit, depot))
+        EntityId depot = stores.DepotOfHauler(unit.Id);
+        if (!depot.IsNone && LeaveWhenTooMany(stores, unit, depot))
         {
             return;
         }
 
-        Haul? next = !depot.IsNone ? FindHaulerTrip(unit, depot) : _stores.AskOf(unit.Id) is CarryAsk ask ? FindTrip(unit, ask) : null;
-        if (next is Haul trip)
+        Haul? next = !depot.IsNone ? FindHaulerTrip(stores, unit, depot) : stores.AskOf(unit.Id) is CarryAsk ask ? FindTrip(stores, unit, ask) : null;
+        if (next is Haul trip && unit.Gathering is GatheringState hands)
         {
-            SetOff(unit.Gathering!, trip);
+            SetOff(stores, hands, trip);
             unit.Mover.Stop(this);
             unit.RepathCooldown = 0f;
         }
         else
         {
-            EndCarrying(unit);
+            EndCarrying(stores, unit);
         }
     }
 
     /// <summary>Ends a Carry Order. A hauler stays one, and waits where it stands until there is something to carry.</summary>
-    private void EndCarrying(UnitState unit)
+    private void EndCarrying(LocalStores stores, UnitState unit)
     {
-        EntityId depot = _stores!.DepotOfHauler(unit.Id);
+        EntityId depot = stores.DepotOfHauler(unit.Id);
         ClearWork(unit);
         if (!depot.IsNone)
         {
-            _stores.SetHauler(unit.Id, depot);
+            stores.SetHauler(unit.Id, depot);
         }
 
         unit.Mover.Stop(this);
     }
 
     /// <summary>Puts as much of its cargo as <paramref name="haul"/> has room for into the store it stands at.</summary>
-    private void PutDownCargo(UnitState unit, Haul haul)
+    private void PutDownCargo(LocalStores stores, GatheringState hands, Haul haul)
     {
-        _stores!.PutDown(unit.Id);
-        unit.Gathering!.CargoAmount -= haul.Amount;
+        stores.PutDown(haul.Carrier);
+        hands.CargoAmount -= haul.Amount;
         LeaveScent(haul.To, haul.Good, haul.Amount);
     }
 
@@ -292,7 +292,7 @@ public sealed partial class Match
     private bool FinishHandling(UnitState unit, GatheringState hands)
     {
         hands.UnloadTimer += TickRate.TickSeconds;
-        if (hands.UnloadTimer < SimMath.Max(0.05f, Definitions.GetUnit(unit.Definition).Gathering!.UnloadSeconds))
+        if (hands.UnloadTimer < SimMath.Max(0.05f, Definitions.GetUnit(unit.Definition).Gathering?.UnloadSeconds ?? 0f))
         {
             return false;
         }
@@ -310,7 +310,7 @@ public sealed partial class Match
     internal EntityId DropOffOf(EntityId unit, GatheringState job) => EndOfHaul(unit) is { IsNone: false } place ? place : job.Station;
 
     /// <summary>Deliver Cargo where Goods lie in stores: to any building of its Side with room for what it carries.</summary>
-    private WorkerOrderRejection DeliverToStore(EntityId unit, EntityId target)
+    private WorkerOrderRejection DeliverToStore(LocalStores stores, EntityId unit, EntityId target)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? worker) || !worker.IsAlive || worker.Gathering is not GatheringState job)
         {
@@ -327,7 +327,7 @@ public sealed partial class Match
             return WorkerOrderRejection.NoCargo;
         }
 
-        if (_stores!.RoomAt(target, cargo, gathered: true) <= 0)
+        if (stores.RoomAt(target, cargo, gathered: true) <= 0)
         {
             return WorkerOrderRejection.NoRoomForCargo;
         }
@@ -350,10 +350,13 @@ public sealed partial class Match
     /// One tick of a Worker with a full load where Goods lie in stores: it reserves room at the nearest place of its Side that takes the
     /// Good, walks there and unloads. Without any place it waits beside its Station until there is one.
     /// </summary>
-    private void TickDropOff(UnitState worker)
+    private void TickDropOff(LocalStores stores, UnitState worker)
     {
-        LocalStores stores = _stores!;
-        GatheringState job = worker.Gathering!;
+        if (worker.Gathering is not GatheringState job)
+        {
+            return;
+        }
+
         if (job.Pile.IsNone && !(job.IsOneTimeDelivery ? IsOpenForGoods(job.Station) : IsStationStanding(job.Station)))
         {
             HandleStationLost(worker);
@@ -369,7 +372,7 @@ public sealed partial class Match
         if (stores.HaulOf(worker.Id) is not Haul haul || !IsOpenForGoods(haul.To))
         {
             stores.Cancel(worker.Id);
-            LookForRoom(worker, cargo);
+            LookForRoom(stores, worker, cargo);
             return;
         }
 
@@ -389,7 +392,7 @@ public sealed partial class Match
         job.Phase = GatheringPhase.Unloading;
         if (FinishHandling(worker, job))
         {
-            PutDownCargo(worker, haul);
+            PutDownCargo(stores, job, haul);
             if (!job.HasCargo)
             {
                 GoOnAfterUnloading(worker);
@@ -405,19 +408,18 @@ public sealed partial class Match
     /// Looks once per repath time for the nearest place with room for its cargo, or else its own Station, and reserves it. A one-time delivery
     /// goes only where it was sent. With no room anywhere, one with a Station waits there and any other is done, still holding what it has.
     /// </summary>
-    private void LookForRoom(UnitState worker, DefinitionId cargo)
+    private void LookForRoom(LocalStores stores, UnitState worker, DefinitionId cargo)
     {
-        GatheringState job = worker.Gathering!;
-        if (worker.RepathCooldown > 0f)
+        if (worker.RepathCooldown > 0f || worker.Gathering is not GatheringState job)
         {
             return;
         }
 
-        foreach (EntityId to in new[] { job.IsOneTimeDelivery ? job.Station : NearestTakerOf(worker, cargo, from: job.Station), job.Station })
+        foreach (EntityId to in new[] { job.IsOneTimeDelivery ? job.Station : NearestTakerOf(stores, worker, cargo, from: job.Station), job.Station })
         {
-            if (!to.IsNone && _stores!.RoomAt(to, cargo, gathered: true) > 0 && TryPlanWalkTo(worker, _buildingsById[to], out Vector3 point, out Vector3[]? path))
+            if (!to.IsNone && stores.RoomAt(to, cargo, gathered: true) > 0 && TryPlanWalkTo(worker, _buildingsById[to], out Vector3 point, out Vector3[]? path))
             {
-                _stores.Reserve(worker.Id, cargo, EntityId.None, to, job.CargoAmount, gathered: true);
+                stores.Reserve(worker.Id, cargo, EntityId.None, to, job.CargoAmount, gathered: true);
                 job.Phase = GatheringPhase.MovingToStation;
                 job.UnloadTimer = 0f;
                 WalkPlanned(worker, point, path);
@@ -434,7 +436,7 @@ public sealed partial class Match
 
         job.Phase = GatheringPhase.MovingToStation;
         BuildingState station = _buildingsById[job.Station];
-        if (!worker.Mover.IsMoving && DistanceToEdge(station, worker.Position) > (Mode.Stores?.StationWaitReach ?? 0f) && TryPlanWalkTo(worker, station, out Vector3 beside, out Vector3[]? way))
+        if (!worker.Mover.IsMoving && DistanceToEdge(station, worker.Position) > stores.Rules.StationWaitReach && TryPlanWalkTo(worker, station, out Vector3 beside, out Vector3[]? way))
         {
             WalkPlanned(worker, beside, way);
         }
@@ -445,38 +447,57 @@ public sealed partial class Match
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.Conditions.IsBroken;
 
     /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one, and leaves a Depot the room it keeps for other Goods. A hauler passes over those that haulers found no way to.</summary>
-    private EntityId NearestTakerOf(UnitState unit, DefinitionId good, EntityId from = default)
+    private EntityId NearestTakerOf(LocalStores stores, UnitState unit, DefinitionId good, EntityId from = default)
     {
         bool isHauler = IsHauler(unit.Id);
-        return TryFindNearestStore(unit, building => (from.IsNone ? _stores!.RoomAt(building, good, gathered: true) : RoomToBring(building, good, gathered: true)) > 0 && !LacksRoad(unit.Side, from, building)
-            && (!isHauler || _tick >= _stores!.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
+        return TryFindNearestStore(stores, unit, building => (from.IsNone ? stores.RoomAt(building, good, gathered: true) : RoomToBring(building, good, gathered: true)) > 0 && !LacksRoad(unit.Side, from, building)
+            && (!isHauler || _tick >= stores.At(building)?.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
     }
 
     /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot or a heap comes from trays, waste for a heap also from a Depot.</summary>
-    private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to, bool evenWithoutRoad) =>
-        TryFindNearestStore(unit, building => building != to && _stores!.FetchableAt(building, good) > 0
-            && (_stores.At(to), _stores.At(building)) is not (({ Depot: not null }, { Depot: not null } or { Heap: not null }) or ({ Heap: not null }, { Heap: not null }))
+    private EntityId NearestSourceOf(LocalStores stores, UnitState unit, DefinitionId good, EntityId to, bool evenWithoutRoad) =>
+        TryFindNearestStore(stores, unit, building => building != to && stores.FetchableAt(building, good) > 0
+            && (stores.At(to), stores.At(building)) is not (({ Depot: not null }, { Depot: not null } or { Heap: not null }) or ({ Heap: not null }, { Heap: not null }))
             && (evenWithoutRoad || !LacksRoad(unit.Side, building, to)), out BuildingState? source) ? source.Id : EntityId.None;
 
-    private bool TryFindNearestStore(UnitState unit, System.Func<EntityId, bool> counts, [NotNullWhen(true)] out BuildingState? nearest)
+    private bool TryFindNearestStore(LocalStores stores, UnitState unit, System.Func<EntityId, bool> counts, [NotNullWhen(true)] out BuildingState? nearest)
     {
-        nearest = null;
+        nearest = NearestBuilding(unit, building => IsOpenForGoods(building.Id) && counts(building.Id), withWay: false, out _, out _);
+        return nearest != null;
+    }
+
+    /// <summary>
+    /// The building of its Side nearest to the edge of which <paramref name="unit"/> stands, among those <paramref name="counts"/> says yes to; the first of
+    /// equally near ones, null without any. Asked <paramref name="withWay"/>, one it finds no way to doesn't count, and it says the way.
+    /// </summary>
+    private BuildingState? NearestBuilding(UnitState unit, System.Func<BuildingState, bool> counts, bool withWay, out Vector3 point, out Vector3[]? path)
+    {
+        BuildingState? nearest = null;
+        (point, path) = (unit.Position, null);
         float closest = float.PositiveInfinity;
-        foreach (BuildingStores each in _stores!.Buildings)
+        foreach (BuildingState candidate in _buildings)
         {
-            if (each.Side != unit.Side || !IsOpenForGoods(each.Building) || !counts(each.Building))
+            if (candidate.Side != unit.Side || !counts(candidate))
             {
                 continue;
             }
 
-            BuildingState building = _buildingsById[each.Building];
-            float distance = DistanceToEdge(building, unit.Position);
-            if (distance < closest)
+            float distance = DistanceToEdge(candidate, unit.Position);
+            if (distance >= closest)
             {
-                (nearest, closest) = (building, distance);
+                continue;
+            }
+
+            if (!withWay)
+            {
+                (nearest, closest) = (candidate, distance);
+            }
+            else if (TryPlanWalkTo(unit, candidate, out Vector3 there, out Vector3[]? way))
+            {
+                (nearest, closest, point, path) = (candidate, distance, there, way);
             }
         }
 
-        return nearest != null;
+        return nearest;
     }
 }

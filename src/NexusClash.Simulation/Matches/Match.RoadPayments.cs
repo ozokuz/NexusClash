@@ -25,11 +25,10 @@ public sealed partial class Match
     /// What Workers lay later is noted as two payments, one for the road and one for its crossings; each is 0 for a road that is there
     /// <paramref name="atOnce"/>, and where there is nothing to pay for.
     /// </summary>
-    private bool TryPayRoad(SideId side, RoadKind kind, List<DraftCell> laid, int cells, bool atOnce, out int payment, out int crossingPayment, out OrderRejection rejection)
+    private bool TryPayRoad(RoadNetwork roads, SideId side, RoadKind kind, List<DraftCell> laid, int cells, bool atOnce, out int payment, out int crossingPayment, out OrderRejection rejection)
     {
         (payment, crossingPayment, rejection) = (0, 0, OrderRejection.None);
-        RoadNetwork roads = _roads!;
-        List<EntityId> depots = _stores == null ? [] : DepotsToPayRoad(side, laid);
+        List<EntityId> depots = _stores is LocalStores own ? DepotsToPayRoad(roads, own, side, laid) : [];
         int price = PriceOf(cost => _stores?.CanAfford(depots, cost) ?? Goods.CanAfford(side, GoodsContext.SideWide, cost));
         if (price == 0)
         {
@@ -51,7 +50,7 @@ public sealed partial class Match
         return true;
 
         int PriceOf(System.Func<GoodAmounts, bool> canPay) =>
-            RoadPrices.Choose(roads.Rules, FactionOf(side), kind, laid, cell => RoadOrPlanAt(side, cell), canPay).Paid;
+            RoadPrices.Choose(roads.Rules, FactionOf(side), kind, laid, cell => RoadOrPlanAt(roads, side, cell), canPay).Paid;
 
         List<DepotCharge> Pay(GoodAmounts cost)
         {
@@ -66,10 +65,10 @@ public sealed partial class Match
     }
 
     /// <summary>The HQs and Depots of <paramref name="side"/> from which a Worker can walk to a road along <paramref name="laid"/>, the nearest first.</summary>
-    private List<EntityId> DepotsToPayRoad(SideId side, List<DraftCell> laid)
+    private List<EntityId> DepotsToPayRoad(RoadNetwork roads, LocalStores stores, SideId side, List<DraftCell> laid)
     {
         List<(float Distance, EntityId Depot)> near = [];
-        foreach (BuildingStores at in _stores!.Buildings)
+        foreach (BuildingStores at in stores.Buildings)
         {
             if (at.Side != side || at.Depot == null || !IsOpenForGoods(at.Building))
             {
@@ -77,7 +76,7 @@ public sealed partial class Match
             }
 
             BuildingState depot = _buildingsById[at.Building];
-            Vector3 nearest = laid.Select(cell => _roads!.CenterOf(cell.Cell)).MinBy(center => DistanceToEdge(depot, center));
+            Vector3 nearest = laid.Select(cell => roads.CenterOf(cell.Cell)).MinBy(center => DistanceToEdge(depot, center));
             if (CanWalkToCell(depot, nearest))
             {
                 near.Add((DistanceToEdge(depot, nearest), at.Building));
@@ -111,9 +110,8 @@ public sealed partial class Match
     }
 
     /// <summary>Takes back what <paramref name="side"/> has planned on <paramref name="cells"/> with what was paid for it, and says on how many that was. A price is for a lot of cells, so it comes back for as many lots as its Order needs fewer now.</summary>
-    private int CancelPlans(SideId side, IReadOnlyList<int> cells)
+    private int CancelPlans(RoadNetwork roads, SideId side, IReadOnlyList<int> cells)
     {
-        RoadNetwork roads = _roads!;
         int cancelled = 0;
         SortedDictionary<int, int> takenBack = [];
         foreach (int cell in cells)
@@ -176,7 +174,7 @@ public sealed partial class Match
                 {
                     GoodAmounts orphaned = [new GoodAmount(amount.Good, returned)];
                     stores.Note(GoodsFlow.Deposited, orphaned);
-                    Spill(orphaned, charge.Place, Mode.Stores!.CrateShare, GoodsFlow.LostWithBuilding);
+                    Spill(orphaned, charge.Place, stores.Rules.CrateShare, GoodsFlow.LostWithBuilding);
                 }
             }
         }

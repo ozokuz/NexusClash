@@ -29,7 +29,7 @@ public sealed partial class Match
     {
         if (cart.Puller.IsNone)
         {
-            if ((_tick + cart.Id.Value) % CartLookTicks == 0 && (_tick >= cart.LookAgainAt || cart.IsOnRoad) && NeedsPuller(cart))
+            if ((_tick + cart.Id.Value) % CartLookTicks == 0 && (_tick >= cart.LookAgainAt || cart.IsOnRoad) && NeedsPuller(fleet, cart))
             {
                 TakePuller(fleet, cart);
             }
@@ -39,7 +39,7 @@ public sealed partial class Match
 
         if (!_unitsById.TryGetValue(cart.Puller, out UnitState? puller) || !puller.CanWork || puller.Muster != null || puller.Forced.IsLeap)
         {
-            ReleasePuller(cart);
+            ReleasePuller(fleet, cart);
             return;
         }
 
@@ -59,7 +59,7 @@ public sealed partial class Match
             puller.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
             if (!TryWalkToCart(puller, cart, fleet.Rules))
             {
-                ReleasePuller(cart);
+                ReleasePuller(fleet, cart);
                 cart.LookAgainAt = _tick + TicksOf(fleet.Rules.NobodyComesSeconds);
             }
         }
@@ -69,8 +69,8 @@ public sealed partial class Match
         TrySampleNavMesh(cart.Position, rules.ShaftReach - 0.3f, out Vector3 beside) && unit.Mover.TryMoveTo(this, beside, 0.2f, 1f);
 
     /// <summary>True when <paramref name="cart"/> has something to do that takes a Worker.</summary>
-    private bool NeedsPuller(CartState cart) =>
-        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f);
+    private bool NeedsPuller(CartFleet fleet, CartState cart) =>
+        cart.IsOnRoad || (cart.IsBroken ? cart.RepairLeft > 0f || YardToMendAt(fleet, cart) != null : !cart.Line.IsNone || cart.Load != null || cart.Handling > 0f);
 
     private void TakePuller(CartFleet fleet, CartState cart)
     {
@@ -101,7 +101,7 @@ public sealed partial class Match
     /// <summary><paramref name="unit"/> goes to <paramref name="cart"/> and pulls it from then on, in place of whoever did.</summary>
     private void Harness(CartFleet fleet, CartState cart, UnitState unit)
     {
-        ReleasePuller(cart);
+        ReleasePuller(fleet, cart);
         unit.Weapon?.ClearOrder();
         unit.Mover.Stop(this);
         unit.RepathCooldown = 0f;
@@ -109,7 +109,7 @@ public sealed partial class Match
     }
 
     /// <summary>Takes the shafts out of the hands of whoever pulls <paramref name="cart"/>; he stands on ground he can walk on then.</summary>
-    private void ReleasePuller(CartState cart)
+    private void ReleasePuller(CartFleet fleet, CartState cart)
     {
         if (cart.Puller.IsNone)
         {
@@ -125,15 +125,15 @@ public sealed partial class Match
             }
         }
 
-        _fleet!.LetGo(cart);
+        fleet.LetGo(cart);
     }
 
     /// <summary><paramref name="unit"/> has another Order, or died: it pulls no Cart any more.</summary>
     private void LetCartGo(UnitState unit)
     {
-        if (_fleet?.CartOf(unit.Id) is CartState cart)
+        if (_fleet is CartFleet fleet && fleet.CartOf(unit.Id) is CartState cart)
         {
-            ReleasePuller(cart);
+            ReleasePuller(fleet, cart);
         }
     }
 
@@ -154,10 +154,10 @@ public sealed partial class Match
             }
 
             cart.LookAgainAt = _tick + CartLookTicks;
-            if (YardToMendAt(cart) is not BuildingState yard)
+            if (YardToMendAt(fleet, cart) is not BuildingState yard)
             {
                 // Nobody stands beside it until there are Goods to mend it.
-                ReleasePuller(cart);
+                ReleasePuller(fleet, cart);
                 return;
             }
 
@@ -180,16 +180,16 @@ public sealed partial class Match
     }
 
     /// <summary>The nearest finished Cart Yard of its Side with the Goods to mend <paramref name="cart"/>; null without one.</summary>
-    internal BuildingState? YardToMendAt(CartState cart)
+    internal BuildingState? YardToMendAt(CartFleet fleet, CartState cart)
     {
         BuildingState? nearest = null;
         float closest = float.PositiveInfinity;
-        foreach (EntityId id in _fleet!.Yards.Keys)
+        foreach (EntityId id in fleet.Yards.Keys)
         {
             BuildingState yard = _buildingsById[id];
             float distance = UnitMover.FlatDistance(yard.Position, cart.Position);
             if (yard.Side == cart.Side && yard.IsOperational && distance < closest
-                && Goods.CanAfford(yard.Side, new GoodsContext(id, yard.Position), _fleet.Rules.RepairPrice))
+                && Goods.CanAfford(yard.Side, new GoodsContext(id, yard.Position), fleet.Rules.RepairPrice))
             {
                 (nearest, closest) = (yard, distance);
             }

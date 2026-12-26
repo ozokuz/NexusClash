@@ -200,7 +200,7 @@ internal static class LineReasons
 
         if (cart.IsBroken)
         {
-            return new Answer(step, Weight: search.Match.YardToMendAt(cart) == null ? StandstillWeight.Stuck : StandstillWeight.Mild);
+            return new Answer(step, Weight: search.Match.Fleet is not CartFleet fleet || search.Match.YardToMendAt(fleet, cart) == null ? StandstillWeight.Stuck : StandstillWeight.Mild);
         }
 
         if (!cart.Puller.IsNone)

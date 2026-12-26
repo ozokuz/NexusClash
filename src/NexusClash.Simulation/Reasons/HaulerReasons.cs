@@ -32,7 +32,7 @@ internal static class HaulerReasons
     /// <summary>A Depot at the front that has room, but whose haulers bring it no more <paramref name="good"/>, as it has its share there.</summary>
     private static Answer? FrontShareFull(ReasonSearch search, EntityId at, DefinitionId good)
     {
-        if (search.Stores.Circles.Find(each => each.Depot.Building == at) is not LocalStores.Circle { Depot: { Depot: GoodsStore { FreeRoom: > 0 } store } depot } circle
+        if (search.Stores.Circles.Find(each => each.Depot.Building == at) is not LocalStores.Circle { Hub: { FreeRoom: > 0 } store, Depot: BuildingStores depot } circle
             || search.Match.FrontNeedsOf(depot) is not LocalStores.FrontNeeds needs || search.Match.RoomForHaulers(circle, good) > 0)
         {
             return null;
@@ -72,7 +72,7 @@ internal static class HaulerReasons
         }
 
         // Whoever stands idle in the circle is taken by itself, so only one from outside helps.
-        float reach = search.Match.Mode.Stores!.DepotReach;
+        float reach = search.Stores.Rules.DepotReach;
         EntityId worker = search.NearestIdle(depot.Position, unit => ReasonSearch.IsWorker(unit) && !search.Match.IsHauler(unit.Id) && UnitMover.FlatDistance(unit.Position, depot.Position) > reach);
         return new Answer(new ReasonStep(ReasonKind.NoHaulers, depot.Building) { Amount = depot.Haulers })
         {
@@ -118,14 +118,13 @@ internal static class HaulerReasons
     {
         LocalStores stores = search.Stores;
         int good = stores.IndexOf(question.Good!.Value);
-        LocalStoresRecord rules = search.Match.Mode.Stores!;
         if (stores.At(question.At)?.InTray is not GoodsStore tray || stores.FirstCallOf(search.Side) == question.At || tray.LimitOf(good) <= 0)
         {
             return null;
         }
 
         int fetchable = stores.FetchableAt(question.From, question.Good.Value);
-        return LocalStores.IsWorthTheWalk(tray, good, fetchable, rules)
+        return stores.IsWorthTheWalk(tray, good, fetchable)
             ? null
             : new Answer(new ReasonStep(ReasonKind.WaitsForLoad, question.From) { Good = question.Good, Amount = fetchable }) { Helps = [FirstCall(search, question)] };
     }
@@ -136,7 +135,7 @@ internal static class HaulerReasons
     private static BuildingStores DepotOf(ReasonSearch search, Question question) => CircleReasons.DepotOf(search, question.From)!;
 
     private static MatchOrder? OneMore(ReasonSearch search, BuildingStores depot) =>
-        depot.Haulers < search.Match.Mode.Stores!.MaxHaulers ? MatchOrder.SetHaulers(search.Side, depot.Building, depot.Haulers + 1) : null;
+        depot.Haulers < search.Stores.Rules.MaxHaulers ? MatchOrder.SetHaulers(search.Side, depot.Building, depot.Haulers + 1) : null;
 
     private static MatchOrder? FirstCall(ReasonSearch search, Question question) =>
         search.Stores.At(question.At) is { Depot: null } && search.Stores.FirstCallOf(search.Side) != question.At ? MatchOrder.SetFirstCall(search.Side, question.At, true) : null;

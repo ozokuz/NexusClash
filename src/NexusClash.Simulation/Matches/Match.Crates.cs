@@ -26,16 +26,21 @@ public sealed partial class Match
     /// <summary>Drops <paramref name="share"/> of each of <paramref name="goods"/> on the ground round <paramref name="at"/>; the rest is lost as <paramref name="rest"/> says.</summary>
     private void Spill(GoodAmounts goods, Vector3 at, float share = 1f, GoodsFlow rest = GoodsFlow.LostOnGround)
     {
+        if (_stores is not LocalStores stores)
+        {
+            return;
+        }
+
         int dropped = 0;
         foreach (GoodAmount held in goods)
         {
             int left = (int)SimMath.Floor((held.Amount * (double)share) + 0.5);
-            _stores!.Note(rest, [new GoodAmount(held.Good, held.Amount - left)]);
+            stores.Note(rest, [new GoodAmount(held.Good, held.Amount - left)]);
             if (left > 0)
             {
                 float away = CrateSpacing * SimMath.Sqrt(dropped);
                 Vector3 spot = at + new Vector3(away * (float)SimMath.Cos(dropped * CrateTurn), 0f, away * (float)SimMath.Sin(dropped * CrateTurn));
-                _piles.Add(new GroundPile(AllocateId(), held.Good, spot with { Y = GroundHeightAt(spot) }, left, Mode.Stores!.CrateSeconds));
+                _piles.Add(new GroundPile(AllocateId(), held.Good, spot with { Y = GroundHeightAt(spot) }, left, stores.Rules.CrateSeconds));
                 dropped++;
             }
         }
@@ -45,16 +50,16 @@ public sealed partial class Match
     private bool CanTakePile(GatheringRecord record, DefinitionId good) => _stores != null || record.Gathers(good);
 
     /// <summary>How much one pair of hands takes from a Pile.</summary>
-    private int PileLoadOf(GatheringRecord record) => _stores != null ? Mode.Stores!.HandLoad : SimMath.Max(1, record.CarryCapacity);
+    private int PileLoadOf(GatheringRecord record) => _stores is LocalStores stores ? stores.Rules.HandLoad : SimMath.Max(1, record.CarryCapacity);
 
     /// <summary>The crates in the circle of <paramref name="circle"/> that its Side sees and its haulers find a way to, in entity-id order.</summary>
-    private List<GroundPile> CratesIn(LocalStores.Circle circle)
+    private List<GroundPile> CratesIn(LocalStores stores, LocalStores.Circle circle)
     {
         List<GroundPile> crates = [];
         foreach (GroundPile pile in _piles)
         {
-            if (!pile.IsGone && !circle.Depot.IsOutOfReach(pile.Id, _tick) && UnitMover.FlatDistance(pile.Position, circle.Depot.Position) <= Mode.Stores!.DepotReach
-                && Fog.IsVisible(circle.Depot.Side, pile.Position) && _stores!.DepotServing(circle.Depot.Side, pile.Position) == circle.Depot)
+            if (!pile.IsGone && !circle.Depot.IsOutOfReach(pile.Id, _tick) && UnitMover.FlatDistance(pile.Position, circle.Depot.Position) <= stores.Rules.DepotReach
+                && Fog.IsVisible(circle.Depot.Side, pile.Position) && stores.DepotServing(circle.Depot.Side, pile.Position) == circle.Depot)
             {
                 crates.Add(pile);
             }
@@ -64,11 +69,11 @@ public sealed partial class Match
     }
 
     /// <summary><paramref name="hauler"/> found no way to <paramref name="crate"/>: haulers of <paramref name="depot"/> leave it alone for a while, unless the hauler itself is shut in.</summary>
-    private void NoteNoWayToCrate(UnitState hauler, BuildingStores depot, EntityId crate)
+    private void NoteNoWayToCrate(LocalStores stores, UnitState hauler, BuildingStores depot, EntityId crate)
     {
         if (TryPlanWalkTo(hauler, _buildingsById[depot.Building], out _, out _))
         {
-            depot.NoteOutOfReach(crate, _tick + (long)(Mode.Stores!.UnreachableSeconds * TickRate.TicksPerSecond), _tick);
+            depot.NoteOutOfReach(crate, _tick + (long)(stores.Rules.UnreachableSeconds * TickRate.TicksPerSecond), _tick);
         }
     }
 
@@ -82,14 +87,17 @@ public sealed partial class Match
     }
 
     /// <summary>One tick of a hauler on its way to a crate. When that is gone or holds less than was promised, it makes do with what there is.</summary>
-    private void TickFetchingCrate(UnitState hauler, Haul haul)
+    private void TickFetchingCrate(LocalStores stores, UnitState hauler, Haul haul)
     {
-        LocalStores stores = _stores!;
-        GatheringState hands = hauler.Gathering!;
+        if (hauler.Gathering is not GatheringState hands)
+        {
+            return;
+        }
+
         if (!TryGetPile(haul.From, out GroundPile? pile) || pile.IsGone)
         {
             stores.Cancel(hauler.Id);
-            CarryOn(hauler);
+            CarryOn(stores, hauler);
             return;
         }
 
@@ -107,7 +115,7 @@ public sealed partial class Match
             }
             else
             {
-                EndCarrying(hauler);
+                EndCarrying(stores, hauler);
             }
 
             return;
@@ -146,9 +154,9 @@ public sealed partial class Match
             {
                 TakeAsRaider(unit, theft);
             }
-            else if (unit.Gathering is { Phase: GatheringPhase.Gathering } job && TryGetPile(job.Pile, out GroundPile? pile) && !pile.IsGone)
+            else if (unit.Gathering is { Phase: GatheringPhase.Gathering } job && Definitions.GetUnit(unit.Definition).Gathering is GatheringRecord record && TryGetPile(job.Pile, out GroundPile? pile) && !pile.IsGone)
             {
-                int amount = SimMath.Min(PileLoadOf(Definitions.GetUnit(unit.Definition).Gathering!) - job.CargoAmount, pile.Amount);
+                int amount = SimMath.Min(PileLoadOf(record) - job.CargoAmount, pile.Amount);
                 pile.Take(amount);
                 job.CargoType = pile.Good;
                 job.CargoAmount += amount;

@@ -216,7 +216,11 @@ public sealed partial class Match
         unit.RepathCooldown = 0f;
     }
 
-    private bool TryFindHomeFor(UnitState unit, [NotNullWhen(true)] out BuildingState? home) => TryFindNearestStore(unit, id => _stores!.At(id)?.Depot != null, out home);
+    private bool TryFindHomeFor(UnitState unit, [NotNullWhen(true)] out BuildingState? home)
+    {
+        home = null;
+        return _stores is LocalStores stores && TryFindNearestStore(stores, unit, id => stores.At(id)?.Depot != null, out home);
+    }
 
     private void TickCarryingHome(UnitState unit, UnitState robot, BatteryState battery, RobotErrand errand)
     {

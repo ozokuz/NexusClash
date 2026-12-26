@@ -22,7 +22,12 @@ public sealed partial class Match
 {
     private OrderOutcome SubmitRoadOrder(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        OrderRejection rejection = _roads == null || !_roads.Contains(order.Placement.GridX, order.Placement.GridZ) ? OrderRejection.InvalidOrder : OrderRejection.None;
+        if (_roads is not RoadNetwork roads)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder, order.Units.Count);
+        }
+
+        OrderRejection rejection = !roads.Contains(order.Placement.GridX, order.Placement.GridZ) ? OrderRejection.InvalidOrder : OrderRejection.None;
         List<UnitState> units = [];
         if (rejection == OrderRejection.None && order.Units.Count > 0)
         {
@@ -35,15 +40,15 @@ public sealed partial class Match
             return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
         }
 
-        int at = _roads!.IndexOf(order.Placement.GridX, order.Placement.GridZ);
+        int at = roads.IndexOf(order.Placement.GridX, order.Placement.GridZ);
         rejection = order.Kind switch
         {
             MatchOrderKind.WorkOnRoads => units.Count == 0 ? OrderRejection.CannotBuild : OrderRejection.None,
-            _ when !_roads.Contains(order.RoadEnd.X, order.RoadEnd.Z) => OrderRejection.InvalidOrder,
-            MatchOrderKind.PlaceRoad => PlaceRoad(issuer, order),
-            _ => TearUpRoad(issuer, order),
+            _ when !roads.Contains(order.RoadEnd.X, order.RoadEnd.Z) => OrderRejection.InvalidOrder,
+            MatchOrderKind.PlaceRoad => PlaceRoad(roads, issuer, order),
+            _ => TearUpRoad(roads, issuer, order),
         };
-        if (rejection == OrderRejection.None && !SendToRoads(issuer, units, at) && order.Kind == MatchOrderKind.WorkOnRoads)
+        if (rejection == OrderRejection.None && !SendToRoads(roads, issuer, units, at) && order.Kind == MatchOrderKind.WorkOnRoads)
         {
             rejection = OrderRejection.NoRoadWork;
         }
@@ -58,7 +63,7 @@ public sealed partial class Match
     private List<DraftCell> DraftRoad(SideId side, RoadKind kind, IReadOnlyList<int> cells)
     {
         RoadNetwork roads = _roads ?? throw new InvalidOperationException("No roads in this Match mode.");
-        byte[] codes = KnownRoads(side).ToArray();
+        byte[] codes = KnownRoads(roads, side).ToArray();
         foreach ((int cell, RoadPlan plan) in roads.PlansOf(side))
         {
             if (!plan.IsTearUp)
@@ -75,16 +80,15 @@ public sealed partial class Match
     }
 
     /// <summary>The roads as <paramref name="side"/> knows them: what an Order costs and does must not tell it more.</summary>
-    private ReadOnlySpan<byte> KnownRoads(SideId side) => Fog.Enabled ? _roads!.SeenBy(Fog.TeamOf(side).Team.Index) : _roads!.Codes;
+    private ReadOnlySpan<byte> KnownRoads(RoadNetwork roads, SideId side) => Fog.Enabled ? roads.SeenBy(Fog.TeamOf(side).Team.Index) : roads.Codes;
 
-    private RoadCell RoadOrPlanAt(SideId side, int cell) =>
-        _roads!.PlansOf(side).TryGetValue(cell, out RoadPlan plan) && !plan.IsTearUp ? plan.Becomes : new RoadCell(KnownRoads(side)[cell]);
+    private RoadCell RoadOrPlanAt(RoadNetwork roads, SideId side, int cell) =>
+        roads.PlansOf(side).TryGetValue(cell, out RoadPlan plan) && !plan.IsTearUp ? plan.Becomes : new RoadCell(KnownRoads(roads, side)[cell]);
 
     private bool LaysAtOnce(SideId side) => FactionOf(side).Roads is { LaysAtOnce: true };
 
-    private OrderRejection PlaceRoad(SideId side, MatchOrder order)
+    private OrderRejection PlaceRoad(RoadNetwork roads, SideId side, MatchOrder order)
     {
-        RoadNetwork roads = _roads!;
         RoadKind kind = order.Road;
         if (kind == RoadKind.None)
         {
@@ -104,24 +108,24 @@ public sealed partial class Match
             return refusal;
         }
 
-        if (laid.Exists(cell => cell.Becomes.IsBarrier) && ShutsSomethingIn(side, laid.Where(cell => cell.Becomes.IsBarrier).Select(cell => cell.Cell)))
+        if (laid.Exists(cell => cell.Becomes.IsBarrier) && ShutsSomethingIn(roads, side, laid.Where(cell => cell.Becomes.IsBarrier).Select(cell => cell.Cell)))
         {
             return OrderRejection.RailShutsIn;
         }
 
         // A road over Rail-bed that lies there or is planned only adds the crossing to it.
-        List<int> bought = [.. laid.Where(cell => RoadOrPlanAt(side, cell.Cell).Kind != cell.Becomes.Kind).Select(cell => cell.Cell)];
+        List<int> bought = [.. laid.Where(cell => RoadOrPlanAt(roads, side, cell.Cell).Kind != cell.Becomes.Kind).Select(cell => cell.Cell)];
         bool atOnce = LaysAtOnce(side);
-        if (!TryPayRoad(side, kind, laid, bought.Count, atOnce, out int payment, out int crossingPayment, out OrderRejection unpaid))
+        if (!TryPayRoad(roads, side, kind, laid, bought.Count, atOnce, out int payment, out int crossingPayment, out OrderRejection unpaid))
         {
             return unpaid;
         }
 
-        CancelPlans(side, bought);
+        CancelPlans(roads, side, bought);
         foreach (DraftCell cell in laid)
         {
             // What the fog hides may stand there: then that cell isn't laid, and its price is lost with the news.
-            if (atOnce && IsRoadGroundFree(cell.Cell))
+            if (atOnce && IsRoadGroundFree(roads, cell.Cell))
             {
                 roads.Set(cell.Cell, cell.Becomes);
             }
@@ -135,11 +139,10 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    private OrderRejection TearUpRoad(SideId side, MatchOrder order)
+    private OrderRejection TearUpRoad(RoadNetwork roads, SideId side, MatchOrder order)
     {
-        RoadNetwork roads = _roads!;
         List<int> cells = LineOf(order);
-        bool found = CancelPlans(side, cells) > 0;
+        bool found = CancelPlans(roads, side, cells) > 0;
         foreach (int cell in cells)
         {
             // It knows of the road and sees it; one it only remembers may be gone.
@@ -159,9 +162,8 @@ public sealed partial class Match
         RoadGround.CellsBetween(BuildGrid, (order.Placement.GridX, order.Placement.GridZ), order.RoadEnd, order.RoadGoesAlongXFirst);
 
     /// <summary>Sends those of <paramref name="units"/> that can build to what is planned near <paramref name="near"/>; false when there is nothing.</summary>
-    private bool SendToRoads(SideId side, List<UnitState> units, int near)
+    private bool SendToRoads(RoadNetwork roads, SideId side, List<UnitState> units, int near)
     {
-        RoadNetwork roads = _roads!;
         bool sent = false;
         foreach (UnitState unit in units)
         {
@@ -199,19 +201,19 @@ public sealed partial class Match
 
         if (!roads.PlansOf(unit.Side).TryGetValue(job.Cell, out RoadPlan plan))
         {
-            GoOnWithRoads(unit, job.Cell);
+            GoOnWithRoads(roads, unit, job.Cell);
             return;
         }
 
         // Nobody knows what became of a cell before their Team sees it.
-        if (Fog.CellAt(unit.Side, roads.CenterOf(job.Cell)) == VisibilityState.Visible && !IsStillWanted(job.Cell, plan))
+        if (Fog.CellAt(unit.Side, roads.CenterOf(job.Cell)) == VisibilityState.Visible && !IsStillWanted(roads, job.Cell, plan))
         {
-            CancelPlans(unit.Side, [job.Cell]);
-            GoOnWithRoads(unit, job.Cell);
+            CancelPlans(roads, unit.Side, [job.Cell]);
+            GoOnWithRoads(roads, unit, job.Cell);
             return;
         }
 
-        NavFootprint ground = CellGround(job.Cell);
+        NavFootprint ground = CellGround(roads, job.Cell);
         if (!IsWithinReach(unit, ClosestEdgePoint(ground.Center, ground.Size, unit.Position), InteractionReachOf(unit)))
         {
             if (!unit.Mover.IsMoving && unit.RepathCooldown <= 0f)
@@ -219,7 +221,7 @@ public sealed partial class Match
                 unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
                 if (!unit.Mover.TryMoveTo(this, ground.Center, roads.Rules.StandReach, 1f))
                 {
-                    EndRoadJob(unit);
+                    EndRoadJob(roads, unit);
                 }
             }
 
@@ -237,36 +239,35 @@ public sealed partial class Match
 
         roads.FinishPlan(unit.Side, job.Cell, plan);
         roads.Set(job.Cell, plan.Becomes);
-        GoOnWithRoads(unit, job.Cell);
+        GoOnWithRoads(roads, unit, job.Cell);
     }
 
     /// <summary>False when somebody else changed what lies on <paramref name="cell"/>, or built there, so that <paramref name="plan"/> makes no sense any more.</summary>
-    private bool IsStillWanted(int cell, RoadPlan plan)
+    private bool IsStillWanted(RoadNetwork roads, int cell, RoadPlan plan)
     {
-        RoadCell now = _roads!.At(cell);
+        RoadCell now = roads.At(cell);
         return plan.IsTearUp ? now.Kind != RoadKind.None
-            : IsRoadGroundFree(cell) && now != plan.Becomes && !now.IsCrossing
+            : IsRoadGroundFree(roads, cell) && now != plan.Becomes && !now.IsCrossing
             && (plan.Payment > 0 || now.Kind == plan.Becomes.Kind) // A crossing alone was paid for: the Rail-bed under it is gone.
             && (now.Kind != RoadKind.RailBed || plan.Becomes.IsCrossing)
             && (now.Kind is RoadKind.None or RoadKind.RailBed || plan.Becomes.IsCrossing || (plan.Becomes.Kind != RoadKind.RailBed && plan.Becomes.Kind > now.Kind));
     }
 
-    private bool IsRoadGroundFree(int cell)
+    private bool IsRoadGroundFree(RoadNetwork roads, int cell)
     {
-        Vector3 center = _roads!.CenterOf(cell);
+        Vector3 center = roads.CenterOf(cell);
         const float half = NexusClash.Simulation.Buildings.BuildGrid.CellSize * 0.5f;
         return (Map == null || Map.Terrain.IsWalkable(cell))
             && !OverlapsBuilding(center, half, half, _ => true)
             && !_deposits.Exists(deposit => !deposit.IsDepleted && PlacementPreview.FootprintsOverlap(center, half, half, deposit.Position, Settings.DepositFootprint));
     }
 
-    private void GoOnWithRoads(UnitState unit, int from)
+    private void GoOnWithRoads(RoadNetwork roads, UnitState unit, int from)
     {
-        RoadNetwork roads = _roads!;
         int next = roads.NextPlanned(unit.Side, unit.Position, roads.CenterOf(from), roads.Rules.WorkReach);
         if (next < 0)
         {
-            EndRoadJob(unit);
+            EndRoadJob(roads, unit);
             return;
         }
 
@@ -274,9 +275,9 @@ public sealed partial class Match
         unit.RepathCooldown = 0f;
     }
 
-    private void EndRoadJob(UnitState unit)
+    private void EndRoadJob(RoadNetwork roads, UnitState unit)
     {
-        _roads!.EndJob(unit.Id);
+        roads.EndJob(unit.Id);
         unit.Mover.Stop(this);
     }
 }

@@ -28,7 +28,7 @@ public sealed partial class Match
 
         ISimulationProfiler? profiler = _profiler;
         profiler?.BeginSection(SimulationProfileSection.Hauling);
-        int ticks = SimMath.Max(1, (int)(Mode.Stores!.HaulerLookSeconds * TickRate.TicksPerSecond));
+        int ticks = SimMath.Max(1, (int)(stores.Rules.HaulerLookSeconds * TickRate.TicksPerSecond));
         foreach (LocalStores.Circle circle in stores.Circles)
         {
             EntityId depot = circle.Depot.Building;
@@ -38,14 +38,14 @@ public sealed partial class Match
             }
 
             List<EntityId> haulers = stores.HaulersOf(depot);
-            TakeHaulers(circle.Depot, haulers);
+            TakeHaulers(stores, circle.Depot, haulers);
             foreach (EntityId id in haulers)
             {
                 UnitState hauler = _unitsById[id];
-                if (stores.HaulOf(id) == null && IsUnitIdle(id) && FindHaulerTrip(hauler, depot) is Haul trip)
+                if (stores.HaulOf(id) == null && IsUnitIdle(id) && hauler.Gathering is GatheringState hands && FindHaulerTrip(stores, hauler, depot) is Haul trip)
                 {
                     hauler.Weapon?.ClearOrder();
-                    SetOff(hauler.Gathering!, trip);
+                    SetOff(stores, hands, trip);
                     hauler.Mover.Stop(this);
                     hauler.RepathCooldown = 0f;
                 }
@@ -56,18 +56,18 @@ public sealed partial class Match
     }
 
     /// <summary>Adds the idle Workers nearest to <paramref name="depot"/> in its circle to its <paramref name="haulers"/> until it has as many as its Side wants.</summary>
-    private void TakeHaulers(BuildingStores depot, List<EntityId> haulers)
+    private void TakeHaulers(LocalStores stores, BuildingStores depot, List<EntityId> haulers)
     {
         if (haulers.Count >= depot.Haulers)
         {
             return;
         }
 
-        float reach = Mode.Stores!.DepotReach;
+        float reach = stores.Rules.DepotReach;
         List<(float Distance, UnitState Unit)> idle = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.Side == depot.Side && unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true, TicksToRest: 0 } && !IsAboutToCharge(unit) && _stores!.DepotOfHauler(unit.Id).IsNone && IsUnitIdle(unit.Id))
+            if (unit.Side == depot.Side && unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true, TicksToRest: 0 } && !IsAboutToCharge(unit) && stores.DepotOfHauler(unit.Id).IsNone && IsUnitIdle(unit.Id))
             {
                 float distance = Movement.UnitMover.FlatDistance(unit.Position, depot.Position);
                 if (distance <= reach)
@@ -88,36 +88,36 @@ public sealed partial class Match
 
             if (TryPlanWalkTo(unit, place, out _, out _))
             {
-                _stores!.SetHauler(unit.Id, depot.Building);
+                stores.SetHauler(unit.Id, depot.Building);
                 haulers.Add(unit.Id);
             }
         }
     }
 
     /// <summary>The next trip of a hauler of <paramref name="depot"/>, not reserved yet; null when there is none. What it still holds goes first, to its Depot or wherever there is room.</summary>
-    private Haul? FindHaulerTrip(UnitState hauler, EntityId depot)
+    private Haul? FindHaulerTrip(LocalStores stores, UnitState hauler, EntityId depot)
     {
-        if (hauler.Gathering!.HasCargo)
+        if (hauler.Gathering is { HasCargo: true })
         {
-            return FindTrip(hauler, new CarryAsk(EntityId.None, depot, null));
+            return FindTrip(stores, hauler, new CarryAsk(EntityId.None, depot, null));
         }
 
-        if (!IsOpenForGoods(depot))
+        if (!IsOpenForGoods(depot) || stores.Circles.Find(each => each.Depot.Building == depot) is not LocalStores.Circle circle)
         {
             return null;
         }
 
         ISimulationProfiler? profiler = _profiler;
         profiler?.BeginSection(SimulationProfileSection.Hauling);
-        LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
-        List<GroundPile> crates = CratesIn(circle);
-        Haul? trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), CartLines, MendsWith, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
-        if (trip is { IsFromGround: true } fetch && !TryPlanWalkTo(hauler, crates.Find(crate => crate.Id == fetch.From)!, out _, out _))
+        List<GroundPile> crates = CratesIn(stores, circle);
+        LocalStores.JobConditions now = new(_tick, FrontNeedsOf(circle.Depot), CartLines, MendsWith, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+        Haul? trip = stores.NextJob(hauler.Id, circle, crates, now);
+        if (trip is { IsFromGround: true } fetch && crates.Find(crate => crate.Id == fetch.From) is GroundPile found && !TryPlanWalkTo(hauler, found, out _, out _))
         {
             // One failed search a look is enough: the next look passes over this crate and tries another.
-            NoteNoWayToCrate(hauler, circle.Depot, fetch.From);
+            NoteNoWayToCrate(stores, hauler, circle.Depot, fetch.From);
             crates.Clear();
-            trip = _stores.NextJob(hauler.Id, circle, crates, Mode.Stores!, FrontNeedsOf(circle.Depot), CartLines, MendsWith, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
+            trip = stores.NextJob(hauler.Id, circle, crates, now);
         }
 
         profiler?.EndSection(SimulationProfileSection.Hauling);
@@ -131,28 +131,28 @@ public sealed partial class Match
     /// <paramref name="hauler"/> found no way to <paramref name="end"/>: haulers leave that building alone for a while. One that can't get to
     /// its own HQ or Depot either is shut in itself. It hauls no more, so that somebody else takes its place and no building is given up for it.
     /// </summary>
-    private void NoteNoWay(UnitState hauler, EntityId end)
+    private void NoteNoWay(LocalStores stores, UnitState hauler, EntityId end)
     {
-        EntityId depot = _stores!.DepotOfHauler(hauler.Id);
+        EntityId depot = stores.DepotOfHauler(hauler.Id);
         if (depot.IsNone)
         {
             return;
         }
 
-        if (end != depot && TryPlanWalkTo(hauler, _buildingsById[depot], out _, out _))
+        if (end != depot && stores.At(end) is BuildingStores at && TryPlanWalkTo(hauler, _buildingsById[depot], out _, out _))
         {
-            _stores.At(end)!.UnreachableUntil = _tick + (long)(Mode.Stores!.UnreachableSeconds * TickRate.TicksPerSecond);
+            at.UnreachableUntil = _tick + (long)(stores.Rules.UnreachableSeconds * TickRate.TicksPerSecond);
         }
         else
         {
-            _stores.Release(hauler.Id);
+            stores.Release(hauler.Id);
         }
     }
 
     /// <summary>A hauler that is done with a trip leaves when its Side wants fewer; true when it did.</summary>
-    private bool LeaveWhenTooMany(UnitState hauler, EntityId depot)
+    private bool LeaveWhenTooMany(LocalStores stores, UnitState hauler, EntityId depot)
     {
-        if (hauler.Gathering!.HasCargo || _stores!.At(depot) is not BuildingStores at || _stores.HaulersOf(depot).Count <= at.Haulers)
+        if (hauler.Gathering is not { HasCargo: false } || stores.At(depot) is not BuildingStores at || stores.HaulersOf(depot).Count <= at.Haulers)
         {
             return false;
         }
@@ -165,29 +165,29 @@ public sealed partial class Match
     private OrderOutcome SubmitSetHaulers(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out _);
-        BuildingStores? depot = _stores?.At(order.Target);
-        if (rejection == OrderRejection.None)
-        {
-            rejection = depot?.Depot == null ? OrderRejection.NotADepot
-                : order.Value < 0 || order.Value > Mode.Stores!.MaxHaulers ? OrderRejection.InvalidOrder
-                : order.Value == depot.Haulers ? OrderRejection.AlreadySet
-                : OrderRejection.None;
-        }
-
         if (rejection != OrderRejection.None)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection);
         }
 
-        depot!.Haulers = order.Value;
-        SendExtraHaulersAway(depot);
+        if (_stores is not LocalStores stores || stores.At(order.Target) is not { Depot: not null } depot)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.NotADepot);
+        }
+
+        if (order.Value < 0 || order.Value > stores.Rules.MaxHaulers || order.Value == depot.Haulers)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, order.Value == depot.Haulers ? OrderRejection.AlreadySet : OrderRejection.InvalidOrder);
+        }
+
+        depot.Haulers = order.Value;
+        SendExtraHaulersAway(stores, depot);
         return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1);
     }
 
     /// <summary>Those that wait go first, then those with empty hands. One with a load brings it in before it goes.</summary>
-    private void SendExtraHaulersAway(BuildingStores depot)
+    private void SendExtraHaulersAway(LocalStores stores, BuildingStores depot)
     {
-        LocalStores stores = _stores!;
         List<EntityId> haulers = stores.HaulersOf(depot.Building);
         int extra = haulers.Count - depot.Haulers;
         foreach (bool waits in new[] { true, false })
@@ -195,7 +195,7 @@ public sealed partial class Match
             foreach (EntityId id in haulers)
             {
                 UnitState hauler = _unitsById[id];
-                if (extra > 0 && !hauler.Gathering!.HasCargo && stores.HaulOf(id) == null == waits)
+                if (extra > 0 && hauler.Gathering is { HasCargo: false } && stores.HaulOf(id) == null == waits)
                 {
                     ClearWork(hauler);
                     hauler.Mover.Stop(this);
@@ -208,21 +208,22 @@ public sealed partial class Match
     private OrderOutcome SubmitSetFirstCall(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out _);
+        LocalStores? stores = _stores;
         if (rejection == OrderRejection.None)
         {
-            bool has = _stores != null && _stores.FirstCallOf(issuer) == order.Target;
-            rejection = _stores?.At(order.Target) is not ({ InTray: not null } or { Site: not null }) ? OrderRejection.TakesNoGoods
+            bool has = stores != null && stores.FirstCallOf(issuer) == order.Target;
+            rejection = stores?.At(order.Target) is not ({ InTray: not null } or { Site: not null }) ? OrderRejection.TakesNoGoods
                 : order.Value is not (0 or 1) ? OrderRejection.InvalidOrder
                 : has == (order.Value == 1) ? OrderRejection.AlreadySet
                 : OrderRejection.None;
         }
 
-        if (rejection != OrderRejection.None)
+        if (stores == null || rejection != OrderRejection.None)
         {
             return OrderOutcome.Refuse(tag, order.Kind, rejection);
         }
 
-        _stores!.SetFirstCall(issuer, order.Value == 1 ? order.Target : EntityId.None);
+        stores.SetFirstCall(issuer, order.Value == 1 ? order.Target : EntityId.None);
         return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1);
     }
 

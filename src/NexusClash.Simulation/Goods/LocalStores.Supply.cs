@@ -26,12 +26,17 @@ public sealed partial class LocalStores
     {
         int index = IndexOf(good);
         int left = most;
-        foreach (GoodsStore? store in At(building) is BuildingStores at ? new[] { at.OutTray, at.Depot } : [])
+        if (At(building) is not BuildingStores at)
+        {
+            return 0;
+        }
+
+        foreach (GoodsStore? store in new[] { at.OutTray, at.Depot })
         {
             int taken = SimMath.Min(left, store?.Usable(index) ?? 0);
-            if (taken > 0)
+            if (store != null && taken > 0)
             {
-                Change(At(building)!, store!, index, held: -taken);
+                Change(at, store, index, held: -taken);
                 left -= taken;
             }
         }
@@ -81,11 +86,11 @@ public sealed partial class LocalStores
     /// order, the first that lacks some of its share and lies in an Out-tray of the circle, or in the nearest other HQ or Depot, which keeps what
     /// it is to keep. Null when there is none.
     /// </summary>
-    private (EntityId From, int Good, int Amount)? NextSupply(Circle circle, FrontNeeds needs, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
+    private (EntityId From, int Good, int Amount)? NextSupply(Circle circle, FrontNeeds needs, JobConditions now)
     {
         foreach ((ValueList<DefinitionId> goods, float share) in new[] { (needs.Shots, needs.ShotShare), (needs.Food, needs.FoodShare) })
         {
-            int most = SimMath.Min(rules.HandLoad, RoomForShare(circle.Depot.Depot!, goods, share).Left);
+            int most = SimMath.Min(Rules.HandLoad, RoomForShare(circle.Hub, goods, share).Left);
             foreach (DefinitionId wanted in most > 0 ? goods : [])
             {
                 int good = IndexOf(wanted);
@@ -97,27 +102,27 @@ public sealed partial class LocalStores
                     }
                 }
 
-                if (NextDepotWith(good) is BuildingStores depot)
+                if (NextDepotWith(good) is ({ } depot, GoodsStore held))
                 {
-                    return (depot.Building, good, SimMath.Min(most, depot.Depot!.Fetchable(good) - depot.KeepOf(good)));
+                    return (depot.Building, good, SimMath.Min(most, held.Fetchable(good) - depot.KeepOf(good)));
                 }
             }
         }
 
         return null;
 
-        bool IsReachable(BuildingStores at) => tick >= at.UnreachableUntil && isOpen(at.Building) && !lacksRoad(at.Building, circle.Depot.Building);
+        bool IsReachable(BuildingStores at) => now.IsReachable(at) && !now.LacksRoad(at.Building, circle.Depot.Building);
 
-        BuildingStores? NextDepotWith(int good)
+        (BuildingStores Depot, GoodsStore Held)? NextDepotWith(int good)
         {
-            BuildingStores? nearest = null;
+            (BuildingStores Depot, GoodsStore Held)? nearest = null;
             float closest = needs.Reach * needs.Reach;
             foreach (BuildingStores each in _buildings)
             {
                 if (each.Side == circle.Depot.Side && each is { IsFront: false, Depot: GoodsStore held } && held.Fetchable(good) > each.KeepOf(good)
                     && FlatDistanceSquared(each.Position, circle.Depot.Position) is float distance && distance <= closest && IsReachable(each))
                 {
-                    (nearest, closest) = (each, distance);
+                    (nearest, closest) = ((each, held), distance);
                 }
             }
 

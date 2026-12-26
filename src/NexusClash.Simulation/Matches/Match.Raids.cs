@@ -54,7 +54,7 @@ public sealed partial class Match
 
         return AreAllies(building.Side, issuer) ? OrderRejection.FriendlyTarget
             : building.IsUnderConstruction ? OrderRejection.NotOperational
-            : _stores!.At(target) == null ? OrderRejection.NothingToSteal
+            : _stores?.At(target) == null ? OrderRejection.NothingToSteal
             : OrderRejection.None;
     }
 
@@ -161,7 +161,11 @@ public sealed partial class Match
             theft.Seconds = 0f;
         }
 
-        StealingRecord record = Definitions.GetUnit(unit.Definition).Stealing!;
+        if (Definitions.GetUnit(unit.Definition).Stealing is not StealingRecord record)
+        {
+            return;
+        }
+
         float seconds = _piles.Count > 0 && TryGetPile(theft.Building, out _) ? 0f : record.Seconds;
         theft.Seconds = SimMath.Min(theft.Seconds + TickRate.TickSeconds, unit.SecondsSinceLastDamage);
         if (theft.Seconds >= seconds)
@@ -195,7 +199,7 @@ public sealed partial class Match
         if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive)
         {
             isInReach = IsAtBuilding(unit, building);
-            return !AreAllies(building.Side, unit.Side) && (!isInReach || _stores!.At(target) is { Site: null });
+            return !AreAllies(building.Side, unit.Side) && (!isInReach || _stores?.At(target) is { Site: null });
         }
 
         isThere = false;
@@ -236,7 +240,14 @@ public sealed partial class Match
         unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
         Vector3 point;
         Vector3[]? path;
-        if (_fleet?.Find(target) is CartState cart ? !TryPlanWalkToCart(unit, cart, out point, out path) : !TryPlanWalkTo(unit, _piles.Find(pile => pile.Id == target)!, out point, out path))
+        if (_fleet?.Find(target) is CartState cart)
+        {
+            if (!TryPlanWalkToCart(unit, cart, out point, out path))
+            {
+                return false;
+            }
+        }
+        else if (!TryGetPile(target, out GroundPile? pile) || !TryPlanWalkTo(unit, pile, out point, out path))
         {
             return false;
         }
@@ -254,7 +265,11 @@ public sealed partial class Match
     /// <summary>Gives <paramref name="unit"/> its armful of what lies where it stands. With nothing there a raider gives up, while a thief who goes back for more waits.</summary>
     private void TakeAsRaider(UnitState unit, StealingState theft)
     {
-        StealingRecord record = Definitions.GetUnit(unit.Definition).Stealing!;
+        if (Definitions.GetUnit(unit.Definition).Stealing is not StealingRecord record)
+        {
+            return;
+        }
+
         EntityId target = theft.Building;
         SideId victim = SideId.Neutral;
         GoodAmount? taken = null;
@@ -270,7 +285,7 @@ public sealed partial class Match
             {
                 victim = cart.Side;
                 taken = load with { Amount = SimMath.Min(record.Amount, load.Amount) };
-                _stores!.Shorten(cart.Id, taken.Value.Amount);
+                _stores?.Shorten(cart.Id, taken.Value.Amount);
                 cart.SetLoad(load.Good, load.Amount - taken.Value.Amount);
                 _tickEvents.Add(new GoodsStolen(_tick, cart.Side, cart.Position, cart.Id, load.Good, taken.Value.Amount));
             }
@@ -278,7 +293,7 @@ public sealed partial class Match
         else if (_buildingsById.TryGetValue(target, out BuildingState? building))
         {
             victim = building.Side;
-            taken = _stores!.Rob(target, record.Amount);
+            taken = _stores?.Rob(target, record.Amount);
             if (taken is GoodAmount stolen)
             {
                 _tickEvents.Add(new GoodsStolen(_tick, victim, building.Position, target, stolen.Good, stolen.Amount));
@@ -319,16 +334,15 @@ public sealed partial class Match
     /// One tick of a Unit that brings what it stole to where it reserved room: the building it was told, else the nearest Depot of its Side. When
     /// all of those are full it goes to the nearest one and waits there.
     /// </summary>
-    private void TickBringingStolen(UnitState unit, StealingState theft)
+    private void TickBringingStolen(LocalStores stores, UnitState unit, StealingState theft)
     {
-        LocalStores stores = _stores!;
         if (unit.Stolen is not StolenGoods stolen)
         {
             EndStealing(unit, theft);
             return;
         }
 
-        if (theft.Home.IsNone || !IsOpenForGoods(theft.Home) || stores.At(theft.Home)!.Side != unit.Side)
+        if (theft.Home.IsNone || !IsOpenForGoods(theft.Home) || stores.At(theft.Home)?.Side != unit.Side)
         {
             stores.Cancel(unit.Id);
             theft.Home = EntityId.None;
@@ -338,7 +352,7 @@ public sealed partial class Match
             }
 
             unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-            if (NearestDepotToBring(unit, stolen.Good, out Vector3 point, out Vector3[]? path) is not BuildingState nearest)
+            if (NearestDepotToBring(stores, unit, stolen.Good, out Vector3 point, out Vector3[]? path) is not BuildingState nearest)
             {
                 return;
             }
@@ -352,7 +366,7 @@ public sealed partial class Match
         {
             // Somewhere else there may be room by now.
             unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-            if (NearestDepotToBring(unit, stolen.Good, out Vector3 point, out Vector3[]? path, onlyWithRoom: true) is BuildingState roomy)
+            if (NearestDepotToBring(stores, unit, stolen.Good, out Vector3 point, out Vector3[]? path, onlyWithRoom: true) is BuildingState roomy)
             {
                 theft.Home = roomy.Id;
                 WalkPlanned(unit, point, path);
@@ -404,35 +418,12 @@ public sealed partial class Match
     }
 
     /// <summary>The nearest HQ or Depot of its Side that <paramref name="unit"/> can reach, one with room before any that is full.</summary>
-    private BuildingState? NearestDepotToBring(UnitState unit, DefinitionId good, out Vector3 point, out Vector3[]? path, bool onlyWithRoom = false)
+    private BuildingState? NearestDepotToBring(LocalStores stores, UnitState unit, DefinitionId good, out Vector3 point, out Vector3[]? path, bool onlyWithRoom = false)
     {
-        BuildingState? nearest = null;
-        (point, path) = (unit.Position, null);
-        foreach (bool evenFull in onlyWithRoom ? [false] : new[] { false, true })
-        {
-            float closest = float.PositiveInfinity;
-            foreach (BuildingStores at in _stores!.Buildings)
-            {
-                if (at.Side != unit.Side || at.Depot == null || !IsOpenForGoods(at.Building) || (!evenFull && _stores.RoomAt(at.Building, good) <= 0))
-                {
-                    continue;
-                }
+        BuildingState? withRoom = NearestBuilding(unit, building => IsDepot(building) && stores.RoomAt(building.Id, good) > 0, withWay: true, out point, out path);
+        return withRoom ?? (onlyWithRoom ? null : NearestBuilding(unit, IsDepot, withWay: true, out point, out path));
 
-                BuildingState candidate = _buildingsById[at.Building];
-                float distance = DistanceToEdge(candidate, unit.Position);
-                if (distance < closest && TryPlanWalkTo(unit, candidate, out Vector3 there, out Vector3[]? way))
-                {
-                    (closest, nearest, point, path) = (distance, candidate, there, way);
-                }
-            }
-
-            if (nearest != null)
-            {
-                return nearest;
-            }
-        }
-
-        return null;
+        bool IsDepot(BuildingState building) => IsOpenForGoods(building.Id) && stores.At(building.Id)?.Depot != null;
     }
 
     /// <summary>Holds up the Carts somebody robs now: whoever pulls one gets no further with it until they have what they came for.</summary>
