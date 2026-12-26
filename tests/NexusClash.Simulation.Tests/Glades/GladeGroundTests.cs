@@ -20,6 +20,9 @@ public sealed class GladeGroundTests
     /// <summary>The same as for the grounds of Map events: the Exchange may lengthen the way of one Side.</summary>
     private const float LeastShare = 0.55f;
 
+    /// <summary>On how many Maps of a batch every Side has a Perilous Glade near it. A Map without room for them is still made.</summary>
+    private const float LeastPerilousShare = 0.85f;
+
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
 
     public static TheoryData<string, string, MatchFormat> ModesWorldsAndFormats()
@@ -102,6 +105,7 @@ public sealed class GladeGroundTests
         })];
         MapGenerationRules RulesOf(MatchModeRecord which) => which.ApplyTo(played.ApplyTo(TestMapRules.Shipped())) with { Format = format };
         Assert.True(found.Any(each => each.Glades > 0), $"{modeId}, {worldId}, {format}: no Map has a Glade.");
+        Assert.True(seeds == 1 || found.Count(each => each.HasPerilous) >= found.Length * LeastPerilousShare, $"{modeId}, {worldId}, {format}: only {found.Count(each => each.HasPerilous)} of {found.Length} Maps have a Perilous Glade for every Side.");
         TestContext.Current.TestOutputHelper?.WriteLine($"{modeId}, {worldId}, {format}: {found.Average(each => each.Glades):F1} Glades a Map, {found.Count(each => each.HasPerilous)} of {found.Length} with Perilous ones\n{string.Join("\n", found.Select(each => each.Line))}");
     }
 

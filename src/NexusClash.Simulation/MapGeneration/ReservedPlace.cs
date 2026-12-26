@@ -79,11 +79,12 @@ public sealed record ReservedPlace(DefinitionId Use, int Set, PlaceSharing Shari
     internal bool Overlaps(Vector3 center, float halfX, float halfZ) => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, Position, Size);
 }
 
-/// <summary>How far a Map falls short of the places it should keep free: not at all, by closed ones only, by some others, or by all there should be for one use.</summary>
+/// <summary>How far a Map falls short of the places it should keep free: not at all, by closed ones only, by the closed ones that matter most, by some others, or by all there should be for one use.</summary>
 public enum PlaceShortage
 {
     None,
     Closed,
+    FirstClosed,
     Some,
     All,
 }

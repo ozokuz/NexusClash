@@ -61,19 +61,21 @@ public static class MapGenerator
 
         MapFailure lastFailure = MapFailure.None;
         (GeneratedMap Map, PlaceShortage Shortage)? best = null;
-        int budget = SimMath.Max(1, rules.RetryBudget);
+
+        // A try that finds no room for closed places ends early, so half as many again cost little.
+        int budget = SimMath.Max(1, rules.Reserved.Any(places => places.IsClosed) ? rules.RetryBudget * 3 / 2 : rules.RetryBudget);
         for (int attempt = 0; attempt < budget; attempt++)
         {
             MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
-            GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, out PlaceShortage shortage, out lastFailure);
+            GeneratedMap? map = TryAttempt(settings, seed, attempt, budget, rules, random, out PlaceShortage shortage, out lastFailure);
             if (map != null && (best == null || shortage < best.Value.Shortage))
             {
                 best = (map, shortage);
             }
 
-            // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are. Closed places are worth a few tries more.
+            // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are. Closed places are worth a few tries more, and those that matter most three quarters of them.
             if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Closed && attempt + 1 >= TriesForClosed)
-                || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= budget)))
+                || (found.Shortage == PlaceShortage.FirstClosed && (attempt + 1) * 4 >= budget * 3) || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= rules.RetryBudget)))
             {
                 break;
             }
@@ -97,6 +99,7 @@ public static class MapGenerator
         MapSettings settings,
         int seed,
         int attempt,
+        int budget,
         MapGenerationRules rules,
         MapRandom random,
         out PlaceShortage shortage,
@@ -104,8 +107,9 @@ public static class MapGenerator
     {
         MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random))
         {
-            // All of them in the first tries, two thirds in the next, a third in the next, and then none.
-            ClosedPerMille = 1000 * SimMath.Max(0, 3 - (attempt * 5 / SimMath.Max(1, rules.RetryBudget))) / 3,
+            // All of them in the first quarter of the tries, two thirds of the ground in the next, a third in the next, and then none.
+            ClosedPerMille = 1000 * SimMath.Max(0, 3 - (attempt * 4 / budget)) / 3,
+            NeedsClosed = (attempt + 1) * 4 < budget * 3,
         };
         shortage = PlaceShortage.None;
         foreach (Stage stage in _stages)

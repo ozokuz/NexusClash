@@ -79,6 +79,30 @@ public sealed class PlaceReservationTests
         Assert.Empty(map.Reserved);
     }
 
+    /// <summary>On a hilly Map the way round a closed place may climb, but never ends at a Cliff, and every HQ keeps the ground it builds on.</summary>
+    [Fact]
+    public void ClosedPlacesCutNothingOffAndLeaveEveryHqRoomToBuild()
+    {
+        PlaceSetRules closed = _rules with { Sharing = PlaceSharing.OnePerSide, Sets = 1, Cells = 14, ClearCells = 2, UnfairPerMille = 250, IsClosed = true };
+        MapSettings highlands = TestMapSettings.BuiltIn.Single(preset => preset.Name == "Highlands").Map;
+        ParallelWork.Run([.. Enumerable.Range(1, 12)], seed =>
+        {
+            GeneratedMap map = TestMaps.Generate(highlands, seed, TestMapRules.Shipped() with { Format = MatchFormat.TwoVsTwo, Reserved = [closed] }).Map!;
+            GroundRect[] solid = [.. map.Reserved.Select(place => GroundRect.Around(place.Position, place.Size))];
+            Assert.True(map.Terrain.TryWorldToCell(map.GetHqPosition(SideId.Cyan), out int x, out int z));
+            var open = GroundDistanceField.From(map.Terrain, map.Terrain.Index(x, z));
+            var shut = GroundDistanceField.From(map.Terrain, map.Terrain.Index(x, z), solid);
+            for (int cell = 0; cell < map.Terrain.CellCount; cell++)
+            {
+                Assert.True(!open.IsReachable(cell) || shut.IsReachable(cell) || map.Reserved.Any(place => place.Overlaps(map.Terrain.CellCenter(cell), 1f, 1f)), $"Seed {seed}: no way to {map.Terrain.CellCenter(cell)}.");
+            }
+
+            Assert.All(MatchFormats.Sides(MatchFormat.TwoVsTwo), side =>
+                Assert.DoesNotContain(map.Reserved, place => Vector3.Distance(place.Position with { Y = 0f }, map.GetHqPosition(side) with { Y = 0f }) < TestMapRules.Shipped().BuildableAreaRadius + (place.Size.X / 2f)));
+            return true;
+        });
+    }
+
     private static GeneratedMap Generate(int seed, MatchFormat format, ValueList<PlaceSetRules> reserved)
     {
         MapSettings settings = format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128);

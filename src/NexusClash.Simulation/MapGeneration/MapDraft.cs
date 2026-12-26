@@ -52,6 +52,9 @@ public sealed class MapDraft
     /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer, so that a Map never fails for them.</summary>
     public int ClosedPerMille { get; init; } = 1000;
 
+    /// <summary>True when this try is given up at once without room for the closed places that matter most. Only the last quarter of the tries does without.</summary>
+    public bool NeedsClosed { get; init; }
+
     /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
     public PlaceShortage Shortage { get; set; }
 
