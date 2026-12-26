@@ -276,6 +276,12 @@ public sealed record BusinessBotRecord
     /// <summary>What a Bot asks for a licence each time.</summary>
     public int LicenceCredits { get; init; }
 
+    /// <summary>What a Bot thinks it is worth a minute to hear the news before others.</summary>
+    public int EarlyNewsCredits { get; init; }
+
+    /// <summary>How many of its Shares a Bot reckons rivals take from it, when it thinks about a Patent that makes them dearer.</summary>
+    public int SharesTaken { get; init; }
+
     /// <summary>The characters a Bot can have, in the order players see them.</summary>
     public ValueList<BotCharacterRecord> Characters { get; init; } = [];
 

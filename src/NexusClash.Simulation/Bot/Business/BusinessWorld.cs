@@ -123,6 +123,8 @@ internal sealed class BusinessWorld : IDesk
 
     double IDesk.EarningsAt(EntityId building) => Sight.EarningsAt(building);
 
+    double IDesk.CrewlessGainAt(EntityId building) => Sight.CrewlessGainAt(building);
+
     int IDesk.IndexOf(DefinitionId good) => Outlook.IndexOf(good);
 
     GoodRecord IDesk.GoodAt(int index) => Outlook.Market.Goods[index];

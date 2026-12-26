@@ -13,6 +13,7 @@ internal sealed class Sight
 {
     private readonly Dictionary<EntityId, double> _speeds = [];
     private readonly Dictionary<EntityId, double> _earned = [];
+    private readonly Dictionary<EntityId, double> _crewless = [];
     private double _nextLookAt;
 
     /// <summary>What it saw last; null while there is nothing to look for.</summary>
@@ -39,9 +40,17 @@ internal sealed class Sight
     /// <summary>What <paramref name="building"/> earned a minute when it last worked as usual.</summary>
     public double EarningsAt(EntityId building) => _earned.GetValueOrDefault(building);
 
+    /// <summary>What it gains a minute when <paramref name="building"/> runs without a crew: a piece of work where nobody was, or a Worker for something else.</summary>
+    public double CrewlessGainAt(EntityId building) => _crewless.GetValueOrDefault(building);
+
+    /// <summary>The Raw resource that stands in for others in its factories; null while there is none.</summary>
+    public DefinitionId? StandIn { get; private set; }
+
     /// <summary>Writes down what the work in each building brings now, for those where nothing is wrong. It goes by the prices as they are: what the last piece from an empty Shelf would cost says nothing about a building.</summary>
-    public void Count(WorkPlan now, MarketOutlook outlook)
+    /// <param name="lastHand">What a Worker brings a minute that has nothing better to do.</param>
+    public void Count(WorkPlan now, MarketOutlook outlook, double lastHand)
     {
+        _crewless.Clear();
         for (int i = 0; i < now.Jobs.Count; i++)
         {
             Job job = now.Jobs[i];
@@ -53,7 +62,12 @@ internal sealed class Sight
                     each += pace.PerMinute * outlook.PriceAt(pace.Good, 0d);
                 }
 
-                _earned[job.Building] = SimMath.Max(0d, each * now.Hands[i]);
+                int hands = now.Hands[i];
+                _earned[job.Building] = SimMath.Max(0d, each * hands);
+                if (job.HasCrew)
+                {
+                    _crewless[job.Building] = job.RunsItself ? each : (each * (1 - hands)) + (hands * SimMath.Min(each, lastHand));
+                }
             }
         }
     }
@@ -61,6 +75,7 @@ internal sealed class Sight
     private void ReadSpeeds(IDesk desk, MatchView view)
     {
         _speeds.Clear();
+        StandIn = null;
         foreach (CardView card in view.Cards)
         {
             if (card.StartsInSeconds > 0f)
@@ -69,6 +84,7 @@ internal sealed class Sight
             }
 
             CardRecord record = desk.CardOf(card.Card);
+            StandIn = card.Target.Side == desk.Seat && card.IsWorking && record.EffectOf<ReplaceRawGoods>() != null ? card.Named : StandIn;
             double speed = record.EffectOf<StopWork>() != null && card.IsWorking ? 0d
                 : record.EffectOf<ChangeSpeed>() is ChangeSpeed change ? (card.IsAfter ? change.AfterPerMille : change.PerMille) / 1000d : 1d;
             SlowSources? slow = card.IsWorking ? record.EffectOf<SlowSources>() : null;

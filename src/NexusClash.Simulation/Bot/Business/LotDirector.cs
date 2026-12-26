@@ -76,7 +76,13 @@ internal sealed class LotDirector
     /// <summary>The most it bids: what the lot is worth to it, less because part of the bid goes to its rivals, and never so little that it lets one go for next to nothing.</summary>
     private static double MostFor(IDesk desk, PatentsRecord rules, LotKind kind, DefinitionId? patent)
     {
-        double worth = kind == LotKind.Claim ? LotWorth.OfClaim(desk) : patent is DefinitionId id && rules.Find(id) is CardRecord card ? LotWorth.OfPatent(desk, card) : 0d;
+        CardRecord? card = patent is DefinitionId id ? rules.Find(id) : null;
+        if (card != null && !LotWorth.IsOfUse(desk, card))
+        {
+            return 0d;
+        }
+
+        double worth = kind == LotKind.Claim ? LotWorth.OfClaim(desk) : card != null ? LotWorth.OfPatent(desk, card) : 0d;
         double toEachRival = rules.LosersPerMille / 1000d / SimMath.Max(1, Ploys.RivalsOf(desk).Count);
         return SimMath.Max(rules.BidStep, worth) * desk.Character.BidPerMille / 1000d / (1d + toEachRival);
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Bot.Business;
 using NexusClash.Simulation.Definitions;
@@ -135,7 +136,7 @@ public sealed class SchemingBotTests
     [Fact]
     public void ABotBidsUpToWhatALotIsWorthToIt()
     {
-        (Match match, MatchRunner runner) = Start(economy: economy => economy with { Patents = economy.Patents! with { Lots = [new LotRecord(60, LotKind.Patent)] } }, bots: SideId.Cyan);
+        (Match match, MatchRunner runner) = Start(economy: economy => WithOneLot(economy, "double_entry"), bots: SideId.Cyan);
         match.BooksOf(SideId.Orange)!.Receive(Credits.Of(100_000));
         match.BooksOf(SideId.Cyan)!.Receive(Credits.Of(20_000));
         while (match.AuctionHouse!.Current == null)
@@ -165,6 +166,49 @@ public sealed class SchemingBotTests
         Assert.All(took, ticks => Assert.InRange(ticks, TickRate.TicksPerSecond, match.Mode.Economy!.Patents!.BidSeconds * TickRate.TicksPerSecond));
         Assert.Equal(SideId.Orange, Assert.Single(match.AuctionHouse.Patents).Owner);
     }
+
+    /// <summary>A Bot never folds up a building, and the Clankers have no crews in their factories.</summary>
+    [Theory]
+    [InlineData("folding_walls")]
+    [InlineData("self_winding_engine")]
+    public void ABotLetsALotGoThatItHasNoUseFor(string patent)
+    {
+        (Match match, MatchRunner runner) = Start(economy: economy => WithOneLot(economy, patent), bots: SideId.Cyan);
+
+        runner.Run(120 * TickRate.TicksPerSecond);
+
+        Assert.Empty(match.AuctionHouse!.Patents);
+    }
+
+    /// <summary>Four Patents do nothing until their owner has chosen something.</summary>
+    [Fact]
+    public void ABotMakesTheChoicesItsPatentsAskFor()
+    {
+        Match match = BotMatches.CreateMatch(5, catalogue: TestBots.Definitions(), mode: TestBots.Mode, factions: [new("clankers"), new("elarans")]);
+        MatchRunner runner = new(match, [TestBots.Bot(SideId.Cyan), TestBots.Bot(SideId.Orange)], record: false);
+        runner.Run(3 * 60 * TickRate.TicksPerSecond);
+        Vector3 beside = match.Buildings.First(building => building.Side == SideId.Orange).Position + new Vector3(-12f, 0f, 12f);
+        EntityId smelter = match.AddBuilding(SideId.Orange, new("smelter"), beside);
+        foreach (string patent in (string[])["makers_mark", "good_enough", "self_winding_engine"])
+        {
+            match.GivePatent(new(patent), SideId.Orange);
+        }
+
+        // It names no brand before somebody of its own saw what its rival makes.
+        CardInPlay Of(string patent) => match.CardsInPlay.Single(card => card.Card == new DefinitionId(patent));
+        for (int seconds = 0; seconds < 120 && (Of("makers_mark").Named == null || Of("self_winding_engine").Chosen.Count == 0); seconds++)
+        {
+            runner.Run(TickRate.TicksPerSecond);
+        }
+
+        DefinitionId brand = Of("makers_mark").Named!.Value;
+        Assert.Contains(match.Buildings, building => building.Side == SideId.Cyan && match.Definitions.RecipesOf(building.Definition).Any(recipe => recipe.Outputs[brand] > 0));
+        Assert.NotNull(Of("good_enough").Named);
+        Assert.Equal(smelter, Assert.Single(Of("self_winding_engine").Chosen));
+    }
+
+    private static EconomyRecord WithOneLot(EconomyRecord economy, string patent) =>
+        economy with { Patents = economy.Patents! with { Lots = [new LotRecord(60, LotKind.Patent)], Catalogue = [economy.Patents.Find(new(patent))!] } };
 
     private static (Match Match, MatchRunner Runner) Start(
         Func<BotCharacterRecord, BotCharacterRecord>? character = null, Func<EconomyRecord, EconomyRecord>? economy = null, params SideId[] bots)

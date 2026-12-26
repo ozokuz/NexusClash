@@ -275,6 +275,12 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>What a Bot asks for a licence each time.</summary>
     [Export] public int LicenceCredits { get; set; }
 
+    /// <summary>What a Bot thinks it is worth a minute to hear the news before others.</summary>
+    [Export] public int EarlyNewsCredits { get; set; }
+
+    /// <summary>How many of its Shares a Bot reckons rivals take from it, when it thinks about a Patent that makes them dearer.</summary>
+    [Export] public int SharesTaken { get; set; }
+
     /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
     [Export] public int VisitSeconds { get; set; }
 
@@ -372,6 +378,8 @@ public sealed partial class BusinessBotDefinition : Resource
         PatentMinutes = PatentMinutes,
         SaveForLotSeconds = SaveForLotSeconds,
         LicenceCredits = LicenceCredits,
+        EarlyNewsCredits = EarlyNewsCredits,
+        SharesTaken = SharesTaken,
         VisitSeconds = VisitSeconds,
         Characters = [.. Characters.Select(character => character.ToRecord())],
     };

@@ -188,7 +188,8 @@ internal sealed class SchemeDirector
     /// </summary>
     private void LookAround(IDesk desk)
     {
-        if (desk.Rules.VisitSeconds <= 0 || desk.Character.MostSchemes <= 0 || desk.Seconds < SimMath.Max(_nextVisitAt, desk.Character.SchemesFromSeconds))
+        bool isCurious = (desk.Character.MostSchemes > 0 && desk.Seconds >= desk.Character.SchemesFromSeconds) || PatentDirector.LacksBrand(desk);
+        if (desk.Rules.VisitSeconds <= 0 || desk.Seconds < _nextVisitAt || !isCurious)
         {
             return;
         }

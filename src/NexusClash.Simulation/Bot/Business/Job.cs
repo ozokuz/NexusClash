@@ -18,6 +18,9 @@ internal readonly record struct Pace(int Good, double PerMinute);
 /// <param name="RunsItself">True when it needs no Workers.</param>
 internal sealed record Job(SideId Side, EntityId Building, IReadOnlyList<Pace> Paces, double Freight, int Most, bool RunsItself)
 {
+    /// <summary>True for a factory that takes a crew, also while it runs without one.</summary>
+    public bool HasCrew { get; init; }
+
     /// <summary>The same work at <paramref name="speed"/>, a share of the usual.</summary>
     public Job At(double speed)
     {

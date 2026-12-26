@@ -58,7 +58,8 @@ internal static class JobBook
         CrewRecord? crew = world.Match.Definitions.CrewOf(home.Faction, record.Id) ?? (building.IsNone ? null : world.Match.CrewOf(world.Match.GetBuilding(building)));
         double each = 1d;
         int most = 1;
-        if (crew != null)
+        bool runsItself = crew == null || (!building.IsNone && world.Match.RunsByItself(world.Match.GetBuilding(building)));
+        if (!runsItself)
         {
             if (home.Workers.Count == 0 || world.Match.Definitions.CrewMemberOf(home.Faction, record, home.Workers[0].Definition) is not CrewMemberRecord member)
             {
@@ -86,7 +87,7 @@ internal static class JobBook
                 return null;
             }
 
-            paces.Add(new Pace(index, -input.Amount * cycles * share));
+            Add(StandInFor(world, input.Good, index), -input.Amount * cycles * share);
         }
 
         foreach (GoodAmount output in recipe.Outputs)
@@ -99,8 +100,26 @@ internal static class JobBook
             }
         }
 
-        return new Job(home.Side, building, paces, freight * moved, most, crew == null);
+        return new Job(home.Side, building, paces, freight * moved, most, runsItself) { HasCrew = crew != null };
+
+        void Add(int good, double perMinute)
+        {
+            int known = paces.FindIndex(pace => pace.Good == good);
+            if (known >= 0)
+            {
+                paces[known] = paces[known] with { PerMinute = paces[known].PerMinute + perMinute };
+            }
+            else
+            {
+                paces.Add(new Pace(good, perMinute));
+            }
+        }
     }
+
+    /// <summary>What a batch takes for <paramref name="good"/> at <paramref name="index"/>: the Raw resource that stands in for others while that is cheaper. Then the Bot buys none of the dearer one, and the factory lacks it.</summary>
+    private static int StandInFor(BusinessWorld world, DefinitionId good, int index) =>
+        world.Sight.StandIn is DefinitionId named && named != good && world.Outlook.IndexOf(named) is >= 0 and int other
+            && ReplaceRawGoods.IsRaw(good, world.Match.Definitions) && world.Outlook.PriceAt(other, 0d) < world.Outlook.PriceAt(index, 0d) ? other : index;
 
     /// <summary>The job at a Station of <paramref name="record"/> at <paramref name="position"/>; null when its Side knows of nothing to gather there.</summary>
     public static Job? StationJob(BusinessWorld world, OwnBase home, EntityId building, BuildingRecord record, Vector3 position, double freight, int times)

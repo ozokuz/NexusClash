@@ -60,7 +60,8 @@ internal sealed class BusinessMind
         _dealings?.Lots.Reserve(world);
         if (looks)
         {
-            _sight.Count(_work.Now, _outlook);
+            // Somebody with nothing to do soon finds something.
+            _sight.Count(_work.Now, _outlook, SimMath.Max(_work.LastHand, _rules.MoveGain));
             _dealings!.Tick(world);
         }
 
@@ -77,6 +78,7 @@ internal sealed class BusinessMind
         private readonly TellDirector _tells;
         private readonly SchemeDirector _schemes;
         private readonly ShockDirector _shocks;
+        private readonly PatentDirector _patents;
 
         public Dealings(MatchRandom random, MarketOutlook outlook, Stash stash)
         {
@@ -85,6 +87,7 @@ internal sealed class BusinessMind
             _tells = new TellDirector(random);
             _schemes = new SchemeDirector(random, Doubts, stash);
             _shocks = new ShockDirector(random, stash);
+            _patents = new PatentDirector(random);
         }
 
         public Doubts Doubts { get; }
@@ -96,6 +99,7 @@ internal sealed class BusinessMind
             _tells.Tick(desk);
             _shocks.Tick(desk);
             Lots.Tick(desk);
+            _patents.Tick(desk);
             _schemes.Tick(desk);
         }
     }

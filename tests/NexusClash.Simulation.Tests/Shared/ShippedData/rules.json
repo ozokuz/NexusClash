@@ -1729,6 +1729,8 @@
         "PatentMinutes": 8,
         "SaveForLotSeconds": 45,
         "LicenceCredits": 40,
+        "EarlyNewsCredits": 20,
+        "SharesTaken": 2,
         "Characters": [
           {
             "Id": "miller",

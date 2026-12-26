@@ -49,6 +49,9 @@ internal interface IDesk
     /// <summary>What a building or its whole base earned a minute when it last worked as usual.</summary>
     double EarningsAt(EntityId building);
 
+    /// <summary>What it gains a minute when one of its factories runs without a crew, as the work is now; 0 for any other building.</summary>
+    double CrewlessGainAt(EntityId building);
+
     double EarningsOfAll { get; }
 
     /// <summary>The Freight all its work costs a minute.</summary>

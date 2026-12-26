@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -15,7 +16,12 @@ internal static class LotWorth
         foreach (CardEffect effect in patent.Effects)
         {
             // It counts once, at the Closing Bell or when somebody buys its Shares.
-            worth += effect is LowerSideCost { Cost: LoweredCost.DebtInWorth } lower ? DebtOf(desk) * (1000 - lower.PerMille) / 1000d : 0d;
+            worth += effect switch
+            {
+                LowerSideCost { Cost: LoweredCost.DebtInWorth } lower => DebtOf(desk) * (1000 - lower.PerMille) / 1000d,
+                RaiseHeldSharePrice raise => Kept(desk, raise),
+                _ => 0d,
+            };
         }
 
         return worth;
@@ -52,12 +58,26 @@ internal static class LotWorth
                 LowerSideCost { Cost: LoweredCost.Interest } lower when desk.Economy.Debt is DebtRecord debt =>
                     DebtOf(desk) * debt.InterestPerMille / 1000d * 60d / desk.Economy.SettlementSeconds * (1000 - lower.PerMille) / 1000d,
                 LowerSideCost { Cost: LoweredCost.Freight } lower => desk.FreightOfAll * (1000 - lower.PerMille) / 1000d,
+                BrandGood brand => PatentGains.BestBrand(desk, brand)?.PerMinute ?? 0d,
+                ReplaceRawGoods => PatentGains.BestStandIn(desk)?.PerMinute ?? 0d,
+                RunWithoutCrew run => PatentGains.WithoutCrew(desk, run.Buildings),
+                DelaySales late => PatentGains.SoldLate(desk, late.Seconds),
+                WelcomeRivalNeighbours => PatentGains.AmongRivals(desk),
+                HearNewsEarly => desk.Rules.EarlyNewsCredits,
                 _ => 0d,
             };
         }
 
         return worth;
     }
+
+    /// <summary>False for a Patent of which the Bot can make no use: it never folds up a building, and it may have no crews to do without.</summary>
+    public static bool IsOfUse(IDesk desk, CardRecord patent) =>
+        patent.Effects.Any(effect => effect is not FoldBuildings && (effect is not RunWithoutCrew run || PatentGains.WithoutCrew(desk, run.Buildings) > 0d));
+
+    /// <summary>What rivals pay more for the Shares it reckons they take from it.</summary>
+    private static double Kept(IDesk desk, RaiseHeldSharePrice raise) => desk.View.SideOf(desk.Seat)?.Shares is not SideSharesView shares ? 0d
+        : SimMath.Min(desk.Rules.SharesTaken, shares.Holders.Count(holder => holder == desk.Seat)) * BusinessWorld.ToDouble(shares.Prices.Held) * (raise.PerMille - 1000) / 1000d;
 
     /// <summary>The Debt it reckons with: what it owes, or half of what it lets itself owe.</summary>
     private static double DebtOf(IDesk desk) => SimMath.Max(-desk.Cash, desk.DebtLimit * desk.Character.EarlyDebtPerMille / 2000d);

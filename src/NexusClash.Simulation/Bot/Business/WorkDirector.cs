@@ -31,6 +31,9 @@ internal sealed class WorkDirector
     /// <summary>What the bases make and use a minute as the Workers stand now.</summary>
     public WorkPlan Now => _now ?? throw new InvalidOperationException("Nobody was given work yet.");
 
+    /// <summary>What one more or one less Worker makes a minute, as far as they are all well placed.</summary>
+    public double LastHand => _plan?.LastHand ?? 0d;
+
     /// <summary>The jobs in what stands.</summary>
     public IReadOnlyList<Job> Jobs => _jobs;
 
@@ -181,8 +184,19 @@ internal sealed class WorkDirector
         for (int i = 0; i < _jobs.Count; i++)
         {
             Job job = _jobs[i];
-            if (!job.RunsItself || world.Match.GetBuilding(job.Building).AutomaticFactory is not { } factory)
+            if (world.Match.GetBuilding(job.Building).AutomaticFactory is not { } factory)
             {
+                continue;
+            }
+
+            if (!job.RunsItself)
+            {
+                // It ran without a crew until lately.
+                if (factory.IsPaused && _toggled.Remove(job.Building))
+                {
+                    world.Submit(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, job.Side, job.Building, 0));
+                }
+
                 continue;
             }
 
