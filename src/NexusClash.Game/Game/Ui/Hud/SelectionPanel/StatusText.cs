@@ -185,7 +185,7 @@ public static class StatusText
 
         if (conditions.HasFlag(BuildingConditionFlags.ClosedForTier))
         {
-            parts.Add("Closed while it grows: stores nothing, heals nobody, shelters nobody");
+            parts.Add("It grows: stores nothing, heals nobody, shelters nobody");
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.Kicked))

@@ -10,6 +10,7 @@ using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Reasons;
 
@@ -61,7 +62,7 @@ public sealed class StandstillTests
     [Fact]
     public void AnHqWithABillSaysWhatThatLacksAndWhy()
     {
-        Match match = TestColonies.Begin(haulers: 0, tier: TestColonies.Outpost);
+        Match match = TestColonies.Begin(haulers: 0, tier: LongTiers.Outpost);
         EntityId hq = TestColonies.HqOf(match);
         TestMatches.SetGoods(match, SideId.Cyan, TestTiers.SettlementGoods);
         Assert.Null(Why(match, hq));

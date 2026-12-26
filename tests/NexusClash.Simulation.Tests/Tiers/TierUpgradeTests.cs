@@ -32,11 +32,11 @@ public sealed class TierUpgradeTests
         Assert.False(match.GetBuilding(hq).IsOperational);
         Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Total); // What lies in it is out of reach.
         Assert.Equal(OrderRejection.HqIsClosed, TestTiers.Give(match, MatchOrder.CancelUpgrade(SideId.Cyan, hq)));
-        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
 
         TestMatches.RunUntil(match, () => !TestTiers.IsClosed(match), 100f);
 
-        Assert.Equal(TestColonies.Settlement, TestTiers.TierOf(match));
+        Assert.Equal(LongTiers.Settlement, TestTiers.TierOf(match));
         Assert.True(match.GetBuilding(hq).IsOperational);
         Assert.Equal(20, TestMatches.GoodsOf(match, SideId.Cyan).Total);
     }
@@ -75,7 +75,7 @@ public sealed class TierUpgradeTests
     [Fact]
     public void AnHqLostWhileItsBillIsPaidTakesTheGoodsAndTheUpgradeWithIt()
     {
-        Match match = TestTiers.Begin([new(new DefinitionId("bricks"), 60)], TestColonies.Settlement);
+        Match match = TestTiers.Begin([new(new DefinitionId("bricks"), 60)], LongTiers.Settlement);
         EntityId second = TestTiers.SecondHq(match);
         TestTiers.Start(match);
         Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12, 60f));
@@ -84,7 +84,7 @@ public sealed class TierUpgradeTests
 
         TierUpgradeView upgrade = TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!;
         Assert.Equal((second, false), (upgrade.Hq, upgrade.IsRunning));
-        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
         Assert.Equal(OrderRejection.None, TestTiers.Start(match, second));
         Assert.Equal(0, TestTiers.Paid(match, second).Total);
     }
@@ -100,7 +100,7 @@ public sealed class TierUpgradeTests
         TestTiers.Destroy(match, TestColonies.HqOf(match));
         TestMatches.RunTicks(match, 95 * TickRate.TicksPerSecond);
 
-        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
         Assert.True(match.GetBuilding(second).IsOperational);
         Assert.False(match.IsDefeated(SideId.Cyan));
     }
@@ -110,7 +110,7 @@ public sealed class TierUpgradeTests
     public void TheSecondHqTakesOverOneTierLowerAndWhatStandsKeepsWorking()
     {
         DefinitionId brickworks = new("brickworks");
-        Match match = TestTiers.Begin([], TestColonies.Settlement);
+        Match match = TestTiers.Begin([], LongTiers.Settlement);
         EntityId second = TestTiers.SecondHq(match);
         EntityId works = match.AddBuilding(SideId.Cyan, brickworks, new Vector3(-8f, 0f, 20f));
         TestMatches.Order(match, SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, TestColonies.WorkersOf(match), works));
@@ -121,7 +121,7 @@ public sealed class TierUpgradeTests
 
         TestTiers.Destroy(match, TestColonies.HqOf(match));
 
-        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, works, StoreRole.OutTray).Total > 0, 60f));
         Assert.Equal(OrderRejection.NeedsTier, TestMatches.Place(match, SideId.Cyan, brickworks, new Vector3(-8f, 0f, 8f)).Rejection);
     }
@@ -129,11 +129,11 @@ public sealed class TierUpgradeTests
     [Fact]
     public void AMatchStartsAtTheFirstTierWithTheModesWorkersAndOneCart()
     {
-        Match match = TestColonies.BeginOnMap(TestColonies.ForestWorld, ShippedElarans.Id, TestColonies.Outpost);
+        Match match = TestColonies.BeginOnMap(TestColonies.ForestWorld, ShippedElarans.Id, LongTiers.Outpost);
 
         Assert.Equal(match.Mode.OpeningWorkers, TestColonies.WorkersOf(match).Length);
         Assert.Single(match.Fleet!.Carts, cart => cart.Side == SideId.Cyan);
-        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
     }
 
     [Fact]
@@ -171,12 +171,12 @@ public sealed class TierUpgradeTests
 
         stage.RunFor(200f, _ => Assert.Null(stage.Match.FindGoodsError()));
 
-        Assert.Equal(TestColonies.Settlement, TestTiers.TierOf(stage.Match));
+        Assert.Equal(LongTiers.Settlement, TestTiers.TierOf(stage.Match));
     }
 
     [Theory]
-    [InlineData(TestColonies.Settlement, false)]
-    [InlineData(TestColonies.Town, true)]
+    [InlineData(LongTiers.Settlement, false)]
+    [InlineData(LongTiers.Town, true)]
     public void ATownIsSeenThroughTheFogAndItsLossToo(int tier, bool isSeen)
     {
         Match match = TestTiers.Begin([], tier, fogOfWar: true);

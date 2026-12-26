@@ -24,6 +24,10 @@
 [ext_resource type="Script" path="res://Game/Match/WorkshopsDefinition.cs" id="workshops"]
 [ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="bigger"]
 [ext_resource type="Script" path="res://Game/Match/CleanerDefinition.cs" id="cleaner"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/outpost.tscn" id="look_outpost"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/settlement.tscn" id="look_settlement"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/town.tscn" id="look_town"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/capital.tscn" id="look_capital"]
 
 [sub_resource type="Resource" id="bigger"]
 script = ExtResource("bigger")
@@ -249,6 +253,7 @@ Kind = 2
 script = ExtResource("tier")
 Id = "outpost"
 DisplayName = "Outpost"
+Look = ExtResource("look_outpost")
 UnitCap = 20
 Needs = Array[Resource]([SubResource("outpost_need_beds"), SubResource("outpost_need_meals")])
 
@@ -273,6 +278,7 @@ Amount = 1
 script = ExtResource("tier")
 Id = "settlement"
 DisplayName = "Settlement"
+Look = ExtResource("look_settlement")
 UnitCap = 40
 Bill = Array[Resource]([SubResource("settlement_pay_1"), SubResource("settlement_pay_2"), SubResource("settlement_pay_3")])
 Needs = Array[Resource]([SubResource("settlement_need_storms")])
@@ -306,6 +312,7 @@ Amount = 50
 script = ExtResource("tier")
 Id = "town"
 DisplayName = "Town"
+Look = ExtResource("look_town")
 UnitCap = 60
 Bill = Array[Resource]([SubResource("town_pay_1"), SubResource("town_pay_2"), SubResource("town_pay_3")])
 Needs = Array[Resource]([SubResource("town_need_comforts"), SubResource("town_need_houses")])
@@ -337,6 +344,7 @@ Kind = 6
 script = ExtResource("tier")
 Id = "capital"
 DisplayName = "Capital"
+Look = ExtResource("look_capital")
 UnitCap = 80
 Bill = Array[Resource]([SubResource("capital_pay_1"), SubResource("capital_pay_2"), SubResource("capital_pay_3")])
 Needs = Array[Resource]([SubResource("capital_need_comforts"), SubResource("capital_need_nogrumbling")])

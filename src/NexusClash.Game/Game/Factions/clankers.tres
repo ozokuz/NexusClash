@@ -12,6 +12,10 @@
 [ext_resource type="Script" path="res://Game/Factions/FactionPowerDefinition.cs" id="power"]
 [ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
 [ext_resource type="Script" path="res://Game/Match/TierNeedDefinition.cs" id="tier_need"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_1.tscn" id="look_version_1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_2.tscn" id="look_version_2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_3.tscn" id="look_version_3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_4.tscn" id="look_version_4"]
 
 [sub_resource type="Resource" id="power"]
 script = ExtResource("power")
@@ -97,6 +101,7 @@ Kind = 8
 script = ExtResource("faction_tier")
 Tier = "outpost"
 DisplayName = "Version 1.0"
+Look = ExtResource("look_version_1")
 UnitCap = 15
 Needs = Array[Resource]([SubResource("outpost_need_charge"), SubResource("outpost_need_dry")])
 Opens = PackedStringArray("generator", "pylon", "clanker_accumulator")
@@ -115,6 +120,7 @@ Amount = 100
 script = ExtResource("faction_tier")
 Tier = "settlement"
 DisplayName = "Version 2.0"
+Look = ExtResource("look_version_2")
 UnitCap = 30
 Needs = Array[Resource]([SubResource("settlement_need_storms"), SubResource("settlement_need_maintenance")])
 
@@ -127,6 +133,7 @@ Amount = 100
 script = ExtResource("faction_tier")
 Tier = "town"
 DisplayName = "Version 3.0"
+Look = ExtResource("look_version_3")
 UnitCap = 45
 Needs = Array[Resource]([SubResource("town_need_maintenance")])
 
@@ -143,6 +150,7 @@ Kind = 6
 script = ExtResource("faction_tier")
 Tier = "capital"
 DisplayName = "Version 4.0"
+Look = ExtResource("look_version_4")
 UnitCap = 60
 Needs = Array[Resource]([SubResource("capital_need_maintenance"), SubResource("capital_need_nogrumbling")])
 

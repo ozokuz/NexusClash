@@ -11,23 +11,23 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>The words for the Tiers of an HQ. A new kind of need adds its line to <see cref="Of(TierNeedView)"/>.</summary>
 public static class TierText
 {
-    /// <summary>"A bed for everyone who sleeps: 12 of 20"; the count only where the match keeps one.</summary>
+    /// <summary>"A bed for everyone who sleeps (12 of 20)"; the count only for one that is missing, and where the match keeps one.</summary>
     public static string Of(TierNeedView need)
     {
         string text = need.Kind switch
         {
-            TierNeedKind.Beds => "A bed for everyone who sleeps",
-            TierNeedKind.Meals => "A meal for everyone who eats",
-            TierNeedKind.StormsWithNobodyOutside => need.Amount == 1 ? "A Storm with nobody outside" : $"{need.Amount} Storms with nobody outside",
+            TierNeedKind.Beds => "a bed for everyone who sleeps",
+            TierNeedKind.Meals => "a meal for everyone who eats",
+            TierNeedKind.StormsWithNobodyOutside => need.Amount == 1 ? "a Storm with nobody outside" : $"{need.Amount} Storms with nobody outside",
             TierNeedKind.Comforts => "Comforts for a whole Weather cycle",
             TierNeedKind.UpgradedHouses => $"{need.Amount}% of the Houses upgraded",
-            TierNeedKind.NoGrumbling => "Nobody Grumbling after the last Storm",
-            TierNeedKind.Charge => "Charge for everyone who runs on it",
-            TierNeedKind.DryPlaces => "A dry place for everyone who rusts",
+            TierNeedKind.NoGrumbling => "nobody Grumbling after the last Storm",
+            TierNeedKind.Charge => "charge for everyone who runs on it",
+            TierNeedKind.DryPlaces => "a dry place for everyone who rusts",
             TierNeedKind.Maintenance => $"{need.Amount}% of the Units maintained",
             _ => need.Kind.ToString(),
         };
-        return $"{(need.IsMet ? "Met" : "Missing")}: {text}{(!need.IsMet && need.Provided is int provided && need.Amount > 0 ? $" ({provided} of {need.Amount})" : string.Empty)}";
+        return !need.IsMet && need.Provided is int provided && need.Amount > 0 ? $"{text} ({provided} of {need.Amount})" : text;
     }
 
     /// <summary>Where the way to the next Tier is held up or how long it still takes; empty while nothing is under way.</summary>

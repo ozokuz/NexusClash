@@ -30,9 +30,12 @@ public sealed partial class StoreRow : VBoxContainer
     /// <summary>"12/20" for a Good with a limit, "12" for any other; empty for one that isn't shown.</summary>
     public string AmountText(DefinitionId good) => _entries.FirstOrDefault(entry => entry.Visible && entry.Good == good)?.Amount.Text ?? string.Empty;
 
-    public void Show(StoreView store, MatchGoods goods)
+    /// <param name="store">What to show.</param>
+    /// <param name="goods">The match's Goods.</param>
+    /// <param name="isShut">True while nobody gets anything out of it.</param>
+    public void Show(StoreView store, MatchGoods goods, bool isShut = false)
     {
-        UiKit.SetText(_title, TitleOf(store));
+        UiKit.SetText(_title, isShut ? "Locked in here until it opens" : TitleOf(store));
         DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsForWaste(store)))];
         while (_entries.Count < shown.Length)
         {

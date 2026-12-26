@@ -70,7 +70,7 @@ internal static class LargeLongMatch
         var builder = ScenarioBuilder.OnGeneratedMap(seed, format);
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
-                .AtTier(side, TestColonies.Capital)
+                .AtTier(side, LongTiers.Capital)
                 .WithStep(match => BuildCapital(match, side, size.Units / 2))
                 .WithStep(match => AddPower(match, side, size.HasPower))
                 .WithUnits(side, StageScenarios.CombatRobot, (size.Units / 2) - Gatherers)

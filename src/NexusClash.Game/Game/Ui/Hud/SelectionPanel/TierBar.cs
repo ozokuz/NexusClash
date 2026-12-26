@@ -125,16 +125,17 @@ public sealed partial class TierBar : VBoxContainer
             }
         }
 
-        ShowNeeds(_missing, upgrade.Needs.Where(need => !need.IsMet), isClosed);
-        ShowNeeds(_met, upgrade.Needs.Where(need => need.IsMet), isClosed);
+        ShowNeeds(_missing, "Still needs", upgrade.Needs.Where(need => !need.IsMet), isClosed);
+        ShowNeeds(_met, "Also needs, and has", upgrade.Needs.Where(need => need.IsMet), isClosed);
         string status = TierText.Status(_tier, isPaid, name);
         UiKit.SetActive(_status, status.Length > 0);
         UiKit.SetText(_status, status);
     }
 
-    private static void ShowNeeds(Label label, IEnumerable<TierNeedView> needs, bool isClosed)
+    private static void ShowNeeds(Label label, string lead, IEnumerable<TierNeedView> needs, bool isClosed)
     {
-        string text = isClosed ? string.Empty : string.Join("\n", needs.Select(TierText.Of));
+        string list = isClosed ? string.Empty : string.Join(", ", needs.Select(TierText.Of));
+        string text = list.Length > 0 ? $"{lead}: {list}" : string.Empty;
         UiKit.SetActive(label, text.Length > 0);
         UiKit.SetText(label, text);
     }

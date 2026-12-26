@@ -9,6 +9,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 using Xunit;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
@@ -23,12 +24,6 @@ internal static class TestColonies
     public static readonly DefinitionId Planks = new("planks");
     public static readonly DefinitionId Stone = new("stone");
 
-    /// <summary>The numbers of the Tiers: what most tests build is opened long after the start of a match.</summary>
-    public const int Outpost = 0;
-    public const int Settlement = 1;
-    public const int Town = 2;
-    public const int Capital = 3;
-
     /// <summary>
     /// A match on 64 m of flat ground between two of <paramref name="faction"/> (the Elarans by default), without Deposits. Cyan has its HQ
     /// in the west, with four Workers beside it and its opening Goods in it. Nobody hauls by itself
@@ -36,7 +31,7 @@ internal static class TestColonies
     /// where everything is open, unless <paramref name="tier"/> says otherwise.
     /// </summary>
     /// <param name="changes">Numbers to change, as <see cref="DefinitionOverrides"/> reads them.</param>
-    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = Capital, params string[] changes)
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false, int? haulers = 0, int tier = LongTiers.Capital, params string[] changes)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
         EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
@@ -54,7 +49,7 @@ internal static class TestColonies
     }
 
     /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>, at the last Tier unless <paramref name="tier"/> says otherwise.</summary>
-    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, int tier = Capital)
+    public static Match BeginOnMap(DefinitionId world, DefinitionId faction, int tier = LongTiers.Capital)
     {
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world);
         MapGenerationRules rules = played.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped());

@@ -5,6 +5,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using Xunit;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
@@ -18,7 +19,7 @@ internal static class TestTiers
         [new(TestColonies.Planks, 40), new(TestColonies.Stone, 40), new(Tools, 10), new(ShippedGoods.Metal, 20)];
 
     /// <summary>A colony at <paramref name="tier"/> with exactly <paramref name="goods"/> in its HQ and two who haul for it.</summary>
-    public static Match Begin(GoodAmounts goods, int tier = TestColonies.Outpost, bool fogOfWar = false)
+    public static Match Begin(GoodAmounts goods, int tier = LongTiers.Outpost, bool fogOfWar = false)
     {
         Match match = TestColonies.Begin(fogOfWar: fogOfWar, haulers: 2, tier: tier);
         TestMatches.SetGoods(match, SideId.Cyan, goods);

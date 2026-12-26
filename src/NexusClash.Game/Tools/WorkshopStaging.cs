@@ -45,6 +45,7 @@ internal static class WorkshopStaging
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
         MatchController match = arena.MatchController;
+        MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
         Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));

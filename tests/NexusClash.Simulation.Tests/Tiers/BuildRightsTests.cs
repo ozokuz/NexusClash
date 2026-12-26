@@ -7,6 +7,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 
 namespace NexusClash.Simulation.Tests.Tiers;
 
@@ -17,12 +18,12 @@ public sealed class BuildRightsTests
     [Fact]
     public void WhatAHigherTierOpensIsRefusedUntilThen()
     {
-        Match match = TestColonies.Begin(tier: TestColonies.Outpost);
+        Match match = TestColonies.Begin(tier: LongTiers.Outpost);
         EntityId weaver = match.AddBuilding(SideId.Cyan, new DefinitionId("weaver"), new Vector3(-8f, 0f, 0f));
 
         Assert.All(Start(), rejection => Assert.Equal(OrderRejection.NeedsTier, rejection));
 
-        match.StageTier(SideId.Cyan, TestColonies.Town);
+        match.StageTier(SideId.Cyan, LongTiers.Town);
         Assert.All(Start(), rejection => Assert.NotEqual(OrderRejection.NeedsTier, rejection));
 
         OrderRejection[] Start() =>
@@ -38,9 +39,9 @@ public sealed class BuildRightsTests
     [Fact]
     public void ASideMayHaveAsManyUnitsAsItsTierForItsFaction()
     {
-        Match match = TestColonies.Begin(TestFactions.Clankers, tier: TestColonies.Settlement);
+        Match match = TestColonies.Begin(TestFactions.Clankers, tier: LongTiers.Settlement);
 
-        Assert.Equal(match.Definitions.GetFaction(TestFactions.Clankers).Tiers[TestColonies.Settlement].UnitCap, TestTiers.SideAsSeenBy(match, SideId.Cyan).UnitCap);
+        Assert.Equal(match.Definitions.GetFaction(TestFactions.Clankers).Tiers[LongTiers.Settlement].UnitCap, TestTiers.SideAsSeenBy(match, SideId.Cyan).UnitCap);
     }
 
     /// <summary>The Clankers need power from the first minute, so they have it then; everyone else later.</summary>
@@ -49,9 +50,9 @@ public sealed class BuildRightsTests
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
         DefinitionId generator = new("generator");
-        var start = new SideProgress(TestColonies.Outpost);
+        var start = new SideProgress(LongTiers.Outpost);
 
-        Assert.Equal(new Permission(LockReason.NeedsTier, TestColonies.Settlement), shipped.RightsOf(ShippedElarans.Id, TestColonies.Mode).Of(generator, start));
+        Assert.Equal(new Permission(LockReason.NeedsTier, LongTiers.Settlement), shipped.RightsOf(ShippedElarans.Id, TestColonies.Mode).Of(generator, start));
         Assert.True(shipped.RightsOf(TestFactions.Clankers, TestColonies.Mode).Of(generator, start).IsAllowed);
         Assert.True(shipped.RightsOf(ShippedElarans.Id).Of(generator, start).IsAllowed); // No Tiers in Short Combat.
     }

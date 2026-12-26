@@ -81,7 +81,7 @@ public sealed partial class StoreBar : VBoxContainer
             UiKit.SetActive(_rows[i], i < building.Stores.Count);
             if (i < building.Stores.Count)
             {
-                _rows[i].Show(building.Stores[i], goods);
+                _rows[i].Show(building.Stores[i], goods, building.Conditions.HasFlag(BuildingConditionFlags.ClosedForTier));
             }
         }
 
