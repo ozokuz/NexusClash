@@ -51,7 +51,7 @@ public sealed class GuestTests
         Assert.Equal(1, OffersOf(match, Cyan).Partners.Single().Kept);
     }
 
-    /// <summary>A Storm goes on when the Shelter breaks: its guests are outside, and nobody shoots at them on the way to another place.</summary>
+    /// <summary>A Storm goes on when the Shelter breaks: its guests are outside, and nobody shoots at them on the way to another place, neither when it lets them out nor once it is gone.</summary>
     [Fact]
     public void WhenTheHostLosesTheShelterItsGuestsAreOut()
     {
@@ -62,15 +62,26 @@ public sealed class GuestTests
         TestWeather.RingAndWait(match);
         match.StageWeather(WeatherPhase.Storm);
 
-        match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+        BuildingState building = match.GetBuilding(shelter);
+        building.TakeDamage(building.Hp - (int)(building.MaxHp * match.Definitions.Rules.EvacuateBelowHpShare) - 1, 0f);
+        EntityId[] guests = [.. match.UnitsInsideOf(shelter).Select(unit => unit.Id)];
+        EntityId raider = TestCaster.Shooter(match, Cyan, new Vector3(-8f, 0f, -2f));
+        TestMatches.Order(match, Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, Cyan, [raider], shelter));
+        Assert.True(TestMatches.RunUntil(match, () => building.IsClosedToUnits, 5f), "Nothing drove them out.");
         List<DealEnded> heard = [];
-        for (int i = 0; i < TickRate.TicksPerSecond; i++)
+        for (int i = 0; i < 3 * TickRate.TicksPerSecond; i++)
         {
+            if (i == 2 * TickRate.TicksPerSecond)
+            {
+                match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+            }
+
             TickResult tick = match.Step();
             heard.AddRange(tick.Events.OfType<DealEnded>());
-            Assert.DoesNotContain(tick.Events.OfType<ShotFired>(), shot => shot.Side == Orange);
+            Assert.DoesNotContain(tick.Events.OfType<ShotFired>(), shot => guests.Contains(shot.Target));
         }
 
+        Assert.All(guests, guest => Assert.False(match.IsHostile(match.GetUnit(guest), Orange)));
         Assert.Equal([(Orange, DealEnd.PlaceLost), (Cyan, DealEnd.PlaceLost)], heard.Select(ended => (ended.Side, ended.End)));
     }
 

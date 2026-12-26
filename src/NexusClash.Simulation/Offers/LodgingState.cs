@@ -34,10 +34,10 @@ internal sealed class LodgingState
     /// <summary>Where the places are. A building the Host loses takes its places with it.</summary>
     public List<(EntityId Building, int Places)> Rooms => _rooms;
 
-    /// <summary>Who was inside when it ended.</summary>
+    /// <summary>Who was inside when it ended, or had to come out before.</summary>
     public List<EntityId> Leaving => _leaving;
 
-    /// <summary>The tick until which those are left in peace; 0 while it lasts.</summary>
+    /// <summary>The tick until which those are left in peace; 0 while it lasts, and they are for all of that.</summary>
     public long Until { get => _until; set => _until = value; }
 
     public bool IsOver => _until > 0;

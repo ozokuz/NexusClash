@@ -316,7 +316,7 @@ public sealed partial class Match
             || (!IsAtBuilding(unit, building) && !TryKeepWalkingTo(unit, building)))
         {
             // Its place is gone: the bell finds it another one.
-            refuge.Building = EntityId.None;
+            LosePlace(unit, refuge);
             unit.Mover.Stop(this);
             return;
         }
@@ -339,7 +339,7 @@ public sealed partial class Match
         {
             if (unit is { IsAlive: true, Refuge: RefugeState refuge } && _buildingsById.TryGetValue(unit.Inside, out BuildingState? building) && !building.IsOperational)
             {
-                refuge.Building = EntityId.None;
+                LosePlace(unit, refuge);
                 LeaveBuilding(unit, building);
             }
         }

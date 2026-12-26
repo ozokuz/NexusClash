@@ -178,7 +178,7 @@ public sealed partial class Match
             if (unit.Refuge is RefugeState refuge)
             {
                 // It still knows what it did before the bell, and looks for another place.
-                refuge.Building = EntityId.None;
+                LosePlace(unit, refuge);
                 LeaveBuilding(unit, building);
                 continue;
             }

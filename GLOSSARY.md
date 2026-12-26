@@ -1338,7 +1338,7 @@ The building of Long Combined where two **Sides** give **Goods** for Goods. The 
 _Avoid_: Market (that is Short Economy's), shop, trading post
 
 **Lodging**:
-Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home, and their own **Side** can call them out.
+Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home, nor when the building can't keep them any longer, and their own **Side** can call them out.
 _Avoid_: **Guest** (that is a player who joined a **Host**), asylum, garrison
 
 ## Simulation

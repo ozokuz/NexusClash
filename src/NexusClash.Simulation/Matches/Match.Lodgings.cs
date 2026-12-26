@@ -120,6 +120,20 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Its place in <paramref name="refuge"/> can't keep <paramref name="unit"/> any longer, whether it is there or on its way. A guest is still left in peace.</summary>
+    private void LosePlace(UnitState unit, RefugeState refuge)
+    {
+        foreach (LodgingState lodging in _offers?.Lodgings ?? [])
+        {
+            if (lodging.Guest == unit.Side && !lodging.IsOver && lodging.PlacesIn(refuge.Building) > 0 && !lodging.Leaving.Contains(unit.Id))
+            {
+                lodging.Leaving.Add(unit.Id);
+            }
+        }
+
+        refuge.Building = EntityId.None;
+    }
+
     /// <summary>The people of <paramref name="side"/> come out before the Storm is over: those who are guests are still left in peace.</summary>
     private void NoteGuestsLeave(SideId side)
     {

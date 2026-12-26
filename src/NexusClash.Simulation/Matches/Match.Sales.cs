@@ -142,7 +142,7 @@ public sealed partial class Match
         {
             if (unit.Refuge is { } refuge && refuge.Building == building.Id)
             {
-                refuge.Building = EntityId.None; // It was on its way in, and finds another place.
+                LosePlace(unit, refuge); // It was on its way in, and finds another place.
             }
 
             if (unit.Side == before && WorksFor(unit, building.Id))
