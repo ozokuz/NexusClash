@@ -9,6 +9,7 @@ internal interface IEventErrand
     EntityId Unit { get; }
 }
 
+/// <summary>Finds errands in their lists.</summary>
 internal static class EventErrands
 {
     /// <summary>Where the errand of <paramref name="unit"/> is; negative when it has none. Every Unit is asked about each tick and in each view, so it doesn't go through them all.</summary>

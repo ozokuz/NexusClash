@@ -1,7 +1,9 @@
 """Who comes with a Map event, and the animals of the Runaway Pack Train. See roster_events.py."""
 
+import bpy
 from build_models import box, disc, human, limb
 from events_parts import K, P, events
+from mathutils import Matrix
 from pictures import at, dyed, pinned, picture, someone
 
 
@@ -35,23 +37,41 @@ def clerk():
         limb("wood", (-0.36, -0.36, 1.1), (-0.3, -0.42, 1.42), 0.02, n=4)
 
 
+STOCKY = 0.65  # How long the beast's trunk is against the picture's, so that it fits a Unit's radius (ADR 0016).
+
+
 def _beast(part):
-    """The pack beast of the picture: 0 is its body, 1 and 2 three legs each, 3 what it carries."""
+    """The pack beast of the picture, with a shorter trunk: 0 is its body, 1 and 2 three legs each, 3 what it
+    carries. Its head and tail reach past the trunk, and are its gear."""
     def by(m, middle):
         load = m in ("rival", "wood", "woodlight", "cloth", "wine") or m == "dark" and middle.z > 0.9
         leg = middle.z < 0.62 and abs(middle.x) > 0.3 and not load and m in ("hide", "dark")
         third = round((middle.y + 0.8) / 0.8)
         of = 3 if load else 1 + (third + (middle.x > 0)) % 2 if leg else 0
-        return (0, 0, 0) if of == part else None
+        skirt = m == "hidelight" and abs(middle.x) > 0.4
+        if of != part or skirt and abs(middle.y) > 0.4:
+            return None
+        if load:
+            return (0, 0, 0)
+        if middle.y < -1.0 and not leg:
+            return (0, 0.42, 0)
+        if middle.y > 1.0:
+            return (0, -0.44, 0)
+        return (0, middle.y * (STOCKY - 1), 0)
 
-    with at(s=0.55):
+    with at(s=0.3025):
         picture(P["beast"], by)
+        for o in bpy.data.objects:
+            if part == 0 and o.type == "MESH" and o.dimensions.y > 1:  # The two balls of its trunk.
+                y = o.matrix_world.translation.y
+                shorter = Matrix.Translation((0, y, 0)) @ Matrix.Diagonal((1, STOCKY, 1, 1)) @ Matrix.Translation((0, -y, 0))
+                o.matrix_world = shorter @ o.matrix_world
 
 
 @events
 @pinned(0.0)
 def pack_beast():
-    """Six legs, 1 m high at the back, 1.9 long. Its legs are apart, three and three."""
+    """Six legs, 0.55 m high at the back. Its legs are apart, three and three."""
     _beast(0)
 
 
