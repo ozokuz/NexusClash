@@ -125,9 +125,9 @@ public sealed partial class Match
             {
                 expected = need.Amount * HalvesPerComfort;
             }
-            else if (!IsMet(side, need))
+            else if (StandingOn(side, need) is { Missing: > 0 } lacking)
             {
-                causes.Add(new MoodCause(MoodCauseKind.NeedNotMet, -1, null, ProvidedFor(side, need) ?? 0, WantedFor(side, need), need.Kind));
+                causes.Add(new MoodCause(MoodCauseKind.NeedNotMet, -1, null, lacking.Have, lacking.Want, need.Kind));
             }
         }
 

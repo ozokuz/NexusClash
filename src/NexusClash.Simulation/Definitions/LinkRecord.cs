@@ -39,6 +39,9 @@ public sealed record LinkRecord
     public int MaxHp { get; init; }
     public int RefitSeconds { get; init; }
 
+    /// <summary>How far from its middle a balloon is hit, in metres.</summary>
+    public float BalloonRadius { get; init; }
+
     /// <summary>How long the trench of a pipe lies open for each metre of it.</summary>
     public float DigSecondsPerMetre { get; init; }
 

@@ -13,6 +13,7 @@ Reach = 5.0
 Seconds = 120
 PackSeconds = 10
 CarrySpeed = 0.6
+SetUpCells = 16
 
 [resource]
 script = ExtResource("1")

@@ -19,12 +19,13 @@ Most = 3
 Price = Dictionary[String, int]({"planks": 3})
 EverySeconds = 60
 SearchCost = Dictionary[String, int]({"planks": 6})
+MostTold = 500
 
 [resource]
 script = ExtResource("1")
 Id = "paid_ears"
 DisplayName = "Paid Ears"
-Description = "You can pay for ears in up to three rival buildings that you see: they tell you what lies there and what is made or studied, for as long as you pay."
+Description = "You can pay for ears in up to {Effects.0.Most} rival buildings that you see: they tell you what lies there and what is made or studied, for as long as you pay."
 Icon = ExtResource("2")
 Branch = 4
 Tier = 1

@@ -214,7 +214,7 @@ public sealed partial class Match
 
         if (FlyingBalloon(id) is Links.GoodsLink balloon)
         {
-            shape = new TargetShape(balloon.Side, GroundUnder(balloon), false, Vector2.Zero, BalloonRadius);
+            shape = new TargetShape(balloon.Side, GroundUnder(balloon), false, Vector2.Zero, LinkRuleOf(balloon).BalloonRadius);
             return true;
         }
 

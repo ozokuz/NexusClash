@@ -37,6 +37,22 @@ public sealed class HearsayTests
         Assert.Equal((First, SideId.Orange), (events.OfType<HearsayGained>().Single().Technology, events.OfType<HearsayGained>().Single().From));
     }
 
+    /// <summary>However much is paid already, a quarter of the first price comes off, up to what is paid.</summary>
+    [Theory]
+    [InlineData(40f, 75)]
+    [InlineData(90f, 90)]
+    public void WhatIsPaidMakesHearsayWorthNoLessUntilNothingIsLeft(float paid, int price)
+    {
+        Match match = Begin([Technology(First, Granary) with { Knowledge = 100 }], fogOfWar: true);
+        EntityId hall = match.AddBuilding(SideId.Cyan, Hall, new Vector3(-4f, 0f, 0f));
+        Study(match, hall, First);
+        match.StageKnowledge(hall, paid);
+        match.AddBuilding(SideId.Orange, Granary, new Vector3(24f, 0f, 24f));
+        Scout(match);
+        Run(match, 6);
+        Assert.Equal((price, 1), (NoteOf(match, First).Price, NoteOf(match, First).HeardFrom));
+    }
+
     /// <summary>Two Sides take a quarter of the first price each. An ally's things are always in sight; a third Side teaches nothing new, and nobody a Faction's own.</summary>
     [Fact]
     public void ASecondSideTakesAsMuchOffAndAllyOrRivalIsTheSame()

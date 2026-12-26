@@ -21,9 +21,9 @@ public sealed partial class Match
 
     private RushState[]? _rushStates;
 
-    private RushState[] _rushes => _rushStates ??= [.. _sides.Select(_ => new RushState())];
+    private RushState[] Rushes => _rushStates ??= [.. _sides.Select(_ => new RushState())];
 
-    private RushState? RushOf(SideId side) => HasKnowHow && side != SideId.Neutral ? _rushes[SeatOf(side)] : null;
+    private RushState? RushOf(SideId side) => HasKnowHow && side != SideId.Neutral ? Rushes[SeatOf(side)] : null;
 
     /// <summary>The building that <paramref name="side"/> serves alone now and that takes Goods; null without one.</summary>
     private BuildingState? RushedOf(SideId side) =>

@@ -23,7 +23,7 @@ public sealed partial class Match
     };
 
     /// <summary>One tick of a pit or a furnace: it counts how long it has gone without <paramref name="props"/>, once it has had its first, and is lost when that is too long.</summary>
-    private void TickPit(BuildingState building, DefinitionId? props, int patience)
+    private void TickUpkeep(BuildingState building, DefinitionId? props, int patience)
     {
         if (!building.IsStanding || _stores?.At(building.Id)?.InTray is not GoodsStore tray)
         {
@@ -38,24 +38,24 @@ public sealed partial class Match
         }
         else if (state.HadProps && ++state.TicksWithoutProps >= TicksOf(patience))
         {
-            FallIn(building);
+            LoseUnkept(building);
         }
     }
 
     /// <summary>Everybody gets out, what was in it lies around, and the Deposit under a pit is lost for good.</summary>
-    private void FallIn(BuildingState pit)
+    private void LoseUnkept(BuildingState building)
     {
-        Evacuate(pit);
+        Evacuate(building);
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted && DepositSites.StandsOver(pit.Position, pit.Footprint, deposit.Position))
+            if (deposit.IsDepleted && DepositSites.StandsOver(building.Position, building.Footprint, deposit.Position))
             {
                 deposit.Youth = DepositYouth.FallenIn;
             }
         }
 
-        _tickEvents.Add(new PitFellIn(_tick, pit.Side, pit.Position, pit.Id, Definitions.GetBuilding(pit.Definition).KnowHow?.Furnace != null));
-        Remove(pit);
+        _tickEvents.Add(new PitFellIn(_tick, building.Side, building.Position, building.Id, Definitions.GetBuilding(building.Definition).KnowHow?.Furnace != null));
+        Remove(building);
     }
 
     /// <summary>True when a building at <paramref name="position"/> has a used-up Deposit all under itself that one of its recipes is for, and that <paramref name="side"/> knows of: nobody finds one by trying.</summary>

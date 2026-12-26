@@ -12,6 +12,7 @@ ReachCells = 4
 RiseSeconds = 40
 RedPercent = 75
 RedSpeedPercent = 200
+CrackEverySeconds = 60
 CracksPerMille = 120
 CrackSeconds = 8
 

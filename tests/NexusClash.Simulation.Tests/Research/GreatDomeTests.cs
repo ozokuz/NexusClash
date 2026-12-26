@@ -103,6 +103,21 @@ public sealed class GreatDomeTests
         Assert.Equal(everybodyIsIn ? Knowledge / 2 : Knowledge, NoteOf(match, First).Price);
     }
 
+    /// <summary>A strike can't reach a tree under it, and neither can the fire of one that burns right beside it.</summary>
+    [Fact]
+    public void FireStopsAtTheDome()
+    {
+        const string strikes = "environments.forest_world.Storm.Hazards.lightning.Strikes.";
+        Match match = TestColonies.Begin(TestFactions.Clankers, changes: [strikes + "Reach=200", strikes + "FirePercent=100"]);
+        EntityId dome = TestPower.Add(match, _dome, _place.X, _place.Z);
+        AddPower(match);
+        float edge = _place.X + (match.GetBuilding(dome).Footprint.X * 0.5f);
+        EntityId[] trees = [.. new[] { 3f, 1f, -1f }.Select(from => match.AddDeposit(TestCarts.Wood, new Vector3(edge + from, 0f, _place.Z), 100))];
+        match.StageWeather(WeatherPhase.Storm);
+        Assert.True(TestMatches.RunUntil(match, () => trees[..2].All(tree => match.GetDeposit(tree).RemainingYield < 100), 20f), "The fire didn't go from one to the other.");
+        Assert.Equal(100, match.GetDeposit(trees[2]).RemainingYield);
+    }
+
     /// <summary>Under the dome too: what a Storm hits outside takes the power with it.</summary>
     private static EntityId AddPower(Match match)
     {

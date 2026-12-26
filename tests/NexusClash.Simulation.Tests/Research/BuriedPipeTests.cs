@@ -44,6 +44,9 @@ public sealed class BuriedPipeTests
         Assert.InRange(here - there, 0, 3);
         Assert.Empty(Seen(match).Links);
         Assert.Null(match.FindGoodsError());
+        match.GetBuilding(second).Conditions.Break();
+        Assert.Equal(LinkTrouble.EndClosed, match.WhyIdle(pipe));
+        match.GetBuilding(second).Conditions.Mend();
 
         Match other = TestColonies.Begin();
         other.RestoreKeyframe(match.CaptureKeyframe());

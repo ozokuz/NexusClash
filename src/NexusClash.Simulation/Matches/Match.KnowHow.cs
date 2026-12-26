@@ -26,12 +26,12 @@ public sealed partial class Match
 
         if (record.KnowHow?.Pit is PitRecord pit)
         {
-            TickPit(building, pit.Props, pit.FallsInAfterSeconds);
+            TickUpkeep(building, pit.Props, pit.FallsInAfterSeconds);
         }
 
         if (record.KnowHow?.Furnace is FurnaceRecord furnace)
         {
-            TickPit(building, KeptBy(building), furnace.CracksAfterSeconds);
+            TickUpkeep(building, KeptBy(building), furnace.CracksAfterSeconds);
         }
 
         if (record.Power?.Drive is DriveRecord drive && building.IsAlive)
@@ -97,11 +97,15 @@ public sealed partial class Match
         WalkColonies(walker);
         WalkList(walker, _takenCarts, taken => TakenCart.Walked(walker, taken));
         SideWeather.WalkIds(walker, _sentOut);
-        SideWeather.WalkIds(walker, _dugOpen);
+        WalkList(walker, _dugOpen, cell =>
+        {
+            walker.Walk(ref cell);
+            return cell;
+        });
 
         WalkGoneRocks(walker);
         WalkLinks(walker);
-        foreach (RushState rush in _rushes)
+        foreach (RushState rush in Rushes)
         {
             rush.Walk(walker);
         }

@@ -90,10 +90,10 @@ The table shows proportions, not balance.
 | --- | --- | ---: | ---: | --- |
 | I | Outpost | 10 | 20 | 2 Planks |
 | II | Settlement | 15 | 45 | 4 Tools |
-| III | Town | 11 | 100 | 4 Glass and 4 Parts |
+| III | Town | 11 | 150 | 4 Glass and 4 Parts |
 | IV | Capital | 6 | 200 | 4 Instruments |
 
-One Study Hall makes about 2 Knowledge a minute, and a Great Study Hall about 5. Twenty technologies cost roughly 1,100 at full price, and 800 with a fair share of Breakthroughs.
+One Study Hall makes about 2 Knowledge a minute, and a Great Study Hall about 5. Twenty technologies cost roughly 1,300 at full price, and 950 with a fair share of Breakthroughs. A Side has at most two halls, great or not: with six, and the prices this page began with, a Side that did nothing but study knew all it could reach after two hours. With two it knows 23 by then, whatever it brings to its desks, and 27 of the 42 after two hours and a half.
 
 **One more rule: research never locks a Good.** Recipes come with the Tier of your HQ. A technology changes how you make, move or use Goods, so nobody loses because they forgot to research bread.
 
@@ -109,7 +109,7 @@ The first study building. A few desks, one stove and a lamp that somebody keeps 
 
 - **Opens at:** Outpost.
 - **Knowledge:** slow and steady, with one technology at a time and a crew of two.
-- **What it asks:** Workers you don't have yet. It works anywhere, which makes it the only safe one.
+- **What it asks:** Workers you don't have yet. It works anywhere, which makes it the only safe one. A Side can have two, and that counts great ones.
 - **What a rival does:** nothing, early on. Later, burn it while a big technology is half finished.
 
 ### Great Study Hall
@@ -121,7 +121,7 @@ A Study Hall upgraded in place. While the builders are inside, it makes no Knowl
 - **Opens at:** Settlement.
 - **Knowledge:** much faster, with two technologies at a time and a crew of five. The two share what the crew learns.
 - **What it asks:** power, and comforts for the crew: any that its Faction likes. If they run out, everybody goes back to reading old newspapers. They learn at less than half speed, and the second technology stops. Machines read no newspapers.
-- **What a rival does:** cut the Pylon line. A dark hall is a slow hall.
+- **What a rival does:** cut the Pylon line. A dark hall learns nothing until the light is back.
 
 ### Observatory
 
@@ -652,7 +652,7 @@ They grow up so fast. They also never write.
 - **Tier:** IV
 - **Needs:** Waking the Ruins, Waystations
 - **Instead of:** None
-- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. Everything nearer to it than to your main HQ goes by its Tier. When it is founded, choose one closed side of a fork that opens something to build. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water. Its Needs count the beds, Meals and homes around it, for at least six people. The Unit cap stays that of your main HQ. If that one is lost, the colony takes over, with the higher of the two Tiers.
+- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. Everything nearer to it than to your main HQ goes by its Tier. When it is founded, choose one closed side of a fork that opens something to build. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water. Its Needs count the beds, Meals and homes around it, for at least six people. The Unit cap stays that of your main HQ. If that one is lost, the colony takes over and keeps its Tier. Only if your main HQ was more than one Tier above it does the Side stand higher: one Tier below what it had, as after any lost main HQ.
 - **Breakthrough:** keep ten Units more than half the Map away from your HQ for a whole Weather cycle.
 - **The choice:** it starts as an Outpost, and it needs everything an Outpost needs, late in the match. Rivals hear about it at once. This is the only way around a fork, and it is as expensive as it should be.
 
@@ -747,7 +747,7 @@ Everyone is welcome. Please leave your war at the door.
 - **Tier:** III
 - **Needs:** Envoys
 - **Instead of:** Letters of Marque
-- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
+- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. They do that when neither has a Market Post the other can drive to, or when the offer says so. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
 - **Breakthrough:** trade with every other Side, or with four different Traders in a match without rivals who trade.
 - **The choice:** you are feeding your enemies and living from it. They can also look around while they shop. It only pays if somebody comes, so don't open a port that has nothing to sell.
 
@@ -823,9 +823,9 @@ Three ways through the tree. All of them can be finished in about two hours, and
 
 | Path | Forks taken | Technologies | Full price | Aims at |
 | --- | --- | ---: | ---: | --- |
-| The Storm Eaters | Wind and Water, Storm Catchers | 14 | 800 | Prosperity, or making everyone else miserable |
-| The Long Fist | Convoys, Standing Army, Letters of Marque | 15 | 845 | Conquest |
-| The Good Neighbour | Every Hand Carries, Careful Hands, Citizen Levy, Master Works, Free Port | 17 | 965 | Renown |
+| The Storm Eaters | Wind and Water, Storm Catchers | 14 | 950 | Prosperity, or making everyone else miserable |
+| The Long Fist | Convoys, Standing Army, Letters of Marque | 15 | 995 | Conquest |
+| The Good Neighbour | Every Hand Carries, Careful Hands, Citizen Levy, Master Works, Free Port | 17 | 1,165 | Renown |
 
 ### The Storm Eaters
 
@@ -859,6 +859,20 @@ You own the port, the peace and the gossip. Your walls are low, and it would be 
 - **Tier IV:** The Assembly.
 - **Plays like:** a slow start, then more visitors than you can count. A tame beast sits at the gate. One master makes gifts that count double, and each goes to a settlement with an envoy. When an army gathers on the border, you call a vote about it.
 - **Falls to:** someone who doesn't care about being liked. The Citizen Levy holds for two minutes, and the law holds only for those who mind.
+
+### As built
+
+Colonies in code follow the three paths with nothing but Orders. Each Tier was played by itself on three Maps, from the colony a Side would have by then, at the times [Long Combined](long-combined.md) wants for the Tiers: 20, 50 and 90 minutes. Minutes of the match at which the last technology of each Tier was learned:
+
+| Path | Tier I | Tier II | Tier III | Tier IV |
+| --- | ---: | ---: | ---: | ---: |
+| The Storm Eaters | 35 to 43 | 62 to 74 | 80 to 88 | 123 to 128 |
+| The Long Fist | 36 to 45 | 77 to 85 | 105 to 108 | 118 to 122 |
+| The Good Neighbour | 35 to 53 | 54 to 62 | 99 to 115 | 123 to 129, on one Map not at all |
+
+- **What stands in for hidden ones:** nobody can study Waking the Ruins, Read the Edge, Envoys, Careful Hands and Tame Guardians before there are Glades. The paths leave them out, and what needs them counts them as known.
+- **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
+- **What waits longest:** a Great Study Hall without power. On eight Maps, two of the 24 Capitals had theirs dark for so long that they never learned their last technology. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 
 ## Open questions
 

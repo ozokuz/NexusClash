@@ -18,5 +18,8 @@ public sealed partial class ExpeditionDefinition : Resource
     /// <summary>How fast the two go who carry it, as a share of their usual speed.</summary>
     [Export] public float CarrySpeed { get; set; }
 
-    public ExpeditionRecord ToRecord() => new(Reach, Seconds, PackSeconds, CarrySpeed);
+    /// <summary>How far from where they let go of it it may be set up, in cells of the Build grid.</summary>
+    [Export] public int SetUpCells { get; set; }
+
+    public ExpeditionRecord ToRecord() => new(Reach, Seconds, PackSeconds, CarrySpeed, SetUpCells);
 }

@@ -9,12 +9,13 @@ namespace NexusClash.Simulation.Definitions;
 /// <param name="Most">How many ears it can have.</param>
 /// <param name="Price">What one costs for each <paramref name="EverySeconds"/>, the first of them at once.</param>
 /// <param name="SearchCost">What it costs to have one building looked through.</param>
-public sealed record BuyEars(int Most, GoodAmounts Price, int EverySeconds, GoodAmounts SearchCost) : CardEffect
+/// <param name="MostTold">The most of one Good that an ear can be made to tell of: nobody would believe more.</param>
+public sealed record BuyEars(int Most, GoodAmounts Price, int EverySeconds, GoodAmounts SearchCost, int MostTold) : CardEffect
 {
     internal override bool IsOfUse(MatchFacts match) => match.Mode.Stores != null && match.Sides > 1;
 
     internal override void RequireSane(string owner, CardTargetKind target) =>
-        Require(target == CardTargetKind.OwnSide && Most > 0 && Price.Total > 0 && EverySeconds > 0 && SearchCost.Total > 0, owner);
+        Require(target == CardTargetKind.OwnSide && Most > 0 && Price.Total > 0 && EverySeconds > 0 && SearchCost.Total > 0 && MostTold > 0, owner);
 }
 
 /// <summary>

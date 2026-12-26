@@ -130,7 +130,7 @@ public static class ResearchText
             KnowledgeSource.Omen => $"Your Observatory has watched the Omen: {gained.Amount} Knowledge",
             KnowledgeSource.Storm => $"Your Observatory has watched the Storm: {gained.Amount} Knowledge",
             KnowledgeSource.Explained => $"{name} was explained to you: {gained.Amount} Knowledge",
-            KnowledgeSource.SavedByCopy => $"Your notes on {name} are safe: a copy was in the Archive Vault",
+            KnowledgeSource.SavedByCopy => $"Your notes on {(gained.Amount == 1 ? "a technology" : $"{gained.Amount} technologies")} are safe: a copy was in the Archive Vault",
             _ => string.Empty,
         };
     }

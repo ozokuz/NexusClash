@@ -28,6 +28,9 @@ public sealed partial class Match
     /// <summary>The escorts this tick began with, as one that keeps up gets its Order anew.</summary>
     private readonly List<KeyValuePair<EntityId, EntityId>> _escortsNow = [];
 
+    /// <summary>The Carts of the convoy that is looked at.</summary>
+    private readonly List<CartState> _convoyNow = [];
+
     /// <summary>In how many seconds the convoy of <paramref name="line"/> leaves; 0 for one that is none.</summary>
     internal int SecondsToDeparture(CartLine line)
     {
@@ -158,19 +161,19 @@ public sealed partial class Match
                 continue;
             }
 
-            List<CartState> convoy = [];
+            _convoyNow.Clear();
             foreach (CartState cart in fleet.Carts)
             {
                 if (cart.Line == line)
                 {
                     cart.MostSpeed = SimMath.Min(cart.MostSpeed, unit.Speed);
-                    convoy.Add(cart);
+                    _convoyNow.Add(cart);
                 }
             }
 
-            if (convoy.Count > 0 && (_tick + id.Value) % EscortLookTicks == 0)
+            if (_convoyNow.Count > 0 && (_tick + id.Value) % EscortLookTicks == 0)
             {
-                KeepUp(fleet, unit, convoy[id.Value % convoy.Count], rules.EscortReach);
+                KeepUp(fleet, unit, _convoyNow[id.Value % _convoyNow.Count], rules.EscortReach);
             }
         }
     }

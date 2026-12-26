@@ -59,7 +59,8 @@ public sealed record ArchiveRecord(int Knowledge);
 /// <param name="Seconds">How long a whole crew looks at one.</param>
 /// <param name="PackSeconds">How long packing takes.</param>
 /// <param name="CarrySpeed">How fast the two go who carry it, as a share of their usual speed.</param>
-public sealed record ExpeditionRecord(float Reach, int Seconds, int PackSeconds, float CarrySpeed);
+/// <param name="SetUpCells">How far from where they let go of it it may be set up, in cells of the Build grid.</param>
+public sealed record ExpeditionRecord(float Reach, int Seconds, int PackSeconds, float CarrySpeed, int SetUpCells);
 
 /// <summary>Samples: what an expedition finds at a strange place, and what those who study learn from it at home.</summary>
 /// <param name="Good">What they are as Goods.</param>

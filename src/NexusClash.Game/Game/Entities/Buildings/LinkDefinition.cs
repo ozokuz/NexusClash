@@ -26,6 +26,9 @@ public sealed partial class LinkDefinition : Resource
     [Export] public int MaxHp { get; set; }
     [Export] public int RefitSeconds { get; set; }
 
+    /// <summary>How far from its middle a balloon is hit, in metres.</summary>
+    [Export] public float BalloonRadius { get; set; }
+
     /// <summary>How long the trench of a pipe lies open for each metre.</summary>
     [Export] public float DigSecondsPerMetre { get; set; }
 
@@ -44,6 +47,7 @@ public sealed partial class LinkDefinition : Resource
         Longest = Longest,
         MaxHp = MaxHp,
         RefitSeconds = RefitSeconds,
+        BalloonRadius = BalloonRadius,
         DigSecondsPerMetre = DigSecondsPerMetre,
         Goods = [.. Goods.Select(good => new DefinitionId(good))],
         Foot = Foot.Length > 0 ? new DefinitionId(Foot) : null,

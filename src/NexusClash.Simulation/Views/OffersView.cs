@@ -142,4 +142,7 @@ public sealed record PartnerView(SideId Side, bool HasMarketPost, bool IsMuted, 
 
     /// <summary>Whose port the two would trade Goods for Goods at, as neither has a Market Post that a road leads to; null when they don't need one, or there is none.</summary>
     public SideId? Port { get; init; }
+
+    /// <summary>Whose port the two can meet at if an offer says so (<see cref="OfferTerms.Port"/>): the one nearest to both; null for none.</summary>
+    public SideId? CommonPort { get; init; }
 }

@@ -64,10 +64,15 @@ public sealed partial class Match
             return OrderRejection.CannotShareCrew;
         }
 
-        Untie(building);
-        Untie(partner!);
         bool partnerWorks = _places.CrewOf(building.Id) == 0 && _places.CrewOf(partner!.Id) > 0;
         (BuildingState at, BuildingState rests) = partnerWorks ? (partner!, building) : (building, partner!);
+        if (IsHatchShut(rests) && _places.CrewOf(rests.Id) > 0)
+        {
+            return OrderRejection.HatchShut;
+        }
+
+        Untie(building);
+        Untie(partner!);
         at.KnowHow.Tie(rests.Id, rests: false);
         rests.KnowHow.Tie(at.Id, rests: true);
         SendCrewOver(rests, at);
@@ -116,7 +121,7 @@ public sealed partial class Match
             }
 
             building.KnowHow.TicksIdle += TickRate.TicksPerSecond;
-            if (EffectsFor<ShareCrews>(building.Side).FirstOrDefault() is ShareCrews rule && building.KnowHow.TicksIdle >= TicksOf(rule.WaitSeconds) && !partner.IsClosedToUnits && HasWorkNow(partner))
+            if (EffectsFor<ShareCrews>(building.Side).FirstOrDefault() is ShareCrews rule && building.KnowHow.TicksIdle >= TicksOf(rule.WaitSeconds) && !IsHatchShut(building) && !partner.IsClosedToUnits && HasWorkNow(partner))
             {
                 building.KnowHow.Tie(partner.Id, rests: true);
                 partner.KnowHow.Tie(building.Id, rests: false);

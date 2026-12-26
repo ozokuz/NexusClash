@@ -57,6 +57,21 @@ public sealed class EarTests
         Assert.Equal(EarStoryKind.Good, Assert.Single(EarsOf(match, SideId.Orange)).Story!.Kind);
     }
 
+    /// <summary>Who buys or takes a building finds nobody in it by that, and what the last owner had an ear say is forgotten.</summary>
+    [Fact]
+    public void AFoundEarIsHiddenAgainFromTheNextOwner()
+    {
+        (Match match, EntityId mill) = Begin();
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.SearchForEars(SideId.Orange, mill)).Succeeded);
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.TellEar(SideId.Orange, mill, SideId.Cyan, new EarStory(EarStoryKind.Nothing))).Succeeded);
+
+        match.ChangeOwner(match.GetBuilding(mill), SideId.Cyan);
+        match.ChangeOwner(match.GetBuilding(mill), SideId.Orange);
+
+        Assert.Empty(EarsOf(match, SideId.Orange));
+        Assert.Equal(match.GetBuilding(mill).AutomaticFactory!.Recipe, Assert.Single(EarsOf(match, SideId.Cyan)).News!.Makes);
+    }
+
     [Fact]
     public void ASideBuysAnEarOnlyWhereItSeesARivalAtWork()
     {

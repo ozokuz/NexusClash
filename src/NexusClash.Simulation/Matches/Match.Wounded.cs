@@ -285,7 +285,7 @@ public sealed partial class Match
         OrderRejection rejection = RescueOf(issuer) is not RescueWounded rule ? OrderRejection.NeedsTechnology
             : order.Units.Count > 0 && ResolveOwnUnits(issuer, order, out units) is not OrderRejection.None and OrderRejection unfit ? unfit
             : FindFirstToFetch(issuer, order, out target) is not OrderRejection.None and OrderRejection wrong ? wrong
-            : FindBedFor(target!, rule) == null ? OrderRejection.NotADepot
+            : FindBedFor(target!, rule) == null ? OrderRejection.NoFreeBed
             : OrderRejection.None;
         if (rejection != OrderRejection.None)
         {
@@ -337,7 +337,7 @@ public sealed partial class Match
         UnitTally tally = new(tag, order.Kind);
         foreach (UnitState wounded in order.Target.IsNone ? [.. Wounded.Where(unit => unit.Side == issuer && FetcherOf(unit.Id).IsNone).OrderBy(unit => unit.Hurt!.SecondsToLive)] : new[] { target })
         {
-            if (free.MinBy(unit => UnitMover.FlatDistance(unit.Position, wounded.Position)) is not UnitState nearest)
+            if (NearestTo(wounded.Position, free) is not UnitState nearest)
             {
                 break;
             }

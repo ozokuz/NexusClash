@@ -77,7 +77,7 @@ internal static class TestResearch
         hall with { Id = Observatory, Study = null, Sky = new SkyRecord(OmenKnowledge: 6, StormKnowledge: 20, HitPerMille: 1000, HitHarm: 40) },
         hall with { Id = Range, Study = new StudyRecord(0f) { Tests = [new(ShippedGoods.Mana, 5, Seconds: 5, Knowledge: 5), new(ShippedGoods.Metal, 1, Seconds: 5, Knowledge: 20)] } },
         hall with { Id = Vault, Study = null, Crew = null, Places = 0, Archive = new ArchiveRecord(8) },
-        hall with { Id = Laboratory, Study = null, Expedition = new ExpeditionRecord(Reach: 6f, Seconds: 5, PackSeconds: 1, CarrySpeed: 0.6f) },
+        hall with { Id = Laboratory, Study = null, Expedition = new ExpeditionRecord(Reach: 6f, Seconds: 5, PackSeconds: 1, CarrySpeed: 0.6f, SetUpCells: 16) },
     ];
 
     /// <summary>A finished hall of Cyan's with a whole crew in it.</summary>

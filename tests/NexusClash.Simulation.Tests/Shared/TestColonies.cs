@@ -66,11 +66,11 @@ internal static class TestColonies
     }
 
     /// <summary><see cref="Begin"/> on <paramref name="map"/>, whose HQs and opening Units are there from the start.</summary>
-    public static Match BeginOn(GeneratedMap map, DefinitionId? faction = null)
+    public static Match BeginOn(GeneratedMap map, DefinitionId? faction = null, params string[] changes)
     {
         DefinitionId seat = faction ?? ShippedElarans.Id;
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
-        Match match = new(SettingsOf(played, seat) with { Map = map }, DefinitionsOf(played, seat), TestMaps.Pathfinder(map.Terrain));
+        Match match = new(SettingsOf(played, seat) with { Map = map }, DefinitionOverrides.With(DefinitionsOf(played, seat), changes), TestMaps.Pathfinder(map.Terrain));
         StageTier(match, LongTiers.Capital);
         match.Stores!.At(HqOf(match))!.Haulers = 0;
         return match;

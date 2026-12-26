@@ -22,5 +22,6 @@ Description = "You can draw Tracks over open ground for your Carts: free and the
 Icon = ExtResource("2")
 Branch = 1
 Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
 Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

@@ -17,6 +17,11 @@ internal sealed class GoodsStore(StoreRole role, int goodCount, int firstPaper)
     private readonly int[] _limits = new int[goodCount];
     private int _room;
 
+    /// <summary>The sums of the counts, kept as they change: everybody who looks for room asks, for every Good. Not walked but summed up anew when read.</summary>
+    private int _totalHeld;
+    private int _totalComing;
+    private int _totalLimited;
+
     /// <summary>What it holds and has room for as lists, kept until that changes: every view asks. Worked out from the counts, so not walked.</summary>
     private GoodAmounts? _heldList;
     private GoodAmounts? _limitList;
@@ -40,6 +45,8 @@ internal sealed class GoodsStore(StoreRole role, int goodCount, int firstPaper)
 
     public void SetLimit(int good, int limit)
     {
+        int there = _held[good] + _coming[good];
+        _totalLimited += (limit > 0 ? there : 0) - (_limits[good] > 0 ? there : 0);
         _limits[good] = limit;
         _limitList = null;
     }
@@ -67,35 +74,29 @@ internal sealed class GoodsStore(StoreRole role, int goodCount, int firstPaper)
     /// <summary>How much more of <paramref name="good"/> could be sent here, with room kept for what is on its way.</summary>
     public int RoomFor(int good) => role switch
     {
-        StoreRole.Depot => _limits[good] > 0 ? SimMath.Min(FreeRoom, SimMath.Max(0, _limits[good] - TotalLimited())) : FreeRoom,
-        StoreRole.Heap => _limits[good] > 0 && TotalHeld() + Total(_coming) == _held[good] + _coming[good] ? FreeRoom : 0,
+        StoreRole.Depot => _limits[good] > 0 ? SimMath.Min(FreeRoom, SimMath.Max(0, _limits[good] - _totalLimited)) : FreeRoom,
+        StoreRole.Heap => _limits[good] > 0 && _totalHeld + _totalComing == _held[good] + _coming[good] ? FreeRoom : 0,
         StoreRole.Larder => _limits[good] > 0 ? FreeRoom : 0,
         StoreRole.Guests => int.MaxValue / 2,
         _ => SimMath.Max(0, _limits[good] - _held[good] - _coming[good]),
     };
 
     /// <summary>How much more fits in all, for a Depot, a heap and a Granary.</summary>
-    public int FreeRoom => SimMath.Max(0, _room - TotalHeld() - Total(_coming));
+    public int FreeRoom => SimMath.Max(0, _room - _totalHeld - _totalComing);
 
-    public int TotalHeld() => Total(_held);
+    public int TotalHeld() => _totalHeld;
 
     /// <summary>What it holds and awaits of the Goods with a limit, which is the waste in a Depot.</summary>
-    public int TotalLimited()
-    {
-        int total = 0;
-        for (int good = 0; good < _limits.Length; good++)
-        {
-            total += _limits[good] > 0 ? _held[good] + _coming[good] : 0;
-        }
-
-        return total;
-    }
+    public int TotalLimited() => _totalLimited;
 
     public void Change(int good, int held, int leaving, int coming)
     {
         _held[good] += held;
         _leaving[good] += leaving;
         _coming[good] += coming;
+        _totalHeld += held;
+        _totalComing += coming;
+        _totalLimited += _limits[good] > 0 ? held + coming : 0;
         _heldList = held == 0 ? _heldList : null;
         _comingList = coming == 0 ? _comingList : null;
     }
@@ -111,6 +112,22 @@ internal sealed class GoodsStore(StoreRole role, int goodCount, int firstPaper)
         if (firstPaper < goodCount)
         {
             WalkPapers(walker);
+        }
+
+        if (walker.IsReading)
+        {
+            SumUp();
+        }
+    }
+
+    private void SumUp()
+    {
+        (_totalHeld, _totalComing, _totalLimited) = (0, 0, 0);
+        for (int good = 0; good < goodCount; good++)
+        {
+            _totalHeld += _held[good];
+            _totalComing += _coming[good];
+            _totalLimited += _limits[good] > 0 ? _held[good] + _coming[good] : 0;
         }
     }
 
@@ -157,16 +174,5 @@ internal sealed class GoodsStore(StoreRole role, int goodCount, int firstPaper)
         }
 
         return [.. listed];
-    }
-
-    private static int Total(int[] amounts)
-    {
-        int total = 0;
-        foreach (int amount in amounts)
-        {
-            total += amount;
-        }
-
-        return total;
     }
 }

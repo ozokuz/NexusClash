@@ -63,8 +63,8 @@ Most = 6
 [sub_resource type="Resource" id="law_4"]
 script = ExtResource("law")
 Id = "empty_roads"
-DisplayName = "6 Carts each"
-Description = "No Side has more than 6 Carts on the road at once: the others wait in their yards."
+DisplayName = "{Effects.0.Most} Carts each"
+Description = "No Side has more than {Effects.0.Most} Carts on the road at once: the others wait in their yards."
 Effects = [SubResource("does_4")]
 
 [sub_resource type="Resource" id="does_5"]
@@ -75,7 +75,7 @@ SpeedPerMille = 400
 script = ExtResource("law")
 Id = "dig_on"
 DisplayName = "Everybody digs on"
-Description = "Workers of all Sides go on at empty Deposits, at 40% speed."
+Description = "Workers of all Sides go on at empty Deposits, at {Effects.0.SpeedPerMille:permille} speed."
 Effects = [SubResource("does_5")]
 
 [sub_resource type="Resource" id="effect_1"]
