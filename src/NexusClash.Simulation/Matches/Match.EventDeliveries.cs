@@ -23,8 +23,28 @@ public sealed partial class Match
     /// <summary>What Worker <paramref name="unit"/> brings to the open event; null when it does something else.</summary>
     internal DeliveryErrand? DeliveryOf(EntityId unit)
     {
-        int index = _deliveryErrands.FindIndex(errand => errand.Unit == unit);
+        int index = IndexOfDelivery(unit);
         return index < 0 ? null : _deliveryErrands[index];
+    }
+
+    /// <summary>Where the errand of <paramref name="unit"/> is; negative when it has none. Every Unit is asked about each tick and in each view, so it doesn't go through them all.</summary>
+    private int IndexOfDelivery(EntityId unit)
+    {
+        int low = 0;
+        int high = _deliveryErrands.Count - 1;
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            int order = _deliveryErrands[middle].Unit.CompareTo(unit);
+            if (order == 0)
+            {
+                return middle;
+            }
+
+            (low, high) = order < 0 ? (middle + 1, high) : (low, middle - 1);
+        }
+
+        return -1;
     }
 
     private bool IsDelivering(EntityId unit) => _deliveryErrands.Count > 0 && DeliveryOf(unit) != null;
@@ -199,7 +219,24 @@ public sealed partial class Match
         return false;
     }
 
-    private void SetDelivery(DeliveryErrand errand) => _deliveryErrands[_deliveryErrands.FindIndex(each => each.Unit == errand.Unit)] = errand;
+    /// <summary>How much of <paramref name="good"/> <paramref name="side"/> has at the open event or on the way there. It is still worth something to it.</summary>
+    private int AtEventOf(SideId side, DefinitionId good)
+    {
+        if (_event?.Contest is not Contest contest)
+        {
+            return 0;
+        }
+
+        int amount = contest.HeldOf(side, good);
+        foreach (DeliveryErrand errand in _deliveryErrands)
+        {
+            amount += errand.Side == side && errand.Good == good ? errand.Load : 0;
+        }
+
+        return amount;
+    }
+
+    private void SetDelivery(DeliveryErrand errand) => _deliveryErrands[IndexOfDelivery(errand.Unit)] = errand;
 
     private void Refund(DeliveryErrand errand)
     {

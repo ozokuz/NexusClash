@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Matches;
@@ -11,7 +12,7 @@ internal static class ContestViewCodec
 {
     private sealed record Kind(Type View, Func<IStateWalker, ContestView?, ContestView> Walk);
 
-    private static readonly Kind[] _kinds =
+    private static readonly ImmutableArray<Kind> _kinds =
     [
         Of<FillHoldsView>(FillHoldsView.Walk),
         Of<HoldLeastView>(HoldLeastView.Walk),
@@ -25,10 +26,15 @@ internal static class ContestViewCodec
     /// <summary>Walks <paramref name="contest"/>, which is null only when reading, and returns it as it was read.</summary>
     public static ContestView Walk(IStateWalker walker, ContestView? contest)
     {
-        int kind = contest == null ? -1 : Array.FindIndex(_kinds, each => each.View == contest.GetType());
-        if (contest != null && kind < 0)
+        int kind = 0;
+        while (contest != null && kind < _kinds.Length && _kinds[kind].View != contest.GetType())
         {
-            throw new ArgumentException($"No wire form for {contest.GetType().Name}.", nameof(contest));
+            kind++;
+        }
+
+        if (kind == _kinds.Length)
+        {
+            throw new ArgumentException($"No wire form for {contest?.GetType().Name}.", nameof(contest));
         }
 
         walker.Walk(ref kind);

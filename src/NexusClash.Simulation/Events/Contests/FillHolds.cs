@@ -101,6 +101,8 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
         }
     }
 
+    public override int HeldOf(SideId side, DefinitionId good) => Of(good)?.Crates.Where(crates => crates.Side == side).Sum(crates => crates.Count) ?? 0;
+
     public override ContestResult Result(IEventHost host)
     {
         Dictionary<SideId, int> scores = [];
