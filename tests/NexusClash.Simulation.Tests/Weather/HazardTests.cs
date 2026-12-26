@@ -82,6 +82,17 @@ public sealed class HazardTests
     }
 
     [Fact]
+    public void AStrikeBurnsALoneTree()
+    {
+        Match match = TestColonies.Begin(changes: "environments.forest_world.Storm.Hazards.lightning.Strikes.Reach=200");
+        EntityId tree = match.AddDeposit(TestCarts.Wood, new Vector3(10f, 0f, 10f), 100);
+        match.StageWeather(WeatherPhase.Storm);
+
+        Assert.Equal(tree, NextStrike(match).Target);
+        Assert.True(match.GetDeposit(tree).RemainingYield < 100);
+    }
+
+    [Fact]
     public void AStrikeBurnsATreeAndTheFireGoesFromEachToThoseBesideIt()
     {
         const string strikes = "environments.forest_world.Storm.Hazards.lightning.Strikes.";
