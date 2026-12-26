@@ -63,17 +63,21 @@ public sealed partial class Match
         return glade;
     }
 
+    /// <summary>The cards that what is inside a Glade can play, with a Map or without one.</summary>
+    private void HoldGladeCards()
+    {
+        foreach (CardRecord card in GladeRules?.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards) ?? [])
+        {
+            _eventCards.Add(card.Id, card);
+        }
+    }
+
     /// <summary>Plants the Glades where the Map has room for them. Sides whose Glades are matched get the same hand, each in an order of its own.</summary>
     private void OpenGlades(GeneratedMap map)
     {
         if (GladeRules is not GladesRecord rules)
         {
             return;
-        }
-
-        foreach (CardRecord card in rules.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards))
-        {
-            _eventCards.Add(card.Id, card);
         }
 
         List<HashSet<DefinitionId>> made = MakeableBySide();

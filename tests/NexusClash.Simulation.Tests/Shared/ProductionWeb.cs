@@ -54,6 +54,10 @@ internal sealed class ProductionWeb
     /// <summary>The recipes that can run.</summary>
     public IEnumerable<DefinitionId> Runnable => Recipes.Where(CanRun).Select(recipe => recipe.Id);
 
+    /// <summary>The recipes that could run in <paramref name="buildings"/> that a Side is given, such as in a Glade, and so never pays for.</summary>
+    public IEnumerable<DefinitionId> RunnableIn(IEnumerable<DefinitionId> buildings) =>
+        buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.IsPartOf(_mode) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0).Select(recipe => recipe.Id);
+
     /// <summary>
     /// The buildings and recipes that need a Good nothing here makes. A recipe that takes another world's Raw
     /// resource, or what is made only of that, is no problem: it is for that world.

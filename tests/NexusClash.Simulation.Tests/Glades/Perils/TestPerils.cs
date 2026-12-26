@@ -17,6 +17,9 @@ internal static class TestPerils
     public static readonly DefinitionId Meat = new("meat");
     public static readonly DefinitionId Guard = new("guard");
 
+    /// <summary>Two minutes at every edge would only make these tests slow.</summary>
+    private const string OpensSoon = "modes.long_combined.Glades.Sets.2.LeastOpenSeconds=0";
+
     /// <summary>A Glade with <paramref name="content"/> inside that Cyan has just cut open.</summary>
     public static Match Opened(string content, bool fogOfWar = false, params string[] changes)
     {
@@ -28,7 +31,7 @@ internal static class TestPerils
 
     public static Match Closed(string content, bool fogOfWar = false, params string[] changes)
     {
-        Match match = TestGlades.BeginWith(new DefinitionId(content), fogOfWar, changes: changes);
+        Match match = TestGlades.BeginWith(new DefinitionId(content), fogOfWar, changes: [OpensSoon, .. changes]);
         match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(26f, 0f, 0f));
         return match;
     }

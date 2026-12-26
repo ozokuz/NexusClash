@@ -7,5 +7,7 @@ public sealed record BringWeather(int PerMille) : EventEffect
 {
     internal override void Apply(IEventHost host, ContestResult result) => host.BringWeather(PerMille);
 
+    internal override bool Suits(EconomyRecord economy) => economy.Shocks != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require((mode.Weather != null || mode.Economy?.Shocks != null) && PerMille is >= 1 and <= 1000, owner);
 }
