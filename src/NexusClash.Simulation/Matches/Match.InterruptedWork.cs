@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Units;
 
@@ -21,6 +22,41 @@ public sealed partial class Match
 
         orders.AddRange(unit.Queue.Entries);
         return new InterruptedWork(orders, ServedBy(unit), unit.Builder?.RepairHpPerSecond ?? 0f);
+    }
+
+    /// <summary><paramref name="unit"/> puts down what it does and comes out if it is in a crew or a bed, for <see cref="TakeUp"/> to give it all that back.</summary>
+    private InterruptedWork CallOut(UnitState unit)
+    {
+        if (unit.NeedTrip is { Crew.IsNone: false } trip)
+        {
+            EndNeedTrip(unit, trip); // It is out of its crew only to eat.
+        }
+
+        InterruptedWork work;
+        if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
+        {
+            // The building it lies in is not where it works.
+            work = hurt.Work ?? new InterruptedWork([]);
+            hurt.Work = null;
+            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
+            {
+                LeaveBuilding(unit, bed);
+            }
+        }
+        else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
+        {
+            work = new InterruptedWork([new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f))]);
+            LeaveBuilding(unit, building);
+        }
+        else
+        {
+            work = RememberWork(unit);
+        }
+
+        ClearOrders(unit);
+        unit.Queue.Clear();
+        unit.Mover.Stop(this);
+        return work;
     }
 
     /// <summary>The Line whose convoy <paramref name="unit"/> walks along with; none for any other. Its way to the Carts is no Order of its player's.</summary>

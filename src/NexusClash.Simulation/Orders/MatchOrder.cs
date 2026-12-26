@@ -481,6 +481,8 @@ public sealed record MatchOrder(
     public static MatchOrder EmptyCatcher(SideId side, EntityId catcher) => ForBuilding(MatchOrderKind.EmptyCatcher, side, catcher);
 
     /// <summary>The crew of <paramref name="building"/> digs open what it heard in square <paramref name="cell"/>.</summary>
+    public static MatchOrder CallLevy(SideId side) => new(MatchOrderKind.CallLevy, side, Array.Empty<EntityId>());
+
     public static MatchOrder DigUp(SideId side, EntityId building, int cell) => ForBuilding(MatchOrderKind.DigUp, side, building, cell);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());

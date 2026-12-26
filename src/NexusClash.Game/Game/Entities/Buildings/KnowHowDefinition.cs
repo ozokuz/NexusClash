@@ -23,6 +23,9 @@ public sealed partial class KnowHowDefinition : Resource
     [Export] public float BorderReach { get; set; }
     [Export] public int BorderQuietSeconds { get; set; }
 
+    /// <summary>How many fighters can have a post there; 0 for any other building.</summary>
+    [Export] public int PostPlaces { get; set; }
+
     /// <summary>On for what gives back all it cost when it is taken apart.</summary>
     [Export] public bool PacksUp { get; set; }
 
@@ -32,6 +35,7 @@ public sealed partial class KnowHowDefinition : Resource
         Catcher = Catcher?.ToRecord(),
         Sounder = Sounder?.ToRecord(),
         Border = BorderReach > 0f ? new BorderRecord(BorderReach, BorderQuietSeconds) : null,
+        PostPlaces = PostPlaces,
         PacksUp = PacksUp,
     };
 }

@@ -36,6 +36,9 @@ public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known,
     /// <summary>True when it has used its Rush Order in this Weather cycle.</summary>
     public bool HasRushed { get; init; }
 
+    /// <summary>True when it has called its Workers to arms in this Weather cycle.</summary>
+    public bool HasLevied { get; init; }
+
     /// <summary>The number of the step of its rations (<see cref="SetRations.Steps"/>); null when it has no choice.</summary>
     public int? Rations { get; init; }
 

@@ -208,6 +208,8 @@ public sealed partial class Match
             MatchOrderKind.LockDrive or MatchOrderKind.SetPressure => OrderOutcome.Of(tag, order.Kind, SetDrive(issuer, order)),
             MatchOrderKind.Rush => OrderOutcome.Of(tag, order.Kind, StartRush(issuer, order)),
             MatchOrderKind.EmptyCatcher => SubmitEmptyCatcher(issuer, order, tag),
+            MatchOrderKind.CallLevy => OrderOutcome.Of(tag, order.Kind, CallLevy(issuer)),
+            MatchOrderKind.TakePost or MatchOrderKind.LeavePost => SubmitPostOrder(issuer, order, tag),
             MatchOrderKind.DigUp => OrderOutcome.Of(tag, order.Kind, DigUp(issuer, order)),
             MatchOrderKind.DigCellar => OrderOutcome.Of(tag, order.Kind, DigCellar(issuer, order)),
             MatchOrderKind.ChooseRations => OrderOutcome.Of(tag, order.Kind, ChooseRations(issuer, order)),

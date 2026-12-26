@@ -9,7 +9,7 @@ namespace NexusClash.Entities.Buildings;
 
 /// <summary>
 /// Signs before a building that say how its Side works there, for everyone who sees it, authored in work_signs.tscn: the one for a crew that it shares with its neighbour, which is turned
-/// away while they work over there, the one for a building that everybody serves first, what rations people get there, and which Good somebody promised there before the next Storm.
+/// away while they work over there, the one for a building that everybody serves first, the one for a post of fighters, the pitchfork of a levy, what rations people get there, and which Good somebody promised there before the next Storm.
 /// </summary>
 public sealed partial class WorkSigns : Node3D
 {
@@ -19,6 +19,8 @@ public sealed partial class WorkSigns : Node3D
     [Export] private Node3D _rush = null!;
     [Export] private Node3D _rations = null!;
     [Export] private Node3D _promise = null!;
+    [Export] private Node3D _post = null!;
+    [Export] private Node3D _levy = null!;
 
     /// <summary>What is on the sign of rations, one for each step.</summary>
     [Export] private Node3D[] _rationSteps = [];
@@ -28,6 +30,9 @@ public sealed partial class WorkSigns : Node3D
 
     public bool IsSwingShown => _swing.Visible;
     public bool IsRushShown => _rush.Visible;
+
+    public bool IsPostShown => _post.Visible;
+    public bool IsLevyShown => _levy.Visible;
 
     /// <summary>The number of the step on the sign of rations; null while there is none.</summary>
     public int? ShownRations => _rations.Visible ? System.Array.FindIndex(_rationSteps, step => step.Visible) : null;
@@ -44,6 +49,8 @@ public sealed partial class WorkSigns : Node3D
         signs._rush.Position = new Vector3((footprint.X * 0.5f) - 0.2f, 0f, front);
         signs._rations.Position = new Vector3((footprint.X * -0.5f) + 0.85f, 0f, front);
         signs._promise.Position = new Vector3((footprint.X * 0.5f) - 0.85f, 0f, front);
+        signs._post.Position = new Vector3((footprint.X * 0.5f) - 0.2f, 0f, -front);
+        signs._levy.Position = new Vector3(0.5f, signs._levy.Position.Y, front + 0.4f);
         return signs;
     }
 
@@ -53,6 +60,8 @@ public sealed partial class WorkSigns : Node3D
         _swing.Visible = shown is { Partner.IsNone: false };
         _swing.RotationDegrees = new Vector3(0f, shown is { RestsForPartner: true } ? 75f : 0f, 0f);
         _rush.Visible = shown?.RushSeconds != null;
+        _post.Visible = shown?.Posted > 0;
+        _levy.Visible = shown?.LevySeconds != null;
         _rations.Visible = shown?.Rations != null;
         for (int i = 0; i < _rationSteps.Length; i++)
         {

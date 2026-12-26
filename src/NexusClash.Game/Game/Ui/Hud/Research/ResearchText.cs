@@ -99,6 +99,8 @@ public static class ResearchText
         GroundStruck => "Somebody is striking the ground over there",
         BorderCrossed { IsFirst: true } crossed => $"Fighters of {SideNames.Of(crossed.By)} have crossed {(isMine ? "your" : $"{SideNames.Of(crossed.Side)}'s")} border first",
         BorderCrossed crossed => $"{(crossed.IsArmed ? "Fighters" : "People")} of {SideNames.Of(crossed.By)} have crossed {(isMine ? "your" : $"{SideNames.Of(crossed.Side)}'s")} border",
+        LevyCalled levy when isMine => $"The bell rings: {levy.Count} Workers have taken up arms",
+        LevyCalled => $"{SideNames.Of(news.Side)} has rung the bell: its Workers take up arms",
         PostTaken taken when isMine => $"{SideNames.Of(taken.By)} has taken one of your Waystations",
         PostTaken taken => $"{SideNames.Of(taken.By)} has taken a Waystation of {SideNames.Of(taken.Side)}",
         DriveInDanger { HasCracked: true } when isMine => "Your Boiler House has cracked. Get everyone away from it",

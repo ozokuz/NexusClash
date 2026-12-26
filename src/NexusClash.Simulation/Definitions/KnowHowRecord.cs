@@ -11,6 +11,9 @@ public sealed record KnowHowRecord
     public SounderRecord? Sounder { get; init; }
     public BorderRecord? Border { get; init; }
 
+    /// <summary>How many fighters can have a post there (<see cref="PostFighters"/>); 0 for any other building.</summary>
+    public int PostPlaces { get; init; }
+
     /// <summary>True for a tent and the like: whoever takes it apart gets back all it cost.</summary>
     public bool PacksUp { get; init; }
 }

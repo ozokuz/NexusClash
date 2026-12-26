@@ -7,16 +7,19 @@ namespace NexusClash.Simulation.Net;
 /// <summary>The second half of a <see cref="KnowHowView"/>, sent only where a building has any of it.</summary>
 public static partial class MatchViewCodec
 {
-    private const byte HasRations = 1;
-    private const byte HasCellar = 2;
-    private const byte HatchShut = 4;
-    private const byte IsACatcher = 8;
-    private const byte Listens = 16;
-    private const byte HasPromise = 32;
-    private const byte IsAlarmed = 64;
+    private const ushort HasRations = 1;
+    private const ushort HasCellar = 2;
+    private const ushort HatchShut = 4;
+    private const ushort IsACatcher = 8;
+    private const ushort Listens = 16;
+    private const ushort HasPromise = 32;
+    private const ushort IsAlarmed = 64;
+    private const ushort HasLevy = 128;
+    private const ushort HasPosts = 256;
 
-    private static byte SettlementFlagsOf(KnowHowView view) => (byte)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
-        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0));
+    private static ushort SettlementFlagsOf(KnowHowView view) => (ushort)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
+        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0)
+        | (view.LevySeconds != null ? HasLevy : 0) | (view.Posted > 0 ? HasPosts : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -43,6 +46,16 @@ public static partial class MatchViewCodec
             writer.Write(promised);
         }
 
+        if (view.LevySeconds is int levy)
+        {
+            writer.Write((ushort)levy);
+        }
+
+        if (view.Posted > 0)
+        {
+            writer.Write((byte)view.Posted);
+        }
+
         if (view.Sounding is SoundingView sounding)
         {
             writer.Write((byte)sounding.Strikes);
@@ -61,11 +74,13 @@ public static partial class MatchViewCodec
 
     private static KnowHowView ReadSettlement(PacketReader reader, KnowHowView view)
     {
-        byte flags = reader.ReadByte();
+        ushort flags = reader.ReadUInt16();
         view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0, IsAlarmed = (flags & IsAlarmed) != 0 };
         view = (flags & HasCellar) != 0 ? view with { CellarPlaces = reader.ReadByte(), DiggingSeconds = reader.ReadUInt16() } : view;
         view = (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
         view = (flags & HasPromise) != 0 ? view with { Promised = reader.ReadDefinitionId() } : view;
+        view = (flags & HasLevy) != 0 ? view with { LevySeconds = reader.ReadUInt16() } : view;
+        view = (flags & HasPosts) != 0 ? view with { Posted = reader.ReadByte() } : view;
         return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
     }
 

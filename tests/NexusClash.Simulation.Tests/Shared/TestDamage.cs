@@ -91,7 +91,7 @@ internal static class TestDamage
     /// tick, so no Unit a test did not ask for stays in the match. After the match has ended no
     /// order applies, so they stay then.
     /// </summary>
-    private static void RemoveStrikers(Match match, IReadOnlyList<EntityId> strikers)
+    internal static void RemoveStrikers(Match match, IReadOnlyList<EntityId> strikers)
     {
         if (match.Outcome.IsOver)
         {

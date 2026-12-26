@@ -505,7 +505,7 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
-            if (TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            if ((!shiftHeld && TryRightClickPost(hitBuilding)) || TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
             {
                 return;
             }

@@ -140,6 +140,11 @@ public sealed partial class Match
             return false;
         }
 
+        if (isAttack && by is SideId enemy && enemy != building.Side)
+        {
+            NoteAttacked(building);
+        }
+
         if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
         {
             EvacuateIfBadlyDamaged(building, by);

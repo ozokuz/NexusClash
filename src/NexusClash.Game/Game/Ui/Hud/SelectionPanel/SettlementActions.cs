@@ -27,9 +27,43 @@ public static class SettlementActions
             AddCellar(actions, building, match);
             AddCatcher(actions, building);
             AddFinds(actions, building, match);
+            AddLevy(actions, building, match);
+            AddPosts(actions, building, match);
         }
 
         return actions;
+    }
+
+    private static void AddLevy(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        if (match.EffectOf<ArmWorkers>(building.Side) is not ArmWorkers rule || match.Definitions?.GetBuilding(building.Definition).IsHq != true || building.KnowHow?.LevySeconds != null)
+        {
+            return;
+        }
+
+        string text = $"Rings the bell: all Workers in the circles of your HQs and Depots fight for {KnowHowText.Clock(rule.Seconds)}, right where they stand. Crews come out and everything stops. Then they go back to work.";
+        string? warning = match.LastView?.SideOf(building.Side)?.Research?.Notes?.HasLevied == true ? "Again after the next Storm" : null;
+        actions.Add(new BarAction("Call the levy", text, MatchOrder.CallLevy(building.Side)) { Warning = warning });
+    }
+
+    private static void AddPosts(List<BarAction> actions, BuildingView building, MatchController match)
+    {
+        if (match.EffectOf<PostFighters>(building.Side) == null || match.Definitions?.GetBuilding(building.Definition).KnowHow is not { PostPlaces: > 0 } record)
+        {
+            return;
+        }
+
+        int posted = building.KnowHow?.Posted ?? 0;
+        if (posted < record.PostPlaces)
+        {
+            actions.Add(new BarAction("Post a fighter", "The nearest one with nothing to do. It comes back here from everything else, and what it needs is brought here, but it eats for two and can't Retrain. You can also right-click with fighters selected.",
+                MatchOrder.ForUnits(MatchOrderKind.TakePost, building.Side, [], building.Id)));
+        }
+
+        if (posted > 0)
+        {
+            actions.Add(new BarAction("Relieve one", "One fighter less has its post here.", MatchOrder.ForUnits(MatchOrderKind.LeavePost, building.Side, [], building.Id)));
+        }
     }
 
     private static void AddCellar(List<BarAction> actions, BuildingView building, MatchController match)

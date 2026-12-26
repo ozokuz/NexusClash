@@ -128,6 +128,42 @@ public sealed class SettlementHudTests
         AssertThat(stone.IsLit).IsTrue();
     }
 
+    [TestCase]
+    public void TheHqCallsTheLevyOnceAndAPitchforkStandsAtItsDoorMeanwhile()
+    {
+        Begin("citizen_levy");
+        Building hq = _match.PlayerHq!;
+        SettlementBar bar = Select(hq);
+        AssertThat(bar.Actions.Single().Text).IsEqual("Call the levy");
+        bar.ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select(hq).StatusText).StartsWith("The Workers fight");
+        AssertThat(hq.WorkSigns!.IsLevyShown).IsTrue();
+
+        _match.RunTicks(121 * TickRate.TicksPerSecond);
+        AssertThat(hq.WorkSigns.IsLevyShown).IsFalse();
+        AssertThat(Select(hq).Actions.Single().Warning).IsNotNull();
+    }
+
+    [TestCase]
+    public void AGatePostsAFighterAndRelievesIt()
+    {
+        Begin("standing_army");
+        Building gate = Add("road_gate");
+        _match.Simulation!.SpawnUnit(SideId.Cyan, new DefinitionId("guard"), OpenGround.Near(_match, gate.GlobalPosition + new Vector3(4f, 0f, 0f), 1f).ToNumerics());
+        _match.RunTicks(1);
+        SettlementBar bar = Select(gate);
+        AssertThat(bar.Actions.Select(action => action.Text)).ContainsExactly("Post a fighter");
+        bar.ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select(gate).StatusText).StartsWith("1 of 4");
+        AssertThat(gate.WorkSigns!.IsPostShown).IsTrue();
+
+        Select(gate).ButtonOf(1).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(gate.WorkSigns.IsPostShown).IsFalse();
+    }
+
     private Building Add(string building, float x = 9f, float z = 0f)
     {
         EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId(building), OpenGround.Near(_match, _match.PlayerHq!.GlobalPosition + new Vector3(x, 0f, z), 2f));

@@ -70,6 +70,8 @@ public sealed partial class Match
     private TechnologySet CustomsShownBy(BuildingState building, ResearchTree tree) =>
         (CustomsOf(building.Side) is { Rations: not 0 } && ShowsRations(building) ? tree.With<SetRations>() : default)
             .Or(building.KnowHow.CellarPlaces > 0 ? tree.With<DigCellars>() : default)
+            .Or(building.KnowHow.Posted > 0 ? tree.With<PostFighters>() : default)
+            .Or(IsHq(building) && SecondsOfLevy(building.Side) != null ? tree.With<ArmWorkers>() : default)
             .Or(PromisedAt(building.Id)?.By == building.Side ? tree.With<PromiseGoods>() : default);
 
     private OrderRejection ChooseRations(SideId issuer, MatchOrder order)

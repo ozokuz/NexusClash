@@ -196,6 +196,7 @@ public sealed partial class Match
             if (!matchEnded)
             {
                 TickRush(side);
+                TickLevy(side);
                 TickHaulers(side);
                 TickCommonStores(side);
                 TickTier(side);
@@ -428,6 +429,7 @@ public sealed partial class Match
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         TickDeposits();
+        TickPosts();
         TickRoads();
         TickGates();
         ApplyBuildingRemovals();

@@ -58,6 +58,32 @@ public sealed record PromiseGoods(int AdvancePercent) : CardEffect
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && AdvancePercent is > 0 and < 100, owner);
 }
 
+/// <summary>
+/// Once in each Weather cycle the Side calls all its Workers in the circles of its HQs and Depots to arms (Match.Levy.cs): for a while each is a basic fighter of its Faction, and then goes
+/// back to its work.
+/// </summary>
+/// <param name="Seconds">For how long.</param>
+/// <param name="CycleSeconds">How long a cycle counts in a world without Storms.</param>
+public sealed record ArmWorkers(int Seconds, int CycleSeconds) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => !match.Mode.IsCombatOff && match.Mode.Stores != null;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds > 0 && CycleSeconds > 0, owner);
+}
+
+/// <summary>
+/// Fighters of the Side can have a post at a building with places for that (<see cref="KnowHowRecord.PostPlaces"/>, Match.Guards.cs): they come back to it from everything else, get what they
+/// use brought there, and can't Retrain.
+/// </summary>
+/// <param name="EatsPercent">How fast they use up meals and batteries, in percent of what others do.</param>
+/// <param name="Reach">How far from the edge of the building they still are at their post, in metres.</param>
+public sealed record PostFighters(int EatsPercent, float Reach) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => !match.Mode.IsCombatOff && match.Mode.Stores != null;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && EatsPercent >= 100 && Reach > 0f, owner);
+}
+
 /// <summary>What a Side gives its people at one step of its rations. As it is made it changes nothing.</summary>
 public sealed record RationStepRecord
 {

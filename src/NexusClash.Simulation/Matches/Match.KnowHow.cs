@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
@@ -22,6 +23,11 @@ public sealed partial class Match
         foreach (BuildingState building in _buildings)
         {
             building.KnowHow.Walk(walker);
+        }
+
+        foreach (UnitState unit in EveryUnit())
+        {
+            unit.WalkPost(walker);
         }
 
         WalkCustoms(walker);

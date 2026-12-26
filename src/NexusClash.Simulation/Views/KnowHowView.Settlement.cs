@@ -33,8 +33,14 @@ public sealed partial record KnowHowView
     /// <summary>True for a stone on a border that somebody crossed lately, as its own Team sees it.</summary>
     public bool IsAlarmed { get; init; }
 
+    /// <summary>For how much longer the Workers of its Side fight, in seconds, at an HQ; null while they don't.</summary>
+    public int? LevySeconds { get; init; }
+
+    /// <summary>How many fighters have a post there.</summary>
+    public int Posted { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
-    public bool HasSign => Rations != null || Promised != null;
+    public bool HasSign => Rations != null || Promised != null || LevySeconds != null || Posted > 0;
 }
 
 /// <summary>A crew that strikes the ground and listens (<see cref="SounderRecord"/>).</summary>

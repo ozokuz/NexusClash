@@ -850,7 +850,8 @@
       "DepthCells": 2,
       "DepotRoom": 80,
       "IsFrontDepot": true,
-      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "PostPlaces": 6 }
     },
     {
       "Id": "shelter",
@@ -1018,6 +1019,7 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       },
+      "KnowHow": { "PostPlaces": 4 },
       "Gate": { "PassWidth": 1.5, "CartSeconds": 3, "ClearRoom": 0.5 }
     },
     {
@@ -1076,7 +1078,8 @@
       "WidthCells": 2,
       "DepthCells": 2,
       "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "TakenAfterSeconds": 8 },
-      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "PostPlaces": 4 }
     },
     {
       "Id": "deep_pit",
@@ -3401,6 +3404,50 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["border_stone"] }]
+          },
+          {
+            "Id": "standing_army",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["border_stones"],
+            "ForkPartner": "citizen_levy",
+            "Breakthrough": [
+              {
+                "Kind": "HoldFarPlace",
+                "Amount": 2,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 60,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "PostFighters", "EatsPercent": 200, "Reach": 3 }]
+          },
+          {
+            "Id": "citizen_levy",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["border_stones"],
+            "ForkPartner": "standing_army",
+            "Breakthrough": [
+              {
+                "Kind": "LoseBuildingToEnemy",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "ArmWorkers", "Seconds": 120, "CycleSeconds": 600 }]
           }
         ],
         "AnnouncedFromTier": 3,

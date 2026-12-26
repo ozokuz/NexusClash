@@ -15,14 +15,14 @@ public sealed partial class LocalStores
     }
 
     /// <summary>How much of <paramref name="good"/> a fighter can take at <paramref name="building"/>: what lies in its Out-tray, Depot or Granary or on its shelf and nobody was promised. An In-tray keeps what is in it for its building.</summary>
-    internal int SupplyAt(EntityId building, DefinitionId good)
+    internal int SupplyAt(EntityId building, DefinitionId good, bool withInTray = false)
     {
         int index = IndexOf(good);
-        return At(building) is BuildingStores at ? (at.OutTray?.Usable(index) ?? 0) + (at.Depot?.Usable(index) ?? 0) + (at.Larder?.Usable(index) ?? 0) + (at.OnShelf?.Usable(index) ?? 0) : 0;
+        return At(building) is BuildingStores at ? (at.OutTray?.Usable(index) ?? 0) + (at.Depot?.Usable(index) ?? 0) + (at.Larder?.Usable(index) ?? 0) + (at.OnShelf?.Usable(index) ?? 0) + (withInTray ? at.InTray?.Usable(index) ?? 0 : 0) : 0;
     }
 
     /// <summary>Takes up to <paramref name="most"/> of <paramref name="good"/> out of <paramref name="building"/>. The caller has it in hand then.</summary>
-    internal int TakeSupply(EntityId building, DefinitionId good, int most)
+    internal int TakeSupply(EntityId building, DefinitionId good, int most, bool withInTray = false)
     {
         int index = IndexOf(good);
         int left = most;
@@ -31,7 +31,7 @@ public sealed partial class LocalStores
             return 0;
         }
 
-        foreach (GoodsStore? store in new[] { at.OutTray, at.Depot, at.Larder, at.OnShelf })
+        foreach (GoodsStore? store in new[] { at.OutTray, at.Depot, at.Larder, at.OnShelf, withInTray ? at.InTray : null })
         {
             int taken = SimMath.Min(left, store?.Usable(index) ?? 0);
             if (store != null && taken > 0)

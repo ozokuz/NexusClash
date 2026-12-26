@@ -371,6 +371,15 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The crew of building Target digs the buried Deposit open that it heard in square Value (<see cref="Matches.BuriedDeposit.Cell"/>).</summary>
     DigUp = 418,
+
+    /// <summary>The Side calls its Workers to arms for a while.</summary>
+    CallLevy = 419,
+
+    /// <summary>Fighters have a post at building Target from now on; without any named the nearest with nothing to do has it.</summary>
+    TakePost = 420,
+
+    /// <summary>Fighters have no post any more: those named, or else the last one that got one at building Target.</summary>
+    LeavePost = 421,
 }
 
 /// <summary>

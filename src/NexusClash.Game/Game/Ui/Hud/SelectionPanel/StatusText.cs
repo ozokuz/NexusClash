@@ -177,6 +177,7 @@ public static class StatusText
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
             (UnitConditionFlags.Seized, "Seized: standing still"),
+            (UnitConditionFlags.Posted, "Has a post: eats for two and can't Retrain"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;

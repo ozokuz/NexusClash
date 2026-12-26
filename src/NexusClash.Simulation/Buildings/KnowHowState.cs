@@ -29,6 +29,8 @@ public sealed class KnowHowState
     private int _strikes;
     private int _workDone;
     private int _digs;
+    private int _posted;
+    private bool _wasAttacked;
 
     /// <summary>The building it shares one crew with; none when it has its own.</summary>
     public EntityId Partner => new(_partner);
@@ -105,6 +107,12 @@ public sealed class KnowHowState
     /// <summary>The square of the Map with the Deposit that its crew digs open; null while it digs none.</summary>
     internal int? Digs { get => _digs == 0 ? null : _digs - 1; set => _digs = value + 1 ?? 0; }
 
+    /// <summary>How many fighters have a post there.</summary>
+    internal int Posted { get => _posted; set => _posted = value; }
+
+    /// <summary>True from a hit by an enemy until that attack is over.</summary>
+    internal bool WasAttacked { get => _wasAttacked; set => _wasAttacked = value; }
+
     /// <summary>What turns a drive, looked up once. No part of the state.</summary>
     internal DriveSpot? Spot { get; set; }
 
@@ -140,5 +148,7 @@ public sealed class KnowHowState
         walker.Walk(ref _strikes);
         walker.Walk(ref _workDone);
         walker.Walk(ref _digs);
+        walker.Walk(ref _posted);
+        walker.Walk(ref _wasAttacked);
     }
 }

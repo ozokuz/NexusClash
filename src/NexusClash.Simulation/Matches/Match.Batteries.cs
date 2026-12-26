@@ -56,12 +56,12 @@ public sealed partial class Match
 
         if (!unit.IsFlat)
         {
-            battery.Charge -= DrainOf(unit, battery, rules);
+            battery.Charge -= UsedAtPost(unit, DrainOf(unit, battery, rules));
             if (battery.IsFlat)
             {
                 GoFlat(unit, battery);
             }
-            else if (!unit.Served.IsNone && !battery.IsCharging && unit.Refuge == null && !IsAboutToCharge(unit))
+            else if (!unit.Served.IsNone && !battery.IsCharging && unit is { Refuge: null, Muster: null } && !IsAboutToCharge(unit))
             {
                 ServeAgain(unit);
             }

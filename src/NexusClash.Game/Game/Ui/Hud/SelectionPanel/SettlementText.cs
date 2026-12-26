@@ -46,6 +46,16 @@ public static class SettlementText
             }
         }
 
+        if (now.LevySeconds is int levy)
+        {
+            lines.Add($"The Workers fight for another {KnowHowText.Clock(levy)}");
+        }
+
+        if (now.Posted > 0)
+        {
+            lines.Add($"{now.Posted} of {match.Definitions?.GetBuilding(building.Definition).KnowHow?.PostPlaces ?? now.Posted} fighters have their post here");
+        }
+
         return string.Join("\n", lines);
     }
 }
