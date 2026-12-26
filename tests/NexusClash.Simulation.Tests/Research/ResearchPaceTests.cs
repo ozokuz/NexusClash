@@ -51,7 +51,6 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
             learned.AddRange(Numbers(research).Where(number => research.Known.Contains(number) && !before.Contains(number)).Select(number => (second / 60, research.Tree[number].Id)));
         }
 
-        output.WriteLine($"DEBUG {string.Join("; ", match.StrangePlaces)} tents {string.Join("; ", Own(match, "field_laboratory").Select(tent => $"{tent.Position} {match.UnitsInside.Count(unit => unit.Inside == tent.Id)} {match.WhyStopped(tent)}"))} units {match.Units.Count(unit => unit.Side == SideId.Cyan)}");
         foreach (int minute in new[] { 20, 50, 90, 120, Minutes })
         {
             output.WriteLine($"After {minute} minutes: {learned.Count(each => each.Minute < minute)} technologies.");
@@ -155,11 +154,12 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
         DefinitionId sample = match.Mode.Research!.Samples!.Good;
         foreach (BuildingState tent in Own(match, "field_laboratory").ToArray())
         {
-            GoodsStore tray = match.Stores!.At(tent.Id)!.OutTray!;
+            BuildingStores at = match.Stores!.At(tent.Id)!;
             BuildingState? desk = halls.FirstOrDefault(hall => match.Stores.HeldIn(match.Stores.At(hall.Id)!.InTray!)[sample] == 0 && match.StudiesAt(hall).Count > 0);
-            if (match.Stores.HeldIn(tray)[sample] > 0 && desk != null && match.Stores.TryUse(tent.Id, sample, GoodsFlow.Used))
+            if (match.Stores.HeldIn(at.OutTray!)[sample] > 0 && desk != null)
             {
                 found++;
+                match.Stores.Stage(at, at.OutTray!, sample, -1);
                 match.StageGoods(desk.Id, StoreRole.InTray, [new GoodAmount(sample, 1)]);
             }
         }
