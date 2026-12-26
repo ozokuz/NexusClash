@@ -23,7 +23,7 @@ public enum AudioCue
     /// <summary>A Side was bought out.</summary>
     Buyout = 12,
     /// <summary>A Scheme hits something of the player's.</summary>
-    Trick = 13,
+    Scheme = 13,
     /// <summary>Somebody found out who was behind a Scheme.</summary>
     Exposed = 14,
     /// <summary>An auction begins, or a lot is sold.</summary>

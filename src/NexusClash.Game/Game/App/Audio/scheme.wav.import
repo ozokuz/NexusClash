@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://j45r0li36lyj"
-path="res://.godot/imported/trick.wav-8fcd2bcb9ef35498b626735b885a6c29.sample"
+path="res://.godot/imported/scheme.wav-405b7c4a29072d6709fbc346049d76cb.sample"
 
 [deps]
 
-source_file="res://Game/App/Audio/trick.wav"
-dest_files=["res://.godot/imported/trick.wav-8fcd2bcb9ef35498b626735b885a6c29.sample"]
+source_file="res://Game/App/Audio/scheme.wav"
+dest_files=["res://.godot/imported/scheme.wav-405b7c4a29072d6709fbc346049d76cb.sample"]
 
 [params]
 

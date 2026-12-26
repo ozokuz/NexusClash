@@ -33,5 +33,5 @@ account that generated them.
 ## Made by `tools/build_sounds.py`
 
 Added up from sine waves by our own script, so they carry no licence. Change them there and run it again:
-`sale.wav`, `share_bought.wav`, `bell.wav`, `buyout.wav`, `trick.wav`, `exposed.wav`,
+`sale.wav`, `share_bought.wav`, `bell.wav`, `buyout.wav`, `scheme.wav`, `exposed.wav`,
 `gavel.wav`, `outbid.wav`, `forecast.wav`.

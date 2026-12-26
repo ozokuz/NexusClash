@@ -21,7 +21,7 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/share_bought.wav" id="19"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/bell.wav" id="20"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/buyout.wav" id="21"]
-[ext_resource type="AudioStream" path="res://Game/App/Audio/trick.wav" id="trick"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/scheme.wav" id="scheme"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/exposed.wav" id="exposed"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/gavel.wav" id="gavel"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/outbid.wav" id="outbid"]
@@ -65,7 +65,7 @@ Sale = ExtResource("18")
 ShareBought = ExtResource("19")
 Bell = ExtResource("20")
 Buyout = ExtResource("21")
-Trick = ExtResource("trick")
+Scheme = ExtResource("scheme")
 Exposed = ExtResource("exposed")
 Gavel = ExtResource("gavel")
 Outbid = ExtResource("outbid")

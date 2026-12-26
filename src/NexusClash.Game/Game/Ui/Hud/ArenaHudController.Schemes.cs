@@ -71,7 +71,7 @@ public sealed partial class ArenaHudController
 
     private void TellOfRumour()
     {
-        NexusClashAudio.PlayCue(this, AudioCue.Trick);
+        NexusClashAudio.PlayCue(this, AudioCue.Scheme);
         ShowNotice("Somebody makes your Shares cheap for everybody");
     }
 
@@ -91,11 +91,11 @@ public sealed partial class ArenaHudController
             // What the player's own Team put there is no news.
             case CardStarted started when MatchConfig.FindCard(started.Card) is CardDefinition { Target: CardTargetKind.RivalBuilding or CardTargetKind.RivalPlace } card
                 && match.LastView is MatchView view && view.TryGetBuilding(started.Building, out BuildingView at):
-                NexusClashAudio.PlayCue(this, AudioCue.Trick);
+                NexusClashAudio.PlayCue(this, AudioCue.Scheme);
                 ShowNotice(SchemesText.Started(card, at, match));
                 break;
             case CardStarted started when started.Building.IsNone && MatchConfig.FindCard(started.Card) is CardDefinition { Target: CardTargetKind.RivalPlace } card:
-                NexusClashAudio.PlayCue(this, AudioCue.Trick);
+                NexusClashAudio.PlayCue(this, AudioCue.Scheme);
                 ShowNotice(SchemesText.StartedAtStake(card, started.Side, match));
                 break;
             case ClosingInsured insured:

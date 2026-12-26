@@ -92,9 +92,6 @@ public sealed partial class CoverBar : VBoxContainer
             {
                 int index = i;
                 UiButton added = _buttonScene.Instantiate<UiButton>();
-                added.ThemeTypeVariation = "HudSmallAmberButton";
-                added.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                added.CustomMinimumSize = new Vector2(0f, 34f);
                 added.Pressed += () => CoverWith(index);
                 _prices.AddChild(added);
                 _buttons.Add(added);

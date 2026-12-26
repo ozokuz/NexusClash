@@ -127,7 +127,7 @@ public static class MatchSettingsDescriptions
 
     public static TooltipContent Schemes => Tooltip(
         "Schemes",
-        "The Back Market sells cards that trouble a rival or help you. Each trick on a rival leaves something its victim can find, which names the sender and makes them pay.");
+        "The Back Market sells Schemes, which trouble a rival or help you. Most of those against a rival leave a Tell. Whoever finds it learns who sent the Scheme and gets paid by them.");
 
     public static TooltipContent Patents => Tooltip(
         "Patents",
@@ -135,7 +135,7 @@ public static class MatchSettingsDescriptions
 
     public static TooltipContent Shocks => Tooltip(
         "Shocks",
-        "Weather and other events of the world make some Goods scarce for everybody for a while. Each is announced before it comes.");
+        "Bad weather and other shocks make some Goods scarce for everybody for a while. A forecast names each before it comes.");
 
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",
