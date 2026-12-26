@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -16,7 +17,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>How far around a Cart beside the road it looks for the road to get back on, in metres.</summary>
-    private static readonly float[] _roadLookouts = [0.5f, 2f, 4f];
+    private static ReadOnlySpan<float> RoadLookouts => [0.5f, 2f, 4f];
 
     /// <summary>One tick of a Cart, before the traffic moves it.</summary>
     private void TickCart(CartFleet fleet, CartState cart)
@@ -296,7 +297,7 @@ public sealed partial class Match
     private List<int>? WayFromVerge(CartState cart)
     {
         List<int> doors = _roads!.DoorsOf(_buildingsById[cart.Goal].NavFootprint);
-        foreach (float reach in _roadLookouts)
+        foreach (float reach in RoadLookouts)
         {
             List<int> near = _roads.DoorsOf(new NavFootprint(cart.Position, new Vector2(reach)));
             if (near.Count > 0)

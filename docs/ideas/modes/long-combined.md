@@ -206,12 +206,12 @@ You draw a road by dragging, pay for all of it at once, and Workers lay it cell 
 Two files pass each other without trouble. A crossing is different: it lets **one Cart through at a time**. That is the most important number in your Town, and it isn't written anywhere.
 
 - **You see:** Carts that stand in line with their lanterns on. In the flow view the crossing turns from grey to yellow to red, by how long the last Carts waited.
-- **You decide:** how to fix it. *Spread:* move the crossing apart into two; *Right of way:* put up a sign, and Carts on that road never wait, while the others wait twice; *Bypass:* a second road for the one Good that doesn't need to come through the centre; *Better loads:* fewer, fuller Carts.
+- **You decide:** how to fix it. *Spread:* move the crossing apart into two; *Right of way:* put up a sign, and Carts on that road go first, while the others give way for up to ten seconds; *Bypass:* a second road for the one Good that doesn't need to come through the centre; *Better loads:* fewer, fuller Carts.
 - **Goes wrong:** a Cart breaks down, or is attacked, on the crossing itself. Everything behind it stands. A Worker needs ten seconds to push it aside, if there is a Worker, and if they can get past the Carts.
 
-A Cart never enters a crossing unless there is a free place behind it. So a ring of roads can get slow, but it can't lock itself for ever. If a Cart has waited for a full minute, it turns around and looks for another way.
+A Cart never enters a crossing unless there is a free place behind it. So a ring of roads can get slow, but it can't lock itself for ever. If a Cart has waited for a full minute, it looks for another way, and turns around for it if it must. When there is none, it pulls over, lets the others by, and then goes first ([ADR 0026](../../adr/0026-carts-hold-places-on-the-road.md)).
 
-- **Cost to build:** medium. Carts follow the road from cell to cell and keep a place in the queue. They don't use the free walking and avoidance that other Units have. People on foot step aside for them.
+- **Cost to build:** medium. Carts follow the road from cell to cell and keep a place in the queue. They don't use the free walking and avoidance that other Units have.
 
 ### Why has it stopped?
 

@@ -19,16 +19,16 @@ internal static class CartColony
     private static readonly DefinitionId _depot = new("depot");
     private static readonly DefinitionId _worker = new("worker");
 
-    private const int GoodsInDepot = 2000;
-    private const int RoomInDepot = 100_000;
+    private const int GoodsInDepot = 5000;
+    private const int RoomInDepot = 1_000_000;
 
     /// <summary>A colony of each of two Sides with two Depots and four Carts.</summary>
-    public static ScenarioBuilder Small(int seed) => Declare(seed, depots: 2, carts: 4);
+    public static ScenarioBuilder Small(int seed) => Declare(seed, depots: 2, carts: 4, isTrunk: false);
 
     /// <summary>A colony of each of two Sides with four Depots and more Carts than its few roads take.</summary>
-    public static ScenarioBuilder Jammed(int seed) => Declare(seed, depots: 4, carts: 44);
+    public static ScenarioBuilder Jammed(int seed) => Declare(seed, depots: 4, carts: 56, isTrunk: true);
 
-    private static ScenarioBuilder Declare(int seed, int depots, int carts)
+    private static ScenarioBuilder Declare(int seed, int depots, int carts, bool isTrunk)
     {
         var builder = ScenarioBuilder.OnGeneratedMap(seed);
         return builder.InMode(LargeLongMatch.Mode).InWorld(LargeLongMatch.Forest).ForEachSide((b, side) => b.WithStep(match =>
@@ -39,7 +39,7 @@ internal static class CartColony
             }
 
             Stock(match, match.StartingHqOf(side));
-            AddLines(match, side, carts);
+            AddLines(match, side, carts, isTrunk);
             ScenarioStaging.SpawnNearHq(match, side, _worker, carts, loaded: false, side);
         }));
     }
@@ -48,22 +48,29 @@ internal static class CartColony
     public static void Stock(Match match, EntityId depot)
     {
         BuildingStores at = match.Stores!.At(depot)!;
-        match.StageGoods(depot, StoreRole.Depot, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, GoodsInDepot))]);
         at.Depot!.Room = RoomInDepot;
+        match.StageGoods(depot, StoreRole.Depot, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, GoodsInDepot))]);
     }
 
     /// <summary>
     /// Joins the HQ of <paramref name="side"/> with each of its Depots by road, and has <paramref name="carts"/> Carts bring Goods out and others
-    /// back. Whoever pulls them must be there already or come.
+    /// back. Whoever pulls them must be there already or come. With <paramref name="isTrunk"/> all of them share as much road as they can, and the
+    /// lines go on through each other's crossings from Depot to Depot.
     /// </summary>
-    public static void AddLines(Match match, SideId side, int carts)
+    public static void AddLines(Match match, SideId side, int carts, bool isTrunk = false)
     {
         EntityId hq = match.StartingHqOf(side);
         EntityId[] depots = [.. match.Stores!.Buildings.Where(at => at.Side == side && at.Depot != null && at.Building != hq).Select(at => at.Building)];
+        List<int> trunk = [];
         for (int i = 0; i < depots.Length; i++)
         {
-            Join(match, hq, depots[i]);
-            match.AddLine(side, hq, depots[i], ShippedGoods.Wood, back: ShippedGoods.Ore, (carts + i) / depots.Length);
+            Join(match, isTrunk ? trunk : [], hq, depots[i], trunk);
+        }
+
+        for (int i = 0; i < depots.Length; i++)
+        {
+            EntityId from = isTrunk ? depots[(i + (depots.Length / 2)) % depots.Length] : hq;
+            match.AddLine(side, from, depots[i], ShippedGoods.Wood, back: ShippedGoods.Ore, (carts + i) / depots.Length);
         }
 
         for (int have = match.Fleet!.Carts.Count(cart => cart.Side == side); have < carts; have++)
@@ -72,8 +79,8 @@ internal static class CartColony
         }
     }
 
-    /// <summary>Lays a Dirt road between two buildings round what stands in the way, over the roads that are there where it can.</summary>
-    private static void Join(Match match, EntityId from, EntityId to)
+    /// <summary>Lays a Dirt road between two buildings round what stands in the way. It begins at one of <paramref name="starts"/>, or beside the first building without any, and follows roads that are there. Its cells go into <paramref name="laid"/>.</summary>
+    private static void Join(Match match, List<int> starts, EntityId from, EntityId to, List<int> laid)
     {
         RoadNetwork roads = match.Roads!;
         BuildGrid grid = match.BuildGrid;
@@ -85,7 +92,7 @@ internal static class CartColony
         Dictionary<int, int> before = [];
         PriorityQueue<int, (float, int)> open = new();
         Dictionary<int, float> costs = [];
-        foreach (int cell in Beside(from))
+        foreach (int cell in starts.Count > 0 ? starts : Beside(from))
         {
             costs[cell] = 0f;
             open.Enqueue(cell, (0f, cell));
@@ -95,11 +102,12 @@ internal static class CartColony
         {
             if (ends.Contains(cell))
             {
-                for (int? step = cell; step is int laid; step = before.TryGetValue(laid, out int last) ? last : null)
+                for (int? step = cell; step is int on; step = before.TryGetValue(on, out int last) ? last : null)
                 {
-                    if (roads.Codes[laid] == 0)
+                    laid.Add(on);
+                    if (roads.Codes[on] == 0)
                     {
-                        roads.Set(laid, RoadCell.Of(RoadKind.Dirt));
+                        roads.Set(on, RoadCell.Of(RoadKind.Dirt));
                     }
                 }
 

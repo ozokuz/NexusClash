@@ -44,10 +44,6 @@ internal static class LargeLongMatch
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;
 
-    /// <summary>What each HQ and Depot has of every Good, and how much more fits.</summary>
-    private const int GoodsInDepot = 500;
-    private const int RoomInDepot = 100_000;
-
     /// <summary>What stands in a Capital besides the Stations; what the world has no work for is left out.</summary>
     private static readonly DefinitionId[] _capital =
     [
@@ -115,8 +111,7 @@ internal static class LargeLongMatch
     {
         foreach (BuildingStores at in match.Stores!.Buildings.Where(at => at.Side == side && at.Depot != null))
         {
-            match.StageGoods(at.Building, StoreRole.Depot, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, GoodsInDepot))]);
-            at.Depot!.Room = RoomInDepot;
+            CartColony.Stock(match, at.Building);
             at.Haulers = Math.Min(count, match.Mode.Stores!.MaxHaulers);
             ScenarioStaging.SpawnNear(match, side, _worker, at.Haulers, at.Position, 2.5f);
             count -= at.Haulers;
