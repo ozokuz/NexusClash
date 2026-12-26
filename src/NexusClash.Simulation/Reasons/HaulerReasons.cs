@@ -39,8 +39,8 @@ internal static class HaulerReasons
             return null;
         }
 
-        // It may have its share left and still keep its room for others, as any Depot does.
-        return search.Stores.ShareOf(store, needs, good) is { Left: 0 } share
+        // It may keep its room for other Goods that come there too, as any Depot does: then it would take no more away from the front either.
+        return search.Match.RoomToBring(at, good) > 0 && search.Stores.ShareOf(store, needs, good) is { Left: 0 } share
             ? new Answer(new ReasonStep(ReasonKind.FrontShareFull, at) { Good = good, Amount = share.There, OutOf = share.Most }) { Helps = [MatchOrder.SetFront(search.Side, at, false)] }
             : null;
     }

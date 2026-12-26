@@ -274,8 +274,9 @@ public sealed class RaidTests
 
         Assert.True(TestMatches.RunUntil(match, () => state.IsHeldUp, 10f), TestCarts.Describe(state));
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(raider).Stolen != null, 10f), TestCarts.Describe(state));
-        int left = loaded - match.GetUnit(raider).Stolen!.Value.Amount;
+        int left = loaded - match.Definitions.GetUnit(match.GetUnit(raider).Definition).Stealing!.Amount;
         Assert.InRange(left, 1, loaded - 1);
+        Assert.Equal(loaded - left, match.GetUnit(raider).Stolen!.Value.Amount);
         Assert.Equal(left, state.Amount);
         Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == left, 90f), TestCarts.Describe(state));
     }
