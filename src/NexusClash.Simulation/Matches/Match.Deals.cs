@@ -365,10 +365,10 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Somebody of <paramref name="by"/> killed <paramref name="unit"/>. When it pulled a Cart on a deal with that Side, the deal is over.</summary>
-    private void NotePullerKilled(SideId? by, Units.UnitState unit)
+    /// <summary>Somebody of <paramref name="by"/> killed the puller of <paramref name="cart"/>. When the Cart is on a deal with that Side, the deal is over.</summary>
+    private void NotePullerKilled(SideId? by, CartState? cart)
     {
-        if (_offers is OfferBook book && by is SideId killer && _fleet!.CartOf(unit.Id) is CartState cart && book.DealOf(cart.Line) is { End: null } deal
+        if (_offers is OfferBook book && by is SideId killer && cart != null && book.DealOf(cart.Line) is { End: null } deal
             && AreAllies(killer, deal.Host))
         {
             CallOff(book, deal, DealEnd.Robbed, deal.Host);

@@ -114,7 +114,7 @@ internal sealed class TestOffers
 
     /// <summary>Runs until <paramref name="isDone"/> says so; fails with what the Cart and the deal are at after <paramref name="maxSeconds"/>.</summary>
     public void RunUntil(Func<bool> isDone, float maxSeconds) => Assert.True(TestMatches.RunUntil(Match, isDone, maxSeconds),
-        $"{string.Join("; ", OffersOf(Cyan).Deals)} {(CartState.IsAlive ? TestCarts.Describe(CartState) : "The Cart is gone.")}");
+        $"{string.Join("; ", OffersOf(Cyan).Deals)} {(Match.Fleet!.Find(Cart) is { } cart ? TestCarts.Describe(cart) : "The Cart is gone.")}");
 
     private static EntityId AddDepot(Match match, SideId side, Vector3 at, DefinitionId good)
     {
