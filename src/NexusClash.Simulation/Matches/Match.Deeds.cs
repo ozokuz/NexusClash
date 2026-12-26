@@ -115,6 +115,7 @@ public sealed partial class Match
             LookAtBuildings(side, research);
             LookFromHq(side);
             LookForHeldPlaces(side);
+            LookIntoColonies(side);
             if (research.Wants(DeedKind.HoldGoods))
             {
                 NoteDeed(side, DeedKind.HoldGoods, _stores?.KindsHeldBy(side) ?? 0);

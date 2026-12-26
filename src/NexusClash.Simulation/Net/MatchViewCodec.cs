@@ -78,6 +78,7 @@ public static partial class MatchViewCodec
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
         WriteStrangePlaces(writer, view);
+        WriteStatecraft(writer, view);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -143,7 +144,7 @@ public static partial class MatchViewCodec
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
         };
-        return ReadStrangePlaces(reader, view);
+        return ReadStatecraft(reader, ReadStrangePlaces(reader, view));
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)

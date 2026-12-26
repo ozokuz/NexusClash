@@ -72,6 +72,7 @@ public static class TickEventCodec
         TestHeard = 111,
         KnowledgeGained = 112,
         NetworkBurnedOut = 98,
+        EarNews = 116,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -254,6 +255,10 @@ public static class TickEventCodec
             case PitFellIn fell:
                 writer.Write(fell.Pit);
                 break;
+            case EarNews ear:
+                writer.Write(ear.Building);
+                writer.Write((byte)ear.What);
+                break;
             case PostTaken taken:
                 writer.Write(taken.Post);
                 writer.Write((byte)taken.By);
@@ -418,6 +423,7 @@ public static class TickEventCodec
             Kind.KnowledgeGained => new KnowledgeGained(tick, side, position, reader.ReadEnum<KnowledgeSource>(), reader.ReadBool() ? reader.ReadDefinitionId() : null, reader.ReadInt32()),
             Kind.TestHeard => new TestHeard(tick, side, position, reader.ReadEntityId(), reader.ReadBool() ? reader.ReadDefinitionId() : null),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
+            Kind.EarNews => new EarNews(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<EarNewsKind>()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -486,6 +492,7 @@ public static class TickEventCodec
         TestHeard => Kind.TestHeard,
         PitFellIn => Kind.PitFellIn,
         DriveInDanger => Kind.DriveInDanger,
+        EarNews => Kind.EarNews,
         PostTaken => Kind.PostTaken,
         TierReached => Kind.TierReached,
         TierTakenOver => Kind.TierTakenOver,

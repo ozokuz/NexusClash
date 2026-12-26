@@ -52,6 +52,7 @@ public sealed partial class Match
         DeedKind.StayInTheOpen => _weather != null && CanStormHarm(side),
         DeedKind.FindFarDeposit => Fog.Enabled && Environment.RawResources.Count > 0 && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.TradeGood => _offers != null && _sides.Count > 1,
+        DeedKind.SeeRivalColony => Fog.Enabled && _stores != null && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
         DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq => HasEnemies(side),

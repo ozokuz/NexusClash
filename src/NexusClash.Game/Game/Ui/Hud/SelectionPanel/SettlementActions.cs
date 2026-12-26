@@ -102,7 +102,7 @@ public static class SettlementActions
     }
 
     /// <summary>"12 Stone and 4 Planks".</summary>
-    private static string Goods(GoodAmounts amounts, MatchController match) =>
+    internal static string Goods(GoodAmounts amounts, MatchController match) =>
         string.Join(" and ", amounts.Select(amount => $"{amount.Amount} {match.Config.Goods.GetDisplayName(amount.Good)}"));
 
     private static void AddRations(List<BarAction> actions, BuildingView building, MatchController match)

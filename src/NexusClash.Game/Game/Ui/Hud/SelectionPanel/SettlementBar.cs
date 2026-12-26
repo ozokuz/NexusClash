@@ -7,7 +7,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// What research in Survival, Exploration and Statecraft lets the player do at a building, authored in settlement_bar.tscn: a line that everyone who sees the building can read, and a
+/// What research in Survival, Exploration and Statecraft lets the player do at a building, authored in settlement_bar.tscn, or about others, in statecraft_bar.tscn: a line that everyone who sees the building can read, and a
 /// button for each thing its player can do there now (<see cref="SettlementActions"/>).
 /// </summary>
 public sealed partial class SettlementBar : VBoxContainer
@@ -15,6 +15,9 @@ public sealed partial class SettlementBar : VBoxContainer
     [Export] private Label _status = null!;
     [Export] private Control _buttonGrid = null!;
     [Export] private UiButton[] _buttons = [];
+
+    /// <summary>True for the bar of what Sides do about each other (<see cref="StatecraftActions"/>), which offers something at buildings of rivals too.</summary>
+    [Export] private bool _isOfStatecraft;
 
     private IReadOnlyList<BarAction> _actions = [];
     private MatchController? _match;
@@ -42,10 +45,11 @@ public sealed partial class SettlementBar : VBoxContainer
     public void Refresh(BuildingView building, MatchController? match, bool controls)
     {
         _match = match;
-        string status = building.IsRemembered || match == null ? string.Empty : SettlementText.Of(building, match);
+        string status = match == null ? string.Empty : _isOfStatecraft ? StatecraftText.Of(building, match) : building.IsRemembered ? string.Empty : SettlementText.Of(building, match);
         UiKit.SetActive(_status, status.Length > 0);
         UiKit.SetText(_status, status);
-        _actions = !controls || building.IsRemembered || match == null ? [] : SettlementActions.Of(building, match);
+        _actions = _isOfStatecraft ? match == null ? [] : StatecraftActions.Of(building, match, controls)
+            : !controls || building.IsRemembered || match == null ? [] : SettlementActions.Of(building, match);
         for (int i = 0; i < _buttons.Length; i++)
         {
             UiKit.SetActive(_buttons[i], i < _actions.Count);

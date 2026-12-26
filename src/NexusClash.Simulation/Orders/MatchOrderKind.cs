@@ -392,6 +392,18 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The crew of Field Laboratory Target packs it, carries it to Placement and sets it up there.</summary>
     MoveLaboratory = 425,
+
+    /// <summary>The Side pays for an ear in rival building Target from now on.</summary>
+    BuyEar = 438,
+
+    /// <summary>The Side pays no longer for its ear in building Target.</summary>
+    EndEar = 439,
+
+    /// <summary>Building Target is looked through for the ears of others.</summary>
+    SearchForEars = 440,
+
+    /// <summary>The ear in building Target that the Side in Value has there says what Value and Definition name (<see cref="MatchOrder.Story"/>).</summary>
+    TellEar = 441,
 }
 
 /// <summary>

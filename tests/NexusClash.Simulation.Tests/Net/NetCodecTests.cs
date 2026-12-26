@@ -75,6 +75,7 @@ public sealed class NetCodecTests
             new StudyBegan(15, SideId.Orange, default, new DefinitionId("great_dome")),
             new StudiesLost(16, SideId.Orange, Vector3.UnitZ, 2),
             new PitFellIn(16, SideId.Orange, Vector3.UnitZ, new EntityId(19)),
+            new EarNews(18, SideId.Orange, Vector3.UnitZ, new EntityId(19), EarNewsKind.Unpaid),
             new LevyCalled(18, SideId.Orange, Vector3.UnitZ, 7),
             new BorderCrossed(17, SideId.Orange, Vector3.UnitX, SideId.Cyan, true, false),
             new GroundStruck(16, SideId.Orange, Vector3.UnitZ, new EntityId(19), 2, 16f),

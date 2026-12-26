@@ -3625,6 +3625,90 @@
               }
             ],
             "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
+          },
+          {
+            "Id": "tame_guardians",
+            "Branch": "Exploration",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["careful_hands"],
+            "Breakthrough": [
+              {
+                "Kind": "FeedGlade",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "KeepGuardians", "Most": 2, "HungerCycles": 1 }]
+          },
+          {
+            "Id": "waking_the_ruins",
+            "Branch": "Exploration",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["sounding_line"],
+            "Breakthrough": [
+              {
+                "Kind": "EmptyGlade",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "RebuildGlades" }]
+          },
+          {
+            "Id": "envoys",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["standing_contracts"],
+            "Breakthrough": [
+              {
+                "Kind": "HelpSettlement",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "SendEnvoys", "Gift": 6, "Favours": 1 }]
+          },
+          {
+            "Id": "paid_ears",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["standing_contracts"],
+            "Breakthrough": [
+              {
+                "Kind": "SeeRivalColony",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 300,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "BuyEars", "Most": 3, "Price": { "planks": 3 }, "EverySeconds": 60, "SearchCost": { "planks": 6 } }]
           }
         ],
         "AnnouncedFromTier": 3,

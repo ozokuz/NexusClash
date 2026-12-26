@@ -90,6 +90,7 @@ public sealed partial class Match
             return;
         }
 
+        TickEars();
         LookForDeeds();
         TickStrangePlaces();
         TickPapers();

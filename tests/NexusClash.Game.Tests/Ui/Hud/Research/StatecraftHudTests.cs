@@ -1,0 +1,91 @@
+using System.Linq;
+using GdUnit4;
+using Godot;
+using NexusClash.App;
+using NexusClash.Entities.Buildings;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Tests.Shared;
+using NexusClash.Tools;
+using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.World;
+using NexusClash.World.Statecraft;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.Ui.Hud.Research;
+
+/// <summary>What a Side does about others has its buttons at the buildings of both, and shows on the Map.</summary>
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class StatecraftHudTests
+{
+    private Node3D? _host;
+    private NavSceneRoot _nav = null!;
+    private MatchController _match = null!;
+
+    [AfterTest]
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+
+    [TestCase]
+    public void AnEarIsBoughtAtARivalsBuildingAndAFoundOneIsToldWhatToSay()
+    {
+        Begin("paid_ears");
+        Building mill = Add(SideId.Orange, "sawmill");
+        SettlementBar bar = Select(mill);
+        AssertThat(bar.Actions.Select(action => action.Text)).ContainsExactly("Buy an ear");
+        bar.ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select(mill).StatusText).StartsWith("Your ear");
+        AssertThat(Ears.Shown).Contains(mill.Id);
+
+        Building own = Add(SideId.Cyan, "sawmill", 9f, 6f);
+        _match.Simulation!.StageTechnologies(SideId.Orange, new DefinitionId("paid_ears"));
+        _match.Submit(MatchOrder.BuyEar(SideId.Orange, own.Id));
+        _match.RunTicks(1);
+        AssertThat(Ears.Shown).NotContains(own.Id);
+        Select(own).ButtonOf(0).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Ears.Shown).Contains(own.Id);
+        AssertThat(Select(own).StatusText).EndsWith("the truth");
+        Select(own).ButtonOf(2).InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(Select(own).StatusText).EndsWith("nothing");
+    }
+
+    private EarViews Ears => UiTestHelper.FindAllOfType<EarViews>(_nav).Single();
+
+    private Building Add(SideId side, string building, float x = 9f, float z = 0f)
+    {
+        EntityId id = MatchStaging.AddFinished(_match, side, new DefinitionId(building), OpenGround.Near(_match, _match.PlayerHq!.GlobalPosition + new Vector3(x, 0f, z), 2f));
+        _match.RunTicks(1);
+        AssertThat(_match.TryGetBuilding(id, out Building? added)).IsTrue();
+        return added!;
+    }
+
+    private void Begin(params string[] technologies)
+    {
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Factions = [new("elarans"), new("clankers")] }, new DefinitionId("long_combined")));
+        _nav = UiTestHelper.CreateMatchScene(out _host);
+        _match = _nav.MatchController;
+        _match.SetBotEnabled(false);
+        _match.Simulation!.StageTechnologies(SideId.Cyan, [.. technologies.Select(id => new DefinitionId(id))]);
+        foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
+        {
+            _match.Simulation.StageGoods(_match.Simulation.StartingHqOf(side), StoreRole.Depot, [new GoodAmount(new DefinitionId("planks"), 60)]);
+        }
+
+        _match.RunTicks(1);
+    }
+
+    private SettlementBar Select(Building building)
+    {
+        _nav.PlayerInput.Selection.SelectSingleBuilding(building);
+        SelectionPanelView panel = _nav.Hud!.SelectionView;
+        panel.Refresh(_nav.PlayerInput.Selection, _match.GetSide(SideId.Cyan), _match);
+        return panel.StatecraftBar;
+    }
+}

@@ -41,6 +41,7 @@ public sealed record MatchOrder(
 
     private const int ChoiceShift = 8;
     private const int HolderShift = 8;
+    private const int StoryAmountShift = 16;
 
     /// <summary>Bits for one coordinate of a cell: no Map is 4096 cells wide.</summary>
     private const int RoadCellBits = 12;
@@ -55,6 +56,10 @@ public sealed record MatchOrder(
     /// <summary>The Side a MuteOffers order is about, and whether it is muted from now on.</summary>
     public SideId OffersFrom => (SideId)(Value & ((1 << HolderShift) - 1));
     public bool IsMuting => Value >> HolderShift != 0;
+
+    /// <summary>Whose ear a TellEar order is about, and what it is to say.</summary>
+    public SideId EarOwner => (SideId)(Value & ((1 << HolderShift) - 1));
+    public Statecraft.EarStory Story => new((Statecraft.EarStoryKind)((Value >> HolderShift) & byte.MaxValue), Definition, Value >> StoryAmountShift);
 
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
@@ -448,6 +453,19 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="building"/> stops with what it studies.</summary>
     public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
+
+    /// <summary><paramref name="side"/> pays for an ear in <paramref name="building"/> of a rival.</summary>
+    public static MatchOrder BuyEar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyEar, side, building);
+
+    /// <summary><paramref name="side"/> pays no longer for its ear in <paramref name="building"/>.</summary>
+    public static MatchOrder EndEar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.EndEar, side, building);
+
+    /// <summary><paramref name="side"/> has its own <paramref name="building"/> looked through for ears.</summary>
+    public static MatchOrder SearchForEars(SideId side, EntityId building) => ForBuilding(MatchOrderKind.SearchForEars, side, building);
+
+    /// <summary>The ear that <paramref name="owner"/> has in <paramref name="building"/> of <paramref name="side"/> tells <paramref name="story"/> from now on.</summary>
+    public static MatchOrder TellEar(SideId side, EntityId building, SideId owner, Statecraft.EarStory story) =>
+        ForBuilding(MatchOrderKind.TellEar, side, building, (int)owner | ((int)story.Kind << HolderShift) | (story.Amount << StoryAmountShift)) with { Definition = story.What };
 
     /// <summary>Those who study in <paramref name="building"/> copy the paper on <paramref name="technology"/>, or with null stop copying.</summary>
     public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>

@@ -808,4 +808,10 @@ public enum OrderRejection : ushort
 
     /// <summary>A Field Laboratory is carried by two, and they aren't in it.</summary>
     NeedsWholeCrew = 731,
+
+    /// <summary>Nothing lies, works or studies there that an ear could tell of, or it isn't a rival's.</summary>
+    NothingToHear = 741,
+
+    /// <summary>The Side pays for as many ears as it can have.</summary>
+    TooManyEars = 742,
 }

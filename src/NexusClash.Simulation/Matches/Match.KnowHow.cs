@@ -65,6 +65,7 @@ public sealed partial class Match
         }
 
         WalkCustoms(walker);
+        WalkEars(walker);
         SideWeather.WalkIds(walker, _sentOut);
         SideWeather.WalkIds(walker, _dugOpen);
 

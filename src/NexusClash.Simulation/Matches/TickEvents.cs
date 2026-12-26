@@ -145,6 +145,26 @@ public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, K
 public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityId Range, DefinitionId? Good)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>What an <see cref="EarNews"/> tells of. On the wire: append only.</summary>
+public enum EarNewsKind : byte
+{
+    /// <summary>The Side found somebody else's ear in a building it had looked through.</summary>
+    Found = 0,
+
+    /// <summary>It had one looked through and there was no new ear in it.</summary>
+    NothingFound = 1,
+
+    /// <summary>Its own ear left, as it couldn't pay.</summary>
+    Unpaid = 2,
+
+    /// <summary>The building its own ear was in is gone, or no rival's any more.</summary>
+    BuildingLost = 3,
+}
+
+/// <summary>Something about an ear in <paramref name="Building"/> (<see cref="Definitions.BuyEars"/>). Only the Side it is about learns of it, not even an ally.</summary>
+public sealed record EarNews(long Tick, SideId Side, Vector3 Position, EntityId Building, EarNewsKind What)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>What a <see cref="KnowledgeGained"/> tells of. On the wire: append only.</summary>
 public enum KnowledgeSource : byte
 {
