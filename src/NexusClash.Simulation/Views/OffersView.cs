@@ -127,4 +127,10 @@ public sealed record PartnerView(SideId Side, bool HasMarketPost, bool IsMuted, 
 {
     /// <summary>True when it pays the viewer nothing in advance, as that broke more deals with it than it kept.</summary>
     public bool Distrusts { get; init; }
+
+    /// <summary>True when its fighters were the first of the two to cross a border of the other.</summary>
+    public bool HasCrossed { get; init; }
+
+    /// <summary>True when those of the viewer were.</summary>
+    public bool WasCrossed { get; init; }
 }

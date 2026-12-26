@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Borders/BorderViews.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="strip_material"]
+shading_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+
+[sub_resource type="PlaneMesh" id="strip"]
+material = SubResource("strip_material")
+size = Vector2(1, 1)
+
+[sub_resource type="MultiMesh" id="strips"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("strip")
+
+[node name="Borders" type="MultiMeshInstance3D"]
+top_level = true
+cast_shadow = 0
+multimesh = SubResource("strips")
+script = ExtResource("1")

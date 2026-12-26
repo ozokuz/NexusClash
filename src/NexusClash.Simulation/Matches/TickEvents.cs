@@ -144,6 +144,13 @@ public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityI
 public sealed record GroundStruck(long Tick, SideId Side, Vector3 Position, EntityId Building, int Strike, float Within)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// <paramref name="Side"/> saw somebody of <paramref name="By"/> cross its border. With <paramref name="IsFirst"/> those were fighters, and the first of either to cross a border of the other.
+/// Only its own Team is told.
+/// </summary>
+public sealed record BorderCrossed(long Tick, SideId Side, Vector3 Position, SideId By, bool IsArmed, bool IsFirst)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="Side"/>'s <paramref name="Building"/>, which drives others, runs wild in a Storm or has cracked and is about to blow up. Its own Team is told, and who sees it.</summary>
 public sealed record DriveInDanger(long Tick, SideId Side, Vector3 Position, EntityId Building, bool HasCracked)
     : TickEvent(Tick, Side, Position);

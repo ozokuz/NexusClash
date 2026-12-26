@@ -226,6 +226,7 @@ public static partial class Observer
         {
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
+            Borders = BordersFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
@@ -332,6 +333,13 @@ public static partial class Observer
                     if (isTeam(danger.Side) || Saw(danger.Building))
                     {
                         visible.Add(danger);
+                    }
+
+                    break;
+                case BorderCrossed crossed:
+                    if (isTeam(crossed.Side))
+                    {
+                        visible.Add(crossed);
                     }
 
                     break;

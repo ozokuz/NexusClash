@@ -67,6 +67,7 @@ public static class TickEventCodec
         DriveInDanger = 106,
         PostTaken = 107,
         GroundStruck = 108,
+        BorderCrossed = 109,
         NetworkBurnedOut = 98,
     }
 
@@ -214,6 +215,11 @@ public static class TickEventCodec
             case HearsayGained heard:
                 writer.Write(heard.Technology);
                 writer.Write((byte)heard.From);
+                break;
+            case BorderCrossed crossed:
+                writer.Write((byte)crossed.By);
+                writer.Write(crossed.IsArmed);
+                writer.Write(crossed.IsFirst);
                 break;
             case GroundStruck struck:
                 writer.Write(struck.Building);
@@ -381,6 +387,7 @@ public static class TickEventCodec
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
+            Kind.BorderCrossed => new BorderCrossed(tick, side, position, reader.ReadSide(), reader.ReadBool(), reader.ReadBool()),
             Kind.GroundStruck => new GroundStruck(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
@@ -444,6 +451,7 @@ public static class TickEventCodec
         StudiesLost => Kind.StudiesLost,
         BreakthroughMade => Kind.BreakthroughMade,
         HearsayGained => Kind.HearsayGained,
+        BorderCrossed => Kind.BorderCrossed,
         GroundStruck => Kind.GroundStruck,
         PitFellIn => Kind.PitFellIn,
         DriveInDanger => Kind.DriveInDanger,

@@ -670,9 +670,9 @@ Everything on this side is ours. We have a rock that says so.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you place six stones. The line between them is your border, drawn on everyone's Map. You are warned when anybody crosses it. An armed rival who crosses first, without a war between you, loses Renown with all neutral settlements.
+- **Does:** lets you place six stones. A line runs from each to the next you placed, up to 40 m away. That is your border, drawn on everyone's Map. You are warned when a rival crosses it where you can see that. Of any two Sides, the one whose fighters cross a border of the other first is remembered for it, and both can see that. (Losing Renown with all neutral settlements for it waits for #134.) A line nearer to a rival's HQ than to yours means nothing to that rival.
 - **Breakthrough:** have an enemy fighter come within sight of your HQ.
-- **The choice:** the line also shows what you care about. And it binds you: your own fighters pay the same price for crossing someone else's. If you mean to attack early, don't write the law yourself.
+- **The choice:** the line also shows what you care about. And it binds you: your own fighters are remembered in the same way for crossing someone else's. If you mean to attack early, don't write the law yourself.
 
 ### Standing Army
 

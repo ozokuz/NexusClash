@@ -27,6 +27,11 @@ public sealed partial class MatchDefinitions
                 }
             }
 
+            if (building.KnowHow?.Border is not (null or { Reach: > 0f, QuietSeconds: > 0 }))
+            {
+                throw new ArgumentException($"{owner} marks a border without any length.");
+            }
+
             if (building.KnowHow?.Sounder is not (null or { Strikes: > 0, StrikeSeconds: > 0, ReachPerStrike: > 0f, DigSeconds: > 0, CellMetres: > 0, ChancePercent: > 0 and <= 100, YieldShare: > 0f, HeardWithin: > 0f }))
             {
                 throw new ArgumentException($"{owner} strikes the ground and hears nothing.");

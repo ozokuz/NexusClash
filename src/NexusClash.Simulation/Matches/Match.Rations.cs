@@ -19,7 +19,7 @@ public sealed partial class Match
         var customs = new CustomsState[_sides.Count];
         for (int i = 0; i < customs.Length; i++)
         {
-            customs[i] = new CustomsState();
+            customs[i] = new CustomsState(_sides.Count);
         }
 
         return customs;

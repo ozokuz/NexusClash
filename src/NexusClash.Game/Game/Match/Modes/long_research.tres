@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/field_camps.tres" id="field_camps"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/sounding_line.tres" id="sounding_line"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/standing_contracts.tres" id="standing_contracts"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/border_stones.tres" id="border_stones"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 
 [sub_resource type="Resource" id="hearsay_1"]
@@ -28,7 +29,7 @@ Sides = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("ration_cards"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("ration_cards"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts"), ExtResource("border_stones")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

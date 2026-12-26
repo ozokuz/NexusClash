@@ -53,7 +53,7 @@ public sealed partial class Match
         DeedKind.FindFarDeposit => Fog.Enabled && Environment.RawResources.Count > 0 && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.TradeGood => _offers != null && _sides.Count > 1,
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
-        DeedKind.LoseBuildingToEnemy => HasEnemies(side),
+        DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq => HasEnemies(side),
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };

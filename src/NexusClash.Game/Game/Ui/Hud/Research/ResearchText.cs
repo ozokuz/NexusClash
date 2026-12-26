@@ -97,6 +97,8 @@ public static class ResearchText
         GroundStruck when isMine => "Your Sounding Line has struck the ground, and everybody heard it",
         GroundStruck when news.Side != SideId.Neutral => $"{SideNames.Of(news.Side)}'s Sounding Line has struck the ground",
         GroundStruck => "Somebody is striking the ground over there",
+        BorderCrossed { IsFirst: true } crossed => $"Fighters of {SideNames.Of(crossed.By)} have crossed {(isMine ? "your" : $"{SideNames.Of(crossed.Side)}'s")} border first",
+        BorderCrossed crossed => $"{(crossed.IsArmed ? "Fighters" : "People")} of {SideNames.Of(crossed.By)} have crossed {(isMine ? "your" : $"{SideNames.Of(crossed.Side)}'s")} border",
         PostTaken taken when isMine => $"{SideNames.Of(taken.By)} has taken one of your Waystations",
         PostTaken taken => $"{SideNames.Of(taken.By)} has taken a Waystation of {SideNames.Of(taken.Side)}",
         DriveInDanger { HasCracked: true } when isMine => "Your Boiler House has cracked. Get everyone away from it",

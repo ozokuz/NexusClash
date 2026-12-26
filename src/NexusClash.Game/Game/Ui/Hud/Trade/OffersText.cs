@@ -130,6 +130,11 @@ public static class OffersText
             parts.Add($"{partner.Broken} broken by it");
         }
 
+        if (partner.HasCrossed || partner.WasCrossed)
+        {
+            parts.Add(partner.HasCrossed ? "its fighters crossed your border first" : "your fighters crossed its border first");
+        }
+
         return string.Join(", ", parts) + (partner.HasRobbed ? ". It robbed you lately" : string.Empty);
     }
 

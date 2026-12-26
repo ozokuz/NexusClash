@@ -13,9 +13,10 @@ public static partial class MatchViewCodec
     private const byte IsACatcher = 8;
     private const byte Listens = 16;
     private const byte HasPromise = 32;
+    private const byte IsAlarmed = 64;
 
     private static byte SettlementFlagsOf(KnowHowView view) => (byte)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
-        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0));
+        | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -61,11 +62,46 @@ public static partial class MatchViewCodec
     private static KnowHowView ReadSettlement(PacketReader reader, KnowHowView view)
     {
         byte flags = reader.ReadByte();
-        view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0 };
+        view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0, IsAlarmed = (flags & IsAlarmed) != 0 };
         view = (flags & HasCellar) != 0 ? view with { CellarPlaces = reader.ReadByte(), DiggingSeconds = reader.ReadUInt16() } : view;
         view = (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
         view = (flags & HasPromise) != 0 ? view with { Promised = reader.ReadDefinitionId() } : view;
         return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
+    }
+
+    private static void WriteBorders(PacketWriter writer, ValueList<BorderView> borders)
+    {
+        writer.WriteCount(borders.Count);
+        foreach (BorderView border in borders)
+        {
+            writer.Write(border.Side);
+            writer.Write(border.IsCrossed);
+            writer.WriteCount(border.Stretches.Count);
+            foreach (BorderStretch stretch in border.Stretches)
+            {
+                writer.Write(stretch.From);
+                writer.Write(stretch.To);
+            }
+        }
+    }
+
+    private static ValueList<BorderView> ReadBorders(PacketReader reader)
+    {
+        var borders = new BorderView[reader.ReadCount()];
+        for (int i = 0; i < borders.Length; i++)
+        {
+            SideId side = reader.ReadSide();
+            bool isCrossed = reader.ReadBool();
+            var stretches = new BorderStretch[reader.ReadCount()];
+            for (int j = 0; j < stretches.Length; j++)
+            {
+                stretches[j] = new BorderStretch(reader.ReadVector3(), reader.ReadVector3());
+            }
+
+            borders[i] = new BorderView(side, [.. stretches], isCrossed);
+        }
+
+        return [.. borders];
     }
 
     private static SoundingView ReadSounding(PacketReader reader)

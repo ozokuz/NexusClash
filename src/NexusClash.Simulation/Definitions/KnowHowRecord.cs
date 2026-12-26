@@ -9,6 +9,7 @@ public sealed record KnowHowRecord
     public PitRecord? Pit { get; init; }
     public CatcherRecord? Catcher { get; init; }
     public SounderRecord? Sounder { get; init; }
+    public BorderRecord? Border { get; init; }
 
     /// <summary>True for a tent and the like: whoever takes it apart gets back all it cost.</summary>
     public bool PacksUp { get; init; }
@@ -21,6 +22,14 @@ public sealed record KnowHowRecord
 /// <param name="Props">The Good that holds the roof up, which each of its recipes takes some of.</param>
 /// <param name="FallsInAfterSeconds">How long it stands without any.</param>
 public sealed record PitRecord(DefinitionId Props, int FallsInAfterSeconds);
+
+/// <summary>
+/// Buildings of this kind mark a border: a line runs from each to the next of its Side, in the order they were placed, and everybody knows of it. A Side is told when a rival crosses its line
+/// where it can see that.
+/// </summary>
+/// <param name="Reach">How far apart two of them can stand with a line between them, in metres.</param>
+/// <param name="QuietSeconds">For how long after a warning the same rival causes no other.</param>
+public sealed record BorderRecord(float Reach, int QuietSeconds);
 
 /// <summary>
 /// A catcher keeps some of what a Storm brings: the power of Lightning and Flares, or a Good out of rain. It keeps no more than fits, and only as long as the Storm lasts. Before that somebody

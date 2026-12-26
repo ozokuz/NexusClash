@@ -74,6 +74,7 @@ public static partial class MatchViewCodec
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
+        WriteBorders(writer, view.Borders);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
     }
@@ -137,6 +138,7 @@ public static partial class MatchViewCodec
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
+            Borders = ReadBorders(reader),
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
         };

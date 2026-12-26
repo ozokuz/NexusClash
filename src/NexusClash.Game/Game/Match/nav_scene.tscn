@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosions.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
+[ext_resource type="PackedScene" path="res://Game/World/Borders/borders.tscn" id="borders"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
 [ext_resource type="PackedScene" path="res://Game/Cards/Props/card_props.tscn" id="cards"]
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
@@ -89,6 +90,9 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="Piles" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("15")]
+_matchController = NodePath("../MatchController")
+
+[node name="Borders" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("borders")]
 _matchController = NodePath("../MatchController")
 
 [node name="ClaimStakes" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("stakes")]

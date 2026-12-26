@@ -30,6 +30,9 @@ public sealed partial record KnowHowView
     /// <summary>The Good that somebody promised there before the next Storm; null for none.</summary>
     public DefinitionId? Promised { get; init; }
 
+    /// <summary>True for a stone on a border that somebody crossed lately, as its own Team sees it.</summary>
+    public bool IsAlarmed { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
     public bool HasSign => Rations != null || Promised != null;
 }

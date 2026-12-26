@@ -38,10 +38,10 @@ public sealed partial class ArenaHudController
     /// <summary>The arrow says which way they go.</summary>
     private void MarkSighting(EnemySighted sighted) => _minimapView.Ping(sighted.Position.ToGodot(), Vector3.Back.Rotated(Vector3.Up, sighted.Yaw));
 
-    /// <summary>Everybody hears where somebody strikes the ground, more or less.</summary>
+    /// <summary>Everybody hears where somebody strikes the ground, more or less, and a Side where its border is crossed.</summary>
     private void MarkStrike(TickEvent news)
     {
-        if (news is GroundStruck)
+        if (news is GroundStruck or BorderCrossed)
         {
             _minimapView.Ping(news.Position.ToGodot());
         }

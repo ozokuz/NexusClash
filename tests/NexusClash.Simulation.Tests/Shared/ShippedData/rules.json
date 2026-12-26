@@ -1236,6 +1236,18 @@
         },
         "PacksUp": true
       }
+    },
+    {
+      "Id": "border_stone",
+      "Buildable": true,
+      "MaxPerSide": 6,
+      "Cost": { "stone": 3 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 150,
+      "SightRange": 9,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "KnowHow": { "Border": { "Reach": 40, "QuietSeconds": 20 } }
     }
   ],
   "Recipes": [
@@ -3370,6 +3382,25 @@
               }
             ],
             "Effects": [{ "$type": "PromiseGoods", "AdvancePercent": 50 }]
+          },
+          {
+            "Id": "border_stones",
+            "Branch": "Statecraft",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "SeeEnemyFromHq",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["border_stone"] }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3580,7 +3611,8 @@
         "storm_basin",
         "lee_wall",
         "field_camp",
-        "sounding_line"
+        "sounding_line",
+        "border_stone"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -16,6 +17,20 @@ public static partial class Observer
         Position = new Vector3((float)SimMath.Round(struck.Position.X / struck.Within) * struck.Within, 0f, (float)SimMath.Round(struck.Position.Z / struck.Within) * struck.Within),
     };
 
+    private static ValueList<BorderView> BordersFor(Match match, SideId? viewer)
+    {
+        List<BorderView> borders = [];
+        foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+        {
+            if (match.BorderOf(side) is { Count: > 0 } border)
+            {
+                borders.Add(new BorderView(side, [.. border], IsTeam(match, viewer, side) && match.IsBorderCrossed(side)));
+            }
+        }
+
+        return borders.Count == 0 ? [] : [.. borders];
+    }
+
     /// <summary>What the crew of a sounder does; only its own Team, for which <paramref name="team"/> is true, learns what it has heard.</summary>
     private static SoundingView? SoundingOf(Match match, BuildingState building, bool team) => match.SounderOf(building) is not SounderRecord sounder ? null
         : new SoundingView(building.KnowHow.Strikes, match.SoundingPercentOf(building, sounder), team && building.KnowHow.Digs is int digs ? digs : null, team ? [.. match.HeardFrom(building)] : []);
@@ -28,6 +43,6 @@ public static partial class Observer
             ? view with { CellarPlaces = cellar.CellarPlaces, DiggingSeconds = (int)SimMath.Ceiling(TickRate.SecondsOf(cellar.TicksDigging)), IsHatchShut = match.IsHatchShut(building) } : view;
         view = match.CaughtPercentOf(building) is int full ? view with { CaughtPercent = full, Caught = building.KnowHow.Caught } : view;
         view = match.PromisedAt(building.Id) is var (good, _) ? view with { Promised = good } : view;
-        return view;
+        return team && match.Definitions.GetBuilding(building.Definition).KnowHow?.Border != null ? view with { IsAlarmed = match.IsBorderCrossed(building.Side) } : view;
     }
 }

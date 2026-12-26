@@ -409,6 +409,7 @@ public sealed partial class Match
         _avoidance.Resolve(dt);
         _movingUnits.Clear();
         _movingUnits.AddRange(_units);
+        RememberPlaces();
         foreach (UnitState unit in _movingUnits)
         {
             if (unit.IsAlive && unit.Forced.IsLeap)
@@ -421,6 +422,7 @@ public sealed partial class Match
             }
         }
 
+        WatchBorders();
         MoveCarried();
         TickCarts();
         ApplyUnitRemovals();

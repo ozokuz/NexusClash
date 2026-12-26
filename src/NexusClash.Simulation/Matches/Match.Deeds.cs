@@ -113,6 +113,7 @@ public sealed partial class Match
         {
             SideResearch research = ResearchOf(side)!;
             LookAtBuildings(side, research);
+            LookFromHq(side);
             if (research.Wants(DeedKind.HoldGoods))
             {
                 NoteDeed(side, DeedKind.HoldGoods, _stores?.KindsHeldBy(side) ?? 0);

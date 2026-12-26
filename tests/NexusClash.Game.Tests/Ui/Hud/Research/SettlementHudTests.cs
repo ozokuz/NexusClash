@@ -3,11 +3,13 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Buildings.BorderStone;
 using NexusClash.Entities.Buildings.SoundingLine;
 using NexusClash.Entities.Buildings.StormCatchers;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -15,6 +17,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
+using NexusClash.World.Borders;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Research;
@@ -105,9 +108,29 @@ public sealed class SettlementHudTests
         AssertThat(Select(line).Actions[0].IsOn).IsTrue();
     }
 
-    private Building Add(string building)
+    [TestCase]
+    public void ABorderLiesOnTheGroundAndItsStonesGlowWhenARivalCrossesIt()
     {
-        NexusClash.Simulation.Matches.EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId(building), OpenGround.Near(_match, _match.PlayerHq!.GlobalPosition + new Vector3(9f, 0f, 0f), 2f));
+        Begin("border_stones");
+        BorderViews drawn = UiTestHelper.FindAllOfType<BorderViews>(_nav).Single();
+        BorderVisuals stone = Add("border_stone").GetNode<BorderVisuals>("BorderVisuals");
+        AssertThat(drawn.Multimesh.InstanceCount).IsEqual(0);
+        Add("border_stone", 9f, 14f);
+        AssertThat(drawn.Multimesh.InstanceCount).IsGreater(1);
+        AssertThat(stone.IsLit).IsFalse();
+
+        BorderStretch line = drawn.Shown.Single().Stretches.Single();
+        System.Numerics.Vector3 middle = (line.From + line.To) * 0.5f;
+        System.Numerics.Vector3 across = System.Numerics.Vector3.Normalize(new System.Numerics.Vector3(line.To.Z - line.From.Z, 0f, line.From.X - line.To.X)) * 3f;
+        EntityId rival = _match.Simulation!.SpawnUnit(SideId.Orange, _match.Simulation.Units.First(unit => unit.Side == SideId.Orange).Definition, middle + across);
+        _match.Submit(MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Orange, [rival], middle - across, 1f, 0f));
+        _match.RunTicks(4 * TickRate.TicksPerSecond);
+        AssertThat(stone.IsLit).IsTrue();
+    }
+
+    private Building Add(string building, float x = 9f, float z = 0f)
+    {
+        EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId(building), OpenGround.Near(_match, _match.PlayerHq!.GlobalPosition + new Vector3(x, 0f, z), 2f));
         _match.RunTicks(1);
         AssertThat(_match.TryGetBuilding(id, out Building? added)).IsTrue();
         return added!;
