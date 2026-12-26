@@ -43,6 +43,29 @@ public static class TierText
         _ => string.Empty,
     };
 
+    /// <summary>
+    /// What <paramref name="side"/>'s people go on expecting once it is at Tier number <paramref name="tier"/> and didn't before: "a bed for everyone who sleeps, 1 comfort at any
+    /// time". Whatever the Tier needs only once isn't there. Empty when nothing changes.
+    /// </summary>
+    public static string Expects(MatchController match, SideId side, int tier)
+    {
+        if (match.Definitions?.RightsOf(match.Config.FactionOf(side).Id, match.Config.Mode).Tiers is not { } tiers || match.Definitions.GetFaction(match.Config.FactionOf(side).Id).Mood is not MoodRecord mood)
+        {
+            return string.Empty;
+        }
+
+        IEnumerable<string> kept = tiers[tier].Needs
+            .Where(need => mood.Expects.Contains(need.Kind) && !(tier > 0 && tiers[tier - 1].Needs.Any(before => before.Kind == need.Kind && before.Amount >= need.Amount)))
+            .Select(need => need.Kind == TierNeedKind.Comforts
+                ? $"{need.Amount} {(need.Amount == 1 ? "comfort" : "comforts")} at any time"
+                : Of(new TierNeedView(need.Kind, need.Amount, null, true), match.Config, side));
+        IEnumerable<string> wanted = match.Definitions.GetFaction(match.Config.FactionOf(side).Id).Needs
+            .Where(need => need.FromTier == tiers[tier].Id)
+            .Select(need => match.Config.NeedOf(side, need.Kind)?.TierText.Replace("{Amount}", "100"))
+            .OfType<string>();
+        return string.Join(", ", kept.Concat(wanted));
+    }
+
     /// <summary>What <paramref name="side"/> can build and make from Tier number <paramref name="tier"/> on, by name: "Brickworks, Farm, Paved road".</summary>
     public static string Opens(MatchController match, SideId side, int tier)
     {
