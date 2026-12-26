@@ -66,12 +66,18 @@ public sealed class LeeOverlayTests
         AssertThat(trees.All(overlay.Outlined.Contains)).IsTrue();
         AssertThat(_match.TryGetDeposit(trees[0], out Deposit? node) && node.Outline != null).IsTrue();
 
-        _match.Simulation!.ExtractFromDeposit(trees[0], 200);
+        // Trees of the Map may stand in the wind too.
+        EntityId[] felled = [.. overlay.Outlined];
+        foreach (EntityId tree in felled)
+        {
+            _match.Simulation!.ExtractFromDeposit(tree, 1000);
+        }
+
         _match.RunTicks(2);
         placement.UpdatePreviewAt(_middle, Vector2.Zero);
         AssertThat(placement.LeeText).StartsWith("Not in the lee");
         AssertThat(overlay.Ground.Cells.Count).IsLess(marked);
-        AssertThat(_nav.GetNode<TreeStumps>("%TreeStumps").Shown.Count).IsEqual(1);
+        AssertThat(_nav.GetNode<TreeStumps>("%TreeStumps").Shown.Count).IsEqual(felled.Length);
 
         placement.CancelPlacement();
         _match.RunTicks(1);

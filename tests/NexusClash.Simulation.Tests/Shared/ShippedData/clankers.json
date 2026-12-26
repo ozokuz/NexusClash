@@ -59,7 +59,7 @@
       "DepositHeight": 5,
       "DepositKind": "Renewable",
       "GrowsUp": true,
-      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 2.5 }],
+      "Covers": [{ "Kind": "lee", "Share": 34, "Reach": 10, "Spread": 3.5 }],
       "Price": 10,
       "NormalShelf": 160
     },
