@@ -29,6 +29,9 @@ public sealed partial class DeedDefinition : Resource
     /// <summary>How long the same one has to be left in peace before it counts again; 0 for no such rule.</summary>
     [Export] public int SecondsApart { get; set; }
 
+    /// <summary>For staying far away: farther than so much of the longer side of the Map, in percent.</summary>
+    [Export] public int AwayPercent { get; set; }
+
     /// <summary>The ids of the Goods it counts with; empty for all.</summary>
     [Export] public string[] Goods { get; set; } = [];
 
@@ -42,6 +45,7 @@ public sealed partial class DeedDefinition : Resource
         Seconds = Seconds,
         IsOfOne = IsOfOne,
         SecondsApart = SecondsApart,
+        AwayPercent = AwayPercent,
         Goods = AuthoredIds.ToIds(Goods),
     };
 }

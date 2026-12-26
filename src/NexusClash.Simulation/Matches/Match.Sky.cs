@@ -72,7 +72,7 @@ public sealed partial class Match
     /// <summary>Halfway through a Storm it is decided whether an open dome is hit: who shuts it before that is safe, and has seen half of it.</summary>
     private void HitDome(BuildingState building, SkyRecord sky, int storm)
     {
-        var chance = MatchRandom.ForStorm(Settings.MapSeed, (storm * 1009) + building.Id.Value);
+        var chance = MatchRandom.ForDome(Settings.MapSeed, storm, building.Id);
         if (chance.NextDouble() * 1000d >= sky.HitPerMille)
         {
             return;

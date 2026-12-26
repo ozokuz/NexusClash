@@ -24,9 +24,6 @@ public enum EarStoryKind : byte
 /// <param name="Amount">How many of the Good.</param>
 public sealed record EarStory(EarStoryKind Kind, DefinitionId? What = null, int Amount = 0)
 {
-    /// <summary>More than this of one Good lies nowhere, so nobody would believe it.</summary>
-    public const int MostGoods = 500;
-
     public static EarStory Truth { get; } = new(EarStoryKind.Truth);
 }
 

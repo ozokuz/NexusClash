@@ -21,5 +21,6 @@ DisplayName = "Second Seam"
 Description = "You can build a Deep Pit over a used-up Deposit of Ore, Stone, Coal, Clay, Salt or Crystal: a slow trickle that never ends, as long as Planks come to hold the roof up."
 Icon = ExtResource("2")
 Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
 Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

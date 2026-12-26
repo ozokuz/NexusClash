@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Profiling;
 /// </summary>
 public sealed class SimulationProfiler : ISimulationProfiler
 {
-    private const int SectionCount = (int)SimulationProfileSection.Carts + 1;
+    private const int SectionCount = (int)SimulationProfileSection.Dealings + 1;
 
     private const int SlowTickCount = 8;
 

@@ -81,6 +81,31 @@ public sealed class CellarTests
         Assert.Equal(isStorm ? 0 : crew.Length, match.Units.Count(unit => crew.Contains(unit.Id)));
     }
 
+    /// <summary>One crew for two workshops doesn't change places through a shut hatch either, by itself or by an Order.</summary>
+    [Fact]
+    public void ASharedCrewStaysUnderAShutHatch()
+    {
+        Match match = TestColonies.Begin();
+        match.StageTechnologies(SideId.Cyan, _stormCellars, new DefinitionId("swing_crews"));
+        EntityId[] mills = [.. new[] { 6f, 12f, 18f }.Select(z => match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(0f, 0f, z)))];
+        EntityId[] crew = TestColonies.Crew(match, mills[0]);
+        EntityId[] others = TestColonies.Crew(match, mills[2]);
+        match.StageGoods(match.AddBuilding(SideId.Cyan, TestColonies.Depot, new Vector3(7f, 0f, 12f)), StoreRole.Depot, [new GoodAmount(TestColonies.Stone, 30)]);
+        Assert.Equal(OrderRejection.None, Tie(match, mills[0], mills[1]));
+        Assert.Equal(OrderRejection.None, Dig(match, mills[0]));
+        Assert.Equal(OrderRejection.None, Dig(match, mills[2]));
+        TestMatches.RunTicks(match, 31 * TickRate.TicksPerSecond);
+        match.StageWeather(WeatherPhase.Storm);
+        match.StageGoods(mills[1], StoreRole.InTray, [new GoodAmount(new DefinitionId("wood"), 4)]);
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+        Assert.True(TestColonies.AreInside(match, mills[0], crew));
+
+        Assert.Equal(OrderRejection.HatchShut, Tie(match, mills[0], mills[2]));
+        Assert.True(TestColonies.AreInside(match, mills[2], others));
+    }
+
+    private static OrderRejection Tie(Match match, EntityId building, EntityId other) => TestMatches.Order(match, SideId.Cyan, MatchOrder.ShareCrew(SideId.Cyan, building, other)).Rejection;
+
     private static void AddStoneBeside(Match match, EntityId building) =>
         match.StageGoods(match.AddBuilding(SideId.Cyan, TestColonies.Depot, match.GetBuilding(building).Position + new Vector3(0f, 0f, 8f)), StoreRole.Depot, [new GoodAmount(TestColonies.Stone, 20)]);
 

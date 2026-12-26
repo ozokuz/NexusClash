@@ -24,5 +24,6 @@ Description = "You can build Waystations: small roadside posts where haulers put
 Icon = ExtResource("2")
 Branch = 1
 Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
 Breakthrough = [SubResource("deed_1")]
 Effects = [SubResource("effect_1")]

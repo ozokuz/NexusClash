@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -59,29 +60,13 @@ public sealed partial class Match
             return order;
         }
 
-        UnitState? nearest = null;
-        float closest = float.MaxValue;
-        foreach (UnitState unit in _units)
-        {
-            Consider(unit, unit.Refuge == null && IsUnitIdle(unit.Id));
-        }
-
-        foreach (UnitState unit in _unitsInside)
-        {
-            Consider(unit, unit.Refuge != null && !IsShutIn(unit));
-        }
-
-        return nearest == null ? order : order with { Units = [nearest.Id] };
-
-        void Consider(UnitState unit, bool isFree)
-        {
-            float distance = UnitMover.FlatDistance(unit.Position, building.Position);
-            if (isFree && distance < closest && unit.Side == side && unit is { IsAlive: true, Builder: not null, Gathering: not null, Muster: null, Hurt: null, Protest: null, CanWork: true })
-            {
-                (nearest, closest) = (unit, distance);
-            }
-        }
+        bool CanHelp(UnitState unit) => unit.Side == side && unit is { IsAlive: true, Builder: not null, Gathering: not null, Muster: null, Hurt: null, Protest: null, CanWork: true };
+        IEnumerable<UnitState> free = _units.Where(unit => CanHelp(unit) && unit.Refuge == null && IsUnitIdle(unit.Id)).Concat(_unitsInside.Where(unit => CanHelp(unit) && unit.Refuge != null && !IsShutIn(unit)));
+        return NearestTo(building.Position, free) is UnitState nearest ? order with { Units = [nearest.Id] } : order;
     }
+
+    /// <summary>The one of <paramref name="units"/> that is nearest to <paramref name="at"/>, the first of two as near; null when there is none.</summary>
+    private static UnitState? NearestTo(System.Numerics.Vector3 at, IEnumerable<UnitState> units) => units.MinBy(unit => UnitMover.FlatDistance(unit.Position, at));
 
     private void Catch(BuildingState building, int amount) =>
         building.KnowHow.Caught = SimMath.Min(CatcherOf(building)!.Room, building.KnowHow.Caught + amount);

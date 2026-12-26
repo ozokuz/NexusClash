@@ -277,10 +277,10 @@ public sealed partial class Match
             NoteHitOnPeople(target, attacker);
             NoteFight(attacker, unit.Side, unit.Position);
             Carts.CartState? pulled = _fleet?.CartOf(target);
+            NoteHarmOnRoad(pulled == null || toHp <= 0 ? null : attacker, unit.Side);
             if (DamageUnit(target, toHp, mayLieWounded: true))
             {
                 NotePullerKilled(attacker, pulled);
-                NoteHarmOnRoad(pulled == null ? null : attacker, unit.Side);
                 if (unit.IsWounded)
                 {
                     unit.Hurt!.NoteDownedBy(attacker, source);
@@ -309,6 +309,7 @@ public sealed partial class Match
             NoteHitOnPeople(target, attacker);
             NoteFight(attacker, building.Side, building.Position);
             amount = SpareSettlement(building, amount);
+            NoteHarmOnRoad(ShelfOf(building) == null || amount <= 0 ? null : attacker, building.Side);
             DamageBuilding(target, amount, by: attacker, source: source);
             NoteDeedBy(attacker, building.Side, DeedKind.HaveBuildingDamaged, amount > 0 ? 1 : 0, of: attacker is SideId one ? (int)one + 1 : 0, what: target.Value);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));

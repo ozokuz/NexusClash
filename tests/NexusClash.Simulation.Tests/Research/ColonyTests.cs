@@ -87,9 +87,32 @@ public sealed class ColonyTests
         Assert.Equal((third, LongTiers.Capital - 1, null), (tier.Upgrade!.Hq, tier.Tier, tier.Colony));
     }
 
-    private static Match Begin(out EntityId second)
+    /// <summary>Everybody hears what a Side does about all others, but nobody learns from it where an HQ stands that they never saw. Whoever knows it, or watches the match, is told.</summary>
+    [Fact]
+    public void ARivalHearsTheNewsButNotWhereItComesFromBeforeItKnowsThePlace()
     {
-        Match match = TestColonies.Begin();
+        Match match = Begin(out EntityId second, fogOfWar: true);
+        match.Submit(SideId.Cyan, MatchOrder.FoundColony(SideId.Cyan, second, null));
+        StatecraftNews founded = Assert.Single(match.Step().Events.OfType<StatecraftNews>());
+        Vector3 at = match.GetBuilding(second).Position;
+        Vector3 home = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        TickEvent[] news = [founded, new LevyCalled(match.Tick, SideId.Cyan, at, 3), new TierUpgradeBegan(match.Tick, SideId.Cyan, at, second, 1, 90), new TierUpgradeBegan(match.Tick, SideId.Cyan, home, TestColonies.HqOf(match), 1, 90)];
+        Assert.Equal([default, default, default, home], HeardBy(SideId.Orange));
+        Assert.Equal([at, at, at, home], HeardBy(SideId.Cyan));
+        Assert.Equal([at, at, at, home], HeardBy(null));
+
+        EntityId scout = match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), at + new Vector3(4f, 0f, 0f));
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, scout)).Rejection);
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal([at, at, at, home], HeardBy(SideId.Orange));
+
+        Vector3[] HeardBy(SideId? side) => [.. Observer.FilterEvents(news, null, match, side is SideId seat ? Viewer.Of(seat) : Viewer.Spectator).Select(heard => heard.Position)];
+    }
+
+    private static Match Begin(out EntityId second, bool fogOfWar = false)
+    {
+        Match match = TestColonies.Begin(fogOfWar: fogOfWar);
         match.StageTechnologies(SideId.Cyan, new DefinitionId("daughter_colony"), new DefinitionId("boiler_houses"));
         second = TestTiers.SecondHq(match);
         TestMatches.RunTicks(match, 2);

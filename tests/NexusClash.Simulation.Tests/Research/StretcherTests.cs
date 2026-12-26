@@ -9,6 +9,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Research;
@@ -69,6 +70,21 @@ public sealed class StretcherTests
         Assert.Equal(OrderRejection.None, TestOrders.Move(match, SideId.Cyan, [fallen], Vector3.Zero).Rejection);
         TestResearch.Run(match, 4);
         Assert.True(match.GetUnit(fallen).Position.Z < whole.Position.Z + 0.01f && match.GetUnit(fallen).Mover.NavigationEnabled);
+    }
+
+    /// <summary>In a Storm it would run inside by itself, hurt as it is, but not with somebody to bring in.</summary>
+    [Fact]
+    public void ABadlyHurtWorkerLeavesNobodyBehindInAStorm()
+    {
+        Match match = Begin();
+        EntityId infirmary = TestInfirmaries.AddInfirmary(match, new Vector3(-8f, 0f, 14f));
+        UnitState worker = match.GetUnit(match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _field + new Vector3(2f, 0f, 0f)));
+        EntityId fallen = Fall(match, _field);
+        worker.TakeDamage((worker.MaxHp / 2) + 1);
+        match.StageWeather(WeatherPhase.Storm, 100f);
+        Assert.Equal(OrderRejection.None, Fetch(match, fallen, worker.Id));
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, infirmary, fallen), 60f), "It was left out in the Storm.");
+        Assert.True(TestMatches.RunUntil(match, () => match.IsSheltering(worker.Id), 5f), "Whoever brought it in stayed out.");
     }
 
     /// <summary>Whoever carries can fall too: both lie there then, and the next one fetches one after the other. Haulers keep Medicine in the Camp for them.</summary>

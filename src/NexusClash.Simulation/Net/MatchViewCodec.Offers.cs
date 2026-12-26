@@ -93,6 +93,7 @@ public static partial class MatchViewCodec
             writer.Write(partner.HasCrossed);
             writer.Write(partner.WasCrossed);
             writer.Write(partner.Port);
+            writer.Write(partner.CommonPort);
         }
 
         writer.Write(offers.HasMarketPost);
@@ -172,7 +173,7 @@ public static partial class MatchViewCodec
         var partners = new PartnerView[reader.ReadCount()];
         for (int i = 0; i < partners.Length; i++)
         {
-            partners[i] = new PartnerView(reader.ReadSide(), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()) { Distrusts = reader.ReadBool(), HasCrossed = reader.ReadBool(), WasCrossed = reader.ReadBool(), Port = reader.ReadOptionalSide() };
+            partners[i] = new PartnerView(reader.ReadSide(), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool()) { Distrusts = reader.ReadBool(), HasCrossed = reader.ReadBool(), WasCrossed = reader.ReadBool(), Port = reader.ReadOptionalSide(), CommonPort = reader.ReadOptionalSide() };
         }
 
         return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = reader.ReadBool(), AdvancePercent = reader.ReadByte() };

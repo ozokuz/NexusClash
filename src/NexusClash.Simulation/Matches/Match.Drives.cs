@@ -114,7 +114,7 @@ public sealed partial class Match
         state.PressureTicks += state.PressureTicks < wanted ? 1 : state.PressureTicks > wanted ? -1 : 0;
 
         // It counts on through a rest: short trips into the red are no way around it.
-        if (IsInTheRed(building) && ++state.TicksInRed >= TicksOf(60))
+        if (IsInTheRed(building) && ++state.TicksInRed >= TicksOf(pressure.CrackEverySeconds))
         {
             state.TicksInRed = 0;
             if (Random.Next(0, 1000) < pressure.CracksPerMille)

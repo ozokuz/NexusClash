@@ -24,6 +24,7 @@ Speed = 4.0
 Longest = 70.0
 MaxHp = 40
 RefitSeconds = 60
+BalloonRadius = 0.8
 
 [sub_resource type="Resource" id="know_how"]
 script = ExtResource("4")

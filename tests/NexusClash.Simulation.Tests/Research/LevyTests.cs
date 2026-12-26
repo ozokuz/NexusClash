@@ -30,7 +30,7 @@ public sealed class LevyTests
         Assert.All(crew.Append(idle), id => Assert.True(match.GetUnit(id) is { Weapon: not null, Gathering: null, Inside.IsNone: true }));
         Assert.Equal(share, (float)hurt.Hp / hurt.MaxHp, 0.02f);
         Assert.NotNull(match.GetUnit(far).Gathering);
-        Assert.Equal(OrderRejection.AlreadyRushed, Call(match).Rejection);
+        Assert.Equal(OrderRejection.AlreadyThisCycle, Call(match).Rejection);
 
         int seconds = match.SecondsOfLevy(SideId.Cyan)!.Value;
         TestMatches.RunTicks(match, (seconds + 1) * TickRate.TicksPerSecond);
