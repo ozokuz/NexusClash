@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/locked_crate.tres" id="locked_crate"]
 [ext_resource type="Resource" path="res://Game/MapEvents/tender.tres" id="tender"]
 [ext_resource type="Resource" path="res://Game/MapEvents/exhibition.tres" id="exhibition"]
+[ext_resource type="Resource" path="res://Game/MapEvents/pact_of_silence.tres" id="pact_of_silence"]
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("2")
@@ -76,4 +77,4 @@ QuietSeconds = 10
 ClearBeforeBellSeconds = 60
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition")]
+Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence")]

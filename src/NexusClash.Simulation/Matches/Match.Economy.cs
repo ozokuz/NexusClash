@@ -211,6 +211,7 @@ public sealed partial class Match
 
         BooksOf(side)!.ReceiveForGoods(earned - BrandShareOf(side, good, earned, isPaid: true));
         Report(side, good, amount, isPurchase: false, isByHand);
+        TellEventOfSale(side, good);
         return OrderRejection.None;
     }
 

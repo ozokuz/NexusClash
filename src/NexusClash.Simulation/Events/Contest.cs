@@ -21,6 +21,11 @@ internal abstract class Contest
     {
     }
 
+    /// <summary>Hears that <paramref name="side"/> just sold some <paramref name="good"/> on the Market, by hand or not.</summary>
+    public virtual void Sold(IEventHost host, SideId side, DefinitionId good)
+    {
+    }
+
     /// <summary>True once nothing can change it any more, so that the event closes early.</summary>
     public virtual bool IsDecided => false;
 

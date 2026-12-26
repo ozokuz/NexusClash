@@ -81,8 +81,8 @@ public sealed partial class MapEventDefinition : Resource
     /// <summary>True when the order of its places matters, so that they are numbered.</summary>
     public bool IsRoute => MostPlaces > 0;
 
-    /// <summary>The cards its effects play.</summary>
-    public IEnumerable<CardDefinition> Cards => Rewards.Concat(Unanswered).SelectMany(effect => effect.Cards);
+    /// <summary>The cards that its contest and its effects play.</summary>
+    public IEnumerable<CardDefinition> Cards => (Contest?.Cards ?? []).Concat(Rewards.Concat(Unanswered).SelectMany(effect => effect.Cards));
 
     /// <summary><paramref name="text"/>, one of its texts, with its numbers.</summary>
     public string Fill(string text) => DataText.Fill(text, this);

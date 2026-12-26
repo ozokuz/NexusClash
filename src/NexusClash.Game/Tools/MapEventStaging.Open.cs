@@ -26,6 +26,7 @@ internal static partial class MapEventStaging
         ["auditor"] = PlayAuditor,
         ["exhibition"] = PlayExhibition,
         ["locked_crate"] = PlayLockedCrate,
+        ["pact_of_silence"] = PlayPact,
         ["surveyor"] = PlaySurveyor,
         ["tender"] = PlayTender,
     };
@@ -90,6 +91,15 @@ internal static partial class MapEventStaging
         match.Submit(MatchOrder.DeliverToEvent(sides[1], WorkersAt(match, sides[1], place, 1), match.LastView!.Events!.Current!.Id, new DefinitionId("glass")));
         PlayUntilContest(match, contest => ((ShowInSecretView)contest).Crates.Count > 0);
         return place;
+    }
+
+    private static Vector3 PlayPact(MatchController match, SideId[] sides)
+    {
+        WorkersAt(match, sides[0], PlacesOf(match)[0], 1);
+        match.RunTicks(5 * TickRate.TicksPerSecond);
+        match.Submit(MatchOrder.SetSellLine(sides[0], ((KeepSilentView)Contest(match)).Good!.Value, 60, Credits.Of(1)));
+        match.RunTicks(60 * TickRate.TicksPerSecond);
+        return PlacesOf(match)[0];
     }
 
     private static ContestView Contest(MatchController match) => match.LastView!.Events!.Current!.Contest!;

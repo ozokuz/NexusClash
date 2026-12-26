@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/PactProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Pact/pact_of_silence.tscn" id="2"]
+
+[node name="PactProp" type="Node3D" node_paths=PackedStringArray("_bell", "_posts")]
+script = ExtResource("1")
+_bell = NodePath("Pact/Bell")
+_posts = [NodePath("Pact/Post1"), NodePath("Pact/Post2"), NodePath("Pact/Post3"), NodePath("Pact/Post4")]
+
+[node name="Pact" parent="." instance=ExtResource("2")]
+
+[editable path="Pact"]

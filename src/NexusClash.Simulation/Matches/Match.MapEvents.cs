@@ -328,6 +328,7 @@ public sealed partial class Match
         walker.Walk(ref _spareClaims);
         walker.Walk(ref _spareClaimPrice);
         WalkList<DeliveryErrand>(walker, _deliveryErrands, errand => DeliveryErrand.Walk(walker, errand));
+        WalkEventSales(walker);
     }
 
     private static MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)

@@ -80,6 +80,9 @@ public sealed partial class HumanPlayerInput
         }
     }
 
+    /// <summary>Takes away the player's sell line on <paramref name="good"/>, which nobody may sell now.</summary>
+    public void StopSelling(DefinitionId good) => OrderForEvent(MatchOrder.ClearSellLine(LocalSide, good));
+
     private void OrderForEvent(MatchOrder order)
     {
         if (ActiveMatch is not MatchController match)
