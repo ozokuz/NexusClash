@@ -84,8 +84,20 @@ public static partial class BuiltInScenarios
             DefaultTicks: 1800,
             DefaultSeed: StageScenarios.DefaultSeed,
             Run: (ticks, warmup, seed) => ExecuteMeasured("assault", "1v1 late-game assault", seed, ticks, warmup, 0, 0, StageScenarios.LateGameAssault(seed: seed).Build().Runner, onTick: null)),
+        ManyTrees("deposits_100", LargeLongMatch.Mode, 100),
+        ManyTrees("deposits_2000", LargeLongMatch.Mode, 2000),
+        ManyTrees("deposits_100_economy", ManyDeposits.ShortEconomy, 100),
+        ManyTrees("deposits_2000_economy", ManyDeposits.ShortEconomy, 2000),
         .. LongMatches(),
     ];
+
+    /// <summary>The same match with few or many trees, whose stumps are all due to come back in one tick that is measured.</summary>
+    private static ProfileScenario ManyTrees(string name, DefinitionId mode, int count)
+    {
+        string description = $"2 Sides of 16 marching Units, 4 Workers and constant looks for a site among {count} trees, in {mode.Value}";
+        return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
+            ExecuteMeasured(name, description, seed, ticks, Math.Max(warmup, 900), 0, 0, ManyDeposits.Declare(mode, count, seed).Build().Runner, onTick: null));
+    }
 
     private static ScenarioReport RunBotMatch(
         string name,
