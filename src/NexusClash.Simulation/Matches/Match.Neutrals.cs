@@ -317,7 +317,13 @@ public sealed partial class Match
         // Something built on the point moves its end to the nearest ground beside that.
         if (!isOnItsWay || UnitMover.FlatDistance(unit.Mover.Destination, sampled) > ArrivalDistance)
         {
-            StartMove(unit.Id, sampled, path, Definitions.Rules.MoveStoppingDistance);
+            // No Order, which would end its work: a ferryman keeps what it reserved in the stores.
+            if (unit.Weapon != null)
+            {
+                HoldFireForMove(unit.Weapon);
+            }
+
+            unit.Mover.TryMoveToValidated(this, sampled, path, Definitions.Rules.MoveStoppingDistance);
         }
 
         return GoalWalk.Walking;
