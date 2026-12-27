@@ -118,6 +118,8 @@ internal sealed partial class BotPlacementPlanner
         anyBlockedByFog = false;
 
         NeighboursRecord? rule = w.Roster.Faction.Neighbours;
+        // Where people have to get back for air or a meal, a Station beside two Deposits can be the end of its builder.
+        bool looksForGaps = rule != null || w.Match.Stores != null;
         bool anyDepositDoes = w.Match.Definitions.GetBuilding(stationType).GathersAroundDeposits;
         IEnumerable<BuildPlacement> sites = StationRing(w, stationType, depositPos, baseAngle, maxStationRange);
         foreach (BuildPlacement cells in rule == null ? sites : sites.Concat(TouchingSites(w, stationType)))
@@ -166,7 +168,7 @@ internal sealed partial class BotPlacementPlanner
             served = anyDepositDoes ? 1 : served;
             float cost = rule == null ? hqMeters : (hqMeters * w.Tuning.NeighbourWalkPenalty) - NeighbourGainAt(w, rule, stationType, validation.Position);
             if ((!foundSpot || served > bestServedDeposits || (served == bestServedDeposits && cost < bestCost))
-                && (rule == null || !ClosesAnyoneIn(w, stationType, validation.Placement, validation.Position)))
+                && (!looksForGaps || !ClosesAnyoneIn(w, stationType, validation.Placement, validation.Position)))
             {
                 foundSpot = true;
                 bestSpot = validation.Placement;

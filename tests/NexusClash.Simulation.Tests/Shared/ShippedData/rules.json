@@ -9830,7 +9830,9 @@
     "HelpWorkers": 4,
     "FoodWarnings": 2,
     "CareLowShare": 0.5,
-    "CareHqShare": 0.25
+    "CareHqShare": 0.25,
+    "JamSeconds": 6,
+    "SitesAtOnce": 3
   },
   "StandardMap": {
     "Shape": "Square",

@@ -28,6 +28,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotOathDirector _oaths = new();
     private readonly BotHoardDirector _hoard = new();
     private readonly BotThiefDirector _thieves = new();
+    private readonly BotJams _jams = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private BusinessMind? _business;
@@ -198,6 +199,7 @@ public sealed class MatchBot : IOrderSource
         BotEconomyDirector.TickMainSwitch(w);
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
+        _jams.Tick(w);
         _economy.TickWorkers(w);
         _economy.TickFood(w);
         BotEconomyDirector.TickMood(w);
