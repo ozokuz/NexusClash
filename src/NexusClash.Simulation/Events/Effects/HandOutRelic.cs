@@ -12,6 +12,9 @@ public sealed record HandOutRelic(ValueList<BurdenRecord> Relics) : EventEffect
 
     internal override IEnumerable<CardRecord> Cards => Relics.SelectMany(relic => relic.Relic?.Powers ?? []).Select(power => power.Plays).OfType<CardRecord>();
 
+    /// <summary>Half of a Relic is a stone.</summary>
+    internal override EventEffect? Broken(int percent) => null;
+
     internal override void Apply(IEventHost host, ContestResult result) => host.HandOutRelic(result, Relics);
 
     internal override bool Suits(EconomyRecord economy) => Relics.All(relic => relic.Relic?.Powers.All(power => power.Suits(economy)) != false);

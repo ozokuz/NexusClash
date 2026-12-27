@@ -53,9 +53,18 @@ public enum ForbiddenNewsKind
 
     /// <summary>The Empty Coat left a building of the other Side and works in one of the Side now.</summary>
     CoatMoved = 15,
+
+    /// <summary>A Glade that the Side opened quietly woke up after all.</summary>
+    GladeWoke = 16,
+
+    /// <summary>The guardian that is the thing, which the Side keeps, has nothing to eat.</summary>
+    GuardianHungry = 17,
+
+    /// <summary>It went hungry for too long and is nobody's any more.</summary>
+    GuardianTurned = 18,
 }
 
-/// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are.</summary>
+/// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are. A Glade that wakes and a kept guardian are only for the Side's Team.</summary>
 /// <param name="Other">The Side it was about beside <paramref name="Side"/>; Neutral for none.</param>
 /// <param name="Thing">The Good, building or Unit it was about, as its kind says; null for none.</param>
 public sealed record ForbiddenNews(long Tick, SideId Side, Vector3 Position, ForbiddenNewsKind Kind, SideId Other, DefinitionId? Thing, int Amount)

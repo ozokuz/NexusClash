@@ -9,6 +9,7 @@
 script = ExtResource("deed")
 Text = "Bring food or fuel to a Perilous Glade and leave without attacking"
 Kind = 40
+Goods = PackedStringArray("berries", "meat", "rations", "grain", "herbs", "coal", "wood")
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
@@ -19,11 +20,11 @@ HungerCycles = 1
 script = ExtResource("1")
 Id = "tame_guardians"
 DisplayName = "Tame Guardians"
-Description = "What guards a Perilous Glade can be led home: it holds one gate without Ammo and eats every day. You can keep two."
+Description = "What guards a Perilous Glade can be led home: it holds an HQ, a gate or another post without Ammo, for as long as there is food or power for it there. After {Effects.0.HungerCycles} hungry Weather cycle it turns on what it guards. You can keep {Effects.0.Most}."
 Icon = ExtResource("2")
 Branch = 3
 Tier = 2
-Knowledge = 150
+Knowledge = 225
 Goods = Dictionary[String, int]({"glass": 4, "parts": 4})
 Needs = PackedStringArray("careful_hands")
 Breakthrough = [SubResource("deed_1")]

@@ -78,4 +78,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>There was a show in town that everybody saw: it counts as a comfort.</summary>
     Show = 20,
+
+    /// <summary>The Side has a new title, of an empire or of a small shop.</summary>
+    Title = 21,
 }

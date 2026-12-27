@@ -271,9 +271,9 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>True over the Exchange, a landing or a ground for events. Everyone knows where they are.</summary>
+    /// <summary>True over the Exchange, a landing, a ground for events or a plot of the Company. Everyone knows where they are.</summary>
     private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
-        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)) || OverlapsEventGround(center, halfX, halfZ);
+        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)) || OverlapsEventGround(center, halfX, halfZ) || OverlapsPlot(center, halfX, halfZ);
 
     /// <summary>True for a building on posts, which shares its ground with everything but another roof.</summary>
     internal static bool IsRoof(BuildingRecord record) => record.KnowHow?.Roof != null;
@@ -361,7 +361,8 @@ public sealed partial class Match
         }
 
         // Right against a rock only the middle of a charge is ground that Units walk on.
-        return (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
+        // What wakes a Ruin takes the place of what stood in the middle of its Glade.
+        return record.Ruin is Glades.Ruins.Rebuilt || (record.KnowHow?.RockCharge != null ? IsOnNavMesh(position) : IsBuildableGround(position, halfX, halfZ)) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>

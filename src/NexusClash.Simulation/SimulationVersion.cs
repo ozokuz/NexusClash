@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 153;
+    public const int Current = 155;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -151,5 +151,7 @@ public static class SimulationVersion
         "151: in Long Combined up to three neutral peoples live on the Map, who want something in every Weather cycle, like a Side or bear it a grudge and fly a flag, take in an envoy and vote with that Side, whoever has 12 Renown and the lead for a whole cycle wins, and one chain of Map events tells a story over a whole match (#213)",
         "152: Whoever has a bed at the HQ takes one of the places the bell gives out.",
         "153: Bricks from Slag and Coal use up three Slag again; those with Gas or Sulphur still take one.",
+        "154: The Heir, Probably asks for support and is crowned, moves in with a host or opens a shop, and three clues tell a Side whether they are real; The Company from Elsewhere buys plots beside HQs and brings a town, shops or a crate, also in Short Economy, where half the matches have it when there is time for all of it (#213)",
+        "155: technologies about Glades can be learned where there are any: a sign that tells all, slow crews that take two answers, crowbars, guardians that are led home and hold a building, and Ruins in emptied Glades; answers in Glades teach technologies, give Knowledge and win Renown, and an opened Glade is a strange place; Sides pay for a called Choice together, Charters may be dearer, a rival can wrap a Relic up, and hedges prick whoever strikes them (#134)",
     ];
 }

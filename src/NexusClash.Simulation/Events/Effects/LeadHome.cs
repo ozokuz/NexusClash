@@ -15,6 +15,10 @@ public sealed record LeadHome(DefinitionId Unit, int Count, float HomeReach, flo
 
     internal override IEnumerable<EventEffect> WithParts() => AtHome.SelectMany(effect => effect.WithParts()).Prepend(this);
 
+    internal override EventEffect Broken(int percent) => this with { Count = PartOf(Count, percent) };
+
+    internal override bool NeedsMiddle => true;
+
     internal override void Apply(IEventHost host, ContestResult result) => host.LeadHome(result, this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && Count >= 1 && HomeReach > 0f && SecondsApart >= 0f && AtHome.Count > 0, owner);

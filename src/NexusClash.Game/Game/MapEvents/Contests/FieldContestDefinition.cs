@@ -4,7 +4,10 @@ using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.MapEvents.Contests;
@@ -51,6 +54,15 @@ public abstract partial class FieldContestDefinition : ContestDefinition
     /// <summary>What a player reads of <paramref name="part"/>, number <paramref name="number"/>.</summary>
     public virtual string PartText(FieldPart part, int number, MatchController match) => StateText(part.State);
 
+    /// <summary>The number at the end of its row.</summary>
+    public virtual string ValueText(FieldPart part, int number) => part.Most > 0 ? $"{part.Count}/{part.Most}" : part.Count > 0 ? $"{part.Count}" : string.Empty;
+
+    /// <summary>True once nothing more is wanted of <paramref name="part"/>.</summary>
+    public virtual bool IsDone(FieldPart part, int number) => part.Most > 0 && part.Count >= part.Most;
+
+    /// <summary>True when Workers of <paramref name="side"/> can carry home what lies at <paramref name="part"/>.</summary>
+    public virtual bool FetchesAt(FieldPart part, int number, SideId side) => false;
+
     /// <summary>True when the Good of part <paramref name="number"/> is brought there.</summary>
     public virtual bool TakesAt(int number) => TakesGoods;
 
@@ -63,6 +75,12 @@ public abstract partial class FieldContestDefinition : ContestDefinition
     public string PhaseText(int phase) => Filled(PhaseTexts, phase);
 
     public virtual string SaidText(int said) => Filled(SaidTexts, said);
+
+    /// <summary><paramref name="amount"/> of the Good <paramref name="good"/>, or of Credits where that is empty.</summary>
+    private protected static string PriceText(int amount, string good, MatchController match) => $"{amount} {(good.Length == 0 ? "Credits" : match.Config.Goods.GetDisplayName(new DefinitionId(good)))}";
+
+    /// <summary>The same for the simulation.</summary>
+    private protected static Payment PaymentOf(int amount, string good) => good.Length == 0 ? new Payment(amount) : new Payment(0, new GoodAmount(new DefinitionId(good), amount));
 
     private string Filled(string[] texts, int number) => number >= 0 && number < texts.Length ? DataText.Fill(texts[number], this) : string.Empty;
 

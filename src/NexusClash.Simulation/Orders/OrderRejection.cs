@@ -1022,4 +1022,16 @@ public enum OrderRejection : ushort
 
     /// <summary>Every Patent has an owner or is about to be sold.</summary>
     NoPatentLeft = 789,
+
+    /// <summary>Half of that is worth nothing, or it takes patience: nobody gets it by breaking in.</summary>
+    CannotBreakIn = 790,
+
+    /// <summary>The Side keeps as many guardians as it can.</summary>
+    KeepsEnough = 791,
+
+    /// <summary>It goes only inside an emptied Glade of its danger, where nobody has built one yet.</summary>
+    NeedsEmptiedGlade = 792,
+
+    /// <summary>Only an answer in a Glade teaches how to build it.</summary>
+    NeedsGladeLesson = 793,
 }

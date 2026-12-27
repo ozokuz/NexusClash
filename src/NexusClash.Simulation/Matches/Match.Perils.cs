@@ -100,27 +100,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True when <paramref name="choice"/> can be given once more: a crew that began with one of several goes on with that alone.</summary>
-    private bool IsLeftToChoose(GladeState glade, DefinitionId choice)
-    {
-        if (glade.Answers.Count == 0)
-        {
-            return true;
-        }
-
-        GladeRecord content = ContentOf(glade);
-        return glade.Answers.Count(answer => answer.Choice == choice) < (content.Find(choice)?.Times ?? 1)
-            && (GladeRules!.Survey != null || glade.Answers.TrueForAll(answer => answer.Choice == choice || content.Find(answer.Choice)?.LeavesOthers == true));
-    }
-
     /// <summary>The clock ran out, and a crew is at its post that had to stay until then: that is the answer. False when there is none.</summary>
     private bool AnswerHeldToClock(GladeState glade)
     {
         foreach (GladeCamp camp in glade.Camps)
         {
-            if (ContentOf(glade).Find(camp.Choice) is { HoldsToClock: true } choice && camp.Work >= WorkOf(choice) && CrewAt(camp) >= SimMath.Max(1, choice.Crew) && IsLeftToChoose(glade, choice.Id))
+            if (ContentOf(glade).Find(camp.Choice) is { HoldsToClock: true } choice && camp.Work >= WorkOf(glade, camp, choice) && CrewAt(camp) >= SimMath.Max(1, choice.Crew) && IsLeftToChoose(glade, choice.Id, _buildingsById[camp.Building].Side))
             {
-                AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner: null);
+                AnswerGlade(glade, choice, _buildingsById[camp.Building].Side, partner: null, WayOf(camp));
                 return true;
             }
         }
@@ -184,7 +171,7 @@ public sealed partial class Match
     private void TickForceErrand(UnitState unit, GladeErrand errand, GladeState glade)
     {
         GladeChoiceRecord choice = ContentOf(glade).Choices[errand.Lane];
-        if (glade.IsOver || !CanStillChoose(glade, choice.Id))
+        if (glade.IsOver || !CanStillChoose(glade, choice.Id, unit.Side))
         {
             FinishGladeErrand(unit);
             return;
@@ -226,7 +213,13 @@ public sealed partial class Match
             }
 
             glade.Forces[i] = force with { Work = work };
-            if (work >= TicksOf(choice.Seconds) && CanStillChoose(glade, choice.Id))
+            if (glade.IsAsleep && work > force.Work)
+            {
+                WakeUp(glade);
+                return;
+            }
+
+            if (work >= TicksOf(choice.Seconds) && CanStillChoose(glade, choice.Id, force.Side))
             {
                 AnswerGlade(glade, choice, force.Side, partner: null);
                 glade.Forces.Clear();
@@ -260,5 +253,7 @@ public sealed partial class Match
         WalkList<GladeBurden>(walker, _burdens, burden => GladeBurden.Walk(walker, burden));
         WalkList<HeldUp>(walker, _stalled, held => HeldUp.Walk(walker, held));
         WalkGladeEnds(walker);
+        WalkList<KeptGuardian>(walker, _guardians, guardian => KeptGuardian.Walk(walker, guardian));
+        WalkList<(EntityId Unit, int Damage)>(walker, _pricks, prick => WalkPrick(walker, prick));
     }
 }

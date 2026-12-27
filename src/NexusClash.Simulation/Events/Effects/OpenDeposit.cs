@@ -8,6 +8,10 @@ public sealed record OpenDeposit(DefinitionId Good, int Yield, int Count, bool T
 {
     internal override IEnumerable<GoodAmount> Goods => [new GoodAmount(Good, Yield)];
 
+    internal override EventEffect Broken(int percent) => this with { Yield = PartOf(Yield, percent) };
+
+    internal override bool NeedsMiddle => TakesCentre;
+
     internal override void Apply(IEventHost host, ContestResult result) => host.OpenDeposits(result, this);
 
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && mode.Stores != null && Yield >= 1 && Count >= 1, owner);

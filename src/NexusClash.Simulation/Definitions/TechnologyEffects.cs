@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Glades.Ruins;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Definitions;
@@ -19,18 +20,19 @@ public sealed record ShareCrews(int ReachCells, int WaitSeconds) : CardEffect
 public sealed record OpenContent(ValueList<DefinitionId> Content) : CardEffect
 {
     /// <summary>Of use to a Faction that can place one of them, or that has the building where it is made, on a Map with a place for it. A match without any of them names none.</summary>
-    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction => Content.Any(id => IsFor(faction, id, match.Definitions, match.Map)));
+    internal override bool IsOfUse(MatchFacts match) => match.Factions.Any(faction => Content.Any(id => IsFor(faction, id, match)));
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide, owner);
 
-    private static bool IsFor(FactionRecord faction, DefinitionId id, MatchDefinitions definitions, GeneratedMap? map) =>
-        definitions.HasBuilding(id) ? faction.CanPlace(id) && HasPlaceFor(definitions.GetBuilding(id).KnowHow, map)
-        : definitions.TryGetRecipe(id, out FactoryRecipeRecord? recipe) ? faction.CanPlace(recipe.Factory)
-        : !definitions.HasUnit(id) || definitions.Buildings.Any(building => (faction.CanPlace(building.Id) || faction.Hq == building.Id)
+    private static bool IsFor(FactionRecord faction, DefinitionId id, MatchFacts match) =>
+        match.Definitions.HasBuilding(id) ? faction.CanPlace(id) && HasPlaceFor(match.Definitions.GetBuilding(id), match)
+        : match.Definitions.TryGetRecipe(id, out FactoryRecipeRecord? recipe) ? faction.CanPlace(recipe.Factory)
+        : !match.Definitions.HasUnit(id) || match.Definitions.Buildings.Any(building => (faction.CanPlace(building.Id) || faction.Hq == building.Id)
             && (building.Produces.Contains(id) || building.Retrains.Any(change => change.To == id)));
 
-    private static bool HasPlaceFor(KnowHowRecord? building, GeneratedMap? map) =>
-        (building?.RockCharge is not RockChargeRecord charge || Rocks.HasAny(charge, map)) && (building?.Link?.Foot == null || HoistSites.HasAny(map?.Terrain));
+    private static bool HasPlaceFor(BuildingRecord building, MatchFacts match) =>
+        (building.KnowHow?.RockCharge is not RockChargeRecord charge || Rocks.HasAny(charge, match.Map)) && (building.KnowHow?.Link?.Foot == null || HoistSites.HasAny(match.Map?.Terrain))
+        && (building.Ruin is not Rebuilt || match.HasGlades);
 }
 
 /// <summary>The Side's Workers take a load along on any walk that leads them past it (Match.CarryAlong.cs). Heavy Goods stay (<see cref="GoodRecord.IsHeavy"/>).</summary>

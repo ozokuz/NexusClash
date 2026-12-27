@@ -56,13 +56,17 @@ public sealed partial class FieldBoard : RowsBoard
     {
         FieldPart part = view.Parts[number];
         string text = words.PartText(part, number, match);
-        string value = part.Most > 0 ? $"{part.Count}/{part.Most}" : part.Count > 0 ? $"{part.Count}" : string.Empty;
-        bool isDone = part.Most > 0 && part.Count >= part.Most;
+        string value = words.ValueText(part, number);
+        bool isDone = words.IsDone(part, number);
         EventRowButton? button = null;
         if (input != null && words.TakesAt(number) && part.Good is DefinitionId wanted && !isDone)
         {
             string name = match.Config.Goods.GetDisplayName(wanted);
             button = new EventRowButton("Bring", $"The selected Workers carry {name} there from your nearest building that has some, trip after trip.", () => input.DoAtEvent(new BringWork(wanted, mapEvent.Id)));
+        }
+        else if (input != null && part.Good is DefinitionId left && words.FetchesAt(part, number, match.LocalSide))
+        {
+            button = new EventRowButton("Fetch", $"The selected Workers go there and carry home the {match.Config.Goods.GetDisplayName(left)} that is yours.", () => input.DoAtEvent(new FetchWork(number, left) { At = mapEvent.Id }));
         }
         else if (input != null && words.DoesAt(number))
         {

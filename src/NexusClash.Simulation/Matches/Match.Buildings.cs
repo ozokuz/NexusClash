@@ -147,6 +147,13 @@ public sealed partial class Match
             NoteAttacked(building);
         }
 
+        if (amount >= building.Hp && IsTakenBy(by, building, out int left))
+        {
+            building.TakeDamage(building.Hp - left, Definitions.Rules.RemovalUnderAttackSeconds);
+            ChangeOwner(building, by!.Value);
+            return false;
+        }
+
         if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
         {
             EvacuateIfBadlyDamaged(building, by);
@@ -304,6 +311,7 @@ public sealed partial class Match
         }
 
         NoteCamp(building);
+        NoteWoken(building);
         OpenFootOf(building);
         return building;
     }

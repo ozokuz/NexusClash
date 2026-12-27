@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_company.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_workshop.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "company_workshop"
+DisplayName = "Company Workshop"
+Description = "Makes Tools and Clothes, for less than anybody else. Those who work there are well paid, so far."
+MaxHp = 220
+FootprintCells = Vector2i(4, 3)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

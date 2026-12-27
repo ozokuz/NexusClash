@@ -1238,6 +1238,18 @@ _Avoid_: Ability, perk, quest reward
 Three **Map events** of one match that tell one tale, such as The Egg. What was done at one decides which comes next, two or three others later, and its card repeats who did what. A Story goes on when the **Side** that began it is **Defeated** or leaves. The ideas pages call it a chain.
 _Avoid_: Quest line, campaign
 
+**Clue**:
+What a **Worker** learns in a minute about whether the Heir is real. Only its own **Side** hears it. One of the three clues of a match is wrong.
+_Avoid_: Hint, evidence, quest item
+
+**Title**:
+What the Heir gives to whoever supported them, or sells in their shop. The people of that **Side** are proud of it for a **Weather cycle**.
+_Avoid_: Rank, medal
+
+**Plot**:
+A small square of land beside an **HQ** that its **Side** sold to the Company from Elsewhere. Nobody builds on it but the Company, until it is bought back or the Company has left.
+_Avoid_: Claim, parcel, district
+
 **Promise of help**:
 A yes to a **Map event** that asks for help, or to a **Side** that pays for it. Everybody hears it. Whoever gives no help until the **Close** loses **Renown**.
 _Avoid_: Pledge, pact, alliance
@@ -1299,12 +1311,20 @@ A **Glade** with three white stones. There are one or two in a match, always bet
 _Avoid_: Legendary Glade, boss room
 
 **Relic**:
-One of a kind among the things that a **Unit** carries out of a **Glade**, such as the Honest Bell. In a building of a **Side** it changes a rule for that Side, and has a price that everybody knows. Of several, only the one put down last works. In **Long Combined** a rival's Worker can take it out of the building, and it lies where its carrier fell, for anybody. In **Short Economy** nobody can steal it, but its owner can sell it.
+One of a kind among the things that a **Unit** carries out of a **Glade**, such as the Honest Bell. In a building of a **Side** it changes a rule for that Side, and has a price that everybody knows. Of several, only the one put down last works. In **Long Combined** a rival's Worker can take it out of the building, or wrap up one that rings so that it keeps quiet, and it lies where its carrier fell, for anybody. In **Short Economy** nobody can steal it, but its owner can sell it.
 _Avoid_: Artifact, legendary item
 
 **Ruin**:
 A building that a **Glade** leaves to the **Side** that answered it, such as the Nail or the Deep Cellar. It stays where it is, needs neither crew nor power, and can't be built again. What it does mostly holds for everybody near it, rivals as well.
 _Avoid_: Wonder, monument, landmark
+
+**Kept guardian**:
+A creature of a **Glade** that a **Side** led home instead of fighting it. It holds one building of that Side at a time, eats Goods or takes power there, and takes no **Order** but to go to another. One that goes hungry too long turns on whatever is nearest.
+_Avoid_: Pet, summon, tame creature
+
+**Thorn Hedge**:
+A wall that only a **Side** can build that gave the Green Heart a garden. Nobody walks through it, and it hurts whoever strikes it from close by.
+_Avoid_: Living wall, thicket wall
 
 **Harm**:
 What one **Side** took from another or destroyed, as the Empty Court remembers it: Goods stolen, what a destroyed building was made of, or what a Scheme cost. The court can make a Side pay it back.
@@ -1628,7 +1648,7 @@ A **Good** that an expedition finds at a **Strange place** and brings home. A st
 _Avoid_: "sample" for the Goods that a technology costs (those are its Goods), specimen, artefact
 
 **Strange place**:
-A spot on the Map where a **Field Laboratory** finds **Samples**: once, and only for the first **Side** that looks. Each world has its own kinds, such as the scar of a lightning strike or a used-up **Deposit**. A Side knows of one once it has seen it.
+A spot on the Map where a **Field Laboratory** finds **Samples**: once, and only for the first **Side** that looks. Each world has its own kinds, such as the scar of a lightning strike, a used-up **Deposit** or the edge of an opened **Glade**. A Side knows of one once it has seen it.
 _Avoid_: Anomaly, point of interest, ruin
 
 **Great Study Hall**:

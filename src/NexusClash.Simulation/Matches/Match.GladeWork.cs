@@ -93,7 +93,7 @@ public sealed partial class Match
         {
             rejection = glade == null || order.Value is < 0 or > 1 || GladeRules!.Survey != null || (names ? GladeRules.NamePrice == null : GladeRules.ListenSeconds < 1) ? OrderRejection.InvalidOrder
                 : !units.Exists(CanWorkAtGlade) ? OrderRejection.CannotWorkAtGlade
-                : KnowsContent(issuer, glade) || (!names && KnowsSign(issuer, glade)) ? OrderRejection.KnownAlready
+                : !CanHearMore(issuer, glade, names) ? OrderRejection.KnownAlready
                 : names && SourceWith(issuer, GladeRules.NamePrice!.Value, units[0].Position) == null ? OrderRejection.NotEnoughGoods
                 : OrderRejection.None;
         }
@@ -109,6 +109,9 @@ public sealed partial class Match
         tally.Add(SendToGlade(nearest, new GladeErrand(nearest.Id, nearest.Side, glade!.Id, names ? GladeErrandKind.Name : GladeErrandKind.Listen, -1, 0, 0), GroundOf(glade)));
         return tally.Outcome();
     }
+
+    /// <summary>True while a Worker of <paramref name="side"/> learns something at the edge of <paramref name="glade"/>: the second sign, or all of it where they can read that or pay for it.</summary>
+    private bool CanHearMore(SideId side, GladeState glade, bool names) => !KnowsContent(side, glade) && (names || !KnowsSign(side, glade) || HearsAllOfGlades(side));
 
     private static bool CanWorkAtGlade(UnitState unit) => unit.Gathering != null && unit.Hero == null;
 
@@ -230,7 +233,7 @@ public sealed partial class Match
     private void TickListening(UnitState unit, GladeErrand errand, GladeState glade)
     {
         bool names = errand.Kind == GladeErrandKind.Name;
-        if (KnowsContent(unit.Side, glade) || (!names && KnowsSign(unit.Side, glade)))
+        if (!CanHearMore(unit.Side, glade, names))
         {
             FinishGladeErrand(unit);
             return;
@@ -267,6 +270,11 @@ public sealed partial class Match
         else
         {
             glade.NoteHeard(unit.Side);
+            if (HearsAllOfGlades(unit.Side))
+            {
+                glade.NoteNamed(unit.Side);
+            }
+
             FinishGladeErrand(unit);
         }
     }
@@ -422,7 +430,7 @@ public sealed partial class Match
 
     /// <summary>What Workers at Glades and Map events and Survey parties carry.</summary>
     private IEnumerable<GoodAmount> GoodsInHand() =>
-        _gladeErrands.Where(errand => errand.Load > 0).Select(errand => new GoodAmount(GoodOf(errand), errand.Load)).Concat(_surveys.Select(party => new GoodAmount(party.Good, party.Load)))
+        _gladeErrands.Where(errand => errand.Load > 0).Select(errand => new GoodAmount(GoodOf(errand), errand.Load)).Concat(_surveys.Select(party => new GoodAmount(party.Good, party.Load))).Concat(GoodsPutDown())
             .Concat(_stores == null ? [] : GoodsForEvents());
 
     private DefinitionId GoodOf(GladeErrand errand) => errand.Kind == GladeErrandKind.Name || FindGlade(errand.Glade) is not GladeState glade
@@ -460,6 +468,22 @@ public sealed partial class Match
             if (_unitsById.TryGetValue(id, out UnitState? unit))
             {
                 unit.Mover.Stop(this);
+            }
+        }
+
+        SettleGladesOf(group);
+    }
+
+    /// <summary>What <paramref name="group"/>, which was just bought or is out, put down comes back, and a Glade in which only one of them still had an answer left is over.</summary>
+    private void SettleGladesOf(List<SideId> group)
+    {
+        foreach (GladeState glade in _glades)
+        {
+            // Nobody else may finish what such a Side began to pay for, and it can't own what that brings any more.
+            ReturnPayments(glade, group);
+            if (glade is { IsOver: false, Answers.Count: > 0 } && !ContentOf(glade).Choices.Any(choice => CanStillChoose(glade, choice.Id)))
+            {
+                EndGlade(glade);
             }
         }
     }

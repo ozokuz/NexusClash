@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_bar.tscn" id="bar"]
 
-[node name="GladeChoiceRow" type="VBoxContainer" node_paths=PackedStringArray("_name", "_takes", "_gives", "_note", "_bars", "_choose", "_share")]
+[node name="GladeChoiceRow" type="VBoxContainer" node_paths=PackedStringArray("_name", "_takes", "_gives", "_note", "_bars", "_choose", "_share", "_byWay")]
 mouse_filter = 2
 theme_override_constants/separation = 0
 script = ExtResource("1")
@@ -15,6 +15,7 @@ _note = NodePath("Note")
 _bars = NodePath("Bars")
 _choose = NodePath("Head/Choose")
 _share = NodePath("Head/Share")
+_byWay = NodePath("Head/ByWay")
 _barScene = ExtResource("bar")
 
 [node name="Head" type="HBoxContainer" parent="."]
@@ -49,6 +50,19 @@ offset_right = 0.0
 theme_type_variation = &"ButtonLabelSmall"
 text = "Share"
 
+[node name="ByWay" parent="Head" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(72, 22)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Head/ByWay/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Carefully"
+
 [node name="Choose" parent="Head" instance=ExtResource("btn")]
 custom_minimum_size = Vector2(62, 22)
 layout_mode = 2
@@ -79,7 +93,9 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 
 [connection signal="pressed" from="Head/Share" to="." method="OnSharePressed"]
+[connection signal="pressed" from="Head/ByWay" to="." method="OnWayPressed"]
 [connection signal="pressed" from="Head/Choose" to="." method="OnChoosePressed"]
 
 [editable path="Head/Share"]
+[editable path="Head/ByWay"]
 [editable path="Head/Choose"]

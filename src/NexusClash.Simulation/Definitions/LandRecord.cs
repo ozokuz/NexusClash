@@ -22,4 +22,8 @@ public sealed record LandRecord
 }
 
 /// <summary>One Charter: the <paramref name="Credits"/> and <paramref name="Goods"/> it costs.</summary>
-public sealed record CharterRecord(int Credits, GoodAmounts Goods);
+public sealed record CharterRecord(int Credits, GoodAmounts Goods)
+{
+    /// <summary>The same for <paramref name="perMille"/> thousandths of its price (<see cref="LoweredCost.Charters"/>).</summary>
+    public CharterRecord At(int perMille) => perMille == 1000 ? this : new(Credits * perMille / 1000, Goods.Scaled(perMille / 1000f));
+}

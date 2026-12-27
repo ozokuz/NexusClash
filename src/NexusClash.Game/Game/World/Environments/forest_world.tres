@@ -263,6 +263,15 @@ Samples = 3
 Most = 2
 Spacing = 30.0
 
+[sub_resource type="Resource" id="strange_glade"]
+script = ExtResource("strange")
+Kind = 6
+DisplayName = "Opened Glade"
+Description = "Somebody opened a Glade, and something out of it lies about here."
+Samples = 3
+Most = 3
+Spacing = 12.0
+
 [resource]
 script = ExtResource("1")
 Id = "forest_world"
@@ -274,5 +283,5 @@ Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combine
 Shocks = [ExtResource("wet_week")]
 Storm = SubResource("storm")
 Covers = [SubResource("lee")]
-StrangePlaces = [SubResource("strange_scar"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far")]
+StrangePlaces = [SubResource("strange_scar"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far"), SubResource("strange_glade")]
 Look = ExtResource("3")

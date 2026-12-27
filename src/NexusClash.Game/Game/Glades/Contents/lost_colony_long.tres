@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/HardenStormDefinition.cs" id="HardenStorm"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/CallWorkerDefinition.cs" id="CallWorker"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/CheapenTechnologyDefinition.cs" id="CheapenTechnology"]
 
 [sub_resource type="Resource" id="choices_0_effects_0"]
 script = ExtResource("EndRepeats")
@@ -22,18 +23,19 @@ script = ExtResource("EndRepeats")
 script = ExtResource("KnowStorms")
 Storms = 3
 
-[sub_resource type="Resource" id="choices_0_effects_2"]
-script = ExtResource("GiveGoods")
-Goods = Dictionary[String, int]({"medicine": 12})
+[sub_resource type="Resource" id="diary_lesson"]
+script = ExtResource("CheapenTechnology")
+Technologies = PackedStringArray("storm_harvest", "stretcher_teams", "storm_catchers", "lee_walls", "ration_cards", "storm_cellars", "great_dome")
+PerMille = 500
 
 [sub_resource type="Resource" id="choices_0"]
 script = ExtResource("GladeChoice")
 Id = "diary"
 DisplayName = "Read the diary"
-Description = "You learn what ended it: from now on you know the next {Effects.1.Storms} Storms. You also find {Effects.2.Goods.medicine} Medicine that came too late."
+Description = "You learn what ended it: from now on you know the next {Effects.1.Storms} Storms, and one technology against it costs half."
 Crew = 2
 Seconds = 120
-Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1"), SubResource("choices_0_effects_2")]
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1"), SubResource("diary_lesson")]
 
 [sub_resource type="Resource" id="choices_1_price_0"]
 script = ExtResource("GladePrice")

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfRelicsDefinition.cs" id="TellOfRelics"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/LiftMoodDefinition.cs" id="LiftMood"]
 [ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="GladeClock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveKnowledgeDefinition.cs" id="GiveKnowledge"]
 
 [sub_resource type="Resource" id="choices_0_price_0"]
 script = ExtResource("GladePrice")
@@ -73,15 +74,19 @@ script = ExtResource("LiftMood")
 Steps = 1
 WeatherCycles = 3
 
+[sub_resource type="Resource" id="weld_knowledge"]
+script = ExtResource("GiveKnowledge")
+Knowledge = 100
+
 [sub_resource type="Resource" id="choices_2"]
 script = ExtResource("GladeChoice")
 Id = "weld"
 DisplayName = "Weld it shut"
-Description = "Silence, for good. Your people sleep well again: content for {Effects.0.WeatherCycles} Storms."
+Description = "Silence, for good. Your people sleep well: content for {Effects.0.WeatherCycles} Storms. Whoever sat there and listened has learned a lot: {Effects.1.Knowledge} Knowledge."
 Crew = 4
 Seconds = 120
 Price = [SubResource("choices_2_price_0")]
-Effects = [SubResource("choices_2_effects_0")]
+Effects = [SubResource("choices_2_effects_0"), SubResource("weld_knowledge")]
 
 [sub_resource type="Resource" id="clock_atend_0"]
 script = ExtResource("GivePeople")

@@ -31,6 +31,7 @@ public static class SettlementActions
             AddLevy(actions, building, match);
             AddPosts(actions, building, match);
             AddLevers(actions, building, match);
+            actions.AddRange(GuardianText.Actions(building, match));
         }
 
         return actions;

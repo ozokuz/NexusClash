@@ -7,7 +7,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Views;
 
 /// <summary>The Map events as a viewer knows them; a match without any has none of this.</summary>
-/// <param name="Deck">Which events can come, by their ids in the order of the mode's catalogue: that is no hint of when.</param>
+/// <param name="Deck">Which events can come, by their ids in the order of the mode's catalogue: that is no hint of when. Every chain that fits is among them until one begins, as nobody knows which it is, or whether there is one.</param>
 /// <param name="Grounds">The places kept free for events, which everybody knows from the start.</param>
 /// <param name="Played">Those that are over, in the order they came.</param>
 /// <param name="Current">The event that is coming or open; null while the viewer has heard of none.</param>
@@ -42,7 +42,38 @@ public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<Event
 /// <param name="Owner">In whose hands it is now; null for nobody's.</param>
 /// <param name="Unit">What of it lives on the Map between its steps; none for nothing.</param>
 /// <param name="Hungry">How many cycles that went without enough to eat.</param>
-public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId> Steps, ValueList<StoryNote> Notes, SideId? Owner, EntityId Unit, int Hungry);
+public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId> Steps, ValueList<StoryNote> Notes, SideId? Owner, EntityId Unit, int Hungry)
+{
+    /// <summary>How each Side stands in it, in the order of the Sides; empty in a story that counts nothing.</summary>
+    public ValueList<StorySideView> Sides { get; init; } = [];
+
+    /// <summary>True once each Side has a crown of paper.</summary>
+    public bool HasCrowns { get; init; }
+
+    /// <summary>The event that comes after the next one, as a guest told their host: a secret of that Side. Null for everybody else.</summary>
+    public DefinitionId? Foreseen { get; init; }
+
+    /// <summary>The ground beside HQs that was sold, where nobody builds now.</summary>
+    public ValueList<StoryPlotView> Plots { get; init; } = [];
+}
+
+/// <summary>A plot that a Side sold.</summary>
+/// <param name="Land">Beside whose HQ it is.</param>
+/// <param name="Holder">Who has it now; null while it is the first buyer's.</param>
+/// <param name="Cells">How many cells it is wide and deep.</param>
+public readonly record struct StoryPlotView(SideId Land, Vector3 Center, SideId? Holder, int Cells)
+{
+    /// <summary>X by Z, in metres.</summary>
+    public Vector2 Size => new(Cells * Buildings.BuildGrid.CellSize);
+}
+
+/// <summary>What a Side has of a chain of events, for everybody.</summary>
+/// <param name="Titles">How many titles it was given or bought.</param>
+/// <param name="TaxPaid">How many crates its Carts gave to the ruler of the roads.</param>
+/// <param name="TaxGot">How many of those it got.</param>
+/// <param name="Hired">How many of its Workers work for somebody else.</param>
+/// <param name="Rent">What it got for land beside an HQ, in Credits or in Goods where there are none.</param>
+public readonly record struct StorySideView(int Titles = 0, int TaxPaid = 0, int TaxGot = 0, int Hired = 0, int Rent = 0);
 
 /// <summary>Rings, Renown and Carts of Map events in open country.</summary>
 /// <param name="Rings">For everybody.</param>

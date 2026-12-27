@@ -54,7 +54,8 @@ public sealed partial record MatchOrder
     public static MatchOrder ShutGladeGate(SideId side, IReadOnlyList<EntityId> units, EntityId glade) => new(MatchOrderKind.ShutGladeGate, side, units, glade);
 
     /// <param name="at">The Camp, or the Glade a Survey party is at.</param>
-    public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice) => new(MatchOrderKind.ChooseInGlade, side, [], at, Definition: choice);
+    /// <param name="byWay">True for the way a technology of the Side taught its crews, false for the plain one.</param>
+    public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice, bool byWay = false) => new(MatchOrderKind.ChooseInGlade, side, [], at, Value: byWay ? 1 : 0, Definition: choice);
 
     public static MatchOrder SendSurvey(SideId side, EntityId unit, EntityId glade, DefinitionId good, int amount) => new(MatchOrderKind.SendSurvey, side, [unit], glade, Value: amount, Definition: good);
 
@@ -63,6 +64,12 @@ public sealed partial record MatchOrder
 
     /// <summary>Uses <paramref name="burden"/>, which lies at the Side's own building, for the Goods in it.</summary>
     public static MatchOrder UseBurden(SideId side, EntityId burden) => new(MatchOrderKind.UseBurden, side, Array.Empty<EntityId>(), burden);
+
+    /// <summary>One of <paramref name="units"/> wraps <paramref name="relic"/> of a rival up, or looks whether one of the Side's own is wrapped.</summary>
+    public static MatchOrder WrapRelic(SideId side, IReadOnlyList<EntityId> units, EntityId relic) => new(MatchOrderKind.WrapRelic, side, units, relic);
+
+    /// <summary>The kept <paramref name="guardian"/> holds <paramref name="building"/> from now on.</summary>
+    public static MatchOrder PostGuardian(SideId side, EntityId guardian, EntityId building) => new(MatchOrderKind.PostGuardian, side, Array.Empty<EntityId>(), building, Value: guardian.Value);
 
     /// <summary>The fighters among <paramref name="units"/> answer <paramref name="glade"/> with <paramref name="choice"/>, which takes force.</summary>
     public static MatchOrder ForceGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, DefinitionId choice) => new(MatchOrderKind.ForceGlade, side, units, glade, Definition: choice);

@@ -85,17 +85,20 @@ public sealed partial class Match
     /// <summary>True for one that walked out, inside a building or not.</summary>
     internal bool HasWalkedOut(EntityId id) => (_unitsById.TryGetValue(id, out UnitState? unit) ? unit : _unitsInside.Find(inside => inside.Id == id)) is { Protest: not null };
 
+    /// <summary>True for one that walked out or was hired away.</summary>
+    private bool HasLeftWork(EntityId id) => HasWalkedOut(id) || IsHiredAway(id);
+
     internal int CountWalkedOut(SideId side) => EveryUnit().Count(unit => unit.Side == side && unit.IsAlive && unit.Protest != null);
 
-    /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out.</summary>
+    /// <summary>What is left of <paramref name="order"/> for those who still take Orders; null when it names only such who walked out or were hired away.</summary>
     private MatchOrder? ForThoseAtWork(MatchOrder order)
     {
-        if (order.Units.Count == 0 || MoodOf(order.Side) is not { IsWalkout: true } || !order.Units.Any(HasWalkedOut))
+        if (order.Units.Count == 0 || (Company == null && MoodOf(order.Side) is not { IsWalkout: true }) || !order.Units.Any(HasLeftWork))
         {
             return order;
         }
 
-        EntityId[] left = [.. order.Units.Where(id => !HasWalkedOut(id))];
+        EntityId[] left = [.. order.Units.Where(id => !HasLeftWork(id))];
         return left.Length == 0 ? null : order with { Units = left };
     }
 
@@ -170,18 +173,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in people)
         {
-            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? inside))
-            {
-                LeaveBuilding(unit, inside);
-            }
-
-            ClearOrders(unit);
-            DropCargoOf(unit);
-            ReturnStolen(unit);
-            unit.Mover.Disable(this);
-            _units.Remove(unit);
-            _places.Change();
-            _unitsById.Remove(unit.Id);
+            TakeOutOfMatch(unit);
         }
     }
 
@@ -211,6 +203,23 @@ public sealed partial class Match
                 _tickEvents.Add(new PeopleJoined(_tick, host, HqPlaceOf(host), side, joined[(int)host]));
             }
         }
+    }
+
+    /// <summary><paramref name="unit"/> puts down what isn't its own and is no Unit of the match any more.</summary>
+    private void TakeOutOfMatch(UnitState unit)
+    {
+        if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? inside))
+        {
+            LeaveBuilding(unit, inside);
+        }
+
+        ClearOrders(unit);
+        DropCargoOf(unit);
+        ReturnStolen(unit);
+        unit.Mover.Disable(this);
+        _units.Remove(unit);
+        _places.Change();
+        _unitsById.Remove(unit.Id);
     }
 
     /// <summary>The building of a rival of <paramref name="side"/> where one who left it arrives: newcomers come to it for free, its Side is at a step that takes them and has a bed and room for one; null when there is none.</summary>

@@ -421,6 +421,14 @@ public static partial class Observer
                     }
 
                     break;
+                case ForbiddenNews { Kind: ForbiddenNewsKind.GladeWoke or ForbiddenNewsKind.GuardianHungry or ForbiddenNewsKind.GuardianTurned } told:
+                    // Which Glades are open and who keeps a guardian where is no public matter, unlike the rest of this news. Whoever sees a Glade wake up knows it.
+                    if (isTeam(told.Side) || (told.Kind == ForbiddenNewsKind.GladeWoke && seesPlace(told.Position)))
+                    {
+                        visible.Add(told);
+                    }
+
+                    break;
                 case GladeOpened or GladeAnswered:
                     if (tickEvent is GladeOpened { IsLoud: true } or GladeAnswered { IsLoud: true } || isTeam(tickEvent.Side) || seesPlace(tickEvent.Position))
                     {

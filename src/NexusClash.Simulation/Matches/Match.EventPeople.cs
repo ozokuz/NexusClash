@@ -14,6 +14,9 @@ public sealed partial class Match
     /// <summary>How many ways across the Map are looked at.</summary>
     private const int WaysAcross = 12;
 
+    /// <summary>How far apart the places are that <see cref="IEventHost.PlaceWithinReach"/> looks at, in metres.</summary>
+    private const float ReachStep = 2f;
+
     IReadOnlyList<PersonNear> IEventHost.PeopleNear(Vector3 at, float radius)
     {
         List<PersonNear> near = [];
@@ -86,6 +89,25 @@ public sealed partial class Match
         }
 
         return best;
+    }
+
+    Vector3 IEventHost.PlaceWithinReach(Vector3 goal, Vector3 from)
+    {
+        if (!TrySampleNavMesh(from, WalkerSampleDistance, out Vector3 start))
+        {
+            return from;
+        }
+
+        int steps = (int)(UnitMover.FlatDistance(from, goal) / ReachStep);
+        for (int i = 0; i < steps; i++)
+        {
+            if (TrySampleNavMesh(Vector3.Lerp(goal, start, (float)i / steps), WalkerSampleDistance, out Vector3 place) && Pathfinder.FindPath(start, place) is { IsComplete: true })
+            {
+                return place;
+            }
+        }
+
+        return start;
     }
 
     /// <summary>The place at the edge of the Map from <paramref name="from"/> along <paramref name="heading"/> that one can walk to; null when there is none.</summary>

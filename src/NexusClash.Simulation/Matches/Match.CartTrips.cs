@@ -256,6 +256,7 @@ public sealed partial class Match
             }
             else if (haul.To == cart.At)
             {
+                haul = PayRoadTax(stores, cart, haul);
                 stores.PutDown(cart.Id);
                 cart.SetLoad(haul.Good, cart.Amount - haul.Amount);
                 fleet.LineOf(cart.Line)?.NoteDelivered(cart.At, haul.Good, haul.Amount);

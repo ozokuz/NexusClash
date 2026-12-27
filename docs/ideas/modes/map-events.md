@@ -84,7 +84,7 @@ If **Renown** is a Victory condition, peoples can't be turned off. Match setup h
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
-Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)), and so are the six neutral peoples and the first chain, The Egg ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)). Where they came out differently from the idea, their entry has a line *As built*.
+Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now. The ten Long Combined objectives and the world events of the Forest and the Mineral planet are built too ([ADR 0044](../../adr/0044-map-events-in-open-country.md)), and so are the six neutral peoples and the three chains ([ADR 0046](../../adr/0046-a-people-is-wishes-and-gifts-and-a-story-outlives-its-owner.md)). Where they came out differently from the idea, their entry has a line *As built*.
 
 ## Short Economy events
 
@@ -628,6 +628,10 @@ A person with a paper crown, a suitcase and a hen says that they are the last he
 | Fewer than half gave support | The Heir moves in with their largest supporter, as a guest. They eat for ten, and give very good advice: their host sees the next card early. | If real, the envoys pay the host for everything, with 3 Renown on top. If not, the guest is gone in the morning, with 100 Credits. They leave the hen. |
 | Nobody gave support | They open a small shop on neutral ground, selling titles for 20 Credits. It does rather well. | If real, the envoys are insulted by everyone, and no Trader comes for a cycle. If not, the Heir retires, and leaves each Side a crown. It is paper. |
 
+- **As built:** one of the three clues is wrong, so two that agree are right. What a clue says is shown to your Side alone, and not to Spectators either. The suitcase and the hen lie on the way across the Map that is as long for every Side, and the nurse sits by a settlement. A Side that brings only a part of the support gets it back. To call them a fraud is final.
+- **As built:** the tax counts the crates that Carts put down. Deals and Map events are free of it. It goes to the supporters in turn, and is paid back in the same Goods, as far as there are any. The guest eats 10 meals a cycle, of what their host has most of, and a hungry guest gives no advice.
+- **As built:** there are no Credits in Long Combined. A title costs 2 Planks, a Side can buy up to three, and each lifts the mood one step for a cycle. The guest takes savings of 7 Planks along. "No Trader comes" means that for one cycle there is no Map event and no people gives anything. If the last supporter is out of the match, the Heir opens the shop.
+
 ### The Company from Elsewhere
 
 A polite firm would like to buy a very small piece of your land. It has brought a table, a pen and a photograph of a happy town.
@@ -640,6 +644,11 @@ A polite firm would like to buy a very small piece of your land. It has brought 
 | All signed | A company town. Its workshop next to your HQ makes Tools and Clothes from the market, cheaper than you can. A few of your Workers go to work there, for better pay. | The Company goes bankrupt. Its workshops stay where they are, and each goes to the highest bidder. That one may be your rival, next to your HQ. |
 | Some signed | A small shop on each sold plot. The owner of the land gets a rent, and gives away what goes in and out of its Stockpile, as the shop window looks right onto it. | The Company offers to sell the plots back, at double. If you refuse, it sells them to whoever pays. |
 | Nobody signed | It comes back with a better offer, 250 Credits, for **one** plot only. The first to sign gets it. | It leaves its table, its pen and one crate of 10 Tools for every Side that never signed. Nobody knows if this is kindness, or if they couldn't carry it. |
+
+- **As built:** it comes to both modes. In Short Economy half the matches have it, and never one where not all three steps fit before the bell. There every price is in Credits. In Long Combined a plot costs 10 Planks, and the one better offer is 17.
+- **As built:** you can sign from anywhere, and it is final. The plot is the nearest free and level ground beside your HQ. It is shown before you sign, and nobody builds on it afterwards. "All" means all who had room for a plot.
+- **As built:** a workshop hires 2 Workers of each Side, but leaves at least two at home. They are away until the Company is bankrupt. A building of the Company that is destroyed stands again at once. It buys and sells at the Market in Short Economy, and uses the stores of the landowner in Long Combined. The auction is open and ends with a last call. What nobody bids for is taken down. In Short Economy a Claim comes with the workshop.
+- **As built:** if you buy your plot back, the shop goes. If not, the first other Side that pays the plain price gets the rent, and the only view of your Stockpile. If nobody pays, the shop goes too. The crates stand by the table, and a Worker has to fetch each. If the only Side that signed is out of the match, the Company makes its better offer.
 
 ## What to build first
 

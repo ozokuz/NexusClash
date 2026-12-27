@@ -164,7 +164,7 @@ A round stone floor with a sky of brass and light set into it. The walls are mos
 
 - **You see first:** thin rings of light that turn slowly above the trees.
 - **Inside:** an observatory. It knows what the sky will do, if you can read it.
-- **Choices:** *Read the floor:* 2 crew for two minutes, and you learn exactly what is inside the two nearest closed Glades. This is the only Choice that leaves the others for everybody; *Mend the instrument:* 5 Instruments (or 12 Glass) and 2 crew for 60 seconds, and you know your next two Storms, in order, for the rest of the match; *Pull up the brass:* 4 crew for 60 seconds for 15 Parts, and nobody ever reads it again.
+- **Choices:** *Read the floor:* 2 crew for two minutes, and you learn exactly what is inside the two nearest closed Glades. You also get 20 Knowledge. This is the only Choice that leaves the others for everybody; *Mend the instrument:* 5 Instruments (or 12 Glass) and 2 crew for 60 seconds, and you know your next two Storms, in order, for the rest of the match; *Pull up the brass:* 4 crew for 60 seconds for 15 Parts, and nobody ever reads it again.
 - **If ignored:** nothing. That is why players forget it, and why somebody else reads it.
 - **In Short Economy:** *Read* costs 8 Rations and shows you the next three Glades. *Mend* costs 3 Instruments or 8 Glass, and for five minutes you hear every forecast 40 seconds before the others. It is probably the best Quiet Glade there is, for a player who can wait. *Brass* costs 2 Tools and gives 8 Parts.
 
@@ -200,7 +200,7 @@ A nest made of whole trees, and five warm eggs as big as a Worker. The nest is e
 
 - **You see first:** tracks. Three toes, one metre long, and they go **out**.
 - **Inside:** five eggs, and a clock that is a real creature. She is walking back, and you can see her lamp above the trees. She arrives after three and a half minutes.
-- **Choices:** *Keep the eggs warm:* 10 Coal and 2 crew who stay until she is back, and she lets you be, and guards this Glade for you; *Take the eggs:* one Unit per egg, at half speed, for 40 Meat each or one tame **Lampling** per Weather cycle, and she follows the eggs, not the Glade; *Leave one at a rival's gate:* one crew and a long walk, and she looks for it there and is not polite; *Face her:* about ten fighters, slow and expensive, and whoever beats her gets 120 Meat, 20 Crystal and a lamp that lights a large area.
+- **Choices:** *Keep the eggs warm:* 10 Coal and 2 crew who stay until she is back, and she lets you be, and guards this Glade for you; *Lead her home*, for who has learned Tame Guardians: 12 Meat or Rations and 2 crew until she is back, and she guards one of your buildings from then on, for 6 Meat every five minutes; *Take the eggs:* one Unit per egg, at half speed, for 40 Meat each or one tame **Lampling** per Weather cycle, and she follows the eggs, not the Glade; *Leave one at a rival's gate:* one crew and a long walk, and she looks for it there and is not polite; *Face her:* about ten fighters, slow and expensive, and whoever beats her gets 120 Meat, 20 Crystal and a lamp that lights a large area.
 - **If ignored:** she comes home, sees the lane you cut, and stands in it. It is shut for one Weather cycle, for your crew as well. You can cut another one beside her, or beat her.
 - **In Short Economy:** two parties can take two eggs each, worth 20 Rations. *Keep the eggs warm* costs 10 Coal or 8 Planks and brings a Claim, and she lets everybody be. Otherwise she follows whoever took eggs last, and one of their buildings stands still for a minute while she looks through the windows.
 
@@ -212,7 +212,7 @@ A web as wide as a house, a wagon that never arrived, and three cocoons with boo
 
 - **You see first:** no wind. The leaves at the edge hang quite still.
 - **Inside:** the Weaver, asleep. The web tells her about everything that moves. Clock: five minutes, then she is hungry.
-- **Choices:** *Cut quietly:* one crew for two minutes frees all three, with 10 Medicine and 15 Cloth from the wagon, but if **any** other Unit moves inside the Glade, she wakes, and it doesn't have to be yours; *Feed her:* 15 Meat or Rations per cocoon, one crew, no risk, and she lets one person go each time; *Smoke her out:* 8 Coal or 12 Wood and 2 crew for 40 seconds, and she leaves for good, but the web burns with one cocoon in it, so two people come home; *Fight her:* about eight fighters, and all three are free, with 30 Cloth out of the web.
+- **Choices:** *Cut quietly:* one crew for two minutes frees all three, with 10 Medicine and 15 Cloth from the wagon, but if **any** other Unit moves inside the Glade, she wakes, and it doesn't have to be yours; *Feed her:* 15 Meat or Rations per cocoon, one crew, no risk, and she lets one person go each time; *Smoke her out:* 8 Coal or 12 Wood and 2 crew for 40 seconds, and she leaves for good, but the web burns with one cocoon in it, so two people come home; *Fight her:* about eight fighters, and all three are free, with 30 Cloth out of the web; *Lead her home*, for who has learned Tame Guardians: 10 Meat or Rations and one crew for 45 seconds, and she guards one of your buildings. People hear of everybody you free: 3 Renown for cutting or fighting all three out, 2 after the smoke and 1 for each cocoon she lets go.
 - **If ignored:** she spins over your lane, and at the next Storm she moves house. Her new home is the busiest road nearby.
 - **In Short Economy:** three answers for three parties. *Cut quietly* frees a person who knows of a free Claim and pays 60 Credits. *Feed her* costs 10 Rations and brings 12 Medicine. *Grab what hangs lowest* is free, for 20 Cloth and 6 Tools, and then she looks through the windows of one of your buildings for a minute.
 
@@ -226,7 +226,7 @@ An automatic foundry, left running. It fells the Glade around it, burns the tree
 
 - **You see first:** a steady hum, and four lines of smoke.
 - **Inside:** a Smelter that needs no crew, and 60 Metal on a pile. Clock: four minutes until the boiler bursts and burns everything within six cells.
-- **Choices:** *Shut the valves:* 4 Tools or 12 Metal and 4 crew for 90 seconds, and you own a Smelter here; *Feed it well:* 20 Coal or 30 Wood, 20 Water or Ice and 2 crew for 60 seconds, and it makes 100 extra Metal before it dies in peace, 160 in all; *Break the door:* any fighter for a minute, and it stops at once and leaves only the pile of 60; *Help it burst:* 10 Ammo or 8 Sulphur and one brave crew, who comes out hurt, and the blast takes the pile, but opens a rich Ore Deposit under the floor.
+- **Choices:** *Shut the valves:* 4 Tools or 12 Metal and 4 crew for 90 seconds, and you own a Smelter here; *Feed it well:* 20 Coal or 30 Wood, 20 Water or Ice and 2 crew for 60 seconds, and it makes 100 extra Metal before it dies in peace, 160 in all; *Break the door:* any fighter for a minute, and it stops at once and leaves only the pile of 60; *Help it burst:* 10 Ammo or 8 Sulphur and one brave crew, who comes out hurt, and the blast takes the pile, but opens a rich Ore Deposit under the floor; *Take the night watchman*, for who has learned Tame Guardians: 4 Tools or 12 Planks and 2 crew for a minute, and the machine that walks its rounds guards one of your buildings, for 3 power all the time.
 - **If ignored:** the blast, the fire, and a burnt ring where the Cover was. The Glade is open to all, and the Ore lies there.
 - **In Short Economy:** *Feed it* costs 15 Coal or 20 Wood and puts 60 Metal in your Stockpile. *Shut the valves* costs 4 Tools or 12 Planks, and its hands help one of your buildings to work half as fast again for four minutes. *Break the door* is free, for 20 Metal. If nobody answers, the blast makes Metal expensive for two minutes.
 
@@ -250,7 +250,7 @@ A small graveyard with a large bell. When the bell rings, the dead get up, stand
 
 - **You see first:** birds in a circle, and one bell stroke at sunset.
 - **Inside:** 12 dead soldiers, a bell and a list. Clock: at the first Storm that begins two minutes or more after you opened it, the bell rings. Then only the names, the burial and the bell itself are left.
-- **Choices:** *Read the names:* one crew for three minutes, no cost, and it must be one Unit from start to end, and they lie down and leave you 4 Instruments and 4 Jewels; *Give them work:* 12 Tools, and six of them work for you like your own until the next Storm begins; *Bury them well:* 15 Stone and 4 crew for 90 seconds, and it lifts your people's mood by a step for three Weather cycles; *Break the bell:* any fighter for 30 seconds, for 30 Metal, and half of them never rise again and the other half are angry about it.
+- **Choices:** *Read the names:* one crew for three minutes, no cost, and it must be one Unit from start to end, and they lie down and leave you 4 Instruments and 4 Jewels; *Give them work:* 12 Tools, and six of them work for you like your own until the next Storm begins; *Bury them well:* 15 Stone and 4 crew for 90 seconds, and people hear of it, which is 2 Renown; *Break the bell:* any fighter for 30 seconds, for 30 Metal, and half of them never rise again and the other half are angry about it.
 - **If ignored:** they stand in the doorways of the nearest base for a minute after every Storm. They don't fight. Nobody can get past them, and production waits.
 - **In Short Economy:** *Give them work* costs 5 Tools or 12 Planks, and one of your buildings gets a night shift: more than half as fast again for four minutes. *Read the names* is free and lifts your Share price for three minutes, because it looks good.
 
@@ -274,7 +274,7 @@ A gate with a fence of three posts on each side. Behind it, on a high platform, 
 
 - **You see first:** smoke, and a trumpet played badly.
 - **Inside:** King Osbert the Only, 12 people and a store with 60 mixed Goods. Clock: four minutes, then he declares war and closes your lane with a second gate.
-- **Choices:** *Recognise him:* 5 Clothes or 10 Cloth and one crew who must bow, and he guards this area for you, and after each Storm asks for 5 of whatever you have most of; *Feed his people:* 15 Rations or 20 Meat through a **second** lane behind him, and all 12 move to your colony and the king stays, ruling nobody; *Pay the toll:* 20 of whatever you have most of after each Storm, and you may use his Glade and its two Crystal Deposits; *Take the gate:* six fighters, and you get the store, and every neutral settlement on the Map hears of it.
+- **Choices:** *Recognise him:* 5 Clothes or 10 Cloth and one crew who must bow, and he guards this area for you, and after each Storm asks for 5 of whatever you have most of; *Feed his people:* 15 Rations or 20 Meat through a **second** lane behind him, and all 12 move to your colony and the king stays, ruling nobody; *Pay the toll:* 20 of whatever you have most of after each Storm, and you may use his Glade and its two Crystal Deposits; *Take the gate:* six fighters, and you get the store, and every neutral settlement on the Map hears of it, which costs 3 Renown.
 - **If ignored:** the lane is shut for a Weather cycle and the kingdom grows: two more subjects after each of three Storms, and they guard it. Whoever stops paying him gets the same guards.
 - **In Short Economy:** two parties can recognise him for 3 Clothes or 10 Fibre each, and he sells both the same free Claim. He is a king, not a lawyer. *Feed his people* costs 15 Rations or 20 Berries and brings 20 Planks and 15 Cloth out of his store.
 
@@ -338,7 +338,7 @@ A steel door in the rock, as wide as a road, with three locks. The dents in it c
 
 - **You see first:** no birds, and a knock that you feel in your feet.
 - **Inside:** you don't know, and for once the panel says so. It is always one of three things, and the knock tells you which, if you have learned it. **When it opens:** all Sides hear the knocking until somebody answers.
-- **Choices:** *Knock back:* 3 Instruments and one crew for three minutes, copying the rhythm, and the door opens politely; *Blow the locks:* 40 Ammo and one minute, and the door opens rudely, with twice the contents and an angry host; *Weld it shut:* 12 Steel and 4 crew for two minutes, and silence, so your people sleep well again and are content for a while; *Go away and let it get out:* free, after ten minutes the door opens by itself, and whatever comes out follows the nearest lane, so it matters whose lane is nearest.
+- **Choices:** *Knock back:* 3 Instruments and one crew for three minutes, copying the rhythm, and the door opens politely; *Blow the locks:* 40 Ammo and one minute, and the door opens rudely, with twice the contents and an angry host; *Weld it shut:* 12 Steel and 4 crew for two minutes, and silence, so your people sleep well again and are content for a while, and what you learned about the door gives 100 Knowledge; *Go away and let it get out:* free, after ten minutes the door opens by itself, and whatever comes out follows the nearest lane, so it matters whose lane is nearest.
 - **If ignored:** see the fourth Choice. You will wish you had cut your lane on the other side.
 - **In Short Economy:** each of the three locks costs Planks, and any Side may open any of them. When all are open, each lock before the last one brings some Metal, and the last one brings a Claim and Parts. So nobody wants to be first, and nobody wants to miss it.
 
@@ -352,7 +352,7 @@ A stone clock you can walk through. On the left, the tree is in leaf. On the rig
 
 - **You see first:** no birds, and footprints that are older than they should be.
 - **Inside:** time runs four times as fast. **When it opens:** nothing, at first.
-- **Choices:** *Settle in it:* 20 Planks and 2 crew, and any building placed inside works at three times its speed, and its crew is old after one Weather cycle and must be replaced; *Send the scholars:* 4 crew and 30 Rations, and in 30 seconds they do the work of a lifetime, which is Instruments and Medicine, and they retire; *Stop the clock:* 5 Instruments and 4 crew for three minutes, and the Glade is normal, and you own the Relic called the Slow Hour; *Dump a danger here:* the clock of the nearest other open Glade is over in a moment, and nothing comes of it.
+- **Choices:** *Settle in it:* 20 Planks and 2 crew, and any building placed inside works at three times its speed, and its crew is old after one Weather cycle and must be replaced; *Send the scholars:* 4 crew and 30 Rations, and in 30 seconds they do the work of a lifetime, which finishes one technology of your Tier from start to end, and they retire; *Stop the clock:* 5 Instruments and 4 crew for three minutes, and the Glade is normal, and you own the Relic called the Slow Hour; *Dump a danger here:* the clock of the nearest other open Glade is over in a moment, and nothing comes of it.
 - **If ignored:** nothing happens. It never harms anyone who stays outside.
 - **In Short Economy:** one building in it makes three times as much for four minutes, and is then worn out until somebody repairs it. The market gets the Goods all at once, so choose something nobody else makes. Second pick: *Send the scholars* for one Patent.
 
@@ -364,7 +364,7 @@ A base, abandoned long ago. It has your Faction's buildings and your colours, fa
 
 - **You see first:** no birds. Lights, at night, in rows that you know.
 - **Inside:** a small ruined base of the Faction that opened the Glade, and the reason it failed. **When it opens:** the next Storm is one step harder for everybody, because this has happened before.
-- **Choices:** *Read the diary:* 2 crew for two minutes, and you learn what ended it: you know the next Storms from now on, and you find Medicine that came too late; *Move back in:* 40 Planks, 20 Bricks, 60 Bread and 6 crew for four minutes for a second HQ with homes beside it; *Bury what is left:* 20 Stone and 4 crew for two minutes, and your people are at peace, with content that lasts for two Storms; *Strip it:* 4 crew for 90 seconds for a large pile of your own Faction's Goods, and everyone at home hears where they came from.
+- **Choices:** *Read the diary:* 2 crew for two minutes, and you learn what ended it: you know the next Storms from now on, and one technology against Storms or hunger costs half from now on; *Move back in:* 40 Planks, 20 Bricks, 60 Bread and 6 crew for four minutes for a second HQ with homes beside it; *Bury what is left:* 20 Stone and 4 crew for two minutes, and your people are at peace, with content that lasts for two Storms; *Strip it:* 4 crew for 90 seconds for a large pile of your own Faction's Goods, and everyone at home hears where they came from.
 - **If ignored:** its lights go on after every Storm, and one Worker per Storm goes there to start the shift. They think they are at home.
 - **In Short Economy:** you find your own old books. *Read* lets you hear all news before the others for six minutes. *Strip* is a full warehouse of Goods you can make anyway, which is only useful if you have been buying them.
 
@@ -378,9 +378,9 @@ This is where the Thicket comes from. A heart as big as a House beats in a cage 
 
 - **You see first:** no birds, and the lane you cut yesterday is narrower today.
 - **Inside:** the thing that hides all other Glades. **When it opens:** the lanes into every other Glade grow narrower by one cell a minute, but the last way in stays open, and no Cover grows where none stood before.
-- **Choices:** *Give it a garden:* 5 Herbs and 5 Water after every Storm, and it grows for you, which is Wood each time, until it gets none; *Salt the ground:* 30 Salt and 4 crew for two minutes, and it dies, and so does the Cover of every Glade in a wide circle; *Move the stream:* 20 Stone and 6 crew for three minutes, and it sleeps, and all Thicket on the Map thins to one cell, for every Side; *Cut it out:* many fighters, and you carry home Wood and the Herbs that grow on it.
+- **Choices:** *Give it a garden:* 5 Herbs and 5 Water after every Storm, and it grows for you, which is Wood each time, until it gets none, and you can plant **Thorn Hedges** from then on, which nobody walks through and which prick whoever strikes them; *Salt the ground:* 30 Salt and 4 crew for two minutes, and it dies, and so does the Cover of every Glade in a wide circle; *Move the stream:* 20 Stone and 6 crew for three minutes, and it sleeps, and all Thicket on the Map thins to one cell, for every Side; *Cut it out:* many fighters, and you carry home Wood, the Herbs that grow on it and a seed that explains one technology of Tier III from start to end.
 - **If ignored:** the forest slowly takes the Map. Wood is cheap, roads need care, and late in the match the way to the enemy is a tunnel of leaves.
-- **In Short Economy:** while it beats, Wood gets cheaper for everybody. *Move the stream* gives a Claim for Stone, *Give it a garden* much Wood for Rations, and whoever comes last takes a branch.
+- **In Short Economy:** for five minutes after it opens, Wood is cheaper and Charters are half as dear again, for everybody. *Move the stream* costs 20 Stone or 16 Planks, and Sides can pay that together, at least 5 each: when it is paid, everyone who paid gets a Claim, and when it never is, the Goods come home. *Give it a garden* much Wood for Rations, and whoever comes last takes a branch.
 
 In worlds without trees, the Heart is made of ice, sand or salt. It behaves the same way, and it is no friendlier.
 
@@ -444,7 +444,7 @@ A Relic. A cracked bell that can't stand secrets. Put it on any of your building
 
 - **Does:** it rings when a rival's Unit comes within 25 cells, through every disguise, tunnel and fog. In Short Economy it names whoever used a Scheme on you.
 - **Price:** it is honest in all directions. When **your** fighters leave the base, every rival hears it. When you use a Scheme, everyone knows.
-- **Rivals can:** carry it off. It takes one Unit 20 seconds beside the building, and the bell rings while they come.
+- **Rivals can:** carry it off. It takes one Unit 20 seconds beside the building, and the bell rings while they come. Or wrap it up where it sits, for 5 Cloth and 10 seconds: it keeps quiet, and nobody tells its owner. One of the owner's people who looks at it takes the Cloth off.
 
 ### The Empty Coat
 

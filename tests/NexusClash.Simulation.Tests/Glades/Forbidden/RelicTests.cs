@@ -6,6 +6,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Glades.Perils;
@@ -100,6 +101,31 @@ public sealed class RelicTests
         Assert.True(TestMatches.Order(match, Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, Cyan, [fighter], bell + new Vector3(34f, 0f, 8f), 0f, 0.5f)).Succeeded);
         TestMatches.RunUntil(match, () => false, 8f, events);
         Assert.Equal(Orange, Assert.Single(events.OfType<RelicRang>()).Side);
+    }
+
+    /// <summary>A rival wraps the bell in Cloth: it keeps quiet, and its owner isn't told, but one of its own who looks at it hears it again.</summary>
+    [Fact]
+    public void AWrappedBellKeepsQuietUntilSomebodyLooks()
+    {
+        Match match = AtHome();
+        EntityId bell = TheRelic(match).Id;
+        EntityId rival = match.SpawnUnit(Orange, TestColonies.WorkerOf(match), TheRelic(match).Position + new Vector3(-2f, 0f, 0f));
+        OrderRejection Wrap(SideId side, EntityId unit) => TestMatches.Order(match, side, MatchOrder.WrapRelic(side, [unit], bell)).Rejection;
+        Assert.Equal(OrderRejection.NotEnoughGoods, Wrap(Orange, rival));
+        match.Goods.Deposit(Orange, GoodsContext.SideWide, new("cloth"), 5);
+        Assert.Equal(OrderRejection.None, Wrap(Orange, rival));
+        GladeBurdenView SeenBy(SideId side) => TestDeals.Seen(match, side).Glades!.Burdens.Single(burden => burden.Id == bell);
+        TestMatches.RunTicks(match, 3 * TickRate.TicksPerSecond);
+        Assert.False(SeenBy(Cyan).IsBeingStolen);
+        Assert.True(TestMatches.RunUntil(match, () => SeenBy(Orange).IsWrapped, 40f), "It was never wrapped.");
+        Assert.True(SeenBy(Cyan) is { IsWrapped: false, IsAtWork: true });
+        List<TickEvent> events = [];
+        TestMatches.RunUntil(match, () => false, 25f, events);
+        Assert.Empty(events.OfType<RelicRang>());
+
+        Assert.Equal(OrderRejection.None, Wrap(Cyan, TestGlades.Workers(match, Cyan, 1)[0]));
+        Assert.True(TestMatches.RunUntil(match, () => events.OfType<RelicRang>().Any(), 60f, events), "It never rang again.");
+        Assert.Null(match.FindGoodsError());
     }
 
     /// <summary>In Short Economy nobody can steal it, but it can be bought once it is for sale, and it names whoever plays a Scheme on its owner.</summary>

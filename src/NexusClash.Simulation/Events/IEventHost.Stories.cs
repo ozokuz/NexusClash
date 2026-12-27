@@ -22,4 +22,16 @@ internal partial interface IEventHost
 
     /// <summary>Fells up to <paramref name="count"/> buildings of <paramref name="side"/>, but no HQ: the nearest to <paramref name="at"/>. Returns how many that were.</summary>
     int FellBuildings(SideId side, Vector3 at, int count);
+
+    /// <summary>What was decided about the story before the match: the same stream each time it is asked for, from the Event seed.</summary>
+    MatchRandom StoryRandom { get; }
+
+    /// <summary>The settlement of a neutral people that all homes are about as far from; null without any.</summary>
+    Vector3? FairestSettlement { get; }
+
+    /// <summary>True when the match has <paramref name="good"/> at all.</summary>
+    bool HasGood(DefinitionId good);
+
+    /// <summary>For so many Weather cycles nobody from outside comes: no event is called, and the peoples keep their gifts to themselves.</summary>
+    void KeepAway(int weatherCycles);
 }

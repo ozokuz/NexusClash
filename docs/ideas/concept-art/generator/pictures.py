@@ -138,6 +138,18 @@ def at(x=0, y=0, z=0, r=0, s=1, tilt=(0, 0)):
     build_models._necks.clear()
 
 
+@contextmanager
+def fattened(k):
+    """Makes every part made inside the block `k` times as wide along x, also those that are turned."""
+    before = set(bpy.data.objects)
+    yield
+    bpy.context.view_layer.update()
+    for o in set(bpy.data.objects) - before:
+        o.data.transform(Matrix.Scale(k, 4, (1, 0, 0)) @ o.matrix_world)
+        o.matrix_world = Matrix.Identity(4)
+    build_models._necks.clear()
+
+
 def picture(make, moved=lambda m, middle: STAY):
     """Runs `make` and asks `moved` about each part, by its material and its middle: where it goes
     from there, or None to leave it out."""

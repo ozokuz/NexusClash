@@ -142,6 +142,9 @@ public sealed record BuildingRecord
     /// <summary>What it changes where it stands, as a Ruin out of a Glade; null for any other building.</summary>
     public RuinRecord? Ruin { get; init; }
 
+    /// <summary>What it does to whoever hits it from close by; null for a building without thorns.</summary>
+    public ThornsRecord? Thorns { get; init; }
+
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
 

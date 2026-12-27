@@ -10,6 +10,10 @@ using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.MapEvents;
+using NexusClash.World.MapEvents;
+using NexusClash.World;
+using NexusClash.Simulation.Orders;
 using NexusClash.Ui.Hud.Trade;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Ui.Screens;
@@ -66,6 +70,57 @@ public sealed class LongEventHudTests
         _match.RunTicks(1);
         AssertThat(Mine.Open).IsEmpty();
         AssertThat(CyanAtTheDam).IsNotNull();
+    }
+
+    [TestCase]
+    public void ThePlayerSignsAtTheTableOfTheCompanyAndTheCardTellsWhatCameOfIt()
+    {
+        CallStep("the_company_long");
+        RowWith("Sign").Button.InvokeClick();
+        _match.RunTicks(2);
+        StoryPlotView plot = _match.LastView!.Events!.Story!.Plots.Single();
+        AssertThat(plot.Land).IsEqual(SideId.Cyan);
+        AssertThat(_nav.FindChildren("StoryPlaces", owned: false).OfType<StoryPlaces>().Single().Plots).IsEqual(1);
+        Card.Refresh();
+        AssertThat(Board.Rows.Any(row => row.Button.Visible && row.Button.Text == "Sign")).IsFalse();
+
+        // Somebody buys the plot with the shop on it, which goes on when no event does.
+        CallStep("company_sells_plots_long");
+        LongEventStaging.RunUntil(_match, () => LongEventStaging.ContestOf(_match) is not { Phase: 0 }, 200);
+        MatchStaging.AddGoods(_match, _match.GetHq(SideId.Orange)!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("planks"), 30)]);
+        _match.Submit(MatchOrder.ChooseAtEvent(SideId.Orange, _match.LastView!.Events!.Current!.Id, 0, default));
+        LongEventStaging.RunUntil(_match, () => _match.LastView!.Events!.Current == null, 60);
+        _match.RunTicks(20 * TickRate.TicksPerSecond);
+        Card.Refresh();
+        AssertThat(Card.Title).IsEqual("The Company from Elsewhere");
+        AssertThat(Card.Task).Contains("The plot beside Cyan's HQ belongs to Orange.");
+    }
+
+    [TestCase]
+    public void AWorkerFetchesTheCrateThatTheCompanyLeftForItsSide()
+    {
+        CallStep("company_leaves_long");
+        EntityId worker = MatchStaging.SpawnUnit(_match, SideId.Cyan, _match.Definitions!.Units.First(unit => unit is { Gathering: not null, Hero: null }).Id, LongEventStaging.ContestOf(_match)!.Parts[0].Place.ToGodot() + new Vector3(3f, 0f, 3f));
+        _match.RunTicks(1);
+        _nav.PlayerInput.Selection.SelectSingleUnit(_match.GetUnits(SideId.Cyan).Single(unit => unit.Id == worker));
+        RowWith("Fetch").Button.InvokeClick();
+        LongEventStaging.RunUntil(_match, () => LongEventStaging.ContestOf(_match)!.Parts.Single(part => part.Side == SideId.Cyan).State == 1, 30);
+        AssertThat(LongEventStaging.ContestOf(_match)!.Parts.Single(part => part.Side == SideId.Orange).State).IsEqual(0);
+    }
+
+    private EventCard Card => _nav.Hud!.EventCard;
+
+    private RowsBoard Board => (RowsBoard)Card.Board!;
+
+    private EventRow RowWith(string button) => Board.Rows.First(row => row.Button.Visible && row.Button.Text == button);
+
+    /// <summary>Has <paramref name="step"/> of a story be the event that is on.</summary>
+    private void CallStep(string step)
+    {
+        _match.Simulation!.StageStory(new DefinitionId(step), SideId.Cyan, _match.LastView!.Events!.Grounds[0].Position);
+        LongEventStaging.CallFirst(_match);
+        AssertThat(_match.LastView!.Events!.Current!.Event.Value).IsEqual(step);
+        Card.Refresh();
     }
 
     [TestCase]

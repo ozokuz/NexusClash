@@ -58,4 +58,7 @@ internal partial interface IEventHost
 
     /// <summary>Where one can stand near <paramref name="from"/>.</summary>
     Vector3 OpenPlaceNear(Vector3 from);
+
+    /// <summary>The place nearest to <paramref name="goal"/>, on the straight way from there to <paramref name="from"/>, that one can walk to from <paramref name="from"/>.</summary>
+    Vector3 PlaceWithinReach(Vector3 goal, Vector3 from);
 }

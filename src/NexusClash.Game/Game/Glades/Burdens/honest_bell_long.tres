@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="Burden"]
 [ext_resource type="Script" path="res://Game/Glades/RelicDefinition.cs" id="Relic"]
 [ext_resource type="Script" path="res://Game/Glades/Relics/RingForRivalsDefinition.cs" id="RingForRivals"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/honest_bell.tscn" id="honest_bell"]
 
 [sub_resource type="Resource" id="relic_powers_0"]
@@ -10,16 +11,23 @@ script = ExtResource("RingForRivals")
 Cells = 25
 EverySeconds = 20
 
+[sub_resource type="Resource" id="relic_wrap"]
+script = ExtResource("GladePrice")
+Good = "cloth"
+Amount = 5
+
 [sub_resource type="Resource" id="relic"]
 script = ExtResource("Relic")
 Powers = [SubResource("relic_powers_0")]
 StealSeconds = 20
+WrapSeconds = 10
+WrapPrice = SubResource("relic_wrap")
 
 [resource]
 script = ExtResource("Burden")
 Id = "honest_bell"
 DisplayName = "Honest Bell"
-Description = "A cracked bell that can't stand secrets. At your building it rings when a rival comes within {Relic.Powers.0.Cells} cells, whatever hides them. It is as honest about you: every rival hears it when your fighters leave that circle."
+Description = "A cracked bell that can't stand secrets. At your building it rings when a rival comes within {Relic.Powers.0.Cells} cells, whatever hides them. It is as honest about you: every rival hears it when your fighters leave that circle. A rival can wrap it in {Relic.WrapPrice.Amount} Cloth, and then it keeps quiet until one of yours looks at it."
 Pace = 0.6
 Relic = SubResource("relic")
 Scene = ExtResource("honest_bell")

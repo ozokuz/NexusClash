@@ -8,11 +8,18 @@ public sealed record SettleInGlade(DefinitionId Building) : EventEffect
 {
     internal override System.Collections.Generic.IEnumerable<DefinitionId> Buildings => [Building];
 
+    /// <summary>How much of its health it has.</summary>
+    public int HealthPercent { get; init; } = 100;
+
+    internal override EventEffect Broken(int percent) => this with { HealthPercent = percent };
+
+    internal override bool NeedsMiddle => true;
+
     internal override void Apply(IEventHost host, ContestResult result)
     {
         if (result.Winners.Any())
         {
-            host.SettleInGlade(result, result.Winners.First(), Building);
+            host.SettleInGlade(result, result.Winners.First(), Building, HealthPercent);
         }
     }
 

@@ -31,6 +31,24 @@ public abstract record EventEffect
     /// <summary>Why it would be for nothing now if <paramref name="side"/> chose it in a Glade.</summary>
     internal virtual OrderRejection Check(IEventHost host, SideId side) => OrderRejection.None;
 
+    /// <summary>False when <paramref name="side"/> has yet to learn that this can be done: a Choice with it isn't shown to it then.</summary>
+    internal virtual bool IsKnownTo(IEventHost host, SideId side) => true;
+
+    /// <summary>The technology it would be about if <paramref name="side"/> chose it now; null for one that teaches none.</summary>
+    internal virtual DefinitionId? LessonFor(IEventHost host, SideId side) => null;
+
+    /// <summary>What a crew that breaks into a Glade gets of it, for <paramref name="percent"/> of the reward; null when it can't be had so. What isn't an amount is the same.</summary>
+    internal virtual EventEffect? Broken(int percent) => this;
+
+    /// <summary>True when a crew that breaks in simply goes without it, whatever else the Choice brings.</summary>
+    internal virtual bool IsLostByForce => false;
+
+    /// <summary>True when it is about what stands in the middle of the Glade, so that nobody has it once that is gone.</summary>
+    internal virtual bool NeedsMiddle => false;
+
+    /// <summary><paramref name="percent"/> of <paramref name="amount"/>, rounded up.</summary>
+    private protected static int PartOf(int amount, int percent) => (int)((((long)amount * percent) + 99) / 100);
+
     internal abstract void Apply(IEventHost host, ContestResult result);
 
     /// <summary>The same with what it brings beyond the plain price at <paramref name="perMille"/> thousandths. One without a prize stays as it is.</summary>

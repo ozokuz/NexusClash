@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/StoryPlaces.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_plot.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheHeir/paper_crown.tscn" id="3"]
+
+[node name="StoryPlaces" type="Node3D"]
+script = ExtResource("1")
+_plotScene = ExtResource("2")
+_crownScene = ExtResource("3")

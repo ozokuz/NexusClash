@@ -1,6 +1,7 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Research;
 
 namespace NexusClash.Simulation.Matches;
@@ -71,8 +72,14 @@ public sealed partial class Match
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
         DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq or DeedKind.LoseUnitInFight => HasEnemies(side),
         DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.DestroyLoadedCart or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
+        DeedKind.OpenGlade or DeedKind.EmptyGlade => MayMeetGlades(danger: null),
+        DeedKind.AnswerGladeUnharmed or DeedKind.FeedGlade => MayMeetGlades(GladeDanger.Perilous),
+        DeedKind.CarryFromRivalsGlade => MayMeetGlades(danger: null) && _sides.Any(other => !AreAllies(side, other)),
         _ => false,
     };
+
+    /// <summary>True when Glades of <paramref name="danger"/>, or of any, wait for Camps; without a Map somebody may still put one down.</summary>
+    private bool MayMeetGlades(GladeDanger? danger) => GladeRules?.Camp != null && (Map == null || _glades.Exists(glade => danger == null || glade.Danger == danger));
 
     private bool StormsHitBuildings() => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null));
 

@@ -156,6 +156,9 @@ public sealed partial class Match
         return false;
     }
 
+    /// <summary>As much of <paramref name="amount"/> as <paramref name="contest"/> has a use for: where it takes a price or a crate it is a number of whole ones.</summary>
+    private static int WholeLoads(ITakesDeliveries contest, int amount) => amount - (amount % contest.LeastPerTrip);
+
     /// <summary>Puts down or takes on what it can for the event where <paramref name="cart"/> stands; true while it has to stay for that.</summary>
     private bool TryHandleForEvent(CartFleet fleet, CartState cart, EventCarts ask)
     {
@@ -166,7 +169,7 @@ public sealed partial class Match
                 return false;
             }
 
-            int taken = load.Good == ask.Good ? SimMath.Min(load.Amount, LacksOf(ask, cart)) : 0;
+            int taken = load.Good == ask.Good ? WholeLoads(contest, SimMath.Min(load.Amount, LacksOf(ask, cart))) : 0;
             if (taken == 0)
             {
                 return false;
@@ -179,13 +182,13 @@ public sealed partial class Match
             return true;
         }
 
-        if (IsAbroad(cart) || fleet.Stores.At(cart.At) is not { Depot: not null } || LacksOf(ask, null) is not (> 0 and int lacks))
+        if (IsAbroad(cart) || fleet.Stores.At(cart.At) is not { Depot: not null } || LacksOf(ask, null) is not (> 0 and int lacks) || TakerOf(ask.Event) is not { Taker: ITakesDeliveries taker })
         {
             return false;
         }
 
-        int most = SimMath.Min(fleet.Rules.Capacity, lacks);
-        int lies = SimMath.Min(most, fleet.Stores.FetchableAt(cart.At, ask.Good));
+        int most = WholeLoads(taker, SimMath.Min(fleet.Rules.Capacity, lacks));
+        int lies = WholeLoads(taker, SimMath.Min(most, fleet.Stores.FetchableAt(cart.At, ask.Good)));
         cart.Filling += CartLookTicks * TickRate.TickSeconds;
         if (lies == 0 || (lies < most && cart.Filling < fleet.Rules.FillSeconds) || !TryTakeInHand(cart.Side, AtBuilding(_buildingsById[cart.At]), new GoodAmount(ask.Good, lies)))
         {

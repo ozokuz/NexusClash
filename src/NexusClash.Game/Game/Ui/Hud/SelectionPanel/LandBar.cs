@@ -83,7 +83,7 @@ public sealed partial class LandBar : VBoxContainer
         // A Branch raises no Charter and buys nothing: its owner does.
         bool isBranch = match.OwnerOf(side) != side;
         ShowCharter(mine && !isBranch && isWorking && record.IsHq, view.SideOf(side)?.Land, definitions.ModeOrDefault(match.Config.Mode).Economy?.Land);
-        string status = _charterButton.Visible ? CharterCost(view.SideOf(side)!.Land!, definitions.ModeOrDefault(match.Config.Mode).Economy!.Land!)
+        string status = _charterButton.Visible ? CharterCost(view, definitions.ModeOrDefault(match.Config.Mode), side, view.SideOf(side)!.Land!)
             : sellable ? _freight.TextAt(match, building) : string.Empty;
         UiKit.SetText(_statusLabel, status);
         UiKit.SetActive(_statusLabel, status.Length > 0);
@@ -156,9 +156,19 @@ public sealed partial class LandBar : VBoxContainer
     }
 
     /// <summary>"Next Charter: 200 Credits, 40 Wood and 40 Ore"; empty when none is left.</summary>
-    private string CharterCost(SideLandView own, LandRecord rules) => own.Charters < rules.Charters.Count
-        ? $"Next Charter: {rules.Charters[own.Charters].Credits} Credits, {_match!.Config.Goods.FormatMissing(rules.Charters[own.Charters].Goods, default)}"
-        : string.Empty;
+    private string CharterCost(MatchView view, MatchModeRecord mode, SideId side, SideLandView own)
+    {
+        ValueList<CharterRecord> all = mode.Economy!.Land!.Charters;
+        if (own.Charters >= all.Count)
+        {
+            return string.Empty;
+        }
+
+        int perMille = SideCards.CostPerMilleOf(view, mode, side, LoweredCost.Charters);
+        CharterRecord next = all[own.Charters].At(perMille);
+        string change = perMille > 1000 ? ", dearer for now" : perMille < 1000 ? ", cheaper for now" : string.Empty;
+        return $"Next Charter: {next.Credits} Credits, {_match!.Config.Goods.FormatMissing(next.Goods, default)}{change}";
+    }
 
     private void ShowPurchases(IEnumerable<OfferView> offers, SideBooksView? books)
     {

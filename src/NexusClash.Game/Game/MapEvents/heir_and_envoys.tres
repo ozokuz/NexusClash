@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Heir/InsultEnvoysDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_heir.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheHeir/envoy.tres" id="envoy"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheHeir/title_shop.tscn" id="title_shop"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("title_shop")
+Part = -1
+Offset = Vector3(0, 0, -1.2)
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Envoy = ExtResource("envoy")
+Count = 3
+Reach = 7.0
+Cycles = 1
+PhaseTexts = PackedStringArray("they are on their way", "they bow: the Heir is real", "they have never seen this person")
+PartNames = PackedStringArray("The envoys")
+Looks = [SubResource("look_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "heir_and_envoys"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Envoys at the Counter"
+RumourText = "Three people in good hats cross the Map. They would like to see a title."
+TaskText = "The envoys of the old empire come to the shop. They know the Heir, and everybody will hear what they say."
+PrizeText = "If the Heir is real, the envoys feel insulted by everyone, and for one Weather cycle nobody comes: no Map event, and no gifts of the neutral peoples. If not, the Heir closes the shop, and leaves each Side a crown."
+NobodyText = "They say it all the same."
+StaySeconds = 300
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0])
+RoughWorth = 300
+Contest = SubResource("contest")
