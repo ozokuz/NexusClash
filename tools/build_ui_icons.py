@@ -299,22 +299,45 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(6.5, 9.0, 7.0, 2.4, 1.2, hex_color("#0d2a33")))
         s.append(RoundRect(9.3, 0.8, 1.4, 3.0, 0.0, COLOR_UNIT))
     elif name == "worker":
-        s.append(RoundRect(2.5, 6.0, 11.0, 12.0, 2.0, COLOR_UNIT))
-        s.append(Ellipse(8.0, 6.0, 5.5, 2.2, hex_color("#9cf0f7")))
-        s.append(RoundRect(4.8, 9.6, 6.4, 2.2, 1.1, hex_color("#0d2a33")))
-        s.append(RoundRect(7.3, 1.8, 1.4, 3.0, 0.0, COLOR_UNIT))
-        s.append(RoundRect(11.5, 9.5, 7.0, 7.5, 1.0, hex_color("#9c6a40")))
-        s.append(RoundRect(11.5, 9.5, 7.0, 2.2, 1.0, hex_color("#c08a55")))
-        s.append(RoundRect(11.5, 15.0, 7.0, 2.0, 0.6, hex_color("#5e3c22")))
+        # A barrel on tracks with a box for a head, and its pick.
+        s.append(RoundRect(3.0, 14.4, 3.8, 4.6, 1.4, hex_color("#2c333d")))
+        s.append(RoundRect(9.2, 14.4, 3.8, 4.6, 1.4, hex_color("#2c333d")))
+        s.append(RoundRect(2.8, 8.6, 10.4, 7.6, 1.6, hex_color("#8496ad")))
+        s.append(RoundRect(2.0, 8.0, 12.0, 3.6, 1.4, COLOR_UNIT))
+        s.append(RoundRect(5.6, 12.6, 4.8, 0.9, 0.3, hex_color("#3b4656")))
+        s.append(RoundRect(5.6, 14.2, 4.8, 0.9, 0.3, hex_color("#3b4656")))
+        s.append(RoundRect(3.8, 2.2, 8.4, 6.0, 1.0, COLOR_METAL))
+        s.append(RoundRect(6.8, 1.4, 2.4, 2.4, 0.4, COLOR_UNIT))
+        s.append(RoundRect(4.8, 4.3, 6.4, 2.4, 0.8, hex_color("#0d2a33")))
+        s.append(Ellipse(6.4, 5.5, 0.8, 0.8, hex_color("#f4e3b4")))
+        s.append(Ellipse(9.6, 5.5, 0.8, 0.8, hex_color("#f4e3b4")))
+        s.append(polygon(hex_color("#d49a35"), 13.4, 9.0, 16.6, 11.0, 16.0, 12.8, 13.0, 11.2))
+        s.append(RoundRect(15.9, 4.6, 1.4, 13.0, 0.5, hex_color("#56667d")))
+        for tip in (12.2, 20.0):
+            s.append(polygon(COLOR_METAL, tip, 7.6, (tip + 16.6) / 2, 3.9, 16.6, 3.0, 16.6, 5.4))
     elif name == "combat_robot":
-        # A domed pill like the model, but with a lighter dome that shows on dark panels.
-        s.append(RoundRect(9.0, 5.0, 9.5, 2.8, 0.8, hex_color("#8496ad")))
-        s.append(RoundRect(17.0, 4.6, 2.0, 3.6, 0.6, hex_color("#56667d")))
-        s.append(RoundRect(2.5, 1.5, 10.5, 12.0, 5.25, hex_color("#56667d")))
-        s.append(Ellipse(6.2, 4.6, 1.9, 1.3, hex_color("#8496ad")))
-        s.append(RoundRect(2.5, 8.6, 10.5, 5.0, 0.0, COLOR_UNIT))
-        s.append(RoundRect(2.5, 8.6, 10.5, 9.9, 4.95, COLOR_UNIT))
-        s.append(RoundRect(2.5, 8.6, 10.5, 1.2, 0.0, hex_color("#9cf0f7")))
+        # A hull on two bent legs, all of it behind one gun.
+        for x in (3.4, 8.6):
+            s.append(
+                polygon(hex_color("#8496ad"), x, 11.0, x + 2.2, 11.0, x + 0.6, 14.6, x - 1.6, 14.6)
+            )
+            s.append(
+                polygon(hex_color("#8496ad"), x - 1.6, 13.8, x + 0.6, 13.8, x + 2.2, 18.0, x, 18.0)
+            )
+            s.append(Ellipse(x - 0.5, 14.2, 1.3, 1.3, hex_color("#d49a35")))
+            s.append(RoundRect(x - 0.4, 17.2, 4.4, 1.8, 0.5, hex_color("#3b4656")))
+        s.append(RoundRect(1.6, 1.6, 1.6, 5.6, 0.4, hex_color("#3b4656")))
+        s.append(
+            polygon(
+                hex_color("#8496ad"), 1.0, 7.0, 3.0, 4.6, 9.6, 4.6, 13.0, 7.4, 11.6, 12.2, 2.6, 12.2
+            )
+        )
+        s.append(polygon(COLOR_UNIT, 1.6, 5.4, 3.4, 3.0, 9.4, 3.0, 12.6, 6.2, 10.0, 6.8, 2.4, 6.8))
+        s.append(polygon(COLOR_UNIT, 3.4, 8.2, 7.8, 8.2, 7.0, 10.8, 3.8, 10.8))
+        s.append(RoundRect(10.4, 7.0, 7.4, 2.8, 0.4, COLOR_METAL))
+        s.append(RoundRect(13.4, 6.7, 1.6, 3.4, 0.3, COLOR_UNIT))
+        s.append(RoundRect(16.8, 6.4, 2.8, 4.0, 0.6, hex_color("#3b4656")))
+        s.append(Ellipse(9.4, 8.0, 0.9, 0.8, hex_color("#e0502c")))
     elif name == "human_worker":
         s.append(polygon(COLOR_UNIT, 8.0, 7.0, 14.0, 18.5, 2.0, 18.5))
         s.append(Ellipse(8.0, 7.6, 3.2, 3.4, COLOR_SKIN))
