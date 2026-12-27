@@ -432,3 +432,95 @@ def shell(x, y, z, r, h, banded=True):
     cone(tip, (x, y, z + h * 0.71), r * 0.94, r * 0.72, h * 0.2, n=12)
     cone(tip, (x, y, z + h * 0.88), r * 0.72, r * 0.16, h * 0.16, n=12)
     cone("steel", (x, y, z + h * 0.98), r * 0.18, r * 0.06, h * 0.06, n=8)
+
+
+# --- Units. Sizes are the ones in the game. What stays within 0.25 m of the middle is the body; arms, packs, tools and
+# the gun may reach further. The Worker is a barrel on tracks with two arms, the Combat robot a gun that walks.
+@model(None)
+def clankers_worker():
+    """A barrel on tracks with a pack on its back, a pick in one hand and a claw for a parcel in the other."""
+    for s in (1, -1):
+        box("dark", (0.13 * s, 0, 0.085), (0.1, 0.33, 0.17), top=0.8)
+        for y in (-0.09, 0.0, 0.09):
+            limb("steel", (0.17 * s, y, 0.075), (0.198 * s, y, 0.075), 0.045, n=7)
+        box("hazard", (0.13 * s, 0, 0.175), (0.085, 0.24, 0.02))
+    cone("dark", (0, 0, 0.2), 0.12, 0.12, 0.08, n=8)
+    cone("steel", (0, 0, 0.37), 0.165, 0.21, 0.3, n=10)
+    cone("platedark", (0, 0, 0.275), 0.187, 0.193, 0.045, n=10)
+    cone("side_color", (0, 0, 0.515), 0.235, 0.205, 0.1, n=10)
+    cone("roof", (0, 0, 0.575), 0.18, 0.15, 0.04, n=10)
+    grille(0, -0.19, 0.39, 0.17, 0.14, 3)
+    # A head that looks up from its work, with a lamp on its brow and an aerial.
+    head(0, -0.03, 0.585, 0.25)
+    box("side_color", (0, -0.02, 0.805), (0.09, 0.2, 0.035), top=0.8)
+    limb("dark", (0, -0.13, 0.775), (0, -0.165, 0.775), 0.045, 0.05, n=8)
+    ball("glow_pale", (0, -0.165, 0.775), (0.038, 0.02, 0.038), sub=1)
+    limb("grey", (0.1, 0.06, 0.76), (0.115, 0.09, 0.96), 0.012, 0.008, n=4)
+    ball("glow_amber", (0.115, 0.09, 0.97), 0.024, sub=1)
+    # The pack: two cells under a lid in the Side's colour, which is what shows from behind.
+    box("platedark", (0, 0.25, 0.42), (0.34, 0.14, 0.3), top=0.92)
+    box("side_color", (0, 0.25, 0.59), (0.35, 0.17, 0.05), top=0.85)
+    for s in (1, -1):
+        limb("copper", (0.085 * s, 0.325, 0.3), (0.085 * s, 0.325, 0.54), 0.052, n=8)
+        limb("brass", (0.085 * s, 0.325, 0.54), (0.085 * s, 0.325, 0.565), 0.03, n=6)
+    box("hazard", (0, 0.325, 0.33), (0.3, 0.12, 0.035))
+    # Yellow upper arms, so that it reads as a machine for work.
+    for s in (1, -1):
+        ball("platedark", (0.265 * s, 0.0, 0.5), 0.075, sub=1)
+    path("hazard", [(0.28, 0, 0.5), (0.36, -0.06, 0.4)], 0.05, 0.045)
+    path("grey", [(0.36, -0.06, 0.4), (0.3, -0.27, 0.36)], 0.042, 0.036)
+    ball("platedark", (0.36, -0.06, 0.4), 0.056, sub=1)
+    limb("platedark", (0.31, -0.24, 0.36), (0.292, -0.3, 0.36), 0.065, n=7)
+    for dx, dz in ((0.055, 0.04), (-0.055, 0.04), (0.0, -0.06)):
+        path("steel", [(0.292 + dx, -0.3, 0.36 + dz), (0.285 + dx * 1.5, -0.37, 0.36 + dz * 1.5), (0.275 + dx * 0.4, -0.43, 0.36 + dz * 0.4)], 0.024, 0.014, n=4)
+    path("hazard", [(-0.28, 0, 0.5), (-0.37, -0.04, 0.42)], 0.05, 0.045)
+    path("grey", [(-0.37, -0.04, 0.42), (-0.35, -0.22, 0.5)], 0.042, 0.036)
+    ball("platedark", (-0.37, -0.04, 0.42), 0.056, sub=1)
+    ball("platedark", (-0.35, -0.23, 0.5), 0.06, sub=1)
+    # A pick as large as itself, its head across the shaft so that both points show from above.
+    limb("roof", (-0.345, -0.18, 0.2), (-0.36, -0.29, 0.86), 0.024, n=5)
+    box("platedark", (-0.36, -0.292, 0.86), (0.1, 0.09, 0.09))
+    path("steel", [(-0.36, -0.29, 0.875), (-0.24, -0.3, 0.865), (-0.12, -0.31, 0.79)], 0.042, 0.008, n=4)
+    path("steel", [(-0.36, -0.29, 0.875), (-0.48, -0.28, 0.865), (-0.58, -0.27, 0.8)], 0.042, 0.03, n=4)
+
+
+@model(None)
+def clankers_combat_robot():
+    """A gun on two bent legs. The simulation shoots from the middle, 0.67 m up, so there the barrel lies."""
+    for s in (1, -1):
+        box("dark", (0.135 * s, -0.045, 0.03), (0.1, 0.2, 0.06), top=0.8)
+        box("steel", (0.135 * s, -0.09, 0.065), (0.085, 0.09, 0.04), top=0.8)
+        path("grey", [(0.135 * s, -0.01, 0.07), (0.14 * s, 0.12, 0.24), (0.12 * s, 0.0, 0.42)], 0.034, 0.042)
+        ball("hazard", (0.14 * s, 0.12, 0.24), 0.056, sub=1)
+        limb("copper", (0.105 * s, 0.03, 0.12), (0.11 * s, 0.09, 0.36), 0.018, n=5)
+    limb("dark", (-0.16, 0.0, 0.42), (0.16, 0.0, 0.42), 0.07, n=8)
+    # The hull: a wedge that points where it shoots, with cheeks in the Side's colour.
+    extrude("platedark", [(-0.19, 0.5), (-0.1, 0.44), (0.17, 0.44), (0.215, 0.56), (0.19, 0.74), (-0.04, 0.8), (-0.21, 0.66)], -0.115, 0.115)
+    for s in (1, -1):
+        extrude("steel", [(-0.13, 0.52), (0.1, 0.48), (0.135, 0.58), (0.12, 0.7), (-0.02, 0.75), (-0.14, 0.64)], *sorted((0.11 * s, 0.17 * s)))
+        extrude("side_color", [(-0.1, 0.56), (0.08, 0.53), (0.1, 0.6), (0.09, 0.67), (-0.02, 0.705), (-0.105, 0.64)], *sorted((0.165 * s, 0.205 * s)))
+    # Its roof is an arrow in the Side's colour, known from above.
+    solid("side_color", *([(0.0, -0.13, z - 0.012), (0.115, 0.05, z), (0.115, 0.19, z - 0.045), (0.0, 0.12, z - 0.02), (-0.115, 0.19, z - 0.045), (-0.115, 0.05, z)] for z in (0.755, 0.83)))
+    cone("roof", (0, 0.03, 0.835), 0.065, 0.055, 0.05, n=8)
+    # One eye beside the gun.
+    box("dark", (0.078, -0.185, 0.71), (0.075, 0.05, 0.06), rot=(-0.35, 0, 0))
+    ball("glow_red", (0.078, -0.21, 0.715), (0.024, 0.016, 0.02), sub=1)
+    # The gun.
+    limb("dark", (0, -0.16, 0.67), (0, -0.28, 0.67), 0.085, 0.07, n=9)
+    limb("grey", (0, -0.26, 0.67), (0, -0.6, 0.67), 0.043, n=8)
+    limb("side_color", (0, -0.42, 0.67), (0, -0.48, 0.67), 0.06, n=8)
+    limb("black", (0, -0.57, 0.67), (0, -0.7, 0.67), 0.068, 0.062, n=8)
+    for z, r in ((0.6, 0.02), (0.74, 0.016)):
+        limb("steel", (0, -0.2, z), (0, -0.42, z), r, n=5)
+    # Its Ammo: a drum on the left with a belt to the breech, and shells in a rack on its back.
+    limb("brass", (0.19, 0.12, 0.7), (0.32, 0.12, 0.7), 0.11, n=10)
+    for x in (0.2, 0.31):
+        limb("dark", (x - 0.012, 0.12, 0.7), (x + 0.012, 0.12, 0.7), 0.12, n=10)
+    path("brass", [(0.25, 0.04, 0.79), (0.2, -0.05, 0.81), (0.1, -0.1, 0.77)], 0.028, n=4)
+    box("dark", (-0.02, 0.24, 0.56), (0.22, 0.1, 0.16))
+    for x in (-0.09, -0.02, 0.05):
+        limb("brass", (x, 0.255, 0.52), (x, 0.255, 0.68), 0.03, n=6)
+        limb("shelltip", (x, 0.255, 0.68), (x, 0.255, 0.74), 0.028, 0.006, n=6)
+    # An exhaust on the other side.
+    path("roof", [(-0.17, 0.12, 0.6), (-0.23, 0.17, 0.62), (-0.23, 0.18, 0.86)], 0.035, n=6)
+    limb("black", (-0.23, 0.18, 0.855), (-0.23, 0.18, 0.87), 0.026, n=6)

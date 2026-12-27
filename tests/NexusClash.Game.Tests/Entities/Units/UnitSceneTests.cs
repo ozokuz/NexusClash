@@ -20,7 +20,7 @@ namespace NexusClash.Tests.Entities.Units;
 [TestSuite]
 public sealed class UnitSceneTests
 {
-    private static readonly string[] _heldInFront = ["Visor", "Cannon", "Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb", "Gear", "GearSideColor", "GearLamp"];
+    private static readonly string[] _heldInFront = ["Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb", "Gear", "GearSideColor", "GearLamp"];
 
     [TestCase]
     [RequireGodotRuntime]
@@ -78,7 +78,7 @@ public sealed class UnitSceneTests
 
     /// <summary>
     /// Avoidance keeps a Unit its radius off walls whichever way it faces, so a body with corners further
-    /// out would show inside buildings. The Visor, the Weapon and shield a Unit
+    /// out would show inside buildings. The Weapon and shield a Unit
     /// holds in front of it, and a Hero's arms and gear stick out of the body on purpose.
     /// </summary>
     [TestCase]
@@ -160,14 +160,14 @@ public sealed class UnitSceneTests
 
             // Scene visuals and collider
             AssertThat(playerWorker.GetNodeOrNull<StaticBody3D>("HitBody")).IsNotNull();
-            AssertThat(playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")).IsNotNull();
-            AssertThat(playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Visor")).IsNotNull();
+            AssertThat(playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")).IsNotNull();
+            AssertThat(playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Model/Gear")).IsNotNull();
             AssertThat(playerWorker.GetNodeOrNull<Node3D>("Visuals/HealthBarAnchor")).IsNotNull();
 
             AssertThat(playerCombat.GetNodeOrNull<StaticBody3D>("HitBody")).IsNotNull();
-            AssertThat(playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")).IsNotNull();
-            AssertThat(playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/TurretHead")).IsNotNull();
-            AssertThat(playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Cannon")).IsNotNull();
+            AssertThat(playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")).IsNotNull();
+            AssertThat(playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Model/Body")).IsNotNull();
+            AssertThat(playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Model/Gear")).IsNotNull();
             AssertThat(playerCombat.GetNodeOrNull<Node3D>("Visuals/HealthBarAnchor")).IsNotNull();
 
             // Selection ring hidden by default, shown on select, stays hidden on visibility refresh
@@ -182,10 +182,10 @@ public sealed class UnitSceneTests
             AssertThat(selectionRing.Visible).IsFalse();
 
             // Side colour material overrides differ between Player and Orange and are shared per side
-            var playerWorkerMat = playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
-            var orangeWorkerMat = orangeWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
-            var playerCombatMat = playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
-            var orangeCombatMat = orangeCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var playerWorkerMat = playerWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")?.MaterialOverride as StandardMaterial3D;
+            var orangeWorkerMat = orangeWorker.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")?.MaterialOverride as StandardMaterial3D;
+            var playerCombatMat = playerCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")?.MaterialOverride as StandardMaterial3D;
+            var orangeCombatMat = orangeCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")?.MaterialOverride as StandardMaterial3D;
 
             AssertThat(playerWorkerMat).IsNotNull();
             AssertThat(orangeWorkerMat).IsNotNull();
@@ -233,7 +233,7 @@ public sealed class UnitSceneTests
             AssertThat(proxyCombat.Definition).IsNotNull();
             AssertThat(proxyCombat.Definition!.DefinitionId).IsEqual(UnitIds.CombatRobot);
             AssertThat(proxyCombat.IsRemoteView).IsTrue();
-            var proxyMat = proxyCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+            var proxyMat = proxyCombat.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")?.MaterialOverride as StandardMaterial3D;
             AssertThat(proxyMat).IsNotNull();
             AssertThat(proxyMat!.AlbedoColor).IsEqual(Color.Color8(234, 112, 52, 255));
         }

@@ -35,7 +35,7 @@ public sealed class SideColourTests
                 SideId side = _seats[i];
                 Unit unit = ArenaBuilder.CreateUnitNode(side, UnitIds.Worker, new Vector3(i * 4f, 0f, 0f), 0f, config, root);
                 Building hq = ArenaBuilder.CreateBuildingNode($"{side}HQ", new Vector3(i * 10f, 0f, 20f), side, BuildingIds.Hq, config, root);
-                var unitMaterial = unit.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")?.MaterialOverride as StandardMaterial3D;
+                var unitMaterial = unit.GetNodeOrNull<MeshInstance3D>("Visuals/Model/SideColor")?.MaterialOverride as StandardMaterial3D;
                 var hqMaterial = hq.OperationalVisuals!.GetNodeOrNull<MeshInstance3D>("Model/SideColor")?.MaterialOverride as StandardMaterial3D;
 
                 AssertThat(unitMaterial).IsNotNull();
