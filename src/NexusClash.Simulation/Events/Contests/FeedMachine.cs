@@ -16,8 +16,6 @@ namespace NexusClash.Simulation.Events.Contests;
 /// </summary>
 public sealed record FeedMachine(GoodAmount Food, int PerTrip, int AnswerSeconds, GoodAmount Jam, int JamSeconds, int JamRenown, int KnowledgePercent) : ContestRules
 {
-    /// <summary>The state of its dial while it chews on what jams it.</summary>
-
     internal override bool CanOpen(IEventHost host) => host.IdeasToLearn.Count > 0;
 
     internal override bool CanBeMet(IReadOnlySet<DefinitionId> goods) => goods.Contains(Food.Good);

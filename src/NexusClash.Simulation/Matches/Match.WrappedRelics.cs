@@ -82,8 +82,9 @@ public sealed partial class Match
     /// <summary>True when <paramref name="side"/>, or whoever sees everything when that is null, knows that <paramref name="burden"/> is wrapped up: only who did it.</summary>
     internal bool KnowsOfWrap(SideId? side, GladeBurden burden) => burden.WrappedBy != SideId.Neutral && (side is not SideId asker || AreAllies(asker, burden.WrappedBy));
 
-    /// <summary>True when somebody takes <paramref name="burden"/> out of a building as far as <paramref name="side"/> can tell: its owner doesn't see that one only wraps it up.</summary>
+    /// <summary>True when somebody is on the way to fetch <paramref name="burden"/>, as far as <paramref name="side"/> can tell: only that one's own Team knows.</summary>
     internal bool IsFetchedFor(SideId? side, GladeBurden burden) => burden is { IsHeld: false, IsBeingWrapped: false, Carrier.IsNone: false } && _unitsById.TryGetValue(burden.Carrier, out UnitState? hand) && (side is not SideId asker || AreAllies(asker, hand.Side));
 
+    /// <summary>True when somebody takes <paramref name="burden"/> out of a building as far as <paramref name="side"/> can tell: its owner doesn't see that one only wraps it up.</summary>
     internal bool IsBeingStolenFor(SideId? side, GladeBurden burden) => burden.LiftAt > 0 && !(burden.IsBeingWrapped && side is SideId asker && _unitsById.TryGetValue(burden.Carrier, out UnitState? unit) && !AreAllies(asker, unit.Side));
 }
