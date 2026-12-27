@@ -67,10 +67,18 @@ internal sealed partial class FieldEventDirector
         for (int i = 0; i < call.View.Parts.Count; i++)
         {
             FieldPart part = call.View.Parts[i];
-            if ((part.Side == null || part.Side == call.Desk.Side) && (spot < 0 || call.Desk.MetersTo(part.Place) < call.Desk.MetersTo(call.View.Parts[spot].Place)))
+            if (part.Side != null && part.Side != call.Desk.Side)
+            {
+                continue;
+            }
+
+            if (call.Desk.HandsAt(call.Now.Id, i) > 0)
             {
                 spot = i;
+                break;
             }
+
+            spot = spot < 0 || call.Desk.MetersTo(part.Place) < call.Desk.MetersTo(call.View.Parts[spot].Place) ? i : spot;
         }
 
         if (spot < 0)
@@ -82,6 +90,11 @@ internal sealed partial class FieldEventDirector
         {
             double half = call.Prize(rules.Crates, rules.Count / 2d / rules.Crates.Count);
             Stand(call, spot, call.View.Parts[spot].Place, 1, half, call.Now.SecondsLeft / 2d);
+        }
+        else if (call.Desk.HandsAt(call.Now.Id, spot) == 0)
+        {
+            // Somebody else has the key where it stands, so it takes the other.
+            call.Desk.Does(MatchOrder.AttendEvent(call.Desk.Side, call.Desk.UnitsAt(call.Now.Id), call.Now.Id, spot));
         }
         else if (call.Desk.IsThere(call.Now.Id))
         {

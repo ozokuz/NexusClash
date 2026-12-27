@@ -24,6 +24,9 @@ internal sealed class PeopleDirector(MatchRandom random)
     private readonly List<EntityId> _crowd = [];
     private int _cycle = -1;
 
+    /// <summary>At how many places in its town a show couldn't settle, as somebody there wouldn't make way.</summary>
+    private int _fullPlaces;
+
     /// <summary>How long a crowd has to be there longer than a show, as not all of it comes at once, in seconds.</summary>
     private const int CrowdSpare = 15;
 
@@ -240,10 +243,8 @@ internal sealed class PeopleDirector(MatchRandom random)
         if (people.Stage!.Host == null)
         {
             // Not at the end of a cycle: the crowd has to see all of it in the next.
-            if (desk.FindRoomInTown(record.Settlement, house.TownRange) is Vector3 room)
-            {
-                desk.Does(MatchOrder.ChooseAtEvent(desk.Side, people.Id, 0, room));
-            }
+            bool isInvited = desk.FindRoomInTown(record.Settlement, house.TownRange, _fullPlaces) is not Vector3 room || desk.Does(MatchOrder.ChooseAtEvent(desk.Side, people.Id, 0, room));
+            _fullPlaces = isInvited ? 0 : _fullPlaces + 1;
 
             return;
         }

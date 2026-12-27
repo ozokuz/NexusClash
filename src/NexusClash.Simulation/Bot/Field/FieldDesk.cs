@@ -448,8 +448,8 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
 
     public double SecondsToStorm => world.Match.SecondsToStorm ?? double.PositiveInfinity;
 
-    /// <summary>Free ground for <paramref name="settlement"/> in its own town, near the HQ; null for none.</summary>
-    public Vector3? FindRoomInTown(DefinitionId settlement, float range)
+    /// <summary>Free ground for <paramref name="settlement"/> in its own town, near the HQ and after the first <paramref name="skip"/> places; null for none.</summary>
+    public Vector3? FindRoomInTown(DefinitionId settlement, float range, int skip)
     {
         const int Ways = 12;
         for (float meters = range * 0.4f; meters < range; meters += BuildGrid.CellSize * 2f)
@@ -457,7 +457,7 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
             for (int i = 0; i < Ways; i++)
             {
                 Vector3 point = BotWorld.OnRing(Home, (float)(i * 2d * SimMath.Pi / Ways), meters);
-                if (world.Match.HasRoomFor(Side, settlement, point))
+                if (world.Match.HasRoomFor(Side, settlement, point) && skip-- <= 0)
                 {
                     return point;
                 }
