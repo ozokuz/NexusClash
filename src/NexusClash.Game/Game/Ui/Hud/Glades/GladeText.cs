@@ -167,6 +167,14 @@ public static class GladeText
         return $"Over {(way.Side == reader ? "your" : $"{SideNames.Of(way.Side)}'s")} bridge: {(way.PerMille - 1000) / 10} % faster{(way.Toll > 0 ? $", for {way.Toll} Credits" : string.Empty)}";
     }
 
+    /// <summary>True when the player knows by <paramref name="opened"/> that it was a Forbidden one. Where crews answer, only those are heard by all; where parties do, every one is, and its stones have told.</summary>
+    public static bool IsForbidden(GladeOpened opened, GladeView? glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(opened);
+        ArgumentNullException.ThrowIfNull(config);
+        return glade?.Danger == GladeDanger.Forbidden || (opened.IsLoud && config.GladesPlayed?.Survey == null);
+    }
+
     /// <summary>What happened at a Glade, for the notice; empty when it needs no words.</summary>
     public static string News(TickEvent news, GladeView? glade, SideId? reader, MatchConfig config)
     {

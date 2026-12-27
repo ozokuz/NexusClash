@@ -91,7 +91,7 @@ public sealed partial class ArenaHudController
 
     private void HearRumour(MapEventView rumour)
     {
-        NexusClashAudio.PlayCue(this, AudioCue.Forecast);
+        NexusClashAudio.PlayCue(this, AudioCue.Rumour);
         ShowNotice($"Rumour: {MatchConfig.GetMapEventDisplayName(rumour.Event)}");
         if (rumour.Grounds.Count > 0)
         {

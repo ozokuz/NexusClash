@@ -15,7 +15,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.Hints;
 
 /// <summary>
-/// Explains land, selling, buying out, Schemes, auctions and shocks, what a colony needs, and research, to a player at the moment each first happens to them, once ever on this machine. Authored in
+/// Explains land, selling, buying out, Schemes, auctions and shocks, what a colony needs, research, Glades, Map events and neutral peoples to a player at the moment each first happens to them, once ever on this machine. Authored in
 /// first_match_hint.tscn: one hint at a time, until it is closed or its time is up. Spectators and Replays get none.
 /// </summary>
 public sealed partial class FirstMatchHints : Node
@@ -29,7 +29,8 @@ public sealed partial class FirstMatchHints : Node
     public const string Forecast = "forecast";
 
     /// <summary>Every hint there is.</summary>
-    public static readonly IReadOnlyList<string> All = [Claim, Sale, Charter, FinalCall, Tell, Auction, Forecast, Omen, Hunger, Tier, LowAir, Study, Breakthrough, Fork];
+    public static readonly IReadOnlyList<string> All = [Claim, Sale, Charter, FinalCall, Tell, Auction, Forecast, Omen, Hunger, Tier, LowAir, Study, Breakthrough, Fork,
+        WhiteStones, GladeCall, GladeOpen, ForbiddenOpen, Relic, Rumour, EventCall, Neighbours, Envoy, Renown];
 
     private const float DurationSeconds = 30f;
 
@@ -64,6 +65,9 @@ public sealed partial class FirstMatchHints : Node
             _match.AuctionNews -= HearAuction;
             _match.BatteryNews -= HearAir;
             _match.ResearchNews -= HearResearch;
+            _match.GladeNews -= HearGlade;
+            _match.MapEventNews -= HearMapEvent;
+            _match.NeutralNews -= HearNeighbours;
             _match.EffectsCleared -= Clear;
             _match.MatchEnded -= ClearAtEnd;
         }
@@ -77,6 +81,9 @@ public sealed partial class FirstMatchHints : Node
             match.AuctionNews += HearAuction;
             match.BatteryNews += HearAir;
             match.ResearchNews += HearResearch;
+            match.GladeNews += HearGlade;
+            match.MapEventNews += HearMapEvent;
+            match.NeutralNews += HearNeighbours;
             match.EffectsCleared += Clear;
             match.MatchEnded += ClearAtEnd;
         }
@@ -100,6 +107,8 @@ public sealed partial class FirstMatchHints : Node
         FollowSchemes(view);
         FollowColony(view);
         FollowResearch(view);
+        FollowGlades(view);
+        FollowMapEvents(view);
         if (view.Shocks?.Forecast is ForecastView forecast && _match!.ControlledSeat != null)
         {
             Explain(Forecast, "The first forecast",
@@ -176,14 +185,16 @@ public sealed partial class FirstMatchHints : Node
                 : $"{SideNames.Of(call.Buyer)} has {shares}. When the clock runs out it owns that Side. Anyone can stop it by taking a Share from {SideNames.Of(call.Buyer)}, and so can you.");
     }
 
+    private bool IsNew(string hint) => _match is { IsSpectating: false, EffectsSuppressed: false } && GameSettings.From(this)?.HasSeenHint(hint) == false;
+
     private void Explain(string hint, string title, string text)
     {
-        if (_match is not { IsSpectating: false, EffectsSuppressed: false } || GameSettings.From(this) is not GameSettings settings || settings.HasSeenHint(hint))
+        if (!IsNew(hint))
         {
             return;
         }
 
-        settings.SetHintSeen(hint);
+        GameSettings.From(this)!.SetHintSeen(hint);
         _waiting.Enqueue((title, text));
         if (!IsVisible)
         {

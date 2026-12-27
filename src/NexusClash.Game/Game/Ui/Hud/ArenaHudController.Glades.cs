@@ -29,7 +29,7 @@ public sealed partial class ArenaHudController
         _eventCard.ItemRectChanged += PlaceGladeCard;
         _eventCard.VisibilityChanged += PlaceGladeCard;
         _gladeCard.VisibilityChanged += PlaceEventCard;
-        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard })
+        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard, _weather.Board })
         {
             panel.ItemRectChanged += PlaceGladeCard;
             panel.VisibilityChanged += PlaceGladeCard;
@@ -57,7 +57,7 @@ public sealed partial class ArenaHudController
     private void PlaceGladeCard()
     {
         bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
-        _gladeCard.CustomMinimumSize = new Vector2(isAtSide && !_offerCard.Visible ? WideGladeCardWidth : GladeCardWidth, 0f);
+        _gladeCard.CustomMinimumSize = new Vector2(isAtSide && !_offerCard.Visible ? WidthBesideWeather() : GladeCardWidth, 0f);
         _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : _gladeCard.GetViewportRect().Size.Y - EffectsGap;
         _gladeCard.Fit();
         _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
@@ -71,6 +71,11 @@ public sealed partial class ArenaHudController
         Rect2 above = _eventCard.GetGlobalRect();
         MoveTo(_gladeCard, _eventCard.Visible ? new Vector2(above.Position.X, above.End.Y + EffectsGap) : BelowStockpileBar(above.Position, _gladeCard));
     }
+
+    /// <summary>As wide as it can be without lying over the Weather's forecast, which stands at the top of the middle during an Omen.</summary>
+    private float WidthBesideWeather() => _weather.Board.Visible
+        ? Mathf.Clamp(_weather.Board.GetGlobalRect().Position.X - _alarms.GetGlobalRect().Position.X - EffectsGap, GladeCardWidth, WideGladeCardWidth)
+        : WideGladeCardWidth;
 
     private void HearGlade(TickEvent news)
     {
@@ -86,10 +91,13 @@ public sealed partial class ArenaHudController
         {
             GladeCalled => AudioCue.EventCall,
             GladeBlasted => AudioCue.Thunder,
-            RelicRang => AudioCue.StormBell,
-            RelicStolen => AudioCue.EventCall,
+            RelicRang or RelicStolen => AudioCue.RelicRings,
             GladeAnswered => AudioCue.EventOver,
-            _ => AudioCue.Forecast,
+            GladeOpened opened when GladeText.IsForbidden(opened, glade, _gladesOf!.Config) => AudioCue.ForbiddenOpens,
+            GladeOpened when glade?.Danger == GladeDanger.Perilous => AudioCue.GladeWakes,
+            ForbiddenNews { Kind: ForbiddenNewsKind.StarLoose or ForbiddenNewsKind.GiantAwake or ForbiddenNewsKind.StormsCameBack or ForbiddenNewsKind.GladeWoke or ForbiddenNewsKind.GuardianTurned } => AudioCue.GladeWakes,
+            ForbiddenNews => AudioCue.Forecast,
+            _ => AudioCue.GladeOpens,
         });
         string text = GladeText.News(news, glade, _gladesOf!.ControlledSeat, _gladesOf.Config);
         if (text.Length > 0)
