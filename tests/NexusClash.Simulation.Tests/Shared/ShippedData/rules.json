@@ -3807,6 +3807,7 @@
             "Places": {
               "Use": "forbidden_glade",
               "Sets": 1,
+              "LeastSets": 1,
               "Cells": 10,
               "ClearCells": 2,
               "UnfairPerMille": 320,
@@ -4751,6 +4752,7 @@
           "ClearBeforeBellSeconds": 60
         }
       },
+      "GroundPerMoreSidePercent": 50,
       "BusinessBot": {
         "DecisionSeconds": 0.5,
         "OutlookMinutes": 6,
@@ -9389,6 +9391,7 @@
         "MostAtLane": 3,
         "Camp": { "Building": "camp", "MostAtWork": 4, "StandsSeconds": 60 }
       },
+      "GroundPerMoreSidePercent": 50,
       "FieldBot": {
         "Guesses": {
           "OddCredits": 150,

@@ -153,7 +153,8 @@ public sealed class GladeHudTests
     [TestCase]
     public void InShortEconomyTheCardSendsAPartyWithALoadThatChoosesWhenItsTurnComes()
     {
-        Begin("short_economy");
+        // A Map whose first called Glade has a Choice that Planks pay for.
+        Begin("short_economy", mapSeed: 4247);
         GladeView glade = GladeStaging.StageCall(_match, isTurn: false);
         Unit worker = Workers([.. _match.GetUnits(SideId.Cyan).Select(unit => unit.Id)])[^1];
         Play(1);

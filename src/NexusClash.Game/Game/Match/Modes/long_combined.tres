@@ -573,6 +573,7 @@ Pace = SubResource("pace")
 Offers = SubResource("offers")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
+GroundPerMoreSidePercent = 50
 Glades = ExtResource("glades")
 Events = ExtResource("events")
 FieldBot = ExtResource("bots")

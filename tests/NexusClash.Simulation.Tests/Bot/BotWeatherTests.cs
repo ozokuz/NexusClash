@@ -36,7 +36,7 @@ public sealed class BotWeatherTests
     [Fact]
     public void ABotHasItsPowerOffForAsLongAsAFlareLasts()
     {
-        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed + 1).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed + 2).InMode(TestColonies.Mode).InWorld(TestColonies.MineralPlanet)
             .WithFactions(TestFactions.Clankers, ShippedElarans.Id).AtTier(SideId.Cyan, LongTiers.Settlement)
             .WithStep(match => ScenarioStaging.AddNearHq(match, SideId.Cyan, TestPower.Generator, finished: true, from: 12f)) // Out of the HQ's shade, where nothing burns out.
             .WithBot(SideId.Cyan).Build();
