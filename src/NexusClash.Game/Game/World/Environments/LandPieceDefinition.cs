@@ -29,6 +29,9 @@ public sealed partial class LandPieceDefinition : Resource
     /// <summary>How much it keeps close to Deposits, Obstacles and the edge: 0 for not at all, 1 for nowhere else.</summary>
     [Export(PropertyHint.Range, "0,1")] public float Sheltered { get; set; }
 
+    /// <summary>True for what also lies on the worn earth round an HQ, where people come and go.</summary>
+    [Export] public bool OnWornEarth { get; set; }
+
     /// <summary>From how far beyond the edge to how far it stands, in metres. Only for scenery.</summary>
     [Export] public Vector2 Beyond { get; set; } = new(0f, 60f);
 

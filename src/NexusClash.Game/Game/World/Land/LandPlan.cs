@@ -88,7 +88,7 @@ public static class LandPlan
                 float scale = (float)random.Range(definition.Scale.X, definition.Scale.Y);
                 double luck = random.NextDouble();
                 LandPiece piece = new(definition, Vector3.Zero, yaw, scale, 0f);
-                if (!IsOpen(terrain, place, piece.Reach) || near.DistanceTo(place) < piece.Reach || luck >= Chance(definition, place, seed, shelter.DistanceTo(place), EdgeDistance(terrain, place)))
+                if ((!definition.OnWornEarth && hqs.Any(hq => hq.Middle.DistanceTo(place) < look.WornReach)) || !IsOpen(terrain, place, piece.Reach) || near.DistanceTo(place) < piece.Reach || luck >= Chance(definition, place, seed, shelter.DistanceTo(place), EdgeDistance(terrain, place)))
                 {
                     continue;
                 }
