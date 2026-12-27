@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GiantShelter/giant_shelter.tscn" id="giant_shelter"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelterDefinition.cs" id="shelter"]
+
+[sub_resource type="Resource" id="shelter"]
+script = ExtResource("shelter")
+Places = 40
+
+[resource]
+script = ExtResource("1")
+Id = "giant_shelter"
+DisplayName = "Giant's ribs"
+FootprintCells = Vector2i(6, 4)
+BuildGroup = 0
+Scene = ExtResource("giant_shelter")
+Description = "A chained giant, asleep. Below its ribs {Shelter.Places} people are safe in a Storm."
+MaxHp = 900
+SightRange = 8.0
+Shelter = SubResource("shelter")

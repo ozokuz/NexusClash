@@ -154,7 +154,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleAimInput(@event))
+        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleRelicInput(@event) || HandleAimInput(@event))
         {
             GetViewport()?.SetInputAsHandled();
             return;
@@ -416,6 +416,11 @@ public sealed partial class HumanPlayerInput : Node
         SideEntity? hitEntity = PlayerWorldPicking.FindAncestor<SideEntity>(hitNode);
         if (hitEntity != null && hitEntity.IsAlive && !MatchController.AreAllied(ActiveMatch, hitEntity.Side, localSide) && IsEnemyVisibleToPlayer(hitEntity))
         {
+            if (hitEntity is Building { Side: SideId.Neutral } settlement && TryRightClickPeople(settlement))
+            {
+                return;
+            }
+
             if (hitEntity is Building robbed && TryRightClickSteal(robbed, shiftHeld, cursorPos))
             {
                 return;

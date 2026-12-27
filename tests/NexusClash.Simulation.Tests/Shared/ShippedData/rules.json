@@ -93,6 +93,24 @@
     { "Id": "surveyor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
     { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.9 },
     { "Id": "mosshorn", "MaxHp": 300, "Speed": 0.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.9 },
+    {
+      "Id": "warden",
+      "MaxHp": 700,
+      "Speed": 2.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 32, "Interval": 1.6, "Range": 1.5 },
+      "InteractionReach": 1.25,
+      "Height": 1.9
+    },
+    {
+      "Id": "husk",
+      "MaxHp": 60,
+      "Speed": 2.6,
+      "SightRange": 8,
+      "Weapon": { "Damage": 6, "Interval": 1.2, "Range": 1 },
+      "InteractionReach": 1.25,
+      "Height": 1
+    },
     { "Id": "pay_wagon", "MaxHp": 420, "Speed": 1.6, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.8 },
     {
       "Id": "pay_guard",
@@ -115,7 +133,16 @@
     { "Id": "refugee_a", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
     { "Id": "refugee_b", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
     { "Id": "walking_oak", "MaxHp": 1200, "Speed": 1.2, "SightRange": 6, "InteractionReach": 1.25, "Height": 5 },
-    { "Id": "boar", "MaxHp": 140, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.8 }
+    { "Id": "boar", "MaxHp": 140, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.8 },
+    { "Id": "the_egg", "MaxHp": 900, "Speed": 0.9, "SightRange": 6, "InteractionReach": 1.25, "Height": 2.3 },
+    { "Id": "egg_child", "MaxHp": 900, "Speed": 2, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.5 },
+    { "Id": "egg_mother", "MaxHp": 6000, "Speed": 2.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 4.6 },
+    { "Id": "ferryman", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "ferry_lighter", "MaxHp": 160, "Speed": 3.75, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.2 },
+    { "Id": "long_wick", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 2 },
+    { "Id": "moth_monk", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "veteran", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "acrobat", "MaxHp": 100, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25 }
   ],
   "Buildings": [
     {
@@ -1683,6 +1710,85 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "KnowHow": { "HoldsAssembly": true }
+    },
+    { "Id": "dry_ferry_settlement", "MaxHp": 900, "WidthCells": 8, "DepthCells": 7 },
+    { "Id": "long_wicks_hut", "MaxHp": 600, "WidthCells": 3, "DepthCells": 3 },
+    {
+      "Id": "crossing_lamp",
+      "Buildable": true,
+      "Cost": { "planks": 2, "stone": 1 },
+      "ConstructionSeconds": 4,
+      "MaxHp": 60,
+      "SightRange": 2,
+      "WidthCells": 1,
+      "DepthCells": 1
+    },
+    { "Id": "moth_abbey_house", "MaxHp": 900, "WidthCells": 5, "DepthCells": 4 },
+    { "Id": "slow_court_seats", "MaxHp": 1200, "WidthCells": 6, "DepthCells": 3 },
+    { "Id": "regiment_valley", "MaxHp": 900, "WidthCells": 8, "DepthCells": 6 },
+    { "Id": "circus_ground", "MaxHp": 700, "WidthCells": 4, "DepthCells": 4 },
+    {
+      "Id": "bound_star",
+      "MaxHp": 400,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "ShinesForAll": true,
+      "Power": { "Makes": 400, "WireReach": 10, "FeedReach": 6 }
+    },
+    { "Id": "giant_shelter", "MaxHp": 900, "SightRange": 8, "WidthCells": 6, "DepthCells": 4, "Shelter": { "Places": 40 } },
+    {
+      "Id": "nail",
+      "MaxHp": 700,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Ruin": { "$type": "TurnStorms", "Cells": 15, "LongerSeconds": 60, "BurstPercent": 40 }
+    },
+    {
+      "Id": "mould_steel",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "MakeAlone" }
+    },
+    {
+      "Id": "mould_clothes",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "MakeAlone" }
+    },
+    {
+      "Id": "mould_engines",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "MakeAlone" }
+    },
+    {
+      "Id": "deep_cellar",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "DepotRoom": 150,
+      "Ruin": { "$type": "ShareGoods", "Cells": 15, "EverySeconds": 3, "GonePerMille": 100 }
+    },
+    {
+      "Id": "road_lamp",
+      "MaxHp": 150,
+      "SightRange": 8,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "LightWay", "Cells": 13, "PacePerMille": 3000 }
     }
   ],
   "Recipes": [
@@ -2812,7 +2918,32 @@
       "Inputs": { "stormweed": 4 },
       "CycleSeconds": 30,
       "Modes": ["long_combined"]
-    }
+    },
+    {
+      "Id": "mould_steel",
+      "Factory": "mould_steel",
+      "Outputs": { "steel": 1 },
+      "Inputs": { "ore": 4, "coal": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_clothes",
+      "Factory": "mould_clothes",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "fibre": 3, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_engines",
+      "Factory": "mould_engines",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "ore": 6, "coal": 3, "crystal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] }
   ],
   "Modes": [
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
@@ -3461,9 +3592,26 @@
               "LeastSets": 1,
               "Cells": 10,
               "ClearCells": 2,
-              "UnfairPerMille": 150,
+              "UnfairPerMille": 250,
               "LeastWayPerMille": 250,
               "MostWayPerMille": 800,
+              "LeastSpacing": 14,
+              "IsClosed": true
+            },
+            "Ring": 2,
+            "Few": 1,
+            "Many": 2
+          },
+          {
+            "Danger": "Forbidden",
+            "Places": {
+              "Use": "forbidden_glade",
+              "Sets": 1,
+              "Cells": 10,
+              "ClearCells": 2,
+              "UnfairPerMille": 320,
+              "LeastWayPerMille": 350,
+              "MostWayPerMille": 1200,
               "LeastSpacing": 14,
               "IsClosed": true
             },
@@ -3479,7 +3627,7 @@
               "LeastSets": 1,
               "Cells": 10,
               "ClearCells": 2,
-              "UnfairPerMille": 150,
+              "UnfairPerMille": 250,
               "LeastWayPerMille": 250,
               "MostWayPerMille": 700,
               "LeastSpacing": 14,
@@ -4129,6 +4277,252 @@
                 "Id": "sell",
                 "Price": [{ "Good": "tools", "Amount": 1 }],
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "stone": 25 } }, { "$type": "ClearMiddle" }]
+              }
+            ]
+          },
+          {
+            "Id": "lost_colony",
+            "Danger": "Forbidden",
+            "Sign": "no_birds_home",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "diary",
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "old_books",
+                      "Target": "OwnSide",
+                      "Effects": [{ "$type": "HearNewsEarly", "Seconds": 30 }],
+                      "Seconds": 360
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              { "Id": "strip", "Effects": [{ "$type": "GiveHomeGoods", "PerMille": 2000 }] }
+            ]
+          },
+          {
+            "Id": "empty_court",
+            "Danger": "Forbidden",
+            "Sign": "whispers",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "case",
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "SettleCase", "WithinSeconds": 900, "PerMille": 1500 }]
+              },
+              {
+                "Id": "bench",
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "LeavesOthers": true,
+                "Effects": [
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "honest_bell",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "NameSchemers" }], "StealSeconds": 20, "SalePrice": 300 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "later_clock",
+            "Danger": "Forbidden",
+            "Sign": "old_footprints",
+            "WidthCells": 4,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "settle",
+                "Price": [{ "Good": "tools", "Amount": 2, "Otherwise": { "Good": "planks", "Amount": 8 } }],
+                "LeavesOthers": true,
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "later_hours",
+                      "Target": "OwnBuilding",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 3000, "AfterPerMille": 500 }],
+                      "Seconds": 240,
+                      "AfterSeconds": 120
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              {
+                "Id": "scholars",
+                "Price": [{ "Good": "rations", "Amount": 15 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GivePatent" }]
+              },
+              {
+                "Id": "stop",
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "LeavesOthers": true,
+                "Effects": [
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "slow_hour",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": {
+                          "Powers": [
+                            {
+                              "$type": "PlayOnGood",
+                              "Card": { "Id": "slow_hour", "Target": "Good", "Effects": [{ "$type": "FreezePrice" }], "Seconds": 30 },
+                              "EverySeconds": 240
+                            }
+                          ],
+                          "StealSeconds": 20,
+                          "SalePrice": 300
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "green_heart",
+            "Danger": "Forbidden",
+            "Sign": "narrow_lane",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "stream",
+                "Price": [{ "Good": "stone", "Amount": 12, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
+              },
+              {
+                "Id": "garden",
+                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 45 } }]
+              },
+              {
+                "Id": "cut",
+                "Price": [{ "Good": "tools", "Amount": 1 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 25 } }]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "PlayCardFor",
+                "Card": {
+                  "Id": "heart_beats",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 700, "AfterPerMille": 1000 }],
+                  "Seconds": 300
+                },
+                "Whose": "All",
+                "Good": "wood"
+              }
+            ]
+          },
+          {
+            "Id": "chained_star",
+            "Danger": "Forbidden",
+            "Sign": "light_under_cover",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "take",
+                "Price": [{ "Good": "planks", "Amount": 15 }],
+                "Effects": [
+                  {
+                    "$type": "PassStarOn",
+                    "Card": {
+                      "Id": "star_at_home",
+                      "Target": "OwnSide",
+                      "Effects": [
+                        { "$type": "WaiveInputs", "Making": "metal", "Goods": ["coal", "gas", "sulphur"] },
+                        { "$type": "WaiveInputs", "Making": "engines", "Goods": ["coal", "gas", "sulphur"] },
+                        { "$type": "LowerSideCost", "Cost": "Smoke", "PerMille": 0 }
+                      ],
+                      "Seconds": 180
+                    },
+                    "Seconds": 180,
+                    "Hands": 3,
+                    "Price": 240,
+                    "FallsPerMille": 600,
+                    "Fine": 500
+                  }
+                ]
+              },
+              {
+                "Id": "put_out",
+                "Price": [{ "Good": "ice", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 15 } }],
+                "Effects": [{ "$type": "ClearMiddle" }, { "$type": "GiveGoods", "Amounts": { "parts": 6 } }]
+              }
+            ]
+          },
+          {
+            "Id": "knocking_door",
+            "Danger": "Forbidden",
+            "MostAnswers": 3,
+            "Sign": "knock_quick",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "unlock",
+                "Price": [{ "Good": "planks", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "LeavesOthers": true,
+                "Times": 3,
+                "Effects": [
+                  {
+                    "$type": "OpenLock",
+                    "Locks": 3,
+                    "Last": [{ "$type": "GiveClaims", "Claims": 1 }, { "$type": "GiveGoods", "Amounts": { "parts": 6 } }],
+                    "Others": [{ "$type": "GiveGoods", "Amounts": { "metal": 30 } }]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "old_shoulder",
+            "Danger": "Forbidden",
+            "Sign": "ground_breathes",
+            "WidthCells": 6,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "mine",
+                "LeavesOthers": true,
+                "Times": 99,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "crystal": 6 } },
+                  {
+                    "$type": "StirSleeper",
+                    "PerMille": 220,
+                    "QuietPerMinute": 60,
+                    "Woken": [{ "$type": "ClearMiddle" }, { "$type": "HoldUpBuildings", "Whose": "Winner", "Count": 1, "Seconds": 120 }]
+                  }
+                ]
               }
             ]
           }
@@ -5380,7 +5774,19 @@
                 "Goods": []
               }
             ],
-            "Effects": [{ "$type": "SendEnvoys", "Gift": 6, "Favours": 1 }]
+            "Effects": [
+              {
+                "$type": "SendEnvoys",
+                "Gift": 6,
+                "Goods": ["bread", "honey", "brandy", "cloth", "clothes", "tools", "medicine", "glass", "instruments", "jewels"],
+                "Favours": 1,
+                "Voice": 1,
+                "ShelterRange": 8,
+                "GuideRange": 14,
+                "GuideCycles": 2,
+                "GateCycles": 2
+              }
+            ]
           },
           {
             "Id": "paid_ears",
@@ -5521,7 +5927,8 @@
                   { "Id": "no_trade", "Effects": [{ "$type": "ShunSide" }], "NamesSide": true },
                   { "Id": "shared_food", "Effects": [{ "$type": "ShareTables" }], "NamesSide": false },
                   { "Id": "empty_roads", "Effects": [{ "$type": "LimitCarts", "Most": 6 }], "NamesSide": false },
-                  { "Id": "dig_on", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 400 }], "NamesSide": false }
+                  { "Id": "dig_on", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 400 }], "NamesSide": false },
+                  { "Id": "no_envoys", "Effects": [{ "$type": "KeepEnvoysHome" }], "NamesSide": false }
                 ],
                 "VoteSeconds": 45,
                 "CycleSeconds": 600,
@@ -5783,7 +6190,16 @@
         "weather_engine",
         "great_dome",
         "stormweed_field",
-        "assembly_table"
+        "assembly_table",
+        "crossing_lamp",
+        "bound_star",
+        "giant_shelter",
+        "nail",
+        "mould_steel",
+        "mould_clothes",
+        "mould_engines",
+        "deep_cellar",
+        "road_lamp"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -5804,7 +6220,7 @@
             "ClearCells": 1,
             "UnfairPerMille": 200,
             "LeastWayPerMille": 250,
-            "MostWayPerMille": 900,
+            "MostWayPerMille": 1200,
             "LeastSpacing": 16
           },
           {
@@ -5847,6 +6263,128 @@
         "SmallPrizePerMille": 1000,
         "LargePrizePerMille": 1000,
         "Open": { "PrizeSeconds": 480, "TruceSeconds": 20, "StonesSeconds": 30, "MostCarts": 3, "BrokenPledgeRenown": 1 },
+        "Peoples": {
+          "Places": {
+            "Use": "people",
+            "Sets": 3,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 550,
+            "LeastWayPerMille": 200,
+            "MostWayPerMille": 1200,
+            "LeastSpacing": 14,
+            "IsLast": true
+          },
+          "Count": 3,
+          "MostLiking": 5,
+          "FlagLiking": 3,
+          "FlagRenown": 3,
+          "GrudgeCycles": 3,
+          "AttackRenown": 2,
+          "BorderLiking": 1,
+          "Victory": { "Renown": 12, "Cycles": 1 },
+          "NotesKept": 6,
+          "Catalogue": [
+            {
+              "Id": "long_wicks",
+              "Settlement": "long_wicks_hut",
+              "Folk": "long_wick",
+              "FolkCount": 3,
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["coal"], "Amount": 3, "PerTrip": 5 },
+                { "$type": "LightCrossings", "Lamp": "crossing_lamp", "Reach": 7 }
+              ],
+              "Gifts": [{ "$type": "WorkInLight", "SeesFrom": 1 }],
+              "Crates": { "coal": 15 }
+            },
+            {
+              "Id": "moth_abbey",
+              "Settlement": "moth_abbey_house",
+              "Folk": "moth_monk",
+              "FolkCount": 3,
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["cloth"], "Amount": 5, "PerTrip": 5 },
+                {
+                  "$type": "KeepDark",
+                  "Lights": [
+                    "crossing_lamp",
+                    "watchtower",
+                    "charcoal_clamp",
+                    "brickworks",
+                    "glassworks",
+                    "steelworks",
+                    "core_foundry",
+                    "generator",
+                    "generator_large"
+                  ],
+                  "Range": 24
+                }
+              ],
+              "Gifts": [{ "$type": "SeeAhead", "Storms": 2 }],
+              "Crates": { "cloth": 15 }
+            },
+            {
+              "Id": "dry_ferry",
+              "Settlement": "dry_ferry_settlement",
+              "Folk": "ferryman",
+              "FolkCount": 3,
+              "Wishes": [{ "$type": "BringGoods", "AnyOf": ["planks"], "Amount": 5, "PerTrip": 5 }, { "$type": "LeaveRiverEmpty" }],
+              "Gifts": [
+                { "$type": "HaulAcross", "Lighter": "ferry_lighter", "Count": 3, "Load": 10 },
+                { "$type": "KnowRiver", "Cycles": 1 }
+              ],
+              "Crates": { "planks": 20 },
+              "River": { "Width": 12, "KeepsFrom": 18, "FirstCycle": 5, "LastCycle": 10, "Harm": 500 }
+            },
+            {
+              "Id": "slow_court",
+              "Settlement": "slow_court_seats",
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["stone"], "Amount": 10, "PerTrip": 5 },
+                { "$type": "BringCase", "Cycles": 2, "Remembers": 3, "Good": "stone", "Damage": 10, "Times": 2, "VerdictRenown": 1 }
+              ],
+              "Gifts": [{ "$type": "HearSooner", "Cycles": 1 }],
+              "Crates": { "stone": 25 }
+            },
+            {
+              "Id": "retired_regiment",
+              "Settlement": "regiment_valley",
+              "Folk": "veteran",
+              "FolkCount": 6,
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["bread", "clothes", "medicine"], "Amount": 5, "PerTrip": 5 },
+                { "$type": "KeepQuiet", "Range": 22 }
+              ],
+              "Gifts": [{ "$type": "StandBetween", "DelaySeconds": 120, "StaySeconds": 120, "Radius": 9 }],
+              "Crates": { "bread": 10, "medicine": 5 }
+            },
+            {
+              "Id": "unpacked_circus",
+              "Settlement": "circus_ground",
+              "Folk": "acrobat",
+              "FolkCount": 3,
+              "Wishes": [{ "$type": "FillHouse", "PerMille": 250, "Seconds": 60, "Range": 6, "TownRange": 18, "StaysCycles": 3 }],
+              "Gifts": [{ "$type": "BringJoy", "WorkSpeed": 1.1, "GuestLiking": 1 }],
+              "Crates": { "clothes": 10 }
+            }
+          ]
+        },
+        "Stories": [
+          {
+            "$type": "EggStoryRules",
+            "Egg": "the_egg",
+            "Child": "egg_child",
+            "Meal": { "Good": "meat", "Amount": 10 },
+            "Hatches": { "Hauled": "egg_hatches_at_home", "Sold": "egg_offered_back", "LeftAlone": "egg_hatches_in_crater" },
+            "Returns": { "Hauled": "egg_mother_in_town", "Sold": "egg_mother_and_owners", "LeftAlone": "egg_mother_at_crater" },
+            "FollowSeconds": 20,
+            "MostHungry": 1,
+            "Id": "the_egg",
+            "First": "the_egg",
+            "LeastBetween": 2,
+            "MostBetween": 3
+          }
+        ],
         "Catalogue": [
           {
             "Id": "paymasters_wagon",
@@ -6175,6 +6713,105 @@
             "Environments": ["mineral_planet"],
             "RoughWorth": 500,
             "RoughWorkers": 3
+          },
+          {
+            "Id": "the_egg",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 360,
+            "Places": ["Everyone"],
+            "StaysOpen": true,
+            "Contest": { "$type": "LieInCrater", "Crew": 8, "RopeReach": 5, "HomeReach": 7, "Payment": { "Good": "planks", "Amount": 20 } },
+            "RoughWorth": 300,
+            "RoughWorkers": 8,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_hatches_at_home",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "LureChild", "Food": "meat", "Least": 10, "PerTrip": 5 },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_offered_back",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "BuyBack", "Price": { "Good": "planks", "Amount": 10 }, "CheaperAfterSeconds": 120, "PerTrip": 5 },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_hatches_in_crater",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "KeepAway", "Radius": 8, "Renown": 1 },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_mother_in_town",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 900,
+            "Opens": "Omen",
+            "Ends": "WithStorm",
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "LieRoundTown",
+              "Mother": "egg_mother",
+              "Reach": 9,
+              "Scales": { "Good": "steel", "Amount": 40 },
+              "Renown": 3,
+              "Felled": 4
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "egg_mother_and_owners",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 420,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "VisitOwners",
+              "Mother": "egg_mother",
+              "Reach": 9,
+              "LookSeconds": 6,
+              "Apology": { "Good": "meat", "Amount": 15 },
+              "PerTrip": 5
+            },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_mother_at_crater",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 360,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "TakeHome",
+              "Mother": "egg_mother",
+              "LookSeconds": 40,
+              "Scales": { "Good": "steel", "Amount": 10 },
+              "PerTrip": 5,
+              "Renown": 1
+            },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
           }
         ]
       },
@@ -6189,9 +6826,28 @@
               "LeastSets": 1,
               "Cells": 14,
               "ClearCells": 2,
-              "UnfairPerMille": 150,
+              "UnfairPerMille": 250,
               "LeastWayPerMille": 300,
               "MostWayPerMille": 700,
+              "LeastSpacing": 20,
+              "IsClosed": true
+            },
+            "Ring": 3,
+            "Few": 1,
+            "Many": 2,
+            "LeastOpenSeconds": 120
+          },
+          {
+            "Danger": "Forbidden",
+            "Places": {
+              "Use": "forbidden_glade",
+              "Sets": 1,
+              "LeastSets": 1,
+              "Cells": 14,
+              "ClearCells": 2,
+              "UnfairPerMille": 320,
+              "LeastWayPerMille": 350,
+              "MostWayPerMille": 1200,
               "LeastSpacing": 20,
               "IsClosed": true
             },
@@ -6208,7 +6864,7 @@
               "LeastSets": 1,
               "Cells": 14,
               "ClearCells": 2,
-              "UnfairPerMille": 150,
+              "UnfairPerMille": 250,
               "LeastWayPerMille": 300,
               "MostWayPerMille": 600,
               "LeastSpacing": 20,
@@ -7470,6 +8126,680 @@
                 "Crew": 4,
                 "Seconds": 60,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "stone": 40 } }, { "$type": "ClearMiddle" }]
+              }
+            ]
+          },
+          {
+            "Id": "lost_colony",
+            "Danger": "Forbidden",
+            "Sign": "no_birds_home",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "diary",
+                "Crew": 2,
+                "Seconds": 120,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  { "$type": "KnowStorms", "Storms": 3 },
+                  { "$type": "GiveGoods", "Amounts": { "medicine": 12 } }
+                ]
+              },
+              {
+                "Id": "move_in",
+                "Crew": 6,
+                "Seconds": 240,
+                "Price": [
+                  { "Good": "planks", "Amount": 40 },
+                  { "Good": "bricks", "Amount": 20, "Otherwise": { "Good": "stone", "Amount": 30 } },
+                  { "Good": "bread", "Amount": 60, "Otherwise": { "Good": "water", "Amount": 60 } }
+                ],
+                "Effects": [{ "$type": "EndRepeats" }, { "$type": "FoundBase", "Homes": 2 }]
+              },
+              {
+                "Id": "bury",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Effects": [{ "$type": "EndRepeats" }, { "$type": "LiftMood", "Steps": 1, "WeatherCycles": 2 }]
+              },
+              {
+                "Id": "strip",
+                "Crew": 4,
+                "Seconds": 90,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  { "$type": "GiveHomeGoods", "PerMille": 3000 },
+                  { "$type": "LiftMood", "Steps": -1, "WeatherCycles": 1 }
+                ]
+              }
+            ],
+            "AtOpen": [
+              { "$type": "HardenStorm", "Steps": 1 },
+              {
+                "$type": "Repeat",
+                "On": "StormEnd",
+                "EverySeconds": 0,
+                "Times": 0,
+                "Parts": [{ "$type": "CallWorker", "Whose": "Opener" }]
+              }
+            ]
+          },
+          {
+            "Id": "empty_court",
+            "Danger": "Forbidden",
+            "Sign": "whispers",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "case",
+                "Crew": 1,
+                "Seconds": 60,
+                "Price": [{ "Good": "clothes", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 25 } }],
+                "LeavesOthers": true,
+                "Times": 99,
+                "Effects": [{ "$type": "SettleCase", "WithinSeconds": 600, "PerMille": 1000 }]
+              },
+              {
+                "Id": "sit",
+                "Crew": 1,
+                "Seconds": 30,
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "TakeChair", "Seconds": 60 }, { "$type": "KeepCrew", "Count": 1 }]
+              },
+              { "Id": "confess", "Crew": 1, "Seconds": 30, "LeavesOthers": true, "Times": 99, "Effects": [{ "$type": "ForgiveDeeds" }] },
+              {
+                "Id": "bench",
+                "Seconds": 60,
+                "Fighters": 12,
+                "Effects": [
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "honest_bell",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "RingForRivals", "Cells": 25, "EverySeconds": 20 }], "StealSeconds": 20 }
+                      },
+                      {
+                        "Id": "empty_coat",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "WorkAlone" }], "StealSeconds": 20 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "later_clock",
+            "Danger": "Forbidden",
+            "Sign": "old_footprints",
+            "WidthCells": 4,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "settle",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "planks", "Amount": 20 }],
+                "LeavesOthers": true,
+                "Times": 4,
+                "Effects": [
+                  { "$type": "HurryBuildings", "PerMille": 3000 },
+                  { "$type": "Repeat", "On": "StormEnd", "EverySeconds": 0, "Times": 0, "Parts": [{ "$type": "RetireCrews" }] }
+                ]
+              },
+              {
+                "Id": "scholars",
+                "Crew": 4,
+                "Seconds": 30,
+                "Price": [{ "Good": "rations", "Amount": 30 }],
+                "LeavesOthers": true,
+                "Times": 2,
+                "Effects": [
+                  { "$type": "KeepCrew", "Count": 4 },
+                  { "$type": "GiveGoods", "Amounts": { "instruments": 12, "medicine": 20 } }
+                ]
+              },
+              { "Id": "dump", "Crew": 2, "Seconds": 30, "LeavesOthers": true, "Times": 99, "Effects": [{ "$type": "EndDanger" }] },
+              {
+                "Id": "stop",
+                "Crew": 4,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 20 } }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "slow_hour",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": { "Powers": [{ "$type": "StopTime", "Cells": 6, "Seconds": 60 }], "StealSeconds": 20 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "green_heart",
+            "Danger": "Forbidden",
+            "Sign": "narrow_lane",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "garden",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "herbs", "Amount": 5 }, { "Good": "water", "Amount": 5 }],
+                "LeavesOthers": true,
+                "Times": 4,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "Repeat",
+                    "On": "StormEnd",
+                    "EverySeconds": 0,
+                    "Times": 0,
+                    "Parts": [
+                      {
+                        "$type": "AskGoods",
+                        "Good": "herbs",
+                        "Amount": 5,
+                        "Otherwise": [
+                          { "$type": "EndRepeats" },
+                          { "$type": "Repeat", "On": "Seconds", "EverySeconds": 60, "Times": 0, "Parts": [{ "$type": "GrowCovers" }] }
+                        ]
+                      },
+                      {
+                        "$type": "AskGoods",
+                        "Good": "water",
+                        "Amount": 5,
+                        "Otherwise": [
+                          { "$type": "EndRepeats" },
+                          { "$type": "Repeat", "On": "Seconds", "EverySeconds": 60, "Times": 0, "Parts": [{ "$type": "GrowCovers" }] }
+                        ]
+                      },
+                      { "$type": "GiveGoods", "Amounts": { "wood": 40 } }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Id": "salt",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "salt", "Amount": 30, "Otherwise": { "Good": "coal", "Amount": 45 } }],
+                "Effects": [{ "$type": "EndRepeats" }, { "$type": "ClearMiddle" }, { "$type": "ThinCovers", "Cells": 0, "Within": 40 }]
+              },
+              {
+                "Id": "stream",
+                "Crew": 6,
+                "Seconds": 180,
+                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Effects": [{ "$type": "EndRepeats" }, { "$type": "ThinCovers", "Cells": 1, "Within": 0 }]
+              },
+              {
+                "Id": "cut",
+                "Seconds": 90,
+                "Fighters": 14,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  { "$type": "ClearMiddle" },
+                  { "$type": "GiveGoods", "Amounts": { "wood": 200, "herbs": 40 } }
+                ]
+              }
+            ],
+            "AtOpen": [{ "$type": "Repeat", "On": "Seconds", "EverySeconds": 60, "Times": 0, "Parts": [{ "$type": "GrowCovers" }] }]
+          },
+          {
+            "Id": "chained_star",
+            "Danger": "Forbidden",
+            "Sign": "light_under_cover",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "bind",
+                "Crew": 6,
+                "Seconds": 180,
+                "Price": [{ "Good": "steel", "Amount": 15 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "bound_star" }]
+              },
+              {
+                "Id": "put_out",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "water", "Amount": 100, "Otherwise": { "Good": "ice", "Amount": 100 } }],
+                "Effects": [
+                  { "$type": "ClearMiddle" },
+                  { "$type": "GiveGoods", "Amounts": { "nexus_cores": 1 } },
+                  {
+                    "$type": "HandOutRelic",
+                    "Relics": [
+                      {
+                        "Id": "pocket_star",
+                        "PacePerMille": 600,
+                        "Gives": {},
+                        "HatchCycles": 1,
+                        "Relic": {
+                          "Powers": [
+                            { "$type": "GivePower", "Power": 120, "Reach": 8 },
+                            { "$type": "WarmThoseNear", "Cells": 6 },
+                            { "$type": "ShineForAll" },
+                            { "$type": "BurnWhenDropped", "Cells": 2, "Damage": 10, "Seconds": 6 }
+                          ],
+                          "StealSeconds": 20
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Id": "winter",
+                "Crew": 2,
+                "Seconds": 20,
+                "Price": [{ "Good": "instruments", "Amount": 1, "Otherwise": { "Good": "glass", "Amount": 4 } }],
+                "StormSeconds": 600,
+                "Effects": [{ "$type": "ClearMiddle" }, { "$type": "EndStorm" }]
+              },
+              {
+                "Id": "cut",
+                "Seconds": 45,
+                "Fighters": 10,
+                "Effects": [{ "$type": "LoosenStar", "Damage": 12, "Cells": 2, "Seconds": 40 }]
+              }
+            ],
+            "Clock": { "Seconds": 720, "AtEnd": [{ "$type": "LoosenStar", "Damage": 12, "Cells": 2, "Seconds": 40 }] }
+          },
+          {
+            "Id": "door_warden",
+            "Danger": "Forbidden",
+            "Centre": "knocking_door",
+            "Sign": "knock_quick",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "knock",
+                "Crew": 1,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "warden",
+                    "Count": 1,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 10,
+                      "Reach": 16,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": true
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "parts": 10 } }
+                ]
+              },
+              {
+                "Id": "blow",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "warden",
+                    "Count": 1,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 10,
+                      "Reach": 18,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "parts": 20 } }
+                ]
+              },
+              {
+                "Id": "weld",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 600,
+              "AtEnd": [
+                {
+                  "$type": "SendCreature",
+                  "Unit": "warden",
+                  "Count": 1,
+                  "From": "Inside",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Base",
+                    "Whose": "Nearest",
+                    "Radius": 10,
+                    "Reach": 16,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Id": "door_husks",
+            "Danger": "Forbidden",
+            "Centre": "knocking_door",
+            "Sign": "knock_slow",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "knock",
+                "Crew": 1,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "husk",
+                    "Count": 10,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 10,
+                      "Reach": 18,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "jewels": 4 } }
+                ]
+              },
+              {
+                "Id": "blow",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
+                "Effects": [
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "husk",
+                    "Count": 10,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 10,
+                      "Reach": 16,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "jewels": 8 } }
+                ]
+              },
+              {
+                "Id": "weld",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 600,
+              "AtEnd": [
+                {
+                  "$type": "SendCreature",
+                  "Unit": "husk",
+                  "Count": 10,
+                  "From": "Inside",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Base",
+                    "Whose": "Nearest",
+                    "Radius": 10,
+                    "Reach": 16,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Id": "door_prisoner",
+            "Danger": "Forbidden",
+            "Centre": "knocking_door",
+            "Sign": "knock_uneven",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "knock",
+                "Crew": 1,
+                "Seconds": 180,
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "TellOfRelics", "Whose": "Winner" }
+                ]
+              },
+              {
+                "Id": "blow",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": true, "UntilStorm": false },
+                  { "$type": "TellOfRelics", "Whose": "All" }
+                ]
+              },
+              {
+                "Id": "weld",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "steel", "Amount": 12 }],
+                "Effects": [{ "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 600,
+              "AtEnd": [
+                { "$type": "GivePeople", "Count": 1, "Whose": "Nearest", "AreHurt": false, "UntilStorm": false },
+                { "$type": "TellOfRelics", "Whose": "Nearest" }
+              ]
+            }
+          },
+          {
+            "Id": "old_shoulder",
+            "Danger": "Forbidden",
+            "Sign": "ground_breathes",
+            "WidthCells": 6,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "mine",
+                "Crew": 1,
+                "Seconds": 30,
+                "MostCrew": 4,
+                "LeavesOthers": true,
+                "Times": 99,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "crystal": 15 } },
+                  {
+                    "$type": "StirSleeper",
+                    "PerMille": 180,
+                    "QuietPerMinute": 100,
+                    "Woken": [{ "$type": "SendGiant", "IsTurned": false, "Damage": 120, "WarnSeconds": 60 }]
+                  }
+                ]
+              },
+              {
+                "Id": "wash",
+                "Crew": 6,
+                "Seconds": 180,
+                "Price": [
+                  { "Good": "water", "Amount": 60 },
+                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 } }
+                ],
+                "Effects": [{ "$type": "SendGiant", "IsTurned": false, "Damage": 120, "WarnSeconds": 60 }]
+              },
+              {
+                "Id": "turn",
+                "Crew": 6,
+                "Seconds": 300,
+                "Price": [
+                  { "Good": "water", "Amount": 60 },
+                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 } },
+                  { "Good": "clothes", "Amount": 20 }
+                ],
+                "Effects": [{ "$type": "SendGiant", "IsTurned": true, "Damage": 120, "WarnSeconds": 60 }]
+              },
+              {
+                "Id": "chain",
+                "Crew": 6,
+                "Seconds": 240,
+                "Price": [{ "Good": "steel", "Amount": 20 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "giant_shelter" }]
+              }
+            ]
+          },
+          {
+            "Id": "nail",
+            "Danger": "Forbidden",
+            "Sign": "clouds_turn",
+            "WidthCells": 2,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "keep",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "stone", "Amount": 20 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "nail" }]
+              },
+              {
+                "Id": "pull",
+                "Crew": 6,
+                "Seconds": 120,
+                "Effects": [
+                  { "$type": "ClearMiddle" },
+                  { "$type": "BringWeather", "PerMille": 1000 },
+                  { "$type": "GiveGoods", "Amounts": { "steel": 40 } }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "mould",
+            "Danger": "Forbidden",
+            "Sign": "warm_ground",
+            "WidthCells": 3,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "steel",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_steel" }]
+              },
+              {
+                "Id": "clothes",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_clothes" }]
+              },
+              {
+                "Id": "engines",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines" }]
+              }
+            ]
+          },
+          {
+            "Id": "deep_cellar",
+            "Danger": "Forbidden",
+            "Sign": "small_bones",
+            "WidthCells": 3,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "keep",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "planks", "Amount": 20 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "deep_cellar" }]
+              },
+              {
+                "Id": "empty",
+                "Crew": 4,
+                "Seconds": 60,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "brandy": 20, "rations": 40 } }, { "$type": "ClearMiddle" }]
+              }
+            ]
+          },
+          {
+            "Id": "lamp_road",
+            "Danger": "Forbidden",
+            "Sign": "lights_go_out",
+            "WidthCells": 1,
+            "DepthCells": 1,
+            "Choices": [
+              {
+                "Id": "raise",
+                "Crew": 6,
+                "Seconds": 180,
+                "Price": [
+                  { "Good": "stone", "Amount": 40 },
+                  { "Good": "glass", "Amount": 10, "Otherwise": { "Good": "metal", "Amount": 10 } }
+                ],
+                "Effects": [{ "$type": "RaiseRow", "Building": "road_lamp", "Count": 9, "Spacing": 9 }]
+              },
+              {
+                "Id": "sell",
+                "Crew": 2,
+                "Seconds": 60,
+                "Effects": [{ "$type": "ClearMiddle" }, { "$type": "GiveGoods", "Amounts": { "stone": 60, "glass": 20 } }]
               }
             ]
           }

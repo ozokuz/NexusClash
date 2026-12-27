@@ -6,8 +6,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_choice_row.tscn" id="choice"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/survey_board.tscn" id="survey"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Glades/GladeBurdens.cs" id="burdens"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_bar.tscn" id="bar"]
 
-[node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_after", "_tools", "_width", "_shut", "_listen", "_name", "_campHint", "_scroll", "_choices", "_survey", "_burdens")]
+[node name="GladeCard" type="PanelContainer" node_paths=PackedStringArray("_title", "_clock", "_stones", "_sign", "_story", "_after", "_unrest", "_tools", "_width", "_shut", "_listen", "_name", "_campHint", "_scroll", "_choices", "_survey", "_burdens")]
 visible = false
 custom_minimum_size = Vector2(430, 0)
 offset_left = 393.0
@@ -22,6 +23,7 @@ _stones = NodePath("Margin/Content/Stones")
 _sign = NodePath("Margin/Content/Sign")
 _story = NodePath("Margin/Content/Story")
 _after = NodePath("Margin/Content/After")
+_unrest = NodePath("Margin/Content/Unrest")
 _tools = NodePath("Margin/Content/Tools")
 _width = NodePath("Margin/Content/Tools/Width")
 _shut = NodePath("Margin/Content/Tools/Shut")
@@ -102,6 +104,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 autowrap_mode = 3
+
+[node name="Unrest" parent="Margin/Content" instance=ExtResource("bar")]
+visible = false
+layout_mode = 2
 
 [node name="Tools" type="HFlowContainer" parent="Margin/Content"]
 layout_mode = 2

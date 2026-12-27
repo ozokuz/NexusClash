@@ -1207,12 +1207,36 @@ What a **Map event** asks of the **Sides** and how it is decided: deliver, hold 
 _Avoid_: Minigame, challenge, task
 
 **Renown**:
-What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. It can be below zero. To have the most is a **Breakthrough**, and it wins nothing yet.
+What a **Side** is known for in Long Combined. **Map events** give it for helping, winning and keeping a promise, and take it for robbing and breaking one. The **Flag** of a **People** is worth some for as long as it flies. It can be below zero. To have the most is a **Breakthrough**, and whoever has enough of it, and more than everyone else, for a whole **Weather cycle** wins the match.
 _Avoid_: Reputation, fame, score, honour
 
 **White stones**:
 A ring of stones around some **Event grounds** in Long Combined. Among them no **Unit** can attack or be attacked, except one that attacked elsewhere a moment ago, which isn't protected. They stay for a while after the **Close**. The white stones at the edge of a **Glade** are something else.
 _Avoid_: Safe zone, sanctuary, truce circle
+
+**People**:
+Neutrals with a settlement of their own on the **Map** in Long Combined, such as The Dry Ferry. Up to three live there, and everyone sees where from the start. Each wants something of a **Side** in every **Weather cycle** and gives something to the Side with its **Flag**. Anybody can attack it, but every People hears of that. In a **Colony** "people" with a small p are its **Workers**.
+_Avoid_: Tribe, natives, faction, minor civilization
+
+**Liking**:
+What a **People** thinks of one **Side**, from 0 to 5. It goes up by one after a **Weather cycle** in which the Side did all they wanted, and falls to 0 with a grudge. Everyone reads it, and why it changed.
+_Avoid_: Reputation, relations, friendship points
+
+**Flag**:
+The sign of a **Side** at the settlement of the **People** that likes it best, from a **Liking** of 3 on. It is worth **Renown** and that People's gift for as long as it flies.
+_Avoid_: Alliance, capture, ownership
+
+**Envoy**:
+A **Worker** who took a gift of Goods to a **People** and stays there as its guest. It speaks well of its **Side**, which counts as one more **Liking** when the People chooses its **Flag**, and can ask for a **Favour**. A People has one Envoy at a time, and a richer gift from another Side sends it home.
+_Avoid_: Ambassador, diplomat, spy
+
+**Favour**:
+What an **Envoy** may ask of its hosts, once in a **Weather cycle**: a roof in the **Storm**, a guide who shows the land around all settlements, or a gate that stays shut for one rival.
+_Avoid_: Ability, perk, quest reward
+
+**Story**:
+Three **Map events** of one match that tell one tale, such as The Egg. What was done at one decides which comes next, two or three others later, and its card repeats who did what. A Story goes on when the **Side** that began it is **Defeated** or leaves. The ideas pages call it a chain.
+_Avoid_: Quest line, campaign
 
 **Promise of help**:
 A yes to a **Map event** that asks for help, or to a **Side** that pays for it. Everybody hears it. Whoever gives no help until the **Close** loses **Renown**.
@@ -1269,6 +1293,22 @@ _Avoid_: Monster, boss, mob
 **Burden**:
 One large thing out of a **Glade** that a single **Unit** carries home slowly, such as an egg or an engine. It is no **Good** until it is home. When its carrier falls or is sent elsewhere it lies there, and anybody may pick it up.
 _Avoid_: Loot, treasure, item
+
+**Forbidden Glade**:
+A **Glade** with three white stones. There are one or two in a match, always between **Sides**. Everybody hears when one is opened, and what is inside.
+_Avoid_: Legendary Glade, boss room
+
+**Relic**:
+One of a kind among the things that a **Unit** carries out of a **Glade**, such as the Honest Bell. In a building of a **Side** it changes a rule for that Side, and has a price that everybody knows. Of several, only the one put down last works. In **Long Combined** a rival's Worker can take it out of the building, and it lies where its carrier fell, for anybody. In **Short Economy** nobody can steal it, but its owner can sell it.
+_Avoid_: Artifact, legendary item
+
+**Ruin**:
+A building that a **Glade** leaves to the **Side** that answered it, such as the Nail or the Deep Cellar. It stays where it is, needs neither crew nor power, and can't be built again. What it does mostly holds for everybody near it, rivals as well.
+_Avoid_: Wonder, monument, landmark
+
+**Harm**:
+What one **Side** took from another or destroyed, as the Empty Court remembers it: Goods stolen, what a destroyed building was made of, or what a Scheme cost. The court can make a Side pay it back.
+_Avoid_: Crime, offence
 
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.

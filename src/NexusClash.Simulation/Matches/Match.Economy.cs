@@ -99,7 +99,7 @@ public sealed partial class Match
         }
 
         List<NavFootprint> taken = [.. _buildings.Select(building => building.NavFootprint), .. _deposits.Select(FootprintOf), .. map.Reserved.Select(place => place.Footprint)];
-        if (Exchange.FindSpot(map, BuildGrid, economy, Settings.RampBuildClearance, taken) is Vector3 spot)
+        if (Exchange.FindSpot(map.Terrain, map.Obstacles, economy.ExchangeRoom, Settings.RampBuildClearance, taken) is Vector3 spot)
         {
             _exchange = new Exchange(AllocateId(), spot, new Vector2(economy.ExchangeCells * BuildGrid.CellSize));
             Pathfinder.SetFootprint(_exchange.Id, _exchange.NavFootprint);

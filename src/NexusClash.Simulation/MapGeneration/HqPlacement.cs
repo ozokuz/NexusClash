@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -18,6 +19,12 @@ namespace NexusClash.Simulation.MapGeneration;
 /// </summary>
 public static class HqPlacement
 {
+    /// <summary>With an open middle: how far the furthest HQ is from it, as the share of all sites that are nearer, in thousandths, and by how much another may be nearer than that one.</summary>
+    private const int RingAtPerMille = 900;
+
+    /// <summary>See <see cref="RingAtPerMille"/>.</summary>
+    private const int RingPerMille = 140;
+
     public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         MapTerrain terrain = draft.Terrain;
@@ -45,6 +52,13 @@ public static class HqPlacement
             // Prefer sites with open level ground all round, so every side has room to build.
             int roomyCost = (int)(draft.Rules.BuildableAreaRadius * draft.Rules.RoomyHqSiteShare / MapTerrain.CellSize * GroundDistanceField.StraightCost);
             List<int> roomy = candidates.FindAll(cell => terrain.FlatDistanceCost(cell) >= roomyCost);
+            if (draft.OpenMiddle > 0f && AsFarFromMiddle(terrain, roomy) is var ring && ring.Count >= count && TryPick(draft, ring, elevated, random, out int[] ringSites))
+            {
+                draft.SetHqs(ringSites);
+                failure = MapFailure.None;
+                return true;
+            }
+
             if (roomy.Count >= count && TryPick(draft, roomy, elevated, random, out int[] roomySites))
             {
                 draft.SetHqs(roomySites);
@@ -62,6 +76,20 @@ public static class HqPlacement
         draft.SetHqs(sites);
         failure = MapFailure.None;
         return true;
+    }
+
+    /// <summary>Those of <paramref name="cells"/> from which the middle of the Map is about as far, and as far as it can be for a good many of them.</summary>
+    private static List<int> AsFarFromMiddle(MapTerrain terrain, List<int> cells)
+    {
+        var field = GroundDistanceField.From(terrain, terrain.Index(terrain.CellsX / 2, terrain.CellsZ / 2));
+        List<int> ways = [.. cells.Where(field.IsReachable).Select(field.CostAt).Order()];
+        if (ways.Count == 0)
+        {
+            return [];
+        }
+
+        int most = ways[(ways.Count - 1) * RingAtPerMille / 1000];
+        return cells.FindAll(cell => field.IsReachable(cell) && field.CostAt(cell) <= most && field.CostAt(cell) * 1000L >= most * (1000L - RingPerMille));
     }
 
     /// <summary>Picks one HQ site per Side, in Seat order.</summary>

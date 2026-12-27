@@ -7,85 +7,8 @@ using NexusClash.Simulation.Victory;
 namespace NexusClash.Simulation.Net;
 
 /// <summary>Writes and reads <see cref="TickEvent"/>s, a kind byte before each.</summary>
-public static class TickEventCodec
+public static partial class TickEventCodec
 {
-    private enum Kind : byte
-    {
-        ShotFired = 1,
-        EntityDamaged = 2,
-        EntityDestroyed = 3,
-        CombatStopped = 4,
-        SideDefeated = 5,
-        MatchEnded = 6,
-        UnseenShot = 7,
-        ConstructionFinished = 8,
-        HqDamaged = 9,
-        UnitProduced = 10,
-        AbilityCast = 11,
-        BuildingExploded = 12,
-        AbilityBlast = 13,
-        GoodsStolen = 14,
-        FinalCallStarted = 15,
-        FinalCallStopped = 16,
-        SideBoughtOut = 17,
-        BatchSpoiled = 18,
-        CardStarted = 19,
-        SchemeExposed = 20,
-        AuctionOpened = 21,
-        AuctionClosed = 22,
-        ClosingInsured = 23,
-        AccumulatorBurst = 50,
-        RobberyStarted = 52,
-        BatteryLow = 57,
-        RobotFlat = 58,
-        BuildingBurned = 59,
-        TierUpgradeBegan = 70,
-        TierReached = 71,
-        TierTakenOver = 72,
-        LightningStruck = 76,
-        BellRung = 77,
-        ShelterBroken = 78,
-        StormPassed = 79,
-        PeopleWalkedOut = 82,
-        WishGranted = 83,
-        PeopleLeft = 84,
-        PeopleJoined = 85,
-        UnitsSeized = 86,
-        UnitsGoOn = 87,
-        EnemySighted = 88,
-        OfferMade = 92,
-        OfferEnded = 93,
-        DealEnded = 94,
-        AirLow = 96,
-        OutOfAir = 97,
-        TechnologyFinished = 100,
-        StudyBegan = 101,
-        StudiesLost = 102,
-        BreakthroughMade = 103,
-        HearsayGained = 104,
-        PitFellIn = 105,
-        DriveInDanger = 106,
-        PostTaken = 107,
-        GroundStruck = 108,
-        BorderCrossed = 109,
-        LevyCalled = 110,
-        TestHeard = 111,
-        KnowledgeGained = 112,
-        RockBlownUp = 114,
-        LeverPulled = 115,
-        NetworkBurnedOut = 98,
-        MapEventTurned = 120,
-        GladeOpened = 122,
-        GladeAnswered = 123,
-        GladeBlasted = 124,
-        GladeCalled = 125,
-        GladeGoodsBrought = 126,
-        GladeAsked = 127,
-        EarNews = 116,
-        CartTaken = 117,
-        StatecraftNews = 118,
-    }
-
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
     {
         System.ArgumentNullException.ThrowIfNull(writer);
@@ -387,6 +310,13 @@ public static class TickEventCodec
                 writer.Write(closed.Paid.Hundredths);
                 writer.Write(closed.Share.Hundredths);
                 break;
+            case RenownStretch stretch:
+                writer.Write(stretch.Cycles);
+                break;
+            case PeopleTurned people:
+                writer.Write(people.People);
+                writer.Write((byte)people.News);
+                break;
             case MapEventTurned turned:
                 writer.Write(turned.Event);
                 writer.Write(turned.IsOver);
@@ -406,6 +336,20 @@ public static class TickEventCodec
                 break;
             case GladeCalled called:
                 writer.Write(called.Glade);
+                break;
+            case RelicRang rang:
+                writer.Write(rang.Relic);
+                writer.Write(rang.Owner);
+                break;
+            case ForbiddenNews told:
+                writer.Write((byte)told.Kind);
+                writer.Write(told.Other);
+                writer.WriteOptional(told.Thing);
+                writer.Write(told.Amount);
+                break;
+            case RelicStolen stolen:
+                writer.Write(stolen.Relic);
+                writer.Write(stolen.By);
                 break;
             case GladeAsked asked:
                 writer.Write(asked.Glade);
@@ -502,10 +446,15 @@ public static class TickEventCodec
             Kind.AuctionOpened => new AuctionOpened(tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId()),
             Kind.AuctionClosed => new AuctionClosed(
                 tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId(), new Economy.Credits(reader.ReadInt64()), new Economy.Credits(reader.ReadInt64())),
+            Kind.RenownStretch => new RenownStretch(tick, side, position, reader.ReadInt32()),
+            Kind.PeopleTurned => new PeopleTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<PeopleNews>()),
             Kind.MapEventTurned => new MapEventTurned(tick, side, position, reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.GladeAsked => new GladeAsked(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+            Kind.RelicRang => new RelicRang(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.RelicStolen => new RelicStolen(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.ForbiddenNews => new ForbiddenNews(tick, side, position, (ForbiddenNewsKind)reader.ReadByte(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32()),
             Kind.GladeBlasted => new GladeBlasted(tick, side, position),
             Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
             Kind.GladeGoodsBrought => new GladeGoodsBrought(tick, side, position, reader.ReadDefinitionId(), reader.ReadInt32()),
@@ -515,82 +464,4 @@ public static class TickEventCodec
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
         };
     }
-
-    private static Kind KindOf(TickEvent tickEvent) => tickEvent switch
-    {
-        ShotFired => Kind.ShotFired,
-        UnseenShot => Kind.UnseenShot,
-        EntityDamaged => Kind.EntityDamaged,
-        EntityDestroyed => Kind.EntityDestroyed,
-        CombatStopped => Kind.CombatStopped,
-        SideDefeated => Kind.SideDefeated,
-        MatchEnded => Kind.MatchEnded,
-        ConstructionFinished => Kind.ConstructionFinished,
-        HqDamaged => Kind.HqDamaged,
-        LightningStruck => Kind.LightningStruck,
-        BellRung => Kind.BellRung,
-        EnemySighted => Kind.EnemySighted,
-        ShelterBroken => Kind.ShelterBroken,
-        StormPassed => Kind.StormPassed,
-        PeopleWalkedOut => Kind.PeopleWalkedOut,
-        WishGranted => Kind.WishGranted,
-        PeopleLeft => Kind.PeopleLeft,
-        PeopleJoined => Kind.PeopleJoined,
-        UnitsSeized => Kind.UnitsSeized,
-        UnitsGoOn => Kind.UnitsGoOn,
-        OfferMade => Kind.OfferMade,
-        OfferEnded => Kind.OfferEnded,
-        DealEnded => Kind.DealEnded,
-        TierUpgradeBegan => Kind.TierUpgradeBegan,
-        TechnologyFinished => Kind.TechnologyFinished,
-        StudyBegan => Kind.StudyBegan,
-        StudiesLost => Kind.StudiesLost,
-        BreakthroughMade => Kind.BreakthroughMade,
-        HearsayGained => Kind.HearsayGained,
-        LevyCalled => Kind.LevyCalled,
-        BorderCrossed => Kind.BorderCrossed,
-        GroundStruck => Kind.GroundStruck,
-        KnowledgeGained => Kind.KnowledgeGained,
-        TestHeard => Kind.TestHeard,
-        LeverPulled => Kind.LeverPulled,
-        PitFellIn => Kind.PitFellIn,
-        RockBlownUp => Kind.RockBlownUp,
-        DriveInDanger => Kind.DriveInDanger,
-        EarNews => Kind.EarNews,
-        CartTaken => Kind.CartTaken,
-        StatecraftNews => Kind.StatecraftNews,
-        PostTaken => Kind.PostTaken,
-        TierReached => Kind.TierReached,
-        TierTakenOver => Kind.TierTakenOver,
-        UnitProduced => Kind.UnitProduced,
-        AbilityCast => Kind.AbilityCast,
-        BuildingExploded => Kind.BuildingExploded,
-        BuildingBurned => Kind.BuildingBurned,
-        BatteryLow => Kind.BatteryLow,
-        AirLow => Kind.AirLow,
-        OutOfAir => Kind.OutOfAir,
-        NetworkBurnedOut => Kind.NetworkBurnedOut,
-        RobotFlat => Kind.RobotFlat,
-        AccumulatorBurst => Kind.AccumulatorBurst,
-        GoodsStolen => Kind.GoodsStolen,
-        RobberyStarted => Kind.RobberyStarted,
-        FinalCallStarted => Kind.FinalCallStarted,
-        FinalCallStopped => Kind.FinalCallStopped,
-        SideBoughtOut => Kind.SideBoughtOut,
-        BatchSpoiled => Kind.BatchSpoiled,
-        CardStarted => Kind.CardStarted,
-        ClosingInsured => Kind.ClosingInsured,
-        SchemeExposed => Kind.SchemeExposed,
-        AuctionOpened => Kind.AuctionOpened,
-        AuctionClosed => Kind.AuctionClosed,
-        MapEventTurned => Kind.MapEventTurned,
-        GladeOpened => Kind.GladeOpened,
-        GladeAnswered => Kind.GladeAnswered,
-        GladeBlasted => Kind.GladeBlasted,
-        GladeAsked => Kind.GladeAsked,
-        GladeCalled => Kind.GladeCalled,
-        GladeGoodsBrought => Kind.GladeGoodsBrought,
-        AbilityBlast => Kind.AbilityBlast,
-        _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
-    };
 }

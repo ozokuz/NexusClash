@@ -468,11 +468,29 @@ public enum MatchOrderKind : ushort
     /// <summary>Second HQ Target becomes a colony, where the closed technology Definition is open; null for none.</summary>
     FoundColony = 446,
 
+    /// <summary>The Side uses the Relic in Target that works for it: at Point, or on the Good in Definition, as the Relic asks for.</summary>
+    UseRelic = 485,
+
+    /// <summary>The Relic in Target, which sits in the Side's own building, is for sale from now on, for Value 1, or no longer, for 0.</summary>
+    OfferRelic = 486,
+
+    /// <summary>The Side buys the Relic in Target, which is for sale, for what such a one costs.</summary>
+    BuyRelic = 487,
+
+    /// <summary>Whoever sits in the chair of a court for the Side forbids all attacks on the Map for a while.</summary>
+    CallTruce = 488,
+
     /// <summary>Value Carts of the Side bring the Good in Definition to the Map event in Target, as long as it takes any; 0 calls them off.</summary>
     CartsToEvent = 515,
 
     /// <summary>The Side gives answer Value at the open Map event in Target: a lever, a promise, the bell, a purchase. Some answers are about Point.</summary>
     ChooseAtEvent = 516,
+
+    /// <summary>The one Worker takes Value of the Good in Definition to the people in Target, and stays there as an envoy.</summary>
+    SendEnvoy = 530,
+
+    /// <summary>The envoy at the people in Target asks for the favour that Value says (<see cref="Peoples.FavourAsk"/>).</summary>
+    AskFavour = 531,
 }
 
 /// <summary>

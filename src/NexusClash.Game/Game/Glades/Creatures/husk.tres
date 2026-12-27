@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KnockingDoor/husk.tscn" id="husk"]
+
+[resource]
+script = ExtResource("1")
+Id = "husk"
+DisplayName = "Husk"
+Description = "Very hungry. Ten of them came out of a door, and they go for whoever is near."
+MaxHp = 60
+Speed = 2.6
+SightRange = 8.0
+InteractionReach = 1.25
+WeaponDamage = 6
+AttackInterval = 1.2
+AttackRange = 1.0
+Radius = 0.25
+Height = 1.0
+Scene = ExtResource("husk")

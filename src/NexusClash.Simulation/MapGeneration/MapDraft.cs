@@ -49,8 +49,17 @@ public sealed class MapDraft
     /// <summary>The number of the next set of <see cref="Reserved"/> places.</summary>
     public int NextReservedSet { get; private set; }
 
-    /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer, so that a Map never fails for them.</summary>
+    /// <summary>How many of the closed places it should have (<see cref="PlaceSetRules.IsClosed"/>) this try makes room for, in thousandths. The more tries failed, the fewer.</summary>
     public int ClosedPerMille { get; init; } = 1000;
+
+    /// <summary>True when this try is given up at once without room for the closed places that matter most and a ground of each kind there has to be. When all tries were, the Map is made without closed places.</summary>
+    public bool NeedsClosed { get; init; }
+
+    /// <summary>How wide its hills are, in percent of what they are otherwise. A try after many without room for closed places has fewer and wider ones, as tall and with as much high ground.</summary>
+    public int HillPercent { get; init; } = 100;
+
+    /// <summary>How far round the middle of the Map no hill stands, in metres. The middle is about as far from everybody, so that is where such a try has its best chance of a place that is fair for all.</summary>
+    public float OpenMiddle { get; init; }
 
     /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
     public PlaceShortage Shortage { get; set; }
@@ -113,6 +122,9 @@ public sealed class MapDraft
 
     /// <summary>Gives the places of set <paramref name="set"/> back.</summary>
     internal void Release(int set) => _reserved.RemoveAll(place => place.Set == set);
+
+    /// <summary>Gives all places back, for a Map whose HQs move.</summary>
+    internal void ReleaseAll() => _reserved.Clear();
 
     /// <summary>True when a footprint of these half-extents round <paramref name="center"/> would share ground with a place that is kept free.</summary>
     internal bool IsReserved(Vector3 center, float halfX, float halfZ)

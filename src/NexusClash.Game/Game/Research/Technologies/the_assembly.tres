@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/Cards/Effects/KeepRoadsSafeDefinition.cs" id="KeepRoadsSafe"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/ShunSideDefinition.cs" id="ShunSide"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/ShareTablesDefinition.cs" id="ShareTables"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/KeepEnvoysHomeDefinition.cs" id="KeepEnvoysHome"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/LimitCartsDefinition.cs" id="LimitCarts"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/DigEmptyDepositsDefinition.cs" id="DigEmptyDeposits"]
 
@@ -78,13 +79,23 @@ DisplayName = "Everybody digs on"
 Description = "Workers of all Sides go on at empty Deposits, at {Effects.0.SpeedPerMille:permille} speed."
 Effects = [SubResource("does_5")]
 
+[sub_resource type="Resource" id="does_6"]
+script = ExtResource("KeepEnvoysHome")
+
+[sub_resource type="Resource" id="law_6"]
+script = ExtResource("law")
+Id = "no_envoys"
+DisplayName = "All envoys go home"
+Description = "Nobody has an envoy at a settlement."
+Effects = [SubResource("does_6")]
+
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("3")
 Content = PackedStringArray("assembly_table")
 
 [sub_resource type="Resource" id="effect_2"]
 script = ExtResource("4")
-Laws = [SubResource("law_1"), SubResource("law_2"), SubResource("law_3"), SubResource("law_4"), SubResource("law_5")]
+Laws = [SubResource("law_1"), SubResource("law_2"), SubResource("law_3"), SubResource("law_4"), SubResource("law_5"), SubResource("law_6")]
 VoteSeconds = 45
 CycleSeconds = 600
 BreachSeconds = 60

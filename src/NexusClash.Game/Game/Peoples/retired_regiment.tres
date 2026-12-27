@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="NeutralPeopleDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/NeutralPeopleDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/BringGoodsDefinition.cs" id="bringgoods"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/KeepQuietDefinition.cs" id="keepquiet"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/StandBetweenDefinition.cs" id="standbetween"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/retired_regiment.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/Flags/flag_retired_regiment.tscn" id="flag"]
+
+[sub_resource type="Resource" id="wish_0"]
+script = ExtResource("bringgoods")
+Text = "{Wishes.0.Amount} Bread, Clothes or Medicine in each Weather cycle"
+AnyOf = PackedStringArray("bread", "clothes", "medicine")
+Amount = 5
+PerTrip = 5
+
+[sub_resource type="Resource" id="wish_1"]
+script = ExtResource("keepquiet")
+Text = "Quiet: no fight within {Wishes.1.Range} m of their valley for a whole cycle"
+GrudgeText = "You brought a battle to their valley, and you attacked first. They know very well who that was."
+Range = 22.0
+
+[sub_resource type="Resource" id="gift_0"]
+script = ExtResource("standbetween")
+Text = "Once for each flag they stand up. Point at a place: {Gifts.0.DelaySeconds} seconds later they sit down there, and for {Gifts.0.StaySeconds} seconds nobody fights within {Gifts.0.Radius} m of them"
+DelaySeconds = 120
+StaySeconds = 120
+Radius = 9.0
+
+[resource]
+script = ExtResource("1")
+Id = "retired_regiment"
+DisplayName = "The Retired Regiment"
+Description = "Two hundred soldiers who agreed one morning, on both sides, to stop. They grow beans now. The beans climb up swords."
+Icon = ExtResource("icon")
+FlagScene = ExtResource("flag")
+FlagPlace = Vector3(5.3, 0, 3.8)
+Settlement = "regiment_valley"
+Folk = "veteran"
+FolkCount = 6
+Wishes = [SubResource("wish_0"), SubResource("wish_1")]
+Gifts = [SubResource("gift_0")]
+Crates = Dictionary[String, int]({"bread": 10, "medicine": 5})

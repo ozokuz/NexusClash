@@ -30,7 +30,7 @@ public sealed partial class Match
     }
 
     /// <summary>True while <paramref name="unit"/> does something for the open Map event.</summary>
-    internal bool IsAtMapEvent(EntityId unit) => IsDelivering(unit) || (_eventPosts.Count > 0 && PostOf(unit) != null) || FetchOf(unit) != null;
+    internal bool IsAtMapEvent(EntityId unit) => IsDelivering(unit) || (_eventPosts.Count > 0 && PostOf(unit) != null) || FetchOf(unit) != null || IsEnvoy(unit);
 
     IReadOnlyList<EventPost> IEventHost.PostsAt(int spot) => _eventPosts.Exists(post => IsPostAt(post, spot)) ? [.. _eventPosts.Where(post => IsPostAt(post, spot))] : [];
 

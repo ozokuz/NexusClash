@@ -177,11 +177,11 @@ FORBIDDEN_GLADES: tuple[Model, ...] = (
     *props(
         "glades",
         f"{GLADES}/KnockingDoor",
-        {"knocking_door_rock": 5.5, "knocking_door": 2.4, "door_lock": 1, "warden": 2}
+        {"knocking_door_rock": 5.5, "knocking_door": 2.4, "door_lock": 1}
         | {"warden_legs_a": 1, "warden_legs_b": 1},
     ),
     *owned("glades", f"{GLADES}/KnockingDoor", {"door_weld": 2.5}),
-    *people("glades", f"{GLADES}/KnockingDoor", "husk", "prisoner"),
+    *people("glades", f"{GLADES}/KnockingDoor", "husk", "prisoner", "warden"),
     *props(
         "glades",
         f"{GLADES}/LaterClock",
@@ -279,13 +279,13 @@ NEUTRAL_PEOPLES: tuple[Model, ...] = (
             )
         },
     ),
-    *props("peoples", f"{PEOPLES}/LongWicks", {"long_wick": 1.3, "wick_hut": 3.3}),
+    *props("peoples", f"{PEOPLES}/LongWicks", {"wick_hut": 3.3}),
     *owned("peoples", f"{PEOPLES}/LongWicks", {"wick_lamp": 1}),
-    *props("peoples", f"{PEOPLES}/MothAbbey", {"moth_monk": 1.5, "moth_abbey": 5}),
+    *props("peoples", f"{PEOPLES}/MothAbbey", {"moth_abbey": 5}),
     *props(
         "peoples",
         f"{PEOPLES}/DryFerry",
-        {"ferry_boat": 4.5, "ferry_lighter": 2.8, "ferry_goods": 1.4, "ferry_landing": 3.1}
+        {"ferry_boat": 4.5, "ferry_goods": 1.4, "ferry_landing": 3.1}
         | {"river_bed_a": 1.1, "river_bed_b": 1.1, "river_water": 1},
     ),
     *props(
@@ -303,7 +303,9 @@ NEUTRAL_PEOPLES: tuple[Model, ...] = (
         f"{PEOPLES}/UnpackedCircus",
         {"circus_stage": 4, "circus_ball": 1, "circus_wagon": 4.7, "circus_star": 1},
     ),
-    *people("peoples", f"{PEOPLES}/DryFerry", "ferryman"),
+    *people("peoples", f"{PEOPLES}/DryFerry", "ferryman", "ferry_lighter"),
+    *people("peoples", f"{PEOPLES}/LongWicks", "long_wick"),
+    *people("peoples", f"{PEOPLES}/MothAbbey", "moth_monk"),
     *people("peoples", f"{PEOPLES}/RetiredRegiment", "veteran"),
     *people("peoples", f"{PEOPLES}/UnpackedCircus", "ringmaster", "acrobat"),
 )
@@ -312,10 +314,11 @@ EVENT_CHAINS: tuple[Model, ...] = (
     *props(
         "peoples",
         f"{EVENTS}/TheEgg",
-        {"egg": 2.6, "egg_ropes": 4.2, "egg_crater": 5.4, "egg_shell": 4, "mother_scale": 1.6}
-        | {"egg_child": 3.6, "egg_child_legs_a": 1.6, "egg_child_legs_b": 1.6}
-        | {"egg_mother": 13, "egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
+        {"egg_ropes": 4.2, "egg_crater": 5.4, "egg_shell": 4, "mother_scale": 1.6}
+        | {"egg_child_legs_a": 1.6, "egg_child_legs_b": 1.6}
+        | {"egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
     ),
+    *people("peoples", f"{EVENTS}/TheEgg", "egg", "egg_child", "egg_mother"),
     *people("peoples", f"{EVENTS}/TheHeir", "old_nurse", "envoy"),
     *props(
         "peoples",

@@ -65,6 +65,12 @@ public static partial class MatchViewCodec
             writer.Write(breach.Side);
             writer.Write(breach.Times);
         }
+
+        WriteAll(writer, assembly.Peoples, people =>
+        {
+            writer.Write(people.People);
+            writer.Write(people.With);
+        });
     }
 
     private static AssemblyView? ReadAssembly(PacketReader reader)
@@ -95,7 +101,10 @@ public static partial class MatchViewCodec
             breaches[i] = new BreachView(reader.ReadSide(), reader.ReadInt32());
         }
 
-        return new AssemblyView(open, law, laws, [.. votes], [.. called], [.. breaches]);
+        return new AssemblyView(open, law, laws, [.. votes], [.. called], [.. breaches])
+        {
+            Peoples = ReadAll(reader, () => new PeopleVoteView(reader.ReadDefinitionId(), reader.ReadSide())),
+        };
     }
 
     private static void WriteMotion(PacketWriter writer, MotionView? motion)

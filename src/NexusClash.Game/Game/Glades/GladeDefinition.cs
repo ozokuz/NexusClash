@@ -43,6 +43,12 @@ public sealed partial class GladeDefinition : Resource
     /// <summary>What happens as soon as it is open.</summary>
     [Export] public EventEffectDefinition[] AtOpen { get; set; } = [];
 
+    /// <summary>What Glades have in common that are one place with something else inside; empty for a place of its own.</summary>
+    [Export] public string Centre { get; set; } = string.Empty;
+
+    /// <summary>How many Survey parties can answer it; 0 for what the mode says.</summary>
+    [Export] public int MostAnswers { get; set; }
+
     /// <summary>The ids of the Environments it is in; empty for all.</summary>
     [Export] public string[] Environments { get; set; } = [];
 
@@ -54,6 +60,9 @@ public sealed partial class GladeDefinition : Resource
 
     /// <summary>All it does, whenever that is.</summary>
     public IEnumerable<EventEffectDefinition> Effects => AtOpen.Concat(Choices.SelectMany(choice => choice.Effects)).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
+
+    /// <summary>True for one that hears cases of one Side against another.</summary>
+    public bool IsCourt => Effects.Any(effect => effect is SettleCaseDefinition);
 
     /// <summary>The <see cref="ClockText"/> with its numbers.</summary>
     public string DescribeClock() => DataText.Fill(ClockText, this);
@@ -71,6 +80,8 @@ public sealed partial class GladeDefinition : Resource
         Clock = Clock?.ToRecord(),
         PointsToPeril = PointsToPeril,
         AtOpen = [.. Array.ConvertAll(AtOpen, effect => effect.ToRecord())],
+        Centre = Centre.Length > 0 ? new DefinitionId(Centre) : null,
+        MostAnswers = MostAnswers,
         Environments = AuthoredIds.ToIds(Environments),
         Formats = [.. Formats],
     };

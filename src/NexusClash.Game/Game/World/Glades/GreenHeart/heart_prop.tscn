@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/BeatingProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/GreenHeart/green_heart.tscn" id="2"]
+
+[node name="BeatingProp" type="Node3D" node_paths=PackedStringArray("_heart")]
+script = ExtResource("1")
+_heart = NodePath("Model/Heart")
+
+[node name="Model" parent="." instance=ExtResource("2")]

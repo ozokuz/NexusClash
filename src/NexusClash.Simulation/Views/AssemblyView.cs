@@ -9,7 +9,14 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Votes">Who has voted so far, and how.</param>
 /// <param name="Called">The Sides that called a vote in this Weather cycle and can't again.</param>
 /// <param name="Breaches">Who broke the law in force, and how often.</param>
-public sealed record AssemblyView(MotionView? Open, MotionView? Law, ValueList<DefinitionId> Laws, ValueList<VoteView> Votes, ValueList<SideId> Called, ValueList<BreachView> Breaches);
+public sealed record AssemblyView(MotionView? Open, MotionView? Law, ValueList<DefinitionId> Laws, ValueList<VoteView> Votes, ValueList<SideId> Called, ValueList<BreachView> Breaches)
+{
+    /// <summary>The neutral peoples that vote, each with the Side whose flag it flies.</summary>
+    public ValueList<PeopleVoteView> Peoples { get; init; } = [];
+}
+
+/// <summary><paramref name="People"/> says what <paramref name="With"/> says.</summary>
+public sealed record PeopleVoteView(DefinitionId People, SideId With);
 
 /// <summary>A law, voted on or in force.</summary>
 /// <param name="By">Who called the vote.</param>

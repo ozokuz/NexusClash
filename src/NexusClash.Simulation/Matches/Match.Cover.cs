@@ -40,7 +40,13 @@ public sealed partial class Match
     /// </summary>
     internal void RefreshCover()
     {
-        if (_cover == null || _inStep)
+        if (_inStep)
+        {
+            return;
+        }
+
+        RefreshLights();
+        if (_cover == null)
         {
             return;
         }
@@ -89,6 +95,11 @@ public sealed partial class Match
     /// <summary>True where something keeps every Hazard of the Storm off the open ground, so that Carts go on there.</summary>
     internal bool IsSafeFromStorm(Vector3 place, SideId side)
     {
+        if (IsStormTurned(place) || IsInOwnLight(place, side) || IsInShelteredTown(place, side) || IsAtShelterOf(side, place))
+        {
+            return true;
+        }
+
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
             if (!IsCovered(hazard.CoveredBy, place, side))

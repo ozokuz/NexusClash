@@ -187,7 +187,7 @@ public sealed partial class Match
             case GladePoint.Base:
                 return BuildingNear(glade, building => building.Side == side) is BuildingState home ? DoorOf(home, creature) : null;
             case GladePoint.TallBuilding:
-                return TallestNear(glade) is BuildingState tall ? DoorOf(tall, creature) : null;
+                return TallestNear(glade.Position) is BuildingState tall ? DoorOf(tall, creature) : null;
             case GladePoint.BusyRoad:
                 return BusiestRoadNear(glade);
             default:
@@ -197,11 +197,11 @@ public sealed partial class Match
 
     private static Vector3 DoorOf(BuildingState building, UnitState creature) => ClosestEdgePoint(building.Position, building.Footprint, creature.Position);
 
-    private BuildingState? TallestNear(GladeState glade)
+    private BuildingState? TallestNear(Vector3 place)
     {
         float HeightOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Exposure?.Height ?? 0f;
         return _buildings.Where(building => building.IsOperational && building.Side != SideId.Neutral && !IsCamp(building.Definition))
-            .OrderByDescending(building => HeightOf(building) - (DistanceToEdge(building, glade.Position) * 0.1f)).ThenBy(building => building.Id.Value).FirstOrDefault();
+            .OrderByDescending(building => HeightOf(building) - (DistanceToEdge(building, place) * 0.1f)).ThenBy(building => building.Id.Value).FirstOrDefault();
     }
 
     /// <summary>The road cell near <paramref name="glade"/> where most others meet, the nearest of those; null without roads.</summary>

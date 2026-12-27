@@ -37,7 +37,7 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
     /// <summary>The first tick in which its aftermath is over too.</summary>
     public long GoneAt { get; init; } = EndsAt;
 
-    /// <summary>How many pieces its <see cref="MovePrice"/> adds to the Shelf the price goes by now, below 0 for fewer.</summary>
+    /// <summary>How many pieces its <see cref="MovePrice"/> adds to the Shelf the price goes by now, below 0 for fewer; for a <see cref="FreezePrice"/> the whole Shelf it goes by.</summary>
     public int Imagined { get; init; }
 
     /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>

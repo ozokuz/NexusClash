@@ -218,6 +218,7 @@ public sealed partial class Match
             _profiler?.EndSection(SimulationProfileSection.Dealings);
         }
 
+        WatchRenown();
         EvaluateVictory();
     }
 
@@ -319,6 +320,7 @@ public sealed partial class Match
             TickDelivery(unit);
             TickPost(unit);
             TickFetch(unit);
+            TickEnvoy(unit);
             TickGladeErrand(unit);
             TickSurveyParty(unit);
             TickBurden(unit);
@@ -335,7 +337,7 @@ public sealed partial class Match
         TickEscort(unit);
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
+            weapon.ShotCooldown = IsTruce ? SimMath.Max(weapon.ShotCooldown, dt) : SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon) * FedAttackSpeedOf(unit)));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);

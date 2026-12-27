@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="NeutralPeopleDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/NeutralPeopleDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/BringGoodsDefinition.cs" id="bringgoods"]
+[ext_resource type="Script" path="res://Game/Peoples/Wishes/BringCaseDefinition.cs" id="bringcase"]
+[ext_resource type="Script" path="res://Game/Peoples/Gifts/HearSoonerDefinition.cs" id="hearsooner"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/slow_court.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/Flags/flag_slow_court.tscn" id="flag"]
+
+[sub_resource type="Resource" id="wish_0"]
+script = ExtResource("bringgoods")
+Text = "{Wishes.0.Amount} Stone in a cycle in which you want to be heard"
+AnyOf = PackedStringArray("stone")
+Amount = 10
+PerTrip = 5
+
+[sub_resource type="Resource" id="wish_1"]
+script = ExtResource("bringcase")
+Text = "A case: complain of what a rival really did to you. The verdict comes {Wishes.1.Cycles} cycles later, and the guilty pays {Wishes.1.Times} times what it cost and loses {Wishes.1.VerdictRenown} Renown"
+GrudgeText = "You complained of something that never happened. They had woken up for this."
+Cycles = 2
+Remembers = 3
+Good = "stone"
+Damage = 10
+Times = 2
+VerdictRenown = 1
+
+[sub_resource type="Resource" id="gift_0"]
+script = ExtResource("hearsooner")
+Text = "Your verdicts come after {Gifts.0.Cycles} cycle"
+Cycles = 1
+
+[resource]
+script = ExtResource("1")
+Id = "slow_court"
+DisplayName = "The Slow Court"
+Description = "Three judges of stone, who speak about one word per minute. They are always right, and always late."
+Icon = ExtResource("icon")
+FlagScene = ExtResource("flag")
+FlagPlace = Vector3(3.4, 0, 1.9)
+Settlement = "slow_court_seats"
+Wishes = [SubResource("wish_0"), SubResource("wish_1")]
+Gifts = [SubResource("gift_0")]
+Crates = Dictionary[String, int]({"stone": 25})

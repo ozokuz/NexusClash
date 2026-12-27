@@ -103,7 +103,14 @@ public sealed partial class MatchDefinitions
 
         if (chosen.Events is { Open: not null } events)
         {
-            chosen = chosen with { Events = events with { Catalogue = [.. events.Catalogue.Where(each => each.Contest.CanBeMet(reach.Goods))] } };
+            // A story needs all its steps, and none of them means anything without the others.
+            HashSet<DefinitionId> fit = [.. events.Catalogue.Where(each => each.Contest.CanBeMet(reach.Goods)).Select(each => each.Id)];
+            StoryRules[] broken = [.. events.Stories.Where(story => !story.Later.Append(story.First).All(fit.Contains))];
+            fit.ExceptWith(broken.SelectMany(story => story.Later.Append(story.First)));
+            chosen = chosen with
+            {
+                Events = events with { Catalogue = [.. events.Catalogue.Where(each => fit.Contains(each.Id))], Stories = [.. events.Stories.Except(broken)] },
+            };
         }
 
         foreach (MapEventRecord each in chosen.Events?.Catalogue ?? [])
@@ -112,6 +119,31 @@ public sealed partial class MatchDefinitions
             foreach (DefinitionId walker in each.Contest.Walkers)
             {
                 reach.AddUnit(walker);
+            }
+        }
+
+        foreach (DefinitionId unit in (chosen.Events?.Stories ?? []).SelectMany(story => story.Units))
+        {
+            reach.AddUnit(unit);
+        }
+
+        if (chosen.Events is { Peoples: PeoplesRecord peoples } withPeoples)
+        {
+            peoples = peoples with { Catalogue = [.. peoples.Catalogue.Where(each => each.Wishes.All(wish => wish.CanBeMet(reach.Goods)))] };
+            chosen = chosen with { Events = withPeoples with { Peoples = peoples.Catalogue.Count > 0 ? peoples : null } };
+            foreach (NeutralPeopleRecord each in peoples.Catalogue)
+            {
+                AddGoods(reach.Goods, each.Crates);
+                reach.AddBuilding(each.Settlement);
+                foreach (DefinitionId building in each.Wishes.SelectMany(wish => wish.Buildings))
+                {
+                    reach.AddBuilding(building);
+                }
+
+                foreach (DefinitionId unit in each.UnitsNeeded)
+                {
+                    reach.AddUnit(unit);
+                }
             }
         }
 

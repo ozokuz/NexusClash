@@ -682,7 +682,7 @@ Everything on this side is ours. We have a rock that says so.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** lets you place six stones. A line runs from each to the next you placed, up to 40 m away. That is your border, drawn on everyone's Map. You are warned when a rival crosses it where you can see that. Of any two Sides, the one whose fighters cross a border of the other first is remembered for it, and both can see that. (Losing Renown with all neutral settlements for it waits for #134.) A line nearer to a rival's HQ than to yours means nothing to that rival.
+- **Does:** lets you place six stones. A line runs from each to the next you placed, up to 40 m away. That is your border, drawn on everyone's Map. You are warned when a rival crosses it where you can see that. Of any two Sides, the one whose fighters cross a border of the other first is remembered for it, and both can see that. The one who crossed first also loses one liking with every neutral people. A line nearer to a rival's HQ than to yours means nothing to that rival.
 - **Breakthrough:** have an enemy fighter come within sight of your HQ.
 - **The choice:** the line also shows what you care about. And it binds you: your own fighters are remembered in the same way for crossing someone else's. If you mean to attack early, don't write the law yourself.
 
@@ -737,6 +737,7 @@ Bring a gift. Not that gift. They remember last time.
 - **Does:** send a Worker with a crate of Goods to a neutral settlement. They stay there as your envoy, speak well of you so that its flag is easier to win, and can ask for one favour: a shelter in the Storm, a guide, or a closed gate for your enemy.
 - **Breakthrough:** help a neutral settlement when it asks, once.
 - **The choice:** the envoy is one of your best people, away for most of the match. Each settlement hosts one envoy, and a richer gift from a rival sends yours home. If you attack a settlement's friends, your envoy pays for it.
+- **As built:** one Worker carries the whole gift in one walk, and stays until you give it another Order. Bread, Honey, Brandy, Cloth, Clothes, Tools, Medicine, Glass, Instruments and Jewels are gifts, and the richer one is the one with more pieces. The same Goods twice in a row are refused. The envoy counts as one more liking when the flag is given, eats with its hosts, and asks for one favour in each Weather cycle: a dry place for your Units within 8 m in this cycle's Storm, sight around all settlements until the end of the next cycle, or a gate that is shut for one rival just as long. If you attack its hosts, or the Side whose flag flies there, it is thrown out.
 
 ### Free Port
 
@@ -773,7 +774,7 @@ A long table, many speeches, and one very short law.
 - **Tier:** IV
 - **Needs:** Envoys, Paid Ears
 - **Instead of:** None
-- **Does:** you can build an Assembly Table. Once per Weather cycle, call all Sides to a vote there on one law that holds until the next Storm: no attacks on roads, no trade with one Side, everybody shares their food, six Carts each, or everybody digs on at empty Deposits. Every Side that isn't Defeated has one vote. It takes more yes than no: a tie is no law, and silence doesn't count. With neutral settlements on the Map, they vote as well, with the Side they like best, and "all envoys go home" is a law too.
+- **Does:** you can build an Assembly Table. Once per Weather cycle, call all Sides to a vote there on one law that holds until the next Storm: no attacks on roads, no trade with one Side, everybody shares their food, six Carts each, or everybody digs on at empty Deposits. Every Side that isn't Defeated has one vote. It takes more yes than no: a tie is no law, and silence doesn't count. With neutral settlements on the Map, they vote as well, each with the Side whose flag it flies, and "all envoys go home" is a law too.
 - **Breakthrough:** have more Renown than every other Side at the same time. Where there is no Renown, trade four different Goods away.
 - **The choice:** a law binds you too, and you can call a meeting and lose it. A Side that breaks a law is named to everybody, and it counts as a broken deal with every other Side, but nobody stops its hand. If you are hated, don't invite people to a vote.
 
@@ -870,7 +871,7 @@ Colonies in code follow the three paths with nothing but Orders. Each Tier was p
 | The Long Fist | 36 to 45 | 77 to 85 | 105 to 108 | 118 to 122 |
 | The Good Neighbour | 35 to 53 | 54 to 62 | 99 to 115 | 123 to 129, on one Map not at all |
 
-- **What stands in for hidden ones:** nobody can study Waking the Ruins, Read the Edge, Envoys, Careful Hands and Tame Guardians before there are Glades. The paths leave them out, and what needs them counts them as known.
+- **What stands in for hidden ones:** nobody can study Waking the Ruins, Read the Edge, Careful Hands and Tame Guardians before there are Glades, or Envoys on a Map without neutral peoples. The paths leave them out, and what needs them counts them as known. The table is from before there were peoples, when The Good Neighbour did without Envoys.
 - **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
 - **What waits longest:** a Great Study Hall without power. On eight Maps, two of the 24 Capitals had theirs dark for so long that they never learned their last technology. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 

@@ -32,13 +32,16 @@ public sealed class BorderTests
         Assert.Empty(Observer.FilterEvents([crossed], null, match, Viewer.Of(SideId.Orange)));
     }
 
-    /// <summary>Whoever sends fighters over a line first is remembered for it, and can't blame the other afterwards.</summary>
+    /// <summary>Whoever sends fighters over a line first is remembered for it, also by every neutral people, and can't blame the other afterwards.</summary>
     [Fact]
     public void OnlyTheFirstOfTwoToSendFightersOverALineIsRememberedForIt()
     {
         Match match = Begin();
         Lay(match, SideId.Cyan, -6f);
         Lay(match, SideId.Orange, 10f);
+        EntityId people = match.StagePeople(match.Mode.Events!.Peoples!.Catalogue.First(each => each.River == null).Id, new Vector3(0f, 0f, 20f));
+        match.StageLiking(people, SideId.Cyan, 2);
+        match.StageLiking(people, SideId.Orange, 2);
         DefinitionId fighter = match.Definitions.Units.First(unit => unit is { Weapon: not null, Gathering: null, Hero: null }).Id;
         Assert.True(Assert.Single(Cross(match, SideId.Orange, fighter, -4f, -9f)).IsFirst);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
@@ -47,6 +50,7 @@ public sealed class BorderTests
         Assert.True(Partner(SideId.Cyan).HasCrossed);
         Assert.True(Partner(SideId.Orange).WasCrossed);
         Assert.False(Partner(SideId.Orange).HasCrossed);
+        Assert.Equal([2, 1], Observer.Observe(match, Viewer.Of(SideId.Orange)).Peoples.Single().Likings.Select(liking => liking.Liking));
 
         PartnerView Partner(SideId of) => Observer.Observe(match, Viewer.Of(of)).Sides.Single(side => side.Side == of).Offers!.Partners.Single();
     }

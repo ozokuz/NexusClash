@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/warm_ground.tres" id="warm_ground"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Ruins/mould_prop.tscn" id="mould_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "mould_steel"
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "steel"
+DisplayName = "Set it for Steel"
+Description = "It makes Steel straight from Ore and Coal, for good. All your other buildings that make Steel stop, and rivals see from outside what you chose."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_0_price_0")]
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "mould_clothes"
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "clothes"
+DisplayName = "Set it for Clothes"
+Description = "It makes Clothes straight from Fibre and Herbs, for good. All your other buildings that make Clothes stop, and rivals see from outside what you chose."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_1_price_0")]
+Effects = [SubResource("choices_1_effects_0")]
+
+[sub_resource type="Resource" id="choices_2_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="choices_2_effects_0"]
+script = ExtResource("SettleInGlade")
+Building = "mould_engines"
+
+[sub_resource type="Resource" id="choices_2"]
+script = ExtResource("GladeChoice")
+Id = "engines"
+DisplayName = "Set it for Engines"
+Description = "It makes Engines straight from Ore, Coal and Crystal, for good. All your other buildings that make Engines stop, and rivals see from outside what you chose."
+Crew = 4
+Seconds = 120
+Price = [SubResource("choices_2_price_0")]
+Effects = [SubResource("choices_2_effects_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "mould"
+DisplayName = "The Mould"
+Description = "A casting mould as big as a House, and it can be set once. It skips every step between a Raw resource and a Good."
+Danger = 3
+Sign = ExtResource("warm_ground")
+FootprintCells = Vector2i(3, 3)
+Prop = ExtResource("mould_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1"), SubResource("choices_2")]

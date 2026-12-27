@@ -34,7 +34,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Sends the selected Workers to do <paramref name="work"/> at the open event, or says why not.</summary>
     public void DoAtEvent(EventWork work)
     {
-        if (ActiveMatch is not MatchController match || match.LastView?.Events is not MapEventsView events || EventFor(work, events) is not { IsOpen: true } current)
+        if (ActiveMatch is not MatchController match || match.LastView is not { Events: MapEventsView events } view || SiteOf(work, view, events) is not (EntityId site, IReadOnlyList<int> grounds))
         {
             return;
         }
@@ -55,28 +55,37 @@ public sealed partial class HumanPlayerInput
         SetRetrainJob(null);
         if (work is FeedWork feed)
         {
-            SendToFeed(match, feed, current.Id);
+            SendToFeed(match, feed, site);
             return;
         }
 
         MatchOrder order = work switch
         {
-            BringWork bring => MatchOrder.DeliverToEvent(LocalSide, workers, current.Id, bring.Good),
-            FetchWork fetch => MatchOrder.FetchFromEvent(LocalSide, workers, current.Id, fetch.Spot),
-            AttendWork attend => MatchOrder.AttendEvent(LocalSide, workers, current.Id, attend.Spot),
+            BringWork bring => MatchOrder.DeliverToEvent(LocalSide, workers, site, bring.Good),
+            FetchWork fetch => MatchOrder.FetchFromEvent(LocalSide, workers, site, fetch.Spot),
+            AttendWork attend => MatchOrder.AttendEvent(LocalSide, workers, site, attend.Spot),
             _ => throw new ArgumentException($"No Order for {work}.", nameof(work)),
         };
-        if (current.Grounds.Count > 0)
+        if (grounds.Count > 0)
         {
-            int place = work is AttendWork { Spot: int spot } && spot < current.Grounds.Count ? spot : 0;
-            PingOrder(order.Kind, null, events.Grounds[current.Grounds[place]].Position.ToGodot());
+            int place = work is AttendWork { Spot: int spot } && spot < grounds.Count ? spot : 0;
+            PingOrder(order.Kind, null, events.Grounds[grounds[place]].Position.ToGodot());
         }
 
         SubmitForEvent(match, order);
     }
 
-    /// <summary>The event that <paramref name="work"/> is done at: the open one, or one left open for what is brought there.</summary>
-    private static MapEventView? EventFor(EventWork work, MapEventsView events) => events.LeftOpen?.Id == work.At ? events.LeftOpen : events.Current;
+    /// <summary>Where <paramref name="work"/> is done, and the places it has: at a neutral people, at an event left open for what is brought there, or at the open one. Null when that is over.</summary>
+    private static (EntityId Site, IReadOnlyList<int> Grounds)? SiteOf(EventWork work, MatchView view, MapEventsView events)
+    {
+        if (view.Peoples.FirstOrDefault(each => each.Id == work.At) is PeopleView people)
+        {
+            return (people.Id, [people.Ground]);
+        }
+
+        MapEventView? site = events.LeftOpen?.Id == work.At ? events.LeftOpen : events.Current;
+        return site is { IsOpen: true } ? (site.Id, site.Grounds) : null;
+    }
 
     /// <summary>What a right-click on <paramref name="unit"/>, a beast of the open event, does; empty for any other Unit.</summary>
     public string BeastHintFor(Unit unit) => ActiveMatch is { HasMatchEnded: false } match && SelectedWorkers(match).Count > 0 && BeastFeeding.WorkFor(match, unit.Id) != null

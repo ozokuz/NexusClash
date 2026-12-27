@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -323,7 +324,9 @@ public sealed partial class Match
 
         if (taken is GoodAmount armful)
         {
+            NoteHarm(unit.Side, victim, armful.Good, armful.Amount);
             ForfeitPassage(unit.Id, victim);
+            NoteOffence(OffenceKind.Robbed, unit.Side, victim, armful);
             unit.Stolen = new StolenGoods(armful.Good, armful.Amount, victim);
             theft.Building = record.GoesBack ? target : EntityId.None;
             CarryHome(unit, theft);
@@ -463,6 +466,8 @@ public sealed partial class Match
                 robbed.IsHeldUp = true;
             }
         }
+
+        HoldUpCartsForStory(fleet);
     }
 
     /// <summary>What a Unit took and still carries when its new job has no way to bring it home: into its hands when they are free, else onto the ground.</summary>

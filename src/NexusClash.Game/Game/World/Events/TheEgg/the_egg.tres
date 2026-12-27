@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_hauled.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+SightRange = 6.0
+InteractionReach = 1.25
+Radius = 0.25
+Id = "the_egg"
+DisplayName = "The Egg"
+Description = "Warm, taller than a house, and obviously not finished. It moves as fast as those who pull it."
+MaxHp = 900
+Speed = 0.9
+Height = 2.3
+Icon = ExtResource("2")
+Scene = ExtResource("3")

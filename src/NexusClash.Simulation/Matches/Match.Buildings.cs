@@ -155,8 +155,10 @@ public sealed partial class Match
 
         NoteExplosion(building);
         NoteDestroyed(by, building);
+        NoteHarm(by, building);
         KillUnitsInside(building, by, source);
         ReleaseFootprint(building);
+        NoteRuinLost(building);
         return true;
     }
 
@@ -309,6 +311,7 @@ public sealed partial class Match
     private void CompleteDeconstruct(BuildingState building)
     {
         Remove(building); // Before the refund, which would else go into stores that are about to close.
+        NoteRuinLost(building);
         Refund(building, Definitions.GetBuilding(building.Definition).KnowHow is { PacksUp: true } ? 1f : Definitions.Rules.DeconstructRefundFraction);
     }
 

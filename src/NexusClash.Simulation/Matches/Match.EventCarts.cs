@@ -32,7 +32,7 @@ public sealed partial class Match
             return state.Carts.RemoveAll(each => each.Side == issuer && each.Event == order.Target) > 0 ? OrderRejection.None : OrderRejection.EventNotOpen;
         }
 
-        if (TakerOf(order.Target) is not { Contest: ITakesDeliveries contest } run)
+        if (TakerOf(order.Target) is not { Taker: ITakesDeliveries contest } run)
         {
             return OrderRejection.EventNotOpen;
         }
@@ -51,7 +51,7 @@ public sealed partial class Match
     }
 
     /// <summary>The ground of <paramref name="run"/> that Carts of <paramref name="side"/> drive to: the nearest to its home among those meant for it.</summary>
-    private CartStop? StopOf(MapEventRun run, SideId side) =>
+    private CartStop? StopOf(EventSite run, SideId side) =>
         GroundOf(run, side, ((IEventHost)this).HomeOf(side) ?? default) is ReservedPlace ground ? new CartStop(ground.Position, ground.Size, ground.Footprint) : null;
 
     private CartStop StopAt(EntityId place, SideId side) => _buildingsById.TryGetValue(place, out BuildingState? building)
@@ -88,7 +88,7 @@ public sealed partial class Match
     /// <summary>What the event of <paramref name="ask"/> still takes that no other Cart has on it.</summary>
     private int LacksOf(EventCarts ask, CartState? except)
     {
-        if (TakerOf(ask.Event) is not { Contest: ITakesDeliveries contest } run)
+        if (TakerOf(ask.Event) is not { Taker: ITakesDeliveries contest } run)
         {
             return 0;
         }
@@ -110,7 +110,7 @@ public sealed partial class Match
             return;
         }
 
-        state.Carts.RemoveAll(ask => TakerOf(ask.Event) == null || IsOutOfPlay(ask.Side) || (LacksOf(ask, null) == 0 && !AnyDrivesFor(fleet, ask)));
+        state.Carts.RemoveAll(ask => TakerOf(ask.Event) is not EventSite site || IsOutOfPlay(ask.Side) || (!site.AsksAgain && LacksOf(ask, null) == 0 && !AnyDrivesFor(fleet, ask)));
         foreach (EventCarts ask in state.Carts)
         {
             int count = 0;
@@ -133,7 +133,7 @@ public sealed partial class Match
 
         foreach (CartState cart in fleet.Carts)
         {
-            if (IsHomeward(cart) && AskOf(cart) == null && cart is { Load: null, At.IsNone: false } && !IsAbroad(cart))
+            if (IsHomeward(cart) && (AskOf(cart) is not EventCarts ask || LacksOf(ask, null) == 0) && cart is { Load: null, At.IsNone: false } && !IsAbroad(cart))
             {
                 cart.Line = EntityId.None;
             }
@@ -161,7 +161,7 @@ public sealed partial class Match
     {
         if (cart.Load is GoodAmount load)
         {
-            if (cart.At != ask.Event || TakerOf(ask.Event) is not { Contest: ITakesDeliveries contest } run)
+            if (cart.At != ask.Event || TakerOf(ask.Event) is not { Taker: ITakesDeliveries contest } run)
             {
                 return false;
             }

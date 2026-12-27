@@ -24,6 +24,19 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/toll_king_long.tres" id="toll_king_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/answering_well_long.tres" id="answering_well_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/courier_ship_long.tres" id="courier_ship_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/lost_colony_long.tres" id="lost_colony_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/empty_court_long.tres" id="empty_court_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/later_clock_long.tres" id="later_clock_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/green_heart_long.tres" id="green_heart_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/chained_star_long.tres" id="chained_star_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/door_warden_long.tres" id="door_warden_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/door_husks_long.tres" id="door_husks_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/door_prisoner_long.tres" id="door_prisoner_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/old_shoulder_long.tres" id="old_shoulder_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/nail_long.tres" id="nail_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/mould_long.tres" id="mould_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/deep_cellar_long.tres" id="deep_cellar_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_road_long.tres" id="lamp_road_long"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -33,7 +46,7 @@ Sets = 2
 LeastSets = 1
 Cells = 14
 ClearCells = 2
-UnfairPerMille = 150
+UnfairPerMille = 250
 LeastWayPerMille = 300
 MostWayPerMille = 600
 LeastSpacing = 20
@@ -77,7 +90,7 @@ Sets = 1
 LeastSets = 1
 Cells = 14
 ClearCells = 2
-UnfairPerMille = 150
+UnfairPerMille = 250
 LeastWayPerMille = 300
 MostWayPerMille = 700
 LeastSpacing = 20
@@ -92,6 +105,29 @@ Few = 1
 Many = 2
 LeastOpenSeconds = 120
 
+[sub_resource type="Resource" id="places_3"]
+script = ExtResource("places")
+Use = "forbidden_glade"
+Sharing = 0
+Sets = 1
+LeastSets = 1
+Cells = 14
+ClearCells = 2
+UnfairPerMille = 320
+LeastWayPerMille = 350
+MostWayPerMille = 1200
+LeastSpacing = 20
+IsClosed = true
+
+[sub_resource type="Resource" id="set_3"]
+script = ExtResource("set")
+Danger = 3
+Places = SubResource("places_3")
+Ring = 3
+Few = 1
+Many = 2
+LeastOpenSeconds = 120
+
 [sub_resource type="Resource" id="answer"]
 script = ExtResource("answer")
 Building = "camp"
@@ -100,9 +136,9 @@ StandsSeconds = 60
 
 [resource]
 script = ExtResource("1")
-Sets = [SubResource("set_2"), SubResource("set_0"), SubResource("set_1")]
+Sets = [SubResource("set_2"), SubResource("set_3"), SubResource("set_0"), SubResource("set_1")]
 Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall")]
-Catalogue = [ExtResource("warm_stove_long"), ExtResource("lamp_mother_long"), ExtResource("weaver_long"), ExtResource("old_foundry_long"), ExtResource("penned_storm_long"), ExtResource("roll_call_long"), ExtResource("mushroom_choir_long"), ExtResource("toll_king_long"), ExtResource("answering_well_long"), ExtResource("courier_ship_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long"), ExtResource("quiet_herd_long"), ExtResource("star_floor_long"), ExtResource("orchard_long"), ExtResource("unfinished_bridge_long")]
+Catalogue = [ExtResource("warm_stove_long"), ExtResource("lamp_mother_long"), ExtResource("weaver_long"), ExtResource("old_foundry_long"), ExtResource("penned_storm_long"), ExtResource("roll_call_long"), ExtResource("mushroom_choir_long"), ExtResource("toll_king_long"), ExtResource("answering_well_long"), ExtResource("courier_ship_long"), ExtResource("kettle_spring_long"), ExtResource("stuck_merchant_long"), ExtResource("quiet_herd_long"), ExtResource("star_floor_long"), ExtResource("orchard_long"), ExtResource("unfinished_bridge_long"), ExtResource("lost_colony_long"), ExtResource("empty_court_long"), ExtResource("later_clock_long"), ExtResource("green_heart_long"), ExtResource("chained_star_long"), ExtResource("door_warden_long"), ExtResource("door_husks_long"), ExtResource("door_prisoner_long"), ExtResource("old_shoulder_long"), ExtResource("nail_long"), ExtResource("mould_long"), ExtResource("deep_cellar_long"), ExtResource("lamp_road_long")]
 ListenSeconds = 30
 NameGood = "instruments"
 NameAmount = 5

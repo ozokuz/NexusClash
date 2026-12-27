@@ -31,6 +31,14 @@ public sealed partial class GladeBar : VBoxContainer
         Fill(force.FilledPerMille, force.Side);
     }
 
+    /// <summary>How near to waking what lies in the Glade is. That is nobody's, so it has the colour of a warning.</summary>
+    public void ShowUnrest(int perMille)
+    {
+        UiKit.SetText(_text, $"Sleeps, {perMille / 10} % awake");
+        _bar.Value = perMille;
+        _bar.SelfModulate = new Color(1f, 0.75f, 0.3f);
+    }
+
     private void Fill(int perMille, SideId side)
     {
         _bar.Value = perMille;

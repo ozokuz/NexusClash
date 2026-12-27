@@ -23,7 +23,13 @@ internal static class PlaceReservation
     private const int NearerPerMille = 1200;
 
     /// <summary>How much of the ground closed places and the ways round them take at most, in thousandths.</summary>
-    private const int MostClosedPerMille = 220;
+    private const int MostClosedPerMille = 250;
+
+    /// <summary>How often another set is looked for when one would cut off ground.</summary>
+    private const int MostCutOff = 6;
+
+    /// <summary>By how much less fair the next try for a place that comes last may be, in thousandths.</summary>
+    private const int FairnessStep = 110;
 
     /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre.</summary>
     private const int WayStep = 20;
@@ -31,33 +37,87 @@ internal static class PlaceReservation
     /// <summary>A place that could be used: how far those it is for have to it, how unlike that is for them, and how far everybody else has.</summary>
     private readonly record struct Candidate(Vector3 Spot, int Way, int Unfair, int Others);
 
+    /// <summary>
+    /// Where there are closed places it goes through the rules twice, but for those that come last (<see cref="PlaceLast"/>): at first each gets the fewest sets it needs, and then as many more as there is room for. So the places that events could also have don't
+    /// take the ground of the closed ones that matter most, and those don't take the one ground that events need.
+    /// </summary>
     public static bool TryPlace(MapDraft draft, MapRandom random, out MapFailure failure)
     {
         failure = MapFailure.None;
-        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        PlaceSetRules? firstClosed = FirstClosed(draft);
+        IReadOnlyList<PlaceSetRules> all = draft.Rules.Reserved;
+        int[] placed = new int[all.Count];
+        for (int pass = firstClosed == null ? 1 : 0; pass < 2; pass++)
         {
-            int sets = SetsFor(draft, rules);
-            if (sets == 0)
+            for (int i = 0; i < all.Count; i++)
             {
-                continue;
+                PlaceSetRules rules = all[i];
+                if (rules.IsLast)
+                {
+                    continue;
+                }
+
+                int sets = SetsFor(draft, rules);
+                int wanted = pass == 1 ? sets : SimMath.Min(sets, rules == firstClosed ? SimMath.Max(1, rules.LeastSets) : rules.LeastSets);
+                if (wanted > placed[i])
+                {
+                    placed[i] = Place(draft, rules, placed[i], wanted, rules == firstClosed);
+                }
+
+                if (rules == firstClosed && placed[i] == 0 && wanted > 0 && draft.NeedsClosed)
+                {
+                    failure = "There is no fair room for closed places.";
+                    return false;
+                }
+            }
+        }
+
+        if (draft.NeedsClosed && LacksGround(draft))
+        {
+            failure = "There is no fair ground of a kind that has to be free.";
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>True when there should be some open ground for a use and there is none.</summary>
+    private static bool LacksGround(MapDraft draft) =>
+        draft.Rules.Reserved.Any(rules => !rules.IsClosed && !rules.IsLast && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use));
+
+    /// <summary>Takes sets of <paramref name="rules"/> until there are <paramref name="wanted"/> or no more fit, and says how many there are then.</summary>
+    private static int Place(MapDraft draft, PlaceSetRules rules, int placed, int wanted, bool isFirstClosed)
+    {
+        Ways ways = new(draft, draft.HqFields);
+        List<Vector3> open = OpenSpots(draft, rules);
+        int cut = 0;
+        while (placed < wanted)
+        {
+            List<ReservedPlace>? set = FindSet(draft, ways, rules, open, placed == 0);
+            if (set == null || (rules.IsClosed && CoversTooMuch(draft, set, isFirstClosed && placed == 0 ? PerMille : draft.ClosedPerMille)))
+            {
+                break;
             }
 
-            Ways ways = new(draft, draft.HqFields);
-            List<Vector3> open = OpenSpots(draft, rules);
-            for (int found = 0; found < sets; found++)
+            if (rules.IsClosed && CutsOff(draft, set))
             {
-                if (FindSet(draft, ways, rules, open, found == 0) is not List<ReservedPlace> set || (rules.IsClosed && CoversTooMuch(draft, set)))
+                // On a slope: the way round it is a dead end. Another place may do.
+                open.RemoveAll(spot => set.Exists(place => FlatDistanceSquared(place.Position, spot) < 1f));
+                if (++cut > MostCutOff)
                 {
                     break;
                 }
 
-                draft.Reserve(set);
-                float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
-                open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
+                continue;
             }
+
+            draft.Reserve(set);
+            placed++;
+            float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+            open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
         }
 
-        return true;
+        return placed;
     }
 
     public static bool TryKeep(MapDraft draft, MapRandom random, out MapFailure failure)
@@ -68,14 +128,18 @@ internal static class PlaceReservation
             return true;
         }
 
-        Ways ways = new(draft, [.. draft.Sides.Select(side => GroundDistanceField.From(draft.Terrain, draft.HqCell(side), MapFairness.SolidFootprints(draft, side)))]);
-        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        PlaceSetRules? firstClosed = FirstClosed(draft);
+        Ways ways = Measured(draft, withClosed: true);
+
+        // What stands there is chosen with the match, and people walk over some of it: a set has to be fair either way.
+        Ways? across = firstClosed == null ? null : Measured(draft, withClosed: false);
+        foreach (PlaceSetRules rules in draft.Rules.Reserved.Where(rules => !rules.IsLast))
         {
             IGrouping<int, ReservedPlace>[] sets = [.. draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set)];
             int kept = 0;
             foreach (IGrouping<int, ReservedPlace> set in sets)
             {
-                if (ways.UnfairnessOf(set) <= rules.UnfairPerMille)
+                if (ways.UnfairnessOf(set) <= rules.UnfairPerMille && (across == null || across.UnfairnessOf(set) <= rules.UnfairPerMille))
                 {
                     kept++;
                 }
@@ -87,11 +151,11 @@ internal static class PlaceReservation
 
             if (kept < SimMath.Min(rules.LeastSets, SetsFor(draft, rules)) && SlotsFor(draft, ways, rules.Sharing).Count > 0)
             {
-                draft.Shortage = (PlaceShortage)SimMath.Max((int)draft.Shortage, (int)(rules.IsClosed ? PlaceShortage.Closed : PlaceShortage.Some));
+                draft.Shortage = (PlaceShortage)SimMath.Max((int)draft.Shortage, (int)(!rules.IsClosed ? PlaceShortage.Some : rules == firstClosed ? PlaceShortage.FirstClosed : PlaceShortage.Closed));
             }
         }
 
-        if (draft.Rules.Reserved.Any(rules => !rules.IsClosed && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use)))
+        if (LacksGround(draft))
         {
             draft.Shortage = PlaceShortage.All;
         }
@@ -99,8 +163,74 @@ internal static class PlaceReservation
         return true;
     }
 
+    /// <summary>False when the ways to some closed places would be unfair once nobody gets through <paramref name="shut"/> either.</summary>
+    public static bool StaysFair(MapDraft draft, GroundRect shut)
+    {
+        (PlaceSetRules Rules, IGrouping<int, ReservedPlace> Places)[] sets = [.. draft.Rules.Reserved.Where(rules => rules.IsClosed)
+            .SelectMany(rules => draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set).Select(set => (rules, set)))];
+        return sets.Length == 0 || new[] { true, false }.All(withClosed => Measured(draft, withClosed, shut) is var ways && sets.All(set => ways.UnfairnessOf(set.Places) <= set.Rules.UnfairPerMille));
+    }
+
+    /// <summary>The ways from every HQ round all that stands on the Map, with the closed places or as if people walked over them, and round <paramref name="shut"/>.</summary>
+    private static Ways Measured(MapDraft draft, bool withClosed, GroundRect? shut = null) => new(draft, [.. draft.Sides.Select(side =>
+    {
+        List<GroundRect> solids = MapFairness.SolidFootprints(draft, side, withClosed);
+        if (shut is GroundRect more)
+        {
+            solids.Add(more);
+        }
+
+        return GroundDistanceField.From(draft.Terrain, draft.HqCell(side), solids, cutsCorners: FirstClosed(draft) != null);
+    })]);
+
+    /// <summary>The closed places that matter most: those of the first set the rules ask for. A crowded Map gives up all others first.</summary>
+    private static PlaceSetRules? FirstClosed(MapDraft draft) => draft.Rules.Reserved.FirstOrDefault(rules => rules.IsClosed);
+
+    /// <summary>Takes the places that come last (<see cref="PlaceSetRules.IsLast"/>), on what ground is still free on a Map that is good without them.</summary>
+    public static void PlaceLast(MapDraft draft)
+    {
+        Ways? ways = null;
+        NavFootprint[] deposits = [];
+        foreach (PlaceSetRules rules in draft.Rules.Reserved.Where(rules => rules.IsLast))
+        {
+            if (ways == null)
+            {
+                ways = Measured(draft, withClosed: true);
+                deposits = [.. draft.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new NavFootprint(deposit, draft.Rules.DepositFootprint))];
+            }
+
+            float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+            List<Vector3> open = OpenSpots(draft, rules);
+            float half = rules.Cells * MapTerrain.CellSize * 0.5f;
+            open.RemoveAll(spot => Array.Exists(deposits, deposit => PlacementPreview.Overlaps(deposit, spot, reach, reach))
+                || draft.Reserved.Any(place => place.WayRound > 0f && place.Overlaps(spot, half + place.WayRound, half + place.WayRound)));
+            for (int found = 0; found < rules.Sets && FindFairSet(draft, ways, rules, open, found == 0) is List<ReservedPlace> set; found++)
+            {
+                draft.Reserve(set);
+                open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
+            }
+        }
+    }
+
+    /// <summary>The next set of <paramref name="rules"/>, as fair as the ground that is left lets it be.</summary>
+    private static List<ReservedPlace>? FindFairSet(MapDraft draft, Ways ways, PlaceSetRules rules, List<Vector3> open, bool isFirst)
+    {
+        for (int unfair = SimMath.Min(FairnessStep, rules.UnfairPerMille); ; unfair = SimMath.Min(unfair + FairnessStep, rules.UnfairPerMille))
+        {
+            if (FindSet(draft, ways, rules with { UnfairPerMille = unfair }, open, isFirst) is List<ReservedPlace> set)
+            {
+                return set;
+            }
+
+            if (unfair == rules.UnfairPerMille)
+            {
+                return null;
+            }
+        }
+    }
+
     /// <summary>True when the closed places with <paramref name="set"/> and the ways round them would leave too little for all the rest.</summary>
-    private static bool CoversTooMuch(MapDraft draft, List<ReservedPlace> set)
+    private static bool CoversTooMuch(MapDraft draft, List<ReservedPlace> set, int share)
     {
         int ground = 0;
         for (int i = 0; i < draft.Terrain.CellCount; i++)
@@ -109,7 +239,29 @@ internal static class PlaceReservation
         }
 
         float covered = draft.Reserved.Concat(set).Where(place => place.WayRound > 0f).Sum(place => (place.Size.X + (2f * place.WayRound)) * (place.Size.Y + (2f * place.WayRound)));
-        return covered * PerMille > (float)ground * MostClosedPerMille * draft.ClosedPerMille / PerMille;
+        return covered * PerMille > (float)ground * MostClosedPerMille * share / PerMille;
+    }
+
+    /// <summary>True when somebody could stand somewhere without a way to it once the closed places of <paramref name="set"/> stand.</summary>
+    private static bool CutsOff(MapDraft draft, List<ReservedPlace> set)
+    {
+        ReservedPlace[] closed = [.. draft.Reserved.Concat(set).Where(place => place.WayRound > 0f)];
+        if (Array.TrueForAll(closed, place => draft.Terrain.IsLevelArea(place.Position, (place.Size.X * 0.5f) + place.WayRound, (place.Size.Y * 0.5f) + place.WayRound)))
+        {
+            return false;
+        }
+
+        GroundDistanceField before = draft.FieldFor(SideId.Cyan);
+        var after = GroundDistanceField.From(draft.Terrain, draft.HqCell(SideId.Cyan), [.. closed.Select(place => GroundRect.Around(place.Position, place.Size))]);
+        for (int cell = 0; cell < draft.Terrain.CellCount; cell++)
+        {
+            if (before.IsReachable(cell) && !after.IsReachable(cell) && !Array.Exists(closed, place => place.Overlaps(draft.Terrain.CellCenter(cell), MapTerrain.CellSize, MapTerrain.CellSize)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>How many sets of <paramref name="rules"/> this try looks for.</summary>
@@ -154,7 +306,7 @@ internal static class PlaceReservation
             int fairest = rules.UnfairPerMille + 1;
             for (int way = least; way <= most; way += WayStep)
             {
-                if (PickMatching(candidates, way, rules.LeastSpacing) is Candidate[] set && Unlike(set) is int unfair && unfair < fairest)
+                if (PickMatching(candidates, way, rules.LeastSpacing) is Candidate[] set && Unlike(set, rules.IsClosed) is int unfair && unfair < fairest)
                 {
                     best = [.. set.Select(each => each.Spot)];
                     fairest = unfair;
@@ -195,10 +347,10 @@ internal static class PlaceReservation
         return set;
     }
 
-    /// <summary>How unlike the places of a set are to those they are for, in thousandths: by the ways to them, by how far everybody else has, and by how unlike each is in itself.</summary>
-    private static int Unlike(IReadOnlyCollection<Candidate> set) => SimMath.Max(
+    /// <summary>How unlike the places of a set are to those they are for, in thousandths: by the ways to them, by how far everybody else has, and by how unlike each is in itself. How far others have counts half for what is closed, as nobody just walks in.</summary>
+    private static int Unlike(IReadOnlyCollection<Candidate> set, bool isClosed) => SimMath.Max(
         set.Max(each => each.Unfair),
-        SimMath.Max(Unlike(set.Min(each => each.Way), set.Max(each => each.Way)), Unlike(set.Min(each => each.Others), set.Max(each => each.Others))));
+        SimMath.Max(Unlike(set.Min(each => each.Way), set.Max(each => each.Way)), Unlike(set.Min(each => each.Others), set.Max(each => each.Others)) / (isClosed ? 2 : 1)));
 
     private static int Unlike(int shortest, int longest) => (int)((long)(longest - shortest) * PerMille / SimMath.Max(1, longest));
 
@@ -218,6 +370,8 @@ internal static class PlaceReservation
         float reach = (size.X * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
         NavFootprint[] blocked = [.. draft.Sides.Select(side => new NavFootprint(draft.HqPosition(side), draft.Rules.HqFootprint)), .. draft.Reserved.Select(place => place.Footprint)];
         List<Vector3> spots = [];
+        Vector3[] hqs = [.. draft.Sides.Select(draft.HqPosition)];
+        float fromHq = rules.IsClosed ? draft.Rules.BuildableAreaRadius + (size.X * 0.5f) : 0f;
 
         // Every other cell is near enough, and a quarter of the work.
         for (int z = 0; z < terrain.CellsZ; z += 2)
@@ -225,7 +379,8 @@ internal static class PlaceReservation
             for (int x = 0; x < terrain.CellsX; x += 2)
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
-                if (OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, blocked)
+                if (!Array.Exists(hqs, hq => FlatDistanceSquared(hq, spot) < fromHq * fromHq)
+                    && (rules.IsClosed ? IsOpenForClosed(draft, spot, size.X * 0.5f, reach, blocked) : OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, blocked))
                     && !draft.Reserved.Any(place => IsNear(place, spot, rules)))
                 {
                     spots.Add(spot);
@@ -235,6 +390,13 @@ internal static class PlaceReservation
 
         return spots;
     }
+
+    /// <summary>
+    /// The same for what will be closed: it stands on level ground, with the cells round it from which people get in, and the rest of the way round it is free, but may climb.
+    /// </summary>
+    private static bool IsOpenForClosed(MapDraft draft, Vector3 spot, float half, float reach, NavFootprint[] blocked) =>
+        draft.Terrain.IsAreaWalkable(spot, reach, reach) && draft.Terrain.IsLevelArea(spot, half + MapTerrain.CellSize, half + MapTerrain.CellSize) && !draft.Terrain.IsNearRamp(spot, half, half, draft.Rules.RampBuildClearance)
+        && !Array.Exists(blocked, other => PlacementPreview.Overlaps(other, spot, reach, reach));
 
     private static bool IsNear(ReservedPlace place, Vector3 spot, PlaceSetRules rules) => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing;
 
@@ -295,7 +457,7 @@ internal static class PlaceReservation
                 judged.Add(each);
             }
 
-            return Unlike(judged);
+            return Unlike(judged, set.First().WayRound > 0f);
         }
 
         /// <summary>Each two Teams that have no third between them, as all their Sides; none with two Teams, or when that would give one Team more neighbours than another.</summary>

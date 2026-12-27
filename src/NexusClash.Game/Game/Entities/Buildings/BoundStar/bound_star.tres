@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoundStar/bound_star.tscn" id="bound_star"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="power"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("power")
+Makes = 400
+WireReach = 10
+FeedReach = 6
+
+[resource]
+script = ExtResource("1")
+Id = "bound_star"
+DisplayName = "Bound star"
+FootprintCells = Vector2i(4, 4)
+BuildGroup = 0
+Scene = ExtResource("bound_star")
+Description = "A star on new chains. Makes {Power.Makes} power, burns nothing, and feeds what stands near like a Pylon. Everybody sees it."
+ShinesForAll = true
+MaxHp = 400
+SightRange = 10.0
+IsMetal = true
+Power = SubResource("power")

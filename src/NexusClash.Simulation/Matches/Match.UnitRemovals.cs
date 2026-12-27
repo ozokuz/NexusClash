@@ -43,6 +43,8 @@ public sealed partial class Match
             DropDelivery(unit.Id);
             DropPost(unit.Id);
             DropFetch(unit.Id);
+            DropEnvoy(unit.Id);
+            DropLighter(unit);
             DropGladeErrand(unit.Id);
             DropSurvey(unit.Id);
             _unitsById.Remove(unit.Id);

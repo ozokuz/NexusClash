@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BurdenDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/BurdenDefinition.cs" id="Burden"]
+[ext_resource type="Script" path="res://Game/Glades/RelicDefinition.cs" id="Relic"]
+[ext_resource type="Script" path="res://Game/Glades/Relics/PlayOnGoodDefinition.cs" id="PlayOnGood"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="Card"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/delayed_ledger.svg" id="delayed_ledger"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/FreezePriceDefinition.cs" id="FreezePrice"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Relics/slow_hour.tscn" id="slow_hour"]
+
+[sub_resource type="Resource" id="relic_powers_0_card_effects_0"]
+script = ExtResource("FreezePrice")
+
+[sub_resource type="Resource" id="relic_powers_0_card"]
+script = ExtResource("Card")
+Id = "slow_hour"
+DisplayName = "Slow Hour"
+Description = "The price stays as it is, whatever is bought and sold."
+StatusText = "Slow Hour: the price stands still"
+Icon = ExtResource("delayed_ledger")
+Target = 2
+Effects = [SubResource("relic_powers_0_card_effects_0")]
+Seconds = 30
+
+[sub_resource type="Resource" id="relic_powers_0"]
+script = ExtResource("PlayOnGood")
+Card = SubResource("relic_powers_0_card")
+EverySeconds = 240
+
+[sub_resource type="Resource" id="relic"]
+script = ExtResource("Relic")
+Powers = [SubResource("relic_powers_0")]
+StealSeconds = 20
+SalePrice = 300
+
+[resource]
+script = ExtResource("Burden")
+Id = "slow_hour"
+DisplayName = "Slow Hour"
+Description = "An hourglass, and the sand falls when it feels like it. Once in {Relic.Powers.0.EverySeconds} seconds you freeze the price of a Good for {Relic.Powers.0.Card.Seconds} seconds. Your HQ stands still for as long, and everybody hears of it."
+Pace = 0.6
+Relic = SubResource("relic")
+Scene = ExtResource("slow_hour")
+UseText = "Freeze a price"

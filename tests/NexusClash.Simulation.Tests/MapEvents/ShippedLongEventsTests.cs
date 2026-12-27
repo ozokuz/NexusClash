@@ -106,8 +106,18 @@ public sealed class ShippedLongEventsTests
     private static Match Create(string id)
     {
         DefinitionId mapEvent = new(id);
-        DefinitionId world = ShippedDefinitions.Create().ModeOrDefault(_mode).Events!.Get(mapEvent).Environments.FirstOrDefault(LargeLongMatch.Forest);
-        return ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(_mode).InWorld(world).WithFirstEvent(mapEvent).WithFactions(ShippedElarans.Id, ShippedElarans.Id)
-            .AtTier(SideId.Cyan, LongTiers.Capital).AtTier(SideId.Orange, LongTiers.Town).Build().Match;
+        MapEventsRecord events = ShippedDefinitions.Create().ModeOrDefault(_mode).Events!;
+        DefinitionId world = events.Get(mapEvent).Environments.FirstOrDefault(LargeLongMatch.Forest);
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(_mode).InWorld(world).WithFactions(ShippedElarans.Id, ShippedElarans.Id)
+            .AtTier(SideId.Cyan, LongTiers.Capital).AtTier(SideId.Orange, LongTiers.Town);
+        if (!events.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent)))
+        {
+            return builder.WithFirstEvent(mapEvent).Build().Match;
+        }
+
+        // A story never begins as the first thing in a match, and its later steps are no cards.
+        Match match = builder.Build().Match;
+        match.StageStory(mapEvent, SideId.Cyan, match.GroundsForEvents[0].Position);
+        return match;
     }
 }

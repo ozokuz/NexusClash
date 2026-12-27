@@ -156,6 +156,7 @@ public sealed partial class Match
     {
         if (_weather is { Phase: not WeatherPhase.Storm } weather)
         {
+            MeasureStorm();
             weather.Turn(WeatherPhase.Storm, SimMath.Max(1, (int)((long)TicksOf(WeatherPhase.Storm) * perMille / 1000)));
             weather.MudTicks = MudTicksOf(weather);
             weather.Strikes = StrikesDue(weather);
@@ -179,8 +180,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>How many steps the people of <paramref name="side"/> are gladder for what was done in Glades.</summary>
-    private int ThanksOf(SideId side) => _gladeThanks.Where(thanks => thanks.Side == side && thanks.Until > _tick).Sum(thanks => thanks.Steps);
+    /// <summary>How many steps the people of <paramref name="side"/> are gladder for what was done in Glades, or with <paramref name="isShame"/> how many less glad, below 0.</summary>
+    private int ThanksOf(SideId side, bool isShame = false) => _gladeThanks.Where(thanks => thanks.Side == side && thanks.Until > _tick && thanks.Steps < 0 == isShame).Sum(thanks => thanks.Steps);
 
     void IEventHost.HurtCrew(ContestResult result)
     {
@@ -210,6 +211,8 @@ public sealed partial class Match
     {
         switch (play.Card.Target)
         {
+            case CardTargetKind.Good when _market?.Trades(play.Good!.Value) == false:
+                break;
             case CardTargetKind.Good:
                 PutInPlay(play.Card, new CardTarget(Good: play.Good));
                 break;

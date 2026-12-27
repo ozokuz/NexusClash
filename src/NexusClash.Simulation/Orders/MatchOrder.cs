@@ -488,6 +488,16 @@ public sealed partial record MatchOrder(
     public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>
         new(MatchOrderKind.CopyPaper, side, Array.Empty<EntityId>(), building, Definition: technology);
 
+    /// <param name="place">Where, for a Relic that works on a place.</param>
+    /// <param name="good">On which Good, for one that works on the Market.</param>
+    public static MatchOrder UseRelic(SideId side, EntityId relic, Vector3? place = null, DefinitionId? good = null) => new(MatchOrderKind.UseRelic, side, [], relic, Point: place ?? default, Definition: good);
+
+    public static MatchOrder OfferRelic(SideId side, EntityId relic, bool isForSale) => new(MatchOrderKind.OfferRelic, side, [], relic, Value: isForSale ? 1 : 0);
+
+    public static MatchOrder BuyRelic(SideId side, EntityId relic) => new(MatchOrderKind.BuyRelic, side, [], relic);
+
+    public static MatchOrder CallTruce(SideId side) => new(MatchOrderKind.CallTruce, side, []);
+
     /// <summary>The dome of <paramref name="building"/> opens, or shuts.</summary>
     public static MatchOrder SetDome(SideId side, EntityId building, bool isOpen) => ForBuilding(MatchOrderKind.SetDome, side, building, isOpen ? 1 : 0);
 

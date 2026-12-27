@@ -20,7 +20,21 @@ public static partial class Observer
         {
             Burdens = match.Burdens.Count == 0 ? [] : [.. match.Burdens.Where(burden => side is not SideId asker || match.KnowsOfBurden(asker, burden)).Select(burden => new GladeBurdenView(
                 burden.Id, burden.Kind, burden.Glade, burden.Side, burden.IsHeld ? burden.Carrier : EntityId.None, burden.Position, burden.IsThere ? burden.To : EntityId.None,
-                burden.HatchesAt > 0 ? SecondsUntil(match, burden.HatchesAt) : null))],
+                burden.HatchesAt > 0 ? SecondsUntil(match, burden.HatchesAt) : null)
+            {
+                IsAtWork = match.IsAtWork(burden),
+                IsForSale = burden.IsForSale,
+                RestSeconds = match.RelicOf(burden) == null ? 0f : SimMath.Max(0f, SecondsUntil(match, burden.ReadyAt)),
+                IsBeingStolen = burden.LiftAt > 0,
+            })],
+            Cases = side is SideId victim ? [.. match.CasesOf(victim).Select(found => new CourtCaseView(found.By, found.Amount))] : [],
+            ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
+            TruceSeconds = match.TruceSeconds,
+            StoppedTimes = [.. match.StoppedTimes.Select(stopped => new StoppedTimeView(stopped.Position, stopped.Radius, SecondsUntil(match, stopped.Until)))],
+            LitWays = [.. match.LitWays.Select(way => new LitWayView(way.From, way.To))],
+            Giants = [.. match.Giants.Select(giant => new GiantView(giant.Position, match.EndOfWay(giant.Position, giant.Way), SimMath.Max(0f, SecondsUntil(match, giant.SetsOffAt)))),
+                .. match.Glades.Where(glade => glade.IsOpen && match.UnrestIn(glade) != null).Select(glade => new GiantView(glade.Position, match.EndOfWay(glade.Position, Match.LookOf(glade)), null))],
+            Stars = [.. match.StarsInSight().Select(star => new StarView(star.Position, star.Kind))],
         };
 
     /// <summary>Whoever sits on the steps of an HQ tells what was inside a Glade, so only its Team knows, and who sees that HQ now.</summary>
@@ -63,7 +77,7 @@ public static partial class Observer
         ValueList<GladeChoiceView> choices = [.. content.Choices.Select(choice => new GladeChoiceView(
             choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone))];
         GladeContentView view = isOpen
-            ? new GladeContentView(content.Id, choices, [.. glade.Answers], match.ClockEndOf(glade) is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver)
+            ? new GladeContentView(content.Id, choices, [.. glade.Answers], match.ClockEndOf(glade) is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver) { Unrest = match.UnrestIn(glade) }
             : new GladeContentView(content.Id, choices, [], null, false, true, 1000, false);
         return content.PointsToPeril ? view with { PointsTo = match.NearestGlade(glade.Position, GladeDanger.Perilous)?.Id ?? EntityId.None } : view;
     }

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/LureChildDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Food = "meat"
+Least = 10
+PerTrip = 5
+PhaseTexts = PackedStringArray("it sniffs the air", "it has made up its mind")
+PartNames = PackedStringArray("Meat")
+StateTexts = PackedStringArray("")
+PointsText = "Meat"
+TakesGoods = true
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "egg_hatches_at_home"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Child"
+RumourText = "There are cracks in the Egg, and something in there is hungry."
+TaskText = "The child has hatched. Whoever brings most Meat here by the end has it, but {Contest.Least} at least. Its owner keeps it with as much as the best of the others."
+PrizeText = "A child that is well fed is worth a mother who is thankful. It eats Meat in each cycle, follows Carts and sits down in front of them."
+NobodyText = "It stays where it is."
+ScoreText = "Meat"
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 300
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 4
+RoughCost = 80
+Contest = SubResource("contest")

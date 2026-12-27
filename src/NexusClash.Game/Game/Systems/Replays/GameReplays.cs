@@ -93,6 +93,9 @@ public static class GameReplays
     /// <summary>The first one whose Replays say how many Glades there are.</summary>
     private const int GladesSince = 133;
 
+    /// <summary>The first one whose Replays say whether neutral peoples live on the Map.</summary>
+    private const int PeoplesSince = 151;
+
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 
     /// <summary>What the header's Match settings hold: one that names no Match mode or no Environment is from before they did.</summary>
@@ -105,6 +108,7 @@ public static class GameReplays
         { SimulationVersion: < CardSwitchesSince } => MatchSettingsFormat.WithEconomy,
         { SimulationVersion: < MapEventsSince } => MatchSettingsFormat.WithCardSwitches,
         { SimulationVersion: < GladesSince } => MatchSettingsFormat.WithMapEvents,
+        { SimulationVersion: < PeoplesSince } => MatchSettingsFormat.WithGlades,
         _ => MatchSettingsFormat.Current,
     };
 

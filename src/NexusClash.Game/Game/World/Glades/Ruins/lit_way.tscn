@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.4, 0.3)
+
+[sub_resource type="BoxMesh" id="strip"]
+size = Vector3(1.8, 0.04, 1)
+material = SubResource("glow")
+
+[node name="LitWay" type="Node3D"]
+
+[node name="Strip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0.5)
+cast_shadow = 0
+mesh = SubResource("strip")

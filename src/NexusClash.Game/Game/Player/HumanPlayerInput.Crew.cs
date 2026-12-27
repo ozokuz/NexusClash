@@ -79,7 +79,8 @@ public sealed partial class HumanPlayerInput
             : RaidHintFor(hitNode, point);
     }
 
-    private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal
+    private string HintFor(Building? building) => PeopleHintFor(building) is { Length: > 0 } people ? people
+        : StealHintFor(building) is { Length: > 0 } steal ? steal
         : HandWorkHintFor(building) is { Length: > 0 } handWork ? handWork
         : ShelterHintFor(building) is { Length: > 0 } shelter ? shelter
         : ChargeHintFor(building) is { Length: > 0 } charge ? charge

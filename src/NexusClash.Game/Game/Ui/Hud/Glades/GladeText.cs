@@ -99,6 +99,9 @@ public static class GladeText
         OrderRejection.None => string.Empty,
         OrderRejection.TheyWontTalk => "They don't talk to you any more",
         OrderRejection.ChoiceGone => "Not possible any more",
+        OrderRejection.NobodyToSue => "Nobody has done you any harm lately",
+        OrderRejection.NoDangerRuns => "You know of no other Glade whose clock runs",
+        OrderRejection.NoPatentLeft => "No Patent is left",
         OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
         _ => "Not possible",
     };
@@ -121,7 +124,10 @@ public static class GladeText
     public static string Of(GladeBurdenView burden, string name, SideId? reader)
     {
         string whose = burden.Side == reader ? "yours" : SideNames.Of(burden.Side);
-        return burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"
+        return burden.IsBeingStolen && burden.Side == reader ? $"{name}: somebody is taking it out of your building"
+            : burden.IsForSale ? $"{name} ({whose}): for sale"
+            : burden.IsAtWork ? $"{name} ({whose}): works"
+            : burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"
             : !burden.At.IsNone ? $"{name} ({whose}): at a building"
             : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried" : $"{name}: lies there";
     }
@@ -150,13 +156,47 @@ public static class GladeText
         {
             GladeCalled when glade != null => $"{Title(glade, config)} is called next. Load a cart",
             GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
+            GladeOpened { IsLoud: true } when glade is { Content: null } => $"{who} opened a Forbidden Glade",
             GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
             GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
             GladeGoodsBrought brought => $"{brought.Amount} {config.Goods.GetDisplayName(brought.Good)} came to your HQ from a Glade",
             GladeAsked asked when glade != null => $"{Title(glade, config)}: {(asked.IsPaid ? "you gave" : "you had no")} {asked.Amount} {config.Goods.GetDisplayName(asked.Good)}",
+            RelicRang rang when rang.Owner == reader => $"{BurdenName(rang.Relic, config)}: a rival is near",
+            RelicRang rang => $"A bell rings: fighters of {SideNames.Of(rang.Owner)} leave their base",
+            RelicStolen stolen => $"{SideNames.Of(stolen.By)} took the {BurdenName(stolen.Relic, config)} out of your building",
+            ForbiddenNews told => Told(told, who, reader, config),
             GladeBlasted { Side: SideId.Neutral } => "Something burst in a Glade",
             GladeBlasted => $"{who} blew a way into a Glade",
             _ => string.Empty,
         };
     }
+
+    /// <summary>What everybody hears of a Forbidden Glade.</summary>
+    private static string Told(ForbiddenNews told, string who, SideId? reader, MatchConfig config)
+    {
+        string other = told.Other == reader ? "you" : SideNames.Of(told.Other);
+        return told.Kind switch
+        {
+            ForbiddenNewsKind.CasePaid => $"The court: {who} paid {told.Amount} {(config.GladesPlayed?.Survey == null ? "Goods" : "Credits")} back to {other}",
+            ForbiddenNewsKind.Confessed when told.Amount == 0 => $"{who} confessed, and has nothing to confess",
+            ForbiddenNewsKind.Confessed => $"{who} confessed: {(told.Thing is DefinitionId good ? $"{told.Amount} {config.Goods.GetDisplayName(good)}" : "a Scheme")}, taken from {other}. The court forgave it",
+            ForbiddenNewsKind.TruceCalled => $"{who} forbade all attacks for {told.Amount} seconds",
+            ForbiddenNewsKind.CrewRetired => $"{told.Amount} of {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} Workers grew old in a Glade and went home for good",
+            ForbiddenNewsKind.DangerEnded => $"{who} ended a danger: {config.FindGlade(told.Thing ?? default)?.DisplayName}",
+            ForbiddenNewsKind.TimeStopped => $"{who} stopped time in one place for {told.Amount} seconds. {(told.Side == reader ? "Your" : "Its")} HQ stands still as well",
+            ForbiddenNewsKind.CoversThinned => told.Amount > 0 ? $"{who} put the forest to sleep: the Cover of every Glade is thin now" : $"{who} salted the ground: no Cover stands round the Glades near there",
+            ForbiddenNewsKind.StarLoose => $"A star is loose and drifts to {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName}. It burns what is below",
+            ForbiddenNewsKind.RelicsTold => $"{who} know{(told.Side == reader ? string.Empty : "s")} from now on where every Relic is",
+            ForbiddenNewsKind.GiantAwake => $"{who} woke the giant. In {told.Amount} seconds it walks straight ahead, through everything on the line on the Map",
+            ForbiddenNewsKind.StormsCameBack => $"The Nail of {SideNames.Of(told.Side)} is out: every Storm it kept away came down there at once",
+            ForbiddenNewsKind.CoatMoved => $"The Empty Coat works in {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName} now",
+            ForbiddenNewsKind.StormEnded => $"{who} used up a star, and the Storm is over",
+            ForbiddenNewsKind.StarPassed => $"{who} had to buy the star from {other} for {told.Amount} Credits",
+            ForbiddenNewsKind.StarPaid => $"The last chain broke: {who} had the star and paid {told.Amount} Credits for the damage",
+            ForbiddenNewsKind.PriceFrozen => $"{who} froze the price of {config.Goods.GetDisplayName(told.Thing ?? default)} for {told.Amount} seconds",
+            _ => string.Empty,
+        };
+    }
+
+    private static string BurdenName(DefinitionId kind, MatchConfig config) => config.FindBurden(kind)?.DisplayName ?? kind.Value;
 }

@@ -84,6 +84,7 @@ public sealed partial class Match
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
             OpenGlades(settings.Map);
+            OpenPeoples(settings.Map);
             StandExchange(settings.Map);
             ChooseLandings(settings.Map);
             PlanGladeCalls();
@@ -100,6 +101,7 @@ public sealed partial class Match
             SpawnOpeningUnits();
             SpawnStartingCarts();
             BuildOpeningPosts();
+            SendOutFolk();
         }
 
         StartCountingDeeds();
@@ -352,6 +354,7 @@ public sealed partial class Match
             Fog.Walk(walker);
             WalkOutcome(walker);
             WalkPendingOrders(walker);
+            RefreshRuins();
             return;
         }
 

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="PeoplesDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/PeoplesDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="2"]
+[ext_resource type="Resource" path="res://Game/Peoples/dry_ferry.tres" id="dry_ferry"]
+[ext_resource type="Resource" path="res://Game/Peoples/long_wicks.tres" id="long_wicks"]
+[ext_resource type="Resource" path="res://Game/Peoples/moth_abbey.tres" id="moth_abbey"]
+[ext_resource type="Resource" path="res://Game/Peoples/slow_court.tres" id="slow_court"]
+[ext_resource type="Resource" path="res://Game/Peoples/retired_regiment.tres" id="retired_regiment"]
+[ext_resource type="Resource" path="res://Game/Peoples/unpacked_circus.tres" id="unpacked_circus"]
+[ext_resource type="Script" path="res://Game/Peoples/RenownVictoryDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="victory"]
+script = ExtResource("3")
+Renown = 12
+Cycles = 1
+
+[sub_resource type="Resource" id="places"]
+script = ExtResource("2")
+Use = "people"
+Sharing = 0
+Sets = 3
+LeastSets = 0
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 550
+LeastWayPerMille = 200
+MostWayPerMille = 1200
+LeastSpacing = 14
+IsLast = true
+
+[resource]
+script = ExtResource("1")
+Places = SubResource("places")
+Count = 3
+MostLiking = 5
+FlagLiking = 3
+FlagRenown = 3
+GrudgeCycles = 3
+AttackRenown = 2
+BorderLiking = 1
+NotesKept = 6
+Victory = SubResource("victory")
+Catalogue = [ExtResource("long_wicks"), ExtResource("moth_abbey"), ExtResource("dry_ferry"), ExtResource("slow_court"), ExtResource("retired_regiment"), ExtResource("unpacked_circus")]

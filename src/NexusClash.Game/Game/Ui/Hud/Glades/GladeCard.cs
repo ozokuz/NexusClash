@@ -31,6 +31,7 @@ public sealed partial class GladeCard : PanelContainer
     [Export] private Label _sign = null!;
     [Export] private Label _story = null!;
     [Export] private Label _after = null!;
+    [Export] private GladeBar _unrest = null!;
     [Export] private Container _tools = null!;
     [Export] private UiButton _width = null!;
     [Export] private UiButton _shut = null!;
@@ -168,6 +169,13 @@ public sealed partial class GladeCard : PanelContainer
         Say(_sign, sign == null ? string.Empty : $"{sign.DisplayName}: {sign.Meaning}");
         Say(_story, _hasRoom && inside != null ? inside.Description : string.Empty);
         Say(_after, _hasRoom ? AfterText(glade, inside, match.LastView!.Glades!) : string.Empty);
+
+        bool sleeps = glade.Content is { IsOver: false, Unrest: not null };
+        UiKit.SetActive(_unrest, sleeps);
+        if (sleeps)
+        {
+            _unrest.ShowUnrest(glade.Content!.Unrest!.Value);
+        }
 
         ShowTools(match, rules, glade, side != null && _input != null && rules.Survey == null);
         GladeCoverDefinition? cover = match.Config.FindGladeCover(glade.Cover);

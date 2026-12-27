@@ -37,9 +37,14 @@ internal static class TestDamage
         Attacker(Wrecker, damage: 100_000_000, interval: 1f, magazine: 1),
     ];
 
-    /// <summary><paramref name="definitions"/> with the Striker and Wrecker added.</summary>
-    public static MatchDefinitions WithAttackers(MatchDefinitions definitions) =>
-        definitions.With(units: [.. definitions.Units, .. Attackers]);
+    /// <summary><paramref name="definitions"/> with the Striker and Wrecker added. In a mode without Ammo they fire whatever others do there.</summary>
+    public static MatchDefinitions WithAttackers(MatchDefinitions definitions)
+    {
+        DefinitionId ammo = definitions.Goods.Any(good => good.Id == ShippedGoods.Ammo)
+            ? ShippedGoods.Ammo
+            : definitions.Units.Select(unit => unit.Weapon?.Magazine?.Good).OfType<DefinitionId>().First();
+        return definitions.With(units: [.. definitions.Units, .. Attackers.Select(unit => unit with { Weapon = unit.Weapon! with { Magazine = unit.Weapon.Magazine! with { Good = ammo } } })]);
+    }
 
     /// <summary>
     /// Deals exactly <paramref name="amount"/> damage to Unit or building <paramref name="target"/>:
