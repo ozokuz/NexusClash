@@ -536,7 +536,7 @@ One changed rule per Glade, shown in the panel when you open it.
 - **Ground** is in Long Combined only. In Short Economy nobody works a Deposit without a Claim.
 - **Twins** are near the HQs of two rivals, one each. In a match of three somebody would be left over, so there are none.
 - **It closes** once. The Cover waits until nobody is in the lane. Whoever is inside then cuts a way out, or stays.
-- **Moved in** brings a weaver above, two standing dead or three hungry robbers. They slow all work down, and have Choices of their own that leave the others. Creatures of two kinds never share a Glade, so nobody moves in with the Lamp Mother.
+- **Moved in** brings a weaver above, two standing dead or three hungry robbers. They slow all work down, and have Choices of their own that leave the others. Any other answer drives them off as well, and then there is nothing more to get from them. Creatures of two kinds never share a Glade, so nobody moves in with the Lamp Mother.
 - **The Prize** goes to the first who answers in Long Combined, where one crew can answer often, and to every party in Short Economy.
 - **Not built:** Blue ice, Fogbank and Dune, which no world has as a Cover. So rule 2 is about Salt, which neither water nor plants stand.
 
