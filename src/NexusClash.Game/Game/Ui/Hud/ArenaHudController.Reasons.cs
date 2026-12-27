@@ -15,8 +15,7 @@ public sealed partial class ArenaHudController
     [Export] private AlarmList _alarms = null!;
 
     private const float PlentyOfRoom = 60f;
-    private const int ButtonsInARow = 6;
-    private const int ButtonsWhenFolded = 3;
+    private const int FewestButtonsInARow = 3;
 
     private Vector2 _alarmsCorner;
 
@@ -68,16 +67,23 @@ public sealed partial class ArenaHudController
         return building;
     }
 
-    /// <summary>Puts the buttons in the corner into two rows where one would reach under the Stockpile bar, which begins at <paramref name="bar"/>, and back into one once there is plenty of room.</summary>
-    /// <returns>True for two rows.</returns>
+    /// <summary>Puts the buttons in the corner into as few rows as keep them clear of the Stockpile bar, which begins at <paramref name="bar"/>, and into fewer again only once there is plenty of room.</summary>
+    /// <returns>True for more than one row.</returns>
     private bool FoldButtons(float bar)
     {
         Control[] shown = [.. _topLeftButtons.GetChildren().OfType<Control>().Where(button => button.Visible)];
-        float oneRow = shown.Sum(button => button.GetCombinedMinimumSize().X) + (_topLeftButtons.GetThemeConstant("h_separation") * (shown.Length - 1));
-        float gap = _topLeftButtons.Columns == ButtonsInARow ? RuleStatesGap : PlentyOfRoom;
-        bool isFolded = _topLeftButtons.Position.X + oneRow + gap > bar;
-        _topLeftButtons.Columns = isFolded ? ButtonsWhenFolded : ButtonsInARow;
-        return isFolded && shown.Length > ButtonsWhenFolded;
+        int before = _topLeftButtons.Columns;
+        int columns = Mathf.Max(shown.Length, FewestButtonsInARow);
+        for (int rows = 2; columns > FewestButtonsInARow && _topLeftButtons.Position.X + WidthOf(columns) + (columns <= before ? RuleStatesGap : PlentyOfRoom) > bar; rows++)
+        {
+            columns = Mathf.Max(FewestButtonsInARow, Mathf.CeilToInt(shown.Length / (float)rows));
+        }
+
+        _topLeftButtons.Columns = columns;
+        return shown.Length > columns;
+
+        float WidthOf(int count) => Enumerable.Range(0, count).Sum(column => shown.Where((_, i) => i % count == column).Select(button => button.GetCombinedMinimumSize().X).DefaultIfEmpty().Max())
+            + (_topLeftButtons.GetThemeConstant("h_separation") * (count - 1));
     }
 
     private void PlaceAlarms()

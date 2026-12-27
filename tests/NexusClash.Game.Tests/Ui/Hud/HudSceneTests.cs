@@ -32,18 +32,21 @@ public sealed class HudSceneTests
     public void HudSceneAuthorsItsPanels()
     {
         SceneState state = GD.Load<PackedScene>(ArenaHudController.ScenePath).GetState();
-        List<string> panels = new();
+        Dictionary<string, List<string>> layers = [];
         for (int i = 0; i < state.GetNodeCount(); i++)
         {
-            if (state.GetNodePath(i, true).ToString() == "./ArenaHUD")
-            {
-                panels.Add(state.GetNodeName(i));
-            }
+            string layer = state.GetNodePath(i, true).ToString();
+            layers[layer] = [.. layers.GetValueOrDefault(layer, []), state.GetNodeName(i)];
         }
 
-        AssertThat(panels).ContainsExactly(
+        // "Hide all" leaves the last one, and the panels lie between what they cover and what covers them.
+        AssertThat(layers["./Panels"]).ContainsExactly("RivalsPanel");
+        AssertThat(layers["./ArenaHUDTop"]).ContainsExactly(
+            "ResearchScreen", "CursorMessage", "CursorHint", "NoticeLine", "TheftNotice", "NewsNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
+        AssertThat(layers["./Urgent"]).ContainsExactly("HqAlertBanner", "BuyoutNotice");
+        AssertThat(layers["./ArenaHUD"]).ContainsExactly(
             "FlowView", "StandstillSigns", "StockpileBar", "SpectatorPanel", "InputMode", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
-            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "MarketPanel", "Ticker", "DealsPanel", "EffectsList", "RivalsPanel", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "EventCard", "GladeCard", "EventDeckPanel", "PeoplesPanel", "AssemblyCard", "ResearchScreen", "CursorMessage", "CursorHint", "NoticeLine", "HqAlertBanner", "TheftNotice", "NewsNotice", "BuyoutNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
+            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "MarketPanel", "Ticker", "DealsPanel", "EffectsList", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "EventCard", "GladeCard", "EventDeckPanel", "PeoplesPanel", "AssemblyCard");
     }
 
     [TestCase]

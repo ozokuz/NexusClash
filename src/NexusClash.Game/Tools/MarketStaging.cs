@@ -12,6 +12,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Hud.Hints;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.World;
 using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
@@ -47,6 +48,9 @@ internal static class MarketStaging
     public const string FlareShot = "hud_flare";
     public const string IndustryShot = "hud_build_industry";
     public const string HouseholdShot = "hud_build_household";
+    public const string PanelShot = "hud_panel";
+    public const string PanelMovedShot = "hud_panel_moved";
+    public const string PanelMinimisedShot = "hud_panel_minimised";
 
     private const int TradeRounds = 34;
 
@@ -56,7 +60,7 @@ internal static class MarketStaging
 
     public static readonly string[] Shots =
     [
-        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, TellHintShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
+        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, TellHintShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot, PanelShot, PanelMovedShot, PanelMinimisedShot,
     ];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
@@ -83,7 +87,7 @@ internal static class MarketStaging
             settings = settings with { Map = settings.Fit(settings.Map) };
         }
 
-        if (shotId is WorthShot or DealsShot or StrikeShot or TellHintShot or BackMarketShot or LiesShot or LandSchemesShot or OfficeSchemesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot)
+        if (shotId is WorthShot or DealsShot or StrikeShot or TellHintShot or BackMarketShot or LiesShot or LandSchemesShot or OfficeSchemesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot or PanelShot or PanelMovedShot or PanelMinimisedShot)
         {
             settings = settings with
             {
@@ -192,7 +196,22 @@ internal static class MarketStaging
     {
         if (shotId == WorthShot)
         {
-            nav.Hud!.Rivals.Toggle(SideId.Cyan);
+            nav.Hud!.Panels.Open(HudPanelTable.Rivals);
+            nav.Hud.Rivals.Toggle(SideId.Cyan);
+        }
+        else if (shotId is PanelShot or PanelMovedShot or PanelMinimisedShot)
+        {
+            nav.Hud!.Panels.Open(HudPanelTable.Rivals);
+            if (shotId != PanelShot)
+            {
+                Drag(nav.Hud.Rivals.Panel, new Vector2(-330f, 190f));
+                nav.Hud.Rivals.Panel.PinButton.InvokeClick();
+            }
+
+            if (shotId == PanelMinimisedShot)
+            {
+                nav.Hud.Rivals.Panel.MinimiseButton.InvokeClick();
+            }
         }
         else if (shotId == DealsShot)
         {
@@ -222,6 +241,15 @@ internal static class MarketStaging
         {
             nav.Hud!.Market.HandleKey(GameActions.ToggleMarket.Defaults[0], addHeld: false);
         }
+    }
+
+    /// <summary>Drags <paramref name="panel"/> by its header, as the mouse does.</summary>
+    private static void Drag(HudPanel panel, Vector2 way)
+    {
+        Vector2 at = panel.GlobalPosition + (Vector2.One * 8f);
+        panel.Header.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, GlobalPosition = at });
+        panel.Header.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseMotion { GlobalPosition = at + way });
+        panel.Header.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, GlobalPosition = at + way });
     }
 
     /// <summary>Has <paramref name="side"/> buy a few of every Good until nothing more is to be had on Debt.</summary>

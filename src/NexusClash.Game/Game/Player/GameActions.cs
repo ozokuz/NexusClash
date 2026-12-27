@@ -34,6 +34,7 @@ public static class GameActions
     private const string Production = "Production building";
     private const string Market = "Market";
     private const string Research = "Research";
+    private const string Panels = "Panels";
     private const string Other = "Other";
 
     private static readonly List<GameAction> _all = [];
@@ -100,6 +101,11 @@ public static class GameActions
     public static readonly GameAction QueueTechnology = Press("research_queue", "Put it in the queue, or take it out", Research, InputContext.Research, Key.Space);
     public static readonly GameAction NextHall = Press("research_next_hall", "Next Study Hall", Research, InputContext.Research, Key.H);
     public static readonly GameAction NextResearchSide = Press("research_next_side", "Research of the next Side", Research, InputContext.Research, Key.Tab);
+
+    public static readonly GameAction ToggleRivals = Press("toggle_rivals", "Sides", Panels, InputContext.Match, Key.S);
+
+    /// <summary>Everything but urgent warnings, until it is pressed again.</summary>
+    public static readonly GameAction HideAll = Press("hide_all", "Hide all, and bring it back", Panels, InputContext.Match, Key.F2);
 
     public static readonly GameAction ShowFlow = Hold("show_flow", "What flows on the roads (hold)", Other, InputContext.Match, Key.F);
     public static readonly GameAction ToggleControls = Press("toggle_controls", "Controls", Other, InputContext.Always, Key.F1);

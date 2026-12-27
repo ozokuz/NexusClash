@@ -158,10 +158,13 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
+    /// <summary>Whether the picked Scheme waits for a Side.</summary>
+    public bool AimsAtASide => AimedScheme is DefinitionId scheme && MatchConfig.FindCard(scheme)?.Target is CardTargetKind.RivalSide or CardTargetKind.AnySide;
+
     /// <summary>Plays the picked Scheme on <paramref name="side"/>; false when none waits for a Side.</summary>
     public bool ConfirmSchemeOnSide(SideId side)
     {
-        if (AimedScheme is not DefinitionId scheme || MatchConfig.FindCard(scheme)?.Target is not (CardTargetKind.RivalSide or CardTargetKind.AnySide) || ActiveMatch is not { ControlledSeat: SideId player } match)
+        if (AimedScheme is not DefinitionId scheme || !AimsAtASide || ActiveMatch is not { ControlledSeat: SideId player } match)
         {
             return false;
         }

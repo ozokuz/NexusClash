@@ -106,7 +106,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         KeepRuleStatesClear();
         MakeRoomForMarket();
         MakeRoomForInputMode();
-        MakeRoomForRivals();
+        MakeRoomForPanels();
         MakeRoomForDeals();
         MakeRoomForEffects();
         MakeRoomForPlacementHint();
@@ -234,6 +234,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _flow.Bind(match);
         if (_boundMatch != null)
         {
+            UseLayoutOf(_boundMatch);
             _boundMatch.HqDamaged += HandleHqDamaged;
             _boundMatch.MatchEnded += HandleMatchEnded;
             _boundMatch.SideDefeated += HandleSideDefeated;
@@ -308,6 +309,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _boundInput = input;
         _flow.PlayerInput = input;
         _market.PlayerInput = input;
+        _panels.PlayerInput = input;
         if (_boundInput != null)
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;

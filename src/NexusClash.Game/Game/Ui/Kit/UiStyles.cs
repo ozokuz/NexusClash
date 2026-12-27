@@ -17,6 +17,11 @@ public static class UiStyles
     public const string AccentButton = "AccentButton";
     public const string HudButton = "HudButton";
     public const string PanelButton = "PanelButton";
+    /// <summary>The button of a panel of the HUD that is open.</summary>
+    public const string PanelOpenButton = "PanelOpenButton";
+    public const string PanelHeaderButton = "PanelHeaderButton";
+    /// <summary>The pin of a panel that is pinned.</summary>
+    public const string PanelHeaderButtonOn = "PanelHeaderButtonOn";
     public const string HudSmallButton = "HudSmallButton";
     public const string HudSmallAmberButton = "HudSmallAmberButton";
     public const string HudSmallPausedButton = "HudSmallPausedButton";

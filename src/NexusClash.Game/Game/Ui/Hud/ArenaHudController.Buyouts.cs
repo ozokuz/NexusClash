@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Matches;
 using NexusClash.Ui.Hud.Buyouts;
 using NexusClash.Ui.World;
 
@@ -22,6 +23,7 @@ public sealed partial class ArenaHudController
         if (_buyoutsOf != null && IsInstanceValid(_buyoutsOf))
         {
             _buyoutsOf.LocalSideChanged -= FollowLocalSide;
+            _buyoutsOf.BuyoutNews -= PointToTheSides;
         }
 
         _buyoutsOf = match;
@@ -30,6 +32,16 @@ public sealed partial class ArenaHudController
         if (match != null)
         {
             match.LocalSideChanged += FollowLocalSide;
+            match.BuyoutNews += PointToTheSides;
+        }
+    }
+
+    /// <summary>A Final Call is stopped from the panel of the Sides.</summary>
+    private void PointToTheSides(TickEvent news)
+    {
+        if (news is FinalCallStarted && _buyoutsOf is { IsSpectating: false })
+        {
+            _rivals.Panel.WantsAttention = true;
         }
     }
 

@@ -456,6 +456,15 @@ def shapes_for(name: str) -> list[Shape]:
     elif name == "arrow":
         s.append(RoundRect(2.5, 8.8, 10.0, 2.4, 1.2, COLOR_WHITE))
         s.append(polygon(COLOR_WHITE, 10.5, 4.5, 17.5, 10.0, 10.5, 15.5))
+    elif name == "sides":
+        for x, top in ((3.5, 6.0), (10.5, 2.0)):
+            s.append(RoundRect(x, top, 1.6, 17.5 - top, 0.8, COLOR_WHITE))
+            s.append(polygon(COLOR_WHITE, x + 1.6, top + 0.4, x + 7.4, top + 3.2, x + 1.6, top + 6.0))
+    elif name == "pin":
+        s.append(RoundRect(5.5, 1.5, 9.0, 2.6, 1.2, COLOR_WHITE))
+        s.append(RoundRect(7.2, 3.5, 5.6, 6.0, 0.0, COLOR_WHITE))
+        s.append(RoundRect(4.0, 9.0, 12.0, 2.6, 1.2, COLOR_WHITE))
+        s.append(polygon(COLOR_WHITE, 9.0, 11.5, 11.0, 11.5, 10.0, 18.5))
     else:
         raise ValueError(f"Unknown icon: {name}")
     return s
@@ -491,6 +500,9 @@ ICON_NAMES: tuple[str, ...] = (
     "pause",
     "play",
     "arrow",
+    # The panels of the HUD, and the pin in their headers.
+    "sides",
+    "pin",
     "worker",
     "combat_robot",
     "mana",

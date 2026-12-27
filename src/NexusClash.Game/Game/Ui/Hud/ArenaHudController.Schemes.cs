@@ -8,6 +8,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Schemes;
 
 namespace NexusClash.Ui.Hud;
@@ -48,6 +49,11 @@ public sealed partial class ArenaHudController
     private void ShowAimedScheme()
     {
         _deals.BackMarket.Picked = _schemeInput?.AimedScheme;
+        if (_schemeInput is { AimsAtASide: true })
+        {
+            _panels.Open(HudPanelTable.Rivals);
+        }
+
         _deals.Refresh();
     }
 

@@ -31,7 +31,7 @@ public sealed partial class ArenaHudController
         _eventCard.ItemRectChanged += PlaceGladeCard;
         _eventCard.VisibilityChanged += PlaceGladeCard;
         _gladeCard.VisibilityChanged += PlaceEventCard;
-        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard, _weather.Board, _ticker.Panel, _buildBar.Panel, _rivals.Panel })
+        foreach (Control panel in new Control[] { _alarms, _market.Panel, _spectatorPanel.Panel, _offerCard, _weather.Board, _ticker.Panel, _buildBar.Panel })
         {
             panel.ItemRectChanged += PlaceGladeCard;
             panel.VisibilityChanged += PlaceGladeCard;
@@ -59,7 +59,7 @@ public sealed partial class ArenaHudController
     private void PlaceGladeCard()
     {
         bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
-        _gladeCard.CustomMinimumSize = new Vector2(!isAtSide ? WidthBesideRivals() : _offerCard.Visible ? GladeCardWidth : WidthBesideWeather(), 0f);
+        _gladeCard.CustomMinimumSize = new Vector2(!isAtSide ? WidthBesideMarket() : _offerCard.Visible ? GladeCardWidth : WidthBesideWeather(), 0f);
         _gladeCard.Lowest = isAtSide ? _minimapView.GetGlobalRect().Position.Y - EffectsGap : TopOfBottomBars() - EffectsGap;
         _gladeCard.Fit();
         _gladeCard.HasRoom = !isAtSide || !_alarms.Visible;
@@ -78,8 +78,8 @@ public sealed partial class ArenaHudController
     private float TopOfBottomBars() => new Control[] { _ticker.Panel, _buildBar.Panel }.Where(bar => bar.IsVisibleInTree()).Select(bar => bar.GetGlobalRect().Position.Y).Append(_gladeCard.GetViewportRect().Size.Y).Min();
 
     /// <summary>Wider only when its texts don't fit, as it lies over the middle of the Map there.</summary>
-    private float WidthBesideRivals() => _gladeCard.IsTight && _rivals.Panel.Visible
-        ? Mathf.Clamp(_rivals.Panel.GetGlobalRect().Position.X - _gladeCard.GlobalPosition.X - EffectsGap, GladeCardWidth, WideGladeCardWidth)
+    private float WidthBesideMarket() => _gladeCard.IsTight
+        ? Mathf.Clamp(_hudRoot.Size.X - _gladeCard.GlobalPosition.X - EffectsGap, GladeCardWidth, WideGladeCardWidth)
         : GladeCardWidth;
 
     /// <summary>As wide as it can be without lying over the Weather's forecast, which stands at the top of the middle during an Omen.</summary>

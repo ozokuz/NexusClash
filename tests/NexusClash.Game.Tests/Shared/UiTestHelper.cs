@@ -96,6 +96,8 @@ internal static class UiTestHelper
             audio.ResetPlayCounts();
         }
         FreeIfValid(host);
+        // The panels a test opened are closed for the next one.
+        GameSettings.From(null)?.ResetPanels();
     }
 
     public static Building PlacePlayerBuilding(MatchController match, DefinitionId type)

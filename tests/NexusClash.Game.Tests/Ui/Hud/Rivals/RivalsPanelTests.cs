@@ -10,6 +10,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
@@ -42,6 +43,7 @@ public sealed class RivalsPanelTests
         MatchController match = nav.MatchController;
         RivalRow own = nav.Hud!.Rivals.Rows[0];
         RivalRow rival = nav.Hud.Rivals.Rows[1];
+        AssertThat(nav.Hud.Panels.Open(HudPanelTable.Rivals)).IsTrue();
         AssertThat(nav.Hud.Rivals.Panel.Visible).IsTrue();
         AssertThat(own.NameText).IsEqual("Cyan (you)");
 
@@ -105,7 +107,7 @@ public sealed class RivalsPanelTests
     }
 
     [TestCase]
-    public void ThereIsNoPanelInAModeWithoutWorth() => AssertThat(Start(null).Hud!.Rivals.Panel.Visible).IsFalse();
+    public void ThereIsNoPanelInAModeWithoutWorth() => AssertThat(Start(null).Hud!.Panels.Open(HudPanelTable.Rivals)).IsFalse();
 
     private NavSceneRoot Start(DefinitionId? mode)
     {

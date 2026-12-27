@@ -37,7 +37,7 @@ public sealed partial class ArenaHudController
             Title = "Map events",
             Body = "What can happen on the Map in this match, and what already did.",
         });
-        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel, _market.Panel, _spectatorPanel.Panel, _rivals.Panel, _matchTimer })
+        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel, _market.Panel, _spectatorPanel.Panel, _matchTimer })
         {
             panel.ItemRectChanged += PlaceEventCard;
             panel.VisibilityChanged += PlaceEventCard;
@@ -73,7 +73,7 @@ public sealed partial class ArenaHudController
         _eventCard.Lowest = isAtSide ? screen.Y - BottomBars : screen.Y - EffectsGap;
         if (isAtSide)
         {
-            float top = _rivals.Panel.Visible ? _rivals.Panel.GetGlobalRect().End.Y + EffectsGap : _matchTimer.GetGlobalRect().End.Y + EffectsGap;
+            float top = _matchTimer.GetGlobalRect().End.Y + EffectsGap;
             MoveTo(_eventCard, BelowStockpileBar(new Vector2(screen.X - _eventCard.Size.X - MarketGap, top), _eventCard));
             return;
         }

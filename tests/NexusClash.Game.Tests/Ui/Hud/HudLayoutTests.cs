@@ -17,6 +17,7 @@ using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.World;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
@@ -162,11 +163,12 @@ public sealed class HudLayoutTests
         MatchController match = nav.MatchController;
         MatchStaging.SetGoods(match, SideId.Cyan, default);
         match.RunTicks(1);
+        AssertThat(nav.Hud!.Panels.Open(HudPanelTable.Rivals)).IsTrue();
         nav.PlacementController.SetProcess(false);
         nav.PlacementController.BeginPlacement(BuildingIds.RobotFactory);
         Vector3 spot = LandStaging.FindSpot(match, SideId.Cyan, BuildingIds.RobotFactory, match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 0f))!.Value.PlacementPosition;
         nav.PlacementController.UpdatePreviewAt(spot, Vector2.Zero);
-        nav.Hud!.RefreshBuildMenuVisuals();
+        nav.Hud.RefreshBuildMenuVisuals();
         await LayOut();
 
         Control hint = nav.Hud.PlacementHint.Panel;

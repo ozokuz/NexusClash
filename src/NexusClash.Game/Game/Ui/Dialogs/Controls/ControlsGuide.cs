@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Player;
+using NexusClash.Ui.Hud.Panels;
 
 namespace NexusClash.Ui.Dialogs.Controls;
 
@@ -108,6 +109,12 @@ public static class ControlsGuide
                 new("Move it in the queue", add, FixedInputs.Left, FixedInputs.Right),
                 new("Next Study Hall", Of(GameActions.NextHall)),
                 new("Research of the next Side", Of(GameActions.NextResearchSide))),
+            new("Panels",
+            [
+                .. HudPanelTable.All.Select(panel => new ControlsEntry(panel.Name, Of(panel.Action))),
+                new("Close the last one opened", FixedInputs.Escape),
+                new("Hide all, and bring it back", Of(GameActions.HideAll)),
+            ]),
             new("Other",
                 new("What flows on the roads (hold)", Of(GameActions.ShowFlow)),
                 new("This screen", Of(GameActions.ToggleControls)),
