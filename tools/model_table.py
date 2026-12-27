@@ -1,13 +1,14 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
-Planet, land.blend Wood, Ore, Crystal and what lies and grows on the land of both worlds, production.blend the production buildings all Factions share, logistics.blend what Long
-Combined hauls and powers with, colony.blend what its people live by and research.blend what it
-studies with and what its technologies build, which are nobody's. tiers.blend holds the HQs of its
-four Tiers. What Glades, Map events and neutral peoples are made of is in model_table_places.py. A
-model from another .blend names that file. Add a line per model to MODELS; its target is relative
-to src/NexusClash.Game/Game, without the ending.
+with the Faction's. deposits.blend holds most Deposits, mineral.blend the Obstacles of the Mineral
+Planet, land.blend Wood, Ore, Crystal and what lies and grows on the land of both worlds,
+production.blend the production buildings all Factions share, logistics.blend what Long Combined
+hauls and powers with, colony.blend what its people live by and research.blend what it studies with
+and what its technologies build, which are nobody's. tiers.blend holds the HQs of its four Tiers.
+What Glades, Map events and neutral peoples are made of is in model_table_places.py. A model from
+another .blend names that file. Add a line per model to MODELS; its target is relative to
+src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations
@@ -499,7 +500,7 @@ MODELS: tuple[Model, ...] = (
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
         for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
     ),
-    # land.blend: what the land of both worlds is made of. The crowns of trees reach over their Deposits.
+    # land.blend: what the land of both worlds is made of. Crowns of trees reach over their Deposits.
     *(
         prop(f"land_{look}", f"Entities/Deposits/Models/{look}", widest=2.0)
         for look in (
