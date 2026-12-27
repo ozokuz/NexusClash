@@ -40,6 +40,7 @@ public sealed record CompanyCards(DefinitionId AllSigned, DefinitionId SomeSigne
     internal IEnumerable<DefinitionId> All => [AllSigned, SomeSigned, NobodySigned];
 }
 
+/// <summary>What became of the Company's offer.</summary>
 internal enum CompanyFate
 {
     Asks = 0,

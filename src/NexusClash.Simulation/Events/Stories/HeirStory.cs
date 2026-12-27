@@ -37,6 +37,7 @@ public sealed record HeirCards(DefinitionId Crowned, DefinitionId Guest, Definit
     internal IEnumerable<DefinitionId> All => [Crowned, Guest, Ignored];
 }
 
+/// <summary>What became of the Heir.</summary>
 internal enum HeirFate
 {
     Asks = 0,

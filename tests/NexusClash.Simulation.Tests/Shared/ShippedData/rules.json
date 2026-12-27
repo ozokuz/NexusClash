@@ -2249,14 +2249,6 @@
       "Modes": ["long_combined"]
     },
     {
-      "Id": "company_tools",
-      "Factory": "company_works",
-      "Outputs": { "tools": 1 },
-      "Inputs": { "metal": 1, "planks": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
       "Id": "smelter_vent",
       "Factory": "smelter",
       "Outputs": { "metal": 2, "slag": 1 },
@@ -2803,22 +2795,6 @@
     },
     { "Id": "old_orchard", "Factory": "old_orchard", "Outputs": { "berries": 4 }, "CycleSeconds": 12, "Modes": ["long_combined"] },
     {
-      "Id": "company_clothes",
-      "Factory": "company_works",
-      "Outputs": { "clothes": 1 },
-      "Inputs": { "cloth": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "company_clothes_economy",
-      "Factory": "company_works",
-      "Outputs": { "clothes": 1 },
-      "Inputs": { "fibre": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy"]
-    },
-    {
       "Id": "deep_pit_ore",
       "Factory": "deep_pit",
       "Outputs": { "ore": 4 },
@@ -2994,7 +2970,31 @@
       "CycleSeconds": 6,
       "Modes": ["long_combined"]
     },
-    { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] }
+    { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] },
+    {
+      "Id": "company_clothes",
+      "Factory": "company_works",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "cloth": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "company_clothes_economy",
+      "Factory": "company_works",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "fibre": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "company_tools",
+      "Factory": "company_works",
+      "Outputs": { "tools": 1 },
+      "Inputs": { "metal": 1, "planks": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    }
   ],
   "Modes": [
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
