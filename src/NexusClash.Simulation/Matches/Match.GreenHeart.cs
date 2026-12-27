@@ -17,23 +17,7 @@ public sealed partial class Match
             GladeState glade = _glades[i];
             if (glade != result.Glade && glade.Gate.Count == 0 && CellToGrow(glade) is int cell)
             {
-                glade.PutBack(cell);
-                foreach (bool[]? known in glade.KnownCuts)
-                {
-                    if (known != null)
-                    {
-                        known[cell] = false;
-                    }
-                }
-
-                foreach (GladeLane lane in glade.Lanes)
-                {
-                    if (lane.Cells.IndexOf(cell) is >= 0 and int at && at < lane.Next)
-                    {
-                        (lane.Next, lane.Work) = (at, 0);
-                    }
-                }
-
+                GrowBack(glade, cell);
                 PushCover(i);
             }
         }
@@ -54,11 +38,10 @@ public sealed partial class Match
         return null;
     }
 
-    private bool IsAnybodyOn(GladeState glade, int cell)
-    {
-        NavFootprint ground = GroundOf(glade, cell);
-        return _units.Exists(unit => unit.IsAlive && IsAtGround(unit, ground)) || _piles.Exists(pile => glade.Screen.CellAt(pile.Position) == cell);
-    }
+    private bool IsAnybodyOn(GladeState glade, int cell) =>
+        IsAnybodyAt(GroundOf(glade, cell)) || _piles.Exists(pile => glade.Screen.CellAt(pile.Position) == cell);
+
+    private bool IsAnybodyAt(NavFootprint ground) => _units.Exists(unit => unit.IsAlive && IsAtGround(unit, ground));
 
     void IEventHost.ThinCovers(ContestResult result, int cells, int within)
     {

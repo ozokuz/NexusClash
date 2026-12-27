@@ -34,6 +34,12 @@ public sealed partial class GladeChoiceDefinition : Resource
     /// <summary>The kind of people one deals with here, by id; empty when nobody is asked.</summary>
     [Export] public string TalksTo { get; set; } = string.Empty;
 
+    /// <summary>The id of the Faction that alone sees it; empty for a Choice that everybody has.</summary>
+    [Export] public string Faction { get; set; } = string.Empty;
+
+    /// <summary>How it looks to whoever lives beside the Glade.</summary>
+    [Export] public GladeManner Manner { get; set; }
+
     /// <summary>How often it can be given.</summary>
     [Export] public int Times { get; set; } = 1;
 
@@ -83,6 +89,8 @@ public sealed partial class GladeChoiceDefinition : Resource
         Price = [.. Array.ConvertAll(Price, price => price.ToRecord())],
         LeastShare = LeastShare,
         CanShare = CanShare,
+        Faction = Faction.Length > 0 ? new DefinitionId(Faction) : null,
+        Manner = Manner,
         Times = Times,
         HoldsToClock = HoldsToClock,
         KeepsCrew = KeepsCrew,

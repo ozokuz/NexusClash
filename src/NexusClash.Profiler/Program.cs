@@ -9,7 +9,7 @@ using NexusClash.Simulation;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON. <c>maps seeds</c> times the generation of the largest Maps, <c>replay file ticks</c> records the large Long match for tools/measure_long_match_drawing.py.</summary>
+/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON. <c>maps seeds</c> times the generation of the largest Maps, <c>replay file ticks</c> records the large Long match for tools/measure_long_match_drawing.py, and <c>glades</c> and <c>glade-kinds</c> list Glades for tools/list_glades.py.</summary>
 public static class Program
 {
     private const int ReportSchemaVersion = 1;
@@ -37,6 +37,16 @@ public static class Program
         {
             File.WriteAllBytes(path, BuiltInScenarios.RecordLongMatch(int.Parse(length, CultureInfo.InvariantCulture)));
             return 0;
+        }
+
+        if (args is ["glades", string gladeMode, string world, string format, string mapSeed, string eventSeed, string factions])
+        {
+            return GladeLists.ListMatch(gladeMode, world, format, int.Parse(mapSeed, CultureInfo.InvariantCulture), int.Parse(eventSeed, CultureInfo.InvariantCulture), factions);
+        }
+
+        if (args is ["glade-kinds", string countedMode, string matches])
+        {
+            return GladeLists.CountKinds(countedMode, int.Parse(matches, CultureInfo.InvariantCulture));
         }
 
         if (!TryParseArgs(args, out CliOptions options, out string? error))

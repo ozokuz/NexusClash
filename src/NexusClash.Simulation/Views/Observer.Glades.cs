@@ -67,13 +67,15 @@ public static partial class Observer
             gone,
             isOpen)
         {
+            Hint = side is not SideId hearer || match.KnowsSign(hearer, glade) ? glade.Parts.Hint : null,
+            HasFallenStone = (side is not SideId counter || match.KnowsDanger(counter, glade)) && match.WholeOf(glade).Twist?.HasFallenStone == true,
             Gate = glade.Gate.Count == 0 ? GladeGate.None : !glade.Gate.Any(gone.Contains) ? GladeGate.Shut : glade.IsGateBroken ? GladeGate.Broken : GladeGate.Open,
             Lanes = glade.Lanes.Count == 0 ? [] : [.. glade.Lanes.Where(lane => lane.Front != null && (side is not SideId mine || match.AreAllies(mine, lane.Side)))
                 .Select(lane => new GladeLaneView(lane.Side, lane.Opening, [.. lane.Cells.Skip(lane.Next)], lane.Next, lane.IsPaid))],
-            Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp))] : [],
+            Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp, side))] : [],
             ShutSeconds = isOpen && glade.ShutCuts > 0 ? SecondsUntil(match, glade.ShutUntil) : 0f,
             Forces = glade.Forces.Count > 0 && (side is not SideId onlooker || match.SeesInto(onlooker, glade)) ? [.. glade.Forces.Select(force => new GladeForceView(
-                force.Side, force.Choice, SimMath.Min(1000, force.Work * 1000 / (match.ContentOf(glade).Find(force.Choice)!.Seconds * TickRate.TicksPerSecond)), match.CountForce(glade, force)))] : [],
+                force.Side, force.Choice, SimMath.Min(1000, force.Work * 1000 / (match.SecondsOf(glade, match.ContentOf(glade).Find(force.Choice)!) * TickRate.TicksPerSecond)), match.CountForce(glade, force)))] : [],
             Call = rules.Survey is GladeSurveyRecord survey && match.IsCalled(glade) ? CallOf(match, survey, glade, side) : null,
         };
     }
@@ -85,6 +87,7 @@ public static partial class Observer
         ValueList<GladeChoiceView> choices = [.. content.Choices.Where(choice => side is not SideId reader || match.IsKnownTo(reader, choice)).Select(choice => new GladeChoiceView(
             choice.Id, match.PriceOf(choice), !isOpen ? OrderRejection.None : side is SideId asker ? match.CheckChoice(glade, choice, asker) : match.CanStillChoose(glade, choice.Id) ? OrderRejection.None : OrderRejection.ChoiceGone)
         {
+            Seconds = match.SecondsOf(glade, choice),
             Lesson = side is SideId pupil ? match.LessonOf(pupil, choice) : null,
             Payments = isOpen && glade.Payments.Count > 0 ? [.. glade.Payments.Where(payment => payment.Choice == choice.Id)] : [],
             BlockedByWay = isOpen && choice.IsPeaceful && side is SideId learner ? match.CheckChoiceByWay(glade, choice, learner) : OrderRejection.InvalidOrder,
@@ -92,19 +95,21 @@ public static partial class Observer
         GladeContentView view = isOpen
             ? new GladeContentView(content.Id, choices, [.. glade.Answers], match.ClockEndOf(glade) is long end ? SecondsUntil(match, end) : null, glade.HasClockRun, glade.HasCentre, glade.KeepsPerMille, glade.IsOver) { Unrest = match.UnrestIn(glade), IsAsleep = glade.IsAsleep }
             : new GladeContentView(content.Id, choices, [], null, false, true, 1000, false);
+        view = view with { Parts = glade.Parts, Twin = glade.Twin, CloseSeconds = isOpen && glade.ClosesAt is long closes ? SimMath.Max(0f, SecondsUntil(match, closes)) : null };
         return content.PointsToPeril ? view with { PointsTo = match.NearestGlade(glade.Position, GladeDanger.Perilous)?.Id ?? EntityId.None } : view;
     }
 
-    private static GladeCampView CampOf(Match match, GladeState glade, GladeCamp camp) => new(
+    private static GladeCampView CampOf(Match match, GladeState glade, GladeCamp camp, SideId? side) => new(
         camp.Building,
         match.GetBuilding(camp.Building).Side,
-        camp.Choice,
+        side is SideId stranger && match.IsPuzzlingTo(stranger, glade, camp) ? null : camp.Choice,
         match.FilledOf(glade, camp),
         match.CrewAt(camp),
-        [.. match.CampNeedsOf(match.GetBuilding(camp.Building))],
+        side is SideId rival && match.IsPuzzlingTo(rival, glade, camp) ? [] : [.. match.CampNeedsOf(match.GetBuilding(camp.Building))],
         match.TryGetBuilding(camp.Partner, out Buildings.BuildingState partner) ? partner.Side : null)
     {
         IsByWay = camp.IsByWay,
+        IsPuzzling = side is SideId guesser && match.IsPuzzlingTo(guesser, glade, camp),
     };
 
     private static GladeCallView CallOf(Match match, GladeSurveyRecord rules, GladeState glade, SideId? side)

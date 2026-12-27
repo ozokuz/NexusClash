@@ -41,9 +41,6 @@ public sealed partial class Match
 
     internal GladeState? FindGlade(EntityId id) => _glades.Find(glade => glade.Id == id);
 
-    /// <summary>What is inside <paramref name="glade"/>: only for whoever may know (<see cref="KnowsContent"/>).</summary>
-    internal GladeRecord ContentOf(GladeState glade) => GladeRules!.Get(glade.Content);
-
     /// <summary>Puts a closed Glade with <paramref name="content"/> on the cells nearest <paramref name="position"/>, for a match without a Map.</summary>
     /// <param name="cells">How many cells it is wide, with its Cover.</param>
     public EntityId AddGlade(Vector3 position, DefinitionId content, DefinitionId cover, int cells = 14, int ring = 2, GladeDanger? danger = null)
@@ -58,11 +55,18 @@ public sealed partial class Match
     /// <summary>The Glades that are as dangerous as <paramref name="danger"/>, whether anybody knows it or not: only for the Host, tools and tests.</summary>
     public IReadOnlyList<EntityId> GladesWith(GladeDanger danger) => [.. _glades.Where(glade => glade.Danger == danger).Select(glade => glade.Id)];
 
-    /// <summary>Puts <paramref name="content"/> into a Glade nobody has opened, whatever was drawn for it, for a test or a screenshot.</summary>
-    public void StageGlade(EntityId glade, DefinitionId content)
+    /// <summary>Puts <paramref name="content"/> into a Glade nobody has opened, with <paramref name="parts"/> that need not go together, whatever was drawn for it, for a test or a screenshot.</summary>
+    public void StageGlade(EntityId glade, DefinitionId content, GladeParts parts = default)
     {
         GladeState closed = FindGlade(glade) is GladeState { IsOpen: false } found ? found : throw new System.InvalidOperationException($"No closed Glade {glade}.");
-        closed.Stage(GladeRules!.Get(content).Id);
+        closed.Stage(GladeRules!.Get(content).Id, parts);
+    }
+
+    /// <summary>Makes two closed Glades one, for a test or a screenshot.</summary>
+    public void StageTwins(EntityId one, EntityId other)
+    {
+        (GladeState first, GladeState second) = (FindGlade(one)!, FindGlade(other)!);
+        (first.Twin, second.Twin) = (second.Id, first.Id);
     }
 
     /// <summary>Opens a closed Glade with <paramref name="content"/> in it from all sides, for a profiler that wants it awake.</summary>
@@ -94,7 +98,7 @@ public sealed partial class Match
     /// <summary>The cards that what is inside a Glade can play, with a Map or without one.</summary>
     private void HoldGladeCards()
     {
-        foreach (CardRecord card in GladeRules?.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards) ?? [])
+        foreach (CardRecord card in GladeRules?.EveryEffect.SelectMany(effect => effect.Cards).Distinct() ?? [])
         {
             _eventCards.Add(card.Id, card);
         }
@@ -110,43 +114,64 @@ public sealed partial class Match
 
         List<HashSet<DefinitionId>> made = MakeableBySide();
         _makeable = [.. made[0].Where(good => made.TrueForAll(side => side.Contains(good)))];
-        var contents = MatchRandom.ForGlades(Settings.EventSeed);
+        GladeGenerator generator = new(rules, new GladeFit(rules, GladeSettingOf(_makeable)), [.. Factions.Select(faction => faction.Id)], Settings.UsedCentres, Settings.EventSeed);
         var looks = MatchRandom.ForGlades(Settings.MapSeed);
         GladeCoverRecord[] covers = [.. rules.Covers.Where(cover => cover.Environments.Count == 0 || cover.Environments.Contains(Environment.Id))];
-        Dictionary<GladeDanger, GladeDeck> decks = [];
         foreach (GladeSetRecord kind in rules.Sets)
         {
-            if (!decks.TryGetValue(kind.Danger, out GladeDeck? deck))
-            {
-                deck = new GladeDeck([.. rules.Catalogue.Where(each => each.Danger == kind.Danger && each.Fits(Environment.Id, Settings.Format))], contents);
-                decks.Add(kind.Danger, deck);
-            }
-
             ReservedPlace[][] sets = [.. map.Reserved.Where(place => place.Use == kind.Places.Use).GroupBy(place => place.Set).Select(set => set.ToArray())];
 
             // What people walk over at once gives nobody beside it time to come.
             GladeCoverRecord[] fitting = [.. covers.Where(cover => kind.LeastOpenSeconds == 0 || !cover.CarriesPeople)];
-            if (deck.IsEmpty || fitting.Length == 0 || sets.Length == 0)
+            if (fitting.Length > 0 && sets.Length > 0)
             {
-                continue;
+                PlantSets(kind, sets, [.. sets.Select(_ => looks.Pick(fitting))], generator);
             }
+        }
+    }
 
-            DefinitionId[] hand = [.. sets.Select(_ => deck.Draw())];
-            Dictionary<SideId, DefinitionId[]> hands = [];
-            foreach (SideId side in kind.Places.Sharing == PlaceSharing.OnePerSide ? _sides : [])
-            {
-                hands.Add(side, GladeDeck.Shuffled(hand, contents));
-            }
+    /// <summary>Plants the Glades of <paramref name="sets"/>, all of one <paramref name="kind"/>, behind one of <paramref name="covers"/> each. A set for which no Centre is left stays a clearing.</summary>
+    private void PlantSets(GladeSetRecord kind, ReservedPlace[][] sets, GladeCoverRecord[] covers, GladeGenerator generator)
+    {
+        bool isPerSide = kind.Places.Sharing == PlaceSharing.OnePerSide;
 
-            for (int i = 0; i < sets.Length; i++)
+        // Each Side has its hand in an order of its own, so every one of it has to go behind any of these Covers.
+        DrawnGlade?[] hand = [.. sets.Select((_, i) => generator.Draw(kind, isPerSide ? covers : [covers[i]]))];
+        Dictionary<SideId, int[]> orders = [];
+        foreach (SideId side in isPerSide ? _sides : [])
+        {
+            orders.Add(side, generator.Shuffled(Enumerable.Range(0, sets.Length)));
+        }
+
+        Dictionary<int, Dictionary<SideId, GladeState>> twins = [];
+        for (int i = 0; i < sets.Length; i++)
+        {
+            foreach (ReservedPlace place in sets[i])
             {
-                DefinitionId cover = looks.Pick(fitting).Id;
-                foreach (ReservedPlace place in sets[i])
+                int number = isPerSide ? orders[place.For[0]][i] : i;
+                if (hand[number] is not DrawnGlade drawn)
                 {
-                    int cells = (int)SimMath.Round(place.Size.X / BuildGrid.CellSize);
-                    PlantGlade(new CoverScreen(place.Position, cells, kind.Ring), cover, kind.Danger, place.For, hands.Count > 0 ? hands[place.For[0]][i] : hand[i], place.Set);
+                    continue;
+                }
+
+                int cells = (int)SimMath.Round(place.Size.X / BuildGrid.CellSize);
+                GladeState glade = PlantGlade(new CoverScreen(place.Position, cells, kind.Ring), covers[i].Id, kind.Danger, place.For, drawn.Content, place.Set);
+                glade.Stage(drawn.Content, drawn.Parts);
+                if (WholeOf(glade).Twist?.IsTwin == true)
+                {
+                    if (!twins.TryGetValue(number, out Dictionary<SideId, GladeState>? ofSide))
+                    {
+                        twins.Add(number, ofSide = []);
+                    }
+
+                    ofSide.Add(place.For[0], glade);
                 }
             }
+        }
+
+        foreach (Dictionary<SideId, GladeState> ofSide in twins.Values)
+        {
+            TieTwins(ofSide);
         }
     }
 
@@ -168,6 +193,7 @@ public sealed partial class Match
             GladeState glade = _glades[i];
             TickLanes(glade);
             TickSurveyOf(glade);
+            TickParts(glade);
             TickPeril(glade);
             if (glade.IsOpen && !glade.IsOver)
             {
@@ -232,6 +258,11 @@ public sealed partial class Match
 
         glade.ClockEndsAt = null;
         glade.HasClockRun = true;
+        if (!glade.Twin.IsNone && FindGlade(glade.Twin) is { IsOpen: true, IsOver: false, HasClockRun: false } twin)
+        {
+            twin.ClockEndsAt = _tick;
+        }
+
         if (!glade.IsOver && AnswerHeldToClock(glade))
         {
             return;
@@ -249,12 +280,13 @@ public sealed partial class Match
 
     /// <summary>True while <paramref name="side"/>, or anybody when that is null, can give <paramref name="choice"/> in <paramref name="glade"/> after what was answered, and its clock left it.</summary>
     internal bool CanStillChoose(GladeState glade, DefinitionId choice, SideId? side = null) =>
-        !glade.IsOver && IsLeftToChoose(glade, choice, side) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
+        !glade.IsOver && !(IsRidOfTenant(glade) && WholeOf(glade).IsTenants(choice)) && IsLeftToChoose(glade, choice, side) && (!glade.HasClockRun || ContentOf(glade).Clock?.Leaves.Contains(choice) == true);
 
     /// <summary><paramref name="side"/> gets what <paramref name="choice"/> gives, half of it when it shares that with <paramref name="partner"/>, and nobody can choose it any more.</summary>
     /// <param name="way">In which other way than the plain one; null for that.</param>
+    /// <param name="isTwins">True when it was given in the Glade that is one with this one, which it paid for.</param>
     /// <param name="together">Everybody who paid for a Choice of which each gets all (<see cref="GladeChoiceRecord.LeastShare"/>); null for any other.</param>
-    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner, AddGladeWay? way = null, ValueList<SideId>? together = null)
+    private void AnswerGlade(GladeState glade, GladeChoiceRecord choice, SideId side, SideId? partner, AddGladeWay? way = null, ValueList<SideId>? together = null, bool isTwins = false)
     {
         List<ContestStanding> standings = together is ValueList<SideId> payers ? [.. payers.Select(payer => new ContestStanding(payer, 1, 1))] : [new(side, 1, 1)];
         if (together == null && partner is SideId other)
@@ -262,9 +294,16 @@ public sealed partial class Match
             standings.Add(new ContestStanding(other, 1, 1));
         }
 
+        bool wasRid = IsRidOfTenant(glade);
         glade.Answers.Add(new GladeAnswer(choice.Id, side, partner, way != null));
+        if (!wasRid && IsRidOfTenant(glade))
+        {
+            KeepBarsAsFull(glade);
+        }
+
         int perMille = glade.KeepsPerMille / (together == null ? standings.Count : 1);
-        foreach (EventEffect effect in way is { RewardPercent: < 100 } ? choice.Effects.Where(effect => !effect.IsLostByForce).Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : choice.Effects)
+        EventEffect[] effects = [.. EffectsNow(glade, choice)];
+        foreach (EventEffect effect in way is { RewardPercent: < 100 } ? effects.Where(effect => !effect.IsLostByForce).Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : effects)
         {
             effect.Apply(this, new ContestResult(standings) { Glade = glade, PerMille = perMille });
         }
@@ -280,7 +319,7 @@ public sealed partial class Match
             EndGlade(glade);
         }
 
-        GoodAmounts paid = way is { IsFree: true } ? [] : [.. PriceOf(choice)];
+        GoodAmounts paid = isTwins || way is { IsFree: true } ? [] : [.. PriceOf(choice)];
         foreach (ContestStanding standing in standings)
         {
             NoteGladeAnswered(glade, choice, standing.Side, paid);
@@ -338,6 +377,7 @@ public sealed partial class Match
         WalkQuietGlades(walker);
         WalkPerils(walker);
         WalkForbidden(walker);
+        WalkGladeParts(walker);
     }
 
     private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)

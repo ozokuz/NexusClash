@@ -83,6 +83,12 @@ public readonly record struct GladeGuestView(SideId Side, DefinitionId Guest);
 /// <param name="IsOpen">True when the viewer knows a way in.</param>
 public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Ring, DefinitionId Cover, GladeDanger? Danger, DefinitionId? Sign, GladeContentView? Content, ValueList<int> Gone, bool IsOpen)
 {
+    /// <summary>What else one notices at the edge, for whoever knows the <see cref="Sign"/>: something about it is different. Null when nothing is.</summary>
+    public DefinitionId? Hint { get; init; }
+
+    /// <summary>True when one of the white stones lies in the grass, for whoever knows the <see cref="Danger"/>: one fewer stands.</summary>
+    public bool HasFallenStone { get; init; }
+
     /// <summary>The lanes of the viewer's Team that aren't done.</summary>
     public ValueList<GladeLaneView> Lanes { get; init; } = [];
 
@@ -126,6 +132,15 @@ public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Rin
 public sealed record GladeContentView(
     DefinitionId Id, ValueList<GladeChoiceView> Choices, ValueList<GladeAnswer> Answers, float? SecondsLeft, bool HasClockRun, bool HasCentre, int KeepsPerMille, bool IsOver)
 {
+    /// <summary>What it is put together from, by id; none of it for a Glade that is whole.</summary>
+    public GladeParts Parts { get; init; }
+
+    /// <summary>The Glade that is one with it; none for most.</summary>
+    public EntityId Twin { get; init; }
+
+    /// <summary>Until its Cover closes again; null when it doesn't.</summary>
+    public float? CloseSeconds { get; init; }
+
     /// <summary>The Perilous Glade that what is inside shows the way to; none when it shows none.</summary>
     public EntityId PointsTo { get; init; }
 
@@ -141,6 +156,9 @@ public sealed record GladeContentView(
 /// <param name="Blocked">Why the viewer's Side can't choose it whatever it brings; none when it can.</param>
 public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmount> Price, OrderRejection Blocked)
 {
+    /// <summary>How long the crew it takes works for it here, in seconds.</summary>
+    public int Seconds { get; init; }
+
     /// <summary>The same for the way its crews have learned (<see cref="GladesView.Way"/>).</summary>
     public OrderRejection BlockedByWay { get; init; }
 
@@ -194,6 +212,9 @@ public readonly record struct GladeCampView(EntityId Building, SideId Side, Defi
 {
     /// <summary>True when its crew works in the way it has learned.</summary>
     public bool IsByWay { get; init; }
+
+    /// <summary>True when it works for something that the viewer's people can't make out. Then <see cref="Choice"/> is null.</summary>
+    public bool IsPuzzling { get; init; }
 }
 
 /// <summary>A Glade that is called for Survey parties.</summary>

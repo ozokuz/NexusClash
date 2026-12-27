@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using NexusClash.Cards;
 using NexusClash.Data;
 using NexusClash.MapEvents.Effects;
 using NexusClash.Simulation;
@@ -55,8 +54,11 @@ public sealed partial class GladeDefinition : Resource
     /// <summary>The Formats it is in; empty for all.</summary>
     [Export] public Godot.Collections.Array<MatchFormat> Formats { get; set; } = [];
 
-    /// <summary>The cards its effects play.</summary>
-    public IEnumerable<CardDefinition> Cards => Effects.SelectMany(effect => effect.Cards);
+    /// <summary>What it is like, for what goes together when a Glade is put together from parts.</summary>
+    [Export] public string[] Tags { get; set; } = [];
+
+    /// <summary>What it is worth, in points.</summary>
+    [Export] public int Value { get; set; }
 
     /// <summary>All it does, whenever that is.</summary>
     public IEnumerable<EventEffectDefinition> Effects => AtOpen.Concat(Choices.SelectMany(choice => choice.Effects)).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
@@ -84,5 +86,7 @@ public sealed partial class GladeDefinition : Resource
         MostAnswers = MostAnswers,
         Environments = AuthoredIds.ToIds(Environments),
         Formats = [.. Formats],
+        Tags = AuthoredIds.ToIds(Tags),
+        Value = Value,
     };
 }

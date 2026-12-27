@@ -22,6 +22,8 @@ public sealed class MatchRandom
 
     private const ulong GladeSeedSalt = 0x476C616465524E47UL;
 
+    private const ulong GladePartSeedSalt = 0x476C61646550414EUL;
+
     private const ulong GroundSeedSalt = 0x47726F756E644E47UL;
 
     private const ulong DomeSeedSalt = 0x446F6D65524E4753UL;
@@ -58,6 +60,9 @@ public sealed class MatchRandom
 
     /// <summary>Starts a stream of its own for the Glades: from the Event seed for what is inside, which is a secret, and from the Map seed for what everybody may see from outside.</summary>
     internal static MatchRandom ForGlades(int seed) => new(seed, GladeSeedSalt);
+
+    /// <summary>Starts a stream of its own for the parts that Glades are put together from, from the Event seed: which Centres come doesn't change with them.</summary>
+    internal static MatchRandom ForGladeParts(int eventSeed) => new(eventSeed, GladePartSeedSalt);
 
     /// <summary>Starts a stream of its own for what lies under square <paramref name="cell"/> of the Map with <paramref name="mapSeed"/>.</summary>
     internal static MatchRandom ForGround(int mapSeed, int cell) => new(mapSeed, GroundSeedSalt * ((ulong)(uint)cell + 1UL));

@@ -231,6 +231,7 @@ public sealed partial class MatchController : Node
     public override void _ExitTree()
     {
         UnsubscribeLanSession();
+        RememberGlades();
     }
 
     public SideState GetSide(SideId side)

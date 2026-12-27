@@ -36,6 +36,7 @@ Description = "They know the land and pay their way: {Effects.0.Claims} Claim an
 Crew = 0
 Price = [SubResource("people_price_0")]
 Effects = [SubResource("people_effect_0"), SubResource("people_effect_1")]
+Manner = 1
 
 [sub_resource type="Resource" id="engine_effect_0_card_effect_0"]
 script = ExtResource("ChangeSpeed")
@@ -64,6 +65,7 @@ DisplayName = "Take the engine"
 Description = "Your nearest building that makes something is {Effects.0.Card.Effects.0.PerMille:change} faster for {Effects.0.Card.Seconds} seconds."
 Crew = 0
 Effects = [SubResource("engine_effect_0")]
+Manner = 2
 
 [sub_resource type="Resource" id="cargo_effect_0"]
 script = ExtResource("GiveGoods")
@@ -87,3 +89,5 @@ Description = "A courier ship that came down here, with its cargo and five of it
 Sign = ExtResource("trench")
 Prop = ExtResource("courier_ship_prop")
 Choices = [SubResource("people"), SubResource("engine"), SubResource("cargo")]
+Tags = PackedStringArray("machine", "warm", "people")
+Value = 1

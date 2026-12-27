@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="GladeTenantDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="CreatureTask"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="atopen_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 3
+Reach = 14.0
+
+[sub_resource type="Resource" id="atopen_0"]
+script = ExtResource("SendCreature")
+Unit = "weaver"
+Count = 1
+From = 0
+Task = SubResource("atopen_0_task")
+
+[sub_resource type="Resource" id="bothers_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="bothers_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("bothers_0_task")
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "coal"
+Amount = 6
+OtherwiseGood = "wood"
+OtherwiseAmount = 9
+
+[sub_resource type="Resource" id="choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 8})
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "smoke_her_out"
+DisplayName = "Smoke her out first"
+Description = "She leaves, and what she caught is yours: {Effects.1.Goods.cloth} Cloth. The rest is left as it was."
+Crew = 2
+Seconds = 30
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 20})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "fight_her_off"
+DisplayName = "Fight her"
+Description = "{Effects.0.Goods.cloth} Cloth out of her web. The rest is left as it was."
+Crew = 0
+BeatsCreatures = true
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0")]
+
+[resource]
+script = ExtResource("GladeTenant")
+Id = "weaver_above"
+DisplayName = "A weaver above"
+Description = "She hangs over it, and work takes half as long again under her webs. She only bites back. Any answer that is loud, warm or wet drives her off."
+Tags = PackedStringArray("webs")
+Value = -1
+TimePercent = 150
+AtOpen = [SubResource("atopen_0")]
+Bothers = [SubResource("bothers_0")]
+Choices = [SubResource("choices_0"), SubResource("choices_1")]

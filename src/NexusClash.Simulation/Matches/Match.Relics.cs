@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Effects;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Navigation;
@@ -76,12 +78,18 @@ public sealed partial class Match
         return true;
     }
 
-    void IEventHost.HandOutRelic(ContestResult result, ValueList<BurdenRecord> relics)
+    void IEventHost.HandOutRelic(ContestResult result, HandOutRelic given)
     {
-        BurdenRecord[] left = [.. relics.Where(relic => !_burdens.Exists(burden => burden.Kind == relic.Id))];
+        // An extra leaves those alone that another Glade has as what it is about.
+        HashSet<DefinitionId> kept = given.IsExtra ? [.. _glades.SelectMany(each => ContentOf(each).AllEffects).OfType<HandOutRelic>().Where(other => !other.IsExtra).SelectMany(other => other.Relics).Select(relic => relic.Id)] : [];
+        BurdenRecord[] left = [.. given.Relics.Where(relic => !kept.Contains(relic.Id) && !_burdens.Exists(burden => burden.Kind == relic.Id))];
         if (left.Length > 0)
         {
             ((IEventHost)this).HandOut(result, left[((IEventHost)this).Random.Next(0, left.Length)], 1, Whose.Winner);
+        }
+        else if (result.Glade is GladeState glade)
+        {
+            ApplyInGlade(glade, given.Otherwise, result.Winners.Any() ? result.Winners.First() : null);
         }
     }
 

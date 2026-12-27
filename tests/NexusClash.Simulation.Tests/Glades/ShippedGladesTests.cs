@@ -39,7 +39,7 @@ public sealed class ShippedGladesTests
     {
         foreach (GladeChoiceRecord choice in ShippedGlades.Of(TestColonies.Mode).Get(new DefinitionId(id)).Choices.Where(choice => !choice.BeatsCreatures))
         {
-            Match match = TestPerils.Opened(id, fogOfWar: true);
+            Match match = TestPerils.OpenedBy(choice.Faction, id, fogOfWar: true);
             if (choice.NeedsSecondLane)
             {
                 TestGlades.CutIn(match, Orange, TestGlades.Workers(match, Orange, 3));
@@ -87,7 +87,7 @@ public sealed class ShippedGladesTests
 
             Assert.True(TestMatches.RunUntil(match, () => match.Glades[0].Answers.Count > 0 || match.Glades[0].HasClockRun, 400f), $"\"{choice.Id}\" was never answered.");
             Assert.Contains(TestPerils.Inside(match).Answers, answer => answer.Choice == choice.Id);
-            ShippedGlades.Check(match, () => TestPerils.Closed(id, fogOfWar: true), choice.Id);
+            ShippedGlades.Check(match, () => TestPerils.ClosedFor(choice.Faction, id, fogOfWar: true), choice.Id);
         }
     }
 }

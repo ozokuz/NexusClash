@@ -47,6 +47,7 @@ Description = "A crew for nothing: your nearest building that makes something is
 Crew = 0
 Price = [SubResource("work_price_0")]
 Effects = [SubResource("work_effect_0")]
+Manner = 2
 
 [sub_resource type="Resource" id="names_effect_0_card_effect_0"]
 script = ExtResource("MoveSharePrice")
@@ -75,6 +76,7 @@ DisplayName = "Read the names"
 Description = "It looks good: your Shares cost {Effects.0.Card.Effects.0.PerMille:change} more for {Effects.0.Card.Seconds} seconds."
 Crew = 0
 Effects = [SubResource("names_effect_0")]
+Manner = 1
 
 [resource]
 script = ExtResource("1")
@@ -86,3 +88,4 @@ Description = "A small graveyard with a large bell and a list of names. Nobody h
 Sign = ExtResource("bell")
 Prop = ExtResource("roll_call_prop")
 Choices = [SubResource("work"), SubResource("names")]
+Tags = PackedStringArray("dead")

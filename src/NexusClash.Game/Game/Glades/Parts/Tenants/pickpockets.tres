@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="GladeTenantDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/AskGoodsDefinition.cs" id="AskGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayWinnerDefinition.cs" id="PayWinner"]
+
+[sub_resource type="Resource" id="bothers_0_otherwise_0"]
+script = ExtResource("HoldUpBuildings")
+Whose = 0
+Count = 1
+Seconds = 30
+
+[sub_resource type="Resource" id="bothers_0"]
+script = ExtResource("AskGoods")
+Good = "rations"
+Amount = 6
+Otherwise = [SubResource("bothers_0_otherwise_0")]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "rations"
+Amount = 8
+OtherwiseGood = "berries"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("PayWinner")
+Credits = 50
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "feed_them"
+DisplayName = "Feed them"
+Description = "They pay with what they took from others: {Effects.0.Credits} Credits. The rest is left as it was."
+Crew = 0
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0")]
+
+[resource]
+script = ExtResource("GladeTenant")
+Id = "pickpockets"
+DisplayName = "Three hungry robbers"
+Description = "They follow whoever answers home and take {Bothers.0.Amount} Rations. Who has none loses {Bothers.0.Otherwise.0.Seconds} seconds of a building."
+Tags = PackedStringArray("robbers")
+Value = -1
+Bothers = [SubResource("bothers_0")]
+Choices = [SubResource("choices_0")]

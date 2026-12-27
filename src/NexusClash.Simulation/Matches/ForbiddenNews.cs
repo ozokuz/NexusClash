@@ -62,6 +62,9 @@ public enum ForbiddenNewsKind
 
     /// <summary>It went hungry for too long and is nobody's any more.</summary>
     GuardianTurned = 18,
+
+    /// <summary>The Cover of a Glade that the Side opened stands again where it had cut a lane.</summary>
+    CoverClosed = 19,
 }
 
 /// <summary>Something of a Forbidden Glade that everybody hears of, wherever they are. A Glade that wakes and a kept guardian are only for the Side's Team.</summary>

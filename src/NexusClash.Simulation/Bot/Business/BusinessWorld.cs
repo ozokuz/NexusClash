@@ -154,6 +154,8 @@ internal sealed class BusinessWorld : IDesk
 
     DefinitionId IDesk.World => Match.Environment.Id;
 
+    DefinitionId IDesk.Faction => Match.FactionOf(Seat).Id;
+
     MatchFormat IDesk.Format => Match.Settings.Format;
 
     double IDesk.WorkerSpeed => Home.WorkerSpeed;

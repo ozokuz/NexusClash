@@ -60,9 +60,15 @@ public sealed partial class Match
     {
         bool isFromInside = glade.Screen.CellAt(from) is >= 0 and int stand && glade.Screen.IsInside(stand);
         List<int> cells = opening.IsAtGate ? GateLane(glade, isFromInside) : LaneFrom(glade.Screen, point, width);
+        if (isFromInside && !opening.IsAtGate)
+        {
+            // Where the Cover closed behind somebody, they begin at the inner end.
+            cells.Reverse();
+        }
+
         bool isFree = opening.Price == null || (opening.IsAtGate && isFromInside);
         lane = glade.Lanes.FindIndex(each => each.Side == side && each.Opening == opening.Id && each.Front is int front && cells.Contains(front) && cells.Count == each.Cells.Count - each.Next
-            && (!opening.IsAtGate || front == cells[0])); // From inside nobody gets to where those outside began.
+            && ((!opening.IsAtGate && !isFromInside && !BeginsInside(glade, each)) || front == cells[0])); // From inside nobody gets to where those outside began.
         if (lane >= 0)
         {
             glade.Lanes[lane].IsPaid |= isFree;
@@ -83,6 +89,9 @@ public sealed partial class Match
         glade.Lanes.Add(new GladeLane(side, opening.Id, cells, isFree));
         return OrderRejection.None;
     }
+
+    private static bool BeginsInside(GladeState glade, GladeLane lane) =>
+        SimMath.DistanceSquared(glade.Screen.CenterOf(lane.Cells[0]), glade.Position) < SimMath.DistanceSquared(glade.Screen.CenterOf(lane.Cells[^1]), glade.Position);
 
     private OrderOutcome SubmitListen(SideId issuer, MatchOrder order, OrderTag tag)
     {

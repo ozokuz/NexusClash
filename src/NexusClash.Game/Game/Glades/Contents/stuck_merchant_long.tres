@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/LeaveGuestDefinition.cs" id="LeaveGuest"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ReadRivalBooksDefinition.cs" id="ReadRivalBooks"]
 
 [sub_resource type="Resource" id="dig_out_price_0"]
 script = ExtResource("price")
@@ -37,6 +38,7 @@ Seconds = 90
 TalksTo = "merchants"
 Price = [SubResource("dig_out_price_0")]
 Effects = [SubResource("dig_out_effect_0"), SubResource("dig_out_effect_1")]
+Manner = 1
 
 [sub_resource type="Resource" id="buy_price_0"]
 script = ExtResource("price")
@@ -83,10 +85,31 @@ Description = "{Effects.0.Goods.parts} Parts, {Effects.0.Goods.tools} Tools and 
 Crew = 4
 Seconds = 40
 Effects = [SubResource("unload_effect_0"), SubResource("unload_effect_1"), SubResource("unload_effect_2")]
+Manner = 2
 
 [sub_resource type="Resource" id="clock"]
 script = ExtResource("clock")
 WeatherCycles = 1
+
+[sub_resource type="Resource" id="read_notebook_effects_0"]
+script = ExtResource("ReadRivalBooks")
+Whose = 3
+
+[sub_resource type="Resource" id="read_notebook_effects_1"]
+script = ExtResource("TurnAwayPeople")
+People = "merchants"
+PeopleName = "merchant"
+
+[sub_resource type="Resource" id="read_notebook"]
+script = ExtResource("choice")
+Id = "read_notebook"
+DisplayName = "Read the notebook"
+Description = "The merchant wrote down what everybody owns. You see the whole Stockpile of one rival for the rest of the match. Then a page is missing, and no merchant talks to you again."
+Crew = 1
+Seconds = 30
+Faction = "blackquill"
+Manner = 2
+Effects = [SubResource("read_notebook_effects_0"), SubResource("read_notebook_effects_1")]
 
 [resource]
 script = ExtResource("1")
@@ -98,5 +121,7 @@ Description = "A covered wagon, down to its axles in mud. The merchant writes do
 ClockText = "After {Clock.WeatherCycles} Weather cycle the merchant has walked off with the notebook and everything worth having."
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
-Choices = [SubResource("dig_out"), SubResource("buy"), SubResource("unload")]
+Choices = [SubResource("dig_out"), SubResource("buy"), SubResource("unload"), SubResource("read_notebook")]
 Clock = SubResource("clock")
+Tags = PackedStringArray("people")
+Value = 1

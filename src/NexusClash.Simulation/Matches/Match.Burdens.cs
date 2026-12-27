@@ -39,7 +39,7 @@ public sealed partial class Match
         // Every Unit asks in a Storm, and the catalogue is long.
         if (!_burdenRecords.TryGetValue(kind, out BurdenRecord? record))
         {
-            record = GladeRules!.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Burdens).First(burden => burden.Id == kind);
+            record = GladeRules!.EveryEffect.SelectMany(effect => effect.Burdens).First(burden => burden.Id == kind);
             _burdenRecords.Add(kind, record);
         }
 

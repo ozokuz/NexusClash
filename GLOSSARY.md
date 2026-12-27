@@ -1290,8 +1290,16 @@ _Avoid_: Clue, hint, omen
 A tent that a **Side** pitches inside an open **Glade** in **Long Combined**. Its crew works for one **Choice** there, with the Goods that were hauled to it. When its bar is full the Side has answered, and the crew comes out.
 _Avoid_: Base, outpost, tent
 
+**Centre**:
+What a **Glade** is about, such as the Warm Stove or Roll Call. No Centre comes twice in a match, except that **Sides** have the same ones near their HQs. Many Glades have more than their Centre: something on the ground, a small extra for whoever answers, and often a **Twist**.
+_Avoid_: Content, theme
+
+**Twist**:
+One changed rule of a **Glade**, such as a Cover that closes again or a second, smaller danger that moved in. The card names it to whoever knows what is inside. At the edge a **Sign** only tells that something is different.
+_Avoid_: Modifier, mutator, affix
+
 **Choice**:
-One of the answers to a **Glade**: what it costs in people, time and Goods, and what it gives. The first bar that fills wins it, and then the other Choices are gone. Two **Sides** can share one, for half the price and half of what it gives.
+One of the answers to a **Glade**: what it costs in people, time and Goods, and what it gives. The first bar that fills wins it, and then the other Choices are gone. Two **Sides** can share one, for half the price and half of what it gives. Some are only for one **Faction**: rivals see that its people do something there, and not what.
 _Avoid_: Option, reward
 
 **Survey party**:

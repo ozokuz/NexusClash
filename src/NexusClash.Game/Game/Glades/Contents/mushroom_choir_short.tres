@@ -51,6 +51,7 @@ Description = "They sing to your nearest rival: one of their buildings stands st
 Crew = 0
 Price = [SubResource("teach_price_0")]
 Effects = [SubResource("teach_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="burn_price_0"]
 script = ExtResource("price")
@@ -71,6 +72,7 @@ Description = "It is safe for good, and whoever slept there pays you {Effects.0.
 Crew = 0
 Price = [SubResource("burn_price_0")]
 Effects = [SubResource("burn_effect_0")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -82,3 +84,4 @@ Description = "A ring of tall mushrooms that sing in four voices. Everybody who 
 Sign = ExtResource("tune")
 Prop = ExtResource("mushroom_choir_prop")
 Choices = [SubResource("herbs"), SubResource("teach"), SubResource("burn")]
+Tags = PackedStringArray("alive", "plants", "wet")

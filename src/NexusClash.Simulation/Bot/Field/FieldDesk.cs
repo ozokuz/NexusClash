@@ -48,6 +48,8 @@ internal sealed class FieldDesk(BotWorld world, FieldBotRecord rules, BotCharact
 
     public DefinitionId World => world.Match.Environment.Id;
 
+    public DefinitionId Faction => world.Match.FactionOf(Side).Id;
+
     public MatchFormat Format => world.Match.Settings.Format;
 
     public GladesView? Glades => sight.Glades;

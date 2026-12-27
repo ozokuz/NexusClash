@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Stones/one_stone.tscn" id="one"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Stones/two_stones.tscn" id="two"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Stones/three_stones.tscn" id="three"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Stones/one_stone_and_one_down.tscn" id="down"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/price_tag.tscn" id="tag"]
 
 [node name="GladePlace" type="Node3D" node_paths=PackedStringArray("_cover", "_stones", "_label")]
@@ -13,6 +14,7 @@ _cover = NodePath("Cover")
 _stones = NodePath("Stones")
 _label = NodePath("Label")
 _stoneScenes = Array[PackedScene]([ExtResource("one"), ExtResource("two"), ExtResource("three")])
+_oneDownScene = ExtResource("down")
 
 [node name="Cover" type="Node3D" parent="."]
 script = ExtResource("2")

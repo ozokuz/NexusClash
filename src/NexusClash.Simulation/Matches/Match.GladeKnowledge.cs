@@ -44,8 +44,8 @@ public sealed partial class Match
     /// <summary>True when Workers of <paramref name="side"/> hear all that is inside a closed Glade, and not just its second sign.</summary>
     internal bool HearsAllOfGlades(SideId side) => HasEffect<ReadClosedGlades>(side);
 
-    /// <summary>True when <paramref name="side"/> has learned that <paramref name="choice"/> can be made at all.</summary>
-    internal bool IsKnownTo(SideId side, GladeChoiceRecord choice) => choice.Effects.All(effect => effect.IsKnownTo(this, side));
+    /// <summary>True when <paramref name="side"/> has learned that <paramref name="choice"/> can be made at all, and is of the Faction it is for.</summary>
+    internal bool IsKnownTo(SideId side, GladeChoiceRecord choice) => (choice.Faction == null || choice.Faction == FactionOf(side).Id) && choice.Effects.All(effect => effect.IsKnownTo(this, side));
 
     /// <summary>True when <paramref name="side"/> knows how things stand inside <paramref name="glade"/>: its Camps, their bars, and what was chosen. Where parties are called everybody follows it.</summary>
     internal bool SeesInto(SideId side, GladeState glade) => KnowsOpen(side, glade) && KnowsContent(side, glade)

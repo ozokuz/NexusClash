@@ -207,7 +207,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
     /// <summary>What going to <paramref name="glade"/> brings on average, less all it costs.</summary>
     private static double GainOf(FieldDesk desk, GladesRecord rules, GladeView glade, int fighters)
     {
-        List<GladeRecord> contents = GladeGuess.ContentsOf(glade, rules, desk.World, desk.Format, desk.Daring);
+        List<GladeRecord> contents = GladeGuess.ContentsOf(glade, rules, desk.World, desk.Format, desk.Daring, desk.Faction);
         if (contents.Count == 0)
         {
             return 0d;

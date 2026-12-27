@@ -46,6 +46,7 @@ Description = "{Effects.0.Goods.rations} Rations. She follows whoever took eggs 
 Crew = 0
 Times = 2
 Effects = [SubResource("take_eggs_effect_0"), SubResource("take_eggs_effect_1")]
+Manner = 2
 
 [sub_resource type="Resource" id="warm_price_0"]
 script = ExtResource("price")
@@ -74,6 +75,7 @@ Description = "She lets everybody be, and her light in the woods is worth {Effec
 Crew = 0
 Price = [SubResource("warm_price_0")]
 Effects = [SubResource("warm_effect_0"), SubResource("warm_effect_1")]
+Manner = 1
 
 [resource]
 script = ExtResource("1")
@@ -86,3 +88,5 @@ Sign = ExtResource("tracks")
 Prop = ExtResource("mother_nest_prop")
 AtOpen = [SubResource("open_0")]
 Choices = [SubResource("take_eggs"), SubResource("warm")]
+Tags = PackedStringArray("alive", "beasts")
+Value = 2

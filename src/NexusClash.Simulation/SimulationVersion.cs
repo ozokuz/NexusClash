@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 157;
+    public const int Current = 158;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -155,5 +155,6 @@ public static class SimulationVersion
         "155: technologies about Glades can be learned where there are any: a sign that tells all, slow crews that take two answers, crowbars, guardians that are led home and hold a building, and Ruins in emptied Glades; answers in Glades teach technologies, give Knowledge and win Renown, and an opened Glade is a strange place; Sides pay for a called Choice together, Charters may be dearer, a rival can wrap a Relic up, and hedges prick whoever strikes them (#134)",
         "156: in Short Economy and Long Combined each Side beyond two adds half the ground a Map has for two, places that everybody shares leave room for each other in the middle, and HQs move until every kind of place there should be has room, so nearly every Map has a Forbidden Glade and three peoples (#209)",
         "157: Bots go to Glades, Map events and neutral peoples where that pays, in Short Economy by character and in Long Combined by level, which Match settings give each Bot; they feed their people first and begin no more sites than their Workers can supply; whoever walks home from a Map event with beasts, wagons or a load heads for free ground beside the HQ (#214)",
+        "158: Glades are put together from a Centre, the ground around it, a Prize, a Twist and who moved in, by rules the page of Glades gives; Factions have Choices of their own, books can be read, and Covers can close again (#210)",
     ];
 }

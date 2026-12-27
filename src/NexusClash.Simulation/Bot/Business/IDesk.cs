@@ -95,6 +95,9 @@ internal interface IDesk
     /// <summary>Which world it is.</summary>
     DefinitionId World { get; }
 
+    /// <summary>What its people play.</summary>
+    DefinitionId Faction { get; }
+
     MatchFormat Format { get; }
 
     /// <summary>How far it is from its HQ to <paramref name="place"/> on foot, in metres; infinite when there is no way.</summary>

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "cold_ashes"
+DisplayName = "Cold ashes at the edge"
+Meaning = "Somebody made a fire here, with a good view of the way in, and left without the pan."

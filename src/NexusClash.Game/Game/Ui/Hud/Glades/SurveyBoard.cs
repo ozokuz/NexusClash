@@ -98,7 +98,7 @@ public sealed partial class SurveyBoard : VBoxContainer
     private void List(GladesDefinition rules, MatchController match)
     {
         _goods.Clear();
-        _goods.AddRange(rules.Catalogue.SelectMany(glade => glade.Choices).SelectMany(choice => choice.Price).SelectMany(price => new[] { price.Good, price.OtherwiseGood })
+        _goods.AddRange(rules.Choices.SelectMany(choice => choice.Price).SelectMany(price => new[] { price.Good, price.OtherwiseGood })
             .Where(good => good.Length > 0).Distinct().Select(good => new DefinitionId(good)).Where(good => match.Config.Goods.All.Contains(good)));
         _good.Clear();
         foreach (DefinitionId good in _goods)

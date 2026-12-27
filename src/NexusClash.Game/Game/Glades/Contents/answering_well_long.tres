@@ -123,6 +123,7 @@ Crew = 3
 Seconds = 45
 Price = [SubResource("close_price_0")]
 Effects = [SubResource("close_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="lie_effect_0"]
 script = ExtResource("EndRepeats")
@@ -145,6 +146,7 @@ Description = "For {Effects.1.Times} times {Effects.1.EverySeconds} seconds it c
 Crew = 1
 Seconds = 20
 Effects = [SubResource("lie_effect_0"), SubResource("lie_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -158,3 +160,5 @@ Prop = ExtResource("answering_well_prop")
 ClockText = "Every {AtOpen.0.EverySeconds} seconds it calls one Worker out of the nearest base, who walks there, takes off their hat and listens. Order them home, and they come."
 AtOpen = [SubResource("open_0")]
 Choices = [SubResource("send_planks"), SubResource("send_metal"), SubResource("send_bricks"), SubResource("climb"), SubResource("close"), SubResource("lie")]
+Tags = PackedStringArray("wet", "haunted")
+Value = -1

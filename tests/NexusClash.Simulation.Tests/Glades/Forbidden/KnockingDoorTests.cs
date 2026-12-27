@@ -53,7 +53,7 @@ public sealed class KnockingDoorTests
     {
         Match match = TestPerils.Closed("door_prisoner", fogOfWar: true);
         match.AddGlade(new Vector3(-24f, 0f, -22f), new("empty_court"), TestGlades.Thicket);
-        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Orange, 1, 1)]) { Glade = match.Glades[1] }, match.ContentOf(match.Glades[1]).Find(new("bench"))!.Effects.OfType<NexusClash.Simulation.Events.Effects.HandOutRelic>().First().Relics);
+        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Orange, 1, 1)]) { Glade = match.Glades[1] }, match.ContentOf(match.Glades[1]).Find(new("bench"))!.Effects.OfType<NexusClash.Simulation.Events.Effects.HandOutRelic>().First());
         Assert.Empty(TestDeals.Seen(match, Cyan).Glades!.Burdens);
         TestGlades.Answer(match, new("knock"));
         Assert.Single(TestDeals.Seen(match, Cyan).Glades!.Burdens);
@@ -73,18 +73,6 @@ public sealed class KnockingDoorTests
         Assert.True(match.Goods.Available(Orange, GoodsContext.SideWide, metal) > before);
         Assert.Equal(0, match.Goods.Available(Orange, GoodsContext.SideWide, new("parts")));
         Assert.True(match.Goods.Available(Cyan, GoodsContext.SideWide, new("parts")) > 0);
-    }
-
-    /// <summary>Of Glades that are one place only one is in a hand, and it isn't always the same.</summary>
-    [Fact]
-    public void ADeckHasOneOfEachCentre()
-    {
-        GladeRecord Glade(string id, string? centre = null) => new() { Id = new(id), Centre = centre == null ? null : new DefinitionId(centre) };
-        GladeRecord[] all = [Glade("star"), Glade("quick", "door"), Glade("slow", "door"), Glade("uneven", "door")];
-        GladeDeck deck = new(all, MatchRandom.ForGlades(3));
-        DefinitionId[] drawn = [.. Enumerable.Range(0, 40).Select(_ => deck.Draw())];
-        Assert.Equal(20, drawn.Count(id => id == new DefinitionId("star")));
-        Assert.Equal(4, drawn.Distinct().Count());
     }
 
     private static GladeState WithThirdLock(Match match)

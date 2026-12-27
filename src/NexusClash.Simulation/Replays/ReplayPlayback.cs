@@ -71,6 +71,11 @@ public sealed class ReplayPlayback : IOrderSource
             throw new InvalidOperationException("The match does not start from the Event seed the Replay recorded.");
         }
 
+        if (!replay.Header.UsedCentres.SequenceEqual(match.Settings.UsedCentres))
+        {
+            throw new InvalidOperationException("The match does not start from the used Centres the Replay recorded.");
+        }
+
         Replay = replay;
         Match = match;
         _orders = new RecordedOrderSource(replay);

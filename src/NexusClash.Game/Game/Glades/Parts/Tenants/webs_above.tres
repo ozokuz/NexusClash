@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="GladeTenantDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="bothers_0"]
+script = ExtResource("HoldUpBuildings")
+Whose = 0
+Count = 1
+Seconds = 30
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "wood"
+Amount = 10
+OtherwiseGood = "coal"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"cloth": 12})
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "sweep_the_webs"
+DisplayName = "Sweep the webs first"
+Description = "{Effects.0.Goods.cloth} Cloth, and the next party has its hands free. The rest is left as it was."
+Crew = 0
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0")]
+
+[resource]
+script = ExtResource("GladeTenant")
+Id = "webs_above"
+DisplayName = "Webs above"
+Description = "Whoever works here comes home full of them: one of their buildings stands still for {Bothers.0.Seconds} seconds."
+Tags = PackedStringArray("webs")
+Value = -1
+Bothers = [SubResource("bothers_0")]
+Choices = [SubResource("choices_0")]

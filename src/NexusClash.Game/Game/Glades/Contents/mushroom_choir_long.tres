@@ -128,6 +128,7 @@ Crew = 2
 Seconds = 40
 Price = [SubResource("burn_price_0")]
 Effects = [SubResource("burn_effect_0"), SubResource("burn_effect_1"), SubResource("burn_effect_2"), SubResource("burn_effect_3")]
+Manner = 2
 
 [sub_resource type="Resource" id="teach_price_0"]
 script = ExtResource("price")
@@ -160,6 +161,7 @@ Crew = 1
 Seconds = 120
 Price = [SubResource("teach_price_0")]
 Effects = [SubResource("teach_effect_0"), SubResource("teach_effect_1")]
+Manner = 1
 
 [resource]
 script = ExtResource("1")
@@ -173,3 +175,4 @@ Prop = ExtResource("mushroom_choir_prop")
 ClockText = "Every {AtOpen.1.EverySeconds} seconds everybody in the Glade sleeps for {AtOpen.1.Parts.0.Seconds} seconds, and each time the song reaches a cell further, up to {AtOpen.1.Parts.0.Most}. Buildings it reaches stand still meanwhile. In a Camp, and with a battery, one hears nothing."
 AtOpen = [SubResource("open_0"), SubResource("open_1")]
 Choices = [SubResource("ears"), SubResource("rain"), SubResource("burn"), SubResource("teach")]
+Tags = PackedStringArray("alive", "plants", "wet")

@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://Game/Glades/Contents/mould_long.tres" id="mould_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/deep_cellar_long.tres" id="deep_cellar_long"]
 [ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_road_long.tres" id="lamp_road_long"]
+[ext_resource type="Resource" path="res://Game/Glades/Parts/long_combined_glade_parts.tres" id="parts"]
 
 [sub_resource type="Resource" id="places_0"]
 script = ExtResource("places")
@@ -144,3 +145,4 @@ NameGood = "instruments"
 NameAmount = 5
 MostAtLane = 3
 Camp = SubResource("answer")
+Parts = ExtResource("parts")

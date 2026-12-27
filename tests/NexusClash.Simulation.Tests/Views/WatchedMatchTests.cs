@@ -126,7 +126,7 @@ public sealed class WatchedMatchTests
         match.StageOpenGlade(match.Glades[0].Id, new("chained_star"));
         match.StageOpenGlade(lair, new("weaver"));
         BurdenRecord spark = match.Mode.Glades!.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Burdens).First(burden => burden.Id == new DefinitionId("pocket_star"));
-        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(SideId.Cyan, 1, 1)]) { Glade = match.Glades[0] }, [spark]);
+        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(SideId.Cyan, 1, 1)]) { Glade = match.Glades[0] }, new NexusClash.Simulation.Events.Effects.HandOutRelic([spark]));
         EntityId carrier = TestGlades.Workers(match, SideId.Cyan, 1)[0];
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.CarryBurden(SideId.Cyan, [carrier], match.Burdens[0].Id)).Rejection);
         BuildingState home = match.Buildings.First(building => building.Side == SideId.Cyan);

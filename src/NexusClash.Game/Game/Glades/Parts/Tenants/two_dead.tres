@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="GladeTenantDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="CreatureTask"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="atopen_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 3
+Reach = 6.0
+
+[sub_resource type="Resource" id="atopen_0"]
+script = ExtResource("SendCreature")
+Unit = "standing_dead"
+Count = 2
+From = 0
+Task = SubResource("atopen_0_task")
+
+[sub_resource type="Resource" id="bothers_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 6
+
+[sub_resource type="Resource" id="bothers_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("bothers_0_task")
+
+[sub_resource type="Resource" id="choices_0_effects_0_task"]
+script = ExtResource("CreatureTask")
+Kind = 8
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("choices_0_effects_0_task")
+
+[sub_resource type="Resource" id="choices_0_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"jewels": 1})
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "walk_them_home"
+DisplayName = "Walk them home"
+Description = "They only forgot the way, and leave you {Effects.1.Goods.jewels} Jewel. The rest is left as it was."
+Crew = 1
+Seconds = 40
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1")]
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 12})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "knock_them_over"
+DisplayName = "Knock them over"
+Description = "{Effects.0.Goods.metal} Metal of what they wore. The rest is left as it was."
+Crew = 0
+BeatsCreatures = true
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0")]
+
+[resource]
+script = ExtResource("GladeTenant")
+Id = "two_dead"
+DisplayName = "Two standing dead"
+Description = "They stand exactly where you want to work, so everything takes half as long again. They don't fight unless you do."
+Tags = PackedStringArray("dead_visitors")
+Value = -1
+TimePercent = 150
+AtOpen = [SubResource("atopen_0")]
+Bothers = [SubResource("bothers_0")]
+Choices = [SubResource("choices_0"), SubResource("choices_1")]

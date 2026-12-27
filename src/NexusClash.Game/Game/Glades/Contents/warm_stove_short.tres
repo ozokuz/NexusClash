@@ -30,6 +30,7 @@ Crew = 0
 TalksTo = "trappers"
 Price = [SubResource("gift_price_0")]
 Effects = [SubResource("gift_effect_0")]
+Manner = 1
 
 [sub_resource type="Resource" id="move_in_price_0"]
 script = ExtResource("price")
@@ -73,6 +74,7 @@ Description = "{Effects.0.Goods.planks} Planks and {Effects.0.Goods.stone} Stone
 Crew = 0
 Price = [SubResource("strip_price_0")]
 Effects = [SubResource("strip_effect_0"), SubResource("strip_effect_1")]
+Manner = 2
 
 [resource]
 script = ExtResource("1")
@@ -84,3 +86,5 @@ Description = "The house of Old Pell, a trapper who knows every Glade around her
 Sign = ExtResource("sign")
 Prop = ExtResource("prop")
 Choices = [SubResource("gift"), SubResource("move_in"), SubResource("strip")]
+Tags = PackedStringArray("warm", "people")
+Value = 1
