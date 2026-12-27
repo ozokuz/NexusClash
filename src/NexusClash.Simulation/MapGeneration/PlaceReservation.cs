@@ -453,12 +453,17 @@ internal static class PlaceReservation
         return spots;
     }
 
+    /// <summary>Every spot whose ground could hold a place of <paramref name="rules"/> on the bare Map. All round what will be closed people walk, so there it may climb but for the cells from which they get in.</summary>
     private static List<Vector3> GoodGround(MapDraft draft, PlaceSetRules rules)
     {
         MapTerrain terrain = draft.Terrain;
         BuildGrid grid = new(terrain.CellsX, terrain.CellsZ, terrain.Origin);
         Vector2 size = new(rules.Cells * MapTerrain.CellSize);
-        float reach = (size.X * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+        float half = size.X * 0.5f;
+        float reach = half + (rules.ClearCells * MapTerrain.CellSize);
+        float level = rules.IsClosed ? half + MapTerrain.CellSize : reach;
+        CellCounts walkable = new(terrain, terrain.IsWalkable);
+        CellCounts[] levels = [.. Enumerable.Range(0, terrain.MaxLevel + 1).Select(each => new CellCounts(terrain, cell => terrain.IsWalkable(cell) && !terrain.IsRamp(cell) && terrain.LevelAt(cell) == each))];
         List<Vector3> spots = [];
 
         // Every other cell is near enough, and a quarter of the work.
@@ -467,7 +472,7 @@ internal static class PlaceReservation
             for (int x = 0; x < terrain.CellsX; x += 2)
             {
                 Vector3 spot = grid.SnapFootprint(terrain.CellCenter(x, z), size);
-                if (rules.IsClosed ? IsGroundForClosed(draft, spot, size.X * 0.5f, reach) : OpenGround.IsOpen(terrain, spot, reach, draft.Rules.RampBuildClearance, []))
+                if (IsAll(walkable, spot, reach) && IsAll(levels[terrain.LevelAt(terrain.Index(x, z))], spot, level) && !terrain.IsNearRamp(spot, rules.IsClosed ? half : reach, rules.IsClosed ? half : reach, draft.Rules.RampBuildClearance))
                 {
                     spots.Add(spot);
                 }
@@ -475,13 +480,13 @@ internal static class PlaceReservation
         }
 
         return spots;
-    }
 
-    /// <summary>
-    /// The same for what will be closed: it stands on level ground, with the cells round it from which people get in, and the rest of the way round it is free, but may climb.
-    /// </summary>
-    private static bool IsGroundForClosed(MapDraft draft, Vector3 spot, float half, float reach) =>
-        draft.Terrain.IsAreaWalkable(spot, reach, reach) && draft.Terrain.IsLevelArea(spot, half + MapTerrain.CellSize, half + MapTerrain.CellSize) && !draft.Terrain.IsNearRamp(spot, half, half, draft.Rules.RampBuildClearance);
+        bool IsAll(CellCounts counts, Vector3 spot, float reach)
+        {
+            terrain.CellRange(spot, reach, reach, out int minX, out int maxX, out int minZ, out int maxZ);
+            return counts.In(minX, maxX, minZ, maxZ) == (maxX - minX + 1) * (maxZ - minZ + 1);
+        }
+    }
 
     private static bool IsNear(ReservedPlace place, Vector3 spot, PlaceSetRules rules) => FlatDistanceSquared(place.Position, spot) < rules.LeastSpacing * rules.LeastSpacing;
 

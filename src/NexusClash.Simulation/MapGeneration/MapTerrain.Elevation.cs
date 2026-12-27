@@ -411,14 +411,11 @@ public sealed partial class MapTerrain
         }
 
         CellRange(center, halfX + clearance, halfZ + clearance, out int minX, out int maxX, out int minZ, out int maxZ);
-        for (int z = SimMath.Max(0, minZ); z <= SimMath.Min(CellsZ - 1, maxZ); z++)
+        foreach (MapRamp ramp in _ramps)
         {
-            for (int x = SimMath.Max(0, minX); x <= SimMath.Min(CellsX - 1, maxX); x++)
+            if (ramp.MinX <= maxX && ramp.MinX + ramp.SizeX > minX && ramp.MinZ <= maxZ && ramp.MinZ + ramp.SizeZ > minZ)
             {
-                if (IsRamp(Index(x, z)))
-                {
-                    return true;
-                }
+                return true;
             }
         }
 
