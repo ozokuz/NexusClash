@@ -1,9 +1,10 @@
 """Capture the parity screenshot set into build/parity/ (gitignored).
 
 Usage: uv run tools/capture_parity.py [--out-dir=DIR] [--shots=a,b] [--quality=low|medium|high]
+                                    [--size=1920x1080] [--measure=FRAMES]
 
-Shots are captured at 1280x720 with UI scale 100% and, without --quality, default quality. The Godot
-window opens off-screen; leave the mouse alone while it runs.
+Shots are captured at 1280x720, or --size, with UI scale 100% and, without --quality, default
+quality. The Godot window opens off-screen; leave the mouse alone while it runs.
 """
 
 from __future__ import annotations
@@ -39,6 +40,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=("low", "medium", "high"),
         help="the graphics quality (default: the game's own default)",
     )
+    parser.add_argument("--size", metavar="WxH", help="how large the shots are (default: 1280x720)")
+    parser.add_argument(
+        "--measure",
+        type=int,
+        metavar="FRAMES",
+        help="also draw each shot this often without vsync and print what a frame costs",
+    )
     return parser.parse_args(argv)
 
 
@@ -53,6 +61,10 @@ def godot_args(args: argparse.Namespace) -> list[str]:
         passed.append(f"--shots={args.shots}")
     if args.quality:
         passed.append(f"--quality={args.quality}")
+    if args.size:
+        passed.append(f"--size={args.size}")
+    if args.measure:
+        passed.append(f"--measure={args.measure}")
     return passed
 
 
@@ -72,7 +84,8 @@ def main() -> None:
             str(ROOT / GAME_PROJECT),
             "--windowed",
             "--resolution",
-            "1280x720",
+            args.size or "1280x720",
+            *(["--disable-vsync"] if args.measure else []),
             "--position",
             "-2000,-2000",
             "--audio-driver",

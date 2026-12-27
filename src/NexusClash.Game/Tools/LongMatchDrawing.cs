@@ -95,7 +95,7 @@ public sealed partial class LongMatchDrawing : Node
         double[] sorted = [.. _frames.Order()];
         double ticks = _match.CurrentTick - _firstTick;
         GD.Print(FormattableString.Invariant(
-            $"speed {_speeds[_step]}: {_frames.Average():0.0} ms a frame (p95 {sorted[(int)(count * 0.95)]:0.0}, worst {sorted[^1]:0.0}), {ticks / count:0.00} ticks a frame, {ticks / MeasuredSeconds:0} ticks/s, render CPU {_renderCpu / count:0.0} ms, GPU {_renderGpu / count:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draw calls, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {_match.LastView?.Units.Count} Units drawn"));
+            $"speed {_speeds[_step]}: {_frames.Average():0.0} ms a frame (p95 {sorted[(int)(count * 0.95)]:0.0}, worst {sorted[^1]:0.0}), {ticks / count:0.00} ticks a frame, {ticks / MeasuredSeconds:0} ticks/s, render CPU {_renderCpu / count:0.0} ms, GPU {_renderGpu / count:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} draw calls, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame)} primitives, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nodes, {_match.LastView?.Units.Count} Units drawn"));
     }
 
     private void NextStep()

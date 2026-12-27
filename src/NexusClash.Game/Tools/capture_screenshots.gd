@@ -10,13 +10,17 @@ extends Node
 ## (default res://build/parity). Shots with a UI scale of their own are captured at that scale.
 ##
 ## --shots=a,b limits either run to the named shots.
+## --size=1920x1080 captures a parity run at another size.
+## --measure=300 also draws each parity shot that many times and prints what a frame costs.
 
 const FIELD_GUIDE_DIR := "res://Game/Ui/Dialogs/FieldGuide"
 const PARITY_DEFAULT_OUT_DIR := "res://build/parity"
-const CAPTURE_SIZE := Vector2i(1280, 720)
+const DEFAULT_SIZE := Vector2i(1280, 720)
 const MAX_RESIZE_FRAMES := 120
 
 var _parity := false
+var _capture_size := DEFAULT_SIZE
+var _measured_frames := 0
 
 
 func _ready() -> void:
@@ -40,6 +44,11 @@ func _capture_all() -> void:
 			shot_set = arg.substr("--set=".length())
 		elif arg.begins_with("--out-dir="):
 			out_dir = arg.substr("--out-dir=".length())
+		elif arg.begins_with("--size="):
+			var sides := arg.substr("--size=".length()).split("x")
+			_capture_size = Vector2i(int(sides[0]), int(sides[1]))
+		elif arg.begins_with("--measure="):
+			_measured_frames = int(arg.substr("--measure=".length()))
 		elif arg.begins_with("--quality="):
 			quality = arg.substr("--quality=".length())
 		elif arg.begins_with("--shots="):
@@ -146,13 +155,13 @@ func _ensure_gdignore(dir: String) -> void:
 
 
 # A tiling window manager (e.g. Hyprland, i3, sway) may tile the window to any size and ignore
-# resize requests, so the parity run renders the root viewport at a fixed 1280x720 through the
+# resize requests, so the parity run renders the root viewport at a fixed size through the
 # viewport stretch mode, whatever size the window ends up. This only applies to the capture run.
 func _lock_capture_viewport() -> void:
 	var root := get_tree().root
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-	root.content_scale_size = CAPTURE_SIZE
+	root.content_scale_size = _capture_size
 	root.content_scale_factor = 1.0
 
 
@@ -162,8 +171,8 @@ func _settle_window_size() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	_lock_capture_viewport()
 	var frames := 0
-	while get_viewport().get_visible_rect().size != Vector2(CAPTURE_SIZE) and frames < MAX_RESIZE_FRAMES:
-		DisplayServer.window_set_size(CAPTURE_SIZE)
+	while get_viewport().get_visible_rect().size != Vector2(_capture_size) and frames < MAX_RESIZE_FRAMES:
+		DisplayServer.window_set_size(_capture_size)
 		await get_tree().process_frame
 		frames += 1
 
@@ -172,8 +181,8 @@ func _settle_window_size() -> void:
 # its own keeps text sharp: the locked root viewport would only enlarge a smaller picture.
 func _create_scaled_viewport(ui_scale: float) -> SubViewport:
 	var viewport := SubViewport.new()
-	viewport.size = CAPTURE_SIZE
-	viewport.size_2d_override = Vector2i(Vector2(CAPTURE_SIZE) / ui_scale)
+	viewport.size = _capture_size
+	viewport.size_2d_override = Vector2i(Vector2(_capture_size) / ui_scale)
 	viewport.size_2d_override_stretch = true
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -199,9 +208,9 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 		push_error("[ScreenshotCapture] Failed to stage shot: %s" % shot_id)
 		return false
 
-	# Ensure saved display settings (e.g. fullscreen, UI scale) never alter the 1280x720 capture viewport
+	# Ensure saved display settings (e.g. fullscreen, UI scale) never alter the capture viewport
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	DisplayServer.window_set_size(CAPTURE_SIZE)
+	DisplayServer.window_set_size(_capture_size)
 	get_tree().root.content_scale_factor = 1.0
 
 	if _parity:
@@ -220,9 +229,9 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 	if shot_viewport != get_viewport():
 		stage.reparent(self)
 		shot_viewport.queue_free()
-	if _parity and img.get_size() != CAPTURE_SIZE:
+	if _parity and img.get_size() != _capture_size:
 		push_error("[ScreenshotCapture] %s captured at %dx%d, expected %dx%d" % [
-			shot_id, img.get_width(), img.get_height(), CAPTURE_SIZE.x, CAPTURE_SIZE.y])
+			shot_id, img.get_width(), img.get_height(), _capture_size.x, _capture_size.y])
 		return false
 
 	var err := img.save_png(out_path)
@@ -231,4 +240,32 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 		return false
 
 	print("[NexusClash] Captured %s -> %s (%dx%d)" % [shot_id, out_path, img.get_width(), img.get_height()])
+	if _measured_frames > 0:
+		await _measure(shot_id)
 	return true
+
+
+# Draws what is staged now for some frames and prints what one costs. Run it with --disable-vsync.
+func _measure(shot_id: String) -> void:
+	var viewport := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	for _i in range(60):
+		await get_tree().process_frame
+	var frames: Array[float] = []
+	var gpu := 0.0
+	var cpu := 0.0
+	var last := Time.get_ticks_usec()
+	for _i in range(_measured_frames):
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		frames.append((now - last) / 1000.0)
+		last = now
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu()
+	frames.sort()
+	print("[NexusClash] Cost %s: frame %.2f ms (median %.2f, p95 %.2f), GPU %.2f ms, render CPU %.2f ms, %d draw calls, %d primitives, %d MB video memory" % [
+		shot_id, frames.reduce(func(sum: float, one: float) -> float: return sum + one, 0.0) / frames.size(),
+		frames[frames.size() / 2], frames[int(frames.size() * 0.95)], gpu / frames.size(), cpu / frames.size(),
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)])

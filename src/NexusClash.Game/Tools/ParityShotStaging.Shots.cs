@@ -48,6 +48,7 @@ public static partial class ParityShotStaging
         ColonyStaging.StatesShot,
         ColonyStaging.CloseShot,
         .. PlacesStaging.Shots,
+        .. WorldLookStaging.Shots,
         ResearchStaging.StudyShot,
         ResearchStaging.StudyBacksShot,
         ResearchStaging.WorksShot,
