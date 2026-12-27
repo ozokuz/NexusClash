@@ -4,6 +4,7 @@ using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Glades;

@@ -6,7 +6,7 @@ using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 
-namespace NexusClash.Simulation.Tests.Shared;
+namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
 /// <summary>One Glade as it was drawn, and why it shouldn't be there; null when all is well.</summary>
 internal sealed record DrawnShippedGlade(DefinitionId World, MatchFormat Format, int Seed, GladeSetRecord Set, IReadOnlyList<DefinitionId> Covers, GladeRecord Centre, WholeGlade Whole, GladeParts Parts, int Value, string? Fault);
