@@ -54,6 +54,11 @@ public sealed partial class ArenaHudController
             _panels.Open(HudPanelTable.Rivals);
         }
 
+        if (_schemeInput is { AimsAtAGood: true } && !_panels.IsOpen(HudPanelTable.Market) && !_panels.IsOpen(HudPanelTable.SmallMarket))
+        {
+            _panels.Open(HudPanelTable.Market);
+        }
+
         _deals.Refresh();
     }
 
@@ -65,14 +70,14 @@ public sealed partial class ArenaHudController
         }
 
         _rivals.OwnSharesFell -= TellOfRumour;
-        _ticker.LookAsked -= LookIntoNews;
+        _market.NewsAsked -= LookIntoNews;
 
         _cardsOf = match;
         if (match != null)
         {
             match.CardNews += TellOfCard;
             _rivals.OwnSharesFell += TellOfRumour;
-            _ticker.LookAsked += LookIntoNews;
+            _market.NewsAsked += LookIntoNews;
         }
     }
 

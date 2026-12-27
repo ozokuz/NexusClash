@@ -45,7 +45,7 @@ public sealed partial class ArenaHudController
         Rect2 place = _panels.Below(new Rect2(right - size.X, _hintCorner.Y, size));
         if (_selectionView.Panel.Visible && place.End.Y > selection.Position.Y)
         {
-            right = selection.Position.X - MarketGap;
+            right = selection.Position.X - PanelGap;
             place = _panels.Below(new Rect2(right - size.X, _hintCorner.Y, size));
         }
 

@@ -131,10 +131,10 @@ public sealed class HudLayoutTests
     {
         NavSceneRoot nav = Start(new DefinitionId("combhold"), 1f, _shortEconomy);
         nav.MatchController.RunTicks(1);
-        MarketPanelView market = nav.Hud!.Market;
+        nav.Hud!.Panels.Open(HudPanelTable.Market);
+        nav.Hud.Market.AllButton.InvokeClick();
+        MarketList market = nav.Hud.Market.Full;
         Root.ContentScaleFactor = 0.6f;
-        await LayOut();
-        market.Refresh();
         await LayOut();
         AssertThat(market.Panel.Size.Y).IsGreater(600f);
         Root.ContentScaleFactor = 1f;
@@ -151,7 +151,8 @@ public sealed class HudLayoutTests
 
         // One more Good would still fit.
         float pitch = market.Rows[1].GlobalPosition.Y - market.Rows[0].GlobalPosition.Y;
-        AssertThat(market.Panel.GetGlobalRect().End.Y + pitch).IsLessEqual(market.Panel.GetParentControl().GetGlobalRect().End.Y);
+        AssertThat(market.Panel.GetGlobalRect().End.Y + pitch).IsLessEqual(nav.Hud.BuildBar.Panel.GetGlobalRect().Position.Y);
+        AssertThat(market.Panel.GetGlobalRect().Intersects(nav.Hud.HudRoot.GetNode<Control>("Minimap").GetGlobalRect())).IsFalse();
     }
 
     /// <summary>With a stake to set, Goods to wait for and Freight to pay, it says the most it ever does.</summary>
@@ -174,7 +175,7 @@ public sealed class HudLayoutTests
         Control hint = nav.Hud.PlacementHint.Panel;
         AssertThat(nav.Hud.PlacementHint.ActionText).Contains(PlacementHintChip.StakeText).Contains("waiting for").Contains("Freight");
         AssertInside(Screen(), hint, "the hint");
-        foreach (Control panel in new Control[] { nav.Hud.Market.Panel, nav.Hud.Rivals.Panel, nav.Hud.Deals.Panel })
+        foreach (Control panel in new Control[] { nav.Hud.Market.Small.Panel, nav.Hud.Rivals.Panel, nav.Hud.Deals.Panel })
         {
             AssertThat(panel.Visible).IsTrue();
             AssertThat(panel.GetGlobalRect().Intersects(hint.GetGlobalRect()))

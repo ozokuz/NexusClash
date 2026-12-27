@@ -210,7 +210,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
-            + "Click a Good in the Market on the left to trade it. Every sale lowers its price for a while, so vary what you sell. A line under the Good trades for you at your price. Your Units use up Goods at every settlement, as the top strip shows.\n\n"
+            + "The small Market ({key:toggle_small_market}) trades what you need first; stars in the whole one ({key:toggle_market}) choose its Goods. Click a Good for lines that trade at your price. Every sale lowers its price for a while, so vary what you sell. Units use up Goods at every settlement.\n\n"
             + "On the right are each Side’s Worth and ten Shares. Holding more than half starts a Final Call. Unless somebody takes one back in time, that Side becomes the buyer’s Branch. Each call others stop leaves less time for the next. Buy out every rival to win. At the Closing Bell the highest Worth wins.",
             "ShortEconomy"),
         new("Schemes and Tells",

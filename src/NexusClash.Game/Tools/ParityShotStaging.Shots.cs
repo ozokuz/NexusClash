@@ -70,6 +70,7 @@ public static partial class ParityShotStaging
         "hud_health_bars",
         "hud_minimap",
         MarketStaging.OpenShot,
+        MarketStaging.StartShot,
         MarketStaging.StationsShot,
         MarketStaging.SpectatorShot,
         MarketStaging.WorthShot,

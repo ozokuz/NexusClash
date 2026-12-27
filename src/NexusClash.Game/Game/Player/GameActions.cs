@@ -94,7 +94,7 @@ public static class GameActions
     /// <summary>Unit i that the selected factory makes is on action i, and later ones have none.</summary>
     public static readonly IReadOnlyList<GameAction> QueueUnit = [QueueWorker, QueueCombatUnit];
 
-    public static readonly GameAction ToggleMarket = Press("toggle_market", "Trade by keyboard / stop", Market, InputContext.Market, Key.M);
+    public static readonly GameAction MarketKeyboard = Press("market_keyboard", "Trade by keyboard / stop", Market, InputContext.Market, Key.F4);
     public static readonly GameAction Bid = Press("bid", "Bid at the auction", Market, InputContext.Match, Key.G);
 
     public static readonly GameAction ToggleResearch = Press("toggle_research", "Open / close the tree", Research, InputContext.Always, Key.K);
@@ -102,6 +102,8 @@ public static class GameActions
     public static readonly GameAction NextHall = Press("research_next_hall", "Next Study Hall", Research, InputContext.Research, Key.H);
     public static readonly GameAction NextResearchSide = Press("research_next_side", "Research of the next Side", Research, InputContext.Research, Key.Tab);
 
+    public static readonly GameAction ToggleMarket = Press("toggle_market", "Market", Panels, InputContext.Market, Key.M);
+    public static readonly GameAction ToggleSmallMarket = Press("toggle_small_market", "Small Market", Panels, InputContext.Market, Key.J);
     public static readonly GameAction ToggleRivals = Press("toggle_rivals", "Sides", Panels, InputContext.Match, Key.S);
 
     /// <summary>Everything but urgent warnings, until it is pressed again.</summary>

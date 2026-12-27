@@ -27,6 +27,7 @@ namespace NexusClash.Tools;
 internal static class MarketStaging
 {
     public const string OpenShot = "hud_market";
+    public const string StartShot = "hud_market_start";
     public const string StationsShot = "hud_market_stations";
     public const string SpectatorShot = "hud_market_spectator";
     public const string WorthShot = "hud_worth";
@@ -60,7 +61,7 @@ internal static class MarketStaging
 
     public static readonly string[] Shots =
     [
-        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, TellHintShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot, PanelShot, PanelMovedShot, PanelMinimisedShot,
+        OpenShot, StartShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, TellHintShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot, PanelShot, PanelMovedShot, PanelMinimisedShot,
     ];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
@@ -112,6 +113,12 @@ internal static class MarketStaging
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
         MatchController match = arena.MatchController;
+        if (shotId == StartShot)
+        {
+            // Just as the player finds it.
+            return arena.PlayerHq.GlobalPosition;
+        }
+
         SideId[] sides = [.. match.LastView!.Sides.Select(side => side.Side)];
         foreach (SideId side in sides)
         {
@@ -237,9 +244,9 @@ internal static class MarketStaging
         {
             nav.Hud!.BuildBar.ShowPage(shotId == IndustryShot ? 2 : 3);
         }
-        else
+        else if (shotId != StartShot)
         {
-            nav.Hud!.Market.HandleKey(GameActions.ToggleMarket.Defaults[0], addHeld: false);
+            nav.Hud!.Panels.Toggle(HudPanelTable.Market);
         }
     }
 

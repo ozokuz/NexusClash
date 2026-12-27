@@ -82,7 +82,7 @@ public sealed class HudPanelsTests
         Press(Key.F2);
         hud.ShowHqUnderAttackAlert();
         AssertThat(hud.HqAlertPanel.IsVisibleInTree()).IsTrue();
-        foreach (Control hidden in new Control[] { hud.Rivals.Panel, hud.Market.Panel, hud.Minimap, hud.BuildBar.Panel, hud.PauseButton })
+        foreach (Control hidden in new Control[] { hud.Rivals.Panel, hud.Market.Small.Panel, hud.Minimap, hud.BuildBar.Panel, hud.PauseButton })
         {
             AssertThat(hidden.IsVisibleInTree()).OverrideFailureMessage($"{hidden.Name} still shows.").IsFalse();
         }
@@ -93,7 +93,7 @@ public sealed class HudPanelsTests
         AssertThat(hud.Rivals.Panel.IsVisibleInTree()).IsFalse();
 
         Press(Key.F2);
-        AssertThat(hud.Rivals.Panel.IsVisibleInTree() && hud.Market.Panel.IsVisibleInTree() && hud.BuildBar.Panel.IsVisibleInTree()).IsTrue();
+        AssertThat(hud.Rivals.Panel.IsVisibleInTree() && hud.Market.Small.Panel.IsVisibleInTree() && hud.BuildBar.Panel.IsVisibleInTree()).IsTrue();
         AssertThat(Settings.PanelIn("short_economy", HudPanelTable.Rivals.Id)!.Value.IsOpen).IsTrue();
     }
 

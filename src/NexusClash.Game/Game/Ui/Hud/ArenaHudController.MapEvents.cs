@@ -37,7 +37,7 @@ public sealed partial class ArenaHudController
             Title = "Map events",
             Body = "What can happen on the Map in this match, and what already did.",
         });
-        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel, _market.Panel, _spectatorPanel.Panel, _matchTimer })
+        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _market.GoodPanel.Panel, _stockpileBar.Panel, _spectatorPanel.Panel, _matchTimer })
         {
             panel.ItemRectChanged += PlaceEventCard;
             panel.VisibilityChanged += PlaceEventCard;
@@ -64,17 +64,17 @@ public sealed partial class ArenaHudController
 
     private void RefreshMapEvents() => UiKit.SetActive(_eventsButton, _eventDeck.HasDeck);
 
-    /// <summary>In a match without a Market at the right edge, where it leaves the middle of the screen to the Map and to offers. Beside a Market's list below what the deals and the effects take, and with less to read while a Good's panel or the card of a Glade is open under it.</summary>
+    /// <summary>At the right edge, where it leaves the middle of the screen to the Map and to offers. In a match with deals below what they and the effects take, and with less to read while a Good's panel or the card of a Glade is open.</summary>
     private void PlaceEventCard()
     {
         _eventCard.HasRoom = !_market.GoodPanel.Panel.Visible && !_gladeCard.Visible;
-        bool isAtSide = !_market.Panel.Visible && !_spectatorPanel.Panel.Visible;
+        bool isAtSide = !_deals.Panel.Visible && !_spectatorPanel.Panel.Visible;
         Vector2 screen = _eventCard.GetViewportRect().Size;
         _eventCard.Lowest = isAtSide ? screen.Y - BottomBars : screen.Y - EffectsGap;
         if (isAtSide)
         {
             float top = _matchTimer.GetGlobalRect().End.Y + EffectsGap;
-            MoveTo(_eventCard, BelowStockpileBar(new Vector2(screen.X - _eventCard.Size.X - MarketGap, top), _eventCard));
+            MoveTo(_eventCard, BelowStockpileBar(new Vector2(screen.X - _eventCard.Size.X - PanelGap, top), _eventCard));
             return;
         }
 

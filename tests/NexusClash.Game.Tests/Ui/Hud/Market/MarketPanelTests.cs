@@ -17,6 +17,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Panels;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
@@ -51,11 +52,11 @@ public sealed class MarketPanelTests
         NavSceneRoot nav = Start(_shortEconomy);
         MatchController match = nav.MatchController;
         MarketPanelView market = nav.Hud!.Market;
-        MarketRow row = RowOf(match, market, _wood);
+        MarketRow row = RowOf(market.Small, _wood);
         int before = WoodOf(match);
         string price = row.PriceLabel.Text;
 
-        AssertThat(market.Panel.Visible).IsTrue();
+        AssertThat(market.Small.Panel.Visible).IsTrue();
         AssertThat(market.GoodPanel.Panel.Visible).IsFalse();
         row.EmitSignal(BaseButton.SignalName.Pressed);
         AssertThat(market.GoodPanel.Panel.Visible).IsTrue();
@@ -109,6 +110,7 @@ public sealed class MarketPanelTests
             Press(nav, Key.Down);
         }
 
+        AssertThat(market.Full.Panel.IsVisibleInTree()).IsTrue();
         AssertThat(market.IsInGroup(UiGroups.KeyboardHolder)).IsTrue();
         Press(nav, Key.Right, shift: true);
         Press(nav, Key.Left);
@@ -161,7 +163,7 @@ public sealed class MarketPanelTests
 
         market.Pick(_wood);
 
-        AssertThat(RowOf(match, market, _wood).StockLabels.Select(label => label.Text))
+        AssertThat(RowOf(market.Full, _wood).StockLabels.Select(label => label.Text))
             .ContainsExactly(match.LastView!.Sides.Select(side => side.Goods!.Value[_wood].ToString()));
         AssertThat(market.GoodPanel.SideLinesLabel.Text).IsEqual("Cyan: no lines\nOrange: buys up to 12 below 1");
         AssertThat(market.GoodPanel.BuyFewButton.IsVisibleInTree()).IsFalse();
@@ -233,7 +235,8 @@ public sealed class MarketPanelTests
     {
         NavSceneRoot nav = Start(null);
 
-        AssertThat(nav.Hud!.Market.Panel.Visible).IsFalse();
+        AssertThat(nav.Hud!.Market.Full.Panel.Visible || nav.Hud.Market.Small.Panel.Visible).IsFalse();
+        AssertThat(nav.Hud.Panels.ButtonOf(HudPanelTable.Market).Visible).IsFalse();
         AssertThat(nav.Hud.Ticker.Panel.Visible).IsFalse();
         AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("turret"))).IsNotNull();
     }
@@ -266,8 +269,7 @@ public sealed class MarketPanelTests
         nav.Hud.Ticker.Refresh();
     }
 
-    private static MarketRow RowOf(MatchController match, MarketPanelView market, DefinitionId good) =>
-        market.Rows[match.LastView!.Market!.Goods.ToList().FindIndex(shown => shown.Good == good)];
+    private static MarketRow RowOf(MarketList list, DefinitionId good) => list.Rows.Single(row => row.Good == good);
 
     private static GoodLines? LinesOnWood(MatchController match) =>
         match.LastView!.SideOf(match.LocalSide)!.MarketLines!.FirstOrDefault(lines => lines.Good == _wood);

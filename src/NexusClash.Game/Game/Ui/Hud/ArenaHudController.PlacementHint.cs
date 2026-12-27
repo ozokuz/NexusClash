@@ -11,7 +11,7 @@ using NexusClash.Ui.World;
 namespace NexusClash.Ui.Hud;
 
 /// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the deals the alerts and notices.
-/// In a match with a Market the hint stands right of its list and below the deals, and beside the open panels or below them.</summary>
+/// The hint stands beside the open panels and the deals, or below them.</summary>
 public sealed partial class ArenaHudController
 {
     private const float LeastHintWidth = 400f;
@@ -22,7 +22,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPlacementHint()
     {
-        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _effects.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
+        foreach (Control panel in new[] { _deals.Panel, _effects.Panel, _weather.Board, _mood, _offerCard, _assemblyCard })
         {
             panel.ItemRectChanged += PlaceUnderStockpileBar;
             panel.VisibilityChanged += PlaceUnderStockpileBar;
@@ -75,7 +75,7 @@ public sealed partial class ArenaHudController
 
         PlaceTrade();
         // What the deals panel and the effects show can be clicked, so nothing hangs over it.
-        float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + MarketGap : 0f;
+        float belowDeals = DealsArea() is Rect2 deals ? deals.End.Y + PanelGap : 0f;
         _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
         _theftNotice.PlaceUnderAlert(belowHint);
         _newsNotice.PlaceUnderAlerts(belowHint, buildBar - HintGap);
@@ -86,26 +86,21 @@ public sealed partial class ArenaHudController
     /// <returns>Where it ends.</returns>
     private float PlacePlacementHint(float top)
     {
-        float left = MarketGap;
-        float right = _hudRoot.Size.X - MarketGap;
-        if (_market.Panel.Visible)
-        {
-            left = _market.Panel.GetGlobalRect().End.X + MarketGap;
-            top = DealsArea() is Rect2 deals ? Mathf.Max(top, deals.End.Y + MarketGap) : top;
-        }
-
+        float left = PanelGap;
+        float right = _hudRoot.Size.X - PanelGap;
+        top = DealsArea() is Rect2 deals ? Mathf.Max(top, deals.End.Y + PanelGap) : top;
         foreach (Rect2 panel in _panels.ShownPlaces().Where(panel => panel.Position.Y < top + PlacementHintChip.TopOffset && panel.End.Y > top))
         {
             bool isRight = panel.GetCenter().X > _hudRoot.Size.X * 0.5f;
-            float newLeft = isRight ? left : Mathf.Max(left, panel.End.X + MarketGap);
-            float newRight = isRight ? Mathf.Min(right, panel.Position.X - MarketGap) : right;
+            float newLeft = isRight ? left : Mathf.Max(left, panel.End.X + PanelGap);
+            float newRight = isRight ? Mathf.Min(right, panel.Position.X - PanelGap) : right;
             if (newRight - newLeft >= LeastHintWidth)
             {
                 (left, right) = (newLeft, newRight);
             }
             else
             {
-                top = Mathf.Max(top, panel.End.Y + MarketGap);
+                top = Mathf.Max(top, panel.End.Y + PanelGap);
             }
         }
 

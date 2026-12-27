@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Panels/hud_panel.tscn" id="panel"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketList.cs" id="list"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/small_market_row.tscn" id="row"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
+
+[node name="SmallMarketPanel" instance=ExtResource("panel")]
+_id = "small_market"
+
+[node name="Content" parent="Layout/Margin" index="0"]
+theme_override_constants/separation = 0
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Margin/Content"]
+layout_mode = 2
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Margin/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Empty" type="RichTextLabel" parent="Layout/Margin/Content"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"KeyedTextSmall"
+bbcode_enabled = true
+text = "Star a Good in the full Market {key:toggle_market} to have it here."
+fit_content = true
+scroll_active = false
+script = ExtResource("keyed")
+
+[node name="MarketList" type="Node" parent="." node_paths=PackedStringArray("_panel", "_list", "_scroll", "_emptyText")]
+script = ExtResource("list")
+_panel = NodePath("..")
+_list = NodePath("../Layout/Margin/Content/Scroll/Rows")
+_scroll = NodePath("../Layout/Margin/Content/Scroll")
+_rowScene = ExtResource("row")
+_emptyText = NodePath("../Layout/Margin/Content/Empty")
+_minRowHeight = 21.0
+_maxRowHeight = 21.0

@@ -13,10 +13,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForPanels()
     {
-        _panels.KeepClearOf(_topLeftButtons, _idleFinderRoot, _power, _stockpileBar.Panel, _matchTimer, _spectatorPanel.Panel, _playbackBar.Panel, _selectionView.Panel, _buildBar.Panel, _inputMode.Button, MinimapPanel);
-
-        // These become panels themselves, and leave this list then.
-        _panels.KeepClearOf(_market.Panel, _deals.Panel, _effects.Panel);
+        _panels.KeepClearOf(_topLeftButtons, _idleFinderRoot, _power, _stockpileBar.Panel, _matchTimer, _spectatorPanel.Panel, _playbackBar.Panel, _selectionView.Panel, _buildBar.Panel, _inputMode.Button, Ticker.Panel, MinimapPanel);
     }
 
     /// <summary>Takes up the layout of the match's mode, or the one for watching it: a player who is Defeated gets that, too.</summary>

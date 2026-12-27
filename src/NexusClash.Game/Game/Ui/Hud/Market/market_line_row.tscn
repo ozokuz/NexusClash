@@ -15,7 +15,7 @@ text = "Keep"
 
 [node name="Amount" type="LineEdit" parent="."]
 focus_behavior_recursive = 2
-custom_minimum_size = Vector2(52, 26)
+custom_minimum_size = Vector2(52, 24)
 layout_mode = 2
 theme_type_variation = &"MarketLineEdit"
 alignment = 2
@@ -30,7 +30,7 @@ text = "and sell the rest above"
 
 [node name="Price" type="LineEdit" parent="."]
 focus_behavior_recursive = 2
-custom_minimum_size = Vector2(62, 26)
+custom_minimum_size = Vector2(62, 24)
 layout_mode = 2
 theme_type_variation = &"MarketLineEdit"
 alignment = 2
@@ -44,7 +44,7 @@ mouse_filter = 2
 theme_type_variation = &"BodyLabel"
 
 [node name="Toggle" parent="." instance=ExtResource("btn")]
-custom_minimum_size = Vector2(58, 26)
+custom_minimum_size = Vector2(58, 24)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"HudSmallButton"

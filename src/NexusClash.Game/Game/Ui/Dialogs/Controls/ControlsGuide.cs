@@ -94,7 +94,7 @@ public static class ControlsGuide
                 new("Queue Combat unit", Of(GameActions.QueueCombatUnit)),
                 new("Pause / resume production", Of(GameActions.ToggleProductionPause))),
             new("Market",
-                new("Trade by keyboard / stop", Of(GameActions.ToggleMarket)),
+                new("Trade by keyboard / stop", Of(GameActions.MarketKeyboard)),
                 new("Pick a Good", FixedInputs.Up, FixedInputs.Down),
                 new("Sell / buy 1", FixedInputs.Left, FixedInputs.Right),
                 new("Sell / buy 10", add, FixedInputs.Left, FixedInputs.Right),

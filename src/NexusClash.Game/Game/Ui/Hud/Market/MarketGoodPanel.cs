@@ -18,8 +18,8 @@ namespace NexusClash.Ui.Hud.Market;
 /// </summary>
 public sealed partial class MarketGoodPanel : Node
 {
-    public const int Few = 1;
-    public const int Many = 10;
+    private const int Few = MarketTrade.Few;
+    private const int Many = MarketTrade.Many;
 
     private const string TraderKeys = "Up/Down: Good.  Left/Right: sell, buy 1, {key:modifier_add} 10.  Enter: lines.  Esc: leave.";
     private const string SpectatorKeys = "Up/Down: Good.  Esc: leave.";
@@ -95,23 +95,21 @@ public sealed partial class MarketGoodPanel : Node
         }
     }
 
-    /// <summary>
-    /// Asks for <paramref name="amount"/> to be bought, or sold when it is below 0, unless its button is greyed out. Where a Scheme or a shock can move the price, only near the one shown.
-    /// </summary>
+    /// <summary>Asks for <paramref name="amount"/> of the shown Good to be bought, or sold when it is below 0, if the player can.</summary>
     public void Trade(int amount)
     {
-        UiButton button = amount switch { Few => _buyFew, Many => _buyMany, -Few => _sellFew, _ => _sellMany };
-        if (!button.Disabled && _shown is MarketGood shown)
+        if (_shown is MarketGood shown)
         {
-            const long PerMille = 1000;
-            Credits most = new(shown.CostOf(Math.Max(amount, 0)).Hundredths * (PerMille + _priceRoomPerMille) / PerMille);
-            Credits least = new(shown.EarnedBy(Math.Max(-amount, 0)).Hundredths * (PerMille - _priceRoomPerMille) / PerMille);
-            if (shown.Economy is { Schemes: null, Shocks: null })
-            {
-                (most, least) = (default, default);
-            }
+            Trade(shown, amount);
+        }
+    }
 
-            Ask((side, good) => amount > 0 ? MatchOrder.BuyGood(side, good, amount, most) : MatchOrder.SellGood(side, good, -amount, least));
+    /// <summary>The same for any <paramref name="good"/>, as a row of the small Market asks.</summary>
+    public void Trade(MarketGood good, int amount)
+    {
+        if (MarketTrade.OrderOf(good, amount, _priceRoomPerMille) is { } order)
+        {
+            OrderAsked?.Invoke(order);
         }
     }
 
@@ -206,10 +204,10 @@ public sealed partial class MarketGoodPanel : Node
     private void ShowOwn(MarketGood good, SideView own)
     {
         int stock = good.StockOf(own);
-        _sellMany.Interactable = stock >= Many;
-        _sellFew.Interactable = stock >= Few;
-        _buyFew.Interactable = good.CanBuy(own, Few);
-        _buyMany.Interactable = good.CanBuy(own, Many);
+        _sellMany.Interactable = good.CanTrade(-Many);
+        _sellFew.Interactable = good.CanTrade(-Few);
+        _buyFew.Interactable = good.CanTrade(Few);
+        _buyMany.Interactable = good.CanTrade(Many);
         UiKit.SetText(_sums, $"{Many} bring {CreditsText.Exact(good.EarnedBy(Many))}, cost {CreditsText.Exact(good.CostOf(Many))}");
 
         GoodLines? lines = good.LinesOf(own);

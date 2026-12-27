@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Market/TrendMark.cs" id="trend"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Market/PriceGraph.cs" id="graph"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Market/ShelfBar.cs" id="shelf"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/star.png" id="star"]
 
-[node name="MarketRow" type="Button" node_paths=PackedStringArray("_content", "_icon", "_name", "_price", "_trend", "_graph", "_shelf", "_stocks", "_stock", "_line")]
+[node name="MarketRow" type="Button" node_paths=PackedStringArray("_content", "_icon", "_name", "_price", "_trend", "_graph", "_shelf", "_stocks", "_stock", "_line", "_star")]
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"MarketRowButton"
@@ -20,6 +21,7 @@ _shelf = NodePath("Content/Shelf")
 _stocks = NodePath("Content/Stocks")
 _stock = NodePath("Content/Stocks/Stock")
 _line = NodePath("Content/Line")
+_star = NodePath("Content/Star")
 
 [node name="Content" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -93,3 +95,12 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallBoldAmberLabel"
 horizontal_alignment = 1
+
+[node name="Star" type="TextureButton" parent="Content"]
+custom_minimum_size = Vector2(14, 12)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("star")
+ignore_texture_size = true
+stretch_mode = 5

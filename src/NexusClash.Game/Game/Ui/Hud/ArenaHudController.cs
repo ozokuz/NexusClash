@@ -104,7 +104,6 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
-        MakeRoomForMarket();
         MakeRoomForInputMode();
         MakeRoomForPanels();
         MakeRoomForDeals();

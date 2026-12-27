@@ -105,7 +105,7 @@ public sealed class MapEventHudTests
         }
 
         ArenaHudController hud = _nav.Hud!;
-        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.Market.Panel.Visible).IsTrue();
+        AssertThat(hud.EventsButton.IsVisibleInTree() && hud.Market.Small.Panel.Visible).IsTrue();
         AssertThat(((Control)hud.HudRoot.FindChild("IdleFinder", true, false)).GetGlobalRect().Intersects(hud.EventsButton.GetGlobalRect())).IsFalse();
     }
 

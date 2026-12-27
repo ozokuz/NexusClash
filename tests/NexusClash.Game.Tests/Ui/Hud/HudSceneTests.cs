@@ -40,13 +40,13 @@ public sealed class HudSceneTests
         }
 
         // "Hide all" leaves the last one, and the panels lie between what they cover and what covers them.
-        AssertThat(layers["./Panels"]).ContainsExactly("RivalsPanel");
+        AssertThat(layers["./Panels"]).ContainsExactly("MarketPanel", "SmallMarketPanel", "RivalsPanel");
         AssertThat(layers["./ArenaHUDTop"]).ContainsExactly(
             "ResearchScreen", "CursorMessage", "CursorHint", "NoticeLine", "TheftNotice", "NewsNotice", "FirstMatchHint", "MatchResultBanner", "SelectionBox");
         AssertThat(layers["./Urgent"]).ContainsExactly("HqAlertBanner", "BuyoutNotice");
         AssertThat(layers["./ArenaHUD"]).ContainsExactly(
             "FlowView", "StandstillSigns", "StockpileBar", "SpectatorPanel", "InputMode", "BuildBar", "PlacementHint", "PlaybackBar", "SelectionPanel", "Minimap", "TopLeftButtons",
-            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "MarketPanel", "Ticker", "DealsPanel", "EffectsList", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "EventCard", "GladeCard", "EventDeckPanel", "PeoplesPanel", "AssemblyCard");
+            "IdleFinder", "PowerPanel", "RuleStates", "AlarmList", "Ticker", "DealsPanel", "EffectsList", "MatchTimer", "WeatherPanel", "StormBoard", "MoodPanel", "TradePanel", "OfferCard", "EventCard", "GladeCard", "EventDeckPanel", "PeoplesPanel", "AssemblyCard");
     }
 
     [TestCase]

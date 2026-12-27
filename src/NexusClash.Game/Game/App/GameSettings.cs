@@ -7,7 +7,7 @@ using NexusClash.Match;
 namespace NexusClash.App;
 
 /// <summary>
-/// App-lifetime autoload storing what the player set (<see cref="GameSetting"/>), the Host's last Match settings and their presets, the hints already shown, where the panels of the HUD stand, the player's key bindings and how they cast,
+/// App-lifetime autoload storing what the player set (<see cref="GameSetting"/>), the Host's last Match settings and their presets, the hints already shown, where the panels of the HUD stand, the Goods in the small Market, the player's key bindings and how they cast,
 /// persisted via Godot ConfigFile at user://settings.cfg.
 /// </summary>
 public sealed partial class GameSettings : Node
@@ -100,6 +100,7 @@ public sealed partial class GameSettings : Node
         ReadHints(cfg);
         ReadUsedCentres(cfg);
         ReadPanels(cfg);
+        ReadStars(cfg);
         _loaded = true;
         ReadBindings(cfg);
     }
@@ -172,6 +173,7 @@ public sealed partial class GameSettings : Node
         WriteHints(cfg);
         WriteUsedCentres(cfg);
         WritePanels(cfg);
+        WriteStars(cfg);
         _bindings.WriteTo(cfg, BindingsSectionName);
         cfg.Save(_settingsPath);
     }

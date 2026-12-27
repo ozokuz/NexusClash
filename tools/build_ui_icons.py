@@ -462,6 +462,19 @@ def shapes_for(name: str) -> list[Shape]:
             s.append(
                 polygon(COLOR_WHITE, x + 1.6, top + 0.4, x + 7.4, top + 3.2, x + 1.6, top + 6.0)
             )
+    elif name == "market":
+        # A list with prices of each length.
+        for y, width in ((2.6, 7.0), (8.4, 11.0), (14.2, 5.0)):
+            s.append(RoundRect(1.6, y, 3.6, 3.6, 0.8, COLOR_WHITE))
+            s.append(RoundRect(7.0, y + 0.6, width, 2.4, 1.0, COLOR_WHITE))
+    elif name == "small_market":
+        # The same with one line, and what it is for: buying one more.
+        s.append(RoundRect(1.6, 2.6, 3.6, 3.6, 0.8, COLOR_WHITE))
+        s.append(RoundRect(7.0, 3.2, 11.0, 2.4, 1.0, COLOR_WHITE))
+        s.append(RoundRect(5.0, 12.4, 10.0, 2.6, 0.8, COLOR_WHITE))
+        s.append(RoundRect(8.7, 8.7, 2.6, 10.0, 0.8, COLOR_WHITE))
+    elif name == "star":
+        add_star(s, 10.0, 10.6, 9.0, COLOR_WHITE)
     elif name == "pin":
         s.append(RoundRect(5.5, 1.5, 9.0, 2.6, 1.2, COLOR_WHITE))
         s.append(RoundRect(7.2, 3.5, 5.6, 6.0, 0.0, COLOR_WHITE))
@@ -504,6 +517,9 @@ ICON_NAMES: tuple[str, ...] = (
     "arrow",
     # The panels of the HUD, and the pin in their headers.
     "sides",
+    "market",
+    "small_market",
+    "star",
     "pin",
     "worker",
     "combat_robot",

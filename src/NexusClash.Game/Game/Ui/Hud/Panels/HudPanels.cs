@@ -26,6 +26,9 @@ public sealed partial class HudPanels : Control
     /// <summary>What "hide all" hides besides the panels. Urgent warnings are in none of them.</summary>
     [Export] private Control[] _rest = [];
 
+    /// <summary>What stands beside a panel and belongs to it (<see cref="PlaceBeside"/>), drawn over all of them.</summary>
+    [Export] private Control _besidePanels = null!;
+
     private readonly PanelDesk _desk = new();
     private readonly Dictionary<HudPanelDefinition, (HudPanel View, DeskPanel Panel, UiButton Button)> _panels = [];
     private readonly List<Control> _bars = [];
@@ -35,6 +38,9 @@ public sealed partial class HudPanels : Control
 
     /// <summary>Raised when a panel opened, closed, moved or got another size, for bars that keep clear of them.</summary>
     public event Action? LayoutChanged;
+
+    /// <summary>Raised when the player opened a panel by its button or its key.</summary>
+    public event Action<HudPanelDefinition>? OpenedByPlayer;
 
     /// <summary>Who tells what the keyboard is for now.</summary>
     public HumanPlayerInput? PlayerInput { get; set; }
@@ -54,6 +60,12 @@ public sealed partial class HudPanels : Control
         foreach ((HudPanelDefinition definition, int place) in HudPanelTable.All.Where(_panels.ContainsKey).Select((definition, i) => (definition, i)))
         {
             _buttonRow.MoveChild(_panels[definition].Button, _buttonRow.GetChildCount() - _panels.Count + place);
+        }
+
+        foreach (Control beside in _besidePanels.GetChildren().OfType<Control>())
+        {
+            beside.VisibilityChanged += () => LayoutChanged?.Invoke();
+            beside.MinimumSizeChanged += () => LayoutChanged?.Invoke();
         }
 
         _desk.Changed += Redraw;
@@ -102,6 +114,9 @@ public sealed partial class HudPanels : Control
 
     public bool IsOpen(HudPanelDefinition definition) => _panels[definition].Panel.IsOpen;
 
+    /// <summary>The panel that Escape would close now; null when there is none.</summary>
+    public HudPanelDefinition? ClosedByEscape => IsAllHidden ? null : _desk.Last?.Definition;
+
     /// <summary>Opens a panel, unfolds it if it is minimised, and brings it to the front. False when this match hasn't got it.</summary>
     public bool Open(HudPanelDefinition definition)
     {
@@ -124,7 +139,7 @@ public sealed partial class HudPanels : Control
         if (IsAllHidden)
         {
             SetAllHidden(false);
-            return Open(definition);
+            return OpenForPlayer(definition);
         }
 
         if (panel.IsOpen)
@@ -133,7 +148,18 @@ public sealed partial class HudPanels : Control
             return true;
         }
 
-        return Open(definition);
+        return OpenForPlayer(definition);
+    }
+
+    private bool OpenForPlayer(HudPanelDefinition definition)
+    {
+        bool isOpen = Open(definition);
+        if (isOpen)
+        {
+            OpenedByPlayer?.Invoke(definition);
+        }
+
+        return isOpen;
     }
 
     public void SetAllHidden(bool isHidden)
@@ -161,8 +187,37 @@ public sealed partial class HudPanels : Control
         return place;
     }
 
-    /// <summary>What the panels on the screen take of it.</summary>
-    public IEnumerable<Rect2> ShownPlaces() => _panels.Values.Where(each => each.Panel.IsShown).Select(each => _desk.RectOf(each.Panel));
+    /// <summary><paramref name="place"/>, or the nearest one clear of the panels, of what belongs to them and of the bars.</summary>
+    public Rect2 RoomFor(Rect2 place) => _desk.RoomFor(place, PlacesBeside());
+
+    /// <summary>What the panels on the screen take of it, with what belongs to them.</summary>
+    public IEnumerable<Rect2> ShownPlaces() => _panels.Values.Where(each => each.Panel.IsShown).Select(each => _desk.RectOf(each.Panel)).Concat(PlacesBeside());
+
+    /// <summary>Puts <paramref name="side"/>, a child of the node for what stands beside panels, at the side of its panel and off the middle of the screen.</summary>
+    public void PlaceBeside(Control side, HudPanelDefinition owner)
+    {
+        Vector2 corner = _desk.Beside(_panels[owner].Panel, side.GetCombinedMinimumSize()).Position;
+        if (new Vector2(side.OffsetLeft, side.OffsetTop) != corner || side.OffsetRight != corner.X || side.OffsetBottom != corner.Y)
+        {
+            (side.OffsetLeft, side.OffsetTop, side.OffsetRight, side.OffsetBottom) = (corner.X, corner.Y, corner.X, corner.Y);
+            LayoutChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Whether the player pinned <paramref name="part"/> of a panel to the screen on its own. It is remembered with the layout.</summary>
+    public bool IsPartPinned(string part) => _layout != null && _settings?.PanelIn(_layout, part) is { IsPinned: true };
+
+    public void SetPartPinned(string part, bool isPinned)
+    {
+        if (_layout != null)
+        {
+            _settings?.SetPanelIn(_layout, part, isPinned ? new PanelState(true, false, true, null) : null);
+            LayoutChanged?.Invoke();
+        }
+    }
+
+    private IEnumerable<Rect2> PlacesBeside() =>
+        _besidePanels.GetChildren().OfType<Control>().Where(beside => beside.Visible).Select(beside => new Rect2(beside.Position, beside.GetCombinedMinimumSize()));
 
     /// <summary>After every text field and every screen that takes the keyboard, and before what Escape and the keys do in the match.</summary>
     public override void _ShortcutInput(InputEvent @event) => Hear(@event);

@@ -31,6 +31,7 @@ public sealed partial class HumanPlayerInput
         {
             ReadyForAim();
             AimedRelic = relic;
+            AimedSchemeChanged?.Invoke();
         }
     }
 

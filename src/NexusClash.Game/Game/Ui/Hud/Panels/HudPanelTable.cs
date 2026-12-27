@@ -17,18 +17,33 @@ namespace NexusClash.Ui.Hud.Panels;
 /// Set <see cref="HudPanel.WantsAttention"/> when there is news in it, and <see cref="HudPanel.IsUrgent"/> while it has to show under "hide all".</item>
 /// <item>Delete its MakeRoomFor and Place code in ArenaHudController, everything there that keeps clear of it, and its line among the bars in ArenaHudController.Panels.cs.
 /// A bar that has to keep clear of open panels asks <see cref="HudPanels.Below"/> when <see cref="HudPanels.LayoutChanged"/> is raised.</item>
+/// <item>What opens beside a panel and belongs to it, as a Good's panel does, is a child of the node BesidePanels in hud.tscn, and its view calls <see cref="HudPanels.PlaceBeside"/>.</item>
 /// <item>Tests and tools/capture_parity.py shots that need it open call <see cref="HudPanels.Open"/> first.</item>
 /// </list>
 /// </summary>
 public static class HudPanelTable
 {
+    /// <summary>The five Goods or so that the player chose, always in sight.</summary>
+    public static readonly HudPanelDefinition SmallMarket = new("small_market", "Small Market", "The Goods you chose, to buy and sell one with a click. A star in the Market adds or removes one.",
+        GameActions.ToggleSmallMarket, PanelPlace.TopLeft(14f, 64f))
+    {
+        Icon = "small_market",
+        AtStart = PanelStart.Pinned,
+    };
+
+    public static readonly HudPanelDefinition Market = new("market", "Market", "Every Good that somebody has or trades, and the news of the Market. Opening it takes the keyboard.",
+        GameActions.ToggleMarket, PanelPlace.TopLeft(206f, 64f))
+    {
+        Icon = "market",
+    };
+
     public static readonly HudPanelDefinition Rivals = new("rivals", "Sides", "What every Side is worth, its Debt and its Shares, which you buy and sell here.",
         GameActions.ToggleRivals, PanelPlace.TopRight(14f, 64f))
     {
         Icon = "sides",
     };
 
-    public static readonly IReadOnlyList<HudPanelDefinition> All = [Rivals];
+    public static readonly IReadOnlyList<HudPanelDefinition> All = [Market, SmallMarket, Rivals];
 
     public static HudPanelDefinition Find(string id) => All.First(panel => panel.Id == id);
 }

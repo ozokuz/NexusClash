@@ -132,10 +132,13 @@ public sealed class PanelDesk
         return true;
     }
 
-    /// <summary>What Escape does: closes the last panel opened. Pinned ones and those open since the start of the match stay. False when there is none.</summary>
+    /// <summary>The panel that Escape closes: the last one opened. Pinned ones and those open since the start of the match stay. Null when there is none.</summary>
+    public DeskPanel? Last => _opened.LastOrDefault(panel => panel is { IsShown: true, IsOpenedNow: true, State.IsPinned: false });
+
+    /// <summary>What Escape does: closes <see cref="Last"/>. False when there is none.</summary>
     public bool CloseLast()
     {
-        if (_opened.LastOrDefault(panel => panel is { IsShown: true, IsOpenedNow: true, State.IsPinned: false }) is not DeskPanel last)
+        if (Last is not DeskPanel last)
         {
             return false;
         }
@@ -182,6 +185,32 @@ public sealed class PanelDesk
             panel.WantsAttention = isUnseen;
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// Where something of <paramref name="size"/> that belongs to <paramref name="panel"/> stands: at its side, level with its top where it can, and never over the panel. It keeps off the
+    /// middle of the screen, and then off everything else as far as there is room.
+    /// </summary>
+    public Rect2 Beside(DeskPanel panel, Vector2 size)
+    {
+        Rect2 owner = RectOf(panel);
+        Rect2[] taken = [.. OthersShown(panel).Select(RectOf), .. _bars];
+        float[] lefts = [owner.End.X + Gap, owner.Position.X - Gap - size.X, owner.Position.X];
+        float[] tops = [owner.Position.Y, owner.End.Y - size.Y, owner.End.Y + Gap, owner.Position.Y - Gap - size.Y, .. taken.SelectMany(each => new[] { each.Position.Y - Gap - size.Y, each.End.Y + Gap })];
+        var wanted = new Vector2(lefts[0], tops[0]);
+        return (from left in lefts
+                from top in tops
+                let place = new Rect2(left, top, size)
+                where new Rect2(Vector2.Zero, _window).Encloses(place) && !place.Intersects(owner)
+                orderby place.HasPoint(_window * 0.5f), taken.Sum(each => each.Intersection(place).Area), place.Position.DistanceSquaredTo(wanted)
+                select (Rect2?)place).FirstOrDefault() ?? PanelPlace.TopLeft(wanted.X, wanted.Y).In(_window, size);
+    }
+
+    /// <summary><paramref name="wanted"/>, or the nearest place clear of the panels, the bars and what else is <paramref name="taken"/>, rather to its side than below it; the same place when there is no room.</summary>
+    public Rect2 RoomFor(Rect2 wanted, IEnumerable<Rect2> taken)
+    {
+        Rect2[] all = [.. _opened.Where(panel => panel.IsShown).Select(RectOf), .. _bars, .. taken];
+        return all.Any(each => each.Intersects(wanted)) && FindRoom(wanted, all, isBesideFirst: true) is Vector2 corner ? wanted with { Position = corner } : wanted;
     }
 
     private void Set(DeskPanel panel, PanelState state)
@@ -237,7 +266,7 @@ public sealed class PanelDesk
     }
 
     /// <summary>The corner nearest to <paramref name="wanted"/> where it covers none of <paramref name="taken"/>, rather not over the middle of the screen; null when there is no room.</summary>
-    private Vector2? FindRoom(Rect2 wanted, Rect2[] taken)
+    private Vector2? FindRoom(Rect2 wanted, Rect2[] taken, bool isBesideFirst = false)
     {
         Vector2 size = wanted.Size;
         float[] lefts = [wanted.Position.X, .. taken.SelectMany(each => new[] { each.Position.X - Gap - size.X, each.End.X + Gap })];
@@ -247,7 +276,7 @@ public sealed class PanelDesk
                 from top in tops
                 let place = new Rect2(left, top, size)
                 where window.Encloses(place) && !taken.Any(each => place.Intersects(each))
-                orderby place.HasPoint(_window * 0.5f), place.Position.DistanceSquaredTo(wanted.Position)
+                orderby place.HasPoint(_window * 0.5f), isBesideFirst ? Mathf.Abs(top - wanted.Position.Y) : 0f, place.Position.DistanceSquaredTo(wanted.Position)
                 select (Vector2?)place.Position).FirstOrDefault();
     }
 }
