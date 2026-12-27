@@ -294,10 +294,14 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(polygon(COLOR_WHITE, 10.0, 7.6, 11.3, 11.3, 10.0, 17.0, 8.7, 11.3))
         s.append(polygon(COLOR_WHITE, 5.8, 12.3, 10.0, 11.0, 14.2, 12.3, 10.0, 13.6))
     elif name == "unit":
-        s.append(RoundRect(4.0, 5.0, 12.0, 13.0, 2.0, COLOR_UNIT))
-        s.append(Ellipse(10.0, 5.0, 6.0, 2.4, hex_color("#9cf0f7")))
-        s.append(RoundRect(6.5, 9.0, 7.0, 2.4, 1.2, hex_color("#0d2a33")))
-        s.append(RoundRect(9.3, 0.8, 1.4, 3.0, 0.0, COLOR_UNIT))
+        # Two figures of no Faction, one behind the other: every Faction counts its Units with it.
+        back = hex_color("#2489a0")
+        s.append(Ellipse(13.4, 6.0, 2.7, 2.7, back))
+        s.append(RoundRect(9.4, 9.6, 8.6, 7.4, 2.8, back))
+        s.append(Ellipse(7.6, 6.6, 4.1, 4.1, hex_color("#0d2a33")))
+        s.append(RoundRect(1.4, 10.4, 12.4, 8.6, 3.8, hex_color("#0d2a33")))
+        s.append(Ellipse(7.6, 6.6, 3.3, 3.3, hex_color("#9cf0f7")))
+        s.append(RoundRect(2.2, 11.2, 10.8, 7.0, 3.2, COLOR_UNIT))
     elif name == "worker":
         # A barrel on tracks with a box for a head, and its pick.
         s.append(RoundRect(3.0, 14.4, 3.8, 4.6, 1.4, hex_color("#2c333d")))
