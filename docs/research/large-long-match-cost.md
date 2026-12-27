@@ -487,15 +487,15 @@ beside some of them. `long_4_glades` has every Glade open and awake with its cre
 - **All of it fits.** Tick and view stay below the 3.1 that 60 frames a second at 4x allow. Glades that are all awake cost at most 0.2 a tick, and that is about what two runs of one scenario differ by.
 - **The two with an event are cheaper than `long_4`, not dearer.** Until the event is called two more minutes pass. By then most haulers have nothing left to carry, and 60 to 80 Units are gone. So read them for what
   is new in them, and not as the price of a whole match. A Keyframe takes 2.6 to 3.0 for 412 to 462 KiB. A view of everything is 40 to 44 KiB.
-- **The last row for the second Map is from a busy machine:** fog took twice as long in its slowest ticks, which nothing in the match explains. Other runs of the same match had a p95 of 1.98.
+- **The last row for the second Map is from a busy machine:** fog took twice as long in its slowest ticks, which nothing in the match explains. An earlier run of the same match had a p95 of 1.98.
 
 ### Why the slowest 5 % depended on the Map
 
-The p95 of `long_4` was between 2.6 and 5.8 from Map to Map. `profile_sim.py` now shows what the slowest 5 % of ticks spend on each part, beside the mean. On eight Maps nearly all that was more was
-**movement**: 0.8 in an ordinary tick and up to 2.2 in those, and they came one after the other in the first two seconds that were measured.
+The p95 of `long_4` was between 2.6 and 5.8 from Map to Map. `profile_sim.py` now shows what the slowest 5 % of ticks spend on each part, beside the mean. Of nine Maps, those with a high p95 (3.6 to 4.6) had
+**movement** to thank for it: 0.8 in a mean tick and about 2.1 in the slowest. Most of those ticks came one after the other in the first two to four seconds that were measured. Where the p95 was low (2.8 to 3.5) it was a bit of everything.
 
 It was the stage. Every army sets off in the first tick, and measuring began after 10 s. On some Maps the armies stood by then. On others a crowd was still pushing into its places, and in a crowd each Unit has many neighbours to
-avoid. After 30 s the p95 is 1.8 to 1.9 on every Map we tried, so the Long scenarios now settle for 30 s. **Numbers from before can't be compared with these**, p95 and longest ticks least of all.
+avoid. After 30 s the p95 is 1.8 to 1.9 on the three Maps we measured without other work beside, so the Long scenarios now settle for 30 s. **Numbers from before can't be compared with these**, p95 and longest ticks least of all.
 
 A crowd like that is still something players make, by sending 40 Units to one place. It costs 1.5 a tick more for a few seconds, which is some late frames at 4x and none at 1x.
 
