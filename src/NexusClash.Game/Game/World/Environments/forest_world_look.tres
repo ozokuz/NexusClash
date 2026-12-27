@@ -524,6 +524,7 @@ Scatter = 0.34
 FacetContrast = 0.1
 Relief = 0.55
 Roughness = 0.075
+SpentReach = 2.1
 WornReach = 7.5
 BareShare = 0.22
 Rim = PackedColorArray(0.298, 0.235, 0.161, 1, 0.349, 0.278, 0.192, 1, 0.396, 0.322, 0.227, 1, 0.282, 0.341, 0.176, 1)

@@ -37,6 +37,9 @@ public sealed partial class LandLook : Resource
     /// <summary>How far from the middle of an HQ the earth is worn, in metres.</summary>
     [Export] public float WornReach { get; set; } = 6f;
 
+    /// <summary>How far from the middle of a Deposit the earth is bare once it is used up, in metres; 0 for not at all.</summary>
+    [Export] public float SpentReach { get; set; }
+
     /// <summary>How much of the open ground is bare in patches.</summary>
     [Export(PropertyHint.Range, "0,1")] public float BareShare { get; set; } = 0.1f;
 

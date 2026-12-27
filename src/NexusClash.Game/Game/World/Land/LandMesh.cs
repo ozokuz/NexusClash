@@ -39,6 +39,9 @@ public sealed class LandMesh
     private readonly List<(Vector2 Middle, float Radius)> _craters = [];
     private readonly LandGroup[] _groups;
     private readonly CliffLine _cliffs;
+    private readonly int[] _firstFacet;
+    private readonly Dictionary<Vector2I, ArrayMesh> _tops = [];
+    private readonly HashSet<Vector2> _spent = [];
 
     public LandMesh(GeneratedMap map, LandLook look, LandShape shape)
     {
@@ -51,6 +54,7 @@ public sealed class LandMesh
         ];
         _groups = [.. LandGroups.Place(map, look).Where(group => group.Definition.Ground.Length > 0)];
         _cliffs = new CliffLine(_terrain, _seed);
+        _firstFacet = new int[_terrain.CellsX * _terrain.CellsZ];
         PlaceCraters();
     }
 
@@ -62,11 +66,13 @@ public sealed class LandMesh
     public List<Part> Build()
     {
         List<(Action<Facets> Add, bool CastsShadow)> parts = [];
+        Dictionary<int, Vector2I> tops = [];
         for (int z = 0; z < _terrain.CellsZ; z += ChunkCells)
         {
             for (int x = 0; x < _terrain.CellsX; x += ChunkCells)
             {
                 (int fromX, int fromZ) = (x, z);
+                tops[parts.Count] = new Vector2I(x / ChunkCells, z / ChunkCells);
                 parts.Add((facets => AddMap(facets, fromX, fromZ), false));
                 parts.Add((facets => AddCliffs(facets, fromX, fromZ), true));
             }
@@ -99,7 +105,46 @@ public sealed class LandMesh
             built[i] = new Facets();
             parts[i].Add(built[i]);
         });
-        return [.. built.Zip(parts).Where(both => both.First.Count > 0).Select(both => new Part(both.First.ToMesh(), both.Second.CastsShadow))];
+        List<Part> drawn = [];
+        for (int i = 0; i < parts.Count; i++)
+        {
+            if (built[i].Count > 0)
+            {
+                drawn.Add(new Part(built[i].ToMesh(), parts[i].CastsShadow));
+                if (tops.TryGetValue(i, out Vector2I chunk))
+                {
+                    _tops[chunk] = drawn[^1].Mesh;
+                }
+            }
+        }
+
+        return drawn;
+    }
+
+    /// <summary>Bares the earth round <paramref name="spot"/>, where a Deposit was used up, or lets the ground be as it was. Only the colours of a few facets change.</summary>
+    public void SetSpent(Vector2 spot, bool isSpent)
+    {
+        if (!(isSpent ? _spent.Add(spot) : _spent.Remove(spot)))
+        {
+            return;
+        }
+
+        Vector2 low = spot - (Vector2.One * _look.SpentReach * 1.4f) - _terrain.Origin.ToGodot();
+        Vector2 high = spot + (Vector2.One * _look.SpentReach * 1.4f) - _terrain.Origin.ToGodot();
+        Surroundings near = Near(low + _terrain.Origin.ToGodot(), high + _terrain.Origin.ToGodot());
+        for (int z = Math.Max(0, Mathf.FloorToInt(low.Y)); z < Math.Min(_terrain.CellsZ, high.Y); z++)
+        {
+            for (int x = Math.Max(0, Mathf.FloorToInt(low.X)); x < Math.Min(_terrain.CellsX, high.X); x++)
+            {
+                if (_terrain.IsInside(x, z) && _tops.TryGetValue(new Vector2I(x / ChunkCells, z / ChunkCells), out ArrayMesh? mesh))
+                {
+                    Facets again = new();
+                    AddTops(again, x, z, near);
+                    byte[] colours = again.ColourBytes();
+                    mesh.SurfaceUpdateAttributeRegion(0, _firstFacet[_terrain.Index(x, z)] * (colours.Length / again.Count), colours);
+                }
+            }
+        }
     }
 
     /// <summary>The finer part ends where the coarse steps do.</summary>
@@ -130,8 +175,7 @@ public sealed class LandMesh
         int toZ = Math.Min(fromZ + ChunkCells, _terrain.CellsZ);
         Vector2 from = _shape.PlaceOf(fromX + _shape.Margin.X, fromZ + _shape.Margin.Y);
         Vector2 to = _shape.PlaceOf(toX + _shape.Margin.X, toZ + _shape.Margin.Y);
-        List<(Vector2 Middle, float Radius)> craters = CratersNear(from, to);
-        LandGroup[] groups = [.. _groups.Where(group => new Rect2(from, to - from).Grow(group.Reach).HasPoint(group.Middle))];
+        Surroundings near = Near(from, to);
         for (int z = fromZ; z < toZ; z++)
         {
             for (int x = fromX; x < toX; x++)
@@ -141,41 +185,55 @@ public sealed class LandMesh
                     continue;
                 }
 
-                for (int half = 0; half < Fine * Fine; half++)
-                {
-                    AddTop(facets, x, z, (x * Fine) + (half % Fine), (z * Fine) + (half / Fine), craters, groups);
-                }
+                _firstFacet[_terrain.Index(x, z)] = facets.Count;
+                AddTops(facets, x, z, near);
             }
         }
     }
 
-    private void AddTop(Facets facets, int x, int z, int cornerX, int cornerZ, List<(Vector2 Middle, float Radius)> craters, LandGroup[] groups)
+    /// <summary>What there is near some ground that changes how it looks.</summary>
+    private readonly record struct Surroundings(List<(Vector2 Middle, float Radius)> Craters, LandGroup[] Groups, Vector2[] Spent);
+
+    private Surroundings Near(Vector2 from, Vector2 to) => new(
+        CratersNear(from, to),
+        [.. _groups.Where(group => new Rect2(from, to - from).Grow(group.Reach).HasPoint(group.Middle))],
+        [.. _spent.Where(spot => new Rect2(from, to - from).Grow(_look.SpentReach * 1.4f).HasPoint(spot))]);
+
+    private void AddTops(Facets facets, int x, int z, Surroundings near)
     {
-        int cell = _terrain.Index(x, z);
-        MapRamp? ramp = _terrain.RampAt(cell);
-        Corner a = MapCorner(cell, cornerX, cornerZ, craters);
-        Corner b = MapCorner(cell, cornerX + 1, cornerZ, craters);
-        Corner c = MapCorner(cell, cornerX + 1, cornerZ + 1, craters);
-        Corner d = MapCorner(cell, cornerX, cornerZ + 1, craters);
-        if (((cornerX + cornerZ) & 1) == 0)
+        for (int half = 0; half < Fine * Fine; half++)
         {
-            AddTopFacet(facets, a, b, c, ramp, groups, (cornerX * 2, cornerZ));
-            AddTopFacet(facets, a, c, d, ramp, groups, ((cornerX * 2) + 1, cornerZ));
-        }
-        else
-        {
-            AddTopFacet(facets, a, b, d, ramp, groups, (cornerX * 2, cornerZ));
-            AddTopFacet(facets, b, c, d, ramp, groups, ((cornerX * 2) + 1, cornerZ));
+            AddTop(facets, x, z, (x * Fine) + (half % Fine), (z * Fine) + (half / Fine), near);
         }
     }
 
-    private void AddTopFacet(Facets facets, Corner a, Corner b, Corner c, MapRamp? ramp, LandGroup[] groups, (int X, int Z) number)
+    private void AddTop(Facets facets, int x, int z, int cornerX, int cornerZ, Surroundings near)
+    {
+        int cell = _terrain.Index(x, z);
+        MapRamp? ramp = _terrain.RampAt(cell);
+        Corner a = MapCorner(cell, cornerX, cornerZ, near.Craters);
+        Corner b = MapCorner(cell, cornerX + 1, cornerZ, near.Craters);
+        Corner c = MapCorner(cell, cornerX + 1, cornerZ + 1, near.Craters);
+        Corner d = MapCorner(cell, cornerX, cornerZ + 1, near.Craters);
+        if (((cornerX + cornerZ) & 1) == 0)
+        {
+            AddTopFacet(facets, a, b, c, ramp, near, (cornerX * 2, cornerZ));
+            AddTopFacet(facets, a, c, d, ramp, near, ((cornerX * 2) + 1, cornerZ));
+        }
+        else
+        {
+            AddTopFacet(facets, a, b, d, ramp, near, (cornerX * 2, cornerZ));
+            AddTopFacet(facets, b, c, d, ramp, near, ((cornerX * 2) + 1, cornerZ));
+        }
+    }
+
+    private void AddTopFacet(Facets facets, Corner a, Corner b, Corner c, MapRamp? ramp, Surroundings near, (int X, int Z) number)
     {
         Vector3 middle = (a.At + b.At + c.At) / 3f;
         Vector2 place = new(middle.X, middle.Z);
         float mix = LandNoise.Hash(number.X, number.Z, _seed + 11);
-        bool isWorn = ramp == null ? IsWorn(place, mix) : IsTrodden(ramp, place, mix);
-        Color[] colours = isWorn ? _look.Worn : ramp == null ? GroundAt(groups, place, mix) : _look.Ground;
+        bool isWorn = ramp == null ? IsWorn(place, mix, near.Spent) : IsTrodden(ramp, place, mix);
+        Color[] colours = isWorn ? _look.Worn : ramp == null ? GroundAt(near.Groups, place, mix) : _look.Ground;
         Color colour = Pick(colours, place, number, isWorn ? 1.7f : 1f);
         float bowl = 1f + ((a.Bowl + b.Bowl + c.Bowl) * 0.34f);
         colour = new Color(colour.R * bowl, colour.G * bowl, colour.B * bowl);
@@ -261,21 +319,20 @@ public sealed class LandMesh
         return mix > Mathf.SmoothStep(0.55f, 1.05f, aside + (LandNoise.Hills(place.X / 1.6f, place.Y / 1.6f, _seed + 14) * 0.3f));
     }
 
-    private bool IsWorn(Vector2 place, float mix)
+    private bool IsWorn(Vector2 place, float mix, Vector2[] spent)
     {
         float ragged = LandNoise.Hills(place.X / 2.6f, place.Y / 2.6f, _seed + 12) * 1.9f;
-        foreach ((Vector2 spot, float reach) in _worn)
+        if (_worn.Any(worn => IsWornRound(worn.Middle, worn.Reach)) || spent.Any(spot => IsWornRound(spot, _look.SpentReach)))
         {
-            float distance = spot.DistanceTo(place) + (ragged * Mathf.Min(1f, reach / _look.WornReach));
-            if (mix > Mathf.SmoothStep(reach * 0.68f, reach, distance))
-            {
-                return true;
-            }
+            return true;
         }
 
         // The higher the share, the lower the hills that count as bare.
         float bare = Mathf.Remap(LandNoise.Hills(place.X / 6.5f, place.Y / 6.5f, _seed + 13), 1f - (_look.BareShare * 2f), 1.12f - (_look.BareShare * 2f), 0f, 1f);
         return mix < bare;
+
+        bool IsWornRound(Vector2 spot, float reach) =>
+            mix > Mathf.SmoothStep(reach * 0.68f, reach, spot.DistanceTo(place) + (ragged * Mathf.Min(1f, reach / _look.WornReach)));
     }
 
     /// <summary>How high the craters seem to lift the ground at <paramref name="at"/>, in metres and for their own width.</summary>
@@ -496,6 +553,9 @@ public sealed class LandMesh
                 _colours.Add(colour);
             }
         }
+
+        /// <summary>The colours as the mesh of <see cref="ToMesh"/> stores them.</summary>
+        public byte[] ColourBytes() => [.. _colours.SelectMany(colour => new[] { colour.R, colour.G, colour.B, colour.A }).Select(part => (byte)Math.Clamp((int)(part * 255f), 0, 255))];
 
         public ArrayMesh ToMesh()
         {

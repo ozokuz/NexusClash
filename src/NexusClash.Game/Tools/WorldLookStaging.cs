@@ -9,6 +9,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
 using NexusClash.Ui.Hud;
 using NexusClash.World;
 
@@ -43,7 +44,7 @@ internal static class WorldLookStaging
         ["long_map"] = ("Highlands", "long_combined", MatchFormat.FreeForAllFour),
     };
 
-    private static readonly string[] _views = ["near", "far", "edge", "play", "cliffs", .. _maps.Keys];
+    private static readonly string[] _views = ["near", "far", "edge", "play", "spent", "cliffs", .. _maps.Keys];
 
     /// <summary>Every world from every view.</summary>
     public static readonly string[] Shots = [.. _worlds.SelectMany(world => _views.Select(view => $"{ShotPrefix}{world}_{view}"))];
@@ -99,7 +100,12 @@ internal static class WorldLookStaging
 
         match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, hq + (outwards * 8f) + (aside * 3f));
         match.RunTicks(2);
-        if (!arena.FogOfWar.IsFullMapRevealEnabled && !IsOf(shotId, "play"))
+        if (IsOf(shotId, "spent"))
+        {
+            UseUp(match);
+        }
+
+        if (!arena.FogOfWar.IsFullMapRevealEnabled && !IsOf(shotId, "play") && !IsOf(shotId, "spent"))
         {
             arena.FogOfWar.ToggleFullMapReveal();
         }
@@ -112,6 +118,17 @@ internal static class WorldLookStaging
         float distance = IsOf(shotId, "near") ? 23f : IsOf(shotId, "far") || IsOf(shotId, "cliffs") ? 44f : 30f;
         camera.ApplyZoomDelta((camera.CurrentZoomDistance - distance) / ZoomStep);
         return IsOf(shotId, "near") ? hq.Lerp(edge, 0.2f) - (aside * 2.5f) : IsOf(shotId, "far") ? hq.Lerp(edge, 0.35f) : IsOf(shotId, "edge") ? edge : IsOf(shotId, "cliffs") ? hq * 0.6f : hq;
+    }
+
+    /// <summary>Uses up every other Deposit, in sight and out of it, where nothing may show.</summary>
+    private static void UseUp(MatchController match)
+    {
+        foreach (DepositState deposit in match.Simulation!.Deposits.Where((_, i) => i % 2 == 0).ToArray())
+        {
+            match.Simulation.ExtractFromDeposit(deposit.Id, deposit.MaxYield);
+        }
+
+        match.RunTicks(2);
     }
 
     /// <summary>Selects somebody for the shot with the HUD and hides it in the others.</summary>

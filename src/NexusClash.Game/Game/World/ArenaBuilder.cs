@@ -54,7 +54,8 @@ public static class ArenaBuilder
 
         // 1. The Map's ground (the match's pathfinder builds its navmesh from the same terrain)
         LandShape? shape = look.Land == null ? null : new LandShape(map.Terrain, look.Land, LandPlan.SeedOf(map));
-        var ground = MapGround.Create(map.Terrain, look.Ground, shape == null ? null : new LandMesh(map, look.Land!, shape));
+        LandMesh? land = shape == null ? null : new LandMesh(map, look.Land!, shape);
+        var ground = MapGround.Create(map.Terrain, look.Ground, land);
         arenaRoot.AddChild(ground);
 
         // 2. Static terrain. Blocked cells are already holes in the terrain's navmesh.
@@ -135,6 +136,12 @@ public static class ArenaBuilder
             var decoration = LandDecoration.Create(map, look.Land!, shape, look.Ground, hqSize);
             arenaRoot.AddChild(decoration);
             decoration.Follow(matchController);
+            if (look.Land!.SpentReach > 0f)
+            {
+                SpentEarth spent = new(land!);
+                arenaRoot.AddChild(spent);
+                spent.Follow(matchController);
+            }
         }
 
         foreach (Building hq in extraHqs)
