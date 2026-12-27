@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -30,7 +32,7 @@ public static class MapElevation
         MapTerrain terrain = draft.Terrain;
         MapGenerationRules rules = draft.Rules;
         int[] level = RaiseLevels(terrain, random, SimMath.Min(draft.Settings.ElevationLevels, MapSettings.MaxElevationLevels),
-            draft.Settings.ElevationCoverage / 100.0, rules);
+            draft.Settings.ElevationCoverage / 100.0, rules with { ElevationFeatureSize = rules.ElevationFeatureSize * draft.HillPercent / 100f }, draft.OpenMiddle);
         for (int i = 0; i < terrain.CellCount; i++)
         {
             terrain.SetLevel(i, level[i]);
@@ -234,7 +236,7 @@ public static class MapElevation
     /// below that keep a terrace of it all round, taking <see cref="MapGenerationRules.UpperLevelShare"/> of that level's cells. Every level is opened so
     /// it has no slivers.
     /// </summary>
-    private static int[] RaiseLevels(MapTerrain terrain, MapRandom random, int levels, double coverage, MapGenerationRules rules)
+    private static int[] RaiseLevels(MapTerrain terrain, MapRandom random, int levels, double coverage, MapGenerationRules rules, float openMiddle)
     {
         int terraceCost = (int)SimMath.Round(rules.TerraceWidth * GroundDistanceField.StraightCost / MapTerrain.CellSize);
         int[] level = new int[terrain.CellCount];
@@ -253,7 +255,11 @@ public static class MapElevation
         for (int k = 1; k <= levels; k++)
         {
             bool[] eligible = below;
-            if (k > 1)
+            if (k == 1 && openMiddle > 0f)
+            {
+                eligible = [.. below.Select((isWalkable, cell) => isWalkable && SimMath.LengthSquared(FromMiddle(terrain, cell)) > openMiddle * openMiddle)];
+            }
+            else if (k > 1)
             {
                 bool[] lower = below;
                 int[] fromLower = ChamferDistance.From(terrain.CellsX, terrain.CellsZ, i => !lower[i], borderIsSource: true);
@@ -292,6 +298,9 @@ public static class MapElevation
 
         return level;
     }
+
+    private static Vector2 FromMiddle(MapTerrain terrain, int cell) =>
+        new Vector2(terrain.XOf(cell) + 0.5f - (terrain.CellsX * 0.5f), terrain.ZOf(cell) + 0.5f - (terrain.CellsZ * 0.5f)) * MapTerrain.CellSize;
 
     /// <summary>The <paramref name="count"/> eligible cells with the highest noise (ties broken by cell order).</summary>
     private static bool[] TopShare(double[] noise, bool[] eligible, int count)

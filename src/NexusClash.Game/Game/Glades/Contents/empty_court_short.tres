@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/whispers.tres" id="whispers"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/EmptyCourt/court_prop.tscn" id="court_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleCaseDefinition.cs" id="SettleCase"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_short.tres" id="honest_bell_short"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "clothes"
+Amount = 3
+OtherwiseGood = "fibre"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("SettleCase")
+WithinSeconds = 900
+PerMille = 1500
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "case"
+DisplayName = "Bring a case"
+Description = "The Side whose Schemes cost you most in the last {Effects.0.WithinSeconds} seconds pays you what it paid for them, and half as much again."
+Crew = 0
+Price = [SubResource("choices_0_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_price_0"]
+script = ExtResource("GladePrice")
+Good = "tools"
+Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("HandOutRelic")
+Relics = [ExtResource("honest_bell_short")]
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "bench"
+DisplayName = "Take down the bell"
+Description = "The bell of the court is yours, a Relic: whoever plays a Scheme on you is named at once. So are you when you play one."
+Crew = 0
+Price = [SubResource("choices_1_price_0")]
+LeavesOthers = true
+Effects = [SubResource("choices_1_effects_0")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "empty_court"
+DisplayName = "The Empty Court"
+Description = "Seven stone jurors and one new chair. They have read all the books, yours as well."
+Danger = 3
+Sign = ExtResource("whispers")
+FootprintCells = Vector2i(4, 4)
+Prop = ExtResource("court_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1")]

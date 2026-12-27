@@ -16,5 +16,7 @@ public sealed partial class HandOutDefinition : EventEffectDefinition
     /// <summary>To whose HQ they bring them.</summary>
     [Export] public Whose To { get; set; } = Whose.Winner;
 
+    public override System.Collections.Generic.IEnumerable<BurdenDefinition> Burdens => Burden == null ? [] : [Burden];
+
     public override EventEffect ToRecord() => new HandOut(Burden?.ToRecord() ?? throw new System.InvalidOperationException("Something handed out in a Glade is missing."), Count, To);
 }

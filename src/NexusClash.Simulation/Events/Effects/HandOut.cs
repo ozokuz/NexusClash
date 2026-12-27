@@ -19,5 +19,5 @@ public sealed record HandOut(BurdenRecord Burden, int Count, Whose To) : EventEf
 
     internal override void Apply(IEventHost host, ContestResult result) => host.HandOut(result, Burden, Count, To);
 
-    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades?.Camp != null && Burden.IsSane && Count >= 1 && System.Enum.IsDefined(To), owner);
+    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && (mode.Glades.Camp != null || Burden.Relic != null) && Burden.IsSane && Count >= 1 && System.Enum.IsDefined(To), owner);
 }

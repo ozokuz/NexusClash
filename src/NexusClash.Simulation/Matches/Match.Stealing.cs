@@ -230,6 +230,7 @@ public sealed partial class Match
         }
 
         unit.Stolen = new StolenGoods(good, amount, building.Side);
+        NoteHarm(unit.Side, building.Side, good, amount);
         _tickEvents.Add(new GoodsStolen(_tick, building.Side, building.Position, building.Id, good, amount));
         CarryHome(unit, theft);
     }

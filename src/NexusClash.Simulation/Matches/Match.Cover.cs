@@ -95,7 +95,7 @@ public sealed partial class Match
     /// <summary>True where something keeps every Hazard of the Storm off the open ground, so that Carts go on there.</summary>
     internal bool IsSafeFromStorm(Vector3 place, SideId side)
     {
-        if (IsInOwnLight(place, side) || IsInShelteredTown(place, side) || IsAtShelterOf(side, place))
+        if (IsStormTurned(place) || IsInOwnLight(place, side) || IsInShelteredTown(place, side) || IsAtShelterOf(side, place))
         {
             return true;
         }

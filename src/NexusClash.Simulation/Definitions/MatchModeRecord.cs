@@ -118,7 +118,7 @@ public sealed record MatchModeRecord
         }
 
         reserved.AddRange((Glades?.Sets ?? []).Select(set => set.Places));
-        return rules with { Reserved = [.. reserved], ClosedRamp = Events?.ClosedRamp };
+        return rules with { Reserved = [.. reserved], ClosedRamp = Events?.ClosedRamp, MiddleRoom = Economy?.ExchangeRoom };
     }
 
     /// <summary>

@@ -1,8 +1,13 @@
+using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
@@ -65,6 +70,23 @@ public sealed class WatchedMatchTests
         Assert.True(HasCrossed(alone), "Nobody crossed it in that tick.");
     }
 
+    /// <summary>A star breaks its last chain, a Weaver wakes and goes for whoever stands beside her, and a spark that makes power comes home, all in the two seconds in which one of the two is watched.</summary>
+    [Fact]
+    public void GladesAtWorkPlayTheSameWatchedOrNot()
+    {
+        Match watched = WithGlades();
+        Match alone = WithGlades();
+        AssertAlike(watched, alone, 2 * TickRate.TicksPerSecond, () =>
+        {
+            watched.Step();
+            alone.Step();
+        });
+        Assert.All(alone.Glades, glade => Assert.True(glade.HasClockRun, $"The clock of {glade.Content} never ran out."));
+        Assert.True(alone.IsAtWork(Assert.Single(alone.Burdens)), "The spark never came home.");
+        Assert.Contains(alone.StarsInSight(), star => star.Kind == StarKind.Adrift);
+        Assert.Contains(alone.Units, unit => unit.Side == SideId.Orange && unit.Hp < unit.MaxHp);
+    }
+
     private static void AssertAlike(Match watched, Match alone, int ticks, System.Action step)
     {
         for (int i = 0; i < ticks; i++)
@@ -91,6 +113,29 @@ public sealed class WatchedMatchTests
         match.StageGoods(site, StoreRole.Site, match.BillOf(match.GetBuilding(site)));
         TestOrders.For(match, MatchOrderKind.Build, TestColonies.WorkersOf(match), site);
         return (match, site, match.SpawnUnit(SideId.Orange, TestWatches.FighterOf(match), new Vector3(-4f, 0f, 6f)));
+    }
+
+    /// <summary>A Forbidden and a Perilous Glade whose clocks are about to run out, a rival beside the creature of that one, and a Worker of Cyan's with a Relic almost at its HQ.</summary>
+    private static Match WithGlades()
+    {
+        Match match = TestPerils.Closed("chained_star");
+        EntityId lair = match.AddGlade(TestGlades.Middle + new Vector3(0f, 0f, -22f), new("weaver"), TestGlades.Thicket);
+        match.StageOpenGlade(match.Glades[0].Id, new("chained_star"));
+        match.StageOpenGlade(lair, new("weaver"));
+        BurdenRecord spark = match.Mode.Glades!.Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Burdens).First(burden => burden.Id == new DefinitionId("pocket_star"));
+        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(SideId.Cyan, 1, 1)]) { Glade = match.Glades[0] }, [spark]);
+        EntityId carrier = TestGlades.Workers(match, SideId.Cyan, 1)[0];
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.CarryBurden(SideId.Cyan, [carrier], match.Burdens[0].Id)).Rejection);
+        BuildingState home = match.Buildings.First(building => building.Side == SideId.Cyan);
+        Assert.True(TestMatches.RunUntil(match, () => match.Burdens[0].IsHeld && Vector3.Distance(match.GetUnit(carrier).Position, home.Position) < (home.Footprint.X * 0.5f) + 2.5f, 120f), "Nobody carried it home.");
+
+        match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), TestPerils.TheOnly(match, "weaver").Position + new Vector3(1.5f, 0f, 0f));
+        foreach (GladeState glade in match.Glades)
+        {
+            glade.ClockEndsAt = match.Tick + (TickRate.TicksPerSecond / 2);
+        }
+
+        return match;
     }
 
     private static bool HasCrossed(Match match) => match.Dealings!.Of(SideId.Cyan, SideId.Orange).HasCrossed;

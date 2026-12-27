@@ -57,10 +57,10 @@ public sealed partial class Match
 
     /// <summary>What Storm number <paramref name="number"/> will be like.</summary>
     internal (int Strength, float WindYaw) StormAhead(int number) =>
-        (Environment.Storm!.StrengthOf(number), number == _weather!.Number ? ComingStorm.WindYaw : new StormPlan(Settings.MapSeed, number, Map?.Size ?? Settings.MapSize).WindYaw);
+        (Environment.Storm!.StrengthOf(number) + HarderBy(number), number == _weather!.Number ? ComingStorm.WindYaw : new StormPlan(Settings.MapSeed, number, Map?.Size ?? Settings.MapSize).WindYaw);
 
     /// <summary>The strength of the Storm that is on or comes next, in percent, where nobody made it worse.</summary>
-    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number);
+    internal int StormStrength => Environment.Storm!.StrengthOf(_weather!.Number) + HarderBy(_weather.Number);
 
     /// <summary>The strength of that Storm at <paramref name="place"/>.</summary>
     internal int StormStrengthAt(Vector3 place) =>
@@ -95,6 +95,7 @@ public sealed partial class Match
     {
         WeatherState weather = _weather ?? throw new System.InvalidOperationException("No Weather cycle in this match.");
         weather.Expect(number);
+        _longerStormTicks = 0;
         weather.Turn(phase, secondsLeft > 0f ? (int)(secondsLeft * TickRate.TicksPerSecond) : TicksOf(phase));
         weather.MudTicks = phase == WeatherPhase.Storm ? MudTicksOf(weather) : 0;
         weather.Strikes = StrikesDue(weather);
@@ -115,7 +116,7 @@ public sealed partial class Match
         WeatherPhase.Calm => Mode.Weather!.CalmSeconds,
         WeatherPhase.Omen => Mode.Weather!.OmenSeconds,
         _ => Mode.Weather!.StormSeconds,
-    };
+    } + (phase == WeatherPhase.Storm ? _longerStormTicks : 0);
 
     /// <summary>One tick of the Weather, once everybody's turn is over: the clock, what the Storm does, and who the bell still has to find a place for.</summary>
     private void TickWeather()
@@ -140,8 +141,14 @@ public sealed partial class Match
                 weather.Turn(WeatherPhase.Omen, TicksOf(WeatherPhase.Omen));
                 break;
             case WeatherPhase.Omen:
+                MeasureStorm();
                 weather.Turn(WeatherPhase.Storm, TicksOf(WeatherPhase.Storm));
                 weather.MudTicks = MudTicksOf(weather);
+                if (_longerStormTicks > 0)
+                {
+                    FollowWeather();
+                }
+
                 BringRiversBack();
                 break;
             default:
@@ -175,6 +182,9 @@ public sealed partial class Match
         }
 
         weather.Expect(weather.Number + 1);
+        _longerStormTicks = 0;
+        RobCellars();
+        MoveCoats();
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
         JudgePeoples();
         _story?.EndCycle(this);

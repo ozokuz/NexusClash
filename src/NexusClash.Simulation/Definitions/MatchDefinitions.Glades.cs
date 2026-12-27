@@ -27,6 +27,11 @@ public sealed partial class MatchDefinitions
             RequireSane(camp is { MostAtWork: >= 1, StandsSeconds: >= 0 } && GetBuilding(camp.Building) is { Crew: not null, IsCamp: true } && mode.Stores != null, owner);
         }
 
+        foreach (BuildingRecord building in Buildings)
+        {
+            building.Ruin?.RequireSane(building.Id.Value);
+        }
+
         if (glades.Survey is GladeSurveyRecord survey)
         {
             RequireSane(
@@ -102,6 +107,11 @@ public sealed partial class MatchDefinitions
             foreach (EventEffect effect in glade.AllEffects)
             {
                 effect.RequireSane(name, mode);
+                foreach (BurdenRecord burden in effect.Burdens)
+                {
+                    burden.Relic?.RequireSane(name, mode);
+                }
+
                 RequireSane(effect.Units.All(unit => Units.Any(each => each.Id == unit && each.Hero == null)), name);
                 foreach (GoodAmount good in effect.Goods)
                 {

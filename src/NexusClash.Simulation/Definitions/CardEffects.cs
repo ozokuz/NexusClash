@@ -70,6 +70,12 @@ public sealed record MovePrice(int PerMille, int AfterPerMille = 1000) : CardEff
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.Good && PerMille is >= 100 and <= 10_000 && AfterPerMille is >= 100 and <= 10_000, owner);
 }
 
+/// <summary>The price of the card's Good goes by the Shelf as it was when the card began, whatever is bought and sold meanwhile. Then it goes by what is there.</summary>
+public sealed record FreezePrice : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.Good, owner);
+}
+
 /// <summary>Shares of the card's Side cost and bring this many thousandths of what they would, for everybody. Its Worth stays, and so does what a buyout pays for them.</summary>
 public sealed record MoveSharePrice(int PerMille) : CardEffect
 {

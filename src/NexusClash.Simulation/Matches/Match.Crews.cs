@@ -15,16 +15,16 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what cards, Heroes' abilities, its Crank, its neighbours and their smoke, a long shift, Tools and a drive in the red do; not at all while a card stops it.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what cards, Heroes' abilities, its Crank, its neighbours and their smoke, a long shift, Tools, time in a Glade and a drive in the red do; not at all while a card stops it.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
-        if (StopOn(building) != null || IsHeldUp(building) || building.KnowHow.RestsForPartner || !building.KnowHow.FaultAt.IsNone)
+        if (StopOn(building) != null || IsHeldUp(building) || building.KnowHow.RestsForPartner || !building.KnowHow.FaultAt.IsNone || (_ruins.Count > 0 && IsMadeInMould(building)))
         {
             return 0f;
         }
 
         float crew = WithPower(building, CrewSpeedOf(building)) * CardFactorOf(building);
-        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) * WorkshopFactorOf(building) * DriveFactorOf(building) * MasterSpeedOf(building) : 0f;
+        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) * WorkshopFactorOf(building) * HurryFactorOf(building) * DriveFactorOf(building) * MasterSpeedOf(building) : 0f;
     }
 
     /// <summary>
@@ -49,6 +49,11 @@ public sealed partial class Match
         if (CrewOf(building) is not CrewRecord crew)
         {
             return 1f;
+        }
+
+        if (_burdens.Count > 0 && CoatSpeedOf(building, crew) is > 0f and float alone)
+        {
+            return alone;
         }
 
         float speed = crew.EmptySpeed;

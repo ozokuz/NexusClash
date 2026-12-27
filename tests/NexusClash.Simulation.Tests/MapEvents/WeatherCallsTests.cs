@@ -1,5 +1,6 @@
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
@@ -58,4 +59,29 @@ public sealed class WeatherCallsTests
         TestLongEvents.Run(match, 1f);
         Assert.Null(match.CurrentEvent?.Contest);
     }
+
+    /// <summary>A Ruin makes every Storm longer, and a star ends one at once: the Call that belongs to the Calm after it comes with that Calm, not by the clock as it was before.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheCallOfTheNextCalmFollowsAStormThatIsLongerOrCutShort(bool isCutShort)
+    {
+        Match match = TestLongEvents.Begin(TestLongEvents.With(TestLongEvents.Barge), withGlades: true);
+        match.AddGlade(new Vector3(6f, 0f, 0f), new("nail"), new("thicket"));
+        match.AddBuilding(SideId.Cyan, new("nail"), new Vector3(-10f, 0f, 24f));
+        match.StageWeather(WeatherPhase.Omen, 1f);
+        Assert.True(TestMatches.RunUntil(match, () => TestMapEvents.Seen(match, SideId.Cyan).Current != null, 200f), "No Rumour in the Storm.");
+        Assert.True(match.IsStormOn);
+        if (isCutShort)
+        {
+            ((IEventHost)match).EndStorm(new ContestResult([new ContestStanding(SideId.Cyan, 1, 1)]));
+        }
+
+        Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 400f));
+        Assert.Null(match.CurrentEvent!.Contest);
+        TestLongEvents.Run(match, QuietSeconds(match) + 1f);
+        Assert.NotNull(match.CurrentEvent?.Contest);
+    }
+
+    private static float QuietSeconds(Match match) => match.Mode.Events!.QuietSeconds;
 }

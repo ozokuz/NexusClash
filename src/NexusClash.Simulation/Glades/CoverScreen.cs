@@ -46,6 +46,9 @@ public sealed class CoverScreen
     /// <summary>True when the Cover stood on <paramref name="cell"/> before anybody came: it is as round as cells allow.</summary>
     public bool IsOfRing(int cell) => DistanceOf(cell) is float away && away <= Cells * 0.5f && away > (Cells * 0.5f) - Ring;
 
+    /// <summary>True for a cell that the Cover would stand on if it were only <paramref name="cells"/> thick round the open space.</summary>
+    public bool IsWithinRing(int cell, int cells) => DistanceOf(cell) is float away && away > (Cells * 0.5f) - Ring && away <= (Cells * 0.5f) - Ring + cells;
+
     /// <summary>True for a cell of the open space inside.</summary>
     public bool IsInside(int cell) => DistanceOf(cell) <= (Cells * 0.5f) - Ring;
 

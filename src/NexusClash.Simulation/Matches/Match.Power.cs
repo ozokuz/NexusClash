@@ -22,12 +22,12 @@ public sealed partial class Match
     /// <summary>How often a network was worked out so far, for tests and measuring.</summary>
     internal int PowerNetworksBuilt { get; private set; }
 
-    /// <summary>The network of <paramref name="side"/> as it hangs now. It is worked out again only when a building came or went, or a Pylon began or stopped to work.</summary>
+    /// <summary>The network of <paramref name="side"/> as it hangs now. It is worked out again only when a building came or went, a Pylon began or stopped to work, or a Relic that makes power was moved.</summary>
     internal PowerNetwork PowerNetworkOf(SideId side)
     {
-        if (!_powerNetworks.TryGetValue(side, out PowerNetwork? network) || !network.IsCurrent)
+        if (!_powerNetworks.TryGetValue(side, out PowerNetwork? network) || !network.IsCurrent || network.Relic != PowerRelicOf(side))
         {
-            network = new PowerNetwork(_buildings.Where(building => building.Side == side && building.IsAlive), Definitions, PowerUseOf, MakesPower);
+            network = new PowerNetwork(_buildings.Where(building => building.Side == side && building.IsAlive), Definitions, PowerUseOf, MakesPower, PowerRelicOf(side));
             _powerNetworks[side] = network;
             PowerNetworksBuilt++;
         }
@@ -95,6 +95,7 @@ public sealed partial class Match
             made += MakesPower(maker) ? makes : 0;
         }
 
+        made += island.FromRelic;
         long stored = 0;
         long room = 0;
         foreach ((BuildingState store, int holds) in island.Stores)
@@ -186,7 +187,7 @@ public sealed partial class Match
     private PowerUseRecord FindPowerUse(BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        if (Mode.Power is not PowerRecord power || building.Side == SideId.Neutral || record.IsHq || record.Power is { Makes: > 0 })
+        if (Mode.Power is not PowerRecord power || building.Side == SideId.Neutral || record.IsHq || record.Ruin != null || record.Power is { Makes: > 0 })
         {
             return _usesNoPower;
         }

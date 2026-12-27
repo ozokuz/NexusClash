@@ -175,6 +175,11 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.Title, 1));
         }
 
+        if (_gladeThanks.Count > 0 && ThanksOf(side, isShame: true) is < 0 and int shame)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.Shame, shame));
+        }
+
         int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
         bool isBest = (hasMore || hasAll) && missing == 0 && mood.LeftOutside == 0;
         if (isBest && !hasMore)

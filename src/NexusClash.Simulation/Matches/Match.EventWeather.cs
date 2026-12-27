@@ -20,7 +20,7 @@ public sealed partial class Match
         WeatherState weather = _weather!;
         long now = _tick + weather.TicksLeft - TicksOf(weather.Phase);
         int since = ((cycle - weather.Number) * CycleTicks) + OffsetOf(phase) - OffsetOf(weather.Phase);
-        return now + since;
+        return now + since + (cycle > weather.Number ? _longerStormTicks : 0);
     }
 
     private int OffsetOf(WeatherPhase phase) => phase switch
@@ -31,7 +31,7 @@ public sealed partial class Match
     };
 
     /// <summary>The number of the cycle that <paramref name="tick"/> is in, as the clock runs now.</summary>
-    private int CycleAt(long tick) => _weather!.Number + (int)System.Math.Floor((tick - StartOf(WeatherPhase.Calm, _weather.Number)) / (double)CycleTicks);
+    private int CycleAt(long tick) => _weather!.Number + 1 + (int)System.Math.Floor((tick - StartOf(WeatherPhase.Calm, _weather.Number + 1)) / (double)CycleTicks);
 
     /// <summary>The Call of <paramref name="record"/> in the first cycle whose turn it is and for which there still is a Rumour; null when something louder fills all of the time for it.</summary>
     private long? CallInCycle(MapEventsRecord rules, MapEventRecord record)

@@ -9,85 +9,6 @@ namespace NexusClash.Simulation.Net;
 /// <summary>Writes and reads <see cref="TickEvent"/>s, a kind byte before each.</summary>
 public static partial class TickEventCodec
 {
-    private enum Kind : byte
-    {
-        ShotFired = 1,
-        EntityDamaged = 2,
-        EntityDestroyed = 3,
-        CombatStopped = 4,
-        SideDefeated = 5,
-        MatchEnded = 6,
-        UnseenShot = 7,
-        ConstructionFinished = 8,
-        HqDamaged = 9,
-        UnitProduced = 10,
-        AbilityCast = 11,
-        BuildingExploded = 12,
-        AbilityBlast = 13,
-        GoodsStolen = 14,
-        FinalCallStarted = 15,
-        FinalCallStopped = 16,
-        SideBoughtOut = 17,
-        BatchSpoiled = 18,
-        CardStarted = 19,
-        SchemeExposed = 20,
-        AuctionOpened = 21,
-        AuctionClosed = 22,
-        ClosingInsured = 23,
-        AccumulatorBurst = 50,
-        RobberyStarted = 52,
-        BatteryLow = 57,
-        RobotFlat = 58,
-        BuildingBurned = 59,
-        TierUpgradeBegan = 70,
-        TierReached = 71,
-        TierTakenOver = 72,
-        LightningStruck = 76,
-        BellRung = 77,
-        ShelterBroken = 78,
-        StormPassed = 79,
-        PeopleWalkedOut = 82,
-        WishGranted = 83,
-        PeopleLeft = 84,
-        PeopleJoined = 85,
-        UnitsSeized = 86,
-        UnitsGoOn = 87,
-        EnemySighted = 88,
-        OfferMade = 92,
-        OfferEnded = 93,
-        DealEnded = 94,
-        AirLow = 96,
-        OutOfAir = 97,
-        TechnologyFinished = 100,
-        StudyBegan = 101,
-        StudiesLost = 102,
-        BreakthroughMade = 103,
-        HearsayGained = 104,
-        PitFellIn = 105,
-        DriveInDanger = 106,
-        PostTaken = 107,
-        GroundStruck = 108,
-        BorderCrossed = 109,
-        LevyCalled = 110,
-        TestHeard = 111,
-        KnowledgeGained = 112,
-        RockBlownUp = 114,
-        LeverPulled = 115,
-        NetworkBurnedOut = 98,
-        MapEventTurned = 120,
-        PeopleTurned = 144,
-        RenownStretch = 145,
-        GladeOpened = 122,
-        GladeAnswered = 123,
-        GladeBlasted = 124,
-        GladeCalled = 125,
-        GladeGoodsBrought = 126,
-        GladeAsked = 127,
-        EarNews = 116,
-        CartTaken = 117,
-        StatecraftNews = 118,
-    }
-
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
     {
         System.ArgumentNullException.ThrowIfNull(writer);
@@ -416,6 +337,20 @@ public static partial class TickEventCodec
             case GladeCalled called:
                 writer.Write(called.Glade);
                 break;
+            case RelicRang rang:
+                writer.Write(rang.Relic);
+                writer.Write(rang.Owner);
+                break;
+            case ForbiddenNews told:
+                writer.Write((byte)told.Kind);
+                writer.Write(told.Other);
+                writer.WriteOptional(told.Thing);
+                writer.Write(told.Amount);
+                break;
+            case RelicStolen stolen:
+                writer.Write(stolen.Relic);
+                writer.Write(stolen.By);
+                break;
             case GladeAsked asked:
                 writer.Write(asked.Glade);
                 writer.Write(asked.Good);
@@ -517,6 +452,9 @@ public static partial class TickEventCodec
             Kind.GladeOpened => new GladeOpened(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.GladeAnswered => new GladeAnswered(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadBool()),
             Kind.GladeAsked => new GladeAsked(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+            Kind.RelicRang => new RelicRang(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.RelicStolen => new RelicStolen(tick, side, position, reader.ReadDefinitionId(), reader.ReadSide()),
+            Kind.ForbiddenNews => new ForbiddenNews(tick, side, position, (ForbiddenNewsKind)reader.ReadByte(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32()),
             Kind.GladeBlasted => new GladeBlasted(tick, side, position),
             Kind.GladeCalled => new GladeCalled(tick, side, position, reader.ReadEntityId()),
             Kind.GladeGoodsBrought => new GladeGoodsBrought(tick, side, position, reader.ReadDefinitionId(), reader.ReadInt32()),

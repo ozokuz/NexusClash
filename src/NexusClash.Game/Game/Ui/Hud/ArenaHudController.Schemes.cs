@@ -26,7 +26,7 @@ public sealed partial class ArenaHudController
         {
             _schemeInput.AimedSchemeChanged += ShowAimedScheme;
             _deals.BackMarket.SchemePicked += PickScheme;
-            _market.AimedAt = _schemeInput.ConfirmSchemeOnGood;
+            _market.AimedAt = good => _schemeInput.ConfirmSchemeOnGood(good) || _schemeInput.ConfirmRelicOnGood(good);
             _rivals.AimedAt = _schemeInput.ConfirmSchemeOnSide;
         }
     }

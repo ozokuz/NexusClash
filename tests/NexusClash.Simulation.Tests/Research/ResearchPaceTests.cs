@@ -4,6 +4,8 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -68,8 +70,15 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
         Assert.True(learned.Count * 3 <= research.Tree.Technologies.Count * 2, $"{learned.Count} of {research.Tree.Technologies.Count} technologies are learned.");
     }
 
-    /// <summary>Power and batteries are two of the things this Side doesn't lack.</summary>
-    private static MatchDefinitions WithoutPower(MatchDefinitions shipped) => shipped.With(modes: [.. shipped.Modes.Select(mode => mode.Id == LargeLongMatch.Mode ? mode with { Power = null, Batteries = null } : mode)]);
+    /// <summary>Power and batteries are two of the things this Side doesn't lack. A Glade whose Relic gives power has no place in such a mode.</summary>
+    private static MatchDefinitions WithoutPower(MatchDefinitions shipped) => shipped.With(modes: [.. shipped.Modes.Select(mode => mode.Id == LargeLongMatch.Mode ? mode with
+    {
+        Power = null,
+        Batteries = null,
+        Glades = mode.Glades! with { Catalogue = [.. mode.Glades.Catalogue.Where(glade => !GivesPower(glade))] },
+    } : mode)]);
+
+    private static bool GivesPower(GladeRecord glade) => glade.AllEffects.SelectMany(effect => effect.Burdens).Any(burden => burden.Relic?.PowerOf<GivePower>() != null);
 
     private static void Learn(Match match, SideResearch research, bool isLooking, ref int found)
     {

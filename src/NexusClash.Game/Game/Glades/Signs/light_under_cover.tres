@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
+
+[resource]
+script = ExtResource("GladeSign")
+Id = "light_under_cover"
+DisplayName = "No birds, no snow, and light"
+Meaning = "No bird sings here. It never freezes, and at night there is light under the Cover."

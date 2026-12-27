@@ -95,7 +95,7 @@ public sealed partial class Match
     /// <summary>What a minute where it is takes off <paramref name="unit"/> now, in hundredths of a percent: of every Hazard that nothing covers it from.</summary>
     private long HarmPerMinuteAt(UnitState unit)
     {
-        if (IsDryAtEvent(unit))
+        if ((_burdens.Count > 0 && IsWarmedByStar(unit)) || IsStormTurned(unit.Position) || IsDryAtEvent(unit))
         {
             return 0;
         }
@@ -136,7 +136,7 @@ public sealed partial class Match
     /// <summary>True while the rain has <paramref name="unit"/> standing still: a few seconds at a time in the open, not everybody at once. Under cover it goes on.</summary>
     internal bool IsShorted(UnitState unit)
     {
-        if (!IsStormOn || !unit.Inside.IsNone || !MindsRain(unit) || !MindsStorm(unit) || IsDryAtEvent(unit))
+        if (!IsStormOn || !unit.Inside.IsNone || !MindsRain(unit) || !MindsStorm(unit) || (_burdens.Count > 0 && IsWarmedByStar(unit)) || IsStormTurned(unit.Position) || IsDryAtEvent(unit))
         {
             return false;
         }
@@ -178,6 +178,11 @@ public sealed partial class Match
     internal (EntityId Target, Vector3 Place) StrikeTarget(int index)
     {
         Vector3 down = ComingStorm.StrikeAt(index);
+        if (IsStormTurned(down))
+        {
+            return (EntityId.None, down with { Y = GroundHeightAt(down) });
+        }
+
         if (StrikesOf(StormNow) is not StrikesRecord strikes)
         {
             return (EntityId.None, down);
@@ -234,7 +239,7 @@ public sealed partial class Match
             float distance = UnitMover.FlatDistance(building.Position, place);
             if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
                 && !(IsCatcher(building.Id) && !HasRoomToCatch(building))
-                && (exposure.IsGrounded || (!IsCovered(coveredBy, building) && !IsInShelteredTown(building.Position, building.Side))))
+                && (exposure.IsGrounded || (!IsCovered(coveredBy, building) && !IsInShelteredTown(building.Position, building.Side))) && !IsStormTurned(building.Position))
             {
                 found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
             }

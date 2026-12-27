@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/deep_cellar.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/Glades/Ruins/ShareGoodsDefinition.cs" id="ruin"]
+
+[sub_resource type="Resource" id="ruin"]
+script = ExtResource("ruin")
+Cells = 15
+EverySeconds = 3
+GonePerMille = 100
+
+[resource]
+script = ExtResource("1")
+Id = "deep_cellar"
+DisplayName = "Deep Cellar"
+FootprintCells = Vector2i(3, 3)
+BuildGroup = 0
+Scene = ExtResource("scene")
+Description = "All buildings within {Ruin.Cells} cells share what lies in them and down here, whoever's they are, and nobody has to carry it. It holds {DepotRoom} Goods. One in ten of them is gone after each Storm."
+Ruin = SubResource("ruin")
+MaxHp = 600
+SightRange = 8.0
+DepotRoom = 150

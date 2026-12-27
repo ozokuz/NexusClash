@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Glades/KnockingDoorProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KnockingDoor/knocking_door.tscn" id="2"]
+
+[node name="KnockingDoorProp" type="Node3D" node_paths=PackedStringArray("_door", "_weld", "_locks")]
+script = ExtResource("1")
+_door = NodePath("Model/Frame/Door")
+_weld = NodePath("Model/Frame/Weld")
+_locks = [NodePath("Model/Frame/Door/Lock1"), NodePath("Model/Frame/Door/Lock2"), NodePath("Model/Frame/Door/Lock3")]
+_openChoices = PackedStringArray("knock", "blow")
+_weldChoice = "weld"
+_knocks = PackedFloat32Array(0, 0.3, 1.5)
+
+[node name="Model" parent="." instance=ExtResource("2")]
+rotation_degrees = Vector3(0, 180, 0)

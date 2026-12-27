@@ -354,6 +354,7 @@ public sealed partial class Match
             Fog.Walk(walker);
             WalkOutcome(walker);
             WalkPendingOrders(walker);
+            RefreshRuins();
             return;
         }
 

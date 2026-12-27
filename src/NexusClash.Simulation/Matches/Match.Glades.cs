@@ -117,7 +117,7 @@ public sealed partial class Match
         {
             if (!decks.TryGetValue(kind.Danger, out GladeDeck? deck))
             {
-                deck = new GladeDeck([.. rules.Catalogue.Where(each => each.Danger == kind.Danger && each.Fits(Environment.Id, Settings.Format)).Select(each => each.Id)], contents);
+                deck = new GladeDeck([.. rules.Catalogue.Where(each => each.Danger == kind.Danger && each.Fits(Environment.Id, Settings.Format))], contents);
                 decks.Add(kind.Danger, deck);
             }
 
@@ -159,6 +159,7 @@ public sealed partial class Match
 
         DropGladeErrandsOfDead();
         TickBurdens();
+        TickRelics();
         TickLent();
         _stalled.RemoveAll(held => held.Until <= _tick);
         for (int i = 0; i < _glades.Count; i++)
@@ -265,11 +266,13 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new GladeAnswered(_tick, side, glade.Position, glade.Id, choice.Id, IsLoud: GladeRules!.Survey != null));
-        if ((GladeRules.Survey != null && glade.Answers.Count >= GladeRules.Survey.MostAnswers) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
+        if ((GladeRules.Survey != null && glade.Answers.Count >= MostAnswersOf(glade)) || !ContentOf(glade).Choices.Any(each => CanStillChoose(glade, each.Id)))
         {
             EndGlade(glade);
         }
     }
+
+    private int MostAnswersOf(GladeState glade) => ContentOf(glade).MostAnswers is > 0 and int own ? own : GladeRules!.Survey!.MostAnswers;
 
     private void EndGlade(GladeState glade)
     {
@@ -318,6 +321,7 @@ public sealed partial class Match
         WalkList<GladeGrudge>(walker, _gladeGrudges, grudge => GladeGrudge.Walk(walker, grudge));
         WalkQuietGlades(walker);
         WalkPerils(walker);
+        WalkForbidden(walker);
     }
 
     private GladeState WalkPlanted(IStateWalker walker, GladeState? glade)

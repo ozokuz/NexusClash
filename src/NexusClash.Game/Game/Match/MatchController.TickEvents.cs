@@ -249,7 +249,7 @@ public sealed partial class MatchController
             case PeopleTurned people:
                 NeutralNews?.Invoke(people);
                 break;
-            case GladeCalled or GladeOpened or GladeBlasted or GladeAnswered or GladeGoodsBrought or GladeAsked:
+            case GladeCalled or GladeOpened or GladeBlasted or GladeAnswered or GladeGoodsBrought or GladeAsked or RelicRang or RelicStolen or ForbiddenNews:
                 GladeNews?.Invoke(tickEvent);
                 break;
             case EnemySighted sighted:

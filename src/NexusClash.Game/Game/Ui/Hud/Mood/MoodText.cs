@@ -33,6 +33,7 @@ public static class MoodText
             MoodCauseKind.NeedMissing when config.NeedOf(side, cause.Wants) is { MissingText.Length: > 0 } need => Filled(need.MissingText, cause.Amount, cause.OutOf),
             MoodCauseKind.NeedMissing => $"{(good.Length > 0 ? good : cause.Wants)} for only {cause.Amount} of {cause.OutOf}",
             MoodCauseKind.Thanks => "People are glad of what you did in a Glade",
+            MoodCauseKind.Shame => "People are ashamed of what you did in a Glade",
             MoodCauseKind.Guest => $"{(cause.Good is DefinitionId guest ? config.FindGuest(guest)?.GuestName : null) ?? "Somebody"} complains on the steps of the HQ until you finish one more home",
             MoodCauseKind.Title => "People are proud of your new title",
             MoodCauseKind.Show => "They still laugh about the show, which counts as a comfort",
