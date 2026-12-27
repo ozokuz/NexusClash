@@ -182,7 +182,7 @@ public static class GladeText
             ForbiddenNewsKind.Confessed => $"{who} confessed: {(told.Thing is DefinitionId good ? $"{told.Amount} {config.Goods.GetDisplayName(good)}" : "a Scheme")}, taken from {other}. The court forgave it",
             ForbiddenNewsKind.TruceCalled => $"{who} forbade all attacks for {told.Amount} seconds",
             ForbiddenNewsKind.CrewRetired => $"{told.Amount} of {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} Workers grew old in a Glade and went home for good",
-            ForbiddenNewsKind.DangerEnded => $"{who} ended a danger: {config.FindGlade(told.Thing ?? default)?.DisplayName}",
+            ForbiddenNewsKind.DangerEnded => told.Thing is DefinitionId inside ? $"{who} ended a danger: {config.FindGlade(inside)?.DisplayName}" : $"{who} ended the danger in a Glade",
             ForbiddenNewsKind.TimeStopped => $"{who} stopped time in one place for {told.Amount} seconds. {(told.Side == reader ? "Your" : "Its")} HQ stands still as well",
             ForbiddenNewsKind.CoversThinned => told.Amount > 0 ? $"{who} put the forest to sleep: the Cover of every Glade is thin now" : $"{who} salted the ground: no Cover stands round the Glades near there",
             ForbiddenNewsKind.StarLoose => $"A star is loose and drifts to {(told.Side == reader ? "your" : $"{SideNames.Of(told.Side)}'s")} {config.Buildings.Find(told.Thing ?? default)?.DisplayName}. It burns what is below",

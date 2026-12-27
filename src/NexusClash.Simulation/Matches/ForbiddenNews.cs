@@ -18,7 +18,7 @@ public enum ForbiddenNewsKind
     /// <summary>So many of the Side's crews grew old where time runs faster, and left.</summary>
     CrewRetired = 3,
 
-    /// <summary>The Side ended the danger of another Glade, whose contents are the thing.</summary>
+    /// <summary>The Side ended the danger of another Glade, whose contents are the thing for those who know them.</summary>
     DangerEnded = 4,
 
     /// <summary>The Side stopped everything round the place for so many seconds, with the Relic that is the thing.</summary>
