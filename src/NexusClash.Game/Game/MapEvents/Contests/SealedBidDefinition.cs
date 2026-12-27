@@ -28,5 +28,5 @@ public sealed partial class SealedBidDefinition : ContestDefinition
     public override ContestRules ToRecord() => new SealedBid([.. Array.ConvertAll(Contents, content => content.ToRecord())], TestNames.Length, TestSeconds, LeastBid);
 
     public override string EndText(ContestView contest, MatchConfig config) => contest is SealedBidView { Content: int content } && content < Contents.Length
-        ? $"It held {config.Goods.GetDisplayName(new(Contents[content].Good))}, {Contents[content].Amount} of them." : string.Empty;
+        ? $"It held {config.Goods.GetDisplayName(new(Contents[content].Good))}, {Prize.Of(Contents[content].Amount, config.PrizePerMille)} of them." : string.Empty;
 }

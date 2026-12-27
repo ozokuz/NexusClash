@@ -18,7 +18,7 @@ Nodes = Dictionary[String, Array]({"Egg": Array[int]([9]), "Shell": Array[int]([
 [sub_resource type="Resource" id="answer"]
 script = ExtResource("FieldAnswerDefinition")
 Title = "The Traders"
-Text = "{PaymentAmount} Planks, no questions"
+Text = "{PaymentAmount:prize} Planks, no questions"
 Button = "Sell it"
 Hint = "Only for the Side that pulls it now. The Traders take the Egg away at once and leave the Planks where it was. Its mother will find out who sold it."
 Value = 0
