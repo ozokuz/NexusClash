@@ -169,6 +169,7 @@ public sealed partial class MapTerrain
 
     private void InvalidateDistances()
     {
+        _clearCorners = null;
         _edgeDistance = null;
         _flatDistance = null;
         _cachedMaxLevel = -1;
