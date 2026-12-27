@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/ruin_machine.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/ruin_machine.png" id="preview"]
 [ext_resource type="Script" path="res://Game/Glades/Ruins/RebuiltDefinition.cs" id="ruin"]
 
 [sub_resource type="Resource" id="ruin"]
@@ -13,6 +14,7 @@ TakenPercent = 30
 script = ExtResource("1")
 Id = "ruin_machine"
 DisplayName = "Old Machine"
+PreviewIcon = ExtResource("preview")
 Description = "In an emptied Forbidden Glade. Makes an Instrument now and then, out of nothing and without anybody. Whoever brings it down has it."
 Buildable = true
 Cost = Dictionary[String, int]({"steel": 10, "parts": 6})

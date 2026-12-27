@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/ruin_fort.tscn" id="scene"]
 [ext_resource type="Script" path="res://Game/Glades/Ruins/RebuiltDefinition.cs" id="ruin"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/ruin_fort.png" id="preview"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="know"]
 
 [sub_resource type="Resource" id="ruin"]
@@ -18,6 +19,7 @@ PostPlaces = 6
 script = ExtResource("1")
 Id = "ruin_fort"
 DisplayName = "Old Fort"
+PreviewIcon = ExtResource("preview")
 Description = "In an emptied Perilous Glade. It sees {SightRange} m far without anybody, and {KnowHow.PostPlaces} fighters or a tame guardian can have a post there. Whoever brings it down has it."
 Buildable = true
 Cost = Dictionary[String, int]({"planks": 20, "stone": 30})
