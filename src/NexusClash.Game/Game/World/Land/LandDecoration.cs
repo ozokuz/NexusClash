@@ -19,8 +19,11 @@ namespace NexusClash.World.Land;
 public sealed partial class LandDecoration : Node3D
 {
     /// <summary>How long and wide a part is that is drawn or left out as one, in metres: on the Map, and beyond it.</summary>
-    private const float MapPart = 24f;
-    private const float BeyondPart = 40f;
+    private const float MapPart = 32f;
+    private const float BeyondPart = 48f;
+
+    /// <summary>How far beyond the Map something may stand and still cast a shadow, in metres. Further out they cost more than they show.</summary>
+    private const float ShadowReach = 22f;
 
     /// <summary>How long and wide the squares are that pieces are looked up by, in metres.</summary>
     private const float Bucket = 6f;
@@ -118,7 +121,7 @@ public sealed partial class LandDecoration : Node3D
 
     private void AddBatches(List<LandPiece> plan, float part, LandPieces meshes, Action<LandPiece, MultiMesh, int> added)
     {
-        foreach (var group in plan.GroupBy(piece => (piece.Definition, X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
+        foreach (var group in plan.GroupBy(piece => (piece.Definition, CastsShadow: piece.Definition.CastsShadow && piece.Distance < ShadowReach, X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
         {
             LandPiece[] pieces = [.. group];
             LandPieceDefinition definition = group.Key.Definition;
@@ -135,7 +138,7 @@ public sealed partial class LandDecoration : Node3D
             {
                 Multimesh = batch,
                 Position = middle,
-                CastShadow = definition.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+                CastShadow = group.Key.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
         }
     }

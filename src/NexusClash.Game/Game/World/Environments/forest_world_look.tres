@@ -118,7 +118,6 @@ Reach = 0.4
 Clump = 0.6
 ClumpSize = 9.0
 Sheltered = 0.6
-CastsShadow = true
 
 [sub_resource type="Resource" id="land_decoration_8"]
 script = ExtResource("land_piece")
