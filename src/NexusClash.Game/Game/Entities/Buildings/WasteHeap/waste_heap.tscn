@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
-[ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Parcels/parcel_heap.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WasteHeap/waste_marks.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WasteHeap/waste_load.glb" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/WasteHeap/WasteHeapVisuals.cs" id="5"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
@@ -15,7 +15,7 @@ roughness = 0.95
 
 [node name="WasteHeap" node_paths=PackedStringArray("_sideMaterialSlots", "_wasteHeap") instance=ExtResource("1")]
 _footprintSize = Vector2(1, 1)
-_sideMaterialSlots = [NodePath("OperationalVisuals/PostNW"), NodePath("OperationalVisuals/PostNE"), NodePath("OperationalVisuals/PostSW"), NodePath("OperationalVisuals/PostSE")]
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
 _wasteHeap = NodePath("HeapVisuals")
 
 [node name="HitBody" parent="." index="0"]
@@ -27,24 +27,9 @@ shape = SubResource("BoxShape3D_hit")
 [node name="HealthBarAnchor" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 
-[node name="PostNW" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.09, 0, 0, 0, 0.34, 0, 0, 0, 0.09, -0.44, 0.17, 0.44)
-mesh = ExtResource("2")
-
-[node name="PostNE" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.09, 0, 0, 0, 0.34, 0, 0, 0, 0.09, 0.44, 0.17, 0.44)
-mesh = ExtResource("2")
-
-[node name="PostSW" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.09, 0, 0, 0, 0.34, 0, 0, 0, 0.09, -0.44, 0.17, -0.44)
-mesh = ExtResource("2")
-
-[node name="PostSE" type="MeshInstance3D" parent="OperationalVisuals"]
-transform = Transform3D(0.09, 0, 0, 0, 0.34, 0, 0, 0, 0.09, 0.44, 0.17, -0.44)
-mesh = ExtResource("2")
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
 
 [node name="Load" parent="OperationalVisuals" instance=ExtResource("3")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 
 [node name="Goods" parent="OperationalVisuals/Load" index="0"]
 material_override = SubResource("tint")

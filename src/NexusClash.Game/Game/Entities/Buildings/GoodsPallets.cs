@@ -23,6 +23,7 @@ public sealed partial class GoodsPallets : Node3D
     private const int ParcelsPerLayer = 4;
 
     [Export] private MultiMeshInstance3D _pallets = null!;
+    [Export] private PackedScene _pallet = null!;
 
     /// <summary>The library with a child for each <see cref="ParcelKind"/>, made of meshes.</summary>
     [Export] private PackedScene _parcels = null!;
@@ -54,6 +55,7 @@ public sealed partial class GoodsPallets : Node3D
     public static GoodsPallets Create(Node3D building)
     {
         GoodsPallets pallets = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<GoodsPallets>();
+        pallets._pallets.Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = ModelMeshes.Of(pallets._pallet) };
         building.AddChild(pallets);
         return pallets;
     }
@@ -92,7 +94,7 @@ public sealed partial class GoodsPallets : Node3D
         {
             (int place, DefinitionId good, int count) = stacks[i];
             Vector3 at = new((place - ((places - 1) * 0.5f)) * _pitch, 0f, (footprint.Y * 0.5f) + _inFront);
-            _pallets.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, at + new Vector3(0f, _palletHeight * 0.5f, 0f)));
+            _pallets.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, at));
             GoodDefinition? look = goods.Find(good);
             ParcelKind kind = look?.Parcel ?? ParcelKind.Crate;
             if (!parcels.TryGetValue(kind, out List<(Transform3D, Color)>? ofKind))
