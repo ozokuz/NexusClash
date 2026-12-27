@@ -1,6 +1,6 @@
-"""The Deposits of the Raw resources that come after Wood, Ore and Crystal. See rosters.py.
+"""The Deposits of the Raw resources that come after Wood, Ore and Crystal, which are in roster_land.py. See rosters.py.
 
-They belong to no Faction. Like the three shipped Deposits they are a few big blocks in plain
+They belong to no Faction. They are a few big blocks in plain
 colours, on 1.3 m, which is what the Deposit scene scales to its footprint. The game looks down
 on them, so each has an outline of its own from above and a colour that no other has.
 """
@@ -36,10 +36,6 @@ COLORS["vent"] = "4c5560"
 COLORS["ventlight"] = "6b7783"
 COLORS["gas"] = "7fe0a0"
 COLORS["gaslight"] = "c4f5d2"
-COLORS["petrified"] = "8f8894"
-COLORS["petrifieddark"] = "6b6472"
-COLORS["agate"] = "c9553d"
-COLORS["agatelight"] = "f3b98f"
 
 
 @model(None)
@@ -155,22 +151,3 @@ def deposits_gas():
     ball("gaslight", (0.12, 0.08, 0.78), (0.23, 0.22, 0.18), sub=1)
     ball("gas", (-0.1, 0.02, 1.02), (0.17, 0.16, 0.14), sub=1)
     ball("gaslight", (0.08, 0.06, 1.24), (0.11, 0.11, 0.1), sub=1)
-
-
-@model(None)
-def deposits_petrified_wood():
-    """A tree that turned to stone and then fell over: the breaks are red."""
-    def cut(at, along, r):
-        """The rings on the broken end of a trunk."""
-        tip = [at[i] + along[i] * 0.012 for i in range(3)]
-        end = [at[i] + along[i] * 0.024 for i in range(3)]
-        limb("agate", at, tip, r * 0.8, n=7)
-        limb("agatelight", tip, end, r * 0.42, n=7)
-
-    limb("petrified", (0.18, 0.26, 0), (0.2, 0.27, 0.86), 0.27, 0.22, n=7)
-    cut((0.2, 0.27, 0.86), (0, 0, 1), 0.22)
-    limb("petrifieddark", (0.24, 0.2, 0.5), (0.5, 0.08, 0.78), 0.09, 0.05, n=5)
-    limb("petrifieddark", (-0.42, 0.1, 0.19), (0.3, -0.36, 0.19), 0.19, 0.17, n=7)
-    cut((-0.42, 0.1, 0.19), (-0.84, 0.54, 0), 0.19)
-    cut((0.3, -0.36, 0.19), (0.84, -0.54, 0), 0.17)
-    box("petrified", (-0.34, -0.36, 0.09), (0.26, 0.18, 0.18), rot=(0, 0, 0.5), top=0.8)

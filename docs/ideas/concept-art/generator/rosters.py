@@ -5,8 +5,8 @@ blender -b --factory-startup --python-exit-code 1 \\
     --python docs/ideas/concept-art/generator/rosters.py -- snaggletooths [name ...]
 
 The models of a Faction are the functions in roster_<faction>.py. roster_deposits.py is no Faction:
-it holds the Deposits, which are all of deposits.blend, and roster_mineral.py the Obstacles of the
-Mineral Planet. roster_glades.py, roster_events.py and roster_peoples.py read the pictures of
+it holds most Deposits, which are all of deposits.blend, roster_land.py Wood, Ore, Crystal and what lies and
+grows on the land of both worlds, and roster_mineral.py the Obstacles of the Mineral Planet. roster_glades.py, roster_events.py and roster_peoples.py read the pictures of
 docs/ideas/modes/art through pictures.py. Sizes there are the sizes in the
 game, in metres, unless @model gives a height to scale to. Every build prints each model's size and
 triangles and puts three pictures of it in renders/: one like the cards, one from the game's camera and one from

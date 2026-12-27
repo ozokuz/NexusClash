@@ -2,7 +2,7 @@
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
 with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
-Planet, production.blend the production buildings all Factions share, logistics.blend what Long
+Planet, land.blend Wood, Ore, Crystal and what lies and grows on the land of both worlds, production.blend the production buildings all Factions share, logistics.blend what Long
 Combined hauls and powers with, colony.blend what its people live by and research.blend what it
 studies with and what its technologies build, which are nobody's. tiers.blend holds the HQs of its
 four Tiers. What Glades, Map events and neutral peoples are made of is in model_table_places.py. A
@@ -421,7 +421,6 @@ MODELS: tuple[Model, ...] = (
             "salt",
             "sulphur",
             "gas",
-            "petrified_wood",
         )
     ),
     building("production_sawmill", "Entities/Buildings/Sawmill/sawmill", 4, 3.8),
@@ -500,6 +499,52 @@ MODELS: tuple[Model, ...] = (
         prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
         for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
     ),
+    # land.blend: what the land of both worlds is made of. The crowns of trees reach over their Deposits.
+    *(
+        prop(f"land_{look}", f"Entities/Deposits/Models/{look}", widest=2.0)
+        for look in (
+            "wood_fir",
+            "wood_fir_slim",
+            "wood_oak",
+            "wood_oak_low",
+            "wood_oak_amber",
+        )
+    ),
+    prop("land_ore", "Entities/Deposits/Models/ore_deposit", widest=1.4),
+    prop("land_crystal", "Entities/Deposits/Models/crystal_deposit", widest=DEPOSIT_WIDTH),
+    prop("land_petrified_wood", "Entities/Deposits/Models/petrified_wood_deposit", widest=1.4),
+    *(
+        prop(f"land_forest_{rocks}", f"World/Environments/ForestWorld/{rocks}", widest)
+        for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
+    ),
+    *(
+        prop(f"land_{piece}", f"World/Environments/ForestWorld/{piece}")
+        for piece in (
+            "grass_patch",
+            "grass_tall",
+            "grass_short",
+            "flowers_pale",
+            "flowers_blue",
+            "bush",
+            "bush_low",
+            "stump",
+            "branch",
+            "stones",
+            "mushrooms",
+        )
+    ),
+    *(
+        prop(f"land_{piece}", f"World/Environments/MineralPlanet/{piece}")
+        for piece in (
+            "scree",
+            "scree_fine",
+            "boulder",
+            "splinters_violet",
+            "splinters_cyan",
+            "fallen_trunk",
+            "dead_stub",
+        )
+    ),
     # colony.blend: what the people of Long Combined live by.
     building("colony_granary", "Entities/Buildings/Granary/granary", 4),
     prop("colony_granary_stock", "Entities/Buildings/Granary/granary_stock"),
@@ -549,9 +594,7 @@ MODELS: tuple[Model, ...] = (
     building("research_observatory_dome", "Entities/Buildings/Observatory/dome", 3),
     prop("research_observatory_shutter", "Entities/Buildings/Observatory/shutter", widest=2.6),
     prop("research_observatory_telescope", "Entities/Buildings/Observatory/telescope", widest=2.6),
-    building(
-        "research_field_laboratory", "Entities/Buildings/FieldLaboratory/field_laboratory", 2
-    ),
+    building("research_field_laboratory", "Entities/Buildings/FieldLaboratory/field_laboratory", 2),
     building(
         "research_field_laboratory_packed",
         "Entities/Buildings/FieldLaboratory/field_laboratory_packed",

@@ -10,9 +10,11 @@ import random
 
 import bmesh
 import bpy
-from build_models import C, COLORS, GLOW, PI, SN, ball, cone, limb, mat, model, path, shard
+from build_models import C, COLORS, GLOW, MODELS, PI, SN, ball, cone, limb, mat, model, path, shard
 from mathutils import Vector
 from roster_mineral import crag
+
+MODELS.clear()  # Those of roster_mineral.py have a file of their own.
 
 COLORS.update({
     "fir": "2f5240", "firlight": "3d664b", "firdark": "24402f",
