@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Events.Effects;
 public sealed record GiveRenown(int Renown) : EventEffect
 {
     /// <summary>Nobody is praised for breaking in, and what was bad is no better for it.</summary>
-    internal override EventEffect? Broken(int percent) => Renown < 0 ? this : null;
+    internal override bool IsLostByForce => Renown > 0;
 
     internal override void Apply(IEventHost host, ContestResult result)
     {

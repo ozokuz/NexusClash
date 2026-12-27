@@ -55,7 +55,7 @@ public sealed partial class Match
     /// <summary>As <see cref="CheckChoice"/>, for the way that <paramref name="side"/> has learned.</summary>
     internal OrderRejection CheckChoiceByWay(GladeState glade, GladeChoiceRecord choice, SideId side) =>
         GladeWayOf(side) is not AddGladeWay way ? OrderRejection.InvalidOrder
-        : way.Wakes && (choice.HoldsToClock || choice.Effects.Any(effect => effect.Broken(way.RewardPercent) == null)) ? OrderRejection.CannotBreakIn
+        : way.Wakes && (choice.HoldsToClock || choice.Effects.Any(effect => !effect.IsLostByForce && effect.Broken(way.RewardPercent) == null)) ? OrderRejection.CannotBreakIn
         : CheckChoice(glade, choice, side);
 
     /// <summary>How many of the crew of <paramref name="camp"/> are out for a meal or a rest and come back.</summary>

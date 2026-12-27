@@ -40,6 +40,9 @@ public abstract record EventEffect
     /// <summary>What a crew that breaks into a Glade gets of it, for <paramref name="percent"/> of the reward; null when it can't be had so. What isn't an amount is the same.</summary>
     internal virtual EventEffect? Broken(int percent) => this;
 
+    /// <summary>True when a crew that breaks in simply goes without it, whatever else the Choice brings.</summary>
+    internal virtual bool IsLostByForce => false;
+
     /// <summary>True when it is about what stands in the middle of the Glade, so that nobody has it once that is gone.</summary>
     internal virtual bool NeedsMiddle => false;
 

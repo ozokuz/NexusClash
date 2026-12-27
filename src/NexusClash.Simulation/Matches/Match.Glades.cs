@@ -264,7 +264,7 @@ public sealed partial class Match
 
         glade.Answers.Add(new GladeAnswer(choice.Id, side, partner, way != null));
         int perMille = glade.KeepsPerMille / (together == null ? standings.Count : 1);
-        foreach (EventEffect effect in way is { RewardPercent: < 100 } ? choice.Effects.Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : choice.Effects)
+        foreach (EventEffect effect in way is { RewardPercent: < 100 } ? choice.Effects.Where(effect => !effect.IsLostByForce).Select(effect => effect.Broken(way.RewardPercent)).OfType<EventEffect>() : choice.Effects)
         {
             effect.Apply(this, new ContestResult(standings) { Glade = glade, PerMille = perMille });
         }

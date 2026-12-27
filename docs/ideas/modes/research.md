@@ -636,7 +636,7 @@ Somebody built this to last. It only needs a roof, a floor and most of the walls
 - **Tier:** III
 - **Needs:** Sounding Line
 - **Instead of:** None
-- **Does:** an emptied Glade can be rebuilt. A Quiet one becomes a well or a garden. A Perilous one becomes a small fort with sight over the land. A Forbidden one becomes an old machine that makes a rare Good, slowly and with no Goods in.
+- **Does:** an emptied Glade can be rebuilt. A Quiet one becomes a well or a garden of Herbs. A Perilous one becomes a small fort with sight over the land. A Forbidden one becomes an old machine that makes a rare Good, slowly and with no Goods in.
 - **Breakthrough:** empty three Glades, or be the first to empty a Forbidden one.
 - **The choice:** ruins are far from home, and don't move. Each one is a road you must build and guard. A ruin you lose works just as well for the Side that takes it.
 

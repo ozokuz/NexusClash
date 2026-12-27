@@ -48,7 +48,7 @@ Modes = PackedStringArray("long_combined")
 [sub_resource type="Resource" id="ruin_garden"]
 script = ExtResource("2")
 Factory = "ruin_garden"
-OutputGood = "berries"
+OutputGood = "herbs"
 OutputAmount = 2
 CycleSeconds = 15.0
 Modes = PackedStringArray("long_combined")

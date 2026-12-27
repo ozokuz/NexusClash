@@ -16,5 +16,5 @@ public sealed record FinishTechnology(int Tier, int Percent) : EventEffect
 
     internal override void Apply(IEventHost host, ContestResult result) => host.FinishTechnology(result, Tier, Percent);
 
-    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Research != null && Tier >= -1 && Percent is >= 1 and <= 100, owner);
+    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Tier >= -1 && Percent is >= 1 and <= 100, owner);
 }

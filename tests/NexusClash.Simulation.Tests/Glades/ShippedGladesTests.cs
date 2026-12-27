@@ -28,6 +28,14 @@ public sealed class ShippedGladesTests
 
     public static TheoryData<string> Short() => IdsIn(_short);
 
+    /// <summary>A mode may leave a technology out, so nothing but this finds a name that no technology has.</summary>
+    [Fact]
+    public void WhatAGladeMakesCheaperCanBeLearned()
+    {
+        DefinitionId[] known = [.. ShippedDefinitions.Create().ModeOrDefault(TestColonies.Mode).Research!.Technologies.Select(technology => technology.Id)];
+        Assert.All(GladesOf(TestColonies.Mode).Catalogue.SelectMany(glade => glade.AllEffects).OfType<CheapenTechnology>().SelectMany(effect => effect.Technologies), each => Assert.Contains(each, known));
+    }
+
     [Theory]
     [MemberData(nameof(Long))]
     public void EveryAnswerFromACampAddsUp(string id)

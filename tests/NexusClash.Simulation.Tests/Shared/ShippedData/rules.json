@@ -3005,7 +3005,7 @@
     },
     { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] },
     { "Id": "ruin_well", "Factory": "ruin_well", "Outputs": { "water": 2 }, "CycleSeconds": 12, "Modes": ["long_combined"] },
-    { "Id": "ruin_garden", "Factory": "ruin_garden", "Outputs": { "berries": 2 }, "CycleSeconds": 15, "Modes": ["long_combined"] },
+    { "Id": "ruin_garden", "Factory": "ruin_garden", "Outputs": { "herbs": 2 }, "CycleSeconds": 15, "Modes": ["long_combined"] },
     { "Id": "ruin_machine", "Factory": "ruin_machine", "Outputs": { "instruments": 1 }, "CycleSeconds": 90, "Modes": ["long_combined"] }
   ],
   "Modes": [

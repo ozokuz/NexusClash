@@ -9,5 +9,5 @@ public sealed record GiveKnowledge(int Knowledge) : EventEffect
 
     internal override void Apply(IEventHost host, ContestResult result) => host.GiveKnowledge(result, Knowledge);
 
-    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Research != null && Knowledge >= 1, owner);
+    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Knowledge >= 1, owner);
 }
