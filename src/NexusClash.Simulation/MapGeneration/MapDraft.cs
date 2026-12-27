@@ -62,8 +62,8 @@ public sealed class MapDraft
     /// <summary>How far round the middle of the Map no hill stands, in metres. The middle is about as far from everybody, so that is where such a try has its best chance of a place that is fair for all.</summary>
     public float OpenMiddle { get; init; }
 
-    /// <summary>For how many kinds of closed places there was no room round these HQs, of those there should be.</summary>
-    public int MissingClosed { get; set; }
+    /// <summary>How many of the kinds of places there should be had no room with these HQs.</summary>
+    public int MissingPlaces { get; set; }
 
     /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
     public PlaceShortage Shortage { get; set; }

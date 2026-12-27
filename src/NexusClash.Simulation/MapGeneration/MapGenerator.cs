@@ -68,14 +68,20 @@ public static class MapGenerator
                 break;
             }
 
-            if (PlaceReservation.TryPlace(draft, random, out failure) && (best == null || draft.MissingClosed < best.Value.Missing))
+            if (draft.NeedsClosed && !MapFairness.HasFairRoom(draft))
             {
-                if (draft.MissingClosed == 0)
+                failure = MapFairness.UnfairRoom;
+                continue;
+            }
+
+            if (PlaceReservation.TryPlace(draft, random, out failure) && (best == null || draft.MissingPlaces < best.Value.Missing))
+            {
+                if (draft.MissingPlaces == 0)
                 {
                     return true;
                 }
 
-                best = (draft.MissingClosed, [.. draft.HqCells], [.. draft.Reserved]);
+                best = (draft.MissingPlaces, [.. draft.HqCells], [.. draft.Reserved]);
             }
         }
 

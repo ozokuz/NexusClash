@@ -71,7 +71,7 @@ internal static class PlaceReservation
             }
         }
 
-        draft.MissingClosed = inTurn.Count(i => all[i].IsClosed && placed[i] < SimMath.Min(all[i].LeastSets, SetsFor(draft, all[i])));
+        draft.MissingPlaces = inTurn.Count(i => placed[i] < SimMath.Min(all[i].LeastSets, SetsFor(draft, all[i])));
         if (draft.NeedsClosed && LacksGround(draft))
         {
             failure = "There is no fair ground of a kind that has to be free.";
