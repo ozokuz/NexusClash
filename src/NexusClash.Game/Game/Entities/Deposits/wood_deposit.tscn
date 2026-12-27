@@ -8,7 +8,8 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_low.glb" id="6"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_amber.glb" id="7"]
 
-[node name="WoodDeposit" instance=ExtResource("1")]
+[node name="WoodDeposit" node_paths=PackedStringArray("_model") instance=ExtResource("1")]
+_model = NodePath("Visuals/Prop/Model")
 _growth = ExtResource("2")
 _otherModels = [ExtResource("5"), ExtResource("3"), ExtResource("4"), ExtResource("6"), ExtResource("3"), ExtResource("7"), ExtResource("5")]
 

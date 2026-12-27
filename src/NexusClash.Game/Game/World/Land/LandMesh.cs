@@ -84,7 +84,7 @@ public sealed class LandMesh
             }
         }
 
-        Facets[] built = new Facets[parts.Count];
+        var built = new Facets[parts.Count];
         Parallel.For(0, parts.Count, i =>
         {
             built[i] = new Facets();

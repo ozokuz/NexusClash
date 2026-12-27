@@ -121,7 +121,7 @@ public sealed partial class LandDecoration : Node3D
 
     private void AddBatches(List<LandPiece> plan, float part, LandPieces meshes, Action<LandPiece, MultiMesh, int> added)
     {
-        foreach (var group in plan.GroupBy(piece => (piece.Definition, CastsShadow: piece.Definition.CastsShadow && piece.Distance < ShadowReach, X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
+        foreach (IGrouping<(LandPieceDefinition Definition, bool CastsShadow, int X, int Z), LandPiece> group in plan.GroupBy(piece => (piece.Definition, CastsShadow: piece.Definition.CastsShadow && piece.Distance < ShadowReach, X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
         {
             LandPiece[] pieces = [.. group];
             LandPieceDefinition definition = group.Key.Definition;

@@ -11,6 +11,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using NexusClash.World.Land;
@@ -52,7 +53,7 @@ public sealed class LandDecorationTests
         LandPiece[] byHq = [.. land.Shown.Where(piece => piece.Position.DistanceTo(hq) is > 7f and < 14f).OrderBy(piece => piece.Position.DistanceTo(hq))];
         LandPiece underRoad = byHq[0];
         LandPiece underBuilding = byHq.First(piece => piece.Position.DistanceTo(underRoad.Position) > 5f);
-        var tower = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("watchtower"), underBuilding.Position);
+        EntityId tower = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("watchtower"), underBuilding.Position);
         BuildGrid.For(match.StartSettings()).TryCellAt(underRoad.Position.ToNumerics(), out int x, out int z);
         MatchStaging.AddRoad(match, RoadKind.Dirt, (x, z), (x, z));
         // A Team notices a new road within a second.
