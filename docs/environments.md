@@ -60,7 +60,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
 
 A slanting Cliff is drawn as a line, not as the stair of its cells, and its foot stands out a little (`World/Land/CliffLine.cs`). It strays less than half a metre from where the simulation has it.
 
-Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. Where a Deposit glows, as Crystal does, keep what glows on the Map far smaller, and what glows beyond it of another shape. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone.
+Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. Where a Deposit glows, as Crystal does, keep what glows on the Map far smaller, and what glows beyond it of another shape. It makes way for the places of Map events and of Traders, for a dry river, and for what the player knows to be built, laid or planted later, and comes back when that is gone.
 
 What is drawn flat on the ground and has to be seen, such as the lee or the cells of a building in hand, has a `World/Land/GroundMark.cs` among its children and tells it which ground it covers. Decoration there lies flat for as long as the mark is visible. A new mark that fills an area needs one too; a thin line or ring is clear enough without.
 

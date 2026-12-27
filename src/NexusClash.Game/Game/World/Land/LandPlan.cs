@@ -20,12 +20,27 @@ public readonly record struct LandPiece(LandPieceDefinition Definition, Vector3 
 }
 
 /// <summary>A rectangle on the ground that decoration keeps off, such as a building.</summary>
-public readonly record struct TakenGround(Vector2 Middle, Vector2 Size)
+/// <param name="Yaw">How far its sides are turned from those of the Map, in radians.</param>
+public readonly record struct TakenGround(Vector2 Middle, Vector2 Size, float Yaw = 0f)
 {
+    /// <summary>A strip <paramref name="width"/> metres wide from one place to another, such as a river.</summary>
+    public static TakenGround Between(Vector2 from, Vector2 to, float width) =>
+        new((from + to) * 0.5f, new Vector2(width, from.DistanceTo(to)), Vector2.Down.AngleTo(to - from));
+
+    /// <summary>How far it reaches from its middle along the sides of the Map, in metres.</summary>
+    public Vector2 Reach
+    {
+        get
+        {
+            (float across, float along) = (Mathf.Abs(Mathf.Cos(Yaw)), Mathf.Abs(Mathf.Sin(Yaw)));
+            return new Vector2((Size.X * across) + (Size.Y * along), (Size.X * along) + (Size.Y * across)) * 0.5f;
+        }
+    }
+
     /// <summary>How far <paramref name="place"/> is from it, in metres; 0 on it.</summary>
     public float DistanceTo(Vector2 place)
     {
-        Vector2 past = (place - Middle).Abs() - (Size * 0.5f);
+        Vector2 past = (place - Middle).Rotated(-Yaw).Abs() - (Size * 0.5f);
         return new Vector2(Mathf.Max(0f, past.X), Mathf.Max(0f, past.Y)).Length();
     }
 }

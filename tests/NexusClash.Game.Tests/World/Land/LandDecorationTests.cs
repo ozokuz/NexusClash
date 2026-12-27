@@ -14,6 +14,7 @@ using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
+using NexusClash.Tools;
 using NexusClash.World;
 using NexusClash.World.Environments;
 using NexusClash.World.Land;
@@ -33,11 +34,12 @@ public sealed class LandDecorationTests
     [TestCase]
     public void TheSameMapSeedGivesTheSameLandAndAnotherSeedAnother()
     {
-        string first = Describe(StartMatch(4242));
+        // A mode without neutral peoples: where those live is drawn anew for each match.
+        string first = Describe(StartMatch(4242, mode: "short_combat"));
         TearDown();
-        string again = Describe(StartMatch(4242));
+        string again = Describe(StartMatch(4242, mode: "short_combat"));
         TearDown();
-        string other = Describe(StartMatch(4243));
+        string other = Describe(StartMatch(4243, mode: "short_combat"));
 
         AssertThat(again).IsEqual(first);
         AssertThat(other).IsNotEqual(first);
@@ -49,6 +51,10 @@ public sealed class LandDecorationTests
     {
         LandDecoration land = StartMatch(4242, world);
         MatchController match = _host!.FindChild("MatchController", owned: false) as MatchController ?? throw new InvalidOperationException("No match.");
+        AssertClear(land, match);
+
+        PeoplesStaging.Live(match, new DefinitionId("dry_ferry"));
+        AssertThat(match.LastView!.Peoples.Any(people => people.River != null)).IsTrue();
         AssertClear(land, match);
 
         Vector3 hq = match.PlayerHq!.GlobalPosition;
@@ -168,9 +174,9 @@ public sealed class LandDecorationTests
         static int Drawn(MultiMeshInstance3D batch) => batch.Multimesh.VisibleInstanceCount < 0 ? batch.Multimesh.InstanceCount : batch.Multimesh.VisibleInstanceCount;
     }
 
-    private LandDecoration StartMatch(int seed, string world = "forest_world")
+    private LandDecoration StartMatch(int seed, string world = "forest_world", string mode = "long_combined")
     {
-        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = seed }, new DefinitionId("long_combined")) with { Environment = new DefinitionId(world) };
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = seed }, new DefinitionId(mode)) with { Environment = new DefinitionId(world) };
         SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ObstacleDensity = 70 } });
         MatchController match = UiTestHelper.CreateMatchScene(out _host).MatchController;
         match.SetBotEnabled(false);
@@ -188,6 +194,7 @@ public sealed class LandDecorationTests
         [
             .. view.Buildings.Select(building => (building.Definition.Value, Flat(building.Position), building.Footprint.ToGodot() * 0.5f)),
             .. match.Simulation!.Deposits.Select(deposit => (deposit.Good.Value, Flat(deposit.Position), Vector2.One)),
+            .. view.Events!.Grounds.Select(place => ("a place of events", Flat(place.Position), new Vector2(place.CellsX, place.CellsZ) * BuildGrid.CellSize * 0.5f)),
             .. match.Map!.Obstacles.Select(rock => ("rock", Flat(rock.GroundCenter), new Vector2(rock.Size.X, rock.Size.Z) * 0.5f)),
         ];
         var grid = BuildGrid.For(match.StartSettings());
@@ -198,10 +205,13 @@ public sealed class LandDecorationTests
             Vector2 at = new(piece.Position.X, piece.Position.Z);
             (string What, Vector2 Middle, Vector2 Half) under = standing.FirstOrDefault(thing => Mathf.Abs(at.X - thing.Middle.X) < thing.Half.X && Mathf.Abs(at.Y - thing.Middle.Y) < thing.Half.Y);
             grid.TryCellAt(piece.Position.ToNumerics(), out int x, out int z);
-            string? found = under.What ?? (view.Roads!.At(x, z).Kind != RoadKind.None ? "road" : null);
+            string? found = under.What ?? (view.Peoples.Any(people => people.River is RiverView river && IsIn(river, at)) ? "a dry river" : null) ?? (view.Roads!.At(x, z).Kind != RoadKind.None ? "road" : null);
             AssertThat(found).OverrideFailureMessage($"{piece.Definition.Piece} stands on {found} at {piece.Position}.").IsNull();
         }
     }
+
+    private static bool IsIn(RiverView river, Vector2 at) => Geometry2D.GetClosestPointToSegment(at, Flat(river.From), Flat(river.To)) is Vector2 middle
+        && middle != Flat(river.From) && middle != Flat(river.To) && middle.DistanceTo(at) < river.Width * 0.5f;
 
     private static Vector2 Flat(System.Numerics.Vector3 point) => new(point.X, point.Z);
 }

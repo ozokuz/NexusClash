@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
@@ -305,6 +306,9 @@ public sealed partial class LandDecoration : Node3D
 
         all.Add(view.Glades?.All.Count);
         all.Add(view.Market?.Exchange?.Id);
+        all.Add(view.Market?.Landings.Count);
+        all.Add(view.Events?.Grounds.Count);
+        all.Add(view.Peoples.Count(people => people.River != null));
         return all.ToHashCode();
     }
 
@@ -330,6 +334,22 @@ public sealed partial class LandDecoration : Node3D
             yield return Ground(exchange.Position, exchange.Footprint.ToGodot());
         }
 
+        // Everybody knows these from the start, and sees them through the Fog.
+        foreach (Landing landing in view.Market?.Landings ?? [])
+        {
+            yield return Ground(landing.Position, landing.Footprint.ToGodot());
+        }
+
+        foreach (EventGroundView place in view.Events?.Grounds ?? [])
+        {
+            yield return Ground(place.Position, new Vector2(place.CellsX, place.CellsZ) * BuildGrid.CellSize);
+        }
+
+        foreach (RiverView river in view.Peoples.Select(people => people.River).OfType<RiverView>())
+        {
+            yield return TakenGround.Between(MapSpots.Flat(river.From), MapSpots.Flat(river.To), river.Width);
+        }
+
         if (view.Roads is RoadsView roads && _match != null)
         {
             var grid = BuildGrid.For(_match.StartSettings());
@@ -351,7 +371,7 @@ public sealed partial class LandDecoration : Node3D
     /// <summary>Counts <paramref name="ground"/> in or out for every piece that reaches it. A piece is drawn while nothing covers it, and lies flat while a mark does.</summary>
     private void Count(TakenGround ground, int change, List<int> counts)
     {
-        Vector2 reach = (ground.Size * 0.5f) + (Vector2.One * _longestReach);
+        Vector2 reach = ground.Reach + (Vector2.One * _longestReach);
         Vector2I low = BucketOf(ground.Middle.X - reach.X, ground.Middle.Y - reach.Y);
         Vector2I high = BucketOf(ground.Middle.X + reach.X, ground.Middle.Y + reach.Y);
         for (int z = low.Y; z <= high.Y; z++)
