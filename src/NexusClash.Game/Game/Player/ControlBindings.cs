@@ -180,7 +180,12 @@ public sealed class ControlBindings
     /// <summary>The bindings the player chose for <paramref name="action"/>, none at all included; null when the file has nothing readable.</summary>
     private static Binding[]? ReadChoice(ConfigFile file, string section, GameAction action)
     {
-        Variant value = file.GetValue(section, action.Id, default);
+        if (!file.HasSectionKey(section, action.Id))
+        {
+            return null;
+        }
+
+        Variant value = file.GetValue(section, action.Id);
         if (value.VariantType is not (Variant.Type.PackedStringArray or Variant.Type.Array))
         {
             return null;
