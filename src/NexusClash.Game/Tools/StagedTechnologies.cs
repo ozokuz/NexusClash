@@ -58,7 +58,7 @@ public sealed class StagedTechnologies : IDisposable
     public void Dispose() => (_research.Technologies, _faction.Technologies) = (_shippedShared, _shippedOwn);
 
     private static bool IsHidden(CardEffectDefinition effect) =>
-        effect is ReadClosedGladesDefinition or AddGladeWayDefinition or KeepGuardiansDefinition or RebuildGladesDefinition;
+        effect is ReadClosedGladesDefinition or AddGladeWayDefinition or KeepGuardiansDefinition or RebuildGladesDefinition or SendEnvoysDefinition;
 
     private static TechnologyDefinition StandInFor(TechnologyDefinition hidden)
     {
