@@ -29,7 +29,6 @@ public sealed record SellWorkshops(Payment Start, int Step, int LastCallSeconds)
 /// </summary>
 internal sealed class SellWorkshopsContest(SellWorkshops rules) : FieldContest, ITakesChoices, IHoldsBids
 {
-    private const int Waiting = 0;
     private const int LastCall = 1;
     private const int Over = 2;
 
