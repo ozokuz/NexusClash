@@ -104,11 +104,8 @@ public static class LandPlan
             int tries = Mathf.RoundToInt(area * definition.PerHundred / 100f);
             for (int i = 0; i < tries; i++)
             {
-                // Every try takes the same numbers, whatever comes of it.
-                Vector2 place = placeOf(new Vector2((float)random.Range(-0.5, 0.5) * over.X, (float)random.Range(-0.5, 0.5) * over.Y));
-                float yaw = (float)random.Range(0.0, Mathf.Tau);
-                float scale = (float)random.Range(definition.Scale.X, definition.Scale.Y);
-                double luck = random.NextDouble();
+                (Vector2 middle, float yaw, float scale, double luck) = Try(definition, random, over);
+                Vector2 place = placeOf(middle);
                 float here = share(place);
                 LandPiece piece = new(definition, Vector3.Zero, yaw, scale, 0f);
                 if (here > 0f && spots.IsFree(piece, place) && luck < here * Chance(definition, place, seed, spots.ShelterAt(place)))
@@ -137,10 +134,7 @@ public static class LandPlan
             int tries = Mathf.RoundToInt(size.X * size.Y * definition.PerHundred / 100f);
             for (int i = 0; i < tries; i++)
             {
-                Vector2 place = new((float)random.Range(-0.5, 0.5) * size.X, (float)random.Range(-0.5, 0.5) * size.Y);
-                float yaw = (float)random.Range(0.0, Mathf.Tau);
-                float scale = (float)random.Range(definition.Scale.X, definition.Scale.Y);
-                double luck = random.NextDouble();
+                (Vector2 place, float yaw, float scale, double luck) = Try(definition, random, size);
                 float distance = shape.DistanceAt(place);
                 if (distance < definition.Beyond.X || distance > definition.Beyond.Y || distance <= 0f
                     || luck >= Chance(definition, place, seed, MapSpots.ShelterReach) * Mathf.Lerp(1f, 0.45f, distance / definition.Beyond.Y))
@@ -162,6 +156,15 @@ public static class LandPlan
 
         return placed;
     }
+
+    /// <summary>Where a piece may come to stand within <paramref name="size"/> round the middle, and how. Every try takes the same numbers, whatever comes of it.</summary>
+    private static (Vector2 Place, float Yaw, float Scale, double Luck) Try(LandPieceDefinition definition, MapRandom random, Vector2 size) =>
+    (
+        new Vector2((float)random.Range(-0.5, 0.5) * size.X, (float)random.Range(-0.5, 0.5) * size.Y),
+        (float)random.Range(0.0, Mathf.Tau),
+        (float)random.Range(definition.Scale.X, definition.Scale.Y),
+        random.NextDouble()
+    );
 
     private static float Chance(LandPieceDefinition definition, Vector2 place, int seed, float shelter)
     {

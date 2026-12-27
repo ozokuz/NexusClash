@@ -45,7 +45,7 @@ public sealed partial class LandDecoration : Node3D
     private const float BuildingClearance = 0.4f;
 
     private readonly List<LandPiece> _pieces = [];
-    private readonly List<(MultiMesh Batch, int Number)> _drawnBy = [];
+    private readonly List<Slot> _drawnBy = [];
     private readonly List<int> _covers = [];
     private readonly List<int> _marks = [];
     private readonly Dictionary<Vector2I, List<int>> _near = [];
@@ -61,6 +61,11 @@ public sealed partial class LandDecoration : Node3D
     private MatchController? _match;
     private GameSettings? _settings;
 
+    /// <summary>What draws a piece.</summary>
+    /// <param name="Number">Which one of <paramref name="Batch"/> it is.</param>
+    /// <param name="Middle">Where <paramref name="Batch"/> itself is.</param>
+    private readonly record struct Slot(MultiMesh Batch, int Number, Vector3 Middle);
+
     /// <summary>What stands on the Map now, without what made way.</summary>
     public IEnumerable<LandPiece> Shown => _pieces.Where((_, i) => _covers[i] == 0);
 
@@ -74,7 +79,7 @@ public sealed partial class LandDecoration : Node3D
         using LandPieces pieces = new(look, material);
         decoration.PutOnMap(LandPlan.Decorate(map, look, hqSize), pieces);
         List<LandPiece> beyond = LandPlan.Surround(map, look, shape, pieces.HeightOf);
-        decoration._beyond.AddRange(decoration.AddBatches(beyond, BeyondPart, pieces, (_, _, _) => { }));
+        decoration._beyond.AddRange(decoration.AddBatches(beyond, BeyondPart, pieces, (_, _) => { }));
         decoration.AddLights(beyond);
         return decoration;
     }
@@ -154,7 +159,7 @@ public sealed partial class LandDecoration : Node3D
 
     private void PutOnMap(List<LandPiece> plan, LandPieces meshes)
     {
-        AddBatches(plan, MapPart, meshes, (piece, batch, number) =>
+        AddBatches(plan, MapPart, meshes, (piece, slot) =>
         {
             Vector2I bucket = BucketOf(piece.Position.X, piece.Position.Z);
             if (!_near.TryGetValue(bucket, out List<int>? here))
@@ -164,19 +169,19 @@ public sealed partial class LandDecoration : Node3D
 
             here.Add(_pieces.Count);
             _pieces.Add(piece);
-            _drawnBy.Add((batch, number));
+            _drawnBy.Add(slot);
             _covers.Add(0);
             _marks.Add(0);
             _longestReach = Mathf.Max(_longestReach, piece.Reach);
-            if (number == 0)
+            if (slot.Number == 0)
             {
-                _onMap.Add(batch);
+                _onMap.Add(slot.Batch);
             }
         });
     }
 
     /// <summary>Adds a batch for each kind, part and belt of <paramref name="plan"/>.</summary>
-    private List<(MultiMeshInstance3D Drawn, int Belt)> AddBatches(List<LandPiece> plan, float part, LandPieces meshes, Action<LandPiece, MultiMesh, int> added)
+    private List<(MultiMeshInstance3D Drawn, int Belt)> AddBatches(List<LandPiece> plan, float part, LandPieces meshes, Action<LandPiece, Slot> added)
     {
         List<(MultiMeshInstance3D Drawn, int Belt)> batches = [];
         foreach (IGrouping<(LandPieceDefinition Definition, int Belt, int X, int Z), LandPiece> group in plan.GroupBy(piece => (piece.Definition, BeltOf(piece), X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
@@ -189,7 +194,7 @@ public sealed partial class LandDecoration : Node3D
             for (int i = 0; i < pieces.Length; i++)
             {
                 batch.SetInstanceTransform(i, PlaceOf(pieces[i]).Translated(-middle));
-                added(pieces[i], batch, i);
+                added(pieces[i], new Slot(batch, i, middle));
             }
 
             MultiMeshInstance3D drawn = new()
@@ -399,9 +404,8 @@ public sealed partial class LandDecoration : Node3D
 
     private void Draw(int i)
     {
-        (MultiMesh batch, int number) = _drawnBy[i];
+        (MultiMesh batch, int number, Vector3 middle) = _drawnBy[i];
         LandPiece piece = _pieces[i];
-        Vector3 middle = new((Mathf.Floor(piece.Position.X / MapPart) + 0.5f) * MapPart, 0f, (Mathf.Floor(piece.Position.Z / MapPart) + 0.5f) * MapPart);
         Transform3D place = PlaceOf(piece);
         place.Basis = _covers[i] > 0 ? Basis.FromScale(Vector3.Zero) : _marks[i] > 0 ? Basis.FromScale(new Vector3(1f, Pressed, 1f)) * place.Basis : place.Basis;
         batch.SetInstanceTransform(number, place.Translated(-middle));
