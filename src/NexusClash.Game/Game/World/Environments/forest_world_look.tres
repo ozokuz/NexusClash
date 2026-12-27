@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="EnvironmentLook" load_steps=35 format=3]
+[gd_resource type="Resource" script_class="EnvironmentLook" format=3]
 
 [ext_resource type="Script" path="res://Game/World/Environments/EnvironmentLook.cs" id="1"]
 [ext_resource type="Script" path="res://Game/World/Environments/LandLook.cs" id="land_look"]
 [ext_resource type="Script" path="res://Game/World/Environments/LandPieceDefinition.cs" id="land_piece"]
+[ext_resource type="Script" path="res://Game/World/Environments/LandGroupDefinition.cs" id="land_group"]
 [ext_resource type="Shader" path="res://Game/World/Land/land.gdshader" id="land_shader"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/forest_pieces.tscn" id="land_pieces"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/rocks_low.tscn" id="land_rocks_low"]
@@ -45,118 +46,375 @@ shader_parameter/haze = Color(0.1254902, 0.1764706, 0.21176471, 1)
 [sub_resource type="Resource" id="land_decoration_1"]
 script = ExtResource("land_piece")
 Piece = "GrassPatch"
-PerHundred = 48
-Scale = Vector2(1.1, 1.9)
+PerHundred = 22
+Scale = Vector2(1.0, 1.7)
 Reach = 0.45
 OnWornEarth = true
-Clump = 0.75
+Clump = 0.9
 ClumpSize = 7.0
 LitAsGround = 0.75
 Tint = Color(0.72, 0.74, 0.62, 1)
 
 [sub_resource type="Resource" id="land_decoration_2"]
 script = ExtResource("land_piece")
-Piece = "GrassTall"
-PerHundred = 46
-Scale = Vector2(1.1, 1.7)
-Reach = 0.35
-Clump = 0.9
-ClumpSize = 7.0
-Sheltered = 0.3
+Piece = "GrassShort"
+PerHundred = 16
+Scale = Vector2(1.0, 1.6)
+Reach = 0.5
+OnWornEarth = true
+Clump = 0.6
+ClumpSize = 5.0
 LitAsGround = 0.75
 Tint = Color(0.72, 0.74, 0.62, 1)
 
 [sub_resource type="Resource" id="land_decoration_3"]
 script = ExtResource("land_piece")
-Piece = "GrassShort"
-PerHundred = 20
-Scale = Vector2(1.0, 1.6)
-Reach = 0.5
+Piece = "Stones"
+PerHundred = 2.2
+Scale = Vector2(0.5, 1.1)
+Reach = 0.35
 OnWornEarth = true
-Clump = 0.4
+Clump = 0.6
 ClumpSize = 5.0
-LitAsGround = 0.75
-Tint = Color(0.72, 0.74, 0.62, 1)
+Sheltered = 0.75
 
 [sub_resource type="Resource" id="land_decoration_4"]
 script = ExtResource("land_piece")
-Piece = "FlowersPale"
-PerHundred = 8
-Scale = Vector2(0.8, 1.15)
+Piece = "FernLow"
+PerHundred = 5
+Scale = Vector2(0.7, 1.1)
 Reach = 0.35
-Clump = 0.95
-ClumpSize = 5.0
-LitAsGround = 0.5
-
-[sub_resource type="Resource" id="land_decoration_5"]
-script = ExtResource("land_piece")
-Piece = "FlowersBlue"
-PerHundred = 7
-Scale = Vector2(0.8, 1.15)
-Reach = 0.35
-Clump = 0.95
-ClumpSize = 4.0
-LitAsGround = 0.5
-
-[sub_resource type="Resource" id="land_decoration_6"]
-script = ExtResource("land_piece")
-Piece = "Bush"
-PerHundred = 9
-Scale = Vector2(0.9, 1.7)
-Reach = 0.5
-Clump = 0.5
-ClumpSize = 9.0
-Sheltered = 0.85
-CastsShadow = true
-
-[sub_resource type="Resource" id="land_decoration_7"]
-script = ExtResource("land_piece")
-Piece = "BushLow"
-PerHundred = 10
-Scale = Vector2(0.9, 1.7)
-Reach = 0.4
 Clump = 0.6
-ClumpSize = 9.0
-Sheltered = 0.6
+ClumpSize = 6.0
+Sheltered = 0.95
+LitAsGround = 0.35
 
-[sub_resource type="Resource" id="land_decoration_8"]
+[sub_resource type="Resource" id="land_group_undergrowth_1"]
 script = ExtResource("land_piece")
-Piece = "Stump"
-PerHundred = 1.6
-Scale = Vector2(0.9, 1.25)
+Clump = 0.5
+Piece = "Fern"
+PerHundred = 52
+Scale = Vector2(0.7, 1.1)
 Reach = 0.4
-Clump = 0.3
-Sheltered = 0.5
+LitAsGround = 0.3
+ClumpSize = 3.5
+
+[sub_resource type="Resource" id="land_group_undergrowth_2"]
+script = ExtResource("land_piece")
+Clump = 0.8
+Piece = "BroadLeaves"
+PerHundred = 20
+Scale = Vector2(0.8, 1.2)
+Reach = 0.4
+LitAsGround = 0.4
+ClumpSize = 3.0
+
+[sub_resource type="Resource" id="land_group_undergrowth_3"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "BushLow"
+PerHundred = 16
+Scale = Vector2(0.8, 1.3)
+Reach = 0.4
+Within = Vector2(0.55, 1.0)
+
+[sub_resource type="Resource" id="land_group_undergrowth_4"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Twigs"
+PerHundred = 9
+Scale = Vector2(0.9, 1.4)
+Reach = 0.4
+
+[sub_resource type="Resource" id="land_group_undergrowth_5"]
+script = ExtResource("land_piece")
+Clump = 0.8
+Piece = "Mushrooms"
+PerHundred = 7
+Scale = Vector2(0.9, 1.4)
+Reach = 0.3
+ClumpSize = 3.0
+
+[sub_resource type="Resource" id="land_group_undergrowth_6"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Branch"
+PerHundred = 3
+Scale = Vector2(0.8, 1.2)
+Reach = 0.6
+
+[sub_resource type="Resource" id="land_group_undergrowth_7"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "GrassTall"
+PerHundred = 50
+Scale = Vector2(0.9, 1.4)
+Reach = 0.3
+Within = Vector2(0.75, 1.1)
+LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
+
+[sub_resource type="Resource" id="land_group_undergrowth"]
+script = ExtResource("land_group")
+Name = "undergrowth"
+PerThousand = 0.0
+Radius = Vector2(2.2, 3.6)
+AroundGoods = PackedStringArray("wood")
+Ground = PackedColorArray(0.169, 0.247, 0.133, 1, 0.200, 0.286, 0.165, 1, 0.235, 0.290, 0.157, 1, 0.294, 0.290, 0.173, 1, 0.329, 0.271, 0.180, 1)
+Pieces = [SubResource("land_group_undergrowth_1"), SubResource("land_group_undergrowth_2"), SubResource("land_group_undergrowth_3"), SubResource("land_group_undergrowth_4"), SubResource("land_group_undergrowth_5"), SubResource("land_group_undergrowth_6"), SubResource("land_group_undergrowth_7")]
+
+[sub_resource type="Resource" id="land_group_thicket_1"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "BushWide"
+PerHundred = 24
+Scale = Vector2(0.8, 1.15)
+Reach = 0.6
+Within = Vector2(0.0, 0.7)
 CastsShadow = true
 
-[sub_resource type="Resource" id="land_decoration_9"]
+[sub_resource type="Resource" id="land_group_thicket_2"]
 script = ExtResource("land_piece")
-Piece = "Branch"
-PerHundred = 1.0
-Scale = Vector2(0.8, 1.3)
+Clump = 0.0
+Piece = "Bush"
+PerHundred = 14
+Scale = Vector2(0.8, 1.15)
 Reach = 0.5
-Clump = 0.3
-Sheltered = 0.4
+Within = Vector2(0.0, 0.8)
+CastsShadow = true
 
-[sub_resource type="Resource" id="land_decoration_10"]
+[sub_resource type="Resource" id="land_group_thicket_3"]
 script = ExtResource("land_piece")
-Piece = "Stones"
-PerHundred = 4
-Scale = Vector2(0.6, 1.4)
-Reach = 0.35
-OnWornEarth = true
-Clump = 0.3
-ClumpSize = 6.0
-Sheltered = 0.2
+Clump = 0.0
+Piece = "Fern"
+PerHundred = 75
+Scale = Vector2(0.7, 1.1)
+Reach = 0.4
+Within = Vector2(0.2, 1.0)
+LitAsGround = 0.3
 
-[sub_resource type="Resource" id="land_decoration_11"]
+[sub_resource type="Resource" id="land_group_thicket_4"]
 script = ExtResource("land_piece")
-Piece = "Mushrooms"
-PerHundred = 1.2
+Clump = 0.0
+Piece = "BushLow"
+PerHundred = 18
+Scale = Vector2(0.8, 1.3)
+Reach = 0.4
+Within = Vector2(0.5, 1.0)
+
+[sub_resource type="Resource" id="land_group_thicket_5"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "GrassTall"
+PerHundred = 90
+Scale = Vector2(1.0, 1.5)
+Reach = 0.3
+Within = Vector2(0.7, 1.1)
+LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
+
+[sub_resource type="Resource" id="land_group_thicket_6"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Twigs"
+PerHundred = 6
 Scale = Vector2(0.9, 1.4)
-Reach = 0.2
-Clump = 0.5
-Sheltered = 0.8
+Reach = 0.4
+Within = Vector2(0.5, 1.0)
+
+[sub_resource type="Resource" id="land_group_thicket"]
+script = ExtResource("land_group")
+Name = "thicket"
+PerThousand = 1.5
+Radius = Vector2(2.4, 4.6)
+Stretch = 2.2
+Apart = 5.0
+Sheltered = 0.35
+Ground = PackedColorArray(0.169, 0.247, 0.133, 1, 0.200, 0.286, 0.165, 1, 0.235, 0.290, 0.157, 1, 0.294, 0.290, 0.173, 1, 0.329, 0.271, 0.180, 1)
+Pieces = [SubResource("land_group_thicket_1"), SubResource("land_group_thicket_2"), SubResource("land_group_thicket_3"), SubResource("land_group_thicket_4"), SubResource("land_group_thicket_5"), SubResource("land_group_thicket_6")]
+
+[sub_resource type="Resource" id="land_group_ferns_1"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Fern"
+PerHundred = 120
+Scale = Vector2(0.75, 1.15)
+Reach = 0.4
+LitAsGround = 0.3
+
+[sub_resource type="Resource" id="land_group_ferns_2"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "FernLow"
+PerHundred = 70
+Scale = Vector2(0.7, 1.2)
+Reach = 0.3
+Within = Vector2(0.5, 1.1)
+LitAsGround = 0.3
+
+[sub_resource type="Resource" id="land_group_ferns_3"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Mushrooms"
+PerHundred = 5
+Scale = Vector2(0.9, 1.5)
+Reach = 0.3
+
+[sub_resource type="Resource" id="land_group_ferns"]
+script = ExtResource("land_group")
+Name = "ferns"
+PerThousand = 0.9
+Radius = Vector2(2.2, 4.2)
+Stretch = 2.0
+Apart = 5.0
+Sheltered = 0.3
+Ground = PackedColorArray(0.173, 0.322, 0.157, 1, 0.204, 0.376, 0.188, 1, 0.239, 0.424, 0.212, 1, 0.278, 0.467, 0.231, 1)
+Pieces = [SubResource("land_group_ferns_1"), SubResource("land_group_ferns_2"), SubResource("land_group_ferns_3")]
+
+[sub_resource type="Resource" id="land_group_butterbur_1"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "BroadLeaves"
+PerHundred = 150
+Scale = Vector2(0.8, 1.5)
+Reach = 0.4
+LitAsGround = 0.4
+
+[sub_resource type="Resource" id="land_group_butterbur_2"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "GrassTall"
+PerHundred = 60
+Scale = Vector2(0.9, 1.4)
+Reach = 0.3
+Within = Vector2(0.7, 1.1)
+LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
+
+[sub_resource type="Resource" id="land_group_butterbur"]
+script = ExtResource("land_group")
+Name = "butterbur"
+PerThousand = 0.6
+Radius = Vector2(1.8, 3.2)
+Stretch = 2.4
+Apart = 5.0
+Ground = PackedColorArray(0.173, 0.322, 0.157, 1, 0.204, 0.376, 0.188, 1, 0.239, 0.424, 0.212, 1, 0.278, 0.467, 0.231, 1)
+Pieces = [SubResource("land_group_butterbur_1"), SubResource("land_group_butterbur_2")]
+
+[sub_resource type="Resource" id="land_group_deadfall_1"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Branch"
+PerHundred = 30
+Scale = Vector2(0.9, 1.5)
+Reach = 0.7
+
+[sub_resource type="Resource" id="land_group_deadfall_2"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "Twigs"
+PerHundred = 60
+Scale = Vector2(0.9, 1.5)
+Reach = 0.4
+
+[sub_resource type="Resource" id="land_group_deadfall_3"]
+script = ExtResource("land_piece")
+Clump = 0.6
+Piece = "Mushrooms"
+PerHundred = 40
+Scale = Vector2(0.9, 1.6)
+Reach = 0.3
+ClumpSize = 2.0
+
+[sub_resource type="Resource" id="land_group_deadfall_4"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "FernLow"
+PerHundred = 35
+Scale = Vector2(0.7, 1.1)
+Reach = 0.3
+Within = Vector2(0.6, 1.1)
+LitAsGround = 0.3
+
+[sub_resource type="Resource" id="land_group_deadfall"]
+script = ExtResource("land_group")
+Name = "deadfall"
+PerThousand = 0.6
+Radius = Vector2(1.8, 3.0)
+Stretch = 1.8
+Apart = 5.0
+Ground = PackedColorArray(0.271, 0.216, 0.137, 1, 0.325, 0.263, 0.169, 1, 0.373, 0.302, 0.192, 1, 0.290, 0.310, 0.173, 1)
+Pieces = [SubResource("land_group_deadfall_1"), SubResource("land_group_deadfall_2"), SubResource("land_group_deadfall_3"), SubResource("land_group_deadfall_4")]
+
+[sub_resource type="Resource" id="land_group_meadow_1"]
+script = ExtResource("land_piece")
+Clump = 0.9
+Piece = "FlowersPale"
+PerHundred = 85
+Scale = Vector2(0.9, 1.35)
+Reach = 0.35
+LitAsGround = 0.5
+ClumpSize = 2.6
+
+[sub_resource type="Resource" id="land_group_meadow_2"]
+script = ExtResource("land_piece")
+Clump = 0.9
+Piece = "FlowersBlue"
+PerHundred = 70
+Scale = Vector2(0.9, 1.35)
+Reach = 0.35
+LitAsGround = 0.5
+ClumpSize = 2.2
+
+[sub_resource type="Resource" id="land_group_meadow_3"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "GrassShort"
+PerHundred = 50
+Scale = Vector2(1.0, 1.6)
+Reach = 0.5
+LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
+
+[sub_resource type="Resource" id="land_group_meadow"]
+script = ExtResource("land_group")
+Name = "meadow"
+PerThousand = 1.3
+Radius = Vector2(2.6, 5.0)
+Stretch = 1.8
+Apart = 4.5
+Ground = PackedColorArray(0.357, 0.478, 0.224, 1, 0.408, 0.525, 0.243, 1, 0.463, 0.561, 0.271, 1, 0.525, 0.596, 0.294, 1)
+Pieces = [SubResource("land_group_meadow_1"), SubResource("land_group_meadow_2"), SubResource("land_group_meadow_3")]
+
+[sub_resource type="Resource" id="land_group_tall_grass_1"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "GrassTall"
+PerHundred = 210
+Scale = Vector2(1.1, 1.75)
+Reach = 0.35
+LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
+
+[sub_resource type="Resource" id="land_group_tall_grass_2"]
+script = ExtResource("land_piece")
+Clump = 0.0
+Piece = "GrassPatch"
+PerHundred = 50
+Scale = Vector2(1.1, 1.8)
+Reach = 0.45
+Within = Vector2(0.6, 1.15)
+LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
+
+[sub_resource type="Resource" id="land_group_tall_grass"]
+script = ExtResource("land_group")
+Name = "tall_grass"
+PerThousand = 1.6
+Radius = Vector2(2.6, 5.2)
+Stretch = 2.2
+Apart = 4.5
+Pieces = [SubResource("land_group_tall_grass_1"), SubResource("land_group_tall_grass_2")]
 
 [sub_resource type="Resource" id="land_scenery_1"]
 script = ExtResource("land_piece")
@@ -279,7 +537,8 @@ RidgeSize = 22.0
 HazeFrom = 20.0
 HazeTo = 62.0
 Pieces = ExtResource("land_pieces")
-Decoration = [SubResource("land_decoration_1"), SubResource("land_decoration_2"), SubResource("land_decoration_3"), SubResource("land_decoration_4"), SubResource("land_decoration_5"), SubResource("land_decoration_6"), SubResource("land_decoration_7"), SubResource("land_decoration_8"), SubResource("land_decoration_9"), SubResource("land_decoration_10"), SubResource("land_decoration_11")]
+Decoration = [SubResource("land_decoration_1"), SubResource("land_decoration_2"), SubResource("land_decoration_3"), SubResource("land_decoration_4")]
+Groups = [SubResource("land_group_undergrowth"), SubResource("land_group_thicket"), SubResource("land_group_ferns"), SubResource("land_group_butterbur"), SubResource("land_group_deadfall"), SubResource("land_group_meadow"), SubResource("land_group_tall_grass")]
 Scenery = [SubResource("land_scenery_1"), SubResource("land_scenery_2"), SubResource("land_scenery_3"), SubResource("land_scenery_4"), SubResource("land_scenery_5"), SubResource("land_scenery_6"), SubResource("land_scenery_7"), SubResource("land_scenery_8"), SubResource("land_scenery_9")]
 
 [resource]

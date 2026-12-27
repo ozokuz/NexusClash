@@ -34,7 +34,7 @@ Match setup lists every Environment in the catalogue, and the Bots gather whatev
 
 ## The land
 
-A `LandLook` is how the land of an Environment looks. The game places all of it from the Map seed (`World/Land/LandPlan.cs`), with random numbers of its own, so every player and every Replay sees the same land. None of it is in the simulation: nobody walks into it, gathers it or hides behind it.
+A `LandLook` is how the land of an Environment looks. The game places all of it from the Map seed (`World/Land/LandPlan.cs`, `LandGroups.cs`), with random numbers of its own, so every player and every Replay sees the same land. None of it is in the simulation: nobody walks into it, gathers it or hides behind it.
 
 1. Set the ground. It is drawn in flat facets, half a metre wide on the Map, and always lies exactly where Units walk. **Relief**, **Roughness** and the craters only change how the light falls on it.
    - **Ground**, **Worn** and **Cliffs** are colours from dark to light: open ground, bare earth (round an HQ, in patches and on Ramps), and Cliffs.
@@ -46,10 +46,19 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
    - **Piece** is the name of the child. Changing it, or **PerHundred**, moves what is placed; adding a kind moves no other.
    - **PerHundred** is how many there are on 100 square metres where it grows best, **Scale** its least and greatest size, and **Tint** multiplies its colours.
    - **Reach** is how far from its middle it reaches. That much stays free of Deposits, Obstacles, buildings and roads.
-   - **Clump** and **ClumpSize** gather it in patches, and **Sheltered** keeps it near Deposits, Obstacles and the edge.
+   - **Clump** and **ClumpSize** gather it in patches, and **Sheltered** keeps it near Deposits, Obstacles, Cliffs and the edge.
    - **OnWornEarth** lets it lie round an HQ as well. Only give it to what is low.
    - **Beyond** is how far from the edge scenery stands.
    - **LitAsGround** is for grass, whose blades would flicker. **CastsShadow** costs the most, so leave it off for what is small.
+
+5. List what lies together in **Groups**, each a `LandGroupDefinition`, such as a thicket or a field of scree. What is in **Decoration** lies all over the Map, so keep that sparse and put most of what there is into groups.
+   - **PerThousand** is how many there are on 1000 square metres, **Radius** how far they reach and **Stretch** how much longer than wide they are at most. The rim is always ragged.
+   - **AroundGoods** puts one round each Cluster of those Goods, as undergrowth round trees. **Radius** is then how far it goes on past the Deposits.
+   - **Apart** is how much open ground is left between a group and those listed before it, so list first what matters most. If the Map is full, the later ones are left out.
+   - **Ground** gives the ground under it colours of its own, which is what shows most from high up.
+   - **Pieces** are `LandPieceDefinition`s as above, but **PerHundred** counts on the ground of the group, and **Within** says where they lie in it, from 0 in the middle to 1 at the rim. Set **Clump** to 0 unless they should lie in patches there too.
+
+A slanting Cliff is drawn as a line, not as the stair of its cells, and its foot stands out a little (`World/Land/CliffLine.cs`). It strays less than half a metre from where the simulation has it.
 
 Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone. On Low graphics quality less of it is drawn.
 

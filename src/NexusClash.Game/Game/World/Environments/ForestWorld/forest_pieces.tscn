@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/grass_patch.glb" id="1"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/grass_tall.glb" id="2"]
@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/flowers_blue.glb" id="5"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/bush.glb" id="6"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/bush_low.glb" id="7"]
-[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/stump.glb" id="8"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/fern.glb" id="8"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/branch.glb" id="9"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/stones.glb" id="10"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/mushrooms.glb" id="11"]
@@ -18,6 +18,10 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak.glb" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_low.glb" id="17"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_amber.glb" id="18"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/fern_low.glb" id="19"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/bush_wide.glb" id="20"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/broad_leaves.glb" id="21"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/twigs.glb" id="22"]
 
 [node name="ForestPieces" type="Node3D"]
 
@@ -35,7 +39,7 @@
 
 [node name="BushLow" parent="." instance=ExtResource("7")]
 
-[node name="Stump" parent="." instance=ExtResource("8")]
+[node name="Fern" parent="." instance=ExtResource("8")]
 
 [node name="Branch" parent="." instance=ExtResource("9")]
 
@@ -56,3 +60,11 @@
 [node name="OakLow" parent="." instance=ExtResource("17")]
 
 [node name="OakAmber" parent="." instance=ExtResource("18")]
+
+[node name="FernLow" parent="." instance=ExtResource("19")]
+
+[node name="BushWide" parent="." instance=ExtResource("20")]
+
+[node name="BroadLeaves" parent="." instance=ExtResource("21")]
+
+[node name="Twigs" parent="." instance=ExtResource("22")]

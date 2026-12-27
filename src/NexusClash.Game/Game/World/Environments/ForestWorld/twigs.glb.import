@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c8t1al5178ptm"
-path="res://.godot/imported/stump.glb-31dc7b4f8370d807361aeec372c3e620.scn"
+uid="uid://b0ap2l1kft5mm"
+path="res://.godot/imported/twigs.glb-34db96f1169c9e4d687c6d2d668e626a.scn"
 
 [deps]
 
-source_file="res://Game/World/Environments/ForestWorld/stump.glb"
-dest_files=["res://.godot/imported/stump.glb-31dc7b4f8370d807361aeec372c3e620.scn"]
+source_file="res://Game/World/Environments/ForestWorld/twigs.glb"
+dest_files=["res://.godot/imported/twigs.glb-34db96f1169c9e4d687c6d2d668e626a.scn"]
 
 [params]
 
