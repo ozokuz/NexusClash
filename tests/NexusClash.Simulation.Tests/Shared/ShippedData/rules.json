@@ -2000,7 +2000,7 @@
       "Id": "brickworks_slag_coal",
       "Factory": "brickworks",
       "Outputs": { "bricks": 2 },
-      "Inputs": { "slag": 1, "coal": 1 },
+      "Inputs": { "slag": 3, "coal": 1 },
       "CycleSeconds": 12,
       "Fuel": "coal",
       "Modes": ["long_combined"]

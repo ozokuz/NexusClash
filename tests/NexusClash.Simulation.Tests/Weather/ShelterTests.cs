@@ -43,6 +43,24 @@ public sealed class ShelterTests
         Assert.All(TestWeather.Outside(match), unit => Assert.True(unit.Hp < unit.MaxHp));
     }
 
+    /// <summary>Whoever went to bed at the HQ before the Storm is safe there, and takes a place like anybody else.</summary>
+    [Fact]
+    public void APatientTakesOneOfThePlacesTheBellGivesOut()
+    {
+        Match match = TestColonies.Begin(changes: TwoInHq);
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId patient = TestColonies.WorkersOf(match)[0];
+        TestInfirmaries.Wound(match, patient);
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, hq, patient), 30f), "It never lay down at the HQ.");
+        match.StageWeather(WeatherPhase.Omen);
+        Assert.Equal(1, OwnShelterOf(match).FreePlaces);
+
+        TestWeather.RingAndWait(match);
+
+        Assert.Equal(2, match.UnitsInsideOf(hq).Count());
+        Assert.Contains(match.UnitsInsideOf(hq), unit => unit.Id == patient);
+    }
+
     /// <summary>A bell that nobody rings costs a lot, but not everybody.</summary>
     [Fact]
     public void WithoutABellAndABedWhoIsBadlyHurtRunsForAShelter()

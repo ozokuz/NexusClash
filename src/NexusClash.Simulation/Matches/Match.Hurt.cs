@@ -90,7 +90,7 @@ public sealed partial class Match
     private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits && AreAllies(building.Side, unit.Side)
         && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || IsCareFor(care, unit))
         && BedsIn(building) > 0
-        && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
+        && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) > 0 : BedsIn(building) > BedsTakenIn(building.Id));
 
     private void TickHurt()
     {
