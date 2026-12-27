@@ -275,7 +275,9 @@ MODELS: tuple[Model, ...] = (
     building("clankers_hq", "Entities/Buildings/Hq/hq", 4),
     building("clankers_robot_factory", "Entities/Buildings/RobotFactory/robot_factory", 4),
     building("clankers_metal_factory", "Entities/Buildings/MetalFactory/metal_factory", 4),
-    building("clankers_munitions_factory", "Entities/Buildings/MunitionsFactory/munitions_factory", 4),
+    building(
+        "clankers_munitions_factory", "Entities/Buildings/MunitionsFactory/munitions_factory", 4
+    ),
     building("clankers_turret", "Entities/Buildings/Turret/turret", 2, head_above=1.08),
     hero("elarans_captain_maren", "Heroes/MarenVale/maren_vale", body_reach=0.36),
     hero("elarans_archmage_ysolde", "Heroes/YsoldeTarn/ysolde_tarn", body_reach=0.36),

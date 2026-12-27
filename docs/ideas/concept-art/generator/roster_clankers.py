@@ -65,12 +65,6 @@ def hazard(x, y, z, length, wide=0.16, h=0.07, turned=False, n=None):
         box("hazard" if i % 2 else "black", at, size)
 
 
-def rivets(x, y, z, length, n, turned=False, m="platedark"):
-    for i in range(n):
-        d = (i / (n - 1) - 0.5) * length
-        ball(m, (x, y + d, z) if turned else (x + d, y, z), 0.035, sub=1)
-
-
 def slits(x, y, z, n, w=0.16, h=0.3, gap=0.28, turned=False, m="lamp_pale"):
     """Lit slits in dark frames on a wall that faces along y, or along x if turned."""
     whole = n * gap + 0.1
