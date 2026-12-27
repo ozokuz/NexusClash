@@ -56,10 +56,10 @@ public static class SharedGoodsStaging
         return rules;
     }
 
-    /// <summary>Every Raw resource with a Deposit, in catalogue order, five to a row.</summary>
+    /// <summary>Every Raw resource with a Deposit, in catalogue order, five to a row. The tree comes last, as it would hide others.</summary>
     public static void StageDeposits(Node3D container, Vector3 spot, Vector3 right)
     {
-        DefinitionId[] goods = [.. GoodCatalog.All.Where(good => GoodCatalog.GetDepositDefinition(good) != null)];
+        DefinitionId[] goods = [.. GoodCatalog.All.Where(good => GoodCatalog.GetDepositDefinition(good) != null).OrderBy(good => good.Value == "wood")];
         ForEachInRows(goods, 5, 2.7f, spot, right, (good, at, index) =>
         {
             Deposit deposit = DepositSpawner.CreateDeposit(good, Deposit.GetGoodDefinition(good), at, 0f, 1f, container, 900 + index);

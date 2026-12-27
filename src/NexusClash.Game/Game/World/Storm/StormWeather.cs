@@ -295,7 +295,7 @@ public sealed partial class StormWeather : Node3D
     /// <summary>Where the top of what stands there is, as its icons have it.</summary>
     private float HeightOf(EntityId target) =>
         _matchController != null && _matchController.TryGetBuilding(target, out Entities.Buildings.Building? building) ? Mathf.Max(0f, building.HealthBarHeight - 0.4f)
-            : target.IsNone ? 0f : 1.8f;
+            : _matchController != null && _matchController.TryGetDeposit(target, out Entities.Deposits.Deposit? deposit) ? deposit.DrawnHeight : target.IsNone ? 0f : 1.8f;
 
     /// <summary>A Replay jumped: the light is at once what the next view says.</summary>
     private void Clear()

@@ -93,6 +93,10 @@ public sealed partial class Deposit : Node3D
 
     public bool IsRenderedForPlayer => !IsShownDepleted && !_isBuiltOver && (_revealToPlayer || IsDiscoveredByPlayer);
 
+    /// <summary>How high it stands as it is drawn now, in metres.</summary>
+    public float DrawnHeight => _prop.FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>().Where(mesh => mesh.IsVisibleInTree())
+        .Select(mesh => (mesh.GlobalTransform * mesh.GetAabb()).End.Y - GlobalPosition.Y).DefaultIfEmpty().Max();
+
     /// <summary>The step of its growth it is drawn as.</summary>
     public TreeStep GrowthStep { get; private set; }
 
