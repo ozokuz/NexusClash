@@ -44,7 +44,7 @@ internal static class WorldLookStaging
         ["long_map"] = ("Highlands", "long_combined", MatchFormat.FreeForAllFour),
     };
 
-    private static readonly string[] _views = ["near", "far", "edge", "play", "spent", "cliffs", .. _maps.Keys];
+    private static readonly string[] _views = ["near", "far", "edge", "play", "spent", "cliffs", "crystal", .. _maps.Keys];
 
     /// <summary>Every world from every view.</summary>
     public static readonly string[] Shots = [.. _worlds.SelectMany(world => _views.Select(view => $"{ShotPrefix}{world}_{view}"))];
@@ -86,6 +86,12 @@ internal static class WorldLookStaging
 
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(300, 220, 40, 60, 80));
+        if (IsOf(shotId, "crystal"))
+        {
+            // Nobody's base: a Crystal Deposit near the edge, where the land beyond shows too.
+            hq = match.Simulation!.Deposits.Where(deposit => deposit.Good == StagedGoods.Crystal).Select(deposit => deposit.Position.ToGodot())
+                .MaxBy(at => Mathf.Max(Mathf.Abs(at.X) - (match.MapSize.X * 0.5f), Mathf.Abs(at.Z) - (match.MapSize.Y * 0.5f)));
+        }
 
         // The middle of the nearest side of the Map, seen from the HQ.
         Vector2 half = match.MapSize * 0.5f;
