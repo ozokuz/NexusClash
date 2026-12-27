@@ -152,11 +152,11 @@ layout_mode = 1
 [node name="SpectatorPanel" parent="ArenaHUD" instance=ExtResource("13")]
 layout_mode = 1
 
-[node name="BuildBar" parent="ArenaHUD" instance=ExtResource("3")]
-layout_mode = 1
-
 [node name="InputMode" parent="ArenaHUD" instance=ExtResource("input_mode")]
 layout_mode = 0
+
+[node name="BuildBar" parent="ArenaHUD" instance=ExtResource("3")]
+layout_mode = 1
 
 [node name="PlacementHint" parent="ArenaHUD" instance=ExtResource("12")]
 visible = false
