@@ -123,8 +123,9 @@ internal static partial class LargeLongMatch
     /// <summary>What the Map generator makes of <paramref name="settings"/> for such a match, past every cache.</summary>
     public static MapGenerationResult GenerateMap(MapSettings settings, MatchFormat format, int seed, DefinitionId world)
     {
-        EnvironmentRecord environment = ShippedDefinitions.Create().EnvironmentOrDefault(world);
-        MapGenerationRules rules = environment.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped()) with { Format = format };
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord environment = shipped.EnvironmentOrDefault(world);
+        MapGenerationRules rules = shipped.ModeOrDefault(Mode).ApplyTo(environment.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped())) with { Format = format };
         return MapGenerator.Generate(environment.Fit(settings, Mode), seed, rules);
     }
 

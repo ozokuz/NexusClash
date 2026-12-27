@@ -238,7 +238,7 @@ A war machine from somebody else's war sits in the middle of the Map. It isn't b
 - **If nobody answers:** it cools down again and waits for its next card. It is patient.
 - **The dilemma:** everyone sees the route the moment it is drawn, and has time to move their Units away or to attack your half-empty home. When the fire is out it falls, and leaves 120 Metal lying in your rival's yard. You have flattened a district and paid for the new one.
 - **Cost to build:** Medium. One Unit much larger than a Hero. It only walks on broad lanes that the Map generator keeps open, so it doesn't need the normal pathfinding.
-- **As built:** the driver names up to 3 places and then sends it off. It walks to them in straight lines, over Cliffs and everything else, so the Map keeps no lanes open for it. Whoever brought 10 fuel or more and doesn't drive gets 1 Renown. It asks for help with an offer.
+- **As built:** the driver names up to 3 places and then sends it off. It walks to them in straight lines, over Cliffs and everything else, so the Map keeps no lanes open for it. Whoever brought 10 fuel or more and doesn't drive gets 1 Renown. It asks for help with an offer. It needs a place of its own that is as far from everybody, beside the common ground. In a free-for-all only the middle is, and the common ground has it, so there the Colossus isn't in the deck.
 
 ### The Keep in the Weather
 
@@ -328,7 +328,7 @@ An old dam above the valley has two cracks and one opinion about the next Storm.
 - **Reward:** 1 Renown to each of the two, and the lake: a building by the dam gives them both Water for the rest of the match.
 - **If nobody answers:** the water comes. On the drawn path it washes away roads, farms and everything lying on the ground, and leaves mud until the next Calm. Buildings are damaged and don't fall. After that the valley is the best farmland on the Map.
 - **The dilemma:** the Side that lives up on the High ground is in no hurry at all. It might want to be paid for its Stone, in Bread, in advance. And someone with nothing on the path at all may prefer the flood, and be suddenly very short of Stone.
-- **As built:** it comes only in the Forest. The way of the water is drawn from the Call on. Once mended, the lake is a Water Deposit for everybody. After a flood Herbs grow in the valley.
+- **As built:** it comes only in the Forest. The way of the water is drawn from the Call on. Once mended, the lake is a Water Deposit for everybody. After a flood Herbs grow in the valley. Like the Colossus it needs a place of its own that is as far from everybody, so it isn't in the deck of a free-for-all.
 
 ### Two Keys
 
