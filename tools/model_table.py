@@ -285,6 +285,22 @@ MODELS: tuple[Model, ...] = (
     hero("elarans_archmage_ysolde", "Heroes/YsoldeTarn/ysolde_tarn", body_reach=0.36),
     building("elarans_captains_quarters", "Heroes/CaptainsQuarters/captains_quarters", 4, 3.8),
     building("elarans_mana_spire", "Heroes/ManaSpire/mana_spire", 4, 3.8),
+    # From roster_elarans.py.
+    building("elarans_hq", "Entities/Buildings/ElaranHq/elaran_hq", 4),
+    building("elarans_house", "Entities/Buildings/House/house", 3),
+    building("elarans_house_roof", "Entities/Buildings/House/house_roof", 3),
+    prop("elarans_house_chimney", "Entities/Buildings/House/house_chimney"),
+    building("elarans_house_upper_floor", "Entities/Buildings/House/house_upper_floor", 3),
+    prop("elarans_house_stove", "Entities/Buildings/House/house_stove", widest=3.05),
+    building("elarans_barracks", "Entities/Buildings/Barracks/barracks", 4),
+    building("elarans_smelter", "Entities/Buildings/Smelter/smelter", 4),
+    building("elarans_well", "Entities/Buildings/ManaWell/mana_well", 4),
+    building(
+        "elarans_arcane_tower", "Entities/Buildings/ArcaneTower/arcane_tower", 2, head_above=2.6
+    ),
+    unit("elarans_worker", "Entities/Units/HumanWorker/human_worker"),
+    unit("elarans_guard", "Entities/Units/Guard/guard"),
+    unit("elarans_mage", "Entities/Units/Mage/mage"),
     unit("snaggletooths_worker", "Entities/Units/GoblinWorker/goblin_worker"),
     unit("snaggletooths_stabber", "Entities/Units/Stabber/stabber"),
     unit("snaggletooths_boomer", "Entities/Units/Boomer/boomer"),
@@ -513,8 +529,6 @@ MODELS: tuple[Model, ...] = (
     # colony.blend: what the people of Long Combined live by.
     building("colony_granary", "Entities/Buildings/Granary/granary", 4),
     prop("colony_granary_stock", "Entities/Buildings/Granary/granary_stock"),
-    building("colony_house_upper_floor", "Entities/Buildings/House/house_upper_floor", 3),
-    prop("colony_house_stove", "Entities/Buildings/House/house_stove", widest=3.05),
     building("colony_shelter", "Entities/Buildings/Shelter/shelter", 4),
     building("colony_shelter_bigger", "Entities/Buildings/Shelter/shelter_bigger", 4),
     building("colony_shelter_rock", "Entities/Buildings/Shelter/shelter_rock", 4),
