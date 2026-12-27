@@ -43,6 +43,11 @@ public sealed partial class Match : IPeopleHost
     internal T? GiftOf<T>(SideId side)
         where T : PeopleGift
     {
+        if (NobodyComes)
+        {
+            return null;
+        }
+
         foreach (PeopleState people in _peoples)
         {
             if (people.Flag == side && people.Gift<T>() is T gift)
@@ -102,6 +107,9 @@ public sealed partial class Match : IPeopleHost
         state.Of(side).Liking = liking;
         RaiseFlag(PeopleRules!, state);
     }
+
+    /// <summary>Gives <paramref name="side"/> so much Renown more. For staging.</summary>
+    public void StageRenown(SideId side, int renown) => AddRenown(side, renown);
 
     private bool TrySettle(NeutralPeopleRecord record, Vector3 position)
     {

@@ -51,6 +51,21 @@ public sealed class ShippedLongEventsTests
         Assert.False(match.Outcome.IsOver);
     }
 
+    /// <summary>On two Maps where the place at the right distance lies on ground that nothing leads to.</summary>
+    [Theory]
+    [InlineData(20)]
+    [InlineData(57)]
+    public void AWorkerCanWalkToEachClueAboutTheHeir(int seed)
+    {
+        Match match = Create("the_heir", seed);
+        ScenarioStaging.CallNextEvent(match);
+        Vector3 heir = match.GroundsForEvents[match.CurrentEvent!.Grounds[0]].Position;
+        for (int clue = 2; clue < 5; clue++)
+        {
+            Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.AttendEvent(SideId.Cyan, TestLongEvents.Units(match, SideId.Cyan, 1, heir), match.CurrentEvent.Id, clue)).Rejection);
+        }
+    }
+
     /// <summary>Everything one can do there, by people who stand at it.</summary>
     private static void TakePart(Match match, SideId side, MapEventRun run)
     {
@@ -103,12 +118,12 @@ public sealed class ShippedLongEventsTests
         return MatchViewCodec.Read(new PacketReader(writer.ToArray()));
     }
 
-    private static Match Create(string id)
+    private static Match Create(string id, int seed = StageScenarios.DefaultSeed)
     {
         DefinitionId mapEvent = new(id);
         MapEventsRecord events = ShippedDefinitions.Create().ModeOrDefault(_mode).Events!;
         DefinitionId world = events.Get(mapEvent).Environments.FirstOrDefault(LargeLongMatch.Forest);
-        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(_mode).InWorld(world).WithFactions(ShippedElarans.Id, ShippedElarans.Id)
+        ScenarioBuilder builder = ScenarioBuilder.OnGeneratedMap(seed).InMode(_mode).InWorld(world).WithFactions(ShippedElarans.Id, ShippedElarans.Id)
             .AtTier(SideId.Cyan, LongTiers.Capital).AtTier(SideId.Orange, LongTiers.Town);
         if (!events.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent)))
         {

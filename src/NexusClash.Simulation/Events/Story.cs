@@ -24,6 +24,45 @@ public enum StoryDeed
 
     /// <summary>Whoever had it is out of the match: it went back to where it came from.</summary>
     WentBackAlone = 13,
+
+    HeirSupported = 14,
+    HeirCalledFraud = 15,
+    NobodySupportedHeir = 16,
+    HeirCrowned = 17,
+    HeirMovedIn = 18,
+    HeirOpenedShop = 19,
+    TitleBought = 20,
+
+    /// <summary>The envoys knew the Heir, and so everybody knows it now.</summary>
+    HeirWasReal = 21,
+    HeirWasFraud = 22,
+    EnvoysPaidHost = 23,
+    HeirLeftInTheNight = 24,
+    EnvoysInsulted = 25,
+    HeirRetired = 26,
+
+    /// <summary>Whoever stood by the Heir is out of the match.</summary>
+    HeirOnTheirOwn = 27,
+
+    PlotSold = 28,
+    NobodySoldPlot = 29,
+    CompanyTownOpened = 30,
+    ShopsOpened = 31,
+    CompanyBankrupt = 32,
+
+    /// <summary>A workshop went to whoever bid most.</summary>
+    WorkshopSold = 33,
+
+    /// <summary>The landowner paid double to have it back.</summary>
+    PlotBoughtBack = 34,
+
+    /// <summary>Somebody else bought a plot, with the shop on it.</summary>
+    PlotSoldOn = 35,
+    ShopGivenUp = 36,
+    CompanyLeft = 37,
+
+    /// <summary>All who signed are out of the match.</summary>
+    SignersGone = 38,
 }
 
 /// <summary>One line of the history that the next card repeats.</summary>
@@ -67,6 +106,15 @@ internal abstract class Story
 
     public void Note(DefinitionId mapEvent, StoryDeed deed, SideId? by = null) => Notes.Add(new StoryNote(mapEvent, deed, by));
 
+    /// <summary>The same, but only the first time <paramref name="by"/> does it at this event.</summary>
+    public void NoteOnce(DefinitionId mapEvent, StoryDeed deed, SideId by)
+    {
+        if (!Notes.Contains(new StoryNote(mapEvent, deed, by)))
+        {
+            Note(mapEvent, deed, by);
+        }
+    }
+
     /// <summary>What goes on between and during its steps, once a second.</summary>
     public virtual void Tick(IEventHost host)
     {
@@ -87,6 +135,9 @@ internal abstract class Story
 
     /// <summary>The Side whose town no Storm reaches now; null for none.</summary>
     public virtual SideId? Sheltered => null;
+
+    /// <summary>True while the people of <paramref name="side"/> are proud of what it brought them: that lifts their mood by a step.</summary>
+    public virtual bool IsProud(SideId side) => false;
 
     /// <summary>What everybody can see of it on the ground, and how hungry it is.</summary>
     public virtual (EntityId Unit, int Hungry) Seen => default;
@@ -109,4 +160,10 @@ internal abstract class Story
     }
 
     protected abstract void WalkMore(IStateWalker walker);
+
+    internal static void WalkSides(IStateWalker walker, List<SideId> sides) => Match.WalkList<SideId>(walker, sides, side =>
+    {
+        walker.Walk(ref side);
+        return side;
+    });
 }

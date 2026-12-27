@@ -122,9 +122,17 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        foreach (DefinitionId unit in (chosen.Events?.Stories ?? []).SelectMany(story => story.Units))
+        foreach (StoryRules story in chosen.Events?.Stories ?? [])
         {
-            reach.AddUnit(unit);
+            foreach (DefinitionId unit in story.Units)
+            {
+                reach.AddUnit(unit);
+            }
+
+            foreach (DefinitionId building in story.Buildings)
+            {
+                reach.AddBuilding(building);
+            }
         }
 
         if (chosen.Events is { Peoples: PeoplesRecord peoples } withPeoples)

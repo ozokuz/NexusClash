@@ -151,7 +151,7 @@ public static class SimulationVersion
         "151: in Long Combined up to three neutral peoples live on the Map, who want something in every Weather cycle, like a Side or bear it a grudge and fly a flag, take in an envoy and vote with that Side, whoever has 12 Renown and the lead for a whole cycle wins, and one chain of Map events tells a story over a whole match (#213)",
         "152: Whoever has a bed at the HQ takes one of the places the bell gives out.",
         "153: Bricks from Slag and Coal use up three Slag again; those with Gas or Sulphur still take one.",
-        "154: kept for a ticket that is merged before this one (#134)",
+        "154: The Heir, Probably asks for support and is crowned, moves in with a host or opens a shop, and three clues tell a Side whether they are real; The Company from Elsewhere buys plots beside HQs and brings a town, shops or a crate, also in Short Economy, where half the matches have it when there is time for all of it (#213)",
         "155: in Short Economy and Long Combined each Side beyond two adds half the ground a Map has for two, places that everybody shares leave room for each other in the middle, and HQs move until every kind of place there should be has room, so nearly every Map has a Forbidden Glade and three peoples (#209)",
     ];
 }

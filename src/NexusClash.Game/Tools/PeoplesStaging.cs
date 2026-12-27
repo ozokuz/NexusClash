@@ -25,7 +25,10 @@ internal static class PeoplesStaging
     private const string EnvoyShot = PanelPrefix + "envoy";
     private static readonly DefinitionId _envoysHosts = new("moth_abbey");
 
-    public static string[] Shots => [.. _ids.Select(id => ShotPrefix + id), .. _ids.Select(id => PanelPrefix + id), EnvoyShot];
+    /// <summary>The player is about to win by Renown, and those who like that have a fire going.</summary>
+    private const string FireShot = "hud_flag_of_long_wicks_with_fire";
+
+    public static string[] Shots => [FireShot, .. _ids.Select(id => ShotPrefix + id), .. _ids.Select(id => PanelPrefix + id), EnvoyShot];
 
     /// <summary>Long Combined on the Map of its shots, where nobody lives but whoever the shot is of.</summary>
     public static void ChooseMatch(string shotId) => LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: false));
@@ -37,6 +40,11 @@ internal static class PeoplesStaging
         PeopleView people = Live(match, id);
         match.Simulation!.StageLiking(people.Id, SideId.Cyan, 4);
         match.Simulation!.StageLiking(people.Id, SideId.Orange, 1);
+        if (shotId == FireShot)
+        {
+            match.Simulation.StageRenown(SideId.Cyan, 12);
+        }
+
         if (shotId == EnvoyShot)
         {
             SendEnvoy(match, people);
@@ -61,8 +69,8 @@ internal static class PeoplesStaging
         }
     }
 
-    private static DefinitionId PeopleOf(string shotId) => shotId == EnvoyShot
-        ? _envoysHosts
+    private static DefinitionId PeopleOf(string shotId) => shotId == EnvoyShot ? _envoysHosts
+        : shotId == FireShot ? new("long_wicks")
         : new(shotId.Replace(ShotPrefix, string.Empty, StringComparison.Ordinal).Replace(PanelPrefix, string.Empty, StringComparison.Ordinal));
 
     private static void SendEnvoy(MatchController match, PeopleView people)

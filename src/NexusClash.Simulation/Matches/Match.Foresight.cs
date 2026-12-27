@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Peoples.Gifts;
 
@@ -26,26 +27,39 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>Looks at the card after the one that is on or next, for as long as somebody is told of it.</summary>
-    private void Foresee()
+    /// <summary>Everybody who sees ahead: peoples, and a guest who gives good advice.</summary>
+    private IEnumerable<IForesees> Seers()
     {
         foreach (PeopleState people in _peoples)
         {
-            if (people.Gift<SeeAhead>() == null)
+            yield return people;
+        }
+
+        if (_story is IForesees guest)
+        {
+            yield return guest;
+        }
+    }
+
+    /// <summary>Looks at the card after the one that is on or next, for as long as somebody is told of it.</summary>
+    private void Foresee()
+    {
+        foreach (IForesees seer in Seers())
+        {
+            if (!seer.HasListener || (seer.Foreseen is DefinitionId seen && (_event?.Event == seen || _playedEvents.Contains(seen) || !IsStillToCome(seen))))
             {
-                continue;
+                seer.Foreseen = null;
             }
 
-            if (people.Flag == null || (people.Foreseen is DefinitionId seen && (_event?.Event == seen || _playedEvents.Contains(seen) || !IsStillToCome(seen))))
+            if (seer.HasListener && seer.Foreseen == null)
             {
-                people.Foreseen = null;
-            }
+                int played = _playedEvents.Count + (_event != null ? 1 : 0);
 
-            if (people.Flag != null && people.Foreseen == null)
-            {
-                MapEventRecord? step = StepOfStory(_playedEvents.Count + (_event != null ? 1 : 0));
-                people.Foreseen = step != null && step.Id != _event?.Event ? step.Id : _deck.OrderByDescending(IsBack).FirstOrDefault(card => card.Id != _event?.Event && MayCome(card) && card.Contest.CanOpen(this))?.Id;
-                people.ForeseenAs = _playedEvents.Count + (_event != null ? 1 : 0);
+                // Two that see ahead see the same.
+                seer.Foreseen = Seers().FirstOrDefault(other => other.Foreseen != null && other.ForeseenAs == played)?.Foreseen;
+                MapEventRecord? step = StepOfStory(played);
+                seer.Foreseen ??= step != null && step.Id != _event?.Event ? step.Id : _deck.OrderByDescending(IsBack).FirstOrDefault(card => card.Id != _event?.Event && MayCome(card) && card.Contest.CanOpen(this))?.Id;
+                seer.ForeseenAs = played;
             }
         }
     }
@@ -56,11 +70,11 @@ public sealed partial class Match
     /// <summary>1 for a card that somebody was told comes now, -1 for one that was foretold for later, when what should come before it is planned anew; 0 for all others.</summary>
     private int TurnOf(MapEventRecord card)
     {
-        foreach (PeopleState people in _peoples)
+        foreach (IForesees seer in Seers())
         {
-            if (people.Foreseen == card.Id)
+            if (seer.Foreseen == card.Id)
             {
-                return people.ForeseenAs <= _playedEvents.Count ? 1 : -1;
+                return seer.ForeseenAs <= _playedEvents.Count ? 1 : -1;
             }
         }
 

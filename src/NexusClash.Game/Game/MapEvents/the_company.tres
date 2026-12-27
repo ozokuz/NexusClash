@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Company/OfferPlotsDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_company.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_table.tscn" id="company_table"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheCompany/company_plot.tscn" id="company_plot"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldAnswerDefinition.cs" id="FieldAnswerDefinition"]
+
+[sub_resource type="Resource" id="look_1"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_table")
+Part = 0
+
+[sub_resource type="Resource" id="look_2"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_plot")
+Part = 1
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="look_3"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_plot")
+Part = 2
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="look_4"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_plot")
+Part = 3
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="look_5"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("company_plot")
+Part = 4
+States = Array[int]([0])
+
+[sub_resource type="Resource" id="answer_1"]
+script = ExtResource("FieldAnswerDefinition")
+Title = "The letter"
+Text = "{Price} Credits for your plot"
+Button = "Sign"
+Hint = "The plot beside your HQ belongs to the Company then. You are paid at once, and can not build there any more."
+Value = 1
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Price = 150
+PriceGood = ""
+Cells = 6
+PhaseTexts = PackedStringArray("the table is set")
+PartNames = PackedStringArray("The offer", "Near")
+StateTexts = PackedStringArray("has not signed", "has signed", "no room for a plot")
+Looks = [SubResource("look_1"), SubResource("look_2"), SubResource("look_3"), SubResource("look_4"), SubResource("look_5")]
+Answers = [SubResource("answer_1")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "the_company"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Company from Elsewhere"
+RumourText = "Somebody in a very clean coat carries a table across the Map."
+TaskText = "A polite firm would like to buy a very small piece of your land. It offers each Side the same: {Contest.Price} Credits for a plot of {Contest.Cells} x {Contest.Cells} cells next to its HQ. You sign from where you are, everybody sees who did, and nothing takes it back."
+PrizeText = "The {Contest.Price} Credits, at once. Nobody builds on the plot after that but the Company. What it does there depends on how many sign."
+NobodyText = "It asks again later."
+StaySeconds = 75
+RoughWorkers = 0
+RoughCost = 0
+Kind = 6
+RumourSeconds = 60
+Places = Array[int]([0, 1])
+RoughWorth = 300
+Contest = SubResource("contest")

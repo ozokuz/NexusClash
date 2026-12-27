@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     /// <summary>What <paramref name="side"/>, or the owner whose purse it uses, may have to pay for its bid at the open event. Nobody else may learn of it, not even by what it is refused.</summary>
-    private Credits PromisedAtEvent(SideId side) => _event?.Contest is ITakesBids contest ? contest.PromisedBy(OwnerOf(side)) : default;
+    private Credits PromisedAtEvent(SideId side) => _event?.Contest is IHoldsBids contest ? contest.PromisedBy(OwnerOf(side)) : default;
 
     private OrderRejection BidAtEvent(SideId side, EntityId id, Credits price)
     {

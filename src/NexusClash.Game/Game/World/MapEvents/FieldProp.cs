@@ -7,6 +7,7 @@ using NexusClash.MapEvents;
 using NexusClash.MapEvents.Contests;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Views;
 
@@ -30,6 +31,7 @@ public sealed partial class FieldProp : MapEventProp
     private readonly Dictionary<Node3D, Vector3> _goals = [];
     private FieldContestDefinition? _words;
     private FieldView? _view;
+    private SideId _viewer;
 
     /// <summary>How many things stand there now.</summary>
     public int Standing => _shown.Values.Count(each => each.Visible);
@@ -66,6 +68,7 @@ public sealed partial class FieldProp : MapEventProp
         }
 
         _view = view;
+        _viewer = match.LocalSide;
         for (int i = 0; i < _words.Looks.Length; i++)
         {
             FieldLookDefinition look = _words.Looks[i];
@@ -162,10 +165,16 @@ public sealed partial class FieldProp : MapEventProp
             return null;
         }
 
+        int own = Enumerable.Range(0, view.Parts.Count).FirstOrDefault(part => _words.FetchesAt(view.Parts[part], part, _viewer), -1);
+        if (own >= 0)
+        {
+            return new FetchWork(own, view.Parts[own].Good!.Value);
+        }
+
         int nearest = Enumerable.Range(0, view.Parts.Count).Where(part => (!_words.TakesGoods && (_words.Does.Length == 0 || _words.DoesAt(part))) || (_words.TakesAt(part) && (view.Parts[part].Good == null || view.Parts[part].Most == 0 || view.Parts[part].Count < view.Parts[part].Most)))
             .OrderBy(part => view.Parts[part].Place.ToGodot().DistanceSquaredTo(point)).FirstOrDefault(-1);
         return nearest < 0 ? null
-            : _words.TakesAt(nearest) && view.Parts[nearest].Good is Simulation.Definitions.DefinitionId good ? new BringWork(good)
+            : _words.TakesAt(nearest) && view.Parts[nearest].Good is DefinitionId good ? new BringWork(good)
             : _words.DoesAt(nearest) ? new AttendWork(nearest, _words.Does, TakesFighters: true) : null;
     }
 }

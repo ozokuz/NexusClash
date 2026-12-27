@@ -67,7 +67,7 @@ internal sealed class PeopleTie
 }
 
 /// <summary>A neutral people of the match: where it lives, what it thinks of every Side, and whose flag flies there. Goods are brought to it as to a Map event.</summary>
-internal sealed class PeopleState : EventSite, ITakesDeliveries
+internal sealed class PeopleState : EventSite, ITakesDeliveries, IForesees
 {
     private int _id;
     private DefinitionId _people;
@@ -153,6 +153,9 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
 
     /// <summary>True once its crates fell out.</summary>
     public bool IsRobbed { get => _isRobbed; set => _isRobbed = value; }
+
+    /// <summary>True for a people that sees ahead and whose flag flies.</summary>
+    public bool HasListener => Flag != null && Gift<SeeAhead>() != null;
 
     /// <summary>The Map event it sees coming after the one that is on or next: a secret of the Side with its flag. Null for a people that sees nothing.</summary>
     public DefinitionId? Foreseen { get => _foreseen; set => _foreseen = value; }

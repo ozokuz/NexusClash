@@ -35,6 +35,7 @@ public static class MoodText
             MoodCauseKind.Thanks => "People are glad of what you did in a Glade",
             MoodCauseKind.Shame => "People are ashamed of what you did in a Glade",
             MoodCauseKind.Guest => $"{(cause.Good is DefinitionId guest ? config.FindGuest(guest)?.GuestName : null) ?? "Somebody"} complains on the steps of the HQ until you finish one more home",
+            MoodCauseKind.Title => "People are proud of your new title",
             MoodCauseKind.Show => "They still laugh about the show, which counts as a comfort",
             MoodCauseKind.Baths => $"Hot baths for {cause.Amount} of {cause.OutOf} people, which count as a comfort",
             MoodCauseKind.AllCaredFor => $"{config.PeopleOf(side)} have all they need",

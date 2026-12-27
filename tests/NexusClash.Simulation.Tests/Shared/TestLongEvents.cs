@@ -48,11 +48,11 @@ internal static class TestLongEvents
     };
 
     /// <summary>The start of such a match: the first Calm has only just begun.</summary>
-    public static Match Begin(MapEventsRecord events, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, bool withGlades = false, params Vector3[] grounds)
+    public static Match Begin(MapEventsRecord events, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, bool withGlades = false, System.Func<MatchDefinitions, MatchDefinitions>? with = null, params Vector3[] grounds)
     {
         DefinitionId faction = ShippedElarans.Id;
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
-        MatchDefinitions all = ShippedDefinitions.Create();
+        MatchDefinitions all = (with ?? (same => same))(ShippedDefinitions.Create());
         UnitRecord person = all.GetUnit(new("auditor"));
         all = all.With(
             units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],

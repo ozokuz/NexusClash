@@ -13,6 +13,14 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/burning_warehouse.tres" id="burning_warehouse"]
 [ext_resource type="Resource" path="res://Game/MapEvents/half_a_bridge.tres" id="half_a_bridge"]
 [ext_resource type="Script" path="res://Game/MapEvents/ClosedRampDefinition.cs" id="closed_ramp"]
+[ext_resource type="Resource" path="res://Game/MapEvents/the_company.tres" id="the_company"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_town.tres" id="company_town"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_shops.tres" id="company_shops"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_better_offer.tres" id="company_better_offer"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_bankrupt.tres" id="company_bankrupt"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_sells_plots.tres" id="company_sells_plots"]
+[ext_resource type="Resource" path="res://Game/MapEvents/company_leaves.tres" id="company_leaves"]
+[ext_resource type="Resource" path="res://Game/MapEvents/Stories/the_company.tres" id="story_the_company"]
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("2")
@@ -90,4 +98,7 @@ QuietSeconds = 10
 ClearBeforeBellSeconds = 60
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence"), ExtResource("pack_train"), ExtResource("burning_warehouse"), ExtResource("half_a_bridge")]
+Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor"), ExtResource("locked_crate"), ExtResource("tender"), ExtResource("exhibition"), ExtResource("pact_of_silence"), ExtResource("pack_train"), ExtResource("burning_warehouse"), ExtResource("half_a_bridge"), ExtResource("the_company"), ExtResource("company_town"), ExtResource("company_shops"), ExtResource("company_better_offer"), ExtResource("company_bankrupt"), ExtResource("company_sells_plots"), ExtResource("company_leaves")]
+Stories = [ExtResource("story_the_company")]
+StoryPerMille = 500
+LatestStoryStart = 1

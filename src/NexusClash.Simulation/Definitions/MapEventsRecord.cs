@@ -90,18 +90,25 @@ public sealed record MapEventsRecord
     /// <summary>The chains of events: a match has one of them at most.</summary>
     public ValueList<StoryRules> Stories { get; init; } = [];
 
+    /// <summary>In how many of a thousand matches one of them comes.</summary>
+    public int StoryPerMille { get; init; } = 1000;
+
+    /// <summary>After how many other events a story begins at the latest. It is never the very first.</summary>
+    public int LatestStoryStart { get; init; } = 3;
+
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
     /// <summary>The cards of a match from the top, as <paramref name="eventSeed"/> shuffles them. It would tell a player what comes: only for the Host, tools and tests.</summary>
-    public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed)
+    /// <param name="hasTimeForStory">False in a match that is over before a chain of events could be.</param>
+    public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed, bool hasTimeForStory = true)
     {
         HashSet<DefinitionId> steps = [.. Stories.SelectMany(story => story.Later.Append(story.First))];
         MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format) && !steps.Contains(each.Id))];
         var random = MatchRandom.ForMapEvent(eventSeed, 0);
         random.Shuffle(deck);
-        StoryRules[] stories = [.. Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))))];
-        if (stories.Length == 0)
+        StoryRules[] stories = [.. StoriesFor(environment, format)];
+        if (!hasTimeForStory || stories.Length == 0 || random.Next(0, 1000) >= StoryPerMille)
         {
             return [.. deck.Take(DeckSize)];
         }
@@ -113,8 +120,9 @@ public sealed record MapEventsRecord
         return [.. cards];
     }
 
-    /// <summary>After how many other events a story begins at the latest.</summary>
-    private const int LatestStoryStart = 3;
+    /// <summary>The chains all of whose events there can be on <paramref name="environment"/> in <paramref name="format"/>.</summary>
+    public IEnumerable<StoryRules> StoriesFor(DefinitionId environment, MatchFormat format) =>
+        Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))));
 
     /// <summary>The same without the events that make no sense in <paramref name="economy"/>.</summary>
     internal MapEventsRecord For(EconomyRecord economy) =>

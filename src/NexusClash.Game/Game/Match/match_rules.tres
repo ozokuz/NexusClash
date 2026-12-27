@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Game/Data/metal_recipes.tres" id="15"]
 [ext_resource type="Resource" path="res://Game/Data/research_recipes.tres" id="research_recipes"]
 [ext_resource type="Resource" path="res://Game/Data/ruin_recipes.tres" id="ruin_recipes"]
+[ext_resource type="Resource" path="res://Game/Data/company_recipes.tres" id="company_recipes"]
 
 [sub_resource type="Resource" id="metal_vent_recipe"]
 script = ExtResource("2")
@@ -448,7 +449,7 @@ UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
 AutomaticRecipes = Array[Resource]([SubResource("metal_vent_recipe"), SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_vent_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_vent_recipe"), SubResource("scrap_recipe"), SubResource("forge_vent_recipe"), SubResource("forge_recipe"), SubResource("melting_vent_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe"), SubResource("smithy_vent_recipe"), SubResource("smithy_recipe"), SubResource("shinies_recipe"), SubResource("wax_vent_recipe"), SubResource("wax_recipe")])
-SharedRecipes = Array[Resource]([ExtResource("13"), ExtResource("15"), ExtResource("14"), ExtResource("research_recipes"), ExtResource("ruin_recipes")])
+SharedRecipes = Array[Resource]([ExtResource("13"), ExtResource("15"), ExtResource("14"), ExtResource("research_recipes"), ExtResource("ruin_recipes"), ExtResource("company_recipes")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

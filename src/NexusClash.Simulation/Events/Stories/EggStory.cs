@@ -27,7 +27,7 @@ public sealed record EggStoryRules(
 
     internal override Story Create() => new EggStory(this);
 
-    private protected override bool AreNumbersSane => Meal.Amount >= 1 && FollowSeconds >= 1 && MostHungry >= 0;
+    private protected override bool IsSaneIn(MatchModeRecord mode) => mode.Events?.Open != null && Meal.Amount >= 1 && FollowSeconds >= 1 && MostHungry >= 0;
 }
 
 /// <summary>One card for each thing that can have been done with the Egg.</summary>
@@ -264,10 +264,4 @@ internal sealed class EggStory(EggStoryRules rules) : Story
         WalkSides(walker, Owners);
         WalkSides(walker, Bold);
     }
-
-    private static void WalkSides(IStateWalker walker, List<SideId> sides) => Match.WalkList<SideId>(walker, sides, side =>
-    {
-        walker.Walk(ref side);
-        return side;
-    });
 }
