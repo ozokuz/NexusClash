@@ -1,11 +1,17 @@
 """The Deposits of the Raw resources that come after Wood, Ore and Crystal, which are in roster_land.py. See rosters.py.
 
-They belong to no Faction. They are a few big blocks in plain
-colours, on 1.3 m, which is what the Deposit scene scales to its footprint. The game looks down
-on them, so each has an outline of its own from above and a colour that no other has.
+They belong to no Faction. They are on 1.3 m, which is what the Deposit scene scales to its footprint. The game looks down
+on them, so each has an outline of its own from above and a colour that no other has. Those of the Forest World are in the
+facets of its land (roster_land.py).
 """
 
-from build_models import C, COLORS, PI, SN, ball, box, cone, limb, model, shard
+import random
+
+from build_models import C, COLORS, MODELS, PI, SN, ball, box, cone, limb, model, shard
+from mathutils import Vector
+from roster_land import boulder, leaves, shade
+
+MODELS.clear()  # Those of roster_land.py have a file of their own.
 
 COLORS["rock"] = "b9bcc0"
 COLORS["rocklight"] = "d6d8da"
@@ -38,72 +44,100 @@ COLORS["gas"] = "7fe0a0"
 COLORS["gaslight"] = "c4f5d2"
 
 
+COLORS.update({
+    "rockshade": "8f949c", "claydark": "a86550", "coalshade": "15171d", "bushshade": "2d5e30", "berrylight": "ea5a7c",
+    "bankshade": "5f594f", "banklight": "9a9282",
+})
+
+
+def slab(rnd, at, size, lean, names, n=6):
+    """A block that split off along flat faces: a prism with an uneven outline, level on top."""
+    cone(names[0], (at[0], at[1], at[2] + size[2] / 2), 0.5, 0.42, 1.0, rot=(*lean, rnd.uniform(0, 6)), n=n)
+    o = shade(names, rnd)
+    o.scale = size
+    for v in o.data.vertices:
+        k = rnd.uniform(0.86, 1.12)
+        v.co = (v.co.x * k, v.co.y * k, v.co.z)
+    return o
+
+
 @model(None)
 def deposits_stone():
     """Slabs that split off in steps, paler and flatter than the rock Ore is in."""
-    box("rock", (0.08, 0.12, 0.31), (0.8, 0.66, 0.62), rot=(0.03, -0.05, 0.3), top=0.9)
-    box("rocklight", (0.12, 0.14, 0.7), (0.58, 0.48, 0.2), rot=(0.03, -0.05, 0.42), top=0.92)
-    box("rock", (-0.34, -0.16, 0.2), (0.46, 0.5, 0.4), rot=(0, 0.06, -0.2), top=0.88)
-    box("rocklight", (0.26, -0.4, 0.13), (0.46, 0.34, 0.26), rot=(0, 0, 0.12), top=0.9)
+    rnd = random.Random(51)
+    names = ("rocklight", "rock", "rockshade")
+    slab(rnd, (0.1, 0.12, 0), (0.92, 0.8, 0.5), (0.03, -0.05), names, n=7)
+    slab(rnd, (0.14, 0.17, 0.46), (0.66, 0.56, 0.26), (0.03, -0.05), names)
+    slab(rnd, (-0.36, -0.18, 0), (0.54, 0.56, 0.36), (0.0, 0.07), names)
+    slab(rnd, (0.28, -0.4, 0), (0.5, 0.4, 0.24), (0.04, 0.0), names, n=5)
 
 
 @model(None)
 def deposits_clay():
     """A bank cut in terraces, with a wet hollow in the middle."""
-    cone("claydry", (0, 0, 0.13), 0.64, 0.58, 0.26, n=9)
-    cone("claypale", (0.06, 0.1, 0.33), 0.5, 0.42, 0.16, rot=(0, 0, 0.3), n=8)
-    cone("claywet", (0.08, 0.06, 0.405), 0.3, 0.3, 0.03, n=8)
-    box("claypale", (-0.4, -0.34, 0.31), (0.3, 0.2, 0.14), rot=(0, 0, 0.7), top=0.9)
-    box("claydry", (0.36, -0.36, 0.32), (0.26, 0.2, 0.14), rot=(0, 0, -0.5), top=0.9)
+    rnd = random.Random(52)
+    names = ("claypale", "claydry", "claydark")
+    slab(rnd, (0, 0, 0), (1.26, 1.22, 0.24), (0, 0), names, n=10)
+    slab(rnd, (0.06, 0.1, 0.22), (0.98, 0.9, 0.17), (0, 0), names, n=9)
+    cone("claywet", (0.08, 0.08, 0.4), 0.3, 0.27, 0.03, n=8)
+    boulder(rnd, (-0.42, -0.34, 0.2), (0.3, 0.22, 0.18), names)
+    boulder(rnd, (0.38, -0.36, 0.2), (0.27, 0.22, 0.16), names)
 
 
 @model(None)
 def deposits_coal():
     """Black blocks that broke along flat faces, leaning on each other."""
-    box("coal", (0.05, 0.12, 0.36), (0.62, 0.56, 0.72), rot=(0.14, -0.1, 0.5), top=0.72)
-    box("coallight", (0.07, 0.1, 0.72), (0.34, 0.3, 0.12), rot=(0.14, -0.1, 0.5), top=0.8)
-    box("coallight", (-0.36, -0.12, 0.21), (0.42, 0.42, 0.42), rot=(-0.2, 0.2, 0.2), top=0.75)
-    box("coal", (0.34, -0.3, 0.19), (0.44, 0.38, 0.38), rot=(0.2, 0.12, -0.35), top=0.75)
-    box("coallight", (-0.1, -0.46, 0.1), (0.24, 0.22, 0.2), rot=(0.1, 0.2, 0.7), top=0.8)
+    rnd = random.Random(53)
+    names = ("coallight", "coal", "coalshade")
+    slab(rnd, (0.06, 0.12, 0), (0.74, 0.66, 0.78), (0.14, -0.1), names)
+    slab(rnd, (-0.36, -0.12, 0), (0.5, 0.48, 0.46), (-0.18, 0.2), names, n=5)
+    slab(rnd, (0.34, -0.3, 0), (0.5, 0.42, 0.42), (0.2, 0.12), names, n=5)
+    slab(rnd, (-0.1, -0.46, 0), (0.28, 0.26, 0.24), (0.1, 0.2), names, n=5)
 
 
 @model(None)
 def deposits_berries():
-    """Low bushes with fruit as big as fists: from above it is red dots on green."""
-    box("bush", (0.12, 0.14, 0.4), (0.78, 0.72, 0.62), rot=(0, 0, 0.35), top=0.8)
-    box("bushlight", (-0.32, -0.2, 0.28), (0.52, 0.5, 0.48), rot=(0, 0, -0.25), top=0.78)
+    """Two bushes with fruit as big as fists: from above it is red dots on green, and nothing else has those."""
+    rnd = random.Random(54)
+    for x, y, z, r in ((0.14, 0.16, 0.34, 0.4), (0.34, -0.12, 0.24, 0.27), (-0.32, -0.18, 0.26, 0.32), (-0.14, 0.3, 0.24, 0.26)):
+        ball("bush", (x, y, z), (r * 1.08, r * 1.02, r * 0.92), rot=(0, 0, rnd.uniform(0, 6)), sub=1)
+        shade(("bushlight", "bush", "bushshade"), rnd)
     for x, y, z in (
-        (0.02, 0.02, 0.73), (0.34, 0.2, 0.71), (0.06, 0.38, 0.7), (0.4, -0.16, 0.5), (0.1, -0.24, 0.54),
-        (-0.36, -0.12, 0.53), (-0.16, -0.38, 0.46), (-0.5, -0.36, 0.38), (0.5, 0.1, 0.36), (-0.24, 0.2, 0.5),
+        (0.02, 0.06, 0.7), (0.32, 0.26, 0.66), (0.1, 0.44, 0.58), (0.44, -0.06, 0.46), (0.2, -0.16, 0.5), (0.42, -0.32, 0.3),
+        (-0.36, -0.1, 0.55), (-0.16, -0.32, 0.48), (-0.5, -0.36, 0.36), (-0.24, 0.34, 0.46),
     ):
         ball("berry", (x, y, z), 0.095, sub=1)
+        shade(("berrylight", "berry"), rnd)
 
 
 @model(None)
 def deposits_herbs():
-    """Tufts of broad leaves with white flowers standing over them."""
+    """Tufts of broad leaves with white flowers standing over them, each as big as a plate."""
+    rnd = random.Random(55)
     for x, y, k, t in ((0.12, 0.18, 1.0, 0.2), (-0.32, -0.14, 0.8, 0.9), (0.3, -0.3, 0.72, 1.5)):
-        for i in range(6):
-            a = t + i * PI / 3
-            reach = 0.3 * k
-            limb("herb" if i % 2 else "herbdark", (x + 0.04 * C(a), y + 0.04 * SN(a), 0),
-                 (x + reach * C(a), y + reach * SN(a), 0.44 * k), 0.11 * k, 0.02, n=4)
+        foot = Vector((x, y, 0))
+        rows = []
+        for i in range(8):
+            out = Vector((C(t + i * PI / 4), SN(t + i * PI / 4), 0))
+            rows.append([(foot + out * (0.36 * k * far) + Vector((0, 0, 0.42 * k * high)), 0.12 * k * wide) for far, high, wide in ((0.05, 0.05, 0.3), (0.45, 0.8, 1.0), (1.0, 0.85, 0.0))])
+        leaves(rows, ("herb", "herb", "herbdark"), rnd)
         limb("herbdark", (x, y, 0), (x, y, 0.72 * k), 0.025, n=4)
-        cone("bloom", (x, y, 0.74 * k), 0.06, 0.15 * k, 0.09, n=6)
-        ball("bloomcore", (x, y, 0.8 * k), 0.06 * k, sub=1)
+        cone("bloom", (x, y, 0.74 * k), 0.07, 0.17 * k, 0.09, n=7)
+        ball("bloomcore", (x, y, 0.8 * k), 0.065 * k, sub=1)
 
 
 @model(None)
 def deposits_water():
-    """A spring in a ring of flat stones."""
-    cone("bank", (0, 0, 0.07), 0.63, 0.58, 0.14, n=10)
-    cone("pool", (0, 0, 0.15), 0.5, 0.5, 0.05, n=10)
-    cone("poollight", (0.06, 0.05, 0.185), 0.24, 0.22, 0.03, n=8)
-    cone("pool", (0.06, 0.05, 0.2), 0.13, 0.12, 0.03, n=8)
-    for i, (k, h) in enumerate(((1.0, 0.2), (0.8, 0.13), (1.1, 0.28), (0.8, 0.15), (1.0, 0.22), (0.7, 0.12))):
-        a = i * PI / 3 + 0.4
-        box("bank" if i % 2 else "stonelight", (0.51 * C(a), 0.51 * SN(a), 0.08 + h / 2), (0.24 * k, 0.2, h),
-            rot=(0, 0, a + PI / 2), top=0.8)
+    """A spring in a ring of stones."""
+    rnd = random.Random(56)
+    names = ("banklight", "bank", "bankshade")
+    slab(rnd, (0, 0, 0), (1.24, 1.2, 0.13), (0, 0), names, n=11)
+    cone("pool", (0, 0, 0.13), 0.48, 0.48, 0.05, n=11)
+    cone("poollight", (0.06, 0.05, 0.16), 0.24, 0.22, 0.03, n=8)
+    cone("pool", (0.06, 0.05, 0.175), 0.13, 0.12, 0.03, n=8)
+    for i, k in enumerate((1.0, 0.7, 1.15, 0.75, 1.0, 0.65, 0.9)):
+        a = i * 2 * PI / 7 + 0.4
+        boulder(rnd, (0.5 * C(a), 0.5 * SN(a), 0.02), (0.27 * k, 0.24 * k, 0.3 * k), names)
 
 
 @model(None)

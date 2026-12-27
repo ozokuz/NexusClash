@@ -46,6 +46,9 @@ public sealed partial class Deposit : Node3D
     /// <summary>Models to take the place of <see cref="_model"/>, at its size, so that trees next to each other differ; none to keep that one.</summary>
     [Export] private PackedScene[] _otherModels = [];
 
+    /// <summary>What each of <see cref="_otherModels"/> looks like while it is young, in place of <see cref="_growth"/>; none to keep that one.</summary>
+    [Export] private PackedScene[] _otherGrowths = [];
+
     /// <summary>What stays where a Deep Pit fell in on it.</summary>
     [Export] private PackedScene? _fallenIn;
 
@@ -177,7 +180,9 @@ public sealed partial class Deposit : Node3D
             Transform3D place = old.Transform;
             _prop.RemoveChild(old);
             old.Free();
-            Node3D model = _otherModels[Mathf.PosMod((int)(yawDegrees * 10f), _otherModels.Length)].Instantiate<Node3D>();
+            int kind = Mathf.PosMod((int)(yawDegrees * 10f), _otherModels.Length);
+            _growth = kind < _otherGrowths.Length ? _otherGrowths[kind] : _growth;
+            Node3D model = _otherModels[kind].Instantiate<Node3D>();
             model.Name = "Model";
             model.Transform = place;
             _prop.AddChild(model);

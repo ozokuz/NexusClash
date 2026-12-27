@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/deposit.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/tree_growth.tscn" id="2"]
@@ -7,11 +7,13 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak.glb" id="5"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_low.glb" id="6"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Models/wood_oak_amber.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/Growth/fir_growth.tscn" id="8"]
 
 [node name="WoodDeposit" node_paths=PackedStringArray("_model") instance=ExtResource("1")]
 _model = NodePath("Visuals/Prop/Model")
 _growth = ExtResource("2")
 _otherModels = [ExtResource("5"), ExtResource("3"), ExtResource("4"), ExtResource("6"), ExtResource("3"), ExtResource("7"), ExtResource("5")]
+_otherGrowths = [ExtResource("2"), ExtResource("8"), ExtResource("8"), ExtResource("2"), ExtResource("8"), ExtResource("2"), ExtResource("2")]
 
 [node name="Model" parent="Visuals/Prop" instance=ExtResource("3")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)

@@ -3,7 +3,8 @@
 They belong to no Faction. The shapes and colours are those of the dioramas docs/ideas/modes/art/environments/
 forest_world.webp and mineral_planet.webp, a little lighter, as the game has to stay readable. The Deposits are modelled
 on 1.3 m, which their scene scales to its footprint, and the crowns of trees reach over it. Everything else is as large
-as in the game. What only decorates the Map stays under half a metre, so that nobody takes it for something that blocks.
+as in the game. What only decorates the Map stays under half a metre, so that nobody takes it for something that blocks, and has no
+berries, cut wood or ore on it, so that nobody sends a Worker there.
 """
 
 import random
@@ -23,7 +24,10 @@ COLORS.update({
     "trunk": "4f3a2a", "trunklight": "664b35", "cut": "c49a66",
     "blade": "6d8a3e", "bladelight": "8fa84c", "bladedark": "4d6b35",
     "shrub": "3a6438", "shrublight": "4d783d", "shrubdark": "2d4e2d",
-    "petalwhite": "efe9d6", "petalyellow": "e6c04a", "petalblue": "8f9bd8", "capred": "b5503f",
+    "petalwhite": "efe9d6", "petalyellow": "e6c04a", "petalblue": "8f9bd8", "capbrown": "a5825c", "capbrownlight": "c2a27a",
+    "frond": "4a7436", "frondlight": "64903f", "fronddark": "35592c", "broadleaf": "5b8a45", "broadleaflight": "7aa552", "broadleafdark": "44703a",
+    "fallen": "6f5c49", "fallendark": "54453a", "earthlight": "7a5a3f", "earthbrown": "694c35", "earthdark": "563d2b",
+    "shoot": "5f9447", "shootlight": "7fb153",
     "granite": "7b8285", "granitelight": "979d9c", "granitedark": "565d64", "lichen": "56683c", "lichenlight": "697a43",
     "orerock": "59616c", "orerocklight": "747d87", "orerockdark": "404852", "oregold": "d9923a", "oregoldlight": "f0b95c",
     "geode": "3a3446", "geodelight": "524a62",
@@ -119,6 +123,106 @@ def land_wood_oak_low():
 @model(None)
 def land_wood_oak_amber():
     oak(12, (DEEP, AMBER, OAK, AMBER, DEEP), h=2.15, width=0.82)
+
+
+# --- Trees that are not grown yet --------------------------------------------------------------------------------------
+
+# A sapling comes up to the knee, a young tree to the chest of people and a half-grown one to half of a grown tree. The younger, the lighter its green.
+
+SHOOT = ("shootlight", "shoot")
+YOUNG = ("shootlight", "shoot", "firlight")
+
+
+@model(None)
+def land_tree_stump():
+    """Of a tree that comes back: a fresh cut, and a shoot beside it that says so."""
+    rnd = random.Random(8)
+    cone("trunk", (0, 0, 0.1), 0.22, 0.17, 0.2, n=8)
+    shade(("trunklight", "trunk"), rnd)
+    cone("cut", (0, 0, 0.206), 0.145, 0.14, 0.02, n=8)
+    for a in range(4):
+        limb("trunk", (C(a * 1.6) * 0.12, SN(a * 1.6) * 0.12, 0.07), (C(a * 1.6) * 0.36, SN(a * 1.6) * 0.36, 0.0), 0.055, 0.02, n=4)
+    leafy(rnd, (0.24, -0.2), 0.3)
+
+
+def leafy(rnd, at, h):
+    """A shoot with a few leaves on it."""
+    limb("shoot", (*at, 0), (*at, h * 0.8), 0.018, 0.012, n=4)
+    foot = Vector((*at, 0))
+    rows = []
+    for i in range(6):
+        a, z, long = i * 2.4, h * (0.45 + 0.1 * i), h * (0.42 - 0.03 * i)
+        out = Vector((C(a), SN(a), 0))
+        rows.append([(foot + out * (long * t) + Vector((0, 0, z + h * 0.16 * t)), h * 0.15 * w) for t, w in ((0.05, 0.2), (0.5, 1.0), (1.0, 0.0))])
+    leaves(rows, SHOOT, rnd)
+
+
+def dug():
+    """What tells one that somebody planted: dug earth, two stakes and a band of cloth."""
+    cone("earthbrown", (0, 0, 0.03), 0.44, 0.27, 0.07, n=9)
+    shade(("earthlight", "earthbrown", "earthdark"), random.Random(5))
+    for s in (-1, 1):
+        limb("trunklight", (0.21 * s, 0, 0), (0.21 * s, 0, 0.6), 0.028, n=4)
+        ball("petalwhite", (0.21 * s, 0, 0.6), (0.045, 0.045, 0.045), sub=1)
+    limb("petalwhite", (-0.21, 0, 0.4), (0.21, 0, 0.4), 0.024, n=4)
+
+
+def small_fir(seed, h, width, tiers, names):
+    rnd = random.Random(seed)
+    limb("trunk", (0, 0, 0), (0, 0, h * 0.4), 0.05 * h, 0.03 * h, n=5)
+    for i in range(tiers):
+        t = i / tiers
+        skirt(rnd, h * (0.26 + t * 0.7), width * (1 - t) ** 0.85 + 0.04, h * 0.36 * (1 - t * 0.2), 0.12 if i < tiers - 1 else 0.0, names, n=7)
+
+
+def small_oak(seed, h, spots, crowns):
+    rnd = random.Random(seed)
+    path("trunk", [(0, 0, 0), (0.02, 0, h * 0.3), (0, 0.01, h * 0.6)], 0.05 * h, 0.03 * h, n=5)
+    for i, (x, y, z, r) in enumerate(spots):
+        ball("oak", (x, y, z), (r * 1.1, r * 1.1, r * 0.95), rot=(rnd.uniform(0, 1), rnd.uniform(0, 1), rnd.uniform(0, 6)), sub=1)
+        shade(crowns[i % len(crowns)], rnd)
+
+
+@model(None)
+def land_tree_sapling():
+    leafy(random.Random(1), (0, 0), 0.52)
+
+
+@model(None)
+def land_tree_sapling_planted():
+    dug()
+    leafy(random.Random(1), (0, 0), 0.52)
+
+
+@model(None)
+def land_tree_young():
+    small_oak(2, 1.0, ((0, 0, 0.72, 0.24), (0.15, 0.08, 0.58, 0.17), (-0.12, -0.1, 0.56, 0.16)), (YOUNG, SHOOT, YOUNG))
+
+
+@model(None)
+def land_tree_half_grown():
+    small_oak(3, 1.6, ((0, 0, 1.22, 0.31), (0.27, 0.12, 0.98, 0.25), (-0.23, 0.18, 0.95, 0.24), (-0.08, -0.28, 0.98, 0.24)), (OAK, LIME, OAK, OAK))
+
+
+@model(None)
+def land_fir_sapling():
+    small_fir(4, 0.62, 0.14, 3, SHOOT)
+
+
+@model(None)
+def land_fir_sapling_planted():
+    dug()
+    small_fir(4, 0.62, 0.14, 3, SHOOT)
+
+
+@model(None)
+def land_fir_young():
+    small_fir(5, 1.0, 0.29, 3, YOUNG)
+
+
+@model(None)
+def land_fir_half_grown():
+    small_fir(6, 1.7, 0.42, 4, FIR)
 
 
 def nugget(rnd, at, r):
@@ -321,23 +425,100 @@ def land_bush_low():
     shrub(7, ((0, 0, 0.22), (0.26, -0.12, 0.17)), ("bladelight", "shrublight", "shrub"))
 
 
+def leaves(rows, names, rnd):
+    """Leaves of one mesh: each row of `rows` is the middle line of one, as (point, half its width there), and it folds up along that line."""
+    mesh = bmesh.new()
+    for row in rows:
+        ribs = []
+        for i, (at, wide) in enumerate(row):
+            ahead = row[min(i + 1, len(row) - 1)][0] - row[max(i - 1, 0)][0]
+            side = Vector((-ahead.y, ahead.x, 0))
+            side = side.normalized() if side.length > 1e-6 else Vector((1, 0, 0))
+            ribs.append((mesh.verts.new(at - side * wide + Vector((0, 0, wide * 0.35))), mesh.verts.new(at), mesh.verts.new(at + side * wide + Vector((0, 0, wide * 0.35)))))
+        for low, high in zip(ribs, ribs[1:]):
+            mesh.faces.new((low[0], low[1], high[1], high[0]))
+            mesh.faces.new((low[1], low[2], high[2], high[1]))
+    bmesh.ops.triangulate(mesh, faces=mesh.faces)
+    bmesh.ops.dissolve_degenerate(mesh, dist=1e-4, edges=mesh.edges)
+    for face in mesh.faces:  # Seen from above.
+        face.normal_update()
+        if face.normal.z < 0:
+            face.normal_flip()
+    data = bpy.data.meshes.new("leaves")
+    mesh.to_mesh(data)
+    mesh.free()
+    o = bpy.data.objects.new("leaves", data)
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    return shade(names, rnd, o, by_height=False)
+
+
+def ferns(seed, plants):
+    """Ferns: fronds that rise from one spot and hang over, broadest near the foot."""
+    rnd = random.Random(seed)
+    rows = []
+    for x, y, k in plants:
+        turn = rnd.uniform(0, 6)
+        for i in range(7):
+            a, long, tall = turn + i * 2 * PI / 7 + rnd.uniform(-0.2, 0.2), 0.52 * k * rnd.uniform(0.8, 1.1), 0.34 * k * rnd.uniform(0.85, 1.15)
+            rows.append([(Vector((x + C(a) * long * t, y + SN(a) * long * t, max(0.02, tall * z))), 0.1 * k * w)
+                         for t, z, w in ((0.06, 0.1, 0.25), (0.35, 0.85, 1.0), (0.68, 0.95, 0.72), (1.0, 0.55, 0.0))])
+    leaves(rows, ("frondlight", "frond", "fronddark"), rnd)
+
+
 @model(None)
-def land_stump():
-    """An old stump, low and overgrown: no tree to fell."""
-    rnd = random.Random(8)
-    cone("trunklight", (0, 0, 0.09), 0.24, 0.18, 0.18, n=7)
-    cone("cut", (0, 0, 0.185), 0.155, 0.15, 0.015, n=7)
-    for a in range(4):
-        limb("trunk", (C(a * 1.6) * 0.12, SN(a * 1.6) * 0.12, 0.07), (C(a * 1.6) * 0.36, SN(a * 1.6) * 0.36, 0.0), 0.05, 0.02, n=4)
-    blades(rnd, (0.26, 0.14), 5, 0.22)
+def land_fern():
+    ferns(21, ((0, 0, 1.0), (0.42, 0.2, 0.7)))
+
+
+@model(None)
+def land_fern_low():
+    ferns(22, ((0, 0, 0.72),))
+
+
+@model(None)
+def land_broad_leaves():
+    """Butterbur: large round leaves close over the ground, as grow where it is damp."""
+    rnd = random.Random(23)
+    rows = []
+    for i in range(9):
+        a, r, k = i * 2.4, 0.09 + 0.045 * i, rnd.uniform(0.75, 1.1)
+        out = Vector((C(a), SN(a), 0))
+        at, high = out * r, 0.2 - 0.013 * i + rnd.uniform(-0.03, 0.03)
+        rows.append([(at + out * (0.17 * k * t) + Vector((0, 0, high - 0.06 * t * t)), 0.15 * k * w) for t, w in ((-0.9, 0.3), (-0.3, 0.95), (0.45, 0.85), (1.0, 0.25))])
+    leaves(rows, ("broadleaflight", "broadleaf", "broadleafdark"), rnd)
+
+
+@model(None)
+def land_bush_wide():
+    """A low, sprawling bush of many small clumps: something to wade through."""
+    rnd = random.Random(24)
+    parts = [(0, 0, 0.27)] + [(C(a * 1.05) * 0.44 * k, SN(a * 1.05) * 0.4 * k, 0.2 * k) for a, k in enumerate((1.0, 1.15, 0.9, 1.1, 0.95, 1.05))]
+    for x, y, r in parts:
+        ball("shrub", (x, y, r * 0.5), (r * 1.15, r * 1.05, r * 0.85), rot=(0, 0, rnd.uniform(0, 6)), sub=1)
+        shade(("shrublight", "shrub", "shrubdark"), rnd)
+    blades(rnd, (0.5, 0.3), 5, 0.3)
+    blades(rnd, (-0.45, -0.35), 5, 0.3)
 
 
 @model(None)
 def land_branch():
-    """A dead branch in the grass."""
-    path("trunklight", [(-0.5, 0, 0.05), (0, 0.06, 0.06), (0.5, -0.03, 0.04)], 0.055, 0.03, n=5)
-    limb("trunk", (0.05, 0.05, 0.06), (0.3, 0.3, 0.1), 0.03, 0.012, n=4)
-    limb("trunk", (-0.15, 0.03, 0.06), (-0.3, -0.24, 0.12), 0.026, 0.01, n=4)
+    """A dead branch in the grass, grey and thin: no log to carry off."""
+    path("fallen", [(-0.62, 0.02, 0.05), (-0.1, 0.08, 0.07), (0.35, 0.0, 0.05), (0.75, 0.1, 0.03)], 0.05, 0.018, n=5)
+    limb("fallendark", (-0.1, 0.07, 0.07), (0.2, 0.4, 0.13), 0.028, 0.01, n=4)
+    limb("fallendark", (0.2, 0.4, 0.13), (0.42, 0.5, 0.1), 0.012, 0.006, n=3)
+    limb("fallendark", (-0.32, 0.05, 0.06), (-0.5, -0.32, 0.14), 0.026, 0.008, n=4)
+    limb("fallen", (0.3, 0.0, 0.05), (0.55, -0.26, 0.1), 0.02, 0.006, n=4)
+
+
+@model(None)
+def land_twigs():
+    """What the wind took off the trees."""
+    rnd = random.Random(25)
+    for i in range(7):
+        a, r, turn = i * 2.4, 0.12 + 0.06 * i, rnd.uniform(0, PI)
+        x, y, long = C(a) * r, SN(a) * r, rnd.uniform(0.13, 0.26)
+        limb("fallen" if i % 2 else "fallendark", (x - C(turn) * long, y - SN(turn) * long, 0.02), (x + C(turn) * long, y + SN(turn) * long, 0.03), 0.016, 0.008, n=3)
 
 
 @model(None)
@@ -349,9 +530,13 @@ def land_stones():
 
 @model(None)
 def land_mushrooms():
-    for x, y, k in ((0, 0, 1.0), (0.12, 0.07, 0.7), (-0.07, 0.12, 0.6)):
-        limb("petalwhite", (x, y, 0), (x, y, 0.11 * k), 0.025 * k, 0.02 * k, n=5)
-        cone("capred", (x, y, 0.13 * k), 0.08 * k, 0.015, 0.07 * k, n=6)
+    """Brown caps: red ones would be taken for berries."""
+    rnd = random.Random(26)
+    for i in range(7):
+        a, r, k = i * 2.4, 0.07 + 0.045 * i, rnd.uniform(0.7, 1.35)
+        x, y = C(a) * r, SN(a) * r
+        limb("petalwhite", (x, y, 0), (x, y, 0.1 * k), 0.024 * k, 0.02 * k, n=3)
+        cone("capbrownlight" if i % 3 == 0 else "capbrown", (x, y, 0.12 * k), 0.085 * k, 0.02, 0.07 * k, n=6)
 
 
 # --- Decoration of the Mineral Planet --------------------------------------------------------------------------------------

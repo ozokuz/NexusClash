@@ -1,5 +1,5 @@
 """What the people of Long Combined live by: food, shelter, comforts, healing, watch, gates, trade
-and air, and a tree as it grows. See rosters.py.
+and air. See rosters.py.
 
 Granary, Shelter, Watchtower, Market Post and Weather Vane follow their pictures in
 docs/ideas/modes/art, made again at the size of the game and for its camera. Nobody stands in them.
@@ -29,8 +29,6 @@ GLOW["lamp_storm"] = "ff4a30"
 COLORS.update({
     # The House, whose scene is made in Godot: its colours, for what is built onto it.
     "houseplaster": "e0d1b0", "housestone": "948f85", "housewood": "764c2a",
-    # The trees of the Forest World, likewise.
-    "treetrunk": "764c2a", "treeleaf": "3a7e46", "treeshoot": "5c9450",
     "limewash": "cfcbbe", "limedark": "a9a698", "healgreen": "3f7f5c", "blanket": "7f9298",
     "pavingdark": "5d6066", "sod": "4c5a33", "sodrock": "5b585c", "bell": "9a7040",
 })
@@ -381,57 +379,6 @@ def lightning_rod():
     # The wire down to a plate in the ground
     path("copper", [(0.1, 0, 4.6), (0.13, 0, 2.2), (0.14, 0, 0.25), (0.4, 0, 0.05)], 0.022, n=4)
     cone("copper", (0.38, 0, 0.03), 0.1, 0.1, 0.05, n=8)
-
-
-# --- A tree as it grows -------------------------------------------------------------
-
-# Each stands where a tree of the Forest World will stand and has its colours and square crown.
-
-
-@colony
-def tree_stump():
-    cone("treetrunk", (0, 0, 0.1), 0.2, 0.15, 0.2, n=9)
-    cone("woodlight", (0, 0, 0.205), 0.13, 0.13, 0.02, n=9)
-
-
-def _shoot():
-    limb("treetrunk", (0, 0, 0.05), (0.01, 0, 0.42), 0.028, 0.018, n=5)
-    for k in range(4):
-        a, z = k * 2.2, 0.24 + k * 0.07
-        box("treeshoot", (0.1 * math.cos(a), 0.1 * math.sin(a), z), (0.19, 0.11, 0.05), (0, -0.4, a))
-    box("treeshoot", (0.01, 0, 0.5), (0.13, 0.13, 0.13), (0, 0, 0.6))
-
-
-@colony
-def tree_sapling():
-    """One that came up by itself."""
-    _shoot()
-
-
-@colony
-def tree_sapling_planted():
-    """One that somebody planted: dug earth, two stakes and a band of cloth."""
-    cone("earth", (0, 0, 0.035), 0.42, 0.26, 0.07, n=9)
-    _shoot()
-    for s in (-1, 1):
-        limb("timber", (0.2 * s, 0, 0), (0.2 * s, 0, 0.62), 0.028, n=4)
-    box("canvas", (0, 0, 0.4), (0.42, 0.05, 0.06))
-    for s in (-1, 1):
-        box("limewash", (0.2 * s, 0, 0.6), (0.07, 0.07, 0.07))
-
-
-@colony
-def tree_young():
-    limb("treetrunk", (0, 0, 0), (0, 0, 0.5), 0.05, 0.04, n=7)
-    box("treeshoot", (0, 0, 0.62), (0.46, 0.46, 0.36), (0, 0, 0.44))
-    box("treeshoot", (0, 0, 0.86), (0.28, 0.28, 0.24), (0, 0, 1.05))
-
-
-@colony
-def tree_half_grown():
-    limb("treetrunk", (0, 0, 0), (0, 0, 0.75), 0.09, 0.08, n=8)
-    box("treeleaf", (0, 0, 0.86), (0.72, 0.72, 0.54), (0, 0, 0.44))
-    box("treeleaf", (0, 0, 1.22), (0.45, 0.45, 0.38), (0, 0, 1.05))
 
 
 # --- The Commons ---------------------------------------------------------------------

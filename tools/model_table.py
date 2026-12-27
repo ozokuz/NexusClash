@@ -511,6 +511,12 @@ MODELS: tuple[Model, ...] = (
             "wood_oak_amber",
         )
     ),
+    prop("land_tree_stump", "Entities/Deposits/Growth/tree_stump", widest=1.05),
+    *(
+        prop(f"land_{tree}_{step}", f"Entities/Deposits/Growth/{tree}_{step}", widest=1.3)
+        for tree in ("tree", "fir")
+        for step in ("sapling", "sapling_planted", "young", "half_grown")
+    ),
     prop("land_ore", "Entities/Deposits/Models/ore_deposit", widest=1.4),
     prop("land_crystal", "Entities/Deposits/Models/crystal_deposit", widest=DEPOSIT_WIDTH),
     prop("land_petrified_wood", "Entities/Deposits/Models/petrified_wood_deposit", widest=1.4),
@@ -528,8 +534,12 @@ MODELS: tuple[Model, ...] = (
             "flowers_blue",
             "bush",
             "bush_low",
-            "stump",
+            "bush_wide",
+            "fern",
+            "fern_low",
+            "broad_leaves",
             "branch",
+            "twigs",
             "stones",
             "mushrooms",
         )
@@ -566,10 +576,6 @@ MODELS: tuple[Model, ...] = (
         for phase in ("calm", "omen", "storm")
     ),
     building("colony_lightning_rod", "Entities/Buildings/LightningRod/lightning_rod", 1),
-    *(
-        prop(f"colony_tree_{step}", f"Entities/Deposits/Growth/tree_{step}", widest=1.05)
-        for step in ("stump", "sapling", "sapling_planted", "young", "half_grown")
-    ),
     building("colony_commons", "Entities/Buildings/Commons/commons", 5),
     prop("colony_commons_cover", "Entities/Buildings/Commons/commons_cover", widest=3.8),
     *(
