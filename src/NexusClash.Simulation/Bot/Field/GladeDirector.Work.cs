@@ -4,8 +4,10 @@ using NexusClash.Simulation.Bot.Chances;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Glades.Relics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
@@ -15,9 +17,6 @@ namespace NexusClash.Simulation.Bot.Field;
 /// <summary>What the crew does once it has a Glade: a lane, a Camp, the Choice, and what lies there afterwards.</summary>
 internal sealed partial class GladeDirector
 {
-    /// <summary>More than these don't get a Camp up any sooner, as most of that time goes on the way.</summary>
-    private const int MostBuilders = 2;
-
     private void Follow(FieldDesk desk, GladesRecord rules, GladeView glade, BotCombatDirector combat)
     {
         if (glade.Content is { IsOver: true })
@@ -28,13 +27,7 @@ internal sealed partial class GladeDirector
 
         if (desk.IsStormNear)
         {
-            // The bell takes care of those outside. Whoever works in the Camp stays under its roof.
-            foreach (EntityId unit in _crew.FindAll(unit => !IsInside(desk, unit)))
-            {
-                desk.LetGo(unit);
-                _crew.Remove(unit);
-            }
-
+            _crew.LetGoOutside(desk);
             _movedAt = desk.Seconds;
             return;
         }
@@ -50,7 +43,7 @@ internal sealed partial class GladeDirector
             return;
         }
 
-        if (!glade.IsOpen)
+        if (!glade.IsOpen || (GladeGuess.HasClosed(glade, rules) && !(CampIn(desk, rules, glade) is { IsOperational: true } camp && desk.InsideOf(camp) > 0)))
         {
             CutIn(desk, rules, glade);
         }
@@ -120,22 +113,49 @@ internal sealed partial class GladeDirector
     private void CutIn(FieldDesk desk, GladesRecord rules, GladeView glade)
     {
         Hire(desk, SimMath.Max(1, SimMath.Min(rules.MostAtLane, desk.Daring.MostHands)), glade.Position);
-        List<EntityId> idle = _crew.FindAll(unit => !desk.IsOccupied(unit));
-        if (idle.Count == 0)
+        // Those inside begin at their own end of a lane, so nobody else can work with them.
+        List<EntityId> idle = _crew.Units.FindAll(unit => !desk.IsOccupied(unit) && !desk.IsIndoors(unit));
+        idle = idle.FindAll(unit => IsWithin(desk, glade, unit)) is { Count: > 0 } inside ? inside : idle;
+        if (idle.Count > 0 && !Cut(desk, rules, glade, idle))
         {
-            return;
+            End(desk, desk.Rules.RestSeconds);
         }
+    }
 
+    private static bool IsWithin(FieldDesk desk, GladeView glade, EntityId unit) => desk.Unit(unit) is UnitState own && glade.Screen().IsInsideAt(own.Position);
+
+    /// <summary>Lets those cut their way out behind whom the Cover of a Glade closed, unless they have something to do there. Nobody else gets to them, and they to nobody.</summary>
+    private void CutOut(FieldDesk desk, GladesRecord rules, GladesView glades)
+    {
+        foreach (GladeView glade in glades.All)
+        {
+            if (!GladeGuess.HasClosed(glade, rules))
+            {
+                continue;
+            }
+
+            bool isAtWork = glade.Id == _glade && glade.Content is { IsOver: false } && CampIn(desk, rules, glade) is { IsOperational: true };
+            List<EntityId> shut = desk.HandsIn(glade.Screen());
+            shut.RemoveAll(unit => desk.IsOccupied(unit) || (isAtWork && _crew.Units.Contains(unit)));
+            if (shut.Count > 0 && Cut(desk, rules, glade, shut))
+            {
+                return;
+            }
+        }
+    }
+
+    private static bool Cut(FieldDesk desk, GladesRecord rules, GladeView glade, List<EntityId> idle)
+    {
         Vector3 edge = glade.Position + (Vector3.Normalize(desk.Home - glade.Position + new Vector3(0.01f, 0f, 0f)) * (glade.Cells * 0.5f * BuildGrid.CellSize));
         foreach (GladeOpening opening in rules.GetCover(glade.Cover).Openings)
         {
             if ((opening.Price is not GoodAmount price || desk.CanSpare(price)) && desk.Does(MatchOrder.OpenGlade(desk.Side, idle, glade.Id, edge, opening.Id)))
             {
-                return;
+                return true;
             }
         }
 
-        End(desk, desk.Rules.RestSeconds);
+        return false;
     }
 
     /// <summary>Works out again which Choice is best, now that it sees them, and works for that one.</summary>
@@ -144,25 +164,28 @@ internal sealed partial class GladeDirector
         GladeRecord record = GladeGuess.ContentOf(content, rules, desk.Faction);
         int fighters = combat.IsHqRecallActive ? 0 : _force.Count + desk.Fighters(combat.IsInAttackGroup).Count;
         BuildingState? camp = CampIn(desk, rules, glade);
-        double before = camp is { IsOperational: true } ? 0d : desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds + (desk.WayTo(glade.Position) * 2d);
+        bool isUp = camp is { IsOperational: true };
+        double before = isUp ? 0d : desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds + (desk.WayTo(glade.Position) * 2d);
+        (EntityId Relic, Vector3 Place, int Seconds)? stop = isUp && desk.InsideOf(camp!) > 0 && content.SecondsLeft != null ? StopBeside(desk, glade, camp!) : null;
+        Outlook outlook = new(desk, rules, glade, GladeGuess.WithoutTenant(content, rules, desk.Faction), fighters, before - (stop?.Seconds ?? 0), before, 0d, isUp);
         GladeChoiceRecord? best = null;
         bool isByWay = false;
         double most = 0d;
         foreach (GladeChoiceView choice in content.Choices)
         {
-            if (record.Find(choice.Id) is not GladeChoiceRecord rule)
+            if (record.Find(choice.Id) is not GladeChoiceRecord whole)
             {
                 continue;
             }
 
-            bool isLate = !rule.HoldsToClock && !content.IsAsleep && content.SecondsLeft is float left && left < before + rule.Seconds;
-            double gain = EffectWorth.Of(rule.Effects, desk) * content.KeepsPerMille / 1000d;
-            if (choice.Blocked == OrderRejection.None && !isLate && gain - CostOf(desk, rule, 0d, fighters, camp is { IsOperational: true }) is double plain && plain > most)
+            GladeChoiceRecord rule = camp == null ? whole : LeftOf(whole, OwnCamp(glade, camp.Id));
+            if (choice.Blocked == OrderRejection.None && NetOf(outlook, rule) is double plain && plain > most)
             {
                 (best, most, isByWay) = (rule, plain, false);
             }
 
-            if (choice.BlockedByWay == OrderRejection.None && desk.Glades!.Way is GladeWayView way && (gain * way.RewardPercent / 100d) - WayCostOf(desk, rule, way) is double learned && learned > most)
+            if (choice.BlockedByWay == OrderRejection.None && desk.Glades!.Way is GladeWayView way
+                && (WorthOf(outlook, rule) * content.KeepsPerMille / 1000d * way.RewardPercent / 100d) - WayCostOf(desk, rule, way) is double learned && learned > most)
             {
                 (best, most, isByWay) = (rule, learned, true);
             }
@@ -176,14 +199,34 @@ internal sealed partial class GladeDirector
         {
             Force(desk, glade, best, combat);
         }
+        else if (!isByWay && IsLate(content, best, before) && stop is (EntityId relic, Vector3 place, _))
+        {
+            // The clock stands still, and the crew in its Camp works on.
+            desk.Does(MatchOrder.UseRelic(desk.Side, relic, place));
+        }
         else
         {
             Camp(desk, rules, glade, best, isByWay, camp);
         }
     }
 
-    private static double WayCostOf(FieldDesk desk, GladeChoiceRecord choice, GladeWayView way) =>
-        way.IsFree ? desk.LabourOf(CrewFor(choice), choice.Seconds * way.TimePercent / 100d) : CostOf(desk, choice, 0d, 0);
+    /// <summary>What is left to do of <paramref name="choice"/> in <paramref name="camp"/>, whose bar may be half full already.</summary>
+    private static GladeChoiceRecord LeftOf(GladeChoiceRecord choice, GladeCampView? camp) =>
+        camp is GladeCampView own && own.Choice == choice.Id && own.FilledPerMille > 0 ? choice with { Seconds = choice.Seconds * (1000 - own.FilledPerMille) / 1000 } : choice;
+
+    /// <summary>Its Relic that stops time, and where to do so to hold up the clock of <paramref name="glade"/> and not its own <paramref name="camp"/>; null when it has none ready or the Camp is too near the middle.</summary>
+    private static (EntityId Relic, Vector3 Place, int Seconds)? StopBeside(FieldDesk desk, GladeView glade, BuildingState camp)
+    {
+        const float Spare = 0.5f;
+        if (desk.ReadyRelic<StopTime>() is not (EntityId relic, StopTime stop))
+        {
+            return null;
+        }
+
+        Vector3 away = (glade.Position - camp.Position) with { Y = 0f };
+        float reach = desk.Definitions.GetBuilding(camp.Definition).WidthCells * BuildGrid.CellSize * 0.75f;
+        return away.Length() <= reach + Spare ? null : (relic, glade.Position + (Vector3.Normalize(away) * ((stop.Cells * BuildGrid.CellSize) - Spare)), stop.Seconds);
+    }
 
     private void Force(FieldDesk desk, GladeView glade, GladeChoiceRecord choice, BotCombatDirector combat)
     {
@@ -202,38 +245,20 @@ internal sealed partial class GladeDirector
     private void Camp(FieldDesk desk, GladesRecord rules, GladeView glade, GladeChoiceRecord choice, bool isByWay, BuildingState? camp)
     {
         int crew = choice.MostCrew > 0 ? SimMath.Min(CrewFor(choice), choice.MostCrew) : CrewFor(choice);
+        if (_isFoughtOver && camp is not { IsOperational: true })
+        {
+            return;
+        }
+
         if (camp == null)
         {
-            if (_crew.Count > 0 && desk.FindPlace(rules.Camp!.Building, glade.Position, glade.Cells / 2, _crew[0]) is BuildPlacement place && desk.Does(MatchOrder.PlaceBuilding(desk.Side, rules.Camp.Building, place)))
-            {
-                return;
-            }
-
-            // Nobody plans a Camp on ground they don't see, so somebody goes in first and has a look.
-            Hire(desk, 1, glade.Position);
-            List<EntityId> idle = _crew.FindAll(unit => desk.Unit(unit) is { Mover.IsMoving: false } && !desk.IsOccupied(unit));
-            if (idle.Count > 0)
-            {
-                desk.Does(MatchOrder.GroupMove(MatchOrderKind.Move, desk.Side, [.. idle], glade.Position, -1f, 1.5f));
-            }
-
+            _crew.Plan(desk, rules.Camp!.Building, glade.Position, glade.Cells / 2, isReached: true);
             return;
         }
 
         if (camp.IsUnderConstruction)
         {
-            Hire(desk, SimMath.Max(1, SimMath.Min(crew, MostBuilders)), glade.Position);
-            if (!_crew.Exists(unit => desk.IsCarryingTo(unit, camp.Id)) && Supply(desk, camp.Id))
-            {
-                return;
-            }
-
-            List<EntityId> free = _crew.FindAll(unit => !desk.IsCarryingTo(unit, camp.Id) && desk.Unit(unit)?.Builder is { ConstructionSite.IsNone: true } && !desk.IsOccupied(unit));
-            if (free.Count > 0)
-            {
-                desk.Does(MatchOrder.ForUnits(MatchOrderKind.Build, desk.Side, free, camp.Id));
-            }
-
+            _crew.Raise(desk, camp, crew);
             return;
         }
 
@@ -243,11 +268,16 @@ internal sealed partial class GladeDirector
             return;
         }
 
+        if (own is GladeCampView ours && Share(desk, glade, choice, ours))
+        {
+            return;
+        }
+
         int inside = desk.CrewOf(camp);
         if (inside < crew)
         {
-            Hire(desk, crew - inside + _crew.FindAll(unit => IsInside(desk, unit)).Count, glade.Position);
-            List<EntityId> free = _crew.FindAll(unit => !IsInside(desk, unit) && !desk.IsGoingIn(unit) && !desk.IsOccupied(unit));
+            Hire(desk, crew - inside + _crew.Units.FindAll(unit => IsInside(desk, unit)).Count, glade.Position);
+            List<EntityId> free = _crew.Units.FindAll(unit => !IsInside(desk, unit) && !desk.IsGoingIn(unit) && !desk.IsOccupied(unit));
             if (free.Count > 0)
             {
                 desk.Does(MatchOrder.ForUnits(MatchOrderKind.Crew, desk.Side, free, camp.Id));
@@ -255,23 +285,24 @@ internal sealed partial class GladeDirector
         }
     }
 
-    /// <summary>Has one of the crew bring what <paramref name="camp"/> is built of, as no hauler comes this far. True when somebody goes.</summary>
-    private bool Supply(FieldDesk desk, EntityId camp)
+    /// <summary>Offers a Side whose Camp there is ahead of its own to give the answer together: half of it is more than nothing. A friend is asked anyway, a rival by who trusts one, and nobody twice.</summary>
+    private bool Share(FieldDesk desk, GladeView glade, GladeChoiceRecord choice, GladeCampView own)
     {
-        List<EntityId> free = _crew.FindAll(unit => !desk.IsOccupied(unit));
-        if (free.Exists(unit => desk.CanBring(unit, camp) && desk.Does(MatchOrder.Carry(desk.Side, [unit], camp))))
+        if (!choice.CanShare || own is not { Partner: null, IsByWay: false } || _asked.Contains(glade.Id))
         {
-            return true;
+            return false;
         }
 
-        if (desk.WaitsForHands(camp))
+        foreach (GladeCampView other in glade.Camps)
         {
-            // Those with their hands full of something else, such as what the Cover was made of, are no use here. Others take their place.
-            foreach (EntityId unit in free.FindAll(unit => desk.Unit(unit)?.Gathering is { HasCargo: true } && !desk.CanBring(unit, camp)))
+            if (other.Side == desk.Side || other.Partner != null || other.Choice == null || other.FilledPerMille <= own.FilledPerMille)
             {
-                _crew.Remove(unit);
-                desk.LetGo(unit);
+                continue;
             }
+
+            _asked.Add(glade.Id);
+            return (desk.IsFriend(other.Side) || random.Next(0, 1000) < desk.Daring.TrustPerMille)
+                && desk.Does(MatchOrder.MakeOffer(desk.Side, new OfferTerms(other.Side, [OfferItem.Share(choice.Id, glade.Id)], [])));
         }
 
         return false;
@@ -280,11 +311,9 @@ internal sealed partial class GladeDirector
     /// <summary>Takes on Workers until the crew has <paramref name="count"/>, but nobody while there is a fight.</summary>
     private void Hire(FieldDesk desk, int count, Vector3 place)
     {
-        if (_crew.Count < count && !_isFoughtOver)
+        if (!_isFoughtOver)
         {
-            List<EntityId> hands = desk.PickHands(count - _crew.Count, place);
-            _crew.AddRange(hands);
-            desk.Keep(hands);
+            _crew.Hire(desk, count, place);
         }
     }
 
@@ -326,56 +355,5 @@ internal sealed partial class GladeDirector
                 return;
             }
         }
-    }
-
-    /// <summary>Has somebody carry home what came out of a Glade and nobody has, takes what such a thing gives once it is there, and puts a guardian that follows it before its HQ.</summary>
-    private void FetchWhatLiesThere(FieldDesk desk, GladesView glades)
-    {
-        foreach (GladeBurdenView burden in glades.Burdens)
-        {
-            if (desk.Seconds < _rests.GetValueOrDefault(burden.Id))
-            {
-                continue;
-            }
-
-            BurdenRecord record = desk.Burden(burden.Kind);
-            bool isHome = desk.Building(burden.At) is { } at && at.Side == desk.Side;
-            bool isDone = isHome
-                ? record.Gives.Count == 0 || desk.Does(MatchOrder.UseBurden(desk.Side, burden.Id))
-                : !burden.At.IsNone || !burden.Carrier.IsNone || desk.IsStormNear || !Carry(desk, burden, record);
-            if (isDone)
-            {
-                _rests[burden.Id] = desk.Seconds + desk.Rules.RestSeconds;
-            }
-
-            if (desk.HasActed)
-            {
-                return;
-            }
-        }
-
-        foreach (GuardianView guardian in glades.Guardians)
-        {
-            if (guardian.Side == desk.Side && guardian.Post.IsNone && desk.Seconds >= _rests.GetValueOrDefault(guardian.Unit) && desk.HqId is { IsNone: false } hq)
-            {
-                _rests[guardian.Unit] = desk.Seconds + desk.Rules.RestSeconds;
-                desk.Does(MatchOrder.PostGuardian(desk.Side, guardian.Unit, hq));
-                return;
-            }
-        }
-    }
-
-    /// <summary>Sends somebody for <paramref name="burden"/>; false when it isn't worth the way or nobody can go.</summary>
-    private static bool Carry(FieldDesk desk, GladeBurdenView burden, BurdenRecord record)
-    {
-        double way = desk.WayTo(burden.Position);
-        double pace = SimMath.Max(1, record.PacePerMille) / 1000d;
-        if (!desk.Pays(EffectWorth.Of(record, desk) * desk.Daring.NervePerMille / 1000d, desk.LabourOf(1, way + (way / pace))) || desk.ThreatsNear(burden.Position, desk.Rules.FleeMeters) > 0)
-        {
-            return false;
-        }
-
-        List<EntityId> arms = desk.PickHands(1, burden.Position);
-        return arms.Count > 0 && desk.Does(MatchOrder.CarryBurden(desk.Side, arms, burden.Id));
     }
 }

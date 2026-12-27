@@ -110,6 +110,7 @@ internal sealed class BusinessMind
             DeskValues values = new(desk);
             Events.Tick(desk, values);
             _surveys.Tick(desk, values);
+            StillPriceDirector.Tick(desk);
         }
     }
 }

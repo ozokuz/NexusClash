@@ -240,9 +240,35 @@ internal sealed partial class FieldEventDirector
     /// <summary>Has the machine explain what it explains, as long as nobody jammed it and its Side doesn't know it.</summary>
     private void Learn(Call call, FeedMachine rules)
     {
+        if (Jams(call, rules))
+        {
+            return;
+        }
+
         int wanted = call.Own.Said >= 0 || call.View.Parts[0].Good is not DefinitionId idea || !call.Desk.CanLearn(idea) ? 0 : rules.Food.Amount - call.Own.Score;
         Bring(call, rules.Food.Good, wanted, rules.PerTrip, call.View.Parts[0].Good is DefinitionId known && call.Desk.KnowledgeOf(known) is > 0 and int knowledge
             ? knowledge * (rules.KnowledgePercent / 100d) * call.Desk.Guesses.KnowledgeCredits * call.Desk.Daring.NervePerMille / 1000d : call.Worth);
+    }
+
+    /// <summary>Has the machine chew on something else until the event is over, so that rivals who fed it hear nothing. That costs Renown, so it is for those who dare and only pays against several or for a costly answer.</summary>
+    private bool Jams(Call call, FeedMachine rules)
+    {
+        double time = call.Now.SecondsLeft - (call.Way * 2d);
+        bool isWaiting = call.Own.Score > 0 && call.Own.Said < 0;
+        if (isWaiting || time <= 0d || time > rules.JamSeconds + rules.AnswerSeconds || call.View.Parts[0] is not { Good: DefinitionId idea, State: not FeedMachine.JammedState } || !Dares(call, Betrays, call.Desk.Daring.DeceitPerMille))
+        {
+            return false;
+        }
+
+        int waiting = 0;
+        foreach (FieldSide side in call.View.Sides)
+        {
+            waiting += !call.Desk.IsFriend(side.Side) && side is { Score: > 0, Said: < 0 } ? 1 : 0;
+        }
+
+        double answer = call.Desk.KnowledgeOf(idea) is > 0 and int knowledge ? knowledge * (rules.KnowledgePercent / 100d) * call.Desk.Guesses.KnowledgeCredits : call.Record.RoughWorth;
+        double gain = (waiting * answer * call.Desk.Guesses.RivalPerMille / 1000d) - call.Renown(rules.JamRenown);
+        return waiting > 0 && Bring(call, rules.Jam.Good, rules.Jam.Amount, rules.PerTrip, gain);
     }
 
     /// <summary>Sells what it has too much of for the lot that is worth most to it.</summary>

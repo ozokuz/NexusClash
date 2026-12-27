@@ -26,7 +26,10 @@ internal sealed partial class GladeDirector(MatchRandom random)
     /// <summary>Those it won't listen at again to hear more.</summary>
     private readonly HashSet<EntityId> _heardOut = [];
 
-    private readonly List<EntityId> _crew = [];
+    /// <summary>Those at which it offered somebody to share an answer.</summary>
+    private readonly HashSet<EntityId> _asked = [];
+
+    private readonly FieldCrew _crew = new();
     private readonly List<EntityId> _force = [];
     private EntityId _glade;
 
@@ -51,15 +54,8 @@ internal sealed partial class GladeDirector(MatchRandom random)
     /// <summary>Runs or fights before anything else, whatever its people are at.</summary>
     public void Watch(FieldDesk desk, BotCombatDirector combat)
     {
-        _crew.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true } && !IsInside(desk, unit));
+        _crew.Count(desk);
         _force.RemoveAll(unit => desk.Unit(unit) is not { IsAlive: true });
-        foreach (EntityId unit in _crew.FindAll(desk.IsUnfit))
-        {
-            // Those who look after the hurt do so better when nobody has a claim on them.
-            _crew.Remove(unit);
-            desk.LetGo(unit);
-        }
-
         _isFoughtOver = false;
         LeaveCamps(desk);
         if (_glade.IsNone || desk.Glades?.Find(_glade) is not GladeView glade)
@@ -75,10 +71,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
         }
 
         // Those who work there run, and come back once somebody has made it safe.
-        if (_crew.Count > 0)
-        {
-            Release(desk, _crew);
-        }
+        _crew.Release(desk);
 
         _isFoughtOver = true;
         if (_force.Count > 0)
@@ -106,7 +99,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
             return;
         }
 
-        FetchWhatLiesThere(desk, glades);
+        CutOut(desk, rules, glades);
         if (desk.HasActed)
         {
             return;
@@ -204,88 +197,6 @@ internal sealed partial class GladeDirector(MatchRandom random)
         }
     }
 
-    /// <summary>What going to <paramref name="glade"/> brings on average, less all it costs.</summary>
-    private static double GainOf(FieldDesk desk, GladesRecord rules, GladeView glade, int fighters)
-    {
-        List<GladeRecord> contents = GladeGuess.ContentsOf(glade, rules, desk.World, desk.Format, desk.Daring, desk.Faction);
-        if (contents.Count == 0)
-        {
-            return 0d;
-        }
-
-        double share = desk.ShareOfTimeAt(glade.Position);
-        if (share <= 0d)
-        {
-            return 0d;
-        }
-
-        double way = desk.WayTo(glade.Position);
-        double before = way + (((glade.IsOpen || glade.Danger is not GladeDanger danger ? 0d : SimMath.Max(rules.LeastOpenSecondsOf(danger), 30d)) + desk.Definitions.GetBuilding(rules.Camp!.Building).ConstructionSeconds) / share);
-        double sum = 0d;
-        foreach (GladeRecord content in contents)
-        {
-            double best = 0d;
-            foreach (GladeChoiceRecord choice in content.Choices)
-            {
-                if (glade.Content is GladeContentView known && !Allows(known, choice))
-                {
-                    continue;
-                }
-
-                double worth = EffectWorth.Of(choice.Effects, desk) * (glade.Content?.KeepsPerMille ?? 1000) / 1000d;
-                best = SimMath.Max(best, worth - CostOf(desk, choice, before, fighters));
-            }
-
-            // What lives there or runs out harms whoever opens it and then finds nothing they can do in time.
-            double harm = glade.IsOpen ? 0d : EffectWorth.Of(content.AtOpen, desk) + (best <= 0d && content.Clock is GladeClockRecord clock ? EffectWorth.Of(clock.AtEnd, desk) : 0d);
-            sum += best + SimMath.Min(0d, harm);
-        }
-
-        double trust = desk.Daring.NervePerMille / 1000d * (glade.Content == null ? desk.Daring.GuessPerMille / 1000d : 1d);
-        double cost = desk.LabourOf(2, (way * 2d) + before);
-        return desk.Pays(sum / contents.Count * trust, cost) ? (sum / contents.Count * trust) - cost : 0d;
-    }
-
-    /// <summary>What it takes to give <paramref name="choice"/>: its price and the time of its people; infinite when it can't at all.</summary>
-    private static double CostOf(FieldDesk desk, GladeChoiceRecord choice, double before, int fighters, bool hasCamp = false)
-    {
-        if (!choice.IsPeaceful)
-        {
-            return choice.BeatsCreatures || fighters < choice.Fighters ? double.PositiveInfinity : desk.LabourOf(choice.Fighters, choice.Seconds + before) / 2d;
-        }
-
-        if (!hasCamp && !desk.CarriesAnywhere)
-        {
-            return double.PositiveInfinity;
-        }
-
-        double cost = desk.LabourOf(CrewFor(choice), choice.Seconds + choice.StormSeconds);
-        foreach (GladePriceRecord price in choice.Price)
-        {
-            // It pays with whichever the Map asks for, and until it knows that it reckons with what it has.
-            GoodAmount plain = new(price.Good, price.Amount);
-            GoodAmount paid = !desk.CanSpare(plain) && price.Otherwise is GoodAmount other && desk.CanSpare(other) ? other : plain;
-            cost += desk.CanSpare(paid) ? desk.WorthOf(paid) : double.PositiveInfinity;
-        }
-
-        return CrewFor(choice) > desk.Daring.MostHands ? double.PositiveInfinity : cost;
-    }
-
-    private static int CrewFor(GladeChoiceRecord choice) => SimMath.Max(1, choice.Crew);
-
-    private static bool Allows(GladeContentView content, GladeChoiceRecord choice)
-    {
-        foreach (GladeChoiceView each in content.Choices)
-        {
-            if (each.Id == choice.Id)
-            {
-                return each.Blocked == OrderRejection.None;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>True for one that is inside a building, where it works or shelters.</summary>
     private static bool IsInside(FieldDesk desk, EntityId unit) => desk.IsIndoors(unit);
 
@@ -314,7 +225,7 @@ internal sealed partial class GladeDirector(MatchRandom random)
     /// <summary>Is done with the Glade, and leaves it alone for <paramref name="rest"/> seconds.</summary>
     private void End(FieldDesk desk, double rest)
     {
-        Release(desk, _crew);
+        _crew.Release(desk);
         Release(desk, _force);
         if (!_glade.IsNone && rest > 0d)
         {

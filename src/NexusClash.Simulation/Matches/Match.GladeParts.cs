@@ -244,8 +244,7 @@ public sealed partial class Match
     internal bool IsRidOfTenant(GladeState glade) => WholeOf(glade) is not { Tenant: not null } whole || glade.Answers.Exists(answer => whole.IsTenants(answer.Choice));
 
     /// <summary>How long a crew takes for <paramref name="choice"/> in <paramref name="glade"/>, in seconds, with what else lives there.</summary>
-    internal int SecondsOf(GladeState glade, GladeChoiceRecord choice) =>
-        WholeOf(glade) is { Tenant: { TimePercent: not 100 } tenant } whole && !whole.IsTenants(choice.Id) && !IsRidOfTenant(glade) ? choice.Seconds * tenant.TimePercent / 100 : choice.Seconds;
+    internal int SecondsOf(GladeState glade, GladeChoiceRecord choice) => WholeOf(glade) is { Tenant: not null } whole ? whole.SecondsOf(choice, IsRidOfTenant(glade)) : choice.Seconds;
 
     /// <summary>What the newest answer in <paramref name="glade"/>, which is <paramref name="choice"/>, brings. Of a Camp's answers only the first brings the Prize, as one crew could give many.</summary>
     private IEnumerable<EventEffect> EffectsNow(GladeState glade, GladeChoiceRecord choice)
