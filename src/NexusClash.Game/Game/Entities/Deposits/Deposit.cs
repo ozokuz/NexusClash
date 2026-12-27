@@ -40,7 +40,7 @@ public sealed partial class Deposit : Node3D
     /// <summary>From how much of its Yield on a young one looks like the second and the third step, not like a sapling.</summary>
     [Export] private Vector2 _growthSteps = new(0.17f, 0.25f);
 
-    /// <summary>Models to take the place of the one in the prop, so that trees next to each other differ; none to keep that one.</summary>
+    /// <summary>Models to take the place of the node Model in the prop, at its size, so that trees next to each other differ; none to keep that one.</summary>
     [Export] private PackedScene[] _otherModels = [];
 
     /// <summary>What stays where a Deep Pit fell in on it.</summary>
@@ -171,11 +171,13 @@ public sealed partial class Deposit : Node3D
         if (_otherModels.Length > 0)
         {
             // The turn is as good as luck, and every player draws the same one from the Map seed.
-            Node old = _prop.GetNode("Model");
+            Node3D old = _prop.GetNode<Node3D>("Model");
+            Transform3D place = old.Transform;
             _prop.RemoveChild(old);
             old.Free();
-            Node model = _otherModels[Mathf.PosMod((int)(yawDegrees * 10f), _otherModels.Length)].Instantiate();
+            Node3D model = _otherModels[Mathf.PosMod((int)(yawDegrees * 10f), _otherModels.Length)].Instantiate<Node3D>();
             model.Name = "Model";
+            model.Transform = place;
             _prop.AddChild(model);
         }
     }
