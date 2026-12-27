@@ -79,10 +79,10 @@ def format_chances(matches: list[Match]) -> str:
 
 
 def winning_seats(match: Match) -> set[int]:
-    seat = match["winningSeat"]
+    seat = match.get("winningSeat")
     if seat is None:
         return set()
-    return {seat, seat + 1} if match["teams"] else {seat}
+    return {seat, seat + 1} if match.get("teams", False) else {seat}
 
 
 def format_first_event(matches: list[Match]) -> str:
@@ -95,7 +95,7 @@ def format_first_event(matches: list[Match]) -> str:
                 match
                 for match in matches
                 if len(match["sides"]) == size
-                and match["teams"] == teams
+                and match.get("teams", False) == teams
                 and winning_seats(match)
                 and any(line["first"] for line in match["offered"].get("events", []))
             ]
