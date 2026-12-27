@@ -49,6 +49,15 @@ internal sealed class EntityViews
         }
     }
 
+    /// <summary>Stops listing <paramref name="deposit"/>, which leaves the match before Godot frees its node.</summary>
+    public void Remove(Deposit deposit)
+    {
+        if (_deposits.TryGetValue(deposit.Id, out Deposit? listed) && listed == deposit)
+        {
+            _deposits.Remove(deposit.Id);
+        }
+    }
+
     public bool TryGetUnit(EntityId id, [NotNullWhen(true)] out Unit? unit) => TryGetLive(_units, id, out unit);
     public bool TryGetBuilding(EntityId id, [NotNullWhen(true)] out Building? building) => TryGetLive(_buildings, id, out building);
     public bool TryGetDeposit(EntityId id, [NotNullWhen(true)] out Deposit? deposit) => TryGetLive(_deposits, id, out deposit);
