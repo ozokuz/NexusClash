@@ -92,6 +92,47 @@ public sealed class LandDecorationTests
         AssertThat(trees.All(tree => groups.Any(group => group.Definition.AroundGoods.Contains("wood") && group.Middle.DistanceTo(tree) < group.Radius))).IsTrue();
     }
 
+    [TestCase]
+    public void WhatGrowsUnderAMarkLiesFlatUntilTheMarkGoes()
+    {
+        LandDecoration land = StartMatch(4242);
+        LandPiece[] before = [.. land.Shown];
+        LandPiece marked = before[0];
+        GroundMark mark = new() { Ground = [new TakenGround(new Vector2(marked.Position.X, marked.Position.Z), Vector2.One)] };
+        Node3D shown = new();
+        shown.AddChild(mark);
+        _host!.AddChild(shown);
+
+        land._Process(0);
+        AssertThat(land.Flattened.Contains(marked)).IsTrue();
+        AssertThat(land.Flattened.All(piece => piece.Position.DistanceTo(marked.Position) < 3f)).IsTrue();
+        AssertThat(land.Shown.SequenceEqual(before)).IsTrue();
+
+        shown.Visible = false;
+        land._Process(0);
+        AssertThat(land.Flattened.Any()).IsFalse();
+    }
+
+    [TestCase]
+    public void EarthIsBareOnlyWhereTheViewerSawADepositUsedUpAndNoLongerBeforeThat()
+    {
+        StartMatch(4242);
+        MatchController match = _host!.FindChild("MatchController", owned: false) as MatchController ?? throw new InvalidOperationException("No match.");
+        SpentEarth earth = _host.FindChild("SpentEarth", owned: false) as SpentEarth ?? throw new InvalidOperationException("No bare earth.");
+        DepositView seen = match.LastView!.Deposits.First(deposit => deposit.IsVisible);
+        DepositState unseen = match.Simulation!.Deposits.First(deposit => match.LastView.Deposits.All(known => known.Id != deposit.Id));
+        SimulationKeyframe before = match.CaptureKeyframe();
+
+        match.Simulation.ExtractFromDeposit(seen.Id, seen.MaxYield);
+        match.Simulation.ExtractFromDeposit(unseen.Id, unseen.MaxYield);
+        match.RunTicks(2);
+        AssertThat(earth.Shown.SequenceEqual([Flat(seen.Position)])).IsTrue();
+
+        match.RestoreKeyframe(before);
+        match.RunTicks(1);
+        AssertThat(earth.Shown.Count).IsEqual(0);
+    }
+
     private LandDecoration StartMatch(int seed, string world = "forest_world")
     {
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = seed }, new DefinitionId("long_combined")) with { Environment = new DefinitionId(world) };

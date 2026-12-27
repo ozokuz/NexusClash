@@ -39,7 +39,7 @@ A `LandLook` is how the land of an Environment looks. The game places all of it 
 1. Set the ground. It is drawn in flat facets, half a metre wide on the Map, and always lies exactly where Units walk. **Relief**, **Roughness** and the craters only change how the light falls on it.
    - **Ground**, **Worn** and **Cliffs** are colours from dark to light: open ground, bare earth (round an HQ, in patches and on Ramps), and Cliffs.
    - **PatchSize** is how wide patches of one colour are. **Scatter** mixes neighbouring colours, and **FacetContrast** makes facets of one colour differ.
-   - **WornReach** is how far from an HQ the earth is worn, **BareShare** how much of the open ground is bare, and **CratersPerThousand** and **CraterRadius** set the craters.
+   - **WornReach** is how far from an HQ the earth is worn, **SpentReach** how far round a used-up Deposit it is bare (0 for not at all), **BareShare** how much of the open ground is bare, and **CratersPerThousand** and **CraterRadius** set the craters.
 2. Set the land beyond the Map. **Rim** and **RimWidth** are the colours and the width of the strip that shows where the Map ends, and **Beyond** the colours further out. **Rise**, **RiseReach**, **RidgeHeight** and **RidgeSize** shape it. It never rises steeper than the camera looks down, or higher than Fog of war covers. Keep **Width** at 92 or more: the camera sees that far. **HazeFrom** and **HazeTo** say where the land fades.
 3. Make a scene with one child for each model and set it as **Pieces**, as `ForestWorld/forest_pieces.tscn`. The game draws each kind in batches and puts the colours of its materials into the mesh, so use plain colours. Only a material that glows stays a material.
 4. List what lies on the Map in **Decoration** and what stands beyond it in **Scenery**, each a `LandPieceDefinition`:
@@ -62,7 +62,25 @@ A slanting Cliff is drawn as a line, not as the stair of its cells, and its foot
 
 Keep Decoration low and unlike any Deposit or Obstacle, so that nobody takes it for something that blocks or can be gathered. It makes way for what the player knows to be built, laid or planted later, and comes back when that is gone. On Low graphics quality less of it is drawn.
 
-Look at the result with `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play` or `cliffs`, for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--measure=120` also prints what a frame costs.
+What is drawn flat on the ground and has to be seen, such as the lee or the cells of a building in hand, has a `World/Land/GroundMark.cs` among its children and tells it which ground it covers. Decoration there lies flat for as long as the mark is visible. A new mark that fills an area needs one too; a thin line or ring is clear enough without.
+
+The bare earth of **SpentReach** follows what the player saw last (`World/Land/SpentEarth.cs`), so it gives nothing away in Fog of war, and it goes when the Deposit comes back.
+
+### Trees
+
+The grown trees in `Entities/Deposits/Models/wood_*.glb` are as large as they stand in the game, so draw them at scale 1. `life_size` in `roster_land.py` sets how large that is:
+
+| Model | High | Crown wide | Triangles | Materials |
+|---|---|---|---|---|
+| `wood_fir` | 6.0 m | 3.8 m | 164 | 4 |
+| `wood_fir_slim` | 6.6 m | 3.1 m | 196 | 4 |
+| `wood_oak` | 6.5 m | 3.7 m | 260 | 6 |
+| `wood_oak_low` | 5.8 m | 3.8 m | 260 | 6 |
+| `wood_oak_amber` | 6.0 m | 3.6 m | 260 | 8 |
+
+Each Deposit is 0.88 to 1.14 times that. With trunks about 3 m apart the crowns touch. Each is one mesh, and `LandPieces` joins its materials into one, so that a batch of a kind is one draw call. `wood_deposit.tscn` undoes the scale that a Deposit gives its prop for its footprint, so a Deposit with another footprint needs another scale there. The steps of a growing tree in `Entities/Deposits/Growth/` are drawn about 1.5 times their size in the file: a half-grown one is 3 m high, half of a grown tree.
+
+Look at the result with `uv run tools/capture_parity.py --size=1920x1080 --shots=hud_world_forest_world_near,hud_world_forest_world_far`. The shots end in `near`, `far`, `edge`, `play`, `spent` (half of the Deposits used up) or `cliffs`, for either world, and those of whole Maps in `map`: `map` alone for the Standard Map preset, `open_field_map`, `highlands_map` and `maze_map` for the others, and `economy_map` and `long_map` for the modes with an economy, the last on the largest Map. `--measure=120` also prints what a frame costs.
 
 ## Deposits for a Match mode
 
