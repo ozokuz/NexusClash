@@ -27,6 +27,7 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
+        CancelAim();
         PutSchemeBack();
         AimedAnswer = new EventAnswer(mapEvent, answer.Value, answer.Text);
     }

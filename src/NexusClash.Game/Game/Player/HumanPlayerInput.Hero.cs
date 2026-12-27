@@ -23,6 +23,8 @@ namespace NexusClash.Player;
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
+    private const string NothingThere = "Nothing there";
+
     private ulong _lastHeroSelectMsec;
     private bool _hasSelectedHeroOnce;
 
@@ -40,7 +42,10 @@ public sealed partial class HumanPlayerInput
     /// Uses the selected Hero's ability in <paramref name="slot"/>: at once when it needs no target, else by
     /// aiming it; one with a choice asks for that first. Using the same ability again puts it back. False when no Hero is selected or the ability is a Passive one.
     /// </summary>
-    public bool UseAbility(AbilitySlot slot)
+    public bool UseAbility(AbilitySlot slot) => UseAbility(slot, default);
+
+    /// <summary>The same by <paramref name="press"/>, a key that may also cast it (<see cref="QuickCast"/>); none for a button of the HUD.</summary>
+    private bool UseAbility(AbilitySlot slot, Binding press)
     {
         if (SelectedHero() is not UnitView hero || AbilityOf(hero, slot) is not { Kind: not AbilityKind.Passive } ability)
         {
@@ -86,7 +91,7 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
-        CastOrAim(hero, slot, ability, choice: 0);
+        CastOrAim(hero, slot, ability, choice: 0, press);
         return true;
     }
 
@@ -107,8 +112,8 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>Casts an ability that needs no target, or aims one that does, once its <paramref name="choice"/> is made (0 for one without).</summary>
-    private void CastOrAim(UnitView hero, AbilitySlot slot, AbilityDefinition ability, int choice)
+    /// <summary>Casts an ability that needs no target, or aims one that does, once its <paramref name="choice"/> is made (0 for one without), by <paramref name="press"/> when that was a key.</summary>
+    private void CastOrAim(UnitView hero, AbilitySlot slot, AbilityDefinition ability, int choice, Binding press)
     {
         if (ability.Targeting == AbilityTargeting.Self)
         {
@@ -119,6 +124,7 @@ public sealed partial class HumanPlayerInput
 
         ReadyForAim();
         SetAim(slot, choice: choice);
+        QuickCastBy(press, hero, slot);
     }
 
     private void ReadyForAim()
@@ -138,14 +144,14 @@ public sealed partial class HumanPlayerInput
 
         if (!TryAim(ability, screenPos, out Node3D? target, out Vector3 point))
         {
-            OrderRefusedAtCursor?.Invoke("Nothing there", screenPos);
+            OrderRefusedAtCursor?.Invoke(NothingThere, screenPos);
             return;
         }
 
         ConfirmAim(target, point, screenPos);
     }
 
-    /// <summary>What a left-click at <paramref name="screenPos"/> would do with the aimed ability; empty when none is aimed.</summary>
+    /// <summary>What a cast at <paramref name="screenPos"/> would do with the aimed ability; empty when none is aimed.</summary>
     public string AimHintAt(Vector2 screenPos)
     {
         if (Aim is not var (hero, ability))
@@ -160,7 +166,7 @@ public sealed partial class HumanPlayerInput
 
         return WhyNoTarget(hero, ability, target, point) is string refusal
             ? $"{ability.DisplayName}: {char.ToLowerInvariant(refusal[0])}{refusal[1..]}"
-            : $"Left-click to cast {ability.DisplayName}";
+            : $"{CastWord} to cast {ability.DisplayName}";
     }
 
     /// <summary>Where on the ground the aim points for the cursor at <paramref name="screenPos"/>.</summary>
@@ -306,10 +312,10 @@ public sealed partial class HumanPlayerInput
         }
     }
 
-    /// <summary>Puts an ability that waits back once it can't be cast: the Hero is gone or not selected, its choices are, a building is being placed, or the match ended.</summary>
+    /// <summary>Puts an ability that waits back once it can't be cast: the Hero is gone or not selected, its choices are, a building is being placed, a menu came over a key held to aim, or the match ended.</summary>
     private void KeepAimWhileItCanBeCast()
     {
-        if ((AimedAbility ?? ChoosingAbility) is AbilitySlot slot && (SelectedHero() is not UnitView hero || AbilityOf(hero, slot) == null || (ChoosingAbility != null && OfferedChoiceNames.Count == 0) || _placementController is { IsPlacing: true } || ActiveMatch is not { HasMatchEnded: false }))
+        if ((AimedAbility ?? ChoosingAbility) is AbilitySlot slot && (SelectedHero() is not UnitView hero || AbilityOf(hero, slot) == null || (ChoosingAbility != null && OfferedChoiceNames.Count == 0) || _placementController is { IsPlacing: true } || IsHeldCastInterrupted || ActiveMatch is not { HasMatchEnded: false }))
         {
             CancelAim();
         }
@@ -323,6 +329,7 @@ public sealed partial class HumanPlayerInput
             AimedAnswer = null;
         }
 
+        _heldCast = default;
         _aimedChoice = choice;
         if (AimedAbility != slot || ChoosingAbility != choosing)
         {
@@ -335,7 +342,7 @@ public sealed partial class HumanPlayerInput
     private AbilityDefinition? AbilityOf(UnitView hero, AbilitySlot slot)
     {
         MatchConfig? config = ActiveMatch?.Config;
-        UnitDefinition? definition = (config?.Units ?? UnitCatalog.Default).Find(hero.Detail?.Hero?.Hero ?? hero.Definition);
+        UnitDefinition? definition = DefinitionOf(hero);
         return definition == null || config == null ? definition?.AbilityIn(slot) : config.AbilityOf(definition, slot);
     }
 

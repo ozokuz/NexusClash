@@ -7,7 +7,7 @@ using NexusClash.Match;
 namespace NexusClash.App;
 
 /// <summary>
-/// App-lifetime autoload storing what the player set (<see cref="GameSetting"/>), the Host's last Match settings and their presets, the hints already shown and the player's key bindings,
+/// App-lifetime autoload storing what the player set (<see cref="GameSetting"/>), the Host's last Match settings and their presets, the hints already shown, the player's key bindings and how they cast,
 /// persisted via Godot ConfigFile at user://settings.cfg.
 /// </summary>
 public sealed partial class GameSettings : Node
@@ -29,6 +29,7 @@ public sealed partial class GameSettings : Node
         AddVideo();
         AddAudio();
         AddGame();
+        AddQuickCast();
         _bindings.Changed += SaveBindings;
     }
 
@@ -94,6 +95,7 @@ public sealed partial class GameSettings : Node
         }
 
         ReadOldFullscreen(cfg);
+        _quickCasts.ReadOwn(cfg, QuickCastSectionName);
         ReadHints(cfg);
         ReadUsedCentres(cfg);
         _loaded = true;
@@ -164,6 +166,7 @@ public sealed partial class GameSettings : Node
 
         _matchSettings.WriteTo(cfg, MatchSettingsSectionName);
         _presets.WriteTo(cfg);
+        _quickCasts.WriteOwn(cfg, QuickCastSectionName);
         WriteHints(cfg);
         WriteUsedCentres(cfg);
         _bindings.WriteTo(cfg, BindingsSectionName);
