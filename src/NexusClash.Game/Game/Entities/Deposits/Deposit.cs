@@ -174,7 +174,7 @@ public sealed partial class Deposit : Node3D
             Node old = _prop.GetNode("Model");
             _prop.RemoveChild(old);
             old.Free();
-            Node model = _otherModels[Mathf.PosMod((int)(yawDegrees * 97f), _otherModels.Length)].Instantiate();
+            Node model = _otherModels[Mathf.PosMod((int)(yawDegrees * 10f), _otherModels.Length)].Instantiate();
             model.Name = "Model";
             _prop.AddChild(model);
         }

@@ -10,6 +10,6 @@
 
 [node name="WoodDeposit" instance=ExtResource("1")]
 _growth = ExtResource("2")
-_otherModels = [ExtResource("4"), ExtResource("3"), ExtResource("5"), ExtResource("4"), ExtResource("6"), ExtResource("3"), ExtResource("7")]
+_otherModels = [ExtResource("5"), ExtResource("3"), ExtResource("4"), ExtResource("6"), ExtResource("3"), ExtResource("7"), ExtResource("5")]
 
 [node name="Model" parent="Visuals/Prop" instance=ExtResource("3")]

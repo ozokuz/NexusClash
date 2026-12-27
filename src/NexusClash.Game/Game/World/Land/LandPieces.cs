@@ -33,13 +33,13 @@ internal sealed class LandPieces : IDisposable
         if (!_meshes.TryGetValue(definition, out Mesh? mesh))
         {
             Node piece = _library?.GetNodeOrNull(definition.Piece) ?? throw new InvalidOperationException($"The pieces of the land have no \"{definition.Piece}\".");
-            _meshes[definition] = mesh = Join(piece, definition.LitAsGround);
+            _meshes[definition] = mesh = Join(piece, definition.LitAsGround, definition.Tint);
         }
 
         return mesh;
     }
 
-    private ArrayMesh Join(Node piece, float litAsGround)
+    private ArrayMesh Join(Node piece, float litAsGround, Color tint)
     {
         List<Vector3> corners = [];
         List<Vector3> normals = [];
@@ -61,7 +61,7 @@ internal sealed class LandPieces : IDisposable
                 Vector3[] at = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 Vector3[] facing = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
                 int[] order = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-                Color colour = material?.AlbedoColor ?? Colors.White;
+                Color colour = (material?.AlbedoColor ?? Colors.White) * tint;
                 for (int i = 0; i < order.Length; i++)
                 {
                     float shade = 0.9f + (LandNoise.Hash(corners.Count / 3, surface, 5) * 0.18f);

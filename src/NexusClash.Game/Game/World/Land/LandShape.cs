@@ -17,6 +17,9 @@ public sealed class LandShape
     /// <summary>How long the facets furthest out are, in cells.</summary>
     public const int CoarseStep = 4;
 
+    /// <summary>How much the land rises on a metre at most, all in all: less than the camera looks down, so that it hides nothing of the Map.</summary>
+    private const float Steepest = 1.1f;
+
     private readonly MapTerrain _terrain;
     private readonly LandLook _look;
     private readonly int _seed;
@@ -90,12 +93,11 @@ public sealed class LandShape
             return foot;
         }
 
-        // Never steeper than the camera looks down, so that it hides nothing of the Map.
         float rise = _look.Rise * Mathf.SmoothStep(0f, _look.RiseReach, distance);
         float crest = LandNoise.Crests(place.X / _look.RidgeSize, place.Y / _look.RidgeSize, _seed + 71);
         rise += _look.RidgeHeight * crest * crest * Mathf.SmoothStep(2f, _look.RiseReach * 2f, distance);
         rise += LandNoise.Hills(place.X * 0.4f, place.Y * 0.4f, _seed + 72) * _look.Relief * Mathf.SmoothStep(0f, 3f, distance);
-        return Mathf.Min(foot + rise, Mathf.Max(foot, Ceiling - 0.5f));
+        return Mathf.Min(foot + Mathf.Min(rise, distance * Steepest), Mathf.Max(foot, Ceiling - 0.5f));
     }
 
     private static int FillUp(int width, int cells)

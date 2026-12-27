@@ -9,6 +9,9 @@ public sealed partial class LandPieceDefinition : Resource
     /// <summary>The child of <see cref="LandLook.Pieces"/> it is drawn as. Where it stands follows from this name and the Map seed, so that adding a kind moves no other.</summary>
     [Export] public string Piece { get; set; } = string.Empty;
 
+    /// <summary>What the colours of the model are multiplied by, so that one model serves in more than one light or world.</summary>
+    [Export] public Color Tint { get; set; } = Colors.White;
+
     /// <summary>How many there are on 100 square metres where it grows best.</summary>
     [Export] public float PerHundred { get; set; } = 1f;
 

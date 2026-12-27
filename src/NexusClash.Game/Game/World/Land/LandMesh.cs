@@ -23,6 +23,12 @@ public sealed class LandMesh
     /// <summary>How far the finer part beyond the Map reaches, in cells.</summary>
     private const int NearBeyond = 24;
 
+    /// <summary>How far up the steepest facet of level ground faces.</summary>
+    private const float Steepest = 0.84f;
+
+    /// <summary>How far up a facet beyond the Map faces at most when it shows the bare rock.</summary>
+    private const float SteepSide = 0.62f;
+
     private const float WallEpsilon = 0.001f;
 
     private readonly MapTerrain _terrain;
@@ -157,11 +163,17 @@ public sealed class LandMesh
         Vector2 place = new(middle.X, middle.Z);
         float mix = LandNoise.Hash(number.X, number.Z, _seed + 11);
         Color colour = isRamp || IsWorn(place, mix) ? Pick(_look.Worn, place, number, 1.7f) : Pick(_look.Ground, place, number, 1f);
-        facets.Add(a.At, b.At, c.At, Facets.NormalOf(a.Seeming, b.Seeming, c.Seeming), colour, 0f);
+        float bowl = 1f + ((a.Bowl + b.Bowl + c.Bowl) * 0.34f);
+        colour = new Color(colour.R * bowl, colour.G * bowl, colour.B * bowl);
+        facets.Add(a.At, b.At, c.At, Gentle(Facets.NormalOf(a.Seeming, b.Seeming, c.Seeming)), colour, 0f);
     }
 
+    /// <summary><paramref name="normal"/>, but never so steep that a sliver of a facet turns black.</summary>
+    private static Vector3 Gentle(Vector3 normal) => normal.Y >= Steepest ? normal : (normal + (Vector3.Up * (Steepest - normal.Y) * 2f)).Normalized();
+
     /// <summary>A corner of a facet: where it is, and where the light has it.</summary>
-    private readonly record struct Corner(Vector3 At, float Lift)
+    /// <param name="Bowl">How far it is up the rim of a crater, or down in one when below 0, for its width.</param>
+    private readonly record struct Corner(Vector3 At, float Lift, float Bowl = 0f)
     {
         public Vector3 Seeming => At + (Vector3.Up * Lift);
     }
@@ -171,11 +183,12 @@ public sealed class LandMesh
         Vector2 at = new(_terrain.Origin.X + (cornerX * (1f / Fine)), _terrain.Origin.Y + (cornerZ * (1f / Fine)));
         if (IsFree(cornerX, cornerZ))
         {
-            at += new Vector2(LandNoise.Hash(cornerX, cornerZ, _seed + 1) - 0.5f, LandNoise.Hash(cornerX, cornerZ, _seed + 2) - 0.5f) * (0.66f / Fine);
+            at += new Vector2(LandNoise.Hash(cornerX, cornerZ, _seed + 1) - 0.5f, LandNoise.Hash(cornerX, cornerZ, _seed + 2) - 0.5f) * (0.58f / Fine);
         }
 
         float lift = (LandNoise.Hills(at.X / 5.5f, at.Y / 5.5f, _seed + 3) * _look.Relief) + ((LandNoise.Hash(cornerX, cornerZ, _seed + 4) - 0.5f) * 2f * _look.Roughness);
-        return new Corner(new Vector3(at.X, MapGround.HeightAt(_terrain, cell, at), at.Y), lift + CraterAt(at, craters));
+        (float crater, float bowl) = CraterAt(at, craters);
+        return new Corner(new Vector3(at.X, MapGround.HeightAt(_terrain, cell, at), at.Y), lift + crater, bowl);
     }
 
     /// <summary>True when a corner may be moved about: all round it is level ground of the Map.</summary>
@@ -219,20 +232,23 @@ public sealed class LandMesh
         return mix < bare;
     }
 
-    private static float CraterAt(Vector2 at, List<(Vector2 Middle, float Radius)> craters)
+    /// <summary>How high the craters seem to lift the ground at <paramref name="at"/>, in metres and for their own width.</summary>
+    private static (float Lift, float Bowl) CraterAt(Vector2 at, List<(Vector2 Middle, float Radius)> craters)
     {
-        float lift = 0f;
+        (float lift, float bowl) = (0f, 0f);
         foreach ((Vector2 middle, float radius) in craters)
         {
             float q = middle.DistanceTo(at) / radius;
             if (q < 1.8f)
             {
                 float rim = (q - 1f) * 3.2f;
-                lift += radius * ((0.2f * Mathf.Exp(-rim * rim)) - (0.36f * (1f - Mathf.SmoothStep(0.25f, 1f, q))));
+                float here = (0.2f * Mathf.Exp(-rim * rim)) - (0.34f * (1f - Mathf.SmoothStep(0.25f, 1f, q)));
+                lift += here * radius;
+                bowl += here;
             }
         }
 
-        return lift;
+        return (lift, bowl);
     }
 
     private List<(Vector2 Middle, float Radius)> CratersNear(Vector2 from, Vector2 to) =>
@@ -302,7 +318,7 @@ public sealed class LandMesh
             float y = Mathf.Lerp(Mathf.Lerp(footA, footB, t), Mathf.Lerp(topA, topB, t), up);
             int numberX = Mathf.RoundToInt(at.X * 4f);
             int numberZ = Mathf.RoundToInt(at.Y * 4f) + (Mathf.RoundToInt(y * 4f) * 977);
-            return new Corner(new Vector3(at.X, y, at.Y), (LandNoise.Hash(numberX, numberZ, _seed + 21) - 0.5f) * 0.7f);
+            return new Corner(new Vector3(at.X, y, at.Y), (LandNoise.Hash(numberX, numberZ, _seed + 21) - 0.5f) * 0.4f);
         }
 
         void AddWallFacet(Corner one, Corner two, Corner three, (int X, int Z) number)
@@ -353,10 +369,10 @@ public sealed class LandMesh
             Vector3 middle = (a + b + c) / 3f;
             Vector2 place = new(middle.X, middle.Z);
             float mix = LandNoise.Hash(number.X, number.Z, _seed + 31);
-            Color[] colours = distance < _look.RimWidth + (mix * 0.8f) - 0.4f ? _look.Rim : _look.Beyond;
+            Color[] colours = distance < _look.RimWidth * (1f + (LandNoise.Hills(place.X / 3.5f, place.Y / 3.5f, _seed + 35) * 1.1f)) + (mix * 0.8f) - 0.4f ? _look.Rim : _look.Beyond;
             Vector3 normal = Facets.NormalOf(a, b, c);
             // Steep faces show the rock.
-            colours = normal.Y < 0.72f && colours == _look.Beyond ? _look.Cliffs : colours;
+            colours = normal.Y < SteepSide && colours == _look.Beyond ? _look.Cliffs : colours;
             facets.Add(a, b, c, normal, Pick(colours, place, number, 1f), _shape.HazeAt(distance));
         }
     }

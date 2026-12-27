@@ -10,8 +10,8 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/ForestWorld/rocks_wide.tscn" id="land_rocks_wide"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.385, 0.454, 0.55, 1)
-sky_horizon_color = Color(0.646, 0.656, 0.67, 1)
+sky_top_color = Color(0.31, 0.42, 0.6, 1)
+sky_horizon_color = Color(0.5, 0.57, 0.67, 1)
 ground_bottom_color = Color(0.2, 0.169, 0.133, 1)
 ground_horizon_color = Color(0.646, 0.656, 0.67, 1)
 
@@ -23,7 +23,7 @@ background_mode = 1
 background_color = Color(0.1254902, 0.1764706, 0.21176471, 1)
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_energy = 0.85
+ambient_light_energy = 0.7
 tonemap_mode = 2
 ssao_enabled = true
 ssao_radius = 0.5
@@ -45,33 +45,36 @@ shader_parameter/haze = Color(0.1254902, 0.1764706, 0.21176471, 1)
 [sub_resource type="Resource" id="land_decoration_1"]
 script = ExtResource("land_piece")
 Piece = "GrassPatch"
-PerHundred = 40
-Scale = Vector2(0.8, 1.4)
+PerHundred = 26
+Scale = Vector2(1.0, 1.7)
 Reach = 0.45
 Clump = 0.75
 ClumpSize = 7.0
 LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
 
 [sub_resource type="Resource" id="land_decoration_2"]
 script = ExtResource("land_piece")
 Piece = "GrassTall"
-PerHundred = 26
-Scale = Vector2(0.8, 1.35)
+PerHundred = 22
+Scale = Vector2(1.0, 1.8)
 Reach = 0.35
 Clump = 0.9
 ClumpSize = 7.0
 Sheltered = 0.3
 LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
 
 [sub_resource type="Resource" id="land_decoration_3"]
 script = ExtResource("land_piece")
 Piece = "GrassShort"
-PerHundred = 30
-Scale = Vector2(0.8, 1.3)
+PerHundred = 14
+Scale = Vector2(1.0, 1.5)
 Reach = 0.5
 Clump = 0.4
 ClumpSize = 5.0
 LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
 
 [sub_resource type="Resource" id="land_decoration_4"]
 script = ExtResource("land_piece")
@@ -239,6 +242,7 @@ Clump = 0.4
 ClumpSize = 6.0
 Beyond = Vector2(0.5, 9.0)
 LitAsGround = 0.75
+Tint = Color(0.72, 0.74, 0.62, 1)
 
 [sub_resource type="Resource" id="land_scenery_9"]
 script = ExtResource("land_piece")
@@ -252,19 +256,18 @@ CastsShadow = true
 
 [sub_resource type="Resource" id="land"]
 script = ExtResource("land_look")
-Ground = SubResource("land_ground")
-Land = SubResource("land")
-Worn = PackedColorArray(0.478, 0.361, 0.235, 1, 0.541, 0.416, 0.271, 1, 0.596, 0.471, 0.314, 1, 0.651, 0.529, 0.349, 1)
+Ground = PackedColorArray(0.184, 0.298, 0.149, 1, 0.227, 0.353, 0.169, 1, 0.275, 0.408, 0.192, 1, 0.329, 0.459, 0.220, 1, 0.392, 0.490, 0.243, 1, 0.439, 0.447, 0.247, 1)
+Worn = PackedColorArray(0.384, 0.282, 0.188, 1, 0.439, 0.329, 0.227, 1, 0.498, 0.380, 0.267, 1, 0.553, 0.431, 0.298, 1)
 Cliffs = PackedColorArray(0.416, 0.353, 0.271, 1, 0.478, 0.416, 0.322, 1, 0.522, 0.478, 0.400, 1, 0.561, 0.525, 0.455, 1)
-PatchSize = 8.0
-Scatter = 0.5
+PatchSize = 9.0
+Scatter = 0.34
 FacetContrast = 0.1
 Relief = 0.55
 Roughness = 0.075
 WornReach = 7.5
-BareShare = 0.12
-Rim = PackedColorArray(0.369, 0.294, 0.196, 1, 0.427, 0.341, 0.227, 1, 0.478, 0.392, 0.267, 1, 0.353, 0.416, 0.208, 1)
-Beyond = PackedColorArray(0.220, 0.322, 0.169, 1, 0.255, 0.369, 0.188, 1, 0.302, 0.420, 0.212, 1, 0.353, 0.451, 0.224, 1)
+BareShare = 0.22
+Rim = PackedColorArray(0.298, 0.235, 0.161, 1, 0.349, 0.278, 0.192, 1, 0.396, 0.322, 0.227, 1, 0.282, 0.341, 0.176, 1)
+Beyond = PackedColorArray(0.169, 0.259, 0.141, 1, 0.200, 0.314, 0.165, 1, 0.235, 0.353, 0.184, 1, 0.278, 0.373, 0.200, 1)
 RimWidth = 1.4
 Width = 92.0
 Rise = 1.2
@@ -280,8 +283,8 @@ Scenery = [SubResource("land_scenery_1"), SubResource("land_scenery_2"), SubReso
 [resource]
 script = ExtResource("1")
 Atmosphere = SubResource("atmosphere")
-SunColor = Color(1, 0.965, 0.915, 1)
-SunEnergy = 1.45
+SunColor = Color(1, 0.92, 0.79, 1)
+SunEnergy = 1.65
 SunRotationDegrees = Vector3(-50, -60, 0)
 Ground = SubResource("land_ground")
 Land = SubResource("land")

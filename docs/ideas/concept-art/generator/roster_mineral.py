@@ -12,9 +12,9 @@ import bpy
 from build_models import COLORS, mat, model
 from mathutils import Vector
 
-COLORS["regolith"] = "8b8592"
-COLORS["regolithmid"] = "625c6b"
-COLORS["regolithdark"] = "3f3b47"
+COLORS["regolith"] = "7b7384"
+COLORS["regolithmid"] = "565063"
+COLORS["regolithdark"] = "37323f"
 
 
 def crag(rnd, loc, size, turn=0.0, lean=(0.0, 0.0)):
