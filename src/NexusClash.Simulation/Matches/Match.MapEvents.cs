@@ -85,6 +85,8 @@ public sealed partial class Match
 
         CloseRamp();
 
+        _storiesThatFit = HasTimeForStory(rules) ? [.. rules.StoriesFor(Environment.Id, Settings.Format).Select(story => story.First)] : [];
+
         // One whose own place this Map lacks can't come, and everybody can see that.
         _deck = [.. rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed, HasTimeForStory(rules)).Where(each => each.Use == null || Settings.Map == null || _eventGrounds.Exists(ground => ground.Use == each.Use))];
         foreach (CardRecord card in _deck.SelectMany(each => each.Cards))

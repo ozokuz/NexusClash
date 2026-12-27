@@ -24,6 +24,9 @@ public sealed partial class Match
     /// <summary>The number of the stream that decides about the story, where no event has one.</summary>
     private const int StoryStream = -1;
 
+    /// <summary>The first events of all chains that fit this match. It follows from the settings, so it is no state.</summary>
+    private ValueList<DefinitionId> _storiesThatFit = [];
+
     private Story? _story;
     private StoryRules? _storyRules;
 
@@ -50,13 +53,12 @@ public sealed partial class Match
     /// </summary>
     internal bool IsExpected(DefinitionId card)
     {
-        MapEventsRecord rules = EventRules!;
-        if (!rules.Stories.Any(story => story.First == card))
+        if (!EventRules!.Stories.Any(story => story.First == card))
         {
             return _deck.Any(each => each.Id == card);
         }
 
-        return _storyRules is StoryRules begun ? begun.First == card : HasTimeForStory(rules) && rules.StoriesFor(Environment.Id, Settings.Format).Any(story => story.First == card);
+        return _storyRules is StoryRules begun ? begun.First == card : _storiesThatFit.Contains(card);
     }
 
     DefinitionId IEventHost.Event => (_hosted ?? _event)!.Event;
