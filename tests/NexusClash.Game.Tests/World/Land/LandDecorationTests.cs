@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GdUnit4;
+using Godot;
+using NexusClash.App;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Views;
+using NexusClash.Tests.Shared;
+using NexusClash.World;
+using NexusClash.World.Land;
+using static GdUnit4.Assertions;
+
+namespace NexusClash.Tests.World.Land;
+
+[TestSuite]
+[RequireGodotRuntime]
+public sealed class LandDecorationTests
+{
+    private Node3D? _host;
+
+    [AfterTest]
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
+
+    [TestCase]
+    public void TheSameMapSeedGivesTheSameLandAndAnotherSeedAnother()
+    {
+        string first = Describe(StartMatch(4242));
+        TearDown();
+        string again = Describe(StartMatch(4242));
+        TearDown();
+        string other = Describe(StartMatch(4243));
+
+        AssertThat(again).IsEqual(first);
+        AssertThat(other).IsNotEqual(first);
+    }
+
+    [TestCase("forest_world")]
+    [TestCase("mineral_planet")]
+    public void NothingLiesWhereSomethingStandsAlsoWhenItIsBuiltLater(string world)
+    {
+        LandDecoration land = StartMatch(4242, world);
+        MatchController match = _host!.FindChild("MatchController", owned: false) as MatchController ?? throw new InvalidOperationException("No match.");
+        AssertClear(land, match);
+
+        Vector3 hq = match.PlayerHq!.GlobalPosition;
+        LandPiece[] byHq = [.. land.Shown.Where(piece => piece.Position.DistanceTo(hq) is > 7f and < 14f).OrderBy(piece => piece.Position.DistanceTo(hq))];
+        LandPiece underRoad = byHq[0];
+        LandPiece underBuilding = byHq.First(piece => piece.Position.DistanceTo(underRoad.Position) > 5f);
+        EntityId tower = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("defense_tower"), underBuilding.Position);
+        BuildGrid.For(match.StartSettings()).TryCellAt(underRoad.Position.ToNumerics(), out int x, out int z);
+        MatchStaging.AddRoad(match, RoadKind.Dirt, (x, z), (x, z));
+        match.RunTicks(1);
+
+        AssertClear(land, match);
+        AssertThat(land.Shown.Contains(underRoad)).IsFalse();
+        AssertThat(land.Shown.Contains(underBuilding)).IsFalse();
+
+        MatchStaging.Damage(match, tower, 100000);
+        match.RunTicks(2);
+
+        AssertThat(land.Shown.Contains(underBuilding)).IsTrue();
+        AssertThat(land.Shown.Contains(underRoad)).IsFalse();
+    }
+
+    private LandDecoration StartMatch(int seed, string world = "forest_world")
+    {
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = seed }, new DefinitionId("long_combined")) with { Environment = new DefinitionId(world) };
+        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ObstacleDensity = 70 } });
+        MatchController match = UiTestHelper.CreateMatchScene(out _host).MatchController;
+        match.SetBotEnabled(false);
+        match.RunTicks(1);
+        return _host!.FindChild("LandDecoration", owned: false) as LandDecoration ?? throw new InvalidOperationException("The land has no decoration.");
+    }
+
+    private static string Describe(LandDecoration land) => string.Join('\n', land.Shown.Select(piece => $"{piece.Definition.Piece} {piece.Position} {piece.Yaw} {piece.Scale}"));
+
+    /// <summary>Asks the match itself what stands where, not the decoration.</summary>
+    private static void AssertClear(LandDecoration land, MatchController match)
+    {
+        MatchView view = match.LastView!;
+        List<(string What, Vector2 Middle, Vector2 Half)> standing =
+        [
+            .. view.Buildings.Select(building => (building.Definition.Value, Flat(building.Position), building.Footprint.ToGodot() * 0.5f)),
+            .. match.Simulation!.Deposits.Select(deposit => (deposit.Good.Value, Flat(deposit.Position), Vector2.One)),
+            .. match.Map!.Obstacles.Select(rock => ("rock", Flat(rock.GroundCenter), new Vector2(rock.Size.X, rock.Size.Z) * 0.5f)),
+        ];
+        var grid = BuildGrid.For(match.StartSettings());
+        LandPiece[] shown = [.. land.Shown];
+        AssertThat(shown.Length).IsGreater(1000);
+        foreach (LandPiece piece in shown)
+        {
+            Vector2 at = new(piece.Position.X, piece.Position.Z);
+            (string What, Vector2 Middle, Vector2 Half) under = standing.FirstOrDefault(thing => Mathf.Abs(at.X - thing.Middle.X) < thing.Half.X && Mathf.Abs(at.Y - thing.Middle.Y) < thing.Half.Y);
+            grid.TryCellAt(piece.Position.ToNumerics(), out int x, out int z);
+            string? found = under.What ?? (view.Roads!.At(x, z).Kind != RoadKind.None ? "road" : null);
+            AssertThat(found).OverrideFailureMessage($"{piece.Definition.Piece} stands on {found} at {piece.Position}.").IsNull();
+        }
+    }
+
+    private static Vector2 Flat(System.Numerics.Vector3 point) => new(point.X, point.Z);
+}
