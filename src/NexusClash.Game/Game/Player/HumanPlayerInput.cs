@@ -44,8 +44,9 @@ public sealed partial class HumanPlayerInput : Node
     private bool _isBoxDragging;
     private Vector2 _dragStartScreenPos;
 
-    /// <summary>"Alt+right-click", with the player's key, for what the cursor says of the other order.</summary>
-    private static string OtherClick => $"{ControlBindings.Current.Label(GameActions.OtherOrderModifier)}+right-click";
+    /// <summary>"Alt+right-click to rob the Sawmill", with the player's key, for what the cursor says of the other order; empty when no key gives it.</summary>
+    private static string OtherClickTo(string what) =>
+        ControlBindings.Current.Label(GameActions.OtherOrderModifier) is { Length: > 0 } key ? $"{key}+right-click to {what}" : string.Empty;
 
     public event Action<Vector2, Vector2>? SelectionBoxUpdated;
     public event Action? SelectionBoxHidden;

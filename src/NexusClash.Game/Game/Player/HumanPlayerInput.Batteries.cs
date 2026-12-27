@@ -28,13 +28,13 @@ public sealed partial class HumanPlayerInput
             bool isFlat = unit.Shown!.Conditions.HasFlag(UnitConditionFlags.Flat);
             return plain switch
             {
-                MatchOrderKind.GiveCharge => $"Right-click to give the {unit.DisplayName} some charge{(isFlat ? $"  •  {OtherClick}: push it aside" : string.Empty)}",
+                MatchOrderKind.GiveCharge => $"Right-click to give the {unit.DisplayName} some charge{(isFlat && OtherClickTo("push it aside") is { Length: > 0 } other ? $"  •  {other}" : string.Empty)}",
                 MatchOrderKind.PushAside => $"Right-click to push the {unit.DisplayName} aside",
                 _ => $"Right-click to carry the {unit.DisplayName} home",
             };
         }
 
-        return BatteryOrderFor(unit, otherHeld: true, out _) == MatchOrderKind.CarryOff ? $"{OtherClick} to carry the {unit.DisplayName} home" : string.Empty;
+        return BatteryOrderFor(unit, otherHeld: true, out _) == MatchOrderKind.CarryOff ? OtherClickTo($"carry the {unit.DisplayName} home") : string.Empty;
     }
 
     /// <summary>What a right-click on <paramref name="building"/> does for the selected Robots; empty when they don't charge there.</summary>

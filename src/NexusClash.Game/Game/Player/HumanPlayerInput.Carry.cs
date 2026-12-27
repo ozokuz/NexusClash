@@ -37,7 +37,7 @@ public sealed partial class HumanPlayerInput
         }
 
         return !building.IsUnderConstruction && TryFindEndsOfCarry(shown, out _, out EntityId from)
-            ? from.IsNone ? $"{OtherClick} to carry Goods to the {building.DisplayName}" : $"{OtherClick} to carry Goods away from the {building.DisplayName}"
+            ? OtherClickTo($"carry Goods {(from.IsNone ? "to" : "away from")} the {building.DisplayName}")
             : string.Empty;
     }
 

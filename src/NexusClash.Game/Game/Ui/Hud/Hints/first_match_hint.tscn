@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Hints/FirstMatchHints.cs" id="hints"]
+[ext_resource type="Script" path="res://Game/Ui/Kit/UiKeyedText.cs" id="keyed"]
 
 [node name="FirstMatchHint" instance=ExtResource("panel")]
 visible = false
@@ -47,11 +48,15 @@ offset_right = 0.0
 theme_type_variation = &"ButtonLabelSmall"
 text = "×"
 
-[node name="Text" type="Label" parent="Margin/Content" index="1"]
+[node name="Text" type="RichTextLabel" parent="Margin/Content" index="1"]
 custom_minimum_size = Vector2(286, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"SmallMutedLabel"
+theme_type_variation = &"KeyedTextSmall"
+script = ExtResource("keyed")
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 autowrap_mode = 2
 
 [node name="FirstMatchHintsLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_title", "_text", "_close")]

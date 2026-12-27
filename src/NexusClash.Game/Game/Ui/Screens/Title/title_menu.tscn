@@ -128,9 +128,7 @@ focus_neighbor_bottom = NodePath("../FieldGuideButton")
 
 [node name="HotkeyBadge" parent="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton/Content"]
 visible = true
-
-[node name="Key" parent="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton/Content/HotkeyBadge"]
-text = "F1"
+_actionId = "toggle_controls"
 
 [node name="Label" parent="TitleScreenRoot/Center/Card/Margin/Content/ControlsButton/Content"]
 text = "Controls"

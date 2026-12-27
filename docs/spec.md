@@ -642,7 +642,7 @@ Short Economy and Long Combined put questions on the Map that every Side may ans
 
 ## Player controls
 
-All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules. The keys below are the defaults: every one of them can be changed, except the left and right mouse button, Esc, and the arrows and Enter inside a dialog.
+All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules. The keys below are the defaults: every one of them can be changed, except the left and right mouse button, Esc, and the arrows and Enter inside a dialog. Every text that names a key, such as a page of the Field Guide, a hint or a tooltip, names the one the player has now, and says "(no key)" where they took it away.
 
 - **Combat and building mode:** `Tab` switches between them, and so does the switch on top of the build bar, which says which one is on. They differ only in what the number keys do: select Command groups, or pick from the build bar. A choice that an ability asks for takes the digits first. Esc with nothing left to cancel goes back to combat mode. A Spectator has neither.
 

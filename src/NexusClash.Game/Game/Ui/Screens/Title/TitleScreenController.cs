@@ -84,7 +84,7 @@ public sealed partial class TitleScreenController : CanvasLayer
             lan.ShutdownSession(silent: true);
         }
 
-        _footer.Text = $"v{AppVersion}  ·  School project  ·  F1 controls";
+        _footer.Text = $"v{AppVersion}  ·  School project";
         _createMatchButton.GrabFocus();
         ShowSessionNotice();
         if (SceneRoutes.TakeOpenMatchSetupRequest())

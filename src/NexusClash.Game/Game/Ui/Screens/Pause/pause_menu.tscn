@@ -102,9 +102,7 @@ layout_mode = 2
 
 [node name="HotkeyBadge" parent="Center/Card/Margin/Content/ControlsButton/Content"]
 visible = true
-
-[node name="Key" parent="Center/Card/Margin/Content/ControlsButton/Content/HotkeyBadge"]
-text = "F1"
+_actionId = "toggle_controls"
 
 [node name="Label" parent="Center/Card/Margin/Content/ControlsButton/Content"]
 text = "Controls"

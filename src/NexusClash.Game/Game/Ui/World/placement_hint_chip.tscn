@@ -77,9 +77,6 @@ vertical_alignment = 1
 [node name="ShiftBadge" parent="Margin/Content/Line/Keys" instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="Key" parent="Margin/Content/Line/Keys/ShiftBadge" index="0"]
-text = "Shift"
-
 [node name="KeepPlacing" type="Label" parent="Margin/Content/Line/Keys"]
 layout_mode = 2
 mouse_filter = 2
