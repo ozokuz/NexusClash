@@ -81,7 +81,7 @@ internal sealed class ChanceLog(SideId[] sides)
 
         public double RenownWorth => Guesses.RenownCredits;
 
-        public double WorthOf(GoodAmount goods) => !match.Definitions.HasGood(goods.Good) ? 0d
+        public double WorthOf(GoodAmount goods) => !match.Definitions.HasGood(goods.Good) || match.Market?.Trades(goods.Good) == false ? 0d
             : goods.Amount * (match.Market is { } market ? market.PriceOf(goods.Good).Hundredths / 100d : match.ValueTo(side, goods.Good));
 
         public double WorthOf(CardRecord card, DefinitionId? good) => Guesses.OddCredits;
