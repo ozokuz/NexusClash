@@ -70,7 +70,7 @@ public sealed class BuildingVisualsTests
                 BuildingIds.WoodStation,
                 arena.Config,
                 arena.BuildingsRoot);
-            AssertThat(woodStation.GetNodeOrNull<Node3D>("OperationalVisuals/LogRack")).IsNotNull();
+            AssertThat(woodStation.GetNodeOrNull<Node3D>("OperationalVisuals/Model/Body")).IsNotNull();
             AssertThat(woodStation.IsOperational).IsTrue();
         }
         finally

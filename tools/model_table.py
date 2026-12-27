@@ -5,9 +5,10 @@ with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacl
 Planet, production.blend the production buildings all Factions share, logistics.blend what Long
 Combined hauls and powers with, colony.blend what its people live by and research.blend what it
 studies with and what its technologies build, which are nobody's. tiers.blend holds the HQs of its
-four Tiers. What Glades, Map events and neutral peoples are made of is in model_table_places.py. A
-model from another .blend names that file. Add a line per model to MODELS; its target is relative
-to src/NexusClash.Game/Game, without the ending.
+four Tiers, shared.blend the Stations, sites and piles of every Faction. What Glades, Map events and
+neutral peoples are made of is in model_table_places.py. A model from another .blend names that
+file. Add a line per model to MODELS; its target is relative to src/NexusClash.Game/Game, without
+the ending.
 """
 
 from __future__ import annotations
@@ -715,6 +716,23 @@ MODELS: tuple[Model, ...] = (
     building("research_envoy_flag", "Entities/Signs/envoy_flag", 2),
     building("research_marque_hook", "Entities/Signs/marque_hook", 1),
     prop("research_parcel_gift", "Entities/Parcels/parcel_gift", widest=0.36),
+    # shared.blend: what every Faction shares, first of all the Clankers and Elarans.
+    building("shared_wood_station", "Entities/Buildings/ResourceStation/wood_station", 3),
+    building("shared_ore_station", "Entities/Buildings/ResourceStation/ore_station", 3),
+    building("shared_crystal_station", "Entities/Buildings/ResourceStation/crystal_station", 3),
+    building("shared_any_good_station", "Entities/Buildings/ResourceStation/any_good_station", 3),
+    prop("shared_site_floor", "Entities/Buildings/ConstructionSite/site_floor", widest=1.0),
+    prop("shared_site_wall_bay", "Entities/Buildings/ConstructionSite/site_wall_bay", widest=1.2),
+    Model("shared_site_frame", "Entities/Buildings/ConstructionSite/site_frame", 1.1),
+    Model("shared_scaffold_bay", "Entities/Buildings/ConstructionSite/scaffold_bay", 2.2),
+    prop("shared_band_bay", "Entities/Buildings/Upgrades/band_bay", widest=1.2),
+    prop("shared_pallet", "Entities/Parcels/pallet", widest=0.9),
+    prop("shared_pile", "Entities/Piles/pile"),
+    building("shared_waste_marks", "Entities/Buildings/WasteHeap/waste_marks", 1),
+    prop("shared_waste_load", "Entities/Buildings/WasteHeap/waste_load", widest=1.0),
+    building("shared_charcoal_clamp", "Entities/Buildings/CharcoalClamp/charcoal_clamp", 2),
+    prop("shared_wire_post", "World/Power/wire_post"),
+    prop("shared_bird", "World/Glades/QuietHerd/bird", widest=1.1),
 )
 
 
