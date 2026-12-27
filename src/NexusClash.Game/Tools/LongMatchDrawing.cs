@@ -19,8 +19,6 @@ namespace NexusClash.Tools;
 /// </summary>
 public sealed partial class LongMatchDrawing : Node
 {
-    /// <summary>The first Keyframe: the match before it can't be played, as its staging is in no Order.</summary>
-    private const int StartTick = 300;
     private const double SettleSeconds = 3.0;
     private const double MeasuredSeconds = 12.0;
 
@@ -60,7 +58,8 @@ public sealed partial class LongMatchDrawing : Node
         AddChild(scene);
         _match = scene.MatchController;
         scene.ReplayPlayer!.OutOfSync += () => GD.PushError("The Replay went out of sync, so what follows is worth nothing.");
-        scene.ReplayPlayer.SeekTo(StartTick);
+        // The match before the first Keyframe can't be played, as its staging is in no Order.
+        scene.ReplayPlayer.SeekTo(recorded.Keyframes[0].Tick);
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
         GD.Print($"Adapter: {RenderingServer.GetVideoAdapterName()}, window {GetViewport().GetVisibleRect().Size}");
         NextStep();
