@@ -46,7 +46,7 @@ public sealed class GuardianTests
         Assert.Equal(OrderRejection.KeepsEnough, TestGlades.Choose(match, Cyan, camp, new DefinitionId("lead")));
     }
 
-    /// <summary>It eats out of the HQ, spares its own Side, goes for the first rival, and moves to another post when told to.</summary>
+    /// <summary>It eats out of the HQ, spares its own Side, goes for the first rival, moves to another post when told to, and gets nothing there from a rival that took it.</summary>
     [Fact]
     public void AGuardianEatsAtItsPostAndAttacksOnlyRivals()
     {
@@ -68,6 +68,12 @@ public sealed class GuardianTests
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.PostGuardian(Cyan, weaver.Id, gate)).Rejection);
         Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(weaver.Position, match.GetBuilding(gate).Position) < 5f, 60f), "It never went to its new post.");
         TestKeyframes.AssertPlaysOn(match, () => TestPerils.Closed("weaver", changes: EatsOften), each => TestMatches.RunTicks(each, 25 * TickRate.TicksPerSecond));
+
+        // Whoever takes its post doesn't have to feed it.
+        int MeatWanted() => match.Stores!.LimitsOf(match.Stores.At(gate)!.InTray!)[TestPerils.Meat];
+        Assert.True(MeatWanted() > 0);
+        match.ChangeOwner(match.GetBuilding(gate), Orange);
+        Assert.Equal(0, MeatWanted());
     }
 
     /// <summary>Its Side is warned, and no rival hears that nothing holds the post any more.</summary>
