@@ -692,7 +692,7 @@ Two hundred meals a day, so that nothing happens.
 - **Tier:** II
 - **Needs:** Border Stones
 - **Instead of:** Citizen Levy
-- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do, each to a spot of its own. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. Ruins and convoys can't be posts.
+- **Does:** fighters can be given a **post** at a Road Gate (four), a Waystation (four) or a Front Depot (six). They take Orders as before, but come back to their post when they have nothing else to do, each to a spot of its own. Food and Ammo or Mana are hauled there, and they Rearm on the spot instead of walking home. A gate asks for just as much as the fighters with a post there use. A Waystation gives them what you chose for its shelf. A fort in an emptied Glade is a post for six too; convoys can't be posts.
 - **Breakthrough:** hold one building outside the circle of your HQ against two attacks.
 - **The choice:** a fighter with a post can't Retrain, and eats like two people even when it is quiet. A robot uses its battery twice as fast. You can hold land with this. You can't afford much else.
 
