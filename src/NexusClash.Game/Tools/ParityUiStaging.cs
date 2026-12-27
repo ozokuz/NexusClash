@@ -277,6 +277,10 @@ public static partial class ParityUiStaging
                 StagePlacementGhost(arena, cam, PowerStaging.PlacingSpot(arena), new DefinitionId("pylon"));
                 break;
 
+            case GladeReachStaging.StarShot:
+                StagePlacementGhost(arena, cam, GladeReachStaging.PlacingSpot(arena), new DefinitionId("pylon"));
+                break;
+
             case BatteryStaging.PlacingShot:
                 StagePlacementGhost(arena, cam, BatteryStaging.PlacingSpot(arena), new DefinitionId("charging_station"));
                 break;

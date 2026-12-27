@@ -287,6 +287,7 @@ public static partial class ParityShotStaging
         ParityUiStaging.EventsSetupShot,
         .. MapEventStaging.Shots,
         .. GladeStaging.Shots,
+        .. GladeReachStaging.Shots,
         .. PerilStaging.Shots,
         .. LongEventStaging.Shots,
         .. PeoplesStaging.Shots,
