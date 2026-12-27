@@ -21,6 +21,8 @@ public sealed record LieRoundTown(DefinitionId Mother, float Reach, GoodAmount S
 
     internal override Contest Create() => new LieRoundTownContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Scales = Prize.Of(Scales, perMille), Renown = Prize.Of(Renown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Weather: not null } && Reach > 0f && Scales.Amount >= 1 && Renown >= 0 && Felled >= 0, owner);
 }

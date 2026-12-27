@@ -34,6 +34,8 @@ public sealed record DriveHulk(ValueList<DefinitionId> Fuels, int Fuel, int PerT
 
     internal override Contest Create() => new DriveHulkContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Wreck = Prize.Of(Wreck, perMille), HelpRenown = Prize.Of(HelpRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Fuels.Count > 0 && Fuel >= 1 && PerTrip >= 1 && DrawSeconds >= 1 && MostLegs >= 1 && WalkSeconds >= 1 && Speed > 0f && Tread > 0f && Stamp >= 0 && LeastHelp >= 1 && HelpRenown >= 0, owner);
 }

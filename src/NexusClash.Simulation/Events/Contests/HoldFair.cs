@@ -30,6 +30,8 @@ public sealed record HoldFair(
     /// <summary>What a lot of <paramref name="ware"/> costs.</summary>
     public int PriceOf(FairWare ware) => ((ware.Tokens * ware.Lot * SellPerMille) + 999) / 1000;
 
+    internal override ContestRules WithPrize(int perMille) => this with { DoubleFirst = Prize.Of(DoubleFirst, perMille), KindsRenown = Prize.Of(KindsRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Wares >= 1 && Wares <= All.Count && DoubleFirst >= 0 && SellPerMille >= 1000 && PerTrip >= 1 && LeastSold >= 1 && KindsRenown >= 0 && StonesRadius > 0f && ChangePerMille >= 0
         && All.All(ware => ware.Tokens >= 1 && ware.Lot >= 1 && ware.Stock >= 0), owner);

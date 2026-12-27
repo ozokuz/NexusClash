@@ -22,6 +22,15 @@ public static class MapEventText
         return $"If nobody comes: {LowerFirst(each.Fill(each.NobodyText))}";
     }
 
+    /// <summary>What <paramref name="each"/> brings, with a word on it where the Host made prizes <paramref name="prizePerMille"/> thousandths of that.</summary>
+    public static string PrizeOf(MapEventDefinition each, int prizePerMille)
+    {
+        ArgumentNullException.ThrowIfNull(each);
+        string prize = each.Fill(each.PrizeText);
+        return prizePerMille == 1000 || prize.Length == 0 || !each.ToRecord().HasPrize ? prize
+            : $"{prize} (Prizes are {(prizePerMille < 1000 ? "small" : "large")}: {prizePerMille / 10}% of that.)";
+    }
+
     /// <summary>What was done at the steps before <paramref name="mapEvent"/>, and how it stands now; empty for an event without history.</summary>
     public static string History(StoryView? story, DefinitionId mapEvent)
     {

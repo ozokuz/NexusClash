@@ -30,6 +30,8 @@ public sealed record JudgeRuler(EnvoyParty Party, int Renown, int PayBackTimes) 
 {
     internal override Contest Create() => new JudgeRulerContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Renown = Prize.Of(Renown, perMille) };
+
     private protected override bool AreNumbersSane => Renown >= 0 && PayBackTimes >= 1;
 }
 
@@ -37,6 +39,8 @@ public sealed record JudgeRuler(EnvoyParty Party, int Renown, int PayBackTimes) 
 public sealed record RewardHost(EnvoyParty Party, int Renown, GoodAmount Savings) : EnvoyRules(Party)
 {
     internal override Contest Create() => new RewardHostContest(this);
+
+    internal override ContestRules WithPrize(int perMille) => this with { Renown = Prize.Of(Renown, perMille) };
 
     private protected override bool AreNumbersSane => Renown >= 0 && Savings.Amount >= 1;
 }

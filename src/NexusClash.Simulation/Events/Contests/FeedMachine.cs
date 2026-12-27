@@ -25,6 +25,8 @@ public sealed record FeedMachine(GoodAmount Food, int PerTrip, int AnswerSeconds
 
     internal override Contest Create() => new FeedMachineContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { KnowledgePercent = SimMath.Min(100, Prize.Of(KnowledgePercent, perMille)) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Tiers: not null } && Food.Amount >= 1 && PerTrip >= 1 && AnswerSeconds >= 1 && Jam.Amount >= 1 && Jam.Good != Food.Good && JamSeconds >= 1 && JamRenown >= 0 && KnowledgePercent is > 0 and <= 100, owner);
 }

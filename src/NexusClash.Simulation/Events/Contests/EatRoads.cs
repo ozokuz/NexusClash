@@ -24,6 +24,8 @@ public sealed record EatRoads(int WarnSeconds, int EverySeconds, int Cells, int 
 
     internal override Contest Create() => new EatRoadsContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { DrumRenown = Prize.Of(DrumRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Roads: not null, Carts: not null } && WarnSeconds >= 1 && EverySeconds >= 1 && Cells >= 1 && MostMeals >= 1 && Drums >= 2 && DrumsApart > 0f && Crew >= 1 && BeatSeconds >= 1 && DrumRenown >= 0 && OreCount >= 0, owner);
 }

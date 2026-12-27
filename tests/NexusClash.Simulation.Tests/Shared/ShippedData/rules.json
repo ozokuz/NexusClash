@@ -6830,8 +6830,8 @@
         "RestlessTimes": { "FirstSeconds": 360, "EverySeconds": 600, "FirstCycle": 1, "EveryCycles": 1 },
         "DeckSize": 20,
         "QuietSeconds": 10,
-        "SmallPrizePerMille": 1000,
-        "LargePrizePerMille": 1000,
+        "SmallPrizePerMille": 500,
+        "LargePrizePerMille": 1500,
         "Open": { "PrizeSeconds": 480, "TruceSeconds": 20, "StonesSeconds": 30, "MostCarts": 3, "BrokenPledgeRenown": 1 },
         "Peoples": {
           "Places": {
@@ -7183,7 +7183,8 @@
               "Gift": { "Good": "parts", "Amount": 1 },
               "Folk": ["refugee_a", "refugee_b"],
               "FolkCount": 8,
-              "CampRadius": 5
+              "CampRadius": 5,
+              "PrizePerMille": 1000
             },
             "RoughWorth": 400,
             "RoughWorkers": 3,
@@ -7315,7 +7316,8 @@
               "BreaksFrom": 25,
               "BreaksTo": 40,
               "QuietSeconds": 60,
-              "Yield": 400
+              "Yield": 400,
+              "PrizePerMille": 1000
             },
             "Environments": ["mineral_planet"],
             "RoughWorth": 500,

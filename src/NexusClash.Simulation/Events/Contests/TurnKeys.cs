@@ -27,6 +27,8 @@ public sealed record TurnKeys(float Apart, float StonesRadius, int WindowSeconds
 
     internal override Contest Create() => new TurnKeysContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Crates = Prize.Of(Crates, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Apart > 0f && StonesRadius > Apart * 0.5f && WindowSeconds >= 1 && Crates.Count > 0 && Count >= 2 && Count % 2 == 0 && MoreEachTime % 2 == 0 && LeftForOther >= 0 && LeftForOther < Count
         && BothGrab >= 0 && BothGrab * 2 <= Count, owner);

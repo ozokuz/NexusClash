@@ -25,6 +25,8 @@ public sealed record LeadBeasts(DefinitionId Beast, int Count, float SpreadRadiu
 
     internal override bool CanOpen(IEventHost host) => Foods.Any(host.Trades) && host.GoodsForAll(LeastPrice, MostPrice).Count > 0;
 
+    internal override ContestRules WithPrize(int perMille) => this with { Load = Prize.Of(Load, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Economy != null && Count >= 1 && SpreadRadius >= 0f && Foods.Count > 0 && Meal >= 1 && MealSeconds >= 1 && Load >= 1 && LeastPrice <= MostPrice && HomeReach > 0f, owner);
 }

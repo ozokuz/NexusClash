@@ -82,7 +82,7 @@ public sealed partial class EventDeckPanel : PanelContainer
         }
 
         _shown = (events.Played.Count, events.Deck.Count);
-        DeckCardRow.List(_list, events.Deck.Select(MatchConfig.FindMapEvent).OfType<MapEventDefinition>(), each => events.Played.Contains(new DefinitionId(each.Id)));
+        DeckCardRow.List(_list, events.Deck.Select(MatchConfig.FindMapEvent).OfType<MapEventDefinition>(), _match.Config.PrizePerMille, each => events.Played.Contains(new DefinitionId(each.Id)));
     }
 
     private void OnClosePressed() => Toggle();

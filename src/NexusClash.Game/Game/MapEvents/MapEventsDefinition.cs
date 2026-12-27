@@ -69,7 +69,7 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>How long before the Closing Bell the last event is over, in seconds.</summary>
     [Export] public int ClearBeforeBellSeconds { get; set; }
 
-    /// <summary>What prizes are worth beyond the plain price when they are small, in thousandths.</summary>
+    /// <summary>What prizes are worth when they are small, in thousandths of what they usually are.</summary>
     [Export] public int SmallPrizePerMille { get; set; } = 1000;
 
     /// <summary>The same when they are large.</summary>

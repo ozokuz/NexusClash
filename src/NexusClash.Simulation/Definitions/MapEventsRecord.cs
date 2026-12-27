@@ -72,11 +72,19 @@ public sealed record MapEventsRecord
     /// <summary>How long before the Closing Bell the last event is over at the latest, in seconds.</summary>
     public int ClearBeforeBellSeconds { get; init; }
 
-    /// <summary>What the part of a prize that goes beyond the plain price is worth with small prizes, in thousandths.</summary>
+    /// <summary>What prizes are worth when the Host made them small, in thousandths of what they usually are.</summary>
     public int SmallPrizePerMille { get; init; }
 
     /// <summary>The same with large ones.</summary>
     public int LargePrizePerMille { get; init; }
+
+    /// <summary>What <paramref name="prizes"/> are worth, in thousandths of what they usually are.</summary>
+    public int PerMilleOf(EventPrizes prizes) => prizes switch
+    {
+        EventPrizes.Small => SmallPrizePerMille,
+        EventPrizes.Large => LargePrizePerMille,
+        _ => 1000,
+    };
 
     /// <summary>True when nobody hears of an event before its Call. A Host says so.</summary>
     public bool IsCallOnly { get; init; }
@@ -229,6 +237,14 @@ public sealed record MapEventRecord
     /// <summary>True when it can happen in <paramref name="environment"/> and <paramref name="format"/>.</summary>
     public bool Fits(DefinitionId environment, MatchFormat format) => (Environments.Count == 0 || Environments.Contains(environment)) && (Formats.Count == 0 || Formats.Contains(format));
 
-    /// <summary>The same with what its rewards bring beyond the plain price at <paramref name="perMille"/> thousandths.</summary>
-    internal MapEventRecord WithPrize(int perMille) => this with { Rewards = [.. Rewards.Select(reward => reward.WithPrize(perMille))] };
+    /// <summary>The same with what one gets by it at <paramref name="perMille"/> thousandths.</summary>
+    internal MapEventRecord WithPrize(int perMille) => this with
+    {
+        Contest = Contest.WithPrize(perMille),
+        Rewards = [.. Rewards.Select(reward => reward.WithPrize(perMille))],
+        Unanswered = [.. Unanswered.Select(effect => effect.WithPrize(perMille))],
+    };
+
+    /// <summary>True when small or large prizes change anything about it.</summary>
+    public bool HasPrize => WithPrize(2000) != this || WithPrize(500) != this;
 }

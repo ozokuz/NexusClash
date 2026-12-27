@@ -20,6 +20,8 @@ public sealed record EscortWagons(DefinitionId Wagon, DefinitionId Guard, int Co
 
     internal override Contest Create() => new EscortWagonsContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { EscortRenown = Prize.Of(EscortRenown, perMille), Tip = Prize.Of(Tip, perMille), Chests = Prize.Of(Chests, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) =>
         Require(mode.Events?.Open != null && Count >= 1 && GapSeconds >= 1 && Guards >= 0 && Near > 0f && EscortRenown >= 0 && RobberRenown >= 0, owner);
 }

@@ -20,6 +20,8 @@ public sealed record LastInRing(float Radius, int RingSeconds, int LeastSeconds,
 
     internal override Contest Create() => new LastInRingContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { WinRenown = Prize.Of(WinRenown, perMille), StayRenown = Prize.Of(StayRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, IsCombatOff: false } && Radius > 0f && RingSeconds >= 1 && LeastSeconds >= 0 && LeastSeconds < RingSeconds && WinRenown >= 0 && StayRenown >= 0 && SilentSeconds >= 0, owner);
 }

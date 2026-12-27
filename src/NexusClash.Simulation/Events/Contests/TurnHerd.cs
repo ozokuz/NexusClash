@@ -32,6 +32,8 @@ public sealed record TurnHerd(
 
     internal override Contest Create() => new TurnHerdContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Catch = Prize.Of(Catch, perMille), Carcass = Prize.Of(Carcass, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Count >= 1 && EatSeconds >= 1 && SharePerMille is >= 1 and <= 1000 && BareSeconds >= 1 && Line >= 1 && DriveMetres > 0f && DriveSeconds >= 1 && HomeRadius > 0f && CatchSeconds >= 1, owner);
 }

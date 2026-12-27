@@ -25,6 +25,8 @@ public sealed record MendDam(
 
     internal override Contest Create() => new MendDamContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { MendRenown = Prize.Of(MendRenown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Events?.Open != null && Cracks >= 2 && Apart > 0f && Amount >= 1 && PerTrip >= 1 && LeastHelp >= 1 && MendRenown >= 0 && FloodRadius > 0f && Damage >= 0 && MudSeconds >= 1 && MudFactor is > 0f and <= 1f && FreshCount >= 0, owner);
 }

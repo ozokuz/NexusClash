@@ -21,6 +21,8 @@ public sealed record EmptyRows(ValueList<CrateRow> Rows, int CratesPerRow, int R
 
     internal override bool CanOpen(IEventHost host) => host.GoodsForAll(1, int.MaxValue).Count > 0;
 
+    internal override ContestRules WithPrize(int perMille) => this with { Rows = [.. Rows.Select(row => row with { Amount = Prize.Of(row.Amount, perMille) })] };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Economy != null && Rows.Count > 0 && Rows.All(row => row.LeastPrice <= row.MostPrice && row.Amount >= 1) && CratesPerRow >= 1 && RowSeconds >= 1 && BucketAmount >= 1 && BucketSeconds >= 0, owner);
 }

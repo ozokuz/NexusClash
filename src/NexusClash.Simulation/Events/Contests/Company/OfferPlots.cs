@@ -18,6 +18,8 @@ public sealed record OfferPlots(Payment Price, int Cells, bool IsLastPlot = fals
 
     internal override Contest Create() => new OfferPlotsContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Price = Prize.Of(Price, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Price.IsSaneIn(mode) && Cells >= 3, owner);
 }
 

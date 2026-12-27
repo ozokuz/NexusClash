@@ -189,7 +189,7 @@ public sealed partial class EventCard : PanelContainer
         bool isOpen = current.IsOpen;
         Say(_history, MapEventText.History(_shown!.Events!.Story, current.Event));
         Say(_task, _definition == null ? string.Empty : _definition.Fill(isOpen ? _definition.TaskText : _definition.RumourText));
-        Say(_prize, _definition == null || !isOpen ? string.Empty : _definition.Fill(_definition.PrizeText));
+        Say(_prize, _definition == null || !isOpen ? string.Empty : MapEventText.PrizeOf(_definition, match.Config.PrizePerMille));
         Say(_nobody, _definition == null || !isOpen ? string.Empty : MapEventText.IfNobody(_definition));
         if (isOpen && _board == null && _definition?.Contest?.Board is PackedScene scene)
         {

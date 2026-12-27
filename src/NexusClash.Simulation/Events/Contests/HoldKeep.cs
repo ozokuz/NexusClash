@@ -22,6 +22,8 @@ public sealed record HoldKeep(float Radius, int Places, int HoldRenown, GoodAmou
 
     internal override Contest Create() => new HoldKeepContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { HoldRenown = Prize.Of(HoldRenown, perMille), Toll = Prize.Of(Toll, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode is { Events.Open: not null, Weather: not null } && Radius > 0f && Places >= 1 && HoldRenown >= 0 && TollSeconds >= 1 && Bandits >= 0 && RobRadius > 0f && Crate >= 1, owner);
 }

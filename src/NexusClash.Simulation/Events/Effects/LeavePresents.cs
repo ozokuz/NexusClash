@@ -25,5 +25,7 @@ public sealed record LeavePresents(GoodAmounts Presents) : EventEffect
         }
     }
 
+    internal override EventEffect WithPrize(int perMille) => new LeavePresents(Prize.Of(Presents, perMille));
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Events?.Open != null && Presents.Count > 0, owner);
 }

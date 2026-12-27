@@ -20,6 +20,8 @@ public sealed record LowestOffer(ValueList<GoodAmount> Wants, int MostPerMille, 
 
     internal override bool CanOpen(IEventHost host) => Wants.All(want => host.Trades(want.Good));
 
+    internal override ContestRules WithPrize(int perMille) => this with { MostPerMille = Prize.BeyondPrice(MostPerMille, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(
         mode.Economy != null && Wants.Count > 0 && Wants.All(want => want.Amount >= 1) && MostPerMille >= 1 && StepPerMille is >= 1 and < 1000
         && OfferSeconds >= 1 && LateSeconds >= 0 && MostLateSeconds >= 0 && DeliverSeconds >= 1 && PerTrip >= 1, owner);

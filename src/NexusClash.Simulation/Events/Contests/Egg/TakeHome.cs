@@ -21,6 +21,8 @@ public sealed record TakeHome(DefinitionId Mother, int LookSeconds, GoodAmount S
 
     internal override Contest Create() => new TakeHomeContest(this);
 
+    internal override ContestRules WithPrize(int perMille) => this with { Scales = Prize.Of(Scales, perMille), Renown = Prize.Of(Renown, perMille) };
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Events?.Open != null && LookSeconds >= 1 && Scales.Amount >= 1 && PerTrip >= 1 && Renown >= 0, owner);
 }
 
