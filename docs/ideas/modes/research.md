@@ -93,7 +93,9 @@ The table shows proportions, not balance.
 | III | Town | 11 | 150 | 4 Glass and 4 Parts |
 | IV | Capital | 6 | 200 | 4 Instruments |
 
-One Study Hall makes about 2 Knowledge a minute, and a Great Study Hall about 5. Twenty technologies cost roughly 1,300 at full price, and 950 with a fair share of Breakthroughs. A Side has at most two halls, great or not: with six, and the prices this page began with, a Side that did nothing but study knew all it could reach after two hours. With two it knows 23 by then, whatever it brings to its desks, and 27 of the 42 after two hours and a half.
+The five about Glades cost half as much again: 30, 70 and 225. Whoever goes into Glades does their deeds on the way, which makes them cheaper.
+
+One Study Hall makes about 2 Knowledge a minute, and a Great Study Hall about 5. Twenty technologies cost roughly 1,300 at full price, and 950 with a fair share of Breakthroughs. A Side has at most two halls, great or not: with six, and the prices this page began with, a Side that did nothing but study knew all it could reach after two hours. With two it knows 25 by then, whatever it brings to its desks, and 28 of the 42 after two hours and a half.
 
 **One more rule: research never locks a Good.** Recipes come with the Tier of your HQ. A technology changes how you make, move or use Goods, so nobody loses because they forgot to research bread.
 
@@ -821,9 +823,9 @@ Three ways through the tree. All of them can be finished in about two hours, and
 
 | Path | Forks taken | Technologies | Full price | Aims at |
 | --- | --- | ---: | ---: | --- |
-| The Storm Eaters | Wind and Water, Storm Catchers | 14 | 950 | Prosperity, or making everyone else miserable |
+| The Storm Eaters | Wind and Water, Storm Catchers | 14 | 1,025 | Prosperity, or making everyone else miserable |
 | The Long Fist | Convoys, Standing Army, Letters of Marque | 15 | 995 | Conquest |
-| The Good Neighbour | Every Hand Carries, Careful Hands, Citizen Levy, Master Works, Free Port | 17 | 1,165 | Renown |
+| The Good Neighbour | Every Hand Carries, Careful Hands, Citizen Levy, Master Works, Free Port | 17 | 1,275 | Renown |
 
 ### The Storm Eaters
 
@@ -868,7 +870,8 @@ Colonies in code follow the three paths with nothing but Orders. Each Tier was p
 | The Long Fist | 36 to 45 | 77 to 85 | 105 to 108 | 118 to 122 |
 | The Good Neighbour | 35 to 53 | 54 to 62 | 99 to 115 | 123 to 129, on one Map not at all |
 
-- **What stands in for hidden ones:** nobody is shown Waking the Ruins, Read the Edge, Careful Hands, Crowbars and Tame Guardians on a Map without Glades, or Envoys on a Map without neutral peoples. The paths leave them out, and what needs them counts them as known. The table is from before there were Glades and peoples, when no path studied any of these.
+- **What stands in for hidden ones:** nobody is shown Waking the Ruins, Read the Edge, Careful Hands, Crowbars and Tame Guardians on a Map without Glades, or Envoys on a Map without neutral peoples. What needs them counts them as known.
+- **What the colonies leave out:** what is about Glades, as they never go into one. At the full price it is too much for them: even when these cost no more than the others, The Good Neighbour had all of its third Tier in time on one Map of six with Tame Guardians, and on five without. Whoever wants these should open Glades first, which makes them cheaper. The table is from before there were peoples, when this path did without Envoys too.
 - **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
 - **What waits longest:** a Great Study Hall without power. On eight Maps, two of the 24 Capitals had theirs dark for so long that they never learned their last technology. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 

@@ -5622,7 +5622,7 @@
           {
             "Id": "read_the_edge",
             "Branch": "Exploration",
-            "Knowledge": 20,
+            "Knowledge": 30,
             "Goods": { "planks": 2 },
             "Breakthrough": [
               {
@@ -5643,7 +5643,7 @@
             "Id": "careful_hands",
             "Branch": "Exploration",
             "Tier": 1,
-            "Knowledge": 45,
+            "Knowledge": 70,
             "Goods": { "tools": 4 },
             "Needs": ["read_the_edge"],
             "ForkPartner": "crowbars",
@@ -5676,7 +5676,7 @@
             "Id": "crowbars",
             "Branch": "Exploration",
             "Tier": 1,
-            "Knowledge": 45,
+            "Knowledge": 70,
             "Goods": { "tools": 4 },
             "Needs": ["read_the_edge"],
             "ForkPartner": "careful_hands",
@@ -5816,7 +5816,7 @@
             "Id": "tame_guardians",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 150,
+            "Knowledge": 225,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["careful_hands"],
             "Breakthrough": [
@@ -5838,7 +5838,7 @@
             "Id": "waking_the_ruins",
             "Branch": "Exploration",
             "Tier": 2,
-            "Knowledge": 150,
+            "Knowledge": 225,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["sounding_line"],
             "Breakthrough": [

@@ -46,7 +46,7 @@ internal sealed partial class ColonyPlayer
     /// </summary>
     public void StageLearned(Match match, int tier)
     {
-        DefinitionId[] known = [.. Enumerable.Range(0, tier).SelectMany(each => Path!.OfferedIn(match, each)).Select(id => new DefinitionId(id))];
+        DefinitionId[] known = [.. Path!.Technologies.Take(tier).SelectMany(each => each).Select(id => new DefinitionId(id))];
         match.StageTechnologies(side, known);
         _learned.UnionWith(known);
         foreach (BuildingState hall in Own().Where(building => tier > 1 && building.Definition == _hall).Take(1).ToArray())

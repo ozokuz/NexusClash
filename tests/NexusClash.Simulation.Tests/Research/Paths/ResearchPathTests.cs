@@ -129,7 +129,6 @@ public sealed class ResearchPathTests(ITestOutputHelper output)
             output.WriteLine($"LEARNED {name} {tier}: {technology} at {start + MinuteOf(tick):0.0}");
         }
 
-        output.WriteLine($"WANTED {name} {tier}: {string.Join(", ", wanted)}");
         output.WriteLine($"HALLTIME {name} {tier}: {player.HallTime}");
         output.WriteLine($"USED {name} {tier}: {string.Join(", ", player.Used.Select(each => $"{each.Key} {each.Value}"))}");
         output.WriteLine($"STATE {player.State().ReplaceLineEndings(" ")} fighters {player.FighterCount}");
