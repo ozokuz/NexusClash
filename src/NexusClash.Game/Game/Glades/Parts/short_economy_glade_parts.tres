@@ -11,15 +11,11 @@
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
 [ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="Card"]
 [ext_resource type="Script" path="res://Game/Cards/Effects/MoveSharePriceDefinition.cs" id="MoveSharePrice"]
-[ext_resource type="Script" path="res://Game/Glades/Parts/GladeTenantDefinition.cs" id="GladeTenant"]
-[ext_resource type="Script" path="res://Game/MapEvents/Effects/HoldUpBuildingsDefinition.cs" id="HoldUpBuildings"]
-[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
-[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
-[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
-[ext_resource type="Script" path="res://Game/MapEvents/Effects/AskGoodsDefinition.cs" id="AskGoods"]
-[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayWinnerDefinition.cs" id="PayWinner"]
+[ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/webs_above.tres" id="webs_above"]
+[ext_resource type="Resource" path="res://Game/Glades/Parts/Tenants/pickpockets.tres" id="pickpockets"]
 [ext_resource type="Script" path="res://Game/Glades/Parts/GladePrizeDefinition.cs" id="GladePrize"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfGladesDefinition.cs" id="TellOfGlades"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayWinnerDefinition.cs" id="PayWinner"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
 [ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutRelicDefinition.cs" id="HandOutRelic"]
 [ext_resource type="Resource" path="res://Game/Glades/Burdens/honest_bell_short.tres" id="honest_bell_short"]
@@ -163,86 +159,6 @@ ForRude = [SubResource("twists_3_forrude_0")]
 GentleText = "The neighbours like it: your Shares cost {ForGentle.0.Card.Effects.0.PerMille:change} more for {ForGentle.0.Card.Seconds} seconds."
 RudeText = "The neighbours don't forget it: your Shares cost {ForRude.0.Card.Effects.0.PerMille:change} less for {ForRude.0.Card.Seconds} seconds."
 
-[sub_resource type="Resource" id="tenants_0_bothers_0"]
-script = ExtResource("HoldUpBuildings")
-Whose = 0
-Count = 1
-Seconds = 30
-
-[sub_resource type="Resource" id="tenants_0_choices_0_price_0"]
-script = ExtResource("GladePrice")
-Good = "wood"
-Amount = 10
-OtherwiseGood = "coal"
-OtherwiseAmount = 8
-
-[sub_resource type="Resource" id="tenants_0_choices_0_effects_0"]
-script = ExtResource("GiveGoods")
-Goods = Dictionary[String, int]({"cloth": 12})
-
-[sub_resource type="Resource" id="tenants_0_choices_0"]
-script = ExtResource("GladeChoice")
-Id = "sweep_the_webs"
-DisplayName = "Sweep the webs first"
-Description = "{Effects.0.Goods.cloth} Cloth, and the next party has its hands free. The rest is left as it was."
-Crew = 0
-Price = [SubResource("tenants_0_choices_0_price_0")]
-LeavesOthers = true
-Effects = [SubResource("tenants_0_choices_0_effects_0")]
-
-[sub_resource type="Resource" id="tenants_0"]
-script = ExtResource("GladeTenant")
-Id = "webs_above"
-DisplayName = "Webs above"
-Description = "Whoever works here comes home full of them: one of their buildings stands still for {Bothers.0.Seconds} seconds."
-Tags = PackedStringArray("webs")
-Value = -1
-Bothers = [SubResource("tenants_0_bothers_0")]
-Choices = [SubResource("tenants_0_choices_0")]
-
-[sub_resource type="Resource" id="tenants_1_bothers_0_otherwise_0"]
-script = ExtResource("HoldUpBuildings")
-Whose = 0
-Count = 1
-Seconds = 30
-
-[sub_resource type="Resource" id="tenants_1_bothers_0"]
-script = ExtResource("AskGoods")
-Good = "rations"
-Amount = 6
-Otherwise = [SubResource("tenants_1_bothers_0_otherwise_0")]
-
-[sub_resource type="Resource" id="tenants_1_choices_0_price_0"]
-script = ExtResource("GladePrice")
-Good = "rations"
-Amount = 8
-OtherwiseGood = "berries"
-OtherwiseAmount = 10
-
-[sub_resource type="Resource" id="tenants_1_choices_0_effects_0"]
-script = ExtResource("PayWinner")
-Credits = 50
-
-[sub_resource type="Resource" id="tenants_1_choices_0"]
-script = ExtResource("GladeChoice")
-Id = "feed_them"
-DisplayName = "Feed them"
-Description = "They pay with what they took from others: {Effects.0.Credits} Credits. The rest is left as it was."
-Crew = 0
-Price = [SubResource("tenants_1_choices_0_price_0")]
-LeavesOthers = true
-Effects = [SubResource("tenants_1_choices_0_effects_0")]
-
-[sub_resource type="Resource" id="tenants_1"]
-script = ExtResource("GladeTenant")
-Id = "pickpockets"
-DisplayName = "Three hungry robbers"
-Description = "They follow whoever answers home and take {Bothers.0.Amount} Rations. Who has none loses {Bothers.0.Otherwise.0.Seconds} seconds of a building."
-Tags = PackedStringArray("robbers")
-Value = -1
-Bothers = [SubResource("tenants_1_bothers_0")]
-Choices = [SubResource("tenants_1_choices_0")]
-
 [sub_resource type="Resource" id="prizes_0_gives_0"]
 script = ExtResource("TellOfGlades")
 Count = 1
@@ -311,5 +227,5 @@ LeastCamps = 0
 Clashes = [SubResource("clashes_0"), SubResource("clashes_1"), SubResource("clashes_2"), SubResource("clashes_3"), SubResource("clashes_4"), SubResource("clashes_5"), SubResource("clashes_6"), SubResource("clashes_7"), SubResource("clashes_8")]
 Hints = [SubResource("hints_0"), SubResource("hints_1"), SubResource("hints_2"), SubResource("hints_3")]
 Twists = [SubResource("twists_0"), SubResource("twists_1"), SubResource("twists_2"), SubResource("twists_3")]
-Tenants = [SubResource("tenants_0"), SubResource("tenants_1")]
+Tenants = [ExtResource("webs_above"), ExtResource("pickpockets")]
 Prizes = [SubResource("prizes_0"), SubResource("prizes_1"), SubResource("prizes_2"), SubResource("prizes_3")]

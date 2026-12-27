@@ -336,7 +336,7 @@ public static class ReplayCodec
         DefinitionId? mode = ReadLaterId(reader);
         DefinitionId? environment = ReadLaterId(reader);
         int eventSeed = reader.BaseStream.Position < reader.BaseStream.Length ? reader.ReadInt32() : 0;
-        DefinitionId[] usedCentres = new DefinitionId[reader.BaseStream.Position < reader.BaseStream.Length ? ReadCount(reader) : 0];
+        var usedCentres = new DefinitionId[reader.BaseStream.Position < reader.BaseStream.Length ? ReadCount(reader) : 0];
         for (int i = 0; i < usedCentres.Length; i++)
         {
             usedCentres[i] = ReadDefinitionId(reader.ReadString());

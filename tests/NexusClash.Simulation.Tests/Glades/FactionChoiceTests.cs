@@ -19,6 +19,16 @@ public sealed class FactionChoiceTests
     private static readonly DefinitionId _relieve = new("relieve");
     private static readonly DefinitionId _notebook = new("read_notebook");
 
+    /// <summary>A match may be played without a Faction, so nothing else says that a name is wrong.</summary>
+    [Fact]
+    public void OnlyShippedFactionsHaveOne()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        DefinitionId[] named = [.. shipped.Modes.SelectMany(mode => mode.Glades?.Catalogue ?? []).SelectMany(glade => glade.Choices).Select(choice => choice.Faction).OfType<DefinitionId>().Distinct()];
+        Assert.NotEmpty(named);
+        Assert.Empty(named.Except(shipped.Factions.Select(faction => faction.Id)));
+    }
+
     /// <summary>Its own people see it. A rival sees a Camp that works at something, and nothing of it is there in a match without the Faction.</summary>
     [Fact]
     public void OnlyItsFactionSeesAndMakesIt()

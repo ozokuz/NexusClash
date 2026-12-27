@@ -14,7 +14,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> choices = [];
         foreach (GladeChoiceRecord choice in all)
         {
-            RequireSane(Enum.IsDefined(choice.Manner) && (choice.Faction is not DefinitionId faction || HasFaction(faction)), name);
+            RequireSane(Enum.IsDefined(choice.Manner), name);
             RequireSane(choices.Add(choice.Id) && choice is { Crew: >= 0, Seconds: >= 0, Fighters: >= 0, FightersReach: >= 0f, Times: >= 1 }
                 && (glades.Camp == null || choice.BeatsCreatures || (choice.Seconds >= 1 && (choice.Fighters >= 1 || choice.Crew >= 1))), name);
 
