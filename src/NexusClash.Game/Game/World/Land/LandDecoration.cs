@@ -20,10 +20,16 @@ public sealed partial class LandDecoration : Node3D
 {
     /// <summary>How long and wide a part is that is drawn or left out as one, in metres: on the Map, and beyond it.</summary>
     private const float MapPart = 32f;
-    private const float BeyondPart = 48f;
+    private const float BeyondPart = 24f;
 
-    /// <summary>How far beyond the Map something may stand and still cast a shadow, in metres. Further out they cost more than they show.</summary>
-    private const float ShadowReach = 22f;
+    /// <summary>
+    /// How far beyond the Map something may stand and still cast a shadow, in metres: at Low and Medium quality, enough for the edge of the Map, and at High.
+    /// Further out they cost more than they show.
+    /// </summary>
+    private static readonly float[] _shadowReaches = [10f, 22f];
+
+    /// <summary>The belt of all that casts no shadow, wherever it stands.</summary>
+    private const int LowBelt = -1;
 
     /// <summary>How far from the camera a light of the scenery fades, in metres: about where its rocks fill no more than a few pixels.</summary>
     private const float LightFade = 60f;
@@ -43,6 +49,7 @@ public sealed partial class LandDecoration : Node3D
     private readonly List<int> _marks = [];
     private readonly Dictionary<Vector2I, List<int>> _near = [];
     private readonly List<MultiMesh> _onMap = [];
+    private readonly List<(MultiMeshInstance3D Drawn, int Belt)> _beyond = [];
     private readonly List<OmniLight3D> _lights = [];
     private HashSet<TakenGround> _taken = [];
     private HashSet<TakenGround> _marked = [];
@@ -66,7 +73,7 @@ public sealed partial class LandDecoration : Node3D
         using LandPieces pieces = new(look, material);
         decoration.PutOnMap(LandPlan.Decorate(map, look, hqSize), pieces);
         List<LandPiece> beyond = LandPlan.Surround(map, look, shape, pieces.HeightOf);
-        decoration.AddBatches(beyond, BeyondPart, pieces, (_, _, _) => { });
+        decoration._beyond.AddRange(decoration.AddBatches(beyond, BeyondPart, pieces, (_, _, _) => { }));
         decoration.AddLights(beyond);
         return decoration;
     }
@@ -102,20 +109,46 @@ public sealed partial class LandDecoration : Node3D
         }
     }
 
-    /// <summary>Leaves some of what lies on the Map out where drawing it costs too much. Which ones is luck, so that it gets thinner everywhere alike.</summary>
+    /// <summary>What a graphics quality draws of the land. All of the scenery that is high stands at every quality, or the forest or the ridge round the Map would have gaps.</summary>
+    /// <param name="Decoration">The share of what lies on the Map, and of what casts no shadow beyond it.</param>
+    /// <param name="ShadowBelts">How many belts of the scenery cast shadows, by <see cref="_shadowReaches"/>.</param>
+    private readonly record struct Level(float Decoration, int ShadowBelts, bool HasLights)
+    {
+        public static Level Of(QualityPreset quality) => quality switch
+        {
+            QualityPreset.Low => new Level(0.35f, 1, false),
+            QualityPreset.High => new Level(1f, 2, true),
+            _ => new Level(0.75f, 1, false),
+        };
+    }
+
+    /// <summary>Leaves out what costs too much. Which pieces of a batch go is luck, so that they get thinner everywhere alike.</summary>
     private void ApplyQuality()
     {
-        bool isLow = _settings?.Quality.Value == QualityPreset.Low;
-        float share = isLow ? 0.4f : 1f;
+        var level = Level.Of(_settings!.Quality.Value);
         foreach (MultiMesh batch in _onMap)
         {
-            batch.VisibleInstanceCount = share >= 1f ? -1 : Mathf.CeilToInt(batch.InstanceCount * share);
+            Thin(batch, level.Decoration);
+        }
+
+        foreach ((MultiMeshInstance3D drawn, int belt) in _beyond)
+        {
+            if (belt == LowBelt)
+            {
+                Thin(drawn.Multimesh, level.Decoration);
+            }
+            else
+            {
+                drawn.CastShadow = belt < level.ShadowBelts ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+            }
         }
 
         foreach (OmniLight3D light in _lights)
         {
-            light.Visible = !isLow;
+            light.Visible = level.HasLights;
         }
+
+        static void Thin(MultiMesh batch, float share) => batch.VisibleInstanceCount = Mathf.CeilToInt(batch.InstanceCount * share);
     }
 
     private void PutOnMap(List<LandPiece> plan, LandPieces meshes)
@@ -141,34 +174,43 @@ public sealed partial class LandDecoration : Node3D
         });
     }
 
-    private void AddBatches(List<LandPiece> plan, float part, LandPieces meshes, Action<LandPiece, MultiMesh, int> added)
+    /// <summary>Adds a batch for each kind, part and belt of <paramref name="plan"/>.</summary>
+    private List<(MultiMeshInstance3D Drawn, int Belt)> AddBatches(List<LandPiece> plan, float part, LandPieces meshes, Action<LandPiece, MultiMesh, int> added)
     {
-        foreach (IGrouping<(LandPieceDefinition Definition, bool CastsShadow, int X, int Z), LandPiece> group in plan.GroupBy(piece => (piece.Definition, CastsShadow: piece.Definition.CastsShadow && piece.Distance < ShadowReach, X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
+        List<(MultiMeshInstance3D Drawn, int Belt)> batches = [];
+        foreach (IGrouping<(LandPieceDefinition Definition, int Belt, int X, int Z), LandPiece> group in plan.GroupBy(piece => (piece.Definition, BeltOf(piece), X: Mathf.FloorToInt(piece.Position.X / part), Z: Mathf.FloorToInt(piece.Position.Z / part))))
         {
-            LandPiece[] pieces = [.. group];
-            LandPieceDefinition definition = group.Key.Definition;
+            // Shuffled, as those at the end are the first to go at a lower quality, and the plan has one group after another.
+            LandPiece[] pieces = [.. group.Select((piece, i) => (piece, Luck: LandNoise.Hash(i, group.Key.X, group.Key.Z))).OrderBy(one => one.Luck).Select(one => one.piece)];
             // The nearer the batch's own place is to what it draws, the better it is sorted and left out.
             Vector3 middle = new((group.Key.X + 0.5f) * part, 0f, (group.Key.Z + 0.5f) * part);
-            MultiMesh batch = new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = meshes.MeshOf(definition), InstanceCount = pieces.Length };
+            MultiMesh batch = new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = meshes.MeshOf(group.Key.Definition), InstanceCount = pieces.Length };
             for (int i = 0; i < pieces.Length; i++)
             {
                 batch.SetInstanceTransform(i, PlaceOf(pieces[i]).Translated(-middle));
                 added(pieces[i], batch, i);
             }
 
-            AddChild(new MultiMeshInstance3D
+            MultiMeshInstance3D drawn = new()
             {
                 Multimesh = batch,
                 Position = middle,
-                CastShadow = group.Key.CastsShadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-            });
+                CastShadow = group.Key.Belt == LowBelt ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On,
+            };
+            AddChild(drawn);
+            batches.Add((drawn, group.Key.Belt));
         }
+
+        return batches;
     }
+
+    /// <summary>Which of the belts of <see cref="_shadowReaches"/> <paramref name="piece"/> stands in, the one past them all, or <see cref="LowBelt"/>.</summary>
+    private static int BeltOf(LandPiece piece) => piece.Definition.CastsShadow ? _shadowReaches.Count(reach => piece.Distance >= reach) : LowBelt;
 
     /// <summary>Lights the rocks round what glows near the Map: one light for all that stand within its reach, and no shadows.</summary>
     private void AddLights(List<LandPiece> beyond)
     {
-        foreach (LandPiece piece in beyond.Where(piece => piece.Definition.LightEnergy > 0f && piece.Distance < ShadowReach).OrderByDescending(piece => piece.Scale))
+        foreach (LandPiece piece in beyond.Where(piece => piece.Definition.LightEnergy > 0f && piece.Distance < _shadowReaches[^1]).OrderByDescending(piece => piece.Scale))
         {
             LandPieceDefinition definition = piece.Definition;
             Vector3 at = piece.Position + (Vector3.Up * 2f * piece.Scale);

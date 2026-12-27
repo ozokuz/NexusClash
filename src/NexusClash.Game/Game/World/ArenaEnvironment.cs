@@ -98,6 +98,9 @@ public static class ArenaEnvironmentBuilder
                 env.SsaoRadius = isHigh ? 0.75f : 0.5f;
                 env.SsaoIntensity = isHigh ? 1.5f : 1.2f;
                 env.GlowIntensity = isHigh ? 0.65f : 0.5f;
+                // Only how finely it is sampled differs; the rest is as in the project settings.
+                RenderingServer.EnvironmentSsaoQuality samples = isHigh ? RenderingServer.EnvironmentSsaoQuality.Medium : RenderingServer.EnvironmentSsaoQuality.Low;
+                RenderingServer.EnvironmentSetSsaoQuality(samples, halfSize: true, adaptiveTarget: 0.5f, blurPasses: 2, fadeOutFrom: 50f, fadeOutTo: 300f);
             }
         }
 

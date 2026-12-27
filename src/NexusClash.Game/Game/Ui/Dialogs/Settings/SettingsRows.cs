@@ -28,7 +28,7 @@ public static partial class SettingsRows
         },
         ChoiceRow.Of("FPS limit", settings.FpsLimit, limit => limit == 0 ? "None" : $"{limit}"),
         new SwitchRow("Vsync", settings.Vsync) { Note = "No torn pictures, for a little more delay." },
-        ChoiceRow.Of("Quality", settings.Quality, quality => quality.ToString()) with { Note = "Glow and soft shade in corners, and shadows." },
+        ChoiceRow.Of("Quality", settings.Quality, quality => quality.ToString()) with { Note = "Glow, soft shade in corners, shadows, and how much grows on the land." },
         ChoiceRow.Of("Shadows", settings.Shadows, choice => choice == ShadowQuality.FromQuality ? $"From quality ({FromQuality(settings)})" : choice.ToString()),
         ChoiceRow.Of("Anti-aliasing", settings.AntiAliasing, NameOf) with { Note = "Smooths edges. FXAA costs least, MSAA is sharper." },
         new SliderRow("Render scale", settings.RenderScale) { Note = "Under 100% is faster, over 100% is sharper. The UI stays sharp." }

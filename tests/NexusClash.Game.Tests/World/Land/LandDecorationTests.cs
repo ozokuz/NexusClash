@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using GdUnit4;
 using Godot;
@@ -132,6 +133,39 @@ public sealed class LandDecorationTests
         match.RestoreKeyframe(before);
         match.RunTicks(1);
         AssertThat(earth.Shown.Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void LowerQualityDrawsLessOfTheLandButKeepsTheRidgeClosed()
+    {
+        GameSettings settings = GameSettings.From(null)!;
+        string before = settings.SettingsPath;
+        string own = Path.Combine(Path.GetTempPath(), $"nexusclash_land_{Guid.NewGuid():N}.cfg");
+        try
+        {
+            settings.UseSettingsPath(own);
+            settings.Reload();
+            LandDecoration land = StartMatch(4242, "mineral_planet");
+            MultiMeshInstance3D[] batches = [.. land.GetChildren().OfType<MultiMeshInstance3D>()];
+            List<int> drawn = [];
+            foreach (QualityPreset quality in (QualityPreset[])[QualityPreset.High, QualityPreset.Medium, QualityPreset.Low])
+            {
+                settings.Quality.Value = quality;
+                drawn.Add(batches.Sum(Drawn));
+                AssertThat(batches.Where(batch => batch.Multimesh.Mesh.GetAabb().Size.Y > 1.5f).All(batch => Drawn(batch) == batch.Multimesh.InstanceCount)).IsTrue();
+                AssertThat(land.GetChildren().OfType<OmniLight3D>().Any(light => light.Visible)).IsEqual(quality == QualityPreset.High);
+            }
+
+            AssertThat(drawn[0] > drawn[1] && drawn[1] > drawn[2]).IsTrue();
+        }
+        finally
+        {
+            settings.UseSettingsPath(before);
+            settings.Reload();
+            File.Delete(own);
+        }
+
+        static int Drawn(MultiMeshInstance3D batch) => batch.Multimesh.VisibleInstanceCount < 0 ? batch.Multimesh.InstanceCount : batch.Multimesh.VisibleInstanceCount;
     }
 
     private LandDecoration StartMatch(int seed, string world = "forest_world")
