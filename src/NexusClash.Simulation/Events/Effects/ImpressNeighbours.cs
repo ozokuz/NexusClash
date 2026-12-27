@@ -10,5 +10,5 @@ public sealed record ImpressNeighbours(int Liking) : EventEffect
 
     internal override void Apply(IEventHost host, ContestResult result) => host.ImpressNeighbours(result, Liking);
 
-    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Liking != 0 && mode.Events?.Peoples != null, owner);
+    internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Liking != 0, owner);
 }
