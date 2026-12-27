@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Godot;
@@ -35,8 +36,9 @@ public sealed partial class LongMatchDrawing : Node
 
     public override void _Ready()
     {
-        string file = OS.GetCmdlineUserArgs().First(arg => arg.StartsWith("--replay=", StringComparison.Ordinal))["--replay=".Length..];
-        Replay recorded = ReplayCodec.Decode(File.ReadAllBytes(file));
+        Replay recorded = ReplayCodec.Decode(File.ReadAllBytes(Argument("replay")));
+        // Its own settings, not those of whoever measures.
+        ParityShotStaging.PrepareCapture(ProjectSettings.GlobalizePath("user://long_match_drawing.cfg"), Argument("quality"));
         MatchSettings settings = MatchSettings.Default with
         {
             Mode = recorded.Header.Mode!.Value,
@@ -60,10 +62,18 @@ public sealed partial class LongMatchDrawing : Node
         scene.ReplayPlayer!.OutOfSync += () => GD.PushError("The Replay went out of sync, so what follows is worth nothing.");
         // The match before the first Keyframe can't be played, as its staging is in no Order.
         scene.ReplayPlayer.SeekTo(recorded.Keyframes[0].Tick);
+        // Drawn at the size asked for, whatever the settings and the window manager make of the window.
+        string[] sides = Argument("size").Split('x');
+        Window window = GetWindow();
+        window.ContentScaleMode = Window.ContentScaleModeEnum.Viewport;
+        window.ContentScaleSize = new Vector2I(int.Parse(sides[0], CultureInfo.InvariantCulture), int.Parse(sides[1], CultureInfo.InvariantCulture));
         RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
-        GD.Print($"Adapter: {RenderingServer.GetVideoAdapterName()}, window {GetViewport().GetVisibleRect().Size}");
+        GD.Print($"Adapter: {RenderingServer.GetVideoAdapterName()}, {window.ContentScaleSize}");
         NextStep();
     }
+
+    private static string Argument(string name) =>
+        OS.GetCmdlineUserArgs().First(arg => arg.StartsWith($"--{name}=", StringComparison.Ordinal))[(name.Length + 3)..];
 
     public override void _Process(double delta)
     {

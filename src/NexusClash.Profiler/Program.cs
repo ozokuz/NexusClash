@@ -9,7 +9,7 @@ using NexusClash.Simulation;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON. <c>maps seeds</c> times the generation of the largest Maps, <c>replay file ticks</c> records the large Long match for tools/measure_long_match_drawing.py, and <c>glades</c> and <c>glade-kinds</c> list Glades for tools/list_glades.py.</summary>
+/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON. <c>maps seeds</c> times the generation of the largest Maps, <c>replay file ticks scenario</c> records the large Long match for tools/measure_long_match_drawing.py, and <c>glades</c> and <c>glade-kinds</c> list Glades for tools/list_glades.py.</summary>
 public static class Program
 {
     private const int ReportSchemaVersion = 1;
@@ -33,9 +33,9 @@ public static class Program
             return 0;
         }
 
-        if (args is ["replay", string path, string length])
+        if (args is ["replay", string path, string length, string longScenario])
         {
-            File.WriteAllBytes(path, BuiltInScenarios.RecordLongMatch(int.Parse(length, CultureInfo.InvariantCulture)));
+            File.WriteAllBytes(path, BuiltInScenarios.RecordLongMatch(int.Parse(length, CultureInfo.InvariantCulture), isMineral: longScenario == "long_4_mineral"));
             return 0;
         }
 

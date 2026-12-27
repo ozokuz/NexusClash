@@ -213,12 +213,12 @@ public static partial class BuiltInScenarios
     }
 
     /// <summary>
-    /// A Replay file of <c>long_4</c>, <paramref name="ticks"/> long, for the game to draw. Its staging is in no Order, so it plays only
+    /// A Replay file of <c>long_4</c>, or of <c>long_4_mineral</c> when <paramref name="isMineral"/>, <paramref name="ticks"/> long, for the game to draw. Its staging is in no Order, so it plays only
     /// from its first Keyframe, and its header lacks the game's own Match settings.
     /// </summary>
-    internal static byte[] RecordLongMatch(int ticks)
+    internal static byte[] RecordLongMatch(int ticks, bool isMineral)
     {
-        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize()).Build();
+        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize(), isMineral ? LargeLongMatch.MineralPlanet : null).Build();
         MatchRunner recording = new(staged.Match, staged.Runner.Sources, record: true, keyframeIntervalTicks: LongWarmupTicks);
         recording.Run(ticks);
         ReplayHeader header = new(SimulationVersion.Current, MapGenerator.Version, string.Empty, 0, [], ticks, Finished: false, Winner: null, MatchEndReason.None);

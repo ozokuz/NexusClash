@@ -1,13 +1,16 @@
 """Measure what the game needs to draw a large Long match (docs/research/large-long-match-cost.md).
 
-Usage: agent-display exec uv run tools/measure_long_match_drawing.py
+Usage: agent-display exec uv run tools/measure_long_match_drawing.py [--scenario=long_4_mineral]
+                                    [--quality=low|medium|high] [--size=1920x1080]
 
-The profiler records the `long_4` scenario as a Replay, and the game plays it in a 1280x720 window
-paused, at normal speed and at 4x, without vsync. The game is built optimised, as an export is.
+The profiler records the `long_4` scenario, or that of the Mineral Planet, as a Replay, and the game
+plays it in a 1280x720 window paused, at normal speed and at 4x, without vsync. The game is built
+optimised, as an export is.
 """
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
 
@@ -19,7 +22,16 @@ REPLAY_TICKS = 3300
 GAME = ROOT / GAME_PROJECT / "NexusClash.Game.csproj"
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Measure drawing a large Long match.")
+    parser.add_argument("--scenario", choices=("long_4", "long_4_mineral"), default="long_4")
+    parser.add_argument("--quality", choices=("low", "medium", "high"), default="medium")
+    parser.add_argument("--size", metavar="WxH", default="1280x720")
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     godot_bin = find_godot()
     if not ensure_imported(ROOT):
         raise SystemExit("The Godot import failed; see the output above.")
@@ -28,7 +40,9 @@ def main() -> None:
     replay = ROOT / "build" / "long_match.replay"
     replay.parent.mkdir(exist_ok=True)
     profiler = ["dotnet", "run", "--no-build", "-c", "Release", "--project", PROFILER_PROJECT, "--"]
-    subprocess.run([*profiler, "replay", str(replay), str(REPLAY_TICKS)], cwd=ROOT, check=True)
+    subprocess.run(
+        [*profiler, "replay", str(replay), str(REPLAY_TICKS), args.scenario], cwd=ROOT, check=True
+    )
     subprocess.run(["dotnet", "build", str(GAME), "-v", "q", "-p:Optimize=true"], check=True)
     result = subprocess.run(
         [
@@ -37,13 +51,15 @@ def main() -> None:
             str(ROOT / GAME_PROJECT),
             "--windowed",
             "--resolution",
-            "1280x720",
+            args.size,
             "--disable-vsync",
             "--audio-driver",
             "Dummy",
             "res://Tools/long_match_drawing.tscn",
             "--",
             f"--replay={replay}",
+            f"--quality={args.quality}",
+            f"--size={args.size}",
         ],
         check=False,
     )
